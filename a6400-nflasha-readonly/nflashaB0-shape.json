@@ -1,0 +1,139 @@
+{
+  "image": "nflashaB0-4194304.bin",
+  "bytes": 4194304,
+  "byte_classes": {
+    "0x00": 4121349,
+    "0xff": 2699,
+    "other": 70256
+  },
+  "exbl_offsets": [
+    0,
+    52704
+  ],
+  "printable_ascii_bytes": 32004,
+  "runs_total": 76471,
+  "first_runs": [
+    {
+      "start": 0,
+      "end": 0,
+      "length": 1,
+      "value": "0x45"
+    },
+    {
+      "start": 1,
+      "end": 1,
+      "length": 1,
+      "value": "0x58"
+    },
+    {
+      "start": 2,
+      "end": 2,
+      "length": 1,
+      "value": "0x42"
+    },
+    {
+      "start": 3,
+      "end": 3,
+      "length": 1,
+      "value": "0x4c"
+    },
+    {
+      "start": 4,
+      "end": 63,
+      "length": 60,
+      "value": "0x0"
+    },
+    {
+      "start": 64,
+      "end": 64,
+      "length": 1,
+      "value": "0x38"
+    },
+    {
+      "start": 65,
+      "end": 68,
+      "length": 4,
+      "value": "0x0"
+    },
+    {
+      "start": 69,
+      "end": 69,
+      "length": 1,
+      "value": "0x1"
+    },
+    {
+      "start": 70,
+      "end": 80,
+      "length": 11,
+      "value": "0x0"
+    },
+    {
+      "start": 81,
+      "end": 81,
+      "length": 1,
+      "value": "0x70"
+    },
+    {
+      "start": 82,
+      "end": 82,
+      "length": 1,
+      "value": "0x4"
+    },
+    {
+      "start": 83,
+      "end": 83,
+      "length": 1,
+      "value": "0xfe"
+    }
+  ],
+  "largest_runs": [
+    {
+      "start": 160492,
+      "end": 4194303,
+      "length": 4033812,
+      "value": "0x0"
+    },
+    {
+      "start": 89524,
+      "end": 159743,
+      "length": 70220,
+      "value": "0x0"
+    },
+    {
+      "start": 26435,
+      "end": 28671,
+      "length": 2237,
+      "value": "0x0"
+    },
+    {
+      "start": 10749,
+      "end": 12288,
+      "length": 1540,
+      "value": "0x0"
+    },
+    {
+      "start": 520,
+      "end": 1535,
+      "length": 1016,
+      "value": "0xff"
+    },
+    {
+      "start": 1538,
+      "end": 2047,
+      "length": 510,
+      "value": "0xff"
+    },
+    {
+      "start": 89269,
+      "end": 89399,
+      "length": 131,
+      "value": "0x0"
+    },
+    {
+      "start": 404,
+      "end": 511,
+      "length": 108,
+      "value": "0x0"
+    }
+  ]
+}

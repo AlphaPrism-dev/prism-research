@@ -1,17 +1,15 @@
 # Local runtime and caches
 venv/
 .venv/
+sandbox/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 node_modules/
 
 # Firmware, device state, dumps and generated outputs
-/firmware
-a6400-nflasha-readonly*/
 backups/
 /artifacts
-/qemu-a6400/inputs.local.json
 scratch/
 assets/reference/*
 !assets/reference/README.md
@@ -26,6 +24,8 @@ assets/reference/*
 *.elf
 *.img
 *.raw
+# Emulator inputs (private repo): captured dump incl. its .bin/.tar files
+!/a6400-nflasha-readonly/**
 
 # Local driver installer & executables
 tools/*.exe
@@ -83,7 +83,6 @@ tools/native_camera/zve10_uvc_tree.h
 
 # QEMU build checkout and local runtime data
 /qemu-a6400/qemu/
-/qemu-a6400/data/
 
 
 # User-owned LUT pack: bundled only in local APKs

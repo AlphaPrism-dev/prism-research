@@ -1,0 +1,104 @@
+camera: A6400_USB_DEBUG_V1 | protocol=2 | pid=749 | uid=0 | euid=0 | gid=0 | transport=usb_extcmd | transports=usb_extcmd,a6400_dbg | feature=0x23 | ops=info,read,exec,vmem,processes,threads,usb_state,recover,dmesg,ring_dump,ring_info,ping,exit | exec_timeout_ms=5000 | max_data=4064 | 
+===== identity =====
+Linux (none) 3.0.27_nl-rt106+ #1 SMP PREEMPT RT Tue Aug 10 13:03:39 JST 2021 armv7l GNU/Linux
+sh: id: not found
+
+===== proc_partitions =====
+major minor  #blocks  name
+
+ 252        0    1908736 nflasha
+ 252        1       8128 nflasha1
+ 252        2      20480 nflasha2
+ 252        3      49152 nflasha3
+ 252        4      12288 nflasha4
+ 252        5      61440 nflasha5
+ 252        6      16384 nflasha6
+ 252        7       8192 nflasha7
+ 252       10      12288 nflasha10
+ 252       11     512000 nflasha11
+ 252       12      40960 nflasha12
+ 252       13       4096 nflasha13
+ 252       15     307200 nflasha15
+ 252       16     143360 nflasha16
+ 252       17     102400 nflasha17
+ 252       18      20480 nflasha18
+ 252       23       2048 nflasha23
+ 252      126       4096 nflashaB0
+ 252      127       4096 nflashaB1
+ 250       10    7782400 mmca10
+ 250       11    7778304 mmca10p1
+
+===== sys_sizes =====
+nflashaB0 8192
+nflashaB1 8192
+nflasha1 16256
+nflasha3 98304
+
+===== app_fd29 =====
+lrwx------    1 0        0               64 Jan  1 00:27 /proc/149/fd/29 -> /dev/nflasha4
+
+===== ls_dev =====
+brwxrwxrwx    1 0        0         252,   1 Feb 23  2018 /dev/nflasha1
+brwxrwxrwx    1 0        0         252,   3 Feb 23  2018 /dev/nflasha3
+brwxrwxrwx    1 0        0         252, 126 Feb 23  2018 /dev/nflashaB0
+brwxrwxrwx    1 0        0         252, 127 Feb 23  2018 /dev/nflashaB1
+
+uptime before: 1632.68 5890.25
+
+### nflashaB0: reading 4,194,304 B from /dev/nflashaB0
+  2,080,768/4,194,304 (12.8s)
+  4,161,536/4,194,304 (25.6s)
+  status=complete bytes=4,194,304 sha256=3db81064bbb62f2af3937bc68adac7b37482a8f3a582734cb2036fd5a3f4d260 nonzero=72,955 25.89s
+  verify @0: True
+  verify @2097024: True
+  verify @4190240: True
+
+### nflashaB1: reading 4,194,304 B from /dev/nflashaB1
+  2,080,768/4,194,304 (12.9s)
+  4,161,536/4,194,304 (25.7s)
+  status=complete bytes=4,194,304 sha256=bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8 nonzero=0 25.957s
+  verify @0: True
+  verify @2097024: True
+  verify @4190240: True
+
+### nflasha1: reading 8,323,072 B from /dev/nflasha1
+  2,080,768/8,323,072 (12.8s)
+  4,161,536/8,323,072 (25.6s)
+  6,242,304/8,323,072 (38.4s)
+  8,323,072/8,323,072 (51.2s)
+  status=complete bytes=8,323,072 sha256=b264e1e61bde1808dbe4b14df834933040af6a48f90e89bb08338ca07515451f nonzero=6,026,371 51.432s
+  verify @0: True
+  verify @4161536: True
+  verify @8319008: True
+
+### nflasha3: reading 50,331,648 B from /dev/nflasha3
+  2,080,768/50,331,648 (3.4s)
+  4,161,536/50,331,648 (9.4s)
+  6,242,304/50,331,648 (15.5s)
+  8,323,072/50,331,648 (16.9s)
+  10,403,840/50,331,648 (22.3s)
+  12,484,608/50,331,648 (24.0s)
+  14,565,376/50,331,648 (26.0s)
+  16,646,144/50,331,648 (31.5s)
+  18,726,912/50,331,648 (33.6s)
+  20,807,680/50,331,648 (36.2s)
+  22,888,448/50,331,648 (39.3s)
+  24,969,216/50,331,648 (45.4s)
+  27,049,984/50,331,648 (50.9s)
+  29,130,752/50,331,648 (57.4s)
+  31,211,520/50,331,648 (62.3s)
+  33,292,288/50,331,648 (63.6s)
+  35,373,056/50,331,648 (68.6s)
+  37,453,824/50,331,648 (71.8s)
+  39,534,592/50,331,648 (74.6s)
+  41,615,360/50,331,648 (78.7s)
+  43,696,128/50,331,648 (81.1s)
+  45,776,896/50,331,648 (83.5s)
+  47,857,664/50,331,648 (87.8s)
+  49,938,432/50,331,648 (92.1s)
+  status=complete bytes=50,331,648 sha256=cd4178d4518e13c64630d9de62fdbfbc05c0774f1ee8291f9fc56998910719a6 nonzero=16,336,222 93.118s
+  verify @0: True
+  verify @25164288: True
+  verify @50327584: True
+
+manifest.json written

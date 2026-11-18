@@ -1,0 +1,39 @@
+{
+  "date": "20261112T160148",
+  "operation": "read-only spot check",
+  "reads": [
+    {
+      "device": "nflashaB0",
+      "offset": 52704,
+      "bytes": 4064,
+      "sha256": "ec7414b94b0b757b96b577c4b092ba9c91932429cdcde3aca66432302b11db1a",
+      "nonzero_bytes": 3719,
+      "head_hex": "4558424c0000000074c006fe494e535f453a5369676e20494e46535f53414645"
+    },
+    {
+      "device": "nflashaB0",
+      "offset": 2000000,
+      "bytes": 4064,
+      "sha256": "81ac48a9d4a78ebed4628374539dbb2fc163379c3940995e8b8f7b31614b8cde",
+      "nonzero_bytes": 0,
+      "head_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "device": "nflashaB1",
+      "offset": 1000000,
+      "bytes": 4064,
+      "sha256": "81ac48a9d4a78ebed4628374539dbb2fc163379c3940995e8b8f7b31614b8cde",
+      "nonzero_bytes": 0,
+      "head_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "device": "nflashaB1",
+      "offset": 3990000,
+      "bytes": 4064,
+      "sha256": "81ac48a9d4a78ebed4628374539dbb2fc163379c3940995e8b8f7b31614b8cde",
+      "nonzero_bytes": 0,
+      "head_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "uptime_after": "1913.16 6888.29"
+}

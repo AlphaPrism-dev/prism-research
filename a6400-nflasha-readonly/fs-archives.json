@@ -1,0 +1,747 @@
+{
+  "date": "2026-11-13T19:47:32+0100",
+  "operation": "read-only ls-based recursive acquisition (v4)",
+  "no_camera_writes": true,
+  "no_sd_write": true,
+  "enumeration_log": [
+    {
+      "dir": "/setting",
+      "entries": 64
+    },
+    {
+      "dir": "/setting/updater",
+      "entries": 2
+    },
+    {
+      "dir": "/setting/mode",
+      "entries": 0
+    },
+    {
+      "dir": "/setting/gps",
+      "entries": 0
+    },
+    {
+      "dir": "/setting/appfw_infra",
+      "entries": 0
+    },
+    {
+      "dir": "/etc",
+      "entries": 42
+    },
+    {
+      "path": "/etc/mtab",
+      "skipped_kind": "l"
+    },
+    {
+      "path": "/etc/video",
+      "skipped_kind": "l"
+    },
+    {
+      "dir": "/etc/images",
+      "entries": 3
+    },
+    {
+      "dir": "/etc/bin",
+      "entries": 0
+    },
+    {
+      "dir": "/tmp",
+      "entries": 42
+    },
+    {
+      "path": "/tmp/mtab",
+      "skipped_kind": "l"
+    },
+    {
+      "path": "/tmp/video",
+      "skipped_kind": "l"
+    },
+    {
+      "dir": "/tmp/images",
+      "entries": 3
+    },
+    {
+      "dir": "/tmp/bin",
+      "entries": 0
+    },
+    {
+      "dir": "/root",
+      "entries": 2
+    },
+    {
+      "dir": "/system",
+      "entries": 10
+    },
+    {
+      "dir": "/system/sabin",
+      "entries": 4
+    },
+    {
+      "dir": "/system/lensbin_lensproperty",
+      "entries": 1
+    }
+  ],
+  "uptime_before": "10022.03 28751.49\n",
+  "fs_setting": {
+    "tar": "fs-setting.tar",
+    "bytes": 8724480,
+    "files": [
+      {
+        "path": "/setting/.etools",
+        "size": 4096
+      },
+      {
+        "path": "/setting/.hasp",
+        "size": 88
+      },
+      {
+        "path": "/setting/Backup.bak",
+        "size": 1171036
+      },
+      {
+        "path": "/setting/Backup.bin",
+        "size": 1171036
+      },
+      {
+        "path": "/setting/DmmConfig.bin",
+        "size": 77108
+      },
+      {
+        "path": "/setting/a6400_usb_debug_launcher.log",
+        "size": 226
+      },
+      {
+        "path": "/setting/a6400_usb_debugd.elf",
+        "size": 20764
+      },
+      {
+        "path": "/setting/a6400_usb_debugd.log",
+        "size": 6661
+      },
+      {
+        "path": "/setting/facedmy.bin",
+        "size": 51200
+      },
+      {
+        "path": "/setting/facerec0.bin",
+        "size": 57888
+      },
+      {
+        "path": "/setting/facerec1.bin",
+        "size": 57888
+      },
+      {
+        "path": "/setting/facerec2.bin",
+        "size": 57888
+      },
+      {
+        "path": "/setting/facerec3.bin",
+        "size": 57888
+      },
+      {
+        "path": "/setting/facerec4.bin",
+        "size": 57888
+      },
+      {
+        "path": "/setting/facerec5.bin",
+        "size": 57888
+      },
+      {
+        "path": "/setting/facerec6.bin",
+        "size": 57888
+      },
+      {
+        "path": "/setting/facerec7.bin",
+        "size": 57888
+      },
+      {
+        "path": "/setting/input_dump.log",
+        "size": 340147
+      },
+      {
+        "path": "/setting/input_sniffer.so",
+        "size": 70268
+      },
+      {
+        "path": "/setting/kemco.txt",
+        "size": 1655
+      },
+      {
+        "path": "/setting/menu_touch_trace.req",
+        "size": 440
+      },
+      {
+        "path": "/setting/native_bounded_snapshot.elf",
+        "size": 11252
+      },
+      {
+        "path": "/setting/native_bounded_snapshot.req",
+        "size": 424
+      },
+      {
+        "path": "/setting/native_hbp_capability.elf",
+        "size": 6704
+      },
+      {
+        "path": "/setting/native_layout_resource_snapshot.elf",
+        "size": 16084
+      },
+      {
+        "path": "/setting/native_layout_resource_snapshot_v10.elf",
+        "size": 20500
+      },
+      {
+        "path": "/setting/native_layout_resource_snapshot_v11.elf",
+        "size": 20608
+      },
+      {
+        "path": "/setting/native_layout_resource_snapshot_v12.elf",
+        "size": 20608
+      },
+      {
+        "path": "/setting/native_layout_resource_snapshot_v4.elf",
+        "size": 16088
+      },
+      {
+        "path": "/setting/native_layout_resource_snapshot_v5.elf",
+        "size": 13872
+      },
+      {
+        "path": "/setting/native_layout_resource_snapshot_v6.elf",
+        "size": 20428
+      },
+      {
+        "path": "/setting/native_layout_resource_snapshot_v7.elf",
+        "size": 20428
+      },
+      {
+        "path": "/setting/native_layout_resource_snapshot_v8.elf",
+        "size": 20500
+      },
+      {
+        "path": "/setting/native_layout_resource_snapshot_v9.elf",
+        "size": 20500
+      },
+      {
+        "path": "/setting/native_layout_snapshot.elf",
+        "size": 11608
+      },
+      {
+        "path": "/setting/native_menu_controller_probe.elf",
+        "size": 11636
+      },
+      {
+        "path": "/setting/native_menu_probe.elf",
+        "size": 11888
+      },
+      {
+        "path": "/setting/native_menu_state_probe.elf",
+        "size": 11444
+      },
+      {
+        "path": "/setting/native_menu_touch_trace_guard.elf",
+        "size": 11432
+      },
+      {
+        "path": "/setting/native_mouse_probe.elf",
+        "size": 6960
+      },
+      {
+        "path": "/setting/native_resource_snapshot.elf",
+        "size": 6928
+      },
+      {
+        "path": "/setting/native_thread_context.elf",
+        "size": 6372
+      },
+      {
+        "path": "/setting/native_touch_geometry.elf",
+        "size": 24484
+      },
+      {
+        "path": "/setting/native_ui_stack_probe.elf",
+        "size": 6984
+      },
+      {
+        "path": "/setting/native_viewsetting_scan.elf",
+        "size": 6808
+      },
+      {
+        "path": "/setting/native_widget_probe.elf",
+        "size": 11496
+      },
+      {
+        "path": "/setting/psd.bin",
+        "size": 4820992
+      },
+      {
+        "path": "/setting/touch_native_guarded_v1.log",
+        "size": 297
+      },
+      {
+        "path": "/setting/touch_native_guarded_v1.so",
+        "size": 11052
+      },
+      {
+        "path": "/setting/touch_native_guarded_v2.log",
+        "size": 437
+      },
+      {
+        "path": "/setting/touch_native_guarded_v3.log",
+        "size": 457
+      },
+      {
+        "path": "/setting/touch_probe_maps_v1.log",
+        "size": 20200
+      },
+      {
+        "path": "/setting/touch_probe_maps_v2.log",
+        "size": 650
+      },
+      {
+        "path": "/setting/touch_probe_v1.log",
+        "size": 5336
+      },
+      {
+        "path": "/setting/touch_probe_v1.so",
+        "size": 6588
+      },
+      {
+        "path": "/setting/ulogio.bin",
+        "size": 3772
+      },
+      {
+        "path": "/setting/usb_debug_launcher.so",
+        "size": 6268
+      },
+      {
+        "path": "/setting/usbg_video_a6400_shared_candidate.ko",
+        "size": 70996
+      },
+      {
+        "path": "/setting/uvc_ptp_session_runner.elf",
+        "size": 11380
+      },
+      {
+        "path": "/setting/uvc_session.log",
+        "size": 989
+      },
+      {
+        "path": "/setting/updater/comp",
+        "size": 0
+      },
+      {
+        "path": "/setting/updater/dat4",
+        "size": 2
+      }
+    ],
+    "skipped": []
+  },
+  "fs_etc_var": {
+    "tar": "fs-etc-var.tar",
+    "bytes": 14243840,
+    "files": [
+      {
+        "path": "/etc/a6400_gui.elf",
+        "size": 25468
+      },
+      {
+        "path": "/etc/a6400_hw_dump.txt",
+        "size": 88456
+      },
+      {
+        "path": "/etc/a6400_usb_debug_launcher.lock",
+        "size": 0
+      },
+      {
+        "path": "/etc/a6400_usb_debugd.lock",
+        "size": 0
+      },
+      {
+        "path": "/etc/autoexec.log",
+        "size": 149
+      },
+      {
+        "path": "/etc/autoexec_hook.so",
+        "size": 66692
+      },
+      {
+        "path": "/etc/capture_fb.elf",
+        "size": 398452
+      },
+      {
+        "path": "/etc/config.spec",
+        "size": 0
+      },
+      {
+        "path": "/etc/fb_diag.txt",
+        "size": 1166
+      },
+      {
+        "path": "/etc/gpiodump.txt",
+        "size": 14487
+      },
+      {
+        "path": "/etc/gui.log",
+        "size": 0
+      },
+      {
+        "path": "/etc/input_sniffer.so",
+        "size": 70268
+      },
+      {
+        "path": "/etc/kikilog.dat",
+        "size": 1957888
+      },
+      {
+        "path": "/etc/ld.so.preload",
+        "size": 67
+      },
+      {
+        "path": "/etc/menu_touch_done",
+        "size": 0
+      },
+      {
+        "path": "/etc/menu_touch_tab.so",
+        "size": 69736
+      },
+      {
+        "path": "/etc/micro_telnetd.elf",
+        "size": 1704
+      },
+      {
+        "path": "/etc/modern_menu.log",
+        "size": 0
+      },
+      {
+        "path": "/etc/nsswitch.conf",
+        "size": 261
+      },
+      {
+        "path": "/etc/patch_backup",
+        "size": 2324
+      },
+      {
+        "path": "/etc/probe_stream.elf",
+        "size": 69460
+      },
+      {
+        "path": "/etc/protocols",
+        "size": 2859
+      },
+      {
+        "path": "/etc/resolv.conf",
+        "size": 25
+      },
+      {
+        "path": "/etc/run_diag.sh",
+        "size": 585
+      },
+      {
+        "path": "/etc/services",
+        "size": 19666
+      },
+      {
+        "path": "/etc/stream_dump.bin",
+        "size": 0
+      },
+      {
+        "path": "/etc/telnetd.log",
+        "size": 0
+      },
+      {
+        "path": "/etc/toprc",
+        "size": 617
+      },
+      {
+        "path": "/etc/uipc_stat_kernel.txt",
+        "size": 1055
+      },
+      {
+        "path": "/etc/uipc_stat_user.txt",
+        "size": 43511
+      },
+      {
+        "path": "/etc/usb_daemon.log",
+        "size": 0
+      },
+      {
+        "path": "/etc/usb_shell_daemon.elf",
+        "size": 398460
+      },
+      {
+        "path": "/etc/usb_shell_daemon2.elf",
+        "size": 0
+      },
+      {
+        "path": "/etc/uvc_probe_init_arm",
+        "size": 4872
+      },
+      {
+        "path": "/etc/uvc_probe_open_arm",
+        "size": 1628
+      },
+      {
+        "path": "/etc/uvc_test_session",
+        "size": 196608
+      },
+      {
+        "path": "/etc/wifi.log",
+        "size": 1540
+      },
+      {
+        "path": "/etc/wpa_supplicant.conf",
+        "size": 112
+      },
+      {
+        "path": "/etc/images/MYingHeiC-Big5-SJ_wIcon.ltt",
+        "size": 1150740
+      },
+      {
+        "path": "/etc/images/MYingHeiC-GB18030-SJ_wIcon.ltt",
+        "size": 1958432
+      },
+      {
+        "path": "/etc/images/Sony_DI_Icons.ttf",
+        "size": 540348
+      },
+      {
+        "path": "/tmp/a6400_gui.elf",
+        "size": 25468
+      },
+      {
+        "path": "/tmp/a6400_hw_dump.txt",
+        "size": 88456
+      },
+      {
+        "path": "/tmp/a6400_usb_debug_launcher.lock",
+        "size": 0
+      },
+      {
+        "path": "/tmp/a6400_usb_debugd.lock",
+        "size": 0
+      },
+      {
+        "path": "/tmp/autoexec.log",
+        "size": 149
+      },
+      {
+        "path": "/tmp/autoexec_hook.so",
+        "size": 66692
+      },
+      {
+        "path": "/tmp/capture_fb.elf",
+        "size": 398452
+      },
+      {
+        "path": "/tmp/config.spec",
+        "size": 0
+      },
+      {
+        "path": "/tmp/fb_diag.txt",
+        "size": 1166
+      },
+      {
+        "path": "/tmp/gpiodump.txt",
+        "size": 14487
+      },
+      {
+        "path": "/tmp/gui.log",
+        "size": 0
+      },
+      {
+        "path": "/tmp/input_sniffer.so",
+        "size": 70268
+      },
+      {
+        "path": "/tmp/kikilog.dat",
+        "size": 1957888
+      },
+      {
+        "path": "/tmp/ld.so.preload",
+        "size": 67
+      },
+      {
+        "path": "/tmp/menu_touch_done",
+        "size": 0
+      },
+      {
+        "path": "/tmp/menu_touch_tab.so",
+        "size": 69736
+      },
+      {
+        "path": "/tmp/micro_telnetd.elf",
+        "size": 1704
+      },
+      {
+        "path": "/tmp/modern_menu.log",
+        "size": 0
+      },
+      {
+        "path": "/tmp/nsswitch.conf",
+        "size": 261
+      },
+      {
+        "path": "/tmp/patch_backup",
+        "size": 2324
+      },
+      {
+        "path": "/tmp/probe_stream.elf",
+        "size": 69460
+      },
+      {
+        "path": "/tmp/protocols",
+        "size": 2859
+      },
+      {
+        "path": "/tmp/resolv.conf",
+        "size": 25
+      },
+      {
+        "path": "/tmp/run_diag.sh",
+        "size": 585
+      },
+      {
+        "path": "/tmp/services",
+        "size": 19666
+      },
+      {
+        "path": "/tmp/stream_dump.bin",
+        "size": 0
+      },
+      {
+        "path": "/tmp/telnetd.log",
+        "size": 0
+      },
+      {
+        "path": "/tmp/toprc",
+        "size": 617
+      },
+      {
+        "path": "/tmp/uipc_stat_kernel.txt",
+        "size": 1055
+      },
+      {
+        "path": "/tmp/uipc_stat_user.txt",
+        "size": 43511
+      },
+      {
+        "path": "/tmp/usb_daemon.log",
+        "size": 0
+      },
+      {
+        "path": "/tmp/usb_shell_daemon.elf",
+        "size": 398460
+      },
+      {
+        "path": "/tmp/usb_shell_daemon2.elf",
+        "size": 0
+      },
+      {
+        "path": "/tmp/uvc_probe_init_arm",
+        "size": 4872
+      },
+      {
+        "path": "/tmp/uvc_probe_open_arm",
+        "size": 1628
+      },
+      {
+        "path": "/tmp/uvc_test_session",
+        "size": 196608
+      },
+      {
+        "path": "/tmp/wifi.log",
+        "size": 1540
+      },
+      {
+        "path": "/tmp/wpa_supplicant.conf",
+        "size": 112
+      },
+      {
+        "path": "/tmp/images/MYingHeiC-Big5-SJ_wIcon.ltt",
+        "size": 1150740
+      },
+      {
+        "path": "/tmp/images/MYingHeiC-GB18030-SJ_wIcon.ltt",
+        "size": 1958432
+      },
+      {
+        "path": "/tmp/images/Sony_DI_Icons.ttf",
+        "size": 540348
+      },
+      {
+        "path": "/root/chassis",
+        "size": 9
+      },
+      {
+        "path": "/root/common.src",
+        "size": 2595
+      }
+    ],
+    "skipped": []
+  },
+  "fs_backup": {
+    "tar": "fs-backup.tar",
+    "bytes": 7772160,
+    "files": [
+      {
+        "path": "/setting/Backup.bak",
+        "size": 1171036
+      },
+      {
+        "path": "/setting/Backup.bin",
+        "size": 1171036
+      },
+      {
+        "path": "/setting/DmmConfig.bin",
+        "size": 77108
+      },
+      {
+        "path": "/setting/facedmy.bin",
+        "size": 51200
+      },
+      {
+        "path": "/setting/facerec0.bin",
+        "size": 57888
+      },
+      {
+        "path": "/setting/facerec1.bin",
+        "size": 57888
+      },
+      {
+        "path": "/setting/facerec2.bin",
+        "size": 57888
+      },
+      {
+        "path": "/setting/facerec3.bin",
+        "size": 57888
+      },
+      {
+        "path": "/setting/facerec4.bin",
+        "size": 57888
+      },
+      {
+        "path": "/setting/facerec5.bin",
+        "size": 57888
+      },
+      {
+        "path": "/setting/facerec6.bin",
+        "size": 57888
+      },
+      {
+        "path": "/setting/facerec7.bin",
+        "size": 57888
+      },
+      {
+        "path": "/setting/psd.bin",
+        "size": 4820992
+      },
+      {
+        "path": "/setting/ulogio.bin",
+        "size": 3772
+      }
+    ],
+    "skipped": []
+  },
+  "uptime_after": "10066.44 28898.03\n"
+}

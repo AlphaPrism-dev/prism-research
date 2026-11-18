@@ -1,0 +1,4 @@
+a6400-nflasha-readonly/nflasha11.bin filter=lfs diff=lfs merge=lfs -text
+a6400-nflasha-readonly/nflasha15.bin filter=lfs diff=lfs merge=lfs -text
+a6400-nflasha-readonly/nflasha16.bin filter=lfs diff=lfs merge=lfs -text
+a6400-nflasha-readonly/nflasha17.bin filter=lfs diff=lfs merge=lfs -text

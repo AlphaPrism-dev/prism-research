@@ -1,0 +1,451 @@
+{
+  "generated": "2026-11-13T19:48:37+0100",
+  "operation": "strictly read-only acquisition (camera never written)",
+  "camera_writes": false,
+  "sd_writes": false,
+  "files": [
+    {
+      "file": "dump-20261112T155708.log",
+      "bytes": 3866,
+      "sha256": "919693f84b3be1a64e2d21ecde4e4c206c470903f235f501d7345bfade49031e"
+    },
+    {
+      "file": "dump-console.txt",
+      "bytes": 10158,
+      "sha256": "a70f54633761a4b8f0641cb3f4f74736854a93395c1d99b3ecb6ad1a9bbd4a7c"
+    },
+    {
+      "file": "fs-archives.json",
+      "bytes": 15770,
+      "sha256": "196c5abb0574bde54b9799c54884b627bd3ff72bab70143f488e7c69f493958f"
+    },
+    {
+      "file": "fs-backup.tar",
+      "bytes": 7772160,
+      "sha256": "202229f8d5e906fd4dfb73de6ad56d1c9284775dd30273dfa4a0457e20c2a808"
+    },
+    {
+      "file": "fs-etc-var.tar",
+      "bytes": 14243840,
+      "sha256": "a1afeb157fb6b2ecaaf32715a5e5d2868c03269182269dfa1ade91bf694abcd8"
+    },
+    {
+      "file": "fs-setting.tar",
+      "bytes": 8724480,
+      "sha256": "63de38a8e28171e2ca145ef7464cdbe9489706e9b992217c9e2cb3d2b0e5f186"
+    },
+    {
+      "file": "full-dump-20261113T183828.log",
+      "bytes": 16801,
+      "sha256": "331cca653d4a65152e376279f8ac57fac4f7e3836df58ef39776cab845772e78"
+    },
+    {
+      "file": "full-tree-manifest.txt",
+      "bytes": 7958,
+      "sha256": "9647f898d37a4adcf02d2c7ea344dcdcc4ba97581fbe9b3d791072df921574c4"
+    },
+    {
+      "file": "manifest-final.json",
+      "bytes": 13992,
+      "sha256": "f4d3547d7a0ccf9032562237f697f5f2aa02ba07965f27a00526fd6b80f9151e"
+    },
+    {
+      "file": "manifest.json",
+      "bytes": 1299399,
+      "sha256": "735640d8cbe8dc24dc683519a5b262dd47a4b27efc0345b00b6a21af5c2bc015"
+    },
+    {
+      "file": "nflasha-head-1m.bin",
+      "bytes": 1048576,
+      "sha256": "aa2fc8989eaa520df5a6bff651f036950ea87074410407ab9688e59653446c0a"
+    },
+    {
+      "file": "nflasha1-8323072.bin",
+      "bytes": 8323072,
+      "sha256": "b264e1e61bde1808dbe4b14df834933040af6a48f90e89bb08338ca07515451f"
+    },
+    {
+      "file": "nflasha1.bin",
+      "bytes": 8323072,
+      "sha256": "b264e1e61bde1808dbe4b14df834933040af6a48f90e89bb08338ca07515451f"
+    },
+    {
+      "file": "nflasha10.bin",
+      "bytes": 12582912,
+      "sha256": "20fdcceafe522cb472234393f41fb9e0f03e8b5324b6c7d60357c3bc2806078c"
+    },
+    {
+      "file": "nflasha11.bin",
+      "bytes": 524288000,
+      "sha256": "8cf6e1f976cfedbdda6466106f7ba3984dc33f0084a2071c6beb0b6ccd500040"
+    },
+    {
+      "file": "nflasha12.bin",
+      "bytes": 41943040,
+      "sha256": "9c6e709ea6b256fc22b653a5bf755cb24588ad7fe5670d260bbf3e25d0eb2803"
+    },
+    {
+      "file": "nflasha13.bin",
+      "bytes": 4194304,
+      "sha256": "d06ba75e9e4676be31d677b751a522a38d798508fe8dd63e1f1d10bceb87db7c"
+    },
+    {
+      "file": "nflasha15.bin",
+      "bytes": 314572800,
+      "sha256": "70d2613fcd24b13cfc4d75e98f435171fdfc50a6bc64d408e2df42ffb8197064"
+    },
+    {
+      "file": "nflasha16.bin",
+      "bytes": 146800640,
+      "sha256": "a6b881004b30e6eada284149d14f2502f26bf03fac68d98307f772d0648abc56"
+    },
+    {
+      "file": "nflasha17.bin",
+      "bytes": 104857600,
+      "sha256": "e903cf019a659e973b88e2a241d5b88e7bbcd93f9a7de0e7e6b6d16383abd8f6"
+    },
+    {
+      "file": "nflasha18.bin",
+      "bytes": 20971520,
+      "sha256": "f6a0459bf9af14d4bc6b4133428163437b981102d1cd8d6a1c28e3667570b84b"
+    },
+    {
+      "file": "nflasha2.bin",
+      "bytes": 20971520,
+      "sha256": "e912cf28c8f4711b96bcf9ed73f16c37f766ca54f8bda1680c255face6e6812e"
+    },
+    {
+      "file": "nflasha23.bin",
+      "bytes": 2097152,
+      "sha256": "fc82a5d6e9779a55b311075a5dae5f056332f7c42e4fc61608cfc5279c6bdaf0"
+    },
+    {
+      "file": "nflasha3-50331648.bin",
+      "bytes": 50331648,
+      "sha256": "cd4178d4518e13c64630d9de62fdbfbc05c0774f1ee8291f9fc56998910719a6"
+    },
+    {
+      "file": "nflasha3.bin",
+      "bytes": 50331648,
+      "sha256": "cd4178d4518e13c64630d9de62fdbfbc05c0774f1ee8291f9fc56998910719a6"
+    },
+    {
+      "file": "nflasha4.bin",
+      "bytes": 12582912,
+      "sha256": "8d3a91661cc29181858fcd32c18441facf109291807474ad9cce936090a7d974"
+    },
+    {
+      "file": "nflasha5.bin",
+      "bytes": 62914560,
+      "sha256": "a4724f7d7b7691d6a8cabc61ae18de247c2a24dea8dffdbf134c553a952fbbe5"
+    },
+    {
+      "file": "nflasha6.bin",
+      "bytes": 16777216,
+      "sha256": "d7d81719a09a19ad59b72be3f866b486ebd0bb15125b9e5aa50db29ca9b9b615"
+    },
+    {
+      "file": "nflasha7.bin",
+      "bytes": 8388608,
+      "sha256": "f65cb8467e55f057309defc25466185ab0d847e21f2217d27068ebd32e482bd5"
+    },
+    {
+      "file": "nflashaB0-4194304.bin",
+      "bytes": 4194304,
+      "sha256": "3db81064bbb62f2af3937bc68adac7b37482a8f3a582734cb2036fd5a3f4d260"
+    },
+    {
+      "file": "nflashaB0-shape.json",
+      "bytes": 2274,
+      "sha256": "1aa3add397a71a977734313488a1aadd1d88f6ec340ebbed16be2d18caa28737"
+    },
+    {
+      "file": "nflashaB0.bin",
+      "bytes": 4194304,
+      "sha256": "3db81064bbb62f2af3937bc68adac7b37482a8f3a582734cb2036fd5a3f4d260"
+    },
+    {
+      "file": "nflashaB1-4194304.bin",
+      "bytes": 4194304,
+      "sha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8"
+    },
+    {
+      "file": "nflashaB1.bin",
+      "bytes": 4194304,
+      "sha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8"
+    },
+    {
+      "file": "README-dump.md",
+      "bytes": 4475,
+      "sha256": "9c07ed9eeefdd18ce7f07dc5715336dba97031cf2e20344061427da59a57ddcc"
+    },
+    {
+      "file": "README.md",
+      "bytes": 6092,
+      "sha256": "5c3cdb4af031bea0582202e03087287b406578af2d5c6c795860b5e04bafe67e"
+    },
+    {
+      "file": "runtime-proc-maps.txt",
+      "bytes": 1017147,
+      "sha256": "e7b8aed4ea5138aacb9ad6a68d85da2a0b23912ad9585a032a8bab6027102de8"
+    },
+    {
+      "file": "system-inventory.json",
+      "bytes": 17073,
+      "sha256": "29116a59d7977ce00f23feb193bcf20e2f577880b3f056baae8638ac12238069"
+    },
+    {
+      "file": "system-inventory.txt",
+      "bytes": 15801,
+      "sha256": "2557feab896b797de782005c74b1b5d51c624859b0694725a94d6b9e06b7ab1c"
+    }
+  ],
+  "partitions": [
+    {
+      "partition": "nflasha1",
+      "path": "/dev/nflasha1",
+      "declared_size": 8323072,
+      "image": "nflasha1.bin",
+      "image_bytes": 8323072,
+      "sha256": "b264e1e61bde1808dbe4b14df834933040af6a48f90e89bb08338ca07515451f",
+      "status": "complete",
+      "nonzero_bytes": 6026371,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflasha10",
+      "path": "/dev/nflasha10",
+      "declared_size": 12582912,
+      "image": "nflasha10.bin",
+      "image_bytes": 12582912,
+      "sha256": "20fdcceafe522cb472234393f41fb9e0f03e8b5324b6c7d60357c3bc2806078c",
+      "status": "complete",
+      "nonzero_bytes": 8944875,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflasha11",
+      "path": "/dev/nflasha11",
+      "declared_size": 524288000,
+      "image": "nflasha11.bin",
+      "image_bytes": 524288000,
+      "sha256": "8cf6e1f976cfedbdda6466106f7ba3984dc33f0084a2071c6beb0b6ccd500040",
+      "status": "complete",
+      "nonzero_bytes": 917,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflasha12",
+      "path": "/dev/nflasha12",
+      "declared_size": 41943040,
+      "image": "nflasha12.bin",
+      "image_bytes": 41943040,
+      "sha256": "9c6e709ea6b256fc22b653a5bf755cb24588ad7fe5670d260bbf3e25d0eb2803",
+      "status": "complete",
+      "nonzero_bytes": 178,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflasha13",
+      "path": "/dev/nflasha13",
+      "declared_size": 4194304,
+      "image": "nflasha13.bin",
+      "image_bytes": 4194304,
+      "sha256": "d06ba75e9e4676be31d677b751a522a38d798508fe8dd63e1f1d10bceb87db7c",
+      "status": "complete",
+      "nonzero_bytes": 847,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflasha15",
+      "path": "/dev/nflasha15",
+      "declared_size": 314572800,
+      "image": "nflasha15.bin",
+      "image_bytes": 314572800,
+      "sha256": "70d2613fcd24b13cfc4d75e98f435171fdfc50a6bc64d408e2df42ffb8197064",
+      "status": "complete",
+      "nonzero_bytes": 161214310,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflasha16",
+      "path": "/dev/nflasha16",
+      "declared_size": 146800640,
+      "image": "nflasha16.bin",
+      "image_bytes": 146800640,
+      "sha256": "a6b881004b30e6eada284149d14f2502f26bf03fac68d98307f772d0648abc56",
+      "status": "complete",
+      "nonzero_bytes": 0,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflasha17",
+      "path": "/dev/nflasha17",
+      "declared_size": 104857600,
+      "image": "nflasha17.bin",
+      "image_bytes": 104857600,
+      "sha256": "e903cf019a659e973b88e2a241d5b88e7bbcd93f9a7de0e7e6b6d16383abd8f6",
+      "status": "complete",
+      "nonzero_bytes": 179,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflasha18",
+      "path": "/dev/nflasha18",
+      "declared_size": 20971520,
+      "image": "nflasha18.bin",
+      "image_bytes": 20971520,
+      "sha256": "f6a0459bf9af14d4bc6b4133428163437b981102d1cd8d6a1c28e3667570b84b",
+      "status": "complete",
+      "nonzero_bytes": 232383,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflasha2",
+      "path": "/dev/nflasha2",
+      "declared_size": 20971520,
+      "image": "nflasha2.bin",
+      "image_bytes": 20971520,
+      "sha256": "e912cf28c8f4711b96bcf9ed73f16c37f766ca54f8bda1680c255face6e6812e",
+      "status": "complete",
+      "nonzero_bytes": 8426737,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflasha23",
+      "path": "/dev/nflasha23",
+      "declared_size": 2097152,
+      "image": "nflasha23.bin",
+      "image_bytes": 2097152,
+      "sha256": "fc82a5d6e9779a55b311075a5dae5f056332f7c42e4fc61608cfc5279c6bdaf0",
+      "status": "complete",
+      "nonzero_bytes": 2072824,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflasha3",
+      "path": "/dev/nflasha3",
+      "declared_size": 50331648,
+      "image": "nflasha3.bin",
+      "image_bytes": 50331648,
+      "sha256": "cd4178d4518e13c64630d9de62fdbfbc05c0774f1ee8291f9fc56998910719a6",
+      "status": "complete",
+      "nonzero_bytes": 16336222,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflasha4",
+      "path": "/dev/nflasha4",
+      "declared_size": 12582912,
+      "image": "nflasha4.bin",
+      "image_bytes": 12582912,
+      "sha256": "8d3a91661cc29181858fcd32c18441facf109291807474ad9cce936090a7d974",
+      "status": "complete",
+      "nonzero_bytes": 298664,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflasha5",
+      "path": "/dev/nflasha5",
+      "declared_size": 62914560,
+      "image": "nflasha5.bin",
+      "image_bytes": 62914560,
+      "sha256": "a4724f7d7b7691d6a8cabc61ae18de247c2a24dea8dffdbf134c553a952fbbe5",
+      "status": "complete",
+      "nonzero_bytes": 30392478,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflasha6",
+      "path": "/dev/nflasha6",
+      "declared_size": 16777216,
+      "image": "nflasha6.bin",
+      "image_bytes": 16777216,
+      "sha256": "d7d81719a09a19ad59b72be3f866b486ebd0bb15125b9e5aa50db29ca9b9b615",
+      "status": "complete",
+      "nonzero_bytes": 3267713,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflasha7",
+      "path": "/dev/nflasha7",
+      "declared_size": 8388608,
+      "image": "nflasha7.bin",
+      "image_bytes": 8388608,
+      "sha256": "f65cb8467e55f057309defc25466185ab0d847e21f2217d27068ebd32e482bd5",
+      "status": "complete",
+      "nonzero_bytes": 3374321,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflashaB0",
+      "path": "/dev/nflashaB0",
+      "declared_size": 4194304,
+      "image": "nflashaB0.bin",
+      "image_bytes": 4194304,
+      "sha256": "3db81064bbb62f2af3937bc68adac7b37482a8f3a582734cb2036fd5a3f4d260",
+      "status": "complete",
+      "nonzero_bytes": 72955,
+      "verifications_ok": true
+    },
+    {
+      "partition": "nflashaB1",
+      "path": "/dev/nflashaB1",
+      "declared_size": 4194304,
+      "image": "nflashaB1.bin",
+      "image_bytes": 4194304,
+      "sha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8",
+      "status": "complete",
+      "nonzero_bytes": 0,
+      "verifications_ok": true
+    }
+  ],
+  "micro_capture": {
+    "nflasha_head_1m": {
+      "path": "/dev/nflasha",
+      "offset": 0,
+      "declared_size": 1048576,
+      "image": "nflasha-head-1m.bin",
+      "sha256": "aa2fc8989eaa520df5a6bff651f036950ea87074410407ab9688e59653446c0a",
+      "nonzero_bytes": 864820,
+      "verifications": [
+        {
+          "offset": 0,
+          "size": 4064,
+          "matches_saved": true
+        },
+        {
+          "offset": 524288,
+          "size": 4064,
+          "matches_saved": true
+        },
+        {
+          "offset": 1044512,
+          "size": 4064,
+          "matches_saved": true
+        }
+      ],
+      "uptime_before": "10665.98 31070.41",
+      "uptime_after": "10693.03 31146.58"
+    },
+    "proc_files": {
+      "/proc/iomem": {
+        "bytes": 310,
+        "truncated": false
+      },
+      "/proc/interrupts": {
+        "bytes": 9943,
+        "truncated": false
+      },
+      "/proc/devices": {
+        "bytes": 628,
+        "truncated": false
+      },
+      "/proc/kallsyms": {
+        "bytes": 976469,
+        "truncated": false
+      }
+    }
+  },
+  "micro_capture_generated": "2026-11-13T19:58:45+0100"
+}

@@ -1,0 +1,85 @@
+{
+  "date": "20261112T155552",
+  "operation": "read-only probes",
+  "probes": {
+    "ls_dev_nflasha": {
+      "command": "ls -la /dev/nflasha* 2>&1",
+      "status": 0,
+      "truncated": false,
+      "seconds": 0.073,
+      "output": "brwxrwxrwx    1 0        0         252,   0 Feb 23  2018 /dev/nflasha\nbrwxrwxrwx    1 0        0         252,   1 Feb 23  2018 /dev/nflasha1\nbrwxrwxrwx    1 0        0         252,  10 Feb 23  2018 /dev/nflasha10\nbrwxrwxrwx    1 0        0         252,  11 Feb 23  2018 /dev/nflasha11\nbrwxrwxrwx    1 0        0         252,  12 Feb 23  2018 /dev/nflasha12\nbrwxrwxrwx    1 0        0         252,  13 Feb 23  2018 /dev/nflasha13\nbrwxrwxrwx    1 0        0         252,  14 Feb 23  2018 /dev/nflasha14\nbrwxrwxrwx    1 0        0         252,  15 Feb 23  2018 /dev/nflasha15\nbrwxrwxrwx    1 0        0         252,  16 Feb 23  2018 /dev/nflasha16\nbrwxrwxrwx    1 0        0         252,  17 Feb 23  2018 /dev/nflasha17\nbrwxrwxrwx    1 0        0         252,  18 Feb 23  2018 /dev/nflasha18\nbrwxrwxrwx    1 0        0         252,  19 Feb 23  2018 /dev/nflasha19\nbrwxrwxrwx    1 0        0         252,   2 Feb 23  2018 /dev/nflasha2\nbrwxrwxrwx    1 0        0         252,  20 Feb 23  2018 /dev/nflasha20\nbrwxrwxrwx    1 0        0         252,  21 Feb 23  2018 /dev/nflasha21\nbrwxrwxrwx    1 0        0         252,  22 Feb 23  2018 /dev/nflasha22\nbrwxrwxrwx    1 0        0         252,  23 Feb 23  2018 /dev/nflasha23\nbrwxrwxrwx    1 0        0         252,  24 Feb 23  2018 /dev/nflasha24\nbrwxrwxrwx    1 0        0         252,  25 Feb 23  2018 /dev/nflasha25\nbrwxrwxrwx    1 0        0         252,  26 Feb 23  2018 /dev/nflasha26\nbrwxrwxrwx    1 0        0         252,  27 Feb 23  2018 /dev/nflasha27\nbrwxrwxrwx    1 0        0         252,  28 Feb 23  2018 /dev/nflasha28\nbrwxrwxrwx    1 0        0         252,  29 Feb 23  2018 /dev/nflasha29\nbrwxrwxrwx    1 0        0         252,   3 Feb 23  2018 /dev/nflasha3\nbrwxrwxrwx    1 0        0         252,  30 Feb 23  2018 /dev/nflasha30\nbrwxrwxrwx    1 0        0         252,  31 Feb 23  2018 /dev/nflasha31\nbrwxrwxrwx    1 0        0         252,   4 Feb 23  2018 /dev/nflasha4\nbrwxrwxrwx    1 0        0         252,   5 Feb 23  2018 /dev/nflasha5\nbrwxrwxrwx    1 0        0         252,   6 Feb 23  2018 /dev/nflasha6\nbrwxrwxrwx    1 0        0         252,   7 Feb 23  2018 /dev/nflasha7\nbrwxrwxrwx    1 0        0         252,   8 Feb 23  2018 /dev/nflasha8\nbrwxrwxrwx    1 0        0         252,   9 Feb 23  2018 /dev/nflasha9\nbrwxrwxrwx    1 0        0         252, 126 Feb 23  2018 /dev/nflashaB0\nbrwxrwxrwx    1 0        0         252, 127 Feb 23  2018 /dev/nflashaB1\n"
+    },
+    "proc_partitions": {
+      "command": "cat /proc/partitions 2>&1",
+      "status": 0,
+      "truncated": false,
+      "seconds": 0.05,
+      "output": "major minor  #blocks  name\n\n 252        0    1908736 nflasha\n 252        1       8128 nflasha1\n 252        2      20480 nflasha2\n 252        3      49152 nflasha3\n 252        4      12288 nflasha4\n 252        5      61440 nflasha5\n 252        6      16384 nflasha6\n 252        7       8192 nflasha7\n 252       10      12288 nflasha10\n 252       11     512000 nflasha11\n 252       12      40960 nflasha12\n 252       13       4096 nflasha13\n 252       15     307200 nflasha15\n 252       16     143360 nflasha16\n 252       17     102400 nflasha17\n 252       18      20480 nflasha18\n 252       23       2048 nflasha23\n 252      126       4096 nflashaB0\n 252      127       4096 nflashaB1\n 250       10    7782400 mmca10\n 250       11    7778304 mmca10p1\n"
+    },
+    "mount_grep_mmc": {
+      "command": "mount | grep mmc 2>&1",
+      "status": 1,
+      "truncated": false,
+      "seconds": 0.05,
+      "output": ""
+    },
+    "df_h": {
+      "command": "df -h 2>&1; echo \"df_rc=$?\"",
+      "status": 0,
+      "truncated": false,
+      "seconds": 0.026,
+      "output": "sh: df: not found\ndf_rc=127\n"
+    },
+    "proc_mounts": {
+      "command": "cat /proc/mounts 2>&1",
+      "status": 0,
+      "truncated": false,
+      "seconds": 0.026,
+      "output": "rootfs / rootfs rw 0 0\nproc /proc proc rw,relatime 0 0\n/dev/nflasha7 / ext2 ro,relatime,errors=continue 0 0\n/dev/nflasha15 /usr ext2 ro,relatime,errors=continue 0 0\n/dev/nflasha10 /tmp vfat rw,sync,dirsync,noatime,fmask=0022,dmask=0022,codepage=cp437,iocharset=ascii,shortname=mixed,posix_attr,avoid_dlink,errors=remount-ro 0 0\n/dev/nflasha10 /etc vfat rw,sync,dirsync,noatime,fmask=0022,dmask=0022,codepage=cp437,iocharset=ascii,shortname=mixed,posix_attr,avoid_dlink,errors=remount-ro 0 0\n/dev/nflasha3 /system vfat rw,sync,dirsync,noatime,fmask=0022,dmask=0022,codepage=cp437,iocharset=ascii,shortname=mixed,posix_attr,avoid_dlink,errors=remount-ro 0 0\n/dev/nflasha2 /setting vfat rw,sync,dirsync,noatime,fmask=0022,dmask=0022,codepage=cp437,iocharset=ascii,shortname=mixed,posix_attr,avoid_dlink,errors=remount-ro 0 0\n/dev/nflasha18 /lens vfat rw,sync,dirsync,noatime,fmask=0022,dmask=0022,codepage=cp437,iocharset=ascii,shortname=mixed,posix_attr,avoid_dlink,errors=remount-ro 0 0\n/dev/nflasha12 /cert vfat rw,dirsync,noatime,fmask=0022,dmask=0022,codepage=cp437,iocharset=ascii,shortname=mixed,batch_sync,posix_attr,avoid_dlink,errors=remount-ro 0 0\n/dev/nflasha11 /log vfat rw,dirsync,noatime,fmask=0022,dmask=0022,codepage=cp437,iocharset=ascii,shortname=mixed,batch_sync,posix_attr,avoid_dlink,errors=remount-ro 0 0\nnone /sys sysfs rw,relatime 0 0\nnone /dev/pts devpts rw,relatime,mode=600 0 0\n"
+    },
+    "dev_mmc": {
+      "command": "ls -la /dev/mmc* 2>&1",
+      "status": 0,
+      "truncated": true,
+      "seconds": 0.073,
+      "output": "brwxrwxrwx    1 0        0         250,  10 Feb 23  2018 /dev/mmca\ncrwxrwxrwx    1 0        0         250,   0 Feb 23  2018 /dev/mmca-char\nbrwxrwxrwx    1 0        0         250,  11 Feb 23  2018 /dev/mmca1\nbrwxrwxrwx    1 0        0         250,  12 Feb 23  2018 /dev/mmca2\nbrwxrwxrwx    1 0        0         250,  13 Feb 23  2018 /dev/mmca3\nbrwxrwxrwx    1 0        0         250,  14 Feb 23  2018 /dev/mmca4\nbrwxrwxrwx    1 0        0         250,  15 Feb 23  2018 /dev/mmcaa\nbrwxrwxrwx    1 0        0         250,  16 Feb 23  2018 /dev/mmcaa1\nbrwxrwxrwx    1 0        0         250,  17 Feb 23  2018 /dev/mmcab\nbrwxrwxrwx    1 0        0         250,  18 Feb 23  2018 /dev/mmcab1\nbrwxrwxrwx    1 0        0         250,  19 Feb 23  2018 /dev/mmcac\nbrwxrwxrwx    1 0        0         250,  20 Feb 23  2018 /dev/mmcac1\nbrwxrwxrwx    1 0        0         250,  21 Feb 23  2018 /dev/mmcad\nbrwxrwxrwx    1 0        0         250,  22 Feb 23  2018 /dev/mmcad1\nbrwxrwxrwx    1 0        0         250,  30 Feb 23  2018 /dev/mmcb\ncrwxrwxrwx    1 0        0         250,   1 Feb 23  2018 /dev/mmcb-char\nbrwxrwxrwx    1 0        0         250,  31 Feb 23  2018 /dev/mmcb1\nbrwxrwxrwx    1 0        0         250,  32 Feb 23  2018 /dev/mmcb2\nbrwxrwxrwx    1 0        0         250,  33 Feb 23  2018 /dev/mmcb3\nbrwxrwxrwx    1 0        0         250,  34 Feb 23  2018 /dev/mmcb4\nbrwxrwxrwx    1 0        0         250,  35 Feb 23  2018 /dev/mmcba\nbrwxrwxrwx    1 0        0         250,  36 Feb 23  2018 /dev/mmcba1\nbrwxrwxrwx    1 0        0         250,  37 Feb 23  2018 /dev/mmcbb\nbrwxrwxrwx    1 0        0         250,  38 Feb 23  2018 /dev/mmcbb1\nbrwxrwxrwx    1 0        0         250,  39 Feb 23  2018 /dev/mmcbc\nbrwxrwxrwx    1 0        0         250,  40 Feb 23  2018 /dev/mmcbc1\nbrwxrwxrwx    1 0        0         250,  41 Feb 23  2018 /dev/mmcbd\nbrwxrwxrwx    1 0        0         250,  42 Feb 23  2018 /dev/mmcbd1\nbrwxrwxrwx    1 0        0         250,  50 Feb 23  2018 /dev/mmcc\ncrwxrwxrwx    1 0        0         250,   2 Feb 23  2018 /dev/mmcc-char\nbrwxrwxrwx    1 0        0         250,  51 Feb 23  2018 /dev/mmcc1\nbrwxrwxrwx    1 0        0         250,  52 Feb 23  2018 /dev/mmcc2\nbrwxrwxrwx    1 0        0         250,  53 Feb 23  2018 /dev/mmcc3\nbrwxrwxrwx    1 0        0         250,  54 Feb 23  2018 /dev/mmcc4\nbrwxrwxrwx    1 0        0         250,  55 Feb 23  2018 /dev/mmcca\nbrwxrwxrwx    1 0        0         250,  56 Feb 23  2018 /dev/mmcca1\nbrwxrwxrwx    1 0        0         250,  57 Feb 23  2018 /dev/mmccb\nbrwxrwxrwx    1 0        0         250,  58 Feb 23  2018 /dev/mmccb1\nbrwxrwxrwx    1 0        0         250,  59 Feb 23  2018 /dev/mmccc\nbrwxrwxrwx    1 0        0         250,  60 Feb 23  2018 /dev/mmccc1\nbrwxrwxrwx    1 0        0         250,  61 Feb 23  2018 /dev/mmccd\nbrwxrwxrwx    1 0        0         250,  62 Feb 23  2018 /dev/mmccd1\nbrwxrwxrwx    1 0        0         250,  70 Feb 23  2018 /dev/mmcd\ncrwxrwxrwx    1 0        0         250,   3 Feb 23  2018 /dev/mmcd-char\nbrwxrwxrwx    1 0        0         250,  71 Feb 23  2018 /dev/mmcd1\nbrwxrwxrwx    1 0        0         250,  72 Feb 23  2018 /dev/mmcd2\nbrwxrwxrwx    1 0        0         250,  73 Feb 23  2018 /dev/mmcd3\nbrwxrwxrwx    1 0        0         250,  74 Feb 23  2018 /dev/mmcd4\nbrwxrwxrwx    1 0        0         250,  75 Feb 23  2018 /dev/mmcda\nbrwxrwxrwx    1 0        0         250,  76 Feb 23  2018 /dev/mmcda1\nbrwxrwxrwx    1 0        0         250,  77 Feb 23  2018 /dev/mmcdb\nbrwxrwxrwx    1 0        0         250,  78 Feb 23  2018 /dev/mmcdb1\nbrwxrwxrwx    1 0        0         250,  79 Feb 23  2018 /dev/mmcdc\nbrwxrwxrwx    1 0        0         250,  80 Feb 23  2018 /dev/mmcdc1\nbrwxrwxrwx    1 0        0         250,  81 Feb 23  2018 /dev/mmcdd\nbrwxrwxrwx    1 0        0         250,  82 Feb 23  2018 /dev/mmcdd1\nbrwxrwxrwx    1 0        0         250,  90 Feb 23  2018 /dev/mmce\ncrwxrwxrwx    1 0        0         250,   4 Feb 23  2018 /dev/mmce-char\nbrwxrwxrwx    1 0        0         250,  91 Feb 23  2018 /dev/mmce1\nbrwxrwxrwx    1 0    "
+    },
+    "which_tools": {
+      "command": "which df dd stat cat ls 2>&1; echo rc=$?",
+      "status": 0,
+      "truncated": false,
+      "seconds": 0.025,
+      "output": "sh: which: not found\nrc=127\n"
+    },
+    "stat_f": {
+      "command": "stat -f /tmp_bt /tmp /system /setting / 2>&1; echo rc=$?",
+      "status": 0,
+      "truncated": false,
+      "seconds": 0.027,
+      "output": "sh: stat: not found\nrc=127\n"
+    },
+    "block_sizes": {
+      "command": "for d in nflasha1 nflasha3 nflasha4 nflashaB0 nflashaB1; do printf \"%s sectors=\" $d; cat /sys/block/$d/size 2>/dev/null || printf NA; echo; done 2>&1",
+      "status": 0,
+      "truncated": false,
+      "seconds": 0.098,
+      "output": "nflasha1 sectors=NA\nnflasha3 sectors=NA\nnflasha4 sectors=NA\nnflashaB0 sectors=8192\n\nnflashaB1 sectors=8192\n\n"
+    },
+    "ls_sys_block": {
+      "command": "ls -l /sys/block/ 2>&1",
+      "status": 0,
+      "truncated": false,
+      "seconds": 0.05,
+      "output": "lrwxrwxrwx    1 0        0                0 Jan  1 00:25 compswap0 -> ../devices/virtual/block/compswap0\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 loop0 -> ../devices/virtual/block/loop0\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 loop1 -> ../devices/virtual/block/loop1\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 loop2 -> ../devices/virtual/block/loop2\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 loop3 -> ../devices/virtual/block/loop3\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 loop4 -> ../devices/virtual/block/loop4\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 loop5 -> ../devices/virtual/block/loop5\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 loop6 -> ../devices/virtual/block/loop6\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 loop7 -> ../devices/virtual/block/loop7\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 mmca10 -> ../devices/virtual/block/mmca10\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 nflasha -> ../devices/virtual/block/nflasha\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 nflashaB0 -> ../devices/virtual/block/nflashaB0\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 nflashaB1 -> ../devices/virtual/block/nflashaB1\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 ram0 -> ../devices/virtual/block/ram0\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 ram1 -> ../devices/virtual/block/ram1\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 ram10 -> ../devices/virtual/block/ram10\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 ram11 -> ../devices/virtual/block/ram11\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 ram12 -> ../devices/virtual/block/ram12\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 ram13 -> ../devices/virtual/block/ram13\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 ram14 -> ../devices/virtual/block/ram14\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 ram15 -> ../devices/virtual/block/ram15\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 ram2 -> ../devices/virtual/block/ram2\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 ram3 -> ../devices/virtual/block/ram3\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 ram4 -> ../devices/virtual/block/ram4\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 ram5 -> ../devices/virtual/block/ram5\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 ram6 -> ../devices/virtual/block/ram6\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 ram7 -> ../devices/virtual/block/ram7\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 ram8 -> ../devices/virtual/block/ram8\nlrwxrwxrwx    1 0        0                0 Jan  1 00:25 ram9 -> ../devices/virtual/block/ram9\n"
+    },
+    "uptime": {
+      "command": "cat /proc/uptime 2>&1",
+      "status": 0,
+      "truncated": false,
+      "seconds": 0.05,
+      "output": "1557.57 5615.15\n"
+    }
+  },
+  "info": "A6400_USB_DEBUG_V1\nprotocol=2\npid=749\nuid=0\neuid=0\ngid=0\ntransport=usb_extcmd\ntransports=usb_extcmd,a6400_dbg\nfeature=0x23\nops=info,read,exec,vmem,processes,threads,usb_state,recover,dmesg,ring_dump,ring_info,ping,exit\nexec_timeout_ms=5000\nmax_data=4064\n",
+  "uptime_after": "1557.57 5615.15"
+}

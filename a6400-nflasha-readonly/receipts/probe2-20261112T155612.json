@@ -1,0 +1,78 @@
+{
+  "date": "20261112T155612",
+  "operation": "read-only probe 2",
+  "commands": {
+    "partition_node_sizes": {
+      "command": "for p in 1 2 3 4 5 7 10; do printf \"nflasha%s sectors=\" $p; cat /sys/block/nflasha/nflasha$p/size 2>/dev/null || printf NA; echo; done 2>&1",
+      "status": 0,
+      "truncated": false,
+      "output": "nflasha1 sectors=16256\n\nnflasha2 sectors=40960\n\nnflasha3 sectors=98304\n\nnflasha4 sectors=24576\n\nnflasha5 sectors=122880\n\nnflasha7 sectors=16384\n\nnflasha10 sectors=24576\n\n"
+    },
+    "b0_attrs": {
+      "command": "echo \"== nflashaB0\"; cat /sys/block/nflashaB0/size; cat /sys/block/nflashaB0/ro; cat /sys/block/nflashaB0/dev; echo",
+      "status": 0,
+      "truncated": false,
+      "output": "== nflashaB0\n8192\n0\n252:126\n\n"
+    },
+    "b1_attrs": {
+      "command": "echo \"== nflashaB1\"; cat /sys/block/nflashaB1/size; cat /sys/block/nflashaB1/ro; cat /sys/block/nflashaB1/dev; echo",
+      "status": 0,
+      "truncated": false,
+      "output": "== nflashaB1\n8192\n0\n252:127\n\n"
+    },
+    "disk_attrs": {
+      "command": "echo \"== nflasha\"; cat /sys/block/nflasha/size; cat /sys/block/nflasha/ro; cat /sys/block/nflasha/dev; echo",
+      "status": 0,
+      "truncated": false,
+      "output": "== nflasha\n3817472\n0\n252:0\n\n"
+    }
+  },
+  "reads": {
+    "nflasha1": {
+      "path": "/dev/nflasha1",
+      "offset": 0,
+      "size": 512,
+      "returned_bytes": 512,
+      "sha256": "de3ceeff6b68f7ec7b31b01031e00f03bdea8cfaadf1c0d75a16f162874f39fb",
+      "nonzero": true,
+      "head_hex": "eb3c906d6b66732e6661740002200100020002803ff820002000400000000000000000008000297595bcd54e4f204e414d452020202046415431322020200e1f",
+      "ok": true,
+      "seconds": 0.026
+    },
+    "nflashaB0": {
+      "path": "/dev/nflashaB0",
+      "offset": 0,
+      "size": 512,
+      "returned_bytes": 512,
+      "sha256": "c331b8ce6fd7f00165768ea5a4476820b47fe2b42718499c33da5adc186d5b3a",
+      "nonzero": true,
+      "head_hex": "4558424c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "ok": true,
+      "seconds": 0.026
+    },
+    "nflashaB1": {
+      "path": "/dev/nflashaB1",
+      "offset": 0,
+      "size": 512,
+      "returned_bytes": 512,
+      "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+      "nonzero": false,
+      "head_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "ok": true,
+      "seconds": 0.026
+    },
+    "nflasha3": {
+      "path": "/dev/nflasha3",
+      "offset": 0,
+      "size": 512,
+      "returned_bytes": 512,
+      "sha256": "0f818c355f69e57f34183968efec5720a448da301fb6f5513c36267a1b5a76d0",
+      "nonzero": true,
+      "head_hex": "eb3c906d6b66732e666174000220010002000288e0f8200020004000000000000000000080002918e118474e4f204e414d452020202046415431322020200e1f",
+      "ok": true,
+      "seconds": 0.026
+    }
+  },
+  "info": "A6400_USB_DEBUG_V1\nprotocol=2\npid=749\nuid=0\neuid=0\ngid=0\ntransport=usb_extcmd\ntransports=usb_extcmd,a6400_dbg\nfeature=0x23\nops=info,read,exec,vmem,processes,threads,usb_state,recover,dmesg,ring_dump,ring_info,ping,exit\nexec_timeout_ms=5000\nmax_data=4064\n",
+  "uptime_after": "1577.52 5688.01"
+}
