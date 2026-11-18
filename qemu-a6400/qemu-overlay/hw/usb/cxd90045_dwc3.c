@@ -8,7 +8,7 @@
  *
  * Implements the register, GEVNT DMA ring, DEPCMD, and TRB transfer
  * contracts observed in ILCE-6400 nflasha3-Image (E0579, E0590) with an
- * optional CharFrontend virtual USB host socket for EP0/Bulk testing.
+ * optional CharBackend virtual USB host socket for EP0/Bulk testing.
  */
 
 #include "qemu/osdep.h"
