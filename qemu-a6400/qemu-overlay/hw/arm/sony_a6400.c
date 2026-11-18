@@ -20,26 +20,28 @@
 #include "qemu/osdep.h"
 #include "qapi/error.h"
 #include "hw/arm/boot.h"
-#include "hw/loader.h"
+#include "hw/arm/machines-qom.h"
+#include "hw/core/loader.h"
 #include "qemu/error-report.h"
 #include "system/reset.h"
-#include "hw/boards.h"
-#include "hw/irq.h"
+#include "hw/core/boards.h"
+#include "hw/core/irq.h"
 #include "hw/char/pl011.h"
 #include "hw/cpu/a9mpcore.h"
 #include "hw/misc/unimp.h"
-#include "hw/qdev-properties.h"
+#include "hw/core/qdev-properties.h"
 #include "monitor/qdev.h"
 #include "hw/sd/sd.h"
 #include "hw/sd/sdhci.h"
 #include "hw/misc/cxd90014_sio.h"
 #include "hw/misc/cxd90014_adc.h"
-#include "hw/sysbus.h"
+#include "hw/core/sysbus.h"
 #include "system/blockdev.h"
 #include "qemu/log.h"
 #include "qemu/timer.h"
 #include "qemu/units.h"
 #include "system/address-spaces.h"
+#include "system/memory.h"
 #include "system/system.h"
 #include "target/arm/cpu.h"
 #include "ui/input.h"
@@ -298,7 +300,8 @@ static void cxd90045_ldec_feed(uint32_t dsa_off, uint32_t ssa, uint32_t len)
         s->in_cap = need < 65536 ? 65536 : need * 2;
         s->in_buf = g_realloc(s->in_buf, s->in_cap);
     }
-    cpu_physical_memory_read(ssa, s->in_buf + dsa_off, len);
+    address_space_read(&address_space_memory, ssa, MEMTXATTRS_UNSPECIFIED,
+                       s->in_buf + dsa_off, len);
     if (need > s->in_len) {
         s->in_len = need;
     }
@@ -317,7 +320,8 @@ static void cxd90045_ldec_feed(uint32_t dsa_off, uint32_t ssa, uint32_t len)
                         ldec_ok, s->in_len, dst_phys, decoded, records);
                 ldec_ok++;
             }
-            cpu_physical_memory_write(dst_phys, out_buf, decoded);
+            address_space_write(&address_space_memory, dst_phys,
+                                MEMTXATTRS_UNSPECIFIED, out_buf, decoded);
             s->in_len = 0;
             s->regs[0x34 >> 2] = 0x1;
             qemu_irq_raise(s->irq);
@@ -484,8 +488,10 @@ static void cxd90045_xdmac_write(void *opaque, hwaddr offset, uint64_t value,
                 uint32_t off = 0;
                 while (rem > 0) {
                     uint32_t chunk = rem > sizeof(buf) ? sizeof(buf) : rem;
-                    cpu_physical_memory_read(ssa + off, buf, chunk);
-                    cpu_physical_memory_write(dsa + off, buf, chunk);
+                    address_space_read(&address_space_memory, ssa + off,
+                                       MEMTXATTRS_UNSPECIFIED, buf, chunk);
+                    address_space_write(&address_space_memory, dsa + off,
+                                        MEMTXATTRS_UNSPECIFIED, buf, chunk);
                     off += chunk;
                     rem -= chunk;
                 }
@@ -675,7 +681,8 @@ static void sony_a6400_load_boot_contract(MachineState *machine,
     }
 
     size = load_image_targphys(machine->kernel_filename, CXD90045_KERNEL_LOAD,
-                               CXD90045_INITRD_LOAD - CXD90045_KERNEL_LOAD);
+                               CXD90045_INITRD_LOAD - CXD90045_KERNEL_LOAD,
+                               &error_fatal);
     if (size <= 0) {
         error_report("sony-a6400: could not load kernel '%s'",
                      machine->kernel_filename);
@@ -684,7 +691,8 @@ static void sony_a6400_load_boot_contract(MachineState *machine,
 
     if (machine->initrd_filename) {
         size = load_image_targphys(machine->initrd_filename,
-                                   CXD90045_INITRD_LOAD, CXD90045_INITRD_MAX);
+                                   CXD90045_INITRD_LOAD, CXD90045_INITRD_MAX,
+                                   &error_fatal);
         if (size <= 0) {
             error_report("sony-a6400: could not load initrd '%s'",
                          machine->initrd_filename);
@@ -817,7 +825,7 @@ static void sony_a6400_rear_reset(void *opaque)
 }
 
 static void sony_a6400_rear_key(DeviceState *dev, QemuConsole *src,
-                               InputEvent *event)
+                               QemuInputEvent *event)
 {
     static const struct {
         QKeyCode key;
@@ -832,8 +840,8 @@ static void sony_a6400_rear_key(DeviceState *dev, QemuConsole *src,
         { Q_KEY_CODE_DELETE, 0, 45 },
         { Q_KEY_CODE_F,     0, 520 },
     };
-    InputKeyEvent *key = event->u.key.data;
-    QKeyCode code = qemu_input_key_value_to_qcode(key->key);
+    QemuInputKeyEvent *key = &event->key;
+    QKeyCode code = qemu_input_linux_to_qcode(key->key);
     uint16_t front = 0;
 
     switch (code) {
@@ -1096,6 +1104,127 @@ static void sony_a6400_set_campig_enable_readback(Object *obj, bool value,
     sony_a6400_campig_enable_readback = value;
 }
 
+/*
+ * E0580: the original FUSB handler samples bit 0 at 0xF2920010.
+ * Its UDIF descriptor requests rising-edge IRQ 230. A virtual cable
+ * transition updates the input before pulsing that interrupt.
+ */
+typedef struct SonyUsbVbus {
+    MemoryRegion status;
+    qemu_irq irq;
+    bool present;
+} SonyUsbVbus;
+
+static bool sony_a6400_usb_vbus_test;
+static bool sony_a6400_usb_cid_high;
+static bool sony_a6400_dwc3_gadget;
+static SonyUsbVbus *sony_a6400_usb_vbus;
+
+static uint64_t sony_usb_vbus_read(void *opaque, hwaddr addr, unsigned size)
+{
+    SonyUsbVbus *vbus = opaque;
+
+    return (vbus->present ? 1U : 0U) | (sony_a6400_usb_cid_high ? 2U : 0U);
+}
+
+static bool sony_usb_vbus_accepts(void *opaque, hwaddr addr, unsigned size,
+                                  bool is_write, MemTxAttrs attrs)
+{
+    return !is_write;
+}
+
+static const MemoryRegionOps sony_usb_vbus_ops = {
+    .read = sony_usb_vbus_read,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = {
+        .min_access_size = 4,
+        .max_access_size = 4,
+        .accepts = sony_usb_vbus_accepts,
+    },
+};
+
+static void sony_usb_vbus_reset(void *opaque)
+{
+    SonyUsbVbus *vbus = opaque;
+
+    vbus->present = false;
+    qemu_irq_lower(vbus->irq);
+}
+
+static void sony_usb_vbus_create(MachineState *machine, qemu_irq irq)
+{
+    SonyUsbVbus *vbus = g_new0(SonyUsbVbus, 1);
+
+    vbus->irq = irq;
+    memory_region_init_io(&vbus->status, OBJECT(machine), &sony_usb_vbus_ops,
+                          vbus, "cxd90045.usb-vbus-status", 4);
+    memory_region_add_subregion_overlap(get_system_memory(), 0xF2920010ULL,
+                                        &vbus->status, 0);
+    qemu_register_reset(sony_usb_vbus_reset, vbus);
+    sony_a6400_usb_vbus = vbus;
+}
+
+static bool sony_get_usb_vbus_test(Object *obj, Error **errp)
+{
+    return sony_a6400_usb_vbus_test;
+}
+
+static void sony_set_usb_vbus_test(Object *obj, bool enabled, Error **errp)
+{
+    if (phase_check(PHASE_MACHINE_INITIALIZED)) {
+        error_setg(errp, "usb-vbus-test is a startup option");
+        return;
+    }
+    sony_a6400_usb_vbus_test = enabled;
+}
+
+static bool sony_get_usb_cid_high(Object *obj, Error **errp)
+{
+    return sony_a6400_usb_cid_high;
+}
+
+static void sony_set_usb_cid_high(Object *obj, bool enabled, Error **errp)
+{
+    if (phase_check(PHASE_MACHINE_INITIALIZED)) {
+        error_setg(errp, "usb-cid-high is a startup option");
+        return;
+    }
+    sony_a6400_usb_cid_high = enabled;
+}
+
+static bool sony_get_dwc3_gadget(Object *obj, Error **errp)
+{
+    return sony_a6400_dwc3_gadget;
+}
+
+static void sony_set_dwc3_gadget(Object *obj, bool enabled, Error **errp)
+{
+    if (phase_check(PHASE_MACHINE_INITIALIZED)) {
+        error_setg(errp, "dwc3-gadget is a startup option");
+        return;
+    }
+    sony_a6400_dwc3_gadget = enabled;
+}
+
+static bool sony_get_usb_vbus(Object *obj, Error **errp)
+{
+    return sony_a6400_usb_vbus && sony_a6400_usb_vbus->present;
+}
+
+static void sony_set_usb_vbus(Object *obj, bool present, Error **errp)
+{
+    SonyUsbVbus *vbus = sony_a6400_usb_vbus;
+
+    if (!vbus) {
+        error_setg(errp, "usb-vbus requires a running machine with usb-vbus-test enabled");
+        return;
+    }
+    if (vbus->present != present) {
+        vbus->present = present;
+        qemu_irq_pulse(vbus->irq);
+    }
+}
+
 static void sony_a6400_submicro_xfer(void *opaque, int ch, uint32_t mode,
                                      uint8_t *buf, int len)
 {
@@ -1219,6 +1348,15 @@ static void sony_a6400_init(MachineState *machine)
                                 0x08000000ULL);
     if (sony_a6400_sgc1_event_a) {
         sony_sgc1_create(machine, pic[35 - 32]);
+    }
+    if (sony_a6400_usb_vbus_test) {
+        sony_usb_vbus_create(machine, pic[230 - 32]);
+    }
+    if (sony_a6400_dwc3_gadget) {
+        DeviceState *dwc3 = qdev_new("cxd90045-dwc3");
+        sysbus_realize_and_unref(SYS_BUS_DEVICE(dwc3), &error_fatal);
+        sysbus_mmio_map_overlap(SYS_BUS_DEVICE(dwc3), 0, 0xF020C000ULL, -500);
+        sysbus_connect_irq(SYS_BUS_DEVICE(dwc3), 0, pic[229 - 32]);
     }
 
     /*
@@ -1371,7 +1509,8 @@ static void sony_a6400_init(MachineState *machine)
         memory_region_init_io(counter, OBJECT(machine), &sony_a6400_wheel_ops,
                               NULL, "a6400.rear-wheel-counter", 2);
         memory_region_add_subregion_overlap(sysmem, 0xF2404014, counter, -500);
-        qemu_input_handler_register(NULL, &sony_a6400_rear_handler);
+        qemu_input_handler_activate(
+            qemu_input_handler_register(NULL, &sony_a6400_rear_handler));
         qemu_register_reset(sony_a6400_rear_reset, NULL);
     }
 
@@ -1540,6 +1679,7 @@ static void sony_a6400_init(MachineState *machine)
         sysbus_connect_irq(sbd, 0, pic[CXD90045_EMMC0_SPI]);
         if (blk) {
             DeviceState *card = qdev_new(TYPE_EMMC);
+            qdev_prop_set_bit(card, "x-sony-legacy-backend", true);
             qdev_prop_set_uint64(card, "boot-partition-size", 4 * MiB);
             qdev_prop_set_uint8(card, "boot-config", 0x08);
             qdev_prop_set_drive_err(card, "drive", blk, &error_fatal);
@@ -1580,6 +1720,25 @@ static void sony_a6400_machine_init(MachineClass *mc)
                                    sony_a6400_set_rear_controls);
     object_class_property_set_description(OBJECT_CLASS(mc), "rear-controls",
         "Connect host keys to a6400 ADC, GPIO and sub-micro inputs");
+    object_class_property_add_bool(OBJECT_CLASS(mc), "usb-vbus-test",
+                                   sony_get_usb_vbus_test,
+                                   sony_set_usb_vbus_test);
+    object_class_property_set_description(OBJECT_CLASS(mc), "usb-vbus-test",
+        "Enable the experimental FUSB cable status and IRQ 230 (E0580)");
+    object_class_property_add_bool(OBJECT_CLASS(mc), "usb-cid-high",
+                                   sony_get_usb_cid_high,
+                                   sony_set_usb_cid_high);
+    object_class_property_set_description(OBJECT_CLASS(mc), "usb-cid-high",
+        "Keep FUSB CID bit 1 high (floating / peripheral idle) at 0xF2920010 (E0587)");
+    object_class_property_add_bool(OBJECT_CLASS(mc), "dwc3-gadget",
+                                   sony_get_dwc3_gadget,
+                                   sony_set_dwc3_gadget);
+    object_class_property_set_description(OBJECT_CLASS(mc), "dwc3-gadget",
+        "Enable the experimental CXD90045 DWC3 gadget controller at 0xF020C000 and IRQ 229 (E0590)");
+    object_class_property_add_bool(OBJECT_CLASS(mc), "usb-vbus",
+                                   sony_get_usb_vbus, sony_set_usb_vbus);
+    object_class_property_set_description(OBJECT_CLASS(mc), "usb-vbus",
+        "Set virtual cable presence at runtime");
 }
 
-DEFINE_MACHINE("sony-a6400", sony_a6400_machine_init)
+DEFINE_MACHINE_ARM("sony-a6400", sony_a6400_machine_init)

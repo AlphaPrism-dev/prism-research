@@ -1,6 +1,6 @@
 # Sony a6400 QEMU Machine (`sony-a6400`)
 
-Out-of-tree QEMU v10.1.0 overlay and patch for the Sony ILCE-6400 (`CXD90045` / `ARM-CXD900X0`), modeled after the clean `qemu-overlay/` + `patches/` pattern used by `Oein/a5000-emulator`.
+Out-of-tree QEMU v11.1.3 overlay and patch for the Sony ILCE-6400 (`CXD90045` / `ARM-CXD900X0`), modeled after the clean `qemu-overlay/` + `patches/` pattern used by `Oein/a5000-emulator`. The previous 10.1.0 build and evidence remain preserved. See [verified tool versions, regression results and rollback](../docs/TOOLCHAIN.md).
 
 ## Prerequisites (WSL2 Ubuntu)
 
@@ -15,13 +15,14 @@ sudo apt install -y build-essential git meson ninja-build pkg-config \
 
 ## Setup & Build
 
-From the `qemu-a6400/` directory inside WSL2:
+From the repository root inside WSL2, using the installed research environment:
 
 ```bash
-./setup-qemu.sh
-cd qemu/build
-../configure --target-list=arm-softmmu --enable-sdl --disable-werror
-ninja qemu-system-arm qemu-img
+bash qemu-a6400/setup-qemu.sh
+export PATH="$HOME/a6400-rea-tools/build-tools-3.15.2/bin:$PATH"
+cd "$HOME/sony-a6400-qemu-11.1.3/build"
+../configure --python="$HOME/a6400-rea-tools/build-tools-3.15.2/bin/python" --target-list=arm-softmmu --enable-sdl --disable-werror --disable-docs
+ninja -j2 qemu-system-arm qemu-img qemu-io
 ```
 
 The patch also honors eMMC CMD1 sector-addressing requests below 2 GiB. Without
@@ -36,14 +37,16 @@ wsl.exe --exec python3 -m unittest tests.test_qemu_emmc -v
 ```
 
 Run this command from the repository root. The ordinary Windows suite skips
-these two native tests when the Linux QEMU build is unavailable.
+these eight native tests when the Linux QEMU build is unavailable. The additional
+constructed-board check exercises rear-key ADC/wheel state and both synchronous
+display callbacks; its PPM files are not original-firmware frame evidence.
 
 ## Milestone 1: Initial Bring-Up
 
 Verify the machine registers cleanly:
 
 ```bash
-./qemu/build/qemu-system-arm -M help | grep sony-a6400
+"$HOME/sony-a6400-qemu-11.1.3/build/qemu-system-arm" -M help | grep sony-a6400
 ```
 
 ## Interactive rear panel
@@ -165,13 +168,21 @@ Without `A6400_QEMU_DATA_DIR`, the legacy launcher expects the locally prepared
 `qemu-a6400/data/` layout and its original `AVCAM` override behavior:
 
 ```bash
-./run.sh            # TIMEOUT=80 ./run.sh for a bounded run
+bash qemu-a6400/run.sh  # TIMEOUT=80 bash qemu-a6400/run.sh for a bounded run
 ```
 
 `run.sh` reproduces the Sony bootloader's hand-off: kernel at `0x00108000`, initrd at `0x00700000`,
 `"kemco"+cmdline` at `0x00103000` (machine code), the main-boot `/setting/kemco.txt` cmdline (console
 swapped to `ttyAM0`), `Backup.bin` preloaded at its header word-0 address (`0x02E80000`) and
 `av-cam.bin` at `0x035C6000`. The eMMC image is attached through a fresh qcow2 overlay.
+
+The default build path is versioned and selected from
+[`tools/toolchain.json`](../tools/toolchain.json); `A6400_QEMU_DIR` remains an
+explicit override. Setup refuses a different source commit or a conflicting patch.
+The 11.1.3 port preserves the old eMMC backend geometry through an explicit
+Sony-only compatibility property; it does not resize the preserved disk image.
+Prepared captured inputs or the legacy `data/` layout are still required;
+neither is supplied by the toolchain upgrade.
 
 State at E0521: kernel → init → all eMMC partitions mounted → 40 kernel modules → av-cam
 `entry_main` → `stella`/`DMP_2D` → BusyBox shell on `ttyAM0`. See
@@ -189,6 +200,15 @@ Findings, known gaps and the ordered next steps: [STATUS.md](STATUS.md).
 
 Next, at the time of E0522: av-cam's hardware dependencies (no `liro-*` IRQ fires yet): sub-micro link, ADC, front end;
 then the Sugilite display pipeline.
+
+Earlier no-peripheral captured-profile startup investigation:
+[E0527](../docs/evidence/0527-qemu-task43-initialization-flag-wait.md) finds
+Task 43 in the first display-initialization wait on flag 10, mask 3, with
+pattern zero. Enabled IRQs 101/102 never assert; Task 65 is dormant.
+Those runs stop at the display/VPH producer boundary, without an injected flag
+or assumed sub-micro completion. These addresses do not apply to the historical
+packaged input set above. Later device-model and rear-panel progress below is
+not negated by that earlier bounded observation.
 Before each new blocker, check whether `Oein/a5000-emulator` already solved the CXD90014 equivalent.
 
 ## Milestone 4: Captured inputs and qualified waits (E0524)
@@ -228,3 +248,46 @@ GPU, SA DSP ID responses, and a P2S writer. Five guest seconds after
 `SetContentTarget`, graphic console 0 shows the viewfinder readout (E0536).
 The YUV layer is still off, and forcing `isOutputEvf` to return 0 does not
 select the rear-LCD skin (E0541). See [STATUS.md](STATUS.md).
+
+## USB and sensor diagnostics
+
+These diagnostics run offline against the ILCE-6400 main firmware. Prepare
+captured inputs using the workflow above. The E0579 boot set already contains
+`ulogio.bin`, so its runs use `ULOGIO=` to skip the launcher's optional copy.
+
+- Rebuild the board overlay and set `P2S_TRACE=1` before running `run.sh`.
+  The console records up to 64 accepted starts and their modeled completion
+  or reset. Each start includes the raw transfer config, mode, and low bytes
+  of the 112 staging words at `0xF3C00340–0xF3C004FC`. The staging words can
+  retain bytes from previous transfers. Use the trace to compare guest
+  programming with the IMX284 tables in [E0578](../docs/evidence/0578-a6400-open-gate-3-2-recording-feasibility.md).
+- Build the DWC3 observer against the QEMU 10.1 plugin API and append
+  `-plugin /absolute/path/dwc3_trace.so` to your `QEMU_EXTRA` options.
+  It records guest PC, physical register, access direction, width and
+  value for matched accesses from the ILCE-6400 kernel. The footer reports
+  counts and truncation per core. Preserve the default `-icount` option
+  when comparing to the E0579 replay.
+
+```bash
+# Run from the project root with A6400_QEMU_DIR set to the QEMU checkout.
+gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-parameter -fPIC -shared \
+    $(pkg-config --cflags glib-2.0) -I "$A6400_QEMU_DIR/include/qemu" \
+    qemu-a6400/tools/dwc3_trace.c -o /tmp/dwc3_trace.so
+```
+
+Current boot observations and the next USB and sensor boundaries are recorded
+in [E0579](../docs/evidence/0579-qemu-usb-and-sensor-observation.md).
+
+### Virtual USB cable
+
+Launch with `USB_VBUS_TEST=1` and a local `-qmp` socket in `QEMU_EXTRA`.
+After the guest has started, send `qmp_capabilities` and set the cable
+state. Use `false` to disconnect.
+
+```json
+{"execute":"qom-set","arguments":{"path":"/machine","property":"usb-vbus","value":true}}
+```
+
+The guest's FUSB handler reads the new status on IRQ 230. The experiment
+starts disconnected and resets to disconnected. DWC3 gadget transactions
+remain the next boundary. See [E0580](../docs/evidence/0580-qemu-usb-vbus-interrupt.md).
