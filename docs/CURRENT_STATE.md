@@ -2,14 +2,14 @@
 
 For the full documentation index see [docs/INDEX.md](INDEX.md). For the verified test count and latest evidence snapshot, see [README.md](../README.md) and [UVC/PTP Status](UVC_PTP_STATUS.md).
 
-## Active Track Summary (as of 2026-11-18 / E0591)
+## Active Track Summary (as of 2026-11-18 / E0598)
 
 | Track | Current Frontier | Latest Evidence | Next Step |
 | --- | --- | --- | --- |
 | **L2 Full-System Kernel Boot** (`UnicornMachine`) | Native CP15/TLB maintenance preserves banked ARM/Thumb state. Two original updater replays reach BusyBox and ash echo/pwd roundtrips without manual Thumb execution. Separate opt-in CPSR.A and SCR.AW/FW controls match QEMU's entry and 16 comparable return rows; the initial stack still advertises VFPD32 versus QEMU VFPv3D16 | [E0533](evidence/0533-unicorn-native-thumb-userspace-continuation.md), [E0558](evidence/0558-unicorn-qemu-kernel-entry-async-abort-mask.md), [E0559](evidence/0559-unicorn-qemu-irq-async-abort-mask.md), [E0560](evidence/0560-unicorn-nonsecure-af-exception-return.md), [E0562](evidence/0562-thumb-loader-stack-vfp-capability.md) | Qualify the separate post-`uname` child/COW exception at `0x60116E9C` and continue the independent AT_HWCAP comparison. Main-firmware application/GUI boot is not established by Unicorn |
 | **L3 User-Space (`im.elf`)** (`InterpreterProbe`) | `--thread-timeslice` reaches 88+ threads and a historical allocator abort; isolated original code shows request/chunk/usable `0x4C/0x50/0x4C` and constructor writes only through `+0x48`, qualifying the earlier confirmed-overrun interpretation | [E0526](evidence/0526-stella-allocator-size-isolation-and-padding-trial.md), [l3-userspace-and-ipc.md](architecture/l3-userspace-and-ipc.md) | Recover identity-matched allocation/free ownership traces; keep padding opt-in and do not subtract four from returned pointers. No full Appframework replay or GUI correction verified |
 | **Track B Physical UVC/PTP** (`054C:0322`) | Run B25 (`E0468`) proved `S1` (camera arms EP0 OUT status in ≤16.4 ms; host's single Status OUT was NAK'd in `NRDY→arm` window). `E0476` status pre-arm fix built (`dcc2f64f…`), audited (`117/8/0`), Unicorn-verified (`8/8 PASS`) | [E0476](evidence/0476-status-prearm-fix-build-audit-unicorn.md), [UVC_PTP_STATUS.md](UVC_PTP_STATUS.md) | Awaiting explicit user GO for single supervised Run B26 |
-| **QEMU `sony-a6400` machine** (`qemu-a6400/`) | Captured four-core boot. Opt-in raster/CamPig/RC0 models produce exact deterministic video on ch51 and the stock rear LCD, with fresh Ydet records consumed by unmodified firmware. The separate USB path still stops short of opening the server on virtual cable attach | [E0524](evidence/0524-reproducible-captured-qemu-boot-and-liro-waits.md), [E0589](evidence/0589-qemu-usb-mode-gate-and-defrootview.md), [E0591](evidence/0591-qemu-a6400-first-live-view-frame.md), [qemu-a6400/STATUS.md](../qemu-a6400/STATUS.md) | Resolve captured step 26 (`0x0323`/`0x0320`) separately from the earlier packaged step-32 wait ([E0561](evidence/0561-qemu-a6400-module3-waits-on-ydet-statistics.md)). A synthetic luma chart does not qualify the sensor or recording |
+| **QEMU `sony-a6400` machine** (`qemu-a6400/`) | Captured four-core boot. Opt-in raster/CamPig/RC0 produces deterministic video on ch51/rear LCD. Separate diagnostic USB inputs and optional register/token policies enumerate the original bus-power/HID function to configured; stock view-driven server startup remains unqualified | [E0591](evidence/0591-qemu-a6400-first-live-view-frame.md), [E0598](evidence/0598-qemu-token-driven-ep0-configuration.md), [qemu-a6400/STATUS.md](../qemu-a6400/STATUS.md) | Qualify a genuine UVC function and non-EP0 data/chain contracts. Independently resolve captured live-view step 26 (`0x0323`/`0x0320`); a synthetic chart does not qualify the sensor or recording |
 | **Multi-Device Platform** (`CXD90045`) | 13 bodies / 9 kernels mapped (`E0477–E0489`); `TargetProfile` registry has `ilce_6400`, `ilce_6400a`, `zv_e10`, `ilce_6100`, `ilce_6600`, `ilce_7c`, `ilce_7m3`, `ilce_7rm4a` | [PLATFORM_MODEL.md](PLATFORM_MODEL.md), [ADDING_A_BIONZX_CAMERA.md](ADDING_A_BIONZX_CAMERA.md) | Wire `TargetProfile` directly into `UnicornMachine` and `InterpreterProbe` for universal target selection |
 
 Historical 2026-10-18 and 2026-11-06 checkpoints are preserved in [docs/archives/](archives/).
@@ -20,7 +20,110 @@ later `0x3373` loop. Its unasserted IRQs and dormant Task 65 remain bounded
 observations; they do not replace the later QEMU device-model and rear-panel
 results above.
 
+## CXD90045 MISCREG/eFuse & A6400A Jiritsu Chunk Planner (2026-11-19 / E0643)
+
+[E0643](evidence/0643-cxd90045-miscreg-efuse-and-a6400a-jiritsu-chunk-planner.md)
+confirms neither `DGU5` (`nflashaB0`) nor the `ILCE-6400` (`8.2.6.0`) /
+`ILCE-6400A` (`8.2.7.6`) kernels verify kernel signatures, verifies live
+`ILCE-6400` `MISCREG`/`eFuse` MMIO (`0xF2915000=0x00000500`,
+`0xF2915010=0x0c01002b`) via a bounded single-page `/dev/mem` read, documents
+synchronous `dlopen("/tmp/jiritsu/libJit.so", RTLD_LAZY)` at `0x5D08` in
+`ILCE-6400A` 1.01 `libJiritsu.so`, and adds `--mode plan-chunk-dump` to
+`tools/research/a6400a_jiritsu_bootstrap.py` for single-slot `<= 512 KiB` RAM
+partition dumps (allowing `/dev/nflashaB0`/`B1` while rejecting `/dev/nflasha23`).
+
+## CamCore register model (2026-11-19 / E0637)
+
+Merged pull request #42 maps `cxd90045-camcore` over `0xF3010000` (64 KiB,
+priority -500) in the default machine. The posted score keeps step 26 and
+lowers distinct unmodelled addresses from 2,322 to 1,310. It was not re-run
+here. The opt-in live-view CamPig window still covers this block when that
+pipeline is enabled. See
+[E0637](evidence/0637-camcore-f301-contributor-boot-score.md).
+
+## Contributor emulator scores (2026-11-19 / E0614–E0618)
+
+Comments on merged pull requests #35, #37, #38, #39 and #40 are recorded as
+[E0614](evidence/0614-f280-clock-readback-contributor-boot-score.md) through
+[E0618](evidence/0618-f388-readback-contributor-boot-score.md). They are the
+contributor's quiet-host boot scores, not a local re-run. Reported final
+state stays step 26 of 43, step `0x8004`, module bit 2 `0x0323`/`0x0320`.
+Read-back windows `0xF2800000`, `0xF3500000` and `0xF3880000` reduce
+unmodelled pairs. `TB_JMP_CACHE_BITS` 14 and the v11 per-block SD insertion
+check are speed claims on that same state. No physical camera check is
+claimed, and captured step 26 stays open.
+
 ## USB delivery update (2026-11-18)
+
+2026-11-19 [E0619](evidence/0619-native-usb-release-model-camera-readiness.md)
+reaches the enclosing still-recording USB-release paths. Binding group 1
+receives valid not-ready replies from `ModelCamera` (`0x0B`), while
+`ModelStillRec` (`0x0F`) is ready. Paired none/bars traces match the exact
+native byte load; a separate writer trace records original stores `1,0,1,0`.
+The last clear returns to `libObj+0x4AA0A4`. Next is that caller's original
+state dependency; no missing hardware response or connection to the separate
+step-26 wait is established. No production emulator code changed.
+
+2026-11-19 [E0613](evidence/0613-original-usb-key-inhibit-owner-and-release-boundary.md)
+identifies the original application-delivery gate. Startup code queries alias
+`@M001` parameter `0x100=1` and natively inhibits USB physical key `0x07000001`
+(`0 -> 1`). I-InputMain matches the live `0x15040010` subscription but suppresses
+it with reason `0x11`. The original clear helper and six discovered direct
+call sites are unobserved in paired bounded replays. Next is authentic
+still-recording initialization/release, not an injected USB event or ready flag.
+No hardware model changed; 56 receipt checks pass.
+
+2026-11-19 [E0612](evidence/0612-captured-usb-receive-and-ready-gate.md)
+uses captured-code probes: original USB attach/detach messages reach Linux
+I-InputRecv on `0x007A0020`, resolve key index `0x19D`, pass its suspend check,
+and reach I-InputMain on `0x007A804C`. Sampled ROOT `0x102=2` and ready-checker
+return `1` qualify a ready observation, not a stock USB flow. No application
+USB event/ActionOpenUSB is observed. Next is I-InputMain subscription filtering
+and callback delivery; neither a mandatory ORIL return hop nor missing ROOT
+readiness is established as the blocker. No hardware model changed.
+
+2026-11-19 [E0611](evidence/0611-qemu-usb-input-chain-identity-boundary.md)
+starts the USB attach-chain plan. Two offline boots reach the original P
+display after center and observe attach/duplicate-attach/detach edges, with
+and without the bars source. Captured BK4 USB Connection is `04`. Saved
+filesystem qualification finds different captured libObj/viewUnified2 code
+from the packaged probe inputs; historical zero hit counts do not locate
+the gate. Resolve captured entries and ORIL delivery before implementing a
+missing hardware contract. Phase 1 remains incomplete.
+
+[E0598](evidence/0598-qemu-token-driven-ep0-configuration.md) adds optional
+host-driven EP0 ownership, status ZLPs and NRDY/NAK retries. Two final runs
+of original firmware complete DEVICE/address/configuration exchanges and
+GET_CONFIGURATION=1, with UDC configured. The original bus-power/HID function
+is not UVC; non-EP0 data, chains, packetization and video remain unqualified.
+The legacy descriptor replay and 44 profile checks remain unchanged; 33
+native EP0 boundary checks pass.
+
+[E0597](evidence/0597-qemu-original-gadget-start-and-device-descriptor.md)
+traces E0596's CUsbSvc state 7 to E305's native -EBUSY, caused by the
+unimplemented F0200024 bit-0 guard. Two physical read-only MSC samples
+qualify an opt-in connected-state snapshot. Original create then returns 0,
+service reaches state 3, created=1, and the driver arms its ring and RUN;
+GET_DESCRIPTOR returns the original bus-power DEVICE descriptor 054C:096F.
+At that checkpoint control status/address/configuration were unqualified;
+E0598 adds the bounded virtual sequence, while UVC remains unqualified.
+The actual captured kernel is pinned separately from earlier packaged static
+leads; matching addresses do not establish matching kernel bytes.
+
+[E0596](evidence/0596-qemu-original-usb-service-startup.md) exercises original
+USB configure/start commands inside QEMU's captured process, through an
+explicit identity-checked diagnostic mod. UsbControl reaches FSM 7 with
+configured/started masks 4/4 and the kernel logs transfer to Gadget. The
+sampled bus-power registry created byte is 0; DWC3 has no event ring/RUN or
+descriptor reply. The E0594 separate-open boundary is passed through the
+original service; actual class/gadgetcore activation remains unqualified.
+
+[E0595](evidence/0595-dwc3-physical-hardware-parameter-profile.md) adds a
+physical-camera-backed, opt-in QEMU DWC3 GHWPARAMS profile. Two MSC read-only
+samples agree; 20 native qtest reads preserve the historical default and
+verify the new values. This qualifies identity registers, not the encoded
+capabilities or transfers. The E0594 exclusive-open/original-service startup
+boundary remains open.
 
 [E0534](evidence/0534-original-process-usb-gadget-registration-and-otg-boundary.md)
 regenerates original `im.elf` state and uses its libc heap, pthread state and
@@ -30,7 +133,7 @@ queues for configure/start commands. Original actions reach FSM
 `0x4001E30C`, mode 2. No hardware reply or SETCONFIG event is supplied.
 Configure-stage heap ownership balances; the pending start retains its owners.
 The boundary checkpoint retries the unanswered ioctl rather than skipping it.
-Next: native OTG/class/gadgetcore startup contracts, then original event
+Next for this separate Unicorn path: native OTG/class/gadgetcore startup contracts, then original event
 production, delivery and full teardown. End-to-end configuration remains open;
 [E0524](evidence/0524-original-local-osal-setconfig-route.md) is still the separate
 isolated SETCONFIG delivery proof.

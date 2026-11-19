@@ -219,21 +219,22 @@ class StatusSnapshot:
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of="2026-11-18",
+    as_of="2026-11-19",
     latest=EvidenceRef(
-        evidence_id="E0591",
-        path="docs/evidence/0591-qemu-a6400-first-live-view-frame.md",
-        date="2026-11-18",
-        title="First firmware-driven live-view frame in QEMU",
+        evidence_id="E0644",
+        path="docs/evidence/0644-a6400-liro-ram-section-is-avcam-data.md",
+        date="2026-11-19",
+        title="LIRO ram section is av-cam RW data, not a sub-core image",
         demonstrated=(
-            "Original firmware consumes fresh Ydet records and launches RC0 DMA. "
-            "An opt-in test chart matches guest ch51 and rear-LCD pixels outside the OSD; the control is black."
+            "Static scan of av-cam.bin finds 1,878 references into the LIRO ram run region [0x645ACF00, 0x6467BD64) "
+            "pointing to data rather than function prologues, superseding E0642's sub-core inference; "
+            "handover_guard exec_range traces 499,175 blocks in 120 s before the current stall."
         ),
         boundary=(
-            "Captured boot remains at sequencer step 26; release of the older packaged step-32 wait, "
-            "physical sensor fidelity, and Sony USB enumeration are not verified."
+            "Offline av-cam.bin static analysis and bounded QEMU traces only; no camera access. "
+            "av-cam never reaches the consumer code inside 120 s."
         ),
-        tier="OFFLINE + QEMU",
+        tier="OFFLINE",
     ),
     headline="Native Unicorn ash | guarded USB startup | first QEMU live-view test chart",
     cards=(

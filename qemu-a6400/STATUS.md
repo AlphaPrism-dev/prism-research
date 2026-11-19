@@ -1,5 +1,192 @@
 # QEMU `sony-a6400`: findings and next steps
 
+## LIRO `ram` section is av-cam data (2026-11-19 / E0644)
+
+The work DMA copy is av-cam's own initialised RW data (1,878 references from av-cam code into
+the run region), not another core's firmware; this supersedes the E0642 inference. No code that
+uses it runs before the current stall, so set `WORK_DMA=1` for runs meant to get further. The guard
+gains `exec_range=START:END`. See
+[E0644](../docs/evidence/0644-a6400-liro-ram-section-is-avcam-data.md).
+
+## 0xF30A fill engine and LIRO `ram` section (2026-11-19 / E0642)
+
+LIRO `entry_pre` zeroes its bss (`0x0403A000` + `0x497A26`) with the `0xF30A` memory-fill
+engine and copies its `ram` section with the work DMA (E0644: av-cam RW data). The
+bss is already zero in the preloaded `av-cam.bin`, so the unmodelled fill is harmless for a cold
+boot. No main-CPU access reaches the `ram` run region in 120 s; its consumer is not found. The
+guard's `trace_ram=1` adds RAM tracing. See
+[E0642](../docs/evidence/0642-a6400-f30a-fill-engine-and-liro-ram-section.md).
+
+## Opt-in work DMA copy model (2026-11-19 / E0641)
+
+`-M sony-a6400,work-dma=on` (`WORK_DMA=1`) performs the av-cam work DMA copies at
+`0xF0102000` (channel `+0x1C0`, config `0x1C491000 | words`, 0 = 4096); any other mode is
+refused and logged under `-d unimp`. A stock boot copies 52 chunks (847,460 B, an embedded ARM
+program from `av-cam.bin`) to `0x045ACF00` with the same console output as without the model.
+See [E0641](../docs/evidence/0641-qemu-work-dma-copy-model-opt-in.md).
+
+## Work DMA contract and missing copies (2026-11-19 / E0640)
+
+av-cam `0x635DC8B8` enables the work DMA at `0xF0102000` (`+0x030`), copies 52 × 16 KiB
+through the `+0x1C0` channel (start `+0x1D0`, busy `+0x01C` bit 6) and disables it. The
+handover guard now has a `[C]` contract for it, and a stock boot passes every DMA contract.
+The engine is unmodelled, so av-cam sees immediate completion but **no data is copied**
+(`0x044D3380…` → `0x045ACF00…`). `trace=START:END` on the guard logs MMIO PC/LR. See
+[E0640](../docs/evidence/0640-a6400-work-dma-0xf0102000-contract.md).
+
+## Handover guard DMA quiescence (2026-11-19 / E0639)
+
+`dma=tools/handover_dma_contracts.txt` adds G10: DWC3 must be stopped and halted, PL330 and
+the VPH/sensor AIF channels need an idle status read after their last write, and engines
+without a known stop contract (work DMA `0xF0102000`) count as unverified. A bounded stock
+boot programs only DWC3 (soft reset, never started) and the work DMA. See
+[E0639](../docs/evidence/0639-qemu-handover-guard-dma-quiescence.md).
+
+## Handover guard for cache/MMU teardown (2026-11-19 / E0638)
+
+`tools/handover_guard.c` (TCG plugin, `entry=0xADDR[,exit=1]`) reports, when the entry is
+first executed, whether SCTLR.M/C/I are off, a full DCCISW pass followed C-off, ICIALLU, DSB
+and ISB ordering holds, IRQ/FIQ are masked and the other cores are parked in WFx. The
+mainline-order fixture `tools/handover_payload.S` passes; nine variants that each drop one
+step fail only that item, although all of them still reach the entry in TCG. Outer L2, DMA
+and GIC are not checked. See
+[E0638](../docs/evidence/0638-qemu-handover-guard-cache-mmu-teardown.md).
+
+## Opt-in hardware watchdog (2026-11-19 / E0636)
+
+`-M sony-a6400,watchdog=on` (`WATCHDOG=1`) maps a one-channel CXD4115 watchdog at
+`0xF2402000`, matching the stock kernel's `cxd900x0_wdt_setup/start/stop` and
+`watchdog_touch` writes (CMP `1001 * wdt.timeout` = `0x7A314`). Expiry is logged and follows
+`-action watchdog=` (default reset). Default machine unchanged. qtest 14/14; paired 150 s
+replays with `-action watchdog=none`: 0 expiries, same boot stage. Reset scope and clock rate
+are inferred, not hardware-checked. See
+[E0636](../docs/evidence/0636-qemu-cxd4115-hardware-watchdog-opt-in.md).
+
+## CamCore block at 0xF3010000 (2026-11-19 / E0637)
+
+`cxd90045-camcore` stores writes in the 64 KiB block and answers the 28
+reads observed in the contributor's baseline log: 16 read-modify-write
+words and `0x5020` return the guest's last write, and 11 never-written
+status words stay 0. Unlisted reads return 0 and are logged. The posted
+boot stays at step 26 while unmodelled addresses fall from 2,322 to 1,310.
+The model is on by default; opt-in live view still overlays it at priority
+-400. Not re-run here and not checked on a physical camera. See
+[E0637](../docs/evidence/0637-camcore-f301-contributor-boot-score.md).
+
+## Contributor boot scores for merged emulator patches (2026-11-19 / E0614–E0618)
+
+Pull requests #35, #37 and #40 map plain `cxd90014-regfile` read-back over
+`0xF2800000` (32 KiB), `0xF3500000` (64 KiB) and `0xF3880000` (64 KiB).
+#38 raises `TB_JMP_CACHE_BITS` from 12 to 14 in the v11 patch. #39 checks
+SD/eMMC insertion once per block in the v11 data path. The posted scores
+keep step 26 (`0x0323`/`0x0320`) and the same `[VPH]` prefix. They were not
+re-run in this workspace and were not checked on a physical camera. See
+[E0614](../docs/evidence/0614-f280-clock-readback-contributor-boot-score.md)
+through
+[E0618](../docs/evidence/0618-f388-readback-contributor-boot-score.md).
+
+## Native USB release waits for ModelCamera (2026-11-19 / E0619)
+
+Original still-recording release paths execute but their group-1 readiness
+check receives false from `ModelCamera` (`0x0B`), with successful transport.
+`ModelStillRec` (`0x0F`) is ready. Paired none/bars runs match the native load
+of model byte `+0x64`; a separate trace confirms native writes `1,0,1,0`.
+The final clear returns to `libObj+0x4AA0A4`. Its original state dependency
+is next; no hardware response or ready-state bypass was added. See
+[E0619](../docs/evidence/0619-native-usb-release-model-camera-readiness.md).
+
+## Stock USB input is inhibited by original startup policy (2026-11-19 / E0613)
+
+Captured-code traces pass physical USB messages through I-InputRecv and
+I-InputMain, then observe native suppression reason `0x11` for the live
+`0x15040010` subscription. Startup code itself writes the physical-key inhibit
+byte `0 -> 1`; its native clear helper is not reached in paired bounded runs.
+The next boundary is original initialization/release. The P display and
+opt-in luma do not establish that initialization completed. No hardware model
+or firmware input changed; 56 receipt checks pass. See
+[E0613](../docs/evidence/0613-original-usb-key-inhibit-owner-and-release-boundary.md).
+
+## Original UDC reaches configured through host-driven EP0 (2026-11-18 / E0598)
+
+Opt-in `-global cxd90045-dwc3.strict-ep0=on` retires EP0 TRBs only on explicit
+host requests, supports status ZLPs and NRDY/NAK retries without queuing a
+failed token, and refuses unsupported length/chain/DMA inputs. Two final
+original-firmware runs complete DEVICE, address 1, CONFIGURATION header/body,
+SET_CONFIGURATION(1) and GET_CONFIGURATION=1; UDC is configured. The original
+function is bus-power/HID, not UVC. All 33 native EP0 checks and 44 profile
+checks pass; the legacy DEVICE replay is unchanged. Packetization/timing,
+error recovery, non-EP0 endpoints and video are unqualified. See
+[E0598](../docs/evidence/0598-qemu-token-driven-ep0-configuration.md).
+
+## First original USB DEVICE descriptor (2026-11-18 / E0597)
+
+Passive original-code tracing roots E0596's failure in the missing bit-0
+read at 0xF0200024. Two single-word physical MSC reads return 1. Optional
+`-global cxd90045-dwc3.captured-start-gate=on` supplies that read-only
+connected-state snapshot, independently of captured-hwparams; defaults stay
+unchanged. Original E305 and create now return 0, service reaches state 3,
+created=1, and the driver arms its event ring and RUN. GET_DESCRIPTOR returns
+the original 18-byte bus-power DEVICE descriptor (054C:096F).
+Native qtest: 44/44; bounded original guard cases: 8/8.
+This is not full enumeration or UVC; control status/address/configuration,
+snapshot reset/disconnect semantics and data transfers remain unqualified.
+See [E0597](../docs/evidence/0597-qemu-original-gadget-start-and-device-descriptor.md).
+
+## Original USB service command path (2026-11-18 / E0596)
+
+An offline diagnostic mod with an explicit captured-library profile sends
+original configure/start messages through firmware constructors, allocator
+and MsgSender. Configure/start sends return 0, UsbControl reaches FSM 7 with
+masks 4/4, and the kernel logs transfer to Gadget. No descriptor is closed
+or duplicated and no ioctl/FSM/event reply is fabricated. The sampled
+bus-power registry entry still has created=0; DWC3 ring/RUN and IN replies
+remain absent. Data-function activation and UVC are unqualified. The
+packaged profile correctly refuses the captured libraries, including a
+different libc allocator layout. See
+[E0596](../docs/evidence/0596-qemu-original-usb-service-startup.md).
+
+## Physical DWC3 hardware-parameter profile (2026-11-18 / E0595)
+
+Two read-only MSC camera samples agree on GSNPSID and GHWPARAMS0–8.
+All nine hardware-parameter words differ from the historical QEMU model.
+Opt in with `-global cxd90045-dwc3.captured-hwparams=on`, or
+`qemu_usb_host_probe --captured-hwparams`. Native qtest passes 20 reads
+across the unchanged default and physical profile. This qualifies register
+identity only; advertised capabilities and USB transfers remain unqualified.
+See [E0595](../docs/evidence/0595-dwc3-physical-hardware-parameter-profile.md).
+
+## OTG separate-open diagnostic boundary (2026-11-18 / E0594)
+
+The opt-in `qemu_usb_host_probe --otg-mode-probe` stages an offline ARM
+helper on a disposable overlay. Its O_RDWR open of `/dev/usb/otgcore`
+returns EBUSY before SET_MODE(2); it cannot independently start the gadget
+in the running stock guest. No event ring, RUN or USB descriptor reply is
+observed. Continue through the original USB service's ownership contracts.
+See [E0594](../docs/evidence/0594-qemu-otg-exclusive-open-boundary.md).
+
+## Virtual USB host on the DWC3 model: no gadget start (2026-11-18 / E0593)
+
+- `python3 -m tools.research.qemu_usb_host_probe` boots with `dwc3-gadget`, `usb-vbus-test` and
+  `usb-cid-high`, then binds a host socket with `-global cxd90045-dwc3.chardev=...`. It sends VBUS,
+  `CONN` and GET_DESCRIPTOR, and reads the model registers over QMP.
+- The original driver only performs the soft reset (DCTL `0x40000000`, GCTL `0x800` then `0`). The
+  event ring and DCTL.RUN stay 0, `dwc3.0` stays `not attached`, IRQ 229 stays 0, and no `IN` reply
+  arrives. `dwc3_trace.c` now builds for plugin API 7.
+- Next boundary: start a gadget through original code (stock `StartGadget`, E0589, or the
+  `libInfraUsbCmn` createGadget ioctls, E0534), then repeat the probe. See
+  [E0593](../docs/evidence/0593-qemu-dwc3-virtual-host-and-gadget-start-gap.md).
+
+## Mods-tab command items for a "USB Streaming" entry (2026-11-18 / E0592)
+
+- New `SMOD_V2_FLAG_ACTION` (`pack_mod_v2 --action`) makes a Mods row a command item
+  with no ON/OFF value. Pressing it switches the mod ON and queues the MENU key, so the menu closes
+  to the shooting screen. A second press switches it OFF.
+- With the launcher QEMU build and captured inputs: `mod_on 041da000`, `action_close 041da000`,
+  then the menu closed. The row read `Active` on reopening, and a second press logged `mod_off`.
+  Artifacts: `artifacts/qemu-a6400/e0592-action-item/`. No UVC function, gadget, or
+  notice is involved. The USB boundary is still E0589. See
+  [E0592](../docs/evidence/0592-mod-loader-command-items-usb-streaming-entry.md).
+
 ## `DefRootView::ActionOpenUSB` gates USB server `dlopen` and `StartGadget` (`0x0A2000`) (2026-11-18 / E0589)
 
 - Static analysis proves `libObj.so+0x83A9C4` (`CEC`) ignores `0x0A400A`/`0x0A400B`,
@@ -416,7 +603,7 @@ a6400 binaries, then cross-checked against `Oein/a5000-emulator` `docs/BOOT.md`.
 - Compressed `dnflasha*` mounts fail `ENXIO` (`AL_EMMC_BLK_UZ … Information table is invalid`). init falls back to the uncompressed partitions [C].
 - The eMMC driver prints `execute_tuning … forbiden for non-HS200 mode` on every access (~900 lines per run) [C].
 - `/system` (`nflasha3`) on `emmc.img` is an empty FAT. av-cam and the other boot-set files are only supplied as preloads [C].
-- The watchdog at `0xF2402000` is unmodelled, although the main cmdline sets `wdt.mode=1` [C]. Today it is harmless because unmapped accesses are ignored [I].
+- The watchdog at `0xF2402000` is unmodelled by default, although the main cmdline sets `wdt.mode=1 wdt.timeout=500` [C]. Opt-in `watchdog=on` / `WATCHDOG=1` models it (E0636).
 - `nflasha1: bogus number of reserved sectors`: the updater partition on `emmc.img` is not FAT [C].
 
 ## Next possible steps (suggested order)
@@ -438,8 +625,8 @@ For each step, check `Oein/a5000-emulator` first for the CXD90014 equivalent.
    `upm.ko` and av-cam read there [I: likely the same role].
 4. **ADC / keys and front-end units.** ADC channels must read as "no key pressed". Front-end and
    sensor-interface IRQs are needed once live view runs (a5000 §1.1 IRQ table).
-5. **Watchdog.** Model `0xF2402000` as a CXD4115 watchdog channel (the a5000 model has `watchdog=true`)
-   before long runs, so a real expiry is visible instead of silently ignored.
+5. **Watchdog.** Done as opt-in `watchdog=on` (E0636). Remaining: hardware reset scope, PMIC
+   keepalive, and the `wdt_intr` GPIO pre-expiry path.
 6. **Display.** Sugilite/`dmp_smaph` scan-out to a QEMU console. The a5000 has `dmp_smaph.c`,
    `cxd90014_vph.c` and `a5k_fbview.c`. The OSD format is known from E0298 (640×480 RGBA4444).
 7. **Optional real-camera verification (read-only, standing authorization):** one 4 KiB read of
