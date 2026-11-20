@@ -205,8 +205,8 @@ static const CamCoreRule camcore_rules_f300[] = {
 };
 
 /*
- * 0xF3120000: one entry per observed read offset (13): 6 RF offsets (every
- * read followed by a write) and 7 Z0.  The SGC1 words at +0x48, +0x50,
+ * 0xF3120000: one entry per observed read offset (13): 5 RF offsets (every
+ * read followed by a write) and 8 Z0.  The SGC1 words at +0x48, +0x50,
  * +0x210, +0x220, +0x224 stay owned by sony_sgc1_create (map priority -500
  * above this block's -600), so they are not listed here.
  */
