@@ -14,9 +14,9 @@ common=(-mthumb -mcpu=cortex-a5 -mfloat-abi=softfp -Os -ffreestanding -fno-built
 # viewUnified2.so base by 0x10000; package.py diffs the two images to record the relocations.
 "$CC" "${common[@]}" -fno-pic -Wl,--build-id=none -T "$D/shim.ld" \
     "$D/shim.c" "$D/mlv2_trampoline.S" -o "$OUT/shim.elf"
-sed -e 's/0x05662760/0x05663760/' -e 's/0x05663000/0x05664000/' "$D/shim.ld" > "$OUT/shim-reloc.ld"
+sed -e 's/0x05662800/0x05663800/' -e 's/0x05663000/0x05664000/' "$D/shim.ld" > "$OUT/shim-reloc.ld"
 "$CC" "${common[@]}" -fno-pic -Wl,--build-id=none -T "$OUT/shim-reloc.ld" \
-    -DMLV2_SHIM_ADDR=0x05663760u -DMLV2_VIEW_BASE=0x155f6000u \
+    -DMLV2_SHIM_ADDR=0x05663800u -DMLV2_VIEW_BASE=0x155f6000u \
     "$D/shim.c" "$D/mlv2_trampoline.S" -o "$OUT/shim-reloc.elf"
 
 # Core: position-independent. Compile to an object first and reject absolute relocations.
@@ -42,14 +42,16 @@ python3 tools/native_camera/mlv2/package.py "$OUT"
 
 # The joint debugger package invokes this separate worker in the background.
 # Only the matching archive can supply executable code to it.
-mkdir "$OUT/companion" "$OUT/card"
-"$CC" -static -O2 -Wall -Wextra -Werror -march=armv7-a -mfloat-abi=softfp \
-    "$D/card_read.c" -o "$OUT/companion/mlv2_card_read.elf"
-"$CC" -O2 -Wall -Wextra -Werror -march=armv7-a -mfloat-abi=softfp -nostdlib \
-    -fPIC -shared -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -U_TIME_BITS -D_TIME_BITS=32 \
-    -Wl,-soname,mlv2_sd_boot_hook.so,-z,defs,-z,max-page-size=4096 \
-    "$D/sd_boot_hook.c" tools/sony_sysroot/lib/libc.so -o "$OUT/companion/mlv2_sd_boot_hook.so"
-python3 -m tools.research.package_mlv2_sd --build "$OUT"
+if [[ "${CI_SKIP_SYSROOT:-0}" != "1" ]]; then
+    mkdir "$OUT/companion" "$OUT/card"
+    "$CC" -static -O2 -Wall -Wextra -Werror -march=armv7-a -mfloat-abi=softfp \
+        "$D/card_read.c" -o "$OUT/companion/mlv2_card_read.elf"
+    "$CC" -O2 -Wall -Wextra -Werror -march=armv7-a -mfloat-abi=softfp -nostdlib \
+        -fPIC -shared -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -U_TIME_BITS -D_TIME_BITS=32 \
+        -Wl,-soname,mlv2_sd_boot_hook.so,-z,defs,-z,max-page-size=4096 \
+        "$D/sd_boot_hook.c" tools/sony_sysroot/lib/libc.so -o "$OUT/companion/mlv2_sd_boot_hook.so"
+    python3 -m tools.research.package_mlv2_sd --build "$OUT"
+fi
 
 # SMOD v2 test mod for the Unicorn harness (hook target lives only in the harness).
 "$CC" "${common[@]}" -fpie -fvisibility=hidden -c "$D/test_mod.c" -o "$OUT/test_mod.o"

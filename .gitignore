@@ -2,6 +2,10 @@
 venv/
 .venv/
 sandbox/
+.venv-gui/
+.venv-packager/
+.venv-debugger/
+.cache/
 __pycache__/
 *.py[cod]
 /hs_err_pid*.log
@@ -93,3 +97,6 @@ camera-daemon/build/
 probes/build/
 android-client-ref/**/build/
 android-client-ref/.gradle/
+
+# Private Custom OS repository (separate nested Git repo)
+/custom_os/
