@@ -647,6 +647,8 @@ static void cxd90045_create_xdmac(MemoryRegion *sysmem, hwaddr base,
  *   0 = 4096: av-cam writes 0x1C491000 for its 16 KiB chunks and
  *   0x1C491000 | rest for the last one), +0x10 = 1 start
  *   +0x01C bit6 busy for that channel; av-cam polls until it clears.
+ *   +0x1D0 also carries firmware bits (the channel dump/restore path ORs
+ *   0x40000 into it), so a start clears bit 0 only and keeps the rest.
  * Only that configuration is executed, as a plain word copy [I: the source
  * is an ARM vector table copied out of the av-cam image to a run address].
  * Any other config, a start while disabled, or a start on another offset is
@@ -654,8 +656,20 @@ static void cxd90045_create_xdmac(MemoryRegion *sysmem, hwaddr base,
  * reported as done with data.  Executed copies are also logged under -d unimp
  * (first and partial chunks) because the model covers one mode only.  The copy completes synchronously, so busy
  * reads 0 (timing not modelled).  Registers otherwise read back.
+ *
+ * The controller has two 4 KiB channel banks (L0087): 0xF0102000 carries
+ * channels 0-7, 0xF0103000 channels 8-15, with the same register layout
+ * (bank B channel 14 = relative +0x1C0, like bank A channel 6).  Both banks
+ * are modelled with the same ops and one register file each.  The copy
+ * contract stays the single proven configuration at relative +0x1D0 in
+ * bank A (channels 0-7); every bank B start is refused and logged, so the
+ * same words programmed in bank B never copy.  The booted firmware only
+ * programs bank B's engine and per-channel status words, so no bank-B
+ * transfer is expected or invented.
  */
 #define CXD90045_WDMA_BASE       0xF0102000ULL
+#define WDMA_BANK_SIZE           0x1000u
+#define WDMA_BANKS               2
 #define WDMA_EN                  0x030
 #define WDMA_BUSY                0x01C
 #define WDMA_CH_SRC              0x1C0
@@ -667,22 +681,30 @@ static void cxd90045_create_xdmac(MemoryRegion *sysmem, hwaddr base,
 
 static bool sony_a6400_work_dma;
 
-typedef struct CxdWorkDma {
+typedef struct CxdWorkDma CxdWorkDma;
+
+typedef struct CxdWorkDmaBank {
     MemoryRegion mmio;
-    uint32_t regs[0x1000 >> 2];
+    uint32_t regs[WDMA_BANK_SIZE >> 2];
+    CxdWorkDma *dev;
+    unsigned idx;                 /* 0 = bank A ch0-7, 1 = bank B ch8-15 */
+} CxdWorkDmaBank;
+
+struct CxdWorkDma {
+    CxdWorkDmaBank bank[WDMA_BANKS];
     uint64_t copies, bytes, refused;
-} CxdWorkDma;
+};
 
 static uint64_t cxd90045_wdma_read(void *opaque, hwaddr offset, unsigned size)
 {
-    CxdWorkDma *s = opaque;
+    CxdWorkDmaBank *s = opaque;
     if (offset == WDMA_BUSY) {
         return s->regs[WDMA_BUSY >> 2] & ~0x40u;   /* copy already finished */
     }
     return s->regs[offset >> 2];
 }
 
-static void cxd90045_wdma_start(CxdWorkDma *s)
+static void cxd90045_wdma_start(CxdWorkDmaBank *s)
 {
     uint32_t src = s->regs[WDMA_CH_SRC >> 2];
     uint32_t dst = s->regs[WDMA_CH_DST >> 2];
@@ -690,9 +712,17 @@ static void cxd90045_wdma_start(CxdWorkDma *s)
     uint32_t words = (cfg & 0xFFFu) ? (cfg & 0xFFFu) : 0x1000u;
     uint8_t buf[4096];
 
+    /* Only the proven bank A channel copies; a bank B start is not a mode. */
+    if (s->idx != 0) {
+        s->dev->refused++;
+        qemu_log_mask(LOG_UNIMP, "a6400: work-dma bank B start refused en=0x%x "
+                      "cfg=0x%08x src=0x%08x dst=0x%08x (no copy)\n",
+                      s->regs[WDMA_EN >> 2], cfg, src, dst);
+        return;
+    }
     if (!(s->regs[WDMA_EN >> 2] & 1) ||
         (cfg & WDMA_CFG_MODE_MASK) != WDMA_CFG_MODE_COPY || (src | dst) & 3) {
-        s->refused++;
+        s->dev->refused++;
         qemu_log_mask(LOG_UNIMP, "cxd90045.work-dma: refused start en=0x%x "
                       "cfg=0x%08x src=0x%08x dst=0x%08x (unsupported, no copy)\n",
                       s->regs[WDMA_EN >> 2], cfg, src, dst);
@@ -707,26 +737,27 @@ static void cxd90045_wdma_start(CxdWorkDma *s)
         off += chunk;
         rem -= chunk;
     }
-    s->copies++;
-    s->bytes += words * 4;
-    if (s->copies == 1 || (cfg & 0xFFFu)) {
+    s->dev->copies++;
+    s->dev->bytes += words * 4;
+    if (s->dev->copies == 1 || (cfg & 0xFFFu)) {
         qemu_log_mask(LOG_UNIMP, "cxd90045.work-dma: copy #%" PRIu64
                       " 0x%08x -> 0x%08x, %u bytes (total %" PRIu64 ")\n",
-                      s->copies, src, dst, words * 4, s->bytes);
+                      s->dev->copies, src, dst, words * 4, s->dev->bytes);
     }
 }
 
 static void cxd90045_wdma_write(void *opaque, hwaddr offset, uint64_t value,
                                 unsigned size)
 {
-    CxdWorkDma *s = opaque;
+    CxdWorkDmaBank *s = opaque;
     s->regs[offset >> 2] = (uint32_t)value;
     if (offset == WDMA_CH_START && (value & 1)) {
         cxd90045_wdma_start(s);
-        s->regs[WDMA_CH_START >> 2] = 0;
-    } else if (offset >= 0x040 && offset < 0x1000 &&
+        /* start bit self-clears; firmware-set bits (e.g. 0x40000) survive */
+        s->regs[WDMA_CH_START >> 2] = (uint32_t)value & ~1u;
+    } else if (offset >= 0x040 && offset < WDMA_BANK_SIZE &&
                (offset & 0x3F) == 0x10 && offset != WDMA_CH_START && (value & 1)) {
-        s->refused++;
+        s->dev->refused++;
         qemu_log_mask(LOG_UNIMP, "cxd90045.work-dma: start at +0x%03" HWADDR_PRIx
                       " is not a modelled channel (no copy)\n", offset);
     }
@@ -742,9 +773,17 @@ static const MemoryRegionOps cxd90045_wdma_ops = {
 static void cxd90045_create_work_dma(MemoryRegion *sysmem)
 {
     CxdWorkDma *s = g_new0(CxdWorkDma, 1);
-    memory_region_init_io(&s->mmio, NULL, &cxd90045_wdma_ops, s,
-                          "cxd90045.work-dma", 0x1000);
-    memory_region_add_subregion_overlap(sysmem, CXD90045_WDMA_BASE, &s->mmio, 0);
+    for (int i = 0; i < WDMA_BANKS; i++) {
+        CxdWorkDmaBank *bank = &s->bank[i];
+        bank->dev = s;
+        bank->idx = i;
+        memory_region_init_io(&bank->mmio, NULL, &cxd90045_wdma_ops, bank,
+                              i ? "cxd90045.work-dma-b" : "cxd90045.work-dma-a",
+                              WDMA_BANK_SIZE);
+        memory_region_add_subregion_overlap(sysmem,
+                                            CXD90045_WDMA_BASE + i * WDMA_BANK_SIZE,
+                                            &bank->mmio, 0);
+    }
 }
 
 static bool sony_get_work_dma(Object *obj, Error **errp)
