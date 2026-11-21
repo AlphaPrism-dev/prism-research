@@ -34,6 +34,41 @@ offset), and the final sequencer state is identical (index 42, step
 `0x897F`, status/mirror `0x0102`, top/b5_top/b5_opd 1, 43 steps). Console and
 all other devices are untouched.
 
+## 0xF2920000 OTG and av-cam A/E rule windows (2026-11-21 / L0100)
+
+The F-0099 contract splits the `0xF2920000` 64 KiB block across three owners:
+the kernel FUSB/OTG driver (`0x0000..0x2FFF`, udif "otg" size `0x3000`),
+av-cam sub-block A (`0xA000`) and av-cam sub-block E (`0xE000`). A fresh
+120 s certified-env baseline boot of `loop/builds/L0098` (qemu sha256
+`5708b5f9…f43d9`, log sha256 `8a2ddf22…2837e`) logs the same 26 catch-all
+pairs as F-0099: 15 in these three windows (11 distinct offsets) and 11 in
+the unresolved `0x292C000` page.
+
+`sony_a6400.c` now maps a local per-offset rule block at priority -600 in
+three windows: `0xF2920000` (`0x3000`), `0xF292A000` (`0x1000`) and
+`0xF292E000` (`0x1000`). RF (read back the last write) is used only where
+F-0099 shows a read-after-write: OTG `+0x40/+0x50/+0x100`
+(`0x602AD5BC/5E4`, `0x602AD5EC/694`, `0x602AD748/76C`) and A `+0x10`
+(`0x63CEEF86..AE`). Z0 (read 0) covers OTG `+0x10` (VBUS/CID status,
+`0x602AD2AC..`), A `+0x44/+0x70/+0x74/+0x80` (write-only config and
+`0x63CEF038/054` status getters) and E `+0x08/+0x18` (write-only, stored via
+`0x63D99230`). Writes are stored for every offset. An offset without a rule
+inside a mapped window still logs both ways in the `cxd90045.*.unmodelled`
+format with the `0xF0000000` base, so the windows are not blanket zeroes.
+The unresolved `0xF292C000` page is not mapped.
+
+A fresh 120 s post-change boot (qemu sha256 `b1bd997d…3f3702`, log sha256
+`de8a3e15…c85e4`) has 0 catch-all pairs in all three windows and the
+identical unresolved C-page 11 pairs. Distinct catch-all pairs fall
+730 -> 715 (-15) and the out-of-block set is unchanged at 704 pairs; the
+`stub_regs` count is unchanged (4736). The final sequencer state is identical
+(index 42, step `0x897F`, 0 mismatches, identity and step-table controls
+true). The oracle's own scorer returns admissible with
+`unmodelled_distinct 715`. qtest (`tests/test_qemu_f292.py`) passes 18/18:
+all four RF words read back, all seven Z0 words read 0 after a write, ruled
+offsets are silent, and one unruled offset in each window
+(`+0x44`, `+0xA100`, `+0xE100`) plus the out-of-scope C page still log.
+
 ## Opt-in bus error in the reserved first MiB (2026-11-19 / E0647)
 
 What the option does:
