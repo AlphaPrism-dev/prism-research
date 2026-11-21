@@ -2142,6 +2142,44 @@ static const Cxd90045F292Rule cxd90045_f292_rules_avcam_e[] = {
       "no read in the baseline (F-0099)" },
 };
 
+/*
+ * HDMI TX page 0xF292C000..0xF292CFFF (F-0101/L0102).  The page is live:
+ * a 120 s certified boot logs 11 distinct (read|write, offset) pairs / 41
+ * accesses.  The ten write offsets run at PC 0x5F519BEC / LR 0x5F519BE8
+ * (module space) and are write-only in the boot (no read of any of them);
+ * +0x160 is a 21-read poll at PC 0x5F519B34 / LR 0x5F519F94 and is never
+ * written, so the catch-all returns 0 and ZERO preserves that observed
+ * value.  There is no read-follows-write on this page, so no offset is RF.
+ * Every rule still stores writes (the shared handler) and reads 0, i.e.
+ * the certified catch-all baseline for these offsets.
+ */
+static const Cxd90045F292Rule cxd90045_f292_rules_c[] = {
+    { 0x004, CXD90045_F292_ZERO,
+      "2 writes 0x00010000/0x00000000 at PC 0x5F519BEC; no read (F-0101)" },
+    { 0x008, CXD90045_F292_ZERO,
+      "2 writes 0x001f0000/0x0000000c at PC 0x5F519BEC; no read (F-0101)" },
+    { 0x104, CXD90045_F292_ZERO,
+      "2 writes 0x1/0x10 at PC 0x5F519BEC; no read (F-0101)" },
+    { 0x108, CXD90045_F292_ZERO,
+      "2 writes 0x1/0x10 at PC 0x5F519BEC; no read (F-0101)" },
+    { 0x114, CXD90045_F292_ZERO,
+      "1 write 0x1 at PC 0x5F519BEC; no read (F-0101)" },
+    { 0x118, CXD90045_F292_ZERO,
+      "1 write 0x1 at PC 0x5F519BEC; no read (F-0101)" },
+    { 0x124, CXD90045_F292_ZERO,
+      "4 writes 0x001f0000/0x2000/0/0 at PC 0x5F519BEC; no read (F-0101)" },
+    { 0x128, CXD90045_F292_ZERO,
+      "4 writes 0x007f0000/0x7f00/0x30/0x0f at PC 0x5F519BEC; no read "
+      "(F-0101)" },
+    { 0x154, CXD90045_F292_ZERO,
+      "1 write 0x0e82 at PC 0x5F519BEC; no read (F-0101)" },
+    { 0x158, CXD90045_F292_ZERO,
+      "1 write 0xffff at PC 0x5F519BEC; no read (F-0101)" },
+    { 0x160, CXD90045_F292_ZERO,
+      "21 reads at PC 0x5F519B34 / LR 0x5F519F94, never written; returns "
+      "0 as the catch-all did (F-0101)" },
+};
+
 typedef struct Cxd90045F292 {
     MemoryRegion mmio;
     const Cxd90045F292Rule *rules;
@@ -2876,9 +2914,12 @@ static void sony_a6400_init(MachineState *machine)
      * L0100: the 0xF2920000 block's resolved kernel OTG (0x3000) and av-cam
      * A/E (0x1000 each) windows, from the F-0099 contract.  Each window is a
      * local per-offset rule block mapped at -600, above the
-     * cxd90045.unmodelled catch-all (-1000); the unresolved 0xF292C000 page
-     * is not mapped.  Unruled offsets inside these windows still log as
-     * unmodelled (see cxd90045_f292_* above).
+     * cxd90045.unmodelled catch-all (-1000); the 0xF292C000 page was not
+     * mapped then (F-0099: no static owner).
+     * L0102: F-0101 found that page live (11 pairs / 41 accesses, PCs in
+     * module space), so it gets its own 0x1000 rule window below.
+     * Unruled offsets inside any of these windows still log as unmodelled
+     * (see cxd90045_f292_* above).
      */
     cxd90045_f292_create(sysmem, 0xF2920000ULL, 0x3000,
                          "cxd90045.f292-otg", cxd90045_f292_rules_otg,
@@ -2891,6 +2932,9 @@ static void sony_a6400_init(MachineState *machine)
                          "cxd90045.f292-avcam-e",
                          cxd90045_f292_rules_avcam_e,
                          ARRAY_SIZE(cxd90045_f292_rules_avcam_e));
+    cxd90045_f292_create(sysmem, 0xF292C000ULL, 0x1000,
+                         "cxd90045.f292-c", cxd90045_f292_rules_c,
+                         ARRAY_SIZE(cxd90045_f292_rules_c));
 
     /*
      * I2C controller channel 0 at 0xF2401000 (4 KiB, E0525: i2c-sony driver
