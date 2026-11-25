@@ -39,6 +39,13 @@ BASELINE = next(
                  Path(__file__).resolve().parents[5] / "loop/oracle/BASELINE.json")
      if p.exists()),
     Path("loop/oracle/BASELINE.json"))
+# The baseline L0122 was scored against (unmodelled 82), before promotion.
+SCORED_BASELINE = next(
+    (p for p in (Path("loop/oracle/history/BASELINE-20261125T102522Z-before-L0122-r4.json"),
+                 Path(__file__).resolve().parents[5]
+                 / "loop/oracle/history/BASELINE-20261125T102522Z-before-L0122-r4.json")
+     if p.exists()),
+    Path("loop/oracle/history/BASELINE-20261125T102522Z-before-L0122-r4.json"))
 
 WINDOWS = {
     "f2931": (0xF2931000, [0x100, 0x104, 0x12C, 0x130]),
@@ -123,7 +130,9 @@ class L0122StaticTest(unittest.TestCase):
                                     f"{hex(base)} overlaps {other_name}")
 
     def test_baseline_pairs(self):
-        top = json.loads(BASELINE.read_text())["measure"]["unhandled"][
+        if not SCORED_BASELINE.exists():
+            self.skipTest("loop/oracle history not available (upstream checkout)")
+        top = json.loads(SCORED_BASELINE.read_text())["measure"]["unhandled"][
             "unmodelled_top"]
         pairs = []
         for entry in top:
@@ -134,6 +143,21 @@ class L0122StaticTest(unittest.TestCase):
             with self.subTest(kind=kind, addr=hex(addr)):
                 self.assertIn((kind, addr), pairs)
         self.assertEqual(len(BASELINE_PAIRS), 10)
+
+    def test_pairs_retired_after_promotion(self):
+        if not BASELINE.exists():
+            self.skipTest("loop/oracle history not available (upstream checkout)")
+        baseline = json.loads(BASELINE.read_text())
+        if "L0122-r4" not in baseline.get("accepted", []):
+            self.skipTest("L0122 not promoted in this baseline")
+        top = baseline["measure"]["unhandled"]["unmodelled_top"]
+        pairs = []
+        for entry in top:
+            kind, off = entry.split()
+            pairs.append((kind, 0xF0000000 + int(off, 16)))
+        for kind, addr in BASELINE_PAIRS:
+            with self.subTest(kind=kind, addr=hex(addr)):
+                self.assertNotIn((kind, addr), pairs)
 
     def test_pairs_covered_by_windows(self):
         for kind, addr in BASELINE_PAIRS:
