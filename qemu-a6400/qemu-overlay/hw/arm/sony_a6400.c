@@ -3244,6 +3244,21 @@ static const Cxd90045F292Rule cxd90045_f30a0_rules[] = {
       "write 0x715 then read back (F-0125, baseline boot) (L0126)" },
 };
 
+/*
+ * L0127: write-only addresses from the baseline boot log (F-0126 analysis).
+ * 0xF29320C0 in the same page is read 341 times with an uncaptured value,
+ * so it has no window and stays unmodelled.
+ */
+static const Cxd90045F292Rule cxd90045_f2006_rules[] = {
+    { 0x000, CXD90045_F292_ZERO,
+      "write-only in the baseline (one write 0x40); read returns 0, the catch-all value (L0127)" },
+};
+
+static const Cxd90045F292Rule cxd90045_f2932c8_rules[] = {
+    { 0x000, CXD90045_F292_ZERO,
+      "write-only in the baseline (one write 0); read returns 0, the catch-all value (L0127)" },
+};
+
 typedef struct Cxd90045F292 {
     MemoryRegion mmio;
     const Cxd90045F292Rule *rules;
@@ -4092,6 +4107,18 @@ static void sony_a6400_init(MachineState *machine)
     cxd90045_f292_create(sysmem, 0xF30A0000ULL, 0x10ULL,
                          "cxd90045.f30a0", cxd90045_f30a0_rules,
                          ARRAY_SIZE(cxd90045_f30a0_rules));
+
+    /*
+     * L0127: two write-only addresses from the baseline boot log (F-0126).
+     * Each gets a 4-byte ZERO window so its write pair retires with the same
+     * final state; 0xF29320C0 in the same page has no window and still logs.
+     */
+    cxd90045_f292_create(sysmem, 0xF2006000ULL, 0x4ULL,
+                         "cxd90045.f2006", cxd90045_f2006_rules,
+                         ARRAY_SIZE(cxd90045_f2006_rules));
+    cxd90045_f292_create(sysmem, 0xF29320C8ULL, 0x4ULL,
+                         "cxd90045.f2932c8", cxd90045_f2932c8_rules,
+                         ARRAY_SIZE(cxd90045_f2932c8_rules));
 
     /*
      * I2C controller channel 0 at 0xF2401000 (4 KiB, E0525: i2c-sony driver
