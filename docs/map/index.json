@@ -788,6 +788,7 @@
         "C03",
         "C05",
         "C06",
+        "C11",
         "C08",
         "C09",
         "C10"
@@ -830,6 +831,25 @@
       "anchor": "mods.md#mod-film-roll-36",
       "active_claims": [
         "C10"
+      ],
+      "inactive_claims": []
+    },
+    "mod.wifisync": {
+      "area": "mods",
+      "name": "WiFiSync",
+      "kind": "module",
+      "address": null,
+      "aliases": [
+        "WiFiSync.mod",
+        "5 GHz transfer",
+        "wifisync"
+      ],
+      "anchor": "mods.md#mod-wifisync",
+      "active_claims": [
+        "C12",
+        "C13",
+        "C14",
+        "C15"
       ],
       "inactive_claims": []
     },
@@ -9862,6 +9882,36 @@
         "file": "0689-fotufilm-engine-mobile-gpu-film-roll-architecture.md"
       }
     ],
+    "E0698": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C12",
+        "file": "0698-wifisync-camera-side-mod.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C13",
+        "file": "0698-wifisync-camera-side-mod.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C14",
+        "file": "0698-wifisync-camera-side-mod.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C15",
+        "file": "0698-wifisync-camera-side-mod.md",
+        "status": "open"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -9941,6 +9991,15 @@
         "id": "C05",
         "file": "9103-a6100-mod-loader-port.md",
         "status": "verified-offline"
+      }
+    ],
+    "E9104": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C11",
+        "file": "9104-a6100-photonbin-6mp-port.md",
+        "status": "verified-physical"
       }
     ],
     "README": [
@@ -12157,10 +12216,16 @@
       "storage-sd-backup",
       "wifi-and-remote"
     ],
+    "0690-qemu-camcore-f300-f312-register-models-boot-score.md": [
+      "qemu-a6400"
+    ],
     "0691-qemu-clkrst3-f290-zero-rows-boot-score.md": [
       "qemu-a6400"
     ],
     "0692-qemu-camcore-f291-write-only-rows-boot-score.md": [
+      "qemu-a6400"
+    ],
+    "0693-qemu-gate-force-probe-step-26-stimulus.md": [
       "qemu-a6400"
     ],
     "0694-qemu-clock-reset-f2a-zero-windows-boot-score.md": [
@@ -12168,6 +12233,15 @@
     ],
     "0695-qemu-camcore-f312-write-only-row-boot-score.md": [
       "qemu-a6400"
+    ],
+    "0696-qemu-entry-force-probe-declared-stimulus.md": [
+      "qemu-a6400"
+    ],
+    "0697-qemu-uart3-pl011-boot-score.md": [
+      "qemu-a6400"
+    ],
+    "0698-wifisync-camera-side-mod.md": [
+      "mods"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
       "l3-userspace"
@@ -12194,6 +12268,9 @@
       "mods"
     ],
     "9103-a6100-mod-loader-port.md": [
+      "mods"
+    ],
+    "9104-a6100-photonbin-6mp-port.md": [
       "mods"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

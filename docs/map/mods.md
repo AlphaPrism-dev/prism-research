@@ -4,7 +4,7 @@
 
 - **Scope:** Mod Loader v2 in QEMU and on cameras, command items, nested SMNU submenus, standalone SD auto-boot, the ILCE-6100 Picture Profile unlock and Mod Loader port, mod qualification, candidate 36-exposure film-roll tracking, and the external ZV-E10 adapted menu.
 - **Evidence span:** see record index; last reviewed 2026-11-24.
-- **Deep review:** 0 of 14 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 16 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -34,6 +34,7 @@ Current knowledge:
 - **C03** `PHYSICAL` Mod Loader v2 with RCRAW_Enable_Test.mod ran RAM-only on a physical ILCE-6400 (hooks installed, auto-on logged). ([E0633](../evidence/0633-a6400-hardware-rcraw-enable-test-live-run.md))
 - **C05** `OFFLINE` Mod Loader v2 was ported to the ILCE-6100 to a first milestone. ([E9103](../evidence/9103-a6100-mod-loader-port.md))
 - **C06** `OFFLINE` Mods and firmware were qualified offline on 2026-11-19 without camera, SD or USB access. ([2026-11-19-firmware-qualification](../evidence/mods/2026-11-19-firmware-qualification.md))
+- **C11** `PHYSICAL` PhotonBin 6MP was ported to ILCE-6100 1.00 and verified on physical hardware (6 MP 16-bit .ARW, Force HCG, and SMNU v4 core.bin). ([E9104](../evidence/9104-a6100-photonbin-6mp-port.md))
 - **C08** `OFFLINE` Mod Loader v2 CTX_VERSION=3 supports FNV-verified SMNU nested submenus and hooks ImageBuilder::MakeRawInfoArea (libObj.so+0x00D7861C) in PhotonBin6MP.mod, verified in Unicorn and captured ILCE-6400A 1.01 QEMU. ([E0680](../evidence/0680-photonbin-6mp-and-mlv2-nested-submenus.md))
 - **C09** `OFFLINE` Standalone SD auto-boot (MLV2.TAR) reads FAT32 and exFAT directly from /dev/mmca1 (block 250:11) in 4 KiB chunks without mounting the card, verified in offline suites and captured ILCE-6400A 1.01 QEMU. ([E0681](../evidence/0681-ilce-6400a-standalone-sd-boot-and-exfat-reader.md))
 - **C10** `OFFLINE` Current camera helpers cannot package or stream 36 ARW exposures unmodified: card_read.c scans only root_cluster, caps archives at 4 MiB / 2,048 clusters and stages to /tmp_bt/mlv2/card.tar, while camera-daemon/src/wifi_stream.c is an MJPEG streamer that drops frames whenever SIOCOUTQ > 16,384 bytes. ([E0681](../evidence/0681-ilce-6400a-standalone-sd-boot-and-exfat-reader.md), [E0689](../evidence/0689-fotufilm-engine-mobile-gpu-film-roll-architecture.md))
@@ -72,7 +73,22 @@ Current knowledge:
 
 Related: [Mod Loader v2](#mod-loader-v2)
 
-## Record index (21 files)
+### <a id="mod-wifisync"></a>WiFiSync
+
+`mod.wifisync` | module
+
+RAM-only SMOD v2 mod that serves new .JPG/.ARW files over a 5 GHz AP with a read-only Sony Fsys backend; camera half verified offline, physical AP gate open.
+
+Aliases: `WiFiSync.mod`, `5 GHz transfer`, `wifisync`
+
+Current knowledge:
+
+- **C12** `OFFLINE` The WiFiSync camera-side core (queue, Smart Single-Best, HTTP/1.1 + Range, CRC-32, power machine) passes 72 host assertions and the same 72 assertions on Cortex-A5 Thumb under Unicorn. ([E0698](../evidence/0698-wifisync-camera-side-mod.md))
+- **C13** `OFFLINE` The WiFiSync SMOD v2 mod builds as a 29,672-byte RLC1 mod with one 12-byte ConPutWriteStill hook whose original bytes equal the pinned ILCE-6400 libmpr.so, and a 311,296-byte bss. ([E0698](../evidence/0698-wifisync-camera-side-mod.md))
+- **C14** `OFFLINE` Sony's read-only Fsys contract was re-verified by disassembly: Fsys_Open read is flag bit 0, Fsys_Stat returns a 64-bit size at offset 0, and the mod identity-checks size, first-4-KiB FNV and function prologues before any read. ([E0698](../evidence/0698-wifisync-camera-side-mod.md))
+- **C15** `OPEN` The 5 GHz SoftAP (bcmdhd + wpa_supplicant AP mode + dhcpd) and the on-camera Fsys reads have not been run on a physical camera; the Phase 1/2 gates remain open. ([E0698](../evidence/0698-wifisync-camera-side-mod.md))
+
+## Record index (23 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -86,9 +102,11 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0681](../evidence/0681-ilce-6400a-standalone-sd-boot-and-exfat-reader.md) | 2026-11-22 | Standalone Option B SD-Card Auto-Boot (`MLV2.TAR`, FAT32/exFAT) for `ILCE-6400A` 1.01 |  |  |
 | [E0688](../evidence/0688-android-gpu-spektrafilm-film-roll-architecture.md) | 2026-11-24 | Candidate SpektraFilm Mobile GPU & 36-Exposure Film Roll Architecture for CinemaHUD Android |  |  |
 | [E0689](../evidence/0689-fotufilm-engine-mobile-gpu-film-roll-architecture.md) | 2026-11-24 | Candidate `fotufilm-engine` Mobile GPU & 36-Exposure Film Roll Architecture |  | Iterative chemical reaction-diffusion PDEs or Metal compute shaders inside LayeredMetalTransport.swift were hypothesized prior to source inspection and refuted by reading Sources/FotufilmCore/, Sources/FotufilmHalide/, a |
+| [E0698](../evidence/0698-wifisync-camera-side-mod.md) | 2026-11-24 | WiFiSync camera-side mod: read-only WFS transfer over a 5 GHz AP (offline) |  |  |
 | [E9101](../evidence/9101-a6100-picture-profile-gate.md) | 2026-11-21 | Where Picture Profile is gated on an ILCE-6100 (a6100), and the opt-in unlock |  | Date:** 2026-11-21 (supersedes the same-day first pass, see §8) / confirmation in this record, and it also corrects the first pass's assumption that the |
 | [E9102](../evidence/9102-a6100-picture-profile-camera-apply.md) | 2026-11-21 | Applying the Picture Profile redirect to a physical ILCE-6100 |  |  |
 | [E9103](../evidence/9103-a6100-mod-loader-port.md) | 2026-11-21 | Porting Mod Loader v2 to the ILCE-6100: first milestone |  |  |
+| [E9104](../evidence/9104-a6100-photonbin-6mp-port.md) | 2026-11-24 | Porting `PhotonBin 6MP` to `ILCE-6100` (FW `1.00`) and Hardware Verification |  |  |
 | [README.md](../evidence/external-zve10-menu/README.md) | 2026-11-21 | External ZV-E10 QEMU adapted-menu receipt |  | \| Input \| UART commands injected native function events. Vertical wire labels required correction; after-draw state was awaited after consumption. This is not physical button/ADC/FRONT emulation. \| / This comparison does not supersede the upstream a6400 results in |
 | [acceptance-receipt.json](../evidence/external-zve10-menu/acceptance-receipt.json) |  | attachment |  |  |
 | [english-menu-page2.png](../evidence/external-zve10-menu/english-menu-page2.png) |  | attachment |  |  |
