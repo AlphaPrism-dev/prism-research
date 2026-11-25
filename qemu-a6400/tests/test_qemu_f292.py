@@ -131,7 +131,9 @@ def proof(q):
         q.wr(addr, 0xCAFEF00D)
         check("N.unruled_read_" + name, q.rd(addr), 0)
 
-    # Out-of-scope C page: owned by the board catch-all, not this model.
+    # Out-of-scope C page: not part of the OTG/A/E windows. L0102 models it
+    # with its own window (test_qemu_f292c.py), so these accesses must not
+    # reach the board catch-all either.
     q.wr(OUT_OF_SCOPE + 0x004, 0x1)
     q.rd(OUT_OF_SCOPE + 0x004)
     q.rd(OUT_OF_SCOPE + 0x160)
@@ -190,7 +192,7 @@ checks.append(("N.unruled_reads_logged", unruled_reads, len(UNRULED),
                unruled_reads == len(UNRULED)))
 checks.append(("N.unruled_writes_logged", unruled_writes, len(UNRULED),
                unruled_writes == len(UNRULED)))
-checks.append(("N.out_of_scope_catch_all", len(c_lines), 3, len(c_lines) == 3))
+checks.append(("N.out_of_scope_catch_all", len(c_lines), 0, len(c_lines) == 0))
 
 bad = [c for c in checks if not c[3]]
 print("checks=%d failed=%d" % (len(checks), len(bad)))
