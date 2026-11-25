@@ -3236,9 +3236,12 @@ static const Cxd90045F292Rule cxd90045_f3215_rules[] = {
 
 /*
  * L0126: the guest writes +0x004 (0x303) and +0x008 (0x715) and reads each
- * back once (F-0125, baseline boot).  +0x010..+0x01C are read before their
- * first write, so their reset value is uncaptured and they stay unmodelled.
- * Window base 0xF30A0000, size 0x10; +0x00 and +0x0C have no access in the
+ * back once (F-0125, baseline boot).
+ * L0129: +0x010..+0x01C are read once before their first write; their reset
+ * value was never captured on hardware. They read back the last write and start at 0 (what the catch-all
+ * returned), a DECLARED ASSUMPTION approved by the human on 2026-11-25; replace it with the captured value when one
+ * exists (F-0125 lists what to capture).
+ * Window base 0xF30A0000, size 0x20; +0x00 and +0x0C have no access in the
  * baseline and no row, so the helper logs them as unmodelled if touched.
  */
 static const Cxd90045F292Rule cxd90045_f30a0_rules[] = {
@@ -3246,6 +3249,14 @@ static const Cxd90045F292Rule cxd90045_f30a0_rules[] = {
       "write 0x303 then read back (F-0125, baseline boot) (L0126)" },
     { 0x008, CXD90045_F292_RF,
       "write 0x715 then read back (F-0125, baseline boot) (L0126)" },
+    { 0x010, CXD90045_F292_RF,
+      "ASSUMED reset 0 (uncaptured; human decision 2026-11-25): read, write 0, read, write 0x100, read (F-0125) (L0129)" },
+    { 0x014, CXD90045_F292_RF,
+      "ASSUMED reset 0 (uncaptured; human decision 2026-11-25): read, write 0, read, write 0x100, read (F-0125) (L0129)" },
+    { 0x018, CXD90045_F292_RF,
+      "ASSUMED reset 0 (uncaptured; human decision 2026-11-25): read, write 0x100, read (F-0125) (L0129)" },
+    { 0x01C, CXD90045_F292_RF,
+      "ASSUMED reset 0 (uncaptured; human decision 2026-11-25): read, write 0x100, read (F-0125) (L0129)" },
 };
 
 /*
@@ -4119,10 +4130,10 @@ static void sony_a6400_init(MachineState *machine)
 
     /*
      * L0126: read-back window for the +0x004/+0x008 config words the guest
-     * writes and reads back once (F-0125).  Size 0x10 covers only +0x00..+0x0F;
+     * writes and reads back once (F-0125).  Size 0x20 covers only +0x00..+0x1F;
      * the 0xF30A1280 fill window and the rest of the page are untouched.
      */
-    cxd90045_f292_create(sysmem, 0xF30A0000ULL, 0x10ULL,
+    cxd90045_f292_create(sysmem, 0xF30A0000ULL, 0x20ULL,
                          "cxd90045.f30a0", cxd90045_f30a0_rules,
                          ARRAY_SIZE(cxd90045_f30a0_rules));
 

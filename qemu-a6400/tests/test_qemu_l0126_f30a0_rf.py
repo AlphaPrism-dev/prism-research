@@ -32,10 +32,10 @@ SOURCE = Path("qemu-a6400/qemu-overlay/hw/arm/sony_a6400.c")
 
 WINDOW_NAME = "f30a0"
 WINDOW_BASE = 0xF30A0000
-WINDOW_SIZE = 0x10
+WINDOW_SIZE = 0x20
 WINDOW_PRIORITY = -600
-EXPECTED_ROWS = {0x004, 0x008}
-OUT_OF_SCOPE = {0x010, 0x014, 0x018, 0x01C}
+EXPECTED_ROWS = {0x004, 0x008, 0x010, 0x014, 0x018, 0x01C}
+OUT_OF_SCOPE = set()
 
 EXPECTED_DEFINES = {
     "CXD90045_F30A_BASE": 0xF30A0000,
@@ -81,10 +81,10 @@ def define_value(name):
 class L0126StaticTest(unittest.TestCase):
     def test_table_rows(self):
         rows = table_rows(WINDOW_NAME)
-        self.assertEqual(len(rows), 2)
+        self.assertEqual(len(rows), 6)
         self.assertEqual({off for off, _ in rows}, EXPECTED_ROWS)
         self.assertEqual([kind for _, kind in rows],
-                         ["CXD90045_F292_RF", "CXD90045_F292_RF"])
+                         ["CXD90045_F292_RF"] * 6)
 
     def test_window_created_once(self):
         matches = [c for c in all_create_calls() if c[0] == WINDOW_BASE]
