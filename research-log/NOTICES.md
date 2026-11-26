@@ -1,5 +1,10 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-26 14:35 — human: stagnation counter reset to 0/6
+
+L0161-L0165 no longer count toward the stop; the count resumes with L0166 (in flight). The rule itself stays.
+Written by the loop session.
+
 ## 2026-11-26 13:27 — human: never wait for the tick
 
 Never wait for a wakeup to continue work: start the next lead or chore as soon as the current one is done. The

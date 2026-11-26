@@ -250,3 +250,5 @@ One line per closed lead, keyed to its oracle score (skill loop-orchestrate, ste
 - 2026-11-26 (human): findings must be recorded durably: research-log/ (tracked, private only, commit 11388a5); refresh with loop/tools/sync_research_log.py after every closed lead; pr.sh refuses research-log/ paths.
 - 2026-11-26: L0165 (F-0166, upheld w/ correction): the PAL stall chain closes back to the CamPig u1 teardown (report<-flag<-status<-event code<-u1 IRQ). Do not trace it further downstream. Stagnation 5/6: next lead is E3 (device-model timing); if unmoved, stop the shift.
 - 2026-11-26: graph semantic update done (24,623 nodes, research-log findings queryable); the worker used force=True after verifying a false shrink-guard on relative vs absolute source paths.
+- 2026-11-26 14:35 (human): stagnation counter reset to 0/6; L0161-L0165 no longer count, the count resumes with L0166. L0166's brief still says 'last lead before the stop': that is obsolete.
+- 2026-11-26: L0166 (F-0167, falsified, upheld w/ correction): PAL and NTSC program the same SYSV/evsel values; the model's fixed periods are not the PAL discriminator there. Stagnation 1/6 (after the 14:35 reset).
