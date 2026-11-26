@@ -21,9 +21,15 @@ lead=${1:?usage: loop/pr.sh <lead> [--check|--ready] [--from <commit>] [--docs]}
 # --docs (user's decision 2026-11-24): a separate docs-only PR that backfills the evidence record for an earlier loop
 # PR. Needs --from <commit> (subject 'accept <lead> (evidence): ...'), uses branch emu-loop/<lead>-evidence, and every
 # changed path must be an evidence record, the knowledge map, the status dashboard or README.md.
+# --records (user's request 2026-11-26): a docs-only PR for evidence records of work that was NOT accepted
+# (diagnostic findings). Needs --from <commit> with subject 'records <lead> (evidence): ...'; implies --docs, so only
+# record/map/status files may change, and every content gate and test below still applies. Never marked ready here.
 DOCS=0
+RECORDS=0
 args=()
-for a in "${@:2}"; do [ "$a" = --docs ] && DOCS=1 || args+=("$a"); done
+for a in "${@:2}"; do
+  case $a in --docs) DOCS=1 ;; --records) RECORDS=1; DOCS=1 ;; *) args+=("$a") ;; esac
+done
 set -- "$lead" "${args[@]}"
 mode=${2:-}
 FROM=
@@ -113,16 +119,22 @@ PY
 fi
 
 # 1. The lead's accept commit on main (exactly one).
-commits=$(git log --format='%H %s' --grep="^accept $lead " main | grep -v " accept $lead (evidence): " | cut -d' ' -f1)
-[ "$(printf '%s\n' "$commits" | grep -c .)" = 1 ] || fail "need exactly one 'accept $lead' commit on main, found: ${commits:-none}"
-C=$commits
-if [ -n "$FROM" ]; then
+if [ "$RECORDS" = 1 ]; then
+  [ -n "$FROM" ] || fail "--records needs --from <commit>"
   C=$(git rev-parse --verify -q "$FROM^{commit}") || fail "--from $FROM is not a commit"
-  git log -1 --format=%s "$C" | grep -q "^accept $lead " || fail "--from commit subject must start with 'accept $lead '"
+  git log -1 --format=%s "$C" | grep -q "^records $lead (evidence): " || fail "--records commit subject must start with 'records $lead (evidence): '"
+else
+  commits=$(git log --format='%H %s' --grep="^accept $lead " main | grep -v " accept $lead (evidence): " | cut -d' ' -f1)
+  [ "$(printf '%s\n' "$commits" | grep -c .)" = 1 ] || fail "need exactly one 'accept $lead' commit on main, found: ${commits:-none}"
+  C=$commits
+  if [ -n "$FROM" ]; then
+    C=$(git rev-parse --verify -q "$FROM^{commit}") || fail "--from $FROM is not a commit"
+    git log -1 --format=%s "$C" | grep -q "^accept $lead " || fail "--from commit subject must start with 'accept $lead '"
+  fi
 fi
 [ "$(git rev-list --parents -n1 "$C" | wc -w)" = 2 ] || fail "$C is a merge commit"
 if [ "$DOCS" = 1 ]; then
-  git log -1 --format=%s "$C" | grep -q "^accept $lead (evidence): " || fail "--docs commit subject must start with 'accept $lead (evidence): '"
+  [ "$RECORDS" = 1 ] || git log -1 --format=%s "$C" | grep -q "^accept $lead (evidence): " || fail "--docs commit subject must start with 'accept $lead (evidence): '"
   nondoc=$(git diff --name-only "$C^" "$C" | grep -v -E '^(docs/evidence/[0-9]{4}-[a-z0-9-]+\.md|docs/evidence/README\.md|docs/map/.*|docs/images/(research-status|test-growth)\.svg|README\.md)$' || true)
   [ -z "$nondoc" ] || fail "--docs PR may only touch evidence/map/status files, found: $nondoc"
 fi
@@ -224,7 +236,7 @@ git -C "$W" diff --stat origin/main..HEAD > "$OUT/diffstat.txt"
 
 # PR description: summary, what changes, oracle evidence table, red-team verdict, verification, limitations
 # (loop/pr_body.py; refuses on private paths, repo name, finding ids or session links).
-python3 loop/pr_body.py "$lead" "$C" $([ "$DOCS" = 1 ] && echo --docs) --ut "$ut" --ut-tail "$ut_tail" --st "$st" --diffstat "$OUT/diffstat.txt" \
+python3 loop/pr_body.py "$lead" "$C" $([ "$DOCS" = 1 ] && echo --docs) $([ "$RECORDS" = 1 ] && echo --records) --ut "$ut" --ut-tail "$ut_tail" --st "$st" --diffstat "$OUT/diffstat.txt" \
   > "$OUT/body.md" || fail "PR body: pr_body.py refused or failed"
 
 if [ "$mode" = --check ]; then

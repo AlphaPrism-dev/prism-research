@@ -17,6 +17,7 @@ ap.add_argument("--ut-tail", default="")
 ap.add_argument("--st", default="not run (preview)")
 ap.add_argument("--diffstat", default="")
 ap.add_argument("--docs", action="store_true", help="docs-only evidence backfill PR (pr.sh --docs)")
+ap.add_argument("--records", action="store_true", help="records of unaccepted diagnostic work (pr.sh --records)")
 a = ap.parse_args()
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
@@ -34,7 +35,7 @@ def scrub(t):
 
 subject_full = git("log", "-1", "--format=%s", a.commit).strip()
 kinds = (re.match(r"accept L\d{4} \(([^)]*)\)", subject_full) or [None, ""])[1]
-subject = re.sub(r"^accept L\d{4} \([^)]*\): ", "", subject_full)
+subject = re.sub(r"^(accept|records) L\d{4} \([^)]*\): ", "", subject_full)
 raw = git("log", "-1", "--format=%b", a.commit)
 raw = "\n".join(l for l in raw.splitlines() if not re.search(r"Co-Authored-By|Claude-Session|claude\.ai/", l))
 PRIVATE = r"/home/|/mnt/[a-z]/|C:[\\/]Users|bionz-x-research-loop|claude\.ai/code|loop/(scratch|runs|findings|oracle)|\bF-\d{4}\b"
@@ -89,6 +90,13 @@ Prepared by an automated emulator research loop: one focused commit on top of up
     bad = re.search(PRIVATE, body)
     if bad:
         sys.exit(f"pr_body.py: refused, private text in body: {bad.group(0)}")
+    if a.records:
+        body = body.replace("Adds one record under `docs/evidence/`, its entry", "Adds the records under `docs/evidence/`, their entries")
+        body = body.replace("""- The record restates numbers from the pull request it documents; it does not repeat the measurement, and the
+  captured inputs needed to reproduce them are not in the repository.""",
+"""- These records report diagnostic runs that no boot scorer accepted and no code change came from them. Their purpose
+  is to stop others repeating the same dead ends. The captured inputs needed to reproduce them are not in the
+  repository.""")
     sys.stdout.write(body)
     sys.exit(0)
 # Paragraphs about the loop's own scoring are replaced by the evidence table below.
