@@ -1,0 +1,78 @@
+L0174 red team - independent falsification check
+================================================
+Date 2026-11-26. Read-only: no boots, no model change, no guest writes, no oracle edit.
+Inputs sha256 OK (Image d7a9ae09..., av-cam dd8f8d0c...).
+Environment note: analyze.py re-run is byte-identical (rt_check.txt); lead branch has no
+commit/diff, only untracked LEAD-RESULT.json; no device-model or oracle instrument touched.
+
+VERDICT: UPHELD WITH CORRECTION
+{"verdict":"upheld","alternative":"The '4 MiB SRAM region' is not a memory-size declaration: file 0x3d3d44 is one record of a 6-entry BAM (bus access monitor) address-range table based at VA 0x604dbd2c, which bam_setup walks to tag monitored bus channels; the 0xFE000000-0xFE400000 record is a bus-decode window, and the 16 MiB cache-type window is an attribute class (E0647 itself keeps the tail backing unknown). Only the first 1 MiB is proven SRAM; the av-cam 0x300000 word is an IPC-request argument, not a proven eSRAM pool with a static base.","check_command":"python3 loop/scratch/L0174/rt_verify.py","check_output_path":"loop/scratch/L0174/rt_verify.txt","reason":"Predicate bytes and 16 MiB window reproduce; the .data table identity is a BAM region table (base 0x604dbd2c, stride 24, 6 records, xref bam_setup), not a RAM-size record; av-cam has no 0xFE literal and its bases come from IPC replies 0x292/0x32b; no eSRAM size record in Image/initrd. Claim's declaration is real as an address/attribute window, but backing beyond 1 MiB stays unproven.","rerun_request":null}
+
+1. Repro and formal grounds (PROVEN)
+   - python3 loop/scratch/L0174/analyze.py -> rt_check.txt, byte-identical to check.txt.
+   - Inputs hashes match; stimulus F-0169/F-0171/F-0175 is declared.
+   - No lead diff (9dde019..lead/L0174 empty), no oracle instrument change, no model write.
+
+2. Cache-type predicate at Image file 0x16f18 (PROVEN bytes; interpretation per E0647)
+   - Words e2800402 e3500401 33a00012 23a00000 = arch_phys_to_cachetype2+0x74:
+     pa + 0x02000000 < 0x01000000 -> 0x12, else 0.
+   - Window is [0xFE000000,0xFF000000), 16 MiB; 0xFE20A880 -> 0x12, 0xFF000000 -> 0.
+   - E0647 names 0x12 = 18 "uncached RAM or SRAM 0xFE000000-0xFEFFFFFF", but the same
+     record calls 0xFE100000-0xFEFFFFFF backing "not decoded / unknown". An attribute
+     window is not a size or a backing record.
+
+3. The table at Image file 0x3d3d44 (PROVEN bytes; identity INFERRED from xref)
+   - The array actually starts at VA 0x604dbd2c (file 0x3d3d2c); bam_setup (0x60125728)
+     loads 0x604dbce0 (state) and 0x604dbd2c (array), walks stride 0x18 while r4<0x90.
+   - Records {start,end,0,0,tag,0}:
+       0x00000000-0x80000000 tag 0
+       0x80000000-0xFE000000 tag 5
+       0xFE000000-0xFE400000 tag 1
+       0xFE400000-0xFE800000 tag 2
+       0xFE800000-0xFE880000 tag 3
+       0xFE880000-0xFE900000 tag 4
+   - bam_setup finds the record that overlaps each channel's start/end and stores its tag
+     into the channel state (ldrls r6,[r5,#0x10]; strls r6,[r3,#8]). This is a BAM
+     bus-monitor / address-decode table, not a RAM map and not used by any allocator.
+   - Therefore the 0xFE000000-0xFE400000 record does not declare 4 MiB of SRAM; it is a
+     decode window boundary. analyze.py also starts one record late (skips 0x0-0x80000000).
+
+4. av-cam constants and the 0xFE addresses
+   - PROVEN: zero aligned u32 hits for 0xFE000000/0xFE060000/0xFE16A400/0xFE100000 in
+     av-cam.bin.
+   - PROVEN bytes at 0x637611c0/0x637611c6: mov.w r3,#0xc0000 / mov.w r3,#0x300000,
+     stored to a stack struct, then bl 0x63d78852 (r0 = 0x12/0x18, r1 = &{0xc0000,0x300000}).
+     No static pool/base table exists; 0x300000 as an eSRAM pool size is INFERRED only.
+   - PROVEN: 0x292 (0x6376138a) and 0x32b (0x6390c522) are outgoing IPC request IDs through
+     0x6394efd4 / 0x6394f9a0 -> 0x6394f15c, which builds a 0x78-byte message (0x55/0x70) and
+     sends it; the returned base is written by the reply, never stored statically.
+   - The 0xFE060000 / 0xFE16A400 values therefore come from an IPC buffer-manager reply
+     (handle 0x32b), not from a firmware memory-size record. Which peer allocates them is
+     not resolved by static data (no 0x32b map in av-cam, Image, initrd, Backup, manifest;
+     only a coincidental 0xfe060000 word in initrd libc rodata, F-0169).
+   - No eSRAM/SRAM size record: raw "esram" count 0 in the kernel Image and initrd (ext2,
+     includes dmm.ko) and Backup.bin; the 16 hits are av-cam log strings only.
+
+5. Strongest evidence AGAINST backing beyond 1 MiB
+   - E0647: only 0xFE000000-0xFE0FFFFF is kernel-mapped SRAM; the tail is FORBIDDEN,
+     "not decoded or backing unknown"; a bad read already produced an AXI DECERR reboot.
+   - E0415: the boot loader maps exactly 0xFE000000..0xFE100000 (1 MiB) and the EXBL stack
+     literal is 0xFE0F0000 - the boot firmware itself fits in 1 MiB.
+   - The 16 MiB cache-type window and the BAM 4 MiB record are attribute/decode windows,
+     not size or backing records; 0xFE16A400 lies wholly in the unverified tail.
+   - No datasheet/capture gives the SRAM size (F-0175 calls this still open).
+
+6. Model question
+   Backing 0xFE000000-0xFE3FFFFF as RAM is NOT justified as proven hardware. It is
+   justified only as a declared stand-in (cond. PROBE), because firmware asks for
+   0xFE16A400..0xFE20A880 and the kernel treats the window as uncached RAM/SRAM, and only
+   if the two preview spans are declared as stimulus. A target read of 0xFE16A400 or a
+   datasheet is still the check that would make it real.
+
+Evidence files (all read-only writes under loop/scratch/L0174/):
+  rt_verify.py / rt_verify.txt     independent byte + xref check
+  rt_check.txt                     analyze.py rerun (byte-identical)
+  rt_bam_disasm.txt                bam_setup words, literals and loop
+  rt_avcam_consts_disasm.txt       av-cam 0x300000/0xC0000/0x292 context
+  rt_avcam_handle_disasm.txt       av-cam handle 0x32b path
+  rt_syms.json                     kallsyms decoded for the symbol/xref checks

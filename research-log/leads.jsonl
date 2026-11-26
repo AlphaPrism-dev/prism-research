@@ -528,3 +528,4 @@
 {"id": "sync-80971ba", "status": "done", "ts": "2026-11-26", "commit": "9e99c44", "authorized_by": "human 2026-11-26 yes", "note": "our E0707 (L0160) renumbered to E0717; upstream-main unit ids equal; emulator inputs unchanged"}
 {"id": "L0126", "status": "pr-state", "ts": "2026-11-26", "pr": "https://github.com/ivica00/bionz-x-research/pull/121", "pr_state": "MERGED"}
 {"id": "sync-e6620d7", "status": "blocked-on-human", "ts": "2026-11-26", "note": "upstream #115 #116 #121 #122 #123: 152 files, 33 qemu-a6400 files +8878/-332; conflicts .gitattributes AGENTS.MD README.md docs/evidence/README.md docs/images/research-status.svg docs/map/index.json docs/map/qemu-a6400.md sony_a6400.c test_qemu_l0126_f30a0_rf.py; merge aborted; upstream uses E0715 (our L0031 draft must renumber)"}
+{"id": "L0174", "status": "closed", "ts": "2026-11-26", "moved": false, "route": "static-xref", "finding": "F-0176", "redteam": "upheld with correction"}
