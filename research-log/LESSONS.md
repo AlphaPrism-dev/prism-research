@@ -272,3 +272,5 @@ One line per closed lead, keyed to its oracle score (skill loop-orchestrate, ste
 - 2026-11-26: L0174 (F-0176, upheld w/ correction): an address-attribute window or decode table is not a memory-size record; find the code that reads a table before naming it. SRAM beyond 1 MiB: stand-in only. Stagnation 4/6 (L0171-L0174).
 - 2026-11-26: upstream e6620d7 evaluated unmerged: same state, unmodelled 6 -> 2, but 30% slower (a 5.5M-read spin on 0xF01050A0), picture unchanged, 3 camcore tests fail on upstream's own tree. Evaluate a large sync in a throwaway tree and score it before asking.
 - 2026-11-26 (human): stagnation rule suspended and counter reset until further notice (NOTICES).
+- 2026-11-26: X-0002: upstream's spin is its default-off DDR-B model (ours defaults on); a log-volume cause is not the same as the slowdown cause: check the control boot's time. The 3 camcore failures are our unsent logging fix (27af378) missing upstream.
+- 2026-11-26: upstream slowdown = missing once-per-block SD insertion check in its overlay sd.c (30367d6 on sync/e6620d7); after a sync, diff earlier accepted performance hunks against the built sources, not only the patch file.
