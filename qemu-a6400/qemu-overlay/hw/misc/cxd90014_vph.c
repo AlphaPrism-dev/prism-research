@@ -44,6 +44,7 @@
 #include "hw/core/sysbus.h"
 #include "hw/core/irq.h"
 #include "hw/core/qdev-properties.h"
+#include "migration/vmstate.h"
 #include "qemu/timer.h"
 #include "qemu/log.h"
 #include "qemu/module.h"
@@ -238,16 +239,44 @@ static void vph_compose(VphState *s, uint32_t *dst, uint32_t W, uint32_t H,
         uint32_t base = R(AIF(ky) + 0x20), lb = R(AIF(ky) + 0x24);
         uint32_t pitch = lb + R(AIF(ky) + 0x28);
         uint32_t lines = R(AIF(ky) + 0x2C) + 1;
+        uint32_t size_reg = R(0x1420 + 0x20 * ky);
+        uint32_t yuv_w = size_reg & 0x1fffu;
+        uint32_t yuv_h = (size_reg >> 16) & 0x1fffu;
         if (base && lb && lb <= 8192 && lines < 4096) {
             g_autofree uint8_t *row = g_malloc(lb);
+            uint32_t skip = R(AIF(ky) + 0x28);
+            bool is_uyvy = (yuv_w >= 2 && lb >= yuv_w * 2) ||
+                           (yuv_w == 0 && skip == 0 && lb >= 1280 &&
+                            (lb & 1u) == 0);
+            uint32_t eff_w = yuv_w >= 2 ? yuv_w : (lb >> 1);
+            uint32_t src_lines = (is_uyvy && yuv_h > 0 && yuv_h <= lines)
+                                 ? yuv_h : lines;
             for (uint32_t y = 0; y < H; y++) {
-                uint32_t sy = (uint64_t)y * lines / H;
+                uint32_t sy = (uint64_t)y * src_lines / H;
                 address_space_read(&address_space_memory,
                                    base + (uint64_t)sy * pitch,
                                    MEMTXATTRS_UNSPECIFIED, row, lb);
-                for (uint32_t x = 0; x < W; x++) {
-                    uint8_t l = row[(uint64_t)x * lb / W];
-                    dst[y * W + x] = 0xff000000u | l << 16 | l << 8 | l;
+                if (is_uyvy) {
+                    for (uint32_t x = 0; x < W; x++) {
+                        uint32_t sx = (uint64_t)x * eff_w / W;
+                        const uint8_t *p = &row[(sx & ~1u) * 2];
+                        int cb = (int)p[0] - 128;
+                        int yv = (int)p[(sx & 1u) ? 3 : 1];
+                        int cr = (int)p[2] - 128;
+                        int r = yv + ((359 * cr + 128) >> 8);
+                        int g = yv - ((88 * cb + 183 * cr + 128) >> 8);
+                        int b = yv + ((454 * cb + 128) >> 8);
+                        uint8_t ru = r < 0 ? 0 : (r > 255 ? 255 : r);
+                        uint8_t gu = g < 0 ? 0 : (g > 255 ? 255 : g);
+                        uint8_t bu = b < 0 ? 0 : (b > 255 ? 255 : b);
+                        dst[y * W + x] = 0xff000000u | (ru << 16) |
+                                         (gu << 8) | bu;
+                    }
+                } else {
+                    for (uint32_t x = 0; x < W; x++) {
+                        uint8_t l = row[(uint64_t)x * lb / W];
+                        dst[y * W + x] = 0xff000000u | l << 16 | l << 8 | l;
+                    }
                 }
             }
         }
@@ -515,10 +544,43 @@ static void vph_init(Object *obj)
     qdev_init_gpio_in_named(DEVICE(obj), vph_hdmi_tmds, "hdmi-tmds", 1);
 }
 
+static int vph_post_load(void *opaque, int version_id)
+{
+    VphState *s = opaque;
+    if (s->con && s->w && s->h) {
+        qemu_console_resize(s->con, s->w, s->h);
+    }
+    return 0;
+}
+
+static const VMStateDescription vmstate_cxd_vph = {
+    .name = "cxd90014-vph",
+    .version_id = 1,
+    .minimum_version_id = 1,
+    .post_load = vph_post_load,
+    .fields = (const VMStateField[]) {
+        VMSTATE_UINT32_ARRAY(vph, VphState, VPH_SIZE / 4),
+        VMSTATE_UINT32_ARRAY(sysv, VphState, 0x1000 / 4),
+        VMSTATE_UINT32(frame, VphState),
+        VMSTATE_UINT32(aif_started, VphState),
+        VMSTATE_UINT32(osd_visible, VphState),
+        VMSTATE_UINT32(line_visible, VphState),
+        VMSTATE_TIMER_PTR(tick, VphState),
+        VMSTATE_TIMER_PTR(lower, VphState),
+        VMSTATE_TIMER_PTR(vtick, VphState),
+        VMSTATE_TIMER_PTR(vlower, VphState),
+        VMSTATE_UINT32(w, VphState),
+        VMSTATE_UINT32(h, VphState),
+        VMSTATE_BOOL(hdmi_tmds, VphState),
+        VMSTATE_END_OF_LIST()
+    }
+};
+
 static void vph_class_init(ObjectClass *klass, const void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
     dc->realize = vph_realize;
+    dc->vmsd = &vmstate_cxd_vph;
     device_class_set_legacy_reset(dc, vph_reset);
 }
 
