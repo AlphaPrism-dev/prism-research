@@ -1,0 +1,60 @@
+# Red team L0165 — verdict: UPHELD WITH CORRECTION
+
+Reproduced inputs (full sha256 match LEAD-RESULT/media_sha):
+av-cam dd8f8d0c…4740209; qemu-system-arm 2cf383bc…14ccad; e1b.so 72a156fb…8d1d;
+Backup PAL 8f22e5e7 / NTSC 13345a90. No guest exception in pal1/pal2/ntsc1/ntsc2
+serial.log. No tracked diff (only untracked LEAD-RESULT.json); no oracle path touched.
+
+## 1. Independent log re-parse (rt_parse.py -> rt_parse.txt)
+All rec+0x142 writes, with CAMPIG t and writer PC (store PC 63dd9bfe = publisher copy):
+- pal1: 1 publication, t=2730 ms, 0x3d00. pal2: 3, t=2530/2690/2730, 0x3700/0x3c00/0x3d00.
+- ntsc1: 33, t=2594..5797, 0x3900..0x5a00. ntsc2: 33, same. (Both also have a
+  t=667 ms 0x0000 initialisation write that analyze.py's per-pass window drops.)
+- PAL sl==0x32E passes: ce=0/cf=0 on all, r142==latch==0x3d00, status never read,
+  last report 0x326. NTSC passes: ce=1/cf=1, r142 changes 0x3e00.., status 0x32E,
+  g53=0. Matches check.txt exactly. Measurement is sound.
+
+## 2. Static check (dis_producer/dis_publisher/dis_copy* re-disassembled)
+- 0x63BFD5DC loads rec+0x142 (0x63BFD622), latches it (0x63BFD608, store 0x63BFD62A),
+  sets ce=0x63BFD64A and cf=0x63BFD7E2; caller gates cf at 0x63BD5B34 and reads status
+  at 0x63BD5D24. Confirmed.
+- Chain confirmed: 0x63BFDF4C builds the record (store +0x142 at 0x63BFDFDA) -> 0x63BFE030
+  BL 0x63BFE14C -> BL 0x63DD9BD2 (copy store +0x142 at 0x63DD9BFE). Confirmed.
+- CORRECTION to "caller is indirect/unresolved": the true entry is 0x63BFDF48 (2
+  instructions before 0x63BFDF4C). It IS statically referenced: BL 0x63DD9326 inside
+  stub 0x63DD931E; the stub is called at 0x63D4F762 in 0x63D4F74E, which is tail-called
+  at 0x63930772 (after queue poll 0x63D4E9B0). This is a guest event-dispatch, and the
+  extra PAL boot below shows it runs in the CamPig u1 IRQ context (cpu=0), not an
+  unresolved indirect.
+
+## 3. Cause or consequence: one extra PAL boot (rt_caller.c/.so -> rt_pal, rt_caller_trace.txt)
+Read-only TCG plugin, NO_REGS, no guest writes. It logs publisher entry 0x63BFDF48,
+stub, dispatcher, queue poll, and the stub's three argument loads, interleaved with
+CAMPIG. Result:
+- The publisher dispatch chain executes exactly TWICE in the whole boot: t=2657 ms
+  (kind=0x0, event code 0x3c00 -> write rec+0x142=0x3c00) and t=2697 ms (kind=0x0,
+  event code 0x3d00 -> write 0x3d00). After t=2697 ms it is never entered again
+  (log continues to 13.2 s). So the CALLER stops; the publisher is not merely skipping.
+- Those two dispatch times are exactly the last two CamPig unit-1 +0x48 IRQ acks
+  (u1 acks: 2497, 2603, 2617, 2657, 2697 ms). The next u1 frame, t=2737 ms, has no
+  ack and runs the stop slots (+0x50=0x04000000 then 0), the known F-0147/F-0148
+  teardown. Same relation holds in the lead's runs (pal1/pal2: last u1 ack and last
+  publisher write both at 2730 ms; teardown at 2770 ms; NTSC has no u1 stop and
+  publishes on to 5.8 s, covering its 0x32E passes at 2761-2895 ms).
+- Therefore PAL's "publisher stop after 1-3 writes" is the known CamPig u1 teardown
+  seen one layer downstream (IRQ-driven event emitter -> frozen source code -> ce=0),
+  not a new independent root cause. It links two chains (event producer -> 0x32E arm;
+  CamPig teardown) but the root remains the teardown already recorded in F-0147/0148/
+  0150/0155. L0157's "suppressing the stop did not pass index 32" is consistent (it
+  skipped the whole case-0 chain and did not restore the u1 frame/IRQ source).
+
+## 4. Verdict
+UPHELD WITH CORRECTION. The measurement (PAL r142 frozen at 0x3d00 -> ce=0 -> cf=0 ->
+no 0x32E status; NTSC increments -> 0x32E) is correct and reproduces. Correction: the
+publisher's stop is the same PAL CamPig u1 teardown, not a new cause, and the caller is
+a resolvable guest event-dispatch on the CamPig u1 IRQ, not an unresolved indirect.
+
+Best next check: pick the one frame at t≈2737-2770 ms where the u1 IRQ is raised but
+stays unacked, and trace the handler that should ack it (IRQ 36 entry -> 0x63CD4C3E
+ack path) to name what the teardown changed before the ack; that is the first cause,
+the publisher is only its downstream witness.

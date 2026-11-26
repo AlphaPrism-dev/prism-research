@@ -485,3 +485,5 @@
 {"id": "L0164", "status": "redteam", "ts": "2026-11-26"}
 {"id": "L0164", "status": "closed", "ts": "2026-11-26", "moved": false, "route": "tool-build", "finding": "F-0165", "redteam": "upheld with correction"}
 {"id": "L0165", "status": "dispatched", "ts": "2026-11-26", "route": "tool-build", "hypothesis": "the producer at 0x63DD9346 gives PAL no 0x32E status because one of its inputs differs from NTSC", "files": ["loop/scratch/L0165/**"], "graph": "brief carries graph query; basis F-0165, L0164 red team", "authorized_by": "human 2026-11-26 (start E1b now)"}
+{"id": "L0165", "status": "redteam", "ts": "2026-11-26"}
+{"id": "L0165", "status": "closed", "ts": "2026-11-26", "moved": false, "route": "tool-build", "finding": "F-0166", "redteam": "upheld with correction"}
