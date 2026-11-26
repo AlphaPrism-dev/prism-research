@@ -1,5 +1,10 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-26 16:36 — human applied the Q3 fix to the scorer
+
+loop/oracle/oracle.py is now sha256 2a6f6da9… (Q3 also needs >= 3 centre bar plateaus); LOCK.sha256 refreshed by the
+script; ladder version stays 3; BASELINE unchanged and comparable; no recertification. Written by the loop session.
+
 ## 2026-11-26 16:10 — human: next experiment is A (NTSC black centre)
 
 PAL work pauses. L0168 follows the proven cause (ch51 -> 0xfe16a400). Written by the loop session.
