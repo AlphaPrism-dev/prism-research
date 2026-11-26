@@ -61,6 +61,7 @@ records = [
   "E0705",
   "E0706",
   "E0707",
+  "E0716",
 ]
 
 [[entity]]
@@ -269,6 +270,13 @@ entities = ["qemu.board", "qemu.display"]
 status = "verified-offline"
 text = "Opt-in CXD90045 peripherals (peripherals=on, or individual touchscreen=on, bcm4339=on, hdmi-cec=on, audio-io=on, emount-lens=...) wire the FocalTech 0x20 I2C0 capacitive touch IC + GPIO P0.12 IRQ 133 + VPH LCD pointer handler (delivering paired MenuTouchFull.mod tab taps and horizontal swipes through original i2c.ko, av-cam.bin, and libObj.so I-TpMain via rear_panel.py /touch), BCM4339 SDIO Wi-Fi at mmc1 (0xF0301000, IRQ 221) and Bluetooth H4 HCI/.hcd on uart3 (/dev/ttyBT), HDMI TX (0xF2A40000 EDID/HPD/TMDS -> VPH Console 1) and CEC (0xF3C10000 virtual TV), AudioIp (0xF3420000..0xF3428FFF DMA rings + synthetic PCM mic), and Sony E-mount BL lens motors (UART1 + PL080 + P1.4), parameterized across all 8 registered camera bodies (sony-a6400, sony-a6400a, sony-zve10, sony-a6100, sony-a6600, sony-a7c, sony-a7m3, sony-a7rm4a)."
 evidence = ["E0700"]
+
+[[claim]]
+id = "C23"
+entities = ["qemu.board"]
+status = "verified-offline"
+text = "Exact-offset rules built from ILCE-6100 captured values and the guest's write order retire 35 of 41 distinct unmodelled pairs (41 to 6) at the same final sequencer step (42 of 43, 0x897F, 0 mismatches); the four 0xF2401xxx I2C reads stay with the existing I2C model, eMMC +0x124 stays unmodelled because a trial boot with its captured value never reached the final state, and captured-regs=off restores the full baseline."
+evidence = ["E0716", "E0707"]
 
 [[claim]]
 id = "R03"

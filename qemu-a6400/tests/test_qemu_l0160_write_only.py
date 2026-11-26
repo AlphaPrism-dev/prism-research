@@ -114,7 +114,11 @@ class L0160StaticTest(unittest.TestCase):
 
     def test_no_window_out_of_scope(self):
         calls = all_create_calls()
+        # L0170 later models some of these offsets from captured values, so
+        # only its own windows are exempt; every other window is still checked.
         for base, size, name, _ in calls:
+            if name.startswith("cxd90045.l0170-"):
+                continue
             for addr in OUT_OF_SCOPE:
                 with self.subTest(window=name, addr=hex(addr)):
                     self.assertFalse(base <= addr < base + size,

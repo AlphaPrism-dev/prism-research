@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-11-25.
-- **Deep review:** 60 of 76 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 60 of 77 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -43,6 +43,7 @@ Current knowledge:
 - **C16** `OFFLINE` In the earlier no-peripheral profile Task 43's first display wait is flag 10, mask 3, pattern zero. ([E0527](../evidence/0527-qemu-task43-initialization-flag-wait.md))
 - **C21** `OFFLINE` QEMU reaches the a6400 shooting screen and the step-32 wait from two public Sony updaters alone (the a6400 2019 package plus ulogio.bin from the ZV-E10 package), without the author's eMMC capture or any guest patch. ([E0665](../evidence/0665-qemu-boots-from-the-public-updater.md))
 - **C22** `OFFLINE` Opt-in CXD90045 peripherals (peripherals=on, or individual touchscreen=on, bcm4339=on, hdmi-cec=on, audio-io=on, emount-lens=...) wire the FocalTech 0x20 I2C0 capacitive touch IC + GPIO P0.12 IRQ 133 + VPH LCD pointer handler (delivering paired MenuTouchFull.mod tab taps and horizontal swipes through original i2c.ko, av-cam.bin, and libObj.so I-TpMain via rear_panel.py /touch), BCM4339 SDIO Wi-Fi at mmc1 (0xF0301000, IRQ 221) and Bluetooth H4 HCI/.hcd on uart3 (/dev/ttyBT), HDMI TX (0xF2A40000 EDID/HPD/TMDS -> VPH Console 1) and CEC (0xF3C10000 virtual TV), AudioIp (0xF3420000..0xF3428FFF DMA rings + synthetic PCM mic), and Sony E-mount BL lens motors (UART1 + PL080 + P1.4), parameterized across all 8 registered camera bodies (sony-a6400, sony-a6400a, sony-zve10, sony-a6100, sony-a6600, sony-a7c, sony-a7m3, sony-a7rm4a). ([E0700](../evidence/0700-qemu-touchscreen-peripherals-and-multimodel.md))
+- **C23** `OFFLINE` Exact-offset rules built from ILCE-6100 captured values and the guest's write order retire 35 of 41 distinct unmodelled pairs (41 to 6) at the same final sequencer step (42 of 43, 0x897F, 0 mismatches); the four 0xF2401xxx I2C reads stay with the existing I2C model, eMMC +0x124 stays unmodelled because a trial boot with its captured value never reached the final state, and captured-regs=off restores the full baseline. ([E0716](../evidence/0716-qemu-captured-register-rules.md), [E0707](../evidence/0707-qemu-sircs-write-only-rules-boot-score.md))
 
 ### <a id="qemu-avcam-sequencer"></a>av-cam mode sequencer and CamCore
 
@@ -115,7 +116,7 @@ Do not rely on:
 
 - ~~The LIRO ram section filled through 0xF30A is a separate sub-core firmware image.~~ **R01** `RETRACTED` ([E0642](../evidence/0642-a6400-f30a-fill-engine-and-liro-ram-section.md)); see C13: The LIRO ram section copied by the work DMA is av-cam's own initialised RW data (1,878 references from av-cam code), not a sub-core image.
 
-## Record index (76 files)
+## Record index (77 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -197,3 +198,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0705](../evidence/0705-qemu-dwc3-gadget-default-on-boot-score.md) | 2026-11-26 | Boot score for the DWC3 gadget model enabled by default at `0xF020C000` |  | correction only: the retired set is six pairs, four writes and two reads, not the four |
 | [E0706](../evidence/0706-qemu-watchdog-default-on-boot-score.md) | 2026-11-26 | Boot score for the CXD4115 hardware watchdog enabled by default at `0xF2402000` |  |  |
 | [E0707](../evidence/0707-qemu-sircs-write-only-rules-boot-score.md) | 2026-11-26 | Boot score for write-only SIRCS offsets at `0xF2400008`, `0xF240001C` and `0xF2400020` |  | Refuted offsets:** the same proof refuted two eMMC controller offsets, `0xF0304100` and |
+| [E0716](../evidence/0716-qemu-captured-register-rules.md) | 2026-11-26 | Captured-register rules at exact offsets retire 35 unmodelled pairs |  |  |

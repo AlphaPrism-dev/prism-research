@@ -2584,6 +2584,27 @@ static void sony_set_watchdog(Object *obj, bool enabled, Error **errp)
     sony_a6400_watchdog = enabled;
 }
 
+/*
+ * L0170: exact-offset rules for registers captured from an ILCE-6100.
+ * Default on; captured-regs=off skips them and restores the catch-all
+ * behaviour for the control boot.
+ */
+static bool sony_a6400_captured_regs = true;
+
+static bool sony_get_captured_regs(Object *obj, Error **errp)
+{
+    return sony_a6400_captured_regs;
+}
+
+static void sony_set_captured_regs(Object *obj, bool enabled, Error **errp)
+{
+    if (phase_check(PHASE_MACHINE_INITIALIZED)) {
+        error_setg(errp, "captured-regs is a startup option");
+        return;
+    }
+    sony_a6400_captured_regs = enabled;
+}
+
 static bool sony_get_pl330_dma(Object *obj, Error **errp)
 {
     return sony_a6400_pl330_dma;
@@ -2702,12 +2723,16 @@ typedef enum Cxd90045F292Kind {
     CXD90045_F292_RF,   /* read back the last value written */
     CXD90045_F292_WO,   /* write-only by static driver contract: writes accepted;
                            a read still logs as unmodelled and reads 0 */
+    CXD90045_F292_CONST,/* read the captured constant (read-only status) */
+    CXD90045_F292_RFI,  /* read back writes; the captured post-init value is
+                           the value read before the first write (L0170) */
 } Cxd90045F292Kind;
 
 typedef struct Cxd90045F292Rule {
     uint32_t off;
     Cxd90045F292Kind kind;
     const char *why;
+    uint32_t value;     /* captured constant / RFI initial value (L0170) */
 } Cxd90045F292Rule;
 
 /* Kernel FUSB/OTG window 0xF2920000..0xF2922FFF (F-0099). */
@@ -3737,8 +3762,11 @@ static uint64_t cxd90045_f292_read(void *opaque, hwaddr off, unsigned size)
 
     if (!r) {
         cxd90045_f292_log_unlisted(s, false, off, size, 0);
-    } else if (r->kind == CXD90045_F292_RF) {
+    } else if (r->kind == CXD90045_F292_RF ||
+               r->kind == CXD90045_F292_RFI) {
         v = s->regs[w >> 2];
+    } else if (r->kind == CXD90045_F292_CONST) {
+        v = r->value;
     } else if (r->kind == CXD90045_F292_WO) {
         /* A write-only rule does not accept reads: same as an unruled offset. */
         cxd90045_f292_log_unlisted(s, false, off, size, 0);
@@ -3774,12 +3802,13 @@ static const MemoryRegionOps cxd90045_f292_ops = {
     .impl = { .min_access_size = 1, .max_access_size = 4 },
 };
 
-static void cxd90045_f292_create(MemoryRegion *sysmem, hwaddr base,
-                                 uint64_t size, const char *name,
-                                 const Cxd90045F292Rule *rules,
-                                 size_t nrules)
+static Cxd90045F292 *cxd90045_f292_alloc(hwaddr base, uint64_t size,
+                                         const char *name,
+                                         const Cxd90045F292Rule *rules,
+                                         size_t nrules)
 {
     Cxd90045F292 *s = g_new0(Cxd90045F292, 1);
+    size_t i;
 
     s->base = base;
     s->size = size;
@@ -3787,9 +3816,170 @@ static void cxd90045_f292_create(MemoryRegion *sysmem, hwaddr base,
     s->rules = rules;
     s->nrules = nrules;
     s->regs = g_new0(uint32_t, size / sizeof(uint32_t));
+    /*
+     * L0170: an RFI row starts at its captured post-init value, so the first
+     * read (before any guest write) sees what the camera reported instead of
+     * the catch-all 0.  Later writes and reads follow the normal RF path.
+     */
+    for (i = 0; i < nrules; i++) {
+        if (rules[i].kind == CXD90045_F292_RFI) {
+            s->regs[rules[i].off >> 2] = rules[i].value;
+        }
+    }
+    return s;
+}
+
+static void cxd90045_f292_create(MemoryRegion *sysmem, hwaddr base,
+                                 uint64_t size, const char *name,
+                                 const Cxd90045F292Rule *rules,
+                                 size_t nrules)
+{
+    Cxd90045F292 *s = cxd90045_f292_alloc(base, size, name, rules, nrules);
+
     memory_region_init_io(&s->mmio, NULL, &cxd90045_f292_ops, s, name, size);
     memory_region_add_subregion_overlap(sysmem, base, &s->mmio, -600);
 }
+
+static void cxd90045_f292_create_prio(MemoryRegion *sysmem, hwaddr base,
+                                      uint64_t size, const char *name,
+                                      const Cxd90045F292Rule *rules,
+                                      size_t nrules, int priority)
+{
+    Cxd90045F292 *s = cxd90045_f292_alloc(base, size, name, rules, nrules);
+
+    memory_region_init_io(&s->mmio, NULL, &cxd90045_f292_ops, s, name, size);
+    memory_region_add_subregion_overlap(sysmem, base, &s->mmio, priority);
+}
+
+/*
+ * L0170: registers captured from an ILCE-6100 (kernel build scm-354, idle
+ * USB mass storage) while the emulated firmware is an ILCE-6400 (kernel
+ * build scm-348).  Values are post-init observations, not reset values.
+ * Only the exact observed offsets are listed: an unlisted offset inside a
+ * mapped window still logs as unmodelled, so nothing is claimed by mapping.
+ * Every row covers one 4-byte word and is selected by one exact address.
+ */
+
+/* 0xF6000000 lens window, NO LENS: every byte +0x00..+0x10 reads 0xFF
+ * (observed on ILCE-6100, idle, no lens).  The attached-lens state is not
+ * modelled. */
+static const Cxd90045F292Rule cxd90045_l0170_lens_rules[] = {
+    { 0x00, CXD90045_F292_CONST,
+      "no lens, +0x00..+0x03 all 0xFF, observed on ILCE-6100, idle",
+      0xffffffff },
+    { 0x04, CXD90045_F292_CONST,
+      "no lens, +0x04..+0x07 all 0xFF, observed on ILCE-6100, idle",
+      0xffffffff },
+    { 0x08, CXD90045_F292_CONST,
+      "no lens, +0x08..+0x0B all 0xFF, observed on ILCE-6100, idle",
+      0xffffffff },
+    { 0x0C, CXD90045_F292_CONST,
+      "no lens, +0x0C..+0x0F all 0xFF, observed on ILCE-6100, idle",
+      0xffffffff },
+    { 0x10, CXD90045_F292_CONST,
+      "no lens, +0x10 all 0xFF, observed on ILCE-6100, idle",
+      0xffffffff },
+};
+
+/*
+ * eMMC0 vendor registers at 0xF0304000.  The emulated driver writes +0x100
+ * and +0x208 before any read, so those keep read-back (RFI) semantics; the
+ * other written offsets are read first and start from the captured post-init
+ * value; +0x10C is read only and stays constant.
+ *
+ * +0x124 is deliberately left unmodelled.  In a trial boot that used its
+ * captured post-init value (0x01000200) as the initial read, the final state
+ * was never reached; the cause was not established.  No other value was
+ * observed, so it stays counted as unmodelled.
+ */
+static const Cxd90045F292Rule cxd90045_l0170_emmc_100_rules[] = {
+    { 0x00, CXD90045_F292_RFI,
+      "+0x100 written first (guest writes 7); captured post-init 7, "
+      "observed on ILCE-6100, idle", 0x00000007 },
+    { 0x08, CXD90045_F292_RFI,
+      "+0x108 write/read/write; captured post-init 0x0E010000, "
+      "observed on ILCE-6100, idle", 0x0e010000 },
+    { 0x0C, CXD90045_F292_CONST,
+      "+0x10C read only; captured 0x008000F7, observed on ILCE-6100, idle",
+      0x008000f7 },
+};
+
+static const Cxd90045F292Rule cxd90045_l0170_emmc_158_rules[] = {
+    { 0x00, CXD90045_F292_RFI,
+      "+0x158 read first; captured post-init 0x340, "
+      "observed on ILCE-6100, idle", 0x00000340 },
+};
+
+/* One 8-byte window for +0x204 and +0x208 (both captured). */
+static const Cxd90045F292Rule cxd90045_l0170_emmc_204_rules[] = {
+    { 0x00, CXD90045_F292_RFI,
+      "+0x204 read first; captured post-init 0x10033, "
+      "observed on ILCE-6100, idle", 0x00010033 },
+    { 0x04, CXD90045_F292_RFI,
+      "+0x208 written first (guest writes 7); captured post-init 7, "
+      "observed on ILCE-6100, idle", 0x00000007 },
+};
+
+static const Cxd90045F292Rule cxd90045_l0170_emmc_244_rules[] = {
+    { 0x00, CXD90045_F292_RFI,
+      "+0x244 read first; captured post-init 0x8770, "
+      "observed on ILCE-6100, idle", 0x00008770 },
+};
+
+static const Cxd90045F292Rule cxd90045_l0170_emmc_4fc_rules[] = {
+    { 0x00, CXD90045_F292_RFI,
+      "+0x4FC read first; captured post-init 0, "
+      "observed on ILCE-6100, idle", 0x00000000 },
+};
+
+/*
+ * Read-only status words.  These pages already have a model (TPU at
+ * 0xF2404000, the f292 page at 0xF2900000); the exact 4-byte windows below
+ * are mapped above them and return the captured constant.
+ */
+static const Cxd90045F292Rule cxd90045_l0170_tpu_410_rules[] = {
+    { 0x00, CXD90045_F292_CONST,
+      "+0x10 channel 0 status; captured 0, observed on ILCE-6100, idle", 0 },
+};
+
+static const Cxd90045F292Rule cxd90045_l0170_tpu_4110_rules[] = {
+    { 0x00, CXD90045_F292_CONST,
+      "+0x110 channel 1 status; captured 0, observed on ILCE-6100, idle", 0 },
+};
+
+static const Cxd90045F292Rule cxd90045_l0170_tpu_4210_rules[] = {
+    { 0x00, CXD90045_F292_CONST,
+      "+0x210 channel 2 status; captured 1, observed on ILCE-6100, idle", 1 },
+};
+
+static const Cxd90045F292Rule cxd90045_l0170_pcie_rules[] = {
+    { 0x00, CXD90045_F292_CONST,
+      "PCIe power-save status; captured 0x008E56FC, "
+      "observed on ILCE-6100, idle", 0x008e56fc },
+};
+
+static const Cxd90045F292Rule cxd90045_l0170_avcam_status_rules[] = {
+    { 0x00, CXD90045_F292_CONST,
+      "av-cam status; captured 0 in 100 samples, "
+      "observed on ILCE-6100, idle", 0 },
+};
+
+/*
+ * Write-then-read-back words: captured post-init value, then the guest's
+ * own writes are read back.  The SIRCS word is written (0x654C) and read by
+ * the interrupt handler; AudioIp is read before the guest writes 0x1000.
+ */
+static const Cxd90045F292Rule cxd90045_l0170_sircs_rules[] = {
+    { 0x00, CXD90045_F292_RFI,
+      "SIRCS word written 0x654C and read by the ISR; captured post-init "
+      "0x654C, observed on ILCE-6100, idle", 0x0000654c },
+};
+
+static const Cxd90045F292Rule cxd90045_l0170_audioip_rules[] = {
+    { 0x00, CXD90045_F292_RFI,
+      "AudioIp config read then written 0x1000; captured post-init 0x1000, "
+      "observed on ILCE-6100, idle", 0x00001000 },
+};
 
 static void sony_a6400_create_liveview_pipeline(MachineState *machine,
                                                 MemoryRegion *sysmem,
@@ -4923,6 +5113,71 @@ static void sony_a6400_init(MachineState *machine)
                          ARRAY_SIZE(cxd90045_f290e_rules));
 
     /*
+     * L0170: exact-offset rules for the registers captured from an ILCE-6100.
+     * Each window is the smallest range that holds the listed
+     * words; every word is its own rule, so an unlisted offset still logs.
+     * The property captured-regs=off skips this block for the control boot.
+     */
+    if (sony_a6400_captured_regs) {
+        cxd90045_f292_create(sysmem, 0xF6000000ULL, 0x14ULL,
+                             "cxd90045.l0170-lens",
+                             cxd90045_l0170_lens_rules,
+                             ARRAY_SIZE(cxd90045_l0170_lens_rules));
+        cxd90045_f292_create(sysmem, 0xF0304100ULL, 0x10ULL,
+                             "cxd90045.l0170-emmc-100",
+                             cxd90045_l0170_emmc_100_rules,
+                             ARRAY_SIZE(cxd90045_l0170_emmc_100_rules));
+        cxd90045_f292_create(sysmem, 0xF0304158ULL, 0x4ULL,
+                             "cxd90045.l0170-emmc-158",
+                             cxd90045_l0170_emmc_158_rules,
+                             ARRAY_SIZE(cxd90045_l0170_emmc_158_rules));
+        cxd90045_f292_create(sysmem, 0xF0304204ULL, 0x8ULL,
+                             "cxd90045.l0170-emmc-204",
+                             cxd90045_l0170_emmc_204_rules,
+                             ARRAY_SIZE(cxd90045_l0170_emmc_204_rules));
+        cxd90045_f292_create(sysmem, 0xF0304244ULL, 0x4ULL,
+                             "cxd90045.l0170-emmc-244",
+                             cxd90045_l0170_emmc_244_rules,
+                             ARRAY_SIZE(cxd90045_l0170_emmc_244_rules));
+        cxd90045_f292_create(sysmem, 0xF03044FCULL, 0x4ULL,
+                             "cxd90045.l0170-emmc-4fc",
+                             cxd90045_l0170_emmc_4fc_rules,
+                             ARRAY_SIZE(cxd90045_l0170_emmc_4fc_rules));
+        cxd90045_f292_create_prio(sysmem, 0xF2404010ULL, 0x4ULL,
+                                  "cxd90045.l0170-tpu-410",
+                                  cxd90045_l0170_tpu_410_rules,
+                                  ARRAY_SIZE(cxd90045_l0170_tpu_410_rules),
+                                  -500);
+        cxd90045_f292_create_prio(sysmem, 0xF2404110ULL, 0x4ULL,
+                                  "cxd90045.l0170-tpu-4110",
+                                  cxd90045_l0170_tpu_4110_rules,
+                                  ARRAY_SIZE(cxd90045_l0170_tpu_4110_rules),
+                                  -500);
+        cxd90045_f292_create_prio(sysmem, 0xF2404210ULL, 0x4ULL,
+                                  "cxd90045.l0170-tpu-4210",
+                                  cxd90045_l0170_tpu_4210_rules,
+                                  ARRAY_SIZE(cxd90045_l0170_tpu_4210_rules),
+                                  -500);
+        cxd90045_f292_create_prio(sysmem, 0xF2900030ULL, 0x4ULL,
+                                  "cxd90045.l0170-pcie",
+                                  cxd90045_l0170_pcie_rules,
+                                  ARRAY_SIZE(cxd90045_l0170_pcie_rules),
+                                  -500);
+        cxd90045_f292_create(sysmem, 0xF29320C0ULL, 0x4ULL,
+                             "cxd90045.l0170-avcam-status",
+                             cxd90045_l0170_avcam_status_rules,
+                             ARRAY_SIZE(cxd90045_l0170_avcam_status_rules));
+        cxd90045_f292_create(sysmem, 0xF2400000ULL, 0x4ULL,
+                             "cxd90045.l0170-sircs",
+                             cxd90045_l0170_sircs_rules,
+                             ARRAY_SIZE(cxd90045_l0170_sircs_rules));
+        cxd90045_f292_create(sysmem, 0xF3428000ULL, 0x4ULL,
+                             "cxd90045.l0170-audioip",
+                             cxd90045_l0170_audioip_rules,
+                             ARRAY_SIZE(cxd90045_l0170_audioip_rules));
+    }
+
+    /*
      * I2C controller channel 0 at 0xF2401000 (4 KiB, E0525: i2c-sony driver
      * /kmod/i2c.ko, channel 0/1 at 0xF2401000/0xF2402000, IRQ 199/200).
      * Only the driver-defined start/config handshake and the message-setup
@@ -5446,6 +5701,12 @@ static void sony_cxd90045_common_machine_init(MachineClass *mc,
         "Model the CXD4115 hardware watchdog at 0xF2402000 (default on); "
         "expiry follows -action watchdog=; watchdog=off drops the writes "
         "(E0636)");
+    object_class_property_add_bool(OBJECT_CLASS(mc), "captured-regs",
+                                   sony_get_captured_regs,
+                                   sony_set_captured_regs);
+    object_class_property_set_description(OBJECT_CLASS(mc), "captured-regs",
+        "Model registers captured from an ILCE-6100 at exact offsets "
+        "(default on); captured-regs=off leaves them unmodelled (L0170)");
     object_class_property_add_bool(OBJECT_CLASS(mc), "work-dma",
                                    sony_get_work_dma, sony_set_work_dma);
     object_class_property_set_description(OBJECT_CLASS(mc), "work-dma",
