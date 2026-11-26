@@ -252,3 +252,4 @@ One line per closed lead, keyed to its oracle score (skill loop-orchestrate, ste
 - 2026-11-26: graph semantic update done (24,623 nodes, research-log findings queryable); the worker used force=True after verifying a false shrink-guard on relative vs absolute source paths.
 - 2026-11-26 14:35 (human): stagnation counter reset to 0/6; L0161-L0165 no longer count, the count resumes with L0166. L0166's brief still says 'last lead before the stop': that is obsolete.
 - 2026-11-26: L0166 (F-0167, falsified, upheld w/ correction): PAL and NTSC program the same SYSV/evsel values; the model's fixed periods are not the PAL discriminator there. Stagnation 1/6 (after the 14:35 reset).
+- 2026-11-26: L0167 (F-0168, upheld w/ correction): index 32 bit 2 0x032E/0x0326 is a transient waypoint in clean NTSC boots; PAL stays there. 8 loaded runs are underpowered for rare rates: state the power before briefing a repeat-count experiment. Stagnation 2/6.

@@ -490,3 +490,6 @@
 {"id": "L0166", "status": "dispatched", "ts": "2026-11-26", "route": "device-model", "hypothesis": "PAL programs a display/event timing the model ignores; honouring it passes sequencer index 32", "files": ["qemu-a6400/qemu-overlay/hw/misc/cxd90014_vph.c", "evsel model", "qemu-a6400/tests/test_qemu_l0166_timing.py"], "graph": "sysv_write() cxd90014_vph.c L456; PAL-3 model report, PAL-4 E3"}
 {"id": "L0166", "status": "redteam", "ts": "2026-11-26"}
 {"id": "L0166", "status": "closed", "ts": "2026-11-26", "moved": false, "route": "device-model", "finding": "F-0167", "redteam": "upheld with correction"}
+{"id": "L0167", "status": "dispatched", "ts": "2026-11-26", "route": "boot-state-diff", "hypothesis": "the index-32 0x032E/0x0326 ending is a load-tied race: <= 1 of 8 loaded NTSC runs reach it", "files": ["loop/scratch/L0167/**"], "graph": "graph: PAL-4 synthesis E4; F-0120, F-0128b"}
+{"id": "L0167", "status": "redteam", "ts": "2026-11-26"}
+{"id": "L0167", "status": "closed", "ts": "2026-11-26", "moved": false, "route": "boot-state-diff", "finding": "F-0168", "redteam": "upheld with correction"}
