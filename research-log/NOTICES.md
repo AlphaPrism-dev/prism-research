@@ -1,5 +1,27 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-26 16:42 — hand-over: human asked for a restart. READ THIS FIRST
+
+FIRST ACTION: re-run the L0168 red team (stopped for the restart; no result):
+`bash loop/oc.sh redteam .claude/worktrees/L0168 loop/scratch/L0168/redteam.md 4200` (background), then record
+F-0169, leads row, LESSONS, research log. L0168 claim (LEAD-RESULT.json): RC0 ch3 base gets 0xfe060000/0xfe16a400
+from a per-frame preview descriptor (memcpy 0x63ac79ac, caller 0x63d7e186); no mapping found; traced two levels only.
+
+State: main 8a262a2 (private pushed; origin synced). Baseline L0160: 42 / 0x897F / 0, 41 unmodelled; checksums OK.
+Scorer: the human applied the Q3 bar-pattern gate (oracle.py 2a6f6da9…, version still 3, no recertify).
+Direction (human): A = NTSC black centre (L0168). PAL paused (F-0143..F-0168, PR #114, research-log/PAL-RESEARCH.md).
+Stagnation since the 14:35 reset: L0166, L0167 unmoved (2/6); L0168 pending.
+PRs: #113 (L0122) ready, unmerged; after merge port L0126 (draft E0709, loop/scratch/L0126/evidence/), then L0127
+(E0710), L0128b (E0711), L0129 (E0712), L0160 (E0707 on main). #114 (records E0713/E0714) is a DRAFT; mark it ready
+only if the human says so. Next evidence number: E0715.
+Waiting on the human: camera capture (loop/HANDOVER-capture.md; never run it yourself); upstream merges.
+Rules in force (.claude/CLAUDE.md): never idle on a pending decision; never wait for the tick (3300 s is only a
+fallback and cache keepalive); ONE lead in flight; after every closed lead run loop/tools/sync_research_log.py,
+commit research-log/ and push private; graphify query before searching.
+Tools: loop/tools/watch/ (read-only plugin), loop/tools/run_qemu_tests.sh (acceptance), pr.sh --records,
+ARM toolchain in loop/tools/arm-root; perf blocked by the container.
+Written by the loop session.
+
 ## 2026-11-26 16:36 — human applied the Q3 fix to the scorer
 
 loop/oracle/oracle.py is now sha256 2a6f6da9… (Q3 also needs >= 3 centre bar plateaus); LOCK.sha256 refreshed by the

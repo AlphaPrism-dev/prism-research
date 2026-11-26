@@ -260,3 +260,4 @@ One line per closed lead, keyed to its oracle score (skill loop-orchestrate, ste
 - 2026-11-26 (human asked): docs-only PR #114 (E0713 button press, E0714 PAL chain) via new `pr.sh <lead> --records --from <commit>` (subject 'records <lead> (evidence): '), all content gates kept. Evidence numbers 0713/0714 are used; next is E0715. pr.sh --ready does not apply to it.
 - 2026-11-26: the Q3 APPLY.md rehearsal copied loop/oracle with write bits, so it missed that the folder is read-only (patch fails). Rehearse permission-sensitive steps on a `cp -a` copy. One-command script: loop/scratch/q3-gate/apply.sh.
 - 2026-11-26 16:36: human applied the Q3 bar-pattern gate (oracle.py 2a6f6da9…); verified: LOCK checksums OK, 2 hits, identical to the rehearsed file, BASELINE compare works.
+- 2026-11-26 16:42: restart requested by the human; hand-over at the top of loop/NOTICES.md. L0168 red team must be re-run first.
