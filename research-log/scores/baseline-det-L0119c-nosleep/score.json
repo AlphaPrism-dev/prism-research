@@ -1,0 +1,852 @@
+{
+ "lead": "baseline-det-L0119c-nosleep",
+ "request": {
+  "qemu_dir": "loop/builds/L0119c",
+  "env": {
+   "EVSEL_LATE_US": "500",
+   "CAMPIG_ENABLE_READBACK": "1",
+   "SGC1_EVENT_A": "1",
+   "GATE_FORCE_PROBE": "1",
+   "LIVEVIEW_SOURCE": "bars",
+   "ENTRY_FORCE_PROBE": "1",
+   "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+   "WORK_DMA": "1"
+  },
+  "speed_profile": "nosleep",
+  "accepted": [
+   "L0004",
+   "L0008",
+   "L0012",
+   "L0014",
+   "L0016",
+   "L0029b",
+   "L0027b",
+   "L0028b",
+   "L0031",
+   "camlog",
+   "L0036b",
+   "L0038",
+   "L0054",
+   "L0068",
+   "L0084",
+   "L0089",
+   "L0090",
+   "L0093",
+   "L0096",
+   "L0098",
+   "L0100",
+   "L0102",
+   "L0105",
+   "L0108",
+   "L0111",
+   "L0114",
+   "L0116",
+   "L0117b",
+   "L0118"
+  ]
+ },
+ "oracle_version": 3,
+ "reasons": [
+  "positive control failed: sequencer object never identified",
+  "positive control failed: sequencer object never identified",
+  "positive control failed: sequencer object never identified"
+ ],
+ "admissible": false,
+ "identity": {
+  "qemu_sha256": "1df761e54adeef4c9d3329ff6cff1bf829491bb32b97008fef521e1cd0e1cf1a",
+  "instr_digest": "12529d00741639fad50c8dacff7c8f178bad2529a1dd132af250615e1b253c68",
+  "inputs": {
+   "boot_manifest": "c575bd8e6b04e1da92f175098e43ef90b9023616632d25d7b42e57de62a1613c",
+   "submicro_page": "14fba4e607b0efdb76ced74e0463355a279146c96bbba0abec89776b8972fb54"
+  },
+  "rev": null
+ },
+ "run": {
+  "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T084307Z",
+  "speed_profile": "nosleep",
+  "env": {
+   "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+   "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+   "ULOGIO": "",
+   "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+   "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T084307Z/qemu",
+   "TIMEOUT": "0",
+   "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T084307Z/serial.log",
+   "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T084307Z/qemu-d.log -qmp tcp:127.0.0.1:39557,server=on,wait=off",
+   "EVSEL_LATE_US": "500",
+   "CAMPIG_ENABLE_READBACK": "1",
+   "SGC1_EVENT_A": "1",
+   "GATE_FORCE_PROBE": "1",
+   "LIVEVIEW_SOURCE": "bars",
+   "ENTRY_FORCE_PROBE": "1",
+   "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+   "WORK_DMA": "1"
+  },
+  "table_candidates": [
+   "0x63e97b7c",
+   "0x63e981dc"
+  ],
+  "busy_max": {
+   "qemu_procs": 1,
+   "load1": 2.64
+  },
+  "wall_s": 602.7,
+  "t_qmp_s": 5.52437411621213,
+  "samples": 0,
+  "object_pa": null,
+  "t_identity_s": null,
+  "stalled": false,
+  "qemu_rc": 0
+ },
+ "runs": [
+  {
+   "run": {
+    "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T084307Z",
+    "speed_profile": "nosleep",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T084307Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T084307Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T084307Z/qemu-d.log -qmp tcp:127.0.0.1:39557,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 2.64
+    },
+    "wall_s": 602.7,
+    "t_qmp_s": 5.52437411621213,
+    "samples": 0,
+    "object_pa": null,
+    "t_identity_s": null,
+    "stalled": false,
+    "qemu_rc": 0
+   },
+   "reasons": [
+    "positive control failed: sequencer object never identified"
+   ],
+   "admissible": false
+  },
+  {
+   "run": {
+    "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T085310Z",
+    "speed_profile": "nosleep",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T085310Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T085310Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T085310Z/qemu-d.log -qmp tcp:127.0.0.1:55633,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "table_va": "0x63e97b7c",
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 3.19
+    },
+    "wall_s": 102.7,
+    "t_qmp_s": 6.004150827880949,
+    "samples": 11,
+    "object_pa": "0x434cda8",
+    "t_identity_s": 47.13,
+    "stalled": true,
+    "qemu_rc": 0
+   },
+   "reasons": [],
+   "admissible": true
+  },
+  {
+   "run": {
+    "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T085453Z",
+    "speed_profile": "nosleep",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T085453Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T085453Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T085453Z/qemu-d.log -qmp tcp:127.0.0.1:39745,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "table_va": "0x63e97b7c",
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 2.65
+    },
+    "wall_s": 102.2,
+    "t_qmp_s": 5.50344792380929,
+    "samples": 11,
+    "object_pa": "0x434cda8",
+    "t_identity_s": 46.78,
+    "stalled": true,
+    "qemu_rc": 0
+   },
+   "reasons": [],
+   "admissible": true
+  },
+  {
+   "run": {
+    "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T085636Z",
+    "speed_profile": "nosleep",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T085636Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T085636Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T085636Z/qemu-d.log -qmp tcp:127.0.0.1:53607,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 1.82
+    },
+    "wall_s": 602.7,
+    "t_qmp_s": 5.511120823211968,
+    "samples": 0,
+    "object_pa": null,
+    "t_identity_s": null,
+    "stalled": false,
+    "qemu_rc": 0
+   },
+   "reasons": [
+    "positive control failed: sequencer object never identified"
+   ],
+   "admissible": false
+  },
+  {
+   "run": {
+    "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T090639Z",
+    "speed_profile": "nosleep",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T090639Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T090639Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T090639Z/qemu-d.log -qmp tcp:127.0.0.1:37437,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "table_va": "0x63e97b7c",
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 1.58
+    },
+    "wall_s": 97.4,
+    "t_qmp_s": 6.003726466093212,
+    "samples": 10,
+    "object_pa": "0x434cda8",
+    "t_identity_s": 47.12,
+    "stalled": true,
+    "qemu_rc": 0
+   },
+   "reasons": [],
+   "admissible": true
+  },
+  {
+   "run": {
+    "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T090816Z",
+    "speed_profile": "nosleep",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T090816Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T090816Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T090816Z/qemu-d.log -qmp tcp:127.0.0.1:36103,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "table_va": "0x63e97b7c",
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 2.25
+    },
+    "wall_s": 96.6,
+    "t_qmp_s": 5.503466362133622,
+    "samples": 10,
+    "object_pa": "0x434cda8",
+    "t_identity_s": 46.37,
+    "stalled": true,
+    "qemu_rc": 0
+   },
+   "reasons": [],
+   "admissible": true
+  },
+  {
+   "run": {
+    "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T090953Z",
+    "speed_profile": "nosleep",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T090953Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T090953Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T090953Z/qemu-d.log -qmp tcp:127.0.0.1:34137,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "table_va": "0x63e97b7c",
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 2.42
+    },
+    "wall_s": 97.0,
+    "t_qmp_s": 5.50347545882687,
+    "samples": 10,
+    "object_pa": "0x434cda8",
+    "t_identity_s": 46.56,
+    "stalled": true,
+    "qemu_rc": 0
+   },
+   "reasons": [],
+   "admissible": true
+  },
+  {
+   "run": {
+    "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T091131Z",
+    "speed_profile": "nosleep",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091131Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091131Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091131Z/qemu-d.log -qmp tcp:127.0.0.1:48927,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "table_va": "0x63e97b7c",
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 3.87
+    },
+    "wall_s": 96.7,
+    "t_qmp_s": 5.503439077176154,
+    "samples": 10,
+    "object_pa": "0x434cda8",
+    "t_identity_s": 46.37,
+    "stalled": true,
+    "qemu_rc": 0
+   },
+   "reasons": [],
+   "admissible": true
+  },
+  {
+   "run": {
+    "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T091308Z",
+    "speed_profile": "nosleep",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091308Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091308Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091308Z/qemu-d.log -qmp tcp:127.0.0.1:42635,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "table_va": "0x63e97b7c",
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 3.28
+    },
+    "wall_s": 96.6,
+    "t_qmp_s": 5.503508312162012,
+    "samples": 10,
+    "object_pa": "0x434cda8",
+    "t_identity_s": 46.37,
+    "stalled": true,
+    "qemu_rc": 0
+   },
+   "reasons": [],
+   "admissible": true
+  },
+  {
+   "run": {
+    "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T091445Z",
+    "speed_profile": "nosleep",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091445Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091445Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091445Z/qemu-d.log -qmp tcp:127.0.0.1:55721,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "table_va": "0x63e97b7c",
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 3.73
+    },
+    "wall_s": 102.2,
+    "t_qmp_s": 5.50343647506088,
+    "samples": 11,
+    "object_pa": "0x434cda8",
+    "t_identity_s": 46.63,
+    "stalled": true,
+    "qemu_rc": 0
+   },
+   "reasons": [],
+   "admissible": true
+  },
+  {
+   "run": {
+    "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T091627Z",
+    "speed_profile": "nosleep",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091627Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091627Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091627Z/qemu-d.log -qmp tcp:127.0.0.1:52441,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "table_va": "0x63e97b7c",
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 3.02
+    },
+    "wall_s": 97.4,
+    "t_qmp_s": 6.00378071796149,
+    "samples": 10,
+    "object_pa": "0x434cda8",
+    "t_identity_s": 46.96,
+    "stalled": true,
+    "qemu_rc": 0
+   },
+   "reasons": [],
+   "admissible": true
+  },
+  {
+   "run": {
+    "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T091805Z",
+    "speed_profile": "nosleep",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091805Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091805Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091805Z/qemu-d.log -qmp tcp:127.0.0.1:45525,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "table_va": "0x63e97b7c",
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 2.27
+    },
+    "wall_s": 102.7,
+    "t_qmp_s": 6.004136947914958,
+    "samples": 11,
+    "object_pa": "0x434cda8",
+    "t_identity_s": 47.22,
+    "stalled": true,
+    "qemu_rc": 0
+   },
+   "reasons": [],
+   "admissible": true
+  },
+  {
+   "run": {
+    "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T091948Z",
+    "speed_profile": "nosleep",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091948Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091948Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T091948Z/qemu-d.log -qmp tcp:127.0.0.1:37455,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 2.47
+    },
+    "wall_s": 602.5,
+    "t_qmp_s": 5.526419077068567,
+    "samples": 0,
+    "object_pa": null,
+    "t_identity_s": null,
+    "stalled": false,
+    "qemu_rc": 0
+   },
+   "reasons": [
+    "positive control failed: sequencer object never identified"
+   ],
+   "admissible": false
+  },
+  {
+   "run": {
+    "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T092951Z",
+    "speed_profile": "nosleep",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T092951Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T092951Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T092951Z/qemu-d.log -qmp tcp:127.0.0.1:45927,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "table_va": "0x63e97b7c",
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 1.76
+    },
+    "wall_s": 96.8,
+    "t_qmp_s": 5.503504011780024,
+    "samples": 10,
+    "object_pa": "0x434cda8",
+    "t_identity_s": 46.37,
+    "stalled": true,
+    "qemu_rc": 0
+   },
+   "reasons": [],
+   "admissible": true
+  },
+  {
+   "run": {
+    "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T093128Z",
+    "speed_profile": "nosleep",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T093128Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T093128Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T093128Z/qemu-d.log -qmp tcp:127.0.0.1:32923,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "table_va": "0x63e97b7c",
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 1.81
+    },
+    "wall_s": 97.2,
+    "t_qmp_s": 6.0038262670859694,
+    "samples": 10,
+    "object_pa": "0x434cda8",
+    "t_identity_s": 46.87,
+    "stalled": true,
+    "qemu_rc": 0
+   },
+   "reasons": [],
+   "admissible": true
+  },
+  {
+   "run": {
+    "dir": "loop/runs/baseline-det-L0119c-nosleep/20261125T093306Z",
+    "speed_profile": "nosleep",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0119c",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T093306Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T093306Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/baseline-det-L0119c-nosleep/20261125T093306Z/qemu-d.log -qmp tcp:127.0.0.1:53373,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "table_va": "0x63e97b7c",
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 1.93
+    },
+    "wall_s": 101.9,
+    "t_qmp_s": 5.503886417020112,
+    "samples": 11,
+    "object_pa": "0x434cda8",
+    "t_identity_s": 46.47,
+    "stalled": true,
+    "qemu_rc": 0
+   },
+   "reasons": [],
+   "admissible": true
+  }
+ ],
+ "run_states": [
+  [
+   42,
+   "0x897F",
+   "[]"
+  ],
+  [
+   42,
+   "0x897F",
+   "[]"
+  ],
+  [
+   42,
+   "0x897F",
+   "[]"
+  ],
+  [
+   42,
+   "0x897F",
+   "[]"
+  ],
+  [
+   42,
+   "0x897F",
+   "[]"
+  ],
+  [
+   42,
+   "0x897F",
+   "[]"
+  ],
+  [
+   42,
+   "0x897F",
+   "[]"
+  ],
+  [
+   42,
+   "0x897F",
+   "[]"
+  ],
+  [
+   42,
+   "0x897F",
+   "[]"
+  ],
+  [
+   42,
+   "0x897F",
+   "[]"
+  ],
+  [
+   42,
+   "0x897F",
+   "[]"
+  ],
+  [
+   42,
+   "0x897F",
+   "[]"
+  ],
+  [
+   42,
+   "0x897F",
+   "[]"
+  ]
+ ],
+ "gates": {
+  "Q0": false,
+  "Q1": false,
+  "Q3": false,
+  "QS": false,
+  "Q4": false
+ }
+}

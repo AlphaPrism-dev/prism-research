@@ -1,0 +1,202 @@
+{
+ "lead": "L0130-icount-auto",
+ "request": {
+  "qemu_dir": "loop/builds/L0129",
+  "env": {
+   "EVSEL_LATE_US": "500",
+   "CAMPIG_ENABLE_READBACK": "1",
+   "SGC1_EVENT_A": "1",
+   "GATE_FORCE_PROBE": "1",
+   "LIVEVIEW_SOURCE": "bars",
+   "ENTRY_FORCE_PROBE": "1",
+   "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+   "WORK_DMA": "1"
+  },
+  "speed_profile": "icount-auto",
+  "accepted": [
+   "L0004",
+   "L0008",
+   "L0012",
+   "L0014",
+   "L0016",
+   "L0029b",
+   "L0027b",
+   "L0028b",
+   "L0031",
+   "camlog",
+   "L0036b",
+   "L0038",
+   "L0054",
+   "L0068",
+   "L0084",
+   "L0089",
+   "L0090",
+   "L0093",
+   "L0096",
+   "L0098",
+   "L0100",
+   "L0102",
+   "L0105",
+   "L0108",
+   "L0111",
+   "L0114",
+   "L0116",
+   "L0117b",
+   "L0118",
+   "L0119c",
+   "L0122-r4",
+   "L0126",
+   "L0127",
+   "L0128b",
+   "L0129"
+  ]
+ },
+ "oracle_version": 3,
+ "reasons": [
+  "positive control failed: sequencer object never identified",
+  "positive control failed: sequencer object never identified"
+ ],
+ "admissible": false,
+ "identity": {
+  "qemu_sha256": "ef2873566c2ef3d0a0ce6d6906c912b5a1eba8590cae19ae947a63032510704e",
+  "instr_digest": "12529d00741639fad50c8dacff7c8f178bad2529a1dd132af250615e1b253c68",
+  "inputs": {
+   "boot_manifest": "c575bd8e6b04e1da92f175098e43ef90b9023616632d25d7b42e57de62a1613c",
+   "submicro_page": "14fba4e607b0efdb76ced74e0463355a279146c96bbba0abec89776b8972fb54"
+  },
+  "rev": null
+ },
+ "run": {
+  "dir": "loop/runs/L0130-icount-auto/20261125T124717Z",
+  "speed_profile": "icount-auto",
+  "env": {
+   "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0129",
+   "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+   "ULOGIO": "",
+   "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+   "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/L0130-icount-auto/20261125T124717Z/qemu",
+   "TIMEOUT": "0",
+   "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/L0130-icount-auto/20261125T124717Z/serial.log",
+   "QEMU_EXTRA": "-icount shift=auto,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/L0130-icount-auto/20261125T124717Z/qemu-d.log -qmp tcp:127.0.0.1:47679,server=on,wait=off",
+   "EVSEL_LATE_US": "500",
+   "CAMPIG_ENABLE_READBACK": "1",
+   "SGC1_EVENT_A": "1",
+   "GATE_FORCE_PROBE": "1",
+   "LIVEVIEW_SOURCE": "bars",
+   "ENTRY_FORCE_PROBE": "1",
+   "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+   "WORK_DMA": "1"
+  },
+  "table_candidates": [
+   "0x63e97b7c",
+   "0x63e981dc"
+  ],
+  "busy_max": {
+   "qemu_procs": 1,
+   "load1": 2.19
+  },
+  "wall_s": 603.0,
+  "t_qmp_s": 6.0052952179685235,
+  "samples": 0,
+  "object_pa": null,
+  "t_identity_s": null,
+  "stalled": false,
+  "qemu_rc": 0
+ },
+ "runs": [
+  {
+   "run": {
+    "dir": "loop/runs/L0130-icount-auto/20261125T124717Z",
+    "speed_profile": "icount-auto",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0129",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/L0130-icount-auto/20261125T124717Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/L0130-icount-auto/20261125T124717Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=auto,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/L0130-icount-auto/20261125T124717Z/qemu-d.log -qmp tcp:127.0.0.1:47679,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 2.19
+    },
+    "wall_s": 603.0,
+    "t_qmp_s": 6.0052952179685235,
+    "samples": 0,
+    "object_pa": null,
+    "t_identity_s": null,
+    "stalled": false,
+    "qemu_rc": 0
+   },
+   "reasons": [
+    "positive control failed: sequencer object never identified"
+   ],
+   "admissible": false
+  },
+  {
+   "run": {
+    "dir": "loop/runs/L0130-icount-auto/20261125T125721Z",
+    "speed_profile": "icount-auto",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0129",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/L0130-icount-auto/20261125T125721Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/L0130-icount-auto/20261125T125721Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=auto,sleep=off -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/L0130-icount-auto/20261125T125721Z/qemu-d.log -qmp tcp:127.0.0.1:57567,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 4.61
+    },
+    "wall_s": 602.3,
+    "t_qmp_s": 6.003650079015642,
+    "samples": 0,
+    "object_pa": null,
+    "t_identity_s": null,
+    "stalled": false,
+    "qemu_rc": 0
+   },
+   "reasons": [
+    "positive control failed: sequencer object never identified"
+   ],
+   "admissible": false
+  }
+ ],
+ "run_states": [],
+ "gates": {
+  "Q0": false,
+  "Q1": false,
+  "Q3": false,
+  "QS": false,
+  "Q4": false
+ }
+}

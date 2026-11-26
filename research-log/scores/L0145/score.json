@@ -1,0 +1,301 @@
+{
+ "lead": "L0145",
+ "request": {
+  "qemu_dir": "loop/builds/L0145",
+  "env": {
+   "EVSEL_LATE_US": "500",
+   "CAMPIG_ENABLE_READBACK": "1",
+   "SGC1_EVENT_A": "1",
+   "GATE_FORCE_PROBE": "1",
+   "LIVEVIEW_SOURCE": "bars",
+   "ENTRY_FORCE_PROBE": "1",
+   "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+   "WORK_DMA": "1",
+   "TV_SYSTEM": "pal"
+  },
+  "speed_profile": "default",
+  "accepted": [
+   "L0004",
+   "L0008",
+   "L0012",
+   "L0014",
+   "L0016",
+   "L0029b",
+   "L0027b",
+   "L0028b",
+   "L0031",
+   "camlog",
+   "L0036b",
+   "L0038",
+   "L0054",
+   "L0068",
+   "L0084",
+   "L0089",
+   "L0090",
+   "L0093",
+   "L0096",
+   "L0098",
+   "L0100",
+   "L0102",
+   "L0105",
+   "L0108",
+   "L0111",
+   "L0114",
+   "L0116",
+   "L0117b",
+   "L0118",
+   "L0119c",
+   "L0122-r4",
+   "L0126",
+   "L0127",
+   "L0128b",
+   "L0129"
+  ]
+ },
+ "oracle_version": 3,
+ "reasons": [],
+ "admissible": true,
+ "identity": {
+  "qemu_sha256": "a2f8dd3261f47c7e765eca1a494b566fa9d4aed0d0315b3b5fd7fa75636ae794",
+  "instr_digest": "77b583311cd02498fc9885256189aa2d2119978b287ec75d5a6961679ec52f22",
+  "inputs": {
+   "boot_manifest": "c575bd8e6b04e1da92f175098e43ef90b9023616632d25d7b42e57de62a1613c",
+   "submicro_page": "14fba4e607b0efdb76ced74e0463355a279146c96bbba0abec89776b8972fb54"
+  },
+  "rev": null
+ },
+ "run": {
+  "dir": "loop/runs/L0145/20261125T204022Z",
+  "speed_profile": "default",
+  "env": {
+   "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0145",
+   "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+   "ULOGIO": "",
+   "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+   "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/L0145/20261125T204022Z/qemu",
+   "TIMEOUT": "0",
+   "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/L0145/20261125T204022Z/serial.log",
+   "QEMU_EXTRA": "-icount shift=0,sleep=on -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/L0145/20261125T204022Z/qemu-d.log -qmp tcp:127.0.0.1:56971,server=on,wait=off",
+   "EVSEL_LATE_US": "500",
+   "CAMPIG_ENABLE_READBACK": "1",
+   "SGC1_EVENT_A": "1",
+   "GATE_FORCE_PROBE": "1",
+   "LIVEVIEW_SOURCE": "bars",
+   "ENTRY_FORCE_PROBE": "1",
+   "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+   "WORK_DMA": "1",
+   "TV_SYSTEM": "pal"
+  },
+  "table_candidates": [
+   "0x63e97b7c",
+   "0x63e981dc"
+  ],
+  "table_va": "0x63e97b7c",
+  "busy_max": {
+   "qemu_procs": 1,
+   "load1": 2.83
+  },
+  "wall_s": 97.6,
+  "t_qmp_s": 6.506105377804488,
+  "samples": 12,
+  "object_pa": "0x434cda8",
+  "t_identity_s": 42.32,
+  "stalled": true,
+  "qemu_rc": 0
+ },
+ "measure": {
+  "identity_ok": true,
+  "active": 1,
+  "seq_index": 32,
+  "seq_count": 43,
+  "step_value": "0x8A3C",
+  "mismatches": [
+   {
+    "bit": 2,
+    "request": "0x032E",
+    "report": "0x0326"
+   }
+  ],
+  "mismatch_count": 1,
+  "control_table_ok": true,
+  "unhandled": {
+   "unmodelled_distinct": 51,
+   "unmodelled_accesses": 849,
+   "unmodelled_reads": 31,
+   "stub_regs": 4752,
+   "unmodelled_top": [
+    "read 0x20c110",
+    "write 0x20c110",
+    "write 0x20c200",
+    "write 0x20c2c0",
+    "read 0x20c704",
+    "write 0x20c704",
+    "write 0x304100",
+    "read 0x304108",
+    "write 0x304108",
+    "read 0x30410c",
+    "read 0x304124",
+    "write 0x304124",
+    "read 0x304158",
+    "write 0x304158",
+    "read 0x304204",
+    "write 0x304204",
+    "write 0x304208",
+    "read 0x304244",
+    "write 0x304244",
+    "read 0x3044fc",
+    "write 0x3044fc",
+    "write 0x2400000",
+    "write 0x2400008",
+    "write 0x240001c",
+    "write 0x2400020",
+    "read 0x2401010",
+    "read 0x2401014",
+    "write 0x2402000",
+    "write 0x2402004",
+    "write 0x2402008",
+    "read 0x2404010",
+    "read 0x2404110",
+    "read 0x2404210",
+    "read 0x2900030",
+    "read 0x29320c0",
+    "read 0x3428000",
+    "write 0x3428000",
+    "read 0x6000000",
+    "read 0x6000001",
+    "read 0x6000002",
+    "read 0x6000003",
+    "read 0x6000004",
+    "read 0x6000005",
+    "read 0x6000006",
+    "read 0x6000007",
+    "read 0x6000008",
+    "read 0x6000009",
+    "read 0x600000c",
+    "read 0x600000e",
+    "read 0x600000f",
+    "read 0x6000010"
+   ]
+  },
+  "contended": false,
+  "t_reach_s": 52.33,
+  "vph": {
+   "width": 640,
+   "height": 480,
+   "nonblack": 256889,
+   "centre_nonblack_frac": 1.0,
+   "sha256": "3cc0536cb2da59c1e9ef28364a1650e8cfc07262e28a4777096427665db0ecab"
+  },
+  "t_reach_runs": [
+   52.33,
+   51.91
+  ]
+ },
+ "runs": [
+  {
+   "run": {
+    "dir": "loop/runs/L0145/20261125T204022Z",
+    "speed_profile": "default",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0145",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/L0145/20261125T204022Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/L0145/20261125T204022Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=on -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/L0145/20261125T204022Z/qemu-d.log -qmp tcp:127.0.0.1:56971,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1",
+     "TV_SYSTEM": "pal"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "table_va": "0x63e97b7c",
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 2.83
+    },
+    "wall_s": 97.6,
+    "t_qmp_s": 6.506105377804488,
+    "samples": 12,
+    "object_pa": "0x434cda8",
+    "t_identity_s": 42.32,
+    "stalled": true,
+    "qemu_rc": 0
+   },
+   "reasons": [],
+   "admissible": true
+  },
+  {
+   "run": {
+    "dir": "loop/runs/L0145/20261125T204200Z",
+    "speed_profile": "default",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/loop/builds/L0145",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/L0145/20261125T204200Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/L0145/20261125T204200Z/serial.log",
+     "QEMU_EXTRA": "-icount shift=0,sleep=on -d unimp,guest_errors -D /home/alex/Bionz-x-research-QEMU/loop/runs/L0145/20261125T204200Z/qemu-d.log -qmp tcp:127.0.0.1:41043,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1",
+     "GATE_FORCE_PROBE": "1",
+     "LIVEVIEW_SOURCE": "bars",
+     "ENTRY_FORCE_PROBE": "1",
+     "IDT_CAM": "/home/alex/Bionz-x-research-QEMU/loop/scratch/idt-sidecar/idt_cam.bin",
+     "WORK_DMA": "1",
+     "TV_SYSTEM": "pal"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "table_va": "0x63e97b7c",
+    "busy_max": {
+     "qemu_procs": 1,
+     "load1": 2.35
+    },
+    "wall_s": 97.0,
+    "t_qmp_s": 6.003725499846041,
+    "samples": 11,
+    "object_pa": "0x434cda8",
+    "t_identity_s": 46.9,
+    "stalled": true,
+    "qemu_rc": 0
+   },
+   "reasons": [],
+   "admissible": true
+  }
+ ],
+ "run_states": [
+  [
+   32,
+   "0x8A3C",
+   "[{\"bit\": 2, \"request\": \"0x032E\", \"report\": \"0x0326\"}]"
+  ],
+  [
+   32,
+   "0x8A3C",
+   "[{\"bit\": 2, \"request\": \"0x032E\", \"report\": \"0x0326\"}]"
+  ]
+ ],
+ "gates": {
+  "Q0": false,
+  "Q1": false,
+  "Q3": true,
+  "QS": false,
+  "Q4": false
+ }
+}

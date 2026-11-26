@@ -1,0 +1,133 @@
+{
+ "lead": "L0001-mttcg",
+ "request": {
+  "qemu_dir": "qemu-a6400/qemu",
+  "env": {
+   "EVSEL_LATE_US": "500",
+   "CAMPIG_ENABLE_READBACK": "1",
+   "SGC1_EVENT_A": "1"
+  },
+  "speed_profile": "mttcg",
+  "rev": "c97419b",
+  "branch": "main"
+ },
+ "oracle_version": 2,
+ "reasons": [
+  "positive control failed: sequencer object never identified",
+  "positive control failed: sequencer object never identified"
+ ],
+ "admissible": false,
+ "identity": {
+  "qemu_sha256": "29120fd9f11c499e50b132e03dfa615afe5e62c75cc9b5b98da8bd05eacccf32",
+  "instr_digest": "dacb4a56a126e4d2393d103d584ffde8ba0ead1bb0f65e7b1a218d982ec35382",
+  "inputs": {
+   "boot_manifest": "c575bd8e6b04e1da92f175098e43ef90b9023616632d25d7b42e57de62a1613c",
+   "submicro_page": "14fba4e607b0efdb76ced74e0463355a279146c96bbba0abec89776b8972fb54"
+  },
+  "rev": "c97419b"
+ },
+ "run": {
+  "dir": "loop/runs/L0001-mttcg/20261118T084612Z",
+  "speed_profile": "mttcg",
+  "env": {
+   "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/qemu-a6400/qemu",
+   "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+   "ULOGIO": "",
+   "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+   "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/L0001-mttcg/20261118T084612Z/qemu",
+   "TIMEOUT": "0",
+   "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/L0001-mttcg/20261118T084612Z/serial.log",
+   "QEMU_EXTRA": "-accel tcg,thread=multi -qmp tcp:127.0.0.1:53639,server=on,wait=off",
+   "EVSEL_LATE_US": "500",
+   "CAMPIG_ENABLE_READBACK": "1",
+   "SGC1_EVENT_A": "1"
+  },
+  "table_candidates": [
+   "0x63e97b7c",
+   "0x63e981dc"
+  ],
+  "wall_s": 602.6,
+  "t_qmp_s": 1.5027972190000582,
+  "samples": 0,
+  "object_pa": null,
+  "t_identity_s": null,
+  "stalled": false,
+  "qemu_rc": 0
+ },
+ "runs": [
+  {
+   "run": {
+    "dir": "loop/runs/L0001-mttcg/20261118T084612Z",
+    "speed_profile": "mttcg",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/qemu-a6400/qemu",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/L0001-mttcg/20261118T084612Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/L0001-mttcg/20261118T084612Z/serial.log",
+     "QEMU_EXTRA": "-accel tcg,thread=multi -qmp tcp:127.0.0.1:53639,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "wall_s": 602.6,
+    "t_qmp_s": 1.5027972190000582,
+    "samples": 0,
+    "object_pa": null,
+    "t_identity_s": null,
+    "stalled": false,
+    "qemu_rc": 0
+   },
+   "reasons": [
+    "positive control failed: sequencer object never identified"
+   ],
+   "admissible": false
+  },
+  {
+   "run": {
+    "dir": "loop/runs/L0001-mttcg/20261118T085614Z",
+    "speed_profile": "mttcg",
+    "env": {
+     "A6400_QEMU_DIR": "/home/alex/Bionz-x-research-QEMU/qemu-a6400/qemu",
+     "A6400_QEMU_DATA_DIR": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/inputs-a",
+     "ULOGIO": "",
+     "SUBMICRO_PAGE": "/home/alex/Bionz-x-research-QEMU/artifacts/qemu-a6400/e0526/camera-page-0x03443000.bin",
+     "RUN_DIR": "/home/alex/Bionz-x-research-QEMU/loop/runs/L0001-mttcg/20261118T085614Z/qemu",
+     "TIMEOUT": "0",
+     "SERIAL": "file:/home/alex/Bionz-x-research-QEMU/loop/runs/L0001-mttcg/20261118T085614Z/serial.log",
+     "QEMU_EXTRA": "-accel tcg,thread=multi -qmp tcp:127.0.0.1:49395,server=on,wait=off",
+     "EVSEL_LATE_US": "500",
+     "CAMPIG_ENABLE_READBACK": "1",
+     "SGC1_EVENT_A": "1"
+    },
+    "table_candidates": [
+     "0x63e97b7c",
+     "0x63e981dc"
+    ],
+    "wall_s": 602.4,
+    "t_qmp_s": 1.5021244789998036,
+    "samples": 0,
+    "object_pa": null,
+    "t_identity_s": null,
+    "stalled": false,
+    "qemu_rc": 0
+   },
+   "reasons": [
+    "positive control failed: sequencer object never identified"
+   ],
+   "admissible": false
+  }
+ ],
+ "gates": {
+  "Q0": false,
+  "Q1": false,
+  "Q3": false,
+  "QS": false
+ }
+}
