@@ -548,3 +548,7 @@
 {"id": "L0175", "status": "redteam", "ts": "2026-11-26"}
 {"id": "L0175", "status": "closed", "ts": "2026-11-26", "moved": false, "route": "device-model", "finding": "F-0177", "redteam": "upheld with correction", "note": "opt-in; human decides whether it goes to main (after the upstream sync)"}
 {"id": "L0031", "status": "evidence-pr", "ts": "2026-11-26", "evidence": ["E0732"], "pr": "https://github.com/ivica00/bionz-x-research/pull/133", "pr_state": "draft", "note": "was E0715 locally; upstream took that number"}
+{"id": "sync-da24881", "status": "merged-local", "ts": "2026-11-26", "commit": "1399531", "authorized_by": "human 2026-11-26 yes (merge and new baseline; keep stand-in option)", "block": "push to private refused: token lacks workflow scope (.github/workflows/ci.yml, release-look-lab.yml changed upstream)"}
+{"id": "L0175-v2", "status": "planned", "ts": "2026-11-26", "route": "device-model", "authorized_by": "human 2026-11-26 yes (keep stand-in option in main)", "note": "port onto merged main; dispatch after the sync baseline is promoted"}
+{"id": "sync-merged-r4", "status": "accepted", "ts": "2026-11-26", "kind": "upstream sync baseline (human-approved)", "commit": "1399531", "score_after": {"seq_index": 42, "unhandled": 0, "t_reach_runs": [52.28, 47.1]}, "authorized_by": "human 2026-11-26 yes", "pushed": false}
+{"id": "L0175-v2", "status": "dispatched", "ts": "2026-11-26"}
