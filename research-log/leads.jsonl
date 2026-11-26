@@ -502,3 +502,5 @@
 {"id": "L0169", "status": "dispatched", "ts": "2026-11-26", "route": "runtime-watchpoint", "hypothesis": "an identifiable av-cam CPU store creates 0xfe060000/0xfe16a400 from a base in a global table or allocator result", "files": ["loop/scratch/L0169/**"], "graph": "0xFE16A400: F-0163 only"}
 {"id": "L0169", "status": "redteam", "ts": "2026-11-26"}
 {"id": "capture-a6100", "status": "done", "ts": "2026-11-26", "kind": "human capture (no lead)", "finding": "F-0170"}
+{"id": "L0170", "status": "planned", "ts": "2026-11-26", "route": "device-model", "authorized_by": "human 2026-11-26: captured values upstream as model constants labelled observed on ILCE-6100", "finding": "F-0170"}
+{"id": "L0169", "status": "closed", "ts": "2026-11-26", "moved": false, "route": "runtime-watchpoint", "finding": "F-0171", "redteam": "upheld with correction"}

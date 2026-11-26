@@ -1,5 +1,12 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-26 — human: A6100 register values may go upstream as model constants
+
+Asked whether a pull request upstream may include the captured register values as constants in the emulator code.
+Answer: "Yes: the model goes upstream like other accepted work, labelled 'observed on ILCE-6100'." Raw capture
+files, logs and receipts still never leave the private side. Capture: F-0170,
+loop/scratch/captures/a6100-20261126/. Written by the loop session.
+
 ## 2026-11-26 16:42 — hand-over: human asked for a restart. READ THIS FIRST
 
 FIRST ACTION: re-run the L0168 red team (stopped for the restart; no result):

@@ -1,0 +1,67 @@
+L0169 red team — are 0xfe060000 / 0xfe16a400 av-cam CPU stores, not DMA?
+Date 2026-11-26. Read-only: no model change, no guest write, no gdb, 3 boots
+(rt_boot1..3, one at a time). Files: rt_analyze.txt, rt_chain.txt, rt_sequence.txt,
+rt_boot{1,2,3}/{run.log,meta.json}.
+
+VERDICT: UPHELD WITH CORRECTION
+
+Reproduction and formal checks (step 1)
+- python3 loop/scratch/L0169/analyze.py > rt_analyze.txt ; diff check.txt rt_analyze.txt
+  is EMPTY (byte-identical). Every cited line in check.txt exists in the named log.
+- av-cam.bin dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209 and
+  qemu-system-arm 0dd32822f841c13ad74d1205aea13b5ecfef9b9aae44c7475e98b80f4f578307
+  match LEAD-RESULT. lead/L0169 has no commit and no code diff (only untracked
+  LEAD-RESULT.json). No device model, RAM write, guest-PC branch, LOG_* change.
+- Mixed boots: the analyze.py memcpy row (L0168/probe2) and AIF-read row (L0169/boot1)
+  are different boots, but that adjacent link is also single-boot inside L0168/probe2
+  (memcpy store line 313 -> AIF read line 314). The one-boot rt_boot3 now closes the
+  entire chain for both values (rt_chain.txt), so the cross-boot stitching is moot.
+
+Step 2 — one level further: what is [r4] at 0x63a245f4?
+- at=0x63a245ee (the `ldm r4!,{r0,r1,r2,r3}`) in rt_boot1/2 shows [r4] = 0x643682e8;
+  the copied pointer word is [r4+4] = 0x643682ec (value 0xfe060000 / 0xfe16a400).
+- w=0x643682e8:0x10 in rt_boot2 and rt_boot3 shows 0x643682ec is written by a CPU
+  store: PC 0x6390ab60, cpu=3, src=w. No DMA path is needed at this level.
+- 0x6390ab60 is the `stm r7!,{r0,r1,r2,r3}` inside function 0x6390aa80 (push.w at
+  0x6390aa80); it block-copies the per-session record r5+0x3c, where r5 = arg r1.
+  BLX callers 0x6390f550 / 0x63910b10 / 0x639134d2 / 0x6392567a / 0x63928e2c pass
+  r4+0x6f0+0xc, r4+0x7c0+0xc, r4+0x152, ... (a large av-cam session context).
+- So at this level the value does NOT enter from a syscall, IPC or message queue:
+  an av-cam CPU stores it into av-cam memory. CORRECTION: 0x63a245f4 (the PC named
+  in the claim) is one copy downstream; the earliest observed writer is 0x6390ab60
+  writing 0x643682ec. The claim's own "INFERRED [r4] source" is now observed.
+
+Step 3 — full list, order, ring vs fallback (rt_sequence.txt)
+- 32 pointer writes, all from PC 0x6390ab60 to 0x643682ec:
+  27 low (<0x40000000) then 5 high (>=0x40000000); first high at index 28 of 32.
+- low unique = {0x14e90000, 0x14fbc000, 0x150e8000}: one 3-slot ring, stride
+  0x12c000 (sorted deltas 0x12c000, 0x12c000). Order: 14e9/14fb alternating 12x,
+  then 150e, then 14e9/150e alternating.
+- high unique = {0xfe060000, 0xfe16a400}; delta 0x10a400, exactly the descriptor
+  +0x08 span field (0x10a400). They appear only in the last 5 stores of the run.
+- PROVEN: low and high come from ONE list / same field / same store PC; low first,
+  high last; high pair = base and base+span.
+- INFERRED: the high pair is a separate, late/alternate (fallback/teardown) buffer,
+  not a normal member of the low 3-slot RAM ring. Error vs deliberate SRAM mode is
+  not proven by this trace.
+
+Single-boot chain, rt_boot3 (PROVEN; exact lines in rt_chain.txt)
+  0x6390ab60 cpu3 writes 0x643682ec (source record 0x643682e8)
+  0x63a245f4 cpu3 stores 0x643acfb8 (0xfe060000) / 0x643ace40 (0xfe16a400)
+  0x63a25d2c cpu3 loads the same global
+  0x63d7d998 + 0x63d7da26 cpu3 store descriptor stack 0x68efbacc
+  0x63ac79ac cpu1 memcpy stores block 0x76436198 / 0x7642d198
+  0x63d80336 cpu3 AIF reads that block
+  -> all CPU stores, never DMA, but the handoff is cpu3 -> cpu1 -> cpu3 through
+     shared memory (the memcpy runs on cpu1).
+
+Still open (INFERRED)
+- Who writes r5+0x40 (the field copied by 0x6390ab60): traced only to a per-session
+  context field; one more copy upstream remains.
+- The purpose of the high pair (error/fallback vs deliberate SRAM mode).
+
+Best next check (one boot)
+- at=0x6390ab5c (the ldm from lr=r5+0x3c) plus w= on the resulting source address,
+  to catch the store PC that writes r5+0x40; that is the next origin.
+
+{"verdict":"upheld","alternative":"0x63a245f4 is only a generic block copy: [r4]=0x643682e8 was already filled by 0x6390ab60 from a per-session field, so the claimed globals are copies, not the origin; upstream the value could still be DMA-filled.","check_command":"python3 loop/scratch/L0169/analyze.py > loop/scratch/L0169/rt_analyze.txt && diff loop/scratch/L0169/check.txt loop/scratch/L0169/rt_analyze.txt; grep -n 'value=0xfe060000\\|value=0xfe16a400' loop/scratch/L0169/rt_boot3/run.log","check_output_path":"loop/scratch/L0169/rt_chain.txt","reason":"analyze.py reproduces byte-exact and hashes match; w=0x643682e8:0x10 proves a CPU store 0x6390ab60 writes the value (no DMA there); rt_boot3 closes the whole chain in one boot. Correction, not refutation.","rerun_request":null}
