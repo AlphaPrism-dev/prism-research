@@ -531,3 +531,4 @@
 {"id": "L0174", "status": "closed", "ts": "2026-11-26", "moved": false, "route": "static-xref", "finding": "F-0176", "redteam": "upheld with correction"}
 {"id": "upstream-eval-e6620d7", "status": "dispatched", "ts": "2026-11-26", "kind": "evaluation (no lead)", "worker": "runner"}
 {"id": "capture-sram-a6100", "status": "handover-sent", "ts": "2026-11-26", "kind": "human capture (no lead)", "authorized_by": "human 2026-11-26 option 2", "bundle": "loop/scratch/capture-bundle/a6100-sram.zip"}
+{"id": "upstream-eval-e6620d7", "status": "done", "ts": "2026-11-26", "kind": "evaluation (no lead)", "result": "oracle rerun sync-e6620d7 --repeat 2: 42/0x897F/0, unmodelled 2 (baseline 6), t_reach 67.89 s vs 52.04 (slower), 5.48M reads of 0xF01050A0; screen black after 130 s press; SRAM size and AIF Y8 check unchanged; 16 qemu tests pass, 3 camcore negative controls fail", "score": "loop/scores/sync-e6620d7/score.json", "report": "loop/scratch/upstream-eval/report.txt"}
