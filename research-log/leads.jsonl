@@ -499,3 +499,6 @@
 {"id": "L0168", "status": "redteam-stopped", "ts": "2026-11-26", "note": "stopped for the restart the human asked for; re-run from loop/scratch/L0168/redteam.md"}
 {"id": "L0031", "status": "evidence-ready", "ts": "2026-11-26", "evidence": ["E0715"], "branch": "port/L0031-evidence", "note": "pr.sh --check OK; PR held while #113/#114 are open (README/status conflicts); send: bash loop/pr.sh L0031 --docs --from port/L0031-evidence"}
 {"id": "L0168", "status": "closed", "ts": "2026-11-26", "moved": false, "route": "device-model", "finding": "F-0169", "redteam": "upheld with correction"}
+{"id": "L0169", "status": "dispatched", "ts": "2026-11-26", "route": "runtime-watchpoint", "hypothesis": "an identifiable av-cam CPU store creates 0xfe060000/0xfe16a400 from a base in a global table or allocator result", "files": ["loop/scratch/L0169/**"], "graph": "0xFE16A400: F-0163 only"}
+{"id": "L0169", "status": "redteam", "ts": "2026-11-26"}
+{"id": "capture-a6100", "status": "done", "ts": "2026-11-26", "kind": "human capture (no lead)", "finding": "F-0170"}
