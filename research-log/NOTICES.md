@@ -1,5 +1,14 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-26 15:45 — hand-over: state at a clean point (nothing in flight but non-lead tooling)
+
+Main 1794920+ (private pushed), baseline L0160: 42 / 0x897F / 0, 41 unmodelled; checksums OK. PR #113 (L0122) ready,
+unmerged; after merge port L0126 (draft E0709 in loop/scratch/L0126/evidence/), then L0127, L0128b, L0129, L0160.
+PAL: L0164-L0167 done (F-0165..F-0168): chain closes to the CamPig u1 teardown; PAL stays at a state NTSC passes.
+WAITING ON THE HUMAN: next experiment A (NTSC black centre, ch51 -> unbacked 0xfe16a400; recommended), B (PAL
+teardown), or C. Q3 gate patch ready for the human: loop/scratch/q3-gate/rehearsal/APPLY.md (no version bump).
+Camera capture is the human's (loop/HANDOVER-capture.md). Stagnation 2/6. Written by the loop session.
+
 ## 2026-11-26 14:35 — human: stagnation counter reset to 0/6
 
 L0161-L0165 no longer count toward the stop; the count resumes with L0166 (in flight). The rule itself stays.
