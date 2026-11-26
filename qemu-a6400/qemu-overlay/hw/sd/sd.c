@@ -2672,7 +2672,7 @@ static size_t sd_write_data(SDState *sd, const void *buf, size_t length)
     int i;
     const uint8_t *value = buf;
 
-    if (!sd->blk || !blk_is_inserted(sd->blk)) {
+    if (!sd->blk || (sd->data_offset == 0 && !blk_is_inserted(sd->blk))) {
         return length;
     }
 
@@ -2820,7 +2820,7 @@ static size_t sd_read_data(SDState *sd, void *buf, size_t length)
     uint32_t io_len;
     uint8_t *value = buf;
 
-    if (!sd->blk || !blk_is_inserted(sd->blk)) {
+    if (!sd->blk || (sd->data_offset == 0 && !blk_is_inserted(sd->blk))) {
         memset(buf, dummy_byte, length);
         return length;
     }
