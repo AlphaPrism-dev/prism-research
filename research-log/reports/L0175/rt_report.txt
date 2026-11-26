@@ -1,0 +1,95 @@
+L0175 red team — independent check of "sram-standin backs 0xFE100000..0xFE3FFFFF
+and lets the AIF accept Y8 spans in 0xFE000000..0xFE3FFFFF; bars after the 130 s
+press (2/2), black off (1/1), same final state 42 / 0x897F / 0"
+==============================================================================
+
+VERDICT: UPHELD WITH CORRECTION
+Most serious problem: the record (E0731 Observation) and check.txt say the
+second high buffer "ends 0xfe20a880". The AIF write in the saved boot actually
+goes to 0xfe22a97f (lines=684, not 570); 0xfe20a880 is the VPH's 570-line read
+end (F-0171), not the AIF write end. Still inside the aperture, so the claim
+stands, but the evidence sentence and the hardcoded analyze.py line are wrong.
+
+1. Diff (git diff main...HEAD)
+   - Option OFF: new global/property default false; AIF check refactored to
+     in_ram0 = base>=0x04800000 && base+span<=0x40000000, logically identical to
+     the old test; no region, log line or check differs. New property is inert.
+   - Option ON: in_sram_standin = sram_standin && base>=0xFE000000 &&
+     base+span<=0xFE400000. base is uint32_t, span is uint64_t and bounded by
+     pitch<=16384, lines<=4096, so base+span cannot wrap. Accepted rows end at
+     base+span<=0xFE400000; the 1 MiB SRAM (0xFE000000..0xFE0FFFFF) and the new
+     RAM (0xFE100000..0xFE3FFFFF) cover the whole aperture. No forced value,
+     no guest-PC branch, no constant data, no LOG_UNIMP/LOG_GUEST_ERROR change.
+   - No file under an oracle instrument path is touched (name-only diff: qemu
+     overlay, run.sh, test, docs only).
+
+2. analyze.py rerun
+   python3 loop/scratch/L0175/analyze.py > loop/scratch/L0175/rt_check.txt
+   -> VERDICT PASS, identical tables to check.txt. Source/build hashes match the
+   worktree (sony_a6400.c ac13c2f7..., cxd90045_cam.c 1322fbba..., qemu
+   5f57460b... in every boot). Static test 11/11 OK.
+
+3. Independent screen reads (not analyze.py)
+   on1  t140/t200: mid-row 560/640 non-black, columns 235,210,170,145,106,81,41,16
+   off1 t140/t200: mid-row 0/640 non-black, max 9 (black)
+   Images viewed: rt_on1_t140.png, rt_off1_t140.png, rt_on300b_t300.png.
+
+4. Boots (3, one at a time, no source edits; loop/scratch/L0175/rt_*)
+   a) rt_on300b (on, press 130, 315 s): bars at 140/200/260/300 s; final state
+      42 / 0x897F / 0 at 315 s; 0 invalid Y8; no unimp/unassigned line in
+      0xFE1xxxxx-0xFE3xxxxx; serial error count same as baseline; qemu_rc=0.
+      standin dump 0xFE000000..0xFE400000: only nonzero spans are
+        0xfe005010..0xfe00501f (16-byte SMP mailbox, pre-existing),
+        0xfe060000..0xfe12057f (buffer 1, crosses 0xFE100000),
+        0xfe16a400..0xfe22a97f (buffer 2).
+      So the firmware does not write 0xFE100000+ for any other use.
+      Buffer 2 is 684 lines of the bars source (513 bar + 85 ramp + 86 checker,
+      lb=0x400, pitch=0x480), span 0xC0580, end 0xfe22a97f.
+   b) rt_on_nokey (on, no press, 220 s): black at 100/140/200 s (max 34), state
+      42 / 0x897F / 0, yet both high buffers are already filled at t200. The
+      press is therefore the display trigger; AIF fill alone does not paint.
+   c) rt_on300 (on, press 130, timeout 260 s): first attempt was killed by
+      run.sh TIMEOUT=260 at the 300 s sample; bars still at 260 s, 0 invalid Y8.
+      Superseded by rt_on300b for the 300 s question.
+
+5. Alternative explanation tested
+   "The bars are only the declared host bars source written by the AIF into new
+   RAM and read back by the VPH; the 3 MiB region is a blanket mapping." The
+   off boot's RAM0 buffers are filled with bars too (AIF-LV PA 0x14e90000/
+   0x14fbc000 sample0=0xeb) yet off is black, while on + press is bars. That
+   separates the claim from "timing/RAM0" and shows the displayed buffer is the
+   high one the standin backs. The host-bars and stand-in parts are already
+   stated plainly in E0731, so they are declared, not hidden.
+
+6. E0731 review
+   Every sentence is supported except the "second buffer ends 0xfe20a880" figure
+   (see correction above). Limits section states the stand-in assumption,
+   unverified >1 MiB backing, host bars source, and that the oracle request keeps
+   the option off. REAR_CONTROLS=1 is named in the text but not in the
+   LEAD-RESULT stimuli list; it enables the declared press, not a memory poke.
+
+Residual risks (documented, not refutations):
+ - The option also makes the AIF accept base>=0xFE000000, so it writes buffer 1
+   into the existing modelled 1 MiB SRAM at 0xfe060000..0xfe12057f and across
+   the 0xFE100000 boundary. This is inside the stated 0xFE000000 aperture and
+   did not disturb the 0xfe005010 SMP mailbox, but it is a new write into
+   modelled SRAM that the record does not call out explicitly.
+ - The option maps 3 MiB of RAM, so any future CPU access to
+   0xFE100000..0xFE3FFFFF is served silently instead of logging "unassigned".
+   No such access occurred in these boots (dump above), and the region stays
+   default off, so this is a documentation/coverage risk, not a refutation.
+
+Artifacts:
+  loop/scratch/L0175/rt_check.txt
+  loop/scratch/L0175/rt_on300b/{meta.json,states.json,run.log,qemu-d.log,shots/,standin_t*.bin}
+  loop/scratch/L0175/rt_on_nokey/{meta.json,states.json,run.log,shots/,standin_t*.bin}
+  loop/scratch/L0175/rt_on300/{meta.json,states.json,run.log,shots/,standin_t*.bin}
+  loop/scratch/L0175/rt_on1_t140.png, rt_off1_t140.png, rt_on300b_t300.png,
+  rt_on_nokey_t200.png, rt_run_boot.py
+
+{"verdict": "upheld",
+ "alternative": "The bars are the declared host LIVEVIEW_SOURCE=bars written by the AIF into the new RAM and read back by the VPH; the 3 MiB region is a blanket mapping that only makes the range writable, and nothing shows real hardware backing.",
+ "check_command": "python3 loop/scratch/L0175/analyze.py > loop/scratch/L0175/rt_check.txt; independent read of rt_on300b/standin_t300.bin and the PPM mid-row",
+ "check_output_path": "loop/scratch/L0175/rt_report.txt",
+ "reason": "UPHELD WITH CORRECTION: off path is logically identical and bounded; 300 s boot keeps bars, state 42/0x897F, no invalid Y8, and only the two live-view buffers are written in 0xFE100000+. Correction: the AIF writes buffer 2 to 0xfe22a97f (lines=684), not the stated 0xfe20a880 (VPH 570-line read end); analyze.py hardcodes the wrong end.",
+ "rerun_request": null}
