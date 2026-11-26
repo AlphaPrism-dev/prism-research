@@ -261,3 +261,4 @@ One line per closed lead, keyed to its oracle score (skill loop-orchestrate, ste
 - 2026-11-26: the Q3 APPLY.md rehearsal copied loop/oracle with write bits, so it missed that the folder is read-only (patch fails). Rehearse permission-sensitive steps on a `cp -a` copy. One-command script: loop/scratch/q3-gate/apply.sh.
 - 2026-11-26 16:36: human applied the Q3 bar-pattern gate (oracle.py 2a6f6da9…); verified: LOCK checksums OK, 2 hits, identical to the rehearsed file, BASELINE compare works.
 - 2026-11-26 16:42: restart requested by the human; hand-over at the top of loop/NOTICES.md. L0168 red team must be re-run first.
+- 2026-11-26: L0168 (F-0169, upheld w/ correction): a model's own DMA range check is a policy, not evidence that an address is unbacked: split the claim per address and per byte span, and check documented SRAM windows (E0647/E0415) first. Stagnation 3/6 (L0166-L0168).

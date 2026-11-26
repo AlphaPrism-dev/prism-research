@@ -497,3 +497,5 @@
 {"id": "L0163", "status": "pr", "ts": "2026-11-26", "pr": "https://github.com/ivica00/bionz-x-research/pull/114", "pr_state": "draft", "evidence": ["E0713", "E0714"], "mode": "records (docs only)", "authorized_by": "human 2026-11-26"}
 {"id": "L0168", "status": "redteam", "ts": "2026-11-26"}
 {"id": "L0168", "status": "redteam-stopped", "ts": "2026-11-26", "note": "stopped for the restart the human asked for; re-run from loop/scratch/L0168/redteam.md"}
+{"id": "L0031", "status": "evidence-ready", "ts": "2026-11-26", "evidence": ["E0715"], "branch": "port/L0031-evidence", "note": "pr.sh --check OK; PR held while #113/#114 are open (README/status conflicts); send: bash loop/pr.sh L0031 --docs --from port/L0031-evidence"}
+{"id": "L0168", "status": "closed", "ts": "2026-11-26", "moved": false, "route": "device-model", "finding": "F-0169", "redteam": "upheld with correction"}

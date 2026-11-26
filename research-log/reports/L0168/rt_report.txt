@@ -1,0 +1,49 @@
+L0168 red team — "no guest-programmed state explains 0xfe060000 / 0xfe16a400; only hardware can"
+Date 2026-11-26. Read-only: no model change, no guest write, 3 boots (rt_probe1..3, one at a time).
+
+VERDICT: UPHELD WITH CORRECTION
+
+Reproduction (no refutation on the formal grounds)
+- `python3 loop/scratch/L0168/analyze.py` rerun is byte-identical to check.txt
+  (rt_analyze_rerun.txt; diff empty).
+- av-cam sha256 dd8f8d0c... and qemu sha256 0dd32822... match LEAD-RESULT identity.
+- lead/L0168 has no commits and no code diff; LEAD-RESULT.json is untracked. No
+  device model, RAM write, PC branch, LOG_UNIMP change, or oracle-instrument edit.
+
+What stands
+- The RC0 ch3 base 0xf38813a0 really is descriptor word +4, copied per frame.
+  The source is the caller's stack struct (5th stack arg = sp+0x28 at the
+  0x63a25e34 call; descriptor at +0xc); the only caller of 0x63d7e186 in the
+  whole image is 0x63a25e34. The value is written raw to the AIF register
+  (PC 0x63d8033e), with no translation/DMM register.
+- 0xfe060000 / 0xfe16a400 are not fixed literals in av-cam, the kernel Image or
+  Backup.bin; the descriptor value is built dynamically (rt_constants.txt).
+
+Corrections
+1. E0647 says SRAM 0xFE000000-0xFE0FFFFF is GO and the kernel writes it through
+   its static map; E0415 says the loader maps 0xFE000000..0xFE100000. So
+   0xfe060000 is inside a guest-mapped, documented SRAM window, not "no
+   guest-programmed state". Only its 0xA0480 span (to 0xfe100480) crosses the
+   1 MiB, and 0xfe16a400 is wholly in the undecoded tail 0xFE100000+.
+2. The model's AIF check rejects both because it rejects any base+span over
+   0x40000000 (cxd90045_cam.c:667). That is a model policy, not proof that no
+   guest state backs the address.
+3. The ultimate source of the +8 word is still unresolved. A literal search
+   finds 0xfe060000 exactly once in the inputs: inside the initrd ext2 image,
+   inode 408 /lib/libc-2.11.2.so .rodata (file off 0xcef52), as one of a run of
+   64 KiB PFNs; 0xfe16a400 occurs nowhere. That is not a firmware memory-map
+   record and is not used as evidence.
+
+Boots (why the producer is still open)
+- rt_probe1 watched 0x76433f34 (wrong object; only zero-init stores).
+- rt_probe2 watched 0x60901adc; the gdb boot rt_probe3 shows the stack base can
+  differ (0x6897dad4) and the memcpy register snapshot does not give the source
+  word cleanly. No producer store was proven CPU or DMA.
+
+Best next check (one boot)
+- Watch the caller's live 0x70-byte descriptor region (the descriptor pointer
+  passed as the 6th stack arg to 0x63d7e024), not a pre-computed stack word, with
+  a TCG `w=` watch; catch the store PC that writes 0xfe060000. That separates a
+  firmware allocator/pool (CPU store) from a DMA-filled descriptor (no store).
+
+{"verdict":"upheld","alternative":"The word is firmware-populated: 0xfe060000 is a descriptor buffer field built on the caller's stack by 0x63a25e0a -> 0x63d7e024 -> 0x63d7d714, and E0647/E0415 show the kernel itself maps SRAM 0xFE000000-0xFE0FFFFF; only 0xfe16a400 is in the unknown tail.","check_command":"python3 loop/scratch/L0168/analyze.py > rt_analyze_rerun.txt; diff check.txt rt_analyze_rerun.txt; sha256sum av-cam.bin qemu-system-arm","check_output_path":"loop/scratch/L0168/rt_analyze_rerun.txt","reason":"Trace reproduced byte-exact; hashes match; no model/oracle change. Correction: 0xfe060000 is in the guest-mapped SRAM window, not wholly unbacked; 0xfe16a400 is the unbacked tail.","rerun_request":null}

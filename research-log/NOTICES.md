@@ -7,7 +7,7 @@ FIRST ACTION: re-run the L0168 red team (stopped for the restart; no result):
 F-0169, leads row, LESSONS, research log. L0168 claim (LEAD-RESULT.json): RC0 ch3 base gets 0xfe060000/0xfe16a400
 from a per-frame preview descriptor (memcpy 0x63ac79ac, caller 0x63d7e186); no mapping found; traced two levels only.
 
-State: main 8a262a2 (private pushed; origin synced). Baseline L0160: 42 / 0x897F / 0, 41 unmodelled; checksums OK.
+State: main 97aee08 (private pushed; origin synced). Baseline L0160: 42 / 0x897F / 0, 41 unmodelled; checksums OK.
 Scorer: the human applied the Q3 bar-pattern gate (oracle.py 2a6f6da9…, version still 3, no recertify).
 Direction (human): A = NTSC black centre (L0168). PAL paused (F-0143..F-0168, PR #114, research-log/PAL-RESEARCH.md).
 Stagnation since the 14:35 reset: L0166, L0167 unmoved (2/6); L0168 pending.
