@@ -10,7 +10,7 @@ PATTERNS = ["loop/findings/*.md", "loop/*.md", "loop/leads.jsonl", "loop/refuted
             "loop/scratch/*/redteam.md", "loop/scratch/*/redteam/verdict.md", "loop/scratch/*/summary.txt",
             "loop/scratch/*/contract.txt", "loop/scratch/*/evidence/*.md", "loop/scratch/xref-29320c0/report.txt",
             "loop/scratch/reader-guest/check.txt", "loop/tools/capture/*.c", "loop/tools/capture/*.py",
-            "loop/tools/capture/*.sh", "loop/tools/capture/README.md", "loop/tools/*.sh", "loop/tools/*.py",
+            "loop/tools/capture/*.sh", "loop/tools/capture/README.md", "loop/tools/*.sh", "loop/tools/*.py", "loop/tools/watch/*.c", "loop/tools/watch/*.sh", "loop/tools/watch/*.md",
             "loop/pr.sh", "loop/oc.sh", "loop/pr_body.py", "loop/pr_docs.py"]
 SECRET = re.compile(rb"ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{24,}|"
                     rb"BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}")

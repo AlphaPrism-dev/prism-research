@@ -40,6 +40,8 @@ re-read it, do not copy numbers from here into a request.
 2026-11-26: `perf` is unpacked at `loop/tools/bin/perf` but the container blocks `perf_event_open`. `gdb` works:
 L0161 found no host function >= 10% (translated guest code dominates).
 
+Runtime probes: use `loop/tools/watch/` (read-only TCG watch plugin, see its README) before writing a new plugin.
+
 ## Environment hazards
 
 - Another Claude session on this machine runs its own QEMU experiments in WSL and has killed `qemu-system-arm`
