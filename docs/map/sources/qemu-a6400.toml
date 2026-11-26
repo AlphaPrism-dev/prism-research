@@ -60,8 +60,11 @@ records = [
   "E0704",
   "E0705",
   "E0706",
-  "E0707",
+  "E0717",
   "E0716",
+  "E0708",
+  "E0713",
+  "E0714",
 ]
 
 [[entity]]
@@ -276,7 +279,7 @@ id = "C23"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "Exact-offset rules built from ILCE-6100 captured values and the guest's write order retire 35 of 41 distinct unmodelled pairs (41 to 6) at the same final sequencer step (42 of 43, 0x897F, 0 mismatches); the four 0xF2401xxx I2C reads stay with the existing I2C model, eMMC +0x124 stays unmodelled because a trial boot with its captured value never reached the final state, and captured-regs=off restores the full baseline."
-evidence = ["E0716", "E0707"]
+evidence = ["E0716", "E0717"]
 
 [[claim]]
 id = "R03"
