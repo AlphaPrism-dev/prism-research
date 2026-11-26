@@ -1,5 +1,16 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-26 — human: stagnation rule SUSPENDED, counter reset ("reset the stagnation, remove that rule for now")
+
+Overrides loop-orchestrate step 2 and the stagnation stop named in the /loop prompt: do not count unmoved leads
+toward a stop and do not stop the shift for stagnation until the human restores the rule. Counter reset to 0. Every
+other stop and gate stays (loop/STOP, usage budget, oracle, approvals, PR gates). Written by the loop session.
+
+## 2026-11-26 — human: picture route = option 1, opt-in stand-in memory ("1, let's go for stand-in memory")
+
+L0175 adds default-off RAM at 0xFE100000-0xFE3FFFFF as a declared assumption (F-0176: backing unproven). The A6100
+memory read (capture-sram-a6100) is not wanted now. Written by the loop session.
+
 ## 2026-11-26 — human: option 2, read the A6100 memory beyond 1 MiB ("Lets go for 2, prepare a handover")
 
 The human, owner of the camera, chose to read six small spots (loop/scratch/capture-bundle/a6100-sram/) although
