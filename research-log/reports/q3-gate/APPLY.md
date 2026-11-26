@@ -1,5 +1,8 @@
 # Apply the Q3 patch to the real scorer
 
+**Short way (tested on an exact copy, apply and undo):** `sh loop/scratch/q3-gate/apply.sh` (undo: add `undo`).
+The first version of these steps forgot that the folder itself is read-only; corrected 2026-11-26.
+
 Run every command from the repository root `/home/alex/Bionz-x-research-QEMU`. The real `loop/oracle/` tree is
 read-only and checksum-locked; the patch touches only `loop/oracle/oracle.py`, then `relock()` rewrites
 `LOCK.sha256`. No QEMU is involved.
@@ -26,7 +29,7 @@ verdict changes.
 
 1. Make the two files writable:
    ```
-   chmod u+w loop/oracle/oracle.py loop/oracle/LOCK.sha256
+   chmod u+w loop/oracle loop/oracle/oracle.py loop/oracle/LOCK.sha256
    ```
    Expected: no output.
 
@@ -83,7 +86,7 @@ verdict changes.
 
 8. Undo (one command). Reverses the patch, calls `relock()` again, and re-verifies. Run from the repository root:
 ```
-chmod u+w loop/oracle/oracle.py loop/oracle/LOCK.sha256 && patch -R loop/oracle/oracle.py < loop/scratch/q3-gate/q3.patch && PYTHONDONTWRITEBYTECODE=1 python3 -c 'import importlib.util as u; s=u.spec_from_file_location("oracle","loop/oracle/oracle.py"); m=u.module_from_spec(s); s.loader.exec_module(m); m.relock()' && (cd loop/oracle && sha256sum -c LOCK.sha256 --quiet) && echo UNDONE-OK
+chmod u+w loop/oracle loop/oracle/oracle.py loop/oracle/LOCK.sha256 && patch -R loop/oracle/oracle.py < loop/scratch/q3-gate/q3.patch && PYTHONDONTWRITEBYTECODE=1 python3 -c 'import importlib.util as u; s=u.spec_from_file_location("oracle","loop/oracle/oracle.py"); m=u.module_from_spec(s); s.loader.exec_module(m); m.relock()' && (cd loop/oracle && sha256sum -c LOCK.sha256 --quiet) && echo UNDONE-OK
 ```
 Expected:
 ```
