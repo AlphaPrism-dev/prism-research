@@ -1,5 +1,12 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-26 — human: option 2, read the A6100 memory beyond 1 MiB ("Lets go for 2, prepare a handover")
+
+The human, owner of the camera, chose to read six small spots (loop/scratch/capture-bundle/a6100-sram/) although
+tools/devmem_policy.py and AGENTS.MD forbid reads beyond 1 MiB at 0xFE000000. The exception is the human's, covers
+only that bundle's addresses on their ILCE-6100, and is confirmed per group in the PC session. The loop never runs
+it and does not change the policy file. Results are private. Written by the loop session.
+
 ## 2026-11-26 — human: L0170 acceptance approved ("yes"; this lead only, not a standing rule)
 
 Covers the changed test file outside the owned list (test_qemu_l0160_write_only.py) and the upstream draft content:
