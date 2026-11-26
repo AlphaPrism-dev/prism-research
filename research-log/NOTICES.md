@@ -1,5 +1,16 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-26 — human: L0170 acceptance approved ("yes"; this lead only, not a standing rule)
+
+Covers the changed test file outside the owned list (test_qemu_l0160_write_only.py) and the upstream draft content:
+register values labelled "observed on ILCE-6100" plus the record's capture context (camera kernel build, idle USB
+state, sample counts). Promote when no other QEMU runs (after the L0171 worker ends). Written by the loop session.
+
+## 2026-11-26 — human: next goal is the picture ("go")
+
+Chosen after L0170: L0171 asks what makes NTSC switch from the working preview buffers to the high pair
+(brief ready: loop/scratch/L0171/task.md). Dispatch it when L0170 is closed. Written by the loop session.
+
 ## 2026-11-26 — human: A6100 register values may go upstream as model constants
 
 Asked whether a pull request upstream may include the captured register values as constants in the emulator code.

@@ -1,0 +1,57 @@
+L0170 red-team report (independent, worktree HEAD ae8d390, build sha256 16c64dc5...)
+
+VERDICT: UPHELD WITH CORRECTION
+Claim 20 rules / retire 35 / 41 -> 6 / same state 42 / 0x897F / 0 mismatches /
+off restores 41 is TRUE. The cited evidence (check.txt, LEAD-RESULT.json) is
+stale: it describes the superseded 21-rule build (41 -> 4, qemu fbb86363...)
+that still modelled eMMC +0x124, so it contradicts the submitted build.
+
+1. Constants vs capture (reads.jsonl, private)
+   Every table value equals the captured value at the same address/width:
+   lens +00/04/08/0C/10 = 0xFFFFFFFF (no lens, 0xFF bytes);
+   eMMC +100=7, +108=0x0E010000, +10C=0x008000F7, +158=0x340,
+   +204=0x10033, +208=7, +244=0x8770, +4FC=0;
+   TPU 0xF2404010/110/210 = 0/0/1; PCIe 0xF2900030=0x008E56FC;
+   avcam 0xF29320C0=0; SIRCS 0xF2400000=0x654C; AudioIp 0xF3428000=0x1000.
+   No invented or altered value. Lens sub-word reads return the captured
+   bytes (word >> (off&3)*8 then mask), e.g. +01 = 0xFF.
+
+2. Fabrication / replacement
+   Unlisted offsets in every mapped window still call log_unlisted; only the
+   exact words have rows. No guest-RAM write, no PC branch, no LOG_UNIMP
+   change. The 0xF2404010/110/210, 0xF2900030 and 0xF2400000 windows overlay
+   existing models (TPU -600, f290 -600) at -500; the pre-existing answers
+   were the unmodelled path + 0, and the replacements are capture-backed and
+   branch-neutral (0x008E56FC & 0x11500000 = 0; +0x210 bit7 = 0). Not I2C.
+   Minor: the +0x10 lens word also answers uncaptured bytes +0x11..+0x13
+   (firmware reads only through +0x10), so no observed effect.
+
+3. Guest effect (2 boots, baseline env, one at a time)
+   python3 loop/scratch/L0170/rt_measure.py rt_on_head
+     -> 6 distinct (read/write 0x304124 + 4 I2C reads), 42/0x897F/0 mismatch.
+   python3 loop/scratch/L0170/rt_measure.py rt_off_head "sony-a6400,captured-regs=off"
+     -> 41 distinct, same 42/0x897F/0 state.
+   qemu-d.log: no cxd90045.l0170-* line; only the expected catch-all lines.
+   guest_errors: same two pre-existing "cxd90045-aif: invalid Y8 PA" lines as
+   on and off. Serial diffs are timing/interleave noise plus the pre-existing
+   eMMC tuning warnings; no new lens/eMMC/PCIe/SIRCS/audio error message.
+
+4. test_qemu_l0160_write_only.py
+   The exemption skips every name starting "cxd90045.l0170-", not just the
+   modelled addresses. Coarser than needed, but scoped to this lead's windows;
+   the other windows are still checked and the L0170 test pins each row.
+
+5. docs/evidence/0716-*.md
+   Result RESULT-PENDING as intended; change/values/counts (35 pairs, 29
+   addresses, 20 words) match the submitted code. Wrong: "Boot scorer binary
+   digest: fbb86363..." is the superseded build; the submitted binary is
+   16c64dc5. check.txt and LEAD-RESULT.json likewise still show 41 -> 4.
+
+MOST SERIOUS PROBLEM: the cited output (loop/scratch/L0170/check.txt) and
+LEAD-RESULT.json report the old 21-rule/41->4 result for binary fbb86363, not
+the submitted 20-rule binary 16c64dc5; only this red-team boot shows 41 -> 6.
+
+Commands/outputs:
+  loop/scratch/L0170/rt_measure.py (copy of measure.py, writes under rt_*)
+  loop/scratch/L0170/rt_on_head/result.json, qemu-d.log, serial.log
+  loop/scratch/L0170/rt_off_head/result.json, qemu-d.log, serial.log
