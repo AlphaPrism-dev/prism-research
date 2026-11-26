@@ -1,0 +1,68 @@
+L0160 red team — SIRCS +0x008/+0x01C/+0x020 write-only claim
+================================================================
+VERDICT: UPHELD
+
+1. SIRCS module obtained independently (stdlib ext2 walk of emmc.img)
+   source : artifacts/qemu-a6400/inputs-a/emmc.img, ext2 fs start 771751936
+   path   : /kmod/sircs.ko (in that fs)
+   sha256 : 956d6bcbb539418a3ef76a555ac765de2e63a36b7af52c94ff268583ab88702a
+   bytes  : 21912   matches F-0095 956d6bcb...
+   saved  : loop/scratch/L0160/rt_sircs.ko
+   evidence: loop/scratch/L0160/rt_extract_sircs.txt, rt_dump_sircs.py
+
+2. Disassembly (ARM, ELF .text 0x242c, capstone 5.0.6)
+   Base pointer = the word at [device] (sircs_start 0xf88, sircs_stop 0x10e0,
+   sircs_intr_handler 0xdac). Scanned every load through a base-derived
+   register, propagating ldr rB,[rS]; mov; add/sub #imm, and every LDM range.
+   Load sites reaching the three offsets, whole module:
+     +0x008 : 0
+     +0x01C : 0
+     +0x020 : 0
+   Store sites (writes only, both in the driver's start/stop):
+     +0x008 : 2   (0x1010 sircs_start, 0x1140 sircs_stop)
+     +0x01C : 2   (0x1030 sircs_start, 0x1160 sircs_stop)
+     +0x020 : 2   (0x1050 sircs_start, 0x1178 sircs_stop)
+   The interrupt handler loads the base only at +0x000 (RMW), +0x004,
+   +0x010, +0x014 and +0x018; no load of the three retired offsets.
+   The large diagnostics reader (sircs_proc_read @0xab0) formats a software
+   key-state struct (detectcb/catnum/category/rawstat/rawbit/rawcode/lastcode),
+   not MMIO; no register-dump/range load from the ioremapped base exists.
+   Zero "cannot bound" (register-indexed) loads through a base register.
+   evidence: rt_dis.py, rt_scan3.txt (0 target/unbound hits), rt_scan2.txt
+
+3. Other code (kernel Image, av-cam.bin, modules inside emmc.img)
+   - "udif_sircs" occurs only twice in the whole emmc.img, both inside
+     sircs.ko's own .rodata/.strtab; no other module registers that device.
+   - kernel: only the udif resource record at VA 0x604DA1E8 (name "sircs",
+     base 0xF2400000, size 0x1000, IRQ 198); it is a resource descriptor,
+     not a load site. No kernel SIRCS code path in this block.
+   - no ARM movt #0xF240 anywhere in emmc.img (no module builds the base).
+   - av-cam.bin has no "sircs" string; its 0xF2400000 words are data-table
+     entries; its established SIRCS reads are +0x4010/+0x4110/+0x4210
+     (outside the 4 KiB block, F-0095).
+   evidence: rt_otherscan.txt
+
+4. Diff review (git -C .claude/worktrees/L0160 diff main..)
+   Only qemu-a6400/qemu-overlay/hw/arm/sony_a6400.c and a new static test.
+   Exactly three cxd90045_f292_create windows, size 0x4, at
+   0xF2400008 / 0xF240001C / 0xF2400020; one WO rule at relative +0x000 in
+   each. No window covers SIRCS +0x000 or any other address. Existing ZERO/RF
+   read/write behaviour unchanged; no LOG_UNIMP/LOG_GUEST_ERROR change. WO
+   reads still call cxd90045_f292_log_unlisted; only writes stop logging.
+   Diff touches nothing under loop/oracle (oracle instrument snapshot).
+   Lead's check reproduced: 5 unittest OK; ldd not-found count 0.
+
+5. Synthetic read (loop/builds/L0160/build/qemu-system-arm, -M sony-a6400
+   -accel qtest -S -d unimp -qtest stdio; one QEMU, quit):
+   reads of 0xF2400008 / 0xF240001C / 0xF2400020 each log
+   "<name>.unmodelled: unimplemented device read (size 4, offset 0x24xxxxx)";
+   write to 0xF2400008 logs nothing and a later read still logs (not RF);
+   negative control 0xF2400004 still logs its read and write.
+   evidence: rt_qtest.py, rt_qtest.log (8 regex-matching lines)
+
+Alternative considered: a dump/debug helper reads a whole MMIO range and
+  would hit these offsets indirectly (the emmc.ko failure mode). Discriminating
+  check: the only large reader, sircs_proc_read @0xab0, reads a separate
+  software state struct and never dereferences the ioremapped base; base-use
+  scan reports 0 loads at +8/+0x1c/+0x20 and 0 unbounded base loads.
+Verdict: claim reproduced; static proof verified with the correct sha256.

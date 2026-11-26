@@ -1,0 +1,90 @@
+xref: readers of 0xF29320C0 and 0xF2900030 (read-only static; no QEMU run)
+
+Inputs and address bases
+  av-cam.bin       sha256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209
+                   file offset -> VA = 0x635C6000 + off (goto value 0x035C6000, VA base 0x635C6000)
+  nflasha3-Image   sha256 d7a9ae09d2195c1b5151e60f3ff1344715b619631cfad608d9a5fcf7a876c618
+                   file offset -> VA = 0x60108000 + off
+                   (Kernel text PA 0x00108000 in /proc/iomem; runtime-proc-maps.txt symbol
+                    60122f60 T cxd900x0_pcie_powersave = file 0x1af60)
+  Tools: capstone 5.0.6 via loop/tools/venv/bin/python -I. Full listings: evidence.txt.
+
+PROVEN load sites (instruction addresses are VAs)
+
+1) 0xF2900030 -- kernel, nflasha3-Image, function cxd900x0_pcie_powersave @ 0x60122F60
+   0x60122FCC  ldr  r2,[pc,#0x74]   ; r2 = 0xF2900000, literal pool 0x60123048
+   0x60122FD0  ldr  r3,[pc,#0x7C]   ; r3 = 0x11500000, literal pool 0x60123054
+   0x60122FD4  ldr  r1,[r2,#0x30]   ; <== reads 0xF2900030 (32-bit)
+   0x60122FD8  and  r3,r1,r3
+   0x60122FDC  cmp  r3,#0
+   0x60122FE0  addeq r3,r3,#0x240000
+   0x60122FE4  streq r3,[r2,#0x28]  ; if (value & 0x11500000)==0, write 0xF2900028=0x240000
+   Mask/value: mask 0x11500000, value compared is the AND result against 0 (only zero/nonzero matters).
+   Loop: none in this function. It performs one read per call; no timeout. Baseline logs show
+   0x2900030 read twice, so the function is called twice in the captured boot.
+   No other 0xF2900030 site exists: no literal 0xF2900030 in any input, and the only code
+   reference to base 0xF2900000 is the pool at 0x60123048 (used at 0x60122F78 and 0x60122FCC).
+
+2) 0xF29320C0 -- av-cam.bin, function F_A @ 0x63AA33B0
+   0x63AA33B8  ldr  r0,[pc,#0x70]   ; r0 = 0xF29320C0, literal 0x63AA342C
+   0x63AA33BA  bl   0x63D9925E      ; helper that performs the actual load
+   helper 0x63D9925E:  ldr r3,[r0] ; str r3,[r1]   (size 4; the MMIO read itself)
+   Status use: 0x63AA33CA ands r4,r3,#0x80 (bit 7); 0x63AA33E4 tst.w r3,#1 (bit 0). The read
+   word is OR-ed into a RAM shadow [r2] and bit counters at shadow+0xB/+0xC are bumped.
+   Loop: none. One read per F_A call.
+
+3) 0xF29320C0 -- av-cam.bin, function F_B @ 0x63AA3434
+   0x63AA3440  ldr  r0,[pc,#0xA8]   ; r0 = 0xF29320C0, literal 0x63AA34EC
+   0x63AA3442  bl   0x63D9925E      ; same 32-bit load helper
+   Status use: only when arg==4: 0x63AA3456 ands r5,r3,#0x400 (bit 10) and
+   0x63AA346A tst.w r3,#0x200 (bit 9); always 0x63AA3486 tst.w r3,#0x100 (bit 8).
+   Return is nonzero if any tested bit is set. Loop: none in F_B.
+   Callers: 0x63AA35BA F_B(4) and 0x63AA35CA F_B(1), both inside F_C.
+
+Caller loop that can reach 0xF29320C0 (F_C @ 0x63AA34F0)
+  0x63AA35A4  mov.w r4,#0x2BC       ; 700-iteration timeout counter
+  0x63AA35A8  ldr r0,[pc,#0x74]     ; polled word: literal 0x63AA3620 = 0xF2932074 (NOT 0xF29320C0)
+  0x63AA35AC  bl 0x63D9925E         ; read 0xF2932074
+  0x63AA35B2  tst.w r3,#0x4         ; mask 0x4 (bit 2); if set call F_B(4)
+  0x63AA35C2  tst.w r3,#0x1         ; mask 0x1 (bit 0); if set call F_B(1)
+  0x63AA35DA  delay 0x1F4 (500) via 0x63AA2E04; 0x63AA35F6 subs r4,#1; bne 0x63AA35A8
+  Ends early when ((0xF2932074 & 0x4) and F_B(4)!=0) or ((0xF2932074 & 0x1) and F_B(1)!=0).
+  Times out: yes, after 700 iterations without an early end; then logs error 0x83/0x494
+  (0x63AA35FA..0x63AA3608) and returns 0.
+  Important: this loop polls 0xF2932074 / writes 0xF293206C, not 0xF29320C0.
+
+The 341 reads of 0xF29320C0 -- what is proven vs inferred
+  PROVEN: F_A is called once per F_D (0x63AA3FF8) call at 0x63AA4010; F_D reads 0xF29320C0 once
+          (via F_A) and then either returns 0 or builds/reports a message with tag 0xA.
+  PROVEN: F_C's 700-iteration loop did NOT run in the captured boots. 0xF2932074 and 0xF293206C
+          have count 0 in loop/scratch/L0125/boot1/qemu-d.log and in loop/scratch/L0154/on/qemu-d.log
+          (0xF29320C0 read 341 and 428 times respectively in those logs). So the 341 reads are not
+          produced by F_C. They are 341 separate F_D/F_A invocations.
+  PROVEN: no direct BL/BLX caller of F_D exists; the only reference to F_D is the Thumb pointer
+          0x63AA3FF9 in the descriptor at VA 0x63AA44C8/0x63AA44DC (fields: 0x643C4FD0, 0x02120000,
+          0x02120610, 0x643C4FEC, 0x63AA3EAD, 0x63AA3FF9, 0x02120611, 0x643C4FF0). No code literal
+          to the descriptor base was found.
+  INFERRED: the 341 calls come from an unresolved higher-level pump. The log shows each 0x29320c0
+          read interleaved with sony-a6400 sio ch1/ch3 messages, consistent with a per-message
+          status poll; static code cannot name that loop because the entry is indirect.
+
+Where I looked for other sites
+  - Literal DWORDS 0xF29320C0/0xF2932000/0xF2900000/0xF2900030/0xF2900004/0xF293206C/0xF2932074 in
+    av-cam.bin, nflasha3-Image, nflasha3-initrd, emmc.img (2 GiB), nflasha3.bin, initrd/kmod/*.ko.
+  - av-cam.bin: 0xF29320C0 only at file 0x4DD42C and 0x4DD4EC (the two sites above); 0xF2900004 at
+    0x43A1D0, 0x43AE4C, 0x43CF04, 0x4DD2A4. No 0xF2932000.
+  - nflasha3-Image: 0xF2900000 at file 0x1B048 (code pool) and 0x3D1C8C/0x3D1C94, 0x3D2640/0x3D2648
+    (the clkrst3 clock-table data at VA 0x604D9C8C); no 0xF2900030 / 0xF29320C0 literal.
+  - emmc.img 0x28ED62C/0x28ED6EC and nflasha3.bin 0x4ED62C/0x4ED6EC are copies of av-cam.bin
+    (same C0 bytes), not separate modules.
+  - No hit in any extracted initrd/kmod/*.ko (devno, dmac, emmc, ldec, lld, nand) or rt_sircs.ko.
+  - ARM+Thumb movw/movt scan for 0xF293/0x20C0/0xF290/0x0030 produced only data/misaligned false
+    positives; no register-built copy of either address exists.
+
+What a camera capture must show
+  0xF2900030: a single 32-bit value at each read (two reads at boot). The guest only tests
+              (value & 0x11500000)==0; a time series is unnecessary unless the two reads differ.
+  0xF29320C0: a time series of the 32-bit word covering the 341 reads (one value per read). A single
+              value is insufficient: the consumers inspect bits 0x1/0x80 (F_A) and 0x100/0x200/0x400
+              (F_B), and the per-read sequence is what explains the event/message flow. If the F_C
+              path is active on the physical camera, also capture 0xF2932074 bits 0x1/0x4.

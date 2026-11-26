@@ -1,0 +1,68 @@
+# reader-guest check — ro_words on the stock camera kernel inside QEMU
+
+Date: 2026-11-26. QEMU only (no camera/USB). Build: loop/builds/L0160; env from
+loop/scores/L0160-promote/score.json; boot driven like loop/scratch/L0161/boot.py.
+Inputs `artifacts/qemu-a6400/inputs-a` were read-only (run.sh verified them); only the
+per-run qcow2 overlay and a per-run /setting partition copy changed.
+
+Delivery method (no initrd edit, no binary pushed by hand): `SETTING_FILES` in run.sh
+stages the host binary into the /setting (vfat, /dev/nflasha2) partition of the run's
+disposable overlay. Guest console is a unix-socket serial (host QEMU logs kept apart).
+Raw console: console-boot5.log. Runner: guestrun.py.
+
+Host binary (unchanged camera build): loop/tools/capture/build-arm/ro_words
+  size 563448 bytes, sha256 ed4fab41465b43a7c7631f5036f8b2a7a9f354aeee28b6113d3e7287ad7961d8
+  ELF32 ARM EABI5 hard-float, glibc 2.43 static, ARMv7-A / VFPv3
+
+Guest kernel (from /proc/version in the guest):
+  Linux version 3.0.27_nl-rt106+ (jp10239@dic-build-scm-348) (gcc version 4.5.1
+  (20181205 (Sony CE Linux 8.2.6.0)) ) #1 SMP PREEMPT RT Tue Aug 10 13:03:39 JST 2021
+  uname: Linux (none) 3.0.27_nl-rt106+ #1 SMP PREEMPT RT Tue Aug 10 13:03:39 JST 2021 armv7l GNU/Linux
+
+## Guest console excerpt (verbatim; only repetitive AL_EMMC_SEQ warning lines removed)
+
+BusyBox v1.29.3 (2018-12-07 16:14:33 JST) built-in shell (ash)
+Enter 'help' for a list of built-in commands.
+
+/ # M=@@; echo ${M}B1-kernel; { cat /proc/version; uname -a ; } ; echo RC=$?; echo ${M}E1-kernel
+@@B1-kernel
+Linux version 3.0.27_nl-rt106+ (jp10239@dic-build-scm-348) (gcc version 4.5.1 (20181205 (Sony CE Linux 8.2.6.0)) ) #1 SMP PREEMPT RT Tue Aug 10 13:03:39 JST 2021
+Linux (none) 3.0.27_nl-rt106+ #1 SMP PREEMPT RT Tue Aug 10 13:03:39 JST 2021 armv7l GNU/Linux
+RC=0
+@@E1-kernel
+/ # M=@@; echo ${M}B2-setting; { ls -l /setting/ro_words; mount | grep -i setting ; } ; echo RC=$?; echo ${M}E2-setting
+@@B2-setting
+-rwxr-xr-x    1 0        0           563448 Jan  1  1980 /setting/ro_words
+/dev/nflasha2 on /setting type vfat (rw,sync,dirsync,noatime,fmask=0022,dmask=0022,codepage=cp437,iocharset=ascii,shortname=mixed,posix_attr,avoid_dlink,errors=remount-ro)
+RC=0
+@@E2-setting
+/ # M=@@; echo ${M}B3-copy; { cp /setting/ro_words /tmp/ro_words && chmod 755 /tmp/ro_words && ls -l /tmp/ro_words && md5sum /tmp/ro_words ; } ; echo RC=$?; echo ${M}E3-copy
+@@B3-copy
+-rwxr-xr-x    1 0        0           563448 Jan  1 00:00 /tmp/ro_words
+/bin/ash: md5sum: not found
+RC=127
+@@E3-copy
+/ # M=@@; echo ${M}B4-noargs; { /tmp/ro_words; echo NOARGS_RC=$? ; } ; echo RC=$?; echo ${M}E4-noargs
+@@B4-noargs
+no addresses given
+usage: ro_words --go <page> [--go <page> ...] [--samples N] [--interval-ms M] [--state TEXT] [--lens-extended] <addr>:<width> [<addr>:<width> ...]
+NOARGS_RC=2
+RC=0
+@@E4-noargs
+/ # M=@@; echo ${M}B5-read; { /tmp/ro_words --go 0xF6000000 0xF6000000:4; echo READ_RC=$? ; } ; echo RC=$?; echo ${M}E5-read
+@@B5-read
+attempting 0xF6000000
+{"pa":"0xF6000000","width":4,"value":"0x00000000","sample":0,"uptime_s":0.49,"state":""}
+READ_RC=0
+RC=0
+@@E5-read
+
+## Result
+
+- `ro_words` (no args): usage line on stderr, exit 2 — as expected.
+- `ro_words --go 0xF6000000 0xF6000000:4`: one JSON line, exit 0 — as expected.
+  0xF6000000 reads 0x00000000 (value supplied by the L0160 QEMU model for this bank).
+- The binary did NOT die at start. The glibc-2.43 static hard-float build runs on
+  kernel 3.0.27 here, so no variant build was needed. (The "Linux >= 3.2" ABI note did
+  not manifest for this execution path.)
+- QEMU stopped after the run; no qemu-system-arm process was left running.

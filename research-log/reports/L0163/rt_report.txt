@@ -1,0 +1,52 @@
+L0163 red team — NTSC rear-centre press vs Q3 (build loop/builds/L0160)
+
+QEMU sha256 0dd32822f841c13ad74d1205aea13b5ecfef9b9aae44c7475e98b80f4f578307
+Env: L0160-promote env + REAR_CONTROLS=1, LIVEVIEW_SOURCE=bars; -icount shift=0,sleep=on.
+Declared stimuli for this check: one QMP send-key ret (identical to the lead) and, in
+the one allowed variant, a SECOND identical ret. Same build, inputs-a, one QEMU at a time.
+Screendumps every 20 s t=135..295 (plus t=90/125 pre-press); QMP pmemsave of VPH
+0xF3440140..014F, ch51 AIF (0xF3441200), RC0 ch3 (0xF3881380), 0x14e90000, 0x14fbc000
+and 0xfe16a400 at every sample. Source files: rt_run.py, rt_check.txt, samples.json.
+
+1. Reproduction (single ret @130 s, 2/2 boots rt_bootA / rt_bootB)
+   release  b2705bc0... notice, 4368 px, centre 0.0314 at t=90 and t=125
+   t=135..295: whole sha 46a3abb2... (or 2 alternate shooting-layout hashes),
+   15759..17258 non-black, centre_nonblack_frac = 0.0002 at EVERY sample.
+   No delayed live view: the centre never becomes non-black by t=295 s.
+   Final sequencer 42 / 0x897F / 0 mismatches. Key delivery reproduced (send-key ok).
+
+2. Read-only cause of the black centre (PROVEN by QMP reads, not inferred)
+   At every t>=90 ch51 is enabled (en144=0x1000233, bit0=1; ctrl 2/3) but its
+   start address is 0xfe16a400 (lb 0x400, skip 0x80), and the same value is in
+   RC0 ch3 base (0xF38813A0).  A pmemsave read of 0xfe16a400 returns all zeros
+   (row0 max 0), so vph_compose paints the live-view layer black.
+   The two buffers the CamPig model actually fills still hold the E0591 bars:
+   0x14e90000 and 0x14fbc000 row 285 = 896/1024 bytes >16, 8 distinct bar values
+   (first16 all 235).  The guest is no longer scanning them.
+   This is the model/descriptor mismatch already recorded in
+   docs/evidence/mods/2026-11-19-firmware-qualification.md: the original store's
+   final two RC0 addresses are 0xfe060000 and 0xfe16a400, and 0xFE100000..0xFFFFFFFF
+   is the always-zero-backed window (docs/evidence/0415, 0647).  The AIF range
+   check also rejects 0xfe16a400 (>0x40000000), so no bars are written there.
+   E0591's press-revealed chart used LIVEVIEW_SOURCE=pgm on the frozen causal-v2
+   build with a backed low buffer; E0651 shows the stock rear LCD is OSD-only;
+   F-0143b (PAL) keeps ch51 on a backed buffer, so bars show under the OSD and Q3
+   is true without any press.  NTSC on L0160 selects the unbacked high buffer.
+
+3. One declared variant (second identical ret @152 s, rt_bootC_double)
+   t=135/155 still 17258/15759 px, centre 0.0002.  From t=175 on: non-black
+   88713..89081, centre_nonblack_frac = 0.589 (>= 0.5), final sequencer 42/0x897F/0.
+   The image is NOT live view: it is the guest modal warning
+   "This operation or setting not available as follows / Focus Mode / Manual Focus"
+   (large grey 34 field, 208,948 px) drawn by the OSD.  ch51 still points at
+   0xfe16a400 (all zero); the low bar buffers are still not scanned.
+
+Verdict: UPHELD WITH CORRECTION.
+  Upheld: one rear-centre press at ~130 s dismisses the stock NTSC notice but does
+  NOT reveal a live-view frame; centre stays 0.0002 to t=295 (2/2), so a single
+  press is not a Q3 result.  Black-centre cause PROVEN: ch51 enabled but pointed at
+  the always-zero-backed 0xfe16a400 instead of the bar buffers.
+  Correction: the claim's blanket "a press cannot make Q3 pass" is too strong.
+  A SECOND rear-centre ret makes the Q3 metric pass (centre 0.589) through an
+  unrelated modal OSD warning dialog, not through live view.  A press sequence can
+  therefore satisfy q3_centre_frac without any live-view pixel.

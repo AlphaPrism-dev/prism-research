@@ -1,0 +1,82 @@
+L0161 red team report - "no single QEMU function or device-model callback >= 10% of host wall"
+All checks below were run by the red team, read-only, no QEMU launched.
+Raw inputs: loop/scratch/L0161/runs/{dense_then_free,unsampled4}, aggregate.py.
+
+1) REPRODUCIBILITY / OWN PARSER
+   python3 aggregate.py > rt_aggregate_rerun.txt  -> byte-identical to check.txt (diff empty).
+   An independent parser of samples.json (leaf + inclusive + wait classification)
+   reproduced the leaf census exactly: 140 samples, 1 ALL CPUs/TCG thread (tid 592920),
+   125 running / 15 wait; leaves code_gen_buffer 17 (12.14%), ??? 16 (11.43%),
+   probe_access_internal 4 (2.86%), tcg_flush_jmp_cache 4, tlb_reset_dirty_range_locked 4.
+   Per-thread CPU from unsampled4 reproduced: TCG 68.27 s / 74.00 s = 92.3%,
+   IO 3.46 s, main 1.51 s, total 74.23 s = 100.3% of one core. Nothing invented.
+
+2) GDB SAMPLING BIAS  (the material finding)
+   gdb cost min/mean/max = 0.304 / 0.350 / 0.515 s per 0.5 s slot (~70% duty cycle
+   with the VM stopped). The guest therefore runs far slower than in unsampled4:
+        host t   sampled guest ts   unsampled guest ts
+         30 s       0.832 s             2.010 s
+         44 s       1.421 s             3.061 s
+         62 s       2.110 s             5.447 s (final)
+       69.5 s       2.281 s (last sample)
+   The whole dense sample set covers guest time 0 .. 2.281 s only, i.e. ~42% of the
+   5.46 s guest boot. The late EMMC-tuning->hwtimer-catch-up->final warp (guest
+   3.1..5.46 s; host ~44..62 s unsampled, ~70..97.5 s sampled) is NOT sampled at all.
+   So the profile's percentages describe early boot; the claim's stated interval
+   "launch until the final state (~52 s)" is not covered by the samples.
+   Bias direction: icount sleep=on timers burst after each gdb detach, so timer /
+   notify / icount_prepare_for_run frames are over-sampled (event_notifier_set 7.14%
+   inclusive, icount_notify_exit 2.86%). Even so they stay below 10%.
+
+3) INCLUSIVE TIME (see rt_inclusive.txt for the full table)
+   Functions in >=10% of running samples' chains, ALL CPUs/TCG:
+     cpu_exec_loop 65.0%, cpu_exec_setjmp 57.1%, cpu_exec 55.7%, tcg_cpu_exec 50.0%,
+     rr_cpu_thread_fn 50.0%, qemu_thread_start 45.7%, cpu_tb_exec 45.0%,
+     code_gen_buffer 45.0%, cpu_loop_exec_tb 44.3%, tb_gen_code 22.9%,
+     setjmp_gen_code 16.4%, tcg_gen_code 15.7%, helper_lookup_tb_ptr 12.1%,
+     mmu_lookup 10.7%, tlb_fill_align 10.7%, mmu_lookup1 10.0%.
+   All are generic guest-execution / JIT-translation / MMU paths. None is a device
+   model, notify, or dirty-log callback. The largest device/notify/dirty families:
+   tlb_fill_align 10.7% (MMU), do_st_mmio_leN 7.1%, event_notifier_set 7.1%,
+   aio_bh_enqueue 6.4%, io_prepare 5.7%, dirty-bit path 3.6%. Device-model leaves
+   are only 3/140 = 2.1% (gic_dist_write, vph_tick->memset, p3d/dmp_shader_run).
+   => Under inclusive accounting the literal "no single QEMU function >=10%" is
+      false (cpu_exec_loop/tb_gen_code/...), but no attackable device callback is
+      >=10%; the >10% functions are the exec/translate umbrella, not a new target.
+
+4) "???" FRAMES
+   16/140 = 11.43% of running leaves, and present in 67/140 = 47.9% of chains.
+   Addresses mapped against run_meta exec_regions: all ??? frames are libc
+   (read/write/pread64/memset, 0x7f53a12d...,0x7f53a13...) or libglib
+   (g_tree_lookup, 0x7f53a164dca0); none is in the QEMU binary (0x562be3b8...).
+   So ??? hides syscall/syscall-wrapper and glib cost, not a QEMU device model.
+   The one device-parented ??? leaf is vph_compose->memset (libc), 1 sample.
+   It cannot hide a >=10% QEMU device hot spot.
+
+5) FINAL STATE
+   The sampled run does reach the same final serial lines as unsampled4
+   (last guest ts 5.4649 vs 5.4472 s; both end with the EMMC software-tuning
+   warnings plus hwtimer catch-up; "Brought up 4 CPUs" x1). But the last line is
+   written at host t=97.55 s, i.e. during the post-gdb free tail, not in the
+   sampled window. Free tail t=70..140 s: TCG busy 94.8%; after the final line
+   t>=97.5 s: TCG busy 99.3% -> guest busy-spins; no host idle after final state.
+   (Sampled serial has 2163 lines vs unsampled 2140; both terminate on the same
+   markers, so this is extra early-tuning repetition, not a different end state.)
+
+DIFF / INSTRUMENT CHECK
+   git diff HEAD on lead/L0161 is empty (only untracked LEAD-RESULT.json); diagnostic,
+   no device model, RAM write, constant return, PC branch or logging change; no
+   oracle instrument touched.
+
+VERDICT: UPHELD WITH CORRECTION
+ - Upheld: no leaf QEMU function or device-model callback reaches 10% of wall
+   (largest named leaf 2.9%, largest device callback 2.1%); the dominant cost is
+   translated guest code on one single-threaded TCG thread (92.3% of a core).
+ - Correction 1: under inclusive accounting generic exec/translate functions do
+   exceed 10% (cpu_exec_loop 65.0%, tb_gen_code 22.9%, tcg_gen_code 15.7%), so the
+   unqualified wording must be limited to self/leaf time and device callbacks.
+ - Correction 2: gdb's ~70% stop duty cycle slows the guest ~2-3x; the 140 samples
+   cover only guest <=2.28 s of 5.46 s. The final warp / final-state phase is
+   unsampled (free tail only), so the profile cannot certify the full
+   launch-to-final-state interval. "???" is external libc/glib, not a hidden
+   QEMU hot spot.

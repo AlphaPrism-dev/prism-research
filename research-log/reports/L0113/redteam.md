@@ -1,0 +1,10 @@
+VERDICT: UPHELD WITH CORRECTION: the file-offset map is right, but its VA label is 0x635C6000 + offset, not 0x035C6000 + offset. The "no static reader/writer in av-cam.bin or the kernel Image" result stands within that scope.
+
+Evidence (check: loop/scratch/L0113/rt_check.py, output loop/scratch/L0113/rt_check.txt):
+1. Map: stores decoded at VA 0x63B0A4A6 (file 0x5444A6, `str r0,[r3,#8]`) and 0x6384A0AC/B2/BE/B8 (file 0x2840AC.., `str.w r2,[r3,#0x280/284/288/28C]`) match F-0109 exactly for base 0xF3C04200 and 0xF3C08000. So VA = 0x635C6000 + file offset holds. Low 24 bits are the same under the lead's 0x03 label, so the lead's offsets are not wrong.
+2. Entry check: file 0x44 = e92d5ff0 (push prologue, matches entry_pre at 0x635C6044). File 0x16810 is Thumb code, consistent with hardware init at 0x635DC810. The BL at file 0x48 (fa005a12) decodes to 0x635DC898, not 0x635DC810 as E0644 says, so E0644's call-target note is off by 0x88. Not decisive, but noted.
+3. Literal pools: the 21 aligned words in F30A0000..F30A1FFF match the lead's list. Only 0xF30A0000 base literals are the two table words (file 0x87B1B4, 0x87B630), which are data, not loads. No word equals the descriptor or table VA (0x63E411B4 / 0x63E41630, or 0x03 forms).
+4. Non-literal routes: zero ARM MOVT and zero Thumb-2 MOVT with imm16 0xF30A in av-cam, so no movw/movt construction of 0xF30A0000.
+5. Kernel Image: 13 unaligned byte matches of 00 00 0A F3, none at a 4-byte boundary that a literal load can use, and 0 ARM MOVT with 0xF30A. The lead's "no aligned literal" holds.
+6. Gap (scope, not refutation): the claim covers only av-cam.bin and the kernel Image. nflasha3-initrd (kernel modules) and emmc.img were not searched; the owner may be a module that ioremaps the block. Also, a base literal 0xF30A0100 (file 0x9BC18, 0x9C30C, 0x9C324) and 0xF30A010A (0x4C0308, 0x4C0314) exist with no loader; a negative-offset access from them (for example -0xFC to reach 0xF30A0004) was not checked.
+7. Result: the six offsets have no literal-based or MOVT-based static access in the two named images. NEEDS-CAPTURE stands for those images.

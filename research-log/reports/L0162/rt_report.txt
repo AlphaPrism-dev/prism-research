@@ -1,0 +1,62 @@
+Red-team L0162 (independent agent) - two claims
+Build loop/builds/L0160 sha256 0dd32822f841c13ad74d1205aea13b5ecfef9b9aae44c7475e98b80f4f578307
+Lead branch lead/L0162: git diff 342818c..HEAD is empty (no model change, no oracle instrument).
+
+CLAIM A: "no device-model-caused guest wait reaches 10% of guest samples"
+VERDICT: UPHELD WITH CORRECTION
+- Independent re-parse (rt_analyze.py, rt_claimA.txt) of runs/full3 agrees exactly with
+  summary/profile: 349 samples, 1396 CPU-samples, 756 idle = 54.15%; region 0x6011a300
+  =756/1396=54.2%, 100% WFI-halted (byte before PC is WFI/WFE); top non-idle 0x6011fc00
+  =36 (2.58%), a RAM seqlock retry loop (independently disassembled: ldr/dmb/ldm/dmb/ldr,
+  cmp, bne; no MMIO load). CPU idle 47.3-62.8%, no region other than WFI reaches 10%.
+- Correction 1 (sampling semantics): QMP "info registers -a" does not give a live PC; it is
+  read at vCPU yield/translation-block boundaries. Evidence: 122/107/105/160 distinct PCs per
+  CPU over 349 samples, 29.6/49.7/50.6/34.5% consecutive repeats, longest identical run 9/27/27/15
+  samples. All idle samples sit at 0x6011a33c (the insn after WFI). Usable for region buckets,
+  not for exact instruction attribution.
+- Correction 2 (causation): the PC histogram alone cannot prove the 54% WFI is not model-caused.
+  The timeline does: 19/349 all-4-idle samples, never a global boot stall; serial grows during the
+  early all-idle window (t=7.62-7.82 s, +1624 bytes); the boot reaches the same late state
+  (2160 lines, last guest ts 5.455, mount_dnflasha15, 5/5 milestones). A hidden late-interrupt/
+  timer wait would show a serial stall under all-4-idle inside the boot window; that is absent.
+  So the claim holds for L0160, on this timeline evidence.
+
+CLAIM B: "a gdb stop makes the default-on CXD4115 watchdog fire (about 0.38 s stops)
+under -icount shift=0,sleep=on"
+VERDICT: REFUTED (as stated); the practical "gdb all-stop perturbs the boot" conclusion still holds.
+- pilot2 evidence is real but mis-explained: run.log:16 has one
+  "cxd4115-wdt: ch0 expired (ctrl=0x80001012 cmp=0x001e8c50)"; serial has "Brought up 4 CPUs"
+  twice (serial:72 and serial:1375). But the same boot also logs, before the reboot,
+  serial:1160 "Unhandled fault: page domain fault (0x01b) at 0x00000110", serial:1162
+  "Internal error: : 1b [#1] PREEMPT SMP", serial:1303 "Exception> ride at 60103005"
+  (exception.reboot=1 is on the cmdline). The reboot is the guest exception path, not the stop.
+  Also, pilot2's own gdb samples are invalid: all 21 read PC 0x1000/0x1200 (reset vectors).
+- Reproduction, same build, one QEMU at a time, 21 fixed 0.38 s all-stop holds each
+  (stop total ~8 s real), warm-up so the stops fall inside the armed-watchdog window
+  (guest ts >= 1.2 s):
+      watchdog on  (rt_warm_wdt_on):  0 "cxd4115-wdt" expiries, "Brought up 4 CPUs" x1,
+                                     2163 serial lines, last guest ts 5.4655
+      watchdog off (rt_warm_wdt_off, machine option watchdog=off confirmed in run.log):
+                                     0 expiries, x1, 2161 lines, last ts 5.4658
+  No difference: the stops did not fire the watchdog.
+- Virtual clock while stopped (source + measurement): under icount,
+  qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL)=icount_get()=bias+instructions<<shift
+  (loop/builds/L0160/accel/tcg/icount-common.c:143-153; system/cpus.c:215-233;
+  util/qemu-timer.c:650-662). icount_warp_rt and icount_start_warp_timer only advance it when
+  runstate_is_running (icount-common.c:251-272, 298-305), icount_adjust returns early when not
+  running (173-176), and pause_all_vcpus disables the virtual clock (system/cpus.c:644-655);
+  a gdb interrupt is vm_stop(RUN_STATE_PAUSED) (gdbstub/system.c:101,224-225). Measurement
+  (rt_vclock_probe): a 10.012 s real stop at guest ts 1.0305 added only 0.1145 s of guest time
+  (that is the 0.604 s resume burst), 0 lines during the hold, 0 watchdog expiries, and the boot
+  continued to ts 3.14+. The virtual clock does not advance while the VM is stopped.
+- Alternative explanation of pilot2 (strongest): the gdb all-stop path perturbed the guest into
+  a page-domain fault at 0x110; the kernel oops/exception.reboot=1 resumed/rebooted the machine,
+  and the CXD4115 wdt expiry is a downstream symptom of the oops (kicker gone, idle-warp), not of
+  stopped time. Consistent with both reproduction attempts not firing it.
+
+REPRODUCIBILITY / HYGIENE
+- Own files only: loop/scratch/L0162/rt_* (scripts rt_analyze.py, rt_repro.py,
+  rt_vclock_probe.py; dirs rt_warm_wdt_on, rt_warm_wdt_off, rt_run2_wdt_on/off,
+  rt_run_wdt_on/off, rt_pilot2_repro, rt_vclock_probe; logs/txt).
+- No QEMU left running (pgrep empty after every run). No writes to loop/oracle/, artifacts/,
+  or loop/builds/.

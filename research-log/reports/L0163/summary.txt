@@ -1,0 +1,33 @@
+L0163 — declared rear-centre press under NTSC on loop/builds/L0160 (Q3 attempt)
+
+QEMU sha256 0dd32822f841c13ad74d1205aea13b5ecfef9b9aae44c7475e98b80f4f578307
+Env: L0160-promote scorer env (runs[0].run.env) + REAR_CONTROLS=1; speed_profile default
+(-icount shift=0,sleep=on); build loop/builds/L0160; inputs-a; one QEMU at a time.
+Stimulus: cond. PROBE rear-centre-press = ONE QMP send-key qcode "ret" (rear-panel centre path,
+hold-time 180). Samples: VPH head-0 screendump at t=90,99,110,125,150,175 s; sequencer read at end.
+
+RESULT (recomputed by measure.py from the saved PPMs; ppm_stats == oracle)
+boot            press        4368-px notice whole sha b2705bc0c328...   final sequencer
+boot_press_1    ret @100 s   kept at all 6 samples (cf 0.0314)         42 / 0x897F / 0 mism
+boot_press_2    ret @100 s   kept at all 6 samples (cf 0.0314)         42 / 0x897F / 0 mism
+boot_nopress_1  none         kept at all 6 samples (cf 0.0314)         42 / 0x897F / 0 mism
+boot_nopress_2  none         kept at all 6 samples (cf 0.0314)         42 / 0x897F / 0 mism
+boot_press_late ret @130 s   t90..125 notice; t150/t175 = 46a3abb25f56...
+                              17258 nonblack, centre_nonblack_frac 0.0002  42 / 0x897F / 0 mism
+
+Key-delivery controls (rear ADC unit 1 at 0xF2407000, result ch3: 1023 released / 45 held),
+read over QMP pmemsave; the machine drives unit 1 (`sony_a6400_rear_adc`, i == 1):
+  boot_press_2  t=100: before 1023 -> +0.02/0.20/0.50/1.50/3.00 s all 45
+  boot_press_late t=130: before 1023 -> +0.02/0.20/0.50/1.50 s 45, +3.00 s 1023
+So the declared press does reach the model in both timings.
+
+Claim: a single rear-centre ret at ~100 s does NOT dismiss the stock NTSC notice on L0160.
+At ~130 s it does dismiss it (frame changes, 4368 -> 17258 px, whole sha 46a3abb2...),
+but the revealed frame is the stock rear-LCD shooting layout ("NO CARD", MF/AF ON, ...)
+with a black live-view centre: centre_nonblack_frac 0.0002, below q3_centre_frac 0.5.
+The sequencer state is unchanged in every run (index 42, step 0x897F, 0 mismatched modules).
+
+What a scorer would need to admit a press stimulus (text only, not done here): add
+REAR_CONTROLS=1 to ladder allowed_env, add a declared rear-centre-press stimulus that issues
+one send-key ret at a host time near 130 s, and gate Q3 on the resulting frame. Even then Q3
+does not pass on this stack (centre 0.0002), so a press alone is not a Q3 result.

@@ -1,0 +1,62 @@
+# Red team L0164 — verdict: UPHELD WITH CORRECTION
+
+Inputs reproduced (all full sha256 match LEAD-RESULT.json):
+e1.so 7bc4229d…e888fa; av-cam dd8f8d0c…4740209; qemu-system-arm 2cf383bc…14ccad;
+Backup PAL 8f22e5e7…22f, NTSC 13345a90…22d. `python3 loop/scratch/L0164/analyze.py`
+output is byte-identical to loop/scratch/L0164/check.txt (rt_analyze_repro.txt).
+
+## 1. Independent log re-parse (rt_parse.py -> rt_parse.txt)
+- pal2: 6 passes with sl==0x32e (n=63..68, t=2766..2933); m2c6=0 on all, m2c7 never
+  read, bc8=0, report 0x326. Matches the lead exactly.
+- ntsc1/ntsc2: 5 passes sl==0x32e; m2c6 0,1,1,1,1; m2c7 -,0,1,1,1; bc8 0,0,1,1,1;
+  report 0x326 then 0x32e. bc8=1 iff m2c6&&m2c7 (force=0), no counterexample.
+- pal1b: 0 passes sl==0x32e, last report 0x323, bc8=0.
+- pal1: 558 passes, 0 sl==0x32e, report 0x300; serial.log:1291-1300 has a real guest
+  exception ("vector exception (0x000) at 0x00000000", liro-kliro pid 202), unique to
+  pal1 (no exception monitor in pal1b/pal2/ntsc1/ntsc2/watch runs). Discard is justified
+  and hides no counterexample: pal1 never reaches the flag rule.
+
+## 2. Static check of 0x63BD5754..0x63BD5806 (rt_disasm_flag.txt, rt_scan_stores.txt)
+- 0x63BD5764/576C: r8 = [r6] (sl); cmp #0x32E; if not equal -> 0x63BD57DE r3=0.
+- 0x63BD577A: ldrb r3,[r5,#0x2c6]; 0x63BD5782 cbz r3 skips the 0x63BD5784 m2c7 load;
+  so bc8 source r3 = (sl==0x32E) ? (m2c6 ? m2c7 : 0) : 0.
+- 0x63BD57E0..F4 force G+0x52 read: 1->r3=0, 2->r3=1, else unchanged.
+- 0x63BD5806 strb.w r3,[r6,#0xbc8]; bc8 = r3. The counter>6 path at 0x63BD5788 only
+  feeds the [r0+0xfc] halfword, not r3/bc8.
+- All ways bc8 can become 1 in this rule: sl==0x32E && m2c6!=0 && m2c7!=0, or force==2.
+- Logged vaddrs confirm the objects in both systems: m2c6 0x6440D80E (C=0x6440D548),
+  m2c7 0x6440D80F, flag counter 0x6440E656 and bc8 0x6440E3DC (B=0x6440D814=C+0x2CC).
+  The lead's separation from the pass object M0=0x6440A278 (counter 0x6440B0BA) is right.
+
+## 3. Cause vs consequence, and the writer of 0x6440D80E (2 extra boots, rt_watch.c)
+Two read-only boots (rt_wntsc, rt_wpal; no guest writes, NO_REGS), plugin rt_watch.so
+sha256 1b97ddeb…f3bb, Backup shas PAL 8f22e5e7 / NTSC 13345a90. Summary in
+rt_watch_summary.txt.
+- The writer of 0x6440D80E is NOT the pass-entry 0x63BD5AD8. A 4-byte store at guest PC
+  0x63AC79D4 to 0x6440D80C writes C+0x2c6/2c7 (149/149 NTSC, 68/68 PAL passes). The
+  pass-entry 0x63BD5D42/5D46/5D60/5D66/5D6E writes object D=0x6440EDA0 (0x6440F066/67/68).
+  Guest PC 0x63AC79A4 also writes B+0xE42 (0x6440E654, value<<16) and B+0xBC8
+  (0x6440E3DC) with 4-byte stores. (These PCs' static bytes do not decode as that store;
+  the claim is from execution only.)
+- Pass-entry arm block 0x63BD5D24.. only runs when the early [sp+0xCF] gate
+  (0x63BD5B34/3A) is nonzero. When it runs with status [sp+0xCC]==0x32E, G+0x53!=1 and
+  mode r8=0/1/2, it arms D+0x2c6/2c7/2c8; C mirrors D via 0x63AC79D4.
+- NTSC watch: arm block ran 21 times (status 0x302 x14, 0x326 x2, 0x32E x5); G+0x53=0
+  on all five 0x32E passes; m2c6/m2c7 armed -> bc8=1 -> report 0x32E.
+- PAL watch: arm block ran once (status 0x326 only); on its six 0x32E passes the arm
+  block never ran (no status event => [sp+0xCF]==0); D unarmed, C stayed 0xfb (m2c6=0),
+  flag counter stayed 0, bc8=0.
+- So m2c6=0 is a consequence of the [sp+0xCF]/status/G+0x53 producer at 0x63DD9346, not
+  the root gate. The claim "bc8 stays 0 because 0x6440D80E is 0" is mechanically true.
+
+## 4. Diff / instrument review
+L0164 edited no repository file (worktree status: only untracked LEAD-RESULT.json). The
+branch carries the pre-existing L0143b TV_SYSTEM commit (run.sh is listed in
+ladder.instr_files), but that is the declared allowed stimulus (TV_SYSTEM in allowed_env),
+not L0164's edit; no oracle/ or artifacts/ file was touched.
+
+## 5. Best next check
+One PAL + one NTSC boot logging [sp+0xCF] at 0x63BD5B34 and the 0x63DD9346 outputs
+([sp+0xCC] status, [sp+0xCE], [sp+0xCF]) plus G+0x53 at 0x63BD5D38: confirm PAL's
+[sp+0xCF]==0 on the 0x32E passes and name the PAL/NTSC input that makes the producer
+set it, which is the actual root gate.

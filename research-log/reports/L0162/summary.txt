@@ -1,0 +1,20 @@
+L0162 guest-PC profile (diagnostic, no code change) - QEMU sony-a6400 baseline.
+Build loop/builds/L0160 sha256 0dd32822f841c13ad74d1205aea13b5ecfef9b9aae44c7475e98b80f4f578307,
+speed_profile=default. Method: QMP "info registers -a" every 0.2 s; 349 samples /
+1396 CPU-samples, t=0.02..69.9 s; no vCPU stop (gdbstub all-stop perturbed the
+eMMC/printk timing and is not used for the result).
+Validity: "Brought up 4 CPUs" x1; serial 2160 lines vs baseline 2149; last guest ts
+5.455 vs 5.447; mount_dnflasha15 yes; 5/5 late milestones. Final serial size reached
+at t=61.9 s, so the window covers the whole boot. Sampled-vs-null-run distinct-line
+diff is 11 lines, the same size as null-vs-baseline 12 (serial interleaving only).
+Bucketing: kernel 76.2%, user 12.7%, av-cam 6.9%, module 3.7%, other 0.5%.
+Largest region overall: 0x6011a300 kernel cpu_v7_do_idle, WFI at 0x6011a338 with
+sample PC 0x6011a33c; 756/1396 = 54.2% of samples, 100% WFI-halted. Per-CPU idle
+47.3-62.8%: expected when one TCG thread runs all 4 vCPUs.
+Largest non-idle region: 0x6011fc00 kernel RAM seqcount/refcount retry, 36/1396 =
+2.6% of all (5.6% of non-idle). Next: av-cam 0x63788300 1.8%, kernel 0x6011ae00 1.6%,
+0x60123900 1.4%, 0x603c6e00 1.1%; these disassemble to ordinary work or RAM
+lock/seqcount retry, and none resolves an MMIO poll or a delay loop.
+Largest candidate wait a model could cause: none; the only >=10% region is the
+architectural WFI idle and the boot reaches the same final state (interrupts flow).
+VERDICT: no model-caused wait >= 10% of guest samples; the hypothesised >=10% model-caused wait is falsified for this build. See check.txt / profile.txt.

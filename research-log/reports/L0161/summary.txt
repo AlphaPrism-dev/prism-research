@@ -1,0 +1,20 @@
+L0161 - host sampling profile of the baseline boot (diagnostic, no code change)
+qemu loop/builds/L0160 sha256 0dd32822...f578307, speed_profile=default.
+Valid sampled run: gdb -p every 0.5 s for t=0..70 s (140 samples), then gdb
+detached and the same QEMU ran free; serial has "Brought up 4 CPUs" x1, 2172
+lines, last guest ts 5.465 s (unsampled baseline 5.447 s). One TCG thread.
+Host wall cost (unsampled, no gdb, 74 s): total 74.23 s CPU = 100.3% of one core.
+  ALL CPUs/TCG   68.27 s = 92.3% of wall   (one thread runs all 4 guest CPUs)
+  IO mon_iothread 3.46 s =  4.7%
+  main qemu-system-arm 1.51 s = 2.0%; workers 1.0 s = 1.3%; call_rcu 0.0%
+Dense samples, TCG thread (140 wall instants): wait/guest-idle 15 (10.7%),
+running 125. Composition of TCG samples (share of sampled wall / true wall):
+  execute translated code 49.3% / 45.5%; translate (tb_gen_code,tcg) 20.7% / 19.1%;
+  mmio+device-memory 17.1% / 15.8%; device callbacks 2.1% / 2.0%; wait 10.7%.
+Largest NAMED host leaf: probe_access_internal 4/140 = 2.9% of wall (3.1% of
+running samples). Top chains: code_gen_buffer<-cpu_tb_exec 12.1%;
+event_notifier write/read via aio_notify 3.6%+3.6%; tlb_reset_dirty 2.9%.
+No single QEMU function or device-model callback reaches 10% of wall.
+After the final state the TCG thread is still 94.4% busy (free tail 70-140 s):
+the guest busy-spins, so the final phase offers no host-idle saving.
+VERDICT: no target >= 10%; dominant cost is translated guest code on one TCG thread (92.3% of one core), not a hot callback.

@@ -1,0 +1,102 @@
+Red team capture-tool, round 2 — claim: "D1-D3 are fixed and nothing new is unsafe"
+Date: 2026-11-26
+Verdict: UPHELD
+
+Scope / safety
+- Host gcc 15.2 only. No ARM toolchain, no real /dev/mem or /dev/kmem, no camera,
+  no USB, no network. Every run used --mem <regular sparse file>.
+- The camera build was run only with arguments that fail validation, always under
+  LD_PRELOAD=rt_trace.so with RT_DENY="/dev/mem", so even a bug could not open it.
+- Injected faults are declared stimuli (LD_PRELOAD rt2_segv.so, rt2_faultsleep.so,
+  rt_faultprint3.so). The sources and README before the fix were read read-only.
+- No file under loop/oracle/ or artifacts/ was touched. The diff vs before-fix/
+  changes only loop/tools/capture/{ro_words.c,README.md,test_ro_words.py}.
+
+WHAT HOLDS (independently reproduced)
+
+1. Approved table == handover section 3, exactly (check 1)
+   Output: rt2_parse.txt (rt2_parse.py parses the handover tables, not the C source)
+   - handover section 3 has 41 base (addr,width) pairs: A 17 bytes +0x00..+0x10 and
+     4 words +0x00/+0x04/+0x08/+0x0C, B 9, C 9, D 2.
+   - APPROVED[] in ro_words.c parses to the same 41-pair set; both set differences
+     are empty. ALLOWED_PAGES equals the 8 pages those addresses occupy.
+   - LENS_EXT_FIRST/LAST = 0xF6000011/0xF60000FF; code requires width == 1 and the
+     flag --lens-extended, matching the handover's optional bytes +0x11..+0xFF.
+   Runtime proof: rt2_runtime.txt
+   - All 41 approved pairs read exactly once: rc=0, one line, matching pa/width,
+     for every pair (41/41).
+   - 27 unapproved requests were refused (rc=2, empty stdout, no "attempting") and,
+     with rt_trace.so, never opened the mem file and never mmap'ed: D1 repro
+     0xF0304104:4, other in-page offsets on all 8 pages, wrong widths at approved
+     offsets, lens bytes without the flag, 0xF6000100:1, non-allowlisted page,
+     missing --go. Approved-but-different-width is refused (e.g. 0xF2404010:4/:1).
+   - --lens-extended: 0xF6000011/0x80/0xFE/0xFF width 1 read; width 2/4 at those
+     addresses, 0xF6000100:1, and 0xF6000010:4 are still refused; the flag does not
+     widen the byte gate on any other page (0xF2404011:1 and 0xF2404010:1 -> rc=2).
+
+2. Camera build has no path override (check 2)
+   Output: rt2_camera.txt, rt2_camera_opts.txt
+   - No getenv in the source; one literal "/dev/mem"; mempath is assigned only in the
+     RO_HOST_TEST branch. Normal usage text and binary contain no "--mem".
+   - 9 argv forms (--mem X, --mem=X, -m X, --MEM X, "--", --mem after a valid
+     address, --mem consumed by --state) and 8 plausible env names all exit 2 with
+     no open and no mmap. --lens-extended/--samples/--interval-ms/--state are parsed
+     by the camera build (invalid tail reaches "invalid address spec", never
+     "unknown option").
+   - Host build prints "HOST TEST BUILD"; normal build does not. Neither links getenv.
+
+3. D3 signal flag, including a fault between samples (check 3)
+   Output: rt2_signal.txt
+   - SIGBUS inside the load, interleaved with good reads: rc=3, 5 lines,
+     value,error,error,error,value (regression from WHAT HOLDS #4 intact).
+   - SIGSEGV inside the load (PROT_NONE mapping): rc=3, both reads reported
+     "bus error".
+   - Fault while printing (after munmap, g_load_active=0): process dies by default
+     SIGSEGV in 0.48 s, rc=SIGSEGV, no stale-frame jump, no hang.
+   - Fault between samples, raised from nanosleep (g_load_active=0): rc=SIGSEGV in
+     0.48 s, exactly the first sample printed. Control --samples 1 (no nanosleep)
+     returns rc=0. The pre-fix binary on the same stimulus survives/re-executes
+     (informational), so the fix changes behaviour as intended.
+   - Host -O2 asm (rt2_ro_words.s): one mmap64@PLT (line 465); in read_word only
+     movl/movzwl/movzbl (501/510/527); g_load_active is set to 1 before the width
+     dispatch and cleared to 0 before munmap on both the normal and longjmp paths.
+
+4. README commands (check 4)
+   Output: rt2_readme.txt
+   - 12 commands parsed independently; all run in the host test build with --mem on
+     a sparse file: rc=0, no "error", and samples*addresses lines each (85,20,3,3,1,
+     100,4,7,1,1,1,1).
+   - Union = 41/41 handover base pairs + the 3 optional extended bytes (0x11..0x13);
+     all 8 allowlisted pages appear. No command uses --mem; the only option removed
+     from the camera build is --mem, and nothing needs it.
+
+5. Regressions from the first report's WHAT HOLDS (check 5)
+   Output: rt2_parser.txt, rt2_one_trace.log, rt2_build.log
+   - Invalid arguments still exit 2 before any open: no --go, >32-bit address,
+     misalignment, widths 0/3/8, samples 0/1001/-1, bad interval, 65 entries,
+     duplicate colon, leading/trailing junk, unknown option, valid-then-invalid,
+     non-allowlisted page. 21/21 with no open/mmap.
+   - Limits: --samples 1000 -> 1000 lines; 64 entries -> 64 lines; an address-looking
+     --state value is not read (1 line, state preserved).
+   - One valid trace: one open, one 4 KiB mmap per address, off=page, prot=1
+     (PROT_READ), flags=1 (MAP_SHARED), len=0x1000.
+   - No write/pwrite/msync/PROT_WRITE/O_RDWR/MAP_PRIVATE in the source; sha256 of the
+     mem file is identical before and after the runtime suite.
+   - Test suite: 13/13 pass (rt2_unittest.log), both builds compile -Werror.
+   - Diff review: no device-RAM write, no guest-PC branch, no constant return, no
+     dropped default path, no blanket/catch-all reply, no LOG_UNIMP/LOG_GUEST_ERROR
+     change; no loop/oracle instrument is touched (the tool is not an oracle
+     instrument).
+
+CORRECTIONS / NON-BLOCKING OBSERVATIONS
+
+N1  README section headers still say "A ... (14 pairs)" and "C ... (15 pairs)"; the
+    commands actually contain 21 A pairs and 9 C pairs. Pre-existing (unchanged by
+    the fix), does not affect the tool or the table, but the counts are misleading.
+N2  D4 from the first report still stands: the ARMv7 binary is still untested. The
+    host assembly is single-load for each width and calls mmap64, but this is not an
+    ARM execution. Camera use should still first confirm mmap64/ldrb/ldrh/ldr on the
+    target, as the README and handover already say.
+
+VERDICT JSON
+{"verdict": "upheld", "alternative": "The approved table merely matches the lead's own README/tests, or a fault between samples could still siglongjmp into a returned read_word frame; the camera build might still accept a memory path.", "check_command": "python3 loop/scratch/capture-tool/rt2_parse.py && python3 loop/scratch/capture-tool/rt2_runtime.py && python3 loop/scratch/capture-tool/rt2_camera.py && python3 loop/scratch/capture-tool/rt2_signal.py && python3 loop/scratch/capture-tool/rt2_readme.py && python3 loop/scratch/capture-tool/rt2_parser.py", "check_output_path": "loop/runs/oc/redteam-20261126T091714Z-598893/rt2_runtime.txt", "reason": "Independent parses give 41/41 approved pairs and 8/8 pages; 41/41 approved reads succeed and 27 unapproved requests are refused with no open/mmap. Camera build has no getenv/--mem/path override. Faults inside a load return rc=3; faults on print and between samples die by default SIGSEGV. All 12 README commands run; 13/13 unit tests pass.", "rerun_request": null}

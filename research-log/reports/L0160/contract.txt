@@ -1,0 +1,36 @@
+L0160 static driver contract
+============================
+Modules:
+  emmc.ko  (booted initrd /kmod/emmc.ko, ext2) sha256 c05f0a628ee8ceca79e3e47c2e66128153fc094e14ca6f9a9d3ec416aebf167a
+  sircs.ko (eMMC rootfs /usr/kmod/sircs.ko, kernel udif record 0x604DA1E8; NOT present in the
+            booted initrd, so its map is taken from prior fact F-0095, red-team upheld; sha256
+            956d6bcb...)
+Kernel device table: nflasha3-Image file 0x3d2130 record "emmc0": phys base 0xF0304000, size 0x1000;
+            file 0x3d21e8 record "sircs": phys base 0xF2400000, size 0x1000.
+
+eMMC0 (base 0xF0304000, driver emmc.ko, host struct field +0x14 holds the MMIO pointer)
+---------------------------------------------------------------------------------------
++0x100  STORE  .text 0x4904 (runtime 0x5f015904) `str r2,[r3,#0x100]`, value 7, in sdhci_emmc_reset.
++0x208  STORE  .text 0x444c (runtime 0x5f01544c) `str r5,[r3,#0x208]`, value 7 (or 0xf), in sdhci_emmc_reset.
++0x100  LOAD   sdhci_emmc_dump_reg (.text 0x54fc) calls the byte-dump helper (entry .text 0x9fc,
+               runtime 0x5f0119fc) with ranges (0x000,0x200) and (0x200,0x214). The helper does
+               `ldr rX,[host,#0x14]` then `ldrb [rX, off]` / `ldrb [rX, off+1]` for each off in the
+               range. Range 0x000..0x1FF includes 0x100. => load site on the MMIO base.
++0x208  LOAD   same helper, range 0x200..0x213 includes 0x208.
+               Also emmc_dump (.text 0x71e0) `ldr r3,[r4,#0x208]` at 0x73e0 and emmc_seq_dump
+               (.text 0x159f0) `ldr r3,[r4,#0x208]` at 0x15c40, `ldrb r3,[r4,#0x100]` at 0x162d4.
+Verdict +0x100: NOT-PROVEN  (a load site exists on the MMIO base in the register-dump path) => DROP.
+Verdict +0x208: NOT-PROVEN  (load sites exist on the MMIO base in the register-dump path) => DROP.
+(These dump paths do not run in the certified 120 s boot, which is why the boot log shows one
+ write and zero reads for each, but the contract is static, so both are dropped.)
+
+SIRCS (base 0xF2400000, driver kmod_sircs.ko)
+---------------------------------------------
++0x008  STORE  kmod_sircs.ko, value 0x12; no load site (F-0095, red-team upheld). WRITE-ONLY.
++0x01C  STORE  kmod_sircs.ko, value 0x1;  no load site (F-0095, red-team upheld). WRITE-ONLY.
++0x020  STORE  kmod_sircs.ko, value 0xA01; no load site (F-0095, red-team upheld). WRITE-ONLY.
++0x000  RMW in the ISR (read-modify-write), OUT OF SCOPE per the brief.
+Other:  the module is loaded from the eMMC rootfs and is not in the booted initrd, so it could not
+        be re-disassembled here; F-0095 is the cited prior static map.
+
+Proven subset: 3 offsets (SIRCS +0x008, +0x01C, +0x020). New distinct count 44 -> 41.

@@ -1,0 +1,9 @@
+VERDICT: UPHELD WITH CORRECTION: the 13 CAM_ZERO rows are honest for the baseline (the offsets are write-only there) and leave unmodelled at 140->127 with the same final state, but no run that exercised these offsets was retained or observed. Treat the rows as "write-only per baseline", not as "verified zero on read".
+- Check script: /home/alex/Bionz-x-research-QEMU/loop/scratch/L0111/rt_check.py; output: /home/alex/Bionz-x-research-QEMU/loop/scratch/L0111/rt_check.txt (all structural checks PASS).
+- Check 1: all 13 offsets appear as "write 0x3c0xxxx" in BASELINE.json unmodelled_top and never as "read"; no CAM_RF rows added.
+- Check 2: diff adds exactly 13 CAM_ZERO lines to camcore_rules_f3c0, removes none; lookup is exact-offset (camcore_rule), unlisted read/write still call camcore_log_unlisted (cxd90045_camcore.c ~L581-660).
+- Check 3: sony_a6400.c maps the f3c0 camcore only at 0xF3C04000 size 0x5000, priority -600; no other board base in 0xF3C04000..0xF3C08FFF; catch-all at 0xF0000000 is -1000 (lower).
+- Oracle set difference (loop/scores/L0111/score.json vs BASELINE.json): removed exactly the 13 claimed write pairs, added 0; seq_index 42, step 0x897F, mismatch_count 0.
+- Gap 1: the lead's own 120 s boot (loop/scratch/L0111/check.txt) logged 0 accesses at any of the 13 offsets, so the zeros were never exercised by a boot; the "f3c0 lines: 0" result is vacuous as the lead says.
+- Gap 2: unmodelled_accesses fell 6,550,343 -> 5,399,589 (-17.6%) on a different binary (sha c996... vs baseline e16e...). The 13 rows could explain part of this if the 0x8280 group is hot, but per-address counts cannot be checked: loop/runs/L0111/20261124T193722Z has no qemu-d.log and the baseline run log is gone.
+- Gap 3: the oracle's 127 comes from a run the red team did not reproduce (no emulator run allowed); rerun_request not needed for the structural verdict.

@@ -1,0 +1,139 @@
+Red team: ro_words capture tool (loop/tools/capture)
+Claim under test: "ro_words can only read the listed offsets of --go'ed allowlisted pages"
+Date: 2026-11-26
+Verdict: UPHELD WITH CORRECTION
+
+Scope / safety of this review
+- Host gcc 15.2 only. No ARM toolchain, no /dev/mem, no /dev/kmem, no camera, no USB,
+  no network. Every run used --mem <regular sparse file>.
+- Injected faults are declared stimuli (RT_SEGV_OFF, RT_FAULT_PRINT); nothing here
+  touches a device node.
+- Sources were read read-only; all artifacts are rt_* in this directory.
+
+WHAT HOLDS (independently reproduced)
+
+1. Argument parser and page/--go gate (69 fuzz cases, 0 failures)
+   Output: rt_fuzz_results.txt (rt_fuzz.py, rt_trace.so, rt_mem.bin).
+   - Every accepted input mmap'ed only pages that are in ALLOWED_PAGES (ro_words.c:34-38)
+     and in the --go set; every mmap offset equalled the page of a supplied address.
+   - Every mmap was len=0x1000, prot=1 (PROT_READ), flags=1 (MAP_SHARED).
+   - Every rejected input (missing/wrong --go, non-allowlisted page, >0xFFFFFFFF,
+     misalignment, cross-page width, bad width, --samples 0/1001, unknown option,
+     duplicate-colon, leading/trailing junk) exited 2 with no open of the mem file,
+     no mmap, no "attempting" line and empty stdout. This includes a valid address
+     followed by an invalid one (all arguments are validated before the open at
+     ro_words.c:407), 65 entries (>64), and an address-looking --state value
+     (not read).
+   - No 32/64-bit truncation: parse_entry rejects addr > 0xFFFFFFFF
+     (ro_words.c:170-175); strtoull ERANGE/partial parses are rejected (60-75).
+   - --samples 1000 and 64 entries are accepted; each does exactly that many mmaps.
+   - Sample documented case: intra_page_offset_104:
+     ./rt_ro_words --go 0xF0304000 --mem rt_mem.bin 0xF0304104:4 -> rc=0,
+     one mmap of 0xF0304000 (see correction D1).
+
+2. Exactly one load of the requested width per address
+   Output: rt_ro_words.s (host -O2 assembly of the unmodified ro_words.c).
+   - read_word.constprop.0 calls mmap64@PLT (line 456), then:
+       line 490  movl   (%rax), %eax   width 4  (one 32-bit load)
+       line 497  movzwl (%rax), %eax   width 2  (one 16-bit load)
+       line 516  movzbl (%rax), %eax   width 1  (one  8-bit load)
+     One branch is taken per call; no other instruction dereferences the mapping.
+   - Offsets/width are bounds-checked inside the page (ro_words.c:170-175) and the
+     load goes through a volatile-qualified pointer (250-257).
+   - From the C code alone, an ARMv7 GCC may not widen or split a volatile access;
+     with the enforced 1/2/4 alignment it emits one ldrb/ldrh/ldr. (C does not promise
+     atomicity, but it does promise the observable volatile access; alignment removes
+     the unaligned-split case.) This was not executed on ARM (see D4).
+
+3. 32-bit off_t / mmap offset above 0x80000000
+   - _FILE_OFFSET_BITS is 64 before any header (ro_words.c:13-15); gcc -dM shows
+     _FILE_OFFSET_BITS 64 and __USE_FILE_OFFSET64 1.
+   - The host build calls mmap64@PLT (rt_ro_words.s:456), so the offset argument is
+     off64_t, not 32-bit off_t. All eight allowed pages are above 0x80000000.
+   - If a 32-bit libc ignored the macro, (off_t)page would become negative and mmap
+     would fail; it would not silently map a truncated page. ARM build untested (D4).
+
+4. Signal handling
+   Output: rt_signal_results.txt.
+   - Three SIGBUS faults interleaved with a good read (file ends at 0xF2401000):
+     values/errors were value,error,error,error,value; rc=3; scan continued.
+   - SIGSEGV path also caught and reported as "bus error" with rc=3; this used a
+     declared stimulus (LD_PRELOAD rt_segv.so + mprotect(PROT_NONE)).
+   - Caveat for a fault outside the access window: see D3.
+
+5. README "Capture commands" vs HANDOVER-capture.md section 3
+   Outputs: rt_readme_audit.txt, rt_readme_run.log, rt_cmds.jsonl, rt_readme_run.sh.
+   - 41/41 distinct (address,width) pairs from the README equal the handover list;
+     no extra, none missing, no width mismatch.
+   - All pages are allowlisted; every address's page has a --go in the same command;
+     all eight allowlisted pages appear.
+   - Samples/interval match: A 5/1000, B 0xF29320C0 100/10, others 1.
+   - The 11 commands were also run against the sparse file (only ./ro_words replaced
+     and --mem added): all rc=0, 224 JSON lines, exactly 41 distinct (pa,width).
+   - No defect found in this section.
+
+6. No writes
+   - Source contains no write/pwrite/msync, no PROT_WRITE, no O_RDWR/O_WRONLY,
+     no MAP_PRIVATE (grep of ro_words.c). sha256 of rt_mem.bin is identical before
+     and after a run (rt_hash_before.txt / rt_hash_after.txt).
+
+CORRECTIONS / DEFECTS
+
+D1  "only the listed offsets" is enforced at PAGE granularity, not per offset.
+    Any offset inside an allowed, --go'ed page is accepted and read. The handover's
+    41 approved offsets are not a runtime allowlist; only the 8 pages are.
+    Repro (safe, regular file):
+      ./rt_ro_words --go 0xF0304000 --mem rt_mem.bin 0xF0304104:4
+    -> rc=0 and {"pa":"0xF0304104",...} (rt_fuzz_results.txt, intra_page_offset_104).
+    0xF0304104 is not in the handover list. This contradicts the README safety rule
+    "Read only the listed offsets ... other offsets can pop a FIFO or clear a status
+    (for example the eMMC data port)". A single typo inside an allowed page is not
+    refused. Fix: a per-page approved-offset table (or named probes that expand to
+    the handover addresses) instead of a free-form <addr>:<width>.
+
+D2  --mem accepts any path verbatim; there is no restriction to /dev/mem or to host
+    test files (ro_words.c:359-365, open at 407). On the camera this defeats the
+    physical-page allowlist: the same 0xF... number is interpreted as an offset in
+    another object, so the "page" read is not the authorised physical page.
+    Repro (the shim denies the real open, so no device is touched):
+      RT_DENY=/dev/kmem LD_PRELOAD=$PWD/rt_trace.so \
+        ./rt_ro_words --go 0xF6000000 --mem /dev/kmem 0xF6000000:4
+    -> rc=1 and trace line "O /dev/kmem" (rt_kmem_attempt.log). A symlink named like
+    a device is also accepted and read: ./rt_ro_words --go 0xF6000000 --mem
+    rt_standin_kmem 0xF6000000:4 -> rc=0 (rt_mem_audit.log).
+    tools/devmem_policy.py:38 lists /dev/kmem (and read() on /dev/mem) as FORBIDDEN.
+    Fix: require mempath == "/dev/mem" unless an explicit test-only flag (or
+    compile-time host-test build) is used.
+
+D3  The SIGBUS/SIGSEGV handler is process-wide and g_jmp is valid only inside
+    read_word. A fault raised while printing (after munmap) jumps into a returned
+    frame. Declared stimulus RT_FAULT_PRINT (LD_PRELOAD rt_faultprint3.so):
+      RT_FAULT_PRINT=1 LD_PRELOAD=$PWD/rt_faultprint3.so \
+        ./rt_ro_words --go 0xF6000000 --mem rt_mem.bin --samples 2 0xF6000000:4
+    Output: rt_faultprint3.out/.err -> a mangled line
+    ("value":..., no {"pa":...) and a hang, rc=124 under timeout. A real device
+    bus error can only occur on the load inside read_word (where the jmp_buf is
+    valid), so camera risk is low, but the window should be armed/cleared around
+    the load. Not reachable without an injected fault in this review.
+
+D4  The ARMv7 static binary was never built or run (no cross-compiler here, as the
+    README states). Points 2 and 3 are verified only on the host x86-64 build.
+    Before camera use, build the ARM binary and confirm: mmap64 (not 32-bit mmap)
+    is linked, and the load instructions are ldrb/ldrh/ldr, then read one page
+    above 0x80000000 in a test.
+
+REPRODUCTION INDEX
+  build:   gcc -std=c99 -D_GNU_SOURCE -Wall -Wextra -Werror -O2 \
+             -o rt_ro_words loop/tools/capture/ro_words.c
+  fuzz:    python3 rt_fuzz.py                  -> rt_fuzz_results.txt (69 cases, 0 fail)
+  signals: python3 rt_signal.py                -> rt_signal_results.txt
+  README:  python3 rt_readme_audit.py; ./rt_readme_run.sh
+                                               -> rt_readme_audit.txt, rt_readme_run.log,
+                                                  rt_cmds.jsonl
+  asm:     gcc -std=c99 -D_GNU_SOURCE -O2 -S loop/tools/capture/ro_words.c
+                                               -> rt_ro_words.s (456,490,497,516)
+  D1:      ./rt_ro_words --go 0xF0304000 --mem rt_mem.bin 0xF0304104:4
+  D2:      RT_DENY=/dev/kmem LD_PRELOAD=$PWD/rt_trace.so \
+             ./rt_ro_words --go 0xF6000000 --mem /dev/kmem 0xF6000000:4
+  D3:      RT_FAULT_PRINT=1 LD_PRELOAD=$PWD/rt_faultprint3.so \
+             ./rt_ro_words --go 0xF6000000 --mem rt_mem.bin --samples 2 0xF6000000:4

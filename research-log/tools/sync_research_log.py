@@ -28,7 +28,10 @@ for pat in PATTERNS:
             continue
         copied += 1; total += len(data)
         if "--dry-run" not in sys.argv:
-            dst = os.path.join(out, os.path.relpath(src, "loop"))
+            rel = os.path.relpath(src, "loop")
+            if rel.startswith("scratch/"):          # .gitignore drops any "scratch/" folder
+                rel = "reports/" + rel[len("scratch/"):]
+            dst = os.path.join(out, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(src, dst)
 if "--dry-run" not in sys.argv:
