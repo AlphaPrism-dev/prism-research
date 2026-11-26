@@ -64,7 +64,7 @@
     "qemu-a6400": {
       "title": "QEMU sony-a6400 machine",
       "doc": "docs/map/qemu-a6400.md",
-      "reviewed": "2026-11-25",
+      "reviewed": "2026-11-26",
       "evidence_span": "see record index"
     },
     "storage-sd-backup": {
@@ -330,10 +330,17 @@
       "name": "Body-lens (BL) interface",
       "kind": "device",
       "address": null,
-      "aliases": [],
+      "aliases": [
+        "BL_LENS_DATA",
+        "0x642FE7B8",
+        "capability gate",
+        "0x63855F94"
+      ],
       "anchor": "hardware-live.md#dev-lens",
       "active_claims": [
         "C08",
+        "C40",
+        "C41",
         "C35",
         "C36",
         "C37"
@@ -1359,6 +1366,7 @@
         "C16",
         "C21",
         "C22",
+        "C25",
         "C23"
       ],
       "inactive_claims": []
@@ -1381,7 +1389,8 @@
         "C07",
         "C08",
         "C10",
-        "C18"
+        "C18",
+        "C23"
       ],
       "inactive_claims": [
         "R02",
@@ -1401,7 +1410,8 @@
       "anchor": "qemu-a6400.md#qemu-submicro",
       "active_claims": [
         "C03",
-        "C17"
+        "C17",
+        "C23"
       ],
       "inactive_claims": []
     },
@@ -1425,7 +1435,8 @@
         "C15",
         "C19",
         "C20",
-        "C22"
+        "C22",
+        "C23"
       ],
       "inactive_claims": []
     },
@@ -1442,7 +1453,8 @@
       "anchor": "qemu-a6400.md#qemu-handover",
       "active_claims": [
         "C12",
-        "C13"
+        "C13",
+        "C24"
       ],
       "inactive_claims": [
         "R01"
@@ -10957,6 +10969,31 @@
         "status": "verified-offline"
       }
     ],
+    "E0705": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C23",
+        "file": "0705-qemu-dwc3-gadget-default-on-boot-score.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0706": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C23",
+        "file": "0706-qemu-watchdog-default-on-boot-score.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C24",
+        "file": "0706-qemu-watchdog-default-on-boot-score.md",
+        "status": "verified-offline"
+      }
+    ],
     "E0707": [
       {
         "area": "firmware-dumps",
@@ -11033,21 +11070,61 @@
         "status": "verified-offline"
       }
     ],
-    "E0716": [
+    "E0715": [
       {
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C23",
-        "file": "0716-qemu-captured-register-rules.md",
+        "file": "0715-qemu-f01-playback-capture-uhs-mmio-and-kexec-prereqs.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C24",
+        "file": "0715-qemu-f01-playback-capture-uhs-mmio-and-kexec-prereqs.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "frontier",
+        "id": "F01",
+        "file": "0715-qemu-f01-playback-capture-uhs-mmio-and-kexec-prereqs.md"
+      }
+    ],
+    "E0718": [
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C40",
+        "file": "0718-ilce6400-bl-gate-bitmap-and-1d-mode.md",
         "status": "verified-offline"
       }
     ],
-    "E0717": [
+    "E0719": [
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C41",
+        "file": "0719-ttartisan-af35-command-surface-and-patch-feasibility.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0729": [
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C23",
-        "file": "0717-qemu-sircs-write-only-rules-boot-score.md",
+        "id": "C25",
+        "file": "0729-qemu-captured-register-rules.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0730": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C25",
+        "file": "0730-qemu-sircs-write-only-rules-boot-score.md",
         "status": "verified-offline"
       }
     ],
@@ -13392,6 +13469,12 @@
     "0683-arri-shoulder-and-fujifilm-simulations.md": [
       "imaging-pipeline"
     ],
+    "0684-ilce-6400-ram-only-deadman-handover-bundle.md": [
+      "hardware-live"
+    ],
+    "0685-full-custom-os-camera-handover-and-ui-path.md": [
+      "hardware-live"
+    ],
     "0686-photo-movie-modes-and-dual-variant-presets.md": [
       "imaging-pipeline"
     ],
@@ -13466,16 +13549,70 @@
     "0708-qemu-write-only-zero-windows-boot-score.md": [
       "qemu-a6400"
     ],
+    "0709-qemu-f30a0-read-back-window-boot-score.md": [
+      "qemu-a6400"
+    ],
+    "0710-custom-kernel-qemu-gate-f30a-fill-and-liro-contract.md": [
+      "qemu-a6400"
+    ],
+    "0711-qemu-vph-panel-composition-and-ui-buffer-ownership.md": [
+      "qemu-a6400"
+    ],
+    "0712-qemu-ui-liveview-window-and-sdio-cmd5.md": [
+      "qemu-a6400"
+    ],
     "0713-qemu-ntsc-notice-press-and-black-centre.md": [
       "qemu-a6400"
     ],
     "0714-qemu-pal-step32-chain.md": [
       "qemu-a6400"
     ],
-    "0716-qemu-captured-register-rules.md": [
+    "0715-qemu-f01-playback-capture-uhs-mmio-and-kexec-prereqs.md": [
       "qemu-a6400"
     ],
-    "0717-qemu-sircs-write-only-rules-boot-score.md": [
+    "0716-custom-os-usb-dwc3-phase1-diagnosis-and-composite-model.md": [
+      "qemu-a6400"
+    ],
+    "0717-camera-loader-branch-avcam-oops-deadman60.md": [
+      "hardware-live"
+    ],
+    "0718-ilce6400-bl-gate-bitmap-and-1d-mode.md": [
+      "hardware-live"
+    ],
+    "0719-ttartisan-af35-command-surface-and-patch-feasibility.md": [
+      "hardware-live"
+    ],
+    "0720-a6400-squeezed-open-gate-a7iii-port-mapping-and-unicorn-verification.md": [
+      "imaging-pipeline"
+    ],
+    "0721-a6400-squeezed-open-gate-live-ram-preflight-and-test4.md": [
+      "imaging-pipeline"
+    ],
+    "0722-a6400-open-gate-upper-ceiling-static-analysis.md": [
+      "imaging-pipeline"
+    ],
+    "0723-a6400-open-gate-camout-v-plus24-root-cause.md": [
+      "imaging-pipeline"
+    ],
+    "0724-a6400-open-gate-plus8-and-rcv-isolation-live.md": [
+      "imaging-pipeline"
+    ],
+    "0725-a6400-open-gate-fe-input-cap-and-002-mmio-trace.md": [
+      "imaging-pipeline"
+    ],
+    "0726-a6400-open-gate-r4-refutation-live.md": [
+      "imaging-pipeline"
+    ],
+    "0727-a6400-open-gate-r5-r6-and-still-vs-4k-diff.md": [
+      "imaging-pipeline"
+    ],
+    "0728-a6400-open-gate-f3851-mmio-live.md": [
+      "imaging-pipeline"
+    ],
+    "0729-qemu-captured-register-rules.md": [
+      "qemu-a6400"
+    ],
+    "0730-qemu-sircs-write-only-rules-boot-score.md": [
       "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
