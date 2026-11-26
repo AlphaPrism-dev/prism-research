@@ -1,0 +1,56 @@
+L0173 red team - declared PROBE (no repo/model change; 3 extra boots, one at a time)
+====================================================================================
+Verdict: UPHELD WITH CORRECTION  (empirical result PROVEN; causal wording INFERRED)
+
+1. hold.c (read): only write is 4 bytes of 0 at 0x6434ce28 (write_flag_zero), gated at
+   PC_PRED 0x638f7ede and PC_POST 0x638f810a; everything else is read-only logging and
+   callback registration. No code/register write. PROVEN.
+   Control is real: hold_1/log_1 and hold_2/log_2 run.log have an identical prefix of
+   27 picks and 28 flag reads; the first divergence is the predicate read right after
+   the single store (hold val=0, log val=1). The plugin itself cannot explain the delta.
+   PROVEN (rt_boot_check.txt).
+
+2. Re-ran analyze.py -> rt_check.txt: byte-identical to check.txt (hashes qemu
+   16c64dc5..., plugin 5a3c47c5..., av-cam dd8f8d0c...). PROVEN.
+   Fresh boots this red team (rt_hold300, rt_log300) reproduce 1/1+1/1:
+     hold 32 low/0 high, 1 HOLD, centre 1.0000 8/8 bars 235,210,170,145,106,81,41,16
+       at 140/160/200/300 s.
+     log  27 low/5 high (0xfe060000/0xfe16a400), centre 0.0002 black at 140/160/200/300.
+     both end index 42 / 0x897F / 0 mismatches, Backup.bin 13345a90...081232d.
+   So bars persist to 300 s; the lead's 140/160/200 claim is reproduced 3/3 hold boots
+   total (2 lead + 1 fresh). PROVEN.
+
+3. Pixel source: PREVIEWPICK stores the buffer at 0x643682ec; [AIF-LV] fills exactly that
+   PA with the declared LIVEVIEW_SOURCE=bars; VPH composes from AIF ch51 base
+   (cxd90045_cam.c:646-690, cxd90014_vph.c:195-240). The bars are model pixels but the
+   buffer choice is firmware-written. PROVEN.
+
+4. Timing/no-press: t100 and t128 PPM sha256 = b2705bc0... is identical in all six boots
+   (hold AND log). Before the 130 s press the screen is "Running on NTSC." in both modes,
+   even though log's flag already reads 1. The press is what puts the preview on screen.
+   So a hold boot without the press shows nothing different at 128 s. PROVEN.
+
+5. Side effects: serial.log has the same 1 Exception + 8 ERROR lines in hold and log
+   (pre-existing CRCDC timeout / eMMC tuning); qemu-d bytes overlap both modes
+   (3.59-3.86 MB); no new unimp/guest_error in hold. NO CARD is transient in BOTH modes
+   (hold_1 t140, hold_2 t200, log_1 t200 orange=630; log_2 never) - not a mode effect.
+   PROVEN (rt_boot_check.txt).
+
+CORRECTION (INFERRED): "the NTSC black centre is caused by the firmware setting B=1 at
+sequencer step 42" overstates it. The store->B=1->high-pick chain is proven, but the
+step-42 link is not measured (first state sample is already 42; no sample at the store).
+More importantly, the proximate black cause is the AIF model: in log mode qemu-d.log has
+  cxd90045-aif: invalid Y8 PA 0xfe060000
+  cxd90045-aif: invalid Y8 PA 0xfe16a400
+and cxd90045_cam.c:666-671 rejects any base >= 0x40000000. 0xFE060000 is inside the
+modelled 1 MiB SRAM (0xFE000000..0xFE100000, sony_a6400.c:62-63); 0xFE16A400 is past it.
+So the firmware is likely selecting a legitimate NTSC/SRAM liveview buffer that the
+display model refuses to fill. Holding B=0 is a workaround, not evidence the branch is wrong.
+
+BEST NEXT STEP (real fix): trace what makes the firmware pick 0xFE060000 vs the RAM ring
+(who writes 0x643682ec / AIF ch51 +0x20), then model the NTSC liveview destination in the
+AIF (SRAM aperture and its real size/bank), with a capture/datasheet. Do not widen the AIF
+write guard blindly and do not translate it into a device-model patch from this probe.
+
+Files: loop/scratch/L0173/{rt_check.txt,rt_boot_check.txt,rt_fix_hint.txt,rt_verdict.json,
+rt_analyze.py,rt_run_boot.py,rt_hold300/,rt_log300/,rt_log_dlog/}. No qcow2 or >100 MB file kept.
