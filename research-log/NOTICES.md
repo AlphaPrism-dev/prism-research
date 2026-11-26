@@ -1,5 +1,9 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-26 16:10 — human: next experiment is A (NTSC black centre)
+
+PAL work pauses. L0168 follows the proven cause (ch51 -> 0xfe16a400). Written by the loop session.
+
 ## 2026-11-26 15:45 — hand-over: state at a clean point (nothing in flight but non-lead tooling)
 
 Main 1794920+ (private pushed), baseline L0160: 42 / 0x897F / 0, 41 unmodelled; checksums OK. PR #113 (L0122) ready,
