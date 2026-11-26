@@ -2700,6 +2700,8 @@ static const MemoryRegionOps cxd90045_sif_ops = {
 typedef enum Cxd90045F292Kind {
     CXD90045_F292_ZERO, /* read 0 (status never written, or write-only) */
     CXD90045_F292_RF,   /* read back the last value written */
+    CXD90045_F292_WO,   /* write-only by static driver contract: writes accepted;
+                           a read still logs as unmodelled and reads 0 */
 } Cxd90045F292Kind;
 
 typedef struct Cxd90045F292Rule {
@@ -3652,6 +3654,28 @@ static const Cxd90045F292Rule cxd90045_f2932c8_rules[] = {
 };
 
 /*
+ * L0160: SIRCS write-only config words.  The SIRCS block is 0xF2400000
+ * (size 0x1000, kernel udif record).  kmod_sircs.ko (sha256 956d6bcb...)
+ * writes these three offsets once each (0x12 / 0x1 / 0xA01) and never loads
+ * them; +0x000 is a read-modify-write in the ISR and is out of scope, so it
+ * keeps no rule.  A read of these three still logs as unmodelled (F-0095).
+ */
+static const Cxd90045F292Rule cxd90045_sircs_wo_008_rules[] = {
+    { 0x000, CXD90045_F292_WO,
+      "kmod_sircs.ko 956d6bcb: one write 0x12, no load (F-0095, L0160)" },
+};
+
+static const Cxd90045F292Rule cxd90045_sircs_wo_01c_rules[] = {
+    { 0x000, CXD90045_F292_WO,
+      "kmod_sircs.ko 956d6bcb: one write 0x1, no load (F-0095, L0160)" },
+};
+
+static const Cxd90045F292Rule cxd90045_sircs_wo_020_rules[] = {
+    { 0x000, CXD90045_F292_WO,
+      "kmod_sircs.ko 956d6bcb: one write 0xA01, no load (F-0095, L0160)" },
+};
+
+/*
  * L0128b: with ddrb-control on by default the UPM/DFS chain (E0650) writes
  * these three clock/reset-group words; write-only in the captured boot
  * (F-0128).  Each value is the one write from the L0128b boot log.
@@ -3715,8 +3739,11 @@ static uint64_t cxd90045_f292_read(void *opaque, hwaddr off, unsigned size)
         cxd90045_f292_log_unlisted(s, false, off, size, 0);
     } else if (r->kind == CXD90045_F292_RF) {
         v = s->regs[w >> 2];
+    } else if (r->kind == CXD90045_F292_WO) {
+        /* A write-only rule does not accept reads: same as an unruled offset. */
+        cxd90045_f292_log_unlisted(s, false, off, size, 0);
     }
-    /* ZERO and unlisted offsets read 0, as the certified catch-all did. */
+    /* ZERO, WO and unlisted offsets read 0, as the certified catch-all did. */
     v >>= (off & 3) * 8;
     if (size < 4) {
         v &= (1u << (size * 8)) - 1;
@@ -4867,6 +4894,24 @@ static void sony_a6400_init(MachineState *machine)
     cxd90045_f292_create(sysmem, 0xF29320C8ULL, 0x4ULL,
                          "cxd90045.f2932c8", cxd90045_f2932c8_rules,
                          ARRAY_SIZE(cxd90045_f2932c8_rules));
+
+    /*
+     * L0160: three SIRCS write-only config words from the static driver
+     * contract of kmod_sircs.ko (F-0095).  A read of any of them still logs
+     * as unmodelled and reads 0; only the writes are accepted.
+     */
+    cxd90045_f292_create(sysmem, 0xF2400008ULL, 0x4ULL,
+                         "cxd90045.sircs-wo-008",
+                         cxd90045_sircs_wo_008_rules,
+                         ARRAY_SIZE(cxd90045_sircs_wo_008_rules));
+    cxd90045_f292_create(sysmem, 0xF240001CULL, 0x4ULL,
+                         "cxd90045.sircs-wo-01c",
+                         cxd90045_sircs_wo_01c_rules,
+                         ARRAY_SIZE(cxd90045_sircs_wo_01c_rules));
+    cxd90045_f292_create(sysmem, 0xF2400020ULL, 0x4ULL,
+                         "cxd90045.sircs-wo-020",
+                         cxd90045_sircs_wo_020_rules,
+                         ARRAY_SIZE(cxd90045_sircs_wo_020_rules));
 
     /*
      * L0128b: three write-only clock/reset-group words in the 0xF290E000
