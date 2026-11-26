@@ -1,0 +1,67 @@
+L0172 red team report (build loop/builds/L0170, qemu 16c64dc5202e...)
+=====================================================================
+VERDICT: UPHELD WITH CORRECTION
+{"verdict":"upheld-with-correction",
+ "alternative":"The 0x920211/0xc handler is called by the generic closure thunk 0x63ce8480 (about 3.6k calls/boot), not necessarily the dispatch 0x6394ed7c; object 0x643692b8 in r5 is only a context base, and the 14506 polls of 0x635dd0b8 are a background mailbox task, so both the message and the object could be unrelated to the same invocation.",
+ "check_command":"python3 loop/scratch/L0172/analyze.py > loop/scratch/L0172/rt_analyze.txt; TIMEOUT=150 loop/tools/watch/run.sh L0172_rt_queue2 ntsc \"pc=0x638f80c0 w=0x643692b8:0x60\" /home/alex/Bionz-x-research-QEMU/loop/builds/L0170; python3 loop/scratch/L0172/rt_switchback.py --outdir loop/scratch/L0172/rt_switchback2",
+ "check_output_path":"loop/scratch/L0172/rt_analyze.txt, loop/scratch/L0172/rt_queue2_run.log, loop/scratch/L0172/rt_switchback2/samples.json",
+ "reason":"Core notification path confirmed at the handler and receive end; the thunk/dispatch links above the handler are cross-vCPU and not proven for the same invocation; poster still unobserved; no B reset after a 130 s rear-centre press.",
+ "rerun_request":null}
+
+1) analyze.py reproduces check.txt byte-for-byte
+   - rt_analyze.txt == check.txt (diff empty). sha256 of qemu and av-cam match check.txt.
+   - handler exec count = 1/boot, seq index 42 (0x2a), stores [0x6434ce20]=1 at pc 638f8102
+     and [0x6434ce28]=1 at pc 638f8108 (boot1 lines 223,228,229). PROVEN.
+
+2) Message constant and gate (static, av-cam.bin)
+   - 0x920211 is the literal at 0x638f819c (the only 0x920211 word in the image), loaded
+     by 0x638f80d2; 0x920213 = that + 2. cmp r4,#0xc at 0x638f80f8 gates the stores.
+     So r0=0x920211 / r1=0xc are forced by the taken branch. PROVEN (static).
+   - The handler's own pushed LR is 0x63ce848b and its incoming r5 is 0x643692b8
+     (boot1 lines 223-228, boot4 peek at 0x638f80c0). The handler uses r5 as a live base
+     at 0x638f80f0-f4, so the object pointer is real, not stale. PROVEN.
+
+3) CORRECTION: the chain above the handler is not tied to the handler's invocation
+   - The handler always executes on cpu=2 (all 5 lead boots + rt_queue2); its caller LR
+     points into 0x63ce8480. But the plugin never logs a 0x63ce8480 push on cpu=2:
+     boot2 closure pushes are cpu=0 (3572) / cpu=1 (2); boot3 cpu=0 (4) / cpu=3 (3618).
+     The only 63ce8482 load of 0x638f80bd is cpu=0 (boot2) / cpu=3 (boot3).
+   - dispatch 0x6394ed7c pushes are all cpu=3 (boot4, 126). boot3 vthunk 0x63d32408
+     pushes are cpu=3 (42156), cpu=2 (3116), cpu=0 (12).
+   - Therefore the closure->0x63d32408->0x6394ed7c->object links are taken from pushes on
+     other vCPUs; they are INFERRED, not PROVEN for the cpu=2 handler call. The handler's
+     own frame proves only the immediate closure caller.
+
+4) What the queue/mailbox object actually does (new, static + boot)
+   - At the event, 0x643692b8 = {+0x8:0x6394ed7d (dispatch), +0x14:0x42, +0x18:0x20}
+     (boot4 peek, lines 639-641). PROVEN.
+   - dispatch 0x6394ed96 calls 0x63d323f6; 0x63d323f8 does ldr r0,[r0] (r0 = &obj+0x18,
+     first word 0x20) then bl 0x635dd0b8 (slot +0xdc, receive). So the message is received
+     from OS mailbox 0x20 through 0x635dd0b8. PROVEN (static).
+   - The object's own intrusive list (+0x1c/+0x2c) is never enqueued at the event:
+     w=0x643692b8:0x60 in rt_queue2 shows only init stores and a +0x3c heartbeat
+     (pc 63933cf4/63933d30, value 0x2134/0x4268); no poster write near the handler
+     (rt_queue2_run.log line 464). So "queue 0x42" is a class/id field, not the queue
+     the message is posted on.
+
+5) Send side still NOT OBSERVED
+   - lead boot5: slot +0xe0 (0x635dd0d4) executed 0 times; receive 0x635dd0b8 14506 times.
+   - No static caller of any OS-wrapper slot (+0xc8/+0xd4/+0xd8/+0xe0/+0x100/+0x10c/+0x118)
+     sets r0=0x20 in the 14 instructions before the call; the vtable send entries
+     (0x63d4e8a9, 0x638b87ad, 0x63ce8462) have no BL callers. Poster PC/thread remains
+     unnamed. Device-vs-firmware origin is therefore still unsettled.
+
+6) Switch-back test (task step 3, lead did not do this)
+   - rt_switchback2: build L0170, REAR_CONTROLS=1, one rear-centre `ret` via QMP at
+     t=130.18 s, sampled to t=175 s. B (seq+0x80) = 0 at 60 s, = 1 at 110/125/129 s
+     and stays 1 at 131/135/145/160/172/175 s; seq index stays 42 throughout.
+     No second handler effect and no write of B back to 0. PROVEN (B never resets to 0).
+
+Reply JSON (same as above):
+{"verdict":"upheld-with-correction","alternative":"handler reached through a generic 3.6k-call closure thunk; object in r5 may be only a context base; 14506 receive polls may be a background task","check_command":"analyze.py; rt_queue2 boot (w=0x643692b8:0x60); rt_switchback2 (press 130 s)","check_output_path":"loop/scratch/L0172/{rt_analyze.txt,rt_queue2_run.log,rt_switchback2/samples.json}","reason":"receive/mailbox path proven at handler and at 0x63d323f6->0x635dd0b8; higher thunk links cross-vCPU and only inferred; poster unobserved; B not reset after rear press","rerun_request":null}
+
+Best next check: capture the closure thunk's own pushed LR at the same invocation that
+runs the cpu=2 handler (peek/read the caller frame at 0x638f80c0), and identify the OS
+send slot for mailbox 0x20 (watch each +0xc8/+0xd8/+0xe0/... wrapper with r0=0x20), then
+log the posting PC/thread. If the poster reads a device register or IRQ ack, the
+hypothesis is refuted; if it is a firmware state machine, it is upheld.

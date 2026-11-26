@@ -519,3 +519,4 @@
 {"id": "L0163", "status": "pr-state", "ts": "2026-11-26", "pr": "https://github.com/ivica00/bionz-x-research/pull/114", "pr_state": "MERGED"}
 {"id": "L0126", "status": "pr-open", "ts": "2026-11-26", "pr": "https://github.com/ivica00/bionz-x-research/pull/121", "pr_state": "draft", "evidence": ["E0709"], "from": "port/L0126-e0709 e8a66dd"}
 {"id": "sync-80971ba", "status": "blocked-on-human", "ts": "2026-11-26", "note": "upstream 22 commits (#113 #114 #117 #119); conflicts: .gitignore README.md docs/evidence/README.md docs/images/research-status.svg docs/map/index.json docs/map/qemu-a6400.md docs/map/sources/qemu-a6400.toml sony_a6400.c; merge aborted; only sony_a6400.c meets --ours; upstream E0707 collides with our E0707"}
+{"id": "L0172", "status": "closed", "ts": "2026-11-26", "moved": false, "route": "runtime-watchpoint", "finding": "F-0174", "redteam": "upheld with correction"}
