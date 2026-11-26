@@ -1,0 +1,46 @@
+L0171 red team - independent falsification check
+================================================
+
+VERDICT: UPHELD WITH CORRECTION
+{"verdict":"upheld","alternative":"The B=1 is a normal firmware phase transition, not the 0x638f7a78 IPC reply: the active store is pc=0x638f8108 in the handler at 0x638f80c0, gated on message id 0x920211 (0x920213 on the sibling path) and argument 0xc; the reply-load at 0x638f7a9e fires only once, at boot, with value 0. The lead mistook that early reply event for the pick-28 cause.","check_command":"env TIMEOUT=215 loop/tools/watch/run.sh rt_ntsc_L0170_step ntsc 'w=0x643682e8:0x10 w=0x6434cdb0:0x10 at=0x6390ab5c at=0x6394f198 at=0x638f7ed4 at=0x638f7ede w=0x6434ce24:8 at=0x638f7a9e' /home/alex/Bionz-x-research-QEMU/loop/builds/L0170","check_output_path":"loop/scratch/L0171/rt_ntsc_L0170_step.log","reason":"Core reproduced on L0170: pick 28 at step 42, 0x150e8000->0xfe060000, r5 0x296->0x32b, B 0->1 (pc 0x638f8108). The lead's INFERRED B source is refuted: 0x638f7a9e executed once with 0 and the B=1 path does not call 0x638f7a78. PAL ran to 9600 ms with B=0, so its difference is not a timeout artifact.","rerun_request":null}
+
+1. analyze.py re-run -> loop/scratch/L0171/rt_check.txt; byte-identical to check.txt.
+   Branch sense confirmed in av-cam.bin disassembly (PROVEN):
+   - 0x6390c512 bl 0x638f7ed0; 0x6390c516 cbz r0 -> 0x6390c574 (normal path).
+   - normal path 0x6390c590 ldr r1,[r4,#0x13c] (the existing 0x296) then bl 0x6394f9a0.
+   - fallback path 0x6390c522 movw r1,#0x32b; 0x6390c534 bl 0x6394f9a0;
+     0x6390c53e str 0x32b,[r4,#0x13c] (so later picks keep 0x32b).
+   - 0x638f7ed0 returns 1 iff [0x6434ce24]==2 && [0x6434ce28]==1 (PROVEN).
+2. NTSC trace repeated on L0170 (the lead used L0147); plugin watch.so is byte-identical
+   to a fresh L0170 build (sha 022b3064...84973). PROVEN on L0170:
+   - same 32 picks; pick 28 is at sequencer step 42; 0x150e8000 -> 0xfe060000;
+     r5 = 0x296 x27 then 0x32b x6; B reads 27x0 then 1.
+   - note: the L0170 binary emits no "CAMPIG t=" lines (strings count 2 vs 8), so
+     step index / pick ordinal were used instead of t.
+3. Who sets B=1 (PROVEN store/value/step; INFERRED identity of the message):
+   - active writer at pick 28 is pc=0x638f8108, value 0x1, at step 42, in function
+     0x638f80c0; the B write is immediately before the pick-28 predicate read.
+   - 0x638f80c0 sets B=1 only when r0==0x920211 (sibling 0x920213 path) and r1==0xc
+     (r4=r1); otherwise it stores 0. This is a normal message/phase flag, not shown
+     to be an error flag.
+   - REFUTED (lead's INFERRED provenance): 0x638f7a9e (reply payload load) executed
+     exactly once, early at boot, value 0x0. The B=1 path (0x638f80c0..0x638f8118)
+     does not call 0x638f7a78 and does not store via 0x638f8496 or 0x638f8776;
+     those B-set sites did not fire in this boot.
+4. PAL difference (PROVEN): pal1 (L0147) ran to t=9600 ms, well past the NTSC pick-28
+   time (~5163 ms), with A=2, B=0, predicate=0 and only 5 low picks; its sequencer
+   index climbs to 32 and stalls (NTSC reaches 42). So the difference is real, not a
+   "PAL stopped before the time" artifact; it is a pipeline-stage difference, which
+   still does not by itself isolate a TV_SYSTEM device input.
+
+Best single next check: find the producer/source of the r0=0x920211, r1=0xc message.
+0x638f80c0 has no direct BL xref (indirect dispatch), so log its caller or the
+0x6434ce24/0x6434ce28 state-machine entry to see whether an emulator device register
+or IRQ supplies that message (vs firmware self-posting it).
+
+Evidence (all read-only, no guest writes, no model change):
+  loop/scratch/L0171/rt_check.txt
+  loop/scratch/L0171/rt_analysis_L0170.txt
+  loop/scratch/L0171/rt_ntsc_L0170.log        (run A: request fields + A/B + reply)
+  loop/scratch/L0171/rt_ntsc_L0170_step.log   (run B: adds sequencer step index)
+  loop/scratch/L0171/rt_watch_L0170.so        (byte-identical to loop/tools/watch/watch.so)
