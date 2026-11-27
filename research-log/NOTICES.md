@@ -1,5 +1,31 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~22:55 — hand-over: fresh-context restart (skill step 9). READ THIS FIRST
+
+Nothing in flight. Tick-1 order:
+1. Dispatch L0195 (no brief yet). Wi-Fi has no further offline guest-visible blocker named (F-0196); suggested other
+   mods routes: ModsTabLook user-OFF in the emulator (auto-ON is its declared flag, F-0195), or an effect A/B of a
+   mod whose result is readable as text (not menu screenshots). Check the base arm for the claimed end state first,
+   and that every default input file exists. After every worker: `pgrep -x qemu-system-arm` must be empty (L0194's
+   lead left 3 instances).
+2. Retro R-0016 for L0194 (skill 7b; next action id A-0039), after the dispatch. Fix A-0036's anchor: the panel
+   toggle note is written after the mod is placed, so it is not the stimulus start.
+3. Step 0b: last trial (ed96241) conflicted only in the 6 docs files; PR #142 draft, conflicting; #136 draft.
+
+Waiting on the human (none answered):
+- `keep wifi` = commit L0188, L0189, L0190, L0191, L0192, L0194 on main, one commit each in that order (subject
+  starts `accept <lead> `, body says kept, not moved; chain apply checked on main), push private; `keep and send
+  wifi` = also draft PRs (kept leads cannot use `pr.sh --ready`).
+- `always merge docs` / `merge docs`.
+- UVC module: usbg_video_a6400.ko or ZV-E10 v2.03 usbg_video.ko copied inside this folder (L0193 blocked).
+- older: fix author (#126), send port (L0128), send values (L0170), send fixes (L0176/L0179), PAL direction,
+  skill step 8b diff `main` -> `HEAD`.
+
+State: baseline `sync-merged-r4-promote`; build for main loop/builds/sync-df3e1c8. Evidence E0745-E0750 used by the
+pending diffs, next free E0751. Next finding F-0197. This session ran L0191-L0194 and retros R-0012..R-0015.
+Do not `cd` into a worktree (it moves the whole session); use absolute paths and `git -C`.
+Written by the loop session.
+
 ## 2026-11-27 ~21:35 — L0193 blocked: UsbStreamingTest stream needs a kernel module you may have
 
 `rear_panel.py --uvc-test` needs `usbg_video_a6400.ko`; it is built from the ZV-E10 v2.03 `usbg_video.ko`. Neither is
