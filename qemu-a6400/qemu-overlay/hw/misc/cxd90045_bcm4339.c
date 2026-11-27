@@ -171,6 +171,14 @@ struct Bcm4339SdioState {
     NICState *nic;
     NICConf conf;
 
+    /*
+     * WLC_SET_VAR/GET_VAR "chanspec": the four bytes the driver supplies after
+     * the NUL-terminated iovar name, kept verbatim so a read-back answers with
+     * the value the driver set (wlioctl.h BCM_SET_VAR/BCM_GET_VAR contract).
+     */
+    uint32_t chanspec;
+    bool chanspec_valid;
+
     /* Telemetry */
     uint64_t cmd5_count;
     uint64_t cmd52_count;
@@ -570,6 +578,11 @@ static void bcm4339_handle_f2_write(Bcm4339SdioState *s, const uint8_t *buf,
             static const char ver[] = "BCM4339 QEMU SDIO 6.37.32\n";
             memcpy(resp_pay, ver, sizeof(ver));
             resp_pay_len = sizeof(ver);
+        } else if (pay_in_len >= sizeof("chanspec") &&
+                   memcmp(payload, "chanspec", sizeof("chanspec")) == 0) {
+            /* Read back the value the driver set (0 = never set). */
+            stl_le_p(resp_pay, s->chanspec_valid ? s->chanspec : 0);
+            resp_pay_len = 4;
         } else if (pay_in_len >= 9 && memcmp(payload, "chanspecs", 9) == 0) {
             /*
              * wl_uint32_list { count; element[count]; } of 16-bit 11ac
@@ -587,6 +600,12 @@ static void bcm4339_handle_f2_write(Bcm4339SdioState *s, const uint8_t *buf,
             stl_le_p(resp_pay, n);
             resp_pay_len = 4 + 4 * n;
         }
+    } else if (cdc_cmd == 263 &&
+               pay_in_len >= sizeof("chanspec") + 4u &&
+               memcmp(payload, "chanspec", sizeof("chanspec")) == 0) {
+        /* WLC_SET_VAR: remember the 4-byte chanspec that follows the name. */
+        s->chanspec = ldl_le_p(payload + sizeof("chanspec"));
+        s->chanspec_valid = true;
     }
 
     uint16_t total = (uint16_t)(12 + 16 + resp_pay_len);
@@ -1186,6 +1205,8 @@ static void bcm4339_sdio_reset(DeviceState *dev)
         s->ai_resetctrl[i] = 0;
     }
     s->pmu_ctl = 0;
+    s->chanspec = 0;
+    s->chanspec_valid = false;
     s->f2_rx_len = 0;
     s->f2_rx_pos = 0;
     s->sdpcm_tx_max_seq = 8;
