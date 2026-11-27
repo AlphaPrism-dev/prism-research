@@ -1,5 +1,11 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~18:20 — L0189 done; `keep wifi` now covers two fixes
+
+L0189 (on top of L0188): bcmdhd passes the control stall, registers wlan0, then fails a version check (12). Oracle same
+state, not regressed. `keep wifi` = commit L0188 then L0189 on main (loop/scratch/L018{8,9}/accepted.diff), push
+private; `keep and send wifi` = also draft PRs. Written by the loop session.
+
 ## 2026-11-27 ~17:47 — skill step 8b diff command (awaiting human, not applied)
 
 `git -C .claude/worktrees/<lead> diff --cached --binary main` includes reverts of commits made on main after the lead

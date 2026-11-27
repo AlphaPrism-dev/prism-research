@@ -39,7 +39,7 @@
   "since": "2026-11-27"
  },
  {
-  "key": "keep wifi / keep and send wifi (L0188 BCM4339 EROM fix)",
+  "key": "keep wifi / keep and send wifi (L0188 EROM + L0189 SDPCM credit)",
   "since": "2026-11-27"
  }
 ]

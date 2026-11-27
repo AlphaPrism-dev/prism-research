@@ -318,3 +318,4 @@ One line per closed lead, keyed to its oracle score (skill loop-orchestrate, ste
 - 2026-11-27: L0188 (F-0190, upheld w/ correction, not moved): a mis-encoded modelled enumeration ROM stopped Sony's Wi-Fi driver at attach; the next failure is the Fn2 control frame. Lead-written records again carried wrong counts and private paths: check them before any PR. advisor: none.
 - 2026-11-27: skill step 8b's `git diff --cached main` reverts newer main commits when the lead branched earlier; diff against the lead's own HEAD (`--cached HEAD`) and check the file list before apply. advisor: none.
 - 2026-11-27: retro R-0010 (L0188): A-0023..A-0025 applied (verify cited paths and counts; keep trace builds; traces are attempts). advisor: none.
+- 2026-11-27: L0189 (F-0191, upheld w/ correction, not moved): a constant SDPCM credit byte stalled bcmdhd after 9 control frames; next failure is the ioctl version reply 12. advisor: none.
