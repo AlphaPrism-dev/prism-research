@@ -1,5 +1,17 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~17:45 — L0188 done: needs `keep wifi` (not auto-accepted: not moved)
+
+BCM4339 EROM fix: Sony bcmdhd attaches (si_attach failed 2/2 -> 0/2), no wlan0 yet. Oracle same state, not
+regressed. Diff loop/scratch/L0188/accepted.diff applies to main (record E0745, qtest). Asked: `keep wifi` (commit on
+main, push private) or `keep and send wifi` (also a draft PR with pr.sh). Written by the loop session.
+
+## 2026-11-27 ~16:56 — upstream now 9cf0969 (#139-#141, ILCE-6000); same docs block
+
+Trial merge (scratch worktree, removed): conflicts only in README.md, docs/evidence/README.md,
+docs/images/research-status.svg, docs/map/index.json, docs/map/qemu-a6400.md, docs/map/sources/qemu-a6400.toml.
+Still waiting on `merge docs` / `always merge docs`. Written by the loop session.
+
 ## 2026-11-27 ~16:35 — upstream sync 5fb0bd2 (#137 merged) blocked: docs conflicts only (needs the human)
 
 #137 (our E0743 docs PR) merged upstream. Merging it into main conflicts in README.md, docs/evidence/README.md,

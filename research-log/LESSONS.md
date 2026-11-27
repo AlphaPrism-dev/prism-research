@@ -314,3 +314,5 @@ One line per closed lead, keyed to its oracle score (skill loop-orchestrate, ste
 - 2026-11-27: L0186 (F-0188, upheld w/ correction): the BCM4339 model fails Sony bcmdhd si_attach, so no mod that needs wlan0 can run yet; -nic none must be explicit (SLIRP is compiled in). advisor: none.
 - 2026-11-27: retro R-0008 (L0186): A-0018 (retry a menu miss inside the session) and A-0019 (start_frame_sha) applied. advisor: none.
 - 2026-11-27: L0187 (F-0189, upheld w/ correction): missing generator inputs were in the captured eMMC (check repo tools before asking the human for a file); UsbStreamingTest ON reaches UsbControl STARTED only, no stream. Record the running QEMU argv, not the script. advisor: none.
+- 2026-11-27: retro R-0009 (L0187): A-0020..A-0022 applied (argv from the running process; non-empty build logs; ON means only its log lines). advisor: none.
+- 2026-11-27: L0188 (F-0190, upheld w/ correction, not moved): a mis-encoded modelled enumeration ROM stopped Sony's Wi-Fi driver at attach; the next failure is the Fn2 control frame. Lead-written records again carried wrong counts and private paths: check them before any PR. advisor: none.

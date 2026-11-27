@@ -1,19 +1,18 @@
 {
- "at": "2026-11-27T16:18:53",
+ "at": "2026-11-27T16:34:04",
  "window_ids": [
-  "L0185",
-  "L0186"
+  "L0187"
  ],
- "closed_leads": 2,
+ "closed_leads": 1,
  "moved_leads": 0,
  "moved_per_hour": 0.0,
- "median_wall_h": 1.01,
- "wall_time_basis": "2 exact / 2 measured / 2 leads",
+ "median_wall_h": 0.25,
+ "wall_time_basis": "1 exact / 1 measured / 1 leads",
  "redteam_correction_rate": 1.0,
  "human_decisions": 8,
  "human_corrections": 0,
  "human_correction_items": [],
- "wasted_runs": 2,
+ "wasted_runs": 0,
  "pending_on_human": [
   {
    "key": "fix author (#126 commit author, needs force-push approval)",

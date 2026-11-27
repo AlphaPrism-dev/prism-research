@@ -37,5 +37,9 @@
  {
   "key": "upstream sync 5fb0bd2: merge docs once, or always (docs-only conflicts)",
   "since": "2026-11-27"
+ },
+ {
+  "key": "keep wifi / keep and send wifi (L0188 BCM4339 EROM fix)",
+  "since": "2026-11-27"
  }
 ]
