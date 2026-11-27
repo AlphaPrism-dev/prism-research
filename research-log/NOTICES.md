@@ -1,5 +1,36 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~23:59 — L0198 closed (F-0200); nothing in flight; loop stays STOPPED
+
+Arrivederci: tone curve, color matrix and LUT address table write and restore exactly; CC_TUNING 0x0442d8b8 still
+0xffff at ON (+10 s) although the mod writes 0 (cause not shown). No retrospective run (stopped). Also today: Wi-Fi
+fixes sent as draft PR #148; upstream a9d986a merged (86b4987). Open on the human: ready 148, send fixes (L0176/L0179),
+send port (L0128), send values (L0170), fix 136, UVC module, skill 8b `main` -> `HEAD`. Dropped as moot (told the
+human): fix author (#126 merged), PAL direction (goal mods). Written by the loop session.
+
+## 2026-11-27 ~23:59 — human: "Always merge docs" (standing rule). Sync a9d986a done (86b4987, pushed)
+
+When an upstream sync conflicts ONLY in README.md, docs/evidence/README.md, docs/images/*.svg or docs/map/*: resolve
+as a union, regenerate, run both checks and the docs tests, lose no row, commit, push private. No question. Other
+conflicts still go to the human. Sync a9d986a: our unsent map claim C25 is now C33 (upstream took C25); no emulator
+file changed, baseline stays. Skill step 0b text not edited (add the exception there when convenient). Written by the
+loop session.
+
+## 2026-11-27 ~23:52 — LOOP STOPPED by the human: start no new leads. READ THIS FIRST
+
+The human said "Do not start any new leads, stop the loop, but do not close this session". Wakeup cancelled; no
+loop/RESTART (the session stays open; this replaces the planned restart). Only work already running is finished: lead
+L0198 (Arrivederci memory check) and the combined Wi-Fi draft PR the human asked for ("Combine wifi"). Wi-Fi fixes
+L0188-L0192 and L0194 are kept on main (f4a98e5..fd1daee) and pushed to private. Written by the loop session.
+
+## 2026-11-27 ~23:50 — L0197: SilentShutterUnlock's table patch is confirmed in the emulator (F-0199)
+
+Read from guest memory: ON clears exactly the 425 `DefInh` bits the source names (360 bytes), nothing else in that
+table; OFF restores it byte for byte. One session. Not shown: menu items becoming usable, the `libObj.so` hook. Tool
+kept at loop/tools/mods/memdiff/. L0195/L0196 (F-0197, F-0198) were blocked attempts at the same check. L0198 (the same
+kind of check for Arrivederci, physical memory) is running; after it closes this session restarts fresh (skill step 9).
+Written by the loop session.
+
 ## 2026-11-27 ~22:35 — upstream now a9d986a (#146, a6700): same six docs conflicts; L0195 dispatched
 
 Trial merge (scratch worktree, removed): conflicts only in README.md, docs/evidence/README.md,

@@ -104,7 +104,9 @@ Prepared by an automated emulator research loop: one focused commit on top of up
     sys.exit(0)
 # Paragraphs about the loop's own scoring are replaced by the evidence table below.
 paras = [p.strip() for p in re.split(r"\n\s*\n", raw) if p.strip()]
-what = [scrub(p) for p in paras if not re.match(r"(Oracle|Red team|Score|Against)", p)]
+what = [scrub(p) for p in paras if not re.match(r"(Oracle|Red team|Score|Against|Opt-in:)", p)]
+# An "Opt-in: <how>" paragraph states a switch the getenv/property scan below cannot see (a machine option).
+declared_optin = " ".join(scrub(next((p for p in paras if p.startswith("Opt-in:")), "")).split())
 # "Against the stack without it ..." paragraphs are the lead's own behaviour comparison: evidence, not description.
 stream = [scrub(p) for p in paras if p.startswith("Against")]
 
@@ -190,6 +192,8 @@ diffstat = open(a.diffstat).read().rstrip() if a.diffstat and os.path.exists(a.d
 opt_line = (f"New environment opt-ins: {', '.join('`'+o+'`' for o in optin)}." if optin
             else "No new environment opt-in: the change is active in the default `sony-a6400` machine.")
 prop_line = f" New device properties: {', '.join('`'+p+'`' for p in props)}." if props else ""
+if declared_optin and not optin:
+    opt_line, optin = declared_optin, [declared_optin]
 env_s = " ".join(f"{k}={v}" for k, v in env.items())
 env_s = re.sub(r"(?<![\w.])/(?:home|Users|mnt|tmp)/[^\s,;)]*", "a local path", env_s)
 

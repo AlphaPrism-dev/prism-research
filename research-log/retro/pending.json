@@ -36,11 +36,13 @@
  },
  {
   "key": "upstream sync 5fb0bd2: merge docs once, or always (docs-only conflicts)",
-  "since": "2026-11-27"
+  "since": "2026-11-27",
+  "answered": "2026-11-27 always merge docs"
  },
  {
   "key": "keep wifi / keep and send wifi (L0188-L0192 and L0194 BCM4339 fixes)",
-  "since": "2026-11-27"
+  "since": "2026-11-27",
+  "answered": "2026-11-27 keep and send wifi"
  },
  {
   "key": "supply UVC module (usbg_video_a6400.ko or ZV-E10 v2.03 usbg_video.ko) inside the folder",
