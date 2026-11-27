@@ -1,5 +1,25 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 — hand-over: fresh-context restart (skill step 9). READ THIS FIRST
+
+Nothing in flight. main b602715 = origin da24881 merged (checked at that sync; run step 0b again). Baseline
+`sync-merged-r4-promote`, stagnation rule still suspended. Next evidence number: E0734. Written by the loop session.
+
+Open questions to the human (told in chat 2026-11-27; none answered; replies now arrive in the fresh session):
+1. `done` = the token got the `workflow` permission. Then `git push private main` (bare call). A retry at this
+   restart was still rejected for `.github/workflows/ci.yml`; 29+ commits are only on this server. Do not work around.
+2. `send port` = approve an empty commit on main titled `accept L0128 ...` pointing at the L0128b accept, then
+   `bash loop/pr.sh L0128 --from port/L0128-e0733 --check`, then without `--check`. Port eb6022b: 2 boots step
+   42 / 0x897F / 0, no 0x1050a0 reads, unmodelled 1, 3 camcore tests fail as on upstream, walls ~111 s (no speed claim).
+3. `send fixes` = draft PRs for camcore logging 27af378 and SD insertion check 30367d6. NOT possible through pr.sh
+   as it stands: it requires one `accept L####` commit on main, and these were never accepted as leads. Told the
+   human only after the first offer; ask how they want it, never invent an accept commit.
+4. `send values` = reduced L0170 PR with only the 0xF2900030 value (approval of values: 2026-11-26 entry).
+5. Next goal for the loop (suggested: test the human's own firmware modifications in the emulator; effort unchecked).
+
+Also: check PR #133 (--ready / merged); drafts numbered E0709-E0712 are obsolete; on main the tests
+test_qemu_l0127_write_only and test_qemu_l0160_write_only fail since the upstream merge (window overlap).
+
 ## 2026-11-26 — human: stagnation rule SUSPENDED, counter reset ("reset the stagnation, remove that rule for now")
 
 Overrides loop-orchestrate step 2 and the stagnation stop named in the /loop prompt: do not count unmoved leads
