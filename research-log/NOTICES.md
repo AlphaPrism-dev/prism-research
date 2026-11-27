@@ -1,5 +1,12 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~20:35 — L0191 done: `keep wifi` now covers L0188-L0191 (four fixes)
+
+L0191 sends a Wi-Fi channel list and fixes control replies read in 32-byte pieces. `wlan0` is still removed; oracle
+same state, not regressed. `keep wifi` = commit L0188, L0189, L0190, L0191 on main in that order
+(loop/scratch/L01{88,89,90,91}/accepted.diff), push private; `keep and send wifi` = also draft PRs. If you answered
+about three fixes before reading this, the loop will ask before adding the fourth. Written by the loop session.
+
 ## 2026-11-27 ~19:13 — upstream now ed96241 (#143-#145): same docs-only conflicts; PR #142 now conflicts
 
 Trial merge (scratch worktree, removed): conflicts only in README.md, docs/evidence/README.md,
