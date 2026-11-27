@@ -21,6 +21,11 @@ stimuli are the declared ones (`cond. PROBE` gate-force and entry-force).
 
 ## Change
 
+Since the 2026-11-27 upstream sync (the overlay copy of `sd.c` was removed upstream,
+[E0732](0732-qemu-remove-stale-overlay-sd-c.md)) the same change is carried in
+`qemu-a6400/patches/qemu-v11.1.3-sony-a6400.patch`; the v10.1.0 patch does not have it. The
+path below is where it lived for the runs in this record. The static test now reads the patch.
+
 - `qemu-a6400/qemu-overlay/hw/sd/sd.c`, `sd_ocr_vmstate_needed()` (around line 998) now returns
   true for an eMMC as well as for an unpowered card:
   `return !FIELD_EX32(sd->ocr, OCR, CARD_POWER_UP) || sd_is_emmc(sd);`. The existing
