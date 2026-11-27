@@ -1369,7 +1369,8 @@
         "C25",
         "C23",
         "C26",
-        "C27"
+        "C27",
+        "C28"
       ],
       "inactive_claims": []
     },
@@ -11149,6 +11150,15 @@
         "status": "verified-offline"
       }
     ],
+    "E0746": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C28",
+        "file": "0746-qemu-bcm4339-sdpcm-control.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -13673,6 +13683,9 @@
       "qemu-a6400"
     ],
     "0745-qemu-bcm4339-bcmdhd-attach.md": [
+      "qemu-a6400"
+    ],
+    "0746-qemu-bcm4339-sdpcm-control.md": [
       "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [

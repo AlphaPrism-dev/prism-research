@@ -164,6 +164,7 @@ struct Bcm4339SdioState {
     uint32_t f2_rx_len;
     uint8_t sdpcm_tx_max_seq;
     uint8_t sdpcm_rx_seq;
+    uint8_t sdpcm_tx_credit;
 
     /* 802.11 data plane bridged to QEMU netdev */
     NICState *nic;
@@ -513,6 +514,8 @@ static void bcm4339_handle_f2_write(Bcm4339SdioState *s, const uint8_t *buf,
         return;
     }
 
+    s->sdpcm_tx_credit = (uint8_t)(buf[4] + s->sdpcm_tx_max_seq);
+
     if (chan == 2) { /* SDPCM_DATA_CHANNEL: 4-byte BCDC header + Ethernet frame */
         if ((uint32_t)hdr_len + 4u > frm_len) {
             return;
@@ -571,7 +574,7 @@ static void bcm4339_handle_f2_write(Bcm4339SdioState *s, const uint8_t *buf,
         s->f2_rx[6] = 0;
         s->f2_rx[7] = 12; /* data offset */
         s->f2_rx[8] = 0;
-        s->f2_rx[9] = s->sdpcm_tx_max_seq;
+        s->f2_rx[9] = s->sdpcm_tx_credit;
 
         stl_le_p(&s->f2_rx[12], cdc_cmd);
         stl_le_p(&s->f2_rx[16], resp_pay_len);
@@ -1154,6 +1157,7 @@ static void bcm4339_sdio_reset(DeviceState *dev)
     s->f2_rx_len = 0;
     s->sdpcm_tx_max_seq = 8;
     s->sdpcm_rx_seq = 0;
+    s->sdpcm_tx_credit = s->sdpcm_tx_max_seq;
     if (s->tcm) {
         memset(s->tcm, 0, BCM4339_TCM_SIZE);
     }
@@ -1188,7 +1192,7 @@ static ssize_t bcm4339_net_receive(NetClientState *nc, const uint8_t *buf,
     s->f2_rx[6] = 0;
     s->f2_rx[7] = 12; /* data offset */
     s->f2_rx[8] = 0;
-    s->f2_rx[9] = s->sdpcm_tx_max_seq;
+    s->f2_rx[9] = s->sdpcm_tx_credit;
 
     /* 4-byte BCDC data header (version=2 << 4 = 0x20, dataOffset=0) */
     s->f2_rx[12] = 0x20;
