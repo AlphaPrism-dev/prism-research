@@ -1,12 +1,14 @@
 {
- "at": "2026-11-27T21:17:29",
- "window_ids": [],
- "closed_leads": 0,
+ "at": "2026-11-27T21:33:55",
+ "window_ids": [
+  "L0193"
+ ],
+ "closed_leads": 1,
  "moved_leads": 0,
- "moved_per_hour": null,
- "median_wall_h": null,
- "wall_time_basis": "0 exact / 0 measured / 0 leads",
- "redteam_correction_rate": null,
+ "moved_per_hour": 0.0,
+ "median_wall_h": 0.31,
+ "wall_time_basis": "1 exact / 1 measured / 1 leads",
+ "redteam_correction_rate": 1.0,
  "human_decisions": 8,
  "human_corrections": 0,
  "human_correction_items": [],
@@ -44,6 +46,11 @@
   },
   {
    "key": "keep wifi / keep and send wifi (L0188-L0192 BCM4339 fixes)",
+   "since": "2026-11-27",
+   "age_days": 0
+  },
+  {
+   "key": "supply UVC module (usbg_video_a6400.ko or ZV-E10 v2.03 usbg_video.ko) inside the folder",
    "since": "2026-11-27",
    "age_days": 0
   }

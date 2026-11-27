@@ -41,5 +41,9 @@
  {
   "key": "keep wifi / keep and send wifi (L0188-L0192 BCM4339 fixes)",
   "since": "2026-11-27"
+ },
+ {
+  "key": "supply UVC module (usbg_video_a6400.ko or ZV-E10 v2.03 usbg_video.ko) inside the folder",
+  "since": "2026-11-27"
  }
 ]

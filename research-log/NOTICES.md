@@ -1,5 +1,12 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~21:35 — L0193 blocked: UsbStreamingTest stream needs a kernel module you may have
+
+`rear_panel.py --uvc-test` needs `usbg_video_a6400.ko`; it is built from the ZV-E10 v2.03 `usbg_video.ko`. Neither is
+in this folder (the eMMC holds only the enumeration-only candidate). If you have either file, copy it anywhere inside
+this folder (e.g. loop/scratch/inputs/) and say where; it stays local and never goes upstream. Written by the loop
+session.
+
 ## 2026-11-27 ~21:20 — L0192 done: wlan0 stays up; `keep wifi` now covers L0188-L0192 (five fixes)
 
 With the `wl` magic reply, Sony's driver keeps wlan0 up and the WiFiSync AP script runs to its end (`up ok 36/80`,
