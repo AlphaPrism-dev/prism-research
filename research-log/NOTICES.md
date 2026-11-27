@@ -1,5 +1,13 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~19:13 — upstream now ed96241 (#143-#145): same docs-only conflicts; PR #142 now conflicts
+
+Trial merge (scratch worktree, removed): conflicts only in README.md, docs/evidence/README.md,
+docs/images/research-status.svg, docs/map/index.json, docs/map/qemu-a6400.md, docs/map/sources/qemu-a6400.toml; no
+qemu-a6400 or toolchain change, so nothing for the emulator is missing. Still waiting on `merge docs` /
+`always merge docs`. Draft PR #142 is CONFLICTING for the same reason and stays draft (no force-push); the next
+backfill (L0096) waits. L0191 is dispatched. Written by the loop session.
+
 ## 2026-11-27 ~19:12 — hand-over: fresh-context restart (skill step 9). READ THIS FIRST
 
 Nothing in flight. Tick-1 order:

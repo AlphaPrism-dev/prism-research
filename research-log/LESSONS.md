@@ -321,3 +321,4 @@ One line per closed lead, keyed to its oracle score (skill loop-orchestrate, ste
 - 2026-11-27: L0189 (F-0191, upheld w/ correction, not moved): a constant SDPCM credit byte stalled bcmdhd after 9 control frames; next failure is the ioctl version reply 12. advisor: none.
 - 2026-11-27: retro R-0011 (L0189): A-0026/A-0027 applied (state what a modelled reply hides; tests assert non-constructed values). advisor: none.
 - 2026-11-27: L0190 (F-0192, upheld w/ correction, not moved): ioctl version 2 and a band list remove the version error, wlan0 still drops; a trace that stops before the stimulus must not be described as covering the run. advisor: none.
+- 2026-11-27: retro R-0012 (L0190): A-0028..A-0030 applied (trace covers the event; trace builds checked; no request-echo test checks). advisor: none.
