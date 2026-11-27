@@ -55,9 +55,8 @@ Runtime probes: use `loop/tools/watch/` (read-only TCG watch plugin, see its REA
 
 **2026-11-27 (X-0004, L0176 / F-0178): snapshots work again ONLY on `loop/builds/L0176`** (eMMC OCR fix, branch
 `lead/L0176`, not on `main` yet). Restore on `loop/builds/sync-merged` corrupts block I/O: never snapshot that build.
-Tool: `tools/research/qemu_snapshot.py create|resume` plus the full BASELINE `request.env` in the shell (template:
-`loop/scratch/L0176/check.py`, `resume_probe.py`). Judge a restore by sequencer index and fault strings, never by the
-tool's exit code. Final-state restore: index 42 after ~7 s. `REAR_CONTROLS=1` untested. `snaprun.py` and
+Tool: `loop/tools/snap/snap.py create|resume` (see its README). Ready final-state bundle:
+`loop/scratch/X-0005/b-final`. It judges a restore by sequencer index and fault strings. Final-state restore: index 42 after ~7 s. `REAR_CONTROLS=1` untested. `snaprun.py` and
 `loop/snapshots/snap-bf1` below do not exist in this checkout.
 
 **Default for late-boot leads:** if the hypothesis is about behaviour at or after the stall (watchpoints, traces, gdb,
