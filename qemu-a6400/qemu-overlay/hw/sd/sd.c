@@ -999,8 +999,16 @@ static bool sd_ocr_vmstate_needed(void *opaque)
 {
     SDState *sd = opaque;
 
-    /* Include the OCR state (and timer) if it is not yet powered up */
-    return !FIELD_EX32(sd->ocr, OCR, CARD_POWER_UP);
+    /* Include the OCR state (and timer) if it is not yet powered up.
+     *
+     * The captured a6400 eMMC is smaller than 2 GiB, but its guest enables
+     * block addressing in CMD1, so sd_cmd_SEND_OP_COND() sets CARD_CAPACITY
+     * at run time.  sd_ocr_powerup() only restores that bit from the card
+     * size, so without saving OCR a loadvm of a powered-up eMMC would clear
+     * CARD_CAPACITY and the guest's sector addresses would be decoded as
+     * byte addresses (bogus block reads).  Always carry OCR for the eMMC.
+     */
+    return !FIELD_EX32(sd->ocr, OCR, CARD_POWER_UP) || sd_is_emmc(sd);
 }
 
 static const VMStateDescription sd_ocr_vmstate = {
