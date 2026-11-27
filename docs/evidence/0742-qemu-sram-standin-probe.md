@@ -1,4 +1,4 @@
-# E0731 — Declared stand-in memory `0xFE100000..0xFE3FFFFF` lets the AIF fill the NTSC preview buffers
+# E0742 — Declared stand-in memory `0xFE100000..0xFE3FFFFF` lets the AIF fill the NTSC preview buffers
 
 Date: 2026-11-26.
 

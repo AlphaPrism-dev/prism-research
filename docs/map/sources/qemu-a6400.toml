@@ -13,7 +13,7 @@ reviewed = "2026-11-26"
 deep_reviewed = ["E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
   "E0528", "E0529", "E0530:qemu", "E0531", "E0532:qemu", "E0533:qemu", "E0534:qemu", "E0535-E0544",
   "E0549-E0551", "E0553", "E0557", "E0561", "E0563-E0569", "E0571-E0574", "E0591",
-  "E0614-E0618", "E0636", "E0637", "E0638-E0642", "E0644", "E0650", "E0651", "E0652", "E0665", "E0700", "E0705", "E0706", "E0715"]
+  "E0614-E0618", "E0636", "E0637", "E0638-E0642", "E0644", "E0650", "E0651", "E0652", "E0665", "E0700", "E0705", "E0706", "E0715", "E0729", "E0740"]
 records = [
   "E0521",
   "E0522:qemu",
@@ -60,8 +60,8 @@ records = [
   "E0704",
   "E0705",
   "E0706",
-  "E0730",
-  "E0729",
+  "E0741",
+  "E0740",
   "E0708",
   "E0713",
   "E0714",
@@ -71,9 +71,15 @@ records = [
   "E0712",
   "E0715",
   "E0716",
-  "E0731",
+  "E0742",
   "E0737",
   "E0739",
+  "E0729",
+  "E0730",
+  "E0731",
+  "E0733",
+  "E0735",
+  "E0738",
 ]
 
 [[entity]]
@@ -288,7 +294,7 @@ id = "C25"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "Exact-offset rules built from ILCE-6100 captured values and the guest's write order retire 35 of 41 distinct unmodelled pairs (41 to 6) at the same final sequencer step (42 of 43, 0x897F, 0 mismatches); the four 0xF2401xxx I2C reads stay with the existing I2C model, eMMC +0x124 stays unmodelled because a trial boot with its captured value never reached the final state, and captured-regs=off restores the full baseline."
-evidence = ["E0729", "E0730"]
+evidence = ["E0740", "E0741"]
 
 [[claim]]
 id = "R03"
@@ -334,7 +340,7 @@ id = "C26"
 entities = ["qemu.board", "qemu.display"]
 status = "verified-offline"
 text = "The default-off sram-standin option backs 0xFE100000..0xFE3FFFFF as RAM and lets the AIF accept a Y8 buffer whose whole span lies in 0xFE000000..0xFE3FFFFF. This is declared stand-in memory, not proven hardware. With it on, 2/2 NTSC boots showed the 8-column bar pattern in the panel centre after a rear-centre press at 130 s, with no rejected Y8 buffer and the same final state (42 of 43, 0x897F, 0 mismatches); with it off, the centre stayed black and both high buffers (0xfe060000, 0xfe16a400) were rejected. Re-applied and re-measured on the merged main (lead/L0175-v2) with the same result; the other address-limited AIF paths (DRAM-to-DRAM copy, still Bayer fill, RCRAW) keep their RAM0-only bounds. The bars are the declared LIVEVIEW_SOURCE=bars pixel source; the oracle request keeps the option off."
-evidence = ["E0731"]
+evidence = ["E0742"]
 
 [[frontier]]
 id = "F01"
