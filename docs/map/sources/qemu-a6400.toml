@@ -71,6 +71,7 @@ records = [
   "E0712",
   "E0715",
   "E0716",
+  "E0731",
 ]
 
 [[entity]]
@@ -325,6 +326,13 @@ entities = ["qemu.handover"]
 status = "verified-offline"
 text = "Custom OS (kexec) prerequisites complete in emulation: CXD4115 watchdog is default-on at 0xF2402000, MISCREG 0xF2915040 SWRESET/XRSTREQ + DDR-A/DDR-B self-refresh + SRAM GPIO P10.5 (cfg.poff=10,5) model warm reset and power-off (pmic-reset=on), and handover_guard G13 verifies outer-L2 (PL310 at 0xF8002000) teardown (SCTLR.C==0 before L2 clean+inv via full way-mask 0x7FC or index-by-way 0x7F8 + poll==0, zero lockdown/debug hazards, CACHE_SYNC 0x730, CTRL=0 after sync, and post-disable DSB)."
 evidence = ["E0706", "E0715"]
+
+[[claim]]
+id = "C26"
+entities = ["qemu.board", "qemu.display"]
+status = "verified-offline"
+text = "The default-off sram-standin option backs 0xFE100000..0xFE3FFFFF as RAM and lets the AIF accept a Y8 buffer whose whole span lies in 0xFE000000..0xFE3FFFFF. This is declared stand-in memory, not proven hardware. With it on, 2/2 NTSC boots showed the 8-column bar pattern in the panel centre after a rear-centre press at 130 s, with no rejected Y8 buffer and the same final state (42 of 43, 0x897F, 0 mismatches); with it off, the centre stayed black and both high buffers (0xfe060000, 0xfe16a400) were rejected. Re-applied and re-measured on the merged main (lead/L0175-v2) with the same result; the other address-limited AIF paths (DRAM-to-DRAM copy, still Bayer fill, RCRAW) keep their RAM0-only bounds. The bars are the declared LIVEVIEW_SOURCE=bars pixel source; the oracle request keeps the option off."
+evidence = ["E0731"]
 
 [[frontier]]
 id = "F01"

@@ -64,6 +64,9 @@
 #define CXD90045_RAM1_SIZE       (1016 * MiB)
 #define CXD90045_SRAM_BASE       0xFE000000ULL
 #define CXD90045_SRAM_SIZE       (1 * MiB)
+/* Declared stand-in memory above the modelled 1 MiB (see sram-standin). */
+#define CXD90045_SRAM_STANDIN_BASE 0xFE100000ULL
+#define CXD90045_SRAM_STANDIN_SIZE (3 * MiB)
 
 #define CXD90045_PERIPH_BASE     0xF8000000ULL
 #define CXD90045_UART0_BASE      0xF2000000ULL
@@ -2923,6 +2926,28 @@ static void sony_set_captured_regs(Object *obj, bool enabled, Error **errp)
     sony_a6400_captured_regs = enabled;
 }
 
+/*
+ * L0175: declared stand-in memory above the modelled SRAM, off by default.
+ * Backs 0xFE100000..0xFE3FFFFF as RAM so the AIF can fill the NTSC live-view
+ * buffers the firmware selects (0xFE060000 / 0xFE16A400).  Stand-in memory,
+ * not proven hardware; backing beyond 1 MiB is unverified (F-0176).
+ */
+static bool sony_a6400_sram_standin;
+
+static bool sony_get_sram_standin(Object *obj, Error **errp)
+{
+    return sony_a6400_sram_standin;
+}
+
+static void sony_set_sram_standin(Object *obj, bool enabled, Error **errp)
+{
+    if (phase_check(PHASE_MACHINE_INITIALIZED)) {
+        error_setg(errp, "sram-standin is a startup option");
+        return;
+    }
+    sony_a6400_sram_standin = enabled;
+}
+
 static bool sony_get_pl330_dma(Object *obj, Error **errp)
 {
     return sony_a6400_pl330_dma;
@@ -5160,6 +5185,7 @@ static void sony_a6400_create_liveview_pipeline(MachineState *machine,
         qdev_prop_set_uint32(aif, "nch", aif_groups[k].nch);
         qdev_prop_set_uint32(aif, "irq0-mask", aif_groups[k].irq0_mask);
         qdev_prop_set_int32(aif, "liveview-ch", aif_groups[k].lv_ch);
+        qdev_prop_set_bit(aif, "sram-standin", sony_a6400_sram_standin);
         sysbus_realize_and_unref(SYS_BUS_DEVICE(aif), &error_fatal);
         if (aif_groups[k].lv_ch >= 0) {
             cxd90045_aif_set_source(aif, &sony_a6400_lv_src);
@@ -6002,6 +6028,26 @@ static void sony_a6400_init(MachineState *machine)
     memory_region_init_ram(sram, NULL, "sony_a6400.sram",
                            CXD90045_SRAM_SIZE, &error_fatal);
     memory_region_add_subregion(sysmem, CXD90045_SRAM_BASE, sram);
+
+    if (sony_a6400_sram_standin) {
+        MemoryRegion *sram_hi = g_new(MemoryRegion, 1);
+
+        /*
+         * Declared stand-in memory, not proven hardware (F-0176): back the
+         * 3 MiB above the modelled 1 MiB so the firmware's NTSC live-view
+         * buffers can be filled by the AIF and read by the display.  Backing
+         * beyond 1 MiB is unverified.
+         */
+        memory_region_init_ram(sram_hi, NULL, "sony_a6400.sram-standin",
+                               CXD90045_SRAM_STANDIN_SIZE, &error_fatal);
+        memory_region_add_subregion(sysmem, CXD90045_SRAM_STANDIN_BASE,
+                                    sram_hi);
+        fprintf(stderr, "[SRAM-STANDIN] backing 0x%08llx..0x%08llx as RAM "
+                "(stand-in memory, not proven hardware)\n",
+                (unsigned long long)CXD90045_SRAM_STANDIN_BASE,
+                (unsigned long long)(CXD90045_SRAM_STANDIN_BASE +
+                                     CXD90045_SRAM_STANDIN_SIZE - 1));
+    }
 
     a9mp = qdev_new(TYPE_A9MPCORE_PRIV);
     qdev_prop_set_uint32(a9mp, "num-cpu", ncpu);
@@ -7276,6 +7322,14 @@ static void sony_cxd90045_common_machine_init(MachineClass *mc,
     object_class_property_set_description(OBJECT_CLASS(mc), "captured-regs",
         "Model registers captured from an ILCE-6100 at exact offsets "
         "(default on); captured-regs=off leaves them unmodelled (L0170)");
+    object_class_property_add_bool(OBJECT_CLASS(mc), "sram-standin",
+                                   sony_get_sram_standin,
+                                   sony_set_sram_standin);
+    object_class_property_set_description(OBJECT_CLASS(mc), "sram-standin",
+        "Declared stand-in memory, default off (L0175): back "
+        "0xFE100000..0xFE3FFFFF as RAM and let the AIF fill Y8 live-view "
+        "buffers whose span lies in 0xFE000000..0xFE3FFFFF; not proven "
+        "hardware, backing beyond 1 MiB is unverified");
     object_class_property_add_bool(OBJECT_CLASS(mc), "work-dma",
                                    sony_get_work_dma, sony_set_work_dma);
     object_class_property_set_description(OBJECT_CLASS(mc), "work-dma",

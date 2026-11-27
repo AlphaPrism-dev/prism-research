@@ -34,6 +34,9 @@
 # QEMU -action watchdog=. Set WATCHDOG=0 to drop the writes (unmodelled baseline).
 # WORK_DMA=1 (opt-in work DMA copy channel at 0xF0102000, E0641).
 # F30A_FILL=1 (opt-in 0xF30A memory-fill engine at 0xF30A1280, E0642).
+# SRAM_STANDIN=1 (declared stand-in, default off, L0175): back
+# 0xFE100000..0xFE3FFFFF as RAM and let the AIF fill Y8 live-view buffers in
+# 0xFE000000..0xFE3FFFFF; not proven hardware.
 # DDRB_CONTROL=1 (opt-in initialized DDR-B idle/active-mode sequence).
 # DFS_CONTROL=1 (opt-in DFS clock-switch completion handshake).
 # ZMA1_STARTUP=1 (opt-in captured ZMA1 startup interrupt, not JPEG decode).
@@ -424,6 +427,10 @@ if [ "${LINUX_BOOT:-0}" = 1 ]; then
 fi
 if [ "${F30A_FILL:-0}" = 1 ]; then
     MACHINE="$MACHINE,f30a-fill=on"
+fi
+# SRAM_STANDIN=1 (declared stand-in, default off, L0175).
+if [ "${SRAM_STANDIN:-0}" = 1 ]; then
+    MACHINE="$MACHINE,sram-standin=on"
 fi
 if [ "${CLKRST_MODEL:-0}" = 1 ]; then
     MACHINE="$MACHINE,clkrst-model=on"

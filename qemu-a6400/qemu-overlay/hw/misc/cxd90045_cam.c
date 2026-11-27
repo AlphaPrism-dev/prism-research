@@ -654,6 +654,7 @@ struct Cxd90045AifState {
     int32_t liveview_ch;
     uint32_t irq0_mask;
     uint32_t irq1_mask;
+    bool sram_standin;
     const Cxd90045LiveViewSource *lv_src;
 };
 
@@ -685,8 +686,20 @@ static bool aif_write_liveview_plane(Cxd90045AifState *s, unsigned ch)
         return false;
     }
     span = pitch * (lines - 1u) + lb;
-    /* Restrict DMA writes strictly to guest heap/framebuffers in RAM0. */
-    if (base < 0x04800000u || (uint64_t)base + span > 0x40000000ULL) {
+    /*
+     * Restrict DMA writes strictly to guest heap/framebuffers in RAM0.  With
+     * the declared sram-standin option on, also accept a Y8 buffer whose whole
+     * span lies in the stand-in aperture 0xFE000000..0xFE3FFFFF (the firmware's
+     * NTSC live-view buffers); a span crossing 0xFE100000 is accepted only in
+     * that mode.  Stand-in memory, not proven hardware (F-0176).
+     */
+    bool in_ram0 = base >= 0x04800000u &&
+                   (uint64_t)base + span <= 0x40000000ULL;
+    bool in_sram_standin = s->sram_standin &&
+                           base >= 0xFE000000u &&
+                           (uint64_t)base + span <= 0xFE400000ULL;
+
+    if (!in_ram0 && !in_sram_standin) {
         qemu_log_mask(LOG_GUEST_ERROR, "cxd90045-aif: invalid Y8 PA %#x\n",
                       base);
         return false;
@@ -1117,6 +1130,7 @@ static const Property aif_props[] = {
     DEFINE_PROP_INT32("liveview-ch", Cxd90045AifState, liveview_ch, -1),
     DEFINE_PROP_UINT32("irq0-mask", Cxd90045AifState, irq0_mask, 0x000000F0u),
     DEFINE_PROP_UINT32("irq1-mask", Cxd90045AifState, irq1_mask, 0x0000F000u),
+    DEFINE_PROP_BOOL("sram-standin", Cxd90045AifState, sram_standin, false),
 };
 
 static const VMStateDescription vmstate_cxd90045_aif = {
