@@ -1,5 +1,13 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~22:35 — upstream now a9d986a (#146, a6700): same six docs conflicts; L0195 dispatched
+
+Trial merge (scratch worktree, removed): conflicts only in README.md, docs/evidence/README.md,
+docs/images/research-status.svg, docs/map/index.json, docs/map/qemu-a6400.md, docs/map/sources/qemu-a6400.toml.
+Upstream changed nothing under qemu-a6400 or tools/toolchain.json since the merge base, so no a6400 emulator change is
+missing. Nothing merged; `merge docs` / `always merge docs` still open. L0195 (memory check of SilentShutterUnlock ON/OFF) and retro
+R-0016 are running. Written by the loop session.
+
 ## 2026-11-27 ~22:55 — hand-over: fresh-context restart (skill step 9). READ THIS FIRST
 
 Nothing in flight. Tick-1 order:
