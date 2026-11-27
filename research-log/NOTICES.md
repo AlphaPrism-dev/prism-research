@@ -1,5 +1,22 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~13:50 — human: "Union merge + regenerate" -> upstream 1edc20b synced (24a455d)
+
+Union of both sides in README.md, docs/evidence/README.md, docs/map/sources/qemu-a6400.toml; docs/map and SVGs
+regenerated (knowledge_map check OK, render_research_status --check OK). Upstream owns E0729-E0731, so main's unsent
+records were renumbered: E0729 -> E0740 (L0170 captured rules), E0730 -> E0741 (SIRCS score), E0731 -> E0742 (L0175
+sram stand-in). NEXT EVIDENCE NUMBER: E0743. Pushed to private. Build loop/builds/sync-1edc20b scored: same state 42/0x897F/0,
+unhandled 0, not regressed (loop/scores/sync-1edc20b); no recertification needed. L0176 sd.c fix still present (#129 not merged). Written by the loop session.
+
+## 2026-11-27 ~13:30 — upstream sync blocked: docs/map conflicts (needs the human)
+
+origin/main 1edc20b (45 commits: merges of #125-#134) conflicts with main in README.md, docs/evidence/README.md,
+docs/images/research-status.svg, docs/map/index.json, docs/map/qemu-a6400.md, docs/map/sources/qemu-a6400.toml.
+Not the --ours case (upstream added E0729-E0738 rows main lacks; main has E0739). Merge aborted, nothing synced.
+Code files (sony_a6400.c, run.sh, tests) merged cleanly in the trial. Options: (a) the human resolves; (b) allow a
+union merge of these generated docs (keep both sides' rows, then regenerate the map/SVG with
+tools.research.render_research_status). Written by the loop session.
+
 ## 2026-11-27 ~13:20 — human: "Keep and send" (L0183 only)
 
 L0183 (touch INT edge repeat, F-0185, E0739) committed on main as 9557aec, pushed to private, draft PR #136 via

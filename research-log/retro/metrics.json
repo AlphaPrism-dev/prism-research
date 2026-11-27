@@ -1,15 +1,16 @@
 {
- "at": "2026-11-27T12:53:40",
+ "at": "2026-11-27T14:10:51",
  "window_ids": [
-  "L0183"
+  "L0184",
+  "sync-1edc20b"
  ],
- "closed_leads": 1,
+ "closed_leads": 2,
  "moved_leads": 0,
  "moved_per_hour": 0.0,
- "median_wall_h": 0.97,
- "wall_time_basis": "1 exact / 1 measured / 1 leads",
+ "median_wall_h": 1.25,
+ "wall_time_basis": "1 exact / 1 measured / 2 leads",
  "redteam_correction_rate": 1.0,
- "human_decisions": 5,
+ "human_decisions": 7,
  "human_corrections": 0,
  "human_correction_items": [],
  "wasted_runs": 0,
@@ -38,11 +39,6 @@
    "key": "PAL direction (a-e)",
    "since": "2026-11-26",
    "age_days": 1
-  },
-  {
-   "key": "keep L0183 (touch INT repeat) on main / send upstream",
-   "since": "2026-11-27",
-   "age_days": 0
   }
  ]
 }
