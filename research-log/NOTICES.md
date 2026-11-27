@@ -1,5 +1,26 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~10:05 — hand-over: human said "all good, restart the loop now". READ THIS FIRST
+
+Nothing in flight. main = research-log commits on 2dd7028 (private pushed, push works again). origin da24881 (run
+step 0b; #125-#135 may merge soon: expect docs/map conflicts, and #129 deletes the overlay sd.c that holds L0176:
+move that fix into the v11 patch when it merges). This session runs on Opus (one time, loop/.next-model); if it hands
+over again, ask the human whether to keep Opus first.
+
+FIRST ACTIONS
+1. Check PR #135 checks (4 of 7 still running at restart); #125-#133 were ready, clean and green.
+2. Main goal now: `goal mods` (test the human's own firmware modifications in the emulator). Plan its first lead from
+   loop/findings/X-0003, X-0006, X-0007, X-0008 and loop/tools/mods/. Run the refuted gate and graph step.
+
+Baseline `sync-merged-r4-promote` (build sync-merged, predates L0176/L0179). Stagnation rule suspended. NEXT EVIDENCE
+NUMBER: E0739. Snapshots: loop/builds/L0176 bundle loop/scratch/X-0005/b-final (or build keep-fixes, new bundle).
+On main two static tests still fail (l0127, l0160 write_only).
+Done this session: L0178 (F-0180), L0179 (F-0181) and L0176 kept on main, L0180 (F-0182), PR review + fixes, #135.
+Installed skills: /grill-with-docs, grilling, domain-modeling (.claude/skills, git-excluded, from mattpocock/skills).
+Open, unanswered: `fix author` (#126, needs force-push), `send port` (L0128), `send values` (L0170), SD check 30367d6
+held (superseded if #129 merges); L0176/L0179 are NOT approved for upstream.
+Written by the loop session.
+
 ## 2026-11-27 ~10:00 — human: "finish what you have in flight now with the PRs ... fix them ... open them for review"
 
 Done: #125-#132 titles/bodies corrected where needed, #125 and #127-#132 marked ready; #133 renumbered to E0738
