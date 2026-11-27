@@ -1,5 +1,12 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~13:20 — human: "Keep and send" (L0183 only)
+
+L0183 (touch INT edge repeat, F-0185, E0739) committed on main as 9557aec, pushed to private, draft PR #136 via
+loop/pr.sh. loop/pr_body.py fixed for kept-not-promoted leads (score from loop/scores/<lead> vs BASELINE.json, other
+lead ids -> "an earlier loop experiment", "Finding ," scrub); diff loop/scratch/L0183/pr_body.diff. NEXT EVIDENCE
+NUMBER: E0740. Does not approve sending L0176/L0179. Written by the loop session.
+
 ## 2026-11-27 ~10:10 — human: retrospective stage designed (/grill-with-docs, "all yes" x3)
 
 New skill step 7b: a retrospective after EVERY closed lead, written by an opencode deepseek runner (human changed Q4

@@ -28,8 +28,11 @@ def scrub(t):
     t = re.sub(r"\s*\([^)]*(F-\d{4}|loop/)[^)]*\)", "", t)
     t = re.sub(r"loop/[^\s,;)]*", "a local log", t)
     t = re.sub(r"\bF-\d{4}\b", "", t)
-    t = re.sub(r"\s*[Ff]inding\s*\.", "", t)
-    t = re.sub(r"\b(L\d{4}[a-z]?(-promote)?)\b", "this change", t)
+    t = re.sub(r"\s*[Ff]inding\s*[.,]\s*", " ", t)
+    # Only the PR's own lead id is "this change"; any other lead id is an earlier experiment.
+    t = re.sub(r"\b(L\d{4}[a-z]?(-promote)?)\b",
+               lambda m: "this change" if re.fullmatch(rf"{re.escape(a.lead)}[a-z]?(-promote)?", m.group(1))
+               else "an earlier loop experiment", t)
     t = re.sub(r"(?<![\w.])/(?:home|Users|mnt|tmp)/[^\s,;)]*", "a local path", t)
     return t
 
@@ -119,6 +122,13 @@ after = load(after_p[-1]) if after_p else None
 before_p = sorted(p for p in glob.glob("loop/oracle/history/BASELINE-*-before-*.json")
                   if re.search(rf"-before-{lid}[a-z]?(-r\d+)?\.json$", p))
 before = load(before_p[-1]) if before_p else None
+kept_unscored = False
+if after is None and before is None and os.path.exists(f"loop/scores/{a.lead}/score.json"):
+    # Kept on the human's word without a promote (not moved): the lead's own rerun against the baseline
+    # it was scored on (the current BASELINE.json).
+    after = load(f"loop/scores/{a.lead}/score.json")
+    before = load("loop/oracle/BASELINE.json")
+    kept_unscored = True
 
 def state(s):
     if not s: return "not recorded"
@@ -208,7 +218,7 @@ body = f"""## Summary
 Measured by the loop's deterministic boot scorer: the a6400 machine boots the camera's own firmware from
 camera-captured inputs (not part of this PR) until the mode sequencer stops advancing, then reads its state from
 guest memory and counts accesses that fall through to the `cxd90045.unmodelled` catch-all
-(`-d unimp,guest_errors`). Each side is two boots; "before" is the same stack without this commit.
+(`-d unimp,guest_errors`). Each side is two boots; {"\"before\" is the current scored baseline build (an earlier stack), \"after\" this change's build: the change was kept without a boot-score gain, so this table shows only that the boot is unaffected." if kept_unscored else "\"before\" is the same stack without this commit."}
 
 {table}
 {("\n**Access-stream comparison** (same boot with and without this commit):\n\n" + (chr(10)*2).join(stream) + "\n") if stream else ""}
