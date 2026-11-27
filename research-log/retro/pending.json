@@ -1,7 +1,26 @@
 [
- {"key": "fix author (#126 commit author, needs force-push approval)", "since": "2026-11-27"},
- {"key": "send port (L0128)", "since": "2026-11-27"},
- {"key": "send values (L0170)", "since": "2026-11-27"},
- {"key": "send fixes (L0176/L0179 upstream)", "since": "2026-11-27"},
- {"key": "PAL direction (a-e)", "since": "2026-11-26"}
+ {
+  "key": "fix author (#126 commit author, needs force-push approval)",
+  "since": "2026-11-27"
+ },
+ {
+  "key": "send port (L0128)",
+  "since": "2026-11-27"
+ },
+ {
+  "key": "send values (L0170)",
+  "since": "2026-11-27"
+ },
+ {
+  "key": "send fixes (L0176/L0179 upstream)",
+  "since": "2026-11-27"
+ },
+ {
+  "key": "PAL direction (a-e)",
+  "since": "2026-11-26"
+ },
+ {
+  "key": "keep L0183 (touch INT repeat) on main / send upstream",
+  "since": "2026-11-27"
+ }
 ]

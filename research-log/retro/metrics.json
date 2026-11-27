@@ -1,12 +1,12 @@
 {
- "at": "2026-11-27T11:49:20",
+ "at": "2026-11-27T12:53:40",
  "window_ids": [
-  "L0182"
+  "L0183"
  ],
  "closed_leads": 1,
  "moved_leads": 0,
  "moved_per_hour": 0.0,
- "median_wall_h": 1.48,
+ "median_wall_h": 0.97,
  "wall_time_basis": "1 exact / 1 measured / 1 leads",
  "redteam_correction_rate": 1.0,
  "human_decisions": 5,
@@ -38,6 +38,11 @@
    "key": "PAL direction (a-e)",
    "since": "2026-11-26",
    "age_days": 1
+  },
+  {
+   "key": "keep L0183 (touch INT repeat) on main / send upstream",
+   "since": "2026-11-27",
+   "age_days": 0
   }
  ]
 }
