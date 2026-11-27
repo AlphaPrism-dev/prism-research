@@ -323,3 +323,4 @@ One line per closed lead, keyed to its oracle score (skill loop-orchestrate, ste
 - 2026-11-27: L0190 (F-0192, upheld w/ correction, not moved): ioctl version 2 and a band list remove the version error, wlan0 still drops; a trace that stops before the stimulus must not be described as covering the run. advisor: none.
 - 2026-11-27: retro R-0012 (L0190): A-0028..A-0030 applied (trace covers the event; trace builds checked; no request-echo test checks). advisor: none.
 - 2026-11-27: L0191 (F-0193, upheld w/ correction, not moved): the model delivered only the first 32 bytes of a control reply; a channel list alone does not keep wlan0 up. Absence of an error line is not acceptance: show a positive control. advisor: none.
+- 2026-11-27: retro R-0013 (L0191): A-0031..A-0033 applied (acceptance needs a reporting line; list every attempt and trace build; reply switches are stimuli). advisor: none.
