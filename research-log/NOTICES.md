@@ -1,5 +1,17 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~16:35 — upstream sync 5fb0bd2 (#137 merged) blocked: docs conflicts only (needs the human)
+
+#137 (our E0743 docs PR) merged upstream. Merging it into main conflicts in README.md, docs/evidence/README.md,
+docs/images/research-status.svg, docs/map/index.json, docs/map/qemu-a6400.md. Documentation only, no emulator file,
+nothing blocked. Aborted per the --ours rule. This recurs every time one of our docs PRs merges.
+Asked: `merge docs` = union merge for this one, or `always merge docs` = standing rule: when a sync conflicts ONLY in
+those generated/docs files, keep both sides' rows, regenerate map and SVGs, check ids and that no row is lost, push.
+Skill text for the standing rule (not applied): append to step 0b: "Exception (human, DATE): if the only conflicts are
+README.md, docs/evidence/README.md, docs/images/*.svg or docs/map/*, resolve as a union, regenerate with
+knowledge_map build and render_research_status --write, require both checks and no lost evidence row, commit."
+Written by the loop session.
+
 ## 2026-11-27 ~16:00 — sync df3e1c8 DONE (db637b6, pushed to private)
 
 Overlay sd.c deleted (upstream #129); the eMMC OCR hunk now lives in the v11 patch only (v10.1.0 patch lacks it).

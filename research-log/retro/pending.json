@@ -33,5 +33,9 @@
   "key": "upstream sync df3e1c8: merge it (union docs + move L0176 sd.c fix into v11 patch)",
   "since": "2026-11-27",
   "answered": "2026-11-27 merge it; db637b6"
+ },
+ {
+  "key": "upstream sync 5fb0bd2: merge docs once, or always (docs-only conflicts)",
+  "since": "2026-11-27"
  }
 ]
