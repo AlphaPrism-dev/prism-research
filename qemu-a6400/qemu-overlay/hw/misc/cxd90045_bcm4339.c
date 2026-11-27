@@ -548,8 +548,13 @@ static void bcm4339_handle_f2_write(Bcm4339SdioState *s, const uint8_t *buf,
     memset(resp_pay, 0, sizeof(resp_pay));
 
     if (cdc_cmd == 1) { /* WLC_GET_VERSION */
-        stl_le_p(resp_pay, 12);
+        stl_le_p(resp_pay, 2);
         resp_pay_len = MAX(resp_pay_len, 4u);
+    } else if (cdc_cmd == 140 && cdc_len >= 12u) { /* WLC_GET_BANDLIST */
+        stl_le_p(resp_pay, 2);
+        stl_le_p(resp_pay + 4, 1);
+        stl_le_p(resp_pay + 8, 2);
+        resp_pay_len = 12;
     } else if (cdc_cmd == 262 && pay_in_len > 0) { /* WLC_GET_VAR */
         if (memcmp(payload, "cur_etheraddr",
                    MIN(pay_in_len, (uint32_t)sizeof("cur_etheraddr"))) == 0) {

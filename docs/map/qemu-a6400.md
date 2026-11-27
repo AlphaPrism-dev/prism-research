@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-11-26.
-- **Deep review:** 65 of 100 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 65 of 101 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -48,6 +48,7 @@ Current knowledge:
 - **C26** `OFFLINE` The default-off sram-standin option backs 0xFE100000..0xFE3FFFFF as RAM and lets the AIF accept a Y8 buffer whose whole span lies in 0xFE000000..0xFE3FFFFF. This is declared stand-in memory, not proven hardware. With it on, 2/2 NTSC boots showed the 8-column bar pattern in the panel centre after a rear-centre press at 130 s, with no rejected Y8 buffer and the same final state (42 of 43, 0x897F, 0 mismatches); with it off, the centre stayed black and both high buffers (0xfe060000, 0xfe16a400) were rejected. Re-applied and re-measured on the merged main (lead/L0175-v2) with the same result; the other address-limited AIF paths (DRAM-to-DRAM copy, still Bayer fill, RCRAW) keep their RAM0-only bounds. The bars are the declared LIVEVIEW_SOURCE=bars pixel source; the oracle request keeps the option off. ([E0742](../evidence/0742-qemu-sram-standin-probe.md))
 - **C27** `OFFLINE` The modelled BCM4339 EROM was rejected by the guest bcmdhd.ko ai_scan because its CIB (0x113) had the wrong tag bits and NSP = 0; re-encoding it as CIA/CIB/MP/slave-address/master-wrapper words with NMP=1, NSP=1, NMW=1 removes 'si_attach failed' (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f) and the driver reaches the dongle RAM size and 'dhd_bus_init: enable 0x06, ready 0x06'. It then fails at the Fn2 SDPCM/BCDC control channel (ctrl_frame timeout, dhd_bus_start failed), so wlan0 is still absent. ([E0745](../evidence/0745-qemu-bcm4339-bcmdhd-attach.md))
 - **C28** `OFFLINE` The modelled BCM4339 Fn2 SDPCM reply advertised a constant flow-control byte (8), so the guest bcmdhd.ko tx_seq reached 8 after 9 control frames (host seq 0xFF..0x07) and the 10th queued frame was never sent: 'dhd_bus_txctl: ctrl_frame_stat == TRUE txcnt_timeout' and 'dhd_bus_start failed'. Advertising (host sequence byte + 8) mod 256 in reply header byte 9 removes the txctl timeout (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f), lets dhd_bus_start pass, reads 'Firmware version = BCM4' and registers wlan0, which then fails later at cfg80211 ('Version mismatch, please upgrade. Got 12, expected 2 or 1') and is removed after the mod powers the block off, so wlan0 is still not up. The window 8 is the model's pre-existing assumption. ([E0746](../evidence/0746-qemu-bcm4339-sdpcm-control.md))
+- **C29** `OFFLINE` The modelled BCM4339 answered WLC_GET_VERSION (ioctl 1) with the driver version 12, so the guest bcmdhd.ko logged 'wl_cfg80211_up : Version mismatch, please upgrade. Got 12, expected 2 or 1' and dhd_open failed. Replying WLC_IOCTL_VERSION (2) from Broadcom's wlioctl.h removes the error and the failed dhd_open (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f); the driver registers wlan0. WLC_GET_BANDLIST (ioctl 140) now answers {count 2, band 1, band 2} (WLC_BAND_2G/WLC_BAND_5G) instead of zeros. wlan0 is still absent at the 60 s probe: the WiFiSync AP script's 'wl bands' is empty, it reports 5g_unavailable and returns 4, and the mod powers the block off. Inferred, not observed: the chanspecs iovar (GET_VAR, 1024 bytes) is answered with zeros, so the driver builds no channels. Modelling the channel list is a scan/channel result, not a single reply value. ([E0747](../evidence/0747-qemu-bcm4339-wlan-up.md))
 
 ### <a id="qemu-avcam-sequencer"></a>av-cam mode sequencer and CamCore
 
@@ -125,7 +126,7 @@ Do not rely on:
 
 - ~~The LIRO ram section filled through 0xF30A is a separate sub-core firmware image.~~ **R01** `RETRACTED` ([E0642](../evidence/0642-a6400-f30a-fill-engine-and-liro-ram-section.md)); see C13: The LIRO ram section copied by the work DMA is av-cam's own initialised RW data (1,878 references from av-cam code), not a sub-core image.
 
-## Record index (100 files)
+## Record index (101 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -231,3 +232,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0742](../evidence/0742-qemu-sram-standin-probe.md) | 2026-11-26 | Declared stand-in memory `0xFE100000..0xFE3FFFFF` lets the AIF fill the NTSC preview buffers |  |  |
 | [E0745](../evidence/0745-qemu-bcm4339-bcmdhd-attach.md) | 2026-11-27 | QEMU BCM4339 EROM encoding and the bcmdhd `si_attach` failure |  | Hypothesis verdict: supported.** With the corrected ROM the driver scans the four |
 | [E0746](../evidence/0746-qemu-bcm4339-sdpcm-control.md) | 2026-11-27 | QEMU BCM4339 SDPCM transmit credit and the bcmdhd `dhd_bus_start` stall |  |  |
+| [E0747](../evidence/0747-qemu-bcm4339-wlan-up.md) | 2026-11-27 | QEMU BCM4339 control replies: `WLC_GET_VERSION` and `WLC_GET_BANDLIST` |  |  |

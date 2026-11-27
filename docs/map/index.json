@@ -1370,7 +1370,8 @@
         "C23",
         "C26",
         "C27",
-        "C28"
+        "C28",
+        "C29"
       ],
       "inactive_claims": []
     },
@@ -11159,6 +11160,15 @@
         "status": "verified-offline"
       }
     ],
+    "E0747": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C29",
+        "file": "0747-qemu-bcm4339-wlan-up.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -13686,6 +13696,9 @@
       "qemu-a6400"
     ],
     "0746-qemu-bcm4339-sdpcm-control.md": [
+      "qemu-a6400"
+    ],
+    "0747-qemu-bcm4339-wlan-up.md": [
       "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
