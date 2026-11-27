@@ -1,5 +1,14 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~10:10 — human: retrospective stage designed (/grill-with-docs, "all yes" x3)
+
+New skill step 7b: a retrospective after EVERY closed lead, written by an opencode deepseek runner (human changed Q4
+from Opus to (b) at ~10:15; template loop/roles/retro.md), run while the next lead works. Inputs: the lead's files, new NOTICES, red-team corrections,
+`loop/tools/retro_metrics.py` delta, open retro actions. Output loop/retro/R-NNNN.md + actions.jsonl. Auto-apply only
+loop/roles/*, brief templates, loop/tools/*; skill/CLAUDE.md/DIGEST changes wait for the human's yes (diff here).
+Actions judged after 3 closed leads. New lead rows carry t_dispatch/t_close. Terms: loop/GLOSSARY.md (git-excluded,
+synced to research-log/). Seed retro R-0001 covers L0170-L0180 + PR work. Written by the loop session.
+
 ## 2026-11-27 ~10:05 — hand-over: human said "all good, restart the loop now". READ THIS FIRST
 
 Nothing in flight. main = research-log commits on 2dd7028 (private pushed, push works again). origin da24881 (run

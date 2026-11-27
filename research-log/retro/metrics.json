@@ -1,0 +1,56 @@
+{
+ "at": "2026-11-27T10:06:34",
+ "window_ids": [
+  "L0170",
+  "L0171",
+  "L0172",
+  "L0173",
+  "L0174",
+  "L0175",
+  "L0176",
+  "L0177",
+  "L0178",
+  "L0179",
+  "L0180",
+  "camlog",
+  "prfix",
+  "prreview"
+ ],
+ "closed_leads": 14,
+ "moved_leads": 1,
+ "moved_per_hour": 0.055,
+ "median_wall_h": 1.29,
+ "wall_time_basis": "0 exact / 10 measured / 14 leads",
+ "redteam_correction_rate": 1.0,
+ "human_decisions": 15,
+ "human_corrections": 0,
+ "human_correction_items": [],
+ "wasted_runs": 0,
+ "pending_on_human": [
+  {
+   "key": "fix author (#126 commit author, needs force-push approval)",
+   "since": "2026-11-27",
+   "age_days": 0
+  },
+  {
+   "key": "send port (L0128)",
+   "since": "2026-11-27",
+   "age_days": 0
+  },
+  {
+   "key": "send values (L0170)",
+   "since": "2026-11-27",
+   "age_days": 0
+  },
+  {
+   "key": "send fixes (L0176/L0179 upstream)",
+   "since": "2026-11-27",
+   "age_days": 0
+  },
+  {
+   "key": "PAL direction (a-e)",
+   "since": "2026-11-26",
+   "age_days": 1
+  }
+ ]
+}

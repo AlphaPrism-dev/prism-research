@@ -4,7 +4,7 @@ screendumps, disassembly listings or captured data. Usage: python3 loop/tools/sy
 import glob, os, re, shutil, sys
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.chdir(R)
-PATTERNS = ["loop/findings/*.md", "loop/*.md", "loop/leads.jsonl", "loop/refuted.jsonl",
+PATTERNS = ["loop/findings/*.md", "loop/retro/*.md", "loop/retro/*.jsonl", "loop/retro/*.json", "loop/*.md", "loop/leads.jsonl", "loop/refuted.jsonl",
             "loop/oracle/BASELINE.json", "loop/oracle/history/*.json", "loop/scores/*/score.json",
             "loop/scratch/pal-research/*/report.md", "loop/scratch/*/rt_report.txt", "loop/scratch/*/rt2_report.txt",
             "loop/scratch/*/redteam.md", "loop/scratch/*/redteam/verdict.md", "loop/scratch/*/summary.txt",
