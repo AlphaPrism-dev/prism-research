@@ -583,3 +583,5 @@
 {"id": "X-0007", "status": "redteam", "ts": "2026-11-27"}
 {"id": "X-0007", "status": "done", "ts": "2026-11-27", "moved": null, "finding": "X-0007", "redteam": "upheld with correction: 1 matched OFF/ON pair, ON tab taps 3/7, OFF delivery unproven", "result": "touch mod acts in the emulator; reliability unmeasured; build tool loop/tools/mods/build_mods.sh"}
 {"id": "X-0008", "status": "dispatched", "ts": "2026-11-27", "kind": "research + tooling (no lead): scripted tap reliability, preparation while goal-mods is open", "route": "tool-build", "graph": "cxd90045_touch.c (touch_input_event, touch_prepare_burst), rear_panel.py send_touch_event"}
+{"id": "X-0008", "status": "redteam", "ts": "2026-11-27"}
+{"id": "X-0008", "status": "done", "ts": "2026-11-27", "moved": null, "finding": "X-0008", "redteam": "upheld with correction", "result": "scripted tap: mod OFF 0/10, ON 8/10; miss cause unknown"}
