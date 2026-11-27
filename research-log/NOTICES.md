@@ -1,5 +1,20 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~07:00 — hand-over: fresh-context restart (skill step 9). READ THIS FIRST
+
+Nothing in flight. main dca14e0 (research-log only since the last sync; origin had nothing new at 06:00). Baseline
+`sync-merged-r4-promote`, stagnation rule suspended. NEXT EVIDENCE NUMBER: E0736 (E0734 on lead/L0176 b1899a7, E0735
+on docs/L0093-e0735 a82a8b8, not sent while #133 is open).
+FIRST ACTION: dispatch L0178 (brief ready: loop/scratch/L0178/task.md): CPU2 sits at 0x637883d6 after index 42
+(F: loop/findings/X-0010.md). Add the leads.jsonl dispatched row and a worktree lead/L0178 from main.
+Done this session: L0177 (boot time rise is the host, F-0179), X-0006..X-0008 (mod loader and touch mod work in the
+emulator; taps ON 8/10, OFF 0/10; tools loop/tools/mods/), X-0009, X-0010.
+Briefs that compile or run rear_panel.py must set TMPDIR inside the repo. One folder was left outside the repo:
+/tmp/a6400-panel-ryg46z02 (human told; not deleted).
+Open questions to the human, none answered: `done` (token `workflow` scope; push private main still refused),
+`goal mods` or another goal, `keep restore fix` / `leave it`, `send port`, `send values`, `send fixes: <how>`.
+Written by the loop session.
+
 ## 2026-11-27 ~03:57 — hand-over: fresh-context restart (skill step 9). READ THIS FIRST
 
 Nothing in flight. main clean, only research-log commits since the last sync (run step 0b). Baseline
