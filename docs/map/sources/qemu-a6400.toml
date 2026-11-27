@@ -83,6 +83,7 @@ records = [
   "E0732",
   "E0734",
   "E0736",
+  "E0745",
 ]
 
 [[entity]]
@@ -344,6 +345,13 @@ entities = ["qemu.board", "qemu.display"]
 status = "verified-offline"
 text = "The default-off sram-standin option backs 0xFE100000..0xFE3FFFFF as RAM and lets the AIF accept a Y8 buffer whose whole span lies in 0xFE000000..0xFE3FFFFF. This is declared stand-in memory, not proven hardware. With it on, 2/2 NTSC boots showed the 8-column bar pattern in the panel centre after a rear-centre press at 130 s, with no rejected Y8 buffer and the same final state (42 of 43, 0x897F, 0 mismatches); with it off, the centre stayed black and both high buffers (0xfe060000, 0xfe16a400) were rejected. Re-applied and re-measured on the merged main (lead/L0175-v2) with the same result; the other address-limited AIF paths (DRAM-to-DRAM copy, still Bayer fill, RCRAW) keep their RAM0-only bounds. The bars are the declared LIVEVIEW_SOURCE=bars pixel source; the oracle request keeps the option off."
 evidence = ["E0742"]
+
+[[claim]]
+id = "C27"
+entities = ["qemu.board"]
+status = "verified-offline"
+text = "The modelled BCM4339 EROM was rejected by the guest bcmdhd.ko ai_scan because its CIB (0x113) had the wrong tag bits and NSP = 0; re-encoding it as CIA/CIB/MP/slave-address/master-wrapper words with NMP=1, NSP=1, NMW=1 removes 'si_attach failed' (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f) and the driver reaches the dongle RAM size and 'dhd_bus_init: enable 0x06, ready 0x06'. It then fails at the Fn2 SDPCM/BCDC control channel (ctrl_frame timeout, dhd_bus_start failed), so wlan0 is still absent."
+evidence = ["E0745"]
 
 [[frontier]]
 id = "F01"

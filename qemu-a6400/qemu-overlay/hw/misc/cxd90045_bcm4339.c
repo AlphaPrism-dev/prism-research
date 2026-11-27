@@ -179,36 +179,73 @@ struct Bcm4339SdioState {
     uint64_t rx_packets;
 };
 
-/* SOCI_AI EROM table describing ChipCommon, SDIO, ARM CR4, D11, and SOCRAM */
+/*
+ * SOCI_AI enumeration ROM: ChipCommon, SDIO, ARM CR4 and D11.
+ *
+ * The encoding follows the AI EROM contract the guest driver itself parses in
+ * bcmdhd.ko (ai_scan -> get_erom_ent/get_asd) and the aidmp.h descriptor
+ * definitions: ER_TAG = 0xE, ER_CI = 0, ER_MP = 2, ER_ADD = 4, ER_VALID = 1,
+ * ER_END = 0xE.  A component is CIA (designer/part/class + valid), CIB
+ * (rev/NSW/NMW/NSP/NMP + valid), one master-port descriptor per NMP, then the
+ * address descriptors: first the slave register space, then NMW master
+ * wrappers (type 3) and NSW slave wrappers (type 2).  The old table used a
+ * made-up 4-word entry (CIB 0x113 => NSP = 0 and tag bit 1 set), which
+ * bcmdhd's ai_scan rejects at the very first CIB.
+ */
+#define BCM_EROM_ER_VALID   0x00000001u
+#define BCM_EROM_ER_CI      0x00000000u
+#define BCM_EROM_ER_MP      0x00000002u
+#define BCM_EROM_ER_ADD     0x00000004u
+#define BCM_EROM_ER_END     0x0000000eu
+#define BCM_EROM_CIA(mfg, cid) \
+    (((uint32_t)(mfg) << 20) | ((uint32_t)(cid) << 8) | BCM_EROM_ER_VALID)
+#define BCM_EROM_CIB(rev, nmp, nsp, nmw, nsw) \
+    (((uint32_t)(rev) << 24) | ((uint32_t)(nsw) << 19) | \
+     ((uint32_t)(nmw) << 14) | ((uint32_t)(nsp) << 9) | \
+     ((uint32_t)(nmp) << 4) | BCM_EROM_ER_VALID)
+#define BCM_EROM_MP() \
+    (BCM_EROM_ER_VALID | BCM_EROM_ER_MP)
+#define BCM_EROM_ASD(addr, sp, st, sz) \
+    (((uint32_t)(addr) & 0xfffff000u) | (((uint32_t)(sp) & 0xfu) << 8) | \
+     (((uint32_t)(st) & 0x3u) << 6) | (((uint32_t)(sz) & 0x3u) << 4) | \
+     BCM_EROM_ER_ADD | BCM_EROM_ER_VALID)
+#define BCM_EROM_AD_ST_SLAVE 0x0u
+#define BCM_EROM_AD_ST_MWRAP 0x3u
+#define BCM_EROM_AD_SZ_4K    0x0u
+
+#define BCM_EROM_MFG_BRCM 0x4bfu  /* aidmp.h MFGID_BRCM */
+
 static const uint32_t bcm4339_erom[] = {
-    /* 0: ChipCommon (0x800) @ 0x18000000, wrapper @ 0x18100000 */
-    (0x4bf << 20) | (0x800 << 8) | 0x01,
-    (0x01 << 8) | (0x01 << 4) | 0x03,
-    0x18000000u | 0x05u,              /* slave port 0: 4K @ 0x18000000 */
-    0x18100000u | (1u << 6) | 0x05u,  /* master wrapper: 4K @ 0x18100000 */
+    /* ChipCommon (0x800) rev 4 @ 0x18000000, master wrapper 0x18100000 */
+    BCM_EROM_CIA(BCM_EROM_MFG_BRCM, 0x800),
+    BCM_EROM_CIB(4, 1, 1, 1, 0),
+    BCM_EROM_MP(),
+    BCM_EROM_ASD(0x18000000u, 0, BCM_EROM_AD_ST_SLAVE, BCM_EROM_AD_SZ_4K),
+    BCM_EROM_ASD(0x18100000u, 0, BCM_EROM_AD_ST_MWRAP, BCM_EROM_AD_SZ_4K),
 
-    /* 1: SDIO Device (0x829) @ 0x18001000, wrapper @ 0x18101000 */
-    (0x4bf << 20) | (0x829 << 8) | 0x01,
-    (0x01 << 8) | (0x01 << 4) | 0x03,
-    0x18001000u | 0x05u,
-    0x18101000u | (1u << 6) | 0x05u,
+    /* SDIO Device (0x829) @ 0x18001000, master wrapper 0x18101000 */
+    BCM_EROM_CIA(BCM_EROM_MFG_BRCM, 0x829),
+    BCM_EROM_CIB(0, 1, 1, 1, 0),
+    BCM_EROM_MP(),
+    BCM_EROM_ASD(0x18001000u, 0, BCM_EROM_AD_ST_SLAVE, BCM_EROM_AD_SZ_4K),
+    BCM_EROM_ASD(0x18101000u, 0, BCM_EROM_AD_ST_MWRAP, BCM_EROM_AD_SZ_4K),
 
-    /* 2: ARM CR4 (0x83E) @ 0x18002000 + TCM @ 0x00000000, wrapper 0x18102000 */
-    (0x4bf << 20) | (0x83e << 8) | 0x01,
-    (0x01 << 8) | (0x02 << 4) | 0x03,
-    0x18002000u | 0x05u,
-    0x00000000u | (2u << 4) | 0x0du,  /* region size encoded in next word */
-    BCM4339_TCM_SIZE,
-    0x18102000u | (1u << 6) | 0x05u,
+    /* ARM CR4 (0x83e) @ 0x18002000, master wrapper 0x18102000 */
+    BCM_EROM_CIA(BCM_EROM_MFG_BRCM, 0x83e),
+    BCM_EROM_CIB(0, 1, 1, 1, 0),
+    BCM_EROM_MP(),
+    BCM_EROM_ASD(0x18002000u, 0, BCM_EROM_AD_ST_SLAVE, BCM_EROM_AD_SZ_4K),
+    BCM_EROM_ASD(0x18102000u, 0, BCM_EROM_AD_ST_MWRAP, BCM_EROM_AD_SZ_4K),
 
-    /* 3: 802.11ac D11 MAC (0x812) @ 0x18003000, wrapper @ 0x18103000 */
-    (0x4bf << 20) | (0x812 << 8) | 0x01,
-    (0x01 << 8) | (0x01 << 4) | 0x03,
-    0x18003000u | 0x05u,
-    0x18103000u | (1u << 6) | 0x05u,
+    /* 802.11ac D11 MAC (0x812) @ 0x18003000, master wrapper 0x18103000 */
+    BCM_EROM_CIA(BCM_EROM_MFG_BRCM, 0x812),
+    BCM_EROM_CIB(0, 1, 1, 1, 0),
+    BCM_EROM_MP(),
+    BCM_EROM_ASD(0x18003000u, 0, BCM_EROM_AD_ST_SLAVE, BCM_EROM_AD_SZ_4K),
+    BCM_EROM_ASD(0x18103000u, 0, BCM_EROM_AD_ST_MWRAP, BCM_EROM_AD_SZ_4K),
 
     /* End of EROM */
-    0x0000000fu,
+    (BCM_EROM_ER_END | BCM_EROM_ER_VALID),
 };
 
 static void bcm4339_sdio_update_irq(Bcm4339SdioState *s)
