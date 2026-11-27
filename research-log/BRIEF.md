@@ -25,6 +25,8 @@ re-read it, do not copy numbers from here into a request.
   knowledge). Coverage leads have nothing left to count.
 - Speed: final state at **51.66 s / 51.84 s** wall. The oracle samples every 5 s (~10% granularity): never
   call a two-run delta under one grid step a regression or a win.
+  2026-11-27 (F-0179): the rise from 42 s is the new host, not source. ~5.4 s of each t_reach is input hashing
+  before QEMU starts (`t_qmp_s`); no lead can change it.
 - VPH: 3.1% of the centre non-black (OSD only, no image).
 - Picture: `SRAM_STANDIN=1` (default off, declared stand-in, E0731) shows test bars after the rear-centre press; the
   baseline build predates it.
