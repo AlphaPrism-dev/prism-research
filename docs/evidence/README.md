@@ -17,11 +17,22 @@ snapshot or its recorded test count.
   original English menu pixels under an explicit AP-only adapter; selected-frame
   publication, init diagnostic ASID failure, local test receipts and unresolved
   stock `upm.ko` boundary. No upstream runtime integration or stock-menu boot claim.
+- [ILCE-6000 emulator receipt, 2026-11-27](external-a6000-emulator/README.md):
+  `sony-a6000` QEMU machine for the CXD90014 body, ported from voxivoid/a6000-qemu;
+  boot, UI, USB, NFC, Wi-Fi, HDMI and SD compared against the source build. Needs the
+  contributor's own NAND dump; no CXD90045 claim.
+- [ILCE-7C USB IDs receipt, 2026-11-21](external-ilce7c-usb-ids/README.md):
+  external contributor (`mavanha`, Issue #60) `pmca` MSC `model_code` (`0032852231`)
+  and Windows PnP USB PIDs (`054C:0D29`, `0D2A`, `0D2B`, `0DE6`, `bcdDevice 0x0200`)
+  observed on a stock FW 2.00 body.
 
 ## Latest records
 
 | ID | Date | Claim |
 | --- | --- | --- |
+| [E9202](9202-a6700-qemu-first-boot.md) | 2026-11-27 | ILCE-6700 kernel (Linux 4.9.337) boots on a new `sony-a6700` QEMU machine built from the camera device tree: EL3 hand-off, GIC, 2 MHz timer, five PL011, initrd ext2 root and the real `/sbin/init` run until `dma330` needs an unmodelled PL330; DTB at `RAM_BASE+0x2000` |
+| [E9201](9201-a6700-camera-partition-capture-via-jiritsu.md) | 2026-11-27 | ILCE-6700 live partition capture: ten partitions absent from the 2.00 update (547,291,136 bytes) read from the running camera through Jiritsu GET_FILE and a RAM worker, per-chunk SHA-1, first 2 MiB of nflasha7 equal to the update, nflasha23 not read; GET_FILE fails on 4096-multiple sizes, one helper launch per power cycle, the uploaded helper files are written to nflasha6 and removed again |
+| [E0743](0743-qemu-camcore-f302-0800-window-boot-score.md) | 2026-11-21 | Boot score for the merged CamCore `0xF3020800` window at `0xF3020000` (pull request #71; oracle v3, camera-captured inputs not in the repository): 88 `ZERO` and one read-back rule retire 90 of 938 distinct unmodelled pairs (938 to 848, 89 offsets — 88 write-only plus the read-modify-write word `+0xB80`), with the same final sequencer step (42 of 43, `0x897F`, 0 mismatches); unmodelled reads 95 to 94; coverage, not new behaviour; the saved boots were not re-run for the record |
 | [E0750](0750-qemu-bcm4339-chanspec-state.md) | 2026-11-27 | The modelled BCM4339 now keeps the 4-byte `chanspec` from `WLC_SET_VAR` (CDC 263) and returns it on `WLC_GET_VAR` (CDC 262): from the same start-frame hash `f60f46a3`, the base arm's `wl chanspec` answered ` (0x0)` and the change arm `36 (0xd024)`, the driver's later 20 MHz set; the AP script's 36/80 set (`0xe02a`) is read back (`2ae00000`) in the trace arm with no retry set; both arms reach `wpa_state=COMPLETED` and no on-air AP, client or traffic is shown; one qtest passes 3/3 on the fix and 1/3 on the base build, offline emulator only |
 | [E0749](0749-qemu-bcm4339-wl-magic.md) | 2026-11-27 | The modelled BCM4339 answered `WLC_GET_MAGIC` (CDC command 0) with zeros, so the guest `wl` tool printed `wl driver adapter not found`; replying `WLC_IOCTL_MAGIC` (`0x14e46c77`, public `wlioctl.h`) makes `wl bands` return `a b`, the WiFiSync AP script run to its end (it logs `chanspec 36/80`, a DHCP listener and the unconditional `up ok 36/80`; `wl chanspec` still answers `(0x0)`, so no access point, client or traffic is shown), and `wlan0` stays in `/sys/class/net` at 60 s (0 of 1 in the base arm, 1 of 1 in this arm, from start-frame hash `f60f46a3`); one qtest passes 1/1 on the fix and fails 0/1 on the base build, a temporary trace build logged 11 command-0 requests answered `776ce414`, offline emulator only |
 | [E0747](0747-qemu-bcm4339-wlan-up.md) | 2026-11-27 | The modelled BCM4339 answered `WLC_GET_VERSION` with the driver version 12, so `bcmdhd.ko` logged `wl_cfg80211_up : Version mismatch … Got 12, expected 2 or 1` and `dhd_open` failed; replying `WLC_IOCTL_VERSION` (2) removes the error and the driver registers `wlan0` (0 of 1 version errors against 1 of 1), and `WLC_GET_BANDLIST` (ioctl 140) now returns both bands `{2,1,2}` instead of zeros; `wlan0` is still absent at 60 s: the AP script reports `5g_unavailable` and powers the block off (inferred, not observed: the `chanspecs` channel list is empty); one panel session per final arm from start-frame hash `68c4060f`, one qtest passes 4/4 on the fix and fails 2/4 on the base build, offline emulator only |

@@ -205,6 +205,26 @@
       ],
       "inactive_claims": []
     },
+    "source.a6700-camera-dump": {
+      "area": "firmware-dumps",
+      "name": "ILCE-6700 camera-read partitions",
+      "kind": "source",
+      "address": null,
+      "aliases": [
+        "a6700-live",
+        "dumps/a6700-live",
+        "a6700_jiritsu_dump",
+        "E9201"
+      ],
+      "anchor": "firmware-dumps.md#source-a6700-camera-dump",
+      "active_claims": [
+        "C08",
+        "C09",
+        "C10",
+        "C11"
+      ],
+      "inactive_claims": []
+    },
     "proc.dump-integrity": {
       "area": "firmware-dumps",
       "name": "Dump integrity and cross-body comparison",
@@ -218,7 +238,8 @@
       "active_claims": [
         "C01",
         "C02",
-        "C05"
+        "C05",
+        "C08"
       ],
       "inactive_claims": []
     },
@@ -1366,8 +1387,9 @@
         "C16",
         "C21",
         "C22",
-        "C25",
+        "C33",
         "C23",
+        "C25",
         "C26",
         "C27",
         "C28",
@@ -11122,7 +11144,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C25",
+        "id": "C33",
         "file": "0740-qemu-captured-register-rules.md",
         "status": "verified-offline"
       }
@@ -11131,7 +11153,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C25",
+        "id": "C33",
         "file": "0741-qemu-sircs-write-only-rules-boot-score.md",
         "status": "verified-offline"
       }
@@ -11339,12 +11361,57 @@
         "file": "9105-a6100-rcraw-aif-w2-and-fopd-gates.md"
       }
     ],
+    "E9201": [
+      {
+        "area": "firmware-dumps",
+        "kind": "claim",
+        "id": "C08",
+        "file": "9201-a6700-camera-partition-capture-via-jiritsu.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "firmware-dumps",
+        "kind": "claim",
+        "id": "C09",
+        "file": "9201-a6700-camera-partition-capture-via-jiritsu.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "firmware-dumps",
+        "kind": "claim",
+        "id": "C10",
+        "file": "9201-a6700-camera-partition-capture-via-jiritsu.md",
+        "status": "inference"
+      },
+      {
+        "area": "firmware-dumps",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "9201-a6700-camera-partition-capture-via-jiritsu.md"
+      }
+    ],
+    "E9202": [
+      {
+        "area": "firmware-dumps",
+        "kind": "claim",
+        "id": "C11",
+        "file": "9202-a6700-qemu-first-boot.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "mods",
         "kind": "claim",
         "id": "C07",
         "file": "external-zve10-menu/README.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C25",
+        "file": "external-a6000-emulator/README.md",
         "status": "verified-offline"
       }
     ],
@@ -13722,6 +13789,9 @@
     "0742-qemu-sram-standin-probe.md": [
       "qemu-a6400"
     ],
+    "0743-qemu-camcore-f302-0800-window-boot-score.md": [
+      "qemu-a6400"
+    ],
     "0745-qemu-bcm4339-bcmdhd-attach.md": [
       "qemu-a6400"
     ],
@@ -13774,6 +13844,12 @@
     "9105-a6100-rcraw-aif-w2-and-fopd-gates.md": [
       "imaging-pipeline"
     ],
+    "9201-a6700-camera-partition-capture-via-jiritsu.md": [
+      "firmware-dumps"
+    ],
+    "9202-a6700-qemu-first-boot.md": [
+      "firmware-dumps"
+    ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"
     ],
@@ -13814,6 +13890,12 @@
       "wifi-and-remote"
     ],
     "cross_model/uvc-modules.tsv": [
+      "platform-multidevice"
+    ],
+    "external-a6000-emulator/README.md": [
+      "qemu-a6400"
+    ],
+    "external-ilce7c-usb-ids/README.md": [
       "platform-multidevice"
     ],
     "external-zve10-menu/README.md": [
