@@ -1,5 +1,13 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~21:20 — L0192 done: wlan0 stays up; `keep wifi` now covers L0188-L0192 (five fixes)
+
+With the `wl` magic reply, Sony's driver keeps wlan0 up and the WiFiSync AP script runs to its end (`up ok 36/80`,
+60 s probe). Not shown: a working access point, client or traffic (the script's last line is unconditional, `wl
+chanspec` answers 0x0). Oracle same state, not regressed. `keep wifi` = commit L0188..L0192 on main in that order
+(loop/scratch/L01{88..92}/accepted.diff), push private; `keep and send wifi` = also draft PRs. Written by the loop
+session.
+
 ## 2026-11-27 ~20:35 — L0191 done: `keep wifi` now covers L0188-L0191 (four fixes)
 
 L0191 sends a Wi-Fi channel list and fixes control replies read in 32-byte pieces. `wlan0` is still removed; oracle

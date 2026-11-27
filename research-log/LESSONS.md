@@ -324,3 +324,4 @@ One line per closed lead, keyed to its oracle score (skill loop-orchestrate, ste
 - 2026-11-27: retro R-0012 (L0190): A-0028..A-0030 applied (trace covers the event; trace builds checked; no request-echo test checks). advisor: none.
 - 2026-11-27: L0191 (F-0193, upheld w/ correction, not moved): the model delivered only the first 32 bytes of a control reply; a channel list alone does not keep wlan0 up. Absence of an error line is not acceptance: show a positive control. advisor: none.
 - 2026-11-27: retro R-0013 (L0191): A-0031..A-0033 applied (acceptance needs a reporting line; list every attempt and trace build; reply switches are stimuli). advisor: none.
+- 2026-11-27: L0192 (F-0194, upheld w/ correction, not moved): the model's zero reply to the wl magic query caused 5g_unavailable; wlan0 now stays up. A script's own `up ok` is not evidence: read the script for unconditional success lines. advisor: none.
