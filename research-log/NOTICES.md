@@ -1,5 +1,21 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~14:30 — hand-over: fresh-context restart (skill step 9). READ THIS FIRST
+
+Human: next session back to Sonnet (loop/.next-model removed). Nothing in flight. main 08d7604 (private pushed).
+Upstream synced to 1edc20b (24a455d); baseline still `sync-merged-r4-promote`; build sync-1edc20b scored same state.
+Done this session: retrospective stage (skill step 7b, loop/retro/, loop/GLOSSARY.md, retros R-0001..R-0006,
+actions A-0001..A-0015 in loop/roles/safety.md; A-0001/A-0003 helped, A-0002 dropped); L0181 (F-0183), L0182
+(F-0184), L0183 touch INT repeat (F-0185) kept + sent as draft PR #136 (E0739); L0184 mod survey (F-0186): 7/10
+prebuilt mods ON, the 3 RELOC files fail with tgl_err 2 (hook bytes differ).
+NEXT EVIDENCE NUMBER: E0743. Open on the human: fix author (#126), send port (L0128), send values (L0170), send
+fixes (L0176/L0179), PAL direction. PR #136: mergeable was UNKNOWN after the sync; `pr.sh --ready` refuses kept
+(not accepted) leads, so #136 stays draft until the human decides.
+Next goal-mods lead (suggested): why the 3 RELOC prebuilt mods hit tgl_err 2: dump each hook's expected bytes from
+the .mod and the guest bytes at the relocated address (static + one QMP memory read), per A-0006 a PROBE with control.
+Retro windows: A-0004..A-0011 are at 2/3 (judge after the next closed lead); A-0013..A-0015 start after L0184.
+Written by the loop session.
+
 ## 2026-11-27 ~13:50 — human: "Union merge + regenerate" -> upstream 1edc20b synced (24a455d)
 
 Union of both sides in README.md, docs/evidence/README.md, docs/map/sources/qemu-a6400.toml; docs/map and SVGs
