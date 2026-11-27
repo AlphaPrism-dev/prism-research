@@ -162,6 +162,7 @@ struct Bcm4339SdioState {
     /* Function 2 SDPCM / BCDC frame queue */
     uint8_t f2_rx[BCM4339_F2_QUEUE_MAX];
     uint32_t f2_rx_len;
+    uint32_t f2_rx_pos;
     uint8_t sdpcm_tx_max_seq;
     uint8_t sdpcm_rx_seq;
     uint8_t sdpcm_tx_credit;
@@ -566,6 +567,22 @@ static void bcm4339_handle_f2_write(Bcm4339SdioState *s, const uint8_t *buf,
             static const char ver[] = "BCM4339 QEMU SDIO 6.37.32\n";
             memcpy(resp_pay, ver, sizeof(ver));
             resp_pay_len = sizeof(ver);
+        } else if (pay_in_len >= 9 && memcmp(payload, "chanspecs", 9) == 0) {
+            /*
+             * wl_uint32_list { count; element[count]; } of 16-bit 11ac
+             * chanspecs.  wl_construct_reginfo accepts band 5G = 0xc000,
+             * BW_20 = 0x1000 and channels > 33; the channels listed are the
+             * four the AP script offers (36/40/44/48), an emulator
+             * assumption.  Encoding: bcmwifi_channels.h for the 11ac d11.
+             */
+            static const uint8_t chans5g[] = { 36, 40, 44, 48 };
+            uint32_t n = sizeof(chans5g);
+            for (uint32_t i = 0; i < n; i++) {
+                stl_le_p(resp_pay + 4 + 4 * i,
+                         0xc000u | 0x1000u | chans5g[i]);
+            }
+            stl_le_p(resp_pay, n);
+            resp_pay_len = 4 + 4 * n;
         }
     }
 
@@ -589,6 +606,7 @@ static void bcm4339_handle_f2_write(Bcm4339SdioState *s, const uint8_t *buf,
         memcpy(&s->f2_rx[28], resp_pay, resp_pay_len);
 
         s->f2_rx_len = total;
+        s->f2_rx_pos = 0;
         s->sdio_intstatus |= 0x00000040u; /* I_HMB_FRAME_IND */
         s->bcdc_ioctls++;
     }
@@ -615,11 +633,17 @@ static void bcm4339_exec_cmd53_buf(Bcm4339SdioState *s, bool is_write,
         }
     } else {
         if (fn == 2) {
+            uint32_t avail = (s->f2_rx_len > s->f2_rx_pos) ?
+                             (s->f2_rx_len - s->f2_rx_pos) : 0;
+            uint32_t copy = MIN(total, avail);
             memset(buf, 0, total);
-            if (s->f2_rx_len > 0) {
-                uint32_t copy = MIN(total, s->f2_rx_len);
-                memcpy(buf, s->f2_rx, copy);
+            if (copy) {
+                memcpy(buf, s->f2_rx + s->f2_rx_pos, copy);
+                s->f2_rx_pos += copy;
+            }
+            if (s->f2_rx_len > 0 && s->f2_rx_pos >= s->f2_rx_len) {
                 s->f2_rx_len = 0;
+                s->f2_rx_pos = 0;
                 s->sdio_intstatus &= ~0x00000040u;
                 if (s->nic) {
                     qemu_flush_queued_packets(qemu_get_queue(s->nic));
@@ -1160,6 +1184,7 @@ static void bcm4339_sdio_reset(DeviceState *dev)
     }
     s->pmu_ctl = 0;
     s->f2_rx_len = 0;
+    s->f2_rx_pos = 0;
     s->sdpcm_tx_max_seq = 8;
     s->sdpcm_rx_seq = 0;
     s->sdpcm_tx_credit = s->sdpcm_tx_max_seq;
