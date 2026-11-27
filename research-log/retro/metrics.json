@@ -1,12 +1,12 @@
 {
- "at": "2026-11-27T10:17:19",
+ "at": "2026-11-27T11:49:20",
  "window_ids": [
-  "L0181"
+  "L0182"
  ],
  "closed_leads": 1,
  "moved_leads": 0,
  "moved_per_hour": 0.0,
- "median_wall_h": 0.42,
+ "median_wall_h": 1.48,
  "wall_time_basis": "1 exact / 1 measured / 1 leads",
  "redteam_correction_rate": 1.0,
  "human_decisions": 5,
