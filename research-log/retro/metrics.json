@@ -1,14 +1,12 @@
 {
- "at": "2026-11-27T21:14:34",
- "window_ids": [
-  "L0192"
- ],
- "closed_leads": 1,
+ "at": "2026-11-27T21:17:29",
+ "window_ids": [],
+ "closed_leads": 0,
  "moved_leads": 0,
- "moved_per_hour": 0.0,
- "median_wall_h": 0.76,
- "wall_time_basis": "1 exact / 1 measured / 1 leads",
- "redteam_correction_rate": 1.0,
+ "moved_per_hour": null,
+ "median_wall_h": null,
+ "wall_time_basis": "0 exact / 0 measured / 0 leads",
+ "redteam_correction_rate": null,
  "human_decisions": 8,
  "human_corrections": 0,
  "human_correction_items": [],
