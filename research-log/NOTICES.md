@@ -1,5 +1,11 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~17:47 — skill step 8b diff command (awaiting human, not applied)
+
+`git -C .claude/worktrees/<lead> diff --cached --binary main` includes reverts of commits made on main after the lead
+branched (seen on L0188: research-log files). Proposed one-word change: `main` -> `HEAD`. Applied by hand meanwhile.
+Written by the loop session.
+
 ## 2026-11-27 ~17:45 — L0188 done: needs `keep wifi` (not auto-accepted: not moved)
 
 BCM4339 EROM fix: Sony bcmdhd attaches (si_attach failed 2/2 -> 0/2), no wlan0 yet. Oracle same state, not
