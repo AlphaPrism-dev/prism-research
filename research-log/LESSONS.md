@@ -319,3 +319,5 @@ One line per closed lead, keyed to its oracle score (skill loop-orchestrate, ste
 - 2026-11-27: skill step 8b's `git diff --cached main` reverts newer main commits when the lead branched earlier; diff against the lead's own HEAD (`--cached HEAD`) and check the file list before apply. advisor: none.
 - 2026-11-27: retro R-0010 (L0188): A-0023..A-0025 applied (verify cited paths and counts; keep trace builds; traces are attempts). advisor: none.
 - 2026-11-27: L0189 (F-0191, upheld w/ correction, not moved): a constant SDPCM credit byte stalled bcmdhd after 9 control frames; next failure is the ioctl version reply 12. advisor: none.
+- 2026-11-27: retro R-0011 (L0189): A-0026/A-0027 applied (state what a modelled reply hides; tests assert non-constructed values). advisor: none.
+- 2026-11-27: L0190 (F-0192, upheld w/ correction, not moved): ioctl version 2 and a band list remove the version error, wlan0 still drops; a trace that stops before the stimulus must not be described as covering the run. advisor: none.

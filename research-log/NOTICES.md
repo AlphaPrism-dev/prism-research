@@ -1,5 +1,31 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~19:12 — hand-over: fresh-context restart (skill step 9). READ THIS FIRST
+
+Nothing in flight. Tick-1 order:
+1. Retro R-0012 for L0190 (skill 7b; next action id A-0028) — dispatch after L0191.
+2. Dispatch L0191: brief ready (loop/scratch/L0191/task.md). Create the worktree from main, `git apply --index`
+   loop/scratch/L0188, L0189, L0190 accepted.diff in that order, commit as the lead branch's base, add the
+   leads.jsonl dispatched row (t_dispatch).
+3. `pr.sh L0093 --ready --docs` (PR #142: 7/7 checks pass, mergeable was UNKNOWN). #136 conflicts, stays draft.
+   Next backfill (after #142 merges): L0096.
+
+Waiting on the human (none answered):
+- `keep wifi` = commit L0188, L0189, L0190 on main, one commit each in that order (subject starts `accept <lead> `
+  as pr.sh needs, body says kept, not moved), push private; `keep and send wifi` = also draft PRs. Kept leads cannot
+  use `pr.sh --ready` (not promoted).
+- `always merge docs` / `merge docs`: upstream is 5983cc0 (#137-#143); last trial (9cf0969) conflicted in generated
+  docs and the map TOML only, no a6400 emulator file. Re-trial first; if keeps and the sync both go ahead, expect the
+  same docs files to conflict with the Wi-Fi records.
+- older: fix author (#126), send port (L0128), send values (L0170), send fixes (L0176/L0179), PAL direction,
+  skill step 8b diff `main` -> `HEAD`.
+
+State: main = private main (research log). Baseline `sync-merged-r4-promote`; current build for main:
+loop/builds/sync-df3e1c8 (snapshot restore OK). Evidence numbers: E0745-E0747 used by the Wi-Fi diffs, E0748 in the
+L0191 brief, next free E0749. Done this session: syncs to df3e1c8, PRs #137 (merged) and #142, L0185-L0190, retros
+R-0007..R-0011. Cwd note: use absolute paths; this session was moved into a worktree by a persisted cd.
+Written by the loop session.
+
 ## 2026-11-27 ~18:20 — L0189 done; `keep wifi` now covers two fixes
 
 L0189 (on top of L0188): bcmdhd passes the control stall, registers wlan0, then fails a version check (12). Oracle same

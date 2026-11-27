@@ -1,18 +1,18 @@
 {
- "at": "2026-11-27T17:32:26",
+ "at": "2026-11-27T18:18:16",
  "window_ids": [
-  "L0188"
+  "L0189"
  ],
  "closed_leads": 1,
  "moved_leads": 0,
  "moved_per_hour": 0.0,
- "median_wall_h": 0.96,
+ "median_wall_h": 0.76,
  "wall_time_basis": "1 exact / 1 measured / 1 leads",
  "redteam_correction_rate": 1.0,
  "human_decisions": 8,
  "human_corrections": 0,
  "human_correction_items": [],
- "wasted_runs": 1,
+ "wasted_runs": 0,
  "pending_on_human": [
   {
    "key": "fix author (#126 commit author, needs force-push approval)",
@@ -45,7 +45,7 @@
    "age_days": 0
   },
   {
-   "key": "keep wifi / keep and send wifi (L0188 BCM4339 EROM fix)",
+   "key": "keep wifi / keep and send wifi (L0188 EROM + L0189 SDPCM credit)",
    "since": "2026-11-27",
    "age_days": 0
   }
