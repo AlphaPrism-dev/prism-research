@@ -55,6 +55,9 @@ Runtime probes: use `loop/tools/watch/` (read-only TCG watch plugin, see its REA
 
 ## Starting from a snapshot (2026-11-20, E0646; standing rule from 2026-11-21)
 
+**2026-11-27 (sync df3e1c8, db637b6): the eMMC OCR fix is on `main`; `loop/builds/sync-df3e1c8` restores (index 42,
+0 faults). Use it for new bundles.**
+
 **2026-11-27 (X-0004, L0176 / F-0178): snapshots work again ONLY on `loop/builds/L0176`** (eMMC OCR fix, branch
 `lead/L0176`, not on `main` yet). Restore on `loop/builds/sync-merged` corrupts block I/O: never snapshot that build.
 Tool: `loop/tools/snap/snap.py create|resume` (see its README). Ready final-state bundle:

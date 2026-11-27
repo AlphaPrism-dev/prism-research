@@ -28,5 +28,10 @@
   "key": "upstream sync 1edc20b: docs/map conflicts (resolve by hand or allow union merge + regenerate)",
   "since": "2026-11-27",
   "answered": "2026-11-27 union merge + regenerate"
+ },
+ {
+  "key": "upstream sync df3e1c8: merge it (union docs + move L0176 sd.c fix into v11 patch)",
+  "since": "2026-11-27",
+  "answered": "2026-11-27 merge it; db637b6"
  }
 ]

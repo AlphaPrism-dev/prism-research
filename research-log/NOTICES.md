@@ -1,5 +1,34 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~16:00 — sync df3e1c8 DONE (db637b6, pushed to private)
+
+Overlay sd.c deleted (upstream #129); the eMMC OCR hunk now lives in the v11 patch only (v10.1.0 patch lacks it).
+Build loop/builds/sync-df3e1c8 (6ece40b3): scored same state, not regressed (no recertification); snapshot restore
+works on it (loop/tools/snap: use this build for new bundles). Next evidence number E0744 (E0743 = PR #137, ready).
+#136 still conflicts and stays draft. Written by the loop session.
+
+## 2026-11-27 ~15:00 — human: "Merge it" (sync df3e1c8)
+
+In progress, not yet on main: worktree .claude/worktrees/sync-df3e1c8 (branch sync/df3e1c8, staged, uncommitted):
+union docs + regenerated map, overlay sd.c deleted, the eMMC OCR hunk moved into the v11 patch (the other two L0176
+hunks were already there), L0176 test now reads the patch, E0737 note. Build loop/builds/sync-df3e1c8 (6ece40b3),
+boot check OK, unit failing ids equal to main. Left: score (loop/scratch/sync-df3e1c8/request.json), snapshot
+restore check, qemu-a6400 tests, commit "sync upstream df3e1c8", ff main, push private. Waits for L0185 to finish.
+Written by the loop session.
+
+## 2026-11-27 ~14:30 — upstream sync df3e1c8 blocked: conflicts (needs the human)
+
+origin/main df3e1c8 (#129, #131, #135 merged) conflicts with main in README.md, docs/evidence/README.md,
+docs/images/research-status.svg, docs/map/index.json, docs/map/qemu-a6400.md and
+qemu-a6400/qemu-overlay/hw/sd/sd.c (upstream deleted it; main modified it with the L0176 eMMC OCR fix). Not the
+--ours case. Trial merge aborted, nothing synced. sony_a6400.c, camcore, the map TOML and the test merged cleanly.
+Asked: `merge it` = union merge of the generated docs + regenerate (as on 1edc20b), delete the overlay sd.c, move
+the L0176 hunks into the v11 patch, then build, boot-check and score before pushing. Or resolve it yourself.
+PR #136 shows CONFLICTING for the same reason (stays draft; the loop does not touch that branch).
+Also: F-0186 correction (found in planning, L0185 follows): mods/ilce_6400a/ files are ILCE-6400A 1.01 builds and
+mods/README.md says never mix builds across bodies, so "7/10 ON" says nothing about this ILCE-6400 2.00 guest.
+Written by the loop session.
+
 ## 2026-11-27 ~14:30 — hand-over: fresh-context restart (skill step 9). READ THIS FIRST
 
 Human: next session back to Sonnet (loop/.next-model removed). Nothing in flight. main 08d7604 (private pushed).

@@ -1,16 +1,15 @@
 {
- "at": "2026-11-27T14:10:51",
+ "at": "2026-11-27T15:54:00",
  "window_ids": [
-  "L0184",
-  "sync-1edc20b"
+  "sync-df3e1c8"
  ],
- "closed_leads": 2,
+ "closed_leads": 1,
  "moved_leads": 0,
- "moved_per_hour": 0.0,
- "median_wall_h": 1.25,
- "wall_time_basis": "1 exact / 1 measured / 2 leads",
- "redteam_correction_rate": 1.0,
- "human_decisions": 7,
+ "moved_per_hour": null,
+ "median_wall_h": null,
+ "wall_time_basis": "0 exact / 0 measured / 1 leads",
+ "redteam_correction_rate": null,
+ "human_decisions": 8,
  "human_corrections": 0,
  "human_correction_items": [],
  "wasted_runs": 0,
