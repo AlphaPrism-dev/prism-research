@@ -553,3 +553,10 @@
 {"id": "sync-merged-r4", "status": "accepted", "ts": "2026-11-26", "kind": "upstream sync baseline (human-approved)", "commit": "1399531", "score_after": {"seq_index": 42, "unhandled": 0, "t_reach_runs": [52.28, 47.1]}, "authorized_by": "human 2026-11-26 yes", "pushed": false}
 {"id": "L0175-v2", "status": "dispatched", "ts": "2026-11-26"}
 {"id": "L0175-v2", "status": "kept", "ts": "2026-11-27", "moved": false, "commit": "7760cdf", "score": "loop/scores/L0175-v2/score.json (42/0x897F/0, unmodelled 0, not regressed)", "authorized_by": "human 2026-11-26 yes", "pushed": false, "redteam": "L0175 upheld with correction; port code-identical", "evidence": ["E0731"]}
+{"id": "pr-backlog-check", "status": "dispatched", "ts": "2026-11-27", "kind": "chore (no lead)"}
+{"id": "L0127", "status": "pr-state", "ts": "2026-11-27", "pr": "refused: superseded upstream (da24881 covers the same offsets with the same read values); drop (pr-backlog check)"}
+{"id": "L0129", "status": "pr-state", "ts": "2026-11-27", "pr": "refused: superseded upstream (da24881 covers the same offsets with the same read values); drop (pr-backlog check)"}
+{"id": "L0160", "status": "pr-state", "ts": "2026-11-27", "pr": "refused: superseded upstream (da24881 covers the same offsets with the same read values); drop (pr-backlog check)"}
+{"id": "L0128b", "status": "port-dispatched", "ts": "2026-11-27", "branch": "port/L0128-e0733", "evidence": ["E0733"]}
+{"id": "L0128b", "status": "pr-state", "ts": "2026-11-27", "pr": "refused: pr.sh requires a commit on main with subject 'accept L0128 ' and main's accept commit is 'accept L0128b' (d0fdbe5); port ready on port/L0128-e0733 eb6022b (record E0733, 2 boots 42/0x897F/0, unmodelled 1)", "needs": "human decision"}
+{"id": "pr-backlog-check", "status": "done", "ts": "2026-11-27", "report": "loop/scratch/pr-backlog/report.txt"}
