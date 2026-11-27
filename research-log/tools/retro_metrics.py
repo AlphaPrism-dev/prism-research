@@ -7,6 +7,7 @@ loop/retro/metrics-history.jsonl) and prints the delta against the previous run.
 
 Usage: python3 loop/tools/retro_metrics.py [--since-ids L0170,L0171,...] [--dry-run]
   --since-ids  explicit window (used for a backfill retrospective); default = closed leads not in the last window.
+  --all        every lead that was ever closed (all-time retrospective).
 """
 import argparse, glob, json, os, re, statistics, sys, time
 from datetime import datetime
@@ -35,6 +36,13 @@ def load_leads():
         s["rows"] += 1
         if WASTED_WORDS.search(" ".join(str(row.get(k, "")) for k in ("status", "note", "result"))):
             s["wasted"] += 1
+        if row.get("status") in CLOSED:
+            s["ever_closed"] = True
+        if row.get("moved") is True or row.get("status") == "accepted":
+            s["ever_moved"] = True
+        rt = str(row.get("redteam", "")).lower()
+        if rt and rt not in ("pending", "redteam-pending"):
+            s["redteam_last"] = rt
         s.update({k: v for k, v in row.items() if v is not None})
     return state
 
@@ -98,6 +106,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--since-ids")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--all", action="store_true")
     a = ap.parse_args()
     os.makedirs(RETRO, exist_ok=True)
     prev_path = os.path.join(RETRO, "metrics.json")
@@ -109,10 +118,12 @@ def main():
             seen.update(json.loads(line).get("window_ids", []))
 
     leads = load_leads()
-    if a.since_ids:
+    if a.all:
+        window = [lid for lid, s in leads.items() if s.get("ever_closed")]
+    elif a.since_ids:
         window = [i.strip() for i in a.since_ids.split(",") if i.strip() in leads]
     else:
-        window = [lid for lid, s in leads.items() if s.get("status") in CLOSED and lid not in seen]
+        window = [lid for lid, s in leads.items() if s.get("ever_closed") and lid not in seen]
 
     hours, exact = [], 0
     moved = rt_corr = rt_total = wasted = 0
@@ -121,8 +132,8 @@ def main():
         h, kind = wall_hours(lid, s)
         if h is not None:
             hours.append(h); exact += kind == "exact"
-        moved += s.get("moved") is True
-        rt = str(s.get("redteam", "")).lower()
+        moved += bool(s.get("ever_moved"))
+        rt = s.get("redteam_last", "")
         if rt:
             rt_total += 1
             rt_corr += ("correction" in rt) or ("refuted" in rt)
