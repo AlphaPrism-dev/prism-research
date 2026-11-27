@@ -1,5 +1,21 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~10:00 — human: "finish what you have in flight now with the PRs ... fix them ... open them for review"
+
+Done: #125-#132 titles/bodies corrected where needed, #125 and #127-#132 marked ready; #133 renumbered to E0738
+(acc6e2b on fork branch emu-loop/L0031-evidence); camera logging fix opened as #135 (record E0736, branch
+emu-loop/camlog, one-time exception to pr.sh). The human's other agent pushed 942b733 (#125) and a773eb2 (#129).
+Open: #126 commit author is 'Antigravity <noreply@github.com>' (changing it needs a force-push: ask).
+NEXT EVIDENCE NUMBER: E0739 (E0736 = #135, E0737 = L0176 on private main, E0738 = #133; E0735 for L0093 on
+docs/L0093-e0735 must be renumbered before sending). Written by the loop session.
+
+## 2026-11-27 ~09:35 — human: "Start next loop session in Opus"
+
+Read as: the NEXT orchestrator session only runs on Opus (replaces the 2026-11-25 Sonnet routing for that one
+session; opencode stays for workers). Done: loop/start-loop.sh reads loop/.next-model once (written: opus), default
+stays sonnet. No restart was forced; it happens at the next skill step 9 restart, or when the human says `restart`.
+If the next session hands over again, ask whether to keep Opus before it restarts. Written by the loop session.
+
 ## 2026-11-27 ~08:15 — human: "Send camlog" (this fix only, one-time exception to the pr.sh-only rule)
 
 Scope: a draft PR on upstream for the camcore unlisted-access logging (27af378) outside pr.sh. Condition as offered:
