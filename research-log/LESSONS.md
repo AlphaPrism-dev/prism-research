@@ -312,3 +312,4 @@ One line per closed lead, keyed to its oracle score (skill loop-orchestrate, ste
 - 2026-11-27: retro R-0007 (L0185): A-0016/A-0017 applied (LEAD-RESULT after every session; per-attempt totals); A-0009 replaced. advisor: none.
 - 2026-11-27: sync 5fb0bd2 (our #137 merged) conflicts in 5 generated docs again; aborted, asked for a standing docs-union rule. advisor: none.
 - 2026-11-27: L0186 (F-0188, upheld w/ correction): the BCM4339 model fails Sony bcmdhd si_attach, so no mod that needs wlan0 can run yet; -nic none must be explicit (SLIRP is compiled in). advisor: none.
+- 2026-11-27: retro R-0008 (L0186): A-0018 (retry a menu miss inside the session) and A-0019 (start_frame_sha) applied. advisor: none.
