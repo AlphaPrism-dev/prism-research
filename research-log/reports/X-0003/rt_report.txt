@@ -1,0 +1,49 @@
+X-0003 red team — independent read-only check of report.md. No QEMU, no repo file edited.
+Date 2026-11-27. A "loads today" verdict needs an in-repo payload/run, not only a record.
+
+claim 1: UNSUPPORTED - (a)/(b) rely on E0710, whose kernel, initrd, input dir and QEMU tree are absent here.
+  E0710:50 QEMU = ~/sony-a6400-qemu-11.1.3 (external); E0710:56 inputs = ~/a6400-inputs/inputs-moddev-1
+  (external); E0710:62 rebuilds that external tree. E0710:70-74 machine options are F30A_FILL=1,
+  WORK_DMA=1, WATCHDOG=1, LIVEVIEW_SOURCE=bars, EVSEL_LATE_US=500, KERNEL=custom-Image,
+  INITRD=custom-full-initrd.ext2.gz, EXTRA=custom_os.qemu=1, -icount shift=0,sleep=on, -d unimp,guest_errors.
+  E0710:51 artifacts/custom-kernel-ramboot-v1/custom-Image: ls = "No such file or directory".
+  E0710:52 custom_os/build/hybrid/custom-full-initrd.ext2.gz: custom_os/ absent (ls fails).
+  find . -name custom-Image -o -name 'custom-full-initrd*' = empty. Both payloads are private/absent.
+  Correction: run.sh:152-153,486-511 does implement KERNEL=/INITRD= and hashes them, so the
+  mechanism exists, but no in-repo kernel/initrd or executed command shows a boot today.
+
+claim 2: REFUTED - the one supplied current log never mounts /usr and never starts im.elf; E0577 used absent inputs/build.
+  loop/runs/sync-merged-r4-promote/20261126T234134Z/run.log:3 says inputs-a was used.
+  serial.log:184-185 "mounting1 /dev/dnflasha15 -> /usr as ext2 failed. errno(6)" / "trying no-compress".
+  serial.log has 0 "im.elf" and 0 "moddev" lines (grep -c). Of 506 serial.log files, 491 carry the
+  same /usr failure and 0 contain im.elf, so no current in-repo run starts a native mod.
+  E0577:33 identifies its prepared disk as the E0524 build, emmc 18e37ec3; inputs-a/emmc.img is also
+  18e37ec3 (sha256sum), so report:76 "E0577's moddev input set, not inputs-a" is false for the disk.
+  What is missing: canonical artifacts/qemu-a6400/inputs-moddev-1 (MOD_DEVELOPMENT.md:16,28-29,60;
+  E0710:56; find artifacts -type d -name 'inputs-moddev*' = none) and its /setting ULOGIO.BIN;
+  inputs-a/setting.tar has only Backup.bin+kemco.txt. E0577:111 private QEMU ~/a6400-qemu-moddev and
+  E0577:25 receipts artifacts/qemu-a6400/moddev/run2 are also absent. The /usr ext2 itself is present
+  in inputs-a (ext2 magic 53ef at emmc offset 771751936+0x438), so this is not a missing /usr image.
+  E0577 is a historical record only; it does not show a native mod loading on inputs-a today.
+
+claim 3: UPHELD WITH CORRECTION - prepare() extracts av-cam from the capture; it cannot take a patched file.
+  prepare() has only config/output args (qemu_boot_inputs.py:161) and reads config["dump_dir"] (:175).
+  av-cam is extracted from the nflasha3 FAT member (:255-261); main() exposes only prepare/verify
+  and no --avcam/patched-file option (:335-350). A patched av-cam therefore needs a patched nflasha3
+  dump or a code change; inserting one into outputs is rejected by verify() :317-320 (check.txt).
+  Capture source inside the repo is incomplete: a6400-nflasha-readonly/nflasha11/15/16/17.bin are
+  134-byte placeholders, e.g. nflasha15.bin sha256 518e77... but SHA256SUMS.txt says 70d261...;
+  copy_device requires declared size and hash (:230-243), so prepare would fail. DEFAULT_CONFIG
+  qemu-a6400/inputs.local.json (:24, :339) is absent; the manifest's /mnt/c/.../a6400-nflasha-readonly
+  source is outside the repo and not present. So "yes via reprepare" is only true with a patched
+  dump/code change plus the external capture, not by dropping a patched av-cam into the inputs.
+
+claim 4: REFUTED - these report claims lack in-repo file:line or command output.
+  report:18-19 "(a)/(b) yes ... 0 (works)": no in-repo payload or boot (claim 1).
+  report:21 "(d) yes ... none for loading ... 0 (works)": contradicted by serial.log:184-185 and
+  0/506 serial logs with im.elf; E0577 receipts absent (claim 2).
+  report:22 "(e) yes via reprepare": no av-cam input path in prepare()/main() and capture incomplete
+  (claim 3).
+  report:76 ASSUMED moddev-vs-inputs-a split: false on disk, both eMMC sha256 18e37ec3.
+  report:23 "(f) ... E9101 stock+patched overlay boots": E9101 is the A6100 picture-profile record
+  (E9101:6,9-10, PP_UNLOCK on an a6100 rootfs), not an a6400 eMMC/settings boot.

@@ -560,3 +560,7 @@
 {"id": "L0128b", "status": "port-dispatched", "ts": "2026-11-27", "branch": "port/L0128-e0733", "evidence": ["E0733"]}
 {"id": "L0128b", "status": "pr-state", "ts": "2026-11-27", "pr": "refused: pr.sh requires a commit on main with subject 'accept L0128 ' and main's accept commit is 'accept L0128b' (d0fdbe5); port ready on port/L0128-e0733 eb6022b (record E0733, 2 boots 42/0x897F/0, unmodelled 1)", "needs": "human decision"}
 {"id": "pr-backlog-check", "status": "done", "ts": "2026-11-27", "report": "loop/scratch/pr-backlog/report.txt"}
+{"id": "L0031", "status": "pr-state", "pr": "https://github.com/ivica00/bionz-x-research/pull/133", "pr_state": "ready", "ts": "2026-11-27"}
+{"id": "X-0003", "status": "dispatched", "ts": "2026-11-27", "kind": "research (no lead): effort check for pending goal 5, read-only", "route": "static-xref", "graph": "queried: qemu_boot_inputs.py, qemu_boot_inputs_a6100.py/17part, E0684, native_mod_loader_guard.c"}
+{"id": "X-0003", "status": "redteam", "ts": "2026-11-27"}
+{"id": "X-0003", "status": "done", "ts": "2026-11-27", "moved": null, "finding": "X-0003", "redteam": "claims 1,3 upheld with correction/unsupported; claim 2 refutation overturned by orchestrator boot (/usr mounts, im.elf PID 146)", "result": "native mods: prerequisites present on inputs-a, loader not run; kernel/initrd: mechanism present, files absent; patched av-cam: hash gate, in-repo dump incomplete; DTB: unproven"}
