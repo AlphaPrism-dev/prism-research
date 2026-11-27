@@ -53,6 +53,11 @@ Runtime probes: use `loop/tools/watch/` (read-only TCG watch plugin, see its REA
 
 ## Starting from a snapshot (2026-11-20, E0646; standing rule from 2026-11-21)
 
+**2026-11-27 (X-0004): DO NOT USE SNAPSHOTS on the current baseline.** Restore on `loop/builds/sync-merged` corrupts
+block I/O (savevm then continue is clean). `loop/scratch/snap/snaprun.py` and `loop/snapshots/snap-bf1` below do not
+exist in this checkout; the in-repo tool is `tools/research/qemu_snapshot.py` (its resume rc 0 does not prove a healthy
+guest). Use full boots until a restore check reaches index 42.
+
 **Default for late-boot leads:** if the hypothesis is about behaviour at or after the stall (watchpoints, traces, gdb,
 repeated sampling of the index-42 state) and the lead does not change the emulator, the lead should take one snapshot
 instead of paying the ~40–55 s boot per run. A snapshot skips the boot for experiments; it is valid ONLY for the exact
