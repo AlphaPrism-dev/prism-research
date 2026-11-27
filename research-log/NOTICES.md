@@ -1,5 +1,14 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~03:57 — hand-over: fresh-context restart (skill step 9). READ THIS FIRST
+
+Nothing in flight. main clean, only research-log commits since the last sync (run step 0b). Baseline
+`sync-merged-r4-promote`, stagnation rule suspended. NEXT EVIDENCE NUMBER: E0735 (E0734 is on lead/L0176 b1899a7);
+this replaces the E0734 line in the older hand-over below. Open questions and their details: the 03:05 entry below plus
+the older hand-over (`done`, `goal mods` or other goal, `keep restore fix` / `leave it`, `send port`, `send values`,
+`send fixes: <how>`). None answered; replies arrive in the fresh session. Push to private still needs the human
+(token lacks `workflow` scope).
+
 ## 2026-11-27 ~03:05 — loop session: state and open questions (read with the hand-over below)
 
 Done: X-0003 (effort to boot the human's modifications), X-0004 (restore broken on sync-merged), L0176 (restore fixed,
