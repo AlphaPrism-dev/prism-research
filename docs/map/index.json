@@ -13632,6 +13632,9 @@
     "0737-qemu-snapshot-restore-emmc-ocr.md": [
       "qemu-a6400"
     ],
+    "0739-qemu-touch-int-repeat.md": [
+      "qemu-a6400"
+    ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
       "l3-userspace"
     ],

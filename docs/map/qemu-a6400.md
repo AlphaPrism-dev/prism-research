@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-11-26.
-- **Deep review:** 63 of 88 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 63 of 89 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -123,7 +123,7 @@ Do not rely on:
 
 - ~~The LIRO ram section filled through 0xF30A is a separate sub-core firmware image.~~ **R01** `RETRACTED` ([E0642](../evidence/0642-a6400-f30a-fill-engine-and-liro-ram-section.md)); see C13: The LIRO ram section copied by the work DMA is av-cam's own initialised RW data (1,878 references from av-cam code), not a sub-core image.
 
-## Record index (88 files)
+## Record index (89 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -217,3 +217,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0730](../evidence/0730-qemu-sircs-write-only-rules-boot-score.md) | 2026-11-26 | Boot score for write-only SIRCS offsets at `0xF2400008`, `0xF240001C` and `0xF2400020` |  | Refuted offsets:** the same proof refuted two eMMC controller offsets, `0xF0304100` and |
 | [E0731](../evidence/0731-qemu-sram-standin-probe.md) | 2026-11-26 | Declared stand-in memory `0xFE100000..0xFE3FFFFF` lets the AIF fill the NTSC preview buffers |  |  |
 | [E0737](../evidence/0737-qemu-snapshot-restore-emmc-ocr.md) | 2026-11-27 | Carry the eMMC OCR across snapshot restore |  | Red-team correction / The red team upheld the fix with a correction: the earlier "serial output continues without fault |
+| [E0739](../evidence/0739-qemu-touch-int-repeat.md) | 2026-11-27 | Touch INT repeats while a touch report is unread |  |  |
