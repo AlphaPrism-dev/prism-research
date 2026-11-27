@@ -327,3 +327,4 @@ One line per closed lead, keyed to its oracle score (skill loop-orchestrate, ste
 - 2026-11-27: L0192 (F-0194, upheld w/ correction, not moved): the model's zero reply to the wl magic query caused 5g_unavailable; wlan0 now stays up. A script's own `up ok` is not evidence: read the script for unconditional success lines. advisor: none.
 - 2026-11-27: retro R-0014 (L0192): A-0034..A-0036 applied; A-0024 removed as no effect (folded into A-0029). advisor: none.
 - 2026-11-27: L0193 (F-0195, blocked): check that a test's default input files exist before briefing a lead on it. F-0187's ModsTabLook auto-ON is a declared mod flag: read the mod's build script before calling mod behaviour unexplained. advisor: none.
+- 2026-11-27: retro R-0015 (L0193): A-0037/A-0038 applied; A-0026/A-0027 removed as no effect. advisor: none.
