@@ -585,3 +585,8 @@
 {"id": "X-0008", "status": "dispatched", "ts": "2026-11-27", "kind": "research + tooling (no lead): scripted tap reliability, preparation while goal-mods is open", "route": "tool-build", "graph": "cxd90045_touch.c (touch_input_event, touch_prepare_burst), rear_panel.py send_touch_event"}
 {"id": "X-0008", "status": "redteam", "ts": "2026-11-27"}
 {"id": "X-0008", "status": "done", "ts": "2026-11-27", "moved": null, "finding": "X-0008", "redteam": "upheld with correction", "result": "scripted tap: mod OFF 0/10, ON 8/10; miss cause unknown"}
+{"id": "X-0009", "status": "dispatched", "ts": "2026-11-27", "kind": "evidence backfill (no lead): E0735 for L0093 / PR #75; not sent while #133 is open", "route": "tool-build", "graph": "camcore f302: F-0093, b3870ff", "evidence": ["E0735"]}
+{"id": "X-0009", "status": "done", "ts": "2026-11-27", "moved": null, "evidence": ["E0735"], "result": "record ready on branch docs/L0093-e0735 a82a8b8; numbers cross-checked by orchestrator against the four score files; not sent while PR #133 is open; next evidence number E0736"}
+{"id": "X-0010", "status": "dispatched", "ts": "2026-11-27", "kind": "research (no lead): why a guest sleep never returns after the final state", "route": "runtime-watchpoint", "graph": "jiffies/stall: E0417 calibrate_delay, cxd4115_timer.c; LESSONS X-0003; no record explains it"}
+{"id": "X-0010", "status": "redteam", "ts": "2026-11-27"}
+{"id": "X-0010", "status": "done", "ts": "2026-11-27", "moved": null, "finding": "X-0010", "redteam": "claim 1 upheld; claim 2 upheld with correction (lost sleep wake-up, not starved shell)", "result": "guest clock advances at ~7% host speed; 1/5 hang; CPU2 at 0x637883d6 after index 42"}
