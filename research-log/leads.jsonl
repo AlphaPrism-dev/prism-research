@@ -579,3 +579,7 @@
 {"id": "X-0006", "status": "dispatched", "ts": "2026-11-27", "kind": "research (no lead): mod loader boot check, preparation while the goal-mods question is open", "route": "tool-build", "graph": "native_mod_loader_guard.c, moddev.py, rear_panel.py, E0577"}
 {"id": "X-0006", "status": "redteam", "ts": "2026-11-27"}
 {"id": "X-0006", "status": "done", "ts": "2026-11-27", "moved": null, "finding": "X-0006", "redteam": "claims 1,2 upheld with correction; claim 3 (nothing outside repo) refuted: /tmp panel dir left", "result": "mod loader installs; rebuilt MenuTouchFull ON; shipped v1 mod fails; touch behaviour not exercised"}
+{"id": "X-0007", "status": "dispatched", "ts": "2026-11-27", "kind": "research + tooling (no lead): one-command mod build and touch tap check, preparation while goal-mods is open", "route": "tool-build", "graph": "native_mod_loader_guard.c, moddev.py, rear_panel.py /touch, E0577, E0520"}
+{"id": "X-0007", "status": "redteam", "ts": "2026-11-27"}
+{"id": "X-0007", "status": "done", "ts": "2026-11-27", "moved": null, "finding": "X-0007", "redteam": "upheld with correction: 1 matched OFF/ON pair, ON tab taps 3/7, OFF delivery unproven", "result": "touch mod acts in the emulator; reliability unmeasured; build tool loop/tools/mods/build_mods.sh"}
+{"id": "X-0008", "status": "dispatched", "ts": "2026-11-27", "kind": "research + tooling (no lead): scripted tap reliability, preparation while goal-mods is open", "route": "tool-build", "graph": "cxd90045_touch.c (touch_input_event, touch_prepare_burst), rear_panel.py send_touch_event"}
