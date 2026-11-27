@@ -548,7 +548,10 @@ static void bcm4339_handle_f2_write(Bcm4339SdioState *s, const uint8_t *buf,
     uint32_t resp_pay_len = MIN(cdc_len, (uint32_t)sizeof(resp_pay));
     memset(resp_pay, 0, sizeof(resp_pay));
 
-    if (cdc_cmd == 1) { /* WLC_GET_VERSION */
+    if (cdc_cmd == 0) { /* WLC_GET_MAGIC: WLC_IOCTL_MAGIC, public wlioctl.h */
+        stl_le_p(resp_pay, 0x14e46c77u);
+        resp_pay_len = MAX(resp_pay_len, 4u);
+    } else if (cdc_cmd == 1) { /* WLC_GET_VERSION */
         stl_le_p(resp_pay, 2);
         resp_pay_len = MAX(resp_pay_len, 4u);
     } else if (cdc_cmd == 140 && cdc_len >= 12u) { /* WLC_GET_BANDLIST */

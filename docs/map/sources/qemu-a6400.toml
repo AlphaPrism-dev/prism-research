@@ -87,6 +87,7 @@ records = [
   "E0746",
   "E0747",
   "E0748",
+  "E0749",
 ]
 
 [[entity]]
@@ -376,6 +377,13 @@ entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 answered the 1024-byte chanspecs GET_VAR (CDC command 262) with a zero list, so bcmdhd's wl_construct_reginfo built no channels and the WiFiSync AP script reported 5g_unavailable. The model now replies with a wl_uint32_list of four 11ac chanspecs (5 GHz, BW_20, channels 36/40/44/48) and keeps the Fn2 reply queued across the driver's 32-byte reads instead of discarding it after the first chunk. That bcmdhd accepts the four values is inferred (the final arm logs no 'Invalid channel Sepc.' line; a trace arm with an older encoding was rejected by value); the qtest reads the reply in two chunks (3 of 3 checks on the fix, 1 of 3 on the base build); the AP script still reports wl bands empty and 5g_unavailable and wlan0 is still absent at 60 s (0 of 1 in each arm from start-frame hash 68c4060f), so this channel list alone does not keep the interface up. Why 'wl bands' is empty is not established; the four channels are an emulator assumption."
 evidence = ["E0748"]
+
+[[claim]]
+id = "C31"
+entities = ["qemu.board"]
+status = "verified-offline"
+text = "The modelled BCM4339 answered WLC_GET_MAGIC (CDC command 0, 4-byte buffer) with zeros, so the guest wl tool printed 'wl driver adapter not found' and the WiFiSync AP script's wl bands was empty. Replying WLC_IOCTL_MAGIC (0x14e46c77, public wlioctl.h) makes wl bands return 'a b' and the AP script run to its end (it logs chanspec 36/80, a DHCP listener and the unconditional 'up ok 36/80'; wl chanspec still answers (0x0) and wl status fails, so no access point, client or traffic is shown), and wlan0 remains in /sys/class/net at the 60 s probe (0 of 1 in the base arm, 1 of 1 in this arm, from start-frame hash f60f46a3). A temporary trace build logged 11 command-0 requests after attach, each answered 776ce414; the qtest reads the reply and passes 1 of 1 on the fix and 0 of 1 on the base build. The on-flash wl tool carries the driver_magic/get_magic/wl_validatedev symbols and the adapter-not-found string; because the wl file is block-compressed, the exact comparison instruction is inferred, and the A/B is the discriminating evidence."
+evidence = ["E0749"]
 
 [[frontier]]
 id = "F01"

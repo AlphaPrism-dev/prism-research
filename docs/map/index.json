@@ -1372,7 +1372,8 @@
         "C27",
         "C28",
         "C29",
-        "C30"
+        "C30",
+        "C31"
       ],
       "inactive_claims": []
     },
@@ -11179,6 +11180,15 @@
         "status": "verified-offline"
       }
     ],
+    "E0749": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C31",
+        "file": "0749-qemu-bcm4339-wl-magic.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -13712,6 +13722,9 @@
       "qemu-a6400"
     ],
     "0748-qemu-bcm4339-chanspecs.md": [
+      "qemu-a6400"
+    ],
+    "0749-qemu-bcm4339-wl-magic.md": [
       "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
