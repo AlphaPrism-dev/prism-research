@@ -552,3 +552,4 @@
 {"id": "L0175-v2", "status": "planned", "ts": "2026-11-26", "route": "device-model", "authorized_by": "human 2026-11-26 yes (keep stand-in option in main)", "note": "port onto merged main; dispatch after the sync baseline is promoted"}
 {"id": "sync-merged-r4", "status": "accepted", "ts": "2026-11-26", "kind": "upstream sync baseline (human-approved)", "commit": "1399531", "score_after": {"seq_index": 42, "unhandled": 0, "t_reach_runs": [52.28, 47.1]}, "authorized_by": "human 2026-11-26 yes", "pushed": false}
 {"id": "L0175-v2", "status": "dispatched", "ts": "2026-11-26"}
+{"id": "L0175-v2", "status": "kept", "ts": "2026-11-27", "moved": false, "commit": "7760cdf", "score": "loop/scores/L0175-v2/score.json (42/0x897F/0, unmodelled 0, not regressed)", "authorized_by": "human 2026-11-26 yes", "pushed": false, "redteam": "L0175 upheld with correction; port code-identical", "evidence": ["E0731"]}

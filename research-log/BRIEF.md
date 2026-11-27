@@ -26,6 +26,8 @@ re-read it, do not copy numbers from here into a request.
 - Speed: final state at **51.66 s / 51.84 s** wall. The oracle samples every 5 s (~10% granularity): never
   call a two-run delta under one grid step a regression or a win.
 - VPH: 3.1% of the centre non-black (OSD only, no image).
+- Picture: `SRAM_STANDIN=1` (default off, declared stand-in, E0731) shows test bars after the rear-centre press; the
+  baseline build predates it.
 - Accepted stack: copy BASELINE.json's TOP-LEVEL `accepted` list (41 entries, latest `sync-merged-r4`), never
   `request.accepted`.
 
