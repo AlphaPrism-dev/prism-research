@@ -1,5 +1,13 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~03:05 — loop session: state and open questions (read with the hand-over below)
+
+Done: X-0003 (effort to boot the human's modifications), X-0004 (restore broken on sync-merged), L0176 (restore fixed,
+F-0178, branch lead/L0176 b1899a7 with record E0734, not on main), X-0005 (loop/tools/snap). PR #133 marked ready.
+Private push still refused (workflow scope). Backfill for #71 held while #133 is open (README conflict).
+Open questions, none answered: `done`, `goal mods` or another goal, `keep restore fix` / `leave it` (apply the diff
+from the merge-base, see the L0176 record-ready row), `send port`, `send values`, `send fixes: <how>`.
+
 ## 2026-11-27 — hand-over: fresh-context restart (skill step 9). READ THIS FIRST
 
 Nothing in flight. main b602715 = origin da24881 merged (checked at that sync; run step 0b again). Baseline
