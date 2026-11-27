@@ -1,5 +1,24 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-27 ~08:15 — human: "Send camlog" (this fix only, one-time exception to the pr.sh-only rule)
+
+Scope: a draft PR on upstream for the camcore unlisted-access logging (27af378) outside pr.sh. Condition as offered:
+SHOW THE HUMAN THE DIFF AND PR TEXT AND WAIT FOR THEIR YES BEFORE PUSHING OR OPENING IT. Run the pr.sh gates by hand.
+Port: worktree .claude/worktrees/port-camlog, branch port/camlog-e0736 from origin/main da24881 (changed lines
+identical to 27af378). Record E0736. Not covered: SD check 30367d6 (held, upstream #129 deletes that file).
+Number collisions seen in open upstream PRs: #125-#133 use E0729-E0735, so renumber our E0734 (L0176) to E0737
+when it goes to main, and the unsent E0735 (L0093) before sending. Written by the loop session.
+
+## 2026-11-27 ~08:10 — human: "Done, goal mode, keep waot fix, keep resore fix" (typos as sent)
+
+Read as: (1) `done` = workflow scope added; (2) `goal mods` = the loop's main goal is testing the human's own
+firmware modifications in the emulator; (3) `keep wait fix` = put L0179 on main; (4) `keep restore fix` = put L0176
+on main (with its record E0734). NOT answered, so not done: `send port`, `send values`, `send fixes`; keeping a fix
+on main does not approve sending it upstream. Push to private still refused at 08:10: git uses the per-repo
+credential helper in ~/.gitconfig, not GH_TOKEN (which lists repo+workflow); the human changes that, not the loop.
+Written by the loop session.
+Update ~08:15: the human fixed the credential; `git push private main` succeeded (fb9a99b..d47db5f). `done` is closed.
+
 ## 2026-11-27 ~07:00 — hand-over: fresh-context restart (skill step 9). READ THIS FIRST
 
 Nothing in flight. main dca14e0 (research-log only since the last sync; origin had nothing new at 06:00). Baseline
