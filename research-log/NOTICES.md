@@ -9,6 +9,24 @@
   avcam-map rows from `E1791-E1802` vs OUR BCM4339/sram/captured-regs rows). Renumbered OUR block `C57-C64`->
   `C68-C75`; upstream kept `C56-C67`. Regenerated the map; `knowledge_map build` clean.
 - No `emulators/qemu-a6400/**` or `tools/toolchain.json` change, so no emulator rebuild/rescore.
+- **#217** (taylptrsn, QEMU F01 WBI media flows) — refuted; the opt-in HLE models synthesize the media (SMPTE still,
+  constant H.264 that never reads liveview), so DSC00001.JPG/C0001.MP4 are host-drawn, not a stock capture/record
+  lifecycle; body also cites stale E0767/E0768, C32/C33 vs the added E0785/E0786, C65/C66.
+- **#218** (YoungTeurus, gamma/color/subject E1803-E1806) — upheld; every count and the 0.039192 pp delta reproduce.
+- **#219** (YoungTeurus, VPH display tables E1807) — upheld; 768 reads / 396 pairs / 1,152+768 / 3-9-216 reproduce.
+- **#220** (joemens21, BL lens UART1 DMA E1808) — upheld; shard deltas and cross-refs consistent.
+- **#221** (YoungTeurus, RX100M7 Phase B selector) — upheld; digests checked before any output, negative paths hold,
+  guardrails pass. Caveat: the only positive fixture is opt-in/skipped, so CI shows rejection paths only.
+- **#222** (YoungTeurus, panorama callbacks E1809) — upheld; 0.015040 pp reproduces exactly.
+- **#223** (YoungTeurus, still RAW/ISO/high-rate E1810-E1812) — upheld; counts and 30.824355%->30.857266% reproduce.
+- **#224** (YoungTeurus, tracking frame/patch E1813) — upheld; 255 cases reproduce; receipt needs the image.
+- **#225** (ivica00, integration of #217-#224) — upheld on integration mechanics (tests grow, ids unique); it lands
+  the same HLE-synthesized media flagged in #217, noted as an evidence caveat in the comment.
+- **#226** (YoungTeurus, crop/panel/SPICA E1814-E1816) — upheld; coverage 861 records / 70 claims / 151 records etc.
+  and the crop-route 6,656/20,480 + 2,496/9,888 split recompute.
+- **#227** (joemens21, pbl_dmac E1820) — refuted; the "each entry 2 bytes before the function start" claim fails for
+  the close path: `0x63a5a808`->`0x63a5a80e` is 6 bytes (the other four pairs are 2). Shard/dashboard numbers otherwise pass.
+- All PR comments posted via `loop/pr_review.sh`; state recorded in `loop/scratch/prreview/state.json`.
 
 ## 2026-11-28 ~21:45 — Synced upstream 4af2fc3 (55 commits); PR reviews #209–#215 all upheld
 
