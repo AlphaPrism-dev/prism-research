@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 65 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 66 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -52,6 +52,7 @@ Current knowledge:
 - **C11** `PHYSICAL` A live 4K S-Log3 read-only check captured the CC: RefAdr buffers. ([E0612](../evidence/0612-live-a6400-4k-slog3-cc-refadr-state.md))
 - **C16** `INFERENCE` Combining a GPU ARW 2.3 16-byte block unpack + shared-memory RCD demosaic + fused 3x3 matrix kernel, uniform reciprocity log-exposure offsets (preserving 100% roll cache residency), 256 MB pooled Metal / single-VkCommandBuffer batched Vulkan 0.5 MP fused tiles, and selective Float16 exposure/halation/grain storage (keeping LogExposure, Curves, FilmDensity and FilmTiles SATs in Float32) bounds a 36-exposure 24 MP roll within ~198-342 MB dirty memory (~18-38 s projected flagship wall time), while lut_bridge.fit_cube_to_isp fits a 33^3 stock .cube onto BIONZ X's 5x9x9 RefAdr[0] LUT for EVF framing. ([E0505](../evidence/0505-av-cam-cc-3dlut-and-ec-gamma-pipeline.md), [E0689](../evidence/0689-fotufilm-engine-mobile-gpu-film-roll-architecture.md))
 - **C25** `OFFLINE` The original lookup permutation and packer cover 405 grid nodes with three ordered 32-bit writes per node. The gamma helper matched an independent integer interpolation model for 2,154 queries across three 96-point schedules. Physical image response and calibration provenance remain open. ([E1788](../evidence/1788-avcam-color-lut-and-gamma-inverse.md))
+- **C26** `OFFLINE` The original EC gamma code selects preset and category fields and assembles two built-in 420-byte work tables. Selectors 1 and 2 write 105 words. Other selected values return unchanged without a destination access. The 308 CPU fixtures cover these local operations. ([E1791](../evidence/1791-avcam-ec-gamma-work-tables.md))
 
 ### <a id="mod-arrivederci"></a>Arrivederci color mod
 
@@ -160,7 +161,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (65 files)
+## Record index (66 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -230,4 +231,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0757](../evidence/0757-qemu-dfe-sgc0-syncseq-slvsec-rdcw0-pipeline.md) | 2026-11-28 | Cross-Body `DrvSGC0` / `SyncSeq` / `DfeTop` / `SYSV` Contract Map, Bare-Metal Stall Diagnosis, and QEMU `dfe-sensor=on` / `sysv-cold=on` Bayer RAW Pipeline |  | ILCE-6400 2.00 correction.** The original getter at `0x63CD7222` reads bit 0 at `0xFC0A1110`. Four distinct seeded values distinguish that address from the `+0x110C` entry recorded above. [E0778](../evidence/0778-avcam-d |
 | [E0758](../evidence/0758-codec10-high-bit-depth-cortex-a5-codec.md) | 2026-11-28 | Codec10: >8-bit Bayer codec for the Cortex-A5 (no NEON); first physical timing |  |  |
 | [E1788](../evidence/1788-avcam-color-lut-and-gamma-inverse.md) |  | Color LUT node packing and gamma interpolation |  | The replay starts in Thumb state. The leaf and gamma helper end at a dedicated LR sentinel with limits of 128 and 2,200 instructions per invocation. Each interior route stops at `0x63ad0f8a` within 25,000 instructions. E |
+| [E1791](../evidence/1791-avcam-ec-gamma-work-tables.md) |  | EC gamma presets and work-table assembly |  |  |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

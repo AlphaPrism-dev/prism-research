@@ -704,7 +704,8 @@
         "C02",
         "C11",
         "C16",
-        "C25"
+        "C25",
+        "C26"
       ],
       "inactive_claims": []
     },
@@ -1769,6 +1770,15 @@
         "C53",
         "C54",
         "C55",
+        "C56",
+        "C57",
+        "C58",
+        "C59",
+        "C60",
+        "C61",
+        "C62",
+        "C63",
+        "C64",
         "C65",
         "C66",
         "C67"
@@ -12001,6 +12011,94 @@
         "status": "verified-offline"
       }
     ],
+    "E1791": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C26",
+        "file": "1791-avcam-ec-gamma-work-tables.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C56",
+        "file": "1791-avcam-ec-gamma-work-tables.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1792": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C57",
+        "file": "1792-avcam-panorama-weight-and-ratio.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1793": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C58",
+        "file": "1793-avcam-glee-volume-level.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1794": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C59",
+        "file": "1794-avcam-scanless-focus-decision.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1795": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C60",
+        "file": "1795-avcam-face-setting-diagnostics.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1796": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C61",
+        "file": "1796-avcam-yc-size-and-4k2k-reports.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1797": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C62",
+        "file": "1797-avcam-movie-rate-and-frame-lock-reports.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1798": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C63",
+        "file": "1798-avcam-panorama-margin-and-direction.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1799": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C64",
+        "file": "1799-avcam-still-fill-request.md",
+        "status": "verified-offline"
+      }
+    ],
     "E1800": [
       {
         "area": "qemu-a6400",
@@ -15244,6 +15342,34 @@
       "qemu-a6400"
     ],
     "1790-avcam-main-yc-jpeg-request.md": [
+      "qemu-a6400"
+    ],
+    "1791-avcam-ec-gamma-work-tables.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1792-avcam-panorama-weight-and-ratio.md": [
+      "qemu-a6400"
+    ],
+    "1793-avcam-glee-volume-level.md": [
+      "qemu-a6400"
+    ],
+    "1794-avcam-scanless-focus-decision.md": [
+      "qemu-a6400"
+    ],
+    "1795-avcam-face-setting-diagnostics.md": [
+      "qemu-a6400"
+    ],
+    "1796-avcam-yc-size-and-4k2k-reports.md": [
+      "qemu-a6400"
+    ],
+    "1797-avcam-movie-rate-and-frame-lock-reports.md": [
+      "qemu-a6400"
+    ],
+    "1798-avcam-panorama-margin-and-direction.md": [
+      "qemu-a6400"
+    ],
+    "1799-avcam-still-fill-request.md": [
       "qemu-a6400"
     ],
     "1800-avcam-frame-record-diagnostics.md": [

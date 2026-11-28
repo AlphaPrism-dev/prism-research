@@ -265,8 +265,8 @@
       {
         "tag": "face_det_on_fc_internal",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetInternalFcFaceDetectionMode (0x411a) reads the current byte at 0x644083d7 and request byte at +8 only when the marker equals 1. The packaged marker is zero. The comparison tests whether the current byte is nonzero and whether the request is nonzero. A difference passes both Booleans to the original logger. E1795.",
         "auto": {
           "domain": "2C"
         }
@@ -274,8 +274,8 @@
       {
         "tag": "face_det_on_internal",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetInternalFaceDetectionMode (0x40f5) reads the current byte at 0x644083d6 and request byte at +8 only when the marker equals 1. The packaged marker is zero. The comparison tests whether the current byte is nonzero and whether the request is nonzero. A difference passes both Booleans to the original logger. E1795.",
         "auto": {
           "domain": "2C"
         }
@@ -283,8 +283,8 @@
       {
         "tag": "face_priority_tracking_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetFacePriorityTrackingMode (0x40b6) reads the current byte at 0x64408402 and request byte at +8 only when the marker equals 1. The packaged marker is zero. The comparison tests whether the current byte is nonzero and whether the request equals one. A difference passes both Booleans to the original logger. E1795.",
         "auto": {
           "domain": "2C"
         }

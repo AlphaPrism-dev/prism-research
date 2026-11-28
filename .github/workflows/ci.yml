@@ -11,45 +11,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  select-runners:
-    name: Select Runners
-    runs-on: ubuntu-latest
-    outputs:
-      linux: ${{ steps.pick.outputs.linux }}
-      windows: ${{ steps.pick.outputs.windows }}
-    steps:
-      - name: Check self-hosted runner availability
-        id: pick
-        env:
-          RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
-        run: |
-          LINUX='"ubuntu-latest"'
-          WINDOWS='"windows-latest"'
-          if [ -n "$RUNNER_STATUS_TOKEN" ]; then
-            RESP_FILE=$(mktemp)
-            HTTP_CODE=$(curl -sS -o "$RESP_FILE" -w "%{http_code}" \
-              -H "Authorization: Bearer $RUNNER_STATUS_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/${{ github.repository }}/actions/runners" || echo "000")
-            echo "Runner API HTTP status: $HTTP_CODE"
-            if [ "$HTTP_CODE" = "200" ]; then
-              if jq -e '.runners[] | select(.status == "online" and (.labels | map(.name) | index("self-hosted") and index("Linux") and index("X64")))' "$RESP_FILE" >/dev/null; then
-                LINUX='["self-hosted", "Linux", "X64"]'
-              fi
-              if jq -e '.runners[] | select(.status == "online" and (.labels | map(.name) | index("self-hosted") and index("Windows") and index("X64")))' "$RESP_FILE" >/dev/null; then
-                WINDOWS='["self-hosted", "Windows", "X64"]'
-              fi
-            else
-              echo "Runner API lookup did not return 200; falling back to GitHub-hosted runners."
-            fi
-            rm -f "$RESP_FILE"
-          else
-            echo "RUNNER_STATUS_TOKEN not set; falling back to GitHub-hosted runners."
-          fi
-          echo "Selected linux=$LINUX, windows=$WINDOWS"
-          echo "linux=$LINUX" >> "$GITHUB_OUTPUT"
-          echo "windows=$WINDOWS" >> "$GITHUB_OUTPUT"
-
   changes:
     name: Detect changed areas
     runs-on: ubuntu-latest
@@ -94,10 +55,42 @@ jobs:
             echo "docs_only=false" >> "$GITHUB_OUTPUT"
           fi
 
+  select-runners:
+    name: Select Runners
+    needs: [changes]
+    runs-on: ubuntu-latest
+    outputs:
+      native_probes: ${{ steps.pick.outputs.native_probes }}
+      emulator_linux: ${{ steps.pick.outputs.emulator_linux }}
+      emulator_windows: ${{ steps.pick.outputs.emulator_windows }}
+      guardrails: ${{ steps.pick.outputs.guardrails }}
+    steps:
+      - name: Checkout runner selection script
+        uses: actions/checkout@v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+
+      - name: Assign jobs to idle self-hosted runners, overflow to GitHub-hosted
+        id: pick
+        env:
+          RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+          REPO: ${{ github.repository }}
+          # Code from forks never runs on the self-hosted machines.
+          ALLOW_SELF_HOSTED: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
+        # Priority order: the jobs that save the most time on local hardware first.
+        run: >-
+          bash .github/scripts/select_runners.sh
+          "native_probes:linux:${{ github.event_name == 'push' || needs.changes.outputs.native_probes == 'true' }}"
+          emulator_windows:windows:true
+          emulator_linux:linux:true
+          guardrails:linux:true
+
   guardrails:
     name: Guardrails & Layout (stdlib)
     needs: select-runners
-    runs-on: ${{ fromJSON(needs.select-runners.outputs.linux) }}
+    runs-on: ${{ fromJSON(needs.select-runners.outputs.guardrails) }}
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
@@ -114,15 +107,24 @@ jobs:
 
   emulator-suite:
     name: Emulator Suite (${{ matrix.os }})
-    needs: [changes]
-    runs-on: ${{ matrix.os }}
+    needs: [changes, select-runners]
+    runs-on: ${{ fromJSON(matrix.runs_on) }}
+    timeout-minutes: 30
     env:
       BIONZX_QEMU_TEST_BINARY: ""
       A6400_QEMU_DIR: "/nonexistent-offline-ci"
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # `os` keeps the job names stable; `runs_on` is an idle self-hosted
+        # runner when one is free, otherwise the GitHub-hosted image.
+        include:
+          - os: ubuntu-latest
+            runs_on: ${{ needs.select-runners.outputs.emulator_linux }}
+          - os: windows-latest
+            runs_on: ${{ needs.select-runners.outputs.emulator_windows }}
+          - os: macos-latest
+            runs_on: '"macos-latest"'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
@@ -150,7 +152,8 @@ jobs:
     name: Native Probes (ARMv7 & Host)
     needs: [select-runners, changes]
     if: github.event_name == 'push' || needs.changes.outputs.native_probes == 'true'
-    runs-on: ${{ fromJSON(needs.select-runners.outputs.linux) }}
+    runs-on: ${{ fromJSON(needs.select-runners.outputs.native_probes) }}
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
@@ -189,30 +192,34 @@ jobs:
 
       - name: Build and test Mod Loader v2 & MenuTouchFull (ARMv7 + Unicorn)
         run: |
-          rm -rf /tmp/ci-mlv2 /tmp/ci-mlv2-a6100 /tmp/ci-mtf /tmp/ci-live-a6400 /tmp/ci-live-a6100 /tmp/ci-film-tex
-          CI_SKIP_SYSROOT=1 bash tools/native_camera/mlv2/build_wsl.sh /tmp/ci-mlv2
-          python tools/native_camera/mlv2/test_mlv2_unicorn.py /tmp/ci-mlv2
-          CI_SKIP_SYSROOT=1 MLV2_TARGET=a6100 bash tools/native_camera/mlv2/build_wsl.sh /tmp/ci-mlv2-a6100
-          bash mods/menu_touch_full/build_mtf_v2_wsl.sh /tmp/ci-mtf
-          python mods/menu_touch_full/test_mtf_v2_unicorn.py /tmp/ci-mtf
+          # RUNNER_TEMP is per runner and emptied after each job; several
+          # self-hosted runners share one WSL /tmp.
+          T="$RUNNER_TEMP"
+          CI_SKIP_SYSROOT=1 bash tools/native_camera/mlv2/build_wsl.sh $T/ci-mlv2
+          python tools/native_camera/mlv2/test_mlv2_unicorn.py $T/ci-mlv2
+          CI_SKIP_SYSROOT=1 MLV2_TARGET=a6100 bash tools/native_camera/mlv2/build_wsl.sh $T/ci-mlv2-a6100
+          bash mods/menu_touch_full/build_mtf_v2_wsl.sh $T/ci-mtf
+          python mods/menu_touch_full/test_mtf_v2_unicorn.py $T/ci-mtf
 
       - name: Build and verify Film Simulation SMOD v2 mods (a6100 & a6400 ARMv7)
         run: |
-          bash mods/film_sims/live_picker/build_live_wsl.sh a6400 /tmp/ci-live-a6400
-          bash mods/film_sims/live_picker/build_live_wsl.sh a6100 /tmp/ci-live-a6100
-          bash mods/film_sims/film_texture/build_wsl.sh /tmp/ci-film-tex/film_texture /tmp/ci-film-tex/luma_grain
+          T="$RUNNER_TEMP"
+          bash mods/film_sims/live_picker/build_live_wsl.sh a6400 $T/ci-live-a6400
+          bash mods/film_sims/live_picker/build_live_wsl.sh a6100 $T/ci-live-a6100
+          bash mods/film_sims/film_texture/build_wsl.sh $T/ci-film-tex/film_texture $T/ci-film-tex/luma_grain
           python -c '
-          import struct
+          import os, struct
           from pathlib import Path
-          for mod_dir in ("/tmp/ci-live-a6400", "/tmp/ci-live-a6100"):
-              raw = (Path(mod_dir) / "FilmSimulations.mod").read_bytes()
+          T = Path(os.environ["RUNNER_TEMP"])
+          for mod_dir in (T / "ci-live-a6400", T / "ci-live-a6100"):
+              raw = (mod_dir / "FilmSimulations.mod").read_bytes()
               magic, ver, flags, name, code_size, fnv, bss, on_off, off_off, hooks = struct.unpack_from("<III32s6I", raw)
               assert (magic, ver, flags, hooks) == (0x444F4D53, 2, 20, 1), (mod_dir, magic, ver, flags, hooks)
               target, size, fixup = struct.unpack_from("<IBB", raw, 68)
               assert (target, size) == (0x0655A528, 12), (mod_dir, hex(target), size)
-          for p, label in (("/tmp/ci-film-tex/film_texture/FilmTexture.mod", b"Film Texture"),
-                           ("/tmp/ci-film-tex/luma_grain/LumaGrain.mod", b"Luma Grain")):
-              raw = Path(p).read_bytes()
+          for p, label in ((T / "ci-film-tex/film_texture/FilmTexture.mod", b"Film Texture"),
+                           (T / "ci-film-tex/luma_grain/LumaGrain.mod", b"Luma Grain")):
+              raw = p.read_bytes()
               magic, ver, flags, name, code_size, fnv, bss, on_off, off_off, hooks = struct.unpack_from("<III32s6I", raw)
               assert (magic, ver, flags, name.rstrip(b"\0"), hooks) == (0x444F4D53, 2, 0, label, 0)
           '

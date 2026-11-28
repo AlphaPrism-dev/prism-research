@@ -119,6 +119,15 @@ records = [
   "E1802",
   "E1801",
   "E1800",
+  "E1799",
+  "E1798",
+  "E1797",
+  "E1796",
+  "E1795",
+  "E1794",
+  "E1793",
+  "E1792",
+  "E1791",
   "E0783",
   "E0784",
   "E0761",
@@ -621,6 +630,67 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Two exact indexed functions translate request format and channel selectors. The original registrar maps 0, 1, 2, 3 and 5 to 2, 0, 1, 3 and 6. The tester verifies six worker examples and ten geometries. The worker and registrar are credited only as evidence for these fields."
 evidence = ["E1790"]
+
+[[claim]]
+id = "C56"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original EC gamma code selects preset and category fields and assembles two built-in 420-byte work tables. Selectors 1 and 2 write 105 words. Other selected values return unchanged without a destination access. The 308 CPU fixtures cover these local operations."
+evidence = ["E1791"]
+
+[[claim]]
+id = "C57"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original panorama instructions produced the expected component ratios in 16 finite-input fixtures and weighted accumulator values in 32. A separate table-building tail produced 274 ordered stores. Its allocator and output pixels remain unverified."
+evidence = ["E1792"]
+
+[[claim]]
+id = "C58"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Six original CPU fixtures verify the GleeOutput setter caps an unsigned level at 15. Two modes read different gain tables, and a third skips that callback. The table values are fixtures and the audible result remains open."
+evidence = ["E1793"]
+
+[[claim]]
+id = "C59"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original scanless autofocus instructions apply inclusive signed thresholds when enabled, with class 3 bypassing the test. Two AF-A diagnostics use separate mode queries. The fixture records the local decision before the later normalization and focus action."
+evidence = ["E1794"]
+[[claim]]
+id = "C60"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The three packaged face-setting rows use marker zero and bypass the comparison. In private marker-one rows the two internal detection checkers normalize any nonzero request to one, while face-priority tracking requires a request of exactly one. Across 432 CPU fixtures the checker reached the logging boundary in 46 cases."
+evidence = ["E1795"]
+[[claim]]
+id = "C61"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "An original YC block reports 13 words when bit 4 is set. A separate bit-2 path reports the selector and the indexed 4K2K byte. Replay identifies all APL_SIZE and APL_UPDT formats, and one of nine APL_PARM formats."
+evidence = ["E1796"]
+
+[[claim]]
+id = "C62"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original movie-rate and slow-record quality comparisons require marker 1 and a nonzero enable byte. The frame-lock checker tests the marker alone. In 23 fixtures the original checkers either returned or reached their first logger boundary."
+evidence = ["E1797"]
+
+[[claim]]
+id = "C63"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "In 876 margin and 544 offset fixtures, original panorama arithmetic checks interior rows, narrows winning values to 16 bits after each comparison and stores a signed offset only on accepted directions or indices. Coverage includes all 256 mode-byte values."
+evidence = ["E1798"]
+
+[[claim]]
+id = "C64"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original still-image caller passes a 0,128,128 fill triple with selector 3 and reaches the Rcrt branch. An independent selector-5 fixture reaches JPG. The return path preserves an existing bits-16-to-23 field or sets it to 0x53 for nonzero results. The renderers and logger are observation boundaries."
+evidence = ["E1799"]
 
 [[claim]]
 id = "C65"

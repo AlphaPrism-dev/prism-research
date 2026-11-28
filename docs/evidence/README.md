@@ -34,6 +34,15 @@ snapshot or its recorded test count.
 | [E1802](1802-avcam-view-angle-lookup.md) | 2026-11-29 | Three original caller routes select view-angle geometry keys, with observation ending at the provider. |
 | [E1801](1801-avcam-subject-frame-and-stability-count.md) | 2026-11-29 | The DRT fallback halves two unsigned fields and supplies two 24s. CompFace reports a wrapping count when it is within the inclusive limit. |
 | [E1800](1800-avcam-frame-record-diagnostics.md) | 2026-11-29 | Six frame-report tags identify the stock field order and width, including two encoder frame-rate sites and an aligned 64-bit frame-count argument. |
+| [E1793](1793-avcam-glee-volume-level.md) | 2026-11-29 | Volume level cap, source-state priority and early gain-table lookup for the GleeOutput setter. |
+| [E1792](1792-avcam-panorama-weight-and-ratio.md) | 2026-11-29 | Two panorama arithmetic windows and supporting evidence for the filter-table coefficients. |
+| [E1791](1791-avcam-ec-gamma-work-tables.md) | 2026-11-29 | EC gamma presets, category selection and the two built-in 420-byte work tables. |
+| [E1794](1794-avcam-scanless-focus-decision.md) | 2026-11-29 | Original autofocus mode diagnostics, both inclusive thresholds and the local class bypass. |
+| [E1795](1795-avcam-face-setting-diagnostics.md) | 2026-11-29 | Three face-setting diagnostics have exact caller operands. The packaged rows bypass comparison. Marker-one fixtures distinguish nonzero from equal-to-one requests. |
+| [E1799](1799-avcam-still-fill-request.md) | 2026-11-29 | The original fill caller prepares three fixed bytes and merges its status field into the local renderer result. |
+| [E1798](1798-avcam-panorama-margin-and-direction.md) | 2026-11-29 | Two scalar panorama functions reproduce interior-row margins, per-row wrapping and signed offsets at the original call sites. |
+| [E1797](1797-avcam-movie-rate-and-frame-lock-reports.md) | 2026-11-29 | Two original movie checkers distinguish full-word saved values from byte requests and expose three diagnostic formats. |
+| [E1796](1796-avcam-yc-size-and-4k2k-reports.md) | 2026-11-29 | Thirteen YC report words and a selector-indexed 4K2K byte reach the original logging boundary. |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |
@@ -42,7 +51,6 @@ snapshot or its recorded test count.
 | [E1785](1785-avcam-manual-restoration-and-recall.md) | 2026-11-28 | Restore Manual Value and Memory Recall status writes through their original direct dispatch paths. |
 | [E1784](1784-avcam-rectangle-and-fill-diagnostics.md) | 2026-11-28 | Original nested-rectangle predicate in three imaging callers and status conversions in two fill diagnostics. |
 | [E0784](0784-avcam-2f-glee-audio-driver-located.md) | 2026-11-28 | av-cam.bin shard 2F: the Glee tags are an [AVIO] audio driver; glee_drv, Glee, GleeInput, GleeOutput and GleePower promoted to LOCATED; glee_reg stays UNMAPPED; offline static analysis only |
->>>>>> 146fa0902841d45be13e67aea277130dd4b7e308
 | [E1777](1777-avcam-compound-imaging-and-lens-correction.md) | 2026-11-28 | 57 local command contracts across compound camera controls and lens correction. |
 | [E0783](0783-avcam-photo-setting-local-flags.md) | 2026-11-28 | Picture Effect and Shot Transition Store local completion, plus bounded Movie Preview Init validation. |
 | [E0782](0782-avcam-panorama-and-image-fill-diagnostics.md) | 2026-11-28 | Seven original panorama sweep, stitch and image-fill diagnostic edges. |

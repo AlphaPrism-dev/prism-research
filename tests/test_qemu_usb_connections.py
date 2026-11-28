@@ -1045,14 +1045,14 @@ class QemuUsbConnectionsNativeTests(unittest.TestCase):
 
 
 @unittest.skipUnless(
-    (Path.home() / 'sony-a6400-qemu-11.1.3/build/qemu-system-arm').is_file(),
+    QEMU.is_file(),
     'Optional sony-a6400 QEMU build absent',
 )
 class QemuDwc3StrictBulkQTests(unittest.TestCase):
     """QTest verification of cxd90045-dwc3 strict-bulk MSC chained OUT -> CSW=1 -> REQUEST SENSE."""
 
     def test_dwc3_msc_wp_chained_write_then_request_sense(self):
-        qemu = Path.home() / 'sony-a6400-qemu-11.1.3/build/qemu-system-arm'
+        qemu = QEMU
         dwc3 = 0xF020C000
         ram = 0x02000000
         evt_ring = ram + 0x10000

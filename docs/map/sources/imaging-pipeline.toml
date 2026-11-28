@@ -12,6 +12,7 @@ reviewed = "2026-11-28"
 records = [
   "E0505",
   "E1788",
+  "E1791",
   "E0555",
   "E0556",
   "E0578",
@@ -282,6 +283,13 @@ entities = ["img.cc-lut"]
 status = "verified-offline"
 text = "The original lookup permutation and packer cover 405 grid nodes with three ordered 32-bit writes per node. The gamma helper matched an independent integer interpolation model for 2,154 queries across three 96-point schedules. Physical image response and calibration provenance remain open."
 evidence = ["E1788"]
+
+[[claim]]
+id = "C26"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The original EC gamma code selects preset and category fields and assembles two built-in 420-byte work tables. Selectors 1 and 2 write 105 words. Other selected values return unchanged without a destination access. The 308 CPU fixtures cover these local operations."
+evidence = ["E1791"]
 
 [[frontier]]
 id = "F01"
