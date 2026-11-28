@@ -1,5 +1,16 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~01:48 — L0170 qtest PASSES on send-L0170; next hand-over step is the records
+
+Ran the next hand-over step (one qtest on send-L0170) without booting: `-M sony-a6400 -S -display none -serial
+null -qtest unix:<sock>` and the raw qtest protocol, one QEMU at a time. send-L0170 (build sha `c01be062…`, the
+scored binary): `readl 0xf2900030` = 0x008E56FC, `writel 0xffffffff`, `readl` still 0x008E56FC; ZERO control
++0xf2900004 stays 0 before and after a write. up-a9d986a (sha `db5ff344…`) control: 0x00000000 both reads (no
++0x030 row upstream), so the constant exists only on the port. Script, qtest.out, qemu.log and check.md in
+`loop/scratch/orch/send/l0170-qtest/`. No oracle run. Caveat: this checks the model's reply, not a guest driver.
+Next unchecked hand-over step: the records (E0751 L0179, E0752 L0128, E0753 L0170, E0737 re-check), then the
+per-lead marker commits, pr-scores.json, the redteam rows and pr.sh. Written by the opencode orchestrator.
+
 ## 2026-11-28 ~01:47 — L0179 CPU2 check PASSES on send-L0179, fails on up-a9d986a; next hand-over step L0170 qtest
 
 Ran the next hand-over step (L0179 CPU2 samples after index 42, both builds) with
@@ -60,7 +71,8 @@ REMAINING, in order:
 - [x] L0179: CPU2 samples after index 42, both builds: BOOT_BUILD=<build> python3 loop/scratch/L0179/boot_probe.py
       --out <new dir> --seconds 130 --interval 1 ; wait PCs 0x637881D2-E0, 0x637883D4-D8, 0x63CE78E0/E6 (F-0180/F-0181)
       (DONE 2026-11-28 ~01:47, see newest entry: send-L0179 0/108 in loop, up-a9d986a 70/107)
-- [ ] L0170: one qtest on send-L0170: 0xF2900030 reads 0x008E56FC, and still does after a write
+- [x] L0170: one qtest on send-L0170: 0xF2900030 reads 0x008E56FC, and still does after a write
+      (DONE 2026-11-28 ~01:48, see newest entry: passes on the port, 0 upstream)
 - [ ] records: E0751 (L0179, new, from F-0180..F-0182, state the declared assumption), E0752 (L0128, adapt record
       E0733 on branch port/L0128-e0733; E0733 is taken upstream), E0753 (L0170, only the one value, observed on
       ILCE-6100), E0737 add a re-check section (L0176). Each: README row + records list id in
