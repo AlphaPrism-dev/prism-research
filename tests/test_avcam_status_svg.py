@@ -23,14 +23,12 @@ class AvcamStatusSvgTests(unittest.TestCase):
         self.assertEqual(len(base["mmio"]), 1220)
         self.assertEqual(base["function_count"], 58144)
 
-    def test_svg_is_valid_xml_and_matches_committed_file(self) -> None:
+    def test_svg_renders_deterministically_as_valid_xml(self) -> None:
         svg = renderer.render_svg(renderer.DEFAULT_MAP_DIR)
         root = ET.fromstring(svg)
         self.assertTrue(root.tag.endswith("svg"))
         self.assertIn("ILCE-6400 av-cam.bin Deep-Analysis Progress", svg)
         self.assertEqual(svg, renderer.render_svg(renderer.DEFAULT_MAP_DIR))
-        self.assertTrue(renderer.DEFAULT_OUTPUT.is_file())
-        self.assertEqual(renderer.DEFAULT_OUTPUT.read_text(encoding="utf-8"), svg)
 
 
 if __name__ == "__main__":

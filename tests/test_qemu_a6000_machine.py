@@ -13,6 +13,7 @@ import importlib.util
 import io
 import os
 from pathlib import Path
+import re
 import shutil
 import struct
 import subprocess
@@ -113,6 +114,27 @@ class QemuA6000MachineTests(unittest.TestCase):
             [str(QEMU), "-device", "cxd90014-vph,help"],
             capture_output=True, text=True, timeout=30).stdout
         self.assertRegex(a6400, r"scan-without-arm=<bool>.*\(default: off\)")
+
+    def test_still_capture_is_opt_in(self) -> None:
+        still_only = ("cxd90014-pre", "cxd90014-ppu", "cxd90014-zma")
+        off = _hmp("sony-a6000", ["info qtree"], self.kernel).stdout
+        on = _hmp("sony-a6000,still-capture=on", ["info qtree"],
+                  self.kernel).stdout
+        for dev in still_only:
+            self.assertNotIn(f'dev: {dev},', off, dev)
+            self.assertIn(f'dev: {dev},', on, dev)
+        for dev, prop in (("cxd90014-gpio", "rearm-pulse=<bool>"),
+                          ("cxd90014-vph", "uyvy-by-shape=<bool>"),
+                          ("dmp-smaph-s30", "tex-yuv422=<bool>"),
+                          ("dmp-smaph-s30", "shader-accum-bank=<bool>")):
+            text = subprocess.run(
+                [str(QEMU), "-device", f"{dev},help"],
+                capture_output=True, text=True, timeout=30).stdout
+            self.assertRegex(text, re.escape(prop) + r".*\(default: off\)")
+        sio = subprocess.run(
+            [str(QEMU), "-device", "cxd90014-sio,help"],
+            capture_output=True, text=True, timeout=30).stdout
+        self.assertRegex(sio, r"done-us=<uint32>.*\(default: 0\)")
 
     def test_gpu_properties_are_a6000_defaults_only(self) -> None:
         a6000 = _hmp("sony-a6000",

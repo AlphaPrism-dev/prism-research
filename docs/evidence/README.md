@@ -31,6 +31,23 @@ snapshot or its recorded test count.
 
 | ID | Date | Claim |
 | --- | --- | --- |
+| [E1777](1777-avcam-compound-imaging-and-lens-correction.md) | 2026-11-28 | 57 local command contracts across compound camera controls and lens correction. |
+| [E0783](0783-avcam-photo-setting-local-flags.md) | 2026-11-28 | Picture Effect and Shot Transition Store local completion, plus bounded Movie Preview Init validation. |
+| [E0782](0782-avcam-panorama-and-image-fill-diagnostics.md) | 2026-11-28 | Seven original panorama sweep, stitch and image-fill diagnostic edges. |
+| [E0781](0781-avcam-photo-setting-boundaries.md) | 2026-11-28 | Verified Face Detection Mode and AF Area contracts and bounded observations for ten still and movie settings. |
+| [E0780](0780-avcam-extra-imaging-parameter-checks.md) | 2026-11-28 | 52 additional verified imaging diagnostic tags across 19 original Thumb checkers. |
+| [E0779](0779-avcam-setting-function-ledger.md) | 2026-11-28 | Per-address verification of 204 original setting handlers and 188 original setting checkers. |
+| [E0778](0778-avcam-dfe-timing-and-typed-encoder-methods.md) | 2026-11-28 | DFE timing and accessors, three register pages, one tag, and eleven original encoder method labels. |
+| [E0776](0776-avcam-display-sample-and-raw-geometry.md) | 2026-11-28 | Local EVF state byte, sample format selection, FOPD geometry and DepthMap diagnostic latch. |
+| [E0775](0775-avcam-camcore-sgc-mif-apl-accesses.md) | 2026-11-28 | Original CamCore, SGC1, MIF and APL access sites for ten further register pages. |
+| [E0774](0774-avcam-compound-photo-settings.md) | 2026-11-28 | 23 further local dispatch contracts and two bounded prefixes covering photography settings. |
+| [E0773](0773-avcam-picture-profile-effect-and-stabilization-checks.md) | 2026-11-28 | 71 named diagnostics in picture profiles, picture effects, color depth and SteadyShot. |
+| [E0772](0772-avcam-additional-direct-setting-contracts.md) | 2026-11-28 | 73 further local setting dispatch specifications from 3,419 executions. |
+| [E0771](0771-avcam-imaging-parameter-comparisons.md) | 2026-11-28 | 236 named imaging setting comparisons at 243 original sites, including signed-byte, packed-halfword and full-width fields. |
+| [E0770](0770-avcam-white-balance-diagnostics.md) | 2026-11-28 | Five white-balance field diagnostics with exact compare and format addresses and signedness checks. |
+| [E0769](0769-avcam-local-setting-dispatch.md) | 2026-11-28 | 59 local message-dispatch contracts with verified checker operands, setter writes and completion effects. |
+| [E0768](0768-avcam-zoom-focus-and-capture-handlers.md) | 2026-11-28 | 87 zoom, focus, exposure and capture handlers, including 11 bounded prefixes. |
+| [E0767](0767-avcam-imaging-handler-stores.md) | 2026-11-28 | 119 imaging command entries, including five prefixes with unresolved calls. |
 | [E0766](0766-oril-loader-command-record-and-time.md) | 2026-11-28 | ORIL handoff, RW copy direction, command-record layout, task service slots and timer readout. |
 | [E0765](0765-oril-header-loader-roles.md) | 2026-11-28 | Eight callable ARM entries and the ORIL loader descriptor. |
 | [E0764](0764-avcam-2a-statecache-cdiag-seqid-pmv-located.md) | 2026-11-28 | `av-cam.bin` shard 2A: tags `STATECACHE` (`sfmc_enc::sfmc_enc_state_cacherec`, `exec_host_msg` `0x6368ee92`, 9-entry `tbh` at `0x6368eedc`), `CDIAG` (`JpegDiag` JPEG codec diagnostic, `0x639ffd68..0x63a01888`), `SEQID` (profile save/load command handlers `0x40ba`/`0x40bb`/`0x40fe`/`0x40ff`) and `PMV` (`[TRK]` PMV parameter checks `0x63769904`) promoted to `LOCATED`; `av-cam.bin` from the public 2.00 updater is byte-identical to the E0759 capture (`90d515cf...`); offline static analysis only, nothing decompiled |

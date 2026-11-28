@@ -140,7 +140,7 @@ def build_database(index: image.ImageIndex, path: Path) -> None:
         connection.executemany(
             "INSERT INTO command VALUES (?,?,?,?,?)",
             [(cid, handler, checker, flag, handler & ~1)
-             for cid, handler, checker, flag in index.commands],
+             for cid, handler, flag, checker in index.commands],
         )
         connection.commit()
     finally:

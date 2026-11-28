@@ -175,8 +175,8 @@
       {
         "tag": "lens_chroma_aberr_data",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407da0 with u8 at message+0x0a at 0x63bd8f56. Equality branches to 0x63bd8f66. With marker 1, mismatch reaches the original logger with format 0x63f808e8, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "2F"
         }
@@ -184,8 +184,8 @@
       {
         "tag": "lens_distortion_data",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407d90 with u8 at message+0x08 at 0x63bd8f2a. Equality branches to 0x63bd8f3a. With marker 1, mismatch reaches the original logger with format 0x63f80869, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "2F"
         }
@@ -193,8 +193,8 @@
       {
         "tag": "lens_pfr_data",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407da4 with u8 at message+0x0b at 0x63bd8f6c. Equality branches to 0x63bd8f80. With marker 1, mismatch reaches the original logger with format 0x63f8092b, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "2F"
         }
@@ -202,8 +202,8 @@
       {
         "tag": "lens_shading_data",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407d98 with u8 at message+0x09 at 0x63bd8f40. Equality branches to 0x63bd8f50. With marker 1, mismatch reaches the original logger with format 0x63f808aa, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "2F"
         }
@@ -211,8 +211,8 @@
       {
         "tag": "touch_shooting_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetTouchShootingMode (0x412e) compares u8 at 0x64408403 with u8 at message+0x08 at 0x63bdab40. Equality branches to 0x63bdab54. With marker 1, mismatch reaches the original logger with format 0x63f82cf7, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "2F"
         }
@@ -220,8 +220,8 @@
       {
         "tag": "touch_spot_color_X",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetTouchSpotColor (0x40cd) compares u16 at 0x644082d8 with u16 at message+0x08 at 0x63bd97e0. Equality branches to 0x63bd97f0. With marker 1, mismatch reaches the original logger with format 0x63f81484, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "2F"
         }
@@ -229,8 +229,8 @@
       {
         "tag": "touch_spot_color_Y",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetTouchSpotColor (0x40cd) compares u16 at 0x644082da with u16 at message+0x0a at 0x63bd97fc. Equality branches to 0x63bd9810. With marker 1, mismatch reaches the original logger with format 0x63f814c3, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "2F"
         }
@@ -447,8 +447,8 @@
       {
         "page": "0xf3850000",
         "literal_loads": 14,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "APL selector 0. 0x6374F904 writes its caller word to +0x000. 0x63751448 performs two 32-bit read-modify-write pairs on each low halfword at +0x200..+0x224. Replayed with synthetic buffer and register values. Physical field meanings remain open. (E0775)",
         "auto": {
           "domain": "2F"
         }
@@ -627,8 +627,8 @@
       {
         "page": "0xf3950000",
         "literal_loads": 10,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "APL selector 1. 0x6374F904 writes its caller word to +0x000. 0x63751448 performs two 32-bit read-modify-write pairs on each low halfword at +0x200..+0x224. Replayed with synthetic buffer and register values. Physical field meanings remain open. (E0775)",
         "auto": {
           "domain": "2F"
         }
@@ -636,8 +636,8 @@
       {
         "page": "0xf3951000",
         "literal_loads": 10,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "APL selector 1. 0x63751528 performs paired 32-bit read-modify-writes at +0x000..+0x024. 0x63751608 uses the original ARM copy helper for +0x800/+0x900/+0xA00/+0xB00/+0xF00. Replayed for aligned fixture inputs. Physical field meanings remain open. (E0775)",
         "auto": {
           "domain": "2F"
         }
@@ -710,9 +710,9 @@
   },
   "functions": {
     "total": 94,
-    "unmapped": 94,
+    "unmapped": 91,
     "located": 0,
-    "decompiled": 0,
+    "decompiled": 3,
     "spec_ready": 0,
     "entry_points": [
       "0x6375160a",

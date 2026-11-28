@@ -93,6 +93,23 @@ records = [
   "E0764",
   "E0765",
   "E0766",
+  "E0767",
+  "E0768",
+  "E0769",
+  "E0770",
+  "E0771",
+  "E0772",
+  "E0773",
+  "E0774",
+  "E0775",
+  "E0776",
+  "E1777",
+  "E0778",
+  "E0779",
+  "E0780",
+  "E0781",
+  "E0782",
+  "E0783",
   "E0761",
   "E0763",
   "E0762",
@@ -423,8 +440,127 @@ note = "The original ARM entries and the paired liro.ko descriptor reader establ
 id = "C31"
 entities = ["qemu.avcam-map"]
 status = "verified-offline"
-text = "ILCE-6400 2.00 liro.ko enters ORIL pre/main in ARM with r0=0, installs named task services, and reads the per-CPU unsigned clock divided by 1000. The av-cam dispatcher looks up all 285 IDs and calls record+12 then record+4 with the message in r0. Byte +9 supplies the first callback's r1; byte +8 governs a post-handler call. The Phase 0 index reverses the checker and flag column names."
+text = "ILCE-6400 2.00 liro.ko enters ORIL pre/main in ARM with r0=0, installs named task services, and reads the per-CPU unsigned clock divided by 1000. The av-cam dispatcher looks up all 285 IDs and calls record+12 then record+4 with the message in r0. Byte +9 supplies the first callback's r1; byte +8 governs a post-handler call. The initial Phase 0 index reversed the checker and flag column names. E0767 uses the corrected index."
 evidence = ["E0766"]
+
+[[claim]]
+id = "C32"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The packaged ILCE-6400 image establishes local settings effects for 114 command handlers and prefixes for five more. Scene mode saturates its byte counter at 255, while strobe mode wraps. White balance reads through message offset 0x11. The corrected index matches all 285 original rows by ID."
+evidence = ["E0767"]
+
+[[claim]]
+id = "C33"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "In 87 further ILCE-6400 entries, 76 original handlers have verified local effects and 11 reach unresolved callees. Command 0x4104 assembles mixed-width little-endian fields. Command 0x412e increments a wrapping counter only on a mode change from a previous mode other than 2."
+evidence = ["E0768"]
+
+[[claim]]
+id = "C34"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original direct message dispatch for 59 named imaging settings follows a no-op callback (23) or a setting comparison (36). Wide-value fixtures distinguish 28 word, five signed-byte and three unsigned-byte comparisons. The TC-mode comparison and its logged current value come from different words. Each S1B record specifies the local command ABI up to the common logger and setting consumers."
+evidence = ["E0769"]
+
+[[claim]]
+id = "C35"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "For command 0x400c, five named white-balance diagnostics compare independent old and requested values under an exact-one checker gate. Two adjustment fields and the daylight field sign-extend bytes, the color-temperature field compared here loads a byte, and the mode compares a full-width word to the requested byte. These are setting diagnostics, without a verified color pipeline consumer."
+evidence = ["E0770"]
+
+[[claim]]
+id = "C36"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "For 236 named settings diagnostics in the packaged ILCE-6400 image, original Thumb replays identify the old and requested operand widths, equality destination and exact mismatch format. Six tags were reproduced at more than one comparison site. A printed label can be shared by unrelated setting checks."
+evidence = ["E0771"]
+
+[[claim]]
+id = "C37"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "For 73 further ILCE-6400 direct-policy settings, 67 checkers compare full words and six compare bytes to request byte +8. Two handlers write a second field from +9. Bounded replays establish mismatch arguments and ordered stores through dispatcher completion."
+evidence = ["E0772"]
+
+[[claim]]
+id = "C38"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Five ILCE-6400 checker callbacks yielded 74 diagnostic sites across 71 named tags. Three profile comparisons extend saved and requested bytes differently. The picture-effect checker compares the full selector before taking an original 13-way table branch."
+evidence = ["E0773"]
+
+[[claim]]
+id = "C39"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Across 25 further imaging settings, original replay established 23 local dispatch contracts, including the full picture-profile checker and signed color-depth fields. Picture Effect selector 11 and Frame Lock On SteadyShot retain LOCATED maturity at unresolved calls."
+evidence = ["E0774"]
+
+[[claim]]
+id = "C40"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "ILCE-6400 original image routines select paired MIF pages and three APL control/parameter windows. Two fixtures checked 1,024 word accesses over 25 runs. Hardware side effects and full page contracts remain open."
+evidence = ["E0775"]
+
+[[claim]]
+id = "C41"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "42 original image runs exercise the EVF setter/getter, sample-state methods, an FOPD geometry calculation and DepthMap latch behavior. The DepthMap first-occurrence diagnostic remains a logger boundary. The EVF tag specification is confined to its sampled settings byte."
+evidence = ["E0776"]
+
+[[claim]]
+id = "C42"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original direct dispatcher, checkers and handlers for 57 additional imaging settings were exercised in 3,597 cases. Five lens settings use the same three-way correction policy, including an original mode-7 read. Logging and downstream lens processing remain outside these local contracts."
+evidence = ["E1777"]
+
+[[claim]]
+id = "C43"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original ILCE-6400 image reproduces three SyncSeq timing cases, DFE mask stores, and separate bit 0 and bit 16 status getters at 0xFC0A1110. The bit 0 accessor corrects the E0757 table for this image. Eleven statically qualified audio/video encoder entries carry original class-qualified labels and independently reachable callers. No physical timing or codec behavior is established by the fixtures."
+evidence = ["E0778"]
+
+[[claim]]
+id = "C44"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "392 unique, disjoint setting functions have exact original table pointers, Phase 0 membership, reachable Thumb body digests and recorded local behavior. 28 candidates were excluded for incomplete or ambiguous evidence. The ledger verifies these addresses across four function-denominator shards."
+evidence = ["E0779"]
+
+[[claim]]
+id = "C45"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original ILCE-6400 Thumb replay verified 52 further imaging diagnostic tags, including nine signed RGB matrix coefficients and four request-byte comparisons with Boolean normalization. Mismatch logger operands preserve the original request."
+evidence = ["E0780"]
+
+[[claim]]
+id = "C46"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original direct dispatch completes Face Detection Mode and AF Area with verified checker, setter, logger and completion boundaries. The Face Detection Mode setter writes nine values across every byte selector. AF Area compares ten request fields, writes 15 values and conditionally increments a wrapping byte. Ten further still and movie commands retain bounded prefixes at original callees."
+evidence = ["E0781"]
+
+[[claim]]
+id = "C47"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "In the exact ILCE-6400 image, 34 bounded CPU fixtures verify selected panorama branch conditions, nine original diagnostic formats and their outgoing operands, and the separate JPG and Rcrt fill layouts. Post-call result fixtures do not execute the upstream operations or establish actual rendering behavior."
+evidence = ["E0782"]
+
+[[claim]]
+id = "C48"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original Picture Effect and Shot Transition Store dispatch use a local flag helper that sets one byte at two distinct addresses. Movie Preview Init runs its original readiness check and format validators, with six stores for a valid matching format. A format change stops at the unresolved original update call."
+evidence = ["E0783"]
 
 [[frontier]]
 id = "F01"

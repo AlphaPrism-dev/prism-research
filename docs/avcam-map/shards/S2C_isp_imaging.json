@@ -112,8 +112,8 @@
       {
         "tag": "PP_DetailBWBalance",
         "strings": 1,
-        "state": "LOCATED",
-        "notes": "PP_Detail contract (E0601, E0606)",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8154 compares u8 [0x64407e09] with u8 message+0x23. Marker 1 enables comparison, equality branches to 0x63bd8164, inequality passes r0=0x63f7f5e3 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8164. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606)",
         "auto": {
           "domain": "2C"
         }
@@ -121,8 +121,8 @@
       {
         "tag": "PP_DetailCrispening",
         "strings": 1,
-        "state": "LOCATED",
-        "notes": "PP_Detail contract (E0601, E0606)",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8184 compares u8 [0x64407e0b] with u8 message+0x25. Marker 1 enables comparison, equality branches to 0x63bd8194, inequality passes r0=0x63f7f65d and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8194. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606)",
         "auto": {
           "domain": "2C"
         }
@@ -130,8 +130,8 @@
       {
         "tag": "PP_DetailHighlightDetailSet",
         "strings": 1,
-        "state": "LOCATED",
-        "notes": "PP_Detail contract (E0601, E0606)",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd819c compares u8 [0x64407e0c] with s8 message+0x26. Marker 1 enables comparison, equality branches to 0x63bd81ac, inequality passes r0=0x63f7f69d and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd81ac. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606)",
         "auto": {
           "domain": "2C"
         }
@@ -139,8 +139,8 @@
       {
         "tag": "PP_DetailLevel",
         "strings": 1,
-        "state": "LOCATED",
-        "notes": "PP_Detail contract (E0601, E0604, E0606)",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8124 compares u8 [0x64407e07] with s8 message+0x21. Marker 1 enables comparison, equality branches to 0x63bd8134, inequality passes r0=0x63f7f569 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8134. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0604, E0606)",
         "auto": {
           "domain": "2C"
         }
@@ -148,8 +148,8 @@
       {
         "tag": "PP_DetailLimit",
         "strings": 1,
-        "state": "LOCATED",
-        "notes": "PP_Detail contract (E0601, E0606)",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd816c compares u8 [0x64407e0a] with u8 message+0x24. Marker 1 enables comparison, equality branches to 0x63bd817c, inequality passes r0=0x63f7f622 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd817c. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606)",
         "auto": {
           "domain": "2C"
         }
@@ -157,8 +157,8 @@
       {
         "tag": "PP_DetailMode",
         "strings": 1,
-        "state": "LOCATED",
-        "notes": "PP_Detail contract (E0601, E0606)",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd810c compares u8 [0x64407e06] with u8 message+0x20. Marker 1 enables comparison, equality branches to 0x63bd811c, inequality passes r0=0x63f7f52f and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd811c. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606)",
         "auto": {
           "domain": "2C"
         }
@@ -166,8 +166,8 @@
       {
         "tag": "PP_DetailVHBalance",
         "strings": 1,
-        "state": "LOCATED",
-        "notes": "PP_Detail contract (E0601, E0606)",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd813c compares u8 [0x64407e08] with s8 message+0x22. Marker 1 enables comparison, equality branches to 0x63bd814c, inequality passes r0=0x63f7f5a4 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd814c. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606)",
         "auto": {
           "domain": "2C"
         }
@@ -229,8 +229,8 @@
       {
         "tag": "ee_frate_mode_by_evf",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetEeFrameRateMode_EVF (0x40ec) compares u32 at 0x64407d08 with u8 at message+0x08 at 0x63bd9eb4. Equality branches to 0x63bd9ec8. With marker 1, mismatch reaches the original logger with format 0x63f81bf6, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "2C"
         }
@@ -238,8 +238,8 @@
       {
         "tag": "ee_frate_mode_by_hdmi",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetEeFrameRateMode_HDMI (0x40eb) compares u32 at 0x64407d04 with u8 at message+0x08 at 0x63bd9e80. Equality branches to 0x63bd9e94. With marker 1, mismatch reaches the original logger with format 0x63f81bb4, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "2C"
         }
@@ -247,8 +247,8 @@
       {
         "tag": "ee_frate_mode_req",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStillEeFrameRateMode (0x40e1) compares u32 at 0x64407cfc with u8 at message+0x08 at 0x63bd9e18. Equality branches to 0x63bd9e2c. With marker 1, mismatch reaches the original logger with format 0x63f81b2f, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "2C"
         }
@@ -256,8 +256,8 @@
       {
         "tag": "ee_frate_mode_req_hi_speed",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStillHiSpeedEeFrameRateMode (0x410d) compares u32 at 0x64407d00 with u8 at message+0x08 at 0x63bd9e4c. Equality branches to 0x63bd9e60. With marker 1, mismatch reaches the original logger with format 0x63f81b6d, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "2C"
         }
@@ -292,8 +292,8 @@
       {
         "tag": "face_record_on",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x409e 0x63bd8cee compares u8 [0x644083e8] and u8 message+0x08 after exact-one Boolean conversion with marker one. Equality branches to 0x63bd8d02; mismatch reaches the original logger with format 0x63f805f2, with the original zero-extended request still passed in r3. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "2C"
         }
@@ -438,8 +438,8 @@
       {
         "page": "0xf3120000",
         "literal_loads": 19,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "SGC1 status acknowledgment word. Original call at 0x6375B0B0 reaches Thumb 0x6375A9D0 and writes the caller word at +0x48 (PC 0x6375A9D2). E0569 records original firmware acknowledging bit 0 under QEMU IRQ 35. The bounded replay checks width, address, and write value only. (E0775)",
         "auto": {
           "domain": "2C"
         }
@@ -456,8 +456,8 @@
       {
         "page": "0xf3122000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "MIF selector 0. Original Thumb 0x6378AF74 selects this page and writes 32-bit fields at +0x138/+0x148/+0x144, with separate 32-bit read-modify-writes of bit 0 and bits 29:16 at +0x160 (PCs 0x63CDD7B4/BC and 0x63CDD7C2/CA). Value encoding verified on two synthetic records; physical field meanings remain open. (E0775)",
         "auto": {
           "domain": "2C"
         }
@@ -465,8 +465,8 @@
       {
         "page": "0xf3123000",
         "literal_loads": 3,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "MIF selector 1. Original Thumb 0x6378AF74 selects this page and writes 32-bit fields at +0x138/+0x148/+0x144, with separate 32-bit read-modify-writes of bit 0 and bits 29:16 at +0x160 (PCs 0x63CDD7B4/BC and 0x63CDD7C2/CA). E0695's +0x000 write is a separate observation. (E0775)",
         "auto": {
           "domain": "2C"
         }

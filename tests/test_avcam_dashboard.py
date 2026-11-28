@@ -228,6 +228,18 @@ class EndToEndTests(unittest.TestCase):
         self.assertTrue((self.dir / "avcam_progress.md").is_file())
         self.assertTrue((self.dir / "avcam_progress.json").is_file())
 
+    def test_reject_index_with_swapped_flag_and_checker(self) -> None:
+        db = self.dir / "avcam_map.sqlite"
+        _write_database(db)
+        connection = sqlite3.connect(db)
+        try:
+            connection.execute("UPDATE command SET checker=flag, flag=checker")
+            connection.commit()
+        finally:
+            connection.close()
+        with self.assertRaisesRegex(SystemExit, "Rebuild it from the original image"):
+            shards_writer.write_shards(self.dir)
+
     def test_one_reviewed_command_moves_the_score_by_its_share(self) -> None:
         data = fixture.build_image()
         index = image.scan_image(data, Path("synthetic.bin"))
@@ -237,7 +249,10 @@ class EndToEndTests(unittest.TestCase):
 
         path = self.dir / "shards" / f"{domains.DOMAIN_BY_ID['1B'].shard}.json"
         payload = json.loads(path.read_text(encoding="utf-8"))
-        payload["items"]["commands"][0]["state"] = "DECOMPILED"
+        command = payload["items"]["commands"][0]
+        self.assertEqual(command["checker"], f"{fixture.COMMAND_CHECKER:#010x}")
+        self.assertEqual(command["flag"], 0)
+        command["state"] = "DECOMPILED"
         path.write_text(json.dumps(payload), encoding="utf-8")
         result = dashboard.write(self.dir)
         expected = 0.20 * (0.6 / len(index.commands))
