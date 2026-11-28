@@ -136,7 +136,9 @@
         "C06",
         "C07",
         "C08",
-        "C09"
+        "C09",
+        "C10",
+        "C11"
       ],
       "inactive_claims": [
         "R01"
@@ -1606,16 +1608,16 @@
         "C16",
         "C21",
         "C22",
-        "C33",
+        "C49",
         "C23",
         "C25",
-        "C34",
-        "C35",
-        "C36",
-        "C37",
-        "C38",
-        "C39",
-        "C40",
+        "C50",
+        "C51",
+        "C52",
+        "C53",
+        "C54",
+        "C55",
+        "C56",
         "C28"
       ],
       "inactive_claims": []
@@ -1688,7 +1690,7 @@
         "C20",
         "C22",
         "C23",
-        "C34"
+        "C50"
       ],
       "inactive_claims": []
     },
@@ -1749,7 +1751,24 @@
         "C27",
         "C29",
         "C30",
-        "C31"
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35",
+        "C36",
+        "C37",
+        "C38",
+        "C39",
+        "C40",
+        "C41",
+        "C42",
+        "C43",
+        "C44",
+        "C45",
+        "C46",
+        "C47",
+        "C48"
       ],
       "inactive_claims": [
         "R06",
@@ -11650,7 +11669,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C35",
+        "id": "C51",
         "file": "0745-qemu-bcm4339-bcmdhd-attach.md",
         "status": "verified-offline"
       }
@@ -11659,7 +11678,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C36",
+        "id": "C52",
         "file": "0746-qemu-bcm4339-sdpcm-control.md",
         "status": "verified-offline"
       }
@@ -11668,7 +11687,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C37",
+        "id": "C53",
         "file": "0747-qemu-bcm4339-wlan-up.md",
         "status": "verified-offline"
       }
@@ -11677,7 +11696,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C38",
+        "id": "C54",
         "file": "0748-qemu-bcm4339-chanspecs.md",
         "status": "verified-offline"
       }
@@ -11686,7 +11705,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C39",
+        "id": "C55",
         "file": "0749-qemu-bcm4339-wl-magic.md",
         "status": "verified-offline"
       }
@@ -11695,7 +11714,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C40",
+        "id": "C56",
         "file": "0750-qemu-bcm4339-chanspec-state.md",
         "status": "verified-offline"
       }
@@ -11783,7 +11802,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C34",
+        "id": "C50",
         "file": "0760-qemu-sram-standin-probe.md",
         "status": "verified-offline"
       }
@@ -11817,8 +11836,8 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C33",
-        "file": "0767-qemu-sircs-write-only-rules-boot-score.md",
+        "id": "C32",
+        "file": "0767-avcam-imaging-handler-stores.md",
         "status": "verified-offline"
       }
     ],
@@ -11827,7 +11846,160 @@
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C33",
-        "file": "0768-qemu-captured-register-rules.md",
+        "file": "0768-avcam-zoom-focus-and-capture-handlers.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0769": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C34",
+        "file": "0769-avcam-local-setting-dispatch.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0770": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C35",
+        "file": "0770-avcam-white-balance-diagnostics.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0771": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C36",
+        "file": "0771-avcam-imaging-parameter-comparisons.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0772": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C37",
+        "file": "0772-avcam-additional-direct-setting-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0773": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C38",
+        "file": "0773-avcam-picture-profile-effect-and-stabilization-checks.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0774": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C39",
+        "file": "0774-avcam-compound-photo-settings.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0775": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C40",
+        "file": "0775-avcam-camcore-sgc-mif-apl-accesses.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0776": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C41",
+        "file": "0776-avcam-display-sample-and-raw-geometry.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0778": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C43",
+        "file": "0778-avcam-dfe-timing-and-typed-encoder-methods.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0779": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C44",
+        "file": "0779-avcam-setting-function-ledger.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0780": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C45",
+        "file": "0780-avcam-extra-imaging-parameter-checks.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0781": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C46",
+        "file": "0781-avcam-photo-setting-boundaries.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0782": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C47",
+        "file": "0782-avcam-panorama-and-image-fill-diagnostics.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0783": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C48",
+        "file": "0783-avcam-photo-setting-local-flags.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0784": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C49",
+        "file": "0784-qemu-sircs-write-only-rules-boot-score.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0785": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C49",
+        "file": "0785-qemu-captured-register-rules.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1777": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C42",
+        "file": "1777-avcam-compound-imaging-and-lens-correction.md",
         "status": "verified-offline"
       }
     ],
@@ -12433,6 +12605,20 @@
         "area": "a6000-emulator",
         "kind": "claim",
         "id": "C09",
+        "file": "external-a6000-emulator/README.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "a6000-emulator",
+        "kind": "claim",
+        "id": "C10",
+        "file": "external-a6000-emulator/README.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "a6000-emulator",
+        "kind": "claim",
+        "id": "C11",
         "file": "external-a6000-emulator/README.md",
         "status": "verified-offline"
       },
@@ -14914,10 +15100,61 @@
     "0766-oril-loader-command-record-and-time.md": [
       "qemu-a6400"
     ],
-    "0767-qemu-sircs-write-only-rules-boot-score.md": [
+    "0767-avcam-imaging-handler-stores.md": [
       "qemu-a6400"
     ],
-    "0768-qemu-captured-register-rules.md": [
+    "0768-avcam-zoom-focus-and-capture-handlers.md": [
+      "qemu-a6400"
+    ],
+    "0769-avcam-local-setting-dispatch.md": [
+      "qemu-a6400"
+    ],
+    "0770-avcam-white-balance-diagnostics.md": [
+      "qemu-a6400"
+    ],
+    "0771-avcam-imaging-parameter-comparisons.md": [
+      "qemu-a6400"
+    ],
+    "0772-avcam-additional-direct-setting-contracts.md": [
+      "qemu-a6400"
+    ],
+    "0773-avcam-picture-profile-effect-and-stabilization-checks.md": [
+      "qemu-a6400"
+    ],
+    "0774-avcam-compound-photo-settings.md": [
+      "qemu-a6400"
+    ],
+    "0775-avcam-camcore-sgc-mif-apl-accesses.md": [
+      "qemu-a6400"
+    ],
+    "0776-avcam-display-sample-and-raw-geometry.md": [
+      "qemu-a6400"
+    ],
+    "0778-avcam-dfe-timing-and-typed-encoder-methods.md": [
+      "qemu-a6400"
+    ],
+    "0779-avcam-setting-function-ledger.md": [
+      "qemu-a6400"
+    ],
+    "0780-avcam-extra-imaging-parameter-checks.md": [
+      "qemu-a6400"
+    ],
+    "0781-avcam-photo-setting-boundaries.md": [
+      "qemu-a6400"
+    ],
+    "0782-avcam-panorama-and-image-fill-diagnostics.md": [
+      "qemu-a6400"
+    ],
+    "0783-avcam-photo-setting-local-flags.md": [
+      "qemu-a6400"
+    ],
+    "0784-qemu-sircs-write-only-rules-boot-score.md": [
+      "qemu-a6400"
+    ],
+    "0785-qemu-captured-register-rules.md": [
+      "qemu-a6400"
+    ],
+    "1777-avcam-compound-imaging-and-lens-correction.md": [
       "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [

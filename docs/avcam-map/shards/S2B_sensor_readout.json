@@ -87,8 +87,8 @@
       {
         "page": "0xf3020000",
         "literal_loads": 83,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "CamCore word configuration writer. Original Thumb call 0x637785AC reaches 0x63777688, which loads the literal 0xF3020600 and stores all of r0 as a 32-bit word at +0x610 (PC 0x6377768A). E0743/E0744 give same-page context at other offsets. The meaning of the +0x610 bits remains open. (E0775)",
         "auto": {
           "domain": "2B"
         }
@@ -96,8 +96,8 @@
       {
         "page": "0xf3021000",
         "literal_loads": 3,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "CamCore packed configuration word. Original Thumb caller at 0x63CD5250 reaches 0x637776E0, which inserts r0 bit 0 at bit 0 and r1 bits 13:0 at bits 29:16, then writes one 32-bit word at page +0x54C (PC 0x637776FA). Hardware field meanings remain open. (E0775)",
         "auto": {
           "domain": "2B"
         }
@@ -294,8 +294,8 @@
       {
         "page": "0xfc080000",
         "literal_loads": 27,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "SyncSeq sensor timing. Direct BL at 0x6377D884 reaches 0x635C85F0. Original Mode-1 run writes 32-bit +0x028=0x00FFFFFC and +0x038=1,201,200. Preview +0x0F4 is 76,488 ticks with 15,621 us readout or 121,200 ticks with 15,000 us at 72 MHz. Non-preview clears +0x0F4. E0757 supplies separate model evidence for trigger delivery. Physical lock and jitter remain open. (E0778)",
         "auto": {
           "domain": "2B"
         }
@@ -339,8 +339,8 @@
       {
         "page": "0xfc0a0000",
         "literal_loads": 23,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "DfeTop core mask stores. Original 0x63CD84C6 and 0x63CD84D0 pass selectors <=24 to 32-bit writes of 1<<selector at +0x000 and +0x004 respectively (store PCs 0x637822B2 and 0x637822C2). Selector 25 leaves both untouched. E0757 models these addresses as W1S/W1C; the isolated CPU replay checks the firmware stores. (E0778)",
         "auto": {
           "domain": "2B"
         }

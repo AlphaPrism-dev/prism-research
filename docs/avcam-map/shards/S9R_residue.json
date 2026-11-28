@@ -191,8 +191,8 @@
       {
         "tag": "AeMeter",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetAeMeterMode (0x4038) compares u32 at 0x64407ea0 with u8 at message+0x08 at 0x63bd776e. Equality branches to 0x63bd777e. With marker 1, mismatch reaches the original logger with format 0x63f7e766, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -200,8 +200,8 @@
       {
         "tag": "AeMeterSpotSize",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetAeMeterMode (0x4038) compares u32 at 0x64407ea4 with u8 at message+0x09 at 0x63bd7784. Equality branches to 0x63bd7798. With marker 1, mismatch reaches the original logger with format 0x63f7e79a, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -362,8 +362,8 @@
       {
         "tag": "CaExtStrobeMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetCaExtStrobe (0x4030) compares u32 at 0x6440808c with u8 at message+0x09 at 0x63bd71dc. Equality branches to 0x63bd71f0. With marker 1, mismatch reaches the original logger with format 0x63f7df12, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -371,8 +371,8 @@
       {
         "tag": "CaExtStrobeStatus",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetCaExtStrobe (0x4030) compares u32 at 0x64408088 with u8 at message+0x08 at 0x63bd71c6. Equality branches to 0x63bd71d6. With marker 1, mismatch reaches the original logger with format 0x63f7ded4, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -398,8 +398,8 @@
       {
         "tag": "ColorDepthBlue",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40f2 CheckSetColorDepth at 0x63bda0f0 compares s8 [0x64408292] with s8 message+0xa. Marker 1 enables comparison, equality branches to 0x63bda100, inequality passes r0=0x63f81ed4 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda100. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -407,8 +407,8 @@
       {
         "tag": "ColorDepthCyan",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40f2 CheckSetColorDepth at 0x63bda108 compares s8 [0x64408293] with s8 message+0xb. Marker 1 enables comparison, equality branches to 0x63bda118, inequality passes r0=0x63f81f0f and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda118. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -416,8 +416,8 @@
       {
         "tag": "ColorDepthGreen",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40f2 CheckSetColorDepth at 0x63bda0d8 compares s8 [0x64408291] with s8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bda0e8, inequality passes r0=0x63f81e98 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda0e8. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -425,8 +425,8 @@
       {
         "tag": "ColorDepthMagenta",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40f2 CheckSetColorDepth at 0x63bda120 compares s8 [0x64408294] with s8 message+0xc. Marker 1 enables comparison, equality branches to 0x63bda130, inequality passes r0=0x63f81f4a and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda130. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -434,8 +434,8 @@
       {
         "tag": "ColorDepthRed",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40f2 CheckSetColorDepth at 0x63bda0c0 compares s8 [0x64408290] with s8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bda0d0, inequality passes r0=0x63f81e5e and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda0d0. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -443,8 +443,8 @@
       {
         "tag": "ColorDepthYellow",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40f2 CheckSetColorDepth at 0x63bda138 compares s8 [0x64408295] with s8 message+0xd. Marker 1 enables comparison, equality branches to 0x63bda14c, inequality passes r0=0x63f81f88 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -452,8 +452,8 @@
       {
         "tag": "ColorGradingSW",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetSharpnessGain (0x40f4) compares u32 at 0x64408450 with u8 at message+0x09 at 0x63bda49e. Equality branches to 0x63bda4b2. With marker 1, mismatch reaches the original logger with format 0x63f82414, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -542,8 +542,8 @@
       {
         "tag": "DFE",
         "strings": 12,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Actual DFE SetParam failure branch in routine 0x638DBE70. Call at 0x638DBEE4 to 0x63D1FC34, then nonzero result in r1 leads to the PC-relative tag at 0x63F0EAD4 and original log call 0x638DBEF2. Locates one configuration stage. Remaining tag paths and runtime parameter consumers are open. (E0778)",
         "auto": {
           "domain": "9R"
         }
@@ -569,8 +569,8 @@
       {
         "tag": "DROLevel",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetDroLevel (0x4016) compares u32 at 0x64407e34 with u8 at message+0x08 at 0x63bd6c60. Equality branches to 0x63bd6c74. With marker 1, mismatch reaches the original logger with format 0x63f7d845, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -641,8 +641,8 @@
       {
         "tag": "DepthMap",
         "strings": 3,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Thumb 0x63b2d538 owns all three tagged invalid parameter sites and the local configuration update. The r0 record holds u32 mode/scale/aspect at +0/+4/+8, a word at +0xc copied into the selected mode record, a locally unused word read at +0x10, and eight copied bytes at +0x14. Disabled or zero mode clears both selection words and returns zero. Modes 1/2 accept scale/aspect 0..2, write the selected mode record and copy eight bytes through actual ARM 0x63ab8098. Invalid scale/aspect/mode diagnostics use one-shot latch 0x6449a977 masks 1/2/4 and return 1 after a normal logger return. Sixteen cases cover valid, disabled, first diagnostic boundary and already-latched failures. The first-call logger body and effects remain open. (E0776)",
         "auto": {
           "domain": "9R"
         }
@@ -794,8 +794,8 @@
       {
         "tag": "EvStep",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetEvStep (0x4046) compares u32 at 0x64407e58 with u8 at message+0x08 at 0x63bd7960. Equality branches to 0x63bd7974. With marker 1, mismatch reaches the original logger with format 0x63f7e988, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -803,8 +803,8 @@
       {
         "tag": "ExGammaTableOn",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetExGammaTableControl (0x40f0) compares u32 at 0x64407f08 with u8 at message+0x08 at 0x63bda3c6. Equality branches to 0x63bda3d6. With marker 1, mismatch reaches the original logger with format 0x63f822c8, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -812,8 +812,8 @@
       {
         "tag": "ExposureBiasStep",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetExposureBias (0x4055) compares u32 at 0x64407e54 with u8 at message+0x09 at 0x63bd7b46. Equality branches to 0x63bd7b56. With marker 1, mismatch reaches the original logger with format 0x63f7ebd2, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -821,8 +821,8 @@
       {
         "tag": "ExtNdMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetExtNdMode (0x40b7) compares u32 at 0x64407e60 with u8 at message+0x08 at 0x63bd91e4. Equality branches to 0x63bd91f8. With marker 1, mismatch reaches the original logger with format 0x63f80b8f, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -848,8 +848,8 @@
       {
         "tag": "ForceCapLevelOn",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetForceCapLevelControl (0x40ed) compares u32 at 0x64407f00 with u8 at message+0x08 at 0x63bda320. Equality branches to 0x63bda334. With marker 1, mismatch reaches the original logger with format 0x63f82210, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -884,8 +884,8 @@
       {
         "tag": "HDRLevel",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetHdrLevel (0x4017) compares u32 at 0x64407e38 with u8 at message+0x08 at 0x63bd6c94. Equality branches to 0x63bd6ca8. With marker 1, mismatch reaches the original logger with format 0x63f7d87a, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -902,8 +902,8 @@
       {
         "tag": "HotshoeLancStrobe",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetHotshoeLancStrobe (0x402f) compares u32 at 0x64408084 with u8 at message+0x08 at 0x63bd7190. Equality branches to 0x63bd71a4. With marker 1, mismatch reaches the original logger with format 0x63f7de96, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -911,8 +911,8 @@
       {
         "tag": "HotshoeStrobe",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetHotshoeStrobe (0x402e) compares u32 at 0x64408080 with u8 at message+0x08 at 0x63bd715c. Equality branches to 0x63bd7170. With marker 1, mismatch reaches the original logger with format 0x63f7de5c, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -920,8 +920,8 @@
       {
         "tag": "HyperGainMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40e2 0x63bd9ee8 compares u32 [0x64407ef4] and u8 message+0x08 with marker one. Equality branches to 0x63bd9efc; mismatch reaches the original logger with format 0x63f81c37. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -1001,8 +1001,8 @@
       {
         "tag": "IsoSpeedRate",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e74 with u8 at message+0x08 at 0x63bd72b6. Equality branches to 0x63bd72c6. With marker 1, mismatch reaches the original logger with format 0x63f7e033, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -1010,8 +1010,8 @@
       {
         "tag": "IsoSpeedRateMax",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e7c with u8 at message+0x0a at 0x63bd72e2. Equality branches to 0x63bd72f2. With marker 1, mismatch reaches the original logger with format 0x63f7e0a8, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -1019,8 +1019,8 @@
       {
         "tag": "IsoSpeedRateMaxAvailable",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e84 with u8 at message+0x0c at 0x63bd730e. Equality branches to 0x63bd731e. With marker 1, mismatch reaches the original logger with format 0x63f7e129, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -1028,8 +1028,8 @@
       {
         "tag": "IsoSpeedRateMin",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e78 with u8 at message+0x09 at 0x63bd72cc. Equality branches to 0x63bd72dc. With marker 1, mismatch reaches the original logger with format 0x63f7e06c, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -1037,8 +1037,8 @@
       {
         "tag": "IsoSpeedRateMinAvailable",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e80 with u8 at message+0x0b at 0x63bd72f8. Equality branches to 0x63bd7308. With marker 1, mismatch reaches the original logger with format 0x63f7e0e4, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -1127,8 +1127,8 @@
       {
         "tag": "LongFlashMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40df 0x63bd9de4 compares u32 [0x644080c0] and u8 message+0x08 with marker one. Equality branches to 0x63bd9df8; mismatch reaches the original logger with format 0x63f81af5. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -1208,8 +1208,8 @@
       {
         "tag": "MovieAutoSlowshutMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetMovieAutoSlowShutMode (0x40db) compares u32 at 0x64407ee4 with u8 at message+0x08 at 0x63bd9c3c. Equality branches to 0x63bd9c50. With marker 1, mismatch reaches the original logger with format 0x63f818b2, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -1217,8 +1217,8 @@
       {
         "tag": "MultiShotNRLevel",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e88 with u8 at message+0x0d at 0x63bd7324. Equality branches to 0x63bd7338. With marker 1, mismatch reaches the original logger with format 0x63f7e16e, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -1379,8 +1379,8 @@
       {
         "tag": "PP_BlackGammaLevel",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd806e compares s8 [0x64407dfc] with s8 message+0x19. Marker 1 enables comparison, equality branches to 0x63bd807e, inequality passes r0=0x63f7f398 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd807e. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1388,8 +1388,8 @@
       {
         "tag": "PP_BlackGammaRange",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8056 compares u32 [0x64407df8] with u8 message+0x18. Marker 1 enables comparison, equality branches to 0x63bd8066, inequality passes r0=0x63f7f359 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8066. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1397,8 +1397,8 @@
       {
         "tag": "PP_BlackLevel",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8040 compares s8 [0x64407df4] with s8 message+0x17. Marker 1 enables comparison, equality branches to 0x63bd8050, inequality passes r0=0x63f7f31f and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8050. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1406,8 +1406,8 @@
       {
         "tag": "PP_ColorDepthBlue",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7fb0 compares s8 [0x64407dee] with s8 message+0x11. Marker 1 enables comparison, equality branches to 0x63bd7fc0, inequality passes r0=0x63f7f1ab and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7fc0. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1415,8 +1415,8 @@
       {
         "tag": "PP_ColorDepthCyan",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7fc8 compares s8 [0x64407def] with s8 message+0x12. Marker 1 enables comparison, equality branches to 0x63bd7fd8, inequality passes r0=0x63f7f1e9 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7fd8. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1424,8 +1424,8 @@
       {
         "tag": "PP_ColorDepthGreen",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f98 compares s8 [0x64407ded] with s8 message+0x10. Marker 1 enables comparison, equality branches to 0x63bd7fa8, inequality passes r0=0x63f7f16c and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7fa8. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1433,8 +1433,8 @@
       {
         "tag": "PP_ColorDepthMagenta",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7fe0 compares s8 [0x64407df0] with s8 message+0x13. Marker 1 enables comparison, equality branches to 0x63bd7ff0, inequality passes r0=0x63f7f227 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7ff0. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1442,8 +1442,8 @@
       {
         "tag": "PP_ColorDepthRed",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f80 compares s8 [0x64407dec] with s8 message+0xf. Marker 1 enables comparison, equality branches to 0x63bd7f90, inequality passes r0=0x63f7f12f and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f90. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1451,8 +1451,8 @@
       {
         "tag": "PP_ColorDepthYellow",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7ff8 compares s8 [0x64407df1] with s8 message+0x14. Marker 1 enables comparison, equality branches to 0x63bd8008, inequality passes r0=0x63f7f268 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8008. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1460,8 +1460,8 @@
       {
         "tag": "PP_ColorHue",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8028 compares s8 [0x64407df3] with s8 message+0x16. Marker 1 enables comparison, equality branches to 0x63bd8038, inequality passes r0=0x63f7f2e7 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8038. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1469,8 +1469,8 @@
       {
         "tag": "PP_ColorMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7ed4 compares u32 [0x64407ddc] with u8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bd7ee8, inequality passes r0=0x63f7ef8d and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7ee8. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1478,8 +1478,8 @@
       {
         "tag": "PP_ColorModeLevel",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7eee compares u8 [0x64407de0] with u8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bd7f02, inequality passes r0=0x63f7efc6 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f02. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1487,8 +1487,8 @@
       {
         "tag": "PP_ColorSaturation",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8010 compares s8 [0x64407df2] with s8 message+0x15. Marker 1 enables comparison, equality branches to 0x63bd8020, inequality passes r0=0x63f7f2a8 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8020. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1496,8 +1496,8 @@
       {
         "tag": "PP_GammaType",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8084 compares u8 [0x64407dfd] with u8 message+0x1a. Marker 1 enables comparison, equality branches to 0x63bd8094, inequality passes r0=0x63f7f3d7 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8094. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1505,8 +1505,8 @@
       {
         "tag": "PP_KneeMaxPoint",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd80b0 compares u8 [0x64407dff] with u8 message+0x1c. Marker 1 enables comparison, equality branches to 0x63bd80c0, inequality passes r0=0x63f7f448 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd80c0. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1514,8 +1514,8 @@
       {
         "tag": "PP_KneeMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd809a compares u8 [0x64407dfe] with u8 message+0x1b. Marker 1 enables comparison, equality branches to 0x63bd80aa, inequality passes r0=0x63f7f410 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd80aa. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1523,8 +1523,8 @@
       {
         "tag": "PP_KneePoint",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd80dc compares u8 [0x64407e04] with u8 message+0x1e. Marker 1 enables comparison, equality branches to 0x63bd80ec, inequality passes r0=0x63f7f4bd and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd80ec. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1532,8 +1532,8 @@
       {
         "tag": "PP_KneeSense",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd80c6 compares u32 [0x64407e00] with u8 message+0x1d. Marker 1 enables comparison, equality branches to 0x63bd80d6, inequality passes r0=0x63f7f484 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd80d6. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1541,8 +1541,8 @@
       {
         "tag": "PP_KneeSlope",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd80f4 compares s8 [0x64407e05] with s8 message+0x1f. Marker 1 enables comparison, equality branches to 0x63bd8104, inequality passes r0=0x63f7f4f6 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8104. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1550,8 +1550,8 @@
       {
         "tag": "PP_Mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd82e4 compares u32 [0x64407dd8] with u8 message+0x35. Marker 1 enables comparison, equality branches to 0x63bd82f8, inequality passes r0=0x63f7fa2f and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1559,8 +1559,8 @@
       {
         "tag": "PP_WBShiftBgain",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f52 compares s8 [0x64407de4] with s8 message+0xd. Marker 1 enables comparison, equality branches to 0x63bd7f62, inequality passes r0=0x63f7f0b2 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f62. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1568,8 +1568,8 @@
       {
         "tag": "PP_WBShiftCC",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f22 compares s8 [0x64407de2] with s8 message+0xb. Marker 1 enables comparison, equality branches to 0x63bd7f32, inequality passes r0=0x63f7f03d and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f32. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1577,8 +1577,8 @@
       {
         "tag": "PP_WBShiftFilterType",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f68 compares u32 [0x64407de8] with u8 message+0xe. Marker 1 enables comparison, equality branches to 0x63bd7f78, inequality passes r0=0x63f7f0ee and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f78. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1586,8 +1586,8 @@
       {
         "tag": "PP_WBShiftLB",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f0a compares s8 [0x64407de1] with s8 message+0xa. Marker 1 enables comparison, equality branches to 0x63bd7f1a, inequality passes r0=0x63f7f004 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f1a. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1595,8 +1595,8 @@
       {
         "tag": "PP_WBShiftRgain",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f3a compares s8 [0x64407de3] with s8 message+0xc. Marker 1 enables comparison, equality branches to 0x63bd7f4a, inequality passes r0=0x63f7f076 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f4a. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1604,8 +1604,8 @@
       {
         "tag": "PP_color_correct_ch",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd81cc compares u32 [0x64407e14] with u8 message+0x28. Marker 1 enables comparison, equality branches to 0x63bd81dc, inequality passes r0=0x63f7f727 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd81dc. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1613,8 +1613,8 @@
       {
         "tag": "PP_color_correct_phase1",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd81ec compares u16 [0x64407e18] with u16 message+0x29. Marker 1 enables comparison, equality branches to 0x63bd81fc, inequality passes r0=0x63f7f767 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd81fc. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1622,8 +1622,8 @@
       {
         "tag": "PP_color_correct_phase2",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd826c compares u16 [0x64407e1e] with u16 message+0x2f. Marker 1 enables comparison, equality branches to 0x63bd827c, inequality passes r0=0x63f7f8cb and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd827c. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1631,8 +1631,8 @@
       {
         "tag": "PP_color_correct_range1",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8204 compares u8 [0x64407e1a] with u8 message+0x2b. Marker 1 enables comparison, equality branches to 0x63bd8214, inequality passes r0=0x63f7f7ab and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8214. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1640,8 +1640,8 @@
       {
         "tag": "PP_color_correct_range2",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8284 compares u8 [0x64407e20] with u8 message+0x31. Marker 1 enables comparison, equality branches to 0x63bd8294, inequality passes r0=0x63f7f90f and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8294. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1649,8 +1649,8 @@
       {
         "tag": "PP_color_correct_rev_hue1",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd824c compares s8 [0x64407e1d] with s8 message+0x2e. Marker 1 enables comparison, equality branches to 0x63bd825c, inequality passes r0=0x63f7f885 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd825c. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1658,8 +1658,8 @@
       {
         "tag": "PP_color_correct_rev_hue2",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd82cc compares s8 [0x64407e23] with s8 message+0x34. Marker 1 enables comparison, equality branches to 0x63bd82dc, inequality passes r0=0x63f7f9e9 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd82dc. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1667,8 +1667,8 @@
       {
         "tag": "PP_color_correct_rev_saturation1",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8234 compares s8 [0x64407e1c] with s8 message+0x2d. Marker 1 enables comparison, equality branches to 0x63bd8244, inequality passes r0=0x63f7f838 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8244. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1676,8 +1676,8 @@
       {
         "tag": "PP_color_correct_rev_saturation2",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd82b4 compares s8 [0x64407e22] with s8 message+0x33. Marker 1 enables comparison, equality branches to 0x63bd82c4, inequality passes r0=0x63f7f99c and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd82c4. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1685,8 +1685,8 @@
       {
         "tag": "PP_color_correct_saturation1",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd821c compares u8 [0x64407e1b] with u8 message+0x2c. Marker 1 enables comparison, equality branches to 0x63bd822c, inequality passes r0=0x63f7f7ef and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd822c. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1694,8 +1694,8 @@
       {
         "tag": "PP_color_correct_saturation2",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd829c compares u8 [0x64407e21] with u8 message+0x32. Marker 1 enables comparison, equality branches to 0x63bd82ac, inequality passes r0=0x63f7f953 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd82ac. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1703,8 +1703,8 @@
       {
         "tag": "PP_color_correct_type",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd81b4 compares u32 [0x64407e10] with u8 message+0x27. Marker 1 enables comparison, equality branches to 0x63bd81c4, inequality passes r0=0x63f7f6e5 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd81c4. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -1775,8 +1775,8 @@
       {
         "tag": "PanoramaStitch",
         "strings": 7,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Original 0x638BA988 calls 0x638BD9D0 after packing the stitch record and stack operands. Its result at 0x638BA98C is forwarded as r1 on the nonzero diagnostic edge to 0x638BA9A2, with format 0x63F08702 and line 0x16D. Zero reaches the next genuine call. Actual rendering and full stage behavior remain open. (E0782)",
         "auto": {
           "domain": "9R"
         }
@@ -1784,8 +1784,8 @@
       {
         "tag": "PanoramaSweepEnd",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Original entry 0x638BAE10 follows caller BL 0x63D34678. Its signed compare against 4 on word +0x20 distinguishes 5 from 4. The former reaches logger BL 0x638BAEFC with format 0x63F0899E, status 1, source 0x63F08903, line 0x2F0. Actual rendering and full stage behavior remain open. (E0782)",
         "auto": {
           "domain": "9R"
         }
@@ -1793,8 +1793,8 @@
       {
         "tag": "PanoramaSweepStart",
         "strings": 4,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Original entry 0x638BABC0 follows caller BL 0x635CD65A. Word +0x08 and byte +0x0C in {2,3} reach logger BL 0x638BAC6A with format 0x63F088DA, status 1, source 0x63F08903, line 0x84. A byte value of 1 at +0x0C takes a distinct continuation. Actual rendering and full stage behavior remain open. (E0782)",
         "auto": {
           "domain": "9R"
         }
@@ -1802,8 +1802,8 @@
       {
         "tag": "PantiltAutocapture",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetPantiltAutocapture (0x4063) compares u32 at 0x64407eb4 with u8 at message+0x08 at 0x63bd7d74. Equality branches to 0x63bd7d88. With marker 1, mismatch reaches the original logger with format 0x63f7ee5f, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -1811,8 +1811,8 @@
       {
         "tag": "PictureEffectGammaForceOFF",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetExGammaTableControl (0x40f0) compares u32 at 0x64407f0c with u8 at message+0x09 at 0x63bda3dc. Equality branches to 0x63bda3ec. With marker 1, mismatch reaches the original logger with format 0x63f82303, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -1829,8 +1829,8 @@
       {
         "tag": "PushAutoIrisMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetPushAutoIrisMode (0x40be) compares u32 at 0x64407ed8 with u8 at message+0x08 at 0x63bd92e0. Equality branches to 0x63bd92f4. With marker 1, mismatch reaches the original logger with format 0x63f80c7c, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -1856,8 +1856,8 @@
       {
         "tag": "RGBMatrixSW",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40f3 0x63bda2a6 compares u8 [0x644082a8] and u8 message+0x1a with marker one. Equality branches to 0x63bda2ba; mismatch reaches the original logger with format 0x63f821d8. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -1964,8 +1964,8 @@
       {
         "tag": "SFD_IN_A_SAMPLE",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "Both tagged methods are covered. Thumb 0x63653994 zeros object u32 +4/+8 and bytes +0x10 through +0x27 while preserving +0x0c. Thumb 0x636539ec receives r0=object, r1/r2=input words and uses native table at 0x63ddde80: (1,1) -> (5,4004), (4,1) -> (5,8008). It writes +4/+8 only on exact match and forwards input/stored output to the typed logger. Ten fixtures reach both format sites and return via existing logger suppression. Logger transport, singleton construction and sample transformation remain separate dependencies. (E0776)",
         "auto": {
           "domain": "9R"
         }
@@ -2018,8 +2018,8 @@
       {
         "tag": "STFLevel",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetSTFMode (0x4106) compares u32 at 0x64408528 with u8 at message+0x09 at 0x63bda92c. Equality branches to 0x63bda940. With marker 1, mismatch reaches the original logger with format 0x63f829fc, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2027,8 +2027,8 @@
       {
         "tag": "STFMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetSTFMode (0x4106) compares u32 at 0x64408524 with u8 at message+0x08 at 0x63bda916. Equality branches to 0x63bda926. With marker 1, mismatch reaches the original logger with format 0x63f829c8, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2108,8 +2108,8 @@
       {
         "tag": "ShotTransitionCheck",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetShotTransitionCheck (0x40cf) compares u32 at 0x644081a0 with u8 at message+0x08 at 0x63bd987e. Equality branches to 0x63bd988e. With marker 1, mismatch reaches the original logger with format 0x63f8153e, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2117,8 +2117,8 @@
       {
         "tag": "ShotTransitionExec",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetShotTransitionExec (0x40c1) compares u32 at 0x64408198 with u8 at message+0x08 at 0x63bd93b2. Equality branches to 0x63bd93c2. With marker 1, mismatch reaches the original logger with format 0x63f80d75, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2126,8 +2126,8 @@
       {
         "tag": "ShotTransitionMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetShotTransitionMode (0x40bf) compares u32 at 0x64408188 with u8 at message+0x08 at 0x63bd9348. Equality branches to 0x63bd935c. With marker 1, mismatch reaches the original logger with format 0x63f80cf6, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2135,8 +2135,8 @@
       {
         "tag": "ShotTransitionStore",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetShotTransitionStore (0x40c0) compares u32 at 0x64408190 with u8 at message+0x08 at 0x63bd937c. Equality branches to 0x63bd9390. With marker 1, mismatch reaches the original logger with format 0x63f80d35, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2144,8 +2144,8 @@
       {
         "tag": "ShotTransitionTime",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetShotTransitionExec (0x40c1) compares u32 at 0x644081a4 with u32 at message+0x09 at 0x63bd93da. Equality branches to 0x63bd93ee. CheckSetShotTransitionCheck (0x40cf) compares u32 at 0x644081a4 with u32 at message+0x09 at 0x63bd98a6. Equality branches to 0x63bd98ba. With marker 1, mismatch reaches the original logger with format 0x63f80db4, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2153,8 +2153,8 @@
       {
         "tag": "SilentShutterMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40e3 0x63bd9f1c compares u32 [0x64407ef8] and u8 message+0x08 with marker one. Equality branches to 0x63bd9f30; mismatch reaches the original logger with format 0x63f81c71. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -2207,8 +2207,8 @@
       {
         "tag": "StdExposureShiftAverage",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStandardExposureSetting (0x4115) compares s8 at 0x64407f3b with s8 at message+0x0d at 0x63bdaae6. Equality branches to 0x63bdaafa. With marker 1, mismatch reaches the original logger with format 0x63f82cb3, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2216,8 +2216,8 @@
       {
         "tag": "StdExposureShiftCenter",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStandardExposureSetting (0x4115) compares s8 at 0x64407f38 with s8 at message+0x0a at 0x63bdaa9e. Equality branches to 0x63bdaaae. With marker 1, mismatch reaches the original logger with format 0x63f82be9, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2225,8 +2225,8 @@
       {
         "tag": "StdExposureShiftHighlight",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStandardExposureSetting (0x4115) compares s8 at 0x64407f3a with s8 at message+0x0c at 0x63bdaace. Equality branches to 0x63bdaade. With marker 1, mismatch reaches the original logger with format 0x63f82c6d, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2234,8 +2234,8 @@
       {
         "tag": "StdExposureShiftMulti",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStandardExposureSetting (0x4115) compares s8 at 0x64407f37 with s8 at message+0x09 at 0x63bdaa86. Equality branches to 0x63bdaa96. With marker 1, mismatch reaches the original logger with format 0x63f82ba7, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2243,8 +2243,8 @@
       {
         "tag": "StdExposureShiftSpot",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStandardExposureSetting (0x4115) compares s8 at 0x64407f39 with s8 at message+0x0b at 0x63bdaab6. Equality branches to 0x63bdaac6. With marker 1, mismatch reaches the original logger with format 0x63f82c2c, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2252,8 +2252,8 @@
       {
         "tag": "StdExposureStep",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStandardExposureSetting (0x4115) compares u8 at 0x64407f36 with u8 at message+0x08 at 0x63bdaa6e. Equality branches to 0x63bdaa7e. With marker 1, mismatch reaches the original logger with format 0x63f82b6b, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2261,8 +2261,8 @@
       {
         "tag": "StitchInterrupt",
         "strings": 9,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Original 0x638BE14C calls 0x63D2A9CE. Nonzero enters 0x638BE176 with category 0x4D0000 in r0 and result in r1. The separately seeded conversion output is forwarded through logger BL 0x638BE1FC to the cmp_stopStitch format 0x63F09A50, line 0x67D. Actual rendering and full stage behavior remain open. (E0782)",
         "auto": {
           "domain": "9R"
         }
@@ -2270,8 +2270,8 @@
       {
         "tag": "StrobeControlMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStrobeControlMode (0x407c) compares u32 at 0x6440809c with u8 at message+0x08 at 0x63bd8788. Equality branches to 0x63bd879c. With marker 1, mismatch reaches the original logger with format 0x63f7fe38, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2279,8 +2279,8 @@
       {
         "tag": "StrobeEvStep",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStrobeEvShift (0x4024) compares u32 at 0x64408078 with u8 at message+0x09 at 0x63bd6e7a. Equality branches to 0x63bd6e8e. With marker 1, mismatch reaches the original logger with format 0x63f7daec, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2288,8 +2288,8 @@
       {
         "tag": "StrobeMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStrobeMode (0x4021) compares u32 at 0x64408064 with u8 at message+0x08 at 0x63bd6d86. Equality branches to 0x63bd6d96. With marker 1, mismatch reaches the original logger with format 0x63f7d988, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2297,8 +2297,8 @@
       {
         "tag": "StrobeWirelessMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStrobeMode (0x4021) compares u32 at 0x64408068 with u8 at message+0x09 at 0x63bd6d9c. Equality branches to 0x63bd6db0. With marker 1, mismatch reaches the original logger with format 0x63f7d9bf, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2558,8 +2558,8 @@
       {
         "tag": "af_area",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4029 0x63bd7420 compares u32 [0x64408104] and u8 message+0x08 with marker one. Equality branches to 0x63bd7430; mismatch reaches the original logger with format 0x63f7e25f. 0x412d 0x63bd7420 compares u32 [0x64408104] and u8 message+0x08 with marker one. Equality branches to 0x63bd7430; mismatch reaches the original logger with format 0x63f7e25f. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -2567,8 +2567,8 @@
       {
         "tag": "af_area_alt",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4029 0x63bd7436 compares u32 [0x64408108] and u8 message+0x11 with marker one. Equality branches to 0x63bd7446; mismatch reaches the original logger with format 0x63f7e293. 0x412d 0x63bd7436 compares u32 [0x64408108] and u8 message+0x11 with marker one. Equality branches to 0x63bd7446; mismatch reaches the original logger with format 0x63f7e293. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -2576,8 +2576,8 @@
       {
         "tag": "af_area_point_ctrl",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetAfAreaPointCtrl (0x40e4) compares u32 at 0x6440817c with u8 at message+0x08 at 0x63bd9f50. Equality branches to 0x63bd9f64. With marker 1, mismatch reaches the original logger with format 0x63f81caf, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2585,8 +2585,8 @@
       {
         "tag": "af_drive_speed",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetAfDriveSpeed (0x4028) compares u32 at 0x64408100 with u8 at message+0x08 at 0x63bd73e8. Equality branches to 0x63bd73fc. With marker 1, mismatch reaches the original logger with format 0x63f7e224, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2594,8 +2594,8 @@
       {
         "tag": "af_light",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetAfLight (0x4007) compares u32 at 0x644080cc with u8 at message+0x08 at 0x63bd792c. Equality branches to 0x63bd7940. With marker 1, mismatch reaches the original logger with format 0x63f7e953, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2603,8 +2603,8 @@
       {
         "tag": "af_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x402a 0x63bd759c compares u32 [0x644080c4] and u8 message+0x08 with marker one. Equality branches to 0x63bd75ac; mismatch reaches the original logger with format 0x63f7e4f3. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -2612,8 +2612,8 @@
       {
         "tag": "af_priority_iris_drive_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckAfPriorityIrisDriveMode (0x4137) compares u32 at 0x64407f50 with u8 at message+0x08 at 0x63bdac44. Equality branches to 0x63bdac58. With marker 1, mismatch reaches the original logger with format 0x63f82e2f, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2621,8 +2621,8 @@
       {
         "tag": "af_range_limit_drive_near",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40da 0x63bd9be8 compares s8 [0x644081c0] and s8 message+0x08 with marker one. Equality branches to 0x63bd9bf8; mismatch reaches the original logger with format 0x63f8186c. 0x40da 0x63bd9c00 compares s8 [0x644081c1] and s8 message+0x09 with marker one. Equality branches to 0x63bd9c14; mismatch reaches the original logger with format 0x63f8186c. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -2630,8 +2630,8 @@
       {
         "tag": "af_request",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetAfRequest (0x402b) compares u32 at 0x64408128 with u8 at message+0x08 at 0x63bd75f4. Equality branches to 0x63bd7608. With marker 1, mismatch reaches the original logger with format 0x63f7e55f, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2648,8 +2648,8 @@
       {
         "tag": "anti_blink_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetAntiBlinkMode (0x403f) compares u32 at 0x64407cf0 with u8 at message+0x08 at 0x63bd78f8. Equality branches to 0x63bd790c. With marker 1, mismatch reaches the original logger with format 0x63f7e917, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2666,8 +2666,8 @@
       {
         "tag": "app_af_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x402a 0x63bd7586 compares u32 [0x64408170] and u8 message+0x08 with marker one. Equality branches to 0x63bd7596; mismatch reaches the original logger with format 0x63f7e4bb. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -2684,8 +2684,8 @@
       {
         "tag": "auto_advance_cont",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetAutoAdvanceCont (0x407f) compares u32 at 0x64407cf4 with u8 at message+0x08 at 0x63bd87f0. Equality branches to 0x63bd8804. With marker 1, mismatch reaches the original logger with format 0x63f7feaf, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2693,8 +2693,8 @@
       {
         "tag": "auto_advance_image_extract",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetAutoAdvanceImageExtract (0x4087) compares u32 at 0x64407cf8 with u8 at message+0x08 at 0x63bd8934. Equality branches to 0x63bd8948. With marker 1, mismatch reaches the original logger with format 0x63f8002c, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2702,8 +2702,8 @@
       {
         "tag": "auto_framing_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetAutoFramingMode (0x40b5) compares u32 at 0x64408464 with u8 at message+0x08 at 0x63bd9164. Equality branches to 0x63bd9178. With marker 1, mismatch reaches the original logger with format 0x63f80b09, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2711,8 +2711,8 @@
       {
         "tag": "b_StrobeChargeEnable",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x402c 0x63bd70f2 compares u8 [0x6440807c] and u8 message+0x08 after nonzero Boolean conversion with marker one. Equality branches to 0x63bd7106; mismatch reaches the original logger with format 0x63f7dde1, with the original zero-extended request still passed in r3. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -2720,8 +2720,8 @@
       {
         "tag": "b_StrobePopup",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x402d 0x63bd712a compares u8 [0x6440807d] and u8 message+0x08 after nonzero Boolean conversion with marker one. Equality branches to 0x63bd713e; mismatch reaches the original logger with format 0x63f7de22, with the original zero-extended request still passed in r3. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -2729,8 +2729,8 @@
       {
         "tag": "bg_focus_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetBackgroundDefocusLevel (0x4056) compares u32 at 0x64408440 with u8 at message+0x08 at 0x63bd7ca4. Equality branches to 0x63bd7cb8. With marker 1, mismatch reaches the original logger with format 0x63f7ed71, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2738,8 +2738,8 @@
       {
         "tag": "bracket_ev_step",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetBracketMode (0x401c) compares u8 at 0x64407ce0 with u8 at message+0x0a at 0x63bd703a. Equality branches to 0x63bd704a. With marker 1, mismatch reaches the original logger with format 0x63f7dcf5, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2747,8 +2747,8 @@
       {
         "tag": "bracket_ev_width",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetBracketMode (0x401c) compares u32 at 0x64407cdc with u8 at message+0x09 at 0x63bd7024. Equality branches to 0x63bd7034. With marker 1, mismatch reaches the original logger with format 0x63f7dcb8, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2756,8 +2756,8 @@
       {
         "tag": "bracket_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetBracketMode (0x401c) compares u32 at 0x64407ce4 with u8 at message+0x0b at 0x63bd7050. Equality branches to 0x63bd7060. With marker 1, mismatch reaches the original logger with format 0x63f7dd31, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2765,8 +2765,8 @@
       {
         "tag": "bracket_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetBracketMode (0x401c) compares u32 at 0x64407cd8 with u8 at message+0x08 at 0x63bd700e. Equality branches to 0x63bd701e. With marker 1, mismatch reaches the original logger with format 0x63f7dc7f, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2774,8 +2774,8 @@
       {
         "tag": "bracket_order",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetBracketMode (0x401c) compares u32 at 0x64407ce8 with u8 at message+0x0c at 0x63bd7066. Equality branches to 0x63bd707a. With marker 1, mismatch reaches the original logger with format 0x63f7dd6b, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2783,8 +2783,8 @@
       {
         "tag": "brightness",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetBrightness (0x403d) compares s8 at 0x6440827b with s8 at message+0x08 at 0x63bd7892. Equality branches to 0x63bd78a6. With marker 1, mismatch reaches the original logger with format 0x63f7e8af, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2792,8 +2792,8 @@
       {
         "tag": "burst_count_max",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetDriveMode (0x400e) compares u32 at 0x64407cc0 with u32 at message+0x0a at 0x63bd6a70. Equality branches to 0x63bd6a84. CheckSetCapMode (0x401b) compares u32 at 0x64407cc0 with u32 at message+0x0c at 0x63bd6fba. Equality branches to 0x63bd6fce. With marker 1, mismatch reaches the original logger with format 0x63f7d619, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2855,8 +2855,8 @@
       {
         "tag": "cap_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetCapMode (0x401b) compares u32 at 0x64407cd0 with u8 at message+0x08 at 0x63bd6f52. Equality branches to 0x63bd6f62. With marker 1, mismatch reaches the original logger with format 0x63f7dbd2, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2864,8 +2864,8 @@
       {
         "tag": "cap_stop_enable",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetCapMode (0x401b) compares u32 at 0x64407cd4 with u8 at message+0x0a at 0x63bd6f7e. Equality branches to 0x63bd6f8e. With marker 1, mismatch reaches the original logger with format 0x63f7dc07, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2882,8 +2882,8 @@
       {
         "tag": "change_af_mf_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetChangeAfMfMode (0x408b) compares u32 at 0x64408164 with u8 at message+0x08 at 0x63bd899c. Equality branches to 0x63bd89b0. With marker 1, mismatch reaches the original logger with format 0x63f800b5, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2891,8 +2891,8 @@
       {
         "tag": "chroma_aberr_B_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x6440844a with s8 at message+0x0f at 0x63bd94be. Equality branches to 0x63bd94ce. With marker 1, mismatch reaches the original logger with format 0x63f80fa6, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2900,8 +2900,8 @@
       {
         "tag": "chroma_aberr_R_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408449 with s8 at message+0x0e at 0x63bd94a6. Equality branches to 0x63bd94b6. With marker 1, mismatch reaches the original logger with format 0x63f80f65, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2909,8 +2909,8 @@
       {
         "tag": "chroma_aberr_correction",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetChromaAberrCorrection (0x40a2) compares u32 at 0x64407d9c with u8 at message+0x08 at 0x63bd8d88. Equality branches to 0x63bd8d9c. With marker 1, mismatch reaches the original logger with format 0x63f806a9, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2918,8 +2918,8 @@
       {
         "tag": "cinematone_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetCinematoneMode (0x4060) compares u32 at 0x64408288 with u8 at message+0x08 at 0x63bd7d40. Equality branches to 0x63bd7d54. With marker 1, mismatch reaches the original logger with format 0x63f7ee23, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2927,8 +2927,8 @@
       {
         "tag": "color_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetColorMode (0x4039) compares u32 at 0x64408274 with u8 at message+0x08 at 0x63bd77c0. Equality branches to 0x63bd77d4. With marker 1, mismatch reaches the original logger with format 0x63f7e7d6, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2936,8 +2936,8 @@
       {
         "tag": "color_shd_B_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408445 with s8 at message+0x0a at 0x63bd9446. Equality branches to 0x63bd9456. With marker 1, mismatch reaches the original logger with format 0x63f80e77, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2945,8 +2945,8 @@
       {
         "tag": "color_shd_R_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408444 with s8 at message+0x09 at 0x63bd942e. Equality branches to 0x63bd943e. With marker 1, mismatch reaches the original logger with format 0x63f80e39, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2954,8 +2954,8 @@
       {
         "tag": "color_shd_mid_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408446 with s8 at message+0x0b at 0x63bd945e. Equality branches to 0x63bd946e. With marker 1, mismatch reaches the original logger with format 0x63f80eb5, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2963,8 +2963,8 @@
       {
         "tag": "contrast",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetContrast (0x403a) compares s8 at 0x64408278 with s8 at message+0x08 at 0x63bd77f6. Equality branches to 0x63bd780a. With marker 1, mismatch reaches the original logger with format 0x63f7e80d, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2972,8 +2972,8 @@
       {
         "tag": "conv_lens",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetConvertLensMode (0x4018) compares u32 at 0x6440849c with u8 at message+0x08 at 0x63bd6cc8. Equality branches to 0x63bd6cdc. With marker 1, mismatch reaches the original logger with format 0x63f7d8af, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2981,8 +2981,8 @@
       {
         "tag": "custom_wb_req_data_ch",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetReqCustomWBData (0x4052) compares u32 at 0x644082b8 with u8 at message+0x08 at 0x63bd7ba0. Equality branches to 0x63bd7bb4. With marker 1, mismatch reaches the original logger with format 0x63f7ec4d, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2990,8 +2990,8 @@
       {
         "tag": "custom_wb_save_ch",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetCustomWBSave (0x4035) compares u32 at 0x644082b0 with u8 at message+0x08 at 0x63bd7628. Equality branches to 0x63bd763c. With marker 1, mismatch reaches the original logger with format 0x63f7e596, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -2999,8 +2999,8 @@
       {
         "tag": "custom_wb_setting_display",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetCWBSettingDisplay (0x409c) compares u32 at 0x644082c0 with u8 at message+0x08 at 0x63bd8cb0. Equality branches to 0x63bd8cc4. With marker 1, mismatch reaches the original logger with format 0x63f805ac, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3017,8 +3017,8 @@
       {
         "tag": "date_rec_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetDateRecMode (0x4096) compares u32 at 0x644084ac with u8 at message+0x08 at 0x63bd8a58. Equality branches to 0x63bd8a6c. With marker 1, mismatch reaches the original logger with format 0x63f801aa, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3044,8 +3044,8 @@
       {
         "tag": "dda_jpg_fill",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Original area and result calls at 0x638BBCFE and 0x638BBD82 lead to separate zero/nonzero branches. Nonzero forwards the exact status to logger BL 0x638BBD98 using formats 0x63F08F3A and 0x63F08F76. The composition record copies one word, ten halfwords, and three byte inputs before BL 0x638BBD7E. Actual rendering and full stage behavior remain open. (E0782)",
         "auto": {
           "domain": "9R"
         }
@@ -3071,8 +3071,8 @@
       {
         "tag": "dda_rc_fill",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Original area and result calls at 0x638BBDCA and 0x638BBE44 lead to separate zero/nonzero branches. Nonzero forwards the exact status to logger BL 0x638BBE58 using formats 0x63F09093 and 0x63F090CE. The composition record copies one word, ten halfwords, and three byte inputs before BL 0x638BBE40. Actual rendering and full stage behavior remain open. (E0782)",
         "auto": {
           "domain": "9R"
         }
@@ -3098,8 +3098,8 @@
       {
         "tag": "ddl_idt_fopd_rcraw_calc_sgc",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "Thumb 0x63767ec8 consumes r0 packed unsigned low/high halfwords (W,H), r1 rate and r2 writable 12-byte result. Let S=(floor(W / divisor)-1) modulo 65536, divisor 2 for rate=2 and 4 otherwise. After an invalid-rate diagnostic for any rate except 2/4, normal continuation stores six little-endian u16 words (S, H+(S<=15), 0, 0, S, H-1), reduced modulo 65536, and returns zero. Valid rates execute through return. Invalid rates reach the original logger with exact format and rate before any output store. The diagnostic logger is a delegated dependency. (E0776)",
         "auto": {
           "domain": "9R"
         }
@@ -3260,8 +3260,8 @@
       {
         "tag": "defocus_cont",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetBackgroundDefocusControl (0x407d) compares u32 at 0x6440814c with u8 at message+0x08 at 0x63bd87bc. Equality branches to 0x63bd87d0. With marker 1, mismatch reaches the original logger with format 0x63f7fe76, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3269,8 +3269,8 @@
       {
         "tag": "dial_spinal",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetDialSpinal (0x4058) compares u32 at 0x644084a4 with u8 at message+0x08 at 0x63bd7c08. Equality branches to 0x63bd7c1c. With marker 1, mismatch reaches the original logger with format 0x63f7ecc6, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3278,8 +3278,8 @@
       {
         "tag": "disp_resolution",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetDispResolution (0x4033) compares u32 at 0x64407cec with u8 at message+0x08 at 0x63bd70b8. Equality branches to 0x63bd70cc. With marker 1, mismatch reaches the original logger with format 0x63f7dda5, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3287,8 +3287,8 @@
       {
         "tag": "distortion_correction",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetDistortionCorrection (0x40a3) compares u32 at 0x64407d8c with u8 at message+0x08 at 0x63bd8dbc. Equality branches to 0x63bd8dd0. With marker 1, mismatch reaches the original logger with format 0x63f806ed, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3296,8 +3296,8 @@
       {
         "tag": "distortion_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x6440844b with s8 at message+0x10 at 0x63bd94d6. Equality branches to 0x63bd94e6. With marker 1, mismatch reaches the original logger with format 0x63f80fe7, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3305,8 +3305,8 @@
       {
         "tag": "distortion_mid_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x6440844c with s8 at message+0x11 at 0x63bd94ee. Equality branches to 0x63bd9502. With marker 1, mismatch reaches the original logger with format 0x63f81024, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3314,8 +3314,8 @@
       {
         "tag": "drive_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetDriveMode (0x400e) compares u32 at 0x64407cc4 with u8 at message+0x08 at 0x63bd6a32. Equality branches to 0x63bd6a42. With marker 1, mismatch reaches the original logger with format 0x63f7d5aa, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3323,8 +3323,8 @@
       {
         "tag": "drive_speed",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetDriveMode (0x400e) compares u32 at 0x64407cc8 with u8 at message+0x09 at 0x63bd6a48. Equality branches to 0x63bd6a58. CheckSetCapMode (0x401b) compares u32 at 0x64407cc8 with u8 at message+0x09 at 0x63bd6f68. Equality branches to 0x63bd6f78. With marker 1, mismatch reaches the original logger with format 0x63f7d5e1, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3350,8 +3350,8 @@
       {
         "tag": "e_mnt_ext_strobe_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetEMntExtStrobe (0x4089) compares u32 at 0x644080a0 with u8 at message+0x08 at 0x63bd8968. Equality branches to 0x63bd897c. With marker 1, mismatch reaches the original logger with format 0x63f80073, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3368,8 +3368,8 @@
       {
         "tag": "en_s1_steady_shot_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40fb 0x63bda60c compares u32 [0x644083a8] and u8 message+0x08 with marker one. Equality branches to 0x63bda620; mismatch reaches the original logger with format 0x63f8258c. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -3386,8 +3386,8 @@
       {
         "tag": "enter_key_on",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetEnterKeyOn (0x40b3) compares u32 at 0x64407dd0 with u8 at message+0x08 at 0x63bd90fc. Equality branches to 0x63bd9110. With marker 1, mismatch reaches the original logger with format 0x63f80a92, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3395,8 +3395,8 @@
       {
         "tag": "exp_comp",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetExpCmp (0x4072) compares u32 at 0x64407eb8 with u8 at message+0x08 at 0x63bd8630. Equality branches to 0x63bd8644. With marker 1, mismatch reaches the original logger with format 0x63f7fc8f, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3404,8 +3404,8 @@
       {
         "tag": "expand_focus_spinal",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetExpandFocusSpinal (0x40a9) compares u32 at 0x64408364 with u8 at message+0x08 at 0x63bd8ec0. Equality branches to 0x63bd8ed4. With marker 1, mismatch reaches the original logger with format 0x63f807ee, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3413,8 +3413,8 @@
       {
         "tag": "expand_focus_time",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetExpandFocusTime (0x40a7) compares u32 at 0x64408360 with u8 at message+0x08 at 0x63bd8e58. Equality branches to 0x63bd8e6c. With marker 1, mismatch reaches the original logger with format 0x63f807b0, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3422,8 +3422,8 @@
       {
         "tag": "extVideoLightMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetExtVideoLightMode (0x40fa) compares u32 at 0x64407f1c with u8 at message+0x08 at 0x63bda5d8. Equality branches to 0x63bda5ec. With marker 1, mismatch reaches the original logger with format 0x63f8254e, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3431,8 +3431,8 @@
       {
         "tag": "extVideoLightStatus",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetExtVideoLightStatus (0x40f9) compares u32 at 0x64407f18 with u8 at message+0x08 at 0x63bda5a4. Equality branches to 0x63bda5b8. With marker 1, mismatch reaches the original logger with format 0x63f8250e, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3440,8 +3440,8 @@
       {
         "tag": "eye_af_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetEyeAfMode (0x4138) compares u32 at 0x6440841c with u8 at message+0x08 at 0x63bdabdc. Equality branches to 0x63bdabf0. With marker 1, mismatch reaches the original logger with format 0x63f82db3, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3449,8 +3449,8 @@
       {
         "tag": "eye_select_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetEyeSelectMode (0x4133) compares u32 at 0x64408418 with u8 at message+0x08 at 0x63bdab74. Equality branches to 0x63bdab88. With marker 1, mismatch reaches the original logger with format 0x63f82d37, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3458,8 +3458,8 @@
       {
         "tag": "eye_start_af",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetEyeStartAF (0x4054) compares u32 at 0x64408130 with u8 at message+0x08 at 0x63bd7ac4. Equality branches to 0x63bd7ad8. With marker 1, mismatch reaches the original logger with format 0x63f7eb26, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3467,8 +3467,8 @@
       {
         "tag": "ezoom_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetEzoomOn (0x4015) compares u32 at 0x6440834c with u8 at message+0x08 at 0x63bd6bf2. Equality branches to 0x63bd6c02. With marker 1, mismatch reaches the original logger with format 0x63f7d79c, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3476,8 +3476,8 @@
       {
         "tag": "ezoom_rate",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetEzoomOn (0x4015) compares u8 at 0x64408350 with u8 at message+0x09 at 0x63bd6c08. Equality branches to 0x63bd6c18. With marker 1, mismatch reaches the original logger with format 0x63f7d7d3, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3485,8 +3485,8 @@
       {
         "tag": "ezoom_rate_dec",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetEzoomOn (0x4015) compares u8 at 0x64408351 with u8 at message+0x0a at 0x63bd6c1e. Equality branches to 0x63bd6c32. With marker 1, mismatch reaches the original logger with format 0x63f7d80a, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3494,8 +3494,8 @@
       {
         "tag": "focus_area_local_num",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4029 0x63bd748a compares u16 [0x6440810c] and u16 message+0x0d with marker one. Equality branches to 0x63bd749a; mismatch reaches the original logger with format 0x63f7e32f. 0x412d 0x63bd748a compares u16 [0x6440810c] and u16 message+0x0d with marker one. Equality branches to 0x63bd749a; mismatch reaches the original logger with format 0x63f7e32f. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -3503,8 +3503,8 @@
       {
         "tag": "focus_area_semimulti_num",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4029 0x63bd74de compares u16 [0x64408112] and u16 message+0x12 with marker one. Equality branches to 0x63bd74ee; mismatch reaches the original logger with format 0x63f7e3fb. 0x412d 0x63bd74de compares u16 [0x64408112] and u16 message+0x12 with marker one. Equality branches to 0x63bd74ee; mismatch reaches the original logger with format 0x63f7e3fb. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -3512,8 +3512,8 @@
       {
         "tag": "focus_area_semiwide_num",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4029 0x63bd74a6 compares u16 [0x6440810e] and u16 message+0x0f with marker one. Equality branches to 0x63bd74b6; mismatch reaches the original logger with format 0x63f7e370. 0x412d 0x63bd74a6 compares u16 [0x6440810e] and u16 message+0x0f with marker one. Equality branches to 0x63bd74b6; mismatch reaches the original logger with format 0x63f7e370. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -3521,8 +3521,8 @@
       {
         "tag": "focus_area_semiwide_num_ex",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4029 0x63bd74c2 compares u16 [0x64408110] and u16 message+0x14 with marker one. Equality branches to 0x63bd74d2; mismatch reaches the original logger with format 0x63f7e3b4. 0x412d 0x63bd74c2 compares u16 [0x64408110] and u16 message+0x14 with marker one. Equality branches to 0x63bd74d2; mismatch reaches the original logger with format 0x63f7e3b4. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -3530,8 +3530,8 @@
       {
         "tag": "focus_area_tracking_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4029 0x63bd750a compares u32 [0x644081e8] and u8 message+0x17 with marker one. Equality branches to 0x63bd751e; mismatch reaches the original logger with format 0x63f7e476. 0x412d 0x63bd750a compares u32 [0x644081e8] and u8 message+0x17 with marker one. Equality branches to 0x63bd751e; mismatch reaches the original logger with format 0x63f7e476. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -3539,8 +3539,8 @@
       {
         "tag": "focus_cont_drive_dir",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetFocusContDrive (0x4080) compares u32 at 0x644080f4 with u8 at message+0x08 at 0x63bd73b4. Equality branches to 0x63bd73c8. With marker 1, mismatch reaches the original logger with format 0x63f7e1e3, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3548,8 +3548,8 @@
       {
         "tag": "focus_hold_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetFocusHoldMode (0x408c) compares u32 at 0x64408168 with u8 at message+0x08 at 0x63bd89d0. Equality branches to 0x63bd89e4. With marker 1, mismatch reaches the original logger with format 0x63f800f3, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3557,8 +3557,8 @@
       {
         "tag": "focus_infinity",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetFocusInfinity (0x40e9) compares u8 at 0x644080fc with u8 at message+0x08 at 0x63bda054. Equality branches to 0x63bda068. With marker 1, mismatch reaches the original logger with format 0x63f81de2, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3566,8 +3566,8 @@
       {
         "tag": "focus_macro",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetFocusMacroMode (0x405a) compares u32 at 0x64408138 with u8 at message+0x08 at 0x63bd7c70. Equality branches to 0x63bd7c84. With marker 1, mismatch reaches the original logger with format 0x63f7ed39, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3575,8 +3575,8 @@
       {
         "tag": "focus_speed",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetFocusDrive (0x4027) compares u8 at 0x644080ec with u8 at message+0x08 at 0x63bd7380. Equality branches to 0x63bd7394. With marker 1, mismatch reaches the original logger with format 0x63f7e1ab, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3584,8 +3584,8 @@
       {
         "tag": "focus_zoom_caution_req",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetFocusZoomCautionReq (0x4082) compares u32 at 0x64408150 with u8 at message+0x08 at 0x63bd8824. Equality branches to 0x63bd8838. With marker 1, mismatch reaches the original logger with format 0x63f7feed, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3602,8 +3602,8 @@
       {
         "tag": "frate_req",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4000 0x63bd6798 compares u32 [0x64407c68] and u8 message+0x09 with marker one. Equality branches to 0x63bd67aa; mismatch reaches the original logger with format 0x63f7d249. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -3611,8 +3611,8 @@
       {
         "tag": "front_eshutter",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetFrontEshutter (0x4099) compares u32 at 0x64407ed0 with u8 at message+0x08 at 0x63bd8af4. Equality branches to 0x63bd8b08. CheckSetAELockMode (0x40a8) compares u8 at 0x64407eb1 with u8 at message+0x08 at 0x63bd8e8c. Equality branches to 0x63bd8ea0. CheckSetAutoReviewTime (0x40ae) compares u32 at 0x64407d40 with u8 at message+0x08 at 0x63bd9020. Equality branches to 0x63bd9034. With marker 1, mismatch reaches the original logger with format 0x63f8025c, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3647,8 +3647,8 @@
       {
         "tag": "hdr_art_effect_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8bd4 compares u32 [0x64407d38] with u8 message+0x9 when equal current/request effect selector is 9. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f80465 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -3665,8 +3665,8 @@
       {
         "tag": "hotshoe_ir_light",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetHotShoeIrLight (0x4071) compares u32 at 0x64408498 with u8 at message+0x08 at 0x63bd85fc. Equality branches to 0x63bd8610. With marker 1, mismatch reaches the original logger with format 0x63f7fc52, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3674,8 +3674,8 @@
       {
         "tag": "hotshoe_video_light",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetHotShoeVideoLight (0x4070) compares u32 at 0x6440848c with u8 at message+0x08 at 0x63bd85c8. Equality branches to 0x63bd85dc. With marker 1, mismatch reaches the original logger with format 0x63f7fc12, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3683,8 +3683,8 @@
       {
         "tag": "housing",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetHousingMode (0x404d) compares u32 at 0x644084a0 with u8 at message+0x08 at 0x63bd7994. Equality branches to 0x63bd79a8. With marker 1, mismatch reaches the original logger with format 0x63f7e9bb, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3692,8 +3692,8 @@
       {
         "tag": "hsrec_time",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetHSmovieRecTime (0x4002) compares u32 at 0x64407d58 with u8 at message+0x08 at 0x63bd6834. Equality branches to 0x63bd6848. With marker 1, mismatch reaches the original logger with format 0x63f7d2f4, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3728,8 +3728,8 @@
       {
         "tag": "illust_effect_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8c10 compares u32 [0x64407d38] with u8 message+0x11 when equal current/request effect selector is 13. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f8052b and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -3746,8 +3746,8 @@
       {
         "tag": "interval_rec_exec_state",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIntervalRecExecState (0x4134) compares u32 at 0x64407d30 with u8 at message+0x08 at 0x63bdac10. Equality branches to 0x63bdac24. With marker 1, mismatch reaches the original logger with format 0x63f82deb, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3755,8 +3755,8 @@
       {
         "tag": "ir_light",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIrLight (0x4020) compares u32 at 0x64408494 with u8 at message+0x08 at 0x63bd7738. Equality branches to 0x63bd774c. With marker 1, mismatch reaches the original logger with format 0x63f7e731, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3764,8 +3764,8 @@
       {
         "tag": "iris_switch",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIrisDrive (0x4031) compares u32 at 0x64407e68 with u8 at message+0x09 at 0x63bd7232. Equality branches to 0x63bd7242. With marker 1, mismatch reaches the original logger with format 0x63f7df87, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3773,8 +3773,8 @@
       {
         "tag": "is_cap_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetTcCapMode (0x4011) compares u32 at 0x64408378 with u8 at message+0x08 at 0x63bd6b1c. Equality branches to 0x63bd6b30. With marker 1, mismatch reaches the original logger with format 0x63f7d6c4, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3791,8 +3791,8 @@
       {
         "tag": "is_on_movie",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetTcOnMovie (0x4012) compares u32 at 0x6440837c with u8 at message+0x08 at 0x63bd6b50. Equality branches to 0x63bd6b64. With marker 1, mismatch reaches the original logger with format 0x63f7d6fc, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3800,8 +3800,8 @@
       {
         "tag": "is_on_still",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetTcOnStill (0x4010) compares u32 at 0x64408374 with u8 at message+0x08 at 0x63bd6ae8. Equality branches to 0x63bd6afc. With marker 1, mismatch reaches the original logger with format 0x63f7d68c, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3809,8 +3809,8 @@
       {
         "tag": "is_telecon_on",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40af 0x63bd9060 compares u8 [0x64407d78] and u8 message+0x08 after exact-one Boolean conversion with marker one. Equality branches to 0x63bd9074; mismatch reaches the original logger with format 0x63f809e6, with the original zero-extended request still passed in r3. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -3818,8 +3818,8 @@
       {
         "tag": "is_type",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetTcType (0x4014) compares u32 at 0x64408384 with u8 at message+0x08 at 0x63bd6bbc. Equality branches to 0x63bd6bd0. With marker 1, mismatch reaches the original logger with format 0x63f7d768, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3827,8 +3827,8 @@
       {
         "tag": "iscn_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIscnMode (0x401e) compares u32 at 0x64408460 with u8 at message+0x08 at 0x63bd6d50. Equality branches to 0x63bd6d64. With marker 1, mismatch reaches the original logger with format 0x63f7d952, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3836,8 +3836,8 @@
       {
         "tag": "isoAutoMinShutSpeedMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIsoAutoMinShutSpeed (0x4104) compares u32 at 0x64407f2c with u8 at message+0x08 at 0x63bda85a. Equality branches to 0x63bda86a. With marker 1, mismatch reaches the original logger with format 0x63f828bc, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3872,8 +3872,8 @@
       {
         "tag": "kknr_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetKKNRLevel (0x4057) compares u32 at 0x64408438 with u8 at message+0x08 at 0x63bd7bd4. Equality branches to 0x63bd7be8. With marker 1, mismatch reaches the original logger with format 0x63f7ec8f, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3890,8 +3890,8 @@
       {
         "tag": "long_exp_nr",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetLongExpNR (0x401a) compares u32 at 0x64408430 with u8 at message+0x08 at 0x63bd6f1c. Equality branches to 0x63bd6f30. With marker 1, mismatch reaches the original logger with format 0x63f7db9a, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3908,8 +3908,8 @@
       {
         "tag": "lv_reflect",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetLiveviewDisplay (0x4098) compares u32 at 0x64407ec8 with u8 at message+0x08 at 0x63bd8ac0. Equality branches to 0x63bd8ad4. With marker 1, mismatch reaches the original logger with format 0x63f80225, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3917,8 +3917,8 @@
       {
         "tag": "manual_lens_correction_sw",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares u32 at 0x64407dac with u8 at message+0x08 at 0x63bd9416. Equality branches to 0x63bd9426. With marker 1, mismatch reaches the original logger with format 0x63f80df3, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3926,8 +3926,8 @@
       {
         "tag": "manual_strobe_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetManualStrobeLevel (0x40a5) compares u32 at 0x644080bc with u8 at message+0x08 at 0x63bd8df0. Equality branches to 0x63bd8e04. With marker 1, mismatch reaches the original logger with format 0x63f8072f, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3935,8 +3935,8 @@
       {
         "tag": "mf_assist_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetMfAssistMode (0x40aa) compares u32 at 0x64408370 with u8 at message+0x08 at 0x63bd8ef4. Equality branches to 0x63bd8f08. With marker 1, mismatch reaches the original logger with format 0x63f8082e, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3944,8 +3944,8 @@
       {
         "tag": "miniature_focus_area",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8be8 compares u32 [0x64407d38] with u8 message+0xf when equal current/request effect selector is 11. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f804a6 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -3953,8 +3953,8 @@
       {
         "tag": "motion_shot_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetMotionShotMode (0x40fd) compares u32 at 0x64407d14 with u8 at message+0x08 at 0x63bda674. Equality branches to 0x63bda688. With marker 1, mismatch reaches the original logger with format 0x63f8260f, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3962,8 +3962,8 @@
       {
         "tag": "mov_aspect_req",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4000 0x63bd67ae compares u32 [0x64407c70] and u8 message+0x0a with marker one. Equality branches to 0x63bd67c0; mismatch reaches the original logger with format 0x63f7d27f. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -3971,8 +3971,8 @@
       {
         "tag": "mov_size_req",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4000 0x63bd677e compares u32 [0x64407c64] and u8 message+0x08 with marker one. Equality branches to 0x63bd6792; mismatch reaches the original logger with format 0x63f7d210. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -3980,8 +3980,8 @@
       {
         "tag": "mov_sizeh_req",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4000 0x63bd67c4 compares u32 [0x64407c74] and u8 message+0x0d with marker one. Equality branches to 0x63bd67d6; mismatch reaches the original logger with format 0x63f7d2ba. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -3989,8 +3989,8 @@
       {
         "tag": "movie_af_drive_speed",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetMovieAfDriveSpeed (0x40ea) compares u32 at 0x644081e4 with u8 at message+0x08 at 0x63bda088. Equality branches to 0x63bda09c. With marker 1, mismatch reaches the original logger with format 0x63f81e1d, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -3998,8 +3998,8 @@
       {
         "tag": "movie_af_lock_on_range_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetMovieAFLockOnRange (0x4121) compares u32 at 0x64408200 with u8 at message+0x08 at 0x63bd9948. Equality branches to 0x63bd995c. With marker 1, mismatch reaches the original logger with format 0x63f815fb, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4007,8 +4007,8 @@
       {
         "tag": "movie_af_sensibility",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetMovieAFSensibility (0x40d1) compares u32 at 0x644081ac with u8 at message+0x08 at 0x63bd9914. Equality branches to 0x63bd9928. With marker 1, mismatch reaches the original logger with format 0x63f815ba, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4016,8 +4016,8 @@
       {
         "tag": "movie_color_space",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetMovieColorSpace (0x404e) compares u32 at 0x64408280 with u8 at message+0x08 at 0x63bd79fc. Equality branches to 0x63bd7a10. With marker 1, mismatch reaches the original logger with format 0x63f7ea2c, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4025,8 +4025,8 @@
       {
         "tag": "movrec_mode_req",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetMovieRecMode (0x40b0) compares u32 at 0x64407d54 with u8 at message+0x08 at 0x63bd9094. Equality branches to 0x63bd90a8. With marker 1, mismatch reaches the original logger with format 0x63f80a20, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4052,8 +4052,8 @@
       {
         "tag": "nr_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetNRLevel (0x4019) compares u32 at 0x6440842c with u8 at message+0x08 at 0x63bd6ee8. Equality branches to 0x63bd6efc. With marker 1, mismatch reaches the original logger with format 0x63f7db65, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4061,8 +4061,8 @@
       {
         "tag": "object_tracking_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetObjectTrackingMode (0x40a6) compares u8 at 0x64408401 with u8 at message+0x08 at 0x63bd8e24. Equality branches to 0x63bd8e38. With marker 1, mismatch reaches the original logger with format 0x63f8076f, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4079,8 +4079,8 @@
       {
         "tag": "optical_preview",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetOpticalPreview (0x4084) compares u32 at 0x64407ec0 with u8 at message+0x08 at 0x63bd88cc. Equality branches to 0x63bd88e0. CheckSetNoLensRelease (0x4085) compares u32 at 0x6440816c with u8 at message+0x08 at 0x63bd8900. Equality branches to 0x63bd8914. With marker 1, mismatch reaches the original logger with format 0x63f7fff0, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4142,8 +4142,8 @@
       {
         "tag": "part_color_effect",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8b98 compares u32 [0x64407d38] with u8 message+0xc when equal current/request effect selector is 6. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f80392 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -4151,8 +4151,8 @@
       {
         "tag": "picture_effect",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8b2c compares u32 [0x64407d34] with u8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bd8b3a, inequality passes r0=0x63f80297 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -4178,8 +4178,8 @@
       {
         "tag": "posterization_effect",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8b84 compares u32 [0x64407d38] with u8 message+0xa when equal current/request effect selector is 3. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f80351 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -4187,8 +4187,8 @@
       {
         "tag": "pre_af",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetPreAf (0x40e8) compares u32 at 0x644081e0 with u8 at message+0x08 at 0x63bda020. Equality branches to 0x63bda034. With marker 1, mismatch reaches the original logger with format 0x63f81daf, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4196,8 +4196,8 @@
       {
         "tag": "priority_setup",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetPrioritySetupAfRelease (0x4073) compares u32 at 0x64408140 with u8 at message+0x08 at 0x63bd8666. Equality branches to 0x63bd8676. With marker 1, mismatch reaches the original logger with format 0x63f7fcc4, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4205,8 +4205,8 @@
       {
         "tag": "priority_setup_af_c",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetPrioritySetupAfRelease (0x4073) compares u32 at 0x64408144 with u8 at message+0x09 at 0x63bd867c. Equality branches to 0x63bd8690. With marker 1, mismatch reaches the original logger with format 0x63f7fcff, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4214,8 +4214,8 @@
       {
         "tag": "procolor_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetProcolorMode (0x40f7) compares u32 at 0x6440847c with u8 at message+0x08 at 0x63bda570. Equality branches to 0x63bda584. With marker 1, mismatch reaches the original logger with format 0x63f824d4, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4223,8 +4223,8 @@
       {
         "tag": "push_auto_focus_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetPushAutoFocusMode (0x40e6) compares u32 at 0x64408180 with u8 at message+0x08 at 0x63bd9fb8. Equality branches to 0x63bd9fcc. With marker 1, mismatch reaches the original logger with format 0x63f81d2f, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4241,8 +4241,8 @@
       {
         "tag": "ring_focus_direction",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4110 0x63bdaa38 compares u32 [0x644081f4] and u8 message+0x08 with marker one. Equality branches to 0x63bdaa4c; mismatch reaches the original logger with format 0x63f82b2a. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4250,8 +4250,8 @@
       {
         "tag": "ring_zoom_direction",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40fc 0x63bda640 compares u32 [0x644081f0] and u8 message+0x08 with marker one. Equality branches to 0x63bda654; mismatch reaches the original logger with format 0x63f825cf. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4259,8 +4259,8 @@
       {
         "tag": "rough_monochrome_effect_grainy_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8bac compares u32 [0x64407d38] with u8 message+0xd when equal current/request effect selector is 7. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f803d0 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -4268,8 +4268,8 @@
       {
         "tag": "s1_key_on",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetS1KeyOn (0x40b2) compares u32 at 0x64407dcc with u8 at message+0x08 at 0x63bd90c8. Equality branches to 0x63bd90dc. With marker 1, mismatch reaches the original logger with format 0x63f80a5c, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4277,8 +4277,8 @@
       {
         "tag": "s1aelock",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetS1AELock (0x40d5) compares u32 at 0x64407ee0 with u8 at message+0x08 at 0x63bd9b14. Equality branches to 0x63bd9b28. With marker 1, mismatch reaches the original logger with format 0x63f8176d, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4286,8 +4286,8 @@
       {
         "tag": "s1af",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetS1Af (0x407a) compares u32 at 0x64408148 with u8 at message+0x08 at 0x63bd8720. Equality branches to 0x63bd8734. With marker 1, mismatch reaches the original logger with format 0x63f7fdcc, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4304,8 +4304,8 @@
       {
         "tag": "saturation",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetSaturation (0x403b) compares s8 at 0x64408279 with s8 at message+0x08 at 0x63bd782a. Equality branches to 0x63bd783e. With marker 1, mismatch reaches the original logger with format 0x63f7e842, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4313,8 +4313,8 @@
       {
         "tag": "sc_AgcLimit",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetAgcLimit (0x406a) compares s8 at 0x64407e8c with s8 at message+0x08 at 0x63bd8474. Equality branches to 0x63bd8484. With marker 1, mismatch reaches the original logger with format 0x63f7fa63, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4322,8 +4322,8 @@
       {
         "tag": "sc_ExposureBias",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetExposureBias (0x4055) compares s8 at 0x64407e50 with s8 at message+0x08 at 0x63bd7b30. Equality branches to 0x63bd7b40. With marker 1, mismatch reaches the original logger with format 0x63f7eb96, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4331,8 +4331,8 @@
       {
         "tag": "sc_ExposureDrive",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetManualExposureDrive (0x4048) compares s8 at 0x64407e3c with s8 at message+0x08 at 0x63bd79ca. Equality branches to 0x63bd79de. With marker 1, mismatch reaches the original logger with format 0x63f7e9ef, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4340,8 +4340,8 @@
       {
         "tag": "sc_IrisDrive",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIrisDrive (0x4031) compares s8 at 0x64407e65 with s8 at message+0x08 at 0x63bd721c. Equality branches to 0x63bd722c. With marker 1, mismatch reaches the original logger with format 0x63f7df4e, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4349,8 +4349,8 @@
       {
         "tag": "sc_MShiftDrive",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetSyncMShiftDrive (0x407b) compares s8 at 0x64407ebc with s8 at message+0x08 at 0x63bd8756. Equality branches to 0x63bd876a. With marker 1, mismatch reaches the original logger with format 0x63f7fdfd, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4358,8 +4358,8 @@
       {
         "tag": "sc_PShiftDrive",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetPShiftDrive (0x4022) compares s8 at 0x64407e4b with s8 at message+0x08 at 0x63bd6ddc. Equality branches to 0x63bd6dec. With marker 1, mismatch reaches the original logger with format 0x63f7d9fe, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4367,8 +4367,8 @@
       {
         "tag": "sc_Sharpness_gain",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetSharpnessGain (0x40f4) compares s8 at 0x6440844d with s8 at message+0x08 at 0x63bda488. Equality branches to 0x63bda498. With marker 1, mismatch reaches the original logger with format 0x63f823d6, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4376,8 +4376,8 @@
       {
         "tag": "sc_ShutDrive",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetShutDrive (0x4023) compares s8 at 0x64407e71 with s8 at message+0x08 at 0x63bd6e2e. Equality branches to 0x63bd6e42. With marker 1, mismatch reaches the original logger with format 0x63f7da76, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4385,8 +4385,8 @@
       {
         "tag": "sc_StrobeEvShift",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStrobeEvShift (0x4024) compares s8 at 0x64408074 with s8 at message+0x08 at 0x63bd6e64. Equality branches to 0x63bd6e74. With marker 1, mismatch reaches the original logger with format 0x63f7daaf, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4394,8 +4394,8 @@
       {
         "tag": "sc_color_correct_bgain1",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40c8 0x63bd95fa compares s8 [0x644082d1] and s8 message+0x0f with marker one. Equality branches to 0x63bd960a; mismatch reaches the original logger with format 0x63f811fc. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4403,8 +4403,8 @@
       {
         "tag": "sc_color_correct_bgain2",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40c8 0x63bd9672 compares s8 [0x644082d7] and s8 message+0x15 with marker one. Equality branches to 0x63bd9686; mismatch reaches the original logger with format 0x63f81355. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4412,8 +4412,8 @@
       {
         "tag": "sc_color_correct_rgain1",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40c8 0x63bd95e2 compares s8 [0x644082d0] and s8 message+0x0e with marker one. Equality branches to 0x63bd95f2; mismatch reaches the original logger with format 0x63f811b8. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4421,8 +4421,8 @@
       {
         "tag": "sc_color_correct_rgain2",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40c8 0x63bd965a compares s8 [0x644082d6] and s8 message+0x14 with marker one. Equality branches to 0x63bd966a; mismatch reaches the original logger with format 0x63f81311. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4439,8 +4439,8 @@
       {
         "tag": "scene",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetScnMode (0x401d) compares u32 at 0x64407d7c with u8 at message+0x08 at 0x63bd6cfe. Equality branches to 0x63bd6d0e. With marker 1, mismatch reaches the original logger with format 0x63f7d8e5, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4448,8 +4448,8 @@
       {
         "tag": "self_timer",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetSelfTimer (0x400f) compares u32 at 0x64407ccc with u8 at message+0x08 at 0x63bd6ab4. Equality branches to 0x63bd6ac8. With marker 1, mismatch reaches the original logger with format 0x63f7d655, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4457,8 +4457,8 @@
       {
         "tag": "set_af_range_limit",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40d9 0x63bd9bb0 compares u32 [0x644081bc] and u8 message+0x08 with marker one. Equality branches to 0x63bd9bc4; mismatch reaches the original logger with format 0x63f8182d. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4484,8 +4484,8 @@
       {
         "tag": "set_hybrid_af_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40d7 0x63bd9b48 compares u32 [0x644081b4] and u8 message+0x08 with marker one. Equality branches to 0x63bd9b5c; mismatch reaches the original logger with format 0x63f817a2. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4493,8 +4493,8 @@
       {
         "tag": "shading_correction",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetShadingCorrection (0x40a1) compares u32 at 0x64407d94 with u8 at message+0x08 at 0x63bd8d54. Equality branches to 0x63bd8d68. With marker 1, mismatch reaches the original logger with format 0x63f8066a, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4502,8 +4502,8 @@
       {
         "tag": "sharpness",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetSharpness (0x403c) compares s8 at 0x6440827a with s8 at message+0x08 at 0x63bd785e. Equality branches to 0x63bd7872. With marker 1, mismatch reaches the original logger with format 0x63f7e879, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4511,8 +4511,8 @@
       {
         "tag": "shd_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408447 with s8 at message+0x0c at 0x63bd9476. Equality branches to 0x63bd9486. With marker 1, mismatch reaches the original logger with format 0x63f80ef5, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4520,8 +4520,8 @@
       {
         "tag": "shd_mid_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408448 with s8 at message+0x0d at 0x63bd948e. Equality branches to 0x63bd949e. With marker 1, mismatch reaches the original logger with format 0x63f80f2b, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4529,8 +4529,8 @@
       {
         "tag": "shutterType",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetShutterType (0x4105) compares u32 at 0x64407efc with u8 at message+0x08 at 0x63bda8e0. Equality branches to 0x63bda8f4. With marker 1, mismatch reaches the original logger with format 0x63f82990, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4547,8 +4547,8 @@
       {
         "tag": "smile_shutter_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetSmileShutterMode (0x40ad) compares u32 at 0x64407d10 with u8 at message+0x08 at 0x63bd8fec. Equality branches to 0x63bd9000. With marker 1, mismatch reaches the original logger with format 0x63f809a7, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4556,8 +4556,8 @@
       {
         "tag": "soft_focus_effect_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8bc0 compares u32 [0x64407d38] with u8 message+0xe when equal current/request effect selector is 8. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f80421 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -4565,8 +4565,8 @@
       {
         "tag": "soft_high_key_effect",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8c24 compares u32 [0x64407d38] with u8 message+0x12 when equal current/request effect selector is 5. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f8056b and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -4574,8 +4574,8 @@
       {
         "tag": "spotX",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetTouchSpotFocus (0x4065) compares u16 at 0x644080e8 with u16 at message+0x08 at 0x63bd7e78. Equality branches to 0x63bd7e88. With marker 1, mismatch reaches the original logger with format 0x63f7e2cb, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4583,8 +4583,8 @@
       {
         "tag": "spotY",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetTouchSpotFocus (0x4065) compares u16 at 0x644080ea with u16 at message+0x0a at 0x63bd7e94. Equality branches to 0x63bd7ea8. With marker 1, mismatch reaches the original logger with format 0x63f7e2fd, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4592,8 +4592,8 @@
       {
         "tag": "spot_size",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4029 0x63bd74f4 compares u32 [0x644081dc] and u8 message+0x16 with marker one. Equality branches to 0x63bd7504; mismatch reaches the original logger with format 0x63f7e440. 0x412d 0x63bd74f4 compares u32 [0x644081dc] and u8 message+0x16 with marker one. Equality branches to 0x63bd7504; mismatch reaches the original logger with format 0x63f7e440. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4601,8 +4601,8 @@
       {
         "tag": "ss_PictureControlEVShiftCont",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetPictureControlEvShift (0x40f1) compares s16 at 0x64407f14 with s16 at message+0x08 at 0x63bda450. Equality branches to 0x63bda464. With marker 1, mismatch reaches the original logger with format 0x63f8238d, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4610,8 +4610,8 @@
       {
         "tag": "ss_RGBMatrixBB",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40f3 0x63bda290 compares s16 [0x644082a6] and s16 message+0x18 with marker one. Equality branches to 0x63bda2a0; mismatch reaches the original logger with format 0x63f8219d. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4619,8 +4619,8 @@
       {
         "tag": "ss_RGBMatrixBG",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40f3 0x63bda272 compares s16 [0x644082a4] and s16 message+0x16 with marker one. Equality branches to 0x63bda282; mismatch reaches the original logger with format 0x63f82162. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4628,8 +4628,8 @@
       {
         "tag": "ss_RGBMatrixBR",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40f3 0x63bda254 compares s16 [0x644082a2] and s16 message+0x14 with marker one. Equality branches to 0x63bda264; mismatch reaches the original logger with format 0x63f82127. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4637,8 +4637,8 @@
       {
         "tag": "ss_RGBMatrixGB",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40f3 0x63bda236 compares s16 [0x644082a0] and s16 message+0x12 with marker one. Equality branches to 0x63bda246; mismatch reaches the original logger with format 0x63f820ec. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4646,8 +4646,8 @@
       {
         "tag": "ss_RGBMatrixGG",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40f3 0x63bda218 compares s16 [0x6440829e] and s16 message+0x10 with marker one. Equality branches to 0x63bda228; mismatch reaches the original logger with format 0x63f820b1. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4655,8 +4655,8 @@
       {
         "tag": "ss_RGBMatrixGR",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40f3 0x63bda1fa compares s16 [0x6440829c] and s16 message+0x0e with marker one. Equality branches to 0x63bda20a; mismatch reaches the original logger with format 0x63f82076. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4664,8 +4664,8 @@
       {
         "tag": "ss_RGBMatrixRB",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40f3 0x63bda1dc compares s16 [0x6440829a] and s16 message+0x0c with marker one. Equality branches to 0x63bda1ec; mismatch reaches the original logger with format 0x63f8203b. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4673,8 +4673,8 @@
       {
         "tag": "ss_RGBMatrixRG",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40f3 0x63bda1be compares s16 [0x64408298] and s16 message+0x0a with marker one. Equality branches to 0x63bda1ce; mismatch reaches the original logger with format 0x63f82000. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4682,8 +4682,8 @@
       {
         "tag": "ss_RGBMatrixRR",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40f3 0x63bda1a0 compares s16 [0x64408296] and s16 message+0x08 with marker one. Equality branches to 0x63bda1b0; mismatch reaches the original logger with format 0x63f81fc5. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -4709,8 +4709,8 @@
       {
         "tag": "steadyshot_body_axis",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda6c0 compares u32 [0x644083b0] with u8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bda6d0, inequality passes r0=0x63f82688 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda6d0. 0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda798 compares u32 [0x644083b0] with u8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bda7a8, inequality passes r0=0x63f82688 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda7a8. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -4718,8 +4718,8 @@
       {
         "tag": "steadyshot_body_axis_movie",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda7e0 compares u32 [0x644083c8] with u8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bda7f0, inequality passes r0=0x63f82828 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda7f0. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -4727,8 +4727,8 @@
       {
         "tag": "steadyshot_body_axis_still",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda708 compares u32 [0x644083bc] with u8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bda718, inequality passes r0=0x63f82752 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda718. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -4736,8 +4736,8 @@
       {
         "tag": "steadyshot_info",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda6aa compares u32 [0x644083ac] with u8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bda6ba, inequality passes r0=0x63f8264c and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda6ba. 0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda782 compares u32 [0x644083ac] with u8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bda792, inequality passes r0=0x63f8264c and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda792. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -4745,8 +4745,8 @@
       {
         "tag": "steadyshot_info_movie",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda7ca compares u32 [0x644083c4] with u8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bda7da, inequality passes r0=0x63f827e6 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda7da. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -4754,8 +4754,8 @@
       {
         "tag": "steadyshot_info_still",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda6f2 compares u32 [0x644083b8] with u8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bda702, inequality passes r0=0x63f82710 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda702. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -4763,8 +4763,8 @@
       {
         "tag": "stepzoom_ring_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStepZoomMode (0x40e7) compares u32 at 0x644081d4 with u8 at message+0x08 at 0x63bd9fec. Equality branches to 0x63bda000. With marker 1, mismatch reaches the original logger with format 0x63f81d70, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4772,8 +4772,8 @@
       {
         "tag": "still_af_sensibility",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStillAFSensibility (0x40e5) compares u32 at 0x644081b0 with u8 at message+0x08 at 0x63bd9f84. Equality branches to 0x63bd9f98. With marker 1, mismatch reaches the original logger with format 0x63f81cee, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4781,8 +4781,8 @@
       {
         "tag": "still_color_space",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStillColorSpace (0x4051) compares u32 at 0x64408284 with u8 at message+0x08 at 0x63bd7a30. Equality branches to 0x63bd7a44. With marker 1, mismatch reaches the original logger with format 0x63f7ea6a, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4790,8 +4790,8 @@
       {
         "tag": "still_date_stamp_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStillDateStampMode (0x406e) compares u32 at 0x64408470 with u8 at message+0x08 at 0x63bd8560. Equality branches to 0x63bd8574. With marker 1, mismatch reaches the original logger with format 0x63f7fb8d, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4799,8 +4799,8 @@
       {
         "tag": "still_date_stamp_style",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStillDateStampStyle (0x406f) compares u32 at 0x64408474 with u8 at message+0x08 at 0x63bd8594. Equality branches to 0x63bd85a8. With marker 1, mismatch reaches the original logger with format 0x63f7fbcf, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4808,8 +4808,8 @@
       {
         "tag": "stl_aspect",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStillFormat (0x4036) compares u32 at 0x64407cb0 with u8 at message+0x09 at 0x63bd76b0. Equality branches to 0x63bd76c0. With marker 1, mismatch reaches the original logger with format 0x63f7e649, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4817,8 +4817,8 @@
       {
         "tag": "stl_file_format",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetCapMode (0x401b) compares u32 at 0x64407cb8 with u8 at message+0x0b at 0x63bd6f92. Equality branches to 0x63bd6fa2. With marker 1, mismatch reaches the original logger with format 0x63f7dc43, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4826,8 +4826,8 @@
       {
         "tag": "stl_jpg_quality",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStillFormat (0x4036) compares u32 at 0x64407cb4 with u8 at message+0x0a at 0x63bd76c4. Equality branches to 0x63bd76d4. With marker 1, mismatch reaches the original logger with format 0x63f7e680, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4835,8 +4835,8 @@
       {
         "tag": "stl_mov_select",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetScnMode (0x401d) compares u32 at 0x64407d80 with u8 at message+0x09 at 0x63bd6d14. Equality branches to 0x63bd6d28. With marker 1, mismatch reaches the original logger with format 0x63f7d917, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4844,8 +4844,8 @@
       {
         "tag": "stl_raw_format",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStillFormat (0x4036) compares u32 at 0x64407cbc with u8 at message+0x0b at 0x63bd76ec. Equality branches to 0x63bd7700. With marker 1, mismatch reaches the original logger with format 0x63f7e6f6, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4853,8 +4853,8 @@
       {
         "tag": "stl_size_type",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetStillFormat (0x4036) compares u32 at 0x64407ca4 with u8 at message+0x08 at 0x63bd76d8. Equality branches to 0x63bd76e8. With marker 1, mismatch reaches the original logger with format 0x63f7e6bc, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4871,8 +4871,8 @@
       {
         "tag": "super_resolution",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetSuperResolution (0x40a0) compares u32 at 0x6440839c with u8 at message+0x08 at 0x63bd8d20. Equality branches to 0x63bd8d34. With marker 1, mismatch reaches the original logger with format 0x63f8062d, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4880,8 +4880,8 @@
       {
         "tag": "sweep_direction",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetPanoramaSetup (0x4037) compares u32 at 0x64407d70 with u8 at message+0x08 at 0x63bd765e. Equality branches to 0x63bd766e. With marker 1, mismatch reaches the original logger with format 0x63f7e5d4, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4889,8 +4889,8 @@
       {
         "tag": "sweep_length",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetPanoramaSetup (0x4037) compares u32 at 0x64407d74 with u8 at message+0x09 at 0x63bd7674. Equality branches to 0x63bd7688. With marker 1, mismatch reaches the original logger with format 0x63f7e610, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4907,8 +4907,8 @@
       {
         "tag": "tele_macro",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetTeleMacro (0x4006) compares u32 at 0x64408134 with u8 at message+0x08 at 0x63bd7af8. Equality branches to 0x63bd7b0c. With marker 1, mismatch reaches the original logger with format 0x63f7eb5f, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4925,8 +4925,8 @@
       {
         "tag": "toy_camera_effect",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8b58 compares u32 [0x64407d38] with u8 message+0xb when equal current/request effect selector is 1. Marker 1 enables comparison, equality branches to 0x63bd8b68, inequality passes r0=0x63f802d2 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8b68. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -4934,8 +4934,8 @@
       {
         "tag": "toy_camera_shd_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8b70 compares s8 [0x64407d3c] with s8 message+0x13 when equal current/request effect selector is 1. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f80310 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -4943,8 +4943,8 @@
       {
         "tag": "tracking_eye_select",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetTrackingEyeSelectMode (0x4135) compares u32 at 0x64408420 with u8 at message+0x08 at 0x63bdaba8. Equality branches to 0x63bdabbc. With marker 1, mismatch reaches the original logger with format 0x63f82d73, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4961,8 +4961,8 @@
       {
         "tag": "uc_AgcLimitMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetAgcLimit (0x406a) compares u8 at 0x64407e8d with u8 at message+0x09 at 0x63bd848a. Equality branches to 0x63bd849e. With marker 1, mismatch reaches the original logger with format 0x63f7fa9b, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4970,8 +4970,8 @@
       {
         "tag": "uc_AutoBacklightMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetAutoBacklightMode (0x405b) compares u8 at 0x64407ead with u8 at message+0x08 at 0x63bd7cd8. Equality branches to 0x63bd7cec. With marker 1, mismatch reaches the original logger with format 0x63f7edac, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4979,8 +4979,8 @@
       {
         "tag": "uc_AutoLockMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetAutoLockMode (0x406d) compares u8 at 0x64407e5c with u8 at message+0x08 at 0x63bd852c. Equality branches to 0x63bd8540. With marker 1, mismatch reaches the original logger with format 0x63f7fb51, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4988,8 +4988,8 @@
       {
         "tag": "uc_CapAESmoothingEnable",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetCapAeSmoothing (0x410f) compares u8 at 0x644083d4 with u8 at message+0x08 at 0x63bdaa04. Equality branches to 0x63bdaa18. With marker 1, mismatch reaches the original logger with format 0x63f82ae6, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -4997,8 +4997,8 @@
       {
         "tag": "uc_ExposureBiasSW",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetExposureBias (0x4055) compares u8 at 0x64407e4f with u8 at message+0x0a at 0x63bd7b5c. Equality branches to 0x63bd7b70. With marker 1, mismatch reaches the original logger with format 0x63f7ec0f, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5006,8 +5006,8 @@
       {
         "tag": "uc_FaderStatus",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetFaderStatus (0x4059) compares u8 at 0x6440843c with u8 at message+0x08 at 0x63bd7c3c. Equality branches to 0x63bd7c50. With marker 1, mismatch reaches the original logger with format 0x63f7ecfe, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5015,8 +5015,8 @@
       {
         "tag": "uc_IrisDriveMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIrisDriveMode (0x406b) compares u8 at 0x64407e64 with u8 at message+0x08 at 0x63bd84c4. Equality branches to 0x63bd84d8. With marker 1, mismatch reaches the original logger with format 0x63f7fad7, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5024,8 +5024,8 @@
       {
         "tag": "uc_ManualExposureMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetManualExposureMode (0x40ac) compares u8 at 0x64407ed4 with u8 at message+0x08 at 0x63bd8fb8. Equality branches to 0x63bd8fcc. With marker 1, mismatch reaches the original logger with format 0x63f80965, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5033,8 +5033,8 @@
       {
         "tag": "uc_NDMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetNDMode (0x405d) compares u8 at 0x64407eae with u8 at message+0x08 at 0x63bd7d0c. Equality branches to 0x63bd7d20. With marker 1, mismatch reaches the original logger with format 0x63f7eded, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5042,8 +5042,8 @@
       {
         "tag": "uc_OUCrankFrameRate",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetOUCrankMode (0x408f) compares u8 at 0x64407ec5 with u8 at message+0x09 at 0x63bd8a1c. Equality branches to 0x63bd8a30. With marker 1, mismatch reaches the original logger with format 0x63f8016a, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5051,8 +5051,8 @@
       {
         "tag": "uc_OUCrankMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetOUCrankMode (0x408f) compares u8 at 0x64407ec4 with u8 at message+0x08 at 0x63bd8a06. Equality branches to 0x63bd8a16. With marker 1, mismatch reaches the original logger with format 0x63f8012f, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5060,8 +5060,8 @@
       {
         "tag": "uc_PShiftTimeout",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetPShiftDrive (0x4022) compares u8 at 0x64407e4e with u8 at message+0x09 at 0x63bd6df2. Equality branches to 0x63bd6e06. With marker 1, mismatch reaches the original logger with format 0x63f7da39, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5069,8 +5069,8 @@
       {
         "tag": "uc_ShutDriveMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetShutDriveMode (0x406c) compares u8 at 0x64407e70 with u8 at message+0x08 at 0x63bd84f8. Equality branches to 0x63bd850c. With marker 1, mismatch reaches the original logger with format 0x63f7fb14, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5078,8 +5078,8 @@
       {
         "tag": "uc_VOLPFMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetVOLPFMode (0x410b) compares u32 at 0x64408454 with u8 at message+0x08 at 0x63bda968. Equality branches to 0x63bda97c. With marker 1, mismatch reaches the original logger with format 0x63f82a31, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5087,8 +5087,8 @@
       {
         "tag": "uc_VignettingPrevention",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetVignettingPrevention (0x410e) compares u32 at 0x644083d0 with u8 at message+0x08 at 0x63bda9d0. Equality branches to 0x63bda9e4. With marker 1, mismatch reaches the original logger with format 0x63f82aa2, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5096,8 +5096,8 @@
       {
         "tag": "uc_color_correct_ch",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40c8 0x63bd9582 compares u32 [0x644082c8] and u8 message+0x09 with marker one. Equality branches to 0x63bd9592; mismatch reaches the original logger with format 0x63f810a7. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -5105,8 +5105,8 @@
       {
         "tag": "uc_color_correct_range1",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40c8 0x63bd95b4 compares u8 [0x644082ce] and u8 message+0x0c with marker one. Equality branches to 0x63bd95c4; mismatch reaches the original logger with format 0x63f8112b. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -5114,8 +5114,8 @@
       {
         "tag": "uc_color_correct_range2",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40c8 0x63bd962c compares u8 [0x644082d4] and u8 message+0x12 with marker one. Equality branches to 0x63bd963c; mismatch reaches the original logger with format 0x63f81284. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -5123,8 +5123,8 @@
       {
         "tag": "uc_color_correct_saturation1",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40c8 0x63bd95ca compares u8 [0x644082cf] and u8 message+0x0d with marker one. Equality branches to 0x63bd95da; mismatch reaches the original logger with format 0x63f8116f. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -5132,8 +5132,8 @@
       {
         "tag": "uc_color_correct_saturation2",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40c8 0x63bd9642 compares u8 [0x644082d5] and u8 message+0x13 with marker one. Equality branches to 0x63bd9652; mismatch reaches the original logger with format 0x63f812c8. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -5141,8 +5141,8 @@
       {
         "tag": "uc_color_correct_type",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40c8 0x63bd956c compares u32 [0x644082c4] and u8 message+0x08 with marker one. Equality branches to 0x63bd957c; mismatch reaches the original logger with format 0x63f81065. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -5159,8 +5159,8 @@
       {
         "tag": "uc_iris_dial_backup",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40e0 0x63bd9d6c compares u32 [0x64407ef0] and u8 message+0x0b with marker one. Equality branches to 0x63bd9d80; mismatch reaches the original logger with format 0x63f81a79. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -5168,8 +5168,8 @@
       {
         "tag": "uc_iris_dial_enable",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40e0 0x63bd9d56 compares u32 [0x64407eec] and u8 message+0x0a with marker one. Equality branches to 0x63bd9d66; mismatch reaches the original logger with format 0x63f81a39. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -5177,8 +5177,8 @@
       {
         "tag": "uc_zoom_drive_asign",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetZoomDriveAssign (0x40dc) compares u32 at 0x644081c4 with u8 at message+0x08 at 0x63bd9c70. Equality branches to 0x63bd9c84. With marker 1, mismatch reaches the original logger with format 0x63f818f4, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5186,8 +5186,8 @@
       {
         "tag": "uc_zoom_speed_type",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetZoomDriveSpeed (0x40dd) compares u32 at 0x644081c8 with u8 at message+0x08 at 0x63bd9ca6. Equality branches to 0x63bd9cb6. With marker 1, mismatch reaches the original logger with format 0x63f81934, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5195,8 +5195,8 @@
       {
         "tag": "ul_ExGammaTablePointer",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetExGammaTableControl (0x40f0) compares u32 at 0x64407f10 with u32 at message+0x0a at 0x63bda404. Equality branches to 0x63bda418. With marker 1, mismatch reaches the original logger with format 0x63f8234a, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5204,8 +5204,8 @@
       {
         "tag": "ul_IsoAutoMinShutSpeedDenom",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIsoAutoMinShutSpeed (0x4104) compares u32 at 0x64407f30 with u32 at message+0x09 at 0x63bda882. Equality branches to 0x63bda892. With marker 1, mismatch reaches the original logger with format 0x63f82900, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5213,8 +5213,8 @@
       {
         "tag": "ul_ShutLowLimit",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetShutLowLimit (0x40ce) compares u32 at 0x64407edc with u32 at message+0x08 at 0x63bd984a. Equality branches to 0x63bd985e. With marker 1, mismatch reaches the original logger with format 0x63f81502, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5222,8 +5222,8 @@
       {
         "tag": "ul_direct_zoom_mag",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetDirectZoom (0x40b9) compares u32 at 0x644083a0 with u32 at message+0x08 at 0x63bd922a. Equality branches to 0x63bd923e. With marker 1, mismatch reaches the original logger with format 0x63f80bc5, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5231,8 +5231,8 @@
       {
         "tag": "ul_zoom_fixed_speed_denom",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetZoomDriveSpeed (0x40dd) compares u32 at 0x644081d0 with u32 at message+0x0d at 0x63bd9cf6. Equality branches to 0x63bd9d0a. With marker 1, mismatch reaches the original logger with format 0x63f819b7, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5240,8 +5240,8 @@
       {
         "tag": "ul_zoom_fixed_speed_num",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetZoomDriveSpeed (0x40dd) compares u32 at 0x644081cc with u32 at message+0x09 at 0x63bd9cce. Equality branches to 0x63bd9cde. With marker 1, mismatch reaches the original logger with format 0x63f81973, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5249,8 +5249,8 @@
       {
         "tag": "underwater_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetUnderwaterMode (0x40d0) compares u32 at 0x64407dd4 with u8 at message+0x08 at 0x63bd98e0. Equality branches to 0x63bd98f4. With marker 1, mismatch reaches the original logger with format 0x63f8157e, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5267,8 +5267,8 @@
       {
         "tag": "us_ForceCapLevel",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetForceCapLevel (0x40ee) compares u16 at 0x64407f04 with u16 at message+0x08 at 0x63bda35a. Equality branches to 0x63bda36e. With marker 1, mismatch reaches the original logger with format 0x63f8224c, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5276,8 +5276,8 @@
       {
         "tag": "us_ForceCapLevelID",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetForceCapLevelID (0x40ef) compares u16 at 0x64407f06 with u16 at message+0x08 at 0x63bda392. Equality branches to 0x63bda3a6. With marker 1, mismatch reaches the original logger with format 0x63f82289, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5285,8 +5285,8 @@
       {
         "tag": "us_IsoAutoMinShutSpeedNumer",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIsoAutoMinShutSpeed (0x4104) compares u16 at 0x64407f34 with u16 at message+0x0d at 0x63bda89e. Equality branches to 0x63bda8b2. With marker 1, mismatch reaches the original logger with format 0x63f82948, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5294,8 +5294,8 @@
       {
         "tag": "us_SpotMeterFocusX",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetSpotMeterFocus (0x4053) compares u16 at 0x64408060 with u16 at message+0x08 at 0x63bd7a6c. Equality branches to 0x63bd7a7c. With marker 1, mismatch reaches the original logger with format 0x63f7eaa8, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5303,8 +5303,8 @@
       {
         "tag": "us_SpotMeterFocusY",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetSpotMeterFocus (0x4053) compares u16 at 0x64408062 with u16 at message+0x0a at 0x63bd7a88. Equality branches to 0x63bd7a9c. With marker 1, mismatch reaches the original logger with format 0x63f7eae7, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5312,8 +5312,8 @@
       {
         "tag": "us_SpotMeterX",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetTouchSpotMeter (0x4064) compares u16 at 0x64407e40 with u16 at message+0x08 at 0x63bd7e18. Equality branches to 0x63bd7e28. With marker 1, mismatch reaches the original logger with format 0x63f7ef19, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5321,8 +5321,8 @@
       {
         "tag": "us_SpotMeterY",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetTouchSpotMeter (0x4064) compares u16 at 0x64407e42 with u16 at message+0x0a at 0x63bd7e34. Equality branches to 0x63bd7e48. With marker 1, mismatch reaches the original logger with format 0x63f7ef53, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5330,8 +5330,8 @@
       {
         "tag": "us_color_correct_phase1",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40c8 0x63bd959e compares u16 [0x644082cc] and u16 message+0x0a with marker one. Equality branches to 0x63bd95ae; mismatch reaches the original logger with format 0x63f810e7. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -5339,8 +5339,8 @@
       {
         "tag": "us_color_correct_phase2",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40c8 0x63bd9616 compares u16 [0x644082d2] and u16 message+0x10 with marker one. Equality branches to 0x63bd9626; mismatch reaches the original logger with format 0x63f81240. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -5348,8 +5348,8 @@
       {
         "tag": "us_iris_abs_no",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIrisDrive (0x4031) compares u16 at 0x64407e6c with u16 at message+0x0a at 0x63bd724e. Equality branches to 0x63bd725e. With marker 1, mismatch reaches the original logger with format 0x63f7dfbf, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5357,8 +5357,8 @@
       {
         "tag": "us_iris_cont",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetIrisDrive (0x4031) compares u16 at 0x64407e6e with u16 at message+0x0c at 0x63bd726a. Equality branches to 0x63bd727e. With marker 1, mismatch reaches the original logger with format 0x63f7dffa, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5366,8 +5366,8 @@
       {
         "tag": "us_iris_dial_no",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x40e0 0x63bd9d40 compares u16 [0x64407ee8] and u16 message+0x08 with marker one. Equality branches to 0x63bd9d50; mismatch reaches the original logger with format 0x63f819fd. The probe stops before executing the common logger. (E0780)",
         "auto": {
           "domain": "9R"
         }
@@ -5375,8 +5375,8 @@
       {
         "tag": "us_steadyshot_focal_length",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda6dc compares u16 [0x644083b4] with u16 message+0xa. Marker 1 enables comparison, equality branches to 0x63bda6ec, inequality passes r0=0x63f826c9 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda6ec. 0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda7b4 compares u16 [0x644083b4] with u16 message+0xa. Marker 1 enables comparison, equality branches to 0x63bda7c4, inequality passes r0=0x63f826c9 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda7c4. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -5384,8 +5384,8 @@
       {
         "tag": "us_steadyshot_focal_length_movie",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda7fc compares u16 [0x644083cc] with u16 message+0xa. Marker 1 enables comparison, equality branches to 0x63bda810, inequality passes r0=0x63f8286f and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -5393,8 +5393,8 @@
       {
         "tag": "us_steadyshot_focal_length_still",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda724 compares u16 [0x644083c0] with u16 message+0xa. Marker 1 enables comparison, equality branches to 0x63bda738, inequality passes r0=0x63f82799 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -5420,8 +5420,8 @@
       {
         "tag": "video_light_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetVideoLightLevel (0x4062) compares u32 at 0x64408490 with u8 at message+0x08 at 0x63bd7ddc. Equality branches to 0x63bd7df0. With marker 1, mismatch reaches the original logger with format 0x63f7eedb, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5429,8 +5429,8 @@
       {
         "tag": "video_light_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetVideoLightMode (0x4061) compares u32 at 0x64408488 with u8 at message+0x08 at 0x63bd7da8. Equality branches to 0x63bd7dbc. With marker 1, mismatch reaches the original logger with format 0x63f7ee9e, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5438,8 +5438,8 @@
       {
         "tag": "view_angle_type",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetViewAngleType (0x40de) compares u32 at 0x64408388 with u8 at message+0x08 at 0x63bd9db0. Equality branches to 0x63bd9dc4. With marker 1, mismatch reaches the original logger with format 0x63f81ab9, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5456,8 +5456,8 @@
       {
         "tag": "watercolor_effect_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8bfc compares u32 [0x64407d38] with u8 message+0x10 when equal current/request effect selector is 12. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f804e7 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
         "auto": {
           "domain": "9R"
         }
@@ -5465,8 +5465,8 @@
       {
         "tag": "wb_adjust_CC",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetWBMode for 0x400c compares a sign-extended byte at 0x64408269 to a sign-extended byte at message+0x0a (CMP at 0x63bd690a). With r1=1, inequality reaches logger 0x6393ff0c with format 0x63f7d43f and the old/requested values in r2/r3. Equality skips that diagnostic. The single indexed tag names this comparison. (E0770)",
         "auto": {
           "domain": "9R"
         }
@@ -5474,8 +5474,8 @@
       {
         "tag": "wb_adjust_CC_Decimal",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetWBMode (0x400c) compares s16 at 0x6440826c with s16 at message+0x0d at 0x63bd6946. Equality branches to 0x63bd6956. With marker 1, mismatch reaches the original logger with format 0x63f7d4b9, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5483,8 +5483,8 @@
       {
         "tag": "wb_adjust_LB",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetWBMode for 0x400c compares a sign-extended byte at 0x64408268 to a sign-extended byte at message+0x09 (CMP at 0x63bd68f2). With r1=1, inequality reaches logger 0x6393ff0c with format 0x63f7d406 and the old/requested values in r2/r3. Equality skips that diagnostic. The single indexed tag names this comparison. (E0770)",
         "auto": {
           "domain": "9R"
         }
@@ -5492,8 +5492,8 @@
       {
         "tag": "wb_adjust_LB_Decimal",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetWBMode (0x400c) compares s16 at 0x6440826a with s16 at message+0x0b at 0x63bd6928. Equality branches to 0x63bd6938. With marker 1, mismatch reaches the original logger with format 0x63f7d478, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5501,8 +5501,8 @@
       {
         "tag": "wb_color_temp",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetWBMode for 0x400c compares a zero-extended byte at 0x64408270 to a zero-extended byte at message+0x0f (CMP at 0x63bd695c). With r1=1, inequality reaches logger 0x6393ff0c with format 0x63f7d4fa and the old/requested values in r2/r3. Equality skips that diagnostic. The single indexed tag names this comparison. (E0770)",
         "auto": {
           "domain": "9R"
         }
@@ -5510,8 +5510,8 @@
       {
         "tag": "wb_daylight_level",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetWBMode for 0x400c compares a sign-extended byte at 0x64408271 to a sign-extended byte at message+0x10 (CMP at 0x63bd6974). With r1=1, inequality reaches logger 0x6393ff0c with format 0x63f7d534 and the old/requested values in r2/r3. Equality skips that diagnostic. The single indexed tag names this comparison. (E0770)",
         "auto": {
           "domain": "9R"
         }
@@ -5519,8 +5519,8 @@
       {
         "tag": "wb_lock",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetWBLock (0x40ca) compares u32 at 0x6440828c with u8 at message+0x08 at 0x63bd9730. Equality branches to 0x63bd9744. With marker 1, mismatch reaches the original logger with format 0x63f813d6, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5528,8 +5528,8 @@
       {
         "tag": "wb_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetWBMode for 0x400c compares a 32-bit word at 0x64408264 to a zero-extended byte at message+0x08 (CMP at 0x63bd68da). With r1=1, inequality reaches logger 0x6393ff0c with format 0x63f7d3d2 and the old/requested values in r2/r3. Equality skips that diagnostic. The single indexed tag names this comparison. (E0770)",
         "auto": {
           "domain": "9R"
         }
@@ -5537,8 +5537,8 @@
       {
         "tag": "wb_shift_LB",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetWBShift (0x400d) compares s8 at 0x6440826e with s8 at message+0x08 at 0x63bd69dc. Equality branches to 0x63bd69ec. CheckSetWBShift (0x400d) compares s8 at 0x6440826f with s8 at message+0x09 at 0x63bd69f4. Equality branches to 0x63bd6a08. With marker 1, mismatch reaches the original logger with format 0x63f7d572, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5546,8 +5546,8 @@
       {
         "tag": "zm_speed_setting",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetZoomSpeedSetting (0x40c9) compares u32 at 0x644081a8 with u8 at message+0x08 at 0x63bd96fc. Equality branches to 0x63bd9710. With marker 1, mismatch reaches the original logger with format 0x63f81399, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5555,8 +5555,8 @@
       {
         "tag": "zone",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetZone (0x403e) compares s8 at 0x6440827c with s8 at message+0x08 at 0x63bd78c6. Equality branches to 0x63bd78da. With marker 1, mismatch reaches the original logger with format 0x63f7e8e6, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5564,8 +5564,8 @@
       {
         "tag": "zoom_drive",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetZoomDrive (0x4003) compares u32 at 0x644080dc with u8 at message+0x08 at 0x63bd6880. Equality branches to 0x63bd6890. With marker 1, mismatch reaches the original logger with format 0x63f7d362, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5573,8 +5573,8 @@
       {
         "tag": "zoom_speed",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetZoomDrive (0x4003) compares u8 at 0x644080d8 with u8 at message+0x09 at 0x63bd686a. Equality branches to 0x63bd687a. With marker 1, mismatch reaches the original logger with format 0x63f7d32b, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -5582,8 +5582,8 @@
       {
         "tag": "zoom_trigger",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CheckSetZoomDrive (0x4003) compares u32 at 0x644080e0 with u8 at message+0x0a at 0x63bd6896. Equality branches to 0x63bd68aa. With marker 1, mismatch reaches the original logger with format 0x63f7d399, and old/requested in r2/r3. (E0771)",
         "auto": {
           "domain": "9R"
         }
@@ -7717,8 +7717,8 @@
       {
         "page": "0xf3a50000",
         "literal_loads": 10,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "APL selector 2. 0x6374F904 writes its caller word to +0x000. 0x63751448 performs two 32-bit read-modify-write pairs on each low halfword at +0x200..+0x224. Replayed with synthetic buffer and register values. Physical field meanings remain open. (E0775)",
         "auto": {
           "domain": "9R"
         }
@@ -7726,8 +7726,8 @@
       {
         "page": "0xf3a51000",
         "literal_loads": 10,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "APL selector 2. 0x63751528 performs paired 32-bit read-modify-writes at +0x000..+0x024. 0x63751608 uses the original ARM copy helper for +0x800/+0x900/+0xA00/+0xB00/+0xF00. Replayed for aligned fixture inputs. Physical field meanings remain open. (E0775)",
         "auto": {
           "domain": "9R"
         }
@@ -11346,11 +11346,13 @@
   },
   "functions": {
     "total": 56782,
-    "unmapped": 56782,
-    "located": 0,
-    "decompiled": 0,
+    "unmapped": 56384,
+    "located": 11,
+    "decompiled": 387,
     "spec_ready": 0,
     "entry_points": []
   },
-  "notes": []
+  "notes": [
+    "E0778 lists the exact addresses and evidence for six DFE timing/accessor and eleven class-qualified encoder function promotions."
+  ]
 }

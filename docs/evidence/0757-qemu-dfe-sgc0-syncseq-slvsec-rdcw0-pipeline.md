@@ -54,6 +54,8 @@ See [docs/RELATED_REPOSITORIES.md](../RELATED_REPOSITORIES.md) for the commit-pi
 | `SYSV` `0xF3402100` master-cfg literal VA | `0x639F1488` | `0x63A02734` | (`0xF3402000` MMIO) |
 | `DFE` GIC interrupts (`0x645046F8` / `0x64504708`) | `IRQ 135` (`0x6377DDBC` err), `IRQ 136` (`0x6377DC08` `0xFC01FF00` VIC) | `IRQ 135` / `IRQ 136` | `IRQ 135` / `IRQ 136` |
 
+**ILCE-6400 2.00 correction.** The original getter at `0x63CD7222` reads bit 0 at `0xFC0A1110`. Four distinct seeded values distinguish that address from the `+0x110C` entry recorded above. [E0778](0778-avcam-dfe-timing-and-typed-encoder-methods.md)
+
 ---
 
 ## 2. Complete Register & Bit-Field Contracts (`[OFFLINE]`)

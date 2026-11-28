@@ -96,6 +96,12 @@ failures against a baseline run on the unchanged tree.
 - `cxd90014-adc`: a per-channel idle level for the ILCE-6000 mode-dial ladders.
 - `dmp-smaph-s30` `long-sublists`, `threads`, `async` (2026-11-28 GPU update below): the
   sub-list call length, host shading threads and a worker thread. Defaults: off, 1, off.
+- For the simulated still capture (last update below), all default off or empty and set
+  by `sony-a6000` only with `still-capture=on`: `cxd90014-gpio` `latch-readback`,
+  `rising-only`, `rearm-pulse` (and a read counter for board models); `cxd90014-sio`
+  `done-us`, `done-byte-us`; `cxd90014-vph` `uyvy-by-shape`; `dmp-smaph-s30` `tex-yuv422`,
+  `shader-accum-bank`; `cxd90014-sa` gets a command hook (`cxd90014_sa_set_command_hle`)
+  that is unused unless a board installs a handler.
 
 ## Boundaries
 
@@ -342,4 +348,85 @@ layer gets alpha 0. The header value above is the only part observed again here.
 - Not in this change, although they are in the contributor's fork: the shader's
   accumulator bank and texture format 24 (Playback index thumbnails), which need the
   Playback decode path to be testable here.
+- These are emulator observations. Nothing was run on a camera for this update.
+
+## Update 2026-11-28: simulated still capture and Playback (`still-capture=on`)
+
+Contributor: `Kagander`, from [Kagander/a6k-emulator](https://github.com/Kagander/a6k-emulator),
+ported to this repository's QEMU 11.1.3 tree and put behind one machine option,
+`still-capture` (default **off**). The ILCE-6400 machine has an option of the same name.
+
+**This is a simulation, not a hardware model.** It lets the firmware's own capture,
+file-writing and Playback code run to the end. What the option turns on, and what each
+part invents:
+
+| Part | File | Simulated content |
+|---|---|---|
+| Sub-micro capture handshake, link category 3: CaptureStartRes (3,0), poll CaptureSetting (3,1), FocalLength (3,2), PupilPosition (3,10), poll Defocus (3,11), p0.16 exposure edges, ExposureEnd (3,3), CaptureDataComm (3,5), EBC (3,12) | `sony_a6000.c` (`a6k_caif_*`, `a6k_link_*`) | all payloads are **zero**; delays (20 ms, 30 ms, 80 ms, 10 + 50 ms exposure) are guesses |
+| SIO completion 150 us + 1 us per byte after the start | shared `cxd90014_sio.c`, properties | timing value |
+| P10.3 reads back its latch; P0.12 interrupts on the rising edge only; the IRQ line is dropped before each pulse | shared `cxd90014_gpio.c`, properties | pin behaviour fitted to the link task |
+| IDT events not gated by `+0x444`, run bit self-clears | `cxd90014_idt.c` `ungated` | hypothesis |
+| OPD still-pass result grid, 9 x 11 zones | `cxd90014_opd.c` `still-grid` | a flat mid-grey scene |
+| DFE HDMAC completions (sources 4..7) and path-end status (source 9) | `cxd90014_dfe.c` `still`, `cxd90014_campig.c` | completion only, no data moves |
+| Front-end unit `0xF3040000`, still pipeline units `0xF3850000` / `0xF3950000`, ZMA units `0xF3810000` / `0xF3910000` | new `cxd90014_pre.c`, `cxd90014_ppu.c`, `cxd90014_zma.c` | job start and completion status only |
+| VFX and scaler AIF groups: interrupt lines 77 / 78, 100 us completions | `sony_a6000.c` | timing value |
+| ZIMA JPEG codec commands on SA cores 0 / 1: 0x13 fill, 0x16 encode one picture, 0x18 / 0x19 / 0x1A strip encode and sort | new `cxd90014_zima.c`, `cxd90014_jpeg.c`, hook in shared `cxd90014_sa.c` | **the picture**: colour bars or the `still-source` file. No picture data exists in the guest |
+| ZIMA command 0x11 (decode for Playback), memory-to-memory resize jobs, packed 4:2:2 display layers, texture format 24 and the shader accumulator bank | `cxd90014_zima.c`, `cxd90014_aif.c` `m2m`, shared `cxd90014_vph.c` and `dmp_*`, properties | real decode of the emulator's own JPEGs; the resize is nearest neighbour and continues the programmed window to the end of the line (hypothesis) |
+| Black live-view frame without a source; posture ADC channels idle low (Exif orientation 1) | `cxd90014_aif.c` `lv-black`, `sony_a6000.c` | fixed values |
+
+The source comments carry the firmware addresses these are fitted to (av-cam 3.21 link
+task `436BA0E0`, row tables `43C900FE` / `43FE87F0`, message minimum lengths, the SDF
+`CCNR_ENCODE` callback flags). They come from the contributor's earlier analysis and were
+not re-derived for this port.
+
+### Inputs and builds
+
+Same updater (`vmlinux.bin` SHA-256 `1ad249a2…5053`). A working NAND from the
+contributor's own camera (past the first-boot dialog, **Release w/o Lens = Enable**,
+**AF w/ shutter = Off**, RAW & JPEG, single shooting) and a FAT32 SD image holding four
+pictures the emulator took earlier in the fork; neither is published. One build of QEMU
+11.1.3 on macOS (Apple Silicon), re-staged from a clean checkout with this change's patch
+file; the re-staged sources were byte-identical to the tested ones.
+
+### What was observed
+
+All runs: `nand-snapshot=on` on a NAND copy, a writable copy of the SD image, keys over
+QMP (`spc` held 600 ms = full press), LCD read with `screendump`, the card read back from
+the image file afterwards.
+
+| Run | Options | Result |
+|---|---|---|
+| 1 | `still-capture=on`, `-icount shift=0,sleep=on` | one press: handshake messages in the order above, 125 strips, `JPEG 125 strips, 665627 bytes`; the card gained `DCIM/10161128/_DSC6674.JPG` (6000 x 4000, Exif model ILCE-6000) and `.ARW`; the shots-left counter went 118 → 117 |
+| 2 | same | press, then Playback: the new picture as colour bars, `left` shows the previous one, the index view shows five thumbnails, the Fn menu works afterwards |
+| 3 | same | five presses in one session (four, Playback in and out, one more): five encodes, five new JPEGs |
+| 4 | `still-capture=on`, no `-icount`, `-smp 4` | three presses: three new JPEGs; Playback single view and index view (7 pictures) |
+| 5 | same as 4, `spc` held 8 s | one picture (the camera is in single shooting) |
+| 6, 7 | **default** (option off), provisioned NAND, the 9-screendump pass of the GPU update | the six boot, MENU, Fn and Playback dumps have the MD5 of the build before this change; the two shooting-screen dumps are one of the same two images |
+
+11 of 11 presses completed; two more on the final build (after comment-only changes,
+`-icount`) gave two more JPEGs, Playback and the index view. Before the display rule was added, run 1's Playback showed
+the decoded picture as grey stripes (packed 4:2:2 read as a luma plane); that is what
+`uyvy-by-shape` changes.
+
+One earlier default-off pass, run next to four other emulators, had a black frame in the
+dump taken 10 s after the half press; its other dumps matched. Runs 6 and 7 are the
+repeat without other load.
+
+### Boundaries
+
+- Nothing here says how a camera behaves: payloads are zero, the picture is synthetic,
+  the ARW holds no picture, and the delays are guesses.
+- Not tested in this port: continuous shooting, Sweep Panorama, RAW-only, a lens model,
+  movie recording, pictures from a real camera in Playback, zoom, delete and the histogram
+  view. Several of these were exercised only in the contributor's fork on QEMU 10.1.0.
+- The ILCE-6400 machine was not run (no firmware here). Every shared-model change is a
+  property that defaults to the old behaviour, a hook that is unused by default, or a
+  counter.
+- The capture state of the board and the SA command hook are not in the migration
+  stream; no snapshot was taken with `still-capture=on`.
+- `-icount` runs with `still-capture=on`: 7 presses, all completed. This was not
+  measured in the fork before.
+- `tests/test_qemu_a6000_machine.py` passed against the build (19 tests: 18 passed,
+  1 skipped for missing dosfstools), including a check that the still-only devices exist
+  only with the option and that the new properties default to off.
 - These are emulator observations. Nothing was run on a camera for this update.

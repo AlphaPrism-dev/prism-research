@@ -113,6 +113,20 @@ status = "verified-offline"
 text = "Host-side speed of the GPU model, DoomCam without -icount on one loaded macOS host, the app's own fps log: 8 with one shading thread, 16-19 with dmp-smaph-s30 threads=4, 23-25 with threads=4 and async=on (worker thread). async completes by host time and is off by default."
 evidence = ["doc:external-a6000-emulator/README.md"]
 
+[[claim]]
+id = "C10"
+entities = ["a6000.board"]
+status = "verified-offline"
+text = "With the opt-in machine option still-capture=on, sony-a6000 firmware 3.21 completes a full shutter press and writes a 6000x4000 JPEG with its own Exif to the card: 11 of 11 presses in 5 runs, with and without -icount. The option is a simulation: the sub-micro capture handshake (link category 3) is answered with zero payloads, the still-pipeline units only report completion, and the JPEG scan is rendered from colour bars or a host file because no picture data exists in the guest."
+evidence = ["doc:external-a6000-emulator/README.md"]
+
+[[claim]]
+id = "C11"
+entities = ["a6000.board"]
+status = "verified-offline"
+text = "With still-capture=on, Playback shows pictures the emulator took: single view, previous picture and the index view with thumbnails. It needs ZIMA decode command 0x11, memory-to-memory resize jobs of the scaler AIF groups, YUV display layers read as packed 4:2:2 when a line has more than 2.4 bytes per line of height, texture format 24 returned as raw (Cr, Y, Cb) and a shader accumulator bank. Pictures from a real camera were not tried."
+evidence = ["doc:external-a6000-emulator/README.md"]
+
 [[frontier]]
 id = "F01"
 title = "Synthetic NAND parity with a real body"

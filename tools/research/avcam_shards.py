@@ -53,6 +53,9 @@ def _signals(connection: sqlite3.Connection) -> dict[str, object]:
         "JOIN string_tag t ON t.string_va = r.string_va"))
     commands = list(connection.execute(
         "SELECT command_id, handler, checker, flag, handler_va FROM command ORDER BY command_id"))
+    if any(flag not in (0, 1) for _cid, _handler, _checker, flag, _va in commands):
+        raise SystemExit("Invalid command flags in the index. Rebuild it from the original "
+                         "image with avcam_indexer build in a new output directory.")
     tags = list(connection.execute(
         "SELECT tag, COUNT(*) FROM string_tag GROUP BY tag ORDER BY tag"))
     mmio_counts = list(connection.execute(
