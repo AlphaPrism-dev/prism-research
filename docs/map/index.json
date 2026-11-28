@@ -11976,21 +11976,21 @@
         "status": "verified-offline"
       }
     ],
-    "E0784": [
+    "E0790": [
       {
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C49",
-        "file": "0784-qemu-sircs-write-only-rules-boot-score.md",
+        "file": "0790-qemu-sircs-write-only-rules-boot-score.md",
         "status": "verified-offline"
       }
     ],
-    "E0785": [
+    "E0791": [
       {
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C49",
-        "file": "0785-qemu-captured-register-rules.md",
+        "file": "0791-qemu-captured-register-rules.md",
         "status": "verified-offline"
       }
     ],
@@ -15148,10 +15148,10 @@
     "0783-avcam-photo-setting-local-flags.md": [
       "qemu-a6400"
     ],
-    "0784-qemu-sircs-write-only-rules-boot-score.md": [
+    "0790-qemu-sircs-write-only-rules-boot-score.md": [
       "qemu-a6400"
     ],
-    "0785-qemu-captured-register-rules.md": [
+    "0791-qemu-captured-register-rules.md": [
       "qemu-a6400"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
