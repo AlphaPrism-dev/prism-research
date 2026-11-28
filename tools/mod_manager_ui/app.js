@@ -214,7 +214,7 @@
     const is6400a = state.catalog?.target_id === "ilce_6400a";
     const defaultHint = is6400a
       ? "Build Mod Loader v2 with --target ilce_6400a or select your local ILCE-6400A build folder."
-      : missingToolHint("Download the official mlv2-layout-build-4 release or select a local build folder.");
+      : missingToolHint("Download the official mlv2-layout-build-5 release or select a local build folder.");
     banner.innerHTML = `
       <div>
         <strong>Mod Loader v2 build not found:</strong>
@@ -925,7 +925,7 @@
           initializeSelections(state.catalog);
         }
         renderAll();
-        toast("Official MLv2 (mlv2-layout-build-4), Arrivederci v5, PMCA, and debugger binaries ready.", "ok");
+        toast("Official MLv2 (mlv2-layout-build-5), Arrivederci v5, PMCA, and debugger binaries ready.", "ok");
       });
     } catch (err) {
       if (btn) btn.disabled = false;

@@ -10,6 +10,36 @@ PROJECT_ROOT = str(_PROJECT_ROOT)
 FWTOOL_PATH = os.path.join(PROJECT_ROOT, "fwtool.py", "fwtool.py")
 PYTHON_EXE = sys.executable
 UFU_MAGIC = b'\x89\x55\x46\x55\x0d\x0a\x1a\x0a'
+DAT_CHUNK_HEADER = struct.Struct('>I4s')  # big-endian payload size, then 4-byte type
+DEND_CHUNK_TYPE = b'DEND'
+
+def dat_container_size(data, start):
+    """Return the byte size of the DAT container that begins at ``start``.
+
+    The container is the 8-byte UFU magic followed by chunks, each a
+    big-endian ``(size, type)`` header and ``size`` payload bytes, ending with
+    the ``DEND`` chunk (the same layout ``fwtool.sony.dat.readChunks`` reads).
+    The end is found by walking the chunk lengths, not by searching for the
+    bytes ``DEND``: those bytes can occur by chance inside the encrypted FDAT
+    payload (the ILCE-6400 2.00 updater has one 0xe1d7072 bytes into the
+    container), and a byte search there truncates the container.
+
+    Raises ValueError if the magic is absent, a chunk runs past the end of
+    ``data``, or no ``DEND`` chunk is reached.
+    """
+    if data[start:start + len(UFU_MAGIC)] != UFU_MAGIC:
+        raise ValueError(f"No UFU magic at offset {start:#x}.")
+    offset = start + len(UFU_MAGIC)
+    while True:
+        if offset + DAT_CHUNK_HEADER.size > len(data):
+            raise ValueError(f"DAT chunk header at offset {offset:#x} runs past the end of the file "
+                             "before a DEND chunk.")
+        size, chunk_type = DAT_CHUNK_HEADER.unpack_from(data, offset)
+        offset += DAT_CHUNK_HEADER.size + size
+        if offset > len(data):
+            raise ValueError(f"DAT chunk {chunk_type!r} ({size:,} bytes) runs past the end of the file.")
+        if chunk_type == DEND_CHUNK_TYPE:
+            return offset - start
 
 def extract_dat_from_exe(exe_path, out_dat_path):
     print(f"[*] Searching for Sony UFU header in: {os.path.basename(exe_path)}...")
@@ -22,17 +52,7 @@ def extract_dat_from_exe(exe_path, out_dat_path):
     
     print(f"[+] UFU header found at offset: {hex(idx)}")
     
-    # Locate DEND chunk to find exact size
-    dend_magic = b'DEND'
-    dend_idx = data.find(dend_magic, idx)
-    if dend_idx != -1:
-        # DEND chunk header is 4 bytes size, 4 bytes type ('DEND'), 4 bytes CRC
-        # The size field is 4 bytes before dend_idx
-        dat_end = dend_idx + 4 + 4 # 'DEND' + 4-byte CRC
-        dat_size = dat_end - idx
-    else:
-        # Fallback to end of file
-        dat_size = len(data) - idx
+    dat_size = dat_container_size(data, idx)
 
     print(f"[*] Extracting DAT container ({dat_size:,} bytes) -> {out_dat_path}...")
     with open(out_dat_path, 'wb') as out_f:

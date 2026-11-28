@@ -6,7 +6,7 @@
   "milestone": "M3",
   "summary": "Sensor interface, Leo PLL/MIPI D-PHY lock, the 19 IMX284 modes, P2S channel bursts and genlock.",
   "owner": "unassigned",
-  "status": "UNMAPPED",
+  "status": "LOCATED",
   "image": {
     "sha256": "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e",
     "base": "0x635c6000"
@@ -40,8 +40,8 @@
       {
         "tag": "IDT",
         "strings": 391,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "IDT_CAM / idt_opdtop_set_intn_capdat @ 0x63B3BD1C (E0715)",
         "auto": {
           "domain": "2B"
         }
@@ -49,8 +49,8 @@
       {
         "tag": "NSX_OPD",
         "strings": 59,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "OPD statistics producer comparison (E0563)",
         "auto": {
           "domain": "2B"
         }
@@ -177,8 +177,8 @@
       {
         "page": "0xfc021000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Leo Clkgen PLL Wait +0x000/+0x50/+0x54/+0x58 (E0534)",
         "auto": {
           "domain": "2B"
         }
@@ -566,8 +566,8 @@
   },
   "functions": {
     "total": 167,
-    "unmapped": 167,
-    "located": 0,
+    "unmapped": 166,
+    "located": 1,
     "decompiled": 0,
     "spec_ready": 0,
     "entry_points": [

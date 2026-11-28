@@ -6,7 +6,7 @@
   "milestone": "M1",
   "summary": "DDR-A/DDR-B use from DmmConfig.bin, the work DMA at 0xF0102000, the 0xF30A fill engine and the cache maintenance that keeps Linux and av-cam coherent.",
   "owner": "unassigned",
-  "status": "UNMAPPED",
+  "status": "LOCATED",
   "image": {
     "sha256": "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e",
     "base": "0x635c6000"
@@ -69,8 +69,8 @@
       {
         "page": "0xf0102000",
         "literal_loads": 21,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Work DMA start/stop/busy contract (E0640, E0641, E0644)",
         "auto": {
           "domain": "1C"
         }

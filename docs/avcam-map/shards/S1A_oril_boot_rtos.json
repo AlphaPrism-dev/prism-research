@@ -6,7 +6,7 @@
   "milestone": "M1",
   "summary": "Entry path from the nine vector words through the ARM stub into Thumb code, the RTOS primitives (tasks, semaphores, event flags, timers, IRQ table) and the allocator over .bss and the LIRO RW copy.",
   "owner": "unassigned",
-  "status": "UNMAPPED",
+  "status": "LOCATED",
   "image": {
     "sha256": "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e",
     "base": "0x635c6000"
@@ -717,8 +717,8 @@
       {
         "page": "0xf2402000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "CXD4115 hardware watchdog (E0636, E0706)",
         "auto": {
           "domain": "1A"
         }
@@ -798,8 +798,8 @@
       {
         "page": "0xf2800000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Clock/reset STAT/SET/CLR bank (E0614, E0715)",
         "auto": {
           "domain": "1A"
         }
@@ -906,8 +906,8 @@
       {
         "page": "0xf2900000",
         "literal_loads": 16,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Clock/reset STAT/SET/CLR bank (E0715)",
         "auto": {
           "domain": "1A"
         }
@@ -915,8 +915,8 @@
       {
         "page": "0xf2910000",
         "literal_loads": 12,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "GPIO 18 ports (E0526)",
         "auto": {
           "domain": "1A"
         }
@@ -960,8 +960,8 @@
       {
         "page": "0xf2915000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "MISCREG 0xF2915040 SWRESET/XRSTREQ (E0715)",
         "auto": {
           "domain": "1A"
         }
@@ -1059,8 +1059,8 @@
       {
         "page": "0xf2a00000",
         "literal_loads": 7,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Clock/reset STAT/SET/CLR bank (E0715)",
         "auto": {
           "domain": "1A"
         }
@@ -1170,8 +1170,8 @@
         "id": "vector-0",
         "kind": "vector",
         "address": "0x635c6044",
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "ORIL header vector 0 @ 0x635c6044 (E0759)",
         "auto": {
           "source": "ORIL header +0x0c"
         }
@@ -1180,8 +1180,8 @@
         "id": "vector-1",
         "kind": "vector",
         "address": "0x635c6058",
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "ORIL header vector 1 @ 0x635c6058 (E0759)",
         "auto": {
           "source": "ORIL header +0x0c"
         }
@@ -1190,8 +1190,8 @@
         "id": "vector-2",
         "kind": "vector",
         "address": "0x635c60b4",
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "ORIL header vector 2 @ 0x635c60b4, 79 C lines in Ghidra (E0759)",
         "auto": {
           "source": "ORIL header +0x0c"
         }
@@ -1200,8 +1200,8 @@
         "id": "vector-3",
         "kind": "vector",
         "address": "0x635c6068",
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "ORIL header vector 3 @ 0x635c6068 (E0759)",
         "auto": {
           "source": "ORIL header +0x0c"
         }
@@ -1210,8 +1210,8 @@
         "id": "vector-4",
         "kind": "vector",
         "address": "0x635c6078",
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "ORIL header vector 4 @ 0x635c6078 (E0759)",
         "auto": {
           "source": "ORIL header +0x0c"
         }
@@ -1220,8 +1220,8 @@
         "id": "vector-5",
         "kind": "vector",
         "address": "0x635c6088",
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "ORIL header vector 5 @ 0x635c6088 (E0759)",
         "auto": {
           "source": "ORIL header +0x0c"
         }
@@ -1230,8 +1230,8 @@
         "id": "vector-6",
         "kind": "vector",
         "address": "0x635c6098",
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "ORIL header vector 6 @ 0x635c6098 (E0759)",
         "auto": {
           "source": "ORIL header +0x0c"
         }
@@ -1240,8 +1240,8 @@
         "id": "vector-7",
         "kind": "vector",
         "address": "0x635c609c",
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "ORIL header vector 7 @ 0x635c609c (E0759)",
         "auto": {
           "source": "ORIL header +0x0c"
         }
@@ -1250,8 +1250,8 @@
         "id": "vector-8",
         "kind": "vector",
         "address": "0x635c60a0",
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "ORIL header vector 8 @ 0x635c60a0 (E0759)",
         "auto": {
           "source": "ORIL header +0x0c"
         }
@@ -1260,8 +1260,8 @@
         "id": "liro-rw-copy",
         "kind": "contract",
         "description": "LIRO RW section copy: source, destination, size, who performs it",
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "LIRO RW section copied by work DMA, 1,878 refs from av-cam code (E0644)",
         "auto": {
           "source": "avcam_domains.ABI_CONTRACTS"
         }
@@ -1290,8 +1290,8 @@
         "id": "irq-delivery",
         "kind": "contract",
         "description": "IRQ delivery: CamPig 0xF3000000 IRQ 36, 0xF3120000 IRQ 35, SIO 201+ch",
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "IRQ-table record alignment corrected, IRQ 36 handler (E0569)",
         "auto": {
           "source": "avcam_domains.ABI_CONTRACTS"
         }
@@ -1310,8 +1310,8 @@
         "id": "dma-coherency",
         "kind": "contract",
         "description": "Work-DMA / fill-engine completion and cache maintenance contract",
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "DMA quiescence and work-DMA 0xF0102000 contract (E0639, E0640)",
         "auto": {
           "source": "avcam_domains.ABI_CONTRACTS"
         }
@@ -1330,8 +1330,8 @@
         "id": "timer-tick",
         "kind": "contract",
         "description": "Timer/tick source, unit and wrap behaviour",
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "CXD4115 per-CPU tick timers (E0522)",
         "auto": {
           "source": "avcam_domains.ABI_CONTRACTS"
         }
@@ -1340,9 +1340,9 @@
   },
   "functions": {
     "total": 226,
-    "unmapped": 226,
+    "unmapped": 225,
     "located": 0,
-    "decompiled": 0,
+    "decompiled": 1,
     "spec_ready": 0,
     "entry_points": [
       "0x639f05ac",

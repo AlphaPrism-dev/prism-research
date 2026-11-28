@@ -3917,6 +3917,20 @@ static const Cxd90045F292Rule cxd90045_f290_rules[] = {
 };
 
 /*
+ * L0128b: with ddrb-control on by default the UPM/DFS chain (E0650) writes
+ * these three clock/reset-group words; write-only in the captured boot
+ * (F-0128).  Each value is the one write from the L0128b boot log.
+ */
+static const Cxd90045F292Rule cxd90045_f290e_rules[] = {
+    { 0x004, CXD90045_F292_ZERO,
+      "write-only in the captured L0128 boot (one write 0); read returns 0, the catch-all value (L0128b)" },
+    { 0x008, CXD90045_F292_ZERO,
+      "write-only in the captured L0128 boot (one write 0); read returns 0, the catch-all value (L0128b)" },
+    { 0x210, CXD90045_F292_ZERO,
+      "write-only in the captured L0128 boot (one write 0); read returns 0, the catch-all value (L0128b)" },
+};
+
+/*
  * L0118: four clock/reset-group pages next to the f2a_clk siblings
  * (0xF2A01000..0xF2A30000, f2a_bases[] below, which reads back written values
  * and is NOT extended).  F-0107 names 0xF2A00000 and 0xF2A10000 as the
@@ -6634,6 +6648,15 @@ static void sony_a6400_init(MachineState *machine)
     cxd90045_f292_create(sysmem, 0xF2900000ULL, 0x1000ULL,
                          "cxd90045.f290", cxd90045_f290_rules,
                          ARRAY_SIZE(cxd90045_f290_rules));
+
+    /*
+     * L0128b: three write-only clock/reset-group words in the 0xF290E000
+     * page exposed by DDR-B control (F-0128).  One page window with ZERO
+     * rows retires them; any other offset in the page still logs.
+     */
+    cxd90045_f292_create(sysmem, 0xF290E000ULL, 0x1000ULL,
+                         "cxd90045.f290e", cxd90045_f290e_rules,
+                         ARRAY_SIZE(cxd90045_f290e_rules));
 
     /*
      * L0118: clock/reset-group pages beside f2a_clk, ZERO-only, priority -600.

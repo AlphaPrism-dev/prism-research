@@ -6,7 +6,7 @@
   "milestone": "M1",
   "summary": "How im.elf and Linux reach av-cam: shared-memory rings, UIPC framing, the [ADF]/[SDF]/[VDF]/[VEF] message families, and the 285-entry av_command_table.",
   "owner": "unassigned",
-  "status": "UNMAPPED",
+  "status": "LOCATED",
   "image": {
     "sha256": "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e",
     "base": "0x635c6000"
@@ -2190,8 +2190,8 @@
         "handler": "0x63be0649",
         "checker": "0x00000000",
         "flag": 1673368137,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "SET_RAW_EXTERNAL_OUTPUT idx 0xA6 @ 0x63BE0648 (E0622, E0739)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3737,8 +3737,8 @@
       {
         "tag": "ADF",
         "strings": 506,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "ADF request dispatch / ObjMic AVBB_SCN_START_MICSENSE (E0528, E0529)",
         "auto": {
           "domain": "1B"
         }
@@ -3746,8 +3746,8 @@
       {
         "tag": "AdfCmdInputCtrl",
         "strings": 10,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "ADF input control (E0528, E0529)",
         "auto": {
           "domain": "1B"
         }
@@ -3839,9 +3839,9 @@
   },
   "functions": {
     "total": 218,
-    "unmapped": 218,
+    "unmapped": 217,
     "located": 0,
-    "decompiled": 0,
+    "decompiled": 1,
     "spec_ready": 0,
     "entry_points": [
       "0x637481ba",

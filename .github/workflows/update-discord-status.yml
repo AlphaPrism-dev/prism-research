@@ -1,0 +1,96 @@
+name: Update Discord Status Image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/avcam-map/shards/**'
+      - 'docs/avcam-map/denominators.json'
+      - 'tools/research/render_avcam_status.py'
+      - 'tools/research/avcam_dashboard.py'
+      - 'docs/images/avcam-status.svg'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: discord-avcam-status
+  cancel-in-progress: false
+
+jobs:
+  update-discord:
+    name: Refresh av-cam.bin SVG & Post to Discord
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.15.2"
+
+      - name: Validate shards and render fresh avcam-status.svg
+        run: |
+          python -m tools.research.avcam_dashboard --check --out docs/avcam-map
+          python -m tools.research.render_avcam_status --write
+
+      - name: Convert SVG to PNG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends librsvg2-bin
+          rsvg-convert -z 2 docs/images/avcam-status.svg -o avcam-status.png
+
+      - name: Update or post Discord message
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          MESSAGE_ID: ${{ secrets.DISCORD_MESSAGE_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${WEBHOOK_URL}" ]; then
+            echo "::error::DISCORD_WEBHOOK_URL secret is not set."
+            exit 1
+          fi
+
+          WEBHOOK_URL="${WEBHOOK_URL%/}"
+          TIMESTAMP=$(date -u +"%Y-%m-%d %H:%M UTC")
+          PAYLOAD="{\"content\":\"**AVCam Status** (updated: ${TIMESTAMP})\",\"attachments\":[{\"id\":0,\"filename\":\"avcam-status.png\"}]}"
+
+          if [ -n "${MESSAGE_ID}" ]; then
+            curl --fail-with-body -sS -X PATCH "${WEBHOOK_URL}/messages/${MESSAGE_ID}" \
+              -F "payload_json=${PAYLOAD}" \
+              -F "files[0]=@avcam-status.png;type=image/png"
+          else
+            RESPONSE=$(curl --fail-with-body -sS -X POST "${WEBHOOK_URL}?wait=true" \
+              -F "payload_json=${PAYLOAD}" \
+              -F "files[0]=@avcam-status.png;type=image/png")
+            echo "Posted new Discord message. To update this message in place on future runs, set DISCORD_MESSAGE_ID to its id:"
+            python3 -c 'import json, sys; print(json.loads(sys.argv[1]).get("id", ""))' "$RESPONSE"
+          fi
+
+      - name: Open or update PR if committed SVG drifted
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- docs/images/avcam-status.svg; then
+            echo "Committed SVG is already up to date."
+            exit 0
+          fi
+          BRANCH="bot/avcam-status-svg"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add docs/images/avcam-status.svg
+          git commit -m "chore(avcam): refresh av-cam.bin status svg"
+          git push --force-with-lease origin "$BRANCH"
+          if ! gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number' | grep -q .; then
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(avcam): refresh av-cam.bin status SVG" \
+              --body "Automated refresh of \`docs/images/avcam-status.svg\` after av-cam research changes on \`main\`."
+          fi

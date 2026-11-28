@@ -6,7 +6,7 @@
   "milestone": "none",
   "summary": "Everything the declared rules did not classify. A large residue is a finding: it means the domain table needs another window or tag pattern, not that the code is unimportant.",
   "owner": "unassigned",
-  "status": "UNMAPPED",
+  "status": "LOCATED",
   "image": {
     "sha256": "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e",
     "base": "0x635c6000"
@@ -3620,8 +3620,8 @@
       {
         "tag": "get_sa_info",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "SA DSP IDs read (E0532, E0533)",
         "auto": {
           "domain": "9R"
         }
@@ -4088,8 +4088,8 @@
       {
         "tag": "osal_snd_msg",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "OSAL message send (E0525, E0700)",
         "auto": {
           "domain": "9R"
         }
@@ -4097,8 +4097,8 @@
       {
         "tag": "osal_try_valloc_msg",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "OSAL vpool message alloc (E0525)",
         "auto": {
           "domain": "9R"
         }
@@ -4232,8 +4232,8 @@
       {
         "tag": "raw_external_output",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "SET_RAW_EXTERNAL_OUTPUT 0x40BD gate (E0622, E0739)",
         "auto": {
           "domain": "9R"
         }
@@ -4475,8 +4475,8 @@
       {
         "tag": "set_focal_plane_phase_detection",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FOPD gate (E9105)",
         "auto": {
           "domain": "9R"
         }

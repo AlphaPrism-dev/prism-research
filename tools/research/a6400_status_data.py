@@ -219,22 +219,28 @@ class StatusSnapshot:
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of="2026-11-27",
+    as_of="2026-11-28",
     latest=EvidenceRef(
-        evidence_id="E9204",
-        path="docs/evidence/9204-ilce-7c-menu-after-liveview-and-focus-bracket.md",
-        date="2026-11-27",
-        title="ILCE-7C QEMU: MENU after live view, S-Ele panel crash, black-LCD cause, and FocusBracket.mod",
+        evidence_id="E9210",
+        path="docs/evidence/9210-a6700-gpe-service-chain-hwtimer-wait.md",
+        date="2026-11-28",
+        title="ILCE-6700 GPE handler is registered; task 1 blocks on the hwtimer timeout, not on a missing service",
         demonstrated=(
-            "The stock 2.00 kernel runs from EL3 on a QEMU machine with GIC-400, the 2 MHz timer and five PL011 UARTs, "
-            "mounts its ext2 initrd as root and runs the real /sbin/init, which loads devno.ko and dma330.ko; the boot "
-            "stops when dma330 needs the unmodelled PL330."
+            "The GPE0 handler is already installed: 58 liro-* actions and INTNO 54 -> 0x12eb988 on CPU 1, with the "
+            "line deliberately masked by IRQ_NOAUTOEN until FUN_12eb880(0) calls ena_int. Task 3's 0xbcf310 entry is "
+            "the +0x70 field of a 0x130-byte task descriptor consumed by the liro trampoline. Task 1 reaches the PBL "
+            "ADC open FUN_12ef5b0(0) (0xF1040000, not DMA330) and sleeps in osal_snd_sync_direct(0x910041); the 999-unit "
+            "utimer timeout cannot expire because hwtimer0..3 (INTID 232-235) have no IRQ. The GPE savevm/loadvm "
+            "round-trip passes, and the eMMC damage is only the two 512-byte FAT boot sectors, which the guest zeroes "
+            "again after mount."
         ),
         boundary=(
-            "Only UART, GIC, timer and RAM are modelled; no UI, USB gadget or debugger exists for this body, and the "
-            "machine is not a verified model of the CXD90057 SoC."
+            "All four vCPUs are idle from ~34 s in both the 67 s and 2862 s runs; 0x1073518/0x12ec1e4/0x12eb880 never "
+            "execute, and GIC INTID 54 stays enabled=0 pending=1 level=1. The next boundary is the observed hwtimer "
+            "compare/IRQ contract: channels 0..3 to GIC INTID 232-235 (SPI 200-203, not the ADC's SPI 232/233), so the "
+            "999-unit sleep returns and task 1 falls through to act_tsk(3)."
         ),
-        tier="OFFLINE EMULATION (QEMU, camera-derived device tree)",
+        tier="OFFLINE EMULATION (QEMU, camera-derived inputs)",
     ),
     headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
     cards=(
@@ -1072,10 +1078,10 @@ STATUS_SNAPSHOT = StatusSnapshot(
         ),
     ),
     suite=SuiteRecord(
-        test_count=2091,
-        recorded_at="2026-11-18",
-        evidence_id="E0578",
-        command="PowerShell here-string | .\\.venv\\Scripts\\python.exe - (physical-volume denied + per-case GC; docs/TOOLCHAIN.md rebase recipe)",
+        test_count=2856,
+        recorded_at="2026-11-28",
+        evidence_id="E9210",
+        command="python -m unittest discover -s tests -q (Python 3.15, macOS; 2856 run, 354 skipped)",
     ),
     footer=(
         "Independent results, not a compatibility percentage. "
@@ -1202,6 +1208,13 @@ DAILY_TEST_HISTORY: tuple[DailyTestPoint, ...] = (
     DailyTestPoint("2026-11-16", 1905, 2, "E0524", "Captured QEMU boot inputs, eMMC addressing & qualified LIRO waits"),
     DailyTestPoint("2026-11-17", 1992, 87, "E0577", "QEMU Ydet boundary, mod reload and QEMU mod hot reload"),
     DailyTestPoint("2026-11-18", 2091, 99, "E0578", "Integrated upstream, native Unicorn and guarded USB/GPU research"),
+    DailyTestPoint(
+        "2026-11-28",
+        2856,
+        765,
+        "E9210",
+        "a6700 GPE handler registered, hwtimer wait and eMMC boot-sector correction",
+    ),
 )
 
 

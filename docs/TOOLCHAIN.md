@@ -537,3 +537,13 @@ fixtures were unavailable and explicitly disabled, not substituted. The native
 unit PPMs are constructed-model checks, not firmware frames. No new QEMU GUI
 or sensor frame, timing equivalence, hardware compatibility, USB command or
 physical-camera result is claimed by this integration validation.
+
+## macOS full-suite record (2026-11-28)
+
+`python -m unittest discover -s tests -q` on Python 3.15.2 (Homebrew, arm64
+macOS) ran 2,856 tests with 354 skips and zero failures/errors after rebasing
+the a6700 branch onto `origin/main` at `c03b9bb`. The dependency set was
+`requirements.txt` plus `PyYAML==6.0.3`; the host needed `python-tk@3.15` for
+the Tk-based camera window test. This is an offline suite record; it is not a
+camera, sensor or firmware-acceptance result.
+

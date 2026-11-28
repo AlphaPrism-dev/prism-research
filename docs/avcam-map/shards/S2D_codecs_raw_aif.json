@@ -6,7 +6,7 @@
   "milestone": "M4",
   "summary": "SFRS/SFRA encode statistics, IMLENCSTAT/IMLDECSTAT, RCRAW and 0xF3030000 cRAW2, the AIF DMA page and the ZIMA/DVENC movie path.",
   "owner": "unassigned",
-  "status": "UNMAPPED",
+  "status": "LOCATED",
   "image": {
     "sha256": "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e",
     "base": "0x635c6000"
@@ -40,8 +40,8 @@
       {
         "tag": "ENCHANDLER",
         "strings": 4,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Encoder handler (E0715)",
         "auto": {
           "domain": "2D"
         }
@@ -49,8 +49,8 @@
       {
         "tag": "IMLDECSTAT",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "JPEG decode op=0x11 (E0715)",
         "auto": {
           "domain": "2D"
         }
@@ -58,8 +58,8 @@
       {
         "tag": "IMLENCSTAT",
         "strings": 26,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "ECS encode op=0x1B (E0715)",
         "auto": {
           "domain": "2D"
         }
@@ -148,8 +148,8 @@
       {
         "tag": "SFRS",
         "strings": 209,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "SFRS/DVENC movie HLE (E0715)",
         "auto": {
           "domain": "2D"
         }
@@ -175,8 +175,8 @@
       {
         "tag": "rcraw_spatial_equal",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "RCRAW line/block calculation (E0622-E0635)",
         "auto": {
           "domain": "2D"
         }
@@ -186,8 +186,8 @@
       {
         "page": "0xf3030000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "ARW 2.3 cRAW2 hardware encoder (E0715, E0739)",
         "auto": {
           "domain": "2D"
         }
@@ -195,8 +195,8 @@
       {
         "page": "0xf3031000",
         "literal_loads": 81,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "RCRAW registers 0xF30317C8 (E0623, E0628, E0629)",
         "auto": {
           "domain": "2D"
         }
@@ -233,8 +233,8 @@
   },
   "functions": {
     "total": 95,
-    "unmapped": 95,
-    "located": 0,
+    "unmapped": 93,
+    "located": 2,
     "decompiled": 0,
     "spec_ready": 0,
     "entry_points": [

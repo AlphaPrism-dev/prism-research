@@ -6,7 +6,7 @@
   "milestone": "M4",
   "summary": "SIO channel 3 and the sub-micro link, E-mount BL lens protocol on UART1/PL080, GPIO/ADC keys, touch, USB/SDIO glue and SPI/PMIC windows.",
   "owner": "unassigned",
-  "status": "UNMAPPED",
+  "status": "LOCATED",
   "image": {
     "sha256": "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e",
     "base": "0x635c6000"
@@ -31,8 +31,8 @@
       {
         "tag": "BL",
         "strings": 120,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Sony E-mount BL lens motors (E0700)",
         "auto": {
           "domain": "2F"
         }
@@ -40,8 +40,8 @@
       {
         "tag": "BLSeq",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Sony E-mount BL lens sequencer (E0700)",
         "auto": {
           "domain": "2F"
         }
@@ -139,8 +139,8 @@
       {
         "tag": "SIO",
         "strings": 3,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "SIO ch3 sub-micro link (E0526, E0527)",
         "auto": {
           "domain": "2F"
         }
@@ -148,8 +148,8 @@
       {
         "tag": "SPI",
         "strings": 6,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "256-byte SPI Slot-C selection (E0715)",
         "auto": {
           "domain": "2F"
         }
@@ -375,8 +375,8 @@
       {
         "page": "0xf2405000",
         "literal_loads": 40,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "SIO 5 channels, IRQ 201+ch (E0526)",
         "auto": {
           "domain": "2F"
         }
@@ -456,8 +456,8 @@
       {
         "page": "0xf3851000",
         "literal_loads": 13,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Open Gate F3851 MMIO (E0728)",
         "auto": {
           "domain": "2F"
         }
@@ -465,8 +465,8 @@
       {
         "page": "0xf3880000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Read-back register file (E0618)",
         "auto": {
           "domain": "2F"
         }

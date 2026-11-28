@@ -24,32 +24,32 @@ A6400_SHIM_RANGE = (0x05662000, 0x05663000)
 A6400A_SHIM_RANGE = (0x05D76000, 0x05D77000)
 
 MLV2_RELEASE_REPO = "ivica00/bionz-x-research"
-MLV2_RELEASE_TAG = "mlv2-layout-build-4"
+MLV2_RELEASE_TAG = "mlv2-layout-build-5"
 MLV2_RELEASE_BASE_URL = f"https://github.com/{MLV2_RELEASE_REPO}/releases/download/{MLV2_RELEASE_TAG}"
 MLV2_RELEASE_ASSETS: dict[str, dict[str, object]] = {
     "build.json": {
-        "size": 1018,
-        "sha256": "c3edf987e026e56a0f7b9b15ce6c1684419768acda6b5cf6eaefd4c35587cd3e",
+        "size": 1036,
+        "sha256": "c33fe2868f502f18efd34cce1ad922f207e68a8d1f86dcf6110ad8b7a73b1166",
         "url": f"{MLV2_RELEASE_BASE_URL}/build.json",
     },
     "core.bin": {
-        "size": 7852,
-        "sha256": "f58335566dd7f26552ca3e05b0fbf8407406b4fbd6354bde4e38d1bc5ee971ab",
+        "size": 11136,
+        "sha256": "58a35fa1d13169d40a636911d2ecfb18d9d6cb95ec22ebae3509147691a2fcc2",
         "url": f"{MLV2_RELEASE_BASE_URL}/core.bin",
     },
     "mlv2.req": {
-        "size": 1124,
-        "sha256": "99d255c58dc8547b38e1c2a835f122fa88f28a86666e11384b25187b25512f85",
+        "size": 1136,
+        "sha256": "02dd9b7d2319674d8d4874c067b73dde0ecaf6614830215361c1ae69f91e2e10",
         "url": f"{MLV2_RELEASE_BASE_URL}/mlv2.req",
     },
     "mlv2_guard_arm": {
-        "size": 692532,
-        "sha256": "740c480cbd676a128fafa728a6b8396d33662a0fff9166505b076e589b3436c7",
+        "size": 692700,
+        "sha256": "ff42c9a8462c403d0cd32f1dc38cec217e49e579b478493ce1ee3596fe09dc36",
         "url": f"{MLV2_RELEASE_BASE_URL}/mlv2_guard_arm",
     },
     "shim.bin": {
-        "size": 1000,
-        "sha256": "87b9f1c546c375fd4ea22048b53d8131003d4a6ad362f243ea25367f569bd5fc",
+        "size": 1008,
+        "sha256": "bdd1ae95fd7fbfd0a95190d41250055808f2675b03ee28f1e8d026998c28a2a6",
         "url": f"{MLV2_RELEASE_BASE_URL}/shim.bin",
     },
 }

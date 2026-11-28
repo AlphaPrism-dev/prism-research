@@ -6,7 +6,7 @@
   "milestone": "M3",
   "summary": "CamCore 0xF3000000/0xF3010000 register programming, CC: 3D LUT, EC_Gamma, dcv_psf/spica/PP_Detail, Ydet statistics, CamPig, face/tracking and adjustment.",
   "owner": "unassigned",
-  "status": "UNMAPPED",
+  "status": "LOCATED",
   "image": {
     "sha256": "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e",
     "base": "0x635c6000"
@@ -40,8 +40,8 @@
       {
         "tag": "ASTRA",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "SyncGetPrcFlow/Astra 640x480 cap (E9105)",
         "auto": {
           "domain": "2C"
         }
@@ -49,8 +49,8 @@
       {
         "tag": "Astra",
         "strings": 43,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "SyncGetPrcFlow/Astra 640x480 cap (E9105)",
         "auto": {
           "domain": "2C"
         }
@@ -58,8 +58,8 @@
       {
         "tag": "CC",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "CC 3D LUT 5x9x9 YCbCr, 3x3 Q10 matrix, EC_Gamma (E0505, E0555, E0612)",
         "auto": {
           "domain": "2C"
         }
@@ -112,8 +112,8 @@
       {
         "tag": "PP_DetailBWBalance",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "PP_Detail contract (E0601, E0606)",
         "auto": {
           "domain": "2C"
         }
@@ -121,8 +121,8 @@
       {
         "tag": "PP_DetailCrispening",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "PP_Detail contract (E0601, E0606)",
         "auto": {
           "domain": "2C"
         }
@@ -130,8 +130,8 @@
       {
         "tag": "PP_DetailHighlightDetailSet",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "PP_Detail contract (E0601, E0606)",
         "auto": {
           "domain": "2C"
         }
@@ -139,8 +139,8 @@
       {
         "tag": "PP_DetailLevel",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "PP_Detail contract (E0601, E0604, E0606)",
         "auto": {
           "domain": "2C"
         }
@@ -148,8 +148,8 @@
       {
         "tag": "PP_DetailLimit",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "PP_Detail contract (E0601, E0606)",
         "auto": {
           "domain": "2C"
         }
@@ -157,8 +157,8 @@
       {
         "tag": "PP_DetailMode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "PP_Detail contract (E0601, E0606)",
         "auto": {
           "domain": "2C"
         }
@@ -166,8 +166,8 @@
       {
         "tag": "PP_DetailVHBalance",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "PP_Detail contract (E0601, E0606)",
         "auto": {
           "domain": "2C"
         }
@@ -303,8 +303,8 @@
       {
         "page": "0xf3000000",
         "literal_loads": 42,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "CamPig/EE IRQ 36 + IDT 0xF3000200..0422 (E0568, E0569, E0715)",
         "auto": {
           "domain": "2C"
         }
@@ -312,8 +312,8 @@
       {
         "page": "0xf3002000",
         "literal_loads": 21,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "AIF0 W2 0xF3002480 (E9105)",
         "auto": {
           "domain": "2C"
         }
@@ -348,8 +348,8 @@
       {
         "page": "0xf3010000",
         "literal_loads": 10,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "CamCore register block (E0543, E0637)",
         "auto": {
           "domain": "2C"
         }
@@ -375,8 +375,8 @@
       {
         "page": "0xf3015000",
         "literal_loads": 27,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "PQD Ydet window configuration 0xF3015848..54 (E0564)",
         "auto": {
           "domain": "2C"
         }
@@ -521,8 +521,8 @@
   },
   "functions": {
     "total": 156,
-    "unmapped": 156,
-    "located": 0,
+    "unmapped": 154,
+    "located": 2,
     "decompiled": 0,
     "spec_ready": 0,
     "entry_points": [

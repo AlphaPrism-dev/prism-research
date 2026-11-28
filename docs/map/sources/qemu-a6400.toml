@@ -13,7 +13,7 @@ reviewed = "2026-11-28"
 deep_reviewed = ["E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
   "E0528", "E0529", "E0530:qemu", "E0531", "E0532:qemu", "E0533:qemu", "E0534:qemu", "E0535-E0544",
   "E0549-E0551", "E0553", "E0557", "E0561", "E0563-E0569", "E0571-E0574", "E0591",
-  "E0614-E0618", "E0636", "E0637", "E0638-E0642", "E0644", "E0650", "E0651", "E0652", "E0665", "E0700", "E0705", "E0706", "E0715", "E0729", "E0764", "E0757:dfe"]
+  "E0614-E0618", "E0636", "E0637", "E0638-E0642", "E0644", "E0650", "E0651", "E0652", "E0665", "E0700", "E0705", "E0706", "E0715", "E0729", "E0766", "E0757:dfe"]
 records = [
   "E0521",
   "E0522:qemu",
@@ -62,7 +62,7 @@ records = [
   "E0706",
   "E0759",
   "E0765",
-  "E0764",
+  "E0766",
   "E0708",
   "E0713",
   "E0714",
@@ -93,8 +93,10 @@ records = [
   "E0751",
   "E0744",
   "E0757:dfe",
+  "E0764",
   "E0761",
   "E0763",
+  "E0762",
 ]
 
 [[entity]]
@@ -317,7 +319,7 @@ id = "C33"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "Exact-offset rules built from ILCE-6100 captured values and the guest's write order retire 35 of 41 distinct unmodelled pairs (41 to 6) at the same final sequencer step (42 of 43, 0x897F, 0 mismatches); the four 0xF2401xxx I2C reads stay with the existing I2C model, eMMC +0x124 stays unmodelled because a trial boot with its captured value never reached the final state, and captured-regs=off restores the full baseline."
-evidence = ["E0764", "E0765"]
+evidence = ["E0766", "E0765"]
 
 [[claim]]
 id = "R03"

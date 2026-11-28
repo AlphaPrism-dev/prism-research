@@ -6,7 +6,7 @@
   "milestone": "M3",
   "summary": "VPH/SYSV frame clock and scanout, panel and EVF paths, HDMI TX, CEC, AudioIp and the SYSND/AIP audio routing.",
   "owner": "unassigned",
-  "status": "UNMAPPED",
+  "status": "LOCATED",
   "image": {
     "sha256": "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e",
     "base": "0x635c6000"
@@ -49,8 +49,8 @@
       {
         "tag": "EVF",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "EVF vs rear-LCD layout selection (E0536-E0542, E0651)",
         "auto": {
           "domain": "2E"
         }
@@ -58,8 +58,8 @@
       {
         "tag": "PNL",
         "strings": 37,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Rear panel layout selection (E0571-E0574, E0651)",
         "auto": {
           "domain": "2E"
         }
@@ -67,8 +67,8 @@
       {
         "tag": "PNLEVF",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Panel/EVF selection (E0536-E0542, E0651)",
         "auto": {
           "domain": "2E"
         }
@@ -85,8 +85,8 @@
       {
         "tag": "SYSV",
         "strings": 28,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "SYSV frame clock and phase bit (E0529, E0535)",
         "auto": {
           "domain": "2E"
         }
@@ -168,8 +168,8 @@
       {
         "page": "0xf3420000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "AudioIp DMA rings (E0700)",
         "auto": {
           "domain": "2E"
         }
@@ -177,8 +177,8 @@
       {
         "page": "0xf3421000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "AudioIp DMA rings (E0700)",
         "auto": {
           "domain": "2E"
         }
@@ -186,8 +186,8 @@
       {
         "page": "0xf3422000",
         "literal_loads": 76,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "AudioIp DMA rings (E0700)",
         "auto": {
           "domain": "2E"
         }
@@ -195,8 +195,8 @@
       {
         "page": "0xf3423000",
         "literal_loads": 7,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "AudioIp DMA rings (E0700)",
         "auto": {
           "domain": "2E"
         }
@@ -204,8 +204,8 @@
       {
         "page": "0xf3428000",
         "literal_loads": 24,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "AudioIp DMA rings (E0700)",
         "auto": {
           "domain": "2E"
         }
@@ -222,8 +222,8 @@
       {
         "page": "0xf3441000",
         "literal_loads": 5,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "VPH ch52 0xF3441280 4K UYVY HDMI (E0715, E0755)",
         "auto": {
           "domain": "2E"
         }

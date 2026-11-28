@@ -1,0 +1,244 @@
+# Knowledge-map source: QEMU sony-a6700 machine (CXD90057 / ILCE-6700).
+# See docs/map/README.md for the schema. Claims cite evidence records; the record
+# index on the generated page is extracted from the files themselves.
+
+[meta]
+area = "qemu-a6700"
+title = "QEMU sony-a6700 machine"
+scope = """
+The QEMU sony-a6700 board for the ILCE-6700 (CXD90057, four Cortex-A35): camera-derived kernel,
+initrd and device tree, eMMC/partition path, Backup.bin and LIRO av-cam hand-off, SMP/icount,
+GPE FIFO and IRQ contract, PBL timer, SCU PLL readiness and the PE-sync boundary."""
+evidence_span = "E9201-E9202, E9205-E9210"
+reviewed = "2026-11-28"
+# E9205-E9210 were read in full for this page; E9201/E9202 are summarised from their
+# lead paragraphs and the E9205-E9210 references.
+deep_reviewed = ["E9205-E9210"]
+records = [
+  "E9201",
+  "E9202",
+  "E9205-E9210",
+]
+
+[[entity]]
+id = "qemu.a6700-board"
+kind = "tool"
+name = "QEMU sony-a6700 board"
+aliases = ["sony-a6700", "CXD90057", "ILCE-6700"]
+summary = "QEMU machine for the ILCE-6700: camera DT, eMMC/partition path, Backup.bin and av-cam hand-offs, SMP/icount, GPE/timer/SCU stubs and a lowest-priority unmodelled catch-all."
+
+[[entity]]
+id = "qemu.a6700-gpe"
+kind = "device"
+name = "GPE0/GPE1 2D engine register blocks"
+aliases = ["0xF3090000", "0xF3190000", "GPE0", "GPE1", "C-FIFO", "S-FIFO"]
+summary = "GPE register windows at 0xF3090000/0xF3190000: C-FIFO/S-FIFO accounting, an opt-in register-write/PE-sync command model, status/clear registers and level IRQ lines to SPI 22..25; other commands are not executed."
+
+[[entity]]
+id = "qemu.a6700-liro"
+kind = "process"
+name = "LIRO av-cam image"
+aliases = ["av-cam.bin", "ORIL", "liro.ko", "0x820886", "0x820888"]
+summary = "av-cam.bin at PA 0x401000000 runs in kernel context under liro.ko; its IRQ handlers post GPE enable&status bits to OSAL queues 0x820886..9."
+
+[[entity]]
+id = "qemu.a6700-timer"
+kind = "device"
+name = "PBL timer block"
+aliases = ["0xF1042000", "pbl_timer", "0xF104200C", "hwtimer0", "hwtimer1"]
+summary = "16-channel 32-bit timer at 0xF1042000 + ch*0x1000: control +0x0, W1C flags +0x4, compare +0x8, free-running counter +0xC, capture +0x14; channels 0..3 are the guest's hwtimer0..3 on GIC INTIDs 232-235, but no compare event or interrupt line exists."
+
+[[entity]]
+id = "qemu.a6700-adc"
+kind = "device"
+name = "PBL ADC block"
+aliases = ["0xF1040000", "pbl_adc", "adc"]
+summary = "Two-channel 16-bit PBL ADC at 0xF1040000 + ch*0x1000 (ch0/ch1), driven from av-cam by the pbl_adc_* table published as service \"adc\"; completion arrives only through GIC INTIDs 264/265 (SPI 232/233)."
+
+[[claim]]
+id = "C01"
+entities = ["qemu.a6700-board"]
+status = "verified-offline"
+text = "The stock 2.00 kernel boots on the sony-a6700 machine from EL3, mounts its initrd, runs the real /sbin/init, loads the eMMC/crypt modules, reaches im.elf and mounts the local fstab partitions; the machine is a research scaffold, not a verified CXD90057 model."
+evidence = ["E9201", "E9202", "E9205"]
+
+[[claim]]
+id = "C02"
+entities = ["qemu.a6700-board"]
+status = "verified-offline"
+text = "SMP>1 without icount corrupts guest page contents (wrong page-to-content pairing); -icount shift=1,sleep=off is a workaround, with 8/8 counted runs reaching im.elf cleanly. The broken guest ordering assumption is not identified."
+evidence = ["E9205"]
+
+[[claim]]
+id = "C03"
+entities = ["qemu.a6700-gpe"]
+status = "verified-offline"
+text = "The GPE C-FIFO free count at +0x0 (and S-FIFO +0x60) uses an assumed depth 64 and a 1000 ns virtual drain; accepted words are logged as not executed and never set a completion bit. This unblocks cglWaitCFifoAvailableMC and produces the 73-packet cglInitPERegsMC sequence."
+evidence = ["E9206"]
+
+[[claim]]
+id = "C04"
+entities = ["qemu.a6700-liro", "qemu.a6700-gpe"]
+status = "verified-offline"
+text = "av-cam.bin registers four GPE handlers as Linux IRQ 0x36..0x39; each posts (enable & status) to OSAL queue 0x820886/0x820888 (GPE1: 0x820887/0x820889) and clears the sent bits. This explains the missing producer of the PE-sync message."
+evidence = ["E9207"]
+
+[[claim]]
+id = "C05"
+entities = ["qemu.a6700-liro", "qemu.a6700-gpe"]
+status = "inference"
+text = "The GPE handlers' Linux IRQs 0x36..0x39 are GIC INTIDs, i.e. SPI 22..25, and QEMU's GIC input line for an SPI is the SPI number. The line level is (status & enable); the wiring is untested on the camera."
+evidence = ["E9207", "E9208"]
+
+[[claim]]
+id = "C06"
+entities = ["qemu.a6700-timer"]
+status = "verified-offline"
+text = "The 5 M-read stall is the kernel counter reader at 0xffffff8008320410 reading table 0xffffff8008686d00 + cpu*32 + 0xC, not av-cam 0x12f5c90. A free-running counter at 4 MHz >> (ctrl & 3), 1 MHz for ctrl 0x1132, matches the guest's 0x2710 (10 ms) and 0xF4240 (1 s) values and unblocks the delay. The rate is an assumption, not a measured clock."
+evidence = ["E9208"]
+
+[[claim]]
+id = "C07"
+entities = ["qemu.a6700-board", "qemu.a6700-timer"]
+status = "verified-offline"
+text = "After the timer, av-cam 0x12a2330 sets SCU 0xF1388100 bit 27 and polls bit 24; reporting lock for a requested PLL continues the boot to CGL-VERSION and the GPE init (73 packets, final 0x48000001/1/0xdecaface, +0x10/+0x0C <- 0x1000000). With the default machine the PE-sync bit 0x01000000 stays 0; with the opt-in gpe-execute model the packet is executed and sets it (E9209)."
+evidence = ["E9208"]
+
+[[claim]]
+id = "C08"
+entities = ["qemu.a6700-gpe"]
+status = "verified-offline"
+text = "The GPE window is 0x1000 because every observed register is below +0x124; 0xF30A0000 is the separate work-DMA fill engine and now logs as a6700-f2, not GPE. The fill is not executed."
+evidence = ["E9207", "E9208"]
+
+[[claim]]
+id = "C09"
+entities = ["qemu.a6700-board"]
+status = "retracted"
+superseded_by = "C12"
+text = "The local eMMC image had zero bytes at the partinf.conf offsets of nflasha3 (/system) and nflasha8 (/cp), so both mounts failed with EINVAL. Writing images/nflasha3.bin and images/nflasha8.bin at sectors 0x16000 and 0xEC000 makes both vfat mounts succeed and exposes /system/av-cam.bin, vmlinux.bin, adam_app.bin, bonobo.bin, wole_app.bin and the rest. The symptom and the dd receipts stand, but the implied scope (the partitions were zero) and the durability (the patch survives a boot) were corrected by E9210."
+evidence = ["E9209"]
+
+[[claim]]
+id = "C10"
+entities = ["qemu.a6700-gpe", "qemu.a6700-liro"]
+status = "verified-offline"
+text = "The opt-in gpe-execute model parses the C-FIFO header 0x48000000 | (reg << 12) | count, applies the data words to a PE register file, and completes the PE-unit sync when the observed PE[0] <- 1 packet finishes; it then sets status bit 0x01000000 for the FIFO's core and raises the GPE line. The default machine keeps the FIFO-only not-executed behaviour. The GPE has VMState for the queues, parser, PE registers, status and drain timer."
+evidence = ["E9209"]
+
+[[claim]]
+id = "C11"
+entities = ["qemu.a6700-liro", "qemu.a6700-gpe"]
+status = "retracted"
+superseded_by = "C13"
+text = "At the 13.1 s UART stall the GPE line is level 1 but GIC INTID 54 is enabled=0, pending=1, target=2. av-cam's registration path FUN_1073518 -> FUN_1072388 -> FUN_12ec1e4 (liro init gpe0) is not called during entry_main (gdbstub breakpoint 0x1073518 never fired), so the enable writes to +0x0C are absent. Im.elf's THREAD_APP executes IMDB 0x8000008/0x8000009; the libIMDB GPE descriptor (0x20000001, command 0x82, libgpe.so) is not reached. libgpe GpeInit sends synchronous 0082 B/E GpeInit messages to queue 0x8f013a; the MPGRM_GPE0 threads exist in osal_rcv_msg_tmo, so the messages return but no handler is registered. E9210 corrects the last clause: the handler is registered by the earlier def_inh sweep, and only the firmware-owned ena_int unmask is missing."
+evidence = ["E9209"]
+
+[[claim]]
+id = "C12"
+entities = ["qemu.a6700-board"]
+status = "verified-offline"
+text = "The eMMC image damage is exactly the 512-byte FAT boot sector at LBA 0 of nflasha3 and nflasha8; the partition bodies are byte-identical to images/nflasha3.bin and images/nflasha8.bin, and nflasha7/nflasha15 are identical in full. The guest itself writes 512 zero bytes to sector 0 of both partitions after mounting them (reproduced in run-p-son over a known-good backing), so a raw boot re-damages the image; use a fresh qcow2 overlay per boot. emmc-full.img (SHA-256 a35527844e76202507ba40e923e868a18f5e20bc343c027db98ccb14e0cdd36d) is byte-identical to run/emmc-run.img and mdir lists av-cam.bin, vmlinux.bin, sabin/, DGU.bin, cpapp-b.bin, cpImg.dat and loader_spi.bin on it. This corrects C09/E9209: the dd/mount receipts stand but describe the state before the guest wipe."
+evidence = ["E9209", "E9210"]
+
+[[claim]]
+id = "C13"
+entities = ["qemu.a6700-liro", "qemu.a6700-gpe"]
+status = "verified-offline"
+text = "The GPE0 handler is already registered. /proc/interrupts lists 58 liro-* actions with zero counts, matching the 58-entry static table at 0xffffffc001bd8e08 swept by def_inh; entry 0 is INTNO 54 -> handler 0xffffffc0012eb988, cpu 1. subsys_request_irq sets IRQ_NOAUTOEN (bit 12 of 0x1400), __setup_irq sets desc->depth=1 and skips irq_startup, so no GICD_ISENABLER write happens at request time. The only unmask is FUN_12eb880(0): dis_int(0x36/0x37), GPE stores 0xF3090010/0xF3090104, ena_int(0x36/0x37) -> GICD_ISENABLER0 bit 22/23. E9209's 'no handler is registered' is corrected: the missing operation is the firmware-owned unmask."
+evidence = ["E9210"]
+
+[[claim]]
+id = "C14"
+entities = ["qemu.a6700-liro"]
+status = "verified-offline"
+text = "The RW word at 0xbcf310 is the +0x70 entry of a 0x130-byte task descriptor at 0xffffffc001bcf2a0 (id 3, priority 5, stack 0x1000, cpu 2, state +0x10=0x10). Its only consumer is the liro kernel-thread trampoline FUN_00102bb8, which calls (**(code **)(entry+0x70))(*(u64 *)(entry+0x68)). initSCT FUN_102d71c dispatches the 76 descriptors at 0xbcf040 through FUN_102f860/CRE_TSK; liro FUN_10a048 installs the API table at 0x10001ec (slot 0 = CRE_TSK), and 250+ liro-kliro_* threads exist."
+evidence = ["E9210"]
+
+[[claim]]
+id = "C15"
+entities = ["qemu.a6700-liro"]
+status = "verified-offline"
+text = "The service chain entry_main -> act_tsk(1) -> task 1 -> 0x12f00d8 -> act_tsk(3) 0x1073380 is present and static, but task 1 blocks at guest 9.25-9.49 s inside FUN_12ef5b0(0): the osal_snd_sync_direct call at 0x12ef7dc (x0=0x910041) has return address 0x12ef7e0, which never fires. /proc/540/stack is osal_snd_sync_direct -> utimer_usleep -> utimer_res_sleep with frame 0x12ef7e0; task 3 (/proc/542) parks in liro set_prio. In 67.0 s (157 s wall) and 2861.8 s (sleep=off) runs all four vCPUs idle at 0xffffff8008097988 from ~34 s, no UART after 13.16 s, and zero hits for 0x1073518/0x12ec1e4/0x12ec2dc/0x12eb880/0x12eb988; im.elf 0x406374/0x405f5c hit 60 times at 5.5-10.1 s."
+evidence = ["E9210"]
+
+[[claim]]
+id = "C16"
+entities = ["qemu.a6700-adc", "qemu.a6700-liro"]
+status = "verified-offline"
+text = "0xF1040000 is the PBL ADC, not a DMA330. The name table at 0x1bfe820 maps pbl_adc_* to 0x12edd38..0x12edfa4, and FUN_12ee058 publishes it as service \"adc\". Completion is not MMIO-polled: FUN_12ef5b0 polls RAM flag 0x1bc0b80[ch], whose only producer is the INTID 264/265 (SPI 232/233) path 0x12efdf4/0x12efe38 (test 0x0C[0], ack 0x0C[4], tail-call cb_table[ch]). The 999-unit timeout uses osal_snd_sync_direct(0x910042/0x910041) -> utimer -> hwtimer and returns -7; task 1 does not abort: -7 marks the channel disabled, 0x12f00d8 returns, and the init falls through unconditionally to act_tsk(0x37) at 0x102fd54 and FUN_1073360 -> act_tsk(3) at 0x102fe80. The hwtimer sleep is therefore the only hard gate; ADC completion is not required for progress."
+evidence = ["E9210"]
+
+[[claim]]
+id = "C17"
+entities = ["qemu.a6700-timer", "qemu.a6700-gpe"]
+status = "verified-offline"
+text = "arch_timer (INTID 27) is the only active interrupt source. hwtimer0..3 (GIC 232-235) have zero counts; the guest never writes GICD_ISENABLER7 (0x11C) or ISPENDR, and no write sets ISENABLER1 bit 22. The final GIC state is intid54 enabled=0 pending=1 level=1. The a6700-timer model at 0xF1042000 has no compare event and no IRQ output, so the utimer sleep cannot expire."
+evidence = ["E9210"]
+
+[[claim]]
+id = "C18"
+entities = ["qemu.a6700-gpe"]
+status = "verified-offline"
+text = "savevm/loadvm pass on a real boot under -icount shift=1,sleep=off: snapshot 163 MiB, save 1.01 s, load 1.27 s (repeat 0.98/1.15 s), QEMU exit 0. After a host-side clear of +0x14 to 0, loadvm restored status 0x01000000 as well as enable +0x0c and scratch +0x10; the GIC input level was restored, and the guest continued to the 12.47 s FAT-fs boundary. Limits: the pe[] register file, empty-at-save FIFO contents, parser fields and drain-timer expiry share the vmsd but were not independently observed; the pre/post clear was host-side perturbation, not guest behavior."
+evidence = ["E9210"]
+
+[[claim]]
+id = "C19"
+entities = ["qemu.a6700-board", "qemu.a6700-liro"]
+status = "verified-offline"
+text = "Init reaches av-cam without a module gate: init -> 4 initrd modules -> setup_nflash -> pivot -> init2 -> fstab -> insmod_drv2 -> bootin.elf (init2 line 64) -> getty, with MODE=3 because /setting/mode/dmode is absent. insmod_drv2 requests 39 modules; 30 load and 9 are missing (pciedma, pci_ep_zq, nfc, grm_gles, accel, mag, emg, sata_drv, msen_drv). The first failure is pciedma.ko at 4.22 s, but pciedma is built in; all nine fail by 5.29 s and init continues. The 13.1 s line is AiDic_init finishing dosfsck/mount of the empty FAT16 nflasha22 on /usr/data/ai_dict; GPE TIDs 628/629 predate AiDicController 663, so it is downstream of GpeInit. bootin forks/execs im.elf, which calls init_module (syscall 105) on /usr/kmod/liro.ko with fn=/system/av-cam.bin load=1 debug=1; the current image's liro uses the host preload at PA 0x401000000 (Param:adrs=401000000, no load=1), whose bytes match av-cam.bin."
+evidence = ["E9210"]
+
+[[frontier]]
+id = "F01"
+title = "GPE PE-unit-sync bit 0x01000000"
+state = "done"
+entities = ["qemu.a6700-gpe", "qemu.a6700-liro"]
+evidence = ["E9206", "E9207", "E9208", "E9209", "E9210"]
+next = "The opt-in gpe-execute model executes the 73 register-write packets and sets 0x01000000 when PE[0] <- 1 completes (E9209); the VMState round-trip also passes (E9210). GIC delivery is still gated downstream by the firmware-owned unmask and the task-1 hwtimer wait, tracked in F04."
+
+[[frontier]]
+id = "F02"
+title = "GPE state across savevm/loadvm"
+state = "done"
+entities = ["qemu.a6700-gpe"]
+evidence = ["E9208", "E9209", "E9210"]
+next = "savevm/loadvm passed under icount shift=1,sleep=off and restored status/enable/scratch and the GIC level after a deliberate host-side clear (E9210). Remaining: the pe[] register file, FIFO contents, parser fields and drain-timer expiry are in the same vmsd but have no independent readback."
+
+[[frontier]]
+id = "F03"
+title = "Timer compare, capture and interrupt"
+state = "open"
+entities = ["qemu.a6700-timer"]
+evidence = ["E9208", "E9210"]
+next = "Implement the observed hwtimer contract: on a compare (+0x8) write with ctrl bit 12 set, arm a virtual timer at 4 MHz >> (ctrl & 3), set +0x4 bit 0 on expiry and raise a level IRQ; +0x4 is write-one-to-clear. Wire channels 0..3 to GIC INTIDs 232-235 (SPI 200-203), not SPI 232/233 (ADC INTIDs 264/265). Success: hwtimer counts advance, the 999-unit utimer sleep returns, 0x102fe80 and 0x1073518 fire, and GICD_ISENABLER0 bit 22 is written."
+
+[[frontier]]
+id = "F04"
+title = "GPE handler unmask and av-cam task-3 service start"
+state = "open"
+entities = ["qemu.a6700-liro", "qemu.a6700-gpe"]
+evidence = ["E9209", "E9210"]
+next = "The GPE0 handler is already registered (INTNO 54 -> 0x12eb988, cpu 1); the unmask FUN_12eb880(0) -> ena_int(0x36/0x37) -> GICD_ISENABLER0 bit 22 is downstream of task 3 entry FUN_1073518. Task 1 currently blocks in the 999-unit utimer sleep of FUN_12ef5b0(0), and the hwtimer IRQ cannot fire (F03). Once it returns, task 1 falls through unconditionally to act_tsk(3)."
+
+[[hazard]]
+id = "H01"
+title = "SMP with host-time virtual time"
+effect = "SMP>1 without icount pairs wrong page contents and faults user space."
+rule = "Use SMP>1 only with -icount shift=1,sleep=off (run_first_boot.sh does this; NOICOUNT=1 disables)."
+evidence = ["E9205"]
+
+[[hazard]]
+id = "H02"
+title = "0xF30A0000 is not GPE"
+effect = "A 0x20000 GPE window misattributes the work-DMA fill engine's registers to the 2D engine."
+rule = "Keep the GPE window at 0x1000; treat 0xF30A0000 as a separate work-DMA block."
+evidence = ["E9207", "E9208"]
+
+[[hazard]]
+id = "H03"
+title = "Copying the ad-hoc signed QEMU binary"
+effect = "Overwriting an existing signed qemu-system-aarch64 keeps its FinderInfo xattrs; macOS kills the new binary with SIGKILL (Killed: 9)."
+rule = "Remove the destination, copy, then xattr -c before running."
+evidence = ["E9208"]

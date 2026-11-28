@@ -6,7 +6,7 @@
   "milestone": "M3",
   "summary": "The stepping state machine observed at steps 12/26/32/42, the state cache, diagnostic commands and VD_Sequence frame sequencing.",
   "owner": "unassigned",
-  "status": "UNMAPPED",
+  "status": "LOCATED",
   "image": {
     "sha256": "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e",
     "base": "0x635c6000"
@@ -31,8 +31,8 @@
       {
         "tag": "CDIAG",
         "strings": 37,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "JpegDiag JPEG codec diagnostic (CdCtrlCore/CdCtrlIf/CdCtrlJpgDec/CdCtrlJpgEnc), 0x639ffd68..0x63a01888; codec, not sequencer (E0764)",
         "auto": {
           "domain": "2A"
         }
@@ -49,8 +49,8 @@
       {
         "tag": "PMV",
         "strings": 16,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "[TRK] PMV parameter checks 0x63769904, callback 0x637697e0 logging \"Pmv int\" (E0764)",
         "auto": {
           "domain": "2A"
         }
@@ -130,8 +130,8 @@
       {
         "tag": "SEQID",
         "strings": 4,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Profile save/load command handlers 0x40ba/0x40bb/0x40fe/0x40ff; SEQID is a message field (E0764)",
         "auto": {
           "domain": "2A"
         }
@@ -139,8 +139,8 @@
       {
         "tag": "STATECACHE",
         "strings": 31,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Encoder state cache sfmc_enc::sfmc_enc_state_cacherec; exec_host_msg 0x6368ee92 (E0764)",
         "auto": {
           "domain": "2A"
         }

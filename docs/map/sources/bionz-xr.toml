@@ -1,0 +1,89 @@
+# Knowledge-map source: BIONZ XR (CXD90057) bodies, starting with the ILCE-6700.
+# See docs/map/README.md for the schema. Claims cite evidence records.
+
+[meta]
+area = "bionz-xr"
+title = "BIONZ XR (CXD90057) ILCE-6700 offline firmware"
+scope = """
+The ILCE-6700 Ver.2.00 official update decrypted offline, its partition identity, and the
+offline presence of the Jiritsu and Senser service libraries. BIONZ XR is a different SoC
+generation from the CXD90045 bodies the emulators model."""
+not_covered = """
+Any live camera service-mode entry, partition reads from the camera, emulation of BIONZ XR,
+and the ext file contents beyond the Jiritsu and Senser libraries."""
+evidence_span = "see record index"
+reviewed = "2026-11-27"
+records = [
+  "E9200",
+]
+
+[[entity]]
+id = "source.a6700-fw200"
+kind = "source"
+name = "ILCE-6700 Ver.2.00 official update"
+aliases = ["a6700", "ILCE-6700", "BODYDATA.DAT", "CXD90057", "32001_06.2025052401"]
+summary = "Sony update file (1,024,017,848 bytes) decrypted offline with the gen-4 CXD90057 scheme into five partition images: nflasha3, 5, 7, 8 and 15."
+
+[[entity]]
+id = "source.a6700-jiritsu-libs"
+kind = "module"
+name = "ILCE-6700 libJiritsu.so and libsencore.so"
+aliases = ["libJiritsu.so", "libsencore.so", "f515adb30e56"]
+summary = "aarch64 service-mode libraries in nflasha15:/lib; GET_FILE, GET_FILE2, GET_FILELIST and SET_FILE2 plus an RSA-authenticated Senser mode switch."
+
+[[claim]]
+id = "C01"
+entities = ["source.a6700-fw200"]
+status = "verified-offline"
+text = "The ILCE-6700 2.00 update decrypts offline with the same CXD90057_k8 key as the FX30 update (every block checksum matched) and yields a firmware tar with partition images nflasha3, 5, 7, 8 and 15. The camera was not used to obtain any firmware byte."
+evidence = ["E9200"]
+
+[[claim]]
+id = "C02"
+entities = ["source.a6700-fw200"]
+status = "verified-offline"
+text = "The image identifies BIONZ XR: CXD90057 strings in nflasha5 (WBI2), Linux 4.9.337 (Sony CE Linux 14.0.1.0) and build 32001_06.2025052401, unlike the a6400's CXD90045, Linux 3.0.27 and WBI1. The existing emulators do not run these partitions unmodified."
+evidence = ["E9200"]
+
+[[claim]]
+id = "C03"
+entities = ["source.a6700-fw200"]
+status = "verified-offline"
+text = "partinf.conf lists 13 partitions; the update ships only five. nflasha1, 2, 4, 6 (Jiritsu), 10, 11, 12 and 13 exist only on the camera."
+evidence = ["E9200"]
+
+[[claim]]
+id = "C04"
+entities = ["source.a6700-jiritsu-libs"]
+status = "verified-offline"
+text = "libJiritsu.so (SHA-256 f515adb3...) names the same commands as the a6400A, and libsencore.so (SHA-256 62241744...) names an RSA public-key authentication and a SENSER versus NORMAL core mode. This is string-level presence only."
+evidence = ["E9200"]
+
+[[claim]]
+id = "C05"
+entities = ["source.a6700-jiritsu-libs"]
+status = "inference"
+text = "adj_cmd_get_file (0x9324, aarch64) mounts /dev/nflasha6 at /tmp/jiritsu and reads named files from a fixed area table, so GET_FILE is not a general /dev/nflasha* partition reader. The request-supplied path suffix, GET_FILE2 and the Senser entry condition were not analyzed."
+evidence = ["E9200"]
+
+[[frontier]]
+id = "F01"
+title = "ILCE-6700 service-mode entry"
+state = "open"
+entities = ["source.a6700-jiritsu-libs"]
+evidence = ["E9200"]
+next = "Offline only: derive the Senser entry and authentication condition from libsencore.so and the GET_FILE2 and path-suffix behavior from libJiritsu.so. No verified entry sequence exists for CXD90057, so scope any live step only after that and per-incident user go-ahead."
+
+[[hazard]]
+id = "H01"
+title = "Guessing a service-mode entry on the ILCE-6700"
+effect = "An unverified entry can leave a body unresponsive; the a6400A attempt already once ended in a black display and a 054C:0994 rescue."
+rule = "Do not issue a6400A Jiritsu or Senser commands to an ILCE-6700; no live service-mode step without a verified sequence and explicit user go-ahead."
+evidence = ["E9200"]
+
+[[hazard]]
+id = "H02"
+title = "Publishing the ILCE-6700 firmware"
+effect = "BODYDATA.DAT, fdat.bin, firmware.tar and the extracted images are proprietary."
+rule = "Keep them under the git-ignored artifacts/ directory; cite only hashes, sizes and build strings."
+evidence = ["E9200"]
