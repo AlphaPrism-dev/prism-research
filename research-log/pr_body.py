@@ -169,7 +169,7 @@ rows = [
      fmt(get(after, "measure", "unhandled", "unmodelled_reads"))),
     ("Accesses to unmodelled space", fmt(get(before, "measure", "unhandled", "unmodelled_accesses")),
      fmt(get(after, "measure", "unhandled", "unmodelled_accesses"))),
-    ("Wall time to final state (two runs)", fmt(get(before, "measure", "t_reach_runs")),
+    ("Wall time to final state (per run)", fmt(get(before, "measure", "t_reach_runs")),
      fmt(get(after, "measure", "t_reach_runs"))),
     ("Host busy during measurement", fmt(get(before, "measure", "contended")), fmt(get(after, "measure", "contended"))),
 ]
@@ -208,6 +208,9 @@ env_s = re.sub(r"(?<![\w.])/(?:home|Users|mnt|tmp)/[^\s,;)]*", "a local path", e
 
 ut_block = f"\n  ```\n{a.ut_tail}\n  ```" if a.ut_tail.strip() else ""
 ub, ua = get(before, "measure", "unhandled", "unmodelled_distinct"), get(after, "measure", "unhandled", "unmodelled_distinct")
+bruns = get(before, "measure", "t_reach_runs") or []
+aruns = get(after, "measure", "t_reach_runs") or []
+runcount = f"{len(aruns)} boot(s) for this change and {len(bruns)} for the comparison side"
 summary_line = ("Same final boot state" if same_state else "The final boot state changes") + (
     f"; distinct unmodelled device addresses {fmt(ub)} -> {fmt(ua)}" if "coverage" in kinds and ub and ua else "") + (
     f"; time to final state {fmt(get(before, 'measure', 't_reach_runs'))} -> {fmt(get(after, 'measure', 't_reach_runs'))}"
@@ -231,7 +234,7 @@ body = f"""## Summary
 Measured by the loop's deterministic boot scorer: the a6400 machine boots the camera's own firmware from
 camera-captured inputs (not part of this PR) until the mode sequencer stops advancing, then reads its state from
 guest memory and counts accesses that fall through to the `cxd90045.unmodelled` catch-all
-(`-d unimp,guest_errors`). Each side is two boots; {"\"before\" is the current scored baseline build (an earlier stack), \"after\" this change's build: the change was kept without a boot-score gain, so this table shows only that the boot is unaffected." if kept_unscored else ("\"before\" is upstream main without this commit." if override else "\"before\" is the same stack without this commit.")}
+(`-d unimp,guest_errors`). The score files record {runcount}, with each per-run wall time in the table; {"\"before\" is the current scored baseline build (an earlier stack), \"after\" this change's build: the change was kept without a boot-score gain, so this table shows only that the boot is unaffected." if kept_unscored else ("\"before\" is the upstream build the score files name (not necessarily the current PR base, which is newer upstream main)." if override else "\"before\" is the same stack without this commit.")}
 
 {table}
 {("\n**Access-stream comparison** (same boot with and without this commit):\n\n" + (chr(10)*2).join(stream) + "\n") if stream else ""}

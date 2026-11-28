@@ -58,6 +58,8 @@ ALLOW_FW_ADDRESSES=${ALLOW_FW_ADDRESSES:-1}
 PRIVATE_REPO=bionz-x-research-loop
 mkdir -p "$OUT"
 fail() { echo "pr.sh: REFUSED: $*" >&2; exit 3; }
+# gh runs under WSL git-bash on the Windows host (needs a -w path) or natively in the container (no wslpath).
+winpath() { if command -v wslpath >/dev/null 2>&1; then wslpath -w "$1"; else printf '%s\n' "$1"; fi; }
 
 # --show / --comment: read the lead's upstream PR thread, or answer it with an evidence comment.
 if [ "$mode" = --show ] || [ "$mode" = --comment ]; then
@@ -79,7 +81,7 @@ if [ "$mode" = --show ] || [ "$mode" = --comment ]; then
   grep -n -E -i "/home/|/mnt/[a-z]/|C:\\\\Users|C:/Users|BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|$PRIVATE_REPO|claude\.ai/code|loop/(scratch|runs|findings|oracle)" "$f" \
     && fail "workstation path, secret, private repo, session link or private loop path in comment"
   grep -n -E '^\s*(0x)?[0-9a-fA-F]{8}:\s+([0-9a-fA-F]{2,8}\s+)+[a-z]' "$f" && fail "disassembly listing in comment"
-  "$GH" pr comment "$num" -R "$UPSTREAM" --body-file "$(wslpath -w "$R/$f")" | tr -d '\r'
+  "$GH" pr comment "$num" -R "$UPSTREAM" --body-file "$(winpath "$R/$f")" | tr -d '\r'
   exit 0
 fi
 
@@ -147,11 +149,14 @@ bad=$(awk '{print $NF}' "$OUT/raw.txt" | grep -E -i \
 [ -z "$bad" ] || fail "forbidden paths: $bad"
 grep -q ' 120000 ' "$OUT/raw.txt" && fail "symlink in diff"
 awk '$1=="-"{print $3}' "$OUT/numstat.txt" | grep . && fail "binary file in diff (above)"
-# docs/map/index.json (the generated knowledge-map index, ~315 KB) is the one exemption (user's decision 2026-11-24:
-# every PR carries an evidence record, which regenerates it); step 3 requires it to be byte-identical to a fresh
-# `knowledge_map build` on the PR tree, so it can only ever carry generated content.
+# Size gate (user's choice A, 2026-11-28): limit only files the commit ADDS, so a
+# commit may modify an upstream file larger than 256 KiB (sony_a6400.c is 273,652 B). A new file
+# over the limit is still refused. docs/map/index.json (the generated knowledge-map index, ~315 KB)
+# stays the one exemption (user's decision 2026-11-24: every PR carries an evidence record, which
+# regenerates it); step 3 requires it to be byte-identical to a fresh `knowledge_map build` on the
+# PR tree, so it can only ever carry generated content.
 MAP_INDEX=docs/map/index.json
-git diff --name-only --diff-filter=AM "$C^" "$C" | while read -r f; do
+git diff --name-only --diff-filter=A "$C^" "$C" | while read -r f; do
   [ "$f" = "$MAP_INDEX" ] && continue
   s=$(git cat-file -s "$C:$f"); [ "$s" -le 262144 ] || { echo "pr.sh: REFUSED: $f is $s bytes (> 256 KiB)" >&2; exit 3; }
 done
@@ -265,4 +270,4 @@ else
   head="$login:$BR"
 fi
 "$GH" pr create -R "$UPSTREAM" --base main --head "$head" --draft \
-  --title "a6400: $subject" --body-file "$(wslpath -w "$R/$OUT/body.md" 2>/dev/null || echo "$R/$OUT/body.md")" | tr -d '\r'
+  --title "a6400: $subject" --body-file "$(winpath "$R/$OUT/body.md")" | tr -d '\r'
