@@ -1,5 +1,21 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~15:58 — #157 updated cleanly; main sync BLOCKED by a code conflict with upstream #156 (needs your call)
+
+- PR #156 merged upstream as `f6bfd58` (L0170, E0763). PR #157 had the same docs-only conflict; `pr.sh --update`
+  merged `f6bfd58` into `emu-loop/L0128`, resolved the shared docs, and fast-forward pushed. The code merged cleanly;
+  **#157 is current with upstream main**.
+- Syncing `main` to `f6bfd58` hit a **code** conflict in
+  `emulators/qemu-a6400/qemu-overlay/hw/arm/sony_a6400.c` (plus the usual docs). Per step 0b I **aborted**; `main`
+  stays `3acfd15`, 5 behind. Cause: our main already carries the original L0170 lead's richer implementation
+  (`CXD90045_F292_WO`/`RFI`/`CONST`, 17 uses; the `0x008e56fc` value is present), while upstream's merged #156 is the
+  simpler port run (CONST only). The `--ours` rule does not apply: upstream's added lines are not verbatim in ours.
+- Decision needed: (a) keep our main's richer L0170 code and take only upstream's docs/test (a manual code
+  resolution beyond the `--ours` rule), (b) take upstream's ported `sony_a6400.c` (drops WO/RFI), or (c) leave `main`
+  behind until you decide. The sync also brings the emulator change, so a rebuild + oracle score follows whichever way.
+
+Written by the opencode orchestrator.
+
 ## 2026-11-28 ~15:55 — #155 merged upstream; main synced (1a0c9c4) and scored; #156 and #157 updated cleanly
 
 - PR #155 (L0179) merged upstream as `1a0c9c4` (plus two merge commits). Synced `main` to it as `966b16f`, pushed.
