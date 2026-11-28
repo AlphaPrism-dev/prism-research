@@ -14149,9 +14149,6 @@
     "0756-opengate-a1-libmpr-hook-sites-and-guarded-test-kit.md": [
       "imaging-pipeline"
     ],
-    "0757-qemu-touch-int-repeat.md": [
-      "qemu-a6400"
-    ],
     "0758-qemu-captured-register-rules.md": [
       "qemu-a6400"
     ],
