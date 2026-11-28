@@ -1,5 +1,29 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~16:54 — Research: focus bracketing via burst shooting (proposal + red team); conditionally doable, not proven on A6400
+
+Investigated burst shooting + focus bracketing on request (no QEMU run). Proposal
+`loop/scratch/focus-burst-bracket/PROPOSAL.md`; red-team verdict `.../redteam.json`.
+
+- **Proven:** drive mode `Continuous` exposes `startContShooting`/`stopContShooting` (E0664); burst is ~10.44 fps at
+  6000x4000 (E0578/E0620); the a6100/a7c `FocusBracket` mechanism (ObjCamera `0x3100/0x6530/0x9c40`, S2
+  `0x15010032/31`, `WriteStillComp` hook) is built and Unicorn-tested offline (`tests/test_focus_bracket_*.py`); the
+  A6400 QEMU now has an E-mount lens model (BL `0x1D/0x43/0x49`, focus physics) and opt-in still capture (E0715).
+- **Unproven:** the A6400 high-level focus command (no `0x6530` evidence; the A6400 boot replay shows `0x651e`, and
+  E0710/E0711 show the rejects are state-dependent / `0xffff` only in the no-lens capture; `libInfraRemote`
+  `MrpwPropertyFocusStepNear/Far` via `0x610c` is a second route, E9203); Hi-burst discrete stepping (~96 ms frame
+  gap vs ~320 ms for width 8, so the lens cannot settle and the mod cannot gate the camera's cadence); focus-command
+  acceptance during a held-S2 burst.
+- **Design:** A) paced discrete bracket (proven mechanism, Lo / software cadence); B) focus-sweep burst (`0x49`
+  velocity + held S2, samples the ramp; needs the velocity unit calibrated). Recommended: verify the A6400 focus
+  command in QEMU (`still-capture=on` + `emount-lens`) before writing the A6400 mod; the ILCE-6100 (the human's body)
+  is the first target because its mod already exists.
+- **Red team:** verdict **refuted on citations/route wording, core direction upheld**. Corrections applied: `0xffff`
+  is E0711 not E0710; `libInfraRemote` is a second focus route; Unicorn provenance is in `tests/`, not E9203/E9204.
+  Upheld: no A6400 `0x6530` evidence, the 96 ms arithmetic, and conditional-doable.
+
+Next experiment: a QEMU probe of `0x6530`/`0x610c` on the A6400 lens model. Written by the opencode orchestrator.
+
 ## 2026-11-28 ~16:16 — L0170 conflict resolved as a union; synced f6bfd58 and scored (same state, not regressed); #157 current
 
 - The main-sync code conflict is resolved the suggested way: keep our `CXD90045_F292_WO`/`RFI` machinery (17 uses) and
