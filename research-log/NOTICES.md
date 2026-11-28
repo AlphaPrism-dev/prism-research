@@ -1,5 +1,21 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~15:23 — PR conflicts fixed on #155/#156/#157; synced upstream 364e48a and scored it (same state, not regressed)
+
+- The three port PRs had docs-only conflicts from upstream #160. Added a `--update` mode to `loop/pr.sh`: fetch the
+  PR branch, merge current upstream main, take upstream's copy of the shared/generated docs, re-derive the PR's
+  evidence row (`pr_docs.py`), regenerate map/status, run the docs tests, and **fast-forward push** (no force). The
+  code (`sony_a6400.c`) and tests merged cleanly. All three now report "already up to date with upstream main":
+  https://github.com/ivica00/bionz-x-research/pull/155 , /156 , /157 .
+- Synced `main` to upstream `364e48a` (PR #160 opt-in DFE sensor, #164 avcam) as `966bae7`, pushed. Conflicts were
+  docs-only. Renumbered OUR colliding ids per the rule (never upstream's): evidence E0758->E0764, E0759->E0765;
+  claims C26-C28->C34-C36; deduped the auto-merged `records` list; docs tests 28/28.
+- The emulator changed (DFE files, patch, `sony_a6400.c`), so built `loop/builds/sync-364e48a` and scored it:
+  42 / `0x897F` / 0 mismatches, unhandled 0, t_reach 53.18/52.93 s, contended false. Compare vs BASELINE:
+  **not moved, not regressed** (the DFE sensor is opt-in/default-off), so the baseline is unchanged.
+
+Written by the opencode orchestrator.
+
 ## 2026-11-28 ~15:05 — Fresh red team on all in-flight work: L0179 upheld (corrections), L0170 upheld, L0128 refuted (body corrected on #157), sync upheld
 
 Spawned four independent red-team agents via `loop/oc.sh redteam` (one per item; none wrote the claims). Verdicts are

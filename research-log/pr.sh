@@ -39,7 +39,7 @@ FROM=
 if [ "$mode" = --from ]; then FROM=${3:?--from needs a commit}; mode=${4:-}
 elif [ "${3:-}" = --from ]; then FROM=${4:?--from needs a commit}; fi
 [[ $lead =~ ^L[0-9]{4}$ ]] || { echo "pr.sh: bad lead id: $lead" >&2; exit 2; }
-[[ -z $mode || $mode == --check || $mode == --ready || $mode == --show || $mode == --comment ]] || { echo "pr.sh: unknown option $mode" >&2; exit 2; }
+[[ -z $mode || $mode == --check || $mode == --ready || $mode == --show || $mode == --comment || $mode == --update ]] || { echo "pr.sh: unknown option $mode" >&2; exit 2; }
 
 UPSTREAM=ivica00/bionz-x-research
 GH="${GH:-/mnt/c/Program Files/GitHub CLI/gh.exe}"   # default: the Windows gh, already signed in (WSL has none); the container sets GH=gh
@@ -117,6 +117,64 @@ PY
   [ -z "$notok" ] || wait_ "CI not green on PR #$num: $(printf '%s' "$notok" | tr '\n' ';')"
   "$GH" pr ready "$num" -R "$UPSTREAM" | tr -d '\r'
   echo "https://github.com/$UPSTREAM/pull/$num (ready for review)"
+  exit 0
+fi
+
+# --update: merge current upstream main into an existing PR branch; resolve the shared/generated docs by taking
+# upstream's copy and re-deriving this lead's record rows, run the docs checks, then fast-forward push (never force).
+if [ "$mode" = --update ]; then
+  num=$("$GH" pr list -R "$UPSTREAM" --state open --author @me --json number,headRefName \
+       -q ".[] | select(.headRefName == \"$BR\") | .number" | tr -d '\r' | head -1)
+  [ -n "$num" ] || fail "no open upstream PR from $BR"
+  [ -n "$FROM" ] || fail "--update needs --from <commit> (the port commit that adds the record)"
+  C=$(git rev-parse --verify -q "$FROM^{commit}") || fail "--from $FROM is not a commit"
+  git fetch -q origin main
+  canpush=$("$GH" api "repos/$UPSTREAM" --jq .permissions.push | tr -d '\r')
+  if [ "$canpush" = true ]; then
+    SRC="https://github.com/$UPSTREAM.git"
+  else
+    login=$("$GH" api user --jq .login | tr -d '\r')
+    SRC="https://github.com/$login/bionz-x-research.git"
+  fi
+  git fetch -q "$SRC" "refs/heads/$BR" || fail "cannot fetch $BR from $SRC"
+  FETCH=$(git rev-parse FETCH_HEAD)
+  UW=.claude/worktrees/update-$lead
+  git worktree remove --force "$UW" 2>/dev/null || true
+  git branch -D "update-$lead" 2>/dev/null || true
+  git worktree add -q -b "update-$lead" "$UW" "$FETCH" || fail "worktree add failed"
+  cleanup_update() { git worktree remove --force "$UW" 2>/dev/null || true; git branch -D "update-$lead" 2>/dev/null || true; }
+  if ! git -C "$UW" merge --no-commit --no-ff origin/main > "$OUT/update-merge.log" 2>&1; then
+    bad=$(git -C "$UW" diff --name-only --diff-filter=U \
+          | grep -v -E '^(README\.md|docs/evidence/README\.md|docs/images/research-status\.svg|docs/map/index\.json|docs/map/qemu-a6400\.md|docs/map/sources/qemu-a6400\.toml)$' || true)
+    if [ -n "$bad" ]; then
+      git -C "$UW" merge --abort 2>/dev/null || true; cleanup_update
+      fail "code conflict on upstream merge: $bad"
+    fi
+    for f in $(git -C "$UW" diff --name-only --diff-filter=U); do
+      git -C "$UW" checkout --theirs -- "$f"
+      git -C "$UW" add -- "$f"
+    done
+  fi
+  if ! git -C "$UW" rev-parse -q --verify MERGE_HEAD >/dev/null; then
+    cleanup_update
+    echo "https://github.com/$UPSTREAM/pull/$num (already up to date with upstream main)"; exit 0
+  fi
+  python3 loop/pr_docs.py "$UW" "$C" > "$OUT/update-pr-docs.log" 2>&1 \
+      || { git -C "$UW" merge --abort 2>/dev/null || true; cleanup_update; fail "pr_docs.py failed ($OUT/update-pr-docs.log)"; }
+  ( cd "$UW" && python3 -m tools.research.knowledge_map build && python3 -m tools.research.render_research_status --write ) \
+      > "$OUT/update-map.log" 2>&1 \
+      || { git -C "$UW" merge --abort 2>/dev/null || true; cleanup_update; fail "map/status regeneration failed ($OUT/update-map.log)"; }
+  ( cd "$UW" && python3 -m unittest tests.test_knowledge_map tests.test_research_status_sync -q ) \
+      > "$OUT/update-tests.log" 2>&1 || { cleanup_update; fail "docs tests failed ($OUT/update-tests.log)"; }
+  git -C "$UW" add -A
+  git -C "$UW" commit -m "merge upstream main into $BR" \
+      -m "Resolve the shared/generated docs against upstream: keep upstream's copy and re-derive this PR's evidence row." \
+      -m "Co-Authored-By: opencode <noreply@opencode.ai>" > "$OUT/update-commit.log" 2>&1 \
+      || { cleanup_update; fail "merge commit failed ($OUT/update-commit.log)"; }
+  git -C "$UW" push -q "$SRC" "HEAD:refs/heads/$BR" \
+      || { echo "pr.sh: push failed (not a fast-forward?)" >&2; cleanup_update; exit 3; }
+  cleanup_update
+  echo "https://github.com/$UPSTREAM/pull/$num (branch $BR updated with current upstream main)"
   exit 0
 fi
 
