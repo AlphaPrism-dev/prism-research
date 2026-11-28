@@ -8,16 +8,15 @@ on:
       - 'docs/avcam-map/denominators.json'
       - 'tools/research/render_avcam_status.py'
       - 'tools/research/avcam_dashboard.py'
-      - 'docs/images/avcam-status.svg'
+      - '.github/workflows/update-discord-status.yml'
   workflow_dispatch:
 
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: discord-avcam-status
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   update-discord:
@@ -26,8 +25,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v7.1.0
@@ -37,13 +34,27 @@ jobs:
       - name: Validate shards and render fresh avcam-status.svg
         run: |
           python -m tools.research.avcam_dashboard --check --out docs/avcam-map
-          python -m tools.research.render_avcam_status --write
+          python -m tools.research.render_avcam_status --write --out /tmp/avcam-status.svg
+
+      - name: Publish avcam-status.svg to status-assets branch
+        run: |
+          set -euo pipefail
+          STAGE=$(mktemp -d)
+          cp /tmp/avcam-status.svg "$STAGE/avcam-status.svg"
+          cd "$STAGE"
+          git init -b status-assets
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add avcam-status.svg
+          git commit -m "chore(avcam): publish av-cam.bin status svg"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git push --force origin status-assets:refs/heads/status-assets
 
       - name: Convert SVG to PNG
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends librsvg2-bin
-          rsvg-convert -z 2 docs/images/avcam-status.svg -o avcam-status.png
+          rsvg-convert -z 2 /tmp/avcam-status.svg -o /tmp/avcam-status.png
 
       - name: Update or post Discord message
         env:
@@ -63,34 +74,11 @@ jobs:
           if [ -n "${MESSAGE_ID}" ]; then
             curl --fail-with-body -sS -X PATCH "${WEBHOOK_URL}/messages/${MESSAGE_ID}" \
               -F "payload_json=${PAYLOAD}" \
-              -F "files[0]=@avcam-status.png;type=image/png"
+              -F "files[0]=@/tmp/avcam-status.png;type=image/png"
           else
             RESPONSE=$(curl --fail-with-body -sS -X POST "${WEBHOOK_URL}?wait=true" \
               -F "payload_json=${PAYLOAD}" \
-              -F "files[0]=@avcam-status.png;type=image/png")
+              -F "files[0]=@/tmp/avcam-status.png;type=image/png")
             echo "Posted new Discord message. To update this message in place on future runs, set DISCORD_MESSAGE_ID to its id:"
             python3 -c 'import json, sys; print(json.loads(sys.argv[1]).get("id", ""))' "$RESPONSE"
-          fi
-
-      - name: Open or update PR if committed SVG drifted
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if git diff --quiet -- docs/images/avcam-status.svg; then
-            echo "Committed SVG is already up to date."
-            exit 0
-          fi
-          BRANCH="bot/avcam-status-svg"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$BRANCH"
-          git add docs/images/avcam-status.svg
-          git commit -m "chore(avcam): refresh av-cam.bin status svg"
-          git push --force-with-lease origin "$BRANCH"
-          if ! gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number' | grep -q .; then
-            gh pr create \
-              --base main \
-              --head "$BRANCH" \
-              --title "chore(avcam): refresh av-cam.bin status SVG" \
-              --body "Automated refresh of \`docs/images/avcam-status.svg\` after av-cam research changes on \`main\`."
           fi

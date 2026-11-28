@@ -1,6 +1,6 @@
 # `av-cam.bin` research map (Phase 0 output)
 
-![av-cam.bin deep-analysis progress](images/avcam-status.svg)
+![av-cam.bin deep-analysis progress](https://raw.githubusercontent.com/ivica00/bionz-x-research/status-assets/avcam-status.svg)
 
 This page is the **map of the deep research still required per area** of the
 ILCE-6400 `av-cam.bin`, produced by the Phase 0 infrastructure of the av-cam
