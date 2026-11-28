@@ -205,7 +205,7 @@ a6400: $subject
 
 $body
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+${PR_TRAILER:-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>}
 EOF
 
 # 4. Validation on the PR tree, reported as run (CONTRIBUTING "Validate").

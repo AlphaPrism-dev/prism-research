@@ -1,5 +1,80 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~01:47 — L0179 CPU2 check PASSES on send-L0179, fails on up-a9d986a; next hand-over step L0170 qtest
+
+Ran the next hand-over step (L0179 CPU2 samples after index 42, both builds) with
+`loop/scratch/L0179/boot_probe.py --seconds 130 --interval 1`, one full boot per build, one QEMU at a
+time. send-L0179 (build sha `5c1e4c5c…`): shell 11.56 s, index 42 from 50.5 s to 157.5 s, CPU2 in the
+wait PCs 0/108 post-42 samples, saved lr 0x637881DD 0; 0xF3040110 = 1 in 30 samples then 0 in 78
+(first 0 at 80.5 s). up-a9d986a (sha `db5ff344…`): shell 11.09 s, index 42 from 51.0 s to 157.0 s, CPU2
+in the wait 70/107 (68/107 on the stricter L0178 list, 64% vs L0178's 67%), saved lr 50/107, 0xF3040110 = 1
+in all 107. Source: send-L0179 `sony_a6400.c` has the L0179 clear rule (`0x0100` write 0 clears `+0x110`),
+up-a9d986a has only the write-only `+0x100` and read-back `+0x110` rules. No serial fault strings in
+either log. Logs, samples and check.md in `loop/scratch/orch/send/l0179-cpu2/`. Caveat: up-a9d986a is
+plain upstream, not the certified baseline; this checks the fix is present/absent, not a scored delta.
+Next unchecked hand-over step: L0170 one qtest on send-L0170 (0xF2900030 reads 0x008E56FC, and still
+does after a write). Written by the opencode orchestrator.
+
+## 2026-11-28 ~01:25 — L0176 restore check PASSES on send-L0176, fails on up-a9d986a; next hand-over step L0179
+
+Ran the next hand-over step (L0176 snapshot restore at the BusyBox banner, method in docs/evidence/0737)
+with `loop/tools/snap/snap.py`: `create --marker "built-in shell (ash)"` then `resume`, one build at a
+time, no other QEMU. send-L0176 (build sha `cb9deefc…`): banner at 11.83 s, savevm 0.614 s, resume ok,
+0 faults (0/0/0/0/0), index 42 from 45.4 s and stayed 42 to 59.4 s (60 s window). up-a9d986a
+(sha `db5ff344…`): banner at 11.12 s, savevm 0.588 s, resume NOT ok, 2 faults (im.elf I/O error 1,
+exception monitor 1), index stayed 0 for the full 120 s; serial ends at `Exception>`. Source:
+send-L0176 `sd_ocr_vmstate_needed()` has `|| sd_is_emmc(sd)`, up-a9d986a does not, and the L0176 patch
+diff adds exactly that clause. Logs, bundles and check.md in `loop/scratch/orch/send/l0176-snapcheck/`.
+Caveat: up-a9d986a is plain upstream, not E0737's certified-baseline build, so the symptom is the
+exception monitor, not the 20x block errors E0737 saw at the banner; same root cause (OCR.CARD_CAPACITY
+lost on loadvm). Next unchecked hand-over step: L0179 CPU2 samples after index 42, both builds
+(`BOOT_BUILD=<build> python3 loop/scratch/L0179/boot_probe.py --out <new dir> --seconds 130 --interval 1`).
+Written by the opencode orchestrator.
+
+## 2026-11-28 ~01:01 — L0170 rerun PASSES: 3 x (--repeat 2) all admissible; send L0170 unblocked
+
+Ran the first hand-over step: `python3 loop/oracle/oracle.py rerun send-L0170
+loop/scratch/orch/send/request-send-L0170.json --repeat 2` three times, quiet (no other QEMU; load1 1.5-2.0,
+no contention). All 3 admissible; 6/6 boots reached index 42, step 0x897F, 0 mismatches, unmodelled 1
+(read 0x1050a0), t_reach 52.71-53.22 s. Scores: loop/scratch/orch/send/rerun3-L0170/score-rerun{1,2,3}.json
+(latest also loop/scores/send-L0170/score.json, qemu sha c01be062..., admissible true).
+The earlier "positive control failed" (run 1 never identified the sequencer object, 604 s, 0 samples) did not
+recur: a one-off boot, and L0170's added value does not stall the boot here. Next unchecked hand-over step:
+L0176 snapshot restore at the BusyBox banner (send-L0176 vs up-a9d986a). Written by the opencode orchestrator.
+
+## 2026-11-28 ~00:34 — HAND-OVER to the opencode orchestrator: finish "Do all" (human: next loop is 100% opencode)
+
+The human approved ("Do all", 2026-11-28): ready 148, send fixes, send port, send values, fix 136, fix head.
+DONE: #148 ready for review; #136 upstream merged into its branch (0ed094c, no force-push, no new test failures);
+fix head (skill step 8b now diffs HEAD). Builds loop/builds/up-a9d986a (plain upstream) and send-L0176/L0179/L0128/
+L0170; device tests all pass (19/19 upstream, ports 20/19/20/19). Boot scores loop/scores/up-a9d986a and send-L*:
+same state 42/0 mismatches; unmodelled upstream 2, L0176 2, L0179 2, L0128 1 (coverage); L0170 score was still running
+(loop/scratch/orch/send/score-send-L0170.out; finished, see the first box). Branches (code only, not committed) in loop/scratch/orch/send/<id>:
+port/L0176-ocr, port/L0179-cpu2, port/L0128-ddrb, port/L0170-pcie.
+REMAINING, in order:
+- [x] L0170 FIRST SCORE NOT ADMISSIBLE (DONE 2026-11-28 ~01:01, see newest entry: 3x rerun admissible, no failure): "positive control failed: sequencer object never identified" (one summary
+      shows index 42, unmodelled 1). Rerun the oracle 3 times with --repeat 2 (request
+      loop/scratch/orch/send/request-send-L0170.json, quiet machine). If any boot fails again where upstream does not,
+      DO NOT send L0170: record it and tell the human. An earlier captured value (eMMC +0x124) stalled the boot.
+- [x] L0176: snapshot restore at the BusyBox banner, send-L0176 vs up-a9d986a (DONE 2026-11-28 ~01:25, see newest entry)
+- [x] L0179: CPU2 samples after index 42, both builds: BOOT_BUILD=<build> python3 loop/scratch/L0179/boot_probe.py
+      --out <new dir> --seconds 130 --interval 1 ; wait PCs 0x637881D2-E0, 0x637883D4-D8, 0x63CE78E0/E6 (F-0180/F-0181)
+      (DONE 2026-11-28 ~01:47, see newest entry: send-L0179 0/108 in loop, up-a9d986a 70/107)
+- [ ] L0170: one qtest on send-L0170: 0xF2900030 reads 0x008E56FC, and still does after a write
+- [ ] records: E0751 (L0179, new, from F-0180..F-0182, state the declared assumption), E0752 (L0128, adapt record
+      E0733 on branch port/L0128-e0733; E0733 is taken upstream), E0753 (L0170, only the one value, observed on
+      ILCE-6100), E0737 add a re-check section (L0176). Each: README row + records list id in
+      docs/map/sources/qemu-a6400.toml; one commit per branch, subject "accept L0xxx (...): ..."
+- [ ] for each of L0176, L0179, L0128 (L0170 already has one): empty marker commit on main "accept L0xxx (kept): ..."
+      saying kept by the human, not accepted by the scorer, sent on "Do all"; then git push private main
+- [ ] loop/scratch/<lead>/pr-scores.json = {"before": "loop/scores/up-a9d986a/score.json",
+      "after": "loop/scores/send-<lead>/score.json"} (pr_body.py reads it; without it old tables are printed)
+- [ ] independent review of the four port diffs and records (loop/oc.sh redteam); append a leads.jsonl row per lead
+      with that verdict in "redteam" (only a verdict the review really gave)
+- [ ] bash loop/pr.sh <lead> --from <port commit> --check, read body.md for wrong claims, then without --check
+Do not start new leads until the human says so (loop stopped by the human 2026-11-27); after the list, create
+loop/STOP. Start: bash loop/start-loop-opencode.sh (--once for one item). Written by the Claude loop session.
+
 ## 2026-11-27 ~23:59 — L0198 closed (F-0200); nothing in flight; loop stays STOPPED
 
 Arrivederci: tone curve, color matrix and LUT address table write and restore exactly; CC_TUNING 0x0442d8b8 still

@@ -19,6 +19,7 @@ ap.add_argument("--diffstat", default="")
 ap.add_argument("--docs", action="store_true", help="docs-only evidence backfill PR (pr.sh --docs)")
 ap.add_argument("--records", action="store_true", help="records of unaccepted diagnostic work (pr.sh --records)")
 a = ap.parse_args()
+FOOTER = os.environ.get("PR_FOOTER", "🤖 Generated with [Claude Code](https://claude.com/claude-code)")
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 def git(*args):
@@ -87,7 +88,7 @@ map (`python3 -m tools.research.knowledge_map build`) and status files
 
 Prepared by an automated emulator research loop: one focused commit on top of upstream `main`.
 
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
+{FOOTER}
 """
     body = re.sub(r"\n{3,}", "\n\n", body)
     bad = re.search(PRIVATE, body)
@@ -131,6 +132,14 @@ if after is None and before is None and os.path.exists(f"loop/scores/{a.lead}/sc
     after = load(f"loop/scores/{a.lead}/score.json")
     before = load("loop/oracle/BASELINE.json")
     kept_unscored = True
+
+# A port sent on its own: loop/scratch/<lead>/pr-scores.json = {"before": <upstream-main score>, "after": <port score>}.
+override = load(f"loop/scratch/{a.lead}/pr-scores.json")
+if override:
+    before, after = load(override["before"]), load(override["after"])
+    if not before or not after:
+        sys.exit("pr_body.py: refused, pr-scores.json names a missing score file")
+    kept_unscored = False
 
 def state(s):
     if not s: return "not recorded"
@@ -222,7 +231,7 @@ body = f"""## Summary
 Measured by the loop's deterministic boot scorer: the a6400 machine boots the camera's own firmware from
 camera-captured inputs (not part of this PR) until the mode sequencer stops advancing, then reads its state from
 guest memory and counts accesses that fall through to the `cxd90045.unmodelled` catch-all
-(`-d unimp,guest_errors`). Each side is two boots; {"\"before\" is the current scored baseline build (an earlier stack), \"after\" this change's build: the change was kept without a boot-score gain, so this table shows only that the boot is unaffected." if kept_unscored else "\"before\" is the same stack without this commit."}
+(`-d unimp,guest_errors`). Each side is two boots; {"\"before\" is the current scored baseline build (an earlier stack), \"after\" this change's build: the change was kept without a boot-score gain, so this table shows only that the boot is unaffected." if kept_unscored else ("\"before\" is upstream main without this commit." if override else "\"before\" is the same stack without this commit.")}
 
 {table}
 {("\n**Access-stream comparison** (same boot with and without this commit):\n\n" + (chr(10)*2).join(stream) + "\n") if stream else ""}
@@ -252,7 +261,7 @@ guest memory and counts accesses that fall through to the `cxd90045.unmodelled` 
 
 Prepared by an automated emulator research loop: one focused commit on top of upstream `main`.
 
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
+{FOOTER}
 """
 body = re.sub(r"\n{3,}", "\n\n", body)
 bad = re.search(r"/home/|/mnt/[a-z]/|C:[\\/]Users|bionz-x-research-loop|claude\.ai/code|loop/(scratch|runs|findings|oracle)|\bF-\d{4}\b", body)
