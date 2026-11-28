@@ -1060,7 +1060,7 @@
         "page": "0xf2a00000",
         "literal_loads": 7,
         "state": "LOCATED",
-        "notes": "Clock/reset STAT/SET/CLR bank (E0715)",
+        "notes": "Clock/reset STAT/SET/CLR bank (E0715); code writes SET +0x4 / CLR +0x8 via 0x639f04dc/0x639f04ec, e.g. +0x24/+0x28 (E1835)",
         "auto": {
           "domain": "1A"
         }
@@ -1068,8 +1068,8 @@
       {
         "page": "0xf2a01000",
         "literal_loads": 34,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Clock-group unit page: RMW control at +0x0 (bit 24 set, bits 0..5 cleared), +0x20..+0x30 handshake, +0x100+n*0x10 table; init 0x639f3b58 (E1835)",
         "auto": {
           "domain": "1A"
         }
@@ -1086,8 +1086,8 @@
       {
         "page": "0xf2a10000",
         "literal_loads": 11,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Clock/reset bank: written only at lanes +0x4 (SET) / +0x8 (CLR) via helpers 0x639f04dc/0x639f04ec (E1835)",
         "auto": {
           "domain": "1A"
         }
@@ -1095,8 +1095,8 @@
       {
         "page": "0xf2a11000",
         "literal_loads": 30,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Clock-group unit page: RMW control at +0x0 (bit 24 set, bits 0..5 cleared), +0x20..+0x30 handshake, +0x100+n*0x10 table; init 0x639f3c38 (E1835)",
         "auto": {
           "domain": "1A"
         }
@@ -1104,8 +1104,8 @@
       {
         "page": "0xf2a12000",
         "literal_loads": 28,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Clock-group unit page: RMW control at +0x0 (bit 24 set, bits 0..5 cleared), +0x20..+0x30 handshake, +0x100+n*0x10 table; init 0x639f3c38 (E1835)",
         "auto": {
           "domain": "1A"
         }
@@ -1122,8 +1122,8 @@
       {
         "page": "0xf2a21000",
         "literal_loads": 19,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Clock-group unit page: RMW control at +0x0 (bit 24 set, bits 0..5 cleared), +0x20..+0x30 handshake, +0x100+n*0x10 table; init 0x639f39d0 (E1835)",
         "auto": {
           "domain": "1A"
         }
@@ -1131,8 +1131,8 @@
       {
         "page": "0xf2a22000",
         "literal_loads": 15,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Clock-group unit page: RMW control at +0x0 (bit 24 set, bits 0..5 cleared), +0x20..+0x30 handshake, +0x100+n*0x10 table; init 0x639f39d0 (E1835)",
         "auto": {
           "domain": "1A"
         }
@@ -1340,8 +1340,8 @@
   },
   "functions": {
     "total": 226,
-    "unmapped": 225,
-    "located": 0,
+    "unmapped": 211,
+    "located": 14,
     "decompiled": 1,
     "spec_ready": 0,
     "entry_points": [
