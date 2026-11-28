@@ -1,5 +1,14 @@
 # SilentShutterUnlock (`SMOD v2`)
 
+| | |
+| :--- | :--- |
+| **Status** | **Verified on camera:** `ILCE-6400` 2.00 captured layout, RAM-only; Unicorn: 16 unlocked / 5 stock-preserved cases |
+| **Tested on** | `ILCE-6400` 2.00 |
+| **Known issues** | Flash, BULB and Long Exposure NR stay stock; do not load together with `SilentFlashUnlock` (same hook) |
+| **Not tested yet** | `ILCE-6400A` and `ILCE-6100` |
+| **How to revert** | Turn it OFF in `MENU → Mods` (restores the 425 `DefInh` bits), or power off |
+| **What to send back** | Which unlocked items worked with Silent Shooting, via a [physical test report](../../.github/ISSUE_TEMPLATE/physical-test-report.yml) |
+
 RAM-only **Mod Loader v2** (`SMOD v2`) module for **Sony ILCE-6400 (`2.00` captured layout)** that lifts software mutual-exclusion locks in `libObj.so` **and** clears the menu grey-out inhibition bits in `libSysDef.so` (`DefInh::sm_refTbl`) when **Silent Shooting** is enabled or when **Auto / Superior Auto / SCN / Panorama** inhibits Silent Shooting:
 
 - **Picture Profile** (`PP1`–`PP10`, Gamma, Color Mode, Knee, Detail, Color Depth/Phase, WB Shift)
@@ -14,7 +23,7 @@ Clears all 5 Silent Shooting `FactorId`s (`0x0a83`, `0x0de2`, `0x114f`, `0x1296`
 - **Physical `ILCE-6400` (`2.00` captured layout, RAM-only):** Verified live via Mod Loader v2 (`SilentShutterUnlock.mod` `1916` B, SHA-256 `951e7417197bcd609fdd7515e1eb8fb14e23f5d5919c4e974d150be8bc540d0e`). Picture Profile (+ sub-items, main menu & C1), Picture Effect, Auto HDR/DRO, and Multi Frame NR are all un-greyed and functional with Silent Shooting ON; Silent Shooting can be enabled and shot in Auto mode.
 - **Offline Unicorn:** `16` unlocked pairs / `5` stock-preserved pairs pass, `425` `DefInh::sm_refTbl` bits cleared on `ON` and restored byte-for-byte on `OFF`.
 
-See [docs/SILENT_SHUTTER_MOD_IDEAS.md](../../docs/SILENT_SHUTTER_MOD_IDEAS.md) for the full analysis of stock limitations and potential follow-up mods.
+See [docs/plans/silent-shutter-mod-ideas.md](../../docs/plans/silent-shutter-mod-ideas.md) for the full analysis of stock limitations and potential follow-up mods.
 
 ---
 

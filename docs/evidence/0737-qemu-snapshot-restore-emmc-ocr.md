@@ -72,6 +72,42 @@ strings for 60 s" is not literal. Output stops at guest 5.46 s and then idles, t
 appears; the index stays 42 in every sample over the 60 s. It also confirmed the cross-load
 reproduces the baseline fault and that no other SDHCI field diverged in these runs.
 
+## Re-check on the `a9d986a` port (2026-11-28)
+
+The fix was re-ported to upstream `a9d986a` in the v11 patch, with the same static test. The
+record's banner method was repeated on the port and on the same overlay tree at upstream `a9d986a`
+without the guard, one build at a time, with no other QEMU: `loop/tools/snap/snap.py create --marker "built-in shell (ash)"` then `resume`, the
+declared baseline environment, captured inputs-a and `-icount shift=0,sleep=on`.
+
+| Run | Build sha256 | Banner | savevm | Resume | Faults | Index |
+| --- | --- | --- | --- | --- | --- | --- |
+| send-L0176 | `cb9deefc0d21…` | 11.83 s | 0.614 s | ok | 0 (0/0/0/0/0) | 0 -> 42 at 45.4 s, stayed 42 to 59.4 s |
+| up-a9d986a | `db5ff344539c…` | 11.12 s | 0.588 s | not ok | 2 (`im_elf_io` 1, `exception_monitor` 1) | 0 for all 120 s |
+
+Fault keys: `access_beyond_end` / `buffer_io` / `im_elf_io` / `illegal_instruction` /
+`exception_monitor`. The port's resume printed 1410 serial lines / 158995 B with its last output at
+guest ~2.9 s. The upstream control ends at `Exception>`; serial line 3 is
+`sh: im.elf: Input/output error` and line 320 is `Entering exception monitor.`.
+
+Source check: the port's `hw/sd/sd.c` `sd_ocr_vmstate_needed()` returns
+`!FIELD_EX32(sd->ocr, OCR, CARD_POWER_UP) || sd_is_emmc(sd)`; upstream has only the first term. The
+device test set passes 20/20 on the port, including `test_qemu_l0176_snapshot_state.py`.
+
+Caveat: `up-a9d986a` is not stock QEMU; it is the same synced-overlay build as `send-L0176`. The two
+build trees are byte-identical except `hw/sd/sd.c`, which carries the guard only in `send-L0176`, so
+the split isolates the one-line change. It is not the certified-baseline build used above, so the
+upstream symptom here is the exception monitor (as at `BSA_trace 1@`), not the 20x block errors seen
+at the banner. The root cause is the same: `OCR.CARD_CAPACITY` is lost on loadvm. The split shows
+the fix is present or absent, not a scored delta.
+
+Two more port-review corrections. First, the port's resume starts at index 0 and only reaches 42 at
+45.4 s; it does not resume directly into 42. Second, the upstream control's scored runs disagree:
+one ended at 42 / `0x897F` with 0 mismatches and one at 32 / `0x8A3C` with 2 mismatches, so "0
+mismatched" describes the scored furthest run, not every run. The static test passes 6/6 only with
+`A6400_QEMU_DIR` set; without it 4/6 pass and 2 skip, and a mutant with the `|| sd_is_emmc(sd)`
+clause removed still passes 4/4, so the test reads the patch text and does not by itself prove the
+built tree behaves correctly.
+
 ## Limits
 
 - The new test is static only; it would miss a dead or inverted branch, `sd_is_emmc()` returning
