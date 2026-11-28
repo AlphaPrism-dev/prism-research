@@ -1,6 +1,12 @@
 {
   "schema": 1,
   "areas": {
+    "a6000-emulator": {
+      "title": "ILCE-6000 (CXD90014) sony-a6000 emulator",
+      "doc": "docs/map/a6000-emulator.md",
+      "reviewed": "2026-11-28",
+      "evidence_span": "see record index"
+    },
     "a6400a-acquisition": {
       "title": "ILCE-6400A qualification and firmware acquisition",
       "doc": "docs/map/a6400a-acquisition.md",
@@ -99,6 +105,80 @@
     }
   },
   "entities": {
+    "a6000.board": {
+      "area": "a6000-emulator",
+      "name": "QEMU sony-a6000 board",
+      "kind": "tool",
+      "address": null,
+      "aliases": [
+        "sony-a6000",
+        "ILCE-6000",
+        "CXD90014",
+        "emulators/a6000"
+      ],
+      "anchor": "a6000-emulator.md#a6000-board",
+      "active_claims": [
+        "C01"
+      ],
+      "inactive_claims": [
+        "R01"
+      ]
+    },
+    "a6000.synthetic-nand": {
+      "area": "a6000-emulator",
+      "name": "NAND built from the updater alone",
+      "kind": "tool",
+      "address": null,
+      "aliases": [
+        "mknand_synth",
+        "mknand_synth.py",
+        "synthetic NAND"
+      ],
+      "anchor": "a6000-emulator.md#a6000-synthetic-nand",
+      "active_claims": [
+        "C01",
+        "C03"
+      ],
+      "inactive_claims": []
+    },
+    "a6000.psd-bin": {
+      "area": "a6000-emulator",
+      "name": "/setting/psd.bin (phase-detect AF calibration)",
+      "kind": "source",
+      "address": null,
+      "aliases": [
+        "psd.bin",
+        "A_PSD_DATA_WRITE",
+        "A_PSD_DATA_READ",
+        "ZPD",
+        "0x4378947C",
+        "0x000301D7"
+      ],
+      "anchor": "a6000-emulator.md#a6000-psd-bin",
+      "active_claims": [
+        "C02"
+      ],
+      "inactive_claims": []
+    },
+    "a6000.backup-calibration": {
+      "area": "a6000-emulator",
+      "name": "Protected Backup.bin calibration props",
+      "kind": "field",
+      "address": null,
+      "aliases": [
+        "BK_PROTECT_ADJ",
+        "0x00e70031",
+        "0x013e0016",
+        "0x0147",
+        "usb_serial_set",
+        "NsP2PGenerateBackUpCredential"
+      ],
+      "anchor": "a6000-emulator.md#a6000-backup-calibration",
+      "active_claims": [
+        "C03"
+      ],
+      "inactive_claims": []
+    },
     "body.ilce6400a": {
       "area": "a6400a-acquisition",
       "name": "ILCE-6400A firmware 1.01 (reference target)",
@@ -1164,7 +1244,9 @@
         "C09",
         "C10",
         "C17",
-        "C18"
+        "C18",
+        "C19",
+        "C20"
       ],
       "inactive_claims": []
     },
@@ -1258,6 +1340,21 @@
       "anchor": "mods.md#mod-open-gate-32",
       "active_claims": [
         "C18"
+      ],
+      "inactive_claims": []
+    },
+    "mod.focus-bracket-a7c": {
+      "area": "mods",
+      "name": "FocusBracket.mod (ILCE-7C)",
+      "kind": "module",
+      "address": null,
+      "aliases": [
+        "FocusBracket.mod",
+        "focus bracketing"
+      ],
+      "anchor": "mods.md#mod-focus-bracket-a7c",
+      "active_claims": [
+        "C21"
       ],
       "inactive_claims": []
     },
@@ -11554,7 +11651,72 @@
         "status": "verified-offline"
       }
     ],
+    "E9203": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C19",
+        "file": "9203-ilce-7c-qemu-and-mlv2-port.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9204": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C20",
+        "file": "9204-ilce-7c-menu-after-liveview-and-focus-bracket.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C21",
+        "file": "9204-ilce-7c-menu-after-liveview-and-focus-bracket.md",
+        "status": "open"
+      }
+    ],
     "README": [
+      {
+        "area": "a6000-emulator",
+        "kind": "claim",
+        "id": "R01",
+        "file": "external-a6000-emulator/README.md",
+        "status": "retracted"
+      },
+      {
+        "area": "a6000-emulator",
+        "kind": "claim",
+        "id": "C01",
+        "file": "external-a6000-emulator/README.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "a6000-emulator",
+        "kind": "claim",
+        "id": "C02",
+        "file": "external-a6000-emulator/README.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "a6000-emulator",
+        "kind": "claim",
+        "id": "C03",
+        "file": "external-a6000-emulator/README.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "a6000-emulator",
+        "kind": "frontier",
+        "id": "F01",
+        "file": "external-a6000-emulator/README.md"
+      },
+      {
+        "area": "a6000-emulator",
+        "kind": "hazard",
+        "id": "H01",
+        "file": "external-a6000-emulator/README.md"
+      },
       {
         "area": "mods",
         "kind": "claim",
@@ -14039,6 +14201,12 @@
     "9202-a6700-qemu-first-boot.md": [
       "firmware-dumps"
     ],
+    "9203-ilce-7c-qemu-and-mlv2-port.md": [
+      "mods"
+    ],
+    "9204-ilce-7c-menu-after-liveview-and-focus-bracket.md": [
+      "mods"
+    ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"
     ],
@@ -14082,7 +14250,7 @@
       "platform-multidevice"
     ],
     "external-a6000-emulator/README.md": [
-      "qemu-a6400"
+      "a6000-emulator"
     ],
     "external-ilce7c-usb-ids/README.md": [
       "platform-multidevice"
