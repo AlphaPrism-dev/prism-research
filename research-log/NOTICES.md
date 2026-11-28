@@ -1,5 +1,22 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~20:02 — Synced upstream 4b7665d (55 commits): docs union + one code dedupe; score same state, not regressed
+
+- `git merge --no-commit --no-ff origin/main` conflicted only in docs (`README.md`, `docs/images/research-status.svg`,
+  `docs/map/index.json`, `docs/map/qemu-a6400.md`, `docs/map/sources/qemu-a6400.toml`). Unioned the docs and
+  regenerated (`knowledge_map build`, `render_research_status --write`); no duplicate status embed; docs tests 28/28.
+- ID collision: upstream added `E0764` (avcam shard 2A). Renumbered OUR unsent colliding record per the rule:
+  evidence `E0764` -> `E0766` (`0766-qemu-captured-register-rules.md`), with claims/deep-review references updated;
+  upstream `E0764` kept. `E0765` unchanged.
+- The merge auto-merged `emulators/qemu-a6400/.../sony_a6400.c` but duplicated the L0128b `cxd90045_f290e_rules`
+  block and its init call (our branch already had it; upstream #157 merged the same code). Removed the duplicate; the
+  file is semantically identical to the pre-sync tree.
+- Rebuilt `loop/builds/sync-4b7665d` and scored it (`--repeat 2`): 42 / `0x897F` / 0 mismatches, unhandled 0,
+  t_reach 52.52/52.69 s, contended true (speed not judged). Compare vs `BASELINE.json`: **not moved, not regressed**,
+  so the baseline is unchanged. Deleted the older `loop/builds/sync-f6bfd58`; kept `sync-merged`, pristine and current.
+
+Written by the opencode orchestrator.
+
 ## 2026-11-28 ~17:36 — a6100 refocus: focus bracket via burst is plausible but unproven; red team refuted the overclaim
 
 - Refocused the investigation on the **ILCE-6100** (the human's camera). Proposal
