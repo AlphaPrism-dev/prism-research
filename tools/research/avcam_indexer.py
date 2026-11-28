@@ -139,8 +139,11 @@ def build_database(index: image.ImageIndex, path: Path) -> None:
         )
         connection.executemany(
             "INSERT INTO command VALUES (?,?,?,?,?)",
+            # index.commands is (id, handler, flag, checker), the record's own
+            # word order (avcam_image.ImageIndex.commands); the columns are
+            # (command_id, handler, checker, flag, handler_va).
             [(cid, handler, checker, flag, handler & ~1)
-             for cid, handler, checker, flag in index.commands],
+             for cid, handler, flag, checker in index.commands],
         )
         connection.commit()
     finally:

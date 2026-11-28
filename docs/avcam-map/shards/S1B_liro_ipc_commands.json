@@ -30,8 +30,8 @@
       {
         "id": 16384,
         "handler": "0x63bdfd41",
-        "checker": "0x00000000",
-        "flag": 1673357109,
+        "checker": "0x63bd6735",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -43,8 +43,8 @@
       {
         "id": 16385,
         "handler": "0x63dc41e7",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -56,8 +56,8 @@
       {
         "id": 16386,
         "handler": "0x63bdf259",
-        "checker": "0x00000001",
-        "flag": 1673357345,
+        "checker": "0x63bd6821",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -69,8 +69,8 @@
       {
         "id": 16387,
         "handler": "0x63bdf181",
-        "checker": "0x00000001",
-        "flag": 1673357397,
+        "checker": "0x63bd6855",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -82,8 +82,8 @@
       {
         "id": 16388,
         "handler": "0x63bdf05d",
-        "checker": "0x00000001",
-        "flag": 1675379153,
+        "checker": "0x63dc41d1",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -95,8 +95,8 @@
       {
         "id": 16389,
         "handler": "0x63dc42ad",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -108,8 +108,8 @@
       {
         "id": 16390,
         "handler": "0x63bddc11",
-        "checker": "0x00000000",
-        "flag": 1673362149,
+        "checker": "0x63bd7ae5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -121,8 +121,8 @@
       {
         "id": 16391,
         "handler": "0x63bddcc5",
-        "checker": "0x00000000",
-        "flag": 1673361689,
+        "checker": "0x63bd7919",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -134,8 +134,8 @@
       {
         "id": 16393,
         "handler": "0x63bdfaa1",
-        "checker": "0x00000001",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -147,8 +147,8 @@
       {
         "id": 16394,
         "handler": "0x63bdfa71",
-        "checker": "0x00000001",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -160,8 +160,8 @@
       {
         "id": 16396,
         "handler": "0x63bdef89",
-        "checker": "0x00000001",
-        "flag": 1673357509,
+        "checker": "0x63bd68c5",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -173,8 +173,8 @@
       {
         "id": 16397,
         "handler": "0x63bdef09",
-        "checker": "0x00000001",
-        "flag": 1673357765,
+        "checker": "0x63bd69c5",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -186,8 +186,8 @@
       {
         "id": 16398,
         "handler": "0x63bdeeb1",
-        "checker": "0x00000001",
-        "flag": 1673357853,
+        "checker": "0x63bd6a1d",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -199,8 +199,8 @@
       {
         "id": 16399,
         "handler": "0x63be0b55",
-        "checker": "0x00000001",
-        "flag": 1673357985,
+        "checker": "0x63bd6aa1",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -212,8 +212,8 @@
       {
         "id": 16400,
         "handler": "0x63bdee75",
-        "checker": "0x00000001",
-        "flag": 1673358037,
+        "checker": "0x63bd6ad5",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -225,8 +225,8 @@
       {
         "id": 16401,
         "handler": "0x63bdee39",
-        "checker": "0x00000001",
-        "flag": 1673358089,
+        "checker": "0x63bd6b09",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -238,8 +238,8 @@
       {
         "id": 16402,
         "handler": "0x63bdedfd",
-        "checker": "0x00000001",
-        "flag": 1673358141,
+        "checker": "0x63bd6b3d",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -251,8 +251,8 @@
       {
         "id": 16403,
         "handler": "0x63bdedc1",
-        "checker": "0x00000001",
-        "flag": 1673358193,
+        "checker": "0x63bd6b71",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -264,8 +264,8 @@
       {
         "id": 16404,
         "handler": "0x63bded85",
-        "checker": "0x00000001",
-        "flag": 1673358249,
+        "checker": "0x63bd6ba9",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -277,8 +277,8 @@
       {
         "id": 16405,
         "handler": "0x63bded3d",
-        "checker": "0x00000000",
-        "flag": 1673358301,
+        "checker": "0x63bd6bdd",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -290,8 +290,8 @@
       {
         "id": 16406,
         "handler": "0x63bded01",
-        "checker": "0x00000000",
-        "flag": 1673358413,
+        "checker": "0x63bd6c4d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -303,8 +303,8 @@
       {
         "id": 16407,
         "handler": "0x63bdecc5",
-        "checker": "0x00000000",
-        "flag": 1673358465,
+        "checker": "0x63bd6c81",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -316,8 +316,8 @@
       {
         "id": 16408,
         "handler": "0x63bdec89",
-        "checker": "0x00000000",
-        "flag": 1673358517,
+        "checker": "0x63bd6cb5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -329,8 +329,8 @@
       {
         "id": 16409,
         "handler": "0x63bde651",
-        "checker": "0x00000001",
-        "flag": 1673359061,
+        "checker": "0x63bd6ed5",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -342,8 +342,8 @@
       {
         "id": 16410,
         "handler": "0x63bde615",
-        "checker": "0x00000001",
-        "flag": 1673359113,
+        "checker": "0x63bd6f09",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -355,8 +355,8 @@
       {
         "id": 16411,
         "handler": "0x63be0f35",
-        "checker": "0x00000001",
-        "flag": 1673359165,
+        "checker": "0x63bd6f3d",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -368,8 +368,8 @@
       {
         "id": 16412,
         "handler": "0x63bde5bd",
-        "checker": "0x00000001",
-        "flag": 1673359353,
+        "checker": "0x63bd6ff9",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -381,8 +381,8 @@
       {
         "id": 16413,
         "handler": "0x63bdec25",
-        "checker": "0x00000000",
-        "flag": 1673358569,
+        "checker": "0x63bd6ce9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -394,8 +394,8 @@
       {
         "id": 16414,
         "handler": "0x63bdebe9",
-        "checker": "0x00000000",
-        "flag": 1673358653,
+        "checker": "0x63bd6d3d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -407,8 +407,8 @@
       {
         "id": 16416,
         "handler": "0x63bdd889",
-        "checker": "0x00000000",
-        "flag": 1673361189,
+        "checker": "0x63bd7725",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -420,8 +420,8 @@
       {
         "id": 16417,
         "handler": "0x63bdeb9d",
-        "checker": "0x00000000",
-        "flag": 1673358705,
+        "checker": "0x63bd6d71",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -433,8 +433,8 @@
       {
         "id": 16418,
         "handler": "0x63bdeb49",
-        "checker": "0x00000000",
-        "flag": 1673358789,
+        "checker": "0x63bd6dc5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -446,8 +446,8 @@
       {
         "id": 16419,
         "handler": "0x63bdeac5",
-        "checker": "0x00000000",
-        "flag": 1673358873,
+        "checker": "0x63bd6e19",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -459,8 +459,8 @@
       {
         "id": 16420,
         "handler": "0x63bdea39",
-        "checker": "0x00000000",
-        "flag": 1673358925,
+        "checker": "0x63bd6e4d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -472,21 +472,21 @@
       {
         "id": 16421,
         "handler": "0x63bde9fd",
-        "checker": "0x00000000",
-        "flag": 1673359009,
+        "checker": "0x63bd6ea1",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
-          "candidate": "9R",
+          "candidate": "2A",
           "handler_domain": null,
-          "checker_domain": null
+          "checker_domain": "2A"
         }
       },
       {
         "id": 16422,
         "handler": "0x63dc41eb",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -498,8 +498,8 @@
       {
         "id": 16423,
         "handler": "0x63bde2d5",
-        "checker": "0x00000000",
-        "flag": 1673360237,
+        "checker": "0x63bd736d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -511,8 +511,8 @@
       {
         "id": 16424,
         "handler": "0x63bde259",
-        "checker": "0x00000000",
-        "flag": 1673360341,
+        "checker": "0x63bd73d5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -524,8 +524,8 @@
       {
         "id": 16425,
         "handler": "0x63bde14d",
-        "checker": "0x00000000",
-        "flag": 1673360393,
+        "checker": "0x63bd7409",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -537,8 +537,8 @@
       {
         "id": 16426,
         "handler": "0x63bdf9a5",
-        "checker": "0x00000000",
-        "flag": 1673360753,
+        "checker": "0x63bd7571",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -550,8 +550,8 @@
       {
         "id": 16427,
         "handler": "0x63bde08d",
-        "checker": "0x00000000",
-        "flag": 1673360865,
+        "checker": "0x63bd75e1",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -563,8 +563,8 @@
       {
         "id": 16428,
         "handler": "0x63bde541",
-        "checker": "0x00000000",
-        "flag": 1673359577,
+        "checker": "0x63bd70d9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -576,8 +576,8 @@
       {
         "id": 16429,
         "handler": "0x63bde501",
-        "checker": "0x00000000",
-        "flag": 1673359633,
+        "checker": "0x63bd7111",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -589,8 +589,8 @@
       {
         "id": 16430,
         "handler": "0x63bde4c5",
-        "checker": "0x00000000",
-        "flag": 1673359689,
+        "checker": "0x63bd7149",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -602,8 +602,8 @@
       {
         "id": 16431,
         "handler": "0x63bde489",
-        "checker": "0x00000000",
-        "flag": 1673359741,
+        "checker": "0x63bd717d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -615,8 +615,8 @@
       {
         "id": 16432,
         "handler": "0x63bde449",
-        "checker": "0x00000000",
-        "flag": 1673359793,
+        "checker": "0x63bd71b1",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -628,8 +628,8 @@
       {
         "id": 16433,
         "handler": "0x63bde3dd",
-        "checker": "0x00000000",
-        "flag": 1673359877,
+        "checker": "0x63bd7205",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -641,8 +641,8 @@
       {
         "id": 16434,
         "handler": "0x63bde345",
-        "checker": "0x00000000",
-        "flag": 1673360033,
+        "checker": "0x63bd72a1",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -654,8 +654,8 @@
       {
         "id": 16435,
         "handler": "0x63bde581",
-        "checker": "0x00000001",
-        "flag": 1673359525,
+        "checker": "0x63bd70a5",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -667,8 +667,8 @@
       {
         "id": 16436,
         "handler": "0x63dc41f7",
-        "checker": "0x00000001",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -680,8 +680,8 @@
       {
         "id": 16437,
         "handler": "0x63be0231",
-        "checker": "0x00000001",
-        "flag": 1673360917,
+        "checker": "0x63bd7615",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -693,8 +693,8 @@
       {
         "id": 16438,
         "handler": "0x63be0a7d",
-        "checker": "0x00000000",
-        "flag": 1673361053,
+        "checker": "0x63bd769d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -706,8 +706,8 @@
       {
         "id": 16439,
         "handler": "0x63bddf65",
-        "checker": "0x00000001",
-        "flag": 1673360969,
+        "checker": "0x63bd7649",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -719,8 +719,8 @@
       {
         "id": 16440,
         "handler": "0x63bddf1d",
-        "checker": "0x00000000",
-        "flag": 1673361241,
+        "checker": "0x63bd7759",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -732,8 +732,8 @@
       {
         "id": 16441,
         "handler": "0x63bdde69",
-        "checker": "0x00000001",
-        "flag": 1673361325,
+        "checker": "0x63bd77ad",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -745,8 +745,8 @@
       {
         "id": 16442,
         "handler": "0x63bdde2d",
-        "checker": "0x00000001",
-        "flag": 1673361377,
+        "checker": "0x63bd77e1",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -758,8 +758,8 @@
       {
         "id": 16443,
         "handler": "0x63bdddf1",
-        "checker": "0x00000001",
-        "flag": 1673361429,
+        "checker": "0x63bd7815",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -771,8 +771,8 @@
       {
         "id": 16444,
         "handler": "0x63bdddb5",
-        "checker": "0x00000001",
-        "flag": 1673361481,
+        "checker": "0x63bd7849",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -784,8 +784,8 @@
       {
         "id": 16445,
         "handler": "0x63bddd79",
-        "checker": "0x00000001",
-        "flag": 1673361533,
+        "checker": "0x63bd787d",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -797,8 +797,8 @@
       {
         "id": 16446,
         "handler": "0x63bddd3d",
-        "checker": "0x00000001",
-        "flag": 1673361585,
+        "checker": "0x63bd78b1",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -810,8 +810,8 @@
       {
         "id": 16447,
         "handler": "0x63bddd01",
-        "checker": "0x00000001",
-        "flag": 1673361637,
+        "checker": "0x63bd78e5",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -823,8 +823,8 @@
       {
         "id": 16448,
         "handler": "0x63dc41fb",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -836,8 +836,8 @@
       {
         "id": 16454,
         "handler": "0x63bde979",
-        "checker": "0x00000000",
-        "flag": 1673361741,
+        "checker": "0x63bd794d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -849,8 +849,8 @@
       {
         "id": 16455,
         "handler": "0x63dc41f3",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -862,8 +862,8 @@
       {
         "id": 16456,
         "handler": "0x63bdea7d",
-        "checker": "0x00000000",
-        "flag": 1673361845,
+        "checker": "0x63bd79b5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -875,8 +875,8 @@
       {
         "id": 16461,
         "handler": "0x63bddc89",
-        "checker": "0x00000000",
-        "flag": 1673361793,
+        "checker": "0x63bd7981",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -888,8 +888,8 @@
       {
         "id": 16462,
         "handler": "0x63bddee1",
-        "checker": "0x00000001",
-        "flag": 1673361897,
+        "checker": "0x63bd79e9",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -901,8 +901,8 @@
       {
         "id": 16463,
         "handler": "0x63dc41ef",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -914,8 +914,8 @@
       {
         "id": 16464,
         "handler": "0x63bdeb0d",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -927,8 +927,8 @@
       {
         "id": 16465,
         "handler": "0x63bddea5",
-        "checker": "0x00000001",
-        "flag": 1673361949,
+        "checker": "0x63bd7a1d",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -940,8 +940,8 @@
       {
         "id": 16466,
         "handler": "0x63be0329",
-        "checker": "0x00000001",
-        "flag": 1673362317,
+        "checker": "0x63bd7b8d",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -953,8 +953,8 @@
       {
         "id": 16467,
         "handler": "0x63bdffb5",
-        "checker": "0x00000000",
-        "flag": 1673362001,
+        "checker": "0x63bd7a51",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -966,8 +966,8 @@
       {
         "id": 16468,
         "handler": "0x63bddc4d",
-        "checker": "0x00000000",
-        "flag": 1673362097,
+        "checker": "0x63bd7ab1",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -979,8 +979,8 @@
       {
         "id": 16469,
         "handler": "0x63bde9b5",
-        "checker": "0x00000000",
-        "flag": 1673362201,
+        "checker": "0x63bd7b19",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -992,8 +992,8 @@
       {
         "id": 16470,
         "handler": "0x63bdda69",
-        "checker": "0x00000001",
-        "flag": 1673362577,
+        "checker": "0x63bd7c91",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1005,8 +1005,8 @@
       {
         "id": 16471,
         "handler": "0x63bddb81",
-        "checker": "0x00000001",
-        "flag": 1673362369,
+        "checker": "0x63bd7bc1",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1018,8 +1018,8 @@
       {
         "id": 16472,
         "handler": "0x63bddb1d",
-        "checker": "0x00000000",
-        "flag": 1673362421,
+        "checker": "0x63bd7bf5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1031,8 +1031,8 @@
       {
         "id": 16473,
         "handler": "0x63bddae1",
-        "checker": "0x00000000",
-        "flag": 1673362473,
+        "checker": "0x63bd7c29",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1044,8 +1044,8 @@
       {
         "id": 16474,
         "handler": "0x63bddaa5",
-        "checker": "0x00000000",
-        "flag": 1673362525,
+        "checker": "0x63bd7c5d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1057,8 +1057,8 @@
       {
         "id": 16475,
         "handler": "0x63bde93d",
-        "checker": "0x00000000",
-        "flag": 1673362629,
+        "checker": "0x63bd7cc5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1070,8 +1070,8 @@
       {
         "id": 16476,
         "handler": "0x63bdfa21",
-        "checker": "0x00000001",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1083,8 +1083,8 @@
       {
         "id": 16477,
         "handler": "0x63bde901",
-        "checker": "0x00000000",
-        "flag": 1673362681,
+        "checker": "0x63bd7cf9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1096,8 +1096,8 @@
       {
         "id": 16478,
         "handler": "0x63bde8c5",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1109,8 +1109,8 @@
       {
         "id": 16479,
         "handler": "0x63bde889",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1122,8 +1122,8 @@
       {
         "id": 16480,
         "handler": "0x63bdd9b5",
-        "checker": "0x00000000",
-        "flag": 1673362733,
+        "checker": "0x63bd7d2d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1135,8 +1135,8 @@
       {
         "id": 16481,
         "handler": "0x63bdd93d",
-        "checker": "0x00000000",
-        "flag": 1673362837,
+        "checker": "0x63bd7d95",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1148,8 +1148,8 @@
       {
         "id": 16482,
         "handler": "0x63bdd901",
-        "checker": "0x00000000",
-        "flag": 1673362889,
+        "checker": "0x63bd7dc9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1161,8 +1161,8 @@
       {
         "id": 16483,
         "handler": "0x63bdd979",
-        "checker": "0x00000001",
-        "flag": 1673362785,
+        "checker": "0x63bd7d61",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1174,8 +1174,8 @@
       {
         "id": 16484,
         "handler": "0x63bde815",
-        "checker": "0x00000000",
-        "flag": 1673362941,
+        "checker": "0x63bd7dfd",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1187,8 +1187,8 @@
       {
         "id": 16485,
         "handler": "0x63bde68d",
-        "checker": "0x00000000",
-        "flag": 1673363037,
+        "checker": "0x63bd7e5d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1200,8 +1200,8 @@
       {
         "id": 16486,
         "handler": "0x63bdd581",
-        "checker": "0x00000000",
-        "flag": 1673363133,
+        "checker": "0x63bd7ebd",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1213,8 +1213,8 @@
       {
         "id": 16487,
         "handler": "0x63be11e5",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1226,8 +1226,8 @@
       {
         "id": 16488,
         "handler": "0x63be1161",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1239,8 +1239,8 @@
       {
         "id": 16490,
         "handler": "0x63bde7c5",
-        "checker": "0x00000000",
-        "flag": 1673364573,
+        "checker": "0x63bd845d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1252,8 +1252,8 @@
       {
         "id": 16491,
         "handler": "0x63bde789",
-        "checker": "0x00000000",
-        "flag": 1673364657,
+        "checker": "0x63bd84b1",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1265,8 +1265,8 @@
       {
         "id": 16492,
         "handler": "0x63bde74d",
-        "checker": "0x00000000",
-        "flag": 1673364709,
+        "checker": "0x63bd84e5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1278,8 +1278,8 @@
       {
         "id": 16493,
         "handler": "0x63bde711",
-        "checker": "0x00000000",
-        "flag": 1673364761,
+        "checker": "0x63bd8519",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1291,8 +1291,8 @@
       {
         "id": 16494,
         "handler": "0x63bdda2d",
-        "checker": "0x00000000",
-        "flag": 1673364813,
+        "checker": "0x63bd854d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1304,8 +1304,8 @@
       {
         "id": 16495,
         "handler": "0x63bdd9f1",
-        "checker": "0x00000000",
-        "flag": 1673364865,
+        "checker": "0x63bd8581",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1317,8 +1317,8 @@
       {
         "id": 16496,
         "handler": "0x63bdd8c5",
-        "checker": "0x00000000",
-        "flag": 1673364917,
+        "checker": "0x63bd85b5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1330,8 +1330,8 @@
       {
         "id": 16497,
         "handler": "0x63bdd84d",
-        "checker": "0x00000000",
-        "flag": 1673364969,
+        "checker": "0x63bd85e9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1343,8 +1343,8 @@
       {
         "id": 16498,
         "handler": "0x63bdd505",
-        "checker": "0x00000000",
-        "flag": 1673365021,
+        "checker": "0x63bd861d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1356,8 +1356,8 @@
       {
         "id": 16499,
         "handler": "0x63bdd541",
-        "checker": "0x00000000",
-        "flag": 1673365073,
+        "checker": "0x63bd8651",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1369,8 +1369,8 @@
       {
         "id": 16500,
         "handler": "0x63bdf529",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1382,8 +1382,8 @@
       {
         "id": 16501,
         "handler": "0x63be042d",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1395,8 +1395,8 @@
       {
         "id": 16502,
         "handler": "0x63be0499",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1408,8 +1408,8 @@
       {
         "id": 16503,
         "handler": "0x63be0505",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1421,8 +1421,8 @@
       {
         "id": 16504,
         "handler": "0x63bdcf59",
-        "checker": "0x00000000",
-        "flag": 1673365157,
+        "checker": "0x63bd86a5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1434,8 +1434,8 @@
       {
         "id": 16505,
         "handler": "0x63be0571",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1447,8 +1447,8 @@
       {
         "id": 16506,
         "handler": "0x63bdd4c9",
-        "checker": "0x00000000",
-        "flag": 1673365261,
+        "checker": "0x63bd870d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1460,8 +1460,8 @@
       {
         "id": 16507,
         "handler": "0x63bdd409",
-        "checker": "0x00000000",
-        "flag": 1673365313,
+        "checker": "0x63bd8741",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1473,8 +1473,8 @@
       {
         "id": 16508,
         "handler": "0x63bdd3cd",
-        "checker": "0x00000000",
-        "flag": 1673365365,
+        "checker": "0x63bd8775",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1486,8 +1486,8 @@
       {
         "id": 16509,
         "handler": "0x63bdd391",
-        "checker": "0x00000000",
-        "flag": 1673365417,
+        "checker": "0x63bd87a9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1499,8 +1499,8 @@
       {
         "id": 16511,
         "handler": "0x63bdd355",
-        "checker": "0x00000000",
-        "flag": 1673365469,
+        "checker": "0x63bd87dd",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1512,8 +1512,8 @@
       {
         "id": 16512,
         "handler": "0x63bde295",
-        "checker": "0x00000000",
-        "flag": 1673360289,
+        "checker": "0x63bd73a1",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1525,8 +1525,8 @@
       {
         "id": 16514,
         "handler": "0x63be03c1",
-        "checker": "0x00000000",
-        "flag": 1673365521,
+        "checker": "0x63bd8811",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1538,8 +1538,8 @@
       {
         "id": 16515,
         "handler": "0x63bdd221",
-        "checker": "0x00000000",
-        "flag": 1673365573,
+        "checker": "0x63bd8845",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1551,8 +1551,8 @@
       {
         "id": 16516,
         "handler": "0x63bdd1e5",
-        "checker": "0x00000000",
-        "flag": 1673365689,
+        "checker": "0x63bd88b9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1564,8 +1564,8 @@
       {
         "id": 16517,
         "handler": "0x63bdd1a9",
-        "checker": "0x00000000",
-        "flag": 1673365741,
+        "checker": "0x63bd88ed",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1577,8 +1577,8 @@
       {
         "id": 16519,
         "handler": "0x63bdd16d",
-        "checker": "0x00000000",
-        "flag": 1673365793,
+        "checker": "0x63bd8921",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1590,8 +1590,8 @@
       {
         "id": 16521,
         "handler": "0x63bdd131",
-        "checker": "0x00000000",
-        "flag": 1673365845,
+        "checker": "0x63bd8955",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1603,8 +1603,8 @@
       {
         "id": 16523,
         "handler": "0x63bdd0f5",
-        "checker": "0x00000000",
-        "flag": 1673365897,
+        "checker": "0x63bd8989",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1616,8 +1616,8 @@
       {
         "id": 16524,
         "handler": "0x63bdf93d",
-        "checker": "0x00000000",
-        "flag": 1673365949,
+        "checker": "0x63bd89bd",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1629,8 +1629,8 @@
       {
         "id": 16525,
         "handler": "0x63be10ed",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1642,8 +1642,8 @@
       {
         "id": 16526,
         "handler": "0x63be05dd",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1655,8 +1655,8 @@
       {
         "id": 16527,
         "handler": "0x63bdd0b5",
-        "checker": "0x00000000",
-        "flag": 1673366001,
+        "checker": "0x63bd89f1",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1668,8 +1668,8 @@
       {
         "id": 16528,
         "handler": "0x63be09a5",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1681,8 +1681,8 @@
       {
         "id": 16529,
         "handler": "0x63bde0c9",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1694,8 +1694,8 @@
       {
         "id": 16531,
         "handler": "0x63bdce01",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1707,8 +1707,8 @@
       {
         "id": 16533,
         "handler": "0x63bdf90d",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1720,8 +1720,8 @@
       {
         "id": 16534,
         "handler": "0x63bdcdc5",
-        "checker": "0x00000000",
-        "flag": 1673366085,
+        "checker": "0x63bd8a45",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1733,8 +1733,8 @@
       {
         "id": 16535,
         "handler": "0x63be1521",
-        "checker": "0x00000000",
-        "flag": 1673366137,
+        "checker": "0x63bd8a79",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1746,8 +1746,8 @@
       {
         "id": 16536,
         "handler": "0x63bdcd85",
-        "checker": "0x00000000",
-        "flag": 1673366189,
+        "checker": "0x63bd8aad",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1759,8 +1759,8 @@
       {
         "id": 16537,
         "handler": "0x63bdcd49",
-        "checker": "0x00000000",
-        "flag": 1673366241,
+        "checker": "0x63bd8ae1",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1772,8 +1772,8 @@
       {
         "id": 16538,
         "handler": "0x63bdf7e5",
-        "checker": "0x00000000",
-        "flag": 1673366293,
+        "checker": "0x63bd8b15",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1785,8 +1785,8 @@
       {
         "id": 16540,
         "handler": "0x63bdcd0d",
-        "checker": "0x00000000",
-        "flag": 1673366685,
+        "checker": "0x63bd8c9d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1798,8 +1798,8 @@
       {
         "id": 16541,
         "handler": "0x63dc41fb",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1811,8 +1811,8 @@
       {
         "id": 16542,
         "handler": "0x63bdf005",
-        "checker": "0x00000001",
-        "flag": 1673366737,
+        "checker": "0x63bd8cd1",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1824,8 +1824,8 @@
       {
         "id": 16544,
         "handler": "0x63bdccd1",
-        "checker": "0x00000000",
-        "flag": 1673366797,
+        "checker": "0x63bd8d0d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1837,8 +1837,8 @@
       {
         "id": 16545,
         "handler": "0x63bdf4e5",
-        "checker": "0x00000000",
-        "flag": 1673366849,
+        "checker": "0x63bd8d41",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1850,8 +1850,8 @@
       {
         "id": 16546,
         "handler": "0x63bdf4a1",
-        "checker": "0x00000000",
-        "flag": 1673366901,
+        "checker": "0x63bd8d75",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1863,8 +1863,8 @@
       {
         "id": 16547,
         "handler": "0x63bdf45d",
-        "checker": "0x00000000",
-        "flag": 1673366953,
+        "checker": "0x63bd8da9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1876,8 +1876,8 @@
       {
         "id": 16549,
         "handler": "0x63bdcc95",
-        "checker": "0x00000000",
-        "flag": 1673367005,
+        "checker": "0x63bd8ddd",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1889,8 +1889,8 @@
       {
         "id": 16550,
         "handler": "0x63bdfae5",
-        "checker": "0x00000001",
-        "flag": 1673367057,
+        "checker": "0x63bd8e11",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1902,8 +1902,8 @@
       {
         "id": 16551,
         "handler": "0x63bdcc59",
-        "checker": "0x00000001",
-        "flag": 1673367109,
+        "checker": "0x63bd8e45",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1915,8 +1915,8 @@
       {
         "id": 16552,
         "handler": "0x63bdcba5",
-        "checker": "0x00000000",
-        "flag": 1673367161,
+        "checker": "0x63bd8e79",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1928,8 +1928,8 @@
       {
         "id": 16553,
         "handler": "0x63bdcc1d",
-        "checker": "0x00000001",
-        "flag": 1673367213,
+        "checker": "0x63bd8ead",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1941,8 +1941,8 @@
       {
         "id": 16554,
         "handler": "0x63bdcbe1",
-        "checker": "0x00000001",
-        "flag": 1673367265,
+        "checker": "0x63bd8ee1",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1954,21 +1954,21 @@
       {
         "id": 16555,
         "handler": "0x63bdf3f9",
-        "checker": "0x00000000",
-        "flag": 1673367317,
+        "checker": "0x63bd8f15",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
-          "candidate": "9R",
+          "candidate": "2F",
           "handler_domain": null,
-          "checker_domain": null
+          "checker_domain": "2F"
         }
       },
       {
         "id": 16556,
         "handler": "0x63bdcb69",
-        "checker": "0x00000000",
-        "flag": 1673367461,
+        "checker": "0x63bd8fa5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1980,8 +1980,8 @@
       {
         "id": 16557,
         "handler": "0x63bdcb2d",
-        "checker": "0x00000000",
-        "flag": 1673367513,
+        "checker": "0x63bd8fd9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -1993,8 +1993,8 @@
       {
         "id": 16558,
         "handler": "0x63bdcaf1",
-        "checker": "0x00000000",
-        "flag": 1673367565,
+        "checker": "0x63bd900d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2006,8 +2006,8 @@
       {
         "id": 16559,
         "handler": "0x63bdf205",
-        "checker": "0x00000000",
-        "flag": 1673367617,
+        "checker": "0x63bd9041",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2019,8 +2019,8 @@
       {
         "id": 16560,
         "handler": "0x63bdf1c9",
-        "checker": "0x00000000",
-        "flag": 1673367681,
+        "checker": "0x63bd9081",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2032,8 +2032,8 @@
       {
         "id": 16561,
         "handler": "0x63bdcf1d",
-        "checker": "0x00000000",
-        "flag": 1673365209,
+        "checker": "0x63bd86d9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2045,8 +2045,8 @@
       {
         "id": 16562,
         "handler": "0x63bdcab5",
-        "checker": "0x00000000",
-        "flag": 1673367733,
+        "checker": "0x63bd90b5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2058,8 +2058,8 @@
       {
         "id": 16563,
         "handler": "0x63bdca79",
-        "checker": "0x00000000",
-        "flag": 1673367785,
+        "checker": "0x63bd90e9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2071,8 +2071,8 @@
       {
         "id": 16564,
         "handler": "0x63bdca3d",
-        "checker": "0x00000000",
-        "flag": 1673367837,
+        "checker": "0x63bd911d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2084,8 +2084,8 @@
       {
         "id": 16565,
         "handler": "0x63bdca01",
-        "checker": "0x00000000",
-        "flag": 1673367889,
+        "checker": "0x63bd9151",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2097,8 +2097,8 @@
       {
         "id": 16566,
         "handler": "0x63bdc9a9",
-        "checker": "0x00000000",
-        "flag": 1673367941,
+        "checker": "0x63bd9185",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2110,8 +2110,8 @@
       {
         "id": 16567,
         "handler": "0x63bde3a1",
-        "checker": "0x00000000",
-        "flag": 1673368017,
+        "checker": "0x63bd91d1",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2123,8 +2123,8 @@
       {
         "id": 16568,
         "handler": "0x63bdc985",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2136,8 +2136,8 @@
       {
         "id": 16569,
         "handler": "0x63bdc92d",
-        "checker": "0x00000000",
-        "flag": 1673368069,
+        "checker": "0x63bd9205",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2149,8 +2149,8 @@
       {
         "id": 16570,
         "handler": "0x63be1335",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2162,8 +2162,8 @@
       {
         "id": 16571,
         "handler": "0x63be129d",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2175,8 +2175,8 @@
       {
         "id": 16572,
         "handler": "0x63bdf8d5",
-        "checker": "0x00000001",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2188,8 +2188,8 @@
       {
         "id": 16573,
         "handler": "0x63be0649",
-        "checker": "0x00000000",
-        "flag": 1673368137,
+        "checker": "0x63bd9249",
+        "flag": 0,
         "state": "DECOMPILED",
         "notes": "SET_RAW_EXTERNAL_OUTPUT idx 0xA6 @ 0x63BE0648 (E0622, E0739)",
         "auto": {
@@ -2201,8 +2201,8 @@
       {
         "id": 16574,
         "handler": "0x63bdc89d",
-        "checker": "0x00000000",
-        "flag": 1673368269,
+        "checker": "0x63bd92cd",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2214,8 +2214,8 @@
       {
         "id": 16575,
         "handler": "0x63bdc849",
-        "checker": "0x00000000",
-        "flag": 1673368373,
+        "checker": "0x63bd9335",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2227,8 +2227,8 @@
       {
         "id": 16576,
         "handler": "0x63bdf789",
-        "checker": "0x00000000",
-        "flag": 1673368425,
+        "checker": "0x63bd9369",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2240,8 +2240,8 @@
       {
         "id": 16577,
         "handler": "0x63bdc771",
-        "checker": "0x00000000",
-        "flag": 1673368477,
+        "checker": "0x63bd939d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2253,8 +2253,8 @@
       {
         "id": 16578,
         "handler": "0x63bdf5c5",
-        "checker": "0x00000000",
-        "flag": 1673368321,
+        "checker": "0x63bd9301",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2266,8 +2266,8 @@
       {
         "id": 16579,
         "handler": "0x63dc41fb",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2279,8 +2279,8 @@
       {
         "id": 16583,
         "handler": "0x63bdf361",
-        "checker": "0x00000000",
-        "flag": 1673368577,
+        "checker": "0x63bd9401",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2292,8 +2292,8 @@
       {
         "id": 16584,
         "handler": "0x63bdc6ad",
-        "checker": "0x00000000",
-        "flag": 1673368917,
+        "checker": "0x63bd9555",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2305,8 +2305,8 @@
       {
         "id": 16585,
         "handler": "0x63bdc671",
-        "checker": "0x00000000",
-        "flag": 1673369321,
+        "checker": "0x63bd96e9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2318,8 +2318,8 @@
       {
         "id": 16586,
         "handler": "0x63bdef4d",
-        "checker": "0x00000000",
-        "flag": 1673369373,
+        "checker": "0x63bd971d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2331,8 +2331,8 @@
       {
         "id": 16587,
         "handler": "0x63bdc52d",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2344,8 +2344,8 @@
       {
         "id": 16588,
         "handler": "0x63be0075",
-        "checker": "0x00000000",
-        "flag": 1673369425,
+        "checker": "0x63bd9751",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2357,21 +2357,21 @@
       {
         "id": 16589,
         "handler": "0x63be02a5",
-        "checker": "0x00000000",
-        "flag": 1673369541,
+        "checker": "0x63bd97c5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
-          "candidate": "9R",
+          "candidate": "2F",
           "handler_domain": null,
-          "checker_domain": null
+          "checker_domain": "2F"
         }
       },
       {
         "id": 16590,
         "handler": "0x63bdc4e1",
-        "checker": "0x00000000",
-        "flag": 1673369637,
+        "checker": "0x63bd9825",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2383,8 +2383,8 @@
       {
         "id": 16591,
         "handler": "0x63bdc7dd",
-        "checker": "0x00000000",
-        "flag": 1673369705,
+        "checker": "0x63bd9869",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2396,8 +2396,8 @@
       {
         "id": 16592,
         "handler": "0x63bdc4a5",
-        "checker": "0x00000000",
-        "flag": 1673369805,
+        "checker": "0x63bd98cd",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2409,8 +2409,8 @@
       {
         "id": 16593,
         "handler": "0x63bdc469",
-        "checker": "0x00000000",
-        "flag": 1673369857,
+        "checker": "0x63bd9901",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2422,8 +2422,8 @@
       {
         "id": 16594,
         "handler": "0x63be0e9d",
-        "checker": "0x00000000",
-        "flag": 1673370057,
+        "checker": "0x63bd99c9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2435,8 +2435,8 @@
       {
         "id": 16596,
         "handler": "0x63be0e01",
-        "checker": "0x00000000",
-        "flag": 1673370213,
+        "checker": "0x63bd9a65",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2448,8 +2448,8 @@
       {
         "id": 16597,
         "handler": "0x63bdd48d",
-        "checker": "0x00000000",
-        "flag": 1673370369,
+        "checker": "0x63bd9b01",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2461,8 +2461,8 @@
       {
         "id": 16599,
         "handler": "0x63bdac99",
-        "checker": "0x00000000",
-        "flag": 1673370421,
+        "checker": "0x63bd9b35",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2474,8 +2474,8 @@
       {
         "id": 16600,
         "handler": "0x63bdacad",
-        "checker": "0x00000000",
-        "flag": 1673370473,
+        "checker": "0x63bd9b69",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2487,8 +2487,8 @@
       {
         "id": 16601,
         "handler": "0x63bdacc1",
-        "checker": "0x00000000",
-        "flag": 1673370525,
+        "checker": "0x63bd9b9d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2500,8 +2500,8 @@
       {
         "id": 16602,
         "handler": "0x63bdacd5",
-        "checker": "0x00000000",
-        "flag": 1673370577,
+        "checker": "0x63bd9bd1",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2513,8 +2513,8 @@
       {
         "id": 16603,
         "handler": "0x63bdd451",
-        "checker": "0x00000000",
-        "flag": 1673370665,
+        "checker": "0x63bd9c29",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2526,8 +2526,8 @@
       {
         "id": 16604,
         "handler": "0x63bdc635",
-        "checker": "0x00000000",
-        "flag": 1673370717,
+        "checker": "0x63bd9c5d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2539,8 +2539,8 @@
       {
         "id": 16605,
         "handler": "0x63bdc5c9",
-        "checker": "0x00000000",
-        "flag": 1673370769,
+        "checker": "0x63bd9c91",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2552,8 +2552,8 @@
       {
         "id": 16606,
         "handler": "0x63bdf685",
-        "checker": "0x00000001",
-        "flag": 1673371037,
+        "checker": "0x63bd9d9d",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2565,8 +2565,8 @@
       {
         "id": 16607,
         "handler": "0x63bdacf9",
-        "checker": "0x00000000",
-        "flag": 1673371089,
+        "checker": "0x63bd9dd1",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2578,8 +2578,8 @@
       {
         "id": 16608,
         "handler": "0x63bdad35",
-        "checker": "0x00000000",
-        "flag": 1673370917,
+        "checker": "0x63bd9d25",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2591,21 +2591,21 @@
       {
         "id": 16609,
         "handler": "0x63bdc3f1",
-        "checker": "0x00000000",
-        "flag": 1673371141,
+        "checker": "0x63bd9e05",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
-          "candidate": "9R",
+          "candidate": "2C",
           "handler_domain": null,
-          "checker_domain": null
+          "checker_domain": "2C"
         }
       },
       {
         "id": 16610,
         "handler": "0x63bdad0d",
-        "checker": "0x00000000",
-        "flag": 1673371349,
+        "checker": "0x63bd9ed5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2617,8 +2617,8 @@
       {
         "id": 16611,
         "handler": "0x63bdad21",
-        "checker": "0x00000000",
-        "flag": 1673371401,
+        "checker": "0x63bd9f09",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2630,8 +2630,8 @@
       {
         "id": 16612,
         "handler": "0x63bdc301",
-        "checker": "0x00000000",
-        "flag": 1673371453,
+        "checker": "0x63bd9f3d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2643,8 +2643,8 @@
       {
         "id": 16613,
         "handler": "0x63bdc2c5",
-        "checker": "0x00000000",
-        "flag": 1673371505,
+        "checker": "0x63bd9f71",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2656,8 +2656,8 @@
       {
         "id": 16614,
         "handler": "0x63bdc289",
-        "checker": "0x00000000",
-        "flag": 1673371557,
+        "checker": "0x63bd9fa5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2669,8 +2669,8 @@
       {
         "id": 16615,
         "handler": "0x63bdc225",
-        "checker": "0x00000000",
-        "flag": 1673371609,
+        "checker": "0x63bd9fd9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2682,8 +2682,8 @@
       {
         "id": 16616,
         "handler": "0x63bdc1e9",
-        "checker": "0x00000000",
-        "flag": 1673371661,
+        "checker": "0x63bda00d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2695,8 +2695,8 @@
       {
         "id": 16617,
         "handler": "0x63bdc1a9",
-        "checker": "0x00000000",
-        "flag": 1673371713,
+        "checker": "0x63bda041",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2708,8 +2708,8 @@
       {
         "id": 16618,
         "handler": "0x63bdc16d",
-        "checker": "0x00000000",
-        "flag": 1673371765,
+        "checker": "0x63bda075",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2721,34 +2721,34 @@
       {
         "id": 16619,
         "handler": "0x63bdc379",
-        "checker": "0x00000000",
-        "flag": 1673371245,
+        "checker": "0x63bd9e6d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
-          "candidate": "9R",
+          "candidate": "2C",
           "handler_domain": null,
-          "checker_domain": null
+          "checker_domain": "2C"
         }
       },
       {
         "id": 16620,
         "handler": "0x63bdc33d",
-        "checker": "0x00000000",
-        "flag": 1673371297,
+        "checker": "0x63bd9ea1",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
-          "candidate": "9R",
+          "candidate": "2C",
           "handler_domain": null,
-          "checker_domain": null
+          "checker_domain": "2C"
         }
       },
       {
         "id": 16621,
         "handler": "0x63bdc131",
-        "checker": "0x00000000",
-        "flag": 1673372429,
+        "checker": "0x63bda30d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2760,8 +2760,8 @@
       {
         "id": 16622,
         "handler": "0x63bdc0f1",
-        "checker": "0x00000000",
-        "flag": 1673372481,
+        "checker": "0x63bda341",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2773,8 +2773,8 @@
       {
         "id": 16623,
         "handler": "0x63bdc0b1",
-        "checker": "0x00000000",
-        "flag": 1673372537,
+        "checker": "0x63bda379",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2786,8 +2786,8 @@
       {
         "id": 16624,
         "handler": "0x63bdc059",
-        "checker": "0x00000000",
-        "flag": 1673372593,
+        "checker": "0x63bda3b1",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2799,8 +2799,8 @@
       {
         "id": 16625,
         "handler": "0x63bdc015",
-        "checker": "0x00000000",
-        "flag": 1673372725,
+        "checker": "0x63bda435",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2812,8 +2812,8 @@
       {
         "id": 16626,
         "handler": "0x63bdad59",
-        "checker": "0x00000000",
-        "flag": 1673371817,
+        "checker": "0x63bda0a9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2825,8 +2825,8 @@
       {
         "id": 16627,
         "handler": "0x63bdad89",
-        "checker": "0x00000000",
-        "flag": 1673372033,
+        "checker": "0x63bda181",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2838,8 +2838,8 @@
       {
         "id": 16628,
         "handler": "0x63bdbf59",
-        "checker": "0x00000000",
-        "flag": 1673372785,
+        "checker": "0x63bda471",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2851,21 +2851,21 @@
       {
         "id": 16629,
         "handler": "0x63bdbf05",
-        "checker": "0x00000000",
-        "flag": 1673372869,
+        "checker": "0x63bda4c5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
-          "candidate": "9R",
+          "candidate": "2C",
           "handler_domain": null,
-          "checker_domain": null
+          "checker_domain": "2C"
         }
       },
       {
         "id": 16630,
         "handler": "0x63be0921",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2877,8 +2877,8 @@
       {
         "id": 16631,
         "handler": "0x63bdbbe5",
-        "checker": "0x00000000",
-        "flag": 1673373021,
+        "checker": "0x63bda55d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2890,8 +2890,8 @@
       {
         "id": 16632,
         "handler": "0x63bdae09",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2903,8 +2903,8 @@
       {
         "id": 16633,
         "handler": "0x63bdbfd9",
-        "checker": "0x00000000",
-        "flag": 1673373073,
+        "checker": "0x63bda591",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2916,8 +2916,8 @@
       {
         "id": 16634,
         "handler": "0x63bdbf9d",
-        "checker": "0x00000000",
-        "flag": 1673373125,
+        "checker": "0x63bda5c5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2929,8 +2929,8 @@
       {
         "id": 16635,
         "handler": "0x63bdae1d",
-        "checker": "0x00000000",
-        "flag": 1673373177,
+        "checker": "0x63bda5f9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2942,8 +2942,8 @@
       {
         "id": 16636,
         "handler": "0x63bdae31",
-        "checker": "0x00000000",
-        "flag": 1673373229,
+        "checker": "0x63bda62d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2955,8 +2955,8 @@
       {
         "id": 16637,
         "handler": "0x63bdf145",
-        "checker": "0x00000000",
-        "flag": 1673373281,
+        "checker": "0x63bda661",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2968,8 +2968,8 @@
       {
         "id": 16638,
         "handler": "0x63be1479",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2981,8 +2981,8 @@
       {
         "id": 16639,
         "handler": "0x63be13e9",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -2994,8 +2994,8 @@
       {
         "id": 16640,
         "handler": "0x63bdae45",
-        "checker": "0x00000000",
-        "flag": 1673373333,
+        "checker": "0x63bda695",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3007,8 +3007,8 @@
       {
         "id": 16641,
         "handler": "0x63bdae75",
-        "checker": "0x00000000",
-        "flag": 1673373549,
+        "checker": "0x63bda76d",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3020,8 +3020,8 @@
       {
         "id": 16642,
         "handler": "0x63bdaea5",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3033,8 +3033,8 @@
       {
         "id": 16643,
         "handler": "0x63bdbba9",
-        "checker": "0x00000001",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3046,8 +3046,8 @@
       {
         "id": 16644,
         "handler": "0x63bdbb49",
-        "checker": "0x00000000",
-        "flag": 1673373765,
+        "checker": "0x63bda845",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3059,8 +3059,8 @@
       {
         "id": 16645,
         "handler": "0x63bdbb0d",
-        "checker": "0x00000000",
-        "flag": 1673373901,
+        "checker": "0x63bda8cd",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3072,8 +3072,8 @@
       {
         "id": 16646,
         "handler": "0x63bdbacd",
-        "checker": "0x00000000",
-        "flag": 1673373953,
+        "checker": "0x63bda901",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3085,8 +3085,8 @@
       {
         "id": 16647,
         "handler": "0x63bdba91",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3098,8 +3098,8 @@
       {
         "id": 16648,
         "handler": "0x63bdba51",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3111,8 +3111,8 @@
       {
         "id": 16649,
         "handler": "0x63bdfbc9",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3124,8 +3124,8 @@
       {
         "id": 16650,
         "handler": "0x63bdba15",
-        "checker": "0x00000000",
-        "flag": 1673374089,
+        "checker": "0x63bda989",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3137,8 +3137,8 @@
       {
         "id": 16651,
         "handler": "0x63bdb9d9",
-        "checker": "0x00000000",
-        "flag": 1673374037,
+        "checker": "0x63bda955",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3150,8 +3150,8 @@
       {
         "id": 16652,
         "handler": "0x63bdb99d",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3163,21 +3163,21 @@
       {
         "id": 16653,
         "handler": "0x63bdc3b5",
-        "checker": "0x00000000",
-        "flag": 1673371193,
+        "checker": "0x63bd9e39",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
-          "candidate": "9R",
+          "candidate": "2C",
           "handler_domain": null,
-          "checker_domain": null
+          "checker_domain": "2C"
         }
       },
       {
         "id": 16654,
         "handler": "0x63bdb961",
-        "checker": "0x00000000",
-        "flag": 1673374141,
+        "checker": "0x63bda9bd",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3189,8 +3189,8 @@
       {
         "id": 16655,
         "handler": "0x63bdb925",
-        "checker": "0x00000000",
-        "flag": 1673374193,
+        "checker": "0x63bda9f1",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3202,8 +3202,8 @@
       {
         "id": 16656,
         "handler": "0x63bdaf8d",
-        "checker": "0x00000000",
-        "flag": 1673374245,
+        "checker": "0x63bdaa25",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3215,8 +3215,8 @@
       {
         "id": 16657,
         "handler": "0x63bdb8e9",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3228,8 +3228,8 @@
       {
         "id": 16658,
         "handler": "0x63bdb8a1",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3241,8 +3241,8 @@
       {
         "id": 16659,
         "handler": "0x63bdb861",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3254,8 +3254,8 @@
       {
         "id": 16660,
         "handler": "0x63bdb825",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3267,8 +3267,8 @@
       {
         "id": 16661,
         "handler": "0x63bdb721",
-        "checker": "0x00000000",
-        "flag": 1673374297,
+        "checker": "0x63bdaa59",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3280,8 +3280,8 @@
       {
         "id": 16662,
         "handler": "0x63bdb6e5",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3293,8 +3293,8 @@
       {
         "id": 16663,
         "handler": "0x63bdb67d",
-        "checker": "0x00000001",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3306,8 +3306,8 @@
       {
         "id": 16665,
         "handler": "0x63bdb595",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3319,21 +3319,21 @@
       {
         "id": 16666,
         "handler": "0x63bdbeb1",
-        "checker": "0x00000000",
-        "flag": 1673372945,
+        "checker": "0x63bda511",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
-          "candidate": "9R",
+          "candidate": "2C",
           "handler_domain": null,
-          "checker_domain": null
+          "checker_domain": "2C"
         }
       },
       {
         "id": 16667,
         "handler": "0x63dc41fb",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3345,8 +3345,8 @@
       {
         "id": 16669,
         "handler": "0x63be078d",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3358,8 +3358,8 @@
       {
         "id": 16670,
         "handler": "0x63dc41fb",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3371,8 +3371,8 @@
       {
         "id": 16671,
         "handler": "0x63bdb45d",
-        "checker": "0x00000001",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3384,8 +3384,8 @@
       {
         "id": 16672,
         "handler": "0x63bdb559",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3397,8 +3397,8 @@
       {
         "id": 16673,
         "handler": "0x63bdc42d",
-        "checker": "0x00000000",
-        "flag": 1673369909,
+        "checker": "0x63bd9935",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3410,21 +3410,21 @@
       {
         "id": 16674,
         "handler": "0x63bdf6c5",
-        "checker": "0x00000000",
-        "flag": 1673369961,
+        "checker": "0x63bd9969",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
-          "candidate": "9R",
+          "candidate": "2A",
           "handler_domain": null,
-          "checker_domain": null
+          "checker_domain": "2A"
         }
       },
       {
         "id": 16675,
         "handler": "0x63bdb51d",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3436,8 +3436,8 @@
       {
         "id": 16676,
         "handler": "0x63bdb4e1",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3449,8 +3449,8 @@
       {
         "id": 16677,
         "handler": "0x63bdbdc5",
-        "checker": "0x00000000",
-        "flag": 1675379155,
+        "checker": "0x63dc41d3",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3462,8 +3462,8 @@
       {
         "id": 16678,
         "handler": "0x63bdbd71",
-        "checker": "0x00000000",
-        "flag": 1675379157,
+        "checker": "0x63dc41d5",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3475,8 +3475,8 @@
       {
         "id": 16679,
         "handler": "0x63bdbd1d",
-        "checker": "0x00000000",
-        "flag": 1675379159,
+        "checker": "0x63dc41d7",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3488,8 +3488,8 @@
       {
         "id": 16680,
         "handler": "0x63bdbcc9",
-        "checker": "0x00000000",
-        "flag": 1675379161,
+        "checker": "0x63dc41d9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3501,8 +3501,8 @@
       {
         "id": 16681,
         "handler": "0x63bdbc75",
-        "checker": "0x00000000",
-        "flag": 1675379163,
+        "checker": "0x63dc41db",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3514,8 +3514,8 @@
       {
         "id": 16682,
         "handler": "0x63bdbc21",
-        "checker": "0x00000000",
-        "flag": 1675379165,
+        "checker": "0x63dc41dd",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3527,8 +3527,8 @@
       {
         "id": 16683,
         "handler": "0x63bdafa1",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3540,8 +3540,8 @@
       {
         "id": 16684,
         "handler": "0x63be1581",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3553,8 +3553,8 @@
       {
         "id": 16685,
         "handler": "0x63be00fd",
-        "checker": "0x00000000",
-        "flag": 1673360393,
+        "checker": "0x63bd7409",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3566,21 +3566,21 @@
       {
         "id": 16686,
         "handler": "0x63bdb401",
-        "checker": "0x00000001",
-        "flag": 1673374509,
+        "checker": "0x63bdab2d",
+        "flag": 1,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
-          "candidate": "9R",
+          "candidate": "2F",
           "handler_domain": null,
-          "checker_domain": null
+          "checker_domain": "2F"
         }
       },
       {
         "id": 16687,
         "handler": "0x63bdafb5",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3592,8 +3592,8 @@
       {
         "id": 16688,
         "handler": "0x63dc4269",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3605,8 +3605,8 @@
       {
         "id": 16689,
         "handler": "0x63bdb3c5",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3618,8 +3618,8 @@
       {
         "id": 16690,
         "handler": "0x63bdb389",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3631,8 +3631,8 @@
       {
         "id": 16691,
         "handler": "0x63bdb34d",
-        "checker": "0x00000000",
-        "flag": 1673374561,
+        "checker": "0x63bdab61",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3644,8 +3644,8 @@
       {
         "id": 16692,
         "handler": "0x63bdb299",
-        "checker": "0x00000000",
-        "flag": 1673374717,
+        "checker": "0x63bdabfd",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3657,8 +3657,8 @@
       {
         "id": 16693,
         "handler": "0x63bdb2d5",
-        "checker": "0x00000000",
-        "flag": 1673374613,
+        "checker": "0x63bdab95",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3670,8 +3670,8 @@
       {
         "id": 16694,
         "handler": "0x63bdb25d",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3683,8 +3683,8 @@
       {
         "id": 16695,
         "handler": "0x63bdb221",
-        "checker": "0x00000000",
-        "flag": 1673374769,
+        "checker": "0x63bdac31",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3696,8 +3696,8 @@
       {
         "id": 16696,
         "handler": "0x63bdb311",
-        "checker": "0x00000000",
-        "flag": 1673374665,
+        "checker": "0x63bdabc9",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3709,8 +3709,8 @@
       {
         "id": 16697,
         "handler": "0x63bdb1e5",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {
@@ -3722,8 +3722,8 @@
       {
         "id": 16698,
         "handler": "0x63bdb1a9",
-        "checker": "0x00000000",
-        "flag": 1675379167,
+        "checker": "0x63dc41df",
+        "flag": 0,
         "state": "UNMAPPED",
         "notes": "",
         "auto": {

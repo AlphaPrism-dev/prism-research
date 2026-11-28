@@ -228,6 +228,30 @@ class EndToEndTests(unittest.TestCase):
         self.assertTrue((self.dir / "avcam_progress.md").is_file())
         self.assertTrue((self.dir / "avcam_progress.json").is_file())
 
+    def test_command_checker_and_flag_keep_their_record_words(self) -> None:
+        # The record is (id, handler, flag 0/1, checker); the SQLite columns are
+        # (command_id, handler, checker, flag). A swapped insert stored the 0/1
+        # word as the checker and the checker address as the flag.
+        data = fixture.build_image()
+        index = image.scan_image(data, Path("synthetic.bin"))
+        database = self.dir / "avcam_map.sqlite"
+        indexer.build_database(index, database)
+        connection = sqlite3.connect(database)
+        try:
+            rows = connection.execute(
+                "SELECT handler, checker, flag, handler_va FROM command").fetchall()
+        finally:
+            connection.close()
+        self.assertEqual(len(rows), len(index.commands))
+        self.assertEqual(set(rows), {(fixture.COMMAND_HANDLER, fixture.COMMAND_CHECKER, 0,
+                                      fixture.COMMAND_HANDLER & ~1)})
+
+        shards_writer.write_shards(self.dir)
+        path = self.dir / "shards" / f"{domains.DOMAIN_BY_ID['1B'].shard}.json"
+        command = json.loads(path.read_text(encoding="utf-8"))["items"]["commands"][0]
+        self.assertEqual(command["checker"], f"{fixture.COMMAND_CHECKER:#010x}")
+        self.assertEqual(command["flag"], 0)
+
     def test_one_reviewed_command_moves_the_score_by_its_share(self) -> None:
         data = fixture.build_image()
         index = image.scan_image(data, Path("synthetic.bin"))
