@@ -211,8 +211,8 @@
       {
         "tag": "seq_brcEncode",
         "strings": 8,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "In 0x638bc6e8 the geometry at record +0x58 is checked by BL 0x638bc6fe. Rejection takes 0x638bc732 with status 1, original format 0x63f0911c, still_seq_enc.cpp line 0x71; the accepted case reaches 0x638bc714. Later BRC stages remain open. (E1784)",
         "auto": {
           "domain": "2A"
         }

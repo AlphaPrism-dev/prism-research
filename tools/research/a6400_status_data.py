@@ -221,24 +221,23 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-11-28",
     latest=EvidenceRef(
-        evidence_id="E9210",
-        path="docs/evidence/9210-a6700-gpe-service-chain-hwtimer-wait.md",
+        evidence_id="E9211",
+        path="docs/evidence/9211-a6700-hwtimer-model-and-refuted-registration-boundary.md",
         date="2026-11-28",
-        title="ILCE-6700 GPE handler is registered; task 1 blocks on the hwtimer timeout, not on a missing service",
+        title="ILCE-6700 hwtimer model landed; the registration-RPC stall is refuted and the GPE0 interrupt is unmasked",
         demonstrated=(
-            "The GPE0 handler is already installed: 58 liro-* actions and INTNO 54 -> 0x12eb988 on CPU 1, with the "
-            "line deliberately masked by IRQ_NOAUTOEN until FUN_12eb880(0) calls ena_int. Task 3's 0xbcf310 entry is "
-            "the +0x70 field of a 0x130-byte task descriptor consumed by the liro trampoline. Task 1 reaches the PBL "
-            "ADC open FUN_12ef5b0(0) (0xF1040000, not DMA330) and sleeps in osal_snd_sync_direct(0x910041); the 999-unit "
-            "utimer timeout cannot expire because hwtimer0..3 (INTID 232-235) have no IRQ. The GPE savevm/loadvm "
-            "round-trip passes, and the eMMC damage is only the two 512-byte FAT boot sectors, which the guest zeroes "
-            "again after mount."
+            "The opt-in hwtimer-irq model (default off) delivers the PBL timer compare interrupt, task 1 leaves its "
+            "ADC wait, and FUN_10733a0 returns, so liro init gpe0 runs and GICD_ISENABLER1 bit 22 (INTID 54) is set; "
+            "the same GIC lines appear in two runs without any gdbstub, and the earlier 0x10725b8 stall came from a "
+            "gdb harness that stepped the wrong vCPU and dropped register values starting with 'e'. Queue 0x8F013A is "
+            "the osal_ulogio log queue. The clean run executes 219 GPE C-FIFO words including three PE terminators "
+            "and the kernel continues to userspace."
         ),
         boundary=(
-            "All four vCPUs are idle from ~34 s in both the 67 s and 2862 s runs; 0x1073518/0x12ec1e4/0x12eb880 never "
-            "execute, and GIC INTID 54 stays enabled=0 pending=1 level=1. The next boundary is the observed hwtimer "
-            "compare/IRQ contract: channels 0..3 to GIC INTID 232-235 (SPI 200-203, not the ADC's SPI 232/233), so the "
-            "999-unit sleep returns and task 1 falls through to act_tsk(3)."
+            "Which firmware wait follows GpeInit, whether liro-54 interrupt counts rise and whether im.elf obtains "
+            "frames are not established. Restored timer fields after loadvm were not read back, and the harness "
+            "attribution of the old stall is an inference. Any claim that execution blocks somewhere now needs an "
+            "observer-free control run."
         ),
         tier="OFFLINE EMULATION (QEMU, camera-derived inputs)",
     ),
@@ -1078,10 +1077,10 @@ STATUS_SNAPSHOT = StatusSnapshot(
         ),
     ),
     suite=SuiteRecord(
-        test_count=2856,
+        test_count=2875,
         recorded_at="2026-11-28",
-        evidence_id="E9210",
-        command="python -m unittest discover -s tests -q (Python 3.15, macOS; 2856 run, 354 skipped)",
+        evidence_id="E9211",
+        command="python -m unittest discover -s tests -q (Python 3.15, macOS; 2875 run, 354 skipped)",
     ),
     footer=(
         "Independent results, not a compatibility percentage. "
@@ -1210,10 +1209,10 @@ DAILY_TEST_HISTORY: tuple[DailyTestPoint, ...] = (
     DailyTestPoint("2026-11-18", 2091, 99, "E0578", "Integrated upstream, native Unicorn and guarded USB/GPU research"),
     DailyTestPoint(
         "2026-11-28",
-        2856,
-        765,
-        "E9210",
-        "a6700 GPE handler registered, hwtimer wait and eMMC boot-sector correction",
+        2875,
+        784,
+        "E9211",
+        "a6700 hwtimer model, refuted registration stall and GPE0 unmask",
     ),
 )
 

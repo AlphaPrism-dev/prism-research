@@ -58,8 +58,8 @@
       {
         "tag": "Glee",
         "strings": 10,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Glee object: ProcCommand 0x63622100, Initialize 0x63622488, BootExit 0x63622590, ProcVsync 0x636226e0; method table 0x644e5dac; audio, belongs with 2E (E0784)",
         "auto": {
           "domain": "2F"
         }
@@ -67,8 +67,8 @@
       {
         "tag": "GleeInput",
         "strings": 15,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Audio input settings (input, rec volume, ref level, freq) via a command queue; 8 functions 0x63621384..0x63621e10; audio, belongs with 2E (E0784)",
         "auto": {
           "domain": "2F"
         }
@@ -76,8 +76,8 @@
       {
         "tag": "GleeOutput",
         "strings": 15,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Audio output settings (output, volume, sp mute, sp swap, freq) via a command queue; 8 functions 0x63622850..0x63623124; audio, belongs with 2E (E0784)",
         "auto": {
           "domain": "2F"
         }
@@ -85,8 +85,8 @@
       {
         "tag": "GleePower",
         "strings": 19,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Audio power/flush (Initialize, SetFreq, SetOutputReset, CheckFlushComp, FinalFlush 0x63623414); 10 functions 0x63623334..0x63623a08; audio, belongs with 2E (E0784)",
         "auto": {
           "domain": "2F"
         }
@@ -157,8 +157,8 @@
       {
         "tag": "glee_drv",
         "strings": 33,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "[AVIO] audio driver: mic inputs (int 2/3ch, shoe, zoom, wireless, ext, line, XLR box), sp/lineout/hp/sysnd outputs, volume; 16 functions 0x6361de00..0x636211b0; audio, belongs with 2E (E0784)",
         "auto": {
           "domain": "2F"
         }

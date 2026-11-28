@@ -1,24 +1,31 @@
-# E9210 ILCE-6700 GPE service chain: the handler is registered, task 1 waits on the hwtimer timeout
+# E9210 ILCE-6700 GPE service chain: the handler is registered, task 1 waits on the hwtimer wakeup
 
 Date: 2026-11-28. Emulation and static analysis only (QEMU 10.0.0 `sony-a6700`,
 `gpe-execute=on`). No camera access. Follows E9209 (boundary: GIC INTID 54 is not enabled and
 the av-cam service start `FUN_1073518` is never reached). Inputs are the identity-matched files
-of E9205-E9209:
+of E9205-E9209 plus the guest utimer module and the WIP timer build:
 
 | Input | SHA-256 |
 | --- | --- |
 | `artifacts/a6700-boot/vmlinux.bin` | `bf878384f09ac2fc7ca5cd673e7ededb803a214f3fb410e19102ce575d6b16da` |
 | `artifacts/a6700-boot/av-cam.bin` | `d31bdf03e736da47a1195170e8a72a00a3559ee594ac99799e070d5fa30080ad` |
 | `artifacts/a6700-boot/initrd.img` | `76e56da1585c60b3addede9e6180f8695a8aca7ab4077d3253300472df9a5a19` |
-| `analysis/emmc-patched.img` (derived) | `a35527844e76202507ba40e923e868a18f5e20bc343c027db98ccb14e0cdd36d` |
+| `artifacts/a6700-boot/emmc-full.img` (canonical; former `analysis/emmc-patched.img` and `run/emmc-run.img` duplicates removed after a byte-identity check) | `a35527844e76202507ba40e923e868a18f5e20bc343c027db98ccb14e0cdd36d` |
 | `artifacts/a6700-boot/emmc.img` (as found) | `878ae65a6c6c7edb121bf11c989330d3ecc1705eafbf6cfea3b2e44572a3aac9` |
-| QEMU `qemu-system-aarch64` | `75c8fe832ef94c48c52ba2b64991eaed76dbcc3809a7155a069b0ebf581d9fac` |
+| `analysis/usr_full/kmod/utimer.ko` (guest module) | `4274003013e03caf83bd1e6108209566a97d417d09812daebc31519c01c18d5c` |
+| QEMU `qemu-system-aarch64` (committed model, no `hwtimer-irq`) | `75c8fe832ef94c48c52ba2b64991eaed76dbcc3809a7155a069b0ebf581d9fac` |
+| WIP QEMU `qemu-system-aarch64` (`-M sony-a6700,hwtimer-irq=on`, build tree) | `5c8cdda6…` (recorded prefix only; mtime 2026-11-28 20:07) |
 
 No firmware input was modified and every new artifact is under the git-ignored
 `artifacts/a6700-boot/` tree. The reports behind this record are
 `artifacts/a6700-boot/analysis/fresh-session-findings.md`,
 `fresh-liro-irq-findings.md`, `fresh-runtime-probe.md`, `fresh-module-deps.md`,
-`fresh-vmstate-test.md`, `dma330-completion-contract.md` and `emmc-image-forensics.md`.
+`fresh-vmstate-test.md`, `dma330-completion-contract.md`, `emmc-image-forensics.md` and
+`hwtimer-contract-readonly.md` ("H"). H derives the timer register/IRQ contract from the guest
+instructions and the WIP run `run-hwt-6`; its stale "dma330" label and its "necessary but not
+sufficient" inference are superseded by section 6 here and by `dma330-completion-contract.md`.
+The committed and WIP binaries are different builds: all runs cited for guest behavior in this
+record use the committed `75c8…` binary unless the run name says `run-hwt-6`.
 
 ## 1. Correction to the E9209 boundary: the GPE handler is registered
 
@@ -49,8 +56,9 @@ Observations:
   skipped. Installing the action and unmasking the line are two different operations here.
 - The only unmask of INTID 54/55 is `FUN_ffffffc0012eb880(0)`:
   `dis_int(0x36)`, `dis_int(0x37)`, GPE0 stores `0xF3090010 <- 0x79ffde34` and
-  `0xF3090104 <- 0x68f01c33`, then `ena_int(0x36)`/`ena_int(0x37)`. `ena_int` writes
-  `GICD_ISENABLER0` bit 22/23 (`0xfffffffff13a1100`), i.e. INTID 54/55.
+  `0xF3090104 <- 0x68f01c33`, then `ena_int(0x36)`/`ena_int(0x37)`. `ena_int(n)` writes
+  `0xfffffffff13a1100 + (n>>5)*4`; for `n = 0x36`/`0x37` that is `0xfffffffff13a1104`,
+  `GICD_ISENABLER1`, bits 22/23 (INTID 54/55). `GICD_ISENABLER0` bit 22 would be INTID 22.
 
 So the E9209 boundary is refined: `def_inh` already registered the liro trampoline with
 `dev_id = 0x12eb988` on INTNO 54, the line is masked on purpose, and the firmware-owned
@@ -84,8 +92,8 @@ do {
 } while (--lVar2);
 ```
 
-`FUN_102e728` is an API-table thunk whose slot 0 (`+0x48` relative to
-`[0xffffffc001000020] + 0x120`) is installed by liro `FUN_0010a048` ("tsk_entry") as
+`FUN_102e728` is an API-table thunk: `[0xffffffc001000020] = 0xffffffc0010001a4`, and slot 0
+(`+0x48`) is `0xffffffc0010001ec`, installed by liro `FUN_0010a048` ("tsk_entry") as
 `CRE_TSK`. `CRE_TSK` in liro.ko (`FUN_00104240`) stores the descriptor, creates the kernel
 thread `kliro_3` with the liro trampoline `FUN_00102bb8` on CPU 2, and sets priority 5.
 
@@ -121,18 +129,19 @@ entry_main FUN_ffffffc00102e0d0
        -> FUN_102f49c(3,8)                   Vset_cpu(3,8)
        -> FUN_10733a0(1,1,0,0x30,2)
        -> FUN_1072388                        handler-registration block
-            -> FUN_10733a0(1,2,0,0x79,0x82)  GPE0 command 0x82 checkpoint
-            -> FUN_12ec1e4                   "liro init gpe0"
-                 -> FUN_12eb880(0)           dis_int/GPE regs/ena_int
-            -> FUN_10733a0(1,2,0,0x7a,0x82)  GPE1 command 0x82 checkpoint
-            -> FUN_12ec2dc                   "liro init gpe1"
+            -> FUN_10733a0(1,2,0,0x78,0x280) GPE0 before FUN_12ec1e4
+                 -> FUN_12ec1e4                 "liro init gpe0"
+                      -> FUN_12eb880(0)         dis_int/GPE regs/ena_int
+            -> FUN_10733a0(1,2,0,0x79,0x82)  GPE1 before FUN_12ec2dc
+                 -> FUN_12ec2dc                 "liro init gpe1"
        -> FUN_1072870                        activates ~54 worker tasks
        -> FUN_102e7c8                        exd_tsk
 ```
 
 `FUN_10733a0` is a boot-progress checkpoint writer (queue `0x8f013a`, command `0xbf`); it does
-not register the handler. The handler was registered by the `def_inh` sweep in section 1; the
-`0x82` checkpoint marks the GPE module command that is about to run.
+not register the handler. The handler was registered by the `def_inh` sweep in section 1. The
+`0x78`/`0x280` checkpoint precedes the GPE0 module command and `0x79`/`0x82` precedes GPE1;
+the `0x82` tag belongs to GPE1, not GPE0.
 
 ## 4. Runtime block: task 1 sleeps before `act_tsk(3)`
 
@@ -182,7 +191,7 @@ All four vCPUs report `0xffffff8008097988` (`ret` after `wfi`) with only timer-h
 excursions; PSTATE `0x600001c5` (EL1h, DAIF masked). No user-mode PC is seen after guest ~22 s.
 That is an idle machine waiting on a timer that never fires, not a crash or a spin.
 
-## 5. hwtimer evidence: registered, never enabled, never fired
+## 5. hwtimer evidence: registered and guest-enabled, but never fired by the model
 
 `/proc/interrupts` from the 29.9 s run:
 
@@ -196,14 +205,21 @@ That is an idle machine waiting on a timer that never fires, not a crash or a sp
 ```
 
 - `arch_timer` (INTID 27) is the only active source.
-- The guest never writes `GICD_ISENABLER7` (`0x11C`), so INTIDs 232-235 are never enabled; no
-  `GICD_ISPENDR` write occurs either.
-- No write sets `GICD_ISENABLER1` bit 22 (`0x00400000`); the final GIC debug line is
-  `A6700GICDBG intid54 enabled=0 pending=1 level=1 target=1 ctlr=2`.
+- The guest **does enable** INTIDs 232-235: `run-hwt-6` logs four byte writes to
+  `GICD_ISENABLER7` at `0x11c..0x11f` with `0x11d = 1, 2, 4, 8` (bits 8..11 of the `0x11c`
+  word). The committed model never asserts those lines, which is why the `/proc/interrupts`
+  counts stay 0; the guest enable and the model gap are separate facts. This replaces the
+  earlier "no `0x11C` write" negative, which came from a GIC trace filter that only covered
+  `0x100-0x107` (`fresh-liro-irq-findings.md:466-470`).
+- No `GICD_ISPENDR` write is observed, but that trace filter never covered `0x200`, so the
+  absence is not established by that run.
+- No write sets `GICD_ISENABLER1` bit 22 (`0x00400000`); the final GIC debug line of the
+  `sleep=on` run is `A6700GICDBG intid54 enabled=0 pending=1 level=1 target=1 ctlr=2`
+  (the `sleep=off` run prints `target=2`; the handler table still requests cpu 1).
 - The `a6700-timer` model at `0xF1042000` implements control/flags/compare/counter but has
   **no compare event and no IRQ output** (E9208).
 
-The utimer sleep therefore cannot expire: `osal_snd_sync_direct(0x910041)` parks task 1 in
+The utimer wakeup therefore cannot arrive: `osal_snd_sync_direct(0x910041)` parks task 1 in
 `utimer_res_sleep`, and the return address `0x12ef7e0` after the sleep is never reached.
 
 ## 6. Correction: `0xF1040000` is the PBL ADC, not DMA330
@@ -233,10 +249,11 @@ FUN_12ef5b0(ch)
     test RAM flag 0x1bc0b80[ch]
 ```
 
-- The flag is written only by the IRQ path: INTID **264** (ch0) / **265** (ch1), i.e. SPI
+- The only static writers are the IRQ path: INTID **264** (ch0) / **265** (ch1), i.e. SPI
   **232/233**, through `0x12efdf4`/`0x12efe38`, which test `0x0C[0]`, acknowledge `0x0C[4]`
   and tail-call `cb_table[ch]`; the default callbacks `0x12efe40`/`0x12efe50` set
-  `0x1bc0b80[ch] = 1`.
+  `0x1bc0b80[ch] = 1`. The static data table binding INTID 264/265 to those two handlers is
+  **inferred**, not proven: the registration and dispatcher path were not observed.
 - On timeout `FUN_12ef5b0` returns `-7` (`0xfffffff9`). `FUN_12f054c` marks the channel
   disabled (`0x1bc0b88`/`0x1bc0b8c = 0`) and returns. `0x12f00d8` ignores the result, and
   there is no branch or test of `w0` between `0x102fc68` and `0x102fe80`, so task 1 falls
@@ -244,8 +261,14 @@ FUN_12ef5b0(ch)
   `FUN_1073360 -> act_tsk(3)` at `0x102fe80`.
 
 Therefore the ADC completion model is **not required** for progress. The only hard gate is that
-the `0x910041` sleep returns on each loop iteration and the `0x910042` clock advances, so the
-999-unit delta can be exceeded. That is the hwtimer compare/IRQ contract.
+the `0x910041` 1-tick sleep returns on each loop iteration and the `0x910042` clock advances,
+so the 999-tick delta can be exceeded. That is the hwtimer wakeup/IRQ contract.
+
+**Superseded reports.** `fresh-session-findings.md:160-165` and
+`fresh-runtime-probe.md:266-286,319-328` call `0xF1040000` a DMA330 block and propose a DMA330
+completion model. Those sections are superseded by `dma330-completion-contract.md:14-33,345-359`
+and by this section: the block is the PBL ADC, and task 1 does not need its completion to
+continue.
 
 Do not confuse the two interrupt ranges: hwtimer0..3 are GIC INTIDs **232-235** (SPI 200-203),
 while the ADC uses INTIDs **264/265** (SPI 232/233). A timer wired to qdev lines 232-235 would
@@ -259,7 +282,7 @@ Under `-icount shift=1,sleep=off`, with `gpe-execute=on`, a snapshot after the P
 | --- | --- | --- |
 | `savevm gpe1` | 1.008 s | 0.984 s |
 | snapshot size / clock | 163 MiB, `0000:00:09.163` | 163 MiB, `0000:00:09.189` |
-| host clear of `+0x14` | status becomes 0 | status becomes 0 |
+| host write `+0x10` (status-clear) | `+0x14` status reads 0 | `+0x14` status reads 0 |
 | `loadvm gpe1` | 1.268 s | 1.145 s |
 | readback after load | status `0x01000000`, enable `+0x0c` `0x01000000`, scratch `+0x10` `0x01000000` | same |
 | continuation | UART +946 B to `dosfsck` | UART +1061 B to `FAT-fs (cnflasha22)` at 12.470654 s |
@@ -273,8 +296,8 @@ Limits: `savevm`/`loadvm` do not dump per-field state. The readback is the GPE M
 the load, made conclusive only by the deliberate host-side perturbation. The PE register file
 `pe[4096]`, FIFO contents (empty at the save: free count `0x40`, `cfill = 0`), parser fields
 and the drain-timer expiry are in the same vmsd and were not independently observed. The
-pre-load clear and final clear are host-side gdbstub physical writes while the VM is stopped;
-they are not guest behavior.
+pre-load and final `+0x10` status-clear writes are host-side gdbstub physical writes while the
+VM is stopped; they are not guest behavior.
 
 ## 8. Init and module sequence: nothing missing gates the service
 
@@ -297,8 +320,9 @@ they are not guest behavior.
 
 ## 9. eMMC correction: only the 512-byte FAT boot sectors were lost
 
-E9209 section 1's diagnosis and dd commands are corroborated, but E9209 omitted what happens
-after the mount. The current `emmc.img` is not a zeroed-partition image: only the 512-byte FAT
+The E9209 section 1 dd commands, mount receipts and partition bodies are corroborated; the
+original "all zero" scope is corrected in E9209 section 1a. E9209 omitted what happens after
+the mount. The current `emmc.img` is not a zeroed-partition image: only the 512-byte FAT
 boot sectors at LBA 0 of `nflasha3` and `nflasha8` are zero. Their partition bodies are
 byte-identical to `images/nflasha3.bin`/`images/nflasha8.bin`; `nflasha7`/`nflasha15` are
 byte-identical in full.
@@ -309,13 +333,17 @@ byte-identical in full.
 - A raw boot therefore destroys the patch again (mount succeeds first, the next boot fails).
   Boot each run from a fresh qcow2 overlay, or re-apply the two sectors before every raw run.
 - `emmc-full.img` (SHA-256
-  `a35527844e76202507ba40e923e868a18f5e20bc343c027db98ccb14e0cdd36d`) is byte-identical to the
-  earlier `run/emmc-run.img` and was verified with `mdir`: `/system` lists `av-cam.bin`,
+  `a35527844e76202507ba40e923e868a18f5e20bc343c027db98ccb14e0cdd36d`) was verified with
+  `mdir`: `/system` lists `av-cam.bin`,
   `vmlinux.bin`, `sabin/` and the other files; `/cp` lists `DGU.bin`, `cpapp-b.bin`,
   `cpImg.dat`, `loader_spi.bin` and the rest.
 - E9209's "after the patch the mounts succeed" is recorded by `run-serial-mount-3` (UART log
   last written 17:56:04; its `mount` output names `/system`, `/cp` and `/usr`). The same image
   was re-damaged at 17:56:23 by the raw `run-q-gpe-exec-2` boot.
+- The earlier `analysis/emmc-patched.img` and `run/emmc-run.img` were byte-identical
+  duplicates of `emmc-full.img` (same SHA-256 above). They were verified identical, then
+  removed in a storage cleanup; `artifacts/a6700-boot/emmc-full.img` is the canonical path and
+  the byte-identity statement remains valid.
 - The GPE findings are not invalidated: av-cam executes from the host preload at
   `0x401000000`, and none of the GPE/GIC evidence reads `/system` or `/cp`.
 
@@ -330,40 +358,83 @@ byte-identical in full.
 | 5 | 250+ `liro-kliro_*` threads exist and `kliro_1`/`kliro_3` match `/proc` | observation | `/proc/540/stack`, `/proc/542/stack` |
 | 6 | Task 1 blocks in `osal_snd_sync_direct(0x910041)` and never returns to `0x12ef7e0` | observation | breakpoints + `/proc` stack |
 | 7 | `0x1073518`, `0x12ec1e4`, `0x12ec2dc`, `0x12eb880`, `0x12eb988` never execute | observation | hardware breakpoints over 67 s and 2862 s |
-| 8 | hwtimer0..3 are registered, never enabled and never fire | observation | `/proc/interrupts`; GICD write histogram |
-| 9 | `0xF1040000` is the PBL ADC and completion arrives only through INTID 264/265 | observation | name table, `cb_table`, IRQ path |
+| 8 | hwtimer0..3 are registered; the guest enables them with `GICD_ISENABLER7` byte writes, but the committed model never asserts the lines | observation | `/proc/interrupts`; `run-hwt-6` GIC log; GICD write histogram |
+| 9 | `0xF1040000` is the PBL ADC; its only static writers are the INTID 264/265 handlers | observation for the block and the writers; inference for the INTID-to-handler binding | name table, `cb_table`, IRQ path |
 | 10 | Task 1 ignores the ADC return code and falls through to `act_tsk(3)` | observation | linear disassembly, no branch/test of `w0` |
-| 11 | The 999-unit timeout is measured in utimer/hwtimer clock units | inference | `0x910041`/`0x910042` shape; unit not proven |
+| 11 | The 999-tick abort threshold is measured in utimer/hwtimer clock units | inference | `0x910041`/`0x910042` shape; unit not proven |
 | 12 | The `0x1400` bit is the kernel's no-auto-enable flag (IRQ_NOAUTOEN) | inference | `__setup_irq` bit-12 test; Sony export has no symbol name |
 | 13 | The guest sector-0 write comes from the Sony eMMC refresh path | hypothesis | `AL_EMMC_SEQ ... Invalid refresh context CID`; no code identified |
 
 ## 11. Next boundary
 
-Implement the observed hwtimer compare/IRQ contract for channels 0..3:
+Port and verify the WIP `hwtimer-irq=on` model; do not implement from zero. The committed
+`0xF1042000` model has no compare event or IRQ. The build-tree WIP model already asserts
+INTID 232 and the guest enters `hwtimer_isr` (515 assertions of line 200 in `run-hwt-6`, ISR
+PCs `0xffffff800831fc3c`/`…fc04`). Port it with these derived contract points:
 
-1. On a write to `+0x8` (compare) with the channel started (`ctrl & 0x1000`), arm a
-   `QEMU_CLOCK_VIRTUAL` timer for the counter to reach the compare value at
-   `4 MHz >> (ctrl & 3)`.
-2. On expiry set the `+0x4` flag bit 0 and raise a level IRQ; a `+0x4` write-one-to-clear
-   lowers it (the guest writes `0x32`/`0x1032`/`0x1132` and `now + 0x2710`).
-3. Wire channels 0..3 to GIC INTIDs 232-235 (SPI 200-203), matching `/proc/interrupts`;
+1. **Registers.** Four channels at `0xF1042000 + ch*0x1000`, 32-bit accesses: `+0x0` ctrl
+   (bit 12 start, bit 8 compare-arm gate, bit 1 IRQ enable, `ctrl & 3` prescaler), `+0x4`
+   flags (bit 0 match, W1C; bit 4 reset counter), `+0x8` absolute compare (one-shot), `+0xC`
+   free-running counter, `+0x14` capture. The rate is `4 MHz >> (ctrl & 3)`; every driver
+   value uses 2, i.e. **1 MHz**.
+2. **Arm on bit 8.** `hwtimer_arm_compare` writes `+0x8 = expiry` then `ctrl = 0x1132`
+   (start + arm); the ISR acks with `+0x4 = 1` then writes `ctrl = 0x1032` (clears bit 8). A
+   model that arms on `ctrl & 0x1000` (bit 12) alone does not match the observed gate.
+3. **Match.** Fire once when the counter reaches `+0x8`; set `+0x4` bit 0 and raise a level
+   IRQ while `pending && ctrl bit 1`. A `+0x4` write-one-to-clear lowers it. **Never reset
+   `+0xC` on a match**: `utimer_get_syscnt` extends the 32-bit counter to 63 bits and av-cam
+   computes absolute expiries, so a reset would fire the 999-tick test spuriously.
+4. **Wiring.** Channels 0..3 -> GIC INTIDs 232-235 (SPI 200-203), matching `/proc/interrupts`;
    keep the other 12 channels IRQ-less. Do not wire them to SPI 232/233 (ADC INTIDs 264/265).
+   Channel 0 / CPU 0 / INTID 232 is the utimer path that unblocks task 1; channels 1-3 serve
+   the other per-CPU timeouts and are not on the critical path.
 
-Success criteria, in order: hwtimer counts advance; the 999-unit sleep returns; breakpoint
-`0x102fe80` fires; `0x1073518` fires; `GICD_ISENABLER0` bit 22 (INTID 54) is written; handler
-`0x12eb988` runs. Tier: OFFLINE EMULATION (QEMU, camera-derived inputs).
+Known WIP deltas to close or document while porting: the bit-8 arm gate is not enforced in
+`a6700_timer_rearm`; `update_irq` is not called after a `+0x0` ctrl write; `+0x4` bit 4 reads
+back 0 after the av-cam HAL's reset write; and the `run-hwt-6` QMP ctrl readback
+(`0x4402`/`0x4146`) matches neither the guest writes (`0x1132`/`0x1032`) nor the model state,
+so it is an instrumentation anomaly, not a register fact.
+
+Success criteria, in order: hwtimer IRQ counts/assertions advance (INTID 232 is asserted);
+the 1-tick `0x910041` sleep returns on each iteration and the 999-tick delta is exceeded so
+`FUN_12ef5b0` returns `-7`; breakpoint `0x102fe80` fires; `0x1073518` fires;
+`GICD_ISENABLER1` bit 22 (INTID 54) is written; handler `0x12eb988` runs. Tier: OFFLINE
+EMULATION (QEMU, camera-derived inputs).
+
+## 12. Regression and tests
+
+The docs-only change that carries this record was checked against the recorded offline suite:
+`python -m unittest discover -s tests -q` ran **2,856 tests with 354 skips** and zero
+failures/errors on Python 3.15.2 (Homebrew, arm64 macOS); see `docs/TOOLCHAIN.md:544`. The
+review-fix branch was re-run after rebasing onto `origin/main` at `4b7665d`: **2,861 tests,
+354 skips, OK**; the five additional tests come from `main`, not from this change. A
+reviewer's local rerun discovered 1,875 tests with 155 `unittest.loader._FailedTest` import
+errors, almost all `ModuleNotFoundError: unicorn`; that is an environment gap on the review
+host (missing test dependencies), not a regression, because the PR changes no code or test
+inputs. The docs-only CI job is green.
+
+**Correction (2026-11-28, review of PR #187):** the sentences above describe the first two commits
+of that PR only. The PR now also carries commit `42e93e5`, which adds about 470 lines of C device
+model to `emulators/qemu-a6700/hw/arm/sony-a6700.c` (opt-in `hwtimer-irq` and `adc-complete`
+properties, both default off), so "the PR changes no code" and "docs-only" no longer hold for it.
+The CI jobs listed here (unit suite, `knowledge_map`, status render) do not compile or boot QEMU.
+The build and boot receipts for that code (binary SHA-256 `6a561bf7…`, boot runs with and without
+a gdbstub, a savevm/loadvm roundtrip, an approving read-only diff review) are in
+[E9211](9211-a6700-hwtimer-model-and-refuted-registration-boundary.md). The ADC completion latency
+(1 us) is an assumption, not a captured value; the ADC block is not required for the boot progress.
 
 ## Commands and receipts
 
 ```sh
 A=artifacts/a6700-boot
+cd "$A"   # all relative paths below are under artifacts/a6700-boot
 # definitive runs (patched overlay, fresh qcow2 per boot)
 analysis/.venv/bin/python analysis/fresh_probe.py analysis/run-p-son --port 1246 \
   --icount-sleep on --wall-cap 600 --guest-target 62 --sample-every 15 \
-  --hit-log-limit 60 --emmc analysis/emmc-patched.img --label p-sleepon-patched
+  --hit-log-limit 60 --emmc emmc-full.img --label p-sleepon-patched
 analysis/.venv/bin/python analysis/fresh_probe.py analysis/run-p-soff --port 1247 \
   --icount-sleep off --wall-cap 300 --guest-target 2800 --sample-every 15 \
-  --hit-log-limit 60 --emmc analysis/emmc-patched.img --label p-sleepoff-patched
+  --hit-log-limit 60 --emmc emmc-full.img --label p-sleepoff-patched
 # task-1 stack confirmation
 GPE_EXECUTE=1 QBIN=$HOME/qemu-a6700-build/qemu-10.0.0/build/qemu-system-aarch64 \
   python3 analysis/serial_probe.py run-t2 'cat /proc/540/stack' 'cat /proc/542/stack'
@@ -381,10 +452,11 @@ mdir -i "emmc-full.img@@0x1d800000" ::/
 #   vmlinux: 0x2a13d8 (subsys_request_irq), 0x6c168 (__setup_irq)
 ```
 
-Receipts: `analysis/run-p-son/` and `analysis/run-p-soff/` (`probe.log`,
+Receipts under `$A`: `analysis/run-p-son/` and `analysis/run-p-soff/` (`probe.log`,
 `observations.json`, `bp_hits.jsonl`, `samples.jsonl`, `summary.txt`, `gic_scan.txt`,
 `uart0.log`, `uart_tail.txt`, `run.out`); `analysis/run-t1/`, `analysis/run-t2/`;
 `analysis/fresh-vmstate-run/`, `analysis/fresh-vmstate-run2/`; `emmc-full.img` and
-`analysis/emmc-image-forensics.md`.
+`analysis/emmc-image-forensics.md`; `analysis/run-hwt-6/` (`run.out`, `unimp.log`,
+`qemu_cmd.txt`) and `analysis/hwtimer-contract-readonly.md` for the WIP timer evidence.
 
 Not verified on the camera.

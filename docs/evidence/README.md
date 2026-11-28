@@ -31,6 +31,15 @@ snapshot or its recorded test count.
 
 | ID | Date | Claim |
 | --- | --- | --- |
+| [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
+| [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
+| [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |
+| [E1787](1787-avcam-display-stride-fields.md) | 2026-11-28 | Original paired display stride deltas, reverse-row relocation and mode-specific 16-bit register fields. |
+| [E1786](1786-avcam-secondary-image-input.md) | 2026-11-28 | Original secondary CamPig plane selection and instance-specific AIF and IIF diagnostic reads. |
+| [E1785](1785-avcam-manual-restoration-and-recall.md) | 2026-11-28 | Restore Manual Value and Memory Recall status writes through their original direct dispatch paths. |
+| [E1784](1784-avcam-rectangle-and-fill-diagnostics.md) | 2026-11-28 | Original nested-rectangle predicate in three imaging callers and status conversions in two fill diagnostics. |
+| [E0784](0784-avcam-2f-glee-audio-driver-located.md) | 2026-11-28 | av-cam.bin shard 2F: the Glee tags are an [AVIO] audio driver; glee_drv, Glee, GleeInput, GleeOutput and GleePower promoted to LOCATED; glee_reg stays UNMAPPED; offline static analysis only |
+>>>>>> 146fa0902841d45be13e67aea277130dd4b7e308
 | [E1777](1777-avcam-compound-imaging-and-lens-correction.md) | 2026-11-28 | 57 local command contracts across compound camera controls and lens correction. |
 | [E0783](0783-avcam-photo-setting-local-flags.md) | 2026-11-28 | Picture Effect and Shot Transition Store local completion, plus bounded Movie Preview Init validation. |
 | [E0782](0782-avcam-panorama-and-image-fill-diagnostics.md) | 2026-11-28 | Seven original panorama sweep, stitch and image-fill diagnostic edges. |

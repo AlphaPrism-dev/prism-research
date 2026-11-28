@@ -7,10 +7,12 @@ access. Follows E9208 (boundary: the 73-packet GPE init is queued and the PE-syn
 local eMMC image built from `partinf.conf`.
 
 **Corrections (E9210).** The GPE handler is already registered by the 58-entry `def_inh`
-sweep; the missing step is the firmware-owned `ena_int` unmask, and task 1 blocks on the
-hwtimer timeout rather than on a missing registration (E9210 sections 1-5). The eMMC section
+sweep; the missing step is the firmware-owned `ena_int` unmask, and task 1 waits on the
+hwtimer wakeup rather than on a missing registration (E9210 sections 1-5). The eMMC section
 is corrected in section 1a: only the 512-byte FAT boot sectors were missing, and the guest
-writes them to zero again after mounting.
+writes them to zero again after mounting. Sections 4 and 6 carry inline correction notes for
+the invalid 12.67 s lldb receipt, the registered-handler/ordering wording, and the GPE1 store
+value `0x68f01c33`.
 
 ## 1. eMMC image: nflasha3 and nflasha8 were zero
 
@@ -65,8 +67,11 @@ returns `EBUSY` only because the init script has already mounted it. This remove
   (`run-q-gpe-exec-2`) re-damaged the image at 17:56:23, 19 s after the successful mount log.
 - Practical rule: boot from a fresh qcow2 overlay of a known-good image, or re-apply the two
   sectors before every raw run. `artifacts/a6700-boot/emmc-full.img` (SHA-256
-  `a35527844e76202507ba40e923e868a18f5e20bc343c027db98ccb14e0cdd36d`, byte-identical to the
-  earlier `run/emmc-run.img`) is that known-good image; `mdir` lists `av-cam.bin`,
+  `a35527844e76202507ba40e923e868a18f5e20bc343c027db98ccb14e0cdd36d`) is that known-good
+  image. The former duplicates `analysis/emmc-patched.img` and `run/emmc-run.img` were
+  removed in a storage cleanup after the three files had been verified byte-identical; the
+  canonical path is now `emmc-full.img` and the identity claim is unchanged. `mdir` lists
+  `av-cam.bin`,
   `vmlinux.bin`, `sabin/` and the rest on `/system`, and `DGU.bin`, `cpapp-b.bin`,
   `cpImg.dat`, `loader_spi.bin` and the rest on `/cp`.
 - The GPE findings of this record are not invalidated: av-cam executes from the host preload at
@@ -143,6 +148,16 @@ hardware breakpoint on `0xffffffc001073518` was set before boot; the guest reach
 `end entry_main` (8.90 s) and continued to 12.67 s with the breakpoint **never firing**. The
 registration path is therefore not part of `entry_main`.
 
+> **Correction (E9210).** Two items in the paragraph above are corrected, without rewriting the
+> original text:
+>
+> - The GPE1 store value is `0x68f01c33`, not `0x1c3368f0`; `FUN_12eb880` loads
+>   `0x68f01c33` (E9210 section 1, `fresh-liro-irq-findings.md:346-351`).
+> - The 12.67 s receipt is **invalid**. The lldb batch loop was stuck at `0x405f5c` at guest
+>   0.833 s (six stops at the same PC, `fresh-runtime-probe.md:313-317`), so the probe never
+>   reached 9 s, let alone 12.67 s. It is superseded by the 67.0 s and 2861.8 s runs in E9210,
+>   where the breakpoints were genuinely armed and `0x1073518` still never fired.
+
 The `libgpe.so` side is also specific: `GpeInit` (`0xe4f4`) calls `FUN_0010e440(0)`, creates the
 `gpe0_info` and `gpe0_comp_info` threads, then calls `FUN_0010e440(1)`. `FUN_0010e440` sends a
 synchronous OSAL message to queue `0x8f013a` with `"%4X %s %s"` -> `0082 B  GpeInit` (begin) /
@@ -150,6 +165,14 @@ synchronous OSAL message to queue `0x8f013a` with `"%4X %s %s"` -> `0082 B  GpeI
 `osal_rcv_msg_tmo`, so the begin/end calls returned and the threads exist; the command service
 still has no registered GPE handler. The missing step is therefore the av-cam service start /
 `FUN_1073518` call, not the PE-sync bit or the eMMC partition data.
+
+> **Correction (E9210 section 1).** The clause "still has no registered GPE handler" is wrong,
+> and the ordering in section 6 item 1 is wrong; the original text is preserved above and below.
+> `def_inh` already registered the 58 `liro-*` actions (INTNO 54 -> `0x12eb988`, cpu 1); the
+> missing operation is the firmware-owned `ena_int` unmask inside `FUN_12eb880(0)`, reached from
+> `FUN_12ec1e4` (`liro init gpe0`). `FUN_1073518` calls `FUN_1072388`, which calls `FUN_12ec1e4`,
+> so it cannot run "before the GPE init". The real remaining boundary is the hwtimer wakeup
+> that lets task 1 reach `act_tsk(3)`; only then can the in-service `ena_int` run.
 
 The `libIMDB.so` table also contains the GPE module descriptor: first word `0x20000001`, mask
 `0x1`, flags `0xffffffdf`, command `0x82`, name `libgpe.so`, followed by `GpeInit`/`GpeSus`/

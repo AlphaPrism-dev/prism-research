@@ -9,15 +9,15 @@ scope = """
 The QEMU sony-a6700 board for the ILCE-6700 (CXD90057, four Cortex-A35): camera-derived kernel,
 initrd and device tree, eMMC/partition path, Backup.bin and LIRO av-cam hand-off, SMP/icount,
 GPE FIFO and IRQ contract, PBL timer, SCU PLL readiness and the PE-sync boundary."""
-evidence_span = "E9201-E9202, E9205-E9210"
+evidence_span = "E9201-E9202, E9205-E9211"
 reviewed = "2026-11-28"
-# E9205-E9210 were read in full for this page; E9201/E9202 are summarised from their
-# lead paragraphs and the E9205-E9210 references.
-deep_reviewed = ["E9205-E9210"]
+# E9205-E9211 were read in full for this page; E9201/E9202 are summarised from their
+# lead paragraphs and the E9205-E9211 references.
+deep_reviewed = ["E9205-E9211"]
 records = [
   "E9201",
   "E9202",
-  "E9205-E9210",
+  "E9205-E9211",
 ]
 
 [[entity]]
@@ -138,14 +138,14 @@ evidence = ["E9209"]
 id = "C12"
 entities = ["qemu.a6700-board"]
 status = "verified-offline"
-text = "The eMMC image damage is exactly the 512-byte FAT boot sector at LBA 0 of nflasha3 and nflasha8; the partition bodies are byte-identical to images/nflasha3.bin and images/nflasha8.bin, and nflasha7/nflasha15 are identical in full. The guest itself writes 512 zero bytes to sector 0 of both partitions after mounting them (reproduced in run-p-son over a known-good backing), so a raw boot re-damages the image; use a fresh qcow2 overlay per boot. emmc-full.img (SHA-256 a35527844e76202507ba40e923e868a18f5e20bc343c027db98ccb14e0cdd36d) is byte-identical to run/emmc-run.img and mdir lists av-cam.bin, vmlinux.bin, sabin/, DGU.bin, cpapp-b.bin, cpImg.dat and loader_spi.bin on it. This corrects C09/E9209: the dd/mount receipts stand but describe the state before the guest wipe."
+text = "The eMMC image damage is exactly the 512-byte FAT boot sector at LBA 0 of nflasha3 and nflasha8; the partition bodies are byte-identical to images/nflasha3.bin and images/nflasha8.bin, and nflasha7/nflasha15 are identical in full. The guest itself writes 512 zero bytes to sector 0 of both partitions after mounting them (reproduced in run-p-son over a known-good backing), so a raw boot re-damages the image; use a fresh qcow2 overlay per boot. emmc-full.img (SHA-256 a35527844e76202507ba40e923e868a18f5e20bc343c027db98ccb14e0cdd36d) is the canonical image: the former analysis/emmc-patched.img and run/emmc-run.img were verified byte-identical duplicates and removed in a storage cleanup, so the identity claim is unchanged. mdir lists av-cam.bin, vmlinux.bin, sabin/, DGU.bin, cpapp-b.bin, cpImg.dat and loader_spi.bin on it. This corrects C09/E9209: the dd/mount receipts stand but describe the state before the guest wipe."
 evidence = ["E9209", "E9210"]
 
 [[claim]]
 id = "C13"
 entities = ["qemu.a6700-liro", "qemu.a6700-gpe"]
 status = "verified-offline"
-text = "The GPE0 handler is already registered. /proc/interrupts lists 58 liro-* actions with zero counts, matching the 58-entry static table at 0xffffffc001bd8e08 swept by def_inh; entry 0 is INTNO 54 -> handler 0xffffffc0012eb988, cpu 1. subsys_request_irq sets IRQ_NOAUTOEN (bit 12 of 0x1400), __setup_irq sets desc->depth=1 and skips irq_startup, so no GICD_ISENABLER write happens at request time. The only unmask is FUN_12eb880(0): dis_int(0x36/0x37), GPE stores 0xF3090010/0xF3090104, ena_int(0x36/0x37) -> GICD_ISENABLER0 bit 22/23. E9209's 'no handler is registered' is corrected: the missing operation is the firmware-owned unmask."
+text = "The GPE0 handler is already registered. /proc/interrupts lists 58 liro-* actions with zero counts, matching the 58-entry static table at 0xffffffc001bd8e08 swept by def_inh; entry 0 is INTNO 54 -> handler 0xffffffc0012eb988, cpu 1. subsys_request_irq sets IRQ_NOAUTOEN (bit 12 of 0x1400), __setup_irq sets desc->depth=1 and skips irq_startup, so no GICD_ISENABLER write happens at request time. The only unmask is FUN_12eb880(0): dis_int(0x36/0x37), GPE stores 0xF3090010/0xF3090104, then ena_int(n) writes 0xfffffffff13a1100 + (n>>5)*4; for n = 0x36/0x37 that is GICD_ISENABLER1 (0x1104) bits 22/23 (INTID 54/55). E9209's 'no handler is registered' is corrected: the missing operation is the firmware-owned unmask."
 evidence = ["E9210"]
 
 [[claim]]
@@ -166,21 +166,21 @@ evidence = ["E9210"]
 id = "C16"
 entities = ["qemu.a6700-adc", "qemu.a6700-liro"]
 status = "verified-offline"
-text = "0xF1040000 is the PBL ADC, not a DMA330. The name table at 0x1bfe820 maps pbl_adc_* to 0x12edd38..0x12edfa4, and FUN_12ee058 publishes it as service \"adc\". Completion is not MMIO-polled: FUN_12ef5b0 polls RAM flag 0x1bc0b80[ch], whose only producer is the INTID 264/265 (SPI 232/233) path 0x12efdf4/0x12efe38 (test 0x0C[0], ack 0x0C[4], tail-call cb_table[ch]). The 999-unit timeout uses osal_snd_sync_direct(0x910042/0x910041) -> utimer -> hwtimer and returns -7; task 1 does not abort: -7 marks the channel disabled, 0x12f00d8 returns, and the init falls through unconditionally to act_tsk(0x37) at 0x102fd54 and FUN_1073360 -> act_tsk(3) at 0x102fe80. The hwtimer sleep is therefore the only hard gate; ADC completion is not required for progress."
+text = "0xF1040000 is the PBL ADC, not a DMA330. The name table at 0x1bfe820 maps pbl_adc_* to 0x12edd38..0x12edfa4, and FUN_12ee058 publishes it as service \"adc\". Completion is not MMIO-polled: FUN_12ef5b0 polls RAM flag 0x1bc0b80[ch]; the only static writers are the INTID 264/265 (SPI 232/233) path 0x12efdf4/0x12efe38 (test 0x0C[0], ack 0x0C[4], tail-call cb_table[ch]), and the binding of 264/265 to those handlers is inferred, not proven. The 999-tick abort threshold uses osal_snd_sync_direct(0x910042/0x910041) with a 1-tick relative sleep per iteration -> utimer -> hwtimer, and returns -7; task 1 does not abort: -7 marks the channel disabled, 0x12f00d8 returns, and the init falls through unconditionally to act_tsk(0x37) at 0x102fd54 and FUN_1073360 -> act_tsk(3) at 0x102fe80. The hwtimer wakeup is therefore the only hard gate; ADC completion is not required for progress."
 evidence = ["E9210"]
 
 [[claim]]
 id = "C17"
 entities = ["qemu.a6700-timer", "qemu.a6700-gpe"]
 status = "verified-offline"
-text = "arch_timer (INTID 27) is the only active interrupt source. hwtimer0..3 (GIC 232-235) have zero counts; the guest never writes GICD_ISENABLER7 (0x11C) or ISPENDR, and no write sets ISENABLER1 bit 22. The final GIC state is intid54 enabled=0 pending=1 level=1. The a6700-timer model at 0xF1042000 has no compare event and no IRQ output, so the utimer sleep cannot expire."
+text = "arch_timer (INTID 27) is the only active interrupt source. hwtimer0..3 (GIC 232-235) have zero IRQ counts, but the guest does enable them: run-hwt-6 logs four byte writes to GICD_ISENABLER7 (0x11c..0x11f, 0x11d = 1/2/4/8). The committed model never asserts those lines, so the zero counts are a model gap, not a missing guest enable; the older 'no 0x11C write' negative came from a GIC filter that only logged 0x100-0x107, which also never covered 0x200 (ISPENDR). No write sets ISENABLER1 bit 22. The final GIC state of the sleep=on run is intid54 enabled=0 pending=1 level=1 target=1 (sleep=off prints target=2). The a6700-timer model at 0xF1042000 has no compare event and no IRQ output, so the utimer wakeup cannot arrive."
 evidence = ["E9210"]
 
 [[claim]]
 id = "C18"
 entities = ["qemu.a6700-gpe"]
 status = "verified-offline"
-text = "savevm/loadvm pass on a real boot under -icount shift=1,sleep=off: snapshot 163 MiB, save 1.01 s, load 1.27 s (repeat 0.98/1.15 s), QEMU exit 0. After a host-side clear of +0x14 to 0, loadvm restored status 0x01000000 as well as enable +0x0c and scratch +0x10; the GIC input level was restored, and the guest continued to the 12.47 s FAT-fs boundary. Limits: the pe[] register file, empty-at-save FIFO contents, parser fields and drain-timer expiry share the vmsd but were not independently observed; the pre/post clear was host-side perturbation, not guest behavior."
+text = "savevm/loadvm pass on a real boot under -icount shift=1,sleep=off: snapshot 163 MiB, save 1.01 s, load 1.27 s (repeat 0.98/1.15 s), QEMU exit 0. A host-side write to the +0x10 status-clear register made the +0x14 status read 0; loadvm then restored status 0x01000000 as well as enable +0x0c and scratch +0x10. The GIC input level was restored, and the guest continued to the 12.47 s FAT-fs boundary. Limits: the pe[] register file, empty-at-save FIFO contents, parser fields and drain-timer expiry share the vmsd but were not independently observed; the pre/post status-clear was host-side perturbation, not guest behavior."
 evidence = ["E9210"]
 
 [[claim]]
@@ -189,6 +189,36 @@ entities = ["qemu.a6700-board", "qemu.a6700-liro"]
 status = "verified-offline"
 text = "Init reaches av-cam without a module gate: init -> 4 initrd modules -> setup_nflash -> pivot -> init2 -> fstab -> insmod_drv2 -> bootin.elf (init2 line 64) -> getty, with MODE=3 because /setting/mode/dmode is absent. insmod_drv2 requests 39 modules; 30 load and 9 are missing (pciedma, pci_ep_zq, nfc, grm_gles, accel, mag, emg, sata_drv, msen_drv). The first failure is pciedma.ko at 4.22 s, but pciedma is built in; all nine fail by 5.29 s and init continues. The 13.1 s line is AiDic_init finishing dosfsck/mount of the empty FAT16 nflasha22 on /usr/data/ai_dict; GPE TIDs 628/629 predate AiDicController 663, so it is downstream of GpeInit. bootin forks/execs im.elf, which calls init_module (syscall 105) on /usr/kmod/liro.ko with fn=/system/av-cam.bin load=1 debug=1; the current image's liro uses the host preload at PA 0x401000000 (Param:adrs=401000000, no load=1), whose bytes match av-cam.bin."
 evidence = ["E9210"]
+
+[[claim]]
+id = "C20"
+entities = ["qemu.a6700-timer", "qemu.a6700-board"]
+status = "verified-offline"
+text = "The opt-in hwtimer-irq model (commit 42e93e5; default off, default machine unchanged) arms a one-shot compare on the four PBL timer channels at 0xF1042000 + ch*0x1000 and raises a level IRQ on GIC inputs 200..203 (INTID 232..235) while pending && ctrl bit 1; the counter is never reset on a match. With it task 1 leaves the ADC wait at guest 9.23 s and reaches act_tsk(0x37), FUN_1073360 and FUN_1073518. A read-only diff review found no blocking defect, and one savevm/loadvm roundtrip of a booted guest succeeds; the restored timer fields were not read back."
+evidence = ["E9211"]
+
+[[claim]]
+id = "C21"
+entities = ["qemu.a6700-liro", "qemu.a6700-gpe"]
+status = "refuted"
+superseded_by = "C22"
+text = "The service chain stops inside FUN_1072388 at the synchronous OSAL registration RPC FUN_10733a0(1,2,0,0x78,0x280) (call site 0x10725b8): liro init gpe0 (0x12ec1e4) and the INTID 54 unmask are never reached, with the consumer of queue 0x8F013A possibly the im.elf dispatcher (a self-queue deadlock). This came from gdbstub runs with the old hwtimer_probe.py harness (no Hc before step, read_reg dropping values that start with 'e') and is not reproducible without that observer."
+evidence = ["E9211"]
+
+[[claim]]
+id = "C22"
+entities = ["qemu.a6700-liro", "qemu.a6700-gpe"]
+status = "verified-offline"
+text = "With hwtimer-irq=on the registration completes: FUN_10733a0 returns (48 calls observed under a corrected gdbstub probe), osal_snd_sync_msg(0x8F013A) is called from liro init gpe0, GICD_ISENABLER1 byte 2 becomes 0x40 and INTID 54 reads enabled=1 pending=1, then pending=0, and the kernel boots on to userspace. The same GIC lines appear in two runs without any gdbstub (run-hwt-vmstate, run-hwt-clean-1). Queue 0x8F013A is the osal_ulogio.ko log service queue: the {type 2, id 0xBF} message is an asynchronous boot-checkpoint log record, and 0x910042 is the utimer.ko sync queue, not a wait object (static analysis, names partly inferred). The clean run executes 219 GPE C-FIFO words including three 0x01000000 PE terminators."
+evidence = ["E9211"]
+
+[[frontier]]
+id = "F05"
+title = "Firmware wait after GPE init and the unmask"
+state = "open"
+entities = ["qemu.a6700-liro", "qemu.a6700-gpe"]
+evidence = ["E9211"]
+next = "The unmask now happens and the GPE0 line is raised and cleared. Not yet established: whether /proc/interrupts counts for liro-54 rise, which firmware-owned wait follows GpeInit, and whether im.elf obtains frames. Use the observer-free runner for any claim that execution stops somewhere."
 
 [[frontier]]
 id = "F01"
@@ -209,18 +239,18 @@ next = "savevm/loadvm passed under icount shift=1,sleep=off and restored status/
 [[frontier]]
 id = "F03"
 title = "Timer compare, capture and interrupt"
-state = "open"
+state = "done"
 entities = ["qemu.a6700-timer"]
-evidence = ["E9208", "E9210"]
-next = "Implement the observed hwtimer contract: on a compare (+0x8) write with ctrl bit 12 set, arm a virtual timer at 4 MHz >> (ctrl & 3), set +0x4 bit 0 on expiry and raise a level IRQ; +0x4 is write-one-to-clear. Wire channels 0..3 to GIC INTIDs 232-235 (SPI 200-203), not SPI 232/233 (ADC INTIDs 264/265). Success: hwtimer counts advance, the 999-unit utimer sleep returns, 0x102fe80 and 0x1073518 fire, and GICD_ISENABLER0 bit 22 is written."
+evidence = ["E9208", "E9210", "E9211"]
+next = "Landed as the opt-in hwtimer-irq model (commit 42e93e5, E9211): four channels, one-shot compare armed by ctrl bit 8, level IRQ to INTID 232-235, counter never reset. Open details: sticky armed across stop/reset, ctrl bit 8 readback after a match, no independent readback of the restored timer fields after loadvm (review F4, F5, F7)."
 
 [[frontier]]
 id = "F04"
 title = "GPE handler unmask and av-cam task-3 service start"
-state = "open"
+state = "done"
 entities = ["qemu.a6700-liro", "qemu.a6700-gpe"]
-evidence = ["E9209", "E9210"]
-next = "The GPE0 handler is already registered (INTNO 54 -> 0x12eb988, cpu 1); the unmask FUN_12eb880(0) -> ena_int(0x36/0x37) -> GICD_ISENABLER0 bit 22 is downstream of task 3 entry FUN_1073518. Task 1 currently blocks in the 999-unit utimer sleep of FUN_12ef5b0(0), and the hwtimer IRQ cannot fire (F03). Once it returns, task 1 falls through unconditionally to act_tsk(3)."
+evidence = ["E9209", "E9210", "E9211"]
+next = "Done with hwtimer-irq=on (E9211): task 1 falls through to act_tsk(3), FUN_10733a0 returns, liro init gpe0 runs and GICD_ISENABLER1 bit 22 (INTID 54) is set. The earlier 0x10725b8 stall claim is refuted (C21). Continue in F05."
 
 [[hazard]]
 id = "H01"

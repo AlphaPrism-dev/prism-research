@@ -73,3 +73,16 @@ Propagate verified hooks and constants fail-closed (`UNIQUE_VERIFIED` vs `AMBIGU
   --markdown artifacts/analysis/signatures-13bodies/report.md `
   --emit-c-header artifacts/analysis/signatures-13bodies/headers
 ```
+
+## 5. Observer-free control run (ILCE-6700 `sony-a6700`)
+
+Rule: any claim that guest execution stops, blocks, or hangs at a point must be confirmed by one run **without a gdbstub** before it is recorded. Gdb-stepping and breakpoint probes perturb the guest (single-stepping over breakpoint hits changes timing and interrupt delivery, and undercounts ISR entries), so a stall seen only under a probe is an observation about the probe, not about the firmware.
+
+Use the single runner, which always boots a fresh qcow2 overlay on `artifacts/a6700-boot/emmc-full.img`, has no gdbstub and no monitor, enforces a hard wall timeout, and writes `summary.json`/`summary.txt` (QEMU SHA-256, command, exit status, last UART line and guest time, `a6700-*` and GIC line counts):
+
+```sh
+~/qemu-a6700-build/venv/bin/python -m tools.research.a6700_run artifacts/a6700-boot/analysis/run-ctl-1 \
+  --machine-opts gpe-execute=on,hwtimer-irq=on --timeout 200 --unimp
+```
+
+`--snapshot-at <guest-seconds>` saves an HMP `savevm` once the UART clock passes that second; a later `--load-snapshot <tag>` in the same run directory resumes there and skips the ~13 s boot. `unimp.log` and logs above 50 MB are deleted after the run unless `--keep-big-logs` is given (sizes are recorded in the summary).

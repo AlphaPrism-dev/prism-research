@@ -49,7 +49,7 @@ evidence = ["E9200"]
 id = "C03"
 entities = ["source.a6700-fw200"]
 status = "verified-offline"
-text = "partinf.conf lists 13 partitions; the update ships only five. nflasha1, 2, 4, 6 (Jiritsu), 10, 11, 12 and 13 exist only on the camera."
+text = "partinf.conf names 16 partitions with a non-zero size; the update ships only five. The 11 absent from it are nflasha1, 2, 4, 6 (Jiritsu), 10, 11, 12, 13, 18, 22 and 23; nflasha23 (PMBP) was deliberately not read. E9201 corrects the earlier count of 13 and its list."
 evidence = ["E9200"]
 
 [[claim]]

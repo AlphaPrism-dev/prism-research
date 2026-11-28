@@ -321,8 +321,8 @@
       {
         "page": "0xf3003000",
         "literal_loads": 87,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Labels are the format strings that read-only register dump routines pass to the print helper 0x6393ff0c. CAM-HEAD register set, instance _0. 0x63950b9e (\"YC: CAM-HEAD ...\", \"YC: OPB ...\", 0x63950be2..0x63950fc2) and 0x6395103a (\"YC: HEAD ..._0\", 0x63951062..0x63951474) label: +0x480 and +0x48C..+0x494 \"SNR\"; +0x18C and +0x198..+0x1A8 \"DCL Offset\"/\"DCL Clamp\"; +0x380 \"ZDL Offset\"; +0xC80 and +0xC8C/+0xC90 \"CHO outsel/off/Offset\"; +0xD04..+0xD20 \"OPB1-2waku\"/\"OPB3-4waku\"; +0xD60..+0xDBC \"OPB1..4kenpa\"; +0xDC0..+0xDEC \"OPB1Err\", \"OPB2Err\", \"OPB3-4Err\". Same offsets are printed for 0xF3103000 as instance _1. Not established: field layouts and writers (0x63bb4610 and 0x63bb52ec also load literals in this page and were not decoded here).",
         "auto": {
           "domain": "2C"
         }
@@ -357,8 +357,8 @@
       {
         "page": "0xf3011000",
         "literal_loads": 4,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Read only, by two register dump routines that start with ldr r3, =0xF3011198 (0x63951510 and 0x63951628; the indexer's 0x6395103a attribution of that literal is a function-boundary artifact) and print through 0x6393ff0c with format strings in the image. Firmware labels: 0xF301118C, 0xF3011190, 0xF3011194, 0xF3011198 print as \"YC: ARC0 CLAMP\" (format 0x63f20be8, read at 0x6395151c..0x63951526) and \"YC: ARC_0 Clamp\" (0x63f20d1e, read at 0x63951634..0x6395163e). Paired with 0xF311118C..0xF3111198 (ARC_1). Not established: field layout, writers, and whether ARC is set elsewhere through a computed base.",
         "auto": {
           "domain": "2C"
         }
@@ -366,8 +366,8 @@
       {
         "page": "0xf3014000",
         "literal_loads": 4,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Read only, by two register dump routines that start with ldr r3, =0xF3011198 (0x63951510 and 0x63951628; the indexer's 0x6395103a attribution of that literal is a function-boundary artifact) and print through 0x6393ff0c with format strings in the image. Firmware labels: 0xF3014A00, 0xF3014A04, 0xF3014A08, 0xF3014A0C print as \"YC: NR_STL0 CLAMP\" (0x63f20c6a, read at 0x6395155e..0x63951572) and \"YC: NR_STL_0 Clamp\" (0x63f20de8, read at 0x63951676..0x6395168a). Paired with 0xF3114A00..0xF3114A0C (NR_STL_1). Not established: field layout and writers.",
         "auto": {
           "domain": "2C"
         }
@@ -384,8 +384,8 @@
       {
         "page": "0xf3100000",
         "literal_loads": 24,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Labels are the format strings that read-only register dump routines pass to the print helper 0x6393ff0c. Second instance of the 0xF3000000 SGC layout (0xF3000000 is LOCATED as CamPig/EE). 0x63756cb8 prints \"FW: HEAD%d SGC\" from +0x400, \"FW: ARC%d SGC\" from +0x800, \"FW: CAS%d SGC\" from +0x900 and \"FW: DEV%d SGC\" from +0xC00 (prints 0x63756dcc, 0x63756df6, 0x63756e20, 0x63756e4c; fields act/start/status/hqvq/hvcyc); one print selects between the 0xF3000xxx and 0xF3100xxx literal for the instance given as %d; which index maps to which base is not decoded here. The \"FW: TOP%d\" print (0x63756d20) also reads +0x414. 0x6375afb2, 0x6375afee and 0x6375b03e load the 0xF3100000 base itself; their accesses were not decoded here. Secondary CamPig front-end selection word. Original callback call 0x6375BC5A writes 32-bit 0xF3100038 at PC 0x63CC3B76, using the ctx+0x28 zero test with shared upper contributions. Primary call 0x6375BC46 uses ctx+0x24. Bounded CPU replay checks both destinations and contrasting operands. Hardware effects remain open. (E1786)",
         "auto": {
           "domain": "2C"
         }
@@ -393,8 +393,8 @@
       {
         "page": "0xf3102000",
         "literal_loads": 6,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Labels are the format strings that read-only register dump routines pass to the print helper 0x6393ff0c. Second AIF instance, mirroring 0xF3002000 (LOCATED: AIF0 W2 0xF3002480, E9105). 0x63756ef0 prints \"FW: AIF%d R0/R1/R2/W0/W1/W2 en/run/cuAdrs/size/loop\" from +0x200, +0x280, +0x300, +0x380, +0x400 and +0x480 (prints 0x63756f1c..0x63756ff0), selecting between the 0xF30022xx..0xF3002480 and 0xF31022xx..0xF3102480 literals for the %d instance. Not established: which index maps to which base, field bit positions, and writers. AIF1 W1/W2 diagnostic word loads select 0xF3102400/0xF3102480. Original Thumb 0x63756FA8..FB4 and 0x63756FD2..FDE read +0/+4/+0x10/+0x24/+0x2C, passing enable bit 0, run bit 31 and the cuAdrs/size/loop words to the logger. Bounded replay verifies both instances and log arguments. Channel programming remains open. (E1786)",
         "auto": {
           "domain": "2C"
         }
@@ -402,8 +402,8 @@
       {
         "page": "0xf3103000",
         "literal_loads": 88,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Labels are the format strings that read-only register dump routines pass to the print helper 0x6393ff0c. CAM-HEAD register set, instance _1, at the same offsets as 0xF3003000: 0x63950b9e (0x63950d02..0x63950fd6) and 0x6395103a (\"YC: HEAD ..._1\", 0x63951088..0x63951494) label: +0x480 and +0x48C..+0x494 \"SNR\"; +0x18C and +0x198..+0x1A8 \"DCL Offset\"/\"DCL Clamp\"; +0x380 \"ZDL Offset\"; +0xC80 and +0xC8C/+0xC90 \"CHO outsel/off/Offset\"; +0xD04..+0xD20 \"OPB1-2waku\"/\"OPB3-4waku\"; +0xD60..+0xDBC \"OPB1..4kenpa\"; +0xDC0..+0xDEC \"OPB1Err\", \"OPB2Err\", \"OPB3-4Err\". Not established: field layouts and writers.",
         "auto": {
           "domain": "2C"
         }
@@ -411,8 +411,8 @@
       {
         "page": "0xf3111000",
         "literal_loads": 4,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Read only, by two register dump routines that start with ldr r3, =0xF3011198 (0x63951510 and 0x63951628; the indexer's 0x6395103a attribution of that literal is a function-boundary artifact) and print through 0x6393ff0c with format strings in the image. Firmware labels: 0xF311118C, 0xF3111190, 0xF3111194, 0xF3111198 print as \"YC: ARC1 CLAMP\" (0x63f20c10, read at 0x6395152c..0x63951540) and \"YC: ARC_1 Clamp\" (0x63f20d58, read at 0x63951644..0x63951658): the second instance of the 0xF3011000 ARC clamp words at the same offsets. Not established: field layout and writers.",
         "auto": {
           "domain": "2C"
         }
@@ -420,8 +420,8 @@
       {
         "page": "0xf3114000",
         "literal_loads": 4,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Read only, by two register dump routines that start with ldr r3, =0xF3011198 (0x63951510 and 0x63951628; the indexer's 0x6395103a attribution of that literal is a function-boundary artifact) and print through 0x6393ff0c with format strings in the image. Firmware labels: 0xF3114A00, 0xF3114A04, 0xF3114A08, 0xF3114A0C print as \"YC: NR_STL1 CLAMP\" (0x63f20c92, read at 0x63951578..0x6395158c) and \"YC: NR_STL_1 Clamp\" (0x63f20e22, read at 0x63951690..0x639516a4): the second instance of the 0xF3014000 NR_STL clamp words at the same offsets. Not established: field layout and writers.",
         "auto": {
           "domain": "2C"
         }
@@ -429,8 +429,8 @@
       {
         "page": "0xf3115000",
         "literal_loads": 16,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Second instance of the 0xF3015800..0xF3015854 window (0xF3015000, E0564). The code at 0x63bb54c4..0x63bb5596, gated by bit 2 of byte [r7+0x12], first reads 0xF3015800..0xF3015854 into RAM at 0x64448dd2 and then the same 16 offsets of this page into RAM at 0x64448d3a (0x63bb552e..0x63bb5590, literal pool 0x63bb5600..0x63bb563c), with identical widths: u8 at +0x800, +0x808, +0x810, +0x814, +0x818, +0x81C, +0x824, +0x828, +0x830, +0x838, +0x83C; u16 at +0x820, +0x848, +0x84C, +0x850, +0x854. Both buffers are then passed to the callback in r4 (blx at 0x63bb5594). Read only here. Not established: field meanings for this instance, its writers, and whether it is a second PQD/Ydet unit (E0564 covers 0xF3015848..0xF3015854 only).",
         "auto": {
           "domain": "2C"
         }
@@ -447,8 +447,8 @@
       {
         "page": "0xf3121000",
         "literal_loads": 7,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Labels are the format strings that read-only register dump routines pass to the print helper 0x6393ff0c. Second IIF instance next to 0xF3120000. 0x63756cb8 prints \"FW: IIF%d SGC1\" from +0x200, \"SGC2\" from +0x300 and \"SGC3\" (with bof) from +0x400 (prints 0x63756d4a, 0x63756d74, 0x63756da2; fields act/start/status/hqvq/hvcyc), selecting between the 0xF3120xxx and 0xF3121xxx literals for the %d instance; the \"FW: TOP%d\" print also reads +0x214, +0x314 and +0x414. 0x6375b6d8 loads the 0xF3121000 base; its accesses were not decoded here. Not established: index-to-base mapping and field layouts. IIF1 SGC1 diagnostic selects 0xF3121200. Original Thumb 0x63756D2E..D3A reads 32-bit +0/+0x10/+0x18/+0x20; the latter pair are logged as hqvq/hvcyc. The paired IIF0 selector reads 0xF3120200. Bounded replay verifies the read addresses and log arguments. The normal secondary timing writer remains open. (E1786)",
         "auto": {
           "domain": "2C"
         }

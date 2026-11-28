@@ -1696,8 +1696,8 @@
         "handler": "0x63bdce01",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "Restore Manual Value original checker returns directly and the setter reads no payload fields. It writes byte 1 to 0x64407ec6 and logs with its original format or returns through direct policy 1/0. (E1785)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3308,8 +3308,8 @@
         "handler": "0x63bdb595",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "Memory Recall status: original no-op checker and ordered stores copy bytes +8,+9,+0xa to 0x64407f44..46 and little-endian halfwords +0xb,+0xd to 0x64407f48 and 0x64407f4a. First logger and original return are replayed. Four subsequent conditional formatter operands are verified from original instructions. (E1785)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,

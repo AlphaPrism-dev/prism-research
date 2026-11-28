@@ -430,3 +430,124 @@ repeat without other load.
   1 skipped for missing dosfstools), including a check that the still-only devices exist
   only with the option and that the new properties default to off.
 - These are emulator observations. Nothing was run on a camera for this update.
+
+## Update 2026-11-28: speaker (AudioIp system-sound player)
+
+Contributor: `Kagander`. Source: [Kagander/a6k-emulator](https://github.com/Kagander/a6k-emulator)
+(QEMU 10.1.0), where the model was first made and used. This update ports it to this
+repository's QEMU 11.1.3 tree (the audio backend API changed between the two). It touches
+only `emulators/a6000/`; no shared `cxd90014_*` model and nothing under
+`emulators/qemu-a6400/` changes. The patch file gains one source file in the existing
+`hw/arm/meson.build` line.
+
+| Change | Where |
+|---|---|
+| `cxd90014-audio`: the AudioIp block `0xF3420000` (16 KiB) with the system-sound player at `+0x1C00`; the rest of the block reads back what was written, as before, and every access outside the player's registers is logged with `LOG_UNIMP` in the catch-all register file's format. | new `hw/audio/cxd90014_audio.c` |
+| The board creates it as `/machine/audio`. Machine option `audiodev=ID`. | `sony_a6000.c` |
+| `A6K_AUDIO=<driver>` (or `wav`) selects a backend; unset means no host sound. | `run.sh` |
+
+The player is guest-visible and always present. Host output is opt-in: without `audiodev`
+no audio backend is opened and no samples leave the model.
+
+### Static findings (av-cam 3.21, VA = file offset + `0x43541000`)
+
+- The beeps do not use a Linux sound driver or an interrupt. av-cam copies a file from
+  `/usr/share/avsystemsound/` into RAM unchanged, writes the ring base and size to
+  `+0x1C00`/`+0x1C04` (`43931F98`, `43931FB0`), play start and end to `+0x1C0C`/`+0x1C18`
+  (`43931FC8`, `43931FE0`), a command byte to `+0x1C30` (`43932020`), and sets bit 0 of
+  `+0x1C60` (`43932040`). It then polls once per frame: it sets bit 16 of `+0x1C60`
+  (`4393205C`) and reads `+0x1C1C` (`4393217C`); bits 1:0 = 0 ends the request.
+- Commands (`439306C0` start and repeat, `43930748` stop): `0xF1` play, or queue behind the
+  playing sound (`+0x1C34` bits 2:0 must read 0 to start); `0xD5` finish at a new end;
+  `0xFF` and `0xBF` stop at once, with mute (`+0x3908` bit 0) set around them.
+- Volume: `+0x3904` bits 14:12 = 7 - volume (`43B4A1D6`).
+- File format, from the 24 files: 32-byte blocks of one header byte and 31 signed 8-bit
+  samples; the header's low nibble is a left shift (0..8). Read as mono 16 kHz the
+  self-timer tone is 783 Hz (G5) with harmonics and the focus-lock sound is two 46 ms
+  pips; at 48 kHz the menu ticks would peak at 15–22 kHz.
+
+### Inputs, build and commands
+
+Same updater and NAND as the update above (NAND provisioned from the contributor's own
+camera dump, not published). QEMU 11.1.3 (`005c61c0ef6f6ae615283440b4bb7be51b2c6ddd`)
+staged by `emulators/a6000/setup-qemu.sh` on macOS (Apple Silicon). Two builds: **audio**
+(this change) and **no-device** (this change with the creation of `cxd90014-audio` in
+`sony_a6000.c` disabled, so the block falls back to the read-back register file).
+
+Each run used its own copy of the NAND and an SD image, `run.sh`'s machine options
+(`nand-snapshot=on`, `-icount shift=0,sleep=on`) and `-display none -nic none`. Keys went
+in over QMP (`send-key`, 300 ms hold; the full press as HMP `sendkey shift-s 600`), the LCD
+was read with `screendump` and the player registers with HMP `xp`:
+
+```text
+wait 50 s; m; m; m; right; right; down x4; right; down      (Setup page 1)
+down x4; ret; up; ret                                       (Audio signals: On)
+m; left; down; down; ret                                    (Drive: Self-timer 2 s)
+shift-s (full press); wait 9 s; m
+```
+
+| Run | Build | Audio options |
+|---|---|---|
+| default | audio | none |
+| no-device | no-device | none |
+| wav-mono | audio | `-M audiodev=snd0 -audiodev wav,id=snd0,out.frequency=16000,out.channels=1,out.format=s16,out.fixed-settings=on` |
+| wav-stereo | audio | the same with `out.channels=2` |
+| coreaudio | audio | `-M audiodev=snd0 -audiodev coreaudio,id=snd0`, `-smp 4` without `-icount`, `qom-set /machine/audio muted true` |
+
+### What was observed
+
+- **wav-mono** and **wav-stereo**: the recording holds `Dslr_Emnt_SelfTimer_2sec.bin`
+  (SHA-256 `217829077e01ed93d475b3acad8327d0c0901ced4da8457c2a0a83d32841ed57`, 2,752 bytes, 2,666 samples) six times, every sample equal to the file
+  decoded as described above. In the mono recording each sample is exactly twice the
+  decoded value, because QEMU's mono mix-down adds the left and right channels; the stereo
+  recording has the decoded values on both channels. The recordings hold nothing else
+  (15,624 non-zero samples each).
+- In all four runs of the **audio** build the registers after the countdown read ring base
+  `0x8E699000`, size `0xC800`, start `0x8E699000`, end `0x8E699AC0`, command `0xF1`, and
+  the current address `+0x1C14` had reached the end.
+- **default** against **no-device**: nine screendumps (boot, MENU, Setup page 1, Audio
+  signals On, the Drive list, and the shooting screen before and after the press, MENU
+  after it) were byte-identical. The camera answered MENU after the press in every run.
+- **coreaudio**: the run completed with the same registers. The output was muted; nothing
+  was listened to or recorded from the host device in this port.
+- `tests/test_qemu_a6000_machine.py` against the **audio** build: 18 run, 1 skipped
+  (dosfstools absent).
+
+### After review: merge with the capture update, access logging
+
+The device first logged nothing, so `-d unimp` no longer showed the traffic to the parts
+of the block that are not modelled (review comment on the pull request). Accesses to every
+offset other than the twelve player registers are now logged as
+`cxd90014-audio: rd4 0xf342…… -> 0x…` / `wr4 … = 0x…`. Rebuilt after merging the GPU and
+still-capture updates above, and rerun with the same sequence:
+
+- **wav-stereo**, default options: the self-timer file six times, sample-exact; the menu
+  screendumps matched the earlier **default** run.
+- **wav-stereo** with `-M still-capture=on`: the same six beeps, sample-exact. The player
+  then received two more requests (the last one ending at `0x933578C0`) that added only
+  silence to the recording, and the card held one more JPEG and ARW than before.
+- 75 s boot with `-d unimp`, no keys: 1,351 `cxd90014-audio:` lines, none for a player
+  register. 1,233 of them are reads of `+0x1014` (in the first PCM ring channel, which is
+  not modelled); the rest are start-up writes and reads in `+0x2400`, `+0x3400`, `+0x3900`
+  and `+0x3C00…`.
+
+### Boundaries
+
+- One run per configuration, on macOS only; no Linux build and no Linux audio backend.
+- Only the 2 s self-timer sound was played. Not exercised: focus lock (needs AF with a
+  lens), the caution sound, the menu sounds (this model's UI did not request them in these
+  runs), the stop commands `0xFF`/`0xBF`/`0xD5` and the queue for repeated sounds; those
+  are implemented from the driver code only.
+- Model assumptions, marked `hypothesis` in the source: bits 0 and 16 of `+0x1C60` clear
+  themselves; one volume step is 3 dB and volume 0 is silence; bit 4 of the block header
+  does not change the level. The 16 kHz rate is inferred from the files' pitch and
+  durations, not read from a clock register.
+- How many beeps the **no-device** build would request was not counted (it has no player
+  to record).
+- With `still-capture=on` the two requests after the countdown were silent. That they are
+  the speaker shutter sounds sent at volume 0 was read from the driver and seen in the
+  contributor's QEMU 10.1.0 fork; the volume field was not read in this run.
+- Movie sound (the three PCM ring channels at `+0x1000`/`+0x1400`/`+0x1800`, the SA audio
+  decoders) and the microphone are not modelled.
+- These are emulator observations. Nothing was run on a camera or compared with a
+  recording of one.

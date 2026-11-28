@@ -35,7 +35,7 @@ _SPEC.loader.exec_module(synth)
 
 # Device models that only the A6000 board instantiates.
 A6000_ONLY_DEVICES = {
-    "cxd90014-aif", "cxd90014-campig", "cxd90014-cec", "cxd90014-ddrc",
+    "cxd90014-aif", "cxd90014-audio", "cxd90014-campig", "cxd90014-cec", "cxd90014-ddrc",
     "cxd90014-dfe", "cxd90014-dmac", "cxd90014-hdmi", "cxd90014-idt",
     "cxd90014-jog",
     "cxd90014-ldec", "cxd90014-mdma", "cxd90014-nand", "cxd90014-opd",
@@ -148,6 +148,22 @@ class QemuA6000MachineTests(unittest.TestCase):
         self.assertRegex(shared, r"long-sublists=<bool>.*\(default: off\)")
         self.assertRegex(shared, r"async=<bool>.*\(default: off\)")
         self.assertRegex(shared, r"threads=<uint32>.*\(default: 1\)")
+
+    def test_speaker_output_is_opt_in(self) -> None:
+        # No audiodev: the player exists, no audio backend is attached.
+        plain = _hmp("sony-a6000", ["qom-get /machine/audio audiodev",
+                                    "qom-get /machine/audio muted"], self.kernel)
+        self.assertEqual(plain.returncode, 0, plain.stderr)
+        self.assertNotIn("snd0", plain.stdout)
+        self.assertIn("false", plain.stdout)
+        script = "qom-get /machine/audio audiodev\nquit\n"
+        wired = subprocess.run(
+            [str(QEMU), "-M", "sony-a6000,audiodev=snd0", "-audiodev", "none,id=snd0",
+             "-display", "none", "-S", "-monitor", "stdio", "-serial", "null",
+             "-kernel", str(self.kernel)],
+            input=script, capture_output=True, text=True, timeout=60)
+        self.assertEqual(wired.returncode, 0, wired.stderr)
+        self.assertIn("snd0", wired.stdout)
 
 
 class A6000InputManifestTests(unittest.TestCase):

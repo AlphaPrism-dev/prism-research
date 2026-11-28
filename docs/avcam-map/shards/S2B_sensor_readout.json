@@ -141,8 +141,8 @@
       {
         "page": "0xfc01c000",
         "literal_loads": 77,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. \"Denali\" block used by DFE DDR initialisation. 0x637829cc polls +0x0E8 through the read helper 0x63782944 until (value & r1) != 0 and prints \"IMG:pollingWait_Denali_0E8 : polling timeout. ID=%d\" (0x63ef3242) after 0x1E8481 ticks of 0x63cd15b2; 0x63782a50 polls +0x060 until (value & 0x3F0000) == r1 (\"pollingWait_Denali_060\", 0x63ef32aa). 0x63783540 passes +0x0EC with 0x3FFFFFFF and +0x080 with 0x01000800 or 0x01010800 to 0x63cd84e8, waits on +0x0E8 bit 16, reads +0x084, then selects a table entry and prints \"IMG:DFE DDR Initialize : CS0/1 combination not found.\" (0x63ef32de) when none matches. Other users (0x63782c52 with 59 literal loads, 0x6378332c, 0x63783744, 0x637837b4) were not decoded.",
         "auto": {
           "domain": "2B"
         }
@@ -159,8 +159,8 @@
       {
         "page": "0xfc01f000",
         "literal_loads": 19,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Write-only setter bank: 19 leaf functions at 0x63780980..0x63780a62, each storing r0 to one register: +0x17C, +0x010, +0x014, +0x01C, +0x110, +0x114, +0x118, +0x11C, +0x138, +0x140, +0x144, +0x14C, +0x154, +0x158, +0x15C, +0x160, +0x164, +0x168; +0x148 is stored 0 (0x63780a04). The nearby \"IMG:Drv%d HV%x HVcnt%x %x Fcnt%x status%d start%d rpt%d\" print (0x63780910) gets its values through object methods, not from this page. Not established: register names and the block's identity.",
         "auto": {
           "domain": "2B"
         }
@@ -186,8 +186,8 @@
       {
         "page": "0xfc02a000",
         "literal_loads": 11,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. MIPI D-PHY objects. The constructor 0x63785252 stores sub-base 0xFC02A060 for id 0 or 0xFC02A090 for id 1 via 0x63cd6b68 and prints \"IMG:MIPI D-PHY unknown id %d\" (0x63ef3ab7) otherwise. Consistent with E0534/E0677, which place D-PHY LWAITSTAT at 0xFC02A080 (base 0xFC02A060). Other users (0x63781eb4, 0x637858bc, 0x6378b094, 0x6378b546) were not decoded.",
         "auto": {
           "domain": "2B"
         }
@@ -195,8 +195,8 @@
       {
         "page": "0xfc02b000",
         "literal_loads": 3,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Object base only. The constructor around 0x637801cc picks one of 0xFC098000, 0xFC02B000, 0xFC0A9000 or 0xFC0AC000 (0x637801f8..0x6378020c) and passes it to 0x63cd6b68. 0x63780d24 and 0x63780d30 pass 0xFC02BC00 to the generic helpers 0x63cd7d02 and 0x63cd7cfe. Not established: the block's identity and register layout.",
         "auto": {
           "domain": "2B"
         }
@@ -204,8 +204,8 @@
       {
         "page": "0xfc02c000",
         "literal_loads": 52,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Written during DFE DDR initialisation: 0x63783540 walks a 12-byte table (0x637835bc..0x63783608) and passes 0xFC02CF40 with the table word to 0x63cd84e8 when the entry matches the values read from 0xFC01C084. Other users (0x63782a9a, 0x63782bb4, 0x6378332c, 0x63783648) were not decoded. Not established: register names.",
         "auto": {
           "domain": "2B"
         }
@@ -348,8 +348,8 @@
       {
         "page": "0xfc0a3000",
         "literal_loads": 81,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Firmware labels come from two read-only register dump routines that print through 0x6393ff0c: 0x63951742 (labels 0x63f20f08..0x63f213b5) and 0x63951bf6 (labels 0x63f213c7..0x63f21de6, with _0/_1 unit suffixes). Each four-value label covers four words starting at the named offset. Unit 0 (\"OLC_0\" in 0x63951bf6, \"OLC\" in 0x63951742): +0x900 Sensor On/Off waku; +0x910 OPB-1-2waku; +0x920 OPB-3-4waku; +0x930 i_nshift; +0x950 gamma(L); +0x960 gamma(R); +0x970 Offset1(L); +0x980 Offset1(R); +0xA00 Sensor ON int R/Gb/Gr/B; +0xA10 ON cnt; +0xA20 OFF int; +0xA30 OFF cnt; +0xA48/+0xA58 OPB-1 R/Gb and Gr/B kenpa; +0xA68/+0xA78 OPB-2; +0xA88/+0xA98 OPB-3; +0xAA8/+0xAB8 OPB-4; +0xAD0 prob; +0xD00 RPO_0-IFMT Offset. Writes: +0x200 := byte [r1+4], +0x204 := byte [r1+5], +0x208 := word [r1+8] through setters 0x6378a418/0x6378a430/0x6378a448 selected for unit 0 by the dispatcher at 0x6378a462. Not established: field layouts, what OLC/OPB/kenpa denote, and who writes the labelled registers.",
         "auto": {
           "domain": "2B"
         }
@@ -357,8 +357,8 @@
       {
         "page": "0xfc0a4000",
         "literal_loads": 63,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Firmware labels come from two read-only register dump routines that print through 0x6393ff0c: 0x63951742 (labels 0x63f20f08..0x63f213b5) and 0x63951bf6 (labels 0x63f213c7..0x63f21de6, with _0/_1 unit suffixes). Each four-value label covers four words starting at the named offset. Unit 1, same offsets as 0xFC0A3000 (\"OLC_1\" in 0x63951bf6): +0x900 Sensor On/Off waku; +0x910 OPB-1-2waku; +0x920 OPB-3-4waku; +0x930 i_nshift; +0x950 gamma(L); +0x960 gamma(R); +0x970 Offset1(L); +0x980 Offset1(R); +0xA00 Sensor ON int R/Gb/Gr/B; +0xA10 ON cnt; +0xA20 OFF int; +0xA30 OFF cnt; +0xA48/+0xA58 OPB-1 R/Gb and Gr/B kenpa; +0xA68/+0xA78 OPB-2; +0xA88/+0xA98 OPB-3; +0xAA8/+0xAB8 OPB-4; +0xAD0 prob; +0xD00 RPO_1-IFMT Offset. The short-label routine 0x63951742 names this unit's +0x910/+0x920 and +0xA48..+0xAB8 words \"OAC Sensor ...\" instead of OLC_1; the two routines disagree on the name. Writes: +0x200 := byte [r1+4], +0x204 := byte [r1+5], +0x208 := word [r1+8] through setters 0x6378a424/0x6378a43c/0x6378a454 selected for unit 1 by the dispatcher at 0x6378a462. Not established: field layouts and the OLC/OAC naming.",
         "auto": {
           "domain": "2B"
         }
@@ -366,8 +366,8 @@
       {
         "page": "0xfc0a5000",
         "literal_loads": 5,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Firmware labels come from two read-only register dump routines that print through 0x6393ff0c: 0x63951742 (labels 0x63f20f08..0x63f213b5) and 0x63951bf6 (labels 0x63f213c7..0x63f21de6, with _0/_1 unit suffixes). Each four-value label covers four words starting at the named offset. Unit 0: +0x100 \"DDX_0 Offset\" (0x63951bf6); +0xD00 \"RPO_0-IMG Offset\" (0x63951bf6) and \"RPO-IMG OFFSET\" (0x63951742); 0x63951742 also prints +0x104 as \"z28 OFFSET\" and +0x500 as \"DDC OFFSET\" (pool 0x63951bc0/0x63951bc4). Read only here. Not established: writers and field meanings.",
         "auto": {
           "domain": "2B"
         }
@@ -375,8 +375,8 @@
       {
         "page": "0xfc0a6000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Firmware labels come from two read-only register dump routines that print through 0x6393ff0c: 0x63951742 (labels 0x63f20f08..0x63f213b5) and 0x63951bf6 (labels 0x63f213c7..0x63f21de6, with _0/_1 unit suffixes). Each four-value label covers four words starting at the named offset. Unit 1 of the 0xFC0A5000 layout: +0x100 \"DDX_1 Offset\" and +0xD00 \"RPO_1-IMG Offset\" (both 0x63951bf6). Read only here. Not established: writers and field meanings.",
         "auto": {
           "domain": "2B"
         }
@@ -384,8 +384,8 @@
       {
         "page": "0xfc0a7000",
         "literal_loads": 4,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Reached only through two object constructors that pick a per-unit sub-base and pass it to 0x63cd6b68: 0x63785d98 selects 0xFC0A7000 (unit 0) or 0xFC0A7400 (unit 1) from byte [r0+8]; 0x63780ac0 selects 0xFC0A7C00 (unit 0) or 0xFC0A7D00 (unit 1) from r1. No direct register access in this page was found. Not established: the block's identity and the registers accessed through these objects.",
         "auto": {
           "domain": "2B"
         }
@@ -555,8 +555,8 @@
       {
         "page": "0xfc0f0000",
         "literal_loads": 39,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Lane receiver status block, two channels at +0x0xx and +0x1xx (E0757 models it as SLVS-EC RX). The read-only dump at 0x6377ddf8 prints three firmware format strings through 0x6393ff0c, and the printf argument order assigns: \"IMG:CLK\" +0x000, \"XRST\" +0x004, \"ILANE_EN\" +0x050/+0x150, \"IBW\" +0x054/+0x154, \"ILANESEL\" +0x058/+0x158, \"ICONFIG4LANE\" +0x060, \"OASYNCF_OVFL\" +0x078/+0x178, \"OLINK_OVFL\" +0x07C/+0x17C (string 0x63ef22fa); \"OCMA_LOCK\" +0x080/+0x180, \"PLM\" +0x088/+0x188, \"OCMA_STATE\" +0x098/+0x198, \"OSYNC_LOSS\" +0x09C/+0x19C, \"OSYNC_STATE\" +0x0A0/+0x1A0, \"OCB_OVFL\" +0x0A4/+0x1A4, \"OCB_ALIGNED\" +0x0A8/+0x1A8, \"OLANE_SKEW\" +0x0AC/+0x1AC (0x63ef2361); \"OERR_VAL\" +0x0B0/+0x1B0, \"OERRCNTR\" +0x0B4/+0x1B4, \"OERRRS\" +0x0B8/+0x1B8, \"ORSERR\" +0x0BC/+0x1BC, \"OAVCIS_HDR_STATUS\" +0x0C0/+0x1C0, \"ISWPSEL\" +0x0C4/+0x1C4 (0x63ef23dd). Discrepancy: E0757 names +0x0B0/+0x1B0 LINK_LOCK, while the firmware label is OERR_VAL; not resolved here. The routine starts at 0x6377ddf8 with ldr r3, =0xFC0F0150, which supplies the second ILANE_EN value (+0x150).",
         "auto": {
           "domain": "2B"
         }

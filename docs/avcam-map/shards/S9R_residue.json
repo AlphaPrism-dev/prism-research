@@ -2846,8 +2846,8 @@
       {
         "tag": "cap_crop_type",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Original APS-C and frame-size checkers recompute the local crop selector, compare its byte cache and log the exact cached and computed values under marker 1. (E1789)",
         "auto": {
           "domain": "9R"
         }
@@ -3044,8 +3044,8 @@
       {
         "tag": "dda_jpg_fill",
         "strings": 2,
-        "state": "LOCATED",
-        "notes": "Original area and result calls at 0x638BBCFE and 0x638BBD82 lead to separate zero/nonzero branches. Nonzero forwards the exact status to logger BL 0x638BBD98 using formats 0x63F08F3A and 0x63F08F76. The composition record copies one word, ten halfwords, and three byte inputs before BL 0x638BBD7E. Actual rendering and full stage behavior remain open. (E0782)",
+        "state": "DECOMPILED",
+        "notes": "Both original formats are traced. Rectangle call 0x638bbcfe runs 0x63d2aeec; rejected nested extents return 1. Post-operation call 0x638bbd82 translates the raw result before the second diagnostic. (E1784) Earlier location: Original area and result calls at 0x638BBCFE and 0x638BBD82 lead to separate zero/nonzero branches. Nonzero forwards the exact status to logger BL 0x638BBD98 using formats 0x63F08F3A and 0x63F08F76. The composition record copies one word, ten halfwords, and three byte inputs before BL 0x638BBD7E. Actual rendering and full stage behavior remain open. (E0782)",
         "auto": {
           "domain": "9R"
         }
@@ -3071,8 +3071,8 @@
       {
         "tag": "dda_rc_fill",
         "strings": 2,
-        "state": "LOCATED",
-        "notes": "Original area and result calls at 0x638BBDCA and 0x638BBE44 lead to separate zero/nonzero branches. Nonzero forwards the exact status to logger BL 0x638BBE58 using formats 0x63F09093 and 0x63F090CE. The composition record copies one word, ten halfwords, and three byte inputs before BL 0x638BBE40. Actual rendering and full stage behavior remain open. (E0782)",
+        "state": "DECOMPILED",
+        "notes": "Both original formats are traced. Rectangle call 0x638bbdca runs 0x63d2aeec; rejected nested extents return 1. Post-operation call 0x638bbe44 translates the raw result before the second diagnostic. (E1784) Earlier location: Original area and result calls at 0x638BBDCA and 0x638BBE44 lead to separate zero/nonzero branches. Nonzero forwards the exact status to logger BL 0x638BBE58 using formats 0x63F09093 and 0x63F090CE. The composition record copies one word, ten halfwords, and three byte inputs before BL 0x638BBE40. Actual rendering and full stage behavior remain open. (E0782)",
         "auto": {
           "domain": "9R"
         }
@@ -3341,8 +3341,8 @@
       {
         "tag": "e_apsc_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Original APS-C checker first compares the full current word to message +8 or forced zero, according to the dependent object fixture. (E1789)",
         "auto": {
           "domain": "9R"
         }
@@ -3359,8 +3359,8 @@
       {
         "tag": "e_set_img_frame_size",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Original frame-size checker first compares the full current word to message +8 or forced zero, according to the dependent object fixture. (E1789)",
         "auto": {
           "domain": "9R"
         }
@@ -11346,10 +11346,10 @@
   },
   "functions": {
     "total": 56782,
-    "unmapped": 56384,
-    "located": 11,
-    "decompiled": 387,
-    "spec_ready": 0,
+    "unmapped": 56377,
+    "located": 12,
+    "decompiled": 392,
+    "spec_ready": 1,
     "entry_points": []
   },
   "notes": [

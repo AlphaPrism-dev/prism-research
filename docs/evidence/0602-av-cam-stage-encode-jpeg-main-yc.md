@@ -44,6 +44,8 @@
 - **`0x638e651a`:** Maps `r2 in {0, 1, 2, 3}` to `{2, 1, 3, 6}` at `[sp+0x192]` (`[sp+0x194..0x198] = {1, 1, 2, 0, 0}`), followed by `0x63d867d0` / `0x63d8708e`, and a second `tbb` (`0x638e6598`) mapping `0..22` to `{6, 7, 1, 4, 5}` at `[sp+0x251]`.
 - **`0x63c6a31a`:** Initializes `sp+0x14` via `0x636ced1c` and calls `0x636cf25c(sp+0x14, r7, r5)` (retrying up to `20` times with `10000` us sleep via `0x636b2ed4` while `[r5+4] != 0`).
 
+**ILCE-6400 2.00 correction.** The registrar accepts selectors 0, 1, 2, 3 and 5 and writes 2, 0, 1, 3 and 6, respectively. Selector 4 reaches the diagnostic branch. The ordered geometry stores and the separate JPEG request selector were reproduced in [E1790](1790-avcam-main-yc-jpeg-request.md).
+
 ## 7. `CamCore` Still Develop Command (`0x636cf25c..0x636cf2fc`)
 - Calls `0x636cf098` to populate input RAW descriptor (`sp+0x134`), output YC descriptor (`sp+0xa0`), and output geometry (`r5 = sp+0x10`).
 - Calls `0x636cf1b4(r9, [r7+0], sp+0x134, sp+0xa0, r5, sp+0x1b8, [r7+0x14c], r6+4)` to execute the CamCore develop pass, then stores output `(width, height)` from `[r5+4]` / `[r5+8]` into `[r6+0]` / `[r6+2]`.

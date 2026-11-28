@@ -726,8 +726,8 @@
       {
         "page": "0xf2403000",
         "literal_loads": 7,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. CXD4115 timer channel bank (identity from E0417, E0522, E0677). Confirmed: leaf accessors at 0x63a5e4b8..0x63a5e5fa index channels as 0xF2403000 + (ch << 8). +0x000: config RMW of bits 2:0, 5:4 and 16 from a caller struct, then +0x008 := struct word 0 (0x63a5e4b8); bit 12 set (0x63a5e52c), bit 12 clear (0x63a5e558), bit 12 read (0x63a5e51c), bit 8 RMW (0x63a5e584). +0x004: bit 0 set (0x63a5e5b0), bit 4 set (0x63a5e5dc). +0x00C read (0x63a5e4fc), +0x014 read (0x63a5e50c). Init path 0x63a5e608 calls 0x635dd308 with r0 = 0x99..0xA8 (16 consecutive values, matching IRQ 153+ch in E0522; the callee is not decoded here). Not established: bit meanings beyond E0417's 0x1000 enable; which channels av-cam owns versus Linux.",
         "auto": {
           "domain": "1A"
         }
@@ -735,8 +735,8 @@
       {
         "page": "0xf2404000",
         "literal_loads": 16,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. 16-bit register bank, 0x100 per channel (0xF2404000 + (ch << 8)); identity not established. Confirmed accessors: +0x000/+0x004/+0x008 halfword triplet write (0x63a5ebf4) and read (0x63a5ec24); one of +0x018/+0x01C/+0x020/+0x024 written, selected by r1 (0..3, others rejected) through a tbb whose case order is not decoded here (0x63a5ec3e); +0x030/+0x034 low/high halfwords of r1 (0x63a5eca4); +0x00C write (0x63a5ed5c); +0x010 read with +0x028 write (0x63a5ed84); +0x010 bit 7 read (0x63a5edb8); +0x014 read (0x63a5ecd8); +0x02C bit 0 read (0x63a5ece8), +0x014 := 0 then +0x02C bit 0 set (0x63a5ecfc), +0x02C bit 0 clear (0x63a5ed30). The page's unaligned literals (e.g. 0xF240462A, 0xF2404770) are Thumb instruction bytes picked up by the literal scan, not register addresses.",
         "auto": {
           "domain": "1A"
         }
@@ -744,8 +744,8 @@
       {
         "page": "0xf2406000",
         "literal_loads": 15,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. ADC unit 0 (identity from E0526, E0677). Confirmed: 16-bit leaf accessors at 0x63a58f6c..0x63a590e6 address unit u as 0xF2406000 + (u << 12) (unit 1 = 0xF2407000). +0x000 halfword write (0x63a59018) and clear (0x63a5903c); +0x004 bit 0 set (0x63a59060); +0x008 bits 1:0 RMW (0x63a58f6c); +0x00C bit 0 read (0x63a590b4), bit 4 set (0x63a590c8), bit 8 RMW (0x63a58fec); +0x010 bit 0 read (0x63a5908c); channel result +0x014 + 4*ch halfword read (0x63a590a0); +0x044 write of (r1 << 8) + r2 (0x63a58f98); +0x048 halfword write (0x63a58fc4). 0x63a59170/0x63a59254/0x63a592c0 pass +0x000, +0x00C and +0x044 of both units to the register dump helper 0x63a590f4. Not established: bit meanings (E0677 observes +0x00C reading 0x100 before and 0x101 after a conversion).",
         "auto": {
           "domain": "1A"
         }
@@ -753,8 +753,8 @@
       {
         "page": "0xf2407000",
         "literal_loads": 11,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. ADC unit 1, same accessors as unit 0 at 0x63a58f6c..0x63a590e6 with base 0xF2406000 + (1 << 12) (identity from E0526, E0677). Direct literals 0xF2407000, 0xF240700C (0x63a59170, 0x63a59254) and 0xF2407044 (0x63a592c0) are only passed to the register dump helper 0x63a590f4. Register layout and limits as recorded for 0xF2406000.",
         "auto": {
           "domain": "1A"
         }

@@ -11,6 +11,7 @@ evidence_span = "see record index"
 reviewed = "2026-11-28"
 records = [
   "E0505",
+  "E1788",
   "E0555",
   "E0556",
   "E0578",
@@ -274,6 +275,13 @@ entities = ["img.dfe-sgc0-syncseq"]
 status = "inference"
 text = "Cold bare-metal IMX284 bring-up stalls with DrvSGC0 0xFC0A1110 = 0x00000001 (HVcnt = 0x3FFF3FFF, Fcnt = 0x7C), SyncSeq 0xFC080030 = 0x00EE466C, P2S Ch 1 burst #7 (0x00B3 = 0x90) pending, and SLVS-EC 0xFC0F00B0 = 0 when upstream master SYSV (0xF3402000 + SUGI_CLK 0xF3400000 + CLKGEN 0xF280xxxx) is left unstarted while DrvSgc0Start uses trig_mode = 1 (0xFC0A1108[0] = 0, 0xFC0A1130[16] = 0) or if DfeTop BIT(8)/BIT(24) + 0xFC0A0108[0] = 1 / Leo 0xFC021024 BIT(6) == 0 are cleared."
 evidence = ["E0757:dfe"]
+
+[[claim]]
+id = "C25"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The original lookup permutation and packer cover 405 grid nodes with three ordered 32-bit writes per node. The gamma helper matched an independent integer interpolation model for 2,154 queries across three 96-point schedules. Physical image response and calibration provenance remain open."
+evidence = ["E1788"]
 
 [[frontier]]
 id = "F01"
