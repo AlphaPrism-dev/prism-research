@@ -1,5 +1,18 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~15:55 — #155 merged upstream; main synced (1a0c9c4) and scored; #156 and #157 updated cleanly
+
+- PR #155 (L0179) merged upstream as `1a0c9c4` (plus two merge commits). Synced `main` to it as `966b16f`, pushed.
+  Docs conflicts resolved by union + regenerate; E0761 is now upstream's; docs tests 28/28. The emulator changed
+  (`sony_a6400.c`, `test_qemu_f304.py`), so I built `loop/builds/sync-1a0c9c4` and scored it: 42 / `0x897F` /
+  0 mismatches, unhandled 0, contended false; compare vs BASELINE: **not moved, not regressed**.
+- PR #156 (L0170) and #157 (L0128) re-ran `pr.sh --update`: each merged upstream `1a0c9c4`, resolved the shared docs
+  (keep upstream's copy, re-derive the PR's record), and fast-forward pushed. The `sony_a6400.c` hunks are in different
+  regions from #155's, so both code merges were clean. Both branches are current with upstream main (no force-push).
+- Nothing in flight; tree clean.
+
+Written by the opencode orchestrator.
+
 ## 2026-11-28 ~15:25 — Upstream moved again (c03b9bb): synced, no rebuild needed; all three PRs refreshed to it
 
 - Upstream added 3 commits to `c03b9bb`: PR #161 `focus_bracket_a7c` (thread-lifecycle/stack-alignment fix + Unicorn
