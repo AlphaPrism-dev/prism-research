@@ -1393,7 +1393,7 @@
         "page": "0xf8a36000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The only Phase 0 literal load (0xf8a3665f, attributed to function 0x638dd928) is a decode artifact. The 'ldr r0, [pc, #0x208]' at 0x638dd9a0 is the literal-pool data word 0x00cc4882 placed after 'pop.w {r4-r10, pc}' at 0x638dd99c; real code loads that word with 'ldr r5, [pc, #0x54]' at 0x638dd94a. Decoded as an instruction, it points at 0x638ddbac, which holds 0xf8a3665f, an unaligned value that no real instruction loads. Not established: what 0x00cc4882 and the word at 0x638ddbac mean, and whether any code reaches page 0xf8a36000 by another route (for example MOVW/MOVT).",
         "auto": {
           "domain": "1C"
         }
@@ -1402,7 +1402,7 @@
         "page": "0xf8a3d000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The only Phase 0 literal load (0xf8a3d106, attributed to function 0x63b4938c) is a decode artifact. The 'ldr r3, [pc, #0x298]' at 0x63b49c78 is the data word 0x008f4ba6, part of a run of words of the form 0x008f4bxx (0x63b49c78 = 0x008f4ba6, 0x63b49c7c = 0x008f4b98). Real code loads that word with 'ldr.w r3, [pc, #0x4f8]' at 0x63b4977e followed by 'add r3, pc' at 0x63b49782, so it is a PC-relative offset. Decoded as an instruction, it points at 0x63b49f14, which holds 0xf8a3d106, an unaligned value that no real instruction loads. Not established: what the word at 0x63b49f14 means, and whether any code reaches page 0xf8a3d000 by another route (for example MOVW/MOVT).",
         "auto": {
           "domain": "1C"
         }
@@ -1411,7 +1411,7 @@
         "page": "0xf8a40000",
         "literal_loads": 2,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Both Phase 0 literal loads are decode artifacts. (1) 0xf8a40440, attributed to function 0x637becd4: the 'ldr r7, [pc, #0x158]' at 0x637bf0b8 is the data word 0x00a34f56, inside a run of 52 words at 0x637bf068..0x637bf134 that descend in steps of 10 from 0x00a3501e to 0x00a34e20 (0x637bf0b4 = 0x00a34f60, 0x637bf0bc = 0x00a34f4c). Real code loads it with 'ldr r3, [pc, #0x18c]' at 0x637bef28 followed by 'add r3, pc' at 0x637bef2a, so it is a PC-relative offset. Decoded as an instruction, it points at 0x637bf214 (0xf8a40440). (2) 0xf8a40310, attributed to function 0x6387c646: the 'ldr r3, [pc, #0x220]' at 0x6387c82c is the literal-pool word 0x00004b88 placed after 'bx lr' at 0x6387c826. Real code loads it with 'ldr r2, [pc, #8]' at 0x6387c820 and uses it as an index in 'ldr r0, [r3, r2]' at 0x6387c824. Decoded as an instruction, it points at 0x6387ca50 (0xf8a40310). No real instruction loads either target word. Not established: what the words at 0x637bf214 and 0x6387ca50 mean, and whether any code reaches page 0xf8a40000 by another route (for example MOVW/MOVT).",
         "auto": {
           "domain": "1C"
         }
@@ -1420,7 +1420,7 @@
         "page": "0xf8a41000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The only Phase 0 literal load (0xf8a4188b, attributed to function 0x637a5c48) is a decode artifact. The 'ldr r5, [pc, #0x2e8]' at 0x637a5dc8 is the data word 0x00a44dba, in a run of words of the form 0x00a44exx/0x00a44dxx (0x637a5dbc..0x637a5dd0) placed after 'pop.w {r4-r8, pc}' at 0x637a5db8 and before the 'push {r3, r4, r5, lr}' at 0x637a5dd4. Real code loads it with 'ldr r3, [pc, #0xa4]' at 0x637a5d20 followed by 'add r3, pc' at 0x637a5d22, so it is a PC-relative offset. Decoded as an instruction, it points at 0x637a60b4, which holds 0xf8a4188b, an unaligned value that no real instruction loads. Not established: what the word at 0x637a60b4 means, and whether any code reaches page 0xf8a41000 by another route (for example MOVW/MOVT).",
         "auto": {
           "domain": "1C"
         }
@@ -1429,7 +1429,7 @@
         "page": "0xf8a42000",
         "literal_loads": 3,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. All three Phase 0 literal loads are decode artifacts. (1) 0xf8a42058, attributed to function 0x6391fd1a: the 'ldr r1, [pc, #0x3f0]' at 0x6391fd70 is the literal-pool word 0x000049fc placed after 'pop {r4, r5, pc}' at 0x6391fd68. Real code loads it with 'ldr r2, [pc, #0x58]' at 0x6391fd16 and uses it as an index in 'ldr r3, [r3, r2]' at 0x6391fd1e. Decoded as an instruction, it points at 0x63920164 (0xf8a42058). (2) 0xf8a425f1, attributed to function 0x63b4938c: the 'ldr r5, [pc, #0xe0]' at 0x63b49680 is the data word 0x008f4d38, in a run of words of the form 0x008f4dxx. Real code loads it with 'ldr r3, [pc, #0xe4]' at 0x63b49598 followed by 'add r3, pc' at 0x63b4959a, so it is a PC-relative offset. Decoded as an instruction, it points at 0x63b49764 (0xf8a425f1, unaligned). (3) 0xf8a422c4, attributed to function 0x63db3ab4: the 'ldr r1, [pc, #0xfc]' at 0x63db3b48 lies inside the 8-byte TBB table at 0x63db3b46 (bytes 04 51 3f 49 51 58 6a 8b). That table belongs to 'tbb [pc, r3]' at 0x63db3b42, which is guarded by 'cmp r3, #7' at 0x63db3b3c, and the first case resumes at 0x63db3b4e. Decoded as an instruction, it points at 0x63db3c48 (0xf8a422c4). No real instruction loads any of the three target words. Not established: what the words at 0x63920164, 0x63b49764 and 0x63db3c48 mean, and whether any code reaches page 0xf8a42000 by another route (for example MOVW/MOVT).",
         "auto": {
           "domain": "1C"
         }
