@@ -736,7 +736,7 @@
         "page": "0xf8844000",
         "literal_loads": 3,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The Phase 0 values 0xf8844934, 0xf8844852 and 0xf8844b0a are not literal-pool words. Each is the byte sequence of a 16-bit Thumb instruction followed by the first halfword 0xf884 of a STRB.W (imm12, Rn=r4). Examples: 0x638b4e54 is 'ldr r1,[pc,#0xd0]' (3449) then 'strb.w r5,[r4,#0x21c]' at 0x638b4e56; 0x63a8277c is 'ldr r0,[pc,#0x148]' then 'strb.w r1,[r4,#0x237]' at 0x63a8277e; 0x639c19da (unaligned) is 'ldr r3,[pc,#0x28]' then 'strb.w r0,[r4,#0x88]' at 0x639c19dc; 0x63bdd0bc is 'ldr r3,[pc,#0x28]' then 'strb.w r1,[r4,#0x284]' at 0x63bdd0be. They are plain code bytes decoded as a word. Not established: which MMIO block, if any, these pages belong to; this only shows the Phase 0 literal is a decode artifact.",
         "auto": {
           "domain": "1C"
         }
@@ -745,7 +745,7 @@
         "page": "0xf8845000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The Phase 0 value 0xf884524d is code, not a literal. Its only raw occurrences are 0x63a6a4d0 and 0x63be1718. At each, the bytes 4d 52 84 f8 are the second halfword (0x524d) of 'strb.w r5,[r4,#0x24d]' (at 0x63a6a4ce and at 0x63be1716) followed by the first halfword 0xf884 of the next STRB.W ('strb.w r5,[r4,#0x25d]' at 0x63a6a4d2, 'strb.w r5,[r4,#0x24e]' at 0x63be171a). Both sit in runs of str.w/strb.w r5,[r4,#imm] stores. The pc-relative load that reaches 0x63be1718 is 'ldr r1,[pc,#0x3f0]' at 0x63be1324, which is literal-pool data (word 0x000049fc) decoded as an instruction. Not established: which MMIO block, if any, these pages belong to; this only shows the Phase 0 literal is a decode artifact.",
         "auto": {
           "domain": "1C"
         }
@@ -754,7 +754,7 @@
         "page": "0xf8846000",
         "literal_loads": 2,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The Phase 0 values 0xf88463a3 and 0xf884683b are code bytes. 0xf88463a3 occurs at 0x635fd510 ('str r3,[r4,#0x38]' = 63a3 followed by the STRB.W prefix of 'strb.w r3,[r4,#0x3c]' at 0x635fd512, inside a constructor-like function at 0x635fd4f4 that stores r3 to [r4,#0x34..0x3c]) and at 0x638b73e8; the other 11 raw byte matches of this value were not individually disassembled. 0xf884683b occurs at 0x63853d04, 0x638b1a0c and 0x639233bc as 'ldr r3,[r7]' (683b) followed by the STRB.W prefix, e.g. 'strb.w r2,[r4,#0x1a4]' at 0x63853d06. Not established: which MMIO block, if any, these pages belong to; this only shows the Phase 0 literal is a decode artifact.",
         "auto": {
           "domain": "1C"
         }
@@ -763,7 +763,7 @@
         "page": "0xf884c000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The only Phase 0 value 0xf884c7d2 (function 0x63b914e4) is code bytes at 0x63b9545c: 'strh.w ip,[r4,#0x7d2]' at 0x63b9545a is a4f8 d2c7 and its tail d2c7 plus the next STRB.W prefix 84f8 form the word; the next instruction is 'strb.w r2,[r4,#0x7d0]' at 0x63b9545e. This is the only raw occurrence of the value. The pc-relative load that reaches it is 'ldr r6,[pc,#0x21c]' at 0x63b9523c, which is literal-pool data (word 0x003e4e87) decoded as an instruction. Not established: which MMIO block, if any, these pages belong to; this only shows the Phase 0 literal is a decode artifact.",
         "auto": {
           "domain": "1C"
         }
@@ -772,7 +772,7 @@
         "page": "0xf8850000",
         "literal_loads": 2,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The Phase 0 values 0xf885037f and 0xf8850308 are code bytes with the STRB.W prefix 0xf885 (Rn=r5). 0x637eefb0 is the tail of 'orn r3,r3,#0x7f' (63f0 7f03) before 'strb.w r3,[r5,#0x38]' at 0x637eefb2; 0x63bb284a (unaligned) is the same pair before 'strb.w r3,[r5,#0x411]' at 0x63bb284c; 0x63a660a0 and 0x63bb27ea (unaligned) are 'orr r3,r3,#8' (43f0 0803) before 'strb.w r3,[r5,#0xc2]' at 0x63a660a2 and 'strb.w r3,[r5,#0x411]' at 0x63bb27ec. Each is a ldrb.w/orr-or-orn/strb.w read-modify-write through r5 (ldrb.w at 0x637eefa8, 0x63bb2844, 0x63a66092, 0x63bb27e4). The Phase 0 loaders 'ldr r0,[pc,#0xf8]' at 0x637eeeb4 and 'ldr r7,[pc,#0x300]' at 0x63a65d9c are literal-pool data decoded as instructions. Not established: which MMIO block, if any, these pages belong to, or what r5 points to; this only shows the Phase 0 literal is a decode artifact.",
         "auto": {
           "domain": "1C"
         }
