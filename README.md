@@ -117,5 +117,25 @@ Layout details: [docs/REPOSITORY.md](docs/REPOSITORY.md).
 - [Oein/a5000-emulator](https://github.com/Oein/a5000-emulator) by Park SungHyun (Oein): clean-room reference for DMP SMAPH/P3D GPU commands, interrupt pre-routing and `im.elf` UI bring-up.
 - Everyone who sent physical test reports. More upstream work: [docs/RELATED_REPOSITORIES.md](docs/RELATED_REPOSITORIES.md).
 
+For deep reverse-engineering logs, memory maps, and USB traces, see:
+[Current Technical State](docs/CURRENT_STATE.md) · [Knowledge Map](docs/map/README.md) · [Evidence Archive](docs/evidence/README.md) · [UVC / PTP Progress](docs/UVC_PTP_STATUS.md) · [USB Debugger v2](docs/NATIVE_USB_DEBUGGER.md)
+
+---
+
+## Safety Rules
+
+- **Honest claims only:** Host-written UI or camera logic is **never** presented as real firmware compatibility.
+- **Zero internal flash writes:** Never flash custom firmware or modify internal boot partitions.
+- **Clean-room emulation:** Original firmware owns camera logic; unimplemented hardware stops cleanly instead of faking success.
+- **Safe hardware inspection:** Read-only probes are allowed; bulk `/dev/mem` sweeps that can reboot the camera are strictly banned ([`AGENTS.MD`](AGENTS.MD)).
+
+---
+
+## Links & Attribution
+
+[Docs Index](docs/INDEX.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Repository Layout](docs/REPOSITORY.md) · [Contributing](CONTRIBUTING.MD) · [Agent Rules](AGENTS.MD) · [Related Repositories](docs/RELATED_REPOSITORIES.md)
+
+- **Cross-generation BIONZ X research:** [Oein/a5000-emulator](https://github.com/Oein/a5000-emulator) by Park SungHyun (Oein) — clean-room reference for DMP SMAPH/P3D GPU commands and tiling (`docs/RE_GPU_P3D_CMD.md`, CC BY 4.0), interrupt pre-routing, and `im.elf` UI bringup.
+
 Independent research; not affiliated with or endorsed by Sony. Sony, a6400, ILCE-6400 and BIONZ X
 are trademarks of their respective owners. [Contributing](CONTRIBUTING.MD) · [Roadmap](docs/ROADMAP.md) · [Agent rules](AGENTS.MD)
