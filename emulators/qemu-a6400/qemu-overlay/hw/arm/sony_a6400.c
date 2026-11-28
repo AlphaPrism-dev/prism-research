@@ -4082,20 +4082,6 @@ static const Cxd90045F292Rule cxd90045_sircs_wo_020_rules[] = {
       "kmod_sircs.ko 956d6bcb: one write 0xA01, no load (F-0095, L0160)" },
 };
 
-/*
- * L0128b: with ddrb-control on by default the UPM/DFS chain (E0650) writes
- * these three clock/reset-group words; write-only in the captured boot
- * (F-0128).  Each value is the one write from the L0128b boot log.
- */
-static const Cxd90045F292Rule cxd90045_f290e_rules[] = {
-    { 0x004, CXD90045_F292_ZERO,
-      "write-only in the captured L0128 boot (one write 0); read returns 0, the catch-all value (L0128b)" },
-    { 0x008, CXD90045_F292_ZERO,
-      "write-only in the captured L0128 boot (one write 0); read returns 0, the catch-all value (L0128b)" },
-    { 0x210, CXD90045_F292_ZERO,
-      "write-only in the captured L0128 boot (one write 0); read returns 0, the catch-all value (L0128b)" },
-};
-
 typedef struct Cxd90045F292 {
     MemoryRegion mmio;
     const Cxd90045F292Rule *rules;
@@ -6814,15 +6800,6 @@ static void sony_a6400_init(MachineState *machine)
                          "cxd90045.sircs-wo-020",
                          cxd90045_sircs_wo_020_rules,
                          ARRAY_SIZE(cxd90045_sircs_wo_020_rules));
-
-    /*
-     * L0128b: three write-only clock/reset-group words in the 0xF290E000
-     * page exposed by DDR-B control (F-0128).  One page window with ZERO
-     * rows retires them; any other offset in the page still logs.
-     */
-    cxd90045_f292_create(sysmem, 0xF290E000ULL, 0x1000ULL,
-                         "cxd90045.f290e", cxd90045_f290e_rules,
-                         ARRAY_SIZE(cxd90045_f290e_rules));
 
     /*
      * L0170: exact-offset rules for the registers captured from an ILCE-6100.
