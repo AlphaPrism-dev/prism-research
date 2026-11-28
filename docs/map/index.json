@@ -134,7 +134,9 @@
         "C04",
         "C05",
         "C06",
-        "C07"
+        "C07",
+        "C08",
+        "C09"
       ],
       "inactive_claims": [
         "R01"
@@ -1610,10 +1612,10 @@
         "C34",
         "C35",
         "C36",
-        "C29",
-        "C30",
-        "C31",
-        "C32",
+        "C37",
+        "C38",
+        "C39",
+        "C40",
         "C28"
       ],
       "inactive_claims": []
@@ -1744,9 +1746,15 @@
       "anchor": "qemu-a6400.md#qemu-avcam-map",
       "active_claims": [
         "C26",
-        "C27"
+        "C27",
+        "C29",
+        "C30",
+        "C31"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "R06",
+        "R05"
+      ]
     },
     "qemu.a6700-board": {
       "area": "qemu-a6700",
@@ -10670,6 +10678,13 @@
         "id": "C12",
         "file": "0640-a6400-work-dma-0xf0102000-contract.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C30",
+        "file": "0640-a6400-work-dma-0xf0102000-contract.md",
+        "status": "verified-offline"
       }
     ],
     "E0641": [
@@ -10686,6 +10701,13 @@
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "R01",
+        "file": "0642-a6400-f30a-fill-engine-and-liro-ram-section.md",
+        "status": "retracted"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "R06",
         "file": "0642-a6400-f30a-fill-engine-and-liro-ram-section.md",
         "status": "retracted"
       }
@@ -10725,6 +10747,13 @@
         "id": "C13",
         "file": "0644-a6400-liro-ram-section-is-avcam-data.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "R06",
+        "file": "0644-a6400-liro-ram-section-is-avcam-data.md",
+        "status": "retracted"
       }
     ],
     "E0645": [
@@ -11639,7 +11668,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C29",
+        "id": "C37",
         "file": "0747-qemu-bcm4339-wlan-up.md",
         "status": "verified-offline"
       }
@@ -11648,7 +11677,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C30",
+        "id": "C38",
         "file": "0748-qemu-bcm4339-chanspecs.md",
         "status": "verified-offline"
       }
@@ -11657,7 +11686,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C31",
+        "id": "C39",
         "file": "0749-qemu-bcm4339-wl-magic.md",
         "status": "verified-offline"
       }
@@ -11666,7 +11695,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C32",
+        "id": "C40",
         "file": "0750-qemu-bcm4339-chanspec-state.md",
         "status": "verified-offline"
       }
@@ -11741,6 +11770,13 @@
         "id": "C27",
         "file": "0759-avcam-phase0-index-shards-and-research-map.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "R05",
+        "file": "0759-avcam-phase0-index-shards-and-research-map.md",
+        "status": "retracted"
       }
     ],
     "E0760": [
@@ -11756,8 +11792,15 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C33",
-        "file": "0765-qemu-sircs-write-only-rules-boot-score.md",
+        "id": "C29",
+        "file": "0765-oril-header-loader-roles.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C30",
+        "file": "0765-oril-header-loader-roles.md",
         "status": "verified-offline"
       }
     ],
@@ -11765,8 +11808,26 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
+        "id": "C31",
+        "file": "0766-oril-loader-command-record-and-time.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0767": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
         "id": "C33",
-        "file": "0766-qemu-captured-register-rules.md",
+        "file": "0767-qemu-sircs-write-only-rules-boot-score.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0768": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C33",
+        "file": "0768-qemu-captured-register-rules.md",
         "status": "verified-offline"
       }
     ],
@@ -12358,6 +12419,20 @@
         "area": "a6000-emulator",
         "kind": "claim",
         "id": "C07",
+        "file": "external-a6000-emulator/README.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "a6000-emulator",
+        "kind": "claim",
+        "id": "C08",
+        "file": "external-a6000-emulator/README.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "a6000-emulator",
+        "kind": "claim",
+        "id": "C09",
         "file": "external-a6000-emulator/README.md",
         "status": "verified-offline"
       },
@@ -14833,10 +14908,16 @@
     "0764-avcam-2a-statecache-cdiag-seqid-pmv-located.md": [
       "qemu-a6400"
     ],
-    "0765-qemu-sircs-write-only-rules-boot-score.md": [
+    "0765-oril-header-loader-roles.md": [
       "qemu-a6400"
     ],
-    "0766-qemu-captured-register-rules.md": [
+    "0766-oril-loader-command-record-and-time.md": [
+      "qemu-a6400"
+    ],
+    "0767-qemu-sircs-write-only-rules-boot-score.md": [
+      "qemu-a6400"
+    ],
+    "0768-qemu-captured-register-rules.md": [
       "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [

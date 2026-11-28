@@ -31,8 +31,8 @@
       {
         "tag": "AIP",
         "strings": 10,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "LPS mailbox error path. After the call at 0x639ed874, CBZ at 0x639ed87a skips the diagnostic on zero. LDR/ADD at 0x639ed87c/0x639ed87e resolve r0 to 0x63f56ea8 (\"[AIP]LPS SetMailBox Err\") for the BL at 0x639ed880 to 0x63c154f4.",
         "auto": {
           "domain": "2E"
         }
@@ -76,8 +76,8 @@
       {
         "tag": "SYSND",
         "strings": 13,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Timer release diagnostic. After the call at 0x63615232, both nonzero checks at 0x63615236 and 0x6361523a branch to the same log site. LDR/ADD at 0x6361523e/0x63615240 resolve r0 to 0x63e95f05 (\"[ADF][SYSND] OSAL_FREE_TIMER\") for the BL at 0x63615242 to 0x63c154f4. The message alone does not establish a successful release.",
         "auto": {
           "domain": "2E"
         }
@@ -94,8 +94,8 @@
       {
         "tag": "SndINF",
         "strings": 18,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Audio encoder open completion diagnostic. LDR/ADD at 0x639dc7f6/0x639dc7f8 resolve r3 to 0x63f4bcae (\"[A ENC CTRL][SndINF]AUDIO_ENC_OPEN_COMP\"). STR at 0x639dc7fa places the pointer at [sp+0x10] for the BL at 0x639dc7fe to 0x63d5ad58.",
         "auto": {
           "domain": "2E"
         }
@@ -103,8 +103,8 @@
       {
         "tag": "SndRMC",
         "strings": 16,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Audio decoder open diagnostic. LDR at 0x63650e90 reads the literal at 0x63651058. ADD at 0x63650e96 resolves r3 to 0x63ea9012 (\"[%s][SndRMC]AUDIO_DEC_OPEN\"). STR at 0x63650e98 places the pointer at [sp+0x10] for the BL at 0x63650eae to 0x63d5ad58.",
         "auto": {
           "domain": "2E"
         }

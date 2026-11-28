@@ -114,6 +114,19 @@ class QemuA6000MachineTests(unittest.TestCase):
             capture_output=True, text=True, timeout=30).stdout
         self.assertRegex(a6400, r"scan-without-arm=<bool>.*\(default: off\)")
 
+    def test_gpu_properties_are_a6000_defaults_only(self) -> None:
+        a6000 = _hmp("sony-a6000",
+                     ["qom-get /machine/peripheral/gpu long-sublists",
+                      "qom-get /machine/peripheral/gpu threads",
+                      "qom-get /machine/peripheral/gpu async"], self.kernel).stdout
+        self.assertRegex(a6000, r"(?s)true.*\b4\b.*false")
+        shared = subprocess.run(
+            [str(QEMU), "-device", "dmp-smaph-s30,help"],
+            capture_output=True, text=True, timeout=30).stdout
+        self.assertRegex(shared, r"long-sublists=<bool>.*\(default: off\)")
+        self.assertRegex(shared, r"async=<bool>.*\(default: off\)")
+        self.assertRegex(shared, r"threads=<uint32>.*\(default: 1\)")
+
 
 class A6000InputManifestTests(unittest.TestCase):
     """tools/inputs.py against a constructed updater tree and dump."""

@@ -1,4 +1,4 @@
-# E0765 — Boot score for write-only SIRCS offsets at `0xF2400008`, `0xF240001C` and `0xF2400020`
+# E0767 — Boot score for write-only SIRCS offsets at `0xF2400008`, `0xF240001C` and `0xF2400020`
 
 Date: 2026-11-26.
 

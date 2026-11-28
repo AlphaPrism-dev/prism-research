@@ -13,7 +13,7 @@ reviewed = "2026-11-28"
 deep_reviewed = ["E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
   "E0528", "E0529", "E0530:qemu", "E0531", "E0532:qemu", "E0533:qemu", "E0534:qemu", "E0535-E0544",
   "E0549-E0551", "E0553", "E0557", "E0561", "E0563-E0569", "E0571-E0574", "E0591",
-  "E0614-E0618", "E0636", "E0637", "E0638-E0642", "E0644", "E0650", "E0651", "E0652", "E0665", "E0700", "E0705", "E0706", "E0715", "E0729", "E0766", "E0757:dfe"]
+  "E0614-E0618", "E0636", "E0637", "E0638-E0642", "E0644", "E0650", "E0651", "E0652", "E0665", "E0700", "E0705", "E0706", "E0715", "E0729", "E0768", "E0757:dfe"]
 records = [
   "E0521",
   "E0522:qemu",
@@ -61,8 +61,8 @@ records = [
   "E0705",
   "E0706",
   "E0759",
-  "E0765",
-  "E0766",
+  "E0767",
+  "E0768",
   "E0708",
   "E0713",
   "E0714",
@@ -94,6 +94,8 @@ records = [
   "E0744",
   "E0757:dfe",
   "E0764",
+  "E0765",
+  "E0766",
   "E0761",
   "E0763",
   "E0762",
@@ -319,7 +321,7 @@ id = "C33"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "Exact-offset rules built from ILCE-6100 captured values and the guest's write order retire 35 of 41 distinct unmodelled pairs (41 to 6) at the same final sequencer step (42 of 43, 0x897F, 0 mismatches); the four 0xF2401xxx I2C reads stay with the existing I2C model, eMMC +0x124 stays unmodelled because a trial boot with its captured value never reached the final state, and captured-regs=off restores the full baseline."
-evidence = ["E0766", "E0765"]
+evidence = ["E0768", "E0767"]
 
 [[claim]]
 id = "R03"
@@ -389,28 +391,28 @@ text = "The modelled BCM4339 Fn2 SDPCM reply advertised a constant flow-control 
 evidence = ["E0746"]
 
 [[claim]]
-id = "C29"
+id = "C37"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 answered WLC_GET_VERSION (ioctl 1) with the driver version 12, so the guest bcmdhd.ko logged 'wl_cfg80211_up : Version mismatch, please upgrade. Got 12, expected 2 or 1' and dhd_open failed. Replying WLC_IOCTL_VERSION (2) from Broadcom's wlioctl.h removes the error and the failed dhd_open (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f); the driver registers wlan0. WLC_GET_BANDLIST (ioctl 140) now answers {count 2, band 1, band 2} (WLC_BAND_2G/WLC_BAND_5G) instead of zeros. wlan0 is still absent at the 60 s probe: the WiFiSync AP script's 'wl bands' is empty, it reports 5g_unavailable and returns 4, and the mod powers the block off. Inferred, not observed: the chanspecs iovar (GET_VAR, 1024 bytes) is answered with zeros, so the driver builds no channels. Modelling the channel list is a scan/channel result, not a single reply value."
 evidence = ["E0747"]
 
 [[claim]]
-id = "C30"
+id = "C38"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 answered the 1024-byte chanspecs GET_VAR (CDC command 262) with a zero list, so bcmdhd's wl_construct_reginfo built no channels and the WiFiSync AP script reported 5g_unavailable. The model now replies with a wl_uint32_list of four 11ac chanspecs (5 GHz, BW_20, channels 36/40/44/48) and keeps the Fn2 reply queued across the driver's 32-byte reads instead of discarding it after the first chunk. That bcmdhd accepts the four values is inferred (the final arm logs no 'Invalid channel Sepc.' line; a trace arm with an older encoding was rejected by value); the qtest reads the reply in two chunks (3 of 3 checks on the fix, 1 of 3 on the base build); the AP script still reports wl bands empty and 5g_unavailable and wlan0 is still absent at 60 s (0 of 1 in each arm from start-frame hash 68c4060f), so this channel list alone does not keep the interface up. Why 'wl bands' is empty is not established; the four channels are an emulator assumption."
 evidence = ["E0748"]
 
 [[claim]]
-id = "C31"
+id = "C39"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 answered WLC_GET_MAGIC (CDC command 0, 4-byte buffer) with zeros, so the guest wl tool printed 'wl driver adapter not found' and the WiFiSync AP script's wl bands was empty. Replying WLC_IOCTL_MAGIC (0x14e46c77, public wlioctl.h) makes wl bands return 'a b' and the AP script run to its end (it logs chanspec 36/80, a DHCP listener and the unconditional 'up ok 36/80'; wl chanspec still answers (0x0) and wl status fails, so no access point, client or traffic is shown), and wlan0 remains in /sys/class/net at the 60 s probe (0 of 1 in the base arm, 1 of 1 in this arm, from start-frame hash f60f46a3). A temporary trace build logged 11 command-0 requests after attach, each answered 776ce414; the qtest reads the reply and passes 1 of 1 on the fix and 0 of 1 on the base build. The on-flash wl tool carries the driver_magic/get_magic/wl_validatedev symbols and the adapter-not-found string; because the wl file is block-compressed, the exact comparison instruction is inferred, and the A/B is the discriminating evidence."
 evidence = ["E0749"]
 
 [[claim]]
-id = "C32"
+id = "C40"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 stored no chanspec, so the guest wl chanspec read answered (0x0) even after the WiFiSync AP script set 36/80. WLC_SET_VAR (CDC command 263) now keeps the four bytes after the NUL-terminated 'chanspec' iovar and WLC_GET_VAR (CDC command 262) returns them (0 before any set, a reset default). In the panel A/B from start-frame hash f60f46a3, the base arm answered ' (0x0)' and the change arm '36 (0xd024)', which is the driver's later 36/20 set, not the script's 36/80; the trace shows one 36/80 set (0xe02a) followed by a read of 2ae00000 with no retry set before the supplicant starts (the base was not traced). Both arms reach wpa_state=COMPLETED (wpa_cli status); the model sends no events. No on-air AP, client, association or traffic is shown. The qtest reads reply bytes [28:32] from the device frame and passes 3 of 3 checks on the change and 1 of 3 on the base; the 36/80 encoding is the driver's own bytes, stored verbatim."
@@ -443,6 +445,45 @@ entities = ["qemu.dfe-sensor", "qemu.board"]
 status = "verified-offline"
 text = "Opt-in QEMU DFE sensor front-end properties (dfe-sensor=on, sysv-cold=on in cxd90045_dfe.c, cxd90014_vph.c, cxd90014_p2s.c, sony_a6400.c, and run.sh DFE_SENSOR / SYSV_COLD) preserve default -M sony-a6400 baselines when off, reproduce the cold-SYSV bare-metal stall (DrvSGC0 0xFC0A1110 = 0x00000001, HVcnt = 0x3FFF3FFF, Fcnt = 0x7C, SyncSeq 0xFC080030 = 0x00EE466C, P2S Ch 1 run-mode-0 burst #7 busy, SLVS-EC 0xFC0F00B0 = 0), and verify full SYSV 0xF3402000 master V-clock unlock -> SyncSeq 0x00125430 + 0x00012AC8 ext-trig -> P2S Ch 1 IMX284 0x00B3 = 0x90 -> DrvSGC0 0x00010001 -> SLVS-EC lock -> DfeTop / 0xFC01FF00 VIC vector dispatch ([0x11, 0x12, 0x17, 0x1A], GIC IRQs 135/136) -> standalone (0xFC0E1100) and DFE AIF (0xFC0A9200) RdcW0 14-bit RGGB Bayer RAW DMA writes."
 evidence = ["E0757:dfe"]
+
+[[claim]]
+id = "C29"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 has eight ARM-callable ORIL header entries. Five wrappers use BLX to reach Thumb implementations and three leaves return via BX LR. Header +0x14 points to a loader descriptor at 0x635c60b4. liro.ko reads four address/size pairs and supplies a 209-word service table at descriptor+0x24."
+evidence = ["E0765"]
+
+[[claim]]
+id = "C30"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Suspend calls ARM 0x63ab8098 with source 0x645acf00, destination 0x644d3380 and size 0xcee64. The original CPU routine copies in the reverse direction to the recorded startup DMA."
+evidence = ["E0765", "E0640"]
+
+[[claim]]
+id = "R06"
+entities = ["qemu.avcam-map"]
+status = "retracted"
+text = "The suspend CPU copy restores the run region in the same direction as the startup DMA copy."
+evidence = ["E0642", "E0644"]
+superseded_by = "C30"
+note = "The original ARM copy reads r1 and writes r0. A bounded full-length execution verified both buffers."
+
+[[claim]]
+id = "R05"
+entities = ["qemu.avcam-map"]
+status = "retracted"
+text = "The ORIL header switches to Thumb at +0x44 and the 79-line forced Thumb decompilation at 0x635c60b4 represents an executable entry."
+evidence = ["E0759"]
+superseded_by = "C29"
+note = "The original ARM entries and the paired liro.ko descriptor reader establish the header roles."
+
+[[claim]]
+id = "C31"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 liro.ko enters ORIL pre/main in ARM with r0=0, installs named task services, and reads the per-CPU unsigned clock divided by 1000. The av-cam dispatcher looks up all 285 IDs and calls record+12 then record+4 with the message in r0. Byte +9 supplies the first callback's r1; byte +8 governs a post-handler call. The Phase 0 index reverses the checker and flag column names."
+evidence = ["E0766"]
 
 [[frontier]]
 id = "F01"

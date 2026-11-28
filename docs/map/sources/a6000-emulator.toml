@@ -99,6 +99,20 @@ status = "verified-offline"
 text = "av-cam 3.21 registers its DFE interrupt on GIC 136 and reads the pending source from 0xFC01FF00; sources 0 and 1 are the P2S units at 0xFC088000 and 0xFC089000, and the sync generators poll a start bit at +0x10 of blocks at 0xFC0A1100... and 0xFC099100. With these modelled (cxd90014-dfe), a run with a half press logged 'Last frame is not started' 5 times instead of 7,003 and no P2S 'wai_flag error' instead of 1,157. DFE sources 2..13 are not driven."
 evidence = ["doc:external-a6000-emulator/README.md"]
 
+[[claim]]
+id = "C08"
+entities = ["a6000.board"]
+status = "verified-offline"
+text = "The ILCE-6000 3.21 Android GLES1 stack submits a P3D sub-list call with header 0x00001C89, length 913 (header >> 3); a 9-bit length reads it as 401. With the dmp-smaph-s30 property long-sublists (sony-a6000 default on), a PlayMemories app drawing through a SurfaceView (DoomCam) shows on the LCD; without it the LCD stays black. Six boot, menu and Playback screendumps were identical with the property on and off."
+evidence = ["doc:external-a6000-emulator/README.md"]
+
+[[claim]]
+id = "C09"
+entities = ["a6000.board"]
+status = "verified-offline"
+text = "Host-side speed of the GPU model, DoomCam without -icount on one loaded macOS host, the app's own fps log: 8 with one shading thread, 16-19 with dmp-smaph-s30 threads=4, 23-25 with threads=4 and async=on (worker thread). async completes by host time and is off by default."
+evidence = ["doc:external-a6000-emulator/README.md"]
+
 [[frontier]]
 id = "F01"
 title = "Synthetic NAND parity with a real body"

@@ -59,7 +59,7 @@ is used and the difference is recorded in §2.2.
 
 | Kind | VA range | Size | Content |
 | --- | --- | ---: | --- |
-| code | `0x635c6000..0x63dd6000` | 8,454,144 B | Thumb-2 body; ARM stub only at `0x635c6030..0x635c6044` |
+| code | `0x635c6000..0x63dd6000` | 8,454,144 B | Thumb-2 body; ARM entry stub and ARM wrappers in the header region (E0765) |
 | data | `0x63dd6000..0x63e86000` | 720,896 B | pointer tables and the first log strings |
 | rodata | `0x63e86000..0x63f26000` | 655,360 B | printable strings (≥ 85 % of the block) |
 | data | `0x63f26000..0x63f46000` | 131,072 B | mixed tables |
@@ -72,7 +72,7 @@ Header: nine vector words at `0x635c600c..0x635c602c` (`0x635c6044`, `0x635c6058
 `0x635c60b4`, `0x635c6068`, `0x635c6078`, `0x635c6088`, `0x635c6098`,
 `0x635c609c`, `0x635c60a0`), header ends at `+0x30`, then a 20-byte ARM stub
 (`ldr r0,[pc,#0x8a0]; mov r1,#0xff; strb r1,[r0,#0x21]; ldr r0,[pc,#0x898]; bx r0`)
-that ends at `+0x44`; Thumb code follows. The entry branch `+0x00` targets
+that ends at `+0x44`. [E0765](evidence/0765-oril-header-loader-roles.md) identifies five ARM wrappers and three ARM return leaves. The header word at `+0x14` points to a loader descriptor. The entry branch `+0x00` targets
 `0x635c6030`, inside the stub, so the loader's register state at entry is part
 of the ABI (domain 1A, question 1).
 
@@ -333,7 +333,7 @@ entry addresses.
 
 Receipt `artifacts/analysis/avcam-map/ghidra/import_receipt.json` (Ghidra
 12.1.4): language/base/SHA/blocks/functions/decompile all PASS, e.g. the command
-handler at `0x63bdfd40` decompiles to 111 lines and `0x635c60b4` to 79. The
+handler at `0x63bdfd40` decompiles to 111 lines and the forced Thumb listing at `0x635c60b4` produced 79 lines. E0765 identifies that address as data consumed by the paired loader. The
 existing `BoundedThumbProcedures.java` also runs on the raw program: both
 queries (`0x6395103a`, `0x6375160a`) completed with 0 flows outside their
 bounds. A raw import's executable SHA-256 is the file SHA-256, so the existing
