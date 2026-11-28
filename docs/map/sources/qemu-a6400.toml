@@ -119,6 +119,18 @@ records = [
   "E1788",
   "E1789",
   "E1790",
+  "E1802",
+  "E1801",
+  "E1800",
+  "E1799",
+  "E1798",
+  "E1797",
+  "E1796",
+  "E1795",
+  "E1794",
+  "E1793",
+  "E1792",
+  "E1791",
   "E0783",
   "E0784",
   "E0761",
@@ -342,7 +354,7 @@ text = "Opt-in CXD90045 peripherals (peripherals=on, or individual touchscreen=o
 evidence = ["E0700"]
 
 [[claim]]
-id = "C57"
+id = "C68"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "Exact-offset rules built from ILCE-6100 captured values and the guest's write order retire 35 of 41 distinct unmodelled pairs (41 to 6) at the same final sequencer step (42 of 43, 0x897F, 0 mismatches); the four 0xF2401xxx I2C reads stay with the existing I2C model, eMMC +0x124 stays unmodelled because a trial boot with its captured value never reached the final state, and captured-regs=off restores the full baseline."
@@ -395,49 +407,49 @@ text = "A contributor port adds a separate sony-a6000 machine for the ILCE-6000 
 evidence = ["doc:external-a6000-emulator/README.md"]
 
 [[claim]]
-id = "C58"
+id = "C69"
 entities = ["qemu.board", "qemu.display"]
 status = "verified-offline"
 text = "The default-off sram-standin option backs 0xFE100000..0xFE3FFFFF as RAM and lets the AIF accept a Y8 buffer whose whole span lies in 0xFE000000..0xFE3FFFFF. This is declared stand-in memory, not proven hardware. With it on, 2/2 NTSC boots showed the 8-column bar pattern in the panel centre after a rear-centre press at 130 s, with no rejected Y8 buffer and the same final state (42 of 43, 0x897F, 0 mismatches); with it off, the centre stayed black and both high buffers (0xfe060000, 0xfe16a400) were rejected. Re-applied and re-measured on the merged main (lead/L0175-v2) with the same result; the other address-limited AIF paths (DRAM-to-DRAM copy, still Bayer fill, RCRAW) keep their RAM0-only bounds. The bars are the declared LIVEVIEW_SOURCE=bars pixel source; the oracle request keeps the option off."
 evidence = ["E0760"]
 
 [[claim]]
-id = "C59"
+id = "C70"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 EROM was rejected by the guest bcmdhd.ko ai_scan because its CIB (0x113) had the wrong tag bits and NSP = 0; re-encoding it as CIA/CIB/MP/slave-address/master-wrapper words with NMP=1, NSP=1, NMW=1 removes 'si_attach failed' (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f) and the driver reaches the dongle RAM size and 'dhd_bus_init: enable 0x06, ready 0x06'. It then fails at the Fn2 SDPCM/BCDC control channel (ctrl_frame timeout, dhd_bus_start failed), so wlan0 is still absent."
 evidence = ["E0745"]
 
 [[claim]]
-id = "C60"
+id = "C71"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 Fn2 SDPCM reply advertised a constant flow-control byte (8), so the guest bcmdhd.ko tx_seq reached 8 after 9 control frames (host seq 0xFF..0x07) and the 10th queued frame was never sent: 'dhd_bus_txctl: ctrl_frame_stat == TRUE txcnt_timeout' and 'dhd_bus_start failed'. Advertising (host sequence byte + 8) mod 256 in reply header byte 9 removes the txctl timeout (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f), lets dhd_bus_start pass, reads 'Firmware version = BCM4' and registers wlan0, which then fails later at cfg80211 ('Version mismatch, please upgrade. Got 12, expected 2 or 1') and is removed after the mod powers the block off, so wlan0 is still not up. The window 8 is the model's pre-existing assumption."
 evidence = ["E0746"]
 
 [[claim]]
-id = "C61"
+id = "C72"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 answered WLC_GET_VERSION (ioctl 1) with the driver version 12, so the guest bcmdhd.ko logged 'wl_cfg80211_up : Version mismatch, please upgrade. Got 12, expected 2 or 1' and dhd_open failed. Replying WLC_IOCTL_VERSION (2) from Broadcom's wlioctl.h removes the error and the failed dhd_open (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f); the driver registers wlan0. WLC_GET_BANDLIST (ioctl 140) now answers {count 2, band 1, band 2} (WLC_BAND_2G/WLC_BAND_5G) instead of zeros. wlan0 is still absent at the 60 s probe: the WiFiSync AP script's 'wl bands' is empty, it reports 5g_unavailable and returns 4, and the mod powers the block off. Inferred, not observed: the chanspecs iovar (GET_VAR, 1024 bytes) is answered with zeros, so the driver builds no channels. Modelling the channel list is a scan/channel result, not a single reply value."
 evidence = ["E0747"]
 
 [[claim]]
-id = "C62"
+id = "C73"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 answered the 1024-byte chanspecs GET_VAR (CDC command 262) with a zero list, so bcmdhd's wl_construct_reginfo built no channels and the WiFiSync AP script reported 5g_unavailable. The model now replies with a wl_uint32_list of four 11ac chanspecs (5 GHz, BW_20, channels 36/40/44/48) and keeps the Fn2 reply queued across the driver's 32-byte reads instead of discarding it after the first chunk. That bcmdhd accepts the four values is inferred (the final arm logs no 'Invalid channel Sepc.' line; a trace arm with an older encoding was rejected by value); the qtest reads the reply in two chunks (3 of 3 checks on the fix, 1 of 3 on the base build); the AP script still reports wl bands empty and 5g_unavailable and wlan0 is still absent at 60 s (0 of 1 in each arm from start-frame hash 68c4060f), so this channel list alone does not keep the interface up. Why 'wl bands' is empty is not established; the four channels are an emulator assumption."
 evidence = ["E0748"]
 
 [[claim]]
-id = "C63"
+id = "C74"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 answered WLC_GET_MAGIC (CDC command 0, 4-byte buffer) with zeros, so the guest wl tool printed 'wl driver adapter not found' and the WiFiSync AP script's wl bands was empty. Replying WLC_IOCTL_MAGIC (0x14e46c77, public wlioctl.h) makes wl bands return 'a b' and the AP script run to its end (it logs chanspec 36/80, a DHCP listener and the unconditional 'up ok 36/80'; wl chanspec still answers (0x0) and wl status fails, so no access point, client or traffic is shown), and wlan0 remains in /sys/class/net at the 60 s probe (0 of 1 in the base arm, 1 of 1 in this arm, from start-frame hash f60f46a3). A temporary trace build logged 11 command-0 requests after attach, each answered 776ce414; the qtest reads the reply and passes 1 of 1 on the fix and 0 of 1 on the base build. The on-flash wl tool carries the driver_magic/get_magic/wl_validatedev symbols and the adapter-not-found string; because the wl file is block-compressed, the exact comparison instruction is inferred, and the A/B is the discriminating evidence."
 evidence = ["E0749"]
 
 [[claim]]
-id = "C64"
+id = "C75"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 stored no chanspec, so the guest wl chanspec read answered (0x0) even after the WiFiSync AP script set 36/80. WLC_SET_VAR (CDC command 263) now keeps the four bytes after the NUL-terminated 'chanspec' iovar and WLC_GET_VAR (CDC command 262) returns them (0 before any set, a reset default). In the panel A/B from start-frame hash f60f46a3, the base arm answered ' (0x0)' and the change arm '36 (0xd024)', which is the driver's later 36/20 set, not the script's 36/80; the trace shows one 36/80 set (0xe02a) followed by a read of 2ae00000 with no retry set before the supplicant starts (the base was not traced). Both arms reach wpa_state=COMPLETED (wpa_cli status); the model sends no events. No on-air AP, client, association or traffic is shown. The qtest reads reply bytes [28:32] from the device frame and passes 3 of 3 checks on the change and 1 of 3 on the base; the 36/80 encoding is the driver's own bytes, stored verbatim."
@@ -677,6 +689,87 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Two exact indexed functions translate request format and channel selectors. The original registrar maps 0, 1, 2, 3 and 5 to 2, 0, 1, 3 and 6. The tester verifies six worker examples and ten geometries. The worker and registrar are credited only as evidence for these fields."
 evidence = ["E1790"]
+
+[[claim]]
+id = "C56"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original EC gamma code selects preset and category fields and assembles two built-in 420-byte work tables. Selectors 1 and 2 write 105 words. Other selected values return unchanged without a destination access. The 308 CPU fixtures cover these local operations."
+evidence = ["E1791"]
+
+[[claim]]
+id = "C57"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original panorama instructions produced the expected component ratios in 16 finite-input fixtures and weighted accumulator values in 32. A separate table-building tail produced 274 ordered stores. Its allocator and output pixels remain unverified."
+evidence = ["E1792"]
+
+[[claim]]
+id = "C58"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Six original CPU fixtures verify the GleeOutput setter caps an unsigned level at 15. Two modes read different gain tables, and a third skips that callback. The table values are fixtures and the audible result remains open."
+evidence = ["E1793"]
+
+[[claim]]
+id = "C59"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original scanless autofocus instructions apply inclusive signed thresholds when enabled, with class 3 bypassing the test. Two AF-A diagnostics use separate mode queries. The fixture records the local decision before the later normalization and focus action."
+evidence = ["E1794"]
+[[claim]]
+id = "C60"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The three packaged face-setting rows use marker zero and bypass the comparison. In private marker-one rows the two internal detection checkers normalize any nonzero request to one, while face-priority tracking requires a request of exactly one. Across 432 CPU fixtures the checker reached the logging boundary in 46 cases."
+evidence = ["E1795"]
+[[claim]]
+id = "C61"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "An original YC block reports 13 words when bit 4 is set. A separate bit-2 path reports the selector and the indexed 4K2K byte. Replay identifies all APL_SIZE and APL_UPDT formats, and one of nine APL_PARM formats."
+evidence = ["E1796"]
+
+[[claim]]
+id = "C62"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original movie-rate and slow-record quality comparisons require marker 1 and a nonzero enable byte. The frame-lock checker tests the marker alone. In 23 fixtures the original checkers either returned or reached their first logger boundary."
+evidence = ["E1797"]
+
+[[claim]]
+id = "C63"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "In 876 margin and 544 offset fixtures, original panorama arithmetic checks interior rows, narrows winning values to 16 bits after each comparison and stores a signed offset only on accepted directions or indices. Coverage includes all 256 mode-byte values."
+evidence = ["E1798"]
+
+[[claim]]
+id = "C64"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original still-image caller passes a 0,128,128 fill triple with selector 3 and reaches the Rcrt branch. An independent selector-5 fixture reaches JPG. The return path preserves an existing bits-16-to-23 field or sets it to 0x53 for nonzero results. The renderers and logger are observation boundaries."
+evidence = ["E1799"]
+[[claim]]
+id = "C65"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The app, tgt and vd reporting windows use separate layouts. Two independent encoder reports read a 32-bit frame rate at +0x18, one input report supplies the low and high words of a frame count, and a VGA report reads one word and three halfwords under a bit-2 gate."
+evidence = ["E1800"]
+
+[[claim]]
+id = "C66"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Seven CPU fixtures locate one of four formats for each of DRT and CompFace. The DRT fallback writes four halfwords. CompFace increments the byte count and reports it at or below the limit. The subject detector and stabilization outcome remain open."
+evidence = ["E1801"]
+
+[[claim]]
+id = "C67"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original view-angle caller selects keys from the stock table for three destinations in 576 CPU fixtures. The later two routes use independent caller windows. The downstream geometry provider remains open, preserving command maturity."
+evidence = ["E1802"]
 
 [[frontier]]
 id = "F01"

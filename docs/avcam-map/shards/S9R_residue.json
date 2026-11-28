@@ -119,8 +119,8 @@
       {
         "tag": "APL_PARM",
         "strings": 9,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Original call 0x63753630 reports the BL_4K2K_FLAG byte indexed by the word at sp+0x24 from 0x6445dfba. The other APL_PARM reports remain out of scope. E1796.",
         "auto": {
           "domain": "9R"
         }
@@ -137,8 +137,8 @@
       {
         "tag": "APL_SIZE",
         "strings": 13,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "The original 0x63753948 block gates all thirteen APL_SIZE reports on bit 0x10, forwarding raw 32-bit words loaded from the record in format order. Replay distinguishes each source and stops at the logger. E1796.",
         "auto": {
           "domain": "9R"
         }
@@ -155,8 +155,8 @@
       {
         "tag": "APL_UPDT",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Original block 0x63754ee2 checks bit 0x04, then reports the selector from r4 and the matching byte from 0x6445dfba at call 0x63754efc. E1796.",
         "auto": {
           "domain": "9R"
         }
@@ -461,8 +461,8 @@
       {
         "tag": "CompFace",
         "strings": 4,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "One of four original formats. On zero helper return, original 0x63B0501C increments the u8 count at +0x15, compares it with +0x14, and reports the updated count and limit when count is at most the limit. Replay checks call 0x63B0507E and format 0x63F6F8E1, including byte wrap. The other reports remain open. E1801.",
         "auto": {
           "domain": "9R"
         }
@@ -578,8 +578,8 @@
       {
         "tag": "DRT",
         "strings": 4,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "One of four original formats. The null-target path in 0x63B14F14 halves u16 object +0x30/+0x32, writes the results and two constants of 24, and reports the four values at original call 0x63B1502E with format 0x63F71365. Other reports and target selection remain open. E1801.",
         "auto": {
           "domain": "9R"
         }
@@ -2054,8 +2054,8 @@
       {
         "tag": "ScanlessDisabled",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "E1794 resolves both indexed AF-A format strings and their original caller predicates. Bit 5 gates the first mode test. A second query can reject AF-A when byte +0x77 is nonzero. Logging requires trace bit 6. The supplied mode results are fixtures.",
         "auto": {
           "domain": "9R"
         }
@@ -2423,8 +2423,8 @@
       {
         "tag": "VGA",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Trace bit 2 enables the original Astra VGA report which passes a raw word and three unsigned halfwords from offsets +0x0c/+0x10/+0x12/+0x14. E1800.",
         "auto": {
           "domain": "9R"
         }
@@ -2657,8 +2657,8 @@
       {
         "tag": "app",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Two original app-record formats forward fields from the current settings record, including explicit placeholders in the second format. E1800.",
         "auto": {
           "domain": "9R"
         }
@@ -3593,8 +3593,8 @@
       {
         "tag": "fps",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "The CODEC V and TSKVIDENC reports both load a 32-bit input frame rate at record offset +0x18. The format and rate occupy caller SP+0x10 and SP+0x14 at the shared reporting entry. E1800.",
         "auto": {
           "domain": "9R"
         }
@@ -3737,8 +3737,8 @@
       {
         "tag": "image_frame_rate",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Single Crank Control Mode diagnostic in original checker 0x63BD9750 (0x40CC). Marker 1 and a nonzero byte at 0x645A21E0 enable the u32 0x64407D5C versus request u8 +0x08 comparison. Original BL at 0x63BD977C forwards both operands and format 0x63F8140A. Replay covers local comparison and logger entry. E1797.",
         "auto": {
           "domain": "9R"
         }
@@ -4295,8 +4295,8 @@
       {
         "tag": "sakuhinka",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "The original frame-count report preserves the two incoming 32-bit words and supplies them at SP+0x18/+0x1c for the aligned 64-bit conversion. E1800.",
         "auto": {
           "domain": "9R"
         }
@@ -4538,8 +4538,8 @@
       {
         "tag": "slow_rec_quality",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Second Crank Control Mode diagnostic in original checker 0x63BD9750 (0x40CC). With marker 1, nonzero enable byte and earlier rate equality, compares u32 0x64407D68 with request u8 +0x0B and reaches original BL at 0x63BD9796 with format 0x63F81447. Replay covers local comparison and logger entry. E1797.",
         "auto": {
           "domain": "9R"
         }
@@ -4916,8 +4916,8 @@
       {
         "tag": "tgt",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Both target-report formats forward the original named fields with their original widths and order, including the IsPal and IsSuperStableMov bytes. E1800.",
         "auto": {
           "domain": "9R"
         }
@@ -5150,8 +5150,8 @@
       {
         "tag": "uc_frame_lock_on",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Single Frame Lock On SteadyShot diagnostic in original 0x63BD9300 (0x40C2). Marker 1 enables comparison of u8 0x644083A5 with request u8 +0x08. Original tail branch at 0x63BD9324 forwards the operands and format 0x63F80CB9. Replay covers local comparison and logger entry. E1797.",
         "auto": {
           "domain": "9R"
         }
@@ -5411,8 +5411,8 @@
       {
         "tag": "vd",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Both vd formats report original fields taken from the selected records. The first format obtains its frame-rate word through a separate pointer. E1800.",
         "auto": {
           "domain": "9R"
         }
@@ -11346,10 +11346,10 @@
   },
   "functions": {
     "total": 56782,
-    "unmapped": 56377,
-    "located": 12,
-    "decompiled": 392,
-    "spec_ready": 1,
+    "unmapped": 56363,
+    "located": 16,
+    "decompiled": 399,
+    "spec_ready": 4,
     "entry_points": []
   },
   "notes": [

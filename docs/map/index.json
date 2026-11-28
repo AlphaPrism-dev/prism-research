@@ -704,7 +704,8 @@
         "C02",
         "C11",
         "C16",
-        "C25"
+        "C25",
+        "C26"
       ],
       "inactive_claims": []
     },
@@ -1610,16 +1611,16 @@
         "C16",
         "C21",
         "C22",
-        "C57",
+        "C68",
         "C23",
         "C25",
-        "C58",
-        "C59",
-        "C60",
-        "C61",
-        "C62",
-        "C63",
-        "C64",
+        "C69",
+        "C70",
+        "C71",
+        "C72",
+        "C73",
+        "C74",
+        "C75",
         "C28"
       ],
       "inactive_claims": []
@@ -1692,7 +1693,7 @@
         "C20",
         "C22",
         "C23",
-        "C58"
+        "C69"
       ],
       "inactive_claims": []
     },
@@ -1777,7 +1778,19 @@
         "C52",
         "C53",
         "C54",
-        "C55"
+        "C55",
+        "C56",
+        "C57",
+        "C58",
+        "C59",
+        "C60",
+        "C61",
+        "C62",
+        "C63",
+        "C64",
+        "C65",
+        "C66",
+        "C67"
       ],
       "inactive_claims": [
         "R06",
@@ -11684,7 +11697,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C59",
+        "id": "C70",
         "file": "0745-qemu-bcm4339-bcmdhd-attach.md",
         "status": "verified-offline"
       }
@@ -11693,7 +11706,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C60",
+        "id": "C71",
         "file": "0746-qemu-bcm4339-sdpcm-control.md",
         "status": "verified-offline"
       }
@@ -11702,7 +11715,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C61",
+        "id": "C72",
         "file": "0747-qemu-bcm4339-wlan-up.md",
         "status": "verified-offline"
       }
@@ -11711,7 +11724,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C62",
+        "id": "C73",
         "file": "0748-qemu-bcm4339-chanspecs.md",
         "status": "verified-offline"
       }
@@ -11720,7 +11733,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C63",
+        "id": "C74",
         "file": "0749-qemu-bcm4339-wl-magic.md",
         "status": "verified-offline"
       }
@@ -11729,7 +11742,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C64",
+        "id": "C75",
         "file": "0750-qemu-bcm4339-chanspec-state.md",
         "status": "verified-offline"
       }
@@ -11817,7 +11830,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C58",
+        "id": "C69",
         "file": "0760-qemu-sram-standin-probe.md",
         "status": "verified-offline"
       }
@@ -11995,7 +12008,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C57",
+        "id": "C68",
         "file": "0790-qemu-sircs-write-only-rules-boot-score.md",
         "status": "verified-offline"
       }
@@ -12004,7 +12017,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C57",
+        "id": "C68",
         "file": "0791-qemu-captured-register-rules.md",
         "status": "verified-offline"
       }
@@ -12085,6 +12098,121 @@
         "kind": "claim",
         "id": "C55",
         "file": "1790-avcam-main-yc-jpeg-request.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1791": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C26",
+        "file": "1791-avcam-ec-gamma-work-tables.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C56",
+        "file": "1791-avcam-ec-gamma-work-tables.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1792": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C57",
+        "file": "1792-avcam-panorama-weight-and-ratio.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1793": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C58",
+        "file": "1793-avcam-glee-volume-level.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1794": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C59",
+        "file": "1794-avcam-scanless-focus-decision.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1795": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C60",
+        "file": "1795-avcam-face-setting-diagnostics.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1796": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C61",
+        "file": "1796-avcam-yc-size-and-4k2k-reports.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1797": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C62",
+        "file": "1797-avcam-movie-rate-and-frame-lock-reports.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1798": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C63",
+        "file": "1798-avcam-panorama-margin-and-direction.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1799": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C64",
+        "file": "1799-avcam-still-fill-request.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1800": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C65",
+        "file": "1800-avcam-frame-record-diagnostics.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1801": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C66",
+        "file": "1801-avcam-subject-frame-and-stability-count.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1802": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C67",
+        "file": "1802-avcam-view-angle-lookup.md",
         "status": "verified-offline"
       }
     ],
@@ -15313,6 +15441,43 @@
       "qemu-a6400"
     ],
     "1790-avcam-main-yc-jpeg-request.md": [
+      "qemu-a6400"
+    ],
+    "1791-avcam-ec-gamma-work-tables.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1792-avcam-panorama-weight-and-ratio.md": [
+      "qemu-a6400"
+    ],
+    "1793-avcam-glee-volume-level.md": [
+      "qemu-a6400"
+    ],
+    "1794-avcam-scanless-focus-decision.md": [
+      "qemu-a6400"
+    ],
+    "1795-avcam-face-setting-diagnostics.md": [
+      "qemu-a6400"
+    ],
+    "1796-avcam-yc-size-and-4k2k-reports.md": [
+      "qemu-a6400"
+    ],
+    "1797-avcam-movie-rate-and-frame-lock-reports.md": [
+      "qemu-a6400"
+    ],
+    "1798-avcam-panorama-margin-and-direction.md": [
+      "qemu-a6400"
+    ],
+    "1799-avcam-still-fill-request.md": [
+      "qemu-a6400"
+    ],
+    "1800-avcam-frame-record-diagnostics.md": [
+      "qemu-a6400"
+    ],
+    "1801-avcam-subject-frame-and-stability-count.md": [
+      "qemu-a6400"
+    ],
+    "1802-avcam-view-angle-lookup.md": [
       "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
