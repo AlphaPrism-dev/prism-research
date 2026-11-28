@@ -1,5 +1,21 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~14:46 — Re-check: synced 2 more upstream commits (8e948dd); all three PRs still open drafts and still apply; nothing in flight
+
+Re-checked all in-flight work on request.
+
+- Upstream moved 2 commits: `d2bc9dd` + `c702b1a` (`mods/focus_bracket_a6100/*` + `tests/test_focus_bracket_a6100.py`,
+  6 files) — **no** `emulators/qemu-a6400` or `tools/toolchain.json` change. Merged clean as `8e948dd`, pushed
+  `2eab8dc..8e948dd`; no a6400 rebuild/score needed, baseline unaffected.
+- PRs #155 (L0179), #156 (L0170), #157 (L0128): all still **OPEN, draft, no comments/reviews**. Re-ran
+  `pr.sh --from rebase/L0xxx --check` against current `origin/main` c702b1a: all three pass (150 failing ids also
+  fail upstream in this environment; status check passed). The dry runs pushed nothing, so the PR heads are unchanged.
+- Nothing else in flight: no QEMU, no oracle run, no `oc.sh` worker, no lead. Working tree clean; graph AST refreshed
+  for the 6 new files (14:46).
+- L0089 port still not started: the two-bank work-DMA is absent upstream but needs a VMSTATE/bank rebase + build/test.
+
+Written by the opencode orchestrator.
+
 ## 2026-11-28 ~13:56 — Sync + housekeeping done: main ad0c1d8..9712a5f; duplicate E0757 removed; graph refreshed; audit findings
 
 Did the requested sync first, then the PR/evidence housekeeping audit. All pushed to private main.
