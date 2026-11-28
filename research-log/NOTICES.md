@@ -1,5 +1,29 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~15:05 — Fresh red team on all in-flight work: L0179 upheld (corrections), L0170 upheld, L0128 refuted (body corrected on #157), sync upheld
+
+Spawned four independent red-team agents via `loop/oc.sh redteam` (one per item; none wrote the claims). Verdicts are
+saved in `loop/scratch/orch/redteam/<item>/report.json` and as rows in `leads.jsonl`.
+
+- **L0179 (#155): upheld with correction.** Code rule, test, and the saved probes were rechecked (the arms share the
+  boot/eMMC/submicro/idt hashes, only qemu differs; 0/108 vs 70/107 recomputed). Corrections: the record's qtest count
+  is 22/22, not 19/19; `up-a9d986a` has two runs (42/0x897F/0 and 32/0x8A3C/2), so "same final state" is the
+  furthest-run measure (the body already labels the a9d986a base).
+- **L0170 (#156): upheld.** CONST `0x008e56fc` at +0x030, a write does not change the read, unlisted offsets still log,
+  test 5/5, the scored build matches the branch except one comment path, the ILCE-6100 label is correct, no instrument
+  change.
+- **L0128 (#157): REFUTED (the description, not the code), verified by me.** The `0xF290E000` window is created
+  unconditionally (`sony_a6400.c:6240`), so `ddrb-control=off` does not restore old logging for `+0x004`/`+0x008`/
+  `+0x210` (E0762's Change/Limits say so), and the body shows only the furthest baseline run while `up-a9d986a`'s
+  second run is 32/0x8A3C/2 (`disagree_note`). Correction comment posted on the PR:
+  https://github.com/ivica00/bionz-x-research/pull/157#issuecomment-7241134166 . No branch change, no force-push.
+- **Sync/housekeeping: upheld.** Both sync merges are two-parent; upstream deltas touch no `emulators/qemu-a6400` or
+  `tools/toolchain.json`; C01-C33 appear once, no upstream record lost; E0757 differs from E0751 only by its title and
+  grep is empty at the dedupe commit; docs tests 28/28. Flags only: historical E0757 mentions in
+  `research-log/NOTICES.md` (written after the dedupe) and an identical E0699 README double-row that predates the sync.
+
+Written by the opencode orchestrator.
+
 ## 2026-11-28 ~14:46 — Re-check: synced 2 more upstream commits (8e948dd); all three PRs still open drafts and still apply; nothing in flight
 
 Re-checked all in-flight work on request.
