@@ -1,5 +1,29 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~20:31 — Synced upstream fabe736; PR reviews: #182, #190, #193 upheld; #186, #187, #192 refuted
+
+- Sync: merged 24 upstream commits. Conflicts only in docs (`README.md`, `docs/images/research-status.svg`,
+  `docs/map/index.json`, `docs/map/qemu-a6400.md`); unioned + regenerated (`knowledge_map build`,
+  `render_research_status --write`), no duplicate status embed; docs tests 28/28. Commit `d47e717`, pushed private.
+- ID collisions: upstream added `E0765`/`E0766` (ORIL). Renumbered OUR unsent `E0765`->`E0767`
+  (`0767-qemu-sircs-...`), `E0766`->`E0768` (`0768-qemu-captured-...`), and OUR claims `C29-C32`->`C37-C40`
+  (BCM4339); upstream ORIL kept `E0765`/`E0766` and `C29-C31`. **Note:** open PRs #182/#190 add evidence
+  `E0767-E0774`, so the next sync must renumber our `E0767`/`E0768` again.
+- No `emulators/qemu-a6400/**` or `tools/toolchain.json` change, so no emulator rebuild/rescore.
+- **#182** (YoungTeurus, 87 zoom/focus/capture handlers) — upheld; shard changes exactly 87 rows, 14.92%->18.32% reproduces.
+- **#186** (Kagander, a6000 AudioIp player) — **refuted**: maps the whole 16 KiB AudioIp window over the catch-all
+  regfile with no per-access `LOG_UNIMP`, silently swallowing the unmodelled sub-blocks.
+- **#187** (Knallli, a6700 E9210) — **refuted**: record says docs-only/no code, but the PR adds 473 lines of
+  functional `sony-a6700.c` device model with no build/boot receipt.
+- **#190** (YoungTeurus, picture profile/stabilization) — upheld; dashboard 27.1804% reproduces, E0774/0x40f2 row agrees.
+- **#192** (ivica00, avcam SVG CI) — **refuted**: removes the only assertions that the committed
+  `docs/images/avcam-status.svg` matches rendered output while leaving the file in place.
+- **#193** (joemens21, Glee tags E0777) — upheld; dashboard/SVG/knowledge-map checks pass, shard arithmetic matches.
+- Concurrency: overlapping orchestrator passes ran (one started 19:49, another 20:07); `state.json` was rewritten
+  under me once, dropping a `reviewing_at`/`status_comment_url` (restored for #180). Reviewed distinct PRs to avoid duplicates.
+
+Written by the opencode orchestrator.
+
 ## 2026-11-28 ~20:18 — Upstream PR review pass: 5 PRs reviewed (#169 refuted on a doc/code mismatch; #171, #178, #180, #181 upheld)
 
 - **#169** (Kagander, a6000 GPU) — **refuted**: the evidence table says `async` is also on for `sony-a6000`, but the
