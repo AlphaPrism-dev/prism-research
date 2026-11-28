@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 66 of 108 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 66 of 109 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -160,7 +160,7 @@ Current knowledge:
 - **C26** `OFFLINE` Phase 0 of the av-cam research plan is implemented on ILCE-6400 av-cam.bin (90d515cf...): `python -m tools.research.avcam_indexer build` measures 8 regions (code 0x635c6000..0x63dd6000, bss 0x64046000..0x644c6000), 58,144 candidate functions (57,940 prologue starts), 301,722 call edges, 21,046 NUL-terminated non-code strings, 748 tags, 1,220 MMIO pages and the 285-record command table at 0x645773c8 in about a minute, then writes ten domain shards and a dashboard that reads 0.00 % because every item is UNMAPPED; 38 tests cover the parser, the pointer-flow xrefs, shard coverage, the Ghidra staging and the weighted arithmetic. No area is decompiled and no camera run was made. ([E0759](../evidence/0759-avcam-phase0-index-shards-and-research-map.md))
 - **C27** `OFFLINE` The flat av-cam.bin imports into Ghidra 12.1.4 Headless as ARM:LE:32:v7 at base 0x635c6000 through BinaryLoader, with the loader block replaced by the eight measured regions (code executable, rodata read-only, data/bss read-write), 512 bounded Thumb functions created and 16 entry addresses decompiled by address; the receipt checks language, base, source SHA-256, block layout and decompilation (all PASS), and the existing BoundedThumbProcedures script completed both raw-image queries (0x6395103a, 0x6375160a) with zero flows outside their bounds. A pointer-flow string pass resolves 10,837 function-to-string references over 7,625 strings (167 direct literal, 10,437 PIC base register, 233 indexed table), covering 511 of 748 tags; 13,421 strings have no resolved code reference and need interprocedural typing. ([E0759](../evidence/0759-avcam-phase0-index-shards-and-research-map.md))
 
-## Record index (108 files)
+## Record index (109 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -272,5 +272,6 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0757](../evidence/0757-qemu-dfe-sgc0-syncseq-slvsec-rdcw0-pipeline.md) | 2026-11-28 | Cross-Body `DrvSGC0` / `SyncSeq` / `DfeTop` / `SYSV` Contract Map, Bare-Metal Stall Diagnosis, and QEMU `dfe-sensor=on` / `sysv-cold=on` Bayer RAW Pipeline | yes |  |
 | [E0759](../evidence/0759-avcam-phase0-index-shards-and-research-map.md) | 2026-11-28 | `av-cam.bin` Phase 0: ORIL static index, domain shards and deep-research map |  | Corrected against the first plan: code ends at `0x63dd6000` (not `0x63ebxxxx`); |
 | [E0760](../evidence/0760-qemu-sram-standin-probe.md) | 2026-11-26 | Declared stand-in memory `0xFE100000..0xFE3FFFFF` lets the AIF fill the NTSC preview buffers |  |  |
+| [E0761](../evidence/0761-qemu-f304-cpu2-wait-clear.md) | 2026-11-28 | A zero write to `0xF3040100` clears `0xF3040110` so CPU2 leaves its post-index-42 wait |  | Red-team correction / Upheld with correction: the earlier `0xF3040118` read count (x91) is stale. The boot probe's |
 | [E0764](../evidence/0764-qemu-captured-register-rules.md) | 2026-11-26 | Captured-register rules at exact offsets retire 35 unmodelled pairs | yes |  |
 | [E0765](../evidence/0765-qemu-sircs-write-only-rules-boot-score.md) | 2026-11-26 | Boot score for write-only SIRCS offsets at `0xF2400008`, `0xF240001C` and `0xF2400020` |  | Refuted offsets:** the same proof refuted two eMMC controller offsets, `0xF0304100` and |

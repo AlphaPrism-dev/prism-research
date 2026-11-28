@@ -14296,6 +14296,9 @@
     "0760-qemu-sram-standin-probe.md": [
       "qemu-a6400"
     ],
+    "0761-qemu-f304-cpu2-wait-clear.md": [
+      "qemu-a6400"
+    ],
     "0764-qemu-captured-register-rules.md": [
       "qemu-a6400"
     ],
