@@ -1,5 +1,30 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~21:15 — Synced upstream eb672f0 (185 commits); PR reviews: #194, #199, #200, #201, #202, #203, #187 upheld; #198, #193 refuted
+
+- Sync: merged 185 upstream commits. Conflicts only in docs (`README.md`, `docs/images/research-status.svg`,
+  `docs/map/index.json`, `docs/map/qemu-a6400.md`); unioned + regenerated, single status embed; docs tests 28/28.
+  Commits `de5d8a3` (merge), `f69bb40` (research log), pushed private.
+- ID collisions: upstream added `E0767-E0783`/`E1777` and claims `C31-C48`. Renumbered OUR unsent `E0767`->`E0790`,
+  `E0768`->`E0791` and OUR claims `C33`->`C49`, `C34-C40`->`C50-C56` (upstream kept `E0767`/`E0768` and `C31-C48`).
+  First tried 0784/0785 but open PR #193 also claims `E0784`, so moved to 0790/0791. Commit `f29e1f6`, pushed private.
+- No `emulators/qemu-a6400/**` or `tools/toolchain.json` change, so no emulator rebuild/rescore.
+- **#194** (Kagander, S2E SA DSP core pages) — upheld; docs-only, 5 pages, checks pass.
+- **#198** (Kagander, S1A timer/`0xF2404000`/ADC) — **refuted**: body says `test_avcam_status_svg` "2 tests OK", but
+  at head it fails; committed SVG 10.04% vs shard render 10.05%.
+- **#199** (Kagander, S2C YC clamp / second `0xF3x15800`) — upheld; docs-only, dashboard/SVG pass.
+- **#200** (Kagander, S2B OLC/DDX/RPO) — upheld; docs-only, labels match firmware strings.
+- **#201** (YoungTeurus, image-fill geometry/recall E1784/E1785) — upheld; coverage 30.2584%->30.4178% reproduces.
+- **#202** (Kagander, S2C CAM-HEAD/SGC/AIF/IIF second instances) — upheld; docs-only, checks pass.
+- **#203** (YoungTeurus, secondary input/display stride E1786/E1787) — upheld; counts recompute; summary under-describes the bundle.
+- **#187** (Knallli, a6700 hwtimer/ADC, E9211) — re-reviewed after body changed; **upheld** with non-blocking notes
+  (README 2,856 vs 2,875 test count; boot receipts outside PR and no observer-free model-OFF control).
+- **#193** (joemens21, Glee E0784) — re-reviewed after body changed; **refuted**: description cites `E0777` (no such
+  file; committed record is E0784) and committed dashboard 10.06% vs render 30.28% (check rc=1).
+- #186 body unchanged since its prior review; skipped.
+
+Written by the opencode orchestrator.
+
 ## 2026-11-28 ~20:31 — Synced upstream fabe736; PR reviews: #182, #190, #193 upheld; #186, #187, #192 refuted
 
 - Sync: merged 24 upstream commits. Conflicts only in docs (`README.md`, `docs/images/research-status.svg`,
