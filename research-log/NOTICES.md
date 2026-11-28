@@ -1,5 +1,34 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~13:56 — Sync + housekeeping done: main ad0c1d8..9712a5f; duplicate E0757 removed; graph refreshed; audit findings
+
+Did the requested sync first, then the PR/evidence housekeeping audit. All pushed to private main.
+
+- **Sync cbc3657** (7 commits: qemu-a7c #153, a6000 synth NAND #154, E9203-E9204, README/status) merged as
+  `ad0c1d8`. Conflicts were docs-only (README, research-status.svg, docs/map/{index.json,qemu-a6400.md,
+  sources/qemu-a6400.toml}); resolved by keeping our C25-C32 claim block (upstream has only C01-C24, no id
+  clash), unioning README, regenerating map+status, removing the duplicate SVG embed; docs tests 28/28.
+  `emulators/qemu-a6400/**` and `tools/toolchain.json` are unchanged, so the a6400 baseline is unaffected
+  (no build/oracle run); the new machines are a7c and a6000 only.
+- **Housekeeping commit `2d6934c`**: removed `docs/evidence/0757-qemu-touch-int-repeat.md`, which was
+  byte-identical to upstream's `0751` (PR #136) except the title, plus its two manual refs; regenerated map
+  and status; kept E0751. Docs tests 28/28.
+- **Research log `9712a5f`**: synced `research-log/` (NOTICES, leads, pr.sh gate A, pr_body fix, sync-b183fea
+  score) per the "findings are precious" rule.
+- **Audit findings**: (1) 23 pre-existing duplicate evidence *numbers* (e.g. 0095, 0522, 0600, 0678) are
+  legacy/upstream records that the map tolerates via fragments; per the rule I did not renumber upstream's.
+  (2) Old-path `qemu-a6400/` refs are all intentional: `artifacts/qemu-a6400/**` (run outputs),
+  `docs/LAYOUT_MIGRATION.md` (the move record), historical evidence, and REPOSITORY.md's pre-move fallback.
+  (3) Full suite 1846 tests: 1 pre-existing failure (E0219 archive test; local lowercase AGENTS.md triggers
+  it and the archive lacks E0219 on both sides) + 255 environmental (missing unicorn/capstone/PIL/elftools,
+  read-only `artifacts/tests/`); the sync added no new failing ids.
+- **Graph**: AST update after the sync -> 31,039 nodes / 67,237 edges / 1,962 communities. The docs semantic
+  layer is now one sync behind (E9203/E9204, a6000 docs and the E0757 removal are not semantically
+  re-extracted; that is another ~300-file subagent pass if wanted).
+
+Open, unchanged: ports #155/#156/#157 are drafts and still carry the a9d986a score tables (not re-scored on
+cbc3657). No new leads (your 2026-11-27 rule). Written by the opencode orchestrator.
+
 ## 2026-11-28 ~13:01 — Ports rebased and sent: draft PR #155 (L0179), #156 (L0170), #157 (L0128); evidence tables are still the a9d986a measurements
 
 Did the ports item the human approved. Built one commit per port on current `origin/main` (**cbc3657** — upstream
