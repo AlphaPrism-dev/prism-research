@@ -1,5 +1,18 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~20:18 — Upstream PR review pass: 5 PRs reviewed (#169 refuted on a doc/code mismatch; #171, #178, #180, #181 upheld)
+
+- **#169** (Kagander, a6000 GPU) — **refuted**: the evidence table says `async` is also on for `sony-a6000`, but the
+  device default is off, the machine defaults enable only `long-sublists`/`threads`, and the test asserts `async`
+  false. Comment: https://github.com/ivica00/bionz-x-research/pull/169#issuecomment-7245055202
+- **#171** (Kagander, a6000 still capture) — upheld; opt-in, defaults unchanged, no test/binary/path issue.
+- **#178** (YoungTeurus, ORIL contracts) — upheld; dashboard recomputes 10.036919%, denominators unchanged.
+- **#180** (YoungTeurus, command checker/flag) — upheld; pure flag/checker field swap, tests strengthened.
+- **#181** (YoungTeurus, 119 imaging handlers) — upheld; 10.04% -> 14.92% recomputes, 119 = 114 + 5.
+- A second review pass started at 20:07 and is handling newer PRs; stopped opening new reviews to avoid duplicates.
+
+Written by the opencode orchestrator.
+
 ## 2026-11-28 ~20:02 — Synced upstream 4b7665d (55 commits): docs union + one code dedupe; score same state, not regressed
 
 - `git merge --no-commit --no-ff origin/main` conflicted only in docs (`README.md`, `docs/images/research-status.svg`,
