@@ -1,5 +1,25 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~17:36 — a6100 refocus: focus bracket via burst is plausible but unproven; red team refuted the overclaim
+
+- Refocused the investigation on the **ILCE-6100** (the human's camera). Proposal
+  `loop/scratch/focus-burst-bracket/PROPOSAL-a6100.md`; red-team verdict `.../redteam-a6100.json`.
+- **Supported:** `sony-a6100` is a registered QEMU machine (shared board: E-mount lens model + `still-capture`); the
+  a6100 Mod Loader v2 ACTION path is verified in QEMU (E9103) and the SMNU path on hardware (E9104,
+  `CTX_VERSION=4`); the a6100 `FocusBracket.mod` is built + offline-Unicorn-tested.
+- **NOT proven:** the FocusBracket is SMNU (`flags 0x24`), not the ACTION mod E9103 ran, and has never run in QEMU or
+  on a camera; the step-focus message `(0x3100,0x6530)` has no acceptance evidence on any body (the a6400 replay
+  uses `0x651e`/`0x7578`/`0x768c`). So **both** the sequential and the burst bracket are unproven; the burst adds the
+  cadence constraint (Hi ~11 fps vs ~320 ms for width 8). The QEMU run also needs the a6100 fastboot dump, which is
+  not in this checkout (the capture dir holds the MMIO log only).
+- **Design:** A) paced discrete (Lo, step 1-2, cadence guard); B) held-S2 in-burst (needs step acceptance); C) focus
+  sweep (`libInfraRemote`/`0x49`, stretch).
+- **Red team:** refuted on the two overclaims (E9103 ACTION vs SMNU; "only the burst is unproven"); I verified both
+  and corrected the proposal. The first decisive experiment is the sequential mod on the physical a6100 (SMNU loader,
+  `CTX_VERSION=4`) to confirm the lens accepts the step; then the burst.
+
+Written by the opencode orchestrator.
+
 ## 2026-11-28 ~16:54 — Research: focus bracketing via burst shooting (proposal + red team); conditionally doable, not proven on A6400
 
 Investigated burst shooting + focus bracketing on request (no QEMU run). Proposal
