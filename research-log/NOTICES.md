@@ -1,5 +1,35 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~21:59 — Synced upstream ec44286 (15 commits)
+
+- Sync: merged 15 upstream commits. Conflicts only in docs (`README.md`, `docs/images/research-status.svg`,
+  `docs/map/qemu-a6400.md`); unioned + regenerated (`knowledge_map build`, `render_research_status --write`),
+  single status embed; docs tests 28/28. Commit `6a3ca05`, pushed private.
+- ID collisions: the auto-merge of `docs/map/sources/qemu-a6400.toml` left duplicate claims `C57-C64` (upstream
+  avcam-map rows from `E1791-E1802` vs OUR BCM4339/sram/captured-regs rows). Renumbered OUR block `C57-C64`->
+  `C68-C75`; upstream kept `C56-C67`. Regenerated the map; `knowledge_map build` clean.
+- No `emulators/qemu-a6400/**` or `tools/toolchain.json` change, so no emulator rebuild/rescore.
+
+## 2026-11-28 ~21:45 — Synced upstream 4af2fc3 (55 commits); PR reviews #209–#215 all upheld
+
+- Sync: merged 55 upstream commits. Conflicts only in docs (`README.md`, `docs/images/research-status.svg`,
+  `docs/map/index.json`, `docs/map/qemu-a6400.md`); unioned + regenerated (`knowledge_map build`,
+  `render_research_status --write`), single status embed; docs tests 28/28. Commit `b7270db`, pushed private.
+- ID collisions: the auto-merge of `docs/map/sources/qemu-a6400.toml` left duplicate claims `C49-C55` (upstream
+  avcam-map rows from `E1784-E1790` vs OUR BCM4339 rows). Renumbered OUR block `C49-C56`->`C57-C64`; upstream kept
+  `C49-C55`. Regenerated the map; `knowledge_map build` clean.
+- No `emulators/qemu-a6400/**` or `tools/toolchain.json` change, so no emulator rebuild/rescore.
+- **#209** (YoungTeurus, gamma tables / panorama / Glee volume E1791-E1793) — upheld; score 30.62460%->30.62612% and
+  denominators reproduce; docs-only; firmware image absent so replays not re-run.
+- **#210** (YoungTeurus, scanless AF/AF-A E1794) — upheld; receipt SHA reconciles, counts 576/576/336/128 match.
+- **#211** (ivica00, idle-runner CI routing) — upheld; only workflows + two small Python/test fixes, no assertions removed.
+- **#212** (ivica00, integration of #209/#210/#211/#213/#214 + E1791-E1799) — upheld; docs+CI only, counts reconcile.
+- **#213** (YoungTeurus, face-setting diagnostics E1795) — upheld; SVG regenerates byte-identical, 432/46/0.03610 pp match.
+- **#214** (YoungTeurus, YC size/movie-rate/panorama E1796-E1799) — upheld; counts 876/544/23/39 and 0.06652 pp match.
+- **#215** (YoungTeurus, frame reports/tracking E1800-E1802) — upheld; counts 59/7/576 match; docs-only.
+
+Written by the opencode orchestrator.
+
 ## 2026-11-28 ~21:15 — Synced upstream eb672f0 (185 commits); PR reviews: #194, #199, #200, #201, #202, #203, #187 upheld; #198, #193 refuted
 
 - Sync: merged 185 upstream commits. Conflicts only in docs (`README.md`, `docs/images/research-status.svg`,
