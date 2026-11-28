@@ -1,5 +1,19 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~16:16 — L0170 conflict resolved as a union; synced f6bfd58 and scored (same state, not regressed); #157 current
+
+- The main-sync code conflict is resolved the suggested way: keep our `CXD90045_F292_WO`/`RFI` machinery (17 uses) and
+  add upstream #156's `{ 0x030, CONST, 0x008e56fc }` row to `cxd90045_f290_rules` (the read path already handled
+  `CONST`). This was additive, not a regression: `test_qemu_f290.py` + `test_qemu_f304.py` pass (22 checks, 0 failed),
+  docs tests 28/28.
+- Synced `main` to upstream `f6bfd58` (#156 merged, E0763) as `534f54c`, pushed. Docs conflicts resolved by union +
+  regenerate.
+- The emulator changed, so built `loop/builds/sync-f6bfd58` and scored it: 42 / `0x897F` / 0 mismatches, unhandled 0,
+  contended false; compare vs BASELINE: **not moved, not regressed**. Baseline unchanged.
+- PR #157 is current with upstream main (`f6bfd58`); #155 and #156 are merged.
+
+Written by the opencode orchestrator.
+
 ## 2026-11-28 ~15:58 — #157 updated cleanly; main sync BLOCKED by a code conflict with upstream #156 (needs your call)
 
 - PR #156 merged upstream as `f6bfd58` (L0170, E0763). PR #157 had the same docs-only conflict; `pr.sh --update`
