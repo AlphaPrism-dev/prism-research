@@ -1820,6 +1820,8 @@
         "C92",
         "C93",
         "C94",
+        "C95",
+        "C96",
         "C97",
         "C98",
         "C99"
@@ -12464,6 +12466,24 @@
         "status": "verified-offline"
       }
     ],
+    "E1832": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C95",
+        "file": "1832-avcam-frame-distance-ratios-and-rectangle-order.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1833": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C96",
+        "file": "1833-avcam-face-region-clip-shift-and-scale.md",
+        "status": "verified-offline"
+      }
+    ],
     "E1834": [
       {
         "area": "imaging-pipeline",
@@ -15869,6 +15889,12 @@
       "qemu-a6400"
     ],
     "1831-avcam-signed-frame-membership-sizing-and-placement.md": [
+      "qemu-a6400"
+    ],
+    "1832-avcam-frame-distance-ratios-and-rectangle-order.md": [
+      "qemu-a6400"
+    ],
+    "1833-avcam-face-region-clip-shift-and-scale.md": [
       "qemu-a6400"
     ],
     "1834-avcam-signed-color-rounding-and-matrix-composition.md": [
