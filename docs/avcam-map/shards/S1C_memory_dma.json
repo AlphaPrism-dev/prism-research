@@ -61,7 +61,7 @@
         "page": "0xf0100000",
         "literal_loads": 2,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Both Phase 0 load sites are literal-pool data words decoded as `ldr r1,[pc,#0x3f0]`. (1) In 0x6391f746, the halfwords at 0x6391f7f0 are pool word 0x000049fc (read by the real `ldr r3,[pc,#0x24]` at 0x6391f7ca and used as an offset in `ldr r3,[r5,r3]` at 0x6391f7cc); the bogus decode reads 0x6391fbe4, whose word 0xf0100045 is code: the second half of `ldrb.w r0,[r3,#0x45]` at 0x6391fbe2 plus the first half of `ands r0,r0,#1` at 0x6391fbe6. (2) In 0x63bdeb9c, pool word 0x000049fc at 0x63bdebe0 (read by `ldr r0,[pc,#0x30]` at 0x63bdebae) decodes to a load of 0x63bdefd4, whose word 0xf0100032 is the second half of `ldrb.w r0,[r0,#0x32]` at 0x63bdefd2 plus the first half of `tst.w r0,#1` at 0x63bdefd6. No real instruction loads either value as an address. Not established: whether any register at 0xf0100000 is accessed by other means (computed addresses, other images).",
         "auto": {
           "domain": "1C"
         }
@@ -88,7 +88,7 @@
         "page": "0xf0104000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The only Phase 0 load site is at 0x638cacc0 in 0x638cab80, after the function's final `pop {r1,r2,r3,r4,r5,pc}` at 0x638cacb6. The halfwords there are literal-pool word 0x000049fc decoded as `ldr r1,[pc,#0x3f0]`; the bogus target 0x638cb0b4 holds word 0xf0104602, which is code: `mov r2,r0` at 0x638cb0b4 plus the first half of `bl 0x638dbfa0` at 0x638cb0b6. No real instruction loads 0xf0104602 as an address. Not established: whether any register at 0xf0104000 is accessed by other means (computed addresses, other images).",
         "auto": {
           "domain": "1C"
         }
@@ -97,7 +97,7 @@
         "page": "0xf0107000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The only Phase 0 load site is at 0x637bf084, inside the literal pool that starts at 0x637bf068 (Phase 0 function 0x637becd4) after a run of 52 one-byte setter stubs (`ldr r3,[pc,#k]; add r3,pc; strb.w r1,[r3,#0x79..0xac]; bx lr`, 0x637bee60..0x637bf066). The word there is 0x00a34fd8, a PC-relative offset read by the real `ldr r3,[pc,#0x1dc]` at 0x637beea6 and added to PC by `add r3,pc` at 0x637beea8, decoded as `ldr r7,[pc,#0x360]`; its bogus target 0x637bf3e8 holds word 0xf010701f, which is code: `strb r7,[r3]` at 0x637bf3e8 plus the first half of `bl 0x637d0310` at 0x637bf3ea. No real instruction loads 0xf010701f as an address. Not established: whether any register at 0xf0107000 is accessed by other means (computed addresses, other images).",
         "auto": {
           "domain": "1C"
         }
@@ -106,7 +106,7 @@
         "page": "0xf010b000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The only Phase 0 load site is at 0x63b3ae60 in 0x63b3ae04, after the function's final `pop {r4,r5,r6,pc}` at 0x63b3ae5a. The halfwords there are literal-pool word 0x00004f58 (read by the real `ldr r3,[pc,#0x2c]` at 0x63b3ae32 and used as an offset in `ldr r3,[r6,r3]` at 0x63b3ae34) decoded as `ldr r7,[pc,#0x160]`; the bogus target 0x63b3afc4 holds word 0xf010b57f, which is code: `push {r0-r6,lr}` at 0x63b3afc4 plus the first half of `tst.w r0,#0xff` at 0x63b3afc6. No real instruction loads 0xf010b57f as an address. Not established: whether any register at 0xf010b000 is accessed by other means (computed addresses, other images).",
         "auto": {
           "domain": "1C"
         }
@@ -115,7 +115,7 @@
         "page": "0xf010f000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The only Phase 0 load site is at 0x639000e8 in 0x638ff564, inside the literal pool that starts at 0x639000b8 after the unconditional `b.w 0x638ff71c` at 0x639000b2. The word there is pool word 0x00614d8d decoded as `ldr r5,[pc,#0x234]`; its bogus target 0x63900320 holds word 0xf010f02c, which is code: the two halves of `bl 0x63d2c344` at 0x63900320. No real instruction loads 0xf010f02c as an address. Not established: whether any register at 0xf010f000 is accessed by other means (computed addresses, other images).",
         "auto": {
           "domain": "1C"
         }
