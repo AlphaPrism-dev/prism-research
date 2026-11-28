@@ -1,5 +1,16 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-28 ~15:25 — Upstream moved again (c03b9bb): synced, no rebuild needed; all three PRs refreshed to it
+
+- Upstream added 3 commits to `c03b9bb`: PR #161 `focus_bracket_a7c` (thread-lifecycle/stack-alignment fix + Unicorn
+  test) — only `mods/focus_bracket_a7c/*` and `tests/test_focus_bracket_a7c.py`. No `emulators/qemu-a6400`,
+  `tools/toolchain.json` or docs delta, so no rebuild, score or docs regeneration.
+- Merged clean as `d75af8f`, pushed (`b87cfdc..d75af8f`).
+- Re-ran `pr.sh --update` on #155, #156, #157: each branch merged `c03b9bb` and pushed (fast-forward, no force), so
+  all three are current with upstream main again.
+
+Written by the opencode orchestrator.
+
 ## 2026-11-28 ~15:23 — PR conflicts fixed on #155/#156/#157; synced upstream 364e48a and scored it (same state, not regressed)
 
 - The three port PRs had docs-only conflicts from upstream #160. Added a `--update` mode to `loop/pr.sh`: fetch the
