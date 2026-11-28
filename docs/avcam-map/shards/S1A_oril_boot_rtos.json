@@ -31,8 +31,8 @@
       {
         "tag": "CTRLCORE",
         "strings": 14,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "JpegDiag CdCtrlCore [CDIAG][CTRLCORE] (E0764) plus [MCSENS][CTRLCORE] at 0x63639f74/0x63639fb4 (E1830)",
         "auto": {
           "domain": "1A"
         }
@@ -40,8 +40,8 @@
       {
         "tag": "DBG",
         "strings": 19,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "[GENLOCK][DBG] console strings of the GENLOCK command family (E1825, E1830)",
         "auto": {
           "domain": "1A"
         }
@@ -49,8 +49,8 @@
       {
         "tag": "SYS",
         "strings": 18,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Debug-console table 0x6450d5fc ({short, long, handler}): gmem, gtime, ctime, gcnt, pin connect, eboot, message-queue and pin commands (E1830)",
         "auto": {
           "domain": "1A"
         }
@@ -58,8 +58,8 @@
       {
         "tag": "SYSTEM",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "[SYSTEM]GetExecTime/ClearExecTime console entries 0x6450dadc/0x6450dae8 (E1830)",
         "auto": {
           "domain": "1A"
         }
@@ -79,7 +79,7 @@
         "page": "0xf0000000",
         "literal_loads": 104,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: 0xF0000001..0xF0000F04 are message and packet constants; 0 of 203 load sites reach a memory base (E1830)",
         "auto": {
           "domain": "1A"
         }

@@ -15819,6 +15819,9 @@
     "1829-avcam-image-parameter-and-preview-reports.md": [
       "qemu-a6400"
     ],
+    "1830-avcam-1a-f0000000-not-mmio-and-sys-console.md": [
+      "qemu-a6400"
+    ],
     "1831-avcam-signed-frame-membership-sizing-and-placement.md": [
       "qemu-a6400"
     ],
