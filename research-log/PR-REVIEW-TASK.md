@@ -6,6 +6,8 @@ exists. Repo root: /home/alex/Bionz-x-research-QEMU. `GH=gh` is the real gh; `lo
 push and the loop tools.
 
 ## 1. Sync upstream first (every pass; skill step 0b)
+- If a previous pass died mid-merge (`git rev-parse -q --verify MERGE_HEAD` succeeds), run `git merge --abort`,
+  append a `loop/NOTICES.md` entry, and continue.
 - `git fetch -q origin`; `git rev-list --count main..origin/main`. If 0, go to 2.
 - Else `git merge --no-commit --no-ff origin/main > loop/scratch/orch/sync-<sha>-merge.out 2>&1`.
   - Clean: commit `sync upstream <short sha>` (trailer `Co-Authored-By: opencode <noreply@opencode.ai>`) and
@@ -29,21 +31,27 @@ push and the loop tools.
 
 ## 2. Review every READY upstream PR
 - `bash loop/pr_review.sh list` -> `num<TAB>draft<TAB>author<TAB>head<TAB>updatedAt<TAB>title`.
-- Ready = `draft` is `false`; skip `true` (drafts). Skip a PR already reviewed for the same body hash (state).
-- For each ready PR not skipped (as many as fit this pass):
-  1. `bash loop/pr_review.sh prepare <num>` -> dir with `meta.json`, `body.md`, `diff.patch`, `diffstat.txt`, `tree/`
+- Ready = `draft` is `false`; skip `true` (drafts). Skip a PR that already has a `comment_url` for the same body
+  hash; if it has `reviewing_at` but no `comment_url` (a pass died mid-review), resume at step 2 without a second
+  status comment.
+- For each ready PR not skipped (process as many as fit this pass):
+  1. **Announce the review first:** if the state has no `reviewing_at` for this body hash, run
+     `bash loop/pr_review.sh reviewing <num>` (it posts "Currently in review"), then record `reviewing_at` and
+     `status_comment_url` in the state.
+  2. `bash loop/pr_review.sh prepare <num>` -> dir with `meta.json`, `body.md`, `diff.patch`, `diffstat.txt`, `tree/`
      (tree may be absent if the fork is gone; then use `diff.patch` only).
-  2. Write `loop/scratch/prreview/<num>/redteam-task.md` (template below). Run
+  3. Write `loop/scratch/prreview/<num>/redteam-task.md` (template below). Run
      `bash loop/oc.sh redteam <tree-or-repo> loop/scratch/prreview/<num>/redteam-task.md 1800` — use the `tree/` dir
      if present, else the repo root; read-only; no QEMU.
-  3. Read the red team's JSON verdict from the oc.sh output/log; write
+  4. Read the red team's JSON verdict from the oc.sh output/log; write
      `loop/scratch/prreview/<num>/comment.md` from its `public_comment` (or a distilled verdict + alternative +
      reason). It MUST NOT contain `/home/`, `loop/scratch|runs|findings|oracle`, a secret, a disassembly listing,
      or the private repo name.
-  4. `bash loop/pr_review.sh comment <num> loop/scratch/prreview/<num>/comment.md`. If refused, remove the offending
+  5. `bash loop/pr_review.sh comment <num> loop/scratch/prreview/<num>/comment.md`. If refused, remove the offending
      line and retry once; else record the refusal.
-  5. Update `loop/scratch/prreview/state.json` key `"<num>"`:
-     `{"state":..., "draft":false, "body_sha256":"<sha of body.md>", "reviewed_at":"<ISO>", "comment_url":..., "verdict":...}`.
+  6. Update `loop/scratch/prreview/state.json` key `"<num>"`:
+     `{"state":..., "draft":false, "body_sha256":"<sha of body.md>", "reviewing_at":"<ISO>", "status_comment_url":...,
+     "reviewed_at":"<ISO>", "comment_url":..., "verdict":...}`.
 - Time running out: stop after the current PR; the next pass resumes from the state.
 
 ## 3. Record and stop
