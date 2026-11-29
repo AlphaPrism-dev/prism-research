@@ -2036,8 +2036,8 @@
       {
         "tag": "STOP",
         "strings": 5,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "E1812 locates the exact shared 120p/240p STOP frame report at format 0x63eb92b3 and original call 0x6369e03c. The 32-bit report fields come from record offsets +0x24,+0x28,+0x08,+0x0c,+0x00 in format order. The word at +0x04 is staged without a matching substitution. Four indexed formats are outside this proof. E1841.",
         "auto": {
           "domain": "9R"
         }
@@ -11346,10 +11346,10 @@
   },
   "functions": {
     "total": 56782,
-    "unmapped": 56256,
-    "located": 64,
+    "unmapped": 56251,
+    "located": 65,
     "decompiled": 423,
-    "spec_ready": 39,
+    "spec_ready": 43,
     "entry_points": []
   },
   "notes": [
