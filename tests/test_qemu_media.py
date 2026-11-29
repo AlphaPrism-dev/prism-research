@@ -21,6 +21,7 @@ from tools.research.qemu_media import (
     sd_blockdev,
     sd_event,
     validate_uhs_sdhc_size,
+    verify_arw,
     verify_photo,
     verify_playback,
 )
@@ -205,6 +206,100 @@ class MediaInputTests(unittest.TestCase):
             bad_part = simple_fat12({'Backup.bin': b'\x00' * 32})
             with self.assertRaisesRegex(ValueError, 'BK4 header'):
                 extract_setting_backup(bad_part)
+
+    def test_verify_arw_accepts_valid_and_rejects_zero_or_mismatch(self):
+        from PIL import Image
+        import io
+
+        def _make_arw(strip_fill: bytes) -> bytes:
+            im = Image.new('RGB', (16, 12), (200, 120, 40))
+            jbuf = io.BytesIO()
+            im.save(jbuf, format='JPEG')
+            preview = jbuf.getvalue()
+            # Layout: header(8) + IFD0(2 + 4*12 + 4 = 54) + SubIFD(2 + 5*12 + 4 = 66) + preview + strip
+            ifd0_off = 8
+            sub_off = ifd0_off + 2 + 4 * 12 + 4
+            prev_off = sub_off + 2 + 5 * 12 + 4
+            strip_off = prev_off + len(preview)
+            ifd0 = struct.pack('<H', 4) + b''.join([
+                struct.pack('<HHII', 0x014A, 4, 1, sub_off),
+                struct.pack('<HHII', 0x0201, 4, 1, prev_off),
+                struct.pack('<HHII', 0x0202, 4, 1, len(preview)),
+                struct.pack('<HHII', 0x0110, 2, 4, int.from_bytes(b'A64\x00', 'little')),
+            ]) + struct.pack('<I', 0)
+            sub = struct.pack('<H', 5) + b''.join([
+                struct.pack('<HHII', 0x0100, 3, 1, 6048),
+                struct.pack('<HHII', 0x0101, 3, 1, 4024),
+                struct.pack('<HHII', 0x0103, 3, 1, 32767),
+                struct.pack('<HHII', 0x0111, 4, 1, strip_off),
+                struct.pack('<HHII', 0x0117, 4, 1, len(strip_fill)),
+            ]) + struct.pack('<I', 0)
+            return b'II*\x00' + struct.pack('<I', ifd0_off) + ifd0 + sub + preview + strip_fill
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            before = root / 'before'
+            after = root / 'after'
+            reopen = root / 'reopen'
+            (before / 'DCIM/100MSDCF').mkdir(parents=True)
+            (after / 'DCIM/100MSDCF').mkdir(parents=True)
+            (reopen / 'DCIM/100MSDCF').mkdir(parents=True)
+
+            valid = _make_arw(b'\xd0\x39' * (600 * 1024))
+            (after / 'DCIM/100MSDCF/DSC00001.ARW').write_bytes(valid)
+            (reopen / 'DCIM/100MSDCF/DSC00001.ARW').write_bytes(valid)
+            res = verify_arw(before, after, reopened=reopen)
+            self.assertEqual(res['path'], 'DCIM/100MSDCF/DSC00001.ARW')
+            self.assertEqual(res['width'], 6048)
+            self.assertEqual(res['height'], 4024)
+            self.assertEqual(res['compression'], 32767)
+            self.assertEqual(res['preview_size'], [16, 12])
+            self.assertEqual(res['reopened_sha256'], res['sha256'])
+
+            (after / 'DCIM/100MSDCF/DSC00001.ARW').write_bytes(_make_arw(b'\x00\x00' * (600 * 1024)))
+            with self.assertRaisesRegex(ValueError, 'all zeros'):
+                verify_arw(before, after)
+
+            (after / 'DCIM/100MSDCF/DSC00001.ARW').write_bytes(valid)
+            (reopen / 'DCIM/100MSDCF/DSC00001.ARW').write_bytes(valid + b'\x01')
+            with self.assertRaisesRegex(ValueError, 'does not match'):
+                verify_arw(before, after, reopened=reopen)
+
+            # Missing reopened file
+            (reopen / 'DCIM/100MSDCF/DSC00001.ARW').unlink()
+            with self.assertRaisesRegex(ValueError, 'no DCIM/100MSDCF/DSC00001.ARW'):
+                verify_arw(before, after, reopened=reopen)
+
+            # expected_size enforcement
+            with self.assertRaisesRegex(ValueError, 'Unexpected ARW geometry'):
+                verify_arw(before, after, expected_size=(4000, 3000))
+
+            # Multiple ARWs rejected
+            (after / 'DCIM/100MSDCF/DSC00002.ARW').write_bytes(valid)
+            with self.assertRaisesRegex(ValueError, 'Expected exactly one new DCIM ARW, found 2'):
+                verify_arw(before, after)
+            (after / 'DCIM/100MSDCF/DSC00002.ARW').unlink()
+
+            # Missing SubIFD
+            bad_no_sub = b'II*\x00' + struct.pack('<I', 8) + struct.pack('<HHII', 0x0110, 2, 4, 0) + b'\x00' * (1100 * 1024)
+            bad_no_sub = b'II*\x00' + struct.pack('<I', 8) + struct.pack('<H', 1) + struct.pack('<HHII', 0x0110, 2, 4, 0) + struct.pack('<I', 0) + b'\x00' * (1100 * 1024)
+            (after / 'DCIM/100MSDCF/DSC00001.ARW').write_bytes(bad_no_sub)
+            with self.assertRaisesRegex(ValueError, 'missing SubIFD'):
+                verify_arw(before, after)
+
+            # Strip offset pointing into TIFF header (< 8)
+            sub_off = 8 + 2 + 4 * 12 + 4
+            prev_off = sub_off + 2 + 5 * 12 + 4
+            bad_strip_hdr = valid[:sub_off + 2 + 3 * 12] + struct.pack('<HHII', 0x0111, 4, 1, 0) + valid[sub_off + 2 + 4 * 12:]
+            (after / 'DCIM/100MSDCF/DSC00001.ARW').write_bytes(bad_strip_hdr)
+            with self.assertRaisesRegex(ValueError, 'strip out of bounds'):
+                verify_arw(before, after)
+
+            # Corrupt/non-JPEG preview
+            bad_prev = valid[:prev_off] + b'NOT_JPEG' + valid[prev_off + 8:]
+            (after / 'DCIM/100MSDCF/DSC00001.ARW').write_bytes(bad_prev)
+            with self.assertRaisesRegex(ValueError, 'not a valid JPEG'):
+                verify_arw(before, after)
 
 
 class Qtest:

@@ -29,6 +29,7 @@ from tools.research.qemu_media import (
     SD_NODE,
     create_sdhc_fat32_image,
     encode_firmware_compliant_jpeg,
+    verify_arw,
     verify_photo,
     verify_playback,
 )
@@ -598,15 +599,47 @@ def run_playback_flow(
     return receipt
 
 
+def set_file_format_raw_jpeg(sess: WbiQemuSession) -> dict[str, int]:
+    """Navigate MENU -> Camera1 (1/14) -> File Format -> RAW & JPEG and exit."""
+    sess.press('menu', settle_s=2.5)
+    _, nb_open = sess.screendump('menu_open')
+    if nb_open >= 150000:
+        sess.press('menu', settle_s=2.5)
+        _, nb_open = sess.screendump('menu_open_retry')
+    if nb_open >= 150000:
+        raise RuntimeError(f'Menu did not open cleanly (nonblack={nb_open})')
+    sess.press('center', settle_s=2.0)
+    _, nb_ff = sess.screendump('menu_file_format')
+    if nb_ff >= 150000:
+        raise RuntimeError(f'File Format submenu did not open cleanly (nonblack={nb_ff})')
+    sess.press('disp', settle_s=1.2)
+    sess.press('center', settle_s=2.0)
+    sess.press('menu', settle_s=5.0)
+    _, nb_exit = sess.screendump('menu_exit')
+    if nb_exit < 200000:
+        sess.press('menu', settle_s=4.0)
+        _, nb_exit = sess.screendump('menu_exit_retry')
+    if nb_exit < 200000:
+        raise RuntimeError(f'Liveview did not return after menu exit (nonblack={nb_exit})')
+    return {
+        'menu_open_nonblack': nb_open,
+        'menu_file_format_nonblack': nb_ff,
+        'menu_exit_nonblack': nb_exit,
+    }
+
+
 def run_capture_flow(
     out_dir: Path,
     ulogio: Path | None,
     *,
     verify_reopen: bool = True,
+    file_format: str = 'jpeg',
     data_dir: Path | None = None,
     idt_cam: Path | None = None,
 ) -> dict:
-    """Verify two-stage shutter still capture -> DCIM JPEG -> optional reopen."""
+    """Verify two-stage shutter still capture -> DCIM JPEG/ARW -> optional reopen."""
+    if file_format not in ('jpeg', 'raw+jpeg'):
+        raise ValueError(f'Unsupported file_format={file_format!r}')
     out_dir.mkdir(parents=True, exist_ok=True)
     sd_img = out_dir / 'sd_capture.img'
     sd_img.unlink(missing_ok=True)
@@ -621,15 +654,29 @@ def run_capture_flow(
         sess.insert_sd(settle_s=0.0)
         sess.wait_model_repair(timeout_s=60.0)
         time.sleep(6.0)
+        menu_nav = None
+        if file_format == 'raw+jpeg':
+            menu_nav = set_file_format_raw_jpeg(sess)
         sess.screendump('before_shutter')
-        sess.hold_shutter(half_s=1.5, full_s=1.5, settle_s=22.0)
-        sess.screendump('after_shutter')
+        sess.hold_shutter(half_s=1.5, full_s=1.5, settle_s=20.0)
+        after_nb = 0
+        after_polls = 0
+        after_frame = 'after_shutter'
+        for idx in range(10):
+            after_polls = idx + 1
+            after_frame = 'after_shutter' if idx == 0 else f'after_shutter_{idx}'
+            _, after_nb = sess.screendump(after_frame)
+            if after_nb >= 200000:
+                time.sleep(2.0)
+                break
+            time.sleep(2.0)
         sess.eject_sd()
 
     after_files = export_sd_tree(sd_img, after_dir)
     reopened_arg = None
     reopen_boot = None
     playback_check = None
+    arw_check = None
     if verify_reopen:
         sha_after = digest(sd_img)
         with WbiQemuSession(
@@ -656,19 +703,29 @@ def run_capture_flow(
         export_sd_tree(sd_img, reopen_dir)
         reopened_arg = reopen_dir
         photo_check = verify_photo(before_dir, after_dir, reopened=reopened_arg)
+        if file_format == 'raw+jpeg':
+            arw_check = verify_arw(before_dir, after_dir, reopened=reopened_arg)
         captured_jpg = after_dir / photo_check['path']
         playback_check = verify_playback(
             captured_jpg, empty_ppm, reopen_ppm, image_box=(0, 0, 622, 480)
         )
     else:
         photo_check = verify_photo(before_dir, after_dir, reopened=reopened_arg)
+        if file_format == 'raw+jpeg':
+            arw_check = verify_arw(before_dir, after_dir, reopened=reopened_arg)
 
     receipt = {
-        'flow': 'capture',
+        'flow': 'capture-raw-jpeg' if file_format == 'raw+jpeg' else 'capture',
+        'file_format': file_format,
+        'menu_navigation': menu_nav,
+        'after_shutter_nonblack': after_nb,
+        'after_shutter_polls': after_polls,
+        'after_shutter_frame': after_frame,
         'boot': boot,
         'reopen_boot': reopen_boot,
         'after_files': after_files,
         'photo_verification': photo_check,
+        'arw_verification': arw_check,
         'playback_verification': playback_check,
     }
     (out_dir / 'receipt.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
@@ -856,12 +913,17 @@ def run_movie_flow(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('flow', choices=('playback', 'format', 'capture', 'movie', 'all'))
+    parser.add_argument(
+        'flow',
+        choices=('playback', 'format', 'capture', 'capture-raw-jpeg', 'capture-raw', 'movie', 'all'),
+        help='Flow to run (capture-raw is a backwards-compatible alias for capture-raw-jpeg)',
+    )
     parser.add_argument('--out-dir', type=Path, required=True)
     parser.add_argument('--ulogio', type=Path, default=None)
     parser.add_argument('--data-dir', type=Path, default=None)
     parser.add_argument('--idt-cam', type=Path, default=None)
     parser.add_argument('--verify-reopen', action='store_true')
+    parser.add_argument('--file-format', choices=('jpeg', 'raw+jpeg'), default='jpeg')
     args = parser.parse_args()
 
     kw = {'data_dir': args.data_dir, 'idt_cam': args.idt_cam}
@@ -869,8 +931,11 @@ def main() -> int:
         res = run_playback_flow(args.out_dir, args.ulogio, **kw)
     elif args.flow == 'format':
         res = run_format_flow(args.out_dir, args.ulogio, **kw)
-    elif args.flow == 'capture':
-        res = run_capture_flow(args.out_dir, args.ulogio, verify_reopen=args.verify_reopen, **kw)
+    elif args.flow in ('capture', 'capture-raw', 'capture-raw-jpeg'):
+        fmt = 'raw+jpeg' if args.flow in ('capture-raw', 'capture-raw-jpeg') else args.file_format
+        res = run_capture_flow(
+            args.out_dir, args.ulogio, verify_reopen=args.verify_reopen, file_format=fmt, **kw
+        )
     elif args.flow == 'movie':
         res = run_movie_flow(args.out_dir, args.ulogio, **kw)
     else:
@@ -878,7 +943,11 @@ def main() -> int:
             'playback': run_playback_flow(args.out_dir / 'playback', args.ulogio, **kw),
             'format': run_format_flow(args.out_dir / 'format', args.ulogio, **kw),
             'capture': run_capture_flow(
-                args.out_dir / 'capture', args.ulogio, verify_reopen=args.verify_reopen, **kw
+                args.out_dir / 'capture',
+                args.ulogio,
+                verify_reopen=args.verify_reopen,
+                file_format=args.file_format,
+                **kw,
             ),
             'movie': run_movie_flow(args.out_dir / 'movie', args.ulogio, **kw),
         }

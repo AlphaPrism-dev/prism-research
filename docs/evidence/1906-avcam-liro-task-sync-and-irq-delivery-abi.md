@@ -93,14 +93,14 @@ The wait condition (0x3668) is met when `(ptn & waiptn) == waiptn` for mode 0 (T
 
 ### av-cam side
 
-Each av-cam service wrapper loads a GOT entry that points to the ORIL header. For 0x635dd2d0 that entry is slot 0x645a8af8, which holds 0x635c6000. The wrapper reads the descriptor pointer at header +0x14 (0x635c60b4) and calls `[descriptor + 0x24 + service offset]` with BLX, passing r0..r3 unchanged. Examples are 0x635dcce4 CRE_TSK, 0x635dcd38 sta_tsk, 0x635dcd54 ext_tsk, 0x635dce6c CRE_SEM, 0x635dcea4 sig_sem, 0x635dcec0 twai_sem, 0x635dcef8 CRE_FLG, 0x635dcf30 set_flg and 0x635dcf68 twai_flg. The twai_flg wrapper copies its caller's first stack word (the fifth argument) into its own outgoing stack slot.
+Each av-cam service wrapper loads a GOT entry that points to the ORIL header. For 0x635dd2d0 that entry is slot 0x645a8af8, which holds 0x635c6000. The wrapper reads the descriptor pointer at header +0x14 (0x635c60b4) and calls `[descriptor + 0x24 + service offset]` with BLX. It passes r0 and r1 unchanged and overwrites r2 and r3 (`ldr r3,[pc,#0x10]`, `ldr r2,[pc,#0x10]`) before the call. Only the twai_flg wrapper 0x635dcf68 keeps r0..r3 (E1916 section 2). Examples are 0x635dcce4 CRE_TSK, 0x635dcd38 sta_tsk, 0x635dcd54 ext_tsk, 0x635dce6c CRE_SEM, 0x635dcea4 sig_sem, 0x635dcec0 twai_sem, 0x635dcef8 CRE_FLG, 0x635dcf30 set_flg and 0x635dcf68 twai_flg. The twai_flg wrapper copies its caller's first stack word (the fifth argument) into its own outgoing stack slot.
 
-The boot function 0x635dcafc, called from entry(main) (E0765), creates objects only through the static services:
+The boot function 0x635dcafc, called from entry(pre) 0x635dc810 (BL at 0x635dc96c) and from the suspend body 0x635dca88 (BL at 0x635dcad4), creates objects only through the static services. These are the only two branches to it in a whole-image BL/B.W/B<cond>.W scan, and the Phase 0 call edges are the same two. entry(main) 0x635dc9f4 calls 0x635dcbbc instead (BL at 0x635dca5a).
 
 | Service | Calls | Record table and stride | Record contents |
 | --- | ---: | --- | --- |
 | CRE_TSK | 137 | 0x64506c58.., 0x9c (`{id, 0x98-byte object}`) | IDs 1..201. Every object has ref 1, `+4 = 0`, state 0x10, actcnt 0, attribute 0 (no TA_ACT), ID at +0x18, self-linked list at +0x3c. Priority values range from 0 to 158. The cpu field is -1 in 77 records, 0 in 5, 1 in 18, 2 in 28 and 3 in 9. |
-| CRE_SEM | 50 | 0x64505cc8.., 0x24 | IDs 1..50, attribute 0, count 0, maximum 1, FIFO |
+| CRE_SEM | 50 | 0x64505cc8.., 0x24 | IDs 1..50, attribute 0, maximum 1, FIFO. Initial count (record +0x10) 0 for IDs 1..4 and 1 for IDs 5..50, e.g. 1 at 0x64505d68 for ID 5 |
 | CRE_FLG | 36 | 0x645067d8.., 0x20 | IDs 1..40. Attribute 2 (TA_WMUL) in 28 records, 4 (TA_CLR) in 5 and 0 in 3. Pattern 0, FIFO. |
 
 The same function also makes 76 service +0xa4 (CRE_MBF) and 2 service +0xdc (CRE_MPL) calls, which are outside this item. The dynamic `cre_tsk`, `cre_sem` and `cre_flg` have no wrapper of these shapes in av-cam. Tasks are therefore created dormant and started by `sta_tsk` or `act_tsk`.
@@ -121,7 +121,7 @@ The same records also confirm E0569's correction (35 = input unit, 36 = front en
 
 ### liro.ko and kernel path
 
-`def_inh(inhno, pk)` (+0x1344) first sets bit `inhno` in the bitmap at `.bss+0x540`. For `pk != NULL` it reads the handler from `pk+4` and the cpu from `pk+8`. The attribute word `pk+0` is not read. If the cpu is above 4 it stores to address 0x4567, a deliberate fault. It allocates a 0x18-byte action `{irq, isr_wrapper, handler, cpu byte at +0xc, name "liro-<irq>" at +0xd, written by snprintf with limit 10}`. Under the lock at `.bss+0x560` it removes any previous action for `inhno` and frees it with `subsys_free_irq(irq, handler)`. `pk == NULL` stops there and returns 0. Otherwise `os_request_irq` (+0x1004) calls `subsys_request_irq(irq, isr_wrapper, 0x10020, name, handler, cpu)`. It passes cpu 0 when the record's CPU is not set in `cpu_online_mask`. A zero result stores the action and returns 0. A failure frees the action and returns -33.
+`def_inh(inhno, pk)` (+0x1344) first sets bit `inhno` in the bitmap at `.bss+0x540`. For `pk != NULL` it reads the handler from `pk+4` and the cpu from `pk+8`. The attribute word `pk+0` is not read. If the cpu is above 4 it stores to address 0x4567, a deliberate fault. It allocates a 0x18-byte action `{irq, isr_wrapper, handler, cpu byte at +0xc, name "liro-<irq>" at +0xd, written by snprintf with limit 10}`. Under the lock at `.bss+0x560` it removes any previous action for `inhno` (+0x1400..+0x1414). After `os_unlock` it frees that action with `os_free_irq`, which calls `subsys_free_irq(irq, handler)` (+0x1424), and `__free_res` (+0x1430). `pk == NULL` stops there and returns 0. Otherwise `os_request_irq` (+0x1004) calls `subsys_request_irq(irq, isr_wrapper, 0x10020, name, handler, cpu)`. It passes cpu 0 when the record's CPU is not set in `cpu_online_mask`. A zero result stores the action and returns 0. A failure frees the action and returns -33.
 
 `subsys_request_irq` (kernel 0x60124184) returns -1 when `irq_to_desc` fails and -16 when an action already exists. Otherwise it applies `irq_set_affinity(irq, cpumask_of(cpu))` unless the cpu is -1 and calls `set_irq_flags(irq, 7)`. That call is `irq_modify_status(irq, clr 0xc00, set 0x1000)`. It installs `handle_simple_irq` as the flow handler with `__irq_set_handler` and clears the disabled state and depth. It returns `request_threaded_irq(irq, isr_wrapper, NULL, 0x10020, name, handler)`. The kernel stores the action handler at +0 and dev_id at +8. `handle_irq_event_percpu` (0x60173710) calls `handler(desc->irq, dev_id)`. `handle_simple_irq` makes no chip ack or EOI call.
 
@@ -155,7 +155,7 @@ Two emulated Linux threads were modelled with `context_save`/`context_restore`: 
 | `CRE_TSK` on the original av-cam record ID 1 (0x64506c5c, mapped at its VA), `sta_tsk(1, 0x77)`; `CRE_SEM` record 1; `CRE_FLG` record 11 | 10 | all pass. The thread entered 0x635dda9c in Thumb with r0 = 0x77 and TPIDRURO = 0x64506c5c. The record's cpu field 0 produced `kthread_bind(task, 0)`. |
 | av-cam boot object loop 0x635dcafc to return | - | 137 / 50 / 36 / 76 / 2 calls as tabled |
 
-Each set ran twice with byte-identical output. The 104 checks were bounded at 100,000 to 200,000 instructions per window.
+Each set ran twice with byte-identical output. The 104 checks were bounded at 100,000 to 200,000 instructions per window. The harnesses behind these 104 checks are not included in this record, so they cannot be reproduced from it. The minimal replay below reproduces the 94 registration calls, and E1916 replays the task, semaphore and flag paths with embedded scripts.
 
 Minimal av-cam replay (paths are supplied by the reader):
 

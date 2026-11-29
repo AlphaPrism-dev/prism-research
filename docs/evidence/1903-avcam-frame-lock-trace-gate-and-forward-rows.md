@@ -19,7 +19,7 @@ fixtures.
 
 | Command | Raw row | Policy | Previous | Result | Cases |
 | --- | --- | --- | --- | --- | ---: |
-| `0x40c2` Frame lock on SteadyShot | `0x64577e48` | 1/0 | LOCATED | SPEC_READY | 1,634 |
+| `0x40c2` Frame lock on SteadyShot | `0x64577e48` | 1/0 | LOCATED | DECOMPILED | 1,634 |
 | `0x40bc` Face select | `0x64577e18` | 1/0 | LOCATED | LOCATED, note narrowed | 48 |
 | `0x40d2` APS-C mode | `0x64577f58` | 1/0 | LOCATED | LOCATED, note narrowed | 640 |
 | `0x40bd` RAW external output | `0x64577e28` | 1/1 | DECOMPILED | DECOMPILED, note narrowed | 186 |
@@ -56,8 +56,9 @@ gate returns zero, the helper returns without stores. Otherwise it writes a
 12-byte stack record (halfword category, halfword ID, word r2, word r3)
 and calls the transport 0x6393f640 with r1=12. That transport allocates
 from queue 0x8f013a, which is the same service as the common logger family.
-The replay treats an open gate as a logger stop. A masked gate is an
-original return through the helper. Both states are exercised.
+The replay records an open gate as a stop at the transport 0x6393f640,
+outside the local contract. A masked gate is an original return through
+the helper. Both states are exercised.
 
 ### Standalone trace-gate check
 
@@ -117,7 +118,7 @@ PY
 
 ## Per-command results
 
-### 0x40c2 Frame lock on SteadyShot (SPEC_READY)
+### 0x40c2 Frame lock on SteadyShot (DECOMPILED)
 
 Raw row `{0x40c2, 0x63bdf5c5, flag 0, 0x63bd9301}`, policy 1/0. The checker
 0x63bd9300 compares u8 0x644083a5 with u8 message+8 only for marker 1.
@@ -145,6 +146,17 @@ equal and one unequal request/current pair. Outcomes:
   0x6448703c=1 because record +8 is zero.
 - 2 negative controls with log-control bit 4 set. These stop at 0x63d38394 with
   r0=message and the checker is never entered.
+
+State: DECOMPILED, not SPEC_READY. The setter calls 0x63d403e0
+unconditionally (BL at 0x63bdf5da). With the image value of the mask
+halfword (0x6443054c = 0, through pointer 0x645a226c = 0x64430546) the gate
+returns 1 for category 4, so every setter run in the image state leaves
+local code at the transport 0x6393f640. The 654 original returns need a
+constructed mask (0xffef, 0x0001 or 0x8000), and E1904 does not treat
+0x63d403e0/0x6393f640 as a logger stop. This record first set 0x40c2 to
+SPEC_READY by counting the open-gate transport as a logger stop; a later
+re-check lowered it to DECOMPILED for that reason. The replay and its
+receipt are unchanged.
 
 ### 0x40bc Face select (LOCATED)
 
@@ -238,9 +250,10 @@ WFE and UDF are refused.
 - The trace-mask halfword at 0x6443054c is runtime state. Its image value
   is zero, which leaves category 4 open. The value on a running camera is
   not established, so both gate states are recorded separately.
-- Treating 0x6393f640 as a logger stop relies on E0739 and E0525: the
-  0x63d403e0 IDs are ulogio trace events, and queue 0x8f013a is the
-  ulogio service. The transport itself is not executed.
+- E0739 and E0525 identify the 0x63d403e0 IDs as ulogio trace events and
+  queue 0x8f013a as the ulogio service. That does not make 0x6393f640 a
+  logger stop (E1904), so open-gate runs are stops outside the local
+  contract. The transport itself is not executed.
 - Context words, the dependent object pointer at 0x6434ca5c, the lens
   object word 0x64330ac4 and the crank gate byte are constructed values.
   For 0x40c2 only 0x644083a5 and the dispatcher globals are read.
@@ -263,9 +276,11 @@ WFE and UDF are refused.
   hardware.
 - The trace transport, queue 0x8f013a delivery and the production trace
   mask value.
-- The face-select queue send (0x63b1ce9c/0x63b1cf9c), the APS-C
-  settings-apply path (0x638b1760 onward), and service 0x63bdfce0 used by
-  the three forward rows.
+- The face-select queue send (0x63b1ce9c/0x63b1cf9c) and the APS-C
+  settings-apply path (0x638b1760 onward). The forward-row setter runs stop
+  at the completion helper 0x63bdfce0. That helper is local code (its only
+  calls go to the logger 0x6393ff0c, BL at 0x63bdfd10 and 0x63bdfd24) and
+  E1902 replays it; it is not executed here.
 - An original return for any policy 1/1 row. The ungated forward path
   prevents one in this harness.
 - Color encoding, crank trigger or recording effects, and RAW external

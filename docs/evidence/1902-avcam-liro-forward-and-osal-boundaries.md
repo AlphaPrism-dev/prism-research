@@ -75,13 +75,14 @@ Otherwise it returns 1.
 | `0x4053` Spot Meter Focus | 1/1 forward | `u16@0x64408060` vs `u16 +8` (format `0x63f7eaa8`, BL then continue), then `u16@0x64408062` vs `u16 +0xa` (format `0x63f7eae7`, tail); name `0x63f85fb5` | `u32@0x6440805c`=word +4, `u32@0x644080e4`=3, `u16@0x64408060`=`u16@0x644080e8`=`u16 +8`, `u16@0x64408062`=`u16@0x644080ea`=`u16 +0xa`, `u8@0x64408058` +1 mod 256. Log bit 0 stops at the logger (`0x63f84f25`, r1=X, r2=Y). Log-clear path: completion (callback `0x63bdf295`), then local `0x63bd65ac` sets `u8@0x644d0ebb`=1 and `u8@0x644d0eba`=1, return 1 | dispatcher forward |
 | `0x4082` Focus Zoom Caution Req | 1/1 forward | `u32@0x64408150` vs `u8 +8`; format `0x63f7feed`, name `0x63f85cd8` | `u32@0x64408150`=`u8 +8`. Log bit 0 stops at the logger (`0x63f85039`, r1=request). Log-clear path: completion (callback `0x63bdd2f5`), return 1 | dispatcher forward |
 | `0x408e` EZoom Reset Req | 1/1 forward | `0x63dc41de` is `bx lr`, no reads | `u8@0x64408399`=1. Log bit 0 stops at the logger (`0x63f850ec`, r1=1). Log-clear path: completion (callback `0x63bdce71`), return 1 | dispatcher forward |
-| `0x408c` Focus Hold | 1/0 direct | `u32@0x64408168` vs `u8 +8`; format `0x63f800f3`, name `0x63f86318` | If `u32@0x64407ccc`==0 and `u32@0x64407d30`==0 it calls local getter `0x637b394c` (`u8@0x64487059`). If that byte is nonzero, old `u32@0x64408168`==1 and request==0, it calls `0x638ea4cc(0)` before any store. Otherwise `u32@0x64408168`=`u8 +8`. Log bit 0 stops at the logger (`0x63f84c6c`, r1=request). Log-clear path returns 1 with the task, post-gate marker and event-byte stores | release branch: `0x638ea4cc` |
-| `0x40a6` Object Tracking Mode | 1/0 direct | `u8@0x64408401` vs `u8 +8`; format `0x63f8076f`, name `0x63f85f56` | `u8@0x64408401`=`u8 +8`. Request 2 calls `0x63b137fc` with stack record (u8 1 at +0, u32 1 at +4). Other requests: log bit 0 stops at the logger (`0x63f84d03`, r1=stored byte); the log-clear path returns 1 with task and post-gate marker stores and no event byte (row flag 1) | request 2: `0x63b137fc` |
+| `0x408c` Focus Hold | 1/0 direct | `u32@0x64408168` vs `u8 +8`; format `0x63f800f3`, name `0x63f86318` | If `u32@0x64407ccc`==0 and `u32@0x64407d30`==0 it calls local getter `0x637b394c` (`u8@0x64487059`). If that byte is nonzero, old `u32@0x64408168`==1 and request==0, it calls `0x638ea4cc(0)` before any store. On the other paths, and by static reading also after `0x638ea4cc` returns (BL at `0x63bdf966` falls through to STR.W at `0x63bdf970`), `u32@0x64408168`=`u8 +8`. Log bit 0 stops at the logger (`0x63f84c6c`, r1=request). Log-clear path returns 1 with the task, post-gate marker and event-byte stores | release branch: `0x638ea4cc` |
+| `0x40a6` Object Tracking Mode | 1/0 direct | `u8@0x64408401` vs `u8 +8`; format `0x63f8076f`, name `0x63f85f56` | `u8@0x64408401`=`u8 +8`. Request 2 calls `0x63b137fc` with stack record (u8 1 at +0, u32 1 at +4). For other requests, and by static reading also after the request-2 call returns (BL at `0x63bdfb02` falls through to `0x63bdfb06`): log bit 0 stops at the logger (`0x63f84d03`, r1=stored byte); the log-clear path returns 1 with task and post-gate marker stores and no event byte (row flag 1) | request 2: `0x63b137fc` |
 
 Release branch of `0x408c`: `0x638ea4cc` clears a 32-byte stack message and
-sets word +4 to `0x8306` and word +0x10 to its argument (0). It reads the
-channel word through `0x638ea6d0` and enters `0x638ecd4c` with object
-`0x302d9`. That function first traces the object ID and the message through
+sets word +4 to `0x8306` and word +0x10 to its argument (0). It gets the
+pointer `0x643306a0` (GOT word `0x645a5f88`) from `0x638ea6d0`, which does
+not dereference it, and enters `0x638ecd4c` with object `0x302d9`.
+`0x638ecd4c` discards that first argument (`mov r0, r1` at `0x638ecd50`). That function first traces the object ID and the message through
 `0x63d38d34 -> 0x638ec1b8(0, 0x24, ...)`. The replay stops at
 `osal_valloc_msg_wait(0x8f013a, &block, 0x45, 0)` with the full 0x25-byte
 trace buffer verified. The later `osal_valloc_msg_wait(0x302d9, ..., 0x20, 1)`
@@ -225,7 +226,7 @@ for slot in map(lambda x:int(x,16),sys.argv[2:]):
 
 - The message, header word, settings, completion record, log-control
   bytes, getter byte `0x64487059`, flag page and channel word
-  `0x643306a0` are constructed fixtures. They are not runtime captures.
+  `0x643306a0` (whose address is passed but never read) are constructed fixtures. They are not runtime captures.
 - The policy 1/1 checker and setter cohorts enter those functions directly
   with the register ABI the dispatcher uses (r0=message, r1=record marker for
   the checker). The dispatcher instructions after the forward call

@@ -88,18 +88,21 @@ through the original task save, marker clear (post gate set, task not
 byte 0x643334e8+0xe0 is set, the original helper 0x63bdfbb0 sets the
 marker bytes of rows 0x4000 and 0x40cc to 1. When size +8, rate +9,
 aspect +0xa and high size +0xb equal the words at 0x64407c64, 0x64407c68,
-0x64407c70 and 0x64407c74, the setter optionally logs
+0x64407c70 and 0x64407c74 (and, by static reading, also after the
+0x63d403e0 call made for a changed field returns: BL at 0x63bdfc44 falls
+through to the log test at 0x63bdfc48), the setter optionally logs
 "SET_MOVIE_EE_INIT[size:%d, ...]" with the six request bytes. It then runs
 validators 0x63bdb108 (byte table 0x63f86fa0, size <= 7, rate <= 5) and
 0x63bdb138 (word table 0x63e435bc, size <= 7, high size <= 10). The full
 sweep covered size 0-8, rate 0-6 and high size 0-11. It produced 42 valid
-and 762 invalid selections. Valid input stores six words (the four format
+and 762 invalid runs over 756 distinct selections (37 valid, 719 invalid);
+the 48 runs with the post gate set repeat four size/rate pairs. Valid input stores six words (the four format
 words plus +0xc at 0x64407d5c and +0xd at 0x64407d68) and returns. When
 high size is 0, the second validator replaces it with the table default
 and also writes that byte back into message +0xb (18 cases). Invalid
 input always reaches the logger with "SET_MOVIE_EE_INIT Invalid params"
-and size, rate, aspect and high size. Any changed format field stops at
-0x63d403e0 with (4, 0x2044, size<<24|rate<<16|aspect<<8|high,
+and size, rate, aspect and high size. In the replay any changed format
+field stops at 0x63d403e0 with (4, 0x2044, size<<24|rate<<16|aspect<<8|high,
 message +4 word) before any store. The log state has no effect there.
 
 **0x4121 AF lock-on range (50 cases).** Policy byte 4 is zero. In every
@@ -286,7 +289,7 @@ the mailbox consumer and the meaning of the category mask. If it is shown
 to be a diagnostic sink, a repository-wide rule could treat it like the
 logger. Then 0x4109 would have only local paths left, 0x40d4 would reach
 0x63bdf5e8 and 0x638b1760, and the 0x40d2 and 0x40c2 rows would advance
-too. 0x40de and 0x40d4 also depend on the 0x635dd5a8 provider. 0x4122
+too (0x40c2 is DECOMPILED until then, see E1903). 0x40de and 0x40d4 also depend on the 0x635dd5a8 provider. 0x4122
 depends on the 0x63b13848 message contract. 0x412d needs either an
 accepted tracer service or a decision on 1/1 rows. 0x4121 cannot reach
 its callbacks under the 2.00 policy table.

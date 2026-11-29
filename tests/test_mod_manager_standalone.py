@@ -321,6 +321,26 @@ class EdgeAppWindowTests(unittest.TestCase):
         self.assertEqual(profile.parent, self.tmp / "edge-app")
         self.assertFalse(profile.exists())  # throwaway profile removed
 
+    def test_open_edge_app_window_preserves_live_pid_profiles_and_cleans_dead(self) -> None:
+        import os
+
+        profiles = self.tmp / "edge-app"
+        live_dir = profiles / f"run-{os.getpid()}"
+        dead_dir = profiles / "run-99999999"
+        live_dir.mkdir(parents=True)
+        dead_dir.mkdir(parents=True)
+        with mock.patch.object(gui, "_pid_is_alive", side_effect=lambda p: p == os.getpid()):
+            proc, created = gui._open_edge_app_window(
+                _FakeApi(self.tmp),
+                "http://127.0.0.1:1234/",
+                edge=self.edge,
+                popen=lambda cmd: _FakeProc(0.0),
+            )
+        self.assertTrue(live_dir.exists())
+        self.assertFalse(dead_dir.exists())
+        self.assertEqual(created, live_dir)
+        del proc
+
     def test_edge_exiting_at_once_falls_back_to_browser(self) -> None:
         api = _FakeApi(self.tmp)
         servers: list = []

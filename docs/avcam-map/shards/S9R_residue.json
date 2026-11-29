@@ -462,7 +462,7 @@
         "tag": "CompFace",
         "strings": 4,
         "state": "LOCATED",
-        "notes": "One of four original formats. On zero helper return, original 0x63B0501C increments the u8 count at +0x15, compares it with +0x14, and reports the updated count and limit when count is at most the limit. Replay checks call 0x63B0507E and format 0x63F6F8E1, including byte wrap. The other reports remain open. E1801. One of four original formats. On zero helper return, original 0x63B0501C increments the u8 count at +0x15, compares it with +0x14, and reports the updated count and limit when count is at most the limit. Replay checks call 0x63B0507E and format 0x63F6F8E1, including byte wrap. The other reports remain open. E1801. Original updated counter greater than its limit reaches the pre-expiry callback edge. The separate post-callback tail supplies Expired with no numeric substitutions. Two of four formats covered. (E1923)",
+        "notes": "E1801 verifies the stabilization report after the incremented byte count at +0x15 is at most the +0x14 limit. E1923 observes the greater-than callback boundary and the later Expired report. E1973 locates the init call at 0x63b04e48 and the no-detected-body report at 0x63b04eec, reached when record words +8 and +0x18 match. All four original formats have call-site evidence. Upstream record production and face-state transitions remain open.",
         "auto": {
           "domain": "9R"
         }
@@ -11346,10 +11346,10 @@
   },
   "functions": {
     "total": 56782,
-    "unmapped": 55952,
-    "located": 95,
-    "decompiled": 421,
-    "spec_ready": 314,
+    "unmapped": 55920,
+    "located": 105,
+    "decompiled": 423,
+    "spec_ready": 334,
     "entry_points": []
   },
   "notes": [

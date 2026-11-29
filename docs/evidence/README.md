@@ -66,6 +66,16 @@ snapshot or its recorded test count.
 | [E1949](1949-avcam-capture-table-and-record-scaling.md) | 2026-11-29 | Capture value lookup and Q8 exposure record scaling |
 | [E1950](1950-avcam-crop-arguments-and-record-copies.md) | 2026-11-29 | Crop arguments, record selection and a 40-byte copy |
 | [E1951](1951-avcam-yc-shading-grid-samples.md) | 2026-11-29 | Sampling two original YC shading grids |
+| [E1952](1952-avcam-metering-fallback-records.md) | 2026-11-29 | Metering fallback records and dimension scaling |
+| [E1953](1953-avcam-crop-interval-and-record-composition.md) | 2026-11-29 | Q14 crop intervals and paired record composition |
+| [E1954](1954-avcam-yc-coefficient-bank-exchange.md) | 2026-11-29 | YC coefficient-bank exchange and record-slot selection |
+| [E1955](1955-avcam-original-metering-threshold-initializer.md) | 2026-11-29 | Original initializer for the forty metering thresholds |
+| [E1956](1956-avcam-yc-coefficient-surface-and-capture-fields.md) | 2026-11-29 | YC coefficient surface and capture adapter arguments |
+| [E1957](1957-avcam-paired-crop-record-transfer.md) | 2026-11-29 | Complete paired crop record transfer |
+| [E1958](1958-avcam-metering-grid-and-region-comparison.md) | 2026-11-29 | Metering point selection and region comparison |
+| [E1959](1959-avcam-yc-coefficient-request-producers.md) | 2026-11-29 | Two YC coefficient request producers |
+| [E1960](1960-avcam-crop-dimension-staging.md) | 2026-11-29 | Eight-word crop dimension staging |
+| [E1961](1961-avcam-frc-rectangle-overlap.md) | 2026-11-29 | FRC rectangle overlap threshold |
 | [E1965](1965-avcam-dma-cache-maintenance-and-memory-types.md) | 2026-11-29 | av-cam work-DMA cache maintenance: kernel service chain, memory types and path census |
 | [E1924](1924-avcam-photographic-setting-write-contracts.md) | 2026-11-29 | Six photographic settings write contracts |
 | [E1920](1920-avcam-tracking-color-patch-geometry.md) | 2026-11-29 | Color-patch geometry and feature parameters |
@@ -78,6 +88,10 @@ snapshot or its recorded test count.
 | [E1963](1963-avcam-irq-delivery-contract.md) | 2026-11-29 | IRQ delivery from the GIC through liro.ko into av-cam |
 | [E1964](1964-avcam-oril-entry-main-contract.md) | 2026-11-29 | ORIL entry(main) contract |
 | [E1966](1966-avcam-leaf-function-contracts-pilot.md) | 2026-11-29 | Pilot: complete local contracts of 200 leaf functions by path enumeration and Unicorn replay |
+| [E1970](1970-avcam-aperture-presentation-at-return.md) | 2026-11-29 | Aperture presentation at native return |
+| [E1971](1971-avcam-lens-presentation-gates-and-output-fields.md) | 2026-11-29 | Lens presentation gates and output fields |
+| [E1972](1972-avcam-ec-log-adjustment-and-limit-reduction.md) | 2026-11-29 | EC log adjustment and five-limit reduction |
+| [E1973](1973-avcam-compface-init-and-no-body-reports.md) | 2026-11-29 | CompFace initialization and no-body report sites |
 | [E1888](1888-avcam-yc-reference-and-target-records.md) | 2026-11-29 | YC reference, target and count fields |
 | [E1889](1889-avcam-lens-label-lookup-and-copy.md) | 2026-11-29 | Native lookup and copy of the T4.5 lens label |
 | [E1890](1890-avcam-dual-axis-rectangle-conversion.md) | 2026-11-29 | Dual-axis rectangle alignment |
@@ -92,13 +106,16 @@ snapshot or its recorded test count.
 | [E1918](1918-avcam-entry-pre-call-contract.md) | 2026-11-29 | The ORIL entry(pre) (ARM `0x635c6044`, Thumb body `0x635dc810`) has a register and memory contract from the liro.ko call to the return. In 60 Unicorn runs over 15 fixtures it returned r0 = `0x635c6058` with r4-r12 and SP preserved, no service result changed its return value, device sequence or object creation, and its two status polls have no timeout. |
 | [E1896](1896-avcam-mode-differential-tasks-and-irqs.md) | 2026-11-29 | Live-camera comparison of MSC, live view and recording sorts av-cam's 94 interrupt handlers and 137 tasks by mode. 12 IRQs run only in live view and recording, 8 only while recording, and IRQ 99 quadruples while recording, all with named handlers. |
 | [E1895](1895-avcam-service-thunks-config-roots-live-tasks-and-avlog-state.md) | 2026-11-29 | av-cam's 107 service thunks are named, confirmed by kallsyms. Its kernel_cfg tables (137 tasks, 94 interrupt handlers, 12 alarms) match the camera's live threads and IRQs exactly and raise root reachability from 6,410 to 10,591 functions. avlog is initialized but disabled. |
+| [E0789](0789-qemu-f01-raw-jpeg-capture-and-shutter-determinism.md) | 2026-11-28 | Offline QEMU `RAW+JPEG` (`DSC00001.ARW` `6048x4024` `cRAW2` + `DSC00001.JPG` `6000x4000`) capture+reopen (`MAE=6.104`), DDR-B `rcraw_pa_valid()`, and root-caused CAIF/`idtsa ch2` pre-`CamPig1` timing fixes verified while preserving `L0105`/`L0108`/`L0128b` baselines. |
 | [E1905](1905-avcam-oril-exit-and-time-base-contracts.md) | 2026-11-29 | The ORIL exit entry and the av-cam millisecond time base have complete original-instruction contracts up to the liro.ko service boundary. |
 | [E1919](1919-avcam-2d-sfr-scalarinfra-tags-located.md) | 2026-11-28 | `av-cam.bin` shard 2D: tag `SFR` located — the ScalarInfra movie-encoder framework diagnostics (self-named by `ScalarInfraAudioSequenceSysv [END]` and `ScalarInfraSequenceSaStage.cpp`/`DrvCallRc.cpp` strings): 34 strings in four groups (SYSV audio-encode sequencing, RC/VFX IIB remap errors, OSAL mailbox pairing, exec-time/AudioPin) with 15 strings resolving to 14 functions `0x63a7dbec..0x63a8e804`; `RC_Acquire` re-checked and still unmapped; offline static analysis only, nothing decompiled |
 | [E1907](1907-avcam-work-dma-completion-and-suspend-contract.md) | 2026-11-29 | Full replays of av-cam entry(pre) and suspend establish the fill and work-DMA completion polls (channel 6 at `+0x100+0x20*ch`, no timeout, no cache maintenance) and the complete suspend service-call, BSS and data-restore contract from both liro.ko callers to return. |
 | [E1906](1906-avcam-liro-task-sync-and-irq-delivery-abi.md) | 2026-11-29 | liro.ko task, semaphore, event-flag and IRQ services decompiled with Unicorn replays: SCHED_FIFO task threads, uITRON return codes, 94 av-cam IRQ records through def_inh to isr_wrapper. |
-| [E1900](1900-avcam-uipc-queue-and-msgpump-ring.md) | 2026-11-29 | av-cam UIPC runs over osal_uipc.ko linked-list queues with a 12-byte message header. No request/response ring is involved. The only av-cam ring is msgpump::RingBufferQueue, whose link to UIPC is open. |
-| [E1903](1903-avcam-frame-lock-trace-gate-and-forward-rows.md) | 2026-11-29 | Frame lock on SteadyShot becomes a complete local command contract behind a masked trace gate. Five neighbouring rows stop at named queue, settings-apply or forward-policy boundaries. |
+| [E1900](1900-avcam-uipc-queue-and-msgpump-ring.md) | 2026-11-29 | av-cam UIPC runs over osal_uipc.ko linked-list queues with a 12-byte message header. No request/response ring is involved. The av-cam ring examined, msgpump::RingBufferQueue, has no established link to UIPC; other av-cam rings were not examined. |
+| [E1903](1903-avcam-frame-lock-trace-gate-and-forward-rows.md) | 2026-11-29 | Frame lock on SteadyShot is a complete local command contract only behind a masked trace gate; with the image's open gate every setter run stops at the trace transport, so it is DECOMPILED. Five neighbouring rows stop at named queue, settings-apply or forward-policy boundaries. |
 | [E1901](1901-avcam-forwarded-setting-rows-and-af-mode-boundaries.md) | 2026-11-29 | Six LIRO setting rows stay LOCATED: five take the policy 1/1 forwarding call before their checkers, and the AF Mode setter reaches a mode-word path and an event sender outside local code. |
+| [E1902](1902-avcam-liro-forward-and-osal-boundaries.md) | 2026-11-29 | Six LIRO setting rows stay LOCATED: 0x4052, 0x4053, 0x4082 and 0x408e forward a type-8 record to the liro.ko osal_valloc_msg_wait import before their checker, and 0x408c and 0x40a6 reach the same import on their release and request-2 branches. 3,097 replay cases pass. |
+| [E1904](1904-avcam-setting-dispatch-boundaries.md) | 2026-11-29 | Six LIRO movie and AF setting rows (0x40d4, 0x40de, 0x4109, 0x4121, 0x4122, 0x412d) replayed in 1,472 cases; none qualifies as SPEC_READY: one 0/0 refusal, one 1/1 forward row, and four setters that leave local code at 0x63d403e0, 0x638df004 or 0x63b13848. |
 | [E1884](1884-avcam-service-thunks-config-roots-live-tasks-and-avlog-state.md) | 2026-11-29 | av-cam's 107 service thunks are named, confirmed by kallsyms. Its kernel_cfg tables (137 tasks, 94 interrupt handlers, 12 alarms) match the camera's live threads and IRQs exactly and raise root reachability from 6,410 to 10,591 functions. avlog is initialized but disabled. |
 | [E1883](1883-avcam-reverse-translation-of-camera-build-findings.md) | 2026-11-29 | Reverse translation carries 635 of 672 Open Gate camera-build addresses into the av-cam map. All 186 checkable code translations have identical string references, and E0722's canvas table lands on E0578's address. |
 | [E1882](1882-avcam-indirect-call-edges-and-missed-function-starts.md) | 2026-11-29 | 19,058 indirect call edges (2,274 pointer tables, 96–97 % consistent across builds) reach 4,988 isolated av-cam functions. 7,679 table targets show that the catalogue misses function starts. |

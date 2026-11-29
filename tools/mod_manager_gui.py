@@ -682,7 +682,29 @@ def create_web_server(
             self.end_headers()
             self.wfile.write(body)
 
+        def _allowed_hosts(self) -> set[str]:
+            p = self.server.server_port
+            if host in ("127.0.0.1", "localhost"):
+                return {f"127.0.0.1:{p}", f"localhost:{p}"}
+            return {f"{host}:{p}"}
+
+        def _check_request_origin(self, *, is_post: bool) -> bool:
+            allowed = self._allowed_hosts()
+            if self.headers.get("Host") not in allowed:
+                return False
+            if is_post:
+                origin = self.headers.get("Origin")
+                if origin is not None and origin not in {f"http://{h}" for h in allowed}:
+                    return False
+                sec_fetch = self.headers.get("Sec-Fetch-Site")
+                if sec_fetch is not None and sec_fetch not in ("same-origin", "none"):
+                    return False
+            return True
+
         def do_GET(self) -> None:  # noqa: N802
+            if not self._check_request_origin(is_post=False):
+                self.send_error(HTTPStatus.FORBIDDEN)
+                return
             parsed = urlparse(self.path).path
             rel = "index.html" if parsed in ("", "/") else parsed.lstrip("/")
             candidate = (resolved_ui / rel).resolve()
@@ -707,6 +729,9 @@ def create_web_server(
             self.wfile.write(data)
 
         def do_POST(self) -> None:  # noqa: N802
+            if not self._check_request_origin(is_post=True):
+                self._send_json(HTTPStatus.FORBIDDEN, {"ok": False, "error": "Forbidden host or origin"})
+                return
             if self.headers.get("X-ModManager-Token") != session_token:
                 self._send_json(HTTPStatus.FORBIDDEN, {"ok": False, "error": "Invalid session token"})
                 return
@@ -736,6 +761,29 @@ def create_web_server(
     return server, session_token
 
 
+def _pid_is_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+
+            handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+            if not handle:
+                return False
+            ctypes.windll.kernel32.CloseHandle(handle)
+            return True
+        except Exception:
+            return True
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
 def _open_edge_app_window(
     api: ModManagerApi,
     url: str,
@@ -748,7 +796,10 @@ def _open_edge_app_window(
 
     profiles = Path(api.data_dir) / "edge-app"
     for stale in profiles.glob("run-*"):
-        shutil.rmtree(stale, ignore_errors=True)  # left behind by a crash; never the user's Edge profile
+        suffix = stale.name.removeprefix("run-")
+        if not suffix.isdigit() or _pid_is_alive(int(suffix)):
+            continue
+        shutil.rmtree(stale, ignore_errors=True)  # left behind by a dead process; never the user's Edge profile
     profile = profiles / f"run-{os.getpid()}"
     profile.mkdir(parents=True, exist_ok=True)
     proc = popen(webview_runtime.edge_app_command(edge, url, profile))

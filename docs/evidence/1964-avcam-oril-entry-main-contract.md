@@ -44,7 +44,7 @@ Inference, not established: the shape (an empty first array then a second array,
 
 ### Callees seen statically (declared boundaries in the replay)
 
-- `0x635dcbbc` writes r1 (literal load at `0x635dcbbc`) and r0 (`ldr r0, [r1]` at `0x635dcbc6`) before reading either. Phase 0 has no function row at `0x635dcbbc`: its row `0x635dcafc` (194 bytes) ends at `0x635dcbbe`. The Phase 0 call edge from site `0x635dca5a` names `0x635dcbbc` as callee. The irq-delivery item of the same shard (E1906) states that this routine registers the 94 IRQ records through def_inh. This record does not replay it.
+- `0x635dcbbc` writes r1 (literal load at `0x635dcbbc`) and r0 (`ldr r0, [r1]` at `0x635dcbc6`) before reading either. Phase 0 has no function row at `0x635dcbbc`: its row `0x635dcafc` (194 bytes) ends at `0x635dcbbe`. The Phase 0 call edge from site `0x635dca5a` names `0x635dcbbc` as callee. E1906 (section 3) states that this routine registers the 94 IRQ records of `0x64504188` through def_inh (wrapper `0x635dd2d0`, service +0x158). This record does not replay it.
 - `0x63c01dd8` is `push {r3, lr}`, r0 = 1 (`0x63c01dda`), `bl 0x635dcd1c` (`0x63c01ddc`), r0 = 0 (`0x63c01de0`), `pop {r3, pc}` (`0x63c01de2`). `0x635dcd1c` is a service thunk: it reads `[GOT+0x6914]` (the image base `0x635c6000`), header +0x14 and descriptor +0x34 (`0x635dcd1e..0x635dcd28`) and calls it with `blx r3` (`0x635dcd2a`). Descriptor +0x34 is service-table slot +0x10, and liro.ko `.rel.init.data` offset 0x10 is `R_ARM_ABS32 act_tsk`. This routine was not replayed either.
 
 ### Reference scans
@@ -65,7 +65,7 @@ A whole-image scan of `av-cam.bin` (script under Reproduction) used these method
 | `0x635c68e4` | none as a data word, MOVW/MOVT pair or PIC result (the helper reads it through its own PC-relative literal load) |
 | GOT offsets `0x2774`, `0xa534`, `0x1d6c`, `0x64b8`, `0x689c` | one PC-relative literal load each: `0x635dca52`, `0x635dca10`, `0x635dca14`, `0x635dca30`, `0x635dca36` |
 
-The Phase 0 `literal_ref` table lists the value 0x2774 for function `0x635dc9f4` only. GOT accesses that form the offset another way (for example `add.w` of a partial offset followed by an immediate-offset load) were not scanned. So no other reader or writer of the GOT word `0x645a4958`, of the cleared word `0x635c60a4` or of the array bounds was found by these methods. That is not proof that none exists. In the liro.ko `objdump -d` listing, no load or store uses the immediate offset 0xa4. Register-offset accesses were not examined.
+The Phase 0 `literal_ref` table lists the value 0x2774 for function `0x635dc9f4` only. GOT accesses that form the offset another way (for example `add.w` of a partial offset followed by an immediate-offset load) were not scanned. So no other reader or writer of the GOT word `0x645a4958`, of the cleared word `0x635c60a4` or of the array bounds was found by these methods. That is not proof that none exists. In the liro.ko `objdump -d` listing, no load or store uses the immediate offset 0xa4 from a non-PC base register (two PC-relative literal loads use `#0xa4`, at `.init.text+0x7c` and `.exit.text+0x108`). Register-offset accesses were not examined.
 
 ## 2. Replay
 

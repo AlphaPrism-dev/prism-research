@@ -60,7 +60,7 @@ Queue IDs: every public queue entry rejects bit 15 with 0xfffffc00, except `osal
 | +0x10 | owner: the word at task+0x104 of the thread that last entered the handler |
 | +0x14 / +0x18 | `__default_cb`: user function and argument. Receiver: task and `out` pointer. |
 
-Among the six byte stores to record +0x0d in the capstone listing of `.text`, the only one that sets bit 3 is `__k_4u_reg_msg_queue_cb` at 0x82c, the ioctl path for user-space subscribers. The other stores are at 0x28cc, 0x2bd4, 0x2f68, 0x2fcc and 0x3050. The av-cam stubs reach `osal_reg_msg_queue_cb` (0x3b50) and `osal_reg_sync_msg_queue_cb` (0x306c), which install `__default_cb` without bit 3. `__default_cb` releases the queue lock, calls func(payload, arg), takes the lock again and returns the constant 0 (0x2470). `__rcv_msg_cb` stores header+0x0c in the waiter's `out`, calls `wake_up_process(task)` and returns 0.
+Among the six byte stores to record +0x0d in the capstone listing of `.text`, the only one that sets bit 3 is `__k_4u_reg_msg_queue_cb` at 0x830 (`orr r3, r3, #8` at 0x82c), the ioctl path for user-space subscribers. The other stores are at 0x28cc, 0x2bd4, 0x2f68, 0x2fcc and 0x3050. The av-cam stubs reach `osal_reg_msg_queue_cb` (0x3b50) and `osal_reg_sync_msg_queue_cb` (0x306c), which install `__default_cb` without bit 3. `__default_cb` releases the queue lock, calls func(payload, arg), takes the lock again and returns the constant 0 (0x2470). `__rcv_msg_cb` stores header+0x0c in the waiter's `out`, calls `wake_up_process(task)` and returns 0.
 
 ### Lock
 
@@ -126,9 +126,9 @@ Failures during development, all corrected and none counted as evidence:
 
 ## 4. av-cam side
 
-* **Request/response.** av-cam's `0x635dc720` (E1905, open PR #280) uses the zero-copy direct send: word 0 = 0x20, a zeroed header, and a 16-byte payload that the responder overwrites in place. The replay above ran it against the linked module.
+* **Request/response.** av-cam's `0x635dc720` (E1905) uses the zero-copy direct send: word 0 = 0x20, a zeroed header, and a 16-byte payload that the responder overwrites in place. The replay above ran it against the linked module.
 * **Header word +8.** A scan of every even offset of av-cam.bin for the Thumb-2 encoding `str.w Rt, [Rn, #-4]` (first halfword 0xf84n, second halfword low 12 bits 0xc04) found 305 encodings. 116 of them form the leaf `ldr Rt, [pc, #i]; str.w Rt, [r0, #-4]; bx lr`, which stores a constant into header +8 of the message whose payload is r0. These leaves store 21 distinct constants: 91 store 0x008f013a (the first is `0x635dc764`, the E1905 logger's tag helper), and others store values such as 0x00030001 (3 leaves) and 0x005d0046 (`0x635e1194`). E1900's search of the 0x40 bytes before each send call does not cover stores made inside called helpers such as these. This scan covers only that leaf form. Other writers are not excluded, and the meaning of the value (E0739 reads it as the sender) is not established.
-* **msgpump::RingBufferQueue** is unchanged from E1900. It is the only ring found there, and its link to UIPC is still open.
+* **msgpump::RingBufferQueue** is unchanged from E1900. It is the only ring E1900 examined, and its link to UIPC is still open.
 
 ## Assumptions
 
@@ -151,7 +151,7 @@ The user-space subscriber path (`__k_user_msg_cb` and `finish_callback`) with th
 
 ## Map change
 
-Shard `S1A_oril_boot_rtos.json` item `uipc-ring`: LOCATED -> DECOMPILED. The decompiled level covers the queue objects, ordering, ownership and reference counts, blocking and wake-up, and every error return, and two-thread replays of the original module code check them. The item is not SPEC_READY, because the user-space subscriber branches were not replayed and kernel units are unverified. Knowledge-map claim C208.
+Shard `S1A_oril_boot_rtos.json` item `uipc-ring`: LOCATED -> DECOMPILED. The decompiled level covers the queue objects, ordering, ownership and reference counts, blocking and wake-up, and every error return, and two-thread replays of the original module code check them. The item is not SPEC_READY, because the user-space subscriber branches were not replayed and kernel units are unverified. Knowledge-map claim C213.
 
 ## Reproduction
 

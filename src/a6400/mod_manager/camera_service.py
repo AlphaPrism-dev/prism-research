@@ -297,9 +297,14 @@ class CameraService:
         self.data_dir = user_data_dir(data_dir, root=self.root)
         self.transport = transport or LiveCameraTransport(self.root, self.data_dir)
 
-    def _exec(self, dbg: Any, cmd: str) -> str:
+    def _exec(self, dbg: Any, cmd: str, *, check: bool = False) -> str:
         res = dbg.request(cd.OP_EXEC, cmd.encode("utf-8"))
-        return res["payload"].decode("utf-8", errors="replace")
+        out = res["payload"].decode("utf-8", errors="replace")
+        if check and (res.get("status", 0) or res.get("flags", 0)):
+            raise RuntimeError(
+                f"Camera command failed (status={res.get('status')}, flags={res.get('flags')}): {cmd}: {out.strip()}"
+            )
+        return out
 
     def _probe_debugger_info(self, dbg: Any) -> str:
         """Query debugger info via OP_INFO (supported on both v1 and v2 daemons)."""
@@ -491,10 +496,11 @@ class CameraService:
             ):
                 entries = mlv2_status.get("entry_ints") or []
                 expect = self._expected_v2_branches(entries, int(testcmd_bias))
-                if len(entries) == 3 and all(
-                    bytes.fromhex(hooks[k])[:8] == e
-                    for k, e in zip(hook_defs, expect)
-                    if k in hooks
+                if (
+                    len(entries) == 3
+                    and len(hook_defs) == len(expect) == 3
+                    and set(hooks) == set(hook_defs)
+                    and all(bytes.fromhex(hooks[k])[:8] == e for k, e in zip(hook_defs, expect))
                 ):
                     hook_state = "v2"
             if hook_state == "unknown" and dbg_details.get("core_present"):
@@ -1040,7 +1046,7 @@ class CameraService:
             emit("mlv2_sync", "running", "Running mlv2_guard check against live firmware hooks...")
             dbg.push(GUARD_REMOTE, guard_bytes)
             dbg.push(REQ_REMOTE, req_bytes)
-            self._exec(dbg, f"chmod 700 {GUARD_REMOTE}")
+            self._exec(dbg, f"chmod 700 {GUARD_REMOTE}", check=True)
             try:
                 check_out = self._exec(dbg, f"{GUARD_REMOTE} check {REQ_REMOTE}; echo GUARD_EXIT=$?")
                 state_line = next((ln for ln in check_out.splitlines() if ln.startswith("STATE ")), "")
@@ -1059,7 +1065,7 @@ class CameraService:
 
                 emit("mlv2_sync", "running", "Staging Mod Loader v2 core.bin atomically...")
                 dbg.push("/tmp_bt/mlv2/core.bin.tmp", core_bytes)
-                self._exec(dbg, "mv -f /tmp_bt/mlv2/core.bin.tmp /tmp_bt/mlv2/core.bin")
+                self._exec(dbg, "mv -f /tmp_bt/mlv2/core.bin.tmp /tmp_bt/mlv2/core.bin", check=True)
 
                 if guard_op != "already":
                     emit("mlv2_sync", "running", f"Applying Mod Loader v2 hooks ({guard_op})...")
@@ -1091,14 +1097,14 @@ class CameraService:
                 dst = f"/tmp_bt/mods/{fname}"
                 emit("mlv2_sync", "running", f"Pushing {fname} with read-back verification...")
                 dbg.push(part, mod_bytes)
-                self._exec(dbg, f"mv -f {shlex.quote(part)} {shlex.quote(dst)}")
+                self._exec(dbg, f"mv -f {shlex.quote(part)} {shlex.quote(dst)}", check=True)
                 receipt["mods_pushed"].append({"filename": fname, "sha256": _sha256_bytes(mod_bytes)})
 
             for item in plan["mods_to_remove"]:
                 fname = validate_mod_filename(str(item["filename"]))
                 dst = f"/tmp_bt/mods/{fname}"
                 emit("mlv2_sync", "running", f"Removing toggled-OFF mod {fname} from /tmp_bt/mods/...")
-                self._exec(dbg, f"rm -f {shlex.quote(dst)}")
+                self._exec(dbg, f"rm -f {shlex.quote(dst)}", check=True)
                 receipt["mods_removed"].append(fname)
 
             for item in reload_queue:
@@ -1109,10 +1115,10 @@ class CameraService:
                 dst = f"/tmp_bt/mods/{fname}"
                 emit("mlv2_sync", "running", f"Hot-reloading {fname} (open camera MENU if prompted)...")
                 dbg.push(part, mod_bytes)
-                self._exec(dbg, f"mv -f {shlex.quote(part)} {shlex.quote(dst)}")
-                self._exec(dbg, f"rm -f {RELOAD_RESULT}")
+                self._exec(dbg, f"mv -f {shlex.quote(part)} {shlex.quote(dst)}", check=True)
+                self._exec(dbg, f"rm -f {RELOAD_RESULT}", check=True)
                 dbg.push(RELOAD_REQ + ".part", fname.encode("ascii") + b"\n")
-                self._exec(dbg, f"mv -f {RELOAD_REQ}.part {RELOAD_REQ}")
+                self._exec(dbg, f"mv -f {RELOAD_REQ}.part {RELOAD_REQ}", check=True)
 
                 deadline = time.monotonic() + 30.0
                 result = None

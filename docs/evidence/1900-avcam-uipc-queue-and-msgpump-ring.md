@@ -12,7 +12,7 @@ Tools: Capstone 5.0.7 static decoding, Unicorn 2.1.4 bounded replay, the Phase 0
 
 ## Short answer
 
-av-cam.bin does not use a dedicated shared-memory request/response ring for UIPC. It calls the Linux `osal_uipc.ko` exports directly, in kernel context, through the liro.ko service table. Each UIPC queue is a priority-ordered singly linked list, and each message has a 12-byte in-band header in front of its payload. The queue has no producer/consumer indices: it keeps head, tail and count fields instead. Ownership passes by pointer, and the message has a reference count. There are two layers above that transport. A command task receives on queue `0x00030001`, and a CClient/CServer pair uses a request queue `0x00d100ee` and a response queue `0x00d100ef`. The only ring with producer/consumer pointers in av-cam is the C++ template `msgpump::RingBufferQueue<RequestCmd<CmdBaseData>>`, which has four instances. This record gives its layout. Its link to UIPC is not established.
+av-cam.bin does not use a dedicated shared-memory request/response ring for UIPC. It calls the Linux `osal_uipc.ko` exports directly, in kernel context, through the liro.ko service table. Each UIPC queue is a priority-ordered singly linked list, and each message has a 12-byte in-band header in front of its payload. The queue has no producer/consumer indices: it keeps head, tail and count fields instead. Ownership passes by pointer, and the message has a reference count. There are two layers above that transport. A command task receives on queue `0x00030001`, and a CClient/CServer pair uses a request queue `0x00d100ee` and a response queue `0x00d100ef`. The ring with producer/consumer pointers examined here is the C++ template `msgpump::RingBufferQueue<RequestCmd<CmdBaseData>>`, which has four instances. This record gives its layout. Its link to UIPC is not established. av-cam has other ring buffers that this record did not examine, for example the RTTI type `Camera::ReleaseLock::CapIDReceiver::RingQueue<RelManager::msg_header,10>` (name `0x63f05276`, typeinfo `0x6453d67c`, vtable `0x644fc740`) and the source files named by the strings `dec/sfmc_dec_ring_buffer_with_pts.cpp` (`0x63eae0ff`), `still_csl_ring_buff.cpp` (`0x63f08e21`) and `JpegRingBuf.cpp` (`0x63f13f33`).
 
 ## 1. av-cam to osal_uipc.ko: the service-table stubs
 
@@ -45,7 +45,7 @@ The image itself stores no absolute pointer to the table words, so a literal sea
 
 ## 2. osal_uipc.ko queue and message layout
 
-All public entry points reject a queue ID with bit 15 set (0xfffffc00). [E0328](0328-emulated-setconfig-objmsg-injection-and-osal-gap.md) records that such queues are process-local. A queue object is found by the low 16 bits of the ID at `.text+0x2330`. IDs 0..0x3f use a direct array in `.bss+0x1160`. Larger IDs walk a radix table on bits 14..9, 8..6, 5..3 and 2..0. Each operation takes `osal_lock` / `osal_unlock` on the queue object.
+Every public queue entry except `osal_set_msgq_rt_mode` and `__osal_finish_sync_cb` rejects a queue ID with bit 15 set (0xfffffc00) ([E1909](1909-avcam-osal-uipc-queue-semantics.md)). Neither of those two is in av-cam's stub table. [E0328](0328-emulated-setconfig-objmsg-injection-and-osal-gap.md) records that such queues are process-local. A queue object is found by the low 16 bits of the ID at `.text+0x2330`. IDs 0..0x3f use a direct array in `.bss+0x1160`. Larger IDs walk a radix table on bits 14..9, 8..6, 5..3 and 2..0. Each operation takes `osal_lock` / `osal_unlock` on the queue object.
 
 Queue object fields used by the paths below:
 

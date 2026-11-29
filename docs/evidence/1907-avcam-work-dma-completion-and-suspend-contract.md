@@ -12,7 +12,7 @@ Tools: Python 3.14.5, Capstone 5.0.7, Unicorn 2.1.4. Scope: shard `S1A_oril_boot
 
 ## Service table names
 
-Every av-cam call into Linux on these paths goes through a two-instruction thunk. The thunk reads `[GOT+0x6914]` (`0x635c6000`, the ORIL header), then header `+0x14` (descriptor `0x635c60b4`), then descriptor `+K`. In liro.ko `.init.text+0x410..0x424`, the loader passes descriptor `+0x24` as the memcpy destination. The source is the ABS32 literal at `+0x4b0`, which resolves to `.init.data+0`. So a thunk with offset K calls the `.init.data` slot `K-0x24`, and the slot's name comes from `.rel.init.data`. The thunks used here, with their slots:
+Every av-cam call into Linux on these paths goes through a nine-instruction thunk (for example `0x635dd7fc..0x635dd80e`). The thunk reads `[GOT+0x6914]` (`0x635c6000`, the ORIL header), then header `+0x14` (descriptor `0x635c60b4`), then descriptor `+K`. In liro.ko `.init.text+0x410..0x424`, the loader passes descriptor `+0x24` as the memcpy destination. The source is the ABS32 literal at `+0x4b0`, which resolves to `.init.data+0`. So a thunk with offset K calls the `.init.data` slot `K-0x24`, and the slot's name comes from `.rel.init.data`. The thunks used here, with their slots:
 
 | av-cam thunk | slot | liro.ko symbol | | av-cam thunk | slot | liro.ko symbol |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -55,7 +55,7 @@ Every programming store goes through `0x635dc708`, which writes the value, reads
 
 Branch coverage across A, E, D and the two size patches reached both outcomes of all 5 conditional branches in `0x635dc810..0x635dc97c`. Two identical runs of A produced the same MMIO log and service-call list.
 
-Runtime driver, from separate original replays. `0x63d79f0c` maps channels 0..7 to unit 0 and channels 8..15 to unit 1 (channel - 8). Any other value becomes unit 0, channel 6. `0x63a59e70(ch)` writes `1 << ch` to unit base `+0x08` and `+0x10`, then reads `+0x10` back. `0x63a5a0f8(ch, out)` stores the low 12 bits of `unit_base + 0x10c + 0x20*ch`. Replays for channels 0, 6, 7, 8, 14, 15, 16 and -1 hit `0xF0102xxx` for channels 0..7, `0xF0103xxx` for 8..15, and channel 6 for 16 and -1. So the boot routine's `+0x1c0..+0x1d0` block is channel 6 of unit 0, at `+0x100 + 0x20*ch`. The 0x40 stride inferred in E0640 is corrected to 0x20 per channel, and a second unit at `0xF0103000` is computed, not stored as a literal.
+Runtime driver, from separate original replays. `0x63d79f0c` maps channels 0..7 to unit 0 and channels 8..15 to unit 1 (channel - 8). Any other value becomes unit 0, channel 6. `0x63a59e70(ch)` writes `1 << c`, where c is the in-unit channel from the mapper (ch for 0..7, ch-8 for 8..15, 6 otherwise; `lsls.w r2, r1, r2` at `0x63a59e8c`), to unit base `+0x08` and `+0x10`, then reads `+0x10` back and stores it at the word named by GOT `+0x2d34` (`0x63a59e94..0x63a59e9a`). `0x63a5a0f8(ch, out)` stores the low 12 bits of `unit_base + 0x10c + 0x20*c` (`lsls r2, r2, #5` at `0x63a5a110`). Replays for channels 0, 6, 7, 8, 14, 15, 16 and -1 hit `0xF0102xxx` for channels 0..7, `0xF0103xxx` for 8..15, and channel 6 for 16 and -1. So the boot routine's `+0x1c0..+0x1d0` block is channel 6 of unit 0, at `+0x100 + 0x20*c`. The 0x40 stride inferred in E0640 is corrected to 0x20 per channel, and a second unit at `0xF0103000` is computed, not stored as a literal.
 
 ### Cache maintenance
 

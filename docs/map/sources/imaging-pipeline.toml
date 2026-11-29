@@ -123,6 +123,18 @@ records = [
   "E1950",
   "E1951",
   "E1948",
+  "E1952",
+  "E1953",
+  "E1954",
+  "E1955",
+  "E1956",
+  "E1957",
+  "E1958",
+  "E1959",
+  "E1960",
+  "E1961",
+  "E1972",
+  "E1973",
 ]
 
 [[entity]]
@@ -877,6 +889,90 @@ entities = ["img.fc-region-geometry"]
 status = "verified-offline"
 text = "The original metering routine selects a threshold row, aligns a crop center and writes its region and priority records. Private threshold fixtures exercise all 40 row choices. The original search-count gate supplies the third AED report."
 evidence = ["E1948"]
+
+[[claim]]
+id = "C89"
+entities = ["img.fc-region-geometry"]
+status = "verified-offline"
+text = "Four original routines select and copy fallback records, initialize a fixed frame and scale a dimension using binary32 arithmetic. The replay checks 830 complete native returns, including the temporary padding byte carried into the appended record."
+evidence = ["E1952"]
+
+[[claim]]
+id = "C90"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The original Q14 routine computes a crop interval and signed phase. Two related functions compose 40-byte crop records across one or two bands. The replay checks all output fields, writes and native returns in 800 cases."
+evidence = ["E1953"]
+
+[[claim]]
+id = "C91"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "Two YC coefficient-transfer intervals permute pairs within two banks of 21 halfwords and move one associated byte. A third function returns a record slot or zero according to the stored word at offset four."
+evidence = ["E1954"]
+
+[[claim]]
+id = "C92"
+entities = ["img.fc-region-geometry"]
+status = "verified-offline"
+text = "The original initializer populates all forty rows of the metering table. The region consumer then returns normally on 128 private inputs spanning every row. Running it before initialization reaches the zero-priority report."
+evidence = ["E1955"]
+
+[[claim]]
+id = "C93"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "The original YC routine interpolates a five-by-three coefficient surface and applies its local copy and scale decisions. A second native window prepares capture coefficient arguments and stops at the original consumer call."
+evidence = ["E1956"]
+
+[[claim]]
+id = "C94"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The original crop transfer applies two word tables, copies three records, extracts a source bit and follows one of three return paths. The 64 complete returns establish the local contract for the entry previously located in E1950."
+evidence = ["E1957"]
+
+[[claim]]
+id = "C95"
+entities = ["img.fc-region-geometry"]
+status = "verified-offline"
+text = "The original metering selector reads nine ordered points. Two post-provider continuations establish mode-specific positions and extents. A separate complete comparator checks region fields in order and ignores padding."
+evidence = ["E1958"]
+
+[[claim]]
+id = "C96"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "Two original YC producers stage ten-byte requests for the same coefficient surface. Their separate five-knot and three-knot selectors return normally. Both producer replays stop at the surface call."
+evidence = ["E1959"]
+
+[[claim]]
+id = "C97"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "A complete stock routine stages eight crop geometry words from two aligned records and a flag. Across 320 native returns the replay verifies all four branches, store order and returned word."
+evidence = ["E1960"]
+
+[[claim]]
+id = "C98"
+entities = ["img.fc-region-geometry"]
+status = "verified-offline"
+text = "On bounded positive extents the original FRC leaf accepts a positive intersection when its area strictly exceeds the integer quarter-area of either input rectangle. The replay covers all three native returns."
+evidence = ["E1961"]
+
+[[claim]]
+id = "C99"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Two original EC numeric routines implement a table-based log adjustment and a five-limit reduction. Prepared record replays verify their native returns and ordered stores."
+evidence = ["E1972"]
+
+[[claim]]
+id = "C100"
+entities = ["img.fc-attributes"]
+status = "verified-offline"
+text = "Original report calls establish the initialization and no-detected-body formats. The latter follows a full-word equality check. All four indexed formats have original call-site evidence. The upstream state producer remains open."
+evidence = ["E1973"]
 
 [[frontier]]
 id = "F01"

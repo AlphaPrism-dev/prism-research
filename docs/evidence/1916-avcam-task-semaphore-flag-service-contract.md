@@ -54,7 +54,7 @@ Slot names come from liro.ko `.rel.init.data` (E1905, E1906). The scan found no 
 
 ## 2. Calling convention of the av-cam wrappers
 
-32 wrappers have one shape: `push {r3, lr}`, `ldr r3,[pc]` and `ldr r2,[pc]` (GOT offset), `add r3, pc`, `ldr r3,[r3,r2]`, `ldr r3,[r3,#0x14]`, `ldr r3,[r3,#slot+0x24]`, `blx r3`, `pop {r3, pc}`. They pass r0 and r1 to the service and return its r0. They overwrite r2 and r3 before the call, so the service never sees the caller's r2 or r3. No service in this group takes more than two arguments except `twai_flg`. Its wrapper `0x635dcf68` pushes {r0, r1, r2, r4, r5, lr}, walks the GOT with r4/r5, copies the caller's first stack word (the fifth argument, `tmout`) into its own outgoing slot, and passes r0-r3 unchanged. This corrects the E1906 sentence "passing r0..r3 unchanged", which holds only for `twai_flg`. Check: `python -m tools.research.bl_disasm dis 0x635dcce4 0x1c --file "$image" --base 0x635c6000` and `... dis 0x635dcf68 0x20 ...`.
+32 wrappers have one shape: `push {r3, lr}`, `ldr r3,[pc,#0x10]` and `ldr r2,[pc,#0x10]` (GOT offset), `add r3, pc`, `ldr r3,[r3,r2]`, `ldr r3,[r3,#0x14]`, `ldr r3,[r3,#slot+0x24]`, `blx r3`, `pop {r3, pc}`. They pass r0 and r1 to the service and return its r0. They overwrite r2 and r3 before the call, so the service never sees the caller's r2 or r3. No service in this group takes more than two arguments except `twai_flg`. Its wrapper `0x635dcf68` pushes {r0, r1, r2, r4, r5, lr}, walks the GOT with r4/r5, copies the caller's first stack word (the fifth argument, `tmout`) into its own outgoing slot, and passes r0-r3 unchanged. This corrects the E1906 sentence "passing r0..r3 unchanged", which holds only for `twai_flg`. Check: `python -m tools.research.bl_disasm dis 0x635dcce4 0x1c --file "$image" --base 0x635c6000` and `... dis 0x635dcf68 0x20 ...`.
 
 ## 3. Replay method
 
@@ -121,7 +121,7 @@ Observed consequences:
 | del_sem | id | 0, -18, -42 | Slot cleared, every waiter granted and woken (each returns -51), count reference dropped twice (creation and lookup). |
 | ref_sem | id, packet | 0, -18, -42 | +0 first waiter's task ID or 0, +4 count. |
 
-av-cam semaphores are FIFO (attribute 0), count 0, maximum 1. TA_TPRI order was replayed on a fixture copy with +0x1c = 1.
+av-cam semaphores are FIFO (attribute 0) with maximum 1. The initial count (record +0x10 of `0x64505cc8 + 0x24*k`) is 0 for IDs 1..4 and 1 for IDs 5..50, e.g. 1 at `0x64505d68` for ID 5; the replay uses semaphores 1 and 2 only. TA_TPRI order was replayed on a fixture copy with +0x1c = 1.
 
 ### 4.5 Event flags
 

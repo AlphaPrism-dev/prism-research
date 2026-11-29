@@ -1009,9 +1009,93 @@ class TestGuiBridgeAndWebServer(unittest.TestCase):
                 resp = json.loads(urllib.request.urlopen(good_req).read().decode("utf-8"))
                 self.assertTrue(resp["ok"])
                 self.assertIn("runtime_mods", resp["data"]["catalog"])
+
+                # F6: reject mismatched Host on GET/POST and cross-site Origin / Sec-Fetch-Site on POST
+                bad_host_get = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/",
+                    headers={"Host": "evil.example:80"},
+                )
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    urllib.request.urlopen(bad_host_get)
+                self.assertEqual(ctx.exception.code, 403)
+
+                bad_origin_post = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/get_initial_state",
+                    data=b"{}",
+                    method="POST",
+                    headers={
+                        "X-ModManager-Token": token,
+                        "Origin": "http://evil.example",
+                        "Content-Type": "application/json",
+                    },
+                )
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    urllib.request.urlopen(bad_origin_post)
+                self.assertEqual(ctx.exception.code, 403)
+
+                bad_fetch_post = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/get_initial_state",
+                    data=b"{}",
+                    method="POST",
+                    headers={
+                        "X-ModManager-Token": token,
+                        "Sec-Fetch-Site": "cross-site",
+                        "Content-Type": "application/json",
+                    },
+                )
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    urllib.request.urlopen(bad_fetch_post)
+                self.assertEqual(ctx.exception.code, 403)
             finally:
                 server.shutdown()
                 server.server_close()
+
+    def test_camera_service_exec_check_and_partial_hooks_fail_closed(self):
+        from unittest import mock
+        from src.a6400.mod_manager.camera_service import CameraService
+
+        svc = CameraService(root=PROJECT_ROOT)
+        fake_dbg = mock.MagicMock()
+        fake_dbg.request.return_value = {"status": 1, "flags": 0, "payload": b"mv: read-only"}
+        self.assertEqual(svc._exec(fake_dbg, "echo hi"), "mv: read-only")
+        with self.assertRaisesRegex(RuntimeError, "Camera command failed"):
+            svc._exec(fake_dbg, "mv -f a b", check=True)
+
+        # F9: partial hooks dict (2 of 3 hooks) must NOT be classified as v2
+        import contextlib
+        from src.a6400.mod_manager.camera_service import TARGET_MLV2_LAYOUTS
+        entries = (0x01000000, 0x01000100, 0x01000200)
+        expect = svc._expected_v2_branches(list(entries), 0)
+        hook_keys = list(TARGET_MLV2_LAYOUTS["ilce_6400"]["hooks"].keys())
+        partial_hooks = {k: e.hex() for k, e in zip(hook_keys[:2], expect[:2])}
+        with mock.patch.object(
+            svc.transport,
+            "detect_msc_identity",
+            return_value={"model_name": "ILCE-6400", "model_code": "0032858730", "firmware_version": "2.00"},
+        ), mock.patch.object(
+            svc.transport,
+            "debugger_session",
+            side_effect=lambda: contextlib.nullcontext(fake_dbg),
+        ), mock.patch.object(
+            svc,
+            "_inspect_debugger_state",
+            return_value={
+                "hooks": partial_hooks,
+                "testcmd_bias": 0,
+                "core_present": False,
+                "staged_mods": [],
+                "debugger_info": "pid=1 proto=2",
+                "uptime": "10.0",
+                "im_pid": 123,
+                "im_comm": "im.elf",
+                "view_bias": 0,
+                "log_tail": "",
+            },
+        ):
+            status = svc.detect_camera(
+                mlv2_status={"available": True, "target_id": "ilce_6400", "entry_ints": list(entries)}
+            )
+            self.assertEqual(status["mlv2_hook_state"], "unknown")
 
 
 def _create_fake_mlv2_a6400a_dir(path: Path) -> dict[str, object]:

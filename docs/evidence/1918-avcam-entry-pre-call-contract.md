@@ -22,7 +22,7 @@ liro.ko `tsk_entry` (`.init.text`, observed statically):
 
 So the service table is filled before entry(pre) runs. E1907 records the loader's `cpu_cache+0x10` call on the image before `+0x440`.
 
-References inside the image, found by `xref_scan.py` and `pic_scan.py` below over the whole file: Thumb-2 BL/BLX/B.W at every halfword, ARM B/BL/BLX at every word, aligned and unaligned data words equal to `0x635c6044`, `0x635c6045`, `0x635dc810` or `0x635dc811`, 1,104 MOVW/MOVT pairs and 99,174 Thumb `ldr rd,[pc]` + `add rd,pc` pairs. There are two hits: the header word at `0x635c600c` and the wrapper's own `blx` at `0x635c6048`. The Phase 0 index has no call edge to `0x635c6044` or `0x635dc810`. No other in-image reference was found by these methods.
+References inside the image, found by `xref_scan.py` and `pic_scan.py` below over the whole file: Thumb-2 BL/BLX/B.W at every halfword, ARM B/BL/BLX at every word, aligned and unaligned data words equal to `0x635c6044`, `0x635c6045`, `0x635dc810` or `0x635dc811`, 1,104 MOVW/MOVT pairs and 99,174 Thumb `ldr rd,[pc,#imm]` + `add rd,pc` pairs. There are two hits: the header word at `0x635c600c` and the wrapper's own `blx` at `0x635c6048`. The Phase 0 index has no call edge to `0x635c6044` or `0x635dc810`. No other in-image reference was found by these methods.
 
 ## 2. Static path
 
@@ -91,7 +91,7 @@ The first and last CRE arguments were (1, `0x64506c5c`) .. (0x10, `0x6450bf3c`) 
 - Reads outside the stack and literal pools: header +0x14 (`0x635c6014`, value `0x635c60b4`); the seven GOT words named above; service slots +0x0, +0x4c, +0x68, +0xa4, +0xdc, +0x1b0, +0x1b8, +0x1cc and +0x2e8 (+0x1b4 and +0x1d0 on the fallback path); 301 object-table ID words (137 + 50 + 36 + 76 + 2); the 12-byte phase record at `0x64504130` (read back by the logger's primary path); and the MMIO register files. D_equal does not read GOT+0x34ac.
 - Writes outside the stack: the phase record `0x64504130..0x6450413b` (6 stores per logger call; final value bytes `01 00 11 00`, word 0xb6, word 0); the read-back word `0x6450413c` (one store per register store, 227 in A, final value 0x15); message buffers returned by osal_valloc_msg_wait; and the three MMIO pages. No other address was written in any run.
 - No CPU read or write touched the fill target `0x6403a000..0x644d1a25` or the copy destination `0x645acf00..0x6467bd63` in any scenario.
-- The phase record and the read-back word lie inside the copy source range, at source offsets 0x30db0 and 0x30dbc (chunk 12 of 52). In A the CPU stored the read-back word 206 times between the first chunk start and the last DMA status read. logger(1, 0x94) writes the phase record before the first chunk; logger(0xf1, 0xae) writes it after `0xF0102030` = 0.
+- The phase record and the read-back word lie inside the copy source range, at source offsets 0x30db0 and 0x30dbc (chunk index 12 counted from 0, the 13th of 52). In A the CPU stored the read-back word 206 times between the first chunk start and the last DMA status read. logger(1, 0x94) writes the phase record before the first chunk; logger(0xf1, 0xae) writes it after `0xF0102030` = 0.
 
 ### Executed code and branch coverage
 

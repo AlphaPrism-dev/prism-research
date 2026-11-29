@@ -284,6 +284,51 @@ class QemuWbiMediaFlowUnitTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'out of bounds'):
                 _mbr_part1_offset(img)
 
+    def test_capture_raw_cli_dispatch_passes_raw_jpeg_format(self):
+        import contextlib
+        import io
+        from unittest import mock
+        from tools.research import qemu_wbi_media_flows as flows
+
+        for subcmd in ('capture-raw-jpeg', 'capture-raw'):
+            with self.subTest(subcmd=subcmd):
+                with mock.patch.object(flows, 'run_capture_flow', return_value={'flow': subcmd}) as m:
+                    with mock.patch('sys.argv', ['qemu_wbi_media_flows', subcmd, '--out-dir', '/tmp/x', '--verify-reopen']):
+                        with contextlib.redirect_stdout(io.StringIO()):
+                            rc = flows.main()
+                    self.assertEqual(rc, 0)
+                    m.assert_called_once()
+                    self.assertEqual(m.call_args.kwargs['file_format'], 'raw+jpeg')
+                    self.assertTrue(m.call_args.kwargs['verify_reopen'])
+
+    def test_set_file_format_raw_jpeg_verifies_menu_open_and_exit_with_retry(self):
+        from unittest import mock
+        from tools.research.qemu_wbi_media_flows import set_file_format_raw_jpeg
+
+        sess = mock.MagicMock()
+        # First menu press stays in liveview (300000), retry opens menu (40000),
+        # submenu opens (40000), first exit stays in menu (40000), retry returns to liveview (305000).
+        sess.screendump.side_effect = [
+            ('p1', 300000),
+            ('p2', 40000),
+            ('p3', 40000),
+            ('p4', 40000),
+            ('p5', 305000),
+        ]
+        nav = set_file_format_raw_jpeg(sess)
+        self.assertEqual(nav, {
+            'menu_open_nonblack': 40000,
+            'menu_file_format_nonblack': 40000,
+            'menu_exit_nonblack': 305000,
+        })
+        keys = [c.args[0] for c in sess.press.call_args_list]
+        self.assertEqual(keys, ['menu', 'menu', 'center', 'disp', 'center', 'menu', 'menu'])
+
+        sess_fail = mock.MagicMock()
+        sess_fail.screendump.side_effect = [('p1', 300000), ('p2', 300000)]
+        with self.assertRaisesRegex(RuntimeError, 'Menu did not open cleanly'):
+            set_file_format_raw_jpeg(sess_fail)
+
 
 if __name__ == '__main__':
     unittest.main()

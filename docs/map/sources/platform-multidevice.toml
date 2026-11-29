@@ -178,14 +178,14 @@ id = "C15"
 entities = ["platform.ilce7m3"]
 status = "verified-physical"
 text = "On owner-reported firmware 4.04 the ILCE-7M3 enumerates in Mass Storage as 054C:0C02 (bcdDevice 0x0100, USB 3.1, SCSI Sony/DSC/1.00) with three LUNs; LUN 2 is a read-only 2 MiB FAT12 volume whose 38 files are byte-identical to the 4.04 package's 0650_prfile/PMBP and whose unused clusters are all 0xFF. Backing by /dev/nflasha23 is not attested."
-evidence = ["E0789", "E0674"]
+evidence = ["E0789:ilce-7m3", "E0674"]
 
 [[claim]]
 id = "C16"
 entities = ["platform.ilce7m3"]
 status = "verified-offline"
 text = "The macOS 4.04 package yields the E0482 vmlinux.bin (175df4fc...), whose banner dates the build 2026-02-09, correcting E0482's 2026-05-02; libusbcmd.so equals the ZV-E10's, but the metadata-normalized usb_extcmd.ko matches no verified debugger target."
-evidence = ["E0789", "E0482"]
+evidence = ["E0789:ilce-7m3", "E0482"]
 
 [[claim]]
 id = "R01"

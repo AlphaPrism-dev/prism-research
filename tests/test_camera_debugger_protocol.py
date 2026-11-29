@@ -143,5 +143,33 @@ class DebuggerV2ProtocolTests(unittest.TestCase):
         self.assertTrue(verification['verified'])
         self.assertEqual(parsed['klog.address'],0x035A5000)
 
+    def test_push_and_read_reject_path_traversal(self):
+        dbg = Debugger(lambda raw: b'')
+        with self.assertRaisesRegex(ValueError, 'without "\\.\\."'):
+            dbg.push('/tmp_bt/../etc/passwd', b'x')
+        with self.assertRaisesRegex(ValueError, 'without "\\.\\."'):
+            dbg.read('/tmp_bt/../etc/passwd')
+
+    def test_recover_to_msc_skips_in_band_switch_on_auto_winusb(self):
+        import contextlib
+        from unittest import mock
+        from tools import camera_debugger as cd
+
+        fake_dbg = mock.MagicMock()
+        fake_dbg.transport_name = 'winusb'
+        fake_dbg.recover.return_value = {'cleaned': True}
+
+        @contextlib.contextmanager
+        def fake_connect(transport='auto', host=None, port=56400):
+            yield fake_dbg
+
+        with mock.patch.object(cd, 'connect', side_effect=fake_connect), \
+                mock.patch.object(cd, 'connect_device') as m_dev, \
+                mock.patch.object(cd, 'wait_for_msc', return_value=False):
+            rec = cd.recover_to_msc(transport='auto', timeout=0)
+        m_dev.assert_not_called()
+        self.assertEqual(rec['resolved_transport'], 'winusb')
+        self.assertEqual(rec['in_band_switch'], 'daemon_mode_switch_not_implemented')
+
 
 if __name__=='__main__': unittest.main()
