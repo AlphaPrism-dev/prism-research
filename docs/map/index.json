@@ -846,7 +846,8 @@
         "C138",
         "C141",
         "C147",
-        "C152"
+        "C152",
+        "C153"
       ],
       "inactive_claims": []
     },
@@ -2356,7 +2357,8 @@
         "C267",
         "C268",
         "C269",
-        "C270"
+        "C270",
+        "C271"
       ],
       "inactive_claims": [
         "R06",
@@ -15984,6 +15986,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2040": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C153",
+        "file": "2040-avcam-autofocus-area-field-diagnostics.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C271",
+        "file": "2040-avcam-autofocus-area-field-diagnostics.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -20288,6 +20306,10 @@
       "qemu-a6400"
     ],
     "2039-avcam-lens-correction-data-selectors.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2040-avcam-autofocus-area-field-diagnostics.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

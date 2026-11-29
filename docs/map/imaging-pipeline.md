@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 189 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 190 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -159,6 +159,7 @@ Current knowledge:
 - **C141** `OFFLINE` The focus-assisted meter writer stores its X and Y in both the meter-focus and touch-focus records. Touch metering has a separate coordinate pair. Each checker compares unsigned halfwords in X then Y order. ([E2028](../evidence/2028-avcam-spot-coordinate-storage-and-diagnostics.md))
 - **C147** `OFFLINE` The original geometry routine applies optional horizontal expansion and per-axis Q10 rounding to the rectangle. Positive inputs that exceed the reference width or recenter past the left edge reach distinct original report sites before the first output store. ([E2034](../evidence/2034-avcam-astra-rectangle-scaling-and-expansion.md))
 - **C152** `OFFLINE` Four lens correction-data request bytes are saved as scalar words. The original policy tests separate distortion, shading and chromatic-aberration conditions, and the manual branch uses the PFR selector to choose the effective byte. ([E2039](../evidence/2039-avcam-lens-correction-data-selectors.md))
+- **C153** `OFFLINE` The AF-area writer stores its mode and area-number fields and conditionally increments a byte counter. The shared checker compares the saved values at their original widths and reports the first differing field. ([E2040](../evidence/2040-avcam-autofocus-area-field-diagnostics.md))
 
 ### <a id="img-fc-makernote"></a>FC MakerNote metadata fields
 
@@ -429,7 +430,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (189 files)
+## Record index (190 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -623,4 +624,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2034](../evidence/2034-avcam-astra-rectangle-scaling-and-expansion.md) |  | Astra rectangle scaling and centered expansion |  | The stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected first-party index assigns exact instruction entry `0x63b34304` / Place the two scripts together under `PACKET`. From the repository root use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched index. Optional trailing revisions add exact credit-ledger checks. |
 | [E2037](../evidence/2037-avcam-panorama-vertical-extent-and-four-word-records.md) |  | Panorama vertical extent and four-word records |  | Copy both scripts under `PACKET`. From the repository root, provide the corrected SQLite index and two stock extractions. Use Unicorn 2.1.4 and Capstone 5.0.7. |
 | [E2039](../evidence/2039-avcam-lens-correction-data-selectors.md) |  | Lens correction data selectors |  | The stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. E0771 identifies these four comparisons and E1777 documents the shared local / The original formatter produces `FW: LiroSeq ParamCheckErr@CheckSetLensCorrectionData[<tag>] cur:<old> req:<new>` and a NUL terminator. Its saved word uses signed `%d`. The native writer domain is 0–255. Staged checker-o |
+| [E2040](../evidence/2040-avcam-autofocus-area-field-diagnostics.md) |  | Autofocus area fields and comparison order |  | 5.0.7 and the corrected SQLite index for the pinned stock image. |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

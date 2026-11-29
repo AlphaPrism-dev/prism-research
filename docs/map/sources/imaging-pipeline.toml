@@ -158,6 +158,7 @@ records = [
   "E2009",
   "E2010",
   "E2039",
+  "E2040",
   "E2011",
   "E2013",
   "E2014",
@@ -1293,6 +1294,13 @@ entities = ["img.frame-geometry"]
 status = "verified-offline"
 text = "Four lens correction-data request bytes are saved as scalar words. The original policy tests separate distortion, shading and chromatic-aberration conditions, and the manual branch uses the PFR selector to choose the effective byte."
 evidence = ["E2039"]
+
+[[claim]]
+id = "C153"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The AF-area writer stores its mode and area-number fields and conditionally increments a byte counter. The shared checker compares the saved values at their original widths and reports the first differing field."
+evidence = ["E2040"]
 
 [[frontier]]
 id = "F01"

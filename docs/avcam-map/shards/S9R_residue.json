@@ -2558,8 +2558,8 @@
       {
         "tag": "af_area",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4029 0x63bd7420 compares u32 [0x64408104] and u8 message+0x08 with marker one. Equality branches to 0x63bd7430; mismatch reaches the original logger with format 0x63f7e25f. 0x412d 0x63bd7420 compares u32 [0x64408104] and u8 message+0x08 with marker one. Equality branches to 0x63bd7430; mismatch reaches the original logger with format 0x63f7e25f. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x4029 0x63bd7420 compares u32 [0x64408104] and u8 message+0x08 with marker one. Equality branches to 0x63bd7430; mismatch reaches the original logger with format 0x63f7e25f. 0x412d 0x63bd7420 compares u32 [0x64408104] and u8 message+0x08 with marker one. Equality branches to 0x63bd7430; mismatch reaches the original logger with format 0x63f7e25f. The probe stops before executing the common logger. (E0780) Original AF-area writer and shared marker-1 checker verify the sole local format for full saved word compared with a zero-extended request byte. 1029 exact first-consumer reports per extraction. Delivery and camera behavior remain outside the proof. (E2040)",
         "auto": {
           "domain": "9R"
         }
@@ -2567,8 +2567,8 @@
       {
         "tag": "af_area_alt",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4029 0x63bd7436 compares u32 [0x64408108] and u8 message+0x11 with marker one. Equality branches to 0x63bd7446; mismatch reaches the original logger with format 0x63f7e293. 0x412d 0x63bd7436 compares u32 [0x64408108] and u8 message+0x11 with marker one. Equality branches to 0x63bd7446; mismatch reaches the original logger with format 0x63f7e293. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x4029 0x63bd7436 compares u32 [0x64408108] and u8 message+0x11 with marker one. Equality branches to 0x63bd7446; mismatch reaches the original logger with format 0x63f7e293. 0x412d 0x63bd7436 compares u32 [0x64408108] and u8 message+0x11 with marker one. Equality branches to 0x63bd7446; mismatch reaches the original logger with format 0x63f7e293. The probe stops before executing the common logger. (E0780) Original AF-area writer and shared marker-1 checker verify the sole local format for full saved word compared with a zero-extended request byte. 773 exact first-consumer reports per extraction. Delivery and camera behavior remain outside the proof. (E2040)",
         "auto": {
           "domain": "9R"
         }
@@ -3494,8 +3494,8 @@
       {
         "tag": "focus_area_local_num",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4029 0x63bd748a compares u16 [0x6440810c] and u16 message+0x0d with marker one. Equality branches to 0x63bd749a; mismatch reaches the original logger with format 0x63f7e32f. 0x412d 0x63bd748a compares u16 [0x6440810c] and u16 message+0x0d with marker one. Equality branches to 0x63bd749a; mismatch reaches the original logger with format 0x63f7e32f. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x4029 0x63bd748a compares u16 [0x6440810c] and u16 message+0x0d with marker one. Equality branches to 0x63bd749a; mismatch reaches the original logger with format 0x63f7e32f. 0x412d 0x63bd748a compares u16 [0x6440810c] and u16 message+0x0d with marker one. Equality branches to 0x63bd749a; mismatch reaches the original logger with format 0x63f7e32f. The probe stops before executing the common logger. (E0780) Original AF-area writer and shared marker-1 checker verify the sole local format for unsigned little-endian halfword. 1070 exact first-consumer reports per extraction. Delivery and camera behavior remain outside the proof. (E2040)",
         "auto": {
           "domain": "9R"
         }
@@ -3503,8 +3503,8 @@
       {
         "tag": "focus_area_semimulti_num",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4029 0x63bd74de compares u16 [0x64408112] and u16 message+0x12 with marker one. Equality branches to 0x63bd74ee; mismatch reaches the original logger with format 0x63f7e3fb. 0x412d 0x63bd74de compares u16 [0x64408112] and u16 message+0x12 with marker one. Equality branches to 0x63bd74ee; mismatch reaches the original logger with format 0x63f7e3fb. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x4029 0x63bd74de compares u16 [0x64408112] and u16 message+0x12 with marker one. Equality branches to 0x63bd74ee; mismatch reaches the original logger with format 0x63f7e3fb. 0x412d 0x63bd74de compares u16 [0x64408112] and u16 message+0x12 with marker one. Equality branches to 0x63bd74ee; mismatch reaches the original logger with format 0x63f7e3fb. The probe stops before executing the common logger. (E0780) Original AF-area writer and shared marker-1 checker verify the sole local format for unsigned little-endian halfword. 1042 exact first-consumer reports per extraction. Delivery and camera behavior remain outside the proof. (E2040)",
         "auto": {
           "domain": "9R"
         }
@@ -3512,8 +3512,8 @@
       {
         "tag": "focus_area_semiwide_num",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4029 0x63bd74a6 compares u16 [0x6440810e] and u16 message+0x0f with marker one. Equality branches to 0x63bd74b6; mismatch reaches the original logger with format 0x63f7e370. 0x412d 0x63bd74a6 compares u16 [0x6440810e] and u16 message+0x0f with marker one. Equality branches to 0x63bd74b6; mismatch reaches the original logger with format 0x63f7e370. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x4029 0x63bd74a6 compares u16 [0x6440810e] and u16 message+0x0f with marker one. Equality branches to 0x63bd74b6; mismatch reaches the original logger with format 0x63f7e370. 0x412d 0x63bd74a6 compares u16 [0x6440810e] and u16 message+0x0f with marker one. Equality branches to 0x63bd74b6; mismatch reaches the original logger with format 0x63f7e370. The probe stops before executing the common logger. (E0780) Original AF-area writer and shared marker-1 checker verify the sole local format for unsigned little-endian halfword. 1054 exact first-consumer reports per extraction. Delivery and camera behavior remain outside the proof. (E2040)",
         "auto": {
           "domain": "9R"
         }
@@ -3521,8 +3521,8 @@
       {
         "tag": "focus_area_semiwide_num_ex",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4029 0x63bd74c2 compares u16 [0x64408110] and u16 message+0x14 with marker one. Equality branches to 0x63bd74d2; mismatch reaches the original logger with format 0x63f7e3b4. 0x412d 0x63bd74c2 compares u16 [0x64408110] and u16 message+0x14 with marker one. Equality branches to 0x63bd74d2; mismatch reaches the original logger with format 0x63f7e3b4. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x4029 0x63bd74c2 compares u16 [0x64408110] and u16 message+0x14 with marker one. Equality branches to 0x63bd74d2; mismatch reaches the original logger with format 0x63f7e3b4. 0x412d 0x63bd74c2 compares u16 [0x64408110] and u16 message+0x14 with marker one. Equality branches to 0x63bd74d2; mismatch reaches the original logger with format 0x63f7e3b4. The probe stops before executing the common logger. (E0780) Original AF-area writer and shared marker-1 checker verify the sole local format for unsigned little-endian halfword. 1046 exact first-consumer reports per extraction. Delivery and camera behavior remain outside the proof. (E2040)",
         "auto": {
           "domain": "9R"
         }
@@ -3530,8 +3530,8 @@
       {
         "tag": "focus_area_tracking_mode",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4029 0x63bd750a compares u32 [0x644081e8] and u8 message+0x17 with marker one. Equality branches to 0x63bd751e; mismatch reaches the original logger with format 0x63f7e476. 0x412d 0x63bd750a compares u32 [0x644081e8] and u8 message+0x17 with marker one. Equality branches to 0x63bd751e; mismatch reaches the original logger with format 0x63f7e476. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x4029 0x63bd750a compares u32 [0x644081e8] and u8 message+0x17 with marker one. Equality branches to 0x63bd751e; mismatch reaches the original logger with format 0x63f7e476. 0x412d 0x63bd750a compares u32 [0x644081e8] and u8 message+0x17 with marker one. Equality branches to 0x63bd751e; mismatch reaches the original logger with format 0x63f7e476. The probe stops before executing the common logger. (E0780) Original AF-area writer and shared marker-1 checker verify the sole local format for full saved word compared with a zero-extended request byte. 518 exact first-consumer reports per extraction. Delivery and camera behavior remain outside the proof. (E2040)",
         "auto": {
           "domain": "9R"
         }
@@ -4592,8 +4592,8 @@
       {
         "tag": "spot_size",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4029 0x63bd74f4 compares u32 [0x644081dc] and u8 message+0x16 with marker one. Equality branches to 0x63bd7504; mismatch reaches the original logger with format 0x63f7e440. 0x412d 0x63bd74f4 compares u32 [0x644081dc] and u8 message+0x16 with marker one. Equality branches to 0x63bd7504; mismatch reaches the original logger with format 0x63f7e440. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x4029 0x63bd74f4 compares u32 [0x644081dc] and u8 message+0x16 with marker one. Equality branches to 0x63bd7504; mismatch reaches the original logger with format 0x63f7e440. 0x412d 0x63bd74f4 compares u32 [0x644081dc] and u8 message+0x16 with marker one. Equality branches to 0x63bd7504; mismatch reaches the original logger with format 0x63f7e440. The probe stops before executing the common logger. (E0780) Original AF-area writer and shared marker-1 checker verify the sole local format for full saved word compared with a zero-extended request byte. 519 exact first-consumer reports per extraction. Delivery and camera behavior remain outside the proof. (E2040)",
         "auto": {
           "domain": "9R"
         }
