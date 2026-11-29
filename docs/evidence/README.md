@@ -426,6 +426,9 @@ snapshot or its recorded test count.
 | [E2176](2176-avcam-exposure-grid-spread-and-retained-state-updates.md) | 2026-11-29 | EC capture spread, retained-state recurrence and two-knot interpolation |
 | [E2177](2177-avcam-packed-color-endpoints-and-reciprocal-gains.md) | 2026-11-29 | Packed color endpoints and reciprocal Q13 coefficients |
 | [E2178](2178-avcam-complete-fc-makernote-field-serialization.md) | 2026-11-29 | Complete FC MakerNote field serialization |
+| [E2179](2179-avcam-capture-coefficient-history-and-retained-state.md) | 2026-11-29 | EC history averaging and cyclic coefficient update |
+| [E2180](2180-avcam-signed-color-endpoints-and-hybrid-reciprocal-gains.md) | 2026-11-29 | Scalar endpoints and packed hybrid reciprocal coefficients |
+| [E2181](2181-avcam-still-jpeg-target-dimension-selection.md) | 2026-11-29 | Still-JPEG target dimension selection |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

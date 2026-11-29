@@ -258,6 +258,8 @@ records = [
   "E2176",
   "E2177",
   "E2178",
+  "E2179",
+  "E2180",
 ]
 
 [[entity]]
@@ -1971,6 +1973,20 @@ entities = ["img.fc-makernote"]
 status = "verified-offline"
 text = "Two FC MakerNote writers select five and thirteen records through the original lookup. Complete returns reproduce all byte stores, source read widths, field order and preserved destination bits."
 evidence = ["E2178"]
+
+[[claim]]
+id = "C292"
+entities = ["img.exposure-arithmetic"]
+status = "verified-offline"
+text = "Three original exposure routines average a retained sample history, initialize an eight-halfword adapter window and update a cyclic ten-bit state. Native returns verify the bypass result and both signs of a half-cycle displacement."
+evidence = ["E2179"]
+
+[[claim]]
+id = "C293"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The original endpoint operator rounds signed coordinate differences and saturates to a halfword coefficient. A packed coordinator independently selects positive reciprocal-Q13 or endpoint arithmetic for each lane."
+evidence = ["E2180"]
 
 [[frontier]]
 id = "F01"

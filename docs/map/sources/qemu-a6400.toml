@@ -514,6 +514,9 @@ records = [
   "E2176",
   "E2177",
   "E2178",
+  "E2179",
+  "E2180",
+  "E2181",
 ]
 
 [[entity]]
@@ -3599,6 +3602,27 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Two FC MakerNote writers select five and thirteen records through the original lookup. Complete returns reproduce all byte stores, source read widths, field order and preserved destination bits."
 evidence = ["E2178"]
+
+[[claim]]
+id = "C410"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three original exposure routines average a retained sample history, initialize an eight-halfword adapter window and update a cyclic ten-bit state. Native returns verify the bypass result and both signs of a half-cycle displacement."
+evidence = ["E2179"]
+
+[[claim]]
+id = "C411"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original endpoint operator rounds signed coordinate differences and saturates to a halfword coefficient. A packed coordinator independently selects positive reciprocal-Q13 or endpoint arithmetic for each lane."
+evidence = ["E2180"]
+
+[[claim]]
+id = "C412"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The still-JPEG factor routine uses a supplied height, a preset dimension or a stock aspect ratio. An original quantizer window combines the selected factor and aligned width with the positive compression rate."
+evidence = ["E2181"]
 
 [[frontier]]
 id = "F01"
