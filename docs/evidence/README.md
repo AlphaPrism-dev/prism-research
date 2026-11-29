@@ -440,6 +440,10 @@ snapshot or its recorded test count.
 | [E2191](2191-avcam-rotated-resize-strip-step-and-remainder.md) | 2026-11-29 | Rotated resize strip step and remainder selection |
 | [E2192](2192-avcam-resize-and-rotation-rectangle-coordinates.md) | 2026-11-29 | Original Resize and ResizeRotate axis rectangle fields |
 | [E2193](2193-avcam-rotated-strip-origin-and-first-handoff.md) | 2026-11-29 | ResizeRotate initial origin and first strip geometry |
+| [E2194](2194-avcam-resize-rotation-size-class-selection.md) | 2026-11-29 | Resize-rotate dimension selector and scalar counterpart |
+| [E2195](2195-avcam-resize-rotation-pair-preparation.md) | 2026-11-29 | No-memory resize-rotate rectangle preparation |
+| [E2196](2196-avcam-rotated-picture-pair-geometry-selection.md) | 2026-11-29 | Rotated picture-pair geometry selection |
+| [E2197](2197-avcam-strip-heights-and-fractional-positions.md) | 2026-11-29 | Per-strip heights and fractional positions |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

@@ -1144,7 +1144,11 @@
         "C303",
         "C304",
         "C305",
-        "C306"
+        "C306",
+        "C307",
+        "C308",
+        "C309",
+        "C310"
       ],
       "inactive_claims": []
     },
@@ -2630,7 +2634,11 @@
         "C421",
         "C422",
         "C423",
-        "C424"
+        "C424",
+        "C425",
+        "C426",
+        "C427",
+        "C428"
       ],
       "inactive_claims": [
         "R06",
@@ -18293,6 +18301,70 @@
         "status": "verified-offline"
       }
     ],
+    "E2194": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C307",
+        "file": "2194-avcam-resize-rotation-size-class-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C425",
+        "file": "2194-avcam-resize-rotation-size-class-selection.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2195": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C308",
+        "file": "2195-avcam-resize-rotation-pair-preparation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C426",
+        "file": "2195-avcam-resize-rotation-pair-preparation.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2196": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C309",
+        "file": "2196-avcam-rotated-picture-pair-geometry-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C427",
+        "file": "2196-avcam-rotated-picture-pair-geometry-selection.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2197": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C310",
+        "file": "2197-avcam-strip-heights-and-fractional-positions.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C428",
+        "file": "2197-avcam-strip-heights-and-fractional-positions.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -23143,6 +23215,22 @@
       "qemu-a6400"
     ],
     "2193-avcam-rotated-strip-origin-and-first-handoff.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2194-avcam-resize-rotation-size-class-selection.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2195-avcam-resize-rotation-pair-preparation.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2196-avcam-rotated-picture-pair-geometry-selection.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2197-avcam-strip-heights-and-fractional-positions.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

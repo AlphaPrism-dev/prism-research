@@ -271,6 +271,10 @@ records = [
   "E2191",
   "E2192",
   "E2193",
+  "E2194",
+  "E2195",
+  "E2196",
+  "E2197",
 ]
 
 [[entity]]
@@ -2075,6 +2079,34 @@ entities = ["img.aligned-rectangles"]
 status = "verified-offline"
 text = "The rotated resize method computes its initial origin from orientation and image geometry, clips the first strip and passes the prepared record to the original rectangle method."
 evidence = ["E2193"]
+
+[[claim]]
+id = "C307"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "Two original resize methods compare photographic dimensions against the same eight thresholds and pass their size class to a common provider. The shared method is counted once across three original class tables."
+evidence = ["E2194"]
+
+[[claim]]
+id = "C308"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "The resize-and-rotation parent clears two temporary rectangles, executes the original pair geometry and hands off both populated records. The replay distinguishes changed extents, aligned origins and the area threshold."
+evidence = ["E2195"]
+
+[[claim]]
+id = "C309"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "A local rotated-picture selector checks six unsigned limits in order. Full original returns verify equality, each short-circuit branch and which later fields are left unread."
+evidence = ["E2196"]
+
+[[claim]]
+id = "C310"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "The per-strip updater handles first, intermediate and final heights and fractional positions. The final branch clamps the distance and uses a binary64 bias of 0.999. The enclosing loop reaches its first downstream call with the verified first strip."
+evidence = ["E2197"]
 
 [[frontier]]
 id = "F01"

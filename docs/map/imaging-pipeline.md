@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 285 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 289 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -427,6 +427,10 @@ Current knowledge:
 - **C304** `OFFLINE` The rotated resize planner scales the usable height, rounds its candidate down to a multiple of 64 or 2 and retries until the remainder exceeds 15. The original alignment helper and planner return on the admitted positive dimensions. ([E2191](../evidence/2191-avcam-rotated-resize-strip-step-and-remainder.md))
 - **C305** `OFFLINE` Two original rectangle methods produce resize and rotated-resize coordinates for first, intermediate, final and shortened strips. Native returns verify binary32 fractional offsets and the packed output fields. ([E2192](../evidence/2192-avcam-resize-and-rotation-rectangle-coordinates.md))
 - **C306** `OFFLINE` The rotated resize method computes its initial origin from orientation and image geometry, clips the first strip and passes the prepared record to the original rectangle method. ([E2193](../evidence/2193-avcam-rotated-strip-origin-and-first-handoff.md))
+- **C307** `OFFLINE` Two original resize methods compare photographic dimensions against the same eight thresholds and pass their size class to a common provider. The shared method is counted once across three original class tables. ([E2194](../evidence/2194-avcam-resize-rotation-size-class-selection.md))
+- **C308** `OFFLINE` The resize-and-rotation parent clears two temporary rectangles, executes the original pair geometry and hands off both populated records. The replay distinguishes changed extents, aligned origins and the area threshold. ([E2195](../evidence/2195-avcam-resize-rotation-pair-preparation.md))
+- **C309** `OFFLINE` A local rotated-picture selector checks six unsigned limits in order. Full original returns verify equality, each short-circuit branch and which later fields are left unread. ([E2196](../evidence/2196-avcam-rotated-picture-pair-geometry-selection.md))
+- **C310** `OFFLINE` The per-strip updater handles first, intermediate and final heights and fractional positions. The final branch clamps the distance and uses a binary64 bias of 0.999. The enclosing loop reaches its first downstream call with the verified first strip. ([E2197](../evidence/2197-avcam-strip-heights-and-fractional-positions.md))
 
 ### <a id="img-fc-score"></a>FC face-score normalization
 
@@ -547,7 +551,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (285 files)
+## Record index (289 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -837,4 +841,8 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2191](../evidence/2191-avcam-rotated-resize-strip-step-and-remainder.md) |  | Rotated resize strip step and remainder selection |  | The packaged `ModuleSplitDecodeResizeRotate` table at `0x644ea2a8` binds slot `0x644ea2cc` to the 302-byte method at `0x636c81dc`. Its single original call at `0x636c8282` reaches the 16-byte helper at `0x63c70e1c`. The  / Save both scripts under `PACKET`. Run from the repository root with assertions enabled, using Unicorn 2.1.4, the Capstone 5.0.9 distribution and the corrected 58,144-entry index. Both independent ILCE-6400 v2.00 extracti |
 | [E2192](../evidence/2192-avcam-resize-and-rotation-rectangle-coordinates.md) |  | Original Resize and ResizeRotate axis rectangle fields |  | and actual odd Thumb pointer. The corrected index has no direct / and the corrected SQLite index containing 58,144 function entries. |
 | [E2193](../evidence/2193-avcam-rotated-strip-origin-and-first-handoff.md) |  | ResizeRotate initial origin and first strip geometry |  | The original `ModuleSplitDecodeResizeRotate` typeinfo roots table address point `0x644ea2b0`. Its method pointer at `0x644ea2d0` identifies exact Thumb entry `0x63c70c34`, a unique 488-byte S9R row in the corrected 58,14 / Save both scripts together in `PACKET` and run from the repository root with Python, Unicorn, Capstone and the corrected image-matched SQLite index. Each independent stock ILCE-6400 v2.00 ORIL extraction is 16,674,456 by |
+| [E2194](../evidence/2194-avcam-resize-rotation-size-class-selection.md) |  | Resize-rotate dimension selector and scalar counterpart |  | Save both scripts under `PACKET`. Run from the repository root with Python, Capstone, Unicorn and the corrected 58,144-function SQLite index. Both independent ILCE-6400 v2.00 original ORIL extractions must be 16,674,456  |
+| [E2195](../evidence/2195-avcam-resize-rotation-pair-preparation.md) |  | No-memory resize-rotate rectangle preparation |  | The corrected index has one 574-byte prologue at `0x636c69c8` in / 5.0.9 (module 5.0.7), and the corrected 58,144-row SQLite index. |
+| [E2196](../evidence/2196-avcam-rotated-picture-pair-geometry-selection.md) |  | Rotated picture-pair geometry selection |  | The actual 66-byte numerical body returns through one of three original stack restores. The corrected index assigns a distinct 140-byte S9R row to its exact entry, with unrelated adjacent instructions after those returns / Use Unicorn, Capstone and the corrected 58,144-row index with assertions enabled. Both independent packaged ILCE-6400 v2.00 ORIL inputs are 16,674,456 bytes at base `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac46281 |
+| [E2197](../evidence/2197-avcam-strip-heights-and-fractional-positions.md) |  | Per-strip heights and fractional positions |  | The stock strip loop at `0x63c6debe` calls the E1894 sizing routine and then calls the per-strip updater at `0x635c7d68` with index zero. E1894 identifies the loop as a caller and credits the sizing routine. The correcte / Both local stock ILCE-6400 v2.00 extractions have size 16,674,456 bytes at base `0x635c6000` and SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. Save the scripts under `PACKET`. Run them from  |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |
