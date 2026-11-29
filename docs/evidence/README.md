@@ -472,6 +472,10 @@ snapshot or its recorded test count.
 | [E2223](2223-avcam-aed-three-point-centroid-and-position-construction.md) | 2026-11-29 | AED three-point centroid and position construction |
 | [E2224](2224-avcam-white-balance-coefficient-publication.md) | 2026-11-29 | White-balance coefficient publication and the two RdcWB reports |
 | [E2226](2226-avcam-complete-calibration-grid-interpolation.md) | 2026-11-29 | Complete normal YC grid interpolation |
+| [E2227](2227-avcam-adjacent-white-balance-calibration-record-transfers.md) | 2026-11-29 | Adjacent white-balance calibration record transfers |
+| [E2228](2228-avcam-astra-four-field-q10-geometry-scaling.md) | 2026-11-29 | Astra independent-axis Q10 rectangle scaling |
+| [E2229](2229-avcam-aed-midpoint-and-squared-distance.md) | 2026-11-29 | AED midpoint and truncated distance score |
+| [E2230](2230-avcam-calibration-record-slot-selection.md) | 2026-11-29 | Selection of the calibration records used by the field transfers |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

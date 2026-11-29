@@ -560,6 +560,10 @@ records = [
   "E2223",
   "E2224",
   "E2226",
+  "E2227",
+  "E2228",
+  "E2229",
+  "E2230",
 ]
 
 [[entity]]
@@ -3967,6 +3971,34 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The original multidimensional interpolator combines eight or sixteen samples with Q8 fractions. Native returns reproduce both rounding modes over all 58 valid calibration selectors."
 evidence = ["E2226"]
+
+[[claim]]
+id = "C458"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three stock calibration routines transfer five halfwords, eight words and one halfword from separate offsets of the same input record. The five-value transfer fills the gap preserved by E2224."
+evidence = ["E2227"]
+
+[[claim]]
+id = "C459"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The Astra geometry helper uses independent Q10 horizontal and vertical scale ratios to write the four rectangle fields. The replay reproduces exact half ties and zero quantized gains."
+evidence = ["E2228"]
+
+[[claim]]
+id = "C460"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The eye-region score uses a two-point midpoint or three-point centroid. It truncates each squared binary32 offset separately before adding the two integer contributions."
+evidence = ["E2229"]
+
+[[claim]]
+id = "C461"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original mode selects the calibration records consumed by E2227. A paired selector prefers its primary slot, checks the fallback only when needed and returns zero if both are absent."
+evidence = ["E2230"]
 
 [[frontier]]
 id = "F01"

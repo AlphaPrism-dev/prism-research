@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 317 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 321 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -234,6 +234,8 @@ Current knowledge:
 - **C334** `OFFLINE` The original calibration reader selects all 58 normal columns with their own widths, signedness, axis rules, null defaults and optional replacement values. ([E2221](../evidence/2221-avcam-calibration-grid-selector-table.md))
 - **C337** `OFFLINE` The white-balance routine transfers seven halfwords into four coefficient words and three clipping words. Both numeric reports were reproduced in bounded original formatting windows. ([E2224](../evidence/2224-avcam-white-balance-coefficient-publication.md))
 - **C339** `OFFLINE` The original multidimensional interpolator combines eight or sixteen samples with Q8 fractions. Native returns reproduce both rounding modes over all 58 valid calibration selectors. ([E2226](../evidence/2226-avcam-complete-calibration-grid-interpolation.md))
+- **C340** `OFFLINE` Three stock calibration routines transfer five halfwords, eight words and one halfword from separate offsets of the same input record. The five-value transfer fills the gap preserved by E2224. ([E2227](../evidence/2227-avcam-adjacent-white-balance-calibration-record-transfers.md))
+- **C343** `OFFLINE` The original mode selects the calibration records consumed by E2227. A paired selector prefers its primary slot, checks the fallback only when needed and returns zero if both are absent. ([E2230](../evidence/2230-avcam-calibration-record-slot-selection.md))
 
 ### <a id="img-frame-geometry"></a>Frame coordinates for distortion, subject detection, and exposure metering
 
@@ -299,6 +301,8 @@ Current knowledge:
 - **C331** `OFFLINE` The recording geometry caller selects a 60-byte row from the original frame bank. Its copy routine writes all 15 words to the destination at offset 0x14. ([E2218](../evidence/2218-avcam-frame-geometry-row-copy.md))
 - **C332** `OFFLINE` A bounded window in the original eye-region result converter calculates four squares from their centers and requested sizes. It reduces the squares at image boundaries. ([E2219](../evidence/2219-avcam-aed-result-converter-square-region-clipping.md))
 - **C336** `OFFLINE` The original eye-region converter constructs a point and averages three coordinate pairs in the stock binary32 operation order. ([E2223](../evidence/2223-avcam-aed-three-point-centroid-and-position-construction.md))
+- **C341** `OFFLINE` The Astra geometry helper uses independent Q10 horizontal and vertical scale ratios to write the four rectangle fields. The replay reproduces exact half ties and zero quantized gains. ([E2228](../evidence/2228-avcam-astra-four-field-q10-geometry-scaling.md))
+- **C342** `OFFLINE` The eye-region score uses a two-point midpoint or three-point centroid. It truncates each squared binary32 offset separately before adding the two integer contributions. ([E2229](../evidence/2229-avcam-aed-midpoint-and-squared-distance.md))
 
 ### <a id="img-fc-makernote"></a>FC MakerNote metadata fields
 
@@ -601,7 +605,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (317 files)
+## Record index (321 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -923,4 +927,8 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2223](../evidence/2223-avcam-aed-three-point-centroid-and-position-construction.md) |  | AED three-point centroid and position construction |  | The corrected index assigns this exact 74-byte S9R start, `0x63d986f2`, two incoming BLs. E2219's RTTI-authenticated `Camera::FC::aed::ResultConverter` route reaches it at `0x63b034ec` from `0x63b03350`. The second index / Save both scripts under `PACKET`. Run from the repository root with assertions enabled, Capstone 5.0.7, Unicorn 2.1.4 and the corrected image-matched SQLite index. Each independent ILCE-6400 v2.00 stock ORIL has 16,674,4 |
 | [E2224](../evidence/2224-avcam-white-balance-coefficient-publication.md) |  | White-balance coefficient publication and the two RdcWB reports |  | The two stock strings tagged `CC` in the corrected index describe one white-balance record. The first prints four unsigned coefficient halfwords in R, Gr, Gb, B order. The second prints three unsigned clipping halfwords  / Use Unicorn 2.1.4, Capstone 5.0.9 (Python module 5.0.7), the corrected 58,144-entry SQLite index, and two independently unpacked ILCE-6400 v2.00 stock images. Both are 16,674,456 bytes at base `0x635c6000` with SHA-256 ` |
 | [E2226](../evidence/2226-avcam-complete-calibration-grid-interpolation.md) |  | Complete normal YC grid interpolation |  | 0x63d44d24`. The corrected index identifies 31 incoming BLs / and the corrected 58,144-row SQLite index. Both independent |
+| [E2227](../evidence/2227-avcam-adjacent-white-balance-calibration-record-transfers.md) |  | Adjacent white-balance calibration record transfers |  | Use Python with assertions enabled and the repository root as the working directory, Unicorn 2.1.4, Capstone 5.x, and the corrected 58,144-entry SQLite index. Both independent ILCE-6400 v2.00 stock ORIL extractions are 1 |
+| [E2228](../evidence/2228-avcam-astra-four-field-q10-geometry-scaling.md) |  | Astra independent-axis Q10 rectangle scaling |  | and the corrected 58,144-row SQLite index. Both stock |
+| [E2229](../evidence/2229-avcam-aed-midpoint-and-squared-distance.md) |  | AED midpoint and truncated distance score |  | The exact S9R entry `0x63d9873c` has one indexed incoming BL at `0x63d9a6c4`. The corrected index span is 102 bytes. The local midpoint returns at `0x63d98774`, so the verified body has 58 bytes. / Save both scripts under `PACKET`. Run from the repository root with assertions enabled, Capstone 5.0.7, Unicorn 2.1.4 and the corrected 58,144-row SQLite index. Both independently extracted ILCE-6400 v2.00 ORIL files hav |
+| [E2230](../evidence/2230-avcam-calibration-record-slot-selection.md) |  | Selection of the calibration records used by the field transfers |  | Both independent ILCE-6400 v2.00 stock extractions have length 16,674,456, base `0x635c6000` and SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. Use Unicorn 2.1.4, Capstone 5.0.9 (module 5.0.7 |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

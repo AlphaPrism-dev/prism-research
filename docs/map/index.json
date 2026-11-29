@@ -931,7 +931,9 @@
         "C333",
         "C334",
         "C337",
-        "C339"
+        "C339",
+        "C340",
+        "C343"
       ],
       "inactive_claims": []
     },
@@ -998,7 +1000,9 @@
         "C325",
         "C331",
         "C332",
-        "C336"
+        "C336",
+        "C341",
+        "C342"
       ],
       "inactive_claims": []
     },
@@ -2723,7 +2727,11 @@
         "C453",
         "C454",
         "C455",
-        "C457"
+        "C457",
+        "C458",
+        "C459",
+        "C460",
+        "C461"
       ],
       "inactive_claims": [
         "R06",
@@ -18898,6 +18906,70 @@
         "status": "verified-offline"
       }
     ],
+    "E2227": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C340",
+        "file": "2227-avcam-adjacent-white-balance-calibration-record-transfers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C458",
+        "file": "2227-avcam-adjacent-white-balance-calibration-record-transfers.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2228": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C341",
+        "file": "2228-avcam-astra-four-field-q10-geometry-scaling.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C459",
+        "file": "2228-avcam-astra-four-field-q10-geometry-scaling.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2229": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C342",
+        "file": "2229-avcam-aed-midpoint-and-squared-distance.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C460",
+        "file": "2229-avcam-aed-midpoint-and-squared-distance.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2230": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C343",
+        "file": "2230-avcam-calibration-record-slot-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C461",
+        "file": "2230-avcam-calibration-record-slot-selection.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -23876,6 +23948,22 @@
       "qemu-a6400"
     ],
     "2226-avcam-complete-calibration-grid-interpolation.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2227-avcam-adjacent-white-balance-calibration-record-transfers.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2228-avcam-astra-four-field-q10-geometry-scaling.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2229-avcam-aed-midpoint-and-squared-distance.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2230-avcam-calibration-record-slot-selection.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],
