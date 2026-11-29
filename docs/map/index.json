@@ -2325,7 +2325,8 @@
         "C248",
         "C249",
         "C250",
-        "C251"
+        "C251",
+        "C252"
       ],
       "inactive_claims": [
         "R06",
@@ -15657,6 +15658,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2021": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C252",
+        "file": "2021-avcam-standalone-color-and-tone-diagnostic-text.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -19887,6 +19897,9 @@
       "qemu-a6400"
     ],
     "2020-avcam-picture-effect-selector-and-option-diagnostics.md": [
+      "qemu-a6400"
+    ],
+    "2021-avcam-standalone-color-and-tone-diagnostic-text.md": [
       "qemu-a6400"
     ],
     "2030-avcam-2e-audioip-f3422000-configuration-writer.md": [

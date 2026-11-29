@@ -2783,8 +2783,8 @@
       {
         "tag": "brightness",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetBrightness (0x403d) compares s8 at 0x6440827b with s8 at message+0x08 at 0x63bd7892. Equality branches to 0x63bd78a6. With marker 1, mismatch reaches the original logger with format 0x63f7e8af, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetBrightness (0x403d) compares s8 at 0x6440827b with s8 at message+0x08 at 0x63bd7892. Equality branches to 0x63bd78a6. With marker 1, mismatch reaches the original logger with format 0x63f7e8af, and old/requested in r2/r3. (E0771) The original setter saves the request byte. Its checker sign-extends both bytes for comparison and decimal formatting. The native first consumer receives the complete local report for this setting. (E2021)",
         "auto": {
           "domain": "9R"
         }
@@ -2927,8 +2927,8 @@
       {
         "tag": "color_mode",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetColorMode (0x4039) compares u32 at 0x64408274 with u8 at message+0x08 at 0x63bd77c0. Equality branches to 0x63bd77d4. With marker 1, mismatch reaches the original logger with format 0x63f7e7d6, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetColorMode (0x4039) compares u32 at 0x64408274 with u8 at message+0x08 at 0x63bd77c0. Equality branches to 0x63bd77d4. With marker 1, mismatch reaches the original logger with format 0x63f7e7d6, and old/requested in r2/r3. (E0771) The original setter saves a zero-extended byte in a word. The checker tests all 32 saved bits against an unsigned byte and formats the current word as signed decimal. The native first consumer receives the complete local report for this setting. (E2021)",
         "auto": {
           "domain": "9R"
         }
@@ -2963,8 +2963,8 @@
       {
         "tag": "contrast",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetContrast (0x403a) compares s8 at 0x64408278 with s8 at message+0x08 at 0x63bd77f6. Equality branches to 0x63bd780a. With marker 1, mismatch reaches the original logger with format 0x63f7e80d, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetContrast (0x403a) compares s8 at 0x64408278 with s8 at message+0x08 at 0x63bd77f6. Equality branches to 0x63bd780a. With marker 1, mismatch reaches the original logger with format 0x63f7e80d, and old/requested in r2/r3. (E0771) The original setter saves the request byte. Its checker sign-extends both bytes for comparison and decimal formatting. The native first consumer receives the complete local report for this setting. (E2021)",
         "auto": {
           "domain": "9R"
         }
@@ -4304,8 +4304,8 @@
       {
         "tag": "saturation",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetSaturation (0x403b) compares s8 at 0x64408279 with s8 at message+0x08 at 0x63bd782a. Equality branches to 0x63bd783e. With marker 1, mismatch reaches the original logger with format 0x63f7e842, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetSaturation (0x403b) compares s8 at 0x64408279 with s8 at message+0x08 at 0x63bd782a. Equality branches to 0x63bd783e. With marker 1, mismatch reaches the original logger with format 0x63f7e842, and old/requested in r2/r3. (E0771) The original setter saves the request byte. Its checker sign-extends both bytes for comparison and decimal formatting. The native first consumer receives the complete local report for this setting. (E2021)",
         "auto": {
           "domain": "9R"
         }
@@ -4502,8 +4502,8 @@
       {
         "tag": "sharpness",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetSharpness (0x403c) compares s8 at 0x6440827a with s8 at message+0x08 at 0x63bd785e. Equality branches to 0x63bd7872. With marker 1, mismatch reaches the original logger with format 0x63f7e879, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetSharpness (0x403c) compares s8 at 0x6440827a with s8 at message+0x08 at 0x63bd785e. Equality branches to 0x63bd7872. With marker 1, mismatch reaches the original logger with format 0x63f7e879, and old/requested in r2/r3. (E0771) The original setter saves the request byte. Its checker sign-extends both bytes for comparison and decimal formatting. The native first consumer receives the complete local report for this setting. (E2021)",
         "auto": {
           "domain": "9R"
         }
@@ -5555,8 +5555,8 @@
       {
         "tag": "zone",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetZone (0x403e) compares s8 at 0x6440827c with s8 at message+0x08 at 0x63bd78c6. Equality branches to 0x63bd78da. With marker 1, mismatch reaches the original logger with format 0x63f7e8e6, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetZone (0x403e) compares s8 at 0x6440827c with s8 at message+0x08 at 0x63bd78c6. Equality branches to 0x63bd78da. With marker 1, mismatch reaches the original logger with format 0x63f7e8e6, and old/requested in r2/r3. (E0771) The original setter saves the request byte. Its checker sign-extends both bytes for comparison and decimal formatting. The native first consumer receives the complete local report for this setting. (E2021)",
         "auto": {
           "domain": "9R"
         }

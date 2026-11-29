@@ -354,6 +354,7 @@ records = [
   "E2018",
   "E2019",
   "E2020",
+  "E2021",
 ]
 
 [[entity]]
@@ -2328,6 +2329,13 @@ entities = ["qemu.board"]
 status = "verified-offline"
 text = "The five peripheral QEMU devices (cxd90045-i2c, cxd90045-tpu — unconditional on default sony-a6400 — plus peripherals=on devices cxd90045-touch, cxd90045-emount-lens, cxd90045-bcm4339-sdio) serialize all mutable register/FSM/latch state, the BCM4339 768 KiB TCM, their timers (VMSTATE_TIMER_PTR preserving restored deadlines in post_load) and their IRQ lines (re-driven in post_load) at version_id=1 with -EINVAL post_load bounds validation on migrated buffer indices. A bare-metal savevm/loadvm roundtrip under -M sony-a6400,peripherals=on restores the pre-save MMIO/I2C registers (including I2C1 and I2C0 +0x28 IRQ pending) in-process and from a fresh -loadvm process (test_qemu_snapshot 7/7, peripherals 17/17, clkrst 12/12; L0105 41/41, L0108 22/22, L0128b 3/3) with sony_a6400.c unchanged and rebuilt qemu-system-arm d581a305...."
 evidence = ["E0791"]
+
+[[claim]]
+id = "C252"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Six independent settings write one color-mode word and five adjacent byte fields. The native checkers compare the full word or sign-extend both byte operands before formatting the exact diagnostic."
+evidence = ["E2021"]
 
 [[frontier]]
 id = "F01"
