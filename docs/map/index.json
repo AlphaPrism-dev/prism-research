@@ -968,7 +968,8 @@
         "C121",
         "C139",
         "C144",
-        "C145"
+        "C145",
+        "C150"
       ],
       "inactive_claims": []
     },
@@ -2351,7 +2352,8 @@
         "C264",
         "C265",
         "C266",
-        "C267"
+        "C267",
+        "C268"
       ],
       "inactive_claims": [
         "R06",
@@ -15938,6 +15940,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2037": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C150",
+        "file": "2037-avcam-panorama-vertical-extent-and-four-word-records.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C268",
+        "file": "2037-avcam-panorama-vertical-extent-and-four-word-records.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -20232,6 +20250,10 @@
       "qemu-a6400"
     ],
     "2036-avcam-preview-frame-rate-setting-records.md": [
+      "qemu-a6400"
+    ],
+    "2037-avcam-panorama-vertical-extent-and-four-word-records.md": [
+      "imaging-pipeline",
       "qemu-a6400"
     ],
     "2113-avcam-leaf-function-contracts-batch-2.md": [

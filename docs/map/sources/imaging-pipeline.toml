@@ -173,6 +173,7 @@ records = [
   "E2032",
   "E2033",
   "E2034",
+  "E2037",
 ]
 
 [[entity]]
@@ -1277,6 +1278,13 @@ entities = ["img.frame-geometry"]
 status = "verified-offline"
 text = "The original geometry routine applies optional horizontal expansion and per-axis Q10 rounding to the rectangle. Positive inputs that exceed the reference width or recenter past the left edge reach distinct original report sites before the first output store."
 evidence = ["E2034"]
+
+[[claim]]
+id = "C150"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "The original panorama extent function rounds each row position to the nearest integer with ties away from zero. A separate native loop compacts inclusive ranges of four-word records."
+evidence = ["E2037"]
 
 [[frontier]]
 id = "F01"

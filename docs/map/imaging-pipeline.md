@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 187 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 188 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -262,6 +262,7 @@ Current knowledge:
 - **C139** `OFFLINE` The original panorama row coordinator initializes its rows before checking adjacent overlap. A failed comparison retains the initialized rows. Accepted inputs apply up to four flag-selected operations in order. ([E2026](../evidence/2026-avcam-panorama-row-coordinator.md))
 - **C144** `OFFLINE` The original panorama configuration constructor passes two adjacent subrecords to local initializers. They make five and nine ordered stores respectively and return the input pointer with the remaining bytes preserved. ([E2031](../evidence/2031-avcam-panorama-default-subrecords.md))
 - **C145** `OFFLINE` Two original panorama helpers retain an inclusive range of 6-byte or 72-byte elements, copy the selected records to the start in order, and update the count. Invalid ranges retain the entire descriptor and array. ([E2032](../evidence/2032-avcam-panorama-inclusive-subranges.md))
+- **C150** `OFFLINE` The original panorama extent function rounds each row position to the nearest integer with ties away from zero. A separate native loop compacts inclusive ranges of four-word records. ([E2037](../evidence/2037-avcam-panorama-vertical-extent-and-four-word-records.md))
 
 ### <a id="img-fc-exif-trailer"></a>FC EXIF face-record trailer
 
@@ -427,7 +428,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (187 files)
+## Record index (188 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -619,4 +620,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2032](../evidence/2032-avcam-panorama-inclusive-subranges.md) |  | Panorama inclusive subrange compaction |  | Use Unicorn 2.1.4, Capstone 5.0.7 and the corrected SQLite index. Place both scripts under `PACKET` and run from the repository root. / """Check the panorama compaction call chain and exact corrected index rows.""" |
 | [E2033](../evidence/2033-avcam-color-correction-selector-diagnostics.md) |  | Color correction type and channel diagnostics |  | 5.0.7 and the corrected SQLite index for the pinned ORIL image. / """Render the stock color-correction selector diagnostics through their first local consumer.""" |
 | [E2034](../evidence/2034-avcam-astra-rectangle-scaling-and-expansion.md) |  | Astra rectangle scaling and centered expansion |  | The stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected first-party index assigns exact instruction entry `0x63b34304` / Place the two scripts together under `PACKET`. From the repository root use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched index. Optional trailing revisions add exact credit-ledger checks. |
+| [E2037](../evidence/2037-avcam-panorama-vertical-extent-and-four-word-records.md) |  | Panorama vertical extent and four-word records |  | Copy both scripts under `PACKET`. From the repository root, provide the corrected SQLite index and two stock extractions. Use Unicorn 2.1.4 and Capstone 5.0.7. |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

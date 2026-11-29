@@ -371,6 +371,7 @@ records = [
   "E2034",
   "E2035",
   "E2036",
+  "E2037",
 ]
 
 [[entity]]
@@ -2450,6 +2451,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Four preview-rate writers save independent request bytes as full words. Their original checkers compare all saved bits and render the first local diagnostic with signed decimal values."
 evidence = ["E2036"]
+
+[[claim]]
+id = "C268"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original panorama extent function rounds each row position to the nearest integer with ties away from zero. A separate native loop compacts inclusive ranges of four-word records."
+evidence = ["E2037"]
 
 [[frontier]]
 id = "F01"
