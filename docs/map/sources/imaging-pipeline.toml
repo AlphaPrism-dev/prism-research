@@ -143,6 +143,8 @@ records = [
   "E1989",
   "E1991",
   "E1992",
+  "E1996",
+  "E1997",
 ]
 
 [[entity]]
@@ -1037,6 +1039,20 @@ entities = ["img.cc-lut"]
 status = "verified-offline"
 text = "Two original capture routines populate a mixed-width metadata record and paired exposure fields. The replay checks 960 returns and 15,360 ordered stores across the admitted reference modes."
 evidence = ["E1992"]
+
+[[claim]]
+id = "C109"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "Four panorama geometry routines check interval overlap, reuse an edge coordinate and pack fixed-point scalar and batch outputs. The evidence covers 128 bounded native returns."
+evidence = ["E1996"]
+
+[[claim]]
+id = "C110"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The original capture exposure routine follows five paths to split prepared exposure codes into two halfwords and a signed residual. The replay checks both writes in each of 648 native returns."
+evidence = ["E1997"]
 
 [[frontier]]
 id = "F01"

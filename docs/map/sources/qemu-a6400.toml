@@ -325,6 +325,9 @@ records = [
   "E1992",
   "E1993",
   "E1994",
+  "E1995",
+  "E1996",
+  "E1997",
 ]
 
 [[entity]]
@@ -2110,6 +2113,27 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Seven original routines publish a packed identity, individual fields and a 13-byte record next to the lens key and focal payload. Native windows verify the collector's exact write widths."
 evidence = ["E1994"]
+
+[[claim]]
+id = "C226"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Five consecutive calls in the lens metadata collector normalize distinct source bytes into word flags. Complete getter returns and original call-and-store windows agree on both stock extractions."
+evidence = ["E1995"]
+
+[[claim]]
+id = "C227"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four panorama geometry routines check interval overlap, reuse an edge coordinate and pack fixed-point scalar and batch outputs. The evidence covers 128 bounded native returns."
+evidence = ["E1996"]
+
+[[claim]]
+id = "C228"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original capture exposure routine follows five paths to split prepared exposure codes into two halfwords and a signed residual. The replay checks both writes in each of 648 native returns."
+evidence = ["E1997"]
 
 [[frontier]]
 id = "F01"

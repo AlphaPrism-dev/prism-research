@@ -749,7 +749,8 @@
         "C104",
         "C105",
         "C107",
-        "C108"
+        "C108",
+        "C110"
       ],
       "inactive_claims": []
     },
@@ -945,7 +946,8 @@
         "C60",
         "C81",
         "C82",
-        "C101"
+        "C101",
+        "C109"
       ],
       "inactive_claims": []
     },
@@ -2278,7 +2280,10 @@
         "C222",
         "C223",
         "C224",
-        "C225"
+        "C225",
+        "C226",
+        "C227",
+        "C228"
       ],
       "inactive_claims": [
         "R06",
@@ -15174,6 +15179,47 @@
         "status": "verified-offline"
       }
     ],
+    "E1995": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C226",
+        "file": "1995-avcam-lens-record-tail-flags.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1996": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C109",
+        "file": "1996-avcam-panorama-overlap-edge-reuse-and-q15.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C227",
+        "file": "1996-avcam-panorama-overlap-edge-reuse-and-q15.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1997": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C110",
+        "file": "1997-avcam-capture-exposure-split-and-residual.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C228",
+        "file": "1997-avcam-capture-exposure-split-and-residual.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -19300,6 +19346,17 @@
       "qemu-a6400"
     ],
     "1994-avcam-lens-record-identity-and-fields.md": [
+      "qemu-a6400"
+    ],
+    "1995-avcam-lens-record-tail-flags.md": [
+      "qemu-a6400"
+    ],
+    "1996-avcam-panorama-overlap-edge-reuse-and-q15.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1997-avcam-capture-exposure-split-and-residual.md": [
+      "imaging-pipeline",
       "qemu-a6400"
     ],
     "2113-avcam-leaf-function-contracts-batch-2.md": [
