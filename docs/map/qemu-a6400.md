@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 70 of 368 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 70 of 369 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -400,6 +400,7 @@ Current knowledge:
 - **C252** `OFFLINE` Six independent settings write one color-mode word and five adjacent byte fields. The native checkers compare the full word or sign-extend both byte operands before formatting the exact diagnostic. ([E2021](../evidence/2021-avcam-standalone-color-and-tone-diagnostic-text.md))
 - **C253** `OFFLINE` Two picture-profile color-correction banks compare unsigned phase halfwords, unsigned range and saturation bytes and signed reverse saturation and hue bytes. The original formatter reproduces each reported difference. ([E2022](../evidence/2022-avcam-picture-profile-color-correction-banks.md))
 - **C254** `OFFLINE` The standalone color-correction writer stores range before phase. The checker reads phase before range, then unsigned saturation and signed red and blue gains, testing the first bank before the second. ([E2023](../evidence/2023-avcam-standalone-color-correction-banks.md))
+- **C255** `OFFLINE` The measured writer prefix stores four format words before entering its geometry helper. The original checker reports differences in aspect, JPEG quality, size and RAW format in that order. ([E2024](../evidence/2024-avcam-still-format-diagnostic-records.md))
 
 Do not rely on:
 
@@ -421,7 +422,7 @@ Current knowledge:
 - **C915** `OFFLINE` With opt-in fe-dmac-poll and dfe-ddr-ready (assumed: synchronous copy, status 5 = success, DDR flags constant, DFE DRAM not modelled), 6/6 pcie-linkup boots reach DMP and the known RC-not-found BUG, and 3/3 boots with root port and card reader pass DMP with no BUG or Oops and go idle after mmc_pci_remove_cb(1). ([E0790](../evidence/0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md))
 - **C916** `OPEN` After DMP the full-option a7 III boot is idle; the wait is suspected to be the sub-micro power state, whose frames were skipped because the a6400 WBI addresses fail the CRC on this body. ([E0790](../evidence/0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md))
 
-## Record index (368 files)
+## Record index (369 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -793,5 +794,6 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2021](../evidence/2021-avcam-standalone-color-and-tone-diagnostic-text.md) |  | Standalone color and tone diagnostic text |  | Save the two scripts under `PACKET`. From the repository root use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected SQLite index for the pinned stock image. Membership verifies each canonical tag, original entry pa |
 | [E2022](../evidence/2022-avcam-picture-profile-color-correction-banks.md) |  | Picture-profile color-correction bank diagnostics |  | Capstone 5.0.7 and the corrected SQLite index for the pinned image. / """Render the stock picture-profile color-correction diagnostics through their first local consumer.""" |
 | [E2023](../evidence/2023-avcam-standalone-color-correction-banks.md) |  | Standalone color-correction bank diagnostics |  | The reference is the stock ILCE-6400 v2.00 ORIL, 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. E0780 establishes the original comparisons and E0774 the surr / Save both scripts together under `PACKET`. Run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched SQLite index. Additional local revisions can be supplied after the index. |
+| [E2024](../evidence/2024-avcam-still-format-diagnostic-records.md) |  | Still-format diagnostic records |  | Place both scripts together under `PACKET`. Use Unicorn 2.1.4 and Capstone 5.0.7 with the corrected 58,144-function SQLite index. |
 | [E2030](../evidence/2030-avcam-2e-audioip-f3422000-configuration-writer.md) | 2026-11-29 | `av-cam.bin` shard 2E: the AudioIp `0xF3422000` configuration writer `0x639e4e44` |  |  |
 | [E2113](../evidence/2113-avcam-leaf-function-contracts-batch-2.md) | 2026-11-29 | Complete local contracts of 254 more av-cam leaf functions (batch 2) |  |  |

@@ -357,6 +357,7 @@ records = [
   "E2021",
   "E2022",
   "E2023",
+  "E2024",
 ]
 
 [[entity]]
@@ -2352,6 +2353,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The standalone color-correction writer stores range before phase. The checker reads phase before range, then unsigned saturation and signed red and blue gains, testing the first bank before the second."
 evidence = ["E2023"]
+
+[[claim]]
+id = "C255"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The measured writer prefix stores four format words before entering its geometry helper. The original checker reports differences in aspect, JPEG quality, size and RAW format in that order."
+evidence = ["E2024"]
 
 [[frontier]]
 id = "F01"

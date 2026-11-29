@@ -4808,8 +4808,8 @@
       {
         "tag": "stl_aspect",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetStillFormat (0x4036) compares u32 at 0x64407cb0 with u8 at message+0x09 at 0x63bd76b0. Equality branches to 0x63bd76c0. With marker 1, mismatch reaches the original logger with format 0x63f7e649, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetStillFormat (0x4036) compares u32 at 0x64407cb0 with u8 at message+0x09 at 0x63bd76b0. Equality branches to 0x63bd76c0. With marker 1, mismatch reaches the original logger with format 0x63f7e649, and old/requested in r2/r3. (E0771) Native zero-extending writer prefix and full-word versus byte comparison through sole stock ASCII format and first consumer. 527 verified renders (69–80 bytes before NUL). Later reports and capture behavior remain outside scope. (E2024)",
         "auto": {
           "domain": "9R"
         }
@@ -4826,8 +4826,8 @@
       {
         "tag": "stl_jpg_quality",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetStillFormat (0x4036) compares u32 at 0x64407cb4 with u8 at message+0x0a at 0x63bd76c4. Equality branches to 0x63bd76d4. With marker 1, mismatch reaches the original logger with format 0x63f7e680, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetStillFormat (0x4036) compares u32 at 0x64407cb4 with u8 at message+0x0a at 0x63bd76c4. Equality branches to 0x63bd76d4. With marker 1, mismatch reaches the original logger with format 0x63f7e680, and old/requested in r2/r3. (E0771) Native zero-extending writer prefix and full-word versus byte comparison through sole stock ASCII format and first consumer. 523 verified renders (74–85 bytes before NUL). Later reports and capture behavior remain outside scope. (E2024)",
         "auto": {
           "domain": "9R"
         }
@@ -4844,8 +4844,8 @@
       {
         "tag": "stl_raw_format",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetStillFormat (0x4036) compares u32 at 0x64407cbc with u8 at message+0x0b at 0x63bd76ec. Equality branches to 0x63bd7700. With marker 1, mismatch reaches the original logger with format 0x63f7e6f6, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetStillFormat (0x4036) compares u32 at 0x64407cbc with u8 at message+0x0b at 0x63bd76ec. Equality branches to 0x63bd7700. With marker 1, mismatch reaches the original logger with format 0x63f7e6f6, and old/requested in r2/r3. (E0771) Native zero-extending writer prefix and full-word versus byte comparison through sole stock ASCII format and first consumer. 520 verified renders (73–84 bytes before NUL). Later reports and capture behavior remain outside scope. (E2024)",
         "auto": {
           "domain": "9R"
         }
@@ -4853,8 +4853,8 @@
       {
         "tag": "stl_size_type",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetStillFormat (0x4036) compares u32 at 0x64407ca4 with u8 at message+0x08 at 0x63bd76d8. Equality branches to 0x63bd76e8. With marker 1, mismatch reaches the original logger with format 0x63f7e6bc, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetStillFormat (0x4036) compares u32 at 0x64407ca4 with u8 at message+0x08 at 0x63bd76d8. Equality branches to 0x63bd76e8. With marker 1, mismatch reaches the original logger with format 0x63f7e6bc, and old/requested in r2/r3. (E0771) Native zero-extending writer prefix and full-word versus byte comparison through sole stock ASCII format and first consumer. 521 verified renders (72–83 bytes before NUL). Later reports and capture behavior remain outside scope. (E2024)",
         "auto": {
           "domain": "9R"
         }
