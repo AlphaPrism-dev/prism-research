@@ -568,6 +568,10 @@ class ModManagerApi:
             from src.a6400.mod_manager import native_dialogs
 
             return native_dialogs.open_file(title, file_types)
+        if sys.platform == "darwin":
+            from src.a6400.mod_manager import native_dialogs
+
+            return native_dialogs.mac_open_file(title, file_types)
         import tkinter as tk
         from tkinter import filedialog
 
@@ -591,6 +595,10 @@ class ModManagerApi:
             from src.a6400.mod_manager import native_dialogs
 
             return native_dialogs.pick_folder(title)
+        if sys.platform == "darwin":
+            from src.a6400.mod_manager import native_dialogs
+
+            return native_dialogs.mac_pick_folder(title)
         import tkinter as tk
         from tkinter import filedialog
 

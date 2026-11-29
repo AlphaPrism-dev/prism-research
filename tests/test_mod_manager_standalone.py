@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -361,6 +362,90 @@ class NativeDialogTests(unittest.TestCase):
             self.assertEqual(api._pick_folder_dialog("t"), "C:/mlv2")
         pick.assert_called_once_with("t", ("Sony Mod Files (*.mod)",))
         folder.assert_called_once_with("t")
+
+
+def _osascript_result(returncode: int = 0, stdout: str = "", stderr: str = "") -> subprocess.CompletedProcess:
+    return subprocess.CompletedProcess(["osascript"], returncode, stdout=stdout, stderr=stderr)
+
+
+class MacDialogTests(unittest.TestCase):
+    def test_open_file_passes_title_and_extensions_as_argv(self) -> None:
+        with mock.patch.object(native_dialogs.sys, "platform", "darwin"), \
+                mock.patch.object(native_dialogs.subprocess, "run", return_value=_osascript_result(stdout="/tmp/a.mod\n")) as run:
+            self.assertEqual(native_dialogs.mac_open_file("Pick it", ("Sony Mod Files (*.mod)",)), "/tmp/a.mod")
+        command = run.call_args.args[0]
+        self.assertEqual(command[0], "osascript")
+        self.assertEqual(command[command.index("--") + 1 :], ["Pick it", "mod"])
+        self.assertIn("choose file with prompt (item 1 of argv) of type (items 2 thru -1 of argv)", " ".join(command))
+        self.assertNotIn("System Events", " ".join(command))
+
+    def test_open_file_without_extensions_has_no_type_filter(self) -> None:
+        with mock.patch.object(native_dialogs.sys, "platform", "darwin"), \
+                mock.patch.object(native_dialogs.subprocess, "run", return_value=_osascript_result(stdout="/tmp/a\n")) as run:
+            native_dialogs.mac_open_file("t", ("no pattern here",))
+        self.assertNotIn(" of type ", " ".join(run.call_args.args[0]))
+
+    def test_cancel_returns_none(self) -> None:
+        cancelled = _osascript_result(1, stderr="execution error: User canceled. (-128)\n")
+        with mock.patch.object(native_dialogs.sys, "platform", "darwin"), \
+                mock.patch.object(native_dialogs.subprocess, "run", return_value=cancelled):
+            self.assertIsNone(native_dialogs.mac_open_file("t", ("Mod (*.mod)",)))
+            self.assertIsNone(native_dialogs.mac_pick_folder("t"))
+
+    def test_other_failure_raises(self) -> None:
+        failed = _osascript_result(1, stderr="execution error: boom (-1708)\n")
+        with mock.patch.object(native_dialogs.sys, "platform", "darwin"), \
+                mock.patch.object(native_dialogs.subprocess, "run", return_value=failed):
+            with self.assertRaisesRegex(OSError, "boom"):
+                native_dialogs.mac_pick_folder("t")
+
+    def test_pick_folder_strips_newline_and_trailing_slash(self) -> None:
+        with mock.patch.object(native_dialogs.sys, "platform", "darwin"), \
+                mock.patch.object(native_dialogs.subprocess, "run", return_value=_osascript_result(stdout="/Users/x/mlv2/\n")) as run:
+            self.assertEqual(native_dialogs.mac_pick_folder("Pick folder"), "/Users/x/mlv2")
+        self.assertIn("choose folder with prompt (item 1 of argv)", " ".join(run.call_args.args[0]))
+
+    def test_not_macos_is_rejected(self) -> None:
+        with mock.patch.object(native_dialogs.sys, "platform", "linux"):
+            with self.assertRaises(OSError):
+                native_dialogs.mac_open_file("t")
+            with self.assertRaises(OSError):
+                native_dialogs.mac_pick_folder("t")
+
+
+class WebDialogDispatchTests(unittest.TestCase):
+    def _api(self) -> gui.ModManagerApi:
+        api = gui.ModManagerApi.__new__(gui.ModManagerApi)
+        api._window = None
+        return api
+
+    def test_macos_uses_osascript_pickers_not_tk(self) -> None:
+        with mock.patch.object(gui.os, "name", "posix"), \
+                mock.patch.object(gui.sys, "platform", "darwin"), \
+                mock.patch.dict(sys.modules, {"tkinter": None}), \
+                mock.patch.object(native_dialogs, "mac_open_file", return_value="/x.mod") as pick, \
+                mock.patch.object(native_dialogs, "mac_pick_folder", return_value="/mlv2") as folder:
+            api = self._api()
+            self.assertEqual(api._pick_file_dialog("t", ("Sony Mod Files (*.mod)",)), "/x.mod")
+            self.assertEqual(api._pick_folder_dialog("t"), "/mlv2")
+        pick.assert_called_once_with("t", ("Sony Mod Files (*.mod)",))
+        folder.assert_called_once_with("t")
+
+    def test_linux_still_uses_tk(self) -> None:
+        fake_tk = mock.MagicMock()
+        fake_dialogs = mock.MagicMock()
+        fake_dialogs.askopenfilename.return_value = "/x.mod"
+        fake_dialogs.askdirectory.return_value = "/mlv2"
+        fake_tk.filedialog = fake_dialogs
+        with mock.patch.object(gui.os, "name", "posix"), \
+                mock.patch.object(gui.sys, "platform", "linux"), \
+                mock.patch.dict(sys.modules, {"tkinter": fake_tk, "tkinter.filedialog": fake_dialogs}), \
+                mock.patch.object(native_dialogs, "mac_open_file") as mac_pick:
+            api = self._api()
+            self.assertEqual(api._pick_file_dialog("t", ("Sony Mod Files (*.mod)",)), "/x.mod")
+            self.assertEqual(api._pick_folder_dialog("t"), "/mlv2")
+        mac_pick.assert_not_called()
+        fake_tk.Tk.assert_called()
 
 
 class ElevationTests(unittest.TestCase):

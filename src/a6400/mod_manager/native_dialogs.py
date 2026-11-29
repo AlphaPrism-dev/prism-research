@@ -1,12 +1,13 @@
-"""Native Windows file and folder pickers through in-box comdlg32/shell32 (ctypes only).
+"""Native file and folder pickers for the browser-hosted UI, where pywebview's dialogs are not available.
 
-Used by the browser-hosted UI (Edge app window or default browser), where pywebview's
-dialogs are not available. This replaces tkinter on Windows, which saves the ~9 MB
-Tcl/Tk runtime in the standalone package.
+Windows uses in-box comdlg32/shell32 (ctypes only), which saves the ~9 MB Tcl/Tk runtime in
+the standalone package. macOS runs ``osascript`` as a subprocess, because Tk/AppKit cannot be
+started from the HTTP server thread (it needs the main thread).
 """
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 
 MAX_PATH_CHARS = 32768
@@ -151,3 +152,57 @@ def pick_folder(title: str) -> str | None:
     finally:
         if hr in (0, 1):  # S_OK / S_FALSE: this call owns one CoInitialize reference
             ole32.CoUninitialize()
+
+
+OSASCRIPT_CANCELLED = "(-128)"
+
+
+def _osascript_extensions(file_types: tuple[str, ...] | list[str]) -> list[str]:
+    """Bare extensions (``"mod"``) from pywebview-style ``"Mod files (*.mod)"`` entries."""
+    extensions: list[str] = []
+    for entry in file_types:
+        match = _PATTERN_RE.match(str(entry))
+        if not match:
+            continue
+        for pattern in re.split(r"[;\s]+", match.group("patterns")):
+            ext = pattern.strip().removeprefix("*.")
+            if ext.isalnum() and ext not in extensions:
+                extensions.append(ext)
+    return extensions
+
+
+def _run_osascript(script: list[str], args: list[str]) -> str | None:
+    command = ["osascript"]
+    for line in script:
+        command += ["-e", line]
+    result = subprocess.run([*command, "--", *args], capture_output=True, text=True, check=False)
+    if result.returncode == 0:
+        return result.stdout.rstrip("\n") or None
+    if OSASCRIPT_CANCELLED in result.stderr:
+        return None
+    raise OSError(f"osascript failed ({result.returncode}): {result.stderr.strip()}")
+
+
+def mac_open_file(title: str, file_types: tuple[str, ...] | list[str] = ()) -> str | None:
+    """Show the macOS "Open" dialog; return the chosen path or None when cancelled."""
+    if sys.platform != "darwin":
+        raise OSError("native_dialogs.mac_open_file is macOS-only")
+    extensions = _osascript_extensions(file_types)
+    choose = "choose file with prompt (item 1 of argv)"
+    if extensions:
+        choose += " of type (items 2 thru -1 of argv)"
+    return _run_osascript(
+        ["on run argv", "activate", f"POSIX path of ({choose})", "end run"],
+        [title, *extensions],
+    )
+
+
+def mac_pick_folder(title: str) -> str | None:
+    """Show the macOS folder picker; return the chosen folder or None when cancelled."""
+    if sys.platform != "darwin":
+        raise OSError("native_dialogs.mac_pick_folder is macOS-only")
+    path = _run_osascript(
+        ["on run argv", "activate", "POSIX path of (choose folder with prompt (item 1 of argv))", "end run"],
+        [title],
+    )
+    return path.rstrip("/") or "/" if path else None
