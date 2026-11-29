@@ -1,5 +1,30 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-29 ~17:08 — PR review pass (no sync needed; #637 still OPEN upstream; sweep still blocked)
+
+- Sync at start: `main..origin/main` = 0 (`origin/main` still `b0716cbf`); no merge in progress; no `PRREVIEW-STOP`.
+- Merge backlog: none actionable. The stale `verdict: upheld` entries without `merged_at` (#171–#357) are already
+  MERGED upstream and #613 is CLOSED; none can be merged again. **#637** already has `verdict: upheld` +
+  `merged_at` `1ee5f0f7` and its stored body hash matches the current body, so it is skipped, not re-reviewed.
+- Re-ran `merge 637` (4 attempts total): local side already up to date (`1ee5f0f7`); `gh pr merge` refused every
+  time (GitHub-side mergeability/permission). `git merge-tree --write-tree origin/main 2ea0e376` is clean, so this
+  is not a code conflict. `bash loop/pr_review.sh status 637` is still `OPEN`.
+- Because `next` still returns #637, the bottom-up gate refuses `prepare` for every newer PR
+  (`prepare 638` -> exit 12), so no new PR could be reviewed this pass. Open ready now: **#637–#655** (19);
+  unverdicted: **#638–#655**. Next pass: re-run `merge 637`; once the upstream integration batch lands and closes
+  it (as #596/#603 did), continue the sweep from #638 in ascending order.
+
+## 2026-11-29 ~16:45 — PR review pass (no sync needed; #637 still OPEN upstream; sweep remains blocked)
+
+- Sync at start: `main..origin/main` = 0 (`origin/main` still `b0716cbf`); no merge in progress; no `PRREVIEW-STOP`.
+- Merge backlog: none. **#637** already has `verdict: upheld` + `merged_at` `1ee5f0f7`; it is not re-reviewed.
+- Re-ran `merge 637`: local side already up to date (`1ee5f0f7`); `gh pr merge` refused again (conflict/permissions).
+  `git merge-tree --write-tree b0716cbf 2ea0e376` is clean, so the refusal is GitHub-side (mergeability/permission),
+  not a code conflict. `bash loop/pr_review.sh status 637` still `OPEN`.
+- Because `next` still returns #637, the bottom-up gate refuses `prepare` for every newer PR, so nothing further can be
+  reviewed this pass. Open ready at stop: **#638–#648** (no verdicts yet). Next pass: re-run `merge 637`; it should
+  close once the upstream batch lands (as #596/#603 did), then continue the sweep from #638.
+
 ## 2026-11-29 ~16:35 — PR review pass (sync batch10; #637 reviewed+merged locally, still OPEN upstream; sweep blocked)
 
 - Sync at start: `main..origin/main` = **137**; no merge in progress; no `PRREVIEW-STOP`. Merged `origin/main`
