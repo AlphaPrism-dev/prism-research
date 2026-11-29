@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 125 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 126 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -62,6 +62,7 @@ Current knowledge:
 - **C69** `OFFLINE` Three stock photographic operators implement a logarithm difference and two table conversions. The 1,750 complete native returns exercise every cell of the two logarithm tables and the exponent table. ([E1893](../evidence/1893-avcam-capture-logarithm-and-exponent-tables.md))
 - **C72** `OFFLINE` Three original photographic routines implement a signed exposure exponent and two factor encodings. The 737 complete returns check both signs, rounding, table reads and the widths and order of two output fields. ([E1898](../evidence/1898-avcam-stock-exponent-and-exposure-factors.md))
 - **C75** `OFFLINE` An original exposure reducer selects up to eight words, optionally scales each by eight, and returns their unsigned mean. The 1,144 complete returns cover every low mask, both scaling paths and the empty selection. ([E1921](../evidence/1921-avcam-masked-exposure-word-average.md))
+- **C77** `OFFLINE` Six existing settings writers now have exact input widths, ordered state writes and native returns established for 10,024 calls. The evidence includes byte-domain sweeps and both orderings of still and movie stabilization settings. ([E1924](../evidence/1924-avcam-photographic-setting-write-contracts.md))
 
 ### <a id="mod-arrivederci"></a>Arrivederci color mod
 
@@ -365,7 +366,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (125 files)
+## Record index (126 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -495,4 +496,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1920](../evidence/1920-avcam-tracking-color-patch-geometry.md) |  | Color-patch geometry and feature parameters |  | Six of the 33 indexed CF formats identify local tracking-image fields. The pinned ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The  / Use Python, Unicorn 2.1.4 and Capstone 5.0.7. Save both blocks to one directory. Run the membership check from the repository root against the corrected stock index. |
 | [E1921](../evidence/1921-avcam-masked-exposure-word-average.md) |  | Masked mean of eight exposure words |  | S9R entry 0x63dbb582 has an exact 98-byte prologue row in the corrected / and the corrected first-party index with string xrefs. Run membership |
 | [E1923](../evidence/1923-avcam-face-count-and-proxy-report-fields.md) |  | Face-count, expiry and proxy-image reports |  |  |
+| [E1924](../evidence/1924-avcam-photographic-setting-write-contracts.md) |  | Six photographic settings write contracts |  | Save the two Python blocks below in one directory. Run the membership check from the repository root with the corrected stock index and the checked-in E0779 ledger. Use Unicorn 2.1.4 and Capstone 5.0.7. |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

@@ -255,6 +255,9 @@ records = [
   "E1921",
   "E1922",
   "E1923",
+  "E1924",
+  "E1965",
+  "E0401",
   "E1928",
 ]
 
@@ -1572,6 +1575,22 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Thirty-three native windows verify face report operands, the local human-body count, the expiry comparison and the proxy-image selector. These extend the existing DRT, CompFace and PROXYPin evidence."
 evidence = ["E1923"]
+
+
+[[claim]]
+id = "C159"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Six existing settings writers now have exact input widths, ordered state writes and native returns established for 10,024 calls. The evidence includes byte-domain sweeps and both orderings of still and movie stabilization settings."
+evidence = ["E1924"]
+
+
+[[claim]]
+id = "C908"
+entities = ["qemu.avcam-map", "qemu.handover"]
+status = "verified-offline"
+text = "av-cam's cache_flush_range(pa, n) runs liro.ko into kernel arch_phys_to_cache, v7_dma_clean_range (DCCMVAC per 32-byte line) and l2x0_clean_range (PL310 +0x7B0, then sync); cache_inv_range uses v7_dma_inv_range and l2x0_inv_range (+0x7F0 on partial edge lines, +0x770 otherwise). l2x0_init fills outer_cache with inv_range at +0 and clean_range at +4. With the live memrsv entries and mt_uc at its default, parse_memrsv_hook sets the cached limits to 0x14000000 and 0x80000000: the av-cam window (type-9 reserve) is cacheable lowmem at VA = PA + 0x60000000, and both services skip uc-pool addresses after an error message. av-cam contains no CP15 c7 maintenance instruction. The work-DMA boot path gets only the loader's clean to the point of unification, and the pbl_dmac driver issues no maintenance. dma-coherency stays DECOMPILED because client buffer maintenance, run-time use of the fill-engine blocks and engine coherency are open."
+evidence = ["E1965", "E1907", "E0401"]
 
 
 [[claim]]

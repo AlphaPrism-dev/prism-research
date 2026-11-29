@@ -11348,8 +11348,8 @@
     "total": 56782,
     "unmapped": 56159,
     "located": 93,
-    "decompiled": 426,
-    "spec_ready": 104,
+    "decompiled": 420,
+    "spec_ready": 110,
     "entry_points": []
   },
   "notes": [
