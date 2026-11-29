@@ -269,6 +269,7 @@ snapshot or its recorded test count.
 | [E2020](2020-avcam-picture-effect-selector-and-option-diagnostics.md) | 2026-11-29 | Picture Effect selector and option diagnostics |
 | [E2021](2021-avcam-standalone-color-and-tone-diagnostic-text.md) | 2026-11-29 | Standalone color and tone diagnostic text |
 | [E2022](2022-avcam-picture-profile-color-correction-banks.md) | 2026-11-29 | Picture-profile color-correction bank diagnostics |
+| [E2023](2023-avcam-standalone-color-correction-banks.md) | 2026-11-29 | Standalone color-correction bank diagnostics |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

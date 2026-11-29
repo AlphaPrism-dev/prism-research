@@ -164,6 +164,7 @@ records = [
   "E2018",
   "E2019",
   "E2022",
+  "E2023",
 ]
 
 [[entity]]
@@ -1205,6 +1206,13 @@ entities = ["img.detail-psf"]
 status = "verified-offline"
 text = "Two picture-profile color-correction banks compare unsigned phase halfwords, unsigned range and saturation bytes and signed reverse saturation and hue bytes. The original formatter reproduces each reported difference."
 evidence = ["E2022"]
+
+[[claim]]
+id = "C136"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The standalone color-correction writer stores range before phase. The checker reads phase before range, then unsigned saturation and signed red and blue gains, testing the first bank before the second."
+evidence = ["E2023"]
 
 [[frontier]]
 id = "F01"

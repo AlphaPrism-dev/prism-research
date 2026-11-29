@@ -757,7 +757,8 @@
         "C119",
         "C120",
         "C123",
-        "C127"
+        "C127",
+        "C136"
       ],
       "inactive_claims": []
     },
@@ -2328,7 +2329,8 @@
         "C250",
         "C251",
         "C252",
-        "C253"
+        "C253",
+        "C254"
       ],
       "inactive_claims": [
         "R06",
@@ -15685,6 +15687,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2023": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C136",
+        "file": "2023-avcam-standalone-color-correction-banks.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C254",
+        "file": "2023-avcam-standalone-color-correction-banks.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -19921,6 +19939,10 @@
       "qemu-a6400"
     ],
     "2022-avcam-picture-profile-color-correction-banks.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2023-avcam-standalone-color-correction-banks.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

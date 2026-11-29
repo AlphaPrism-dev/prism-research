@@ -4394,8 +4394,8 @@
       {
         "tag": "sc_color_correct_bgain1",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x40c8 0x63bd95fa compares s8 [0x644082d1] and s8 message+0x0f with marker one. Equality branches to 0x63bd960a; mismatch reaches the original logger with format 0x63f811fc. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x40c8 0x63bd95fa compares s8 [0x644082d1] and s8 message+0x0f with marker one. Equality branches to 0x63bd960a; mismatch reaches the original logger with format 0x63f811fc. The probe stops before executing the common logger. (E0780) Complete original marker-1 standalone color-correction local text for signed bytes, verified through first consumer, with exact quiet and first-mismatch controls. (E2023)",
         "auto": {
           "domain": "9R"
         }
@@ -4403,8 +4403,8 @@
       {
         "tag": "sc_color_correct_bgain2",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x40c8 0x63bd9672 compares s8 [0x644082d7] and s8 message+0x15 with marker one. Equality branches to 0x63bd9686; mismatch reaches the original logger with format 0x63f81355. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x40c8 0x63bd9672 compares s8 [0x644082d7] and s8 message+0x15 with marker one. Equality branches to 0x63bd9686; mismatch reaches the original logger with format 0x63f81355. The probe stops before executing the common logger. (E0780) Complete original marker-1 standalone color-correction local text for signed bytes, verified through first consumer, with exact quiet and first-mismatch controls. (E2023)",
         "auto": {
           "domain": "9R"
         }
@@ -4412,8 +4412,8 @@
       {
         "tag": "sc_color_correct_rgain1",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x40c8 0x63bd95e2 compares s8 [0x644082d0] and s8 message+0x0e with marker one. Equality branches to 0x63bd95f2; mismatch reaches the original logger with format 0x63f811b8. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x40c8 0x63bd95e2 compares s8 [0x644082d0] and s8 message+0x0e with marker one. Equality branches to 0x63bd95f2; mismatch reaches the original logger with format 0x63f811b8. The probe stops before executing the common logger. (E0780) Complete original marker-1 standalone color-correction local text for signed bytes, verified through first consumer, with exact quiet and first-mismatch controls. (E2023)",
         "auto": {
           "domain": "9R"
         }
@@ -4421,8 +4421,8 @@
       {
         "tag": "sc_color_correct_rgain2",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x40c8 0x63bd965a compares s8 [0x644082d6] and s8 message+0x14 with marker one. Equality branches to 0x63bd966a; mismatch reaches the original logger with format 0x63f81311. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x40c8 0x63bd965a compares s8 [0x644082d6] and s8 message+0x14 with marker one. Equality branches to 0x63bd966a; mismatch reaches the original logger with format 0x63f81311. The probe stops before executing the common logger. (E0780) Complete original marker-1 standalone color-correction local text for signed bytes, verified through first consumer, with exact quiet and first-mismatch controls. (E2023)",
         "auto": {
           "domain": "9R"
         }
@@ -5105,8 +5105,8 @@
       {
         "tag": "uc_color_correct_range1",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x40c8 0x63bd95b4 compares u8 [0x644082ce] and u8 message+0x0c with marker one. Equality branches to 0x63bd95c4; mismatch reaches the original logger with format 0x63f8112b. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x40c8 0x63bd95b4 compares u8 [0x644082ce] and u8 message+0x0c with marker one. Equality branches to 0x63bd95c4; mismatch reaches the original logger with format 0x63f8112b. The probe stops before executing the common logger. (E0780) Complete original marker-1 standalone color-correction local text for unsigned bytes, verified through first consumer, with exact quiet and first-mismatch controls. (E2023)",
         "auto": {
           "domain": "9R"
         }
@@ -5114,8 +5114,8 @@
       {
         "tag": "uc_color_correct_range2",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x40c8 0x63bd962c compares u8 [0x644082d4] and u8 message+0x12 with marker one. Equality branches to 0x63bd963c; mismatch reaches the original logger with format 0x63f81284. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x40c8 0x63bd962c compares u8 [0x644082d4] and u8 message+0x12 with marker one. Equality branches to 0x63bd963c; mismatch reaches the original logger with format 0x63f81284. The probe stops before executing the common logger. (E0780) Complete original marker-1 standalone color-correction local text for unsigned bytes, verified through first consumer, with exact quiet and first-mismatch controls. (E2023)",
         "auto": {
           "domain": "9R"
         }
@@ -5123,8 +5123,8 @@
       {
         "tag": "uc_color_correct_saturation1",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x40c8 0x63bd95ca compares u8 [0x644082cf] and u8 message+0x0d with marker one. Equality branches to 0x63bd95da; mismatch reaches the original logger with format 0x63f8116f. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x40c8 0x63bd95ca compares u8 [0x644082cf] and u8 message+0x0d with marker one. Equality branches to 0x63bd95da; mismatch reaches the original logger with format 0x63f8116f. The probe stops before executing the common logger. (E0780) Complete original marker-1 standalone color-correction local text for unsigned bytes, verified through first consumer, with exact quiet and first-mismatch controls. (E2023)",
         "auto": {
           "domain": "9R"
         }
@@ -5132,8 +5132,8 @@
       {
         "tag": "uc_color_correct_saturation2",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x40c8 0x63bd9642 compares u8 [0x644082d5] and u8 message+0x13 with marker one. Equality branches to 0x63bd9652; mismatch reaches the original logger with format 0x63f812c8. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x40c8 0x63bd9642 compares u8 [0x644082d5] and u8 message+0x13 with marker one. Equality branches to 0x63bd9652; mismatch reaches the original logger with format 0x63f812c8. The probe stops before executing the common logger. (E0780) Complete original marker-1 standalone color-correction local text for unsigned bytes, verified through first consumer, with exact quiet and first-mismatch controls. (E2023)",
         "auto": {
           "domain": "9R"
         }
@@ -5330,8 +5330,8 @@
       {
         "tag": "us_color_correct_phase1",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x40c8 0x63bd959e compares u16 [0x644082cc] and u16 message+0x0a with marker one. Equality branches to 0x63bd95ae; mismatch reaches the original logger with format 0x63f810e7. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x40c8 0x63bd959e compares u16 [0x644082cc] and u16 message+0x0a with marker one. Equality branches to 0x63bd95ae; mismatch reaches the original logger with format 0x63f810e7. The probe stops before executing the common logger. (E0780) Complete original marker-1 standalone color-correction local text for unsigned little-endian halfwords, verified through first consumer, with exact quiet and first-mismatch controls. (E2023)",
         "auto": {
           "domain": "9R"
         }
@@ -5339,8 +5339,8 @@
       {
         "tag": "us_color_correct_phase2",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x40c8 0x63bd9616 compares u16 [0x644082d2] and u16 message+0x10 with marker one. Equality branches to 0x63bd9626; mismatch reaches the original logger with format 0x63f81240. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x40c8 0x63bd9616 compares u16 [0x644082d2] and u16 message+0x10 with marker one. Equality branches to 0x63bd9626; mismatch reaches the original logger with format 0x63f81240. The probe stops before executing the common logger. (E0780) Complete original marker-1 standalone color-correction local text for unsigned little-endian halfwords, verified through first consumer, with exact quiet and first-mismatch controls. (E2023)",
         "auto": {
           "domain": "9R"
         }

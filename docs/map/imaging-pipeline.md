@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 178 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 179 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -78,6 +78,7 @@ Current knowledge:
 - **C120** `OFFLINE` The stock formatter renders the saved and requested signed bytes for six color-depth tags. Across two stock extractions the verifier reproduced 3,135 complete first-report buffers and 513 direct returns without a report. ([E2007](../evidence/2007-avcam-signed-color-depth-diagnostic-text.md))
 - **C123** `OFFLINE` Two original color helpers adjust one coefficient and pack rounded Q13 ratios. Their stock callers and zero or nonpositive divisor paths were checked on both extractions. ([E2010](../evidence/2010-avcam-signed-color-coefficient-and-paired-ratios.md))
 - **C127** `OFFLINE` Nine matrix coefficients compare signed halfwords assembled from a byte stream. A tenth field compares unsigned bytes. The native checker and formatter reproduce the first mismatch across every subset of the ten fields. ([E2014](../evidence/2014-avcam-rgb-matrix-diagnostic-text.md))
+- **C136** `OFFLINE` The standalone color-correction writer stores range before phase. The checker reads phase before range, then unsigned saturation and signed red and blue gains, testing the first bank before the second. ([E2023](../evidence/2023-avcam-standalone-color-correction-banks.md))
 
 ### <a id="mod-arrivederci"></a>Arrivederci color mod
 
@@ -418,7 +419,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (178 files)
+## Record index (179 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -601,4 +602,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2018](../evidence/2018-avcam-picture-profile-white-balance-shift-diagnostic-text.md) |  | Picture-profile white-balance shift diagnostic text |  | Place the two scripts together under `PACKET` and run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched SQLite index. |
 | [E2019](../evidence/2019-avcam-picture-profile-knee-saturation-and-hue-reports.md) |  | Picture-profile knee, saturation and hue diagnostics |  | Place both scripts in `PACKET`. Run from the repository root with Python, Unicorn 2.1.4, Capstone 5.0.7, and the corrected SQLite index. / Twin SHA-256 is `b43262661635d0e5548ca771bcb36426dd94dd4e848ad8d08105d4a354c7876f`. Each has 4,620 cases, comprising 3,717 formatted first handoffs and 903 quiet returns. Membership confirms seven single-format DECOMPILE |
 | [E2022](../evidence/2022-avcam-picture-profile-color-correction-banks.md) |  | Picture-profile color-correction bank diagnostics |  | Capstone 5.0.7 and the corrected SQLite index for the pinned image. / """Render the stock picture-profile color-correction diagnostics through their first local consumer.""" |
+| [E2023](../evidence/2023-avcam-standalone-color-correction-banks.md) |  | Standalone color-correction bank diagnostics |  | The reference is the stock ILCE-6400 v2.00 ORIL, 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. E0780 establishes the original comparisons and E0774 the surr / Save both scripts together under `PACKET`. Run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched SQLite index. Additional local revisions can be supplied after the index. |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |
