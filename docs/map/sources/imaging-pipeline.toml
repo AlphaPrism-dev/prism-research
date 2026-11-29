@@ -47,6 +47,14 @@ records = [
   "E1863",
   "E1862",
   "E1861",
+  "E1864",
+  "E1857",
+  "E1856",
+  "E1871",
+  "E1870",
+  "E1869",
+  "E1840",
+  "E1838",
   "E1837",
   "E1834",
   "E1810",
@@ -130,6 +138,7 @@ kind = "process"
 name = "YC coring output parameters"
 aliases = ["ModulateCoringSYNC", "ModulateCoringCAP", "CalcCoring"]
 summary = "The YC coring paths form two groups of output values and bound the halfword triples."
+
 [[entity]]
 id = "img.fc-exif-face"
 kind = "process"
@@ -169,6 +178,20 @@ kind = "process"
 name = "FC EXIF face-record trailer"
 aliases = ["zero-face EXIF record"]
 summary = "A 94-byte header and a 296-byte trailer in the zero-face record."
+
+[[entity]]
+id = "img.proxy-geometry-report"
+kind = "process"
+name = "Proxy image geometry report"
+aliases = ["PROXYPin"]
+summary = "Four unsigned geometry fields forwarded to the proxy image report."
+
+[[entity]]
+id = "img.aligned-rectangles"
+kind = "process"
+name = "Aligned image rectangle records"
+aliases = ["ModuleMath rectangle alignment"]
+summary = "Original integer arithmetic for aligning origins and extents in rectangle records."
 
 [[entity]]
 id = "img.fc-score"
@@ -555,6 +578,34 @@ entities = ["img.fc-exif-trailer"]
 status = "verified-offline"
 text = "Each of four FC wrappers produced a complete 390-byte EXIF record in the zero-face mode. Two original trailer writers cleared 296 bytes and wrote the zero count. All 48 calls returned 390."
 evidence = ["E1868"]
+
+[[claim]]
+id = "C46"
+entities = ["img.fc-exif-face"]
+status = "verified-offline"
+text = "The original calendar writer returns 19 and writes a terminated timestamp. Four original EXIF layouts produce complete 94-byte records under the documented locale and diagnostic-mask fixtures."
+evidence = ["E1864"]
+
+[[claim]]
+id = "C51"
+entities = ["img.proxy-geometry-report"]
+status = "verified-offline"
+text = "For selector 2, the original PROXYPin report forwards four unsigned halfwords in the observed order. The 24 runs also distinguish the adjacent recording report and the bypass paths."
+evidence = ["E1869"]
+
+[[claim]]
+id = "C52"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "Two YC routines select table values and write calibrated byte outputs. The 2,016 original returns check table operands and ordered writes, including the branch that preserves its first destination."
+evidence = ["E1870"]
+
+[[claim]]
+id = "C53"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "Two original image geometry routines align rectangle origins and extents and write the resulting fields to local records."
+evidence = ["E1871"]
 
 [[claim]]
 id = "C55"

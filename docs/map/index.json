@@ -776,6 +776,7 @@
       "active_claims": [
         "C36",
         "C47",
+        "C52",
         "C55"
       ],
       "inactive_claims": []
@@ -839,7 +840,8 @@
       "anchor": "imaging-pipeline.md#img-fc-exif-face",
       "active_claims": [
         "C42",
-        "C43"
+        "C43",
+        "C46"
       ],
       "inactive_claims": []
     },
@@ -913,6 +915,34 @@
       "anchor": "imaging-pipeline.md#img-fc-exif-trailer",
       "active_claims": [
         "C50"
+      ],
+      "inactive_claims": []
+    },
+    "img.proxy-geometry-report": {
+      "area": "imaging-pipeline",
+      "name": "Proxy image geometry report",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "PROXYPin"
+      ],
+      "anchor": "imaging-pipeline.md#img-proxy-geometry-report",
+      "active_claims": [
+        "C51"
+      ],
+      "inactive_claims": []
+    },
+    "img.aligned-rectangles": {
+      "area": "imaging-pipeline",
+      "name": "Aligned image rectangle records",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "ModuleMath rectangle alignment"
+      ],
+      "anchor": "imaging-pipeline.md#img-aligned-rectangles",
+      "active_claims": [
+        "C53"
       ],
       "inactive_claims": []
     },
@@ -2064,6 +2094,14 @@
         "C201",
         "C202",
         "C203",
+        "C130",
+        "C204",
+        "C205",
+        "C206",
+        "C207",
+        "C131",
+        "C132",
+        "C133",
         "C135",
         "C136",
         "C134"
@@ -13165,6 +13203,22 @@
         "status": "verified-offline"
       }
     ],
+    "E1864": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C46",
+        "file": "1864-avcam-fc-exif-calendar-and-full-records.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C130",
+        "file": "1864-avcam-fc-exif-calendar-and-full-records.md",
+        "status": "verified-offline"
+      }
+    ],
     "E1865": [
       {
         "area": "imaging-pipeline",
@@ -13226,6 +13280,54 @@
         "kind": "claim",
         "id": "C129",
         "file": "1868-avcam-fc-exif-zero-face-trailers.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1869": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C51",
+        "file": "1869-avcam-proxy-geometry-report.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C131",
+        "file": "1869-avcam-proxy-geometry-report.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1870": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C52",
+        "file": "1870-avcam-yc-interpolated-byte-outputs.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C132",
+        "file": "1870-avcam-yc-interpolated-byte-outputs.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1871": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C53",
+        "file": "1871-avcam-aligned-rectangle-records.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C133",
+        "file": "1871-avcam-aligned-rectangle-records.md",
         "status": "verified-offline"
       }
     ],
@@ -13361,6 +13463,42 @@
         "kind": "claim",
         "id": "C201",
         "file": "1900-avcam-uipc-queue-and-msgpump-ring.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1901": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C204",
+        "file": "1901-avcam-forwarded-setting-rows-and-af-mode-boundaries.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1902": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C205",
+        "file": "1902-avcam-liro-forward-and-osal-boundaries.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1903": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C206",
+        "file": "1903-avcam-frame-lock-trace-gate-and-forward-rows.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1904": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C207",
+        "file": "1904-avcam-setting-dispatch-boundaries.md",
         "status": "verified-offline"
       }
     ],
@@ -16980,6 +17118,10 @@
       "imaging-pipeline",
       "qemu-a6400"
     ],
+    "1864-avcam-fc-exif-calendar-and-full-records.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
     "1865-avcam-yc-apgain-composition.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -16993,6 +17135,18 @@
       "qemu-a6400"
     ],
     "1868-avcam-fc-exif-zero-face-trailers.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1869-avcam-proxy-geometry-report.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1870-avcam-yc-interpolated-byte-outputs.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1871-avcam-aligned-rectangle-records.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],
@@ -17021,6 +17175,18 @@
       "hardware-live"
     ],
     "1900-avcam-uipc-queue-and-msgpump-ring.md": [
+      "qemu-a6400"
+    ],
+    "1901-avcam-forwarded-setting-rows-and-af-mode-boundaries.md": [
+      "qemu-a6400"
+    ],
+    "1902-avcam-liro-forward-and-osal-boundaries.md": [
+      "qemu-a6400"
+    ],
+    "1903-avcam-frame-lock-trace-gate-and-forward-rows.md": [
+      "qemu-a6400"
+    ],
+    "1904-avcam-setting-dispatch-boundaries.md": [
       "qemu-a6400"
     ],
     "1905-avcam-oril-exit-and-time-base-contracts.md": [

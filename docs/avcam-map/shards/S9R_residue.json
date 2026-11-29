@@ -1730,8 +1730,8 @@
       {
         "tag": "PROXYPin",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "E1869. Selector 2 at the bounded original local geometry report reads four u16 values at +0x98/+0x9a/+0x8c/+0x8e of original record base 0x64359a08 and forwards them with format 0x63f18b33 at BL 0x6392bbd4. Producer and physical meanings remain open.",
         "auto": {
           "domain": "9R"
         }
@@ -11346,10 +11346,10 @@
   },
   "functions": {
     "total": 56782,
-    "unmapped": 56193,
+    "unmapped": 56189,
     "located": 92,
-    "decompiled": 428,
-    "spec_ready": 69,
+    "decompiled": 429,
+    "spec_ready": 72,
     "entry_points": []
   },
   "notes": [

@@ -33,7 +33,7 @@
         "checker": "0x63bd6735",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "The original Movie Format checker compares four fields and emits exact mismatch operands. Setter supplies request +9 to the original check at 0x63d3aaca. Format acceptance remains open. (E0781)",
+        "notes": "Policy row 1/1: the dispatcher calls 0x63d38394 before the checker for both log-control bit 4 states; the replay stops at 0x63ab8098 in 0x63d38df8 after staging message+4..7, the ID and the header word at message-4 for 0x638ec1b8, so no direct route exists. Marker 1 checker compares u32@0x64407c64/+8, 0x64407c68/+9, 0x64407c70/+0xa, 0x64407c74/+0xd; the first mismatch calls 0x6393ff0c with its format, name 0x63f866bd, current and request; log control +0xe0 bit 4 first logs seven bytes from 0x644d1351. Setter stores nothing before 0x63d3aaca(r0=u8 message+9, r1=u8@0x64493637). Format acceptance remains open. (E1901) Earlier: (E0781)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -202,7 +202,7 @@
         "checker": "0x63bd6aa1",
         "flag": 1,
         "state": "LOCATED",
-        "notes": "SET_SELF_TIMER: u32@0x64407ccc=u8le(payload+0x8). Replay stops before original callee(s) 0x638ea49c, 0x63dc41e0. Log-enabled replay stops at 0x6393ff0c. Checker and downstream state consumers remain open. (E0767)",
+        "notes": "Policy row 1/1: the dispatcher calls 0x63d38394 before the checker for both log-control bit 4 states; the replay stops at 0x63ab8098 in 0x63d38df8 after staging message+4..7, the ID and the header word at message-4 for 0x638ec1b8, so no direct route exists. Marker 1 checker compares u32@0x64407ccc with u8(message+0x8) (format 0x63f7d655, name 0x63f85bdc). Setter writes u32@0x64407ccc=u8le(message+0x8); log bit 0 stops at 0x6393ff0c with the value in r1; nonzero stops at 0x638ea49c; zero sends reply {1, ID, message+4..7, 0xf000} to 0x63dc4284, which returns locally for header>>16 0xbf or 0xdc (setter r0=1) and otherwise stops at 0x63d3839c. (E1901) Earlier: (E0767)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -358,7 +358,7 @@
         "checker": "0x63bd6f3d",
         "flag": 1,
         "state": "LOCATED",
-        "notes": "Capture Mode compares five fields in the original callback. Its setter selects literal r0=0 for +8 equal to 0x19 or r0=1 otherwise and stops at original 0x638a2f00. (E0781)",
+        "notes": "Policy row 1/1: the dispatcher calls 0x63d38394 before the checker for both log-control bit 4 states; the replay stops at 0x63ab8098 in 0x63d38df8 after staging message+4..7, the ID and the header word at message-4 for 0x638ec1b8, so no direct route exists. Marker 1 checker compares u32@0x64407cd0/+8, 0x64407cc8/+9, 0x64407cd4/+0xa, 0x64407cb8/+0xb and 0x64407cc0/u32le +0xc (name 0x63f863b8) with exact mismatch operands. Setter stores nothing before 0x638a2f00 with r0=0 for +8 equal to 0x19, otherwise r0=1. (E1901) Earlier: (E0781)",
         "auto": {
           "candidate": "1C",
           "handler_domain": "1C",
@@ -540,7 +540,7 @@
         "checker": "0x63bd7571",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "AF Mode checker compares three words and emits exact original mismatch operands. Setter stops before its first original mode helper 0x638614a0. No mode acceptance or setter completion claimed. (E0781)",
+        "notes": "Direct policy 1/0 with log-control bit 4 clear (bit 4 set forwards through 0x63d38394). Marker 1 compares u32@0x64408170 and u32@0x644080c4 with u8(message+0x8), then u32@0x64408178 with u8(message+0x9) (name 0x63f86600), exact mismatch operands. Setter calls mode helper 0x638614a0: word 0x6453964c 0/3/-1 gives 0, 2 maps byte 0x6448c7df 1/2/3 to 2/3/4 else 1, and 1 stops at 0x63d10184. Mode 0 with u32@0x64407ccc and u32@0x64407d30 zero, request differing from u32@0x644080c4 and not 0 or 8 stops at event sender 0x638ea4cc(r0=0). Other paths write u32@0x64408170=+8, u32@0x644080c4=+8, u32@0x64408178=+9, u8@0x64407e4a=0; log bit 0 stops at 0x6393ff0c, log clear returns r0=1 with task, marker and event stores. Open: mode word 1 and 0x638ea4cc. (E1901) Earlier: (E0781)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -683,7 +683,7 @@
         "checker": "0x63bd7615",
         "flag": 1,
         "state": "LOCATED",
-        "notes": "SET_CUSTOM_WB_SAVE: u8@0x644082ac=1, u32@0x644082b0=u8le(payload+0x8). Replay stops before original callee(s) 0x63dc41e0. Log-enabled replay stops at 0x6393ff0c. Checker and downstream state consumers remain open. (E0767)",
+        "notes": "Policy row 1/1: the dispatcher calls 0x63d38394 before the checker for both log-control bit 4 states; the replay stops at 0x63ab8098 in 0x63d38df8 after staging message+4..7, the ID and the header word at message-4 for 0x638ec1b8, so no direct route exists. Marker 1 checker compares u32@0x644082b0 with u8(message+0x8) (format 0x63f7e596, name 0x63f85f83). Setter writes u8@0x644082ac=1, u32@0x644082b0=u8le(message+0x8); log bit 0 stops at 0x6393ff0c. Local 0x63bdfce0 then logs if u32@0x64407ae8 is nonzero, else writes u32@0x64407ae4=header, u32@0x64407ae8=0x63bde035, u8@0x64407adc=1, u16@0x64407ade=ID, u32@0x64407ae0=message+4..7; nonzero u32@0x64408598 logs, otherwise r0=1. Only the forwarded route is unreplayed. (E1901) Earlier: (E0767)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -696,7 +696,7 @@
         "checker": "0x63bd769d",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "Still Format original handler copies message +9,+0xa,+8,+0xb into distinct words with the fourth write after the first optional log. Log-clear execution stops at original 0x63bdf5e8. (E0781)",
+        "notes": "Policy row 1/1: the dispatcher calls 0x63d38394 before the checker for both log-control bit 4 states; the replay stops at 0x63ab8098 in 0x63d38df8 after staging message+4..7, the ID and the header word at message-4 for 0x638ec1b8, so no direct route exists. Marker 1 checker compares u32@0x64407cb0/+9, 0x64407cb4/+0xa, 0x64407ca4/+8, 0x64407cbc/+0xb (name 0x63f86270) with exact mismatch operands. Setter writes u32@0x64407cb0=+9, 0x64407cb4=+0xa, 0x64407ca4=+8; log bit 0 stops at 0x6393ff0c; log clear writes u32@0x64407cbc=+0xb and 0x63bdf5e8 stops at 0x638df004(0x64407ca0, stored +9, stored +8, u32@0x64407e2c, stack u32@0x64408388). (E1901) Earlier: (E0781)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -943,7 +943,7 @@
         "checker": "0x63bd7b8d",
         "flag": 1,
         "state": "LOCATED",
-        "notes": "Request custom WB data writes pending byte 1, current sample byte and message +8 channel word, then reaches original 0x63bdfce0 on log-clear path. Private header and sequence fixtures bound the capture. (E0781)",
+        "notes": "Policy 1/1: the original dispatcher always calls 0x63d38394 before the checker; it forwards a 0x1d-byte type-8 record (message +4 word, command ID, two unwritten stack bytes, header word at message-4, message +8..+0x17) and stops at 0x635dd4ac, the liro.ko osal_valloc_msg_wait import (object 0x8f013a, size 0x3d), so no direct dispatch path is replayed. Direct entry: marker 1 compares u32@0x644082b8 with u8(message+0x8), mismatch calls 0x6393ff0c with format 0x63f7ec4d, name 0x63f8652c, current and request. Setter writes u8@0x644082bc=1, u8@0x644082bd=u8@0x644d1358, u32@0x644082b8=u8le(message+0x8); log bit 0 stops at the logger with 0x63f85017, r1=1, r2=request. Log-clear: completion helper 0x63bdfce0 stores header, callback 0x63bddbbd, 1, ID and message +4 at 0x64407ae4/ae8/adc/ade/ae0, or logs FAILED/QUEUEING when u32@0x64407ae8 or u32@0x64408598 is nonzero; then u8@0x644d1358 increments modulo 256 and r0=1. Keep LOCATED until the OSAL forward is serviced. (E1902; extends E0781)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -956,7 +956,7 @@
         "checker": "0x63bd7a51",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "SET_SPOT_METER_FOCUS: u32@0x6440805c=u32le(payload+0x4), u32@0x644080e4=3, u16@0x64408060=u16le(payload+0x8), u16@0x644080e8=u16le(payload+0x8), u16@0x64408062=u16le(payload+0xa), u16@0x644080ea=u16le(payload+0xa), u8@0x64408058=(old8(0x64408058)+1) mod 256. Replay stops before original callee(s) 0x63dc41e0. Log-enabled replay stops at 0x6393ff0c. Checker and downstream state consumers remain open. (E0767)",
+        "notes": "Policy 1/1: the original dispatcher always calls 0x63d38394 before the checker; it forwards a 0x1d-byte type-8 record (message +4 word, command ID, two unwritten stack bytes, header word at message-4, message +8..+0x17) and stops at 0x635dd4ac, the liro.ko osal_valloc_msg_wait import (object 0x8f013a, size 0x3d), so no direct dispatch path is replayed. Direct entry: marker 1 compares u16@0x64408060 with u16le(message+0x8) (format 0x63f7eaa8, logger by BL then continues) and u16@0x64408062 with u16le(message+0xa) (format 0x63f7eae7, tail call), name 0x63f85fb5, current and request. Setter writes u32@0x6440805c=u32le(message+0x4), u32@0x644080e4=3, u16@0x64408060 and u16@0x644080e8=u16le(message+0x8), u16@0x64408062 and u16@0x644080ea=u16le(message+0xa), u8@0x64408058+=1 mod 256; log bit 0 stops at the logger with 0x63f84f25, X, Y. Log-clear: completion helper 0x63bdfce0 stores header, callback 0x63bdf295, 1, ID and message +4 at 0x64407ae4/ae8/adc/ade/ae0, or logs FAILED/QUEUEING when u32@0x64407ae8 or u32@0x64408598 is nonzero; then local 0x63bd65ac sets u8@0x644d0ebb=1 and u8@0x644d0eba=1 and r0=1. Keep LOCATED until the OSAL forward is serviced. (E1902; extends E0767)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1528,7 +1528,7 @@
         "checker": "0x63bd8811",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "SET_FOCUS_ZOOM_CAUTION_REQ: u32@0x64408150=u8le(payload+0x8). Replay stops before original callee(s) 0x63dc41e0. Log-enabled replay stops at 0x6393ff0c. Checker and downstream state consumers remain open. (E0767)",
+        "notes": "Policy 1/1: the original dispatcher always calls 0x63d38394 before the checker; it forwards a 0x1d-byte type-8 record (message +4 word, command ID, two unwritten stack bytes, header word at message-4, message +8..+0x17) and stops at 0x635dd4ac, the liro.ko osal_valloc_msg_wait import (object 0x8f013a, size 0x3d), so no direct dispatch path is replayed. Direct entry: marker 1 compares u32@0x64408150 with u8(message+0x8), mismatch calls 0x6393ff0c with format 0x63f7feed, name 0x63f85cd8, current and request. Setter writes u32@0x64408150=u8le(message+0x8); log bit 0 stops at the logger with 0x63f85039, r1=request. Log-clear: completion helper 0x63bdfce0 stores header, callback 0x63bdd2f5, 1, ID and message +4 at 0x64407ae4/ae8/adc/ade/ae0, or logs FAILED/QUEUEING when u32@0x64407ae8 or u32@0x64408598 is nonzero; then r0=1. Keep LOCATED until the OSAL forward is serviced. (E1902; extends E0767)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1619,7 +1619,7 @@
         "checker": "0x63bd89bd",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "Focus Hold writes the zero-extended message +8 to 0x64408168 on original bypass. The old-hold 1/request 0 branch with getter byte set stops at 0x638ea4cc before any write. (E0781)",
+        "notes": "Direct policy 1/0 with log-control bit 4 clear: marker 1 compares u32@0x64408168 with u8(message+0x8), mismatch calls 0x6393ff0c with format 0x63f800f3, name 0x63f86318, current and request. If u32@0x64407ccc and u32@0x64407d30 are zero the setter reads local getter 0x637b394c (u8@0x64487059); if that byte is nonzero, old u32@0x64408168==1 and request==0, it calls 0x638ea4cc(0) before any store: a 32-byte CAPCON message (word +4=0x8306) traced through 0x63d38d34 stops at liro.ko osal_valloc_msg_wait (0x8f013a, size 0x45); the send to object 0x302d9 is static only. Otherwise it writes u32@0x64408168=u8le(message+0x8); log bit 0 stops at the logger with 0x63f84c6c, r1=request; log-clear returns r0=1 with task, post-gate marker and event-byte writes. Keep LOCATED until the release message is serviced. (E1902; extends E0781)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1645,7 +1645,7 @@
         "checker": "0x63dc41df",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "SET_EZOOM_RESET_REQ: u8@0x64408399=1. Replay stops before original callee(s) 0x63dc41e0. Log-enabled replay stops at 0x6393ff0c. Checker and downstream state consumers remain open. (E0767)",
+        "notes": "Policy 1/1: the original dispatcher always calls 0x63d38394 before the checker; it forwards a 0x1d-byte type-8 record (message +4 word, command ID, two unwritten stack bytes, header word at message-4, message +8..+0x17) and stops at 0x635dd4ac, the liro.ko osal_valloc_msg_wait import (object 0x8f013a, size 0x3d), so no direct dispatch path is replayed. Direct entry: checker 0x63dc41de is BX LR and reads nothing. Setter writes u8@0x64408399=1 and reads no payload byte beyond the ID, +4 word and header; log bit 0 stops at the logger with 0x63f850ec, r1=1. Log-clear: completion helper 0x63bdfce0 stores header, callback 0x63bdce71, 1, ID and message +4 at 0x64407ae4/ae8/adc/ade/ae0, or logs FAILED/QUEUEING when u32@0x64407ae8 or u32@0x64408598 is nonzero; then r0=1. Keep LOCATED until the OSAL forward is serviced. (E1902; extends E0767)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1892,7 +1892,7 @@
         "checker": "0x63bd8e11",
         "flag": 1,
         "state": "LOCATED",
-        "notes": "SET_object_tracking_mode[%d]. Writes 1-byte input byte +0x8 at 0x64408401. If input equals 2, calls 0x63b137fc with a stack record containing byte 1 at +0 and word 1 at +4. Callee is an unresolved boundary. Otherwise returns r0=1 when the fixture log bit is clear. Wire checker and state consumers are outside this mapping. Payload byte 2 reaches an unresolved callee with a stack record. Other tested values return with logging clear. Keep LOCATED. (E0768)",
+        "notes": "Direct policy 1/0 with log-control bit 4 clear: marker 1 compares u8@0x64408401 with u8(message+0x8), mismatch calls 0x6393ff0c with format 0x63f8076f, name 0x63f85f56, current and request. Setter writes u8@0x64408401=u8(message+0x8). Request 2 calls 0x63b137fc with a stack record (u8 1 at +0, u32 1 at +4), which reaches 0x63b1ce9c and stops at liro.ko osal_valloc_msg_wait (object 0x60197, size 0xc); the FC tracking message fill and osal_snd_msg are static only. Other requests: log bit 0 stops at the logger with 0x63f84d03, r1=stored byte; log-clear returns r0=1 with task and post-gate marker writes and no event byte (row flag 1). Keep LOCATED until the FC message is serviced. (E1902; extends E0768)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2178,7 +2178,7 @@
         "checker": "0x63dc41df",
         "flag": 1,
         "state": "LOCATED",
-        "notes": "SET_FACE_SELECT[%d]. Copies input byte +0x08 to a stack-local byte and passes its address in r0. Stops before unresolved original callee 0x63b13a30. Result and downstream effects open. Wire checker and state consumers are outside this mapping. Copies one request byte into stack-local scratch, then passes its address to 0x63b13a30. No persistent face selection effect is claimed. (E0768)",
+        "notes": "SET_FACE_SELECT[%d]. Direct policy 1/0 with log-control bit 4 clear; record +8 is 1, so completion writes no event byte. The checker is the shared BX LR stub 0x63dc41de and reads no state for any marker. The setter copies message[8] to a stack byte; with log bit 0 set it first calls 0x6393ff0c with format 0x63f84c3e and r1=message[8]. It then calls 0x63b13a30 with that byte's address, which calls the allocator 0x63b1ce9c with r1=5 before any store; the replay stops there. Original code after a successful allocation (not executed) writes 1 and 0x25 at buffer +0/+1 and the face byte at +4, then calls 0x63b1cf9c. No original return or face selection effect is established. (E1903) Earlier handler evidence: copies input byte +0x08 to a stack-local byte and passes its address in r0 to 0x63b13a30. (E0768)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2191,7 +2191,7 @@
         "checker": "0x63bd9249",
         "flag": 0,
         "state": "DECOMPILED",
-        "notes": "SET_RAW_EXTERNAL_OUTPUT idx 0xA6 @ 0x63BE0648 (E0622, E0739)",
+        "notes": "SET_RAW_EXTERNAL_OUTPUT. Policy row 1/1: for every marker and log state the dispatcher calls 0x63d38394 with r0=message before the checker. That path (not executed) builds an unconditional ulogio record of the message through 0x638ec1b8 to queue 0x8f013a, so no direct original return exists. Direct checker replay: marker 1 compares word 0x644084b8 with u8 message[8] (format 0x63f80c04, raw_external_output), word 0x644084bc with u8 message[9] (0x63f80c44, output_mode) and word 0x644084c0 with u32le message[0xa..0xd] (0x63f8025c, front_eshutter), name 0x63f85bc2; the first mismatch reaches 0x6393ff0c with current and request. Direct setter replay stores those three words, logs format 0x63f85108 only with log bit 0 set, reads the word at message-4 through 0x63dc41e0 and stops at service 0x63bdfce0 with r0=0x40bd, r1=u32le message[4..7], r2=that word, r3=0x63bdc8d9. (E1903) Earlier: SET_RAW_EXTERNAL_OUTPUT idx 0xA6 @ 0x63BE0648 (E0622, E0739)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2255,8 +2255,8 @@
         "handler": "0x63bdf5c5",
         "checker": "0x63bd9301",
         "flag": 0,
-        "state": "LOCATED",
-        "notes": "CheckSetFrameLockOnSteadyShot row: original setter stores message[8] as u8 at 0x644083a5 then reaches original callee 0x63d403e0 with r0=4, r1=0x202e, r2=r3=message[8]. Callee behavior and checker branch replay remain open. (E0774)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetFrameLockOnSteadyShot: 1 original checker field. Direct policy 1/0 with log-control bit 4 clear: marker 1 compares u8@0x644083a5 with u8(message+0x8); a mismatch tail-calls 0x6393ff0c with format 0x63f80cb9 (uc_frame_lock_on), name 0x63f857f1, current and request. Setter writes u8@0x644083a5=message[8] and calls the ulogio trace helper 0x63d403e0(4, 0x202e, message[8], message[8]); checker and setter never read the log-control byte. With the category-4 trace gate masked (halfword 0x6443054c nonzero, bit 4 clear) the helper returns and dispatch returns r0=1; completion writes follow row flag, post gate and task. With the gate open the replay stops at trace transport 0x6393f640 with the 12-byte record (4, 0x202e, value, value). Replay stops before any common logger or trace transport implementation; setting consumers remain open. (E1903) Earlier handler evidence: original setter stores message[8] as u8 at 0x644083a5 then reaches original callee 0x63d403e0 with r0=4, r1=0x202e, r2=r3=message[8]. (E0774)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2347,7 +2347,7 @@
         "checker": "0x63bd9751",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "SET_CRANK_CONTROL_MODE[ImgFr:%d Trig:%d Term:%d Quality:%d]. Writes 4-byte input byte +0x8 at 0x64407d5c, 4-byte input byte +0x9 at 0x64407d60, 4-byte input byte +0xa at 0x64407d64, 4-byte input byte +0xb at 0x64407d68. Stops before unresolved original callee 0x63bd65ac. Result and downstream effects open. Wire checker and state consumers are outside this mapping. Four stores precede the unresolved 0x63bd65ac call with r0=0x2062. Further calls and any physical trigger or recording effect remain open. (E0768)",
+        "notes": "SET_CRANK_CONTROL_MODE[ImgFr:%d Trig:%d Term:%d Quality:%d]. Policy row 1/1: for every marker and log state the dispatcher calls 0x63d38394 with r0=message before the checker (unconditional ulogio record, not executed), so no direct original return exists. Direct checker replay: marker 1 with nonzero byte 0x645a21e0 (image value 1) compares word 0x64407d5c with u8 message[8] (format 0x63f8140a, image_frame_rate), then word 0x64407d68 with u8 message[0xb] (0x63f81447, slow_rec_quality), name 0x63f865e7; the first mismatch reaches 0x6393ff0c with current and request. Equal fields, other markers or a zero gate byte return. After a mismatch original code continues to 0x638e8bd4(0x40cc) and 0x638e87a8 (not executed). Direct setter replay stores message[8..0xb] as words at 0x64407d5c/0x64407d60/0x64407d64/0x64407d68, logs format 0x63f84f45 only with log bit 0 set, sets byte 0x644d0f1b through local helper 0x63bd65ac(0x2062), and stops at service 0x63bdfce0 with r0=0x40cc, r1=u32le message[4..7], r2=word at message-4, r3=0x63bdc56d. (E1903) Earlier handler evidence: four stores precede the 0x63bd65ac call with r0=0x2062. (E0768)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2360,7 +2360,7 @@
         "checker": "0x63bd97c5",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "SET_TOUCH_SPOT_COLOR[%d %d %d]. Writes 2-byte little-endian u16 at input +0x8 at 0x644082d8, 2-byte little-endian u16 at input +0xa at 0x644082da, 1-byte constant 1 at 0x644082dc. Stops before unresolved original callee 0x63dc41e0. Result and downstream effects open. Wire checker and state consumers are outside this mapping. Two halfword stores and a constant byte occur before 0x63dc41e0. The fixture checks raw fields, and the layout alone does not identify the color encoding or render effect. (E0768)",
+        "notes": "SET_TOUCH_SPOT_COLOR[%d %d %d]. Policy row 1/1: for every marker and log state the dispatcher calls 0x63d38394 with r0=message before the checker (unconditional ulogio record, not executed), so no direct original return exists. Direct checker replay: marker 1 compares u16@0x644082d8 with u16le message[8..9] (format 0x63f81484, touch_spot_color_X) and u16@0x644082da with u16le message[0xa..0xb] (0x63f814c3, touch_spot_color_Y), name 0x63f86663; the first mismatch reaches 0x6393ff0c with current and request. Direct setter replay stores both halfwords and byte 1 at 0x644082dc, logs format 0x63f84ff4 only with log bit 0 set, reads the word at message-4 through the two-instruction getter 0x63dc41e0, and stops at service 0x63bdfce0 with r0=0x40cd, r1=u32le message[4..7], r2=that word, r3=0x63bddfa5. Color encoding and render effect remain open. (E1903) Earlier handler evidence: two halfword stores and a constant byte. (E0768)",
         "auto": {
           "candidate": "2F",
           "handler_domain": null,
@@ -2425,7 +2425,7 @@
         "checker": "0x63bd99c9",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "APS-C mode: original getter returns the context. A private dependent object word causes either force-zero or message +8 in word 0x64407e28. Log-clear execution stops at 0x63d403e0 with (4,0x2039,value,0xff). (E0781)",
+        "notes": "APS-C mode. Direct policy 1/0 with log-control bit 4 clear. The setter stores 0 (dependent object word +0xfc nonzero) or message[8] in word 0x64407e28; with log bit 0 set it first calls 0x6393ff0c with format 0x63f85324 and the stored word. It then calls trace helper 0x63d403e0(4, 0x2039, word, 0xff): an open category-4 gate stops at transport 0x6393f640 with that record. With the gate masked the helper returns, the setter stores crop selector 0x63dc42f0(mode, APS-C, frame size) in byte 0x64407e30, runs the local lens policy 0x63bdb02c and stops at the settings-apply call 0x638b1760 (r0=0x64407c40), whose callees 0x638b1d0c and 0x638b61b0 are not executed. No original return is established. (E1903) Checker evidence: (E1789). Earlier: original getter returns the context; a private dependent object word causes force-zero or message +8 in word 0x64407e28. (E0781)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2438,7 +2438,7 @@
         "checker": "0x63bd9a65",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "Imager frame size: original getter and private object gate select force-zero or message +8 in word 0x64407e2c. Log-clear execution stops at 0x63d403e0 with (4,0x203b,value,0xff). (E0781)",
+        "notes": "Imager frame size, policy 1/0. Marker-1 checker compares word 0x64407e2c with request +8 (with 0 when private object word +0xfc is nonzero), then crop byte 0x64407e30 with original 0x63dc42f0(0x64407cd0, 0x64407e28, frame); exact logger operands verified. Setter stores 0 or +8 in 0x64407e2c. Every log-clear path stops at event recorder 0x63d403e0 with (4,0x203b,value,0xff), before 0x63bdf5e8, 0x63bdb02c and 0x638b1760. (E0781, E1904)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2555,7 +2555,7 @@
         "checker": "0x63bd9d9d",
         "flag": 1,
         "state": "LOCATED",
-        "notes": "SET_VIEW_ANGLE_TYPE[%d]. Writes 4-byte input byte +0x8 at 0x64408388. Stops before unresolved original callee 0x63bdf5e8. Result and downstream effects open. Wire checker and state consumers are outside this mapping. The clear-log run stops at 0x63bdf5e8, outside the selected handler window. Keep LOCATED and avoid asserting view-angle application. (E0768)",
+        "notes": "SET_VIEW_ANGLE_TYPE[%d], policy 1/0, flag 1. Marker-1 checker compares word 0x64408388 with request +8 and logs exact cur/req. Setter stores zero-extended +8 at 0x64408388; log-enabled path stops at the logger with the request, log-clear path enters 0x63bdf5e8 and stops at 0x638df004 (0x64407ca0, words 0x64407cb0, 0x64407ca4, 0x64407e2c, stacked angle). Provider 0x635dd5a8 beyond it remains open (E1802). (E0768, E1904)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3114,7 +3114,7 @@
         "checker": "0x63dc41df",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "Movie Preview Init: original readiness word bypasses setter when nonzero. Equal existing format allows original local validators and six settings stores. Invalid table selection logs its exact operands. Changed format stops at 0x63d403e0 with packed mode bytes. (E0783)",
+        "notes": "SET_MOVIE_EE_INIT, policy 1/0, no-op checker. Nonzero readiness word 0x643305e0 returns 1 without stores. Post-gate byte sets the markers of rows 0x4000 and 0x40cc. Unchanged size/rate/aspect/high-size runs validators 0x63bdb108 and 0x63bdb138: valid input stores six words and returns, with high size 0 replaced by the table default and written back to message +0xb; invalid input always logs. Any changed field stops at event recorder 0x63d403e0 with (4,0x2044,packed fields,message +4). (E0783, E1904)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3400,7 +3400,7 @@
         "checker": "0x63bd9935",
         "flag": 0,
         "state": "DECOMPILED",
-        "notes": "MovieAFLockOnRange[%d]. Writes 4-byte input byte +0x8 at 0x64408200. With bit 0 of the fixture log control byte clear, returns r0=1. With it set, the checker stops before the original logger at 0x6393ff0c. Wire checker and state consumers are outside this mapping. (E0768)",
+        "notes": "MovieAFLockOnRange[%d]. Original policy row 0/0: the dispatcher never calls the checker or setter. It builds a 12-byte record (1, 0x4121, message +4 word, 0xf001) for unresolved 0x63d39fc2, then logs PID is not supported and returns 0. Standalone, the checker compares word 0x64408200 with request +8 and the setter stores +8 there, logging or returning 1. (E0768, E1785, E1904)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3413,7 +3413,7 @@
         "checker": "0x63bd9969",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "Movie refocus: constructed object flag selects two original paths. Zero flag stores two little-endian coordinate halfwords and wraps the counter. Nonzero flag sets 0x64408414 and passes the packed coordinates in a stack record to 0x63b13848. (E0781)",
+        "notes": "Movie AF refocus, policy 1/0. Marker-1 checker compares halfwords 0x64408204 and 0x64408206 with little-endian +8 and +0xa, logging exact X or Y operands. Object byte +0x2f1 zero: stores both coordinates, wraps counter 0x64408208, then logs RefocusTrigger or returns 1. Nonzero: sets byte 0x64408414 and stops at message sender 0x63b13848 with stack record (x, y, 1, 0) before any logger. (E0781, E1904)",
         "auto": {
           "candidate": "2A",
           "handler_domain": null,
@@ -3556,7 +3556,7 @@
         "checker": "0x63bd7409",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "AF Area with comparison shares the original AF-area checker and 15 common setter stores, then sets byte 0x64408124. Log-clear path stops at the original 0x63bdfce0 call with fixture header and callback. (E0781)",
+        "notes": "AF Area with comparison: original policy row 1/1 always calls message tracer 0x63d38394 before the shared AF-area checker 0x63bd7409, so the direct path is unavailable. Standalone setter makes 15 stores, increments byte 0x64408124 modulo 256, optionally logs, then fills completion slot 0x64407adc through 0x63bdfce0 and returns 1; busy slots log FAILED or QUEUEING. (E0781, E1904)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
