@@ -576,6 +576,9 @@ records = [
   "E2240",
   "E2242",
   "E2243",
+  "E2245",
+  "E2246",
+  "E2247",
 ]
 
 [[entity]]
@@ -4095,6 +4098,27 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Thirteen typed direction-mode slots share ten routines that compare the signs of two measurement words. With stable records, zero in either record or matching signs produces one."
 evidence = ["E2243"]
+
+[[claim]]
+id = "C476"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The two parallax preference writers return after storing their local values. Their checkers format the signed drive byte and the full mode word against the request. The drive writer also increments a separate wrapping byte."
+evidence = ["E2245"]
+
+[[claim]]
+id = "C477"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The flash mode writer stores a second numerical preference beside its primary field. With the primary field equal, the second check formats the full saved word and the requested byte. A primary mismatch takes precedence."
+evidence = ["E2246"]
+
+[[claim]]
+id = "C478"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The PantiltAutocapture writer stores its request byte as a word. Its checker compares that full word and prints the original signed-decimal value on a mismatch, including when only the saved high bits differ."
+evidence = ["E2247"]
 
 [[frontier]]
 id = "F01"

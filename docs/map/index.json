@@ -2756,7 +2756,10 @@
         "C472",
         "C471",
         "C473",
-        "C474"
+        "C474",
+        "C476",
+        "C477",
+        "C478"
       ],
       "inactive_claims": [
         "R06",
@@ -19187,6 +19190,33 @@
         "status": "verified-offline"
       }
     ],
+    "E2245": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C476",
+        "file": "2245-avcam-parallax-calibration-preference-reports.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2246": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C477",
+        "file": "2246-avcam-wireless-flash-preference-report.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2247": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C478",
+        "file": "2247-avcam-local-capture-preference-reports.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2290": [
       {
         "area": "hardware-live",
@@ -24254,6 +24284,15 @@
     ],
     "2243-avcam-movie-af-direction-sign-agreement.md": [
       "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2245-avcam-parallax-calibration-preference-reports.md": [
+      "qemu-a6400"
+    ],
+    "2246-avcam-wireless-flash-preference-report.md": [
+      "qemu-a6400"
+    ],
+    "2247-avcam-local-capture-preference-reports.md": [
       "qemu-a6400"
     ],
     "2290-avcam-live-msc-oracle-and-mmio-baseline.md": [
