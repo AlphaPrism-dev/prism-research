@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 308 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 312 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -196,6 +196,7 @@ Current knowledge:
 - **C327** `OFFLINE` The original lens fit constructs a Bell weight from two endpoint distances. Its sample callback returns a weight determined by distance from center and a slope byte. ([E2214](../evidence/2214-avcam-lens-curve-bell-weights.md))
 - **C328** `OFFLINE` The original lens fit initializes its local sample record and updates five coordinate moments and three response moments. A sample with zero weight preserves every field. ([E2215](../evidence/2215-avcam-optical-curve-weighted-moments.md))
 - **C329** `OFFLINE` The degree-two fit solves a three-row system for the coefficients. A bounded window in its caller converts the fitted quadratic vertex into the center for the next weighting pass. ([E2216](../evidence/2216-avcam-optical-curve-peak-and-fit-coefficients.md))
+- **C330** `OFFLINE` The optical fit eliminates a three-row augmented matrix in place. Each of the 27 ordered binary64 stores per solve matches the original caller's local degree-two contract. ([E2217](../evidence/2217-avcam-optical-fit-matrix-elimination.md))
 
 ### <a id="img-yc-parameters"></a>YC color parameter interpolation
 
@@ -228,6 +229,7 @@ Current knowledge:
 - **C248** `OFFLINE` Thirteen local size-report sites reproduce exact hexadecimal text. A distinct original lookup writes a 4K2K flag. Its producer and the two-bank report are independently verified, with three intervening calls still open. ([E2135](../evidence/2135-avcam-yc-size-reports-and-4k2k-flag-selection.md))
 - **C272** `OFFLINE` Thirteen original report sites supply all nine YC parameter formats. Two index sources select the same four numerical fields, and three distinct flags gate the report groups. ([E2159](../evidence/2159-avcam-yc-parameter-formats-and-lane-selection.md))
 - **C284** `OFFLINE` Two original YC shading routines widen four banks of 32 halfword coefficients. One caps each value at 16383 and the other multiplies it by four and caps it at 65535 before its next call. ([E2171](../evidence/2171-avcam-yc-four-channel-bank-conversions.md))
+- **C333** `OFFLINE` Four original calibration lanes interpolate signed samples, clip the coefficients and pair them with bounded levels. A mode-dependent override copies eight raw calibration bytes. ([E2220](../evidence/2220-avcam-four-channel-calibration-coefficient-interpolation.md))
 
 ### <a id="img-frame-geometry"></a>Frame coordinates for distortion, subject detection, and exposure metering
 
@@ -290,6 +292,8 @@ Current knowledge:
 - **C321** `OFFLINE` The measured local rectangle comparison accepts a doubled extent strictly within its percentage band. Equality rejects at either endpoint. Upstream extent selection remains open. ([E2208](../evidence/2208-avcam-rectangle-extent-comparison-band.md))
 - **C324** `OFFLINE` The display-eye calculator measures squared distances from two candidates to a common reference point. A bounded comparison verifies both strict orders and equality. ([E2211](../evidence/2211-avcam-eye-region-distance-selection.md))
 - **C325** `OFFLINE` The metering-result calculator appends one prepared record to its ten-entry history. Its cursor wraps, its count saturates, and the original append clears the input marker. ([E2212](../evidence/2212-avcam-aed-result-calculator-metering-history.md))
+- **C331** `OFFLINE` The recording geometry caller selects a 60-byte row from the original frame bank. Its copy routine writes all 15 words to the destination at offset 0x14. ([E2218](../evidence/2218-avcam-frame-geometry-row-copy.md))
+- **C332** `OFFLINE` A bounded window in the original eye-region result converter calculates four squares from their centers and requested sizes. It reduces the squares at image boundaries. ([E2219](../evidence/2219-avcam-aed-result-converter-square-region-clipping.md))
 
 ### <a id="img-fc-makernote"></a>FC MakerNote metadata fields
 
@@ -592,7 +596,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (308 files)
+## Record index (312 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -905,4 +909,8 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2214](../evidence/2214-avcam-lens-curve-bell-weights.md) |  | Lens curve-fitting weights |  | Use Unicorn 2.1.4 and Capstone 5.0.9 (Python module 5.0.7). Both separately extracted ILCE-6400 v2.00 stock files have length 16,674,456, base `0x635c6000` and SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d |
 | [E2215](../evidence/2215-avcam-optical-curve-weighted-moments.md) |  | Bell-weighted fit initialization and moments |  | and the corrected 58,144-entry SQLite index. Both independent |
 | [E2216](../evidence/2216-avcam-optical-curve-peak-and-fit-coefficients.md) |  | Weighted optical quadratic solve and first vertex handoff |  | The original weighted optical fit parent `0x63cece2a` has a single incoming BL from `0x63cecf2e` at `0x63cecf56`. Its weighting context uses the named original `Camera::LC::BellWeightFunction` object. Both stock calls to / Use Python with assertions enabled, Capstone, Unicorn and the corrected 58,144-row SQLite index. Both stock ILCE-6400 v2.00 ORIL inputs have 16,674,456 bytes, base `0x635c6000`, and SHA-256 `90d515cfec8b936f1ba9a69dcac46 |
+| [E2217](../evidence/2217-avcam-optical-fit-matrix-elimination.md) |  | In-place elimination for the optical quadratic fit |  | and the corrected 58,144-row SQLite index. The two independent |
+| [E2218](../evidence/2218-avcam-frame-geometry-row-copy.md) |  | Local recording-frame geometry row copy |  | Use Python with assertions enabled, Capstone, Unicorn and the corrected 58,144-row index. Both independent ILCE-6400 2.00 images are 16,674,456 bytes at base `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b88029 |
+| [E2219](../evidence/2219-avcam-aed-result-converter-square-region-clipping.md) |  | AED result-converter square region clipping |  | Save the scripts together under `PACKET`. Run from the repository root using Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched 58,144-row SQLite index. Both independent ILCE-6400 v2.00 ORIL extractions contai |
+| [E2220](../evidence/2220-avcam-four-channel-calibration-coefficient-interpolation.md) |  | Four-channel calibration coefficient interpolation |  | E2119 identifies the second entry as a separate indexed path and excludes it from its measurements. The corrected index, earlier evidence and both function ledgers support previous grade UNMAPPED for all four rows. / Both independent stock ILCE-6400 v2.00 extractions contain 16,674,456 bytes at base `0x635c6000` and SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. Use Unicorn 2.1.4 and Capstone 5.0.9 (Pytho |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

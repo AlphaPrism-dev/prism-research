@@ -891,7 +891,8 @@
       "active_claims": [
         "C327",
         "C328",
-        "C329"
+        "C329",
+        "C330"
       ],
       "inactive_claims": []
     },
@@ -925,7 +926,8 @@
         "C232",
         "C248",
         "C272",
-        "C284"
+        "C284",
+        "C333"
       ],
       "inactive_claims": []
     },
@@ -989,7 +991,9 @@
         "C320",
         "C321",
         "C324",
-        "C325"
+        "C325",
+        "C331",
+        "C332"
       ],
       "inactive_claims": []
     },
@@ -2705,7 +2709,11 @@
         "C444",
         "C445",
         "C446",
-        "C447"
+        "C447",
+        "C448",
+        "C449",
+        "C450",
+        "C451"
       ],
       "inactive_claims": [
         "R06",
@@ -18736,6 +18744,70 @@
         "status": "verified-offline"
       }
     ],
+    "E2217": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C330",
+        "file": "2217-avcam-optical-fit-matrix-elimination.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C448",
+        "file": "2217-avcam-optical-fit-matrix-elimination.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2218": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C331",
+        "file": "2218-avcam-frame-geometry-row-copy.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C449",
+        "file": "2218-avcam-frame-geometry-row-copy.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2219": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C332",
+        "file": "2219-avcam-aed-result-converter-square-region-clipping.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C450",
+        "file": "2219-avcam-aed-result-converter-square-region-clipping.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2220": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C333",
+        "file": "2220-avcam-four-channel-calibration-coefficient-interpolation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C451",
+        "file": "2220-avcam-four-channel-calibration-coefficient-interpolation.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -23678,6 +23750,22 @@
       "qemu-a6400"
     ],
     "2216-avcam-optical-curve-peak-and-fit-coefficients.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2217-avcam-optical-fit-matrix-elimination.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2218-avcam-frame-geometry-row-copy.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2219-avcam-aed-result-converter-square-region-clipping.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2220-avcam-four-channel-calibration-coefficient-interpolation.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

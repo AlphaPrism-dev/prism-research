@@ -551,6 +551,10 @@ records = [
   "E2214",
   "E2215",
   "E2216",
+  "E2217",
+  "E2218",
+  "E2219",
+  "E2220",
 ]
 
 [[entity]]
@@ -3895,6 +3899,34 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The degree-two fit solves a three-row system for the coefficients. A bounded window in its caller converts the fitted quadratic vertex into the center for the next weighting pass."
 evidence = ["E2216"]
+
+[[claim]]
+id = "C448"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The optical fit eliminates a three-row augmented matrix in place. Each of the 27 ordered binary64 stores per solve matches the original caller's local degree-two contract."
+evidence = ["E2217"]
+
+[[claim]]
+id = "C449"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The recording geometry caller selects a 60-byte row from the original frame bank. Its copy routine writes all 15 words to the destination at offset 0x14."
+evidence = ["E2218"]
+
+[[claim]]
+id = "C450"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "A bounded window in the original eye-region result converter calculates four squares from their centers and requested sizes. It reduces the squares at image boundaries."
+evidence = ["E2219"]
+
+[[claim]]
+id = "C451"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four original calibration lanes interpolate signed samples, clip the coefficients and pair them with bounded levels. A mode-dependent override copies eight raw calibration bytes."
+evidence = ["E2220"]
 
 [[frontier]]
 id = "F01"
