@@ -217,6 +217,7 @@ records = [
   "E1980",
   "E2030",
   "E2075",
+  "E2810",
   "E0761",
   "E0763",
   "E0762",
@@ -619,6 +620,27 @@ records = [
   "E2275",
   "E2273",
   "E2276",
+  "E2277",
+  "E2278",
+  "E2279",
+  "E2280",
+  "E2281",
+  "E2282",
+  "E2283",
+  "E2284",
+  "E2285",
+  "E2286",
+  "E2287",
+  "E2288",
+  "E2289",
+  "E2295",
+  "E2296",
+  "E2297",
+  "E2298",
+  "E2299",
+  "E2300",
+  "E2301",
+  "E2302",
 ]
 
 [[entity]]
@@ -1839,7 +1861,7 @@ evidence = ["E1964", "E0765"]
 id = "C145"
 entities = ["qemu.avcam-map"]
 status = "verified-offline"
-text = "Original YC report windows and initializers distinguish index, validity, table-number and reference-count fields in three record layouts. The replay covers ten formats and 250 bounded cases."
+text = "Original YC report windows and initializers distinguish index, validity, table-number and reference-count fields across ten formats and 250 bounded cases. Reference banks are 64 bytes wide with three validity flags. Target banks are 84 bytes wide with four. Flags are 20 bytes apart within both layouts."
 evidence = ["E1888"]
 
 [[claim]]
@@ -4439,6 +4461,153 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The optical-fit initializer chooses the stock accessor and prepares two matching sample buffers. Each original append stores a signed coordinate and the binary64 reciprocal of a positive measurement."
 evidence = ["E2276"]
+
+[[claim]]
+id = "C508"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original fitted vertex changes the sample weights for a second optical fit. Both native passes run on coordinate and response buffers prepared by original code, and publish three independently checked coefficients."
+evidence = ["E2277"]
+
+[[claim]]
+id = "C509"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The optical result writer checks all five destinations before publishing five halfwords. Caller windows associate the result fields with the early and fitted-vertex paths."
+evidence = ["E2278"]
+
+[[claim]]
+id = "C510"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The stock fit reads signed coordinates and binary64 responses at strides four and eight through the selector-zero sample headers."
+evidence = ["E2279"]
+
+[[claim]]
+id = "C511"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The packed color interpolator independently resolves each 16-bit lane, including equal and reversed endpoints, extrapolation, round control and wrapped arithmetic."
+evidence = ["E2280"]
+
+[[claim]]
+id = "C512"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The two uppercase ASTRA reports independently select a crop value or the processing-flow label. The stock formatter reproduces both complete strings on the a6400."
+evidence = ["E2281"]
+
+[[claim]]
+id = "C513"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The still-image record checks two file-format values and the MakerNote pointer before selecting preparation, a report operand, or a direct bypass."
+evidence = ["E2282"]
+
+[[claim]]
+id = "C514"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original weighted white-balance averages use distinct stock sample rows. A four-slot history update consumes their packed lanes."
+evidence = ["E2283"]
+
+[[claim]]
+id = "C515"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original YC aperture adjustment selects two calibration banks and adjusts paired image parameters with byte addition or floor-at-zero subtraction."
+evidence = ["E2284"]
+
+[[claim]]
+id = "C516"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original audio output code prepares eight timing operands, including the 64-bit sample position and its difference from a 32-bit base. Separate windows verify the limit test and counter update."
+evidence = ["E2285"]
+
+[[claim]]
+id = "C517"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three original FRC routines reset eight history slots or choose the first photo record matching an exact selector or a nonzero status byte."
+evidence = ["E2286"]
+
+[[claim]]
+id = "C518"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two color calibration paths feed signed halfwords into a four-entry Q16 history. Native caller windows reproduce signed rounding and consumption."
+evidence = ["E2287"]
+
+[[claim]]
+id = "C519"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The CAP coring helper adjusts two halfwords with fixed offsets and interpolated curves. The original caller and private fixtures identify its optional final reduction."
+evidence = ["E2288"]
+
+[[claim]]
+id = "C520"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The native background-music path forms a 64-bit timestamp from whole periods and a phase table. The following sample conversion shifts that timestamp and divides by 15."
+evidence = ["E2289"]
+
+[[claim]]
+id = "C526"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four original exposure functions compute thresholded gain, a bounded weight, a reference-relative code and three bias-adjusted output values."
+evidence = ["E2295"]
+
+[[claim]]
+id = "C527"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The scalar CalcCoring route computes both output triples and applies its ordered clamps. Two other mode families stop at their actual call boundaries."
+evidence = ["E2296"]
+
+[[claim]]
+id = "C528"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three local background-music routines convert a sample count to its byte length, describe up to two spans in an initialized ring and advance the sample cursor."
+evidence = ["E2297"]
+
+[[claim]]
+id = "C529"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Both original media label callers pass the full numeric input and stock name pointer into their argument frames. The replay stops before formatting."
+evidence = ["E2298"]
+
+[[claim]]
+id = "C530"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The two original pair routines select interpolation or default shading values. Their verified routes use different ratio widths and include a direct high-column publication path."
+evidence = ["E2299"]
+
+[[claim]]
+id = "C531"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original shading-center routines read the same dimensions through byte and halfword ratio layouts, apply signed scaling and emit paired coordinates."
+evidence = ["E2300"]
+
+[[claim]]
+id = "C532"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "ShapeQsrfShd selects and scales four signed shading coefficients and writes a fifth unscaled halfword for each of four ordinary color selections."
+evidence = ["E2301"]
+
+[[claim]]
+id = "C533"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original eight-pair writer visits sixteen shading columns in order and conditionally copies sixteen raw calibration halfwords over the results."
+evidence = ["E2302"]
 
 [[frontier]]
 id = "F01"

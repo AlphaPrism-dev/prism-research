@@ -40,8 +40,8 @@
       {
         "tag": "ASTRA",
         "strings": 2,
-        "state": "LOCATED",
-        "notes": "SyncGetPrcFlow/Astra 640x480 cap (E9105)",
+        "state": "DECOMPILED",
+        "notes": "SyncGetPrcFlow/Astra 640x480 cap (E9105) The earlier E9105 size-cap observation concerns ILCE-6100. On stock ILCE-6400 v2.00 the two uppercase formats have separate original sites. Gate bit 0 admits the crop-selector report and stores bits 1–2 as a word. Gate bit 4 admits the argument-free SyncGetPrcFlowInfo label. Native replay covers both complete strings and both quiet routes. The distinct mixed-case Astra tag is outside this attribution. (E2281)",
         "auto": {
           "domain": "2C"
         }

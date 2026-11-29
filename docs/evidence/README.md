@@ -35,6 +35,7 @@ snapshot or its recorded test count.
 
 | ID | Date | Claim |
 | --- | --- | --- |
+| [E2810](2810-avcam-2e-audioip-9e64-span-and-page-coverage.md) | 2026-11-29 | Shard 2E: the last AudioIp span `0x639e9e64` read in full (`[AIP][SYSND] UPDATE_SP` check and 48 setters/getters); a whole-image literal scan shows every loader of `0xF3420000..0xF3423FFF` is now read; pages `0xF3420000`, `0xF3421000`, `0xF3423000` `DECOMPILED`, 1 function `DECOMPILED` |
 | [E2705](2705-avcam-rel-key-group-and-liroseq-check-tags.md) | 2026-11-29 | GetRelKeyGroup lookup replayed on every path, the return after its diagnostic only through a faked logger return (DECOMPILED); DetectPowerOffFactor and FallDetectionMode checkers run from their true entries as evidence added to E1947 |
 | [E2704](2704-avcam-vef-bug-and-vef-nof-methods.md) | 2026-11-29 | All 25 VEF-BUG load sites in `VEF::MsgAccessor` and `VEF::MsgIterator` methods replayed as original code, one path of `0x63743840` stopping at a `VEF::WaitQueue` call (DECOMPILED); VEF-NOF `VEF::SystemCmdNotfound` method replayed on its single path with fixture argument-object callees (DECOMPILED) |
 | [E2703](2703-avcam-memarea-debug-print-and-codec-diag-wrappers.md) | 2026-11-29 | MemAreaMSDebug YC/MiniRAW print functions and CODEC_DIAG wrappers replayed (DECOMPILED) |
@@ -531,6 +532,27 @@ snapshot or its recorded test count.
 | [E2274](2274-avcam-optical-color-coefficient-records.md) | 2026-11-29 | Color calibration record initialization |
 | [E2275](2275-avcam-still-image-block-and-argument-preparation.md) | 2026-11-29 | Still-image block and argument preparation |
 | [E2276](2276-avcam-optical-fit-sample-buffers.md) | 2026-11-29 | Optical sample-buffer initialization and paired appends |
+| [E2277](2277-avcam-optical-two-pass-quadratic-fit.md) | 2026-11-29 | Original two-pass optical quadratic fit on native sample records |
+| [E2278](2278-avcam-optical-fit-halfword-publication.md) | 2026-11-29 | Optical-fit halfword publication |
+| [E2279](2279-avcam-optical-fit-indexed-sample-readers.md) | 2026-11-29 | Optical fit coordinate and response sample readers |
+| [E2280](2280-avcam-complete-packed-color-endpoint-pairs.md) | 2026-11-29 | Complete packed color endpoint pairs |
+| [E2281](2281-avcam-astra-crop-selector-and-flow-label.md) | 2026-11-29 | Original ASTRA crop selector and processing-flow label |
+| [E2282](2282-avcam-still-makernote-format-and-presence.md) | 2026-11-29 | Still-image MakerNote format decision |
+| [E2283](2283-avcam-white-balance-weighted-pairs-and-history.md) | 2026-11-29 | White-balance sample averages and Q16 history update |
+| [E2284](2284-avcam-yc-aperture-byte-adjustment.md) | 2026-11-29 | YC aperture-byte threshold and offset adjustment |
+| [E2285](2285-avcam-bgm-sample-timing-report.md) | 2026-11-29 | Background-music output sample timing |
+| [E2286](2286-avcam-frc-history-reset-and-record-selection.md) | 2026-11-29 | FRC geometry history reset and record selection |
+| [E2287](2287-avcam-signed-color-calibration-history.md) | 2026-11-29 | Signed color calibration history and halfword rounding |
+| [E2288](2288-avcam-cap-coring-halfword-adjustment-and-interpolation.md) | 2026-11-29 | CAP coring halfword adjustment and interpolation |
+| [E2289](2289-avcam-bgm-timestamp-generation-and-conversion.md) | 2026-11-29 | Background-music timestamp construction and conversion |
+| [E2295](2295-avcam-high-resolution-exposure-ratios-and-codes.md) | 2026-11-29 | High-resolution exposure ratios and reference-relative codes |
+| [E2296](2296-avcam-calc-coring-scalar-route-and-bounded-triples.md) | 2026-11-29 | CalcCoring scalar route and bounded triples |
+| [E2297](2297-avcam-bgm-sample-byte-spans-and-cursor-advance.md) | 2026-11-29 | Recorded-audio sample byte spans and cursor advance |
+| [E2298](2298-avcam-normal-media-label-and-caller-operands.md) | 2026-11-29 | The NORMAL media label in two original callers |
+| [E2299](2299-avcam-yc-shading-pair-ratios-and-clamps.md) | 2026-11-29 | Paired YC shading coefficients and rate scaling |
+| [E2300](2300-avcam-yc-shading-center-record-layouts.md) | 2026-11-29 | YC shading-center arithmetic in two record layouts |
+| [E2301](2301-avcam-yc-shading-shape-color-lanes.md) | 2026-11-29 | ShapeQsrfShd color selection and signed output scaling |
+| [E2302](2302-avcam-yc-shading-eight-pair-writer.md) | 2026-11-29 | Eight shading coefficient pairs and the final calibration override |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

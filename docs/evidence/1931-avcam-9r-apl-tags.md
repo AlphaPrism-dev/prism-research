@@ -43,25 +43,27 @@ No MMIO page is touched by any APL_ESR function; the ESRAM is firmware-managed m
 
 ### `APL_REF` -- reference-table info init
 
-`0x637529fc`: `r5 = r1 << 6` (core-indexed `0x40`-byte blocks), zeroes valid-flag bytes at `+0x4/+0x18/+0x2c/+0x40`, copies `0x6445dfb4[core]` to `0x6445dfb6+core` (the BL_4K2K byte neighborhood of E1796). Gated on bit `0x01` of `0x644124ec`: verified sites `0x63752a40` (`REFINFO__CORE`) and `0x63752a80` (`TABLE_NUMBER` from `0x6445dfb4[core]`); the `VALID_FLAG_%x` format is assembled from fragments `0x63ee8455`/`0x63ee8439` in the loop `0x63752a4a..0x63752a76`. `FREE_RDV_REF_ADDR`/`FREE_ALL_REF_ADDR` have no `string_ref` row in the index (unreferenced); E1796 already held them for the same reason. No `call_edge` caller.
+[E1888](1888-avcam-yc-reference-and-target-records.md) corrects the reference and target layouts below. Its 250 original-instruction windows include banks 0 and 1. The reference initializer starts at `0x637529f8`, four bytes before the indexed prologue. It selects `0x641d51a8 + 0x40 × bank`, clears the current-index byte at +0 and clears three validity bytes at +4, +0x18 and +0x2c. For selectors 0, 14 and 21 it stores the stock table byte from `0x63ee8e1f + selector` at `0x6445dfb8 + bank`. Selector `0xffffffff` stores zero.
+
+Bit 0 of byte `0x644124ef` gates the core report. Separate windows load the current index, report the three validity bytes using the single format at `0x63ee8465`, and read the saved table number before the tail branch at `0x63752a88`. `FREE_RDV_REF_ADDR`/`FREE_ALL_REF_ADDR` have no `string_ref` row in this index. The E1888 replay covers the four ordinary reference formats.
 
 ### `APL_TAR` -- target-table info init and free-all
 
-`0x63752cb8`: `r7 = 0x54*core` over records at `0x641d52fe`; `bfc r2, #0, #2` clears the low 2 state bits, valid flags zeroed at `+0x4/+0x18/+0x2c/+0x40`. Gated on bit `0x02` of `0x644124ec`: verified sites `0x63752cf4` (`TARINFO__CORE`) and `0x63752d04` (`CURRENT_INDEX`), plus a `VALID_FLAG` loop `0x63752d0a..0x63752d22` walking `0x54`-byte strides. Caller `bl 0x63753538` in `0x637534cc`.
+The original initializer at `0x63752cb8` selects `0x641d5304 + 0x54 × bank`. It clears the low two bits of the current-index byte at +0 and writes zero to the four validity bytes at +4, +0x18, +0x2c and +0x40. Bit 1 of byte `0x644124ef` gates the core report. The current-index report takes the low two bits. The validity loop uses the format at `0x63ee858e` for slots 0–3, advancing 0x14 bytes between flags within one bank.
 `0x63752e28` (free-all): loops core `0..3`, calls `0x63752d8c` (single-slot free) then allocator `0x63940720` (size `0xa`, class `2`); `FREE_ALL_TAR_ADDR` reported at site `0x63752e7c` from `[sp+0xc]` under the same bit `0x02` gate. Caller `bl 0x637537ea` in `0x637536b0`.
 
 ### Cross-checks
 
 - `mmio_ref` for all 8 referencing functions: no `0xf3a5xxxx` rows. The functions that do touch page `0xf3a50000` are `0x6374f870`, `0x6375160a`, `0x63751296` (E0775/E0728 register primitives); `0x63753948` (APL_ADDR) calls three of those primitives (`0x6374f904`, `0x63751448`, `0x63751528`) directly, which is the program-flow link between the YC reports and the register bank.
 - The two `literal_ref` values `0xfa36f7fe`/`0xfa8ef7fe` recorded against `0x63753948` are literal-pool data words (decoded at `0x637542e4..0x637542f8`, inside a trailing `ldr/lsls` data block), not code MMIO dereferences -- consistent with the E1912 Phase-0 false-positive pattern.
-- Flag byte `0x644124ec` (E1796's `0x644124f0` region) gates all four YC tags with distinct bits: `APL_ADDR` `0x08`, `APL_ESR` `0x80`, `APL_REF` `0x01`, `APL_TAR` `0x02`.
+- The original static analysis identified the `APL_ADDR` and `APL_ESR` report masks as `0x08` and `0x80`. E1888 separately verifies the `APL_REF` and `APL_TAR` initializer masks at byte `0x644124ef`.
 
 ## Confidence and limitations
 
-High confidence for the locations (all 41 PIC references recomputed from image bytes and matched against the index; function sizes from the `function` table). Classification of what the code *does* around each string is read from Capstone disassembly only -- no decompilation, no replay, no register-width verification. Whether "APL" names an aperture-lens unit is ruled out by the string content itself (HME/TAR/REF/motion-vector buffers) but no Sony documentation confirms the acronym. The `APL_REF`/`APL_TAR` free-address formats without `string_ref` rows remain unlocated as individual strings (the tags are LOCATED on their verified references).
+High confidence for the locations (all 41 PIC references recomputed from image bytes and matched against the index; function sizes from the `function` table). The original classifications came from Capstone disassembly. E1888 subsequently verified the ordinary reference and target initializer stores and report operands on the stock image. Whether "APL" names an aperture-lens unit is ruled out by the string content itself (HME/TAR/REF/motion-vector buffers) but no Sony documentation confirms the acronym. The `APL_REF`/`APL_TAR` free-address formats without `string_ref` rows remain unlocated as individual strings (the tags are LOCATED on their verified references).
 
 ## Next experiment
 
-- Unicorn-replay the gated blocks of `0x63753948` (`APL_ADDR` bit `0x08`) and `0x637529fc`/`0x63752cb8` (bits `0x01`/`0x02`) with constructed selector records, the E1796 style, to fix exact report operand sources and stride semantics.
-- Tie `APL_ESR`/`APL_REF`/`APL_TAR` state bytes (`0x641d52d0..0x641d52fe`, `0x6445dfb4..0x6445dfb6`) to the E0775 selector-2 register block fields (`+0x000` control word, `+0x200..+0x224` RMW pair words) by replaying `0x6374f904`/`0x63751448`/`0x63751528` after the table init.
+- Unicorn-replay the gated blocks of `0x63753948` (`APL_ADDR` bit `0x08`) with constructed selector records, the E1796 style, to fix exact report operand sources and stride semantics.
+- Tie `APL_ESR`/`APL_REF`/`APL_TAR` state bytes to the E0775 selector-2 register block fields (`+0x000` control word, `+0x200..+0x224` RMW pair words) by replaying `0x6374f904`/`0x63751448`/`0x63751528` after the table init.
 - Decompile `0x63afb504` (852 B) for the full `HME_Base*` validation masks and control-block layout at `[r6+0x274..0x324]`.

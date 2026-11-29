@@ -212,8 +212,11 @@ table, but the table's contents were not traced.
 | 2E | pages `0xF3420000`, `0xF3423000` | stay `LOCATED`; notes extended. `0x639e9e64` also references them and is not read |
 | 2E | function counts | unmapped 36 -> 33, decompiled 11 -> 14 |
 
-Before promoting, `git grep` on the base commit found these addresses only in E2030's
-"not read" lists and E1980's mention of `0x639e4888`. `0x639e8b78`, `0x639e4820`,
+Before promoting, `git grep` on the base commit found the span addresses in E2030's
+"not read" lists, as generated `entry_points` values in the S2E shard, and
+(`0x639e488e`) in the research map's list of measured entry points; `0x639e4888` is
+also mentioned in E1980. No evidence record describes these functions. See the
+red-team correction below. `0x639e8b78`, `0x639e4820`,
 `0x639e4c28`, `0x639e478c`, `0x639e47fc` and the API callers are described but not
 counted: they are not owned by 2E, or are counted inside a span promoted here.
 
@@ -248,3 +251,23 @@ Results are recorded in the pull request.
 Read `0x639e9e64` (pages `0xF3420000`, `0xF3421000`, `0xF3423000`). Then trace the
 caller of `0x639e8b78` and the table it passes, to compare the 21 halfwords with
 E0529's IIR values.
+
+## Red-team correction
+
+Refuted on wording (review on PR #465): section 4 first said that a `git grep` on the
+base commit found the three span addresses "only" in E2030's "not read" lists and in
+E1980. That search had excluded the S2E shard and the research map, so the word "only"
+overstated its scope. Over the whole tree at `14eada64`:
+
+| Address | Files |
+| --- | --- |
+| `0x639e442a` | `docs/avcam-map/shards/S2E_display_audio.json`, E2030 |
+| `0x639e488e` | `docs/AVCAM_RESEARCH_MAP.md`, `docs/avcam-map/shards/S2E_display_audio.json`, E2030 |
+| `0x639e5982` | `docs/avcam-map/shards/S2E_display_audio.json`, E2030 |
+| `0x639e4428`, `0x639e5980` | E2030 |
+| `0x639e4888` | E1980, E2030 |
+
+The shard hits are generated `entry_points` values, and the research-map hit is its
+list of measured entry points. None of these files describes the functions' behaviour,
+so the promotions, the page grade and every number in this record are unchanged. The
+reviewer reported the shard and dashboard deltas as internally consistent.
