@@ -224,6 +224,8 @@ records = [
   "E1913",
   "E1914",
   "E1915",
+  "E1960",
+  "E1961",
 ]
 
 [[entity]]
@@ -1337,6 +1339,20 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Offline audit of remaining av-cam.bin (90d515cf...) domain shards (1C, 2A-2F) locates 27 of 39 UNMAPPED tags (documenting 12 unreferenced strings) and separates 398 UNMAPPED MMIO pages into 54 genuine hardware MMIO pages (LOCATED: 2 in 1C, 33 in 2B, 2 in 2C, 4 in 2E, 13 in 2F) and 344 non-MMIO/literal-pool/Thumb-bl.w scanner false positives (kept UNMAPPED)."
 evidence = ["E1912", "E1913", "E1914", "E1915"]
+
+[[claim]]
+id = "C903"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "av-cam calls 33 liro.ko task, semaphore, event-flag, dispatch and CPU-lock services. 32 wrappers pass r0/r1; the twai_flg wrapper also passes r2/r3 and the stacked timeout. A multi-thread Unicorn replay on the av-cam records passes 217 checks and executes 2,376 of the 2,414 reachable liro.ko instructions; the other 38 are classified. It establishes return codes, object effects and stop boundaries. Timeouts become hwtimer_schedule_timeout(1000*tmo). The kernel accepts priorities 0..158 as SCHED_FIFO 0x9f-pri. A ter_tsk that runs through the scheduler hook leaves the hook-deferral counter at 1 until the task is created again. Nested dis_dsp/ena_dsp pairs do not count."
+evidence = ["E1960", "E1906"]
+
+[[claim]]
+id = "C904"
+entities = ["qemu.avcam-map", "qemu.handover"]
+status = "verified-offline"
+text = "The av-cam runtime work-DMA driver (pbl_dmac, units 0xF0102000/0xF0103000, 16 channels) takes a channel semaphore on open, programs +0x110 and a callback in set_func, writes {dst,src,ctrl} to +0x104/+0x100/+0x10c and sets +0x110 bit 0 in set_start, and reports busy as status 3 (+0x110 bit 0). IRQ 173+ch (14 channels) calls the callback with U+0x0c bit c. The synchronous channel-6 copy polls with no timeout. The driver issues no cache maintenance; client buffer maintenance is attributed only one call level deep."
+evidence = ["E1961", "E1907"]
 
 [[frontier]]
 id = "F01"

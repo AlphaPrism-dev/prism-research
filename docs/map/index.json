@@ -1951,7 +1951,8 @@
         "C12",
         "C13",
         "C24",
-        "C203"
+        "C203",
+        "C904"
       ],
       "inactive_claims": [
         "R01"
@@ -2107,7 +2108,9 @@
         "C135",
         "C136",
         "C134",
-        "C210"
+        "C210",
+        "C903",
+        "C904"
       ],
       "inactive_claims": [
         "R06",
@@ -13521,6 +13524,13 @@
         "id": "C202",
         "file": "1906-avcam-liro-task-sync-and-irq-delivery-abi.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C903",
+        "file": "1906-avcam-liro-task-sync-and-irq-delivery-abi.md",
+        "status": "verified-offline"
       }
     ],
     "E1907": [
@@ -13528,6 +13538,13 @@
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C203",
+        "file": "1907-avcam-work-dma-completion-and-suspend-contract.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C904",
         "file": "1907-avcam-work-dma-completion-and-suspend-contract.md",
         "status": "verified-offline"
       }
@@ -13583,6 +13600,24 @@
         "kind": "claim",
         "id": "C210",
         "file": "1915-avcam-2e-2f-tags-and-mmio-audit.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1960": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C903",
+        "file": "1960-avcam-task-semaphore-flag-service-contract.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1961": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C904",
+        "file": "1961-avcam-pbl-dmac-runtime-driver-contract.md",
         "status": "verified-offline"
       }
     ],
@@ -17271,6 +17306,12 @@
       "qemu-a6400"
     ],
     "1915-avcam-2e-2f-tags-and-mmio-audit.md": [
+      "qemu-a6400"
+    ],
+    "1960-avcam-task-semaphore-flag-service-contract.md": [
+      "qemu-a6400"
+    ],
+    "1961-avcam-pbl-dmac-runtime-driver-contract.md": [
       "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
