@@ -2276,7 +2276,8 @@
         "C220",
         "C221",
         "C222",
-        "C223"
+        "C223",
+        "C224"
       ],
       "inactive_claims": [
         "R06",
@@ -15154,6 +15155,15 @@
         "status": "verified-offline"
       }
     ],
+    "E1993": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C224",
+        "file": "1993-avcam-lens-record-flags-and-selectors.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -19274,6 +19284,9 @@
     ],
     "1992-avcam-capture-metadata-and-exposure-reference-fields.md": [
       "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1993-avcam-lens-record-flags-and-selectors.md": [
       "qemu-a6400"
     ],
     "2113-avcam-leaf-function-contracts-batch-2.md": [

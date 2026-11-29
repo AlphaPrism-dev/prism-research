@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 69 of 334 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 69 of 335 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -368,13 +368,14 @@ Current knowledge:
 - **C221** `OFFLINE` Two versioned getters supply an eight-byte lens payload and a table key. Native consumers classify the focal range and round a pair of focal-length values. The prepared publication paths and the independent quotient helper are covered by 3,051 native calls. ([E1990](../evidence/1990-avcam-lens-metadata-classification-and-focal-pair.md))
 - **C222** `OFFLINE` Two original color-correction routines compute three coefficients from default, direct, average or ratio inputs and apply up to two Q7 gain stages. The replay checks 5,760 native calls and 68,166 ordered output stores. ([E1991](../evidence/1991-avcam-color-correction-average-and-gain-lanes.md))
 - **C223** `OFFLINE` Two original capture routines populate a mixed-width metadata record and paired exposure fields. The replay checks 960 returns and 15,360 ordered stores across the admitted reference modes. ([E1992](../evidence/1992-avcam-capture-metadata-and-exposure-reference-fields.md))
+- **C224** `OFFLINE` Ten versioned getters read the stock lens record. The collector stores seven predicates and three table-directed selectors with verified inactive defaults. ([E1993](../evidence/1993-avcam-lens-record-flags-and-selectors.md))
 
 Do not rely on:
 
 - ~~The suspend CPU copy restores the run region in the same direction as the startup DMA copy.~~ **R06** `RETRACTED` ([E0642](../evidence/0642-a6400-f30a-fill-engine-and-liro-ram-section.md), [E0644](../evidence/0644-a6400-liro-ram-section-is-avcam-data.md)); see C30: Suspend calls ARM 0x63ab8098 with source 0x645acf00, destination 0x644d3380 and size 0xcee64. The original CPU routine copies in the reverse direction to the recorded startup DMA. *Note: The original ARM copy reads r1 and writes r0. A bounded full-length execution verified both buffers.*
 - ~~The ORIL header switches to Thumb at +0x44 and the 79-line forced Thumb decompilation at 0x635c60b4 represents an executable entry.~~ **R05** `RETRACTED` ([E0759](../evidence/0759-avcam-phase0-index-shards-and-research-map.md)); see C29: ILCE-6400 2.00 has eight ARM-callable ORIL header entries. Five wrappers use BLX to reach Thumb implementations and three leaves return via BX LR. Header +0x14 points to a loader descriptor at 0x635c60b4. liro.ko reads four address/size pairs and supplies a 209-word service table at descriptor+0x24. *Note: The original ARM entries and the paired liro.ko descriptor reader establish the header roles.*
 
-## Record index (334 files)
+## Record index (335 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -713,4 +714,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1990](../evidence/1990-avcam-lens-metadata-classification-and-focal-pair.md) |  | Lens metadata getters, classification and rounded focal pair |  | The packaged ILCE-6400 v2.00 ORIL image has 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-function index places these five exact Thumb  / Run from the repository root with the corrected first-party SQLite index and two original local extractions. |
 | [E1991](../evidence/1991-avcam-color-correction-average-and-gain-lanes.md) |  | Color-correction coefficient averages, ratios and gains |  | Stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. Two exact S9R prologues in the corrected 58,144-row index share the original CC  / Use Python, Unicorn 2.1.4 and Capstone 5.0.7 with the corrected first-party SQLite index. Run from the repository root with pinned main `e888e0ba` in Git history. Set `PACKET` to the directory containing both scripts. Th |
 | [E1992](../evidence/1992-avcam-capture-metadata-and-exposure-reference-fields.md) |  | Capture metadata record and paired exposure fields |  | Both exact Thumb prologues belong to S9R in the corrected 58,144-row / zero and nonzero limits, both signs of the reference correction, |
+| [E1993](../evidence/1993-avcam-lens-record-flags-and-selectors.md) |  | Lens record flags and table selectors |  | The ILCE-6400 v2.00 packaged ORIL image is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-function index assigns these exact Thumb prolo / Save the accompanying blocks as `verify.py` and `membership.py` in `PACKET`. Use Python, Unicorn 2.1.4 and Capstone 5.0.7 with assertions enabled. Run membership from the repository root with the corrected SQLite index.  |
 | [E2113](../evidence/2113-avcam-leaf-function-contracts-batch-2.md) | 2026-11-29 | Complete local contracts of 254 more av-cam leaf functions (batch 2) |  |  |
