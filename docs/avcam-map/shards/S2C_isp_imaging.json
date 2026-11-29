@@ -76,8 +76,8 @@
       {
         "tag": "CMP",
         "strings": 25,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "One of 25 indexed formats. The original SuperStableMovie initialization completion report reads u8 at r4+0x68 and forwards it as SaAcquiredId in r1. Original BL 0x63A8AE6A uses format 0x63F63A91. Replay ends before logger. The upstream producer and other formats remain open. E1823.",
         "auto": {
           "domain": "2C"
         }
@@ -85,8 +85,8 @@
       {
         "tag": "CMR",
         "strings": 22,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Three of 22 indexed formats. Original PI1, PI2 and RTG reporting slices compare independent sampled and saved words, update the saved word on change and forward the original sample-minus-current difference shifted right one. Exact formats and operands verified offline, without timing-source or motor behavior. E1819.",
         "auto": {
           "domain": "2C"
         }
@@ -94,8 +94,8 @@
       {
         "tag": "FACE",
         "strings": 72,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Two original function prologues reach the respective start and stop reports with their exact formats. Registration and classification remain open. E1813.",
         "auto": {
           "domain": "2C"
         }
@@ -184,8 +184,8 @@
       {
         "tag": "Staple",
         "strings": 49,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Three color-patch reports locate the ordered horizontal, vertical and dimension checks. On the tested nonnegative domain the local size check continues for even widths and heights between 2 and 60 inclusive. E1813.",
         "auto": {
           "domain": "2C"
         }
@@ -193,8 +193,8 @@
       {
         "tag": "TRK",
         "strings": 339,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Six formats locate tracking geometry reports. The three width classes test 640, 320 and 192. Three shared color-patch reports preserve the coordinate and dimension operand pairs. E1813.",
         "auto": {
           "domain": "2C"
         }
@@ -202,8 +202,8 @@
       {
         "tag": "cmp_fill",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "E1799 verifies the still-image fill route. The sole cmp_fill format 0x63F085C5 is forwarded with its unchanged renderer result, source pointer and line 47 at original call 0x638B9FD2. Zero bypasses that call. Renderer and logger remain boundaries; no duplicate function credit. E1819.",
         "auto": {
           "domain": "2C"
         }

@@ -252,6 +252,10 @@ def build(updater: Path, output: Path) -> dict:
                          ("av-cam.bin", "av-cam.bin")):
         note_input(sysdir / source)
         shutil.copyfile(sysdir / source, output / name)
+    idt_cam = sysdir / "sabin/idt_cam.bin"
+    if idt_cam.is_file():
+        note_input(idt_cam)
+        shutil.copyfile(idt_cam, output / "idt_cam.bin")
 
     wbi = devdir / "nflasha5"
     packaged, powered = submicro_frames_from_wbi(wbi.read_bytes())

@@ -65,8 +65,8 @@
       {
         "tag": "AFNR",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Both original AFNR report windows pass exact formats to 0x63c154f4. Start forwards the full 32-bit earlier call result. Stop has no format operand. The earlier result and AFNR processing are outside scope. E1811.",
         "auto": {
           "domain": "9R"
         }
@@ -380,8 +380,8 @@
       {
         "tag": "Calc",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Original FC/aed/result_calculator.cpp reports at 0x63b02c16 and 0x63b02da6 forward exact beta values and start-result operands to 0x63b1d2ec. Both format paths were replayed. E1804.",
         "auto": {
           "domain": "9R"
         }
@@ -1244,8 +1244,8 @@
       {
         "tag": "NLAP",
         "strings": 5,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "In 0x639752a2, with override byte nonzero, value 2 selects true and other values select false. An exact gate byte of 8 permits the corresponding report and forwards the unsigned ISO-control halfword. Two of five formats were qualified. E1811.",
         "auto": {
           "domain": "9R"
         }
@@ -1298,8 +1298,8 @@
       {
         "tag": "OPTION",
         "strings": 18,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Twelve of 18 original rate-control report formats verified: six size numerators are zero-extended, including bytes with the high bit set, and six quantizer differences are sign-extended. All twelve store the raw byte before the reporter call. E1836.",
         "auto": {
           "domain": "9R"
         }
@@ -1838,8 +1838,8 @@
       {
         "tag": "QoS",
         "strings": 19,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Two original nominal encoder reports show old and converted target/trace bit rates, forwarding (n+1)<<(6+e) and its inputs at 0x639ca108/0x639ca19c. Two of 19 formats verified. E1836.",
         "auto": {
           "domain": "9R"
         }
@@ -2036,8 +2036,8 @@
       {
         "tag": "STOP",
         "strings": 5,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "E1812 locates the exact shared 120p/240p STOP frame report at format 0x63eb92b3 and original call 0x6369e03c. The 32-bit report fields come from record offsets +0x24,+0x28,+0x08,+0x0c,+0x00 in format order. The word at +0x04 is staged without a matching substitution. Four indexed formats are outside this proof. E1841.",
         "auto": {
           "domain": "9R"
         }
@@ -2072,8 +2072,8 @@
       {
         "tag": "SetParam",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Both original IMG setting reports verify ID, current/previous mode and repType sources, exact gates, full word mode comparison and formatter-bound operands. E1829.",
         "auto": {
           "domain": "9R"
         }
@@ -2090,8 +2090,8 @@
       {
         "tag": "SetZpdPreOutParams",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Normal original report at 0x6377eb00 is gated by object byte +0xb bit 0 and passes record ID followed by two live words as ptn and axiAddr. This is one of the two indexed formats. E1829.",
         "auto": {
           "domain": "9R"
         }
@@ -2198,8 +2198,8 @@
       {
         "tag": "StartZpdPre",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Both original formats forward the full ID and current mode words through distinct report gates. The second report also requires unequal current and previous mode words. E1829.",
         "auto": {
           "domain": "9R"
         }
@@ -2351,8 +2351,8 @@
       {
         "tag": "TIMING120p",
         "strings": 4,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "One of four indexed formats. Original epilogue 0x6369B886 supplies label 0x63EB859D and the frame-record pointer to original helper 0x6369DFE8. Replay verifies six u32 report operands and the preceding zero-flag caller path with stack factor 2. Interpolation and other formats remain open. E1812.",
         "auto": {
           "domain": "9R"
         }
@@ -2360,8 +2360,8 @@
       {
         "tag": "TIMING240p",
         "strings": 4,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "One of four indexed formats. Original epilogue 0x6369BD34 supplies label 0x63EB872A and the frame-record pointer to original helper 0x6369DFE8. Replay verifies six u32 report operands and the preceding zero-flag caller path with stack factor 4. Interpolation and other formats remain open. E1812.",
         "auto": {
           "domain": "9R"
         }
@@ -2432,8 +2432,8 @@
       {
         "tag": "Vol",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Original YC SPICA report at 0x63993db8 with context byte equal to 11 passes widened zoom and noiseY, the widened binary32 noiseC product, and two original record words. This format is shared with Zoom. E1816.",
         "auto": {
           "domain": "9R"
         }
@@ -2477,8 +2477,8 @@
       {
         "tag": "YC",
         "strings": 5,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "The same two verified NLAP true/false formats carry the YC tag. The original reporting path reads the ISO-control halfword and stops at logger 0x6393ff0c. The three other indexed formats remain outside the qualification. E1811.",
         "auto": {
           "domain": "9R"
         }
@@ -2522,8 +2522,8 @@
       {
         "tag": "Zoom",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Original YC SPICA reports at 0x639925b0 and 0x63993db8 resolve both formats and pass verified tap, widened zoom/threshold or noise values, and ordered raw word pairs. The reporter and downstream output are outside scope. E1816.",
         "auto": {
           "domain": "9R"
         }
@@ -3782,8 +3782,8 @@
       {
         "tag": "is_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Original CheckSetTcMode compares full word 0x64408380 to request byte +8 when marker equals 1. On mismatch it reports separate current word 0x6440837c and the request through format 0x63f7d734. E1822.",
         "auto": {
           "domain": "9R"
         }
@@ -3863,8 +3863,8 @@
       {
         "tag": "judge_start",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Original enc/sfmc_enc_input_yc.cpp report at 0x6367af74 forwards distinct main/sub u32 words from r5/r6 in stack slots +0x14/+0x18 and format 0x63eb20e5. E1822.",
         "auto": {
           "domain": "9R"
         }
@@ -4700,8 +4700,8 @@
       {
         "tag": "startCalc",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Original call at 0x63b02da6 reports A and S words plus six record floats widened into 8-byte-aligned binary64 stack slots with format 0x63f6f351. E1804.",
         "auto": {
           "domain": "9R"
         }
@@ -4952,8 +4952,8 @@
       {
         "tag": "twin_seq",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Original TC report at 0x6393adee requires the observed two gates. It forwards eight zero-extended bytes and the sign-extended byte at 0x64493912 through format 0x63f1d8be. E1822.",
         "auto": {
           "domain": "9R"
         }
@@ -5258,8 +5258,8 @@
       {
         "tag": "updateResultByBeta",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "Original call at 0x63b02c16 widens binary32 beta scale, gain and low/high-limit inputs to four ordered binary64 stack operands with format 0x63f6f304. E1804.",
         "auto": {
           "domain": "9R"
         }
@@ -11346,10 +11346,10 @@
   },
   "functions": {
     "total": 56782,
-    "unmapped": 56363,
-    "located": 16,
-    "decompiled": 399,
-    "spec_ready": 4,
+    "unmapped": 56257,
+    "located": 60,
+    "decompiled": 423,
+    "spec_ready": 42,
     "entry_points": []
   },
   "notes": [

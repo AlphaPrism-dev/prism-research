@@ -38,6 +38,15 @@ class DevmemPolicyTests(unittest.TestCase):
         self.assertEqual(p.classify(0xF2915000, method="read", catching=True).level, "FORBIDDEN")
         self.assertIn("caught", p.classify(0x000F8000).reason)
 
+    def test_oril_ram_needs_catching_reader_and_go(self):
+        for pa in (0x035C6000, 0x04504000, 0x048C5000):
+            self.assertEqual(p.classify(pa).level, "FORBIDDEN", hex(pa))
+            self.assertEqual(p.classify(pa, catching=True).level, "GO", hex(pa))
+        for pa in (0x035C5000, 0x048C6000):                      # just outside the image
+            self.assertEqual(p.classify(pa, catching=True).level, "FORBIDDEN", hex(pa))
+        self.assertEqual(p.classify(0x035C6000, method="read", catching=True).level, "FORBIDDEN")
+        self.assertEqual(p.classify(0x035C6000, size=0x2000, catching=True).level, "FORBIDDEN")
+
     def test_go_list_only_unlocks_go_pages(self):
         res = dict((pa, ok) for pa, _, ok in p.check_pages([0xFE005000, 0x000F8000], go={0xFE005000, 0x000F8000}))
         self.assertTrue(res[0xFE005000])

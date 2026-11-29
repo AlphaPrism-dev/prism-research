@@ -24,6 +24,7 @@ records = [
   "E0741",
   "mods/*",
   "external-zve10-menu/*",
+  "external-open-gate-retail-200/*",
 ]
 
 [[entity]]
@@ -235,8 +236,22 @@ text = "In the ILCE-7C QEMU emulator MENU and Fn work after live-view start via 
 evidence = ["E9204"]
 
 [[claim]]
+id = "C22"
+entities = ["mod.loader-v2"]
+status = "verified-offline"
+text = "For DSC-RX100M7 1.00 build 29110_03.2021050601, the MLV2 build CLI selects the 18,424-byte menu core from the pinned Phase B release and verifies both archive and output digests offline."
+evidence = ["doc:mods/rx100m7-phase-b-core.md"]
+
+[[claim]]
 id = "C21"
 entities = ["mod.focus-bracket-a7c"]
 status = "open"
 text = "FocusBracket.mod for the ILCE-7C is built (SMNU items, libObj MSGID_SYNC_STEP_FOCUS_CMD 0x9c40 near/far, S2 events, WriteStillComp hook with corrected prologue replay) but has not run in QEMU or on a camera: still capture and the E-mount lens model are not emulated."
 evidence = ["E9204"]
+
+[[claim]]
+id = "C23"
+entities = ["mod.open-gate-32"]
+status = "verified-offline"
+text = "An ilce_6400_8257 target ports OpenGate32/OpenGateSensor to the public-updater ILCE-6400 2.00 build (8.2.5.7, av-cam 90d515cf…): addresses located from content, Unicorn e2e on the retail images, and four QEMU receipts with the same written/unchanged counts as E0741. No physical camera and no recorded clip; the live 16:9 boundary is unchanged."
+evidence = ["doc:external-open-gate-retail-200/README.md"]

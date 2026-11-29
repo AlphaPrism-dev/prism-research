@@ -283,6 +283,70 @@ COORDS_6400A = TargetCoords(
 )
 
 
+COORDS_6400_8257 = TargetCoords(
+    target_id="ilce_6400_8257",
+    oril_data_va=0x644D3380,
+    oril_data_sz=0x000CEE64,
+    pa_sel24_4k=0x038FB0FC,
+    pa_sel24_hd=0x038FB124,
+    pa_sel25_4k=0x038FB202,
+    pa_sel25_hd=0x038FB256,
+    pa_sel30_4k=0x03D3C088,
+    pa_sel30_hd=0x03D3C09C,
+    pa_exl_main=0x0375F526,
+    pa_exl_sub=0x03CD0900,
+    pa_buf_bne=0x03C9D144,
+    pa_t10_ntsc=0x03E13374,
+    pa_t10_pal=0x03E1353C,
+    pa_rt_t14_m10=0x041E4F98,
+    pa_reglist_r1_al=0x0452D3C6,
+    pa_reglist_r10_al=0x0452D47A,
+    pa_reglist_r11_al=0x0452D48E,
+    pa_reglist_r12_al=0x0452D4A2,
+    pa_reglist_r13_al=0x0452D4B6,
+    pa_fe6_base=0x03E0290C,
+    pa_fe9_base=0x03E038CC,
+    pa_m16_vact=0x03E12EE4,
+    pa_m17_vact=0x03E12F30,
+    pa_rcv_base=0x03E071B8,
+    pa_t16_ntsc=0x03E13404,
+    pa_t17_ntsc=0x03E1341C,
+    pa_t16_pal=0x03E135CC,
+    pa_t17_pal=0x03E135E4,
+    pa_rt_t14_m16=0x041E5268,
+    pa_rt_t14_m17=0x041E52E0,
+    pa_sele_crash=0x038F8B20,
+    pa_dmm_0=0x03DDF414,
+    pa_dmm_1=0x03DDF4BC,
+    pa_dmm_2=0x03DDF564,
+    pa_vpi_0=0x03DDF938,
+    pa_vpi_1=0x045247AC,
+    pa_vpi_2=0x045510B8,
+    venc_4k_pas=tuple(pa - 0x12588 for pa in COORDS_6400.venc_4k_pas),
+    venc_hd_pas=tuple(pa - 0x12588 for pa in COORDS_6400.venc_hd_pas),
+    mpr_encopen_hd_off=0x0087F6DA,
+    mpr_encopen_4k_off=0x0087F6E6,
+    mpr_4k_u32_offs=(0x00A40C4C, 0x00A40C5C, 0x00A40C6C, 0x00A40C7C, 0x00A40C8C, 0x00A6B9B0),
+    mpr_4k_u16_offs=(0x007D7450, 0x007D8CE8, 0x008FB0A8, 0x00A6BBFC),
+    mpr_hd_u32_offs=(0x00A40D2C, 0x00A40D4C, 0x00A40D6C, 0x00A40D7C, 0x00A40D8C, 0x00A6B914),
+    mpr_hd_u16_offs=(0x007D8CE4, 0x008FB0A4, 0x00A6BB3C),
+    va_sel24_fn=0x638FB05C,
+    va_sel25_fn=0x638FB130,
+    va_sel30_fn=0x63D3C034,
+    va_imager_singleton_fn=0x6378D4C4,
+    va_is_supported_fn=0x63CDDBB4,
+    va_drive_key_lookup_fn=0x63CDDE38,
+    va_drive_keys=0x63E12F8C,
+    va_stripe_chk_fn=0x637559FC,
+    va_fe_sel_fn=0x63762F60,
+    va_fe_rec4=0x63E01E8C,
+    va_exl_sub_fn=0x63CD08FA,
+    va_buf_sel_fn=0x63C9D13A,
+    va_reglist_apply_fn=0x6378E900,
+    mpr_res_conv_fn_off=0x0087F6AC,
+)
+
+
 def _unpack_mod(mod_bytes: bytes) -> Tuple[bytes, int, int, int, int]:
     magic, ver, flags, _name, code_sz, _fnv, bss_sz, on_off, off_off, hooks = (
         struct.unpack_from("<III32s6I", mod_bytes, 0)
@@ -577,6 +641,7 @@ class TestOpenGateModPackagingAndSyntheticUnicorn(unittest.TestCase):
     MOD_PATHS = (
         ("ilce_6400", COORDS_6400, PROJECT_ROOT / "mods/open_gate"),
         ("ilce_6400a", COORDS_6400A, PROJECT_ROOT / "mods/ilce_6400a"),
+        ("ilce_6400_8257", COORDS_6400_8257, PROJECT_ROOT / "mods/ilce_6400_8257"),
     )
 
     def test_smod_headers_and_smnu_trailers(self) -> None:
@@ -1146,6 +1211,26 @@ class TestOpenGateRealFirmwareUnicorn(unittest.TestCase):
             coords=COORDS_6400A,
         )
 
+
+    def test_real_ilce_6400_retail_200_firmware_e2e(self) -> None:
+        """Public updater FW 2.00 (8.2.5.7): av-cam.bin and libmpr.so from Update_ILCE6400V200."""
+        base_dir = PROJECT_ROOT / "firmware/extracted_a6400/firmware.tar_unpacked/0700_part_image/dev"
+        av_path = base_dir / "nflasha3_unpacked/av-cam.bin"
+        mpr_path = base_dir / "nflasha15_unpacked/lib/libmpr.so"
+        if not (av_path.is_file() and mpr_path.is_file()):
+            self.skipTest("Extracted ILCE-6400 retail 2.00 av-cam.bin/libmpr.so not staged locally")
+        mpr_bytes = mpr_path.read_bytes()
+        self.assertEqual(
+            hashlib.sha256(mpr_bytes).hexdigest(),
+            "40a86215a4a03d30be0f12a492739898c509a5eb221586e774478c545b09bb12",
+        )
+        self._run_real_firmware_e2e(
+            avcam_path=av_path,
+            avcam_sha="90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e",
+            mpr_bytes=mpr_bytes,
+            mod_path=PROJECT_ROOT / "mods/ilce_6400_8257/OpenGate32.mod",
+            coords=COORDS_6400_8257,
+        )
 
 if __name__ == "__main__":
     unittest.main()

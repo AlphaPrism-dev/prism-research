@@ -213,8 +213,8 @@
       {
         "page": "0xf3440000",
         "literal_loads": 8,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Original VPH packed-table readback. Native 128-entry loops at 0x63d786c6 and 0x63d78728 read 64 little-endian words from spans at 0xf3440600 and 0xf3440b00 and return low or high halfword by index parity. In addition to the six leaf runs, six bounded replays through original receiver 0x63a30ae4 validate direct output and a saturating unsigned halfword sum, including zero, exact 65535 and overflow. Successful single-thread coordination is an explicit fixture. Table meaning and physical display effects remain open. E1807.",
         "auto": {
           "domain": "2E"
         }
@@ -249,8 +249,8 @@
       {
         "page": "0xf3445000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Original VPH setup call at 0x63d775ca feeds 0x63d79612 with three consecutive arrays of 33 halfwords. The original leaves select 17 words per span at 0xf3445400, 0xf3445450 and 0xf34454a0 and insert low 11 bits at shift zero or 16 according to index parity, preserving other bits. Four bounded native runs match 792 explicitly ordered reads and writes. Logical table names, hardware timing and physical panel effects remain open. E1807.",
         "auto": {
           "domain": "2E"
         }

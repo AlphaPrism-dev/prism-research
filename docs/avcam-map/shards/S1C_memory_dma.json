@@ -70,7 +70,7 @@
         "page": "0xf0102000",
         "literal_loads": 21,
         "state": "DECOMPILED",
-        "notes": "Work DMA start/stop/busy contract (E0640, E0641, E0644)",
+        "notes": "Work DMA start/stop/busy contract (E0640, E0641, E0644); pbl_dmac unit 0, driver channels 0..7, PL080 channel layout +0x100+ch*0x20 (E1820)",
         "auto": {
           "domain": "1C"
         }
@@ -78,8 +78,8 @@
       {
         "page": "0xf0103000",
         "literal_loads": 7,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "pbl_dmac unit 1, driver channels 8..15 (split 0x63d79f0c); PL080 layout: IntTCClear +0x008, IntErrClr +0x010, channel SrcAddr/DestAddr/LLI/Control/Configuration at +0x100+ch*0x20 (E1820)",
         "auto": {
           "domain": "1C"
         }
@@ -2708,8 +2708,8 @@
   },
   "functions": {
     "total": 336,
-    "unmapped": 330,
-    "located": 0,
+    "unmapped": 324,
+    "located": 6,
     "decompiled": 6,
     "spec_ready": 0,
     "entry_points": [

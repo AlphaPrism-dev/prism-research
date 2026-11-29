@@ -67,8 +67,8 @@
       {
         "tag": "RATECONTROL",
         "strings": 26,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "SFRA still-JPEG size rate control: result handler 0x63a835dc (vtable word 0x64500698; SUCCEEDED/RETRY/SKIP vs limit [this+0x30]<<10), qscale step 0x63a834a8 (qscl [this+0x1d4]), option dump 0x63a82740 (keyCode 0x9c9c9c9c), fcmdSetJpegParam compressRate 0x63a82ba4 (E0787)",
         "auto": {
           "domain": "2D"
         }
@@ -76,8 +76,8 @@
       {
         "tag": "RC",
         "strings": 12,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Resize/copy/fill/distortion driver (src/RcDriver.cpp, RcResize*.cpp, api_rc.cpp) 0x63a05d6c..0x63a18588, 48 functions log \"[RC][ERROR]\"; SFRA client DrvCallRc.cpp 0x63a7dbec/0x63a7e664/0x63a7e6f0 (E0787)",
         "auto": {
           "domain": "2D"
         }
@@ -85,8 +85,8 @@
       {
         "tag": "RCH",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "[RC LOG] ProcessOverExecute H bits: 0x638e4b84 logs request bits already set in state[0] then ORs them in; sole caller 0x63d35998 (E0787)",
         "auto": {
           "domain": "2D"
         }
@@ -94,8 +94,8 @@
       {
         "tag": "RCV",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Two families: [RC LOG] V bits in 0x638e4b84 (state[1]); [SDF][RCV] MSG ID/REQ ID log at 0x636cb664 in 0x636cb64e (E0787)",
         "auto": {
           "domain": "2D"
         }

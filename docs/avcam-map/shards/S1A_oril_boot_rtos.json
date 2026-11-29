@@ -31,8 +31,8 @@
       {
         "tag": "CTRLCORE",
         "strings": 14,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "JpegDiag CdCtrlCore [CDIAG][CTRLCORE] (E0764) plus [MCSENS][CTRLCORE] at 0x63639f74/0x63639fb4 (E1830)",
         "auto": {
           "domain": "1A"
         }
@@ -40,8 +40,8 @@
       {
         "tag": "DBG",
         "strings": 19,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "[GENLOCK][DBG] console strings of the GENLOCK command family (E1825, E1830)",
         "auto": {
           "domain": "1A"
         }
@@ -49,8 +49,8 @@
       {
         "tag": "SYS",
         "strings": 18,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Debug-console table 0x6450d5fc ({short, long, handler}): gmem, gtime, ctime, gcnt, pin connect, eboot, message-queue and pin commands (E1830)",
         "auto": {
           "domain": "1A"
         }
@@ -58,8 +58,8 @@
       {
         "tag": "SYSTEM",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "[SYSTEM]GetExecTime/ClearExecTime console entries 0x6450dadc/0x6450dae8 (E1830)",
         "auto": {
           "domain": "1A"
         }
@@ -79,7 +79,7 @@
         "page": "0xf0000000",
         "literal_loads": 104,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: 0xF0000001..0xF0000F04 are message and packet constants; 0 of 203 load sites reach a memory base (E1830)",
         "auto": {
           "domain": "1A"
         }
@@ -1060,7 +1060,7 @@
         "page": "0xf2a00000",
         "literal_loads": 7,
         "state": "LOCATED",
-        "notes": "Clock/reset STAT/SET/CLR bank (E0715)",
+        "notes": "Clock/reset STAT/SET/CLR bank (E0715); code writes SET +0x4 / CLR +0x8 via 0x639f04dc/0x639f04ec, e.g. +0x24/+0x28 (E1835)",
         "auto": {
           "domain": "1A"
         }
@@ -1068,8 +1068,8 @@
       {
         "page": "0xf2a01000",
         "literal_loads": 34,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Clock-group unit page: RMW control at +0x0 (bit 24 set, bits 0..5 cleared), +0x20..+0x30 handshake, +0x100+n*0x10 table; init 0x639f3b58 (E1835)",
         "auto": {
           "domain": "1A"
         }
@@ -1086,8 +1086,8 @@
       {
         "page": "0xf2a10000",
         "literal_loads": 11,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Clock/reset bank: written only at lanes +0x4 (SET) / +0x8 (CLR) via helpers 0x639f04dc/0x639f04ec (E1835)",
         "auto": {
           "domain": "1A"
         }
@@ -1095,8 +1095,8 @@
       {
         "page": "0xf2a11000",
         "literal_loads": 30,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Clock-group unit page: RMW control at +0x0 (bit 24 set, bits 0..5 cleared), +0x20..+0x30 handshake, +0x100+n*0x10 table; init 0x639f3c38 (E1835)",
         "auto": {
           "domain": "1A"
         }
@@ -1104,8 +1104,8 @@
       {
         "page": "0xf2a12000",
         "literal_loads": 28,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Clock-group unit page: RMW control at +0x0 (bit 24 set, bits 0..5 cleared), +0x20..+0x30 handshake, +0x100+n*0x10 table; init 0x639f3c38 (E1835)",
         "auto": {
           "domain": "1A"
         }
@@ -1122,8 +1122,8 @@
       {
         "page": "0xf2a21000",
         "literal_loads": 19,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Clock-group unit page: RMW control at +0x0 (bit 24 set, bits 0..5 cleared), +0x20..+0x30 handshake, +0x100+n*0x10 table; init 0x639f39d0 (E1835)",
         "auto": {
           "domain": "1A"
         }
@@ -1131,8 +1131,8 @@
       {
         "page": "0xf2a22000",
         "literal_loads": 15,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Clock-group unit page: RMW control at +0x0 (bit 24 set, bits 0..5 cleared), +0x20..+0x30 handshake, +0x100+n*0x10 table; init 0x639f39d0 (E1835)",
         "auto": {
           "domain": "1A"
         }
@@ -1291,7 +1291,7 @@
         "kind": "contract",
         "description": "IRQ delivery: CamPig 0xF3000000 IRQ 36, 0xF3120000 IRQ 35, SIO 201+ch",
         "state": "LOCATED",
-        "notes": "IRQ-table record alignment corrected, IRQ 36 handler (E0569)",
+        "notes": "IRQ-table record alignment corrected, IRQ 36 handler (E0569) E1880 (physical): /proc/interrupts lists 95 liro-N lines forwarded to av-cam, each affine to CPU 0, 1 or 2; in MSC mode liro-35 runs at 60 Hz on CPU 2 and liro-36 is idle.",
         "auto": {
           "source": "avcam_domains.ABI_CONTRACTS"
         }
@@ -1321,7 +1321,7 @@
         "kind": "contract",
         "description": "Task create/switch/exit and semaphore/event ABI",
         "state": "LOCATED",
-        "notes": "Loader installs 209 service pointers at 0x635c60d8. Paired liro.ko .rel.init.data identifies cre_tsk/sta_tsk/ext_tsk at +4/+0x18/+0x1c, semaphore create/signal/timed wait at +0x50/+0x5c/+0x60, and event flag create/set/timed wait at +0x6c/+0x78/+0x80. Task lifetime and scheduling behavior remain open. See E0766.",
+        "notes": "Loader installs 209 service pointers at 0x635c60d8. Paired liro.ko .rel.init.data identifies cre_tsk/sta_tsk/ext_tsk at +4/+0x18/+0x1c, semaphore create/signal/timed wait at +0x50/+0x5c/+0x60, and event flag create/set/timed wait at +0x6c/+0x78/+0x80. Task lifetime and scheduling behavior remain open. See E0766. E1880 (physical): the live table at 0x635c60d8 holds these exact liro+offset values (cre_tsk liro+0x264c ... get_tim liro+0x761c); 202 of 209 words read, 0 mismatches against the camera liro.ko relocations.",
         "auto": {
           "source": "avcam_domains.ABI_CONTRACTS"
         }
@@ -1340,8 +1340,8 @@
   },
   "functions": {
     "total": 226,
-    "unmapped": 225,
-    "located": 0,
+    "unmapped": 211,
+    "located": 14,
     "decompiled": 1,
     "spec_ready": 0,
     "entry_points": [

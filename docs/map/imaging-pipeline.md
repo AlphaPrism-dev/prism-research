@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 66 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 76 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -53,6 +53,11 @@ Current knowledge:
 - **C16** `INFERENCE` Combining a GPU ARW 2.3 16-byte block unpack + shared-memory RCD demosaic + fused 3x3 matrix kernel, uniform reciprocity log-exposure offsets (preserving 100% roll cache residency), 256 MB pooled Metal / single-VkCommandBuffer batched Vulkan 0.5 MP fused tiles, and selective Float16 exposure/halation/grain storage (keeping LogExposure, Curves, FilmDensity and FilmTiles SATs in Float32) bounds a 36-exposure 24 MP roll within ~198-342 MB dirty memory (~18-38 s projected flagship wall time), while lut_bridge.fit_cube_to_isp fits a 33^3 stock .cube onto BIONZ X's 5x9x9 RefAdr[0] LUT for EVF framing. ([E0505](../evidence/0505-av-cam-cc-3dlut-and-ec-gamma-pipeline.md), [E0689](../evidence/0689-fotufilm-engine-mobile-gpu-film-roll-architecture.md))
 - **C25** `OFFLINE` The original lookup permutation and packer cover 405 grid nodes with three ordered 32-bit writes per node. The gamma helper matched an independent integer interpolation model for 2,154 queries across three 96-point schedules. Physical image response and calibration provenance remain open. ([E1788](../evidence/1788-avcam-color-lut-and-gamma-inverse.md))
 - **C26** `OFFLINE` The original EC gamma code selects preset and category fields and assembles two built-in 420-byte work tables. Selectors 1 and 2 write 105 words. Other selected values return unchanged without a destination access. The 308 CPU fixtures cover these local operations. ([E1791](../evidence/1791-avcam-ec-gamma-work-tables.md))
+- **C27** `OFFLINE` The original forward EC gamma resampler reads two adjacent knots per sample and writes 96 words. Twenty table fixtures reproduced 332 conditional rounding rewrites. Two related signed and unsigned fixed-point functions matched independent arithmetic for signed and unsigned word extrema and all 81 shift pairs in the tested 0 to 8 domain. ([E1803](../evidence/1803-avcam-forward-gamma-and-state-updates.md))
+- **C28** `OFFLINE` The original color-correction functions compose signed Q10 matrices, scale columns with Q16 gains and scale rows with Q8 gains. Their 1,170 coefficient writes in 130 original function calls match the independent oracle. Four caller runs verify optional in-place composition. ([E1805](../evidence/1805-avcam-cc-matrix-composition-and-gains.md))
+- **C32** `OFFLINE` The original color routines convert a 12-bit level to fixed-point gain, apply a signed byte adjustment to a halfword coefficient, and normalize eight groups of three coefficients. Native output checks distinguish unity fallback, rounding and saturation. ([E1828](../evidence/1828-avcam-color-gain-and-coefficient-banks.md))
+- **C33** `OFFLINE` Native signed 32-bit and 64-bit coefficient division rounds ties away from zero in the documented bias-safe domain. The matrix routine composes two signed halfword Q10 matrices, rounds ties toward positive infinity and writes nine signed words. The 399 calls include 729 ordered matrix stores. ([E1834](../evidence/1834-avcam-signed-color-rounding-and-matrix-composition.md))
+- **C34** `OFFLINE` The original color routines compose two Q8 factors, apply the resulting gain to three unsigned coefficients with a 12-bit cap, and implement two rounded division variants. The signed variant narrows the result to a halfword when the divisor is nonzero. The offline replay verifies 428 returns and 243 ordered stores. ([E1837](../evidence/1837-avcam-q8-color-gain-and-coefficient-rounding.md))
 
 ### <a id="mod-arrivederci"></a>Arrivederci color mod
 
@@ -63,6 +68,30 @@ RAM-only color mod using a matrix fitted to the official ARRI Classic LUT; CC+8 
 Current knowledge:
 
 - **C02** `PHYSICAL` Arrivederci applies without a Color Mode round trip because CC+8 is refilled every frame; it uses a matrix fitted to the official ARRI Classic LUT, and an A/B recording test (C0029 on vs C0030 off) verified it live. ([E0555](../evidence/0555-arrivederci-menu-exit-recompute-and-cc8-refill.md), [E0556](../evidence/0556-arrivederci-classic-fitted-matrix.md), [E0610](../evidence/0610-live-a6400-arrivederci-v4-zebra-ab-test.md))
+
+### <a id="img-ydet-histogram"></a>YDET luminance histogram
+
+`img.ydet-histogram` | process
+
+Normalization of 40 luminance counts, conversion to 32 byte bins, and table-directed rebinning.
+
+Aliases: `YDET/EC_YDET.cpp`
+
+Current knowledge:
+
+- **C35** `OFFLINE` The indexed YDET routine contains a verified 40-word normalization and 32-byte output slice. The byte conversion selects the mode-1 table and total. A separate complete helper rebins 40 counts with two original routing and interpolation schedules. The replay covers 145 staged normalizations and 88 native helper returns. ([E1838](../evidence/1838-avcam-luminance-histogram-normalization-and-rebinning.md))
+
+### <a id="img-yc-parameters"></a>YC color parameter interpolation
+
+`img.yc-parameters` | process
+
+Bracket selection and interpolation weights for the YC color parameter calculation.
+
+Aliases: `DCV::job_YC_CalcParam`
+
+Current knowledge:
+
+- **C36** `OFFLINE` The YC color parameter path brackets a key against monotonic unsigned halfword knots. Exact equality selects different adjacent intervals in ascending and descending tables. The 79 complete original calls check endpoint preservation, both interior modes and ordered stores. ([E1840](../evidence/1840-avcam-yc-color-interpolation-bracket.md))
 
 ### <a id="img-detail-psf"></a>Debayer, dcv_psf / spica and detail stages
 
@@ -79,6 +108,9 @@ Current knowledge:
 - **C05** `OFFLINE` An offline 2x2 super-pixel binning prototype ran on a real ARW file. ([E0601](../evidence/0601-arw-superpixel-2x2-prototype.md))
 - **C12** `OFFLINE` Upstream SpektraFilm (3bb2c2d) executes no runtime ODE or PDE solvers, reducing photochemical development to 81-band (380-780 nm) spectral contractions, 1D/2D/3D LUTs, 3-sublayer Poisson-Binomial grain draws and Gaussian/exponential convolutions; Sony ARW 2.3 cRAW (Compression=32767) stores independent 128-bit (16-byte) even/odd row blocks, and CinemaHUD Android already supports 2..65 3D .cube live-view LUT preview in shaders/monitor.frag. ([E0601](../evidence/0601-arw-superpixel-2x2-prototype.md), [E0688](../evidence/0688-android-gpu-spektrafilm-film-roll-architecture.md))
 - **C14** `OFFLINE` DhaliwalX/fotufilm-engine (87a3f46af0, v1.14, Apache-2.0 code + CC BY-SA 4.0 47 stocks) runs no iterative chemical reaction-diffusion PDE solver; it implements closed-form C1 Hermite curves, competitive Hill DIR coupler release with a 3x3 [14, 8, 3] um gap-transmission matrix and decimated Gaussian diffusion, Nelson two-Gaussian screened adjacency, 13.5 MB 17-level Jarvis (exp(-r/1.45 um)) crystal dye-cloud summed-area grain tiles, optional 13-level polarized optical LayeredTransport, and a bundled Sony_ILCE-6400 dual-illuminant 3x3 profile delta (requiring spectralProfileID aliases for ILCE-6100, ILCE-6600, ZV-E10, ILCE-7C, and ILCE-7RM4A). ([E0601](../evidence/0601-arw-superpixel-2x2-prototype.md), [E0689](../evidence/0689-fotufilm-engine-mobile-gpu-film-roll-architecture.md))
+- **C29** `OFFLINE` The original Still RAW accessor returns the size from each of 66 cells, verified by 132 aligned source reads. The reference-pair selector returns the original packed output in all 16 tested selector and context combinations. A separate caller replay measures eight-pixel alignment and its signed-product and narrowing boundaries. ([E1810](../evidence/1810-avcam-still-raw-size-pairs-and-alignment.md))
+- **C30** `OFFLINE` The original Still RAW code builds a 12-byte crop descriptor, reuses the measured size table and routes the result by mode bits. The 512 routing fixtures cover every low-byte value and distinguish the initial 40-byte write from later field updates. ([E1814](../evidence/1814-avcam-still-crop-descriptors.md))
+- **C31** `OFFLINE` The original still-image code constructs a crop from two cells in a common row, rounds aspect-scaled height in two stages on the reference-width path, and selects a pair from a populated secondary table. Native replays cover the two numerical contracts and distinguish the staged table values. ([E1817](../evidence/1817-avcam-dual-cell-crop-and-aspect-height.md))
 
 ### <a id="img-recording-paths"></a>Open Gate, high-bit-depth and RAW video paths
 
@@ -161,7 +193,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (66 files)
+## Record index (76 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -232,4 +264,14 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0758](../evidence/0758-codec10-high-bit-depth-cortex-a5-codec.md) | 2026-11-28 | Codec10: >8-bit Bayer codec for the Cortex-A5 (no NEON); first physical timing |  |  |
 | [E1788](../evidence/1788-avcam-color-lut-and-gamma-inverse.md) |  | Color LUT node packing and gamma interpolation |  | The replay starts in Thumb state. The leaf and gamma helper end at a dedicated LR sentinel with limits of 128 and 2,200 instructions per invocation. Each interior route stops at `0x63ad0f8a` within 25,000 instructions. E |
 | [E1791](../evidence/1791-avcam-ec-gamma-work-tables.md) |  | EC gamma presets and work-table assembly |  |  |
+| [E1803](../evidence/1803-avcam-forward-gamma-and-state-updates.md) |  | Forward EC gamma resampling and fixed-point updates |  |  |
+| [E1805](../evidence/1805-avcam-cc-matrix-composition-and-gains.md) |  | Color matrix composition and row and column gains |  |  |
+| [E1810](../evidence/1810-avcam-still-raw-size-pairs-and-alignment.md) |  | Still RAW size pairs and aspect alignment |  |  |
+| [E1814](../evidence/1814-avcam-still-crop-descriptors.md) |  | Still-image crop descriptors and mode selection |  | The harness starts in Thumb state, permits only the declared original Thumb/ARM execution, and checks allowed reads, writes and the restored SP at the LR sentinel. It limits each invocation to 160, 240 or 450 instruction |
+| [E1817](../evidence/1817-avcam-dual-cell-crop-and-aspect-height.md) |  | Still-image crop cells and aspect height |  | The normal Still RAW calls at `0x638d6c0a` and `0x638d6e8c` target this exact routine. The replay runs all native arithmetic, division and alignment leaves. The 120 cases cover every first quotient residue, with 50 upwar |
+| [E1828](../evidence/1828-avcam-color-gain-and-coefficient-banks.md) |  | Color gain and coefficient normalization |  | The corrected image index contains all three exact prologue entries. The membership verifier checks 11 original BLs and the deterministic 9R assignment in the 58,144-row denominator. The common clamp at `0x63d8e18c` has  |
+| [E1834](../evidence/1834-avcam-signed-color-rounding-and-matrix-composition.md) |  | Signed coefficient rounding and Q10 matrix composition |  |  |
+| [E1837](../evidence/1837-avcam-q8-color-gain-and-coefficient-rounding.md) |  | Q8 color gain and coefficient rounding |  |  |
+| [E1838](../evidence/1838-avcam-luminance-histogram-normalization-and-rebinning.md) |  | Luminance histogram normalization and rebinning |  |  |
+| [E1840](../evidence/1840-avcam-yc-color-interpolation-bracket.md) |  | YC color interpolation bracket and weights |  | Use Python and Unicorn 2.1.4. The membership check additionally needs Capstone 5.0.7 and a corrected project index with xrefs. |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

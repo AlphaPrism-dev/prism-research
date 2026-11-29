@@ -22,6 +22,10 @@ snapshot or its recorded test count.
   boot, UI, USB, NFC, Wi-Fi, HDMI and SD compared against the source build. Boots
   from the contributor's own NAND dump and, since the 2026-11-28 update, from a NAND
   built from Sony's updater alone; no CXD90045 claim.
+- [ILCE-6400 retail FW 2.00 Open Gate receipt, 2026-11-28](external-open-gate-retail-200/README.md):
+  `ilce_6400_8257` target for `mods/open_gate/` on the public-updater build (`8.2.5.7`);
+  addresses located from content, four QEMU receipts equal to E0741, Unicorn e2e on
+  the retail images. No physical camera, no recorded clip.
 - [ILCE-7C USB IDs receipt, 2026-11-21](external-ilce7c-usb-ids/README.md):
   external contributor (`mavanha`, Issue #60) `pmca` MSC `model_code` (`0032852231`)
   and Windows PnP USB PIDs (`054C:0D29`, `0D2A`, `0D2B`, `0DE6`, `bcdDevice 0x0200`)
@@ -31,6 +35,50 @@ snapshot or its recorded test count.
 
 | ID | Date | Claim |
 | --- | --- | --- |
+| [E1883](1883-avcam-reverse-translation-of-camera-build-findings.md) | 2026-11-29 | Reverse translation carries 635 of 672 Open Gate camera-build addresses into the av-cam map. All 186 checkable code translations have identical string references, and E0722's canvas table lands on E0578's address. |
+| [E1882](1882-avcam-indirect-call-edges-and-missed-function-starts.md) | 2026-11-29 | 19,058 indirect call edges (2,274 pointer tables, 96–97 % consistent across builds) reach 4,988 isolated av-cam functions. 7,679 table targets show that the catalogue misses function starts. |
+| [E1881](1881-avcam-cross-build-address-translation.md) | 2026-11-29 | `avcam_xbuild` pairs 51,387 of 58,144 functions between `90d515cf…` and the camera's `dd8f8d0c…`, with 285/285 held-out command handlers and five live BLX targets confirmed. |
+| [E1880](1880-avcam-live-service-table-irq-routing-and-build-identity.md) | 2026-11-28 | The physical camera runs av-cam build `dd8f8d0c…`, not the indexed `90d515cf…`. 202 live service-table words match `liro.ko` relocations with no mismatch, and LIRO forwards 95 IRQ lines to av-cam. |
+| [E1840](1840-avcam-yc-color-interpolation-bracket.md) | 2026-11-29 | One complete numerical helper establishes bracket selection and the local interpolation weights for YC parameters. |
+| [E1841](1841-avcam-stop-frame-report-tag.md) | 2026-11-29 | The STOP tag shares a previously verified frame report with the two high-rate timing labels. One of five STOP formats is located. |
+| [E1839](1839-avcam-scene-aspect-ratios-and-rectangle-formatting.md) | 2026-11-29 | Two complete local scene-image helpers establish aspect pair selection and the 160-by-120 centered rectangle case. |
+| [E1838](1838-avcam-luminance-histogram-normalization-and-rebinning.md) | 2026-11-29 | One bounded YDET slice and one complete table-directed histogram helper distinguish normalization, bin selection, and interpolation. |
+| [E1833](1833-avcam-face-region-clip-shift-and-scale.md) | 2026-11-29 | Three original FACE geometry helpers establish the local overlap, dimension conversion and scale-update contracts. |
+| [E1832](1832-avcam-frame-distance-ratios-and-rectangle-order.md) | 2026-11-29 | Four original routines establish frame metrics and the direction of two rectangle-center comparisons. |
+| [E1837](1837-avcam-q8-color-gain-and-coefficient-rounding.md) | 2026-11-29 | Four original color routines establish Q8 gain composition, three-coefficient application, and two distinct rounded quotient results. |
+| [E1836](1836-avcam-encoder-bitrate-and-quality-fields.md) | 2026-11-29 | Two QoS formats and twelve OPTION formats locate the ordinary bit-rate and rate-control quality operands. |
+| [E1834](1834-avcam-signed-color-rounding-and-matrix-composition.md) | 2026-11-29 | Three ordinary fixed-point routines establish two signed division contracts and signed-halfword matrix composition. |
+| [E1831](1831-avcam-signed-frame-membership-sizing-and-placement.md) | 2026-11-29 | Four original methods in the signed-coordinate frame class have native membership, percentage scaling and placement evidence. |
+| [E1835](1835-avcam-1a-f2a-clock-group-units-and-banks.md) | 2026-11-29 | Shard 1A clock/reset group `0xF2A0..0xF2A2`: bank pages `0xF2A00000`/`0xF2A10000` are written only through SET `+0x4` / CLR `+0x8` helpers, while the five unit pages (`0xF2A01000`, `0xF2A11000`, `0xF2A12000`, `0xF2A21000`, `0xF2A22000`) share one register layout programmed by read-modify-write, matching E0694's split and narrowing E0715's STAT/SET/CLR range. |
+| [E1806](1806-avcam-four-photographic-setting-boundaries.md) | 2026-11-29 | Movie Format, Capture Mode, AF Mode and Focus Hold reach original local branches and known callees. All four retain their earlier command maturity. |
+| [E1805](1805-avcam-cc-matrix-composition-and-gains.md) | 2026-11-29 | Three original color-matrix functions implement signed composition and independent axis gains, including exact in-place output. |
+| [E1804](1804-avcam-subject-result-calculator-reports.md) | 2026-11-29 | Two original report calls supply three distinct diagnostic tags and preserve floating-point signs and argument order. |
+| [E1803](1803-avcam-forward-gamma-and-state-updates.md) | 2026-11-29 | The original 96-word resampler and the signed and unsigned fixed-point updates match independent arithmetic, including word wraparound. |
+| [E1807](1807-avcam-vph-packed-display-tables.md) | 2026-11-29 | Original display code reads two packed tables and updates three 11-bit table fields in interleaved order. |
+| [E1808](1808-avcam-bl-lens-transmit-path-to-uart1-dma.md) | 2026-11-29 | The BL lens transmit path in the original code: E0700's `0xF0 ... 0x55` frame verified (`0x63d0ccc6`, whole-frame little-endian length, 3-bit flags, 16-bit byte-sum checksum), a locked ring of 0x320-byte slots (`0x645328e4`), and the kick `0x63829604` that starts DMA channel 1 (request `0x0d`) into UART1 `0xF2001000` with `UARTDMACR.TXDMAE` toggled around it. |
+| [E1809](1809-avcam-panorama-callback-results.md) | 2026-11-29 | Three original callbacks store their incoming panorama results and report a separate return value from a later call. |
+| [E1812](1812-avcam-high-rate-frame-report-fields.md) | 2026-11-29 | Two high-frame-rate labels identify a shared report with six original frame-record words. Interpolation and the other six formats remain open. |
+| [E1811](1811-avcam-yc-iso-control-and-afnr-reports.md) | 2026-11-29 | Two shared YC and NLAP formats report the ISO-control field. The AFNR start and stop reports identify separate argument contracts. |
+| [E1810](1810-avcam-still-raw-size-pairs-and-alignment.md) | 2026-11-29 | Original Still RAW code selects size pairs and computes an axis aligned to eight pixels, with explicit product and output limits. |
+| [E1813](1813-avcam-tracking-frame-and-color-patch.md) | 2026-11-29 | Two face labels and six tracking formats identify the original tracking width and color-patch checks. |
+| [E1816](1816-avcam-spica-zoom-and-noise-reports.md) | 2026-11-29 | The original SPICA reporting windows verify both Zoom formats and their shared Vol format, including the noise calculation. |
+| [E1815](1815-avcam-panel-extent-and-rectangle.md) | 2026-11-29 | Two panel routines establish a complete extent update and a bounded rectangle preparation path. |
+| [E1814](1814-avcam-still-crop-descriptors.md) | 2026-11-29 | Three original still-image helpers construct and route crop descriptors. The native traces distinguish the baseline writes from the final contents. |
+| [E1820](1820-avcam-pbl-dmac-two-unit-channel-map.md) | 2026-11-29 | The `pbl_dmac` driver puts 16 channels on two PL080-layout units: channels 0..7 on `0xF0102000`, 8..15 on `0xF0103000` (`0x63d79f0c`), with per-channel `SrcAddr`/`DestAddr`/`LLI`/`Control`/`Configuration` at `+0x100 + ch * 0x20`; the BL lens's driver channel 1 is unit 0 channel 1, memory-to-peripheral. |
+| [E0787](0787-avcam-2d-ratecontrol-rc-rch-rcv-located.md) | 2026-11-28 | `av-cam.bin` shard 2D: tags `RATECONTROL` (SFRA still-JPEG size rate control: result handler `0x63a835dc`, q-scale step `0x63a834a8`, option intake `0x63a82740` with keyCode `0x9c9c9c9c`, `fcmdSetJpegParam` `0x63a82ba4`), `RC` (resize/copy/fill/distortion driver `src/RcDriver.cpp`, 48 functions `0x63a06ef0..0x63a18588`), `RCH`/`RCV` (`[RC LOG]` ProcessOverExecute bit merge `0x638e4b84`; `[SDF][RCV]` log `0x636cb64e`) promoted to `LOCATED`; `RC_Acquire` stays `UNMAPPED` (no reference found); `av-cam.bin` `90d515cf...` from the public 2.00 updater; offline static analysis only, nothing decompiled |
+| [E1824](1824-avcam-region-scale-halfwords.md) | 2026-11-29 | An original region calculation stores two halfwords and rounds its scaled product to binary32 before integer conversion. |
+| [E1818](1818-avcam-subject-frame-extent-scaling-and-ratios.md) | 2026-11-29 | Two original subject-frame functions scale a centered rectangle and compute percentage ratios, including zero reference extents. |
+| [E1817](1817-avcam-dual-cell-crop-and-aspect-height.md) | 2026-11-29 | Three original still-image functions establish crop input selection, aspect height arithmetic and reads from a populated size table. |
+| [E1822](1822-avcam-timecode-and-frame-report-fields.md) | 2026-11-29 | Three original single-format tags establish the argument widths, order and local reporting paths for timecode and frame metadata. |
+| [E1821](1821-avcam-recording-level-report.md) | 2026-11-29 | An original audio report receives separate channel and level bytes through two verified caller windows. |
+| [E1825](1825-avcam-genlock-console-and-senser-packet.md) | 2026-11-29 | Shard 2B tags: `GENLOCK` is a debug-console family whose eight message commands (codes 0..9) go to OSAL `0x02330662`; `SENS`/`SENSER` are the `[MC]` Senser service-packet handler (`resource_senser.cpp`, header at `+0x270`, CommandCode `0x10`/`0x20`), not the image sensor. |
+| [E1823](1823-avcam-superstablemovie-completion-report.md) | 2026-11-29 | One original CMP initialization-completion format reads an unsigned ID byte from the supplied object. |
+| [E1819](1819-avcam-fill-and-cmr-timing-reports.md) | 2026-11-29 | The fill result and three CMR timing report formats have bounded original call-site evidence. |
+| [E1827](1827-avcam-display-field-snapshots-and-mode-record.md) | 2026-11-29 | Two display snapshots and a nine-byte mode record have verified local original producer paths. |
+| [E1826](1826-avcam-frame-containment-distance-and-placement.md) | 2026-11-29 | Four original subject-frame methods establish inclusive edge membership, center distance and bounded placement. |
+| [E1829](1829-avcam-image-parameter-and-preview-reports.md) | 2026-11-29 | Five original IMG reporting paths cover both SetParam and StartZpdPre formats and one SetZpdPreOutParams format. |
+| [E1828](1828-avcam-color-gain-and-coefficient-banks.md) | 2026-11-29 | Three numerical functions establish two fixed-point gain contracts and one three-component coefficient-bank transform. |
+| [E1830](1830-avcam-1a-f0000000-not-mmio-and-sys-console.md) | 2026-11-29 | Shard 1A: MMIO page `0xF0000000` (104 loads) holds message and packet constants, not registers (0 of 203 load sites reach a memory base, against SIO/DMA/`0xF2932000` controls); the `[SYS]`/`[SYSTEM]` strings are a 20-command debug-console table at `0x6450d5fc`. |
 | [E1793](1793-avcam-glee-volume-level.md) | 2026-11-29 | Volume level cap, source-state priority and early gain-table lookup for the GleeOutput setter. |
 | [E1792](1792-avcam-panorama-weight-and-ratio.md) | 2026-11-29 | Two panorama arithmetic windows and supporting evidence for the filter-table coefficients. |
 | [E1791](1791-avcam-ec-gamma-work-tables.md) | 2026-11-29 | EC gamma presets, category selection and the two built-in 420-byte work tables. |
@@ -50,6 +98,8 @@ snapshot or its recorded test count.
 | [E1786](1786-avcam-secondary-image-input.md) | 2026-11-28 | Original secondary CamPig plane selection and instance-specific AIF and IIF diagnostic reads. |
 | [E1785](1785-avcam-manual-restoration-and-recall.md) | 2026-11-28 | Restore Manual Value and Memory Recall status writes through their original direct dispatch paths. |
 | [E1784](1784-avcam-rectangle-and-fill-diagnostics.md) | 2026-11-28 | Original nested-rectangle predicate in three imaging callers and status conversions in two fill diagnostics. |
+| [E0786](0786-qemu-f01-packaged-fsys-media-flows.md) | 2026-11-28 | QEMU F01 all 4 interactive stock WBI media flows verified offline on packaged ILCE-6400 2.00 inputs (`emulators/qemu-a6400/data/`): `2a` Playback (`MAE=4.786`), `2b` `Setup5 -> Format` (9 Sony DB files), `2c` Still Capture + Fresh-Restart Reopen (`5/6` overall, `4/4` determinism batch, `DSC00001.JPG` `6000x4000`, reopen `MAE=5.793`), and `2d` `XAVC S` Movie (`C0001.MP4` `4,197,977 B` + XMLs) on a single clean `qemu-system-arm` binary while preserving default `-M sony-a6400`, `L0108`/`E0761` `0xF304`, and `E0757` `dfe-sensor` baselines |
+| [E0785](0785-qemu-f01-wbi-playback-capture-and-movie-flows.md) | 2026-11-26 | QEMU `sony-a6400` WBI media flow runner (`tools/research/qemu_wbi_media_flows.py`), packaged `idt_cam.bin` extraction, initial `2a` playback (`MAE=4.71`) and `2b` `Setup5 -> Format` verification, and earlier `ObjCntMgr` / `2c` / `2d` boundary receipts (renumbered from `E0716`/`E0767` to avoid ID collisions; superseded by `E0786`) |
 | [E0784](0784-avcam-2f-glee-audio-driver-located.md) | 2026-11-28 | av-cam.bin shard 2F: the Glee tags are an [AVIO] audio driver; glee_drv, Glee, GleeInput, GleeOutput and GleePower promoted to LOCATED; glee_reg stays UNMAPPED; offline static analysis only |
 | [E1777](1777-avcam-compound-imaging-and-lens-correction.md) | 2026-11-28 | 57 local command contracts across compound camera controls and lens correction. |
 | [E0783](0783-avcam-photo-setting-local-flags.md) | 2026-11-28 | Picture Effect and Shot Transition Store local completion, plus bounded Movie Preview Init validation. |

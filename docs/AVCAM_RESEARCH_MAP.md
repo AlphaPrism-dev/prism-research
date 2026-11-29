@@ -17,6 +17,18 @@ here.
 | Mapping | VA `0x635c6000..0x645ace98` (PA `0x035c6000..0x045ace98`) |
 | Evidence | [E0759](evidence/0759-avcam-phase0-index-shards-and-research-map.md) |
 | Generated data | `artifacts/analysis/avcam-map/` (index report, SQLite map, shards, dashboard) |
+| Physical camera build | **different**: `dd8f8d0c…` (16,803,048 B, `artifacts/hardware/av-cam-camera-original.bin`), live RAM matches it byte for byte ([E1880](evidence/1880-avcam-live-service-table-irq-routing-and-build-identity.md)) |
+
+> **Live reads:** addresses on this page belong to `90d515cf…`. Translate them to
+> `dd8f8d0c…` before reading the physical camera's RAM. Otherwise the read lands on
+> unrelated data (E1880). Use
+> `python -m tools.research.avcam_xbuild translate <va>`. It pairs 88.4 % of the functions,
+> validated on 285/285 held-out command handlers and five live BLX targets
+> ([E1881](evidence/1881-avcam-cross-build-address-translation.md)). Read only on
+> `function-exact`, `function-aligned`, `data-anchor` or `data-bracketed` + `bytes-equal`.
+> `translate --reverse` maps camera-build addresses back. The Open Gate findings are already
+> carried over in `docs/avcam-map/camera-build-xrefs.jsonl`: 635 of 672 cited addresses, each
+> with its citations ([E1883](evidence/1883-avcam-reverse-translation-of-camera-build-findings.md)).
 
 ## 1. Reproduce the skeleton
 
@@ -319,6 +331,29 @@ Two measured gaps remain:
   relocation of a pointer through a return value. Those are the next expansions,
   and each must keep the exact-start rule that removes misdecoded-data false
   positives.
+
+### 5.1b Indirect call edges and missed function starts
+
+`tools/research/avcam_indirect.py` adds an opt-in `indirect_edge` table (and
+`pointer_table`) to the SQLite map, leaving `call_edge` unchanged
+([E1882](evidence/1882-avcam-indirect-call-edges-and-missed-function-starts.md)).
+It finds 2,274 function-pointer tables and 19,058 edges: tables formed by literal, PIC,
+GOT or base+offset; one exact step through an object's first word; and exact
+address-taken callbacks. With these edges 30,722 functions have a caller instead of
+25,734, and 4,988 previously isolated functions are reached. 96–97 % of the table
+edges recur at translated addresses in the camera build.
+
+```powershell
+.\venv\Scripts\python.exe -m tools.research.avcam_indirect apply `
+    --db artifacts\analysis\avcam-map\avcam_map.sqlite `
+    --image artifacts\qemu-a6400\capture-20261117\run\av-cam.bin `
+    --out artifacts\analysis\avcam-indirect-90d515cf
+```
+
+The same pass shows that the prologue-based catalogue misses function starts. 7,679
+code pointers in the tables land inside indexed "functions". 79.7 % of them follow a
+return or padding, against 7.6 % for random interior addresses. The `functions`
+denominator should be recomputed with these starts as an explicit, evidenced origin.
 
 ### 5.2 Ghidra raw import for the ORIL image
 

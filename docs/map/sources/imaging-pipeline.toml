@@ -12,11 +12,21 @@ reviewed = "2026-11-28"
 records = [
   "E0505",
   "E1788",
+  "E1803",
+  "E1805",
   "E1791",
   "E0555",
   "E0556",
   "E0578",
   "E0599-E0610",
+  "E1840",
+  "E1838",
+  "E1837",
+  "E1834",
+  "E1810",
+  "E1814",
+  "E1817",
+  "E1828",
   "E0612:live",
   "E0620-E0635",
   "0678-dcv-psf-table-layout-and-arrivederci-v5-offset-defect.md",
@@ -62,6 +72,20 @@ id = "mod.arrivederci"
 kind = "module"
 name = "Arrivederci color mod"
 summary = "RAM-only color mod using a matrix fitted to the official ARRI Classic LUT; CC+8 is refilled every frame."
+
+[[entity]]
+id = "img.ydet-histogram"
+kind = "process"
+name = "YDET luminance histogram"
+aliases = ["YDET/EC_YDET.cpp"]
+summary = "Normalization of 40 luminance counts, conversion to 32 byte bins, and table-directed rebinning."
+
+[[entity]]
+id = "img.yc-parameters"
+kind = "process"
+name = "YC color parameter interpolation"
+aliases = ["DCV::job_YC_CalcParam"]
+summary = "Bracket selection and interpolation weights for the YC color parameter calculation."
 
 [[entity]]
 id = "img.detail-psf"
@@ -290,6 +314,72 @@ entities = ["img.cc-lut"]
 status = "verified-offline"
 text = "The original EC gamma code selects preset and category fields and assembles two built-in 420-byte work tables. Selectors 1 and 2 write 105 words. Other selected values return unchanged without a destination access. The 308 CPU fixtures cover these local operations."
 evidence = ["E1791"]
+
+[[claim]]
+id = "C27"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The original forward EC gamma resampler reads two adjacent knots per sample and writes 96 words. Twenty table fixtures reproduced 332 conditional rounding rewrites. Two related signed and unsigned fixed-point functions matched independent arithmetic for signed and unsigned word extrema and all 81 shift pairs in the tested 0 to 8 domain."
+evidence = ["E1803"]
+
+[[claim]]
+id = "C28"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The original color-correction functions compose signed Q10 matrices, scale columns with Q16 gains and scale rows with Q8 gains. Their 1,170 coefficient writes in 130 original function calls match the independent oracle. Four caller runs verify optional in-place composition."
+evidence = ["E1805"]
+[[claim]]
+id = "C29"
+entities = ["img.detail-psf"]
+status = "verified-offline"
+text = "The original Still RAW accessor returns the size from each of 66 cells, verified by 132 aligned source reads. The reference-pair selector returns the original packed output in all 16 tested selector and context combinations. A separate caller replay measures eight-pixel alignment and its signed-product and narrowing boundaries."
+evidence = ["E1810"]
+[[claim]]
+id = "C30"
+entities = ["img.detail-psf"]
+status = "verified-offline"
+text = "The original Still RAW code builds a 12-byte crop descriptor, reuses the measured size table and routes the result by mode bits. The 512 routing fixtures cover every low-byte value and distinguish the initial 40-byte write from later field updates."
+evidence = ["E1814"]
+[[claim]]
+id = "C31"
+entities = ["img.detail-psf"]
+status = "verified-offline"
+text = "The original still-image code constructs a crop from two cells in a common row, rounds aspect-scaled height in two stages on the reference-width path, and selects a pair from a populated secondary table. Native replays cover the two numerical contracts and distinguish the staged table values."
+evidence = ["E1817"]
+[[claim]]
+id = "C32"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The original color routines convert a 12-bit level to fixed-point gain, apply a signed byte adjustment to a halfword coefficient, and normalize eight groups of three coefficients. Native output checks distinguish unity fallback, rounding and saturation."
+evidence = ["E1828"]
+
+[[claim]]
+id = "C33"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Native signed 32-bit and 64-bit coefficient division rounds ties away from zero in the documented bias-safe domain. The matrix routine composes two signed halfword Q10 matrices, rounds ties toward positive infinity and writes nine signed words. The 399 calls include 729 ordered matrix stores."
+evidence = ["E1834"]
+
+[[claim]]
+id = "C34"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The original color routines compose two Q8 factors, apply the resulting gain to three unsigned coefficients with a 12-bit cap, and implement two rounded division variants. The signed variant narrows the result to a halfword when the divisor is nonzero. The offline replay verifies 428 returns and 243 ordered stores."
+evidence = ["E1837"]
+
+[[claim]]
+id = "C35"
+entities = ["img.ydet-histogram"]
+status = "verified-offline"
+text = "The indexed YDET routine contains a verified 40-word normalization and 32-byte output slice. The byte conversion selects the mode-1 table and total. A separate complete helper rebins 40 counts with two original routing and interpolation schedules. The replay covers 145 staged normalizations and 88 native helper returns."
+evidence = ["E1838"]
+
+[[claim]]
+id = "C36"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "The YC color parameter path brackets a key against monotonic unsigned halfword knots. Exact equality selects different adjacent intervals in ascending and descending tables. The 79 complete original calls check endpoint preservation, both interior modes and ordered stores."
+evidence = ["E1840"]
 
 [[frontier]]
 id = "F01"

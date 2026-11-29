@@ -5,6 +5,7 @@ cable reporting, and UHS-I U3 SD speed-class negotiation.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import struct
 import unittest
 
@@ -119,6 +120,42 @@ class QemuPrerequisitesHardwareTests(unittest.TestCase):
                 self.assertEqual(sa4_id, b"SA1_V1.0SA5_V1.0")
                 io.write(0xF35D0000, 1)
                 self.assertEqual(io.read(0xF35D0000), 1)
+
+    def test_stateful_prc_stop_clears_run_bit_and_preserves_default_l0108(self):
+        with temporary_media() as root:
+            # Default L0108/E0761 baseline: +0x100=0 clears +0x110, but no stateful PRC timer runs
+            with qtest_machine(root, "sony-a6400") as (io, _):
+                io.write(0xF3040100, 1)
+                io.write(0xF3040110, 1)
+                io.step(500_000)
+                self.assertEqual(io.read(0xF3040110), 1)
+                io.write(0xF3040100, 0)
+                self.assertEqual(io.read(0xF3040110), 0)
+
+            # Opt-in clkrst-model=on: stateful Cxd90045Prc with completion timer + W1C IRQ status
+            with qtest_machine(root, "sony-a6400,clkrst-model=on") as (io, _):
+                io.write(0xF3040100, 1)
+                io.write(0xF3040110, 1)
+                self.assertEqual(io.read(0xF3040110), 1)
+                io.write(0xF3040100, 0)
+                self.assertEqual(io.read(0xF3040110), 0)
+                io.write(0xF3040108, 0xA5A50001)
+                self.assertEqual(io.read(0xF3040108), 0xA5A50001)
+                io.write(0xF3040120, 0x00A00000)
+                self.assertEqual(io.read(0xF3040120), 0x00A00000)
+                io.write(0xF3040004, 0x5A5A)
+                self.assertEqual(io.read(0xF3040004), 0)
+                io.write(0xF3040284, (1 << 31) | (1 << 30))
+                self.assertEqual(io.read(0xF3040284), 1 << 30)
+                # Completion timer + W1C IRQ status
+                io.write(0xF3040008, 0x6)
+                io.write(0xF3040100, 1)
+                io.write(0xF3040110, 1)
+                io.step(500_000)
+                self.assertEqual(io.read(0xF3040110), 0)
+                self.assertEqual(io.read(0xF3040004), 0x2)
+                io.write(0xF3040004, 0x2)
+                self.assertEqual(io.read(0xF3040004), 0)
 
     def test_pmic_soc_warm_reset_and_sram_gpio_poweroff(self):
         with temporary_media() as root:
@@ -302,12 +339,16 @@ class QemuPrerequisitesHardwareTests(unittest.TestCase):
                 self.assertEqual(ssr[14] >> 4, 3)      # UHS_SPEED_GRADE = U3 (30 MB/s -> 0xF0 > 0x78)
 
     def test_zma_jpeg_decode_encode_rc0_vph_and_craw2_still_capture(self):
+        import os
         from project_paths import PROJECT_ROOT
 
-        sidecar = (
-            PROJECT_ROOT
-            / "firmware/extracted_a6400a_v101/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/sabin/sa_zima_startup_zma1.bin"
-        )
+        env_sidecar = os.environ.get("A6400_ZMA1_STARTUP_SIDECAR")
+        candidates = [
+            Path(env_sidecar) if env_sidecar else None,
+            PROJECT_ROOT / "firmware/extracted_a6400a_v101/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/sabin/sa_zima_startup_zma1.bin",
+            PROJECT_ROOT / "firmware/extracted_a6400/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/sabin/sa_zima_startup_zma1.bin",
+        ]
+        sidecar = next((p for p in candidates if p is not None and p.is_file()), candidates[1])
         if not sidecar.is_file():
             self.skipTest(f"Optional ZMA1 startup sidecar absent: {sidecar}")
 
@@ -502,14 +543,14 @@ class QemuPrerequisitesHardwareTests(unittest.TestCase):
                 self.assertGreater(g_r, 180)
                 self.assertGreater(b_r, 180)
 
-                # Test DGI JPEG Encode (op = 0x1B -> 0x02001B00) + decode roundtrip!
+                # Test DGI JPEG Encode (op = 0x14 -> 0x02001400) + decode roundtrip!
                 enc_desc_pa = 0x15EF8800
                 enc_rpt_pa = 0x15EF8C00
                 enc_out_pa = 0x19000000
                 enc_desc = bytearray(0x180)
                 struct.pack_into("<I", enc_desc, 0x04, 0x10)
                 struct.pack_into("<I", enc_desc, 0x08, 4)
-                struct.pack_into("<I", enc_desc, 0x0C, (240 << 16) | 320)
+                struct.pack_into("<I", enc_desc, 0x0C, 4)
                 struct.pack_into("<I", enc_desc, 0x18, 320)
                 struct.pack_into("<I", enc_desc, 0x1C, 240)
                 struct.pack_into("<I", enc_desc, 0x20, 320)
@@ -522,15 +563,58 @@ class QemuPrerequisitesHardwareTests(unittest.TestCase):
                 struct.pack_into("<I", enc_desc, 0x118, enc_out_pa)
                 struct.pack_into("<II", enc_desc, 0x120, 0x40000 | 1, enc_out_pa)
                 io.write_memory(enc_desc_pa, bytes(enc_desc))
-                io.write(0xF34B0110, 0x02001B00)
+                io.write(0xF34B0110, 0x02001400)
                 io.write(0xF34B0114, enc_desc_pa)
                 io.write(0xF34B000C, 1)
                 io.step(200_000)
                 self.assertEqual(io.read(enc_rpt_pa + 4), 1)
-                ecs_len = io.read(enc_rpt_pa + 8)
-                self.assertGreater(ecs_len, 64)
-                ecs_data = io.read_memory(enc_out_pa + 0x10, ecs_len)
+                reported_len = io.read(enc_rpt_pa + 8)
+                self.assertGreater(reported_len, 64)
+                ecs_data = io.read_memory(enc_out_pa, reported_len)
                 self.assertEqual(ecs_data[-2:], b"\xff\xd9")
+
+                # Test ZMA1 Source-C (0x210/0x214, kick +0x00C=2, factor[2] +0x204)
+                # via tanz_ready (0x1800) + tanz_sort (0x1A00) on Source C
+                tanz_ready_pa = 0x15EF8D00
+                tanz_sort_pa = 0x15EF9000
+                tanz_rpt_pa = 0x15EF9400
+                tanz_out_pa = 0x19200000
+                tanz_ready = bytearray(0x180)
+                struct.pack_into("<I", tanz_ready, 0x18, 20)  # 320 px (20 * 16)
+                struct.pack_into("<I", tanz_ready, 0x1C, 240)
+                struct.pack_into("<I", tanz_ready, 0x20, 20)
+                struct.pack_into("<I", tanz_ready, 0x34, disp_yc_pa)
+                struct.pack_into("<I", tanz_ready, 0x5C, tanz_rpt_pa)
+                for w in range(16):
+                    struct.pack_into("<I", tanz_ready, 0x80 + 4 * w, 0x08080808)
+                    struct.pack_into("<I", tanz_ready, 0xC0 + 4 * w, 0x08080808)
+                io.write_memory(tanz_ready_pa, bytes(tanz_ready))
+                io.write(0xF34B0104, 0xFF)
+                io.write(0xF34B0110, 0x01001800)
+                io.write(0xF34B0114, tanz_ready_pa)
+                io.write(0xF34B000C, 1)
+                io.step(200_000)
+                self.assertEqual(io.read(0xF34B0104) & 1, 1)
+                io.write(0xF34B0104, 1)
+
+                tanz_sort = bytearray(0x200)
+                struct.pack_into("<I", tanz_sort, 0x10, tanz_out_pa)
+                struct.pack_into("<I", tanz_sort, 0x14, 0x40000)
+                struct.pack_into("<I", tanz_sort, 0x24, tanz_rpt_pa)
+                struct.pack_into("<I", tanz_sort, 0x28, 1)
+                struct.pack_into("<II", tanz_sort, 0x34, 0x40000 | 1, tanz_out_pa)
+                io.write_memory(tanz_sort_pa, bytes(tanz_sort))
+                io.write(0xF34B0204, 0xFF)
+                io.write(0xF34B0208, 0xFF)
+                io.write(0xF34B0214, tanz_sort_pa)
+                io.write(0xF34B0210, 0x01001A00)
+                io.write(0xF34B000C, 0x00000002)
+                io.step(200_000)
+                self.assertEqual(io.read(0xF34B0204) & 1, 1)
+                self.assertEqual(io.read(tanz_rpt_pa + 4), 1)
+                self.assertGreater(io.read(tanz_rpt_pa + 8), 64)
+                io.write(0xF34B0204, 1)
+                self.assertEqual(io.read(0xF34B0204) & 1, 0)
 
                 # Test active 0xF3030000 IDT/RCRAW CompressRaw + CAIF link
                 craw_pa = 0x1A000000
@@ -548,16 +632,492 @@ class QemuPrerequisitesHardwareTests(unittest.TestCase):
                 self.assertEqual(io.read(0xF3030104) & 1, 1)
                 blk0 = io.read_memory(craw_pa, 16)
                 self.assertNotEqual(blk0, bytes(16))
+                io.write(0xF3030104, 1)
 
+                # Face Detection SA commands + async bank-1 slot completion + ch-B
+                io.write(0xF3030110, 0x00040001)
+                io.write(0xF303000C, 1)
+                self.assertEqual(io.read(0xF3030104) & 0xFF, 0x02)
+                self.assertEqual(io.read(0xF3030120), 0x00040001)
+                io.write(0xF3030104, 0x02)
+
+                io.write(0xF3030148, 0xFF)
+                io.write(0xF30313F8, 0x12345678)
+                io.write(0xF3030110, 0x00050004)
+                io.write(0xF303000C, 1)
+                self.assertEqual(io.read(0xF3030104) & 0xFF, 0x04)
+                io.write(0xF3030104, 0x04)
+                io.step(1_000_000)
+                self.assertEqual(io.read(0xF3030144) & 0xFF, 0x04)
+                self.assertEqual(io.read(0xF30313F8), 0x12345678)
+                io.write(0xF3030144, 0x04)
+
+                io.write(0xF3030150, 0x00050005)
+                io.write(0xF303000C, 1 << 16)
+                self.assertEqual(io.read(0xF3030104) & 0xFF, 0x05)
+                self.assertEqual(io.read(0xF3030164), 0x00050005)
+                io.write(0xF3030104, 0x05)
+
+                # IDT 4 KiB scratchpad SRAM (0x1000..0x1FFF, e.g. SMOD +0x1154..0x115C)
+                # reads back written values, while control words in 0x0000..0x0FFF
+                # preserve the E0702 self-clearing zero contract.
+                io.write(0xF3031154, 0xA1B2C3D4)
+                io.write(0xF3031158, 0x00000011)
+                io.write(0xF303115C, 0x00000022)
+                io.write(0xF3030030, 0xDEADBEEF)
+                self.assertEqual(io.read(0xF3031154), 0xA1B2C3D4)
+                self.assertEqual(io.read(0xF3031158), 0x00000011)
+                self.assertEqual(io.read(0xF303115C), 0x00000022)
+                self.assertEqual(io.read(0xF3030030), 0)
+
+                # P7.15 rising edge enqueues (3,0), (3,2), and (3,10) in order
                 io.write(0xF2910704, 1 << 15)
                 io.write(0xF2910744, 1 << 15)
                 io.write(0xF2910748, 1 << 15)
-                io.step(300_000)
-                self.assertEqual((io.read(0xF2910210) >> 5) & 1, 1)
-                hdr8 = sio3_exchange(io, bytes(8))
-                self.assertEqual(hdr8, bytes([0x00, 0x03, 0x00, 0x00, 0x14, 0x00, 0x00, 0x00]))
-                _ = sio3_exchange(io, bytes(20))
+                for exp_cat, exp_sub, exp_len in (
+                    (3, 0, 0x14),
+                    (3, 2, 0x60),
+                    (3, 10, 0x0A),
+                ):
+                    io.step(2_500_000)
+                    self.assertEqual((io.read(0xF2910210) >> 5) & 1, 1)
+                    hdr8 = sio3_exchange(io, bytes(8))
+                    self.assertEqual(
+                        hdr8,
+                        bytes([0x00, exp_cat, exp_sub, 0x00, exp_len, 0x00, 0x00, 0x00]),
+                    )
+                    _ = sio3_exchange(io, bytes((exp_len + 3) & ~3))
                 self.assertEqual((io.read(0xF2910210) >> 5) & 1, 0)
+
+                # Test real av-cam raw-ECS op=0x1100 descriptor (+0x04 offset, +0x18 width/16, +0x80/+0xC0 QTables)
+                # using the Annex-K ECS produced by op=0x1B above (320x240, dri=4, Q=8).
+                raw_pa = 0x1B000000
+                raw_off = 3
+                raw_dec_pa = 0x2C000000
+                raw_desc_pa = 0x15EF9000
+                raw_rpt_pa = 0x15EF9400
+                io.write_memory(raw_pa, (b"\x00" * raw_off) + ecs_data)
+                raw_desc = bytearray(0x180)
+                struct.pack_into("<I", raw_desc, 0x04, raw_off)
+                struct.pack_into("<I", raw_desc, 0x0C, 4)
+                struct.pack_into("<I", raw_desc, 0x18, 320 // 16)
+                struct.pack_into("<I", raw_desc, 0x1C, 240)
+                struct.pack_into("<I", raw_desc, 0x20, 320)
+                struct.pack_into("<I", raw_desc, 0x34, raw_pa)
+                struct.pack_into("<I", raw_desc, 0x38, raw_off + len(ecs_data))
+                struct.pack_into("<I", raw_desc, 0x44, raw_dec_pa)
+                struct.pack_into("<I", raw_desc, 0x5C, raw_rpt_pa)
+                for w in range(16):
+                    struct.pack_into("<I", raw_desc, 0x80 + 4 * w, 0x08080808)
+                    struct.pack_into("<I", raw_desc, 0xC0 + 4 * w, 0x08080808)
+                io.write_memory(raw_desc_pa, bytes(raw_desc))
+                io.write(0xF34B0104, 1)
+                io.write(0xF34B0110, 0x01001100)
+                io.write(0xF34B0114, raw_desc_pa)
+                io.write(0xF34B000C, 1)
+                io.step(200_000)
+                self.assertEqual(io.read(raw_rpt_pa + 4), 1)
+                off_l_uyvy = (120 * 320 + 40) * 2
+                off_r_uyvy = (120 * 320 + 280) * 2
+                px_l = io.read_memory(raw_dec_pa + off_l_uyvy, 4)
+                px_r = io.read_memory(raw_dec_pa + off_r_uyvy, 4)
+                self.assertGreater(px_l[2], 200)
+                self.assertLess(px_l[0], 110)
+                self.assertLess(px_r[2], 60)
+                self.assertGreater(px_r[0], 140)
+
+                # Test 2D sub-rectangle op=0x1300 neutral fill (width < pitch, dst > ext_base)
+                fill_ext_pa = 0x2D000000
+                fill_dst_pa = fill_ext_pa + 0x100
+                fill_desc_pa = 0x15EF9800
+                fill_rpt_pa = 0x15EF9C00
+                io.write_memory(fill_ext_pa, b"\xaa" * 0x2000)
+                fill_desc = bytearray(0x180)
+                struct.pack_into("<I", fill_desc, 0x18, 16)
+                struct.pack_into("<I", fill_desc, 0x1C, 4)
+                struct.pack_into("<I", fill_desc, 0x20, 64)
+                struct.pack_into("<I", fill_desc, 0x44, fill_dst_pa)
+                struct.pack_into("<I", fill_desc, 0x5C, fill_rpt_pa)
+                struct.pack_into("<I", fill_desc, 0x68, 0x00800080)
+                struct.pack_into("<I", fill_desc, 0x110, 1)
+                struct.pack_into("<I", fill_desc, 0x118, fill_ext_pa)
+                struct.pack_into("<II", fill_desc, 0x120, 0x2000 | 1, fill_ext_pa)
+                io.write_memory(fill_desc_pa, bytes(fill_desc))
+                io.write(0xF34B0104, 1)
+                io.write(0xF34B0110, 0x01001300)
+                io.write(0xF34B0114, fill_desc_pa)
+                io.write(0xF34B000C, 1)
+                io.step(200_000)
+                self.assertEqual(io.read(fill_rpt_pa + 4), 1)
+                self.assertEqual(io.read_memory(fill_dst_pa, 8), b"\x80\x00\x80\x00" * 2)
+                self.assertEqual(io.read_memory(fill_dst_pa + 32, 4), b"\xaa" * 4)
+                self.assertEqual(io.read_memory(fill_dst_pa + 64 * 2, 4), b"\x80\x00\x80\x00")
+
+    def test_imola_movie_codec_hle_boot_mailbox_and_subword_mmio(self):
+        with temporary_media() as root:
+            # Default baseline: movie-codec-hle is off
+            with qtest_machine(root, "sony-a6400") as (io, _):
+                io.write(0xF4004204, 0x1F0)
+                io.write(0xF4000080, 0)
+                io.step(600_000)
+                self.assertEqual(io.read(0xF4004030), 0)
+
+            with qtest_machine(root, "sony-a6400,movie-codec-hle=on") as (io, _):
+                # Sub-word MMIO write/read on IMOLA host bank (irq_mask 0x1F0)
+                io.write(0xF4004204, 0x01F0, "w")
+                self.assertEqual(io.read(0xF4004204, "w"), 0x01F0)
+                self.assertEqual(io.read(0xF4004206, "w"), 0)
+
+                # Release VCD reset -> boot_done sets bit 31 and slot 0 IRQ status
+                io.write(0xF4000080, 0)
+                io.step(600_000)
+                self.assertEqual(io.read(0xF4004200) & 0x10, 0x10)
+                self.assertEqual(io.read(0xF4004030), 0x80000000)
+                # Reading +0x4030 clears slot 0 IRQ status bit 4
+                self.assertEqual(io.read(0xF4004200) & 0x10, 0)
+
+                # Configure command/result ring in DRAM1 and test op=0x0F (CreateCh) & op=0x0D (Init)
+                pkt_base_pa = 0x81D80000
+                cmd_slot_pa = 0x81D81000
+                res_slot_pa = 0x81D82000
+                hdr = bytearray(0x40)
+                struct.pack_into("<II", hdr, 0x18, cmd_slot_pa, res_slot_pa)
+                io.write_memory(pkt_base_pa + 0xC0, bytes(hdr))
+                io.write(0xF4000090, pkt_base_pa)
+
+                # op=0x0F ImolaCreateCh
+                cmd = bytearray(64)
+                cmd[1] = 0x0F
+                io.write_memory(cmd_slot_pa, bytes(cmd))
+                io.write(0xF4004000, 0x80000000)
+                ack = io.read(0xF4004020)
+                self.assertNotEqual((ack >> 16) & 0xFF, 0)
+                self.assertEqual(ack & 0xFFFF, 0)
+
+                # op=0x0D -> queues IMOLA_INIT_DONE (type 0x0E) into result ring
+                cmd[1] = 0x0D
+                cmd[3] = 0x42
+                io.write_memory(cmd_slot_pa, bytes(cmd))
+                io.write(0xF4004000, 0x80000000)
+                io.step(300_000)
+                self.assertEqual(io.read(0xF4004030), 0x20000000)
+                res_pkt = io.read_memory(res_slot_pa, 4)
+                self.assertEqual(res_pkt, bytes([0, 0x0D, 0x0E, 0x42]))
+
+                # VCD register bank read-back & polled-zero status registers
+                io.write(0xF3850010, 0xCAFEBABE)
+                self.assertEqual(io.read(0xF3850010), 0xCAFEBABE)
+                io.write(0xF3850700, 0xFFFFFFFF)
+                io.write(0xF38507C8, 0xFFFFFFFF)
+                self.assertEqual(io.read(0xF3850700), 0)
+                self.assertEqual(io.read(0xF38507C8), 0)
+
+    def test_imola_enc_frame_avcc_es_and_aug_descriptors(self):
+        with temporary_media() as root:
+            with qtest_machine(root, "sony-a6400,movie-codec-hle=on") as (io, _):
+                io.write(0xF4004204, 0x1F0)
+                io.write(0xF4000080, 0)
+                io.step(600_000)
+                self.assertEqual(io.read(0xF4004030), 0x80000000)
+
+                pkt_base_pa = 0x81D80000
+                cmd_slot_pa = 0x81D81000
+                res_slot_pa = 0x81D82000
+                es_base_pa = 0xB3800000
+                aug_nv_pa = 0x81D90000
+                aug_vcl_pa = 0x81D90100
+
+                hdr = bytearray(0x40)
+                struct.pack_into("<II", hdr, 0x18, cmd_slot_pa, res_slot_pa)
+                io.write_memory(pkt_base_pa + 0xC0, bytes(hdr))
+                io.write(0xF4000090, pkt_base_pa)
+
+                # op=0x0F ImolaCreateCh with w8/w9 ES buffer
+                cmd = bytearray(64)
+                cmd[1] = 0x0F
+                struct.pack_into("<II", cmd, 40, es_base_pa, 0x06400000)
+                io.write_memory(cmd_slot_pa, bytes(cmd))
+                io.write(0xF4004000, 0x80000000)
+                ch_id = (io.read(0xF4004020) >> 16) & 0xFF
+                self.assertNotEqual(ch_id, 0)
+
+                # op=0x1E ENC_START with seq_id = cmd[5] = 0x2A
+                cmd = bytearray(64)
+                cmd[1] = 0x1E
+                cmd[4] = ch_id
+                cmd[5] = 0x2A
+                io.write_memory(cmd_slot_pa, bytes(cmd))
+                io.write(0xF4004000, 0x80000000)
+                io.step(300_000)
+                self.assertEqual(io.read(0xF4004030), 0x20000000)
+                res0 = io.read_memory(res_slot_pa, 12)
+                self.assertEqual(res0[2], 0x00)
+                self.assertEqual(res0[8], 0x2A)
+                io.write(0xF4004010, 0x80000000)
+
+                # op=0x1F ENC_FRAME (IDR frame 0, non-final)
+                cmd = bytearray(64)
+                cmd[1] = 0x1F
+                cmd[4] = ch_id
+                cmd[5] = 0x2B
+                struct.pack_into("<H", cmd, 6, 7)
+                struct.pack_into("<II", cmd, 36, aug_nv_pa, aug_vcl_pa)
+                io.write_memory(cmd_slot_pa, bytes(cmd))
+                io.write(0xF4004000, 0x80000000)
+                io.step(300_000)
+                # First result: FMCRX_DONE (type 0x01)
+                self.assertEqual(io.read(0xF4004030), 0x20000001)
+                res1 = io.read_memory(res_slot_pa + 64, 12)
+                self.assertEqual(res1[2], 0x01)
+                self.assertEqual(res1[8], 0x2B)
+                io.write(0xF4004010, 0x80000001)
+                io.step(200_000)
+                # Second result: ENC_BSO_DONE (type 0x02)
+                self.assertEqual(io.read(0xF4004030), 0x20000002)
+                res2 = io.read_memory(res_slot_pa + 128, 32)
+                self.assertEqual(res2[2], 0x02)
+                self.assertEqual(struct.unpack_from("<II", res2, 16), (aug_nv_pa, aug_vcl_pa))
+                io.write(0xF4004010, 0x80000002)
+
+                # Verify aug_nonvcl + aug_vcl + AVCC 4-byte BE SPS/PPS + IDR slice in ES buffer
+                nv = io.read_memory(aug_nv_pa, 0x34)
+                vcl = io.read_memory(aug_vcl_pa, 0x34)
+                nv_off, nv_len = struct.unpack_from("<II", nv, 0)
+                vcl_off, vcl_len = struct.unpack_from("<II", vcl, 0)
+                self.assertEqual(nv_off, 0)
+                self.assertGreater(nv_len, 8)
+                self.assertEqual(nv[0x29], 1)  # sps_count
+                self.assertEqual(nv[0x2D], 1)  # pps_count
+                self.assertEqual(struct.unpack_from("<H", nv, 0x30)[0], 0x0083)
+                self.assertGreater(vcl_off, nv_len)
+                self.assertGreater(vcl_len, 8)
+                self.assertEqual(struct.unpack_from("<H", vcl, 0x30)[0], 0x0001)
+
+                es_nv = io.read_memory(es_base_pa + nv_off, nv_len)
+                sps_len = struct.unpack_from(">I", es_nv, 0)[0]
+                self.assertEqual(es_nv[4], 0x67)
+                pps_len = struct.unpack_from(">I", es_nv, 4 + sps_len)[0]
+                self.assertEqual(es_nv[8 + sps_len], 0x68)
+                self.assertEqual(4 + sps_len + 4 + pps_len, nv_len)
+
+                es_vcl = io.read_memory(es_base_pa + vcl_off, 8)
+                self.assertEqual(es_vcl[4], 0x65)
+
+                # op=0x21 ENC_STOP -> queues IMOLA_ENC_STOP_DONE (type 0x03)
+                cmd = bytearray(64)
+                cmd[1] = 0x21
+                cmd[4] = ch_id
+                cmd[5] = 0x2C
+                io.write_memory(cmd_slot_pa, bytes(cmd))
+                io.write(0xF4004000, 0x80000000)
+                io.step(300_000)
+                self.assertEqual(io.read(0xF4004030), 0x20000003)
+                res3 = io.read_memory(res_slot_pa + 192, 12)
+                self.assertEqual(res3[2], 0x03)
+                self.assertEqual(res3[8], 0x2C)
+
+    def test_audio_ip_3ch_capture_dma_and_sa3_audio_shm(self):
+        with temporary_media() as root:
+            with qtest_machine(
+                root,
+                "sony-a6400,clkrst-model=on,audio-io=on,movie-codec-hle=on",
+                "-global",
+                "cxd90014-sa.movie-codec-hle=on",
+            ) as (io, _):
+                # AudioIp 3-channel capture DMA rings at 0xF3421000, +0x400, +0x800
+                pcm_pa = 0x1D008000
+                pcm_sz = 0x10000
+                io.write_memory(pcm_pa, b"\x00" * 0x2000)
+                for ch in range(3):
+                    base = 0xF3421000 + ch * 0x400
+                    io.write(base + 0x00, pcm_pa + ch * 0x20000)
+                    io.write(base + 0x04, pcm_sz)
+                    io.write(base + 0x0C, 0)
+                    io.write(base + 0x38, 1)  # START
+                io.step(12_000_000)
+                for ch in range(3):
+                    base = 0xF3421000 + ch * 0x400
+                    self.assertEqual(io.read(base + 0x1C), 1)
+                    self.assertGreater(io.read(base + 0x14), pcm_pa + ch * 0x20000)
+
+                # SA3 audio SHM HLE (0xF35C0000)
+                shm_pa = 0x1D000000
+                es_pa = 0x1D152000
+                aaug_pa = 0x1180A000
+                io.write_memory(shm_pa, b"\x00" * 0x500)
+                io.write_memory(aaug_pa, b"\x00" * 0x400)
+
+                cmds = (
+                    struct.pack("<IIII", 0x01, 0x10, pcm_pa, pcm_sz)
+                    + struct.pack("<IIII", 0x03, 0x10, es_pa, 0x40000)
+                    + struct.pack("<IIII", 0x05, 0x10, aaug_pa, 0x400)
+                    + struct.pack("<II", 0x35, 8)
+                    + struct.pack("<IIIII", 0x41, 0x14, pcm_pa, 48000, 0)
+                )
+                q = struct.pack("<III", 1, 0, 5) + cmds
+                io.write_memory(shm_pa + 0x100, q)
+                io.write(0xF35C0208, 0xFF)
+                io.write(0xF35C0210, shm_pa)
+                io.write(0xF35C000C, 2)
+                self.assertEqual(io.read(shm_pa + 0x100), 0)
+                self.assertEqual(io.read(shm_pa + 0x200), 1)
+                self.assertEqual(io.read(shm_pa + 0x204), 0x36)
+                self.assertEqual(io.read(shm_pa + 0x220), 1)
+                self.assertEqual(io.read(shm_pa + 0x224), 0x42)
+
+                # Advance 1 tick -> normal AAUGI written with flags=0 and size=0x1680
+                io.step(35_000_000)
+                a0 = io.read_memory(aaug_pa, 0x20)
+                self.assertEqual(struct.unpack_from("<I", a0, 0)[0], 0)
+                self.assertEqual(struct.unpack_from("<II", a0, 0x10), (es_pa, 0x1680))
+
+                # Send 0x43 STOP_ENCODE -> writes EOS AAUGI (+0x00 = 0x80000000) and defers 0x44
+                stop_q = struct.pack("<III", 1, 0, 1) + struct.pack("<II", 0x43, 8)
+                io.write_memory(shm_pa + 0x100, stop_q)
+                io.write(0xF35C0210, shm_pa)
+                io.write(0xF35C000C, 2)
+                eos_wp = io.read(shm_pa + 0x30)
+                self.assertGreater(eos_wp, aaug_pa + 0x20)
+                eos_entry = io.read_memory(eos_wp - 0x20, 0x20)
+                self.assertEqual(struct.unpack_from("<I", eos_entry, 0)[0], 0x80000000)
+
+                # Consumer catches up AVCON AAUGI read pointer -> deferred 0x44 report arrives
+                io.write_memory(shm_pa + 0x10, struct.pack("<I", eos_wp))
+                io.step(35_000_000)
+                reports = [io.read(shm_pa + 0x200 + i * 0x20 + 4) for i in range(4)]
+                self.assertIn(0x44, reports)
+
+                # Send 0x23 ENTRY_IDLE -> 0x24 report
+                idle_q = struct.pack("<III", 1, 0, 1) + struct.pack("<II", 0x23, 8)
+                io.write_memory(shm_pa + 0x100, idle_q)
+                io.write(0xF35C0210, shm_pa)
+                io.write(0xF35C000C, 2)
+                reports = [io.read(shm_pa + 0x200 + i * 0x20 + 4) for i in range(5)]
+                self.assertIn(0x24, reports)
+
+    def test_pl330_dmaend_purges_full_lookahead_fifo(self):
+        with temporary_media() as root:
+            with qtest_machine(root, "sony-a6400,pl330-dma=on") as (io, _):
+                src1_pa = 0x1C000000
+                dst1_pa = 0x1C001000
+                prog1_pa = 0x1C002000
+                src2_pa = 0x1C003000
+                dst2_pa = 0x1C004000
+                prog2_pa = 0x1C005000
+
+                io.write_memory(src1_pa, b"\x5A" * 128)
+                io.write_memory(dst1_pa, b"\x00" * 64)
+                io.write_memory(src2_pa, b"\xA5" * 32)
+                io.write_memory(dst2_pa, b"\x00" * 64)
+
+                # Program 1: DMAMOV SAR, src1; DMAMOV DAR, dst1; DMAMOV CCR, 0x000DC0F7 (128B rd, 32B wr);
+                # DMALD; DMAST; DMAEND -> leaves 96 lookahead bytes in MFIFO that DMAEND must purge.
+                prog1 = (
+                    b"\xBC\x00" + struct.pack("<I", src1_pa)
+                    + b"\xBC\x02" + struct.pack("<I", dst1_pa)
+                    + b"\xBC\x01" + struct.pack("<I", 0x000DC0F7)
+                    + b"\x04\x08\x00"
+                )
+                io.write_memory(prog1_pa, prog1)
+
+                # Program 2: DMAMOV SAR, src2; DMAMOV DAR, dst2; DMAMOV CCR, 0x000DC037 (32B rd, 32B wr);
+                # DMALD; DMAST; DMAEND
+                prog2 = (
+                    b"\xBC\x00" + struct.pack("<I", src2_pa)
+                    + b"\xBC\x02" + struct.pack("<I", dst2_pa)
+                    + b"\xBC\x01" + struct.pack("<I", 0x000DC037)
+                    + b"\x04\x08\x00"
+                )
+                io.write_memory(prog2_pa, prog2)
+
+                # Execute Program 1 on channel 0 via DBGINST0/1 + DBGCMD (DMAGO ns=0, ch=0)
+                io.write(0xF0030D08, (0x00 << 24) | (0xA0 << 16))
+                io.write(0xF0030D0C, prog1_pa)
+                io.write(0xF0030D04, 0)
+                io.step(100_000)
+                self.assertEqual(io.read_memory(dst1_pa, 32), b"\x5A" * 32)
+
+                # Execute Program 2 on channel 0 -> must read src2 (0xA5), never stale 0x5A lookahead
+                io.write(0xF0030D08, (0x00 << 24) | (0xA0 << 16))
+                io.write(0xF0030D0C, prog2_pa)
+                io.write(0xF0030D04, 0)
+                io.step(100_000)
+                self.assertEqual(io.read_memory(dst2_pa, 32), b"\xA5" * 32)
+
+    def test_subword_w1c_clkrst_audio_imola_reset_and_rcraw_edge_cases(self):
+        with temporary_media() as root:
+            with qtest_machine(
+                root,
+                "sony-a6400,clkrst-model=on,still-capture=on,movie-codec-hle=on,audio-io=on",
+            ) as (io, _):
+                # 1. ClkRst bank sub-word write respects byte lane and size
+                io.write(0xF2900000, 0x11223344)
+                io.write(0xF2900001, 0xAA, width="b")
+                self.assertEqual(io.read(0xF2900000), 0x1122AA44)
+                io.write(0xF2900006, 0x05, width="b")  # SET byte 2
+                self.assertEqual(io.read(0xF2900000), 0x1127AA44)
+                io.write(0xF290000A, 0x02, width="b")  # CLR byte 2
+                self.assertEqual(io.read(0xF2900000), 0x1125AA44)
+
+                # 2. AudioIp sub-word writes to bytes 1..3 of START/APPLY must not trigger bit 0
+                io.write(0xF3421000, 0x1C800000)
+                io.write(0xF3421004, 0x2000)
+                io.write(0xF3421039, 0x01, width="b")  # byte 1 of START
+                self.assertEqual(io.read(0xF342101C), 0)
+                io.write(0xF3421038, 0x01)  # word START
+                self.assertEqual(io.read(0xF342101C), 1)
+                io.write(0xF3421030, 0x00)
+                io.write(0xF342102D, 0x01, width="b")  # byte 1 of APPLY
+                self.assertEqual(io.read(0xF342101C), 1)
+
+                # 3. RCRAW/IDT clears consumed +0x00C trigger bit and preserves untouched W1C lanes
+                io.write(0xF3030308, 0x01)
+                io.write(0xF303000C, 1 << 2)
+                io.step(1_000_000)
+                self.assertEqual(io.read(0xF3030304) & 1, 1)
+                self.assertEqual(io.read(0xF303000C) & (1 << 2), 0)
+                io.write(0xF3030305, 0xFF, width="b")  # byte 1 W1C must NOT clear bit 0
+                self.assertEqual(io.read(0xF3030304) & 1, 1)
+                io.write(0xF3030304, 0x01)
+                self.assertEqual(io.read(0xF3030304), 0)
+                io.write(0xF3030308, 0x01)  # re-writing mask must NOT re-trigger
+                io.step(1_000_000)
+                self.assertEqual(io.read(0xF3030304), 0)
+
+                # 4. IMOLA VCD re-reset clears res_inflight so next session delivers results
+                pkt_base = 0x1D800000
+                cmd_slot = 0x1D801000
+                res_slot = 0x1D802000
+                hdr = bytearray(0x40)
+                struct.pack_into("<II", hdr, 0x18, cmd_slot, res_slot)
+                io.write_memory(pkt_base + 0xC0, bytes(hdr))
+                cmd = bytearray(64)
+                cmd[0] = 0
+                cmd[1] = 0x0D  # IMOLA_INIT
+                io.write_memory(cmd_slot, bytes(cmd))
+                io.write_memory(res_slot, b"\x00" * 64)
+
+                io.write(0xF4004204, 0x1F0)
+                io.write(0xF4000090, pkt_base)
+                io.write(0xF4000080, 0)
+                io.step(1_000_000)
+                self.assertEqual(io.read(0xF4004030), 0x80000000)
+
+                io.write(0xF4004000, 0x80000000)
+                io.step(1_000_000)
+                self.assertNotEqual(io.read(0xF4004030) & 0x20000000, 0)
+                # Reset VCD WITHOUT acking 0xF4004010 (res_inflight[0] was true)
+                io.write(0xF4000080, 1)
+                self.assertEqual(io.read(0xF4004030), 0)
+                self.assertEqual(io.read(0xF4004208), 0)
+
+                # Re-boot and issue another command -> must deliver result without stalling
+                io.write(0xF4000080, 0)
+                io.step(1_000_000)
+                self.assertEqual(io.read(0xF4004030), 0x80000000)
+                io.write(0xF4004000, 0x80000000)
+                io.step(1_000_000)
+                self.assertNotEqual(io.read(0xF4004030) & 0x20000000, 0)
 
 
 if __name__ == "__main__":

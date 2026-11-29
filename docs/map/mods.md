@@ -4,7 +4,7 @@
 
 - **Scope:** Mod Loader v2 in QEMU and on cameras, command items, nested SMNU submenus, standalone SD auto-boot, the ILCE-6100 Picture Profile unlock and Mod Loader port, mod qualification, candidate 36-exposure film-roll tracking, and the external ZV-E10 adapted menu.
 - **Evidence span:** see record index; last reviewed 2026-11-27.
-- **Deep review:** 0 of 20 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 22 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -42,6 +42,7 @@ Current knowledge:
 - **C18** `OFFLINE` OpenGate32.mod (9,788 B) and OpenGateSensor.mod (6,672 B) SMOD v2 + SMNU nested-submenu builds for ILCE-6400 (2.00 captured) and ILCE-6400A (1.01) expose three Sensor Gate tiers -- (0) 5.1K True 4K default keeping unbinned IMX284 Mode 16/17 (5064x3376 17.1 MP @ 24p/25p, stock FE <= 3445) & Mode 15 (4140x2760 11.4 MP @ 30p) supersampled into 3240x2160, (1) 6K Reg01 Full flipping col 11 reg 0x0001 0x41 -> 0x40 + dy=+624 (6000x4000) + S-Ele 0x603F -> 0xBF00 crash guard, and (2) Full-FOV 2K Mode 10 (0x44, 1996x1332 1.00x FOV) -- synchronized across ExlHelper, DMM, VPI, ZIMA DVENC, and libmpr.so (MprLibCore::EncOpen .text immediates + .rodata) with live SMNU reconfiguration and byte-exact OFF restoration, verified in real-firmware Unicorn and full-system sony-a6400 QEMU. ([E0741](../evidence/0741-open-gate-32-mode10-smod-v2.md))
 - **C19** `OFFLINE` Mod Loader v2 was ported to the ILCE-7C (mlv2 --target a7c) and verified in the ILCE-7C QEMU emulator (qemu-a7c) with slot-B lens-reply and 16 MiB hostwin shared-memory transfer (MLV2_RESULT=0 changed=1). ([E9203](../evidence/9203-ilce-7c-qemu-and-mlv2-port.md))
 - **C20** `OFFLINE` In the ILCE-7C QEMU emulator MENU and Fn work after live-view start via the emulator-side A7C_CAKEY_POKE write of CAkey1 into six av-cam copies; av-cam stops fetching sub-micro slot A at live-view start (link word 0x6427E2CC 0x100->0x118) and the real trigger is unknown. ([E9204](../evidence/9204-ilce-7c-menu-after-liveview-and-focus-bracket.md))
+- **C22** `OFFLINE` For DSC-RX100M7 1.00 build 29110_03.2021050601, the MLV2 build CLI selects the 18,424-byte menu core from the pinned Phase B release and verifies both archive and output digests offline. ([rx100m7-phase-b-core](../evidence/mods/rx100m7-phase-b-core.md))
 
 ### <a id="mod-a6100-picture-profile"></a>ILCE-6100 Picture Profile unlock
 
@@ -121,6 +122,7 @@ Aliases: `OpenGate32.mod`, `OpenGateSensor.mod`, `open_gate_32`, `open_gate_sens
 Current knowledge:
 
 - **C18** `OFFLINE` OpenGate32.mod (9,788 B) and OpenGateSensor.mod (6,672 B) SMOD v2 + SMNU nested-submenu builds for ILCE-6400 (2.00 captured) and ILCE-6400A (1.01) expose three Sensor Gate tiers -- (0) 5.1K True 4K default keeping unbinned IMX284 Mode 16/17 (5064x3376 17.1 MP @ 24p/25p, stock FE <= 3445) & Mode 15 (4140x2760 11.4 MP @ 30p) supersampled into 3240x2160, (1) 6K Reg01 Full flipping col 11 reg 0x0001 0x41 -> 0x40 + dy=+624 (6000x4000) + S-Ele 0x603F -> 0xBF00 crash guard, and (2) Full-FOV 2K Mode 10 (0x44, 1996x1332 1.00x FOV) -- synchronized across ExlHelper, DMM, VPI, ZIMA DVENC, and libmpr.so (MprLibCore::EncOpen .text immediates + .rodata) with live SMNU reconfiguration and byte-exact OFF restoration, verified in real-firmware Unicorn and full-system sony-a6400 QEMU. ([E0741](../evidence/0741-open-gate-32-mode10-smod-v2.md))
+- **C23** `OFFLINE` An ilce_6400_8257 target ports OpenGate32/OpenGateSensor to the public-updater ILCE-6400 2.00 build (8.2.5.7, av-cam 90d515cf…): addresses located from content, Unicorn e2e on the retail images, and four QEMU receipts with the same written/unchanged counts as E0741. No physical camera and no recorded clip; the live 16:9 boundary is unchanged. ([README](../evidence/external-open-gate-retail-200/README.md))
 
 Related: [Mod Loader v2](#mod-loader-v2)
 
@@ -138,7 +140,7 @@ Current knowledge:
 
 Related: [Mod Loader v2](#mod-loader-v2)
 
-## Record index (27 files)
+## Record index (29 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -161,6 +163,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E9104](../evidence/9104-a6100-photonbin-6mp-port.md) | 2026-11-24 | Porting `PhotonBin 6MP` to `ILCE-6100` (FW `1.00`) and Hardware Verification |  |  |
 | [E9203](../evidence/9203-ilce-7c-qemu-and-mlv2-port.md) | 2026-11-26 | Sony ILCE-7C (a7C) QEMU board, hostwin transfers, and Mod Loader v2 port |  |  |
 | [E9204](../evidence/9204-ilce-7c-menu-after-liveview-and-focus-bracket.md) | 2026-11-27 | ILCE-7C QEMU: MENU after live view, S-Ele panel crash, black-LCD cause, and FocusBracket.mod |  |  |
+| [README.md](../evidence/external-open-gate-retail-200/README.md) | 2026-11-28 | External receipt: Open Gate 3:2 on ILCE-6400 retail FW 2.00 (`8.2.5.7`) |  |  |
 | [README.md](../evidence/external-zve10-menu/README.md) | 2026-11-21 | External ZV-E10 QEMU adapted-menu receipt |  | \| Input \| UART commands injected native function events. Vertical wire labels required correction; after-draw state was awaited after consumption. This is not physical button/ADC/FRONT emulation. \| / This comparison does not supersede the upstream a6400 results in |
 | [acceptance-receipt.json](../evidence/external-zve10-menu/acceptance-receipt.json) |  | attachment |  |  |
 | [english-menu-page2.png](../evidence/external-zve10-menu/english-menu-page2.png) |  | attachment |  |  |
@@ -171,3 +174,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [upstream-page2.png](../evidence/external-zve10-menu/upstream-page2.png) |  | attachment |  |  |
 | [upstream-receipt.json](../evidence/external-zve10-menu/upstream-receipt.json) |  | attachment |  |  |
 | [2026-11-19-firmware-qualification.md](../evidence/mods/2026-11-19-firmware-qualification.md) | 2026-11-19 | Mod and firmware qualification, 2026-11-19 |  |  |
+| [rx100m7-phase-b-core.md](../evidence/mods/rx100m7-phase-b-core.md) |  | Select the DSC-RX100M7 Phase B menu core |  |  |

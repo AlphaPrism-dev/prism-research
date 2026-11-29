@@ -31,8 +31,8 @@
       {
         "tag": "GENLOCK",
         "strings": 30,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Debug-console command family (table 0x6450e464, GenlockExecutor): codes 0..9 sent to OSAL 0x02330662 by sender 0x636349bc (E1825)",
         "auto": {
           "domain": "2B"
         }
@@ -58,8 +58,8 @@
       {
         "tag": "SENS",
         "strings": 34,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "[MC] Senser service-packet handler (resource_senser.cpp), not the image sensor: header at obj+0x270, CommandCode 0x10 ECHO_BACK / 0x20 GET_HW_LOG, dispatch 0x639df414 (E1825)",
         "auto": {
           "domain": "2B"
         }
@@ -67,8 +67,8 @@
       {
         "tag": "SENSER",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "[MC][SENSER] callback register/unregister errors of the Senser handler, 0x639def98 (E1825)",
         "auto": {
           "domain": "2B"
         }

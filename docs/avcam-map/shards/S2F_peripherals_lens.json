@@ -32,7 +32,7 @@
         "tag": "BL",
         "strings": 120,
         "state": "LOCATED",
-        "notes": "Sony E-mount BL lens motors (E0700)",
+        "notes": "Sony E-mount BL lens motors (E0700); frame/item layer and capability gate (E0648, E0718); transmit path 0xF0 frame builder 0x63d0ccc6 -> ring 0x645328e4 -> kick 0x63829604 -> DMA channel 1 -> UART1 0xF2001000 (E1808)",
         "auto": {
           "domain": "2F"
         }
@@ -710,8 +710,8 @@
   },
   "functions": {
     "total": 94,
-    "unmapped": 91,
-    "located": 0,
+    "unmapped": 90,
+    "located": 1,
     "decompiled": 3,
     "spec_ready": 0,
     "entry_points": [

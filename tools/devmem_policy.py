@@ -53,6 +53,12 @@ SRAM = (0xFE000000, 0x00100000)          # 1 MiB SRAM; the kernel maps a 16 MiB 
 SRAM_WINDOW = (0xFE000000, 0x01000000)
 DRAM_BANKS = ((0x00000000, 0x40000000), (0x80000000, 0x10000000))
 RESERVED_FIRST_MIB = (0x00000000, 0x00100000)
+# The av-cam ORIL image in DRAM: av-cam.bin is preloaded at PA 0x035C6000 (VA 0x635C6000, E0521)
+# and the ORIL descriptor's limit word sits at VA 0x648C5FFC (E0765), so the image, its RW copy and
+# BSS end before PA 0x048C6000. Single-page ro_page v2 reads inside it ran on the physical camera
+# without harm in E0752, E0754 and E0755. It stays a per-address GO, and only for a SIGBUS-catching
+# reader; the rest of DRAM stays FORBIDDEN.
+ORIL_RAM = (0x035C6000, 0x048C6000 - 0x035C6000)
 
 # Pages read on the physical camera without harm, with their evidence.
 VERIFIED_PAGES = {
@@ -94,6 +100,9 @@ def classify(pa: int, size: int = PAGE, method: str = "mmap", catching: bool = F
         return Verdict("GO" if catching else "FORBIDDEN",
                        "reserved first MiB (memrsv=1M@0) is not plain DRAM: 0x000F8000 is an AXI decode "
                        "error (E0647); only a SIGBUS-catching reader, one address per go-ahead")
+    if catching and _inside(pa, size, ORIL_RAM):
+        return Verdict("GO", "av-cam ORIL image in DRAM (PA 0x035C6000..0x048C5FFF, E0521/E0765): single-page "
+                             "ro_page v2 reads ran without harm (E0752, E0754, E0755); one address per go-ahead")
     for bank in DRAM_BANKS:
         if _overlaps(pa, size, bank):
             return Verdict("FORBIDDEN", "DRAM (precautionary, not proven per page): /dev/mem would add a "

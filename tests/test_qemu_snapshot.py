@@ -34,7 +34,10 @@ QEMU_IMG = QEMU_DIR / "build" / "qemu-img"
 NATIVE_SNAPSHOT_AVAILABLE = os.name == "posix" and QEMU_BIN.is_file() and QEMU_IMG.is_file()
 
 
-def _build_arm_snapshot_stub() -> bytes:
+def _build_arm_snapshot_stub(
+    extra_phase1: tuple[tuple[int, int], ...] = (),
+    extra_phase2: tuple[tuple[int, int], ...] = (),
+) -> bytes:
     """Assemble a self-contained ARMv7 bare-metal kernel for savevm/loadvm testing.
 
     Phase 1 writes known non-zero values to RAM and sony-a6400 MMIO devices, sets
@@ -65,6 +68,7 @@ def _build_arm_snapshot_stub() -> bytes:
         (0xF3015020, 0xDEADBEEF),  # cxd90045-camcore RF register +0x5020
         (0xF3441220, 0x00500000),  # cxd90014-vph ch0 base
         (0xF2910040, 0x000000AA),  # cxd90014-gpio port0 out
+        *extra_phase1,
         (0x00200004, 0x11223344),  # phase1 ready flag
     )
     for addr, val in phase1_writes:
@@ -86,6 +90,7 @@ def _build_arm_snapshot_stub() -> bytes:
         (0xF3015020, 0xBAD00004),
         (0xF3441220, 0xBAD00005),
         (0xF2910040, 0x00000055),
+        *extra_phase2,
         (0x00200004, 0x99887766),  # phase2 mutated flag
     )
     for addr, val in phase2_writes:
@@ -231,11 +236,12 @@ class QemuNativeSnapshotRoundtripTests(unittest.TestCase):
         gdb_sock: Path | None,
         *,
         loadvm_tag: str | None = None,
+        machine: str = "sony-a6400",
     ) -> tuple[subprocess.Popen, Qmp]:
         cmd = [
             str(QEMU_BIN),
             "-M",
-            "sony-a6400",
+            machine,
             "-smp",
             "1",
             "-kernel",
@@ -289,7 +295,15 @@ class QemuNativeSnapshotRoundtripTests(unittest.TestCase):
         if proc.stdout is not None:
             proc.stdout.close()
 
-    def test_savevm_loadvm_and_fresh_loadvm_preserve_ram_and_mmio(self):
+    def _run_roundtrip_test(
+        self,
+        *,
+        machine: str = "sony-a6400",
+        extra_p1: tuple[tuple[int, int], ...] = (),
+        extra_p2: tuple[tuple[int, int], ...] = (),
+    ) -> None:
+        expected_p1 = {**self.EXPECTED_P1, **dict(extra_p1)}
+        expected_p2 = {**self.EXPECTED_P2, **dict(extra_p2)}
         # Keep Unix domain sockets on Linux tmpfs (/tmp), never Windows DrvFS (/mnt/c).
         with (
             tempfile.TemporaryDirectory(prefix="a6400-snap-test-") as tmp,
@@ -299,7 +313,7 @@ class QemuNativeSnapshotRoundtripTests(unittest.TestCase):
             sock_dir = Path(sock_tmp)
             qcow = root / "state.qcow2"
             stub = root / "stub.bin"
-            stub.write_bytes(_build_arm_snapshot_stub())
+            stub.write_bytes(_build_arm_snapshot_stub(extra_p1, extra_p2))
             subprocess.run(
                 [str(QEMU_IMG), "create", "-f", "qcow2", str(qcow), "64M"],
                 check=True,
@@ -308,7 +322,7 @@ class QemuNativeSnapshotRoundtripTests(unittest.TestCase):
 
             qmp_sock = sock_dir / "qmp1.sock"
             gdb_sock = sock_dir / "gdb1.sock"
-            proc, qmp = self._spawn_qemu(qcow, stub, qmp_sock, gdb_sock)
+            proc, qmp = self._spawn_qemu(qcow, stub, qmp_sock, gdb_sock, machine=machine)
             try:
                 deadline = time.monotonic() + 10.0
                 while time.monotonic() < deadline:
@@ -317,7 +331,7 @@ class QemuNativeSnapshotRoundtripTests(unittest.TestCase):
                     time.sleep(0.02)
                 self.assertEqual(_xp_word(qmp, 0x00200004), 0x11223344)
                 qmp.request("stop")
-                for addr, expected in self.EXPECTED_P1.items():
+                for addr, expected in expected_p1.items():
                     self.assertEqual(
                         _xp_word(qmp, addr), expected, f"Phase 1 mismatch at 0x{addr:08x}"
                     )
@@ -334,14 +348,14 @@ class QemuNativeSnapshotRoundtripTests(unittest.TestCase):
                     time.sleep(0.02)
                 self.assertEqual(_xp_word(qmp, 0x00200004), 0x99887766)
                 qmp.request("stop")
-                for addr, expected in self.EXPECTED_P2.items():
+                for addr, expected in expected_p2.items():
                     self.assertEqual(
                         _xp_word(qmp, addr), expected, f"Phase 2 mismatch at 0x{addr:08x}"
                     )
 
                 load_live(qmp, "snap1")
                 self.assertEqual(_xp_word(qmp, 0x00200008), 0)
-                for addr, expected in self.EXPECTED_P1.items():
+                for addr, expected in expected_p1.items():
                     self.assertEqual(
                         _xp_word(qmp, addr), expected, f"Live loadvm mismatch at 0x{addr:08x}"
                     )
@@ -350,19 +364,39 @@ class QemuNativeSnapshotRoundtripTests(unittest.TestCase):
 
             t0 = time.monotonic()
             proc2, qmp2 = self._spawn_qemu(
-                qcow, stub, sock_dir / "qmp2.sock", None, loadvm_tag="snap1"
+                qcow, stub, sock_dir / "qmp2.sock", None, loadvm_tag="snap1", machine=machine
             )
             resume_elapsed = time.monotonic() - t0
             try:
                 qmp2.request("stop")
                 self.assertEqual(_xp_word(qmp2, 0x00200008), 0)
-                for addr, expected in self.EXPECTED_P1.items():
+                for addr, expected in expected_p1.items():
                     self.assertEqual(
                         _xp_word(qmp2, addr), expected, f"Fresh -loadvm mismatch at 0x{addr:08x}"
                     )
                 self.assertLess(resume_elapsed, 3.0)
             finally:
                 self._close_proc(proc2, qmp2)
+
+    def test_savevm_loadvm_and_fresh_loadvm_preserve_ram_and_mmio(self):
+        self._run_roundtrip_test()
+
+    def test_savevm_loadvm_with_liveview_still_capture_imola_and_prc(self):
+        self._run_roundtrip_test(
+            machine="sony-a6400,liveview-source=bars,still-capture=on,movie-codec-hle=on,clkrst-model=on",
+            extra_p1=(
+                (0xF3040108, 0x13579BDF),  # Cxd90045Prc cfg_108
+                (0xF4000090, 0x2468ACE0),  # cxd90045-imola packet_ofs
+                (0xFC0AD004, 0x369CF024),  # cxd90045-fe ofmt0_regs[1]
+                (0xF3030004, 0x48AE1357),  # cxd90045-rcraw-idt regs[1]
+            ),
+            extra_p2=(
+                (0xF3040108, 0xBAD00010),
+                (0xF4000090, 0xBAD00011),
+                (0xFC0AD004, 0xBAD00012),
+                (0xF3030004, 0xBAD00013),
+            ),
+        )
 
 
 if __name__ == "__main__":
