@@ -119,3 +119,6 @@ tools/native_camera/zve10_uvc_tree.h
 /target/
 
 /emulators/qemu-a6400/zve10-menu.inputs.local.json
+
+# Local secrets (Wi-Fi credentials for the camera debugger); never commit
+/.secrets/
