@@ -112,8 +112,8 @@
       {
         "tag": "PP_DetailBWBalance",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8154 compares u8 [0x64407e09] with u8 message+0x23. Marker 1 enables comparison, equality branches to 0x63bd8164, inequality passes r0=0x63f7f5e3 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8164. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8154 compares u8 [0x64407e09] with u8 message+0x23. Marker 1 enables comparison, equality branches to 0x63bd8164, inequality passes r0=0x63f7f5e3 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8164. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606) E2011 follows the E0773 comparison and E0774 writer through the first consumer handoff for this ASCII record. Saved and requested u8. 520 verified first-mismatch renders, 80–84 bytes excluding NUL. Report delivery and later reports remain open.",
         "auto": {
           "domain": "2C"
         }
@@ -121,8 +121,8 @@
       {
         "tag": "PP_DetailCrispening",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8184 compares u8 [0x64407e0b] with u8 message+0x25. Marker 1 enables comparison, equality branches to 0x63bd8194, inequality passes r0=0x63f7f65d and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8194. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8184 compares u8 [0x64407e0b] with u8 message+0x25. Marker 1 enables comparison, equality branches to 0x63bd8194, inequality passes r0=0x63f7f65d and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8194. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606) E2011 follows the E0773 comparison and E0774 writer through the first consumer handoff for this ASCII record. Saved and requested u8. 514 verified first-mismatch renders, 81–85 bytes excluding NUL. Report delivery and later reports remain open.",
         "auto": {
           "domain": "2C"
         }
@@ -130,8 +130,8 @@
       {
         "tag": "PP_DetailHighlightDetailSet",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd819c compares u8 [0x64407e0c] with s8 message+0x26. Marker 1 enables comparison, equality branches to 0x63bd81ac, inequality passes r0=0x63f7f69d and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd81ac. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd819c compares u8 [0x64407e0c] with s8 message+0x26. Marker 1 enables comparison, equality branches to 0x63bd81ac, inequality passes r0=0x63f7f69d and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd81ac. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606) E2011 follows the E0773 comparison and E0774 writer through the first consumer handoff for this ASCII record. Saved u8 and requested s8, including equal high-bit encodings that report. 641 verified first-mismatch renders, 89–94 bytes excluding NUL. Report delivery and later reports remain open.",
         "auto": {
           "domain": "2C"
         }
@@ -139,8 +139,8 @@
       {
         "tag": "PP_DetailLevel",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8124 compares u8 [0x64407e07] with s8 message+0x21. Marker 1 enables comparison, equality branches to 0x63bd8134, inequality passes r0=0x63f7f569 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8134. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0604, E0606)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8124 compares u8 [0x64407e07] with s8 message+0x21. Marker 1 enables comparison, equality branches to 0x63bd8134, inequality passes r0=0x63f7f569 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8134. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0604, E0606) E2011 follows the E0773 comparison and E0774 writer through the first consumer handoff for this ASCII record. Saved u8 and requested s8, including equal high-bit encodings that report. 672 verified first-mismatch renders, 76–81 bytes excluding NUL. Report delivery and later reports remain open.",
         "auto": {
           "domain": "2C"
         }
@@ -148,8 +148,8 @@
       {
         "tag": "PP_DetailLimit",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd816c compares u8 [0x64407e0a] with u8 message+0x24. Marker 1 enables comparison, equality branches to 0x63bd817c, inequality passes r0=0x63f7f622 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd817c. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd816c compares u8 [0x64407e0a] with u8 message+0x24. Marker 1 enables comparison, equality branches to 0x63bd817c, inequality passes r0=0x63f7f622 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd817c. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606) E2011 follows the E0773 comparison and E0774 writer through the first consumer handoff for this ASCII record. Saved and requested u8. 516 verified first-mismatch renders, 76–80 bytes excluding NUL. Report delivery and later reports remain open.",
         "auto": {
           "domain": "2C"
         }
@@ -157,8 +157,8 @@
       {
         "tag": "PP_DetailMode",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd810c compares u8 [0x64407e06] with u8 message+0x20. Marker 1 enables comparison, equality branches to 0x63bd811c, inequality passes r0=0x63f7f52f and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd811c. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd810c compares u8 [0x64407e06] with u8 message+0x20. Marker 1 enables comparison, equality branches to 0x63bd811c, inequality passes r0=0x63f7f52f and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd811c. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606) E2011 follows the E0773 comparison and E0774 writer through the first consumer handoff for this ASCII record. Saved and requested u8. 576 verified first-mismatch renders, 75–79 bytes excluding NUL. Report delivery and later reports remain open.",
         "auto": {
           "domain": "2C"
         }
@@ -166,8 +166,8 @@
       {
         "tag": "PP_DetailVHBalance",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd813c compares u8 [0x64407e08] with s8 message+0x22. Marker 1 enables comparison, equality branches to 0x63bd814c, inequality passes r0=0x63f7f5a4 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd814c. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd813c compares u8 [0x64407e08] with s8 message+0x22. Marker 1 enables comparison, equality branches to 0x63bd814c, inequality passes r0=0x63f7f5a4 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd814c. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Earlier location: PP_Detail contract (E0601, E0606) E2011 follows the E0773 comparison and E0774 writer through the first consumer handoff for this ASCII record. Saved u8 and requested s8, including equal high-bit encodings that report. 656 verified first-mismatch renders, 80–85 bytes excluding NUL. Report delivery and later reports remain open.",
         "auto": {
           "domain": "2C"
         }

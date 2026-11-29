@@ -1001,8 +1001,8 @@
       {
         "tag": "IsoSpeedRate",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e74 with u8 at message+0x08 at 0x63bd72b6. Equality branches to 0x63bd72c6. With marker 1, mismatch reaches the original logger with format 0x63f7e033, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e74 with u8 at message+0x08 at 0x63bd72b6. Equality branches to 0x63bd72c6. With marker 1, mismatch reaches the original logger with format 0x63f7e033, and old/requested in r2/r3. (E0771) E2012 Original setter saves request +0x8 as a zero-extended word. At marker 1 the local checker formats exact current/request decimal bytes for a difference reached after equal earlier lanes and passes the complete buffer to the first consumer.",
         "auto": {
           "domain": "9R"
         }
@@ -1010,8 +1010,8 @@
       {
         "tag": "IsoSpeedRateMax",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e7c with u8 at message+0x0a at 0x63bd72e2. Equality branches to 0x63bd72f2. With marker 1, mismatch reaches the original logger with format 0x63f7e0a8, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e7c with u8 at message+0x0a at 0x63bd72e2. Equality branches to 0x63bd72f2. With marker 1, mismatch reaches the original logger with format 0x63f7e0a8, and old/requested in r2/r3. (E0771) E2012 Original setter saves request +0xa as a zero-extended word. At marker 1 the local checker formats exact current/request decimal bytes for a difference reached after equal earlier lanes and passes the complete buffer to the first consumer.",
         "auto": {
           "domain": "9R"
         }
@@ -1019,8 +1019,8 @@
       {
         "tag": "IsoSpeedRateMaxAvailable",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e84 with u8 at message+0x0c at 0x63bd730e. Equality branches to 0x63bd731e. With marker 1, mismatch reaches the original logger with format 0x63f7e129, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e84 with u8 at message+0x0c at 0x63bd730e. Equality branches to 0x63bd731e. With marker 1, mismatch reaches the original logger with format 0x63f7e129, and old/requested in r2/r3. (E0771) E2012 Original setter saves request +0xc as a zero-extended word. At marker 1 the local checker formats exact current/request decimal bytes for a difference reached after equal earlier lanes and passes the complete buffer to the first consumer.",
         "auto": {
           "domain": "9R"
         }
@@ -1028,8 +1028,8 @@
       {
         "tag": "IsoSpeedRateMin",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e78 with u8 at message+0x09 at 0x63bd72cc. Equality branches to 0x63bd72dc. With marker 1, mismatch reaches the original logger with format 0x63f7e06c, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e78 with u8 at message+0x09 at 0x63bd72cc. Equality branches to 0x63bd72dc. With marker 1, mismatch reaches the original logger with format 0x63f7e06c, and old/requested in r2/r3. (E0771) E2012 Original setter saves request +0x9 as a zero-extended word. At marker 1 the local checker formats exact current/request decimal bytes for a difference reached after equal earlier lanes and passes the complete buffer to the first consumer.",
         "auto": {
           "domain": "9R"
         }
@@ -1037,8 +1037,8 @@
       {
         "tag": "IsoSpeedRateMinAvailable",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e80 with u8 at message+0x0b at 0x63bd72f8. Equality branches to 0x63bd7308. With marker 1, mismatch reaches the original logger with format 0x63f7e0e4, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e80 with u8 at message+0x0b at 0x63bd72f8. Equality branches to 0x63bd7308. With marker 1, mismatch reaches the original logger with format 0x63f7e0e4, and old/requested in r2/r3. (E0771) E2012 Original setter saves request +0xb as a zero-extended word. At marker 1 the local checker formats exact current/request decimal bytes for a difference reached after equal earlier lanes and passes the complete buffer to the first consumer.",
         "auto": {
           "domain": "9R"
         }
@@ -1217,8 +1217,8 @@
       {
         "tag": "MultiShotNRLevel",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e88 with u8 at message+0x0d at 0x63bd7324. Equality branches to 0x63bd7338. With marker 1, mismatch reaches the original logger with format 0x63f7e16e, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetIsoSpeedRate (0x4032) compares u32 at 0x64407e88 with u8 at message+0x0d at 0x63bd7324. Equality branches to 0x63bd7338. With marker 1, mismatch reaches the original logger with format 0x63f7e16e, and old/requested in r2/r3. (E0771) E2012 Original setter saves request +0xd as a zero-extended word. At marker 1 the local checker formats exact current/request decimal bytes for a difference reached after equal earlier lanes and passes the complete buffer to the first consumer.",
         "auto": {
           "domain": "9R"
         }
@@ -11346,10 +11346,10 @@
   },
   "functions": {
     "total": 56782,
-    "unmapped": 55585,
+    "unmapped": 55579,
     "located": 107,
     "decompiled": 431,
-    "spec_ready": 659,
+    "spec_ready": 665,
     "entry_points": []
   },
   "notes": [

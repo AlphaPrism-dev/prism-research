@@ -4,9 +4,27 @@ The stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`,
 SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`.
 E1805's matrix caller at `0x63ae8c68` passes three stack records to
 `0x63ae89cc` at BL `0x63ae8de2`. A second exact BL is at `0x63ae8b92`,
-owned by `0x63ae8b02`. The corrected index lists one 310-byte S9R
-entry at the callee. E1991 mentions it solely as the exclusive end
+in the caller whose native entry is `0x63ae8b00`. The index
+attributes that BL to the interior push at `0x63ae8b02`. The
+corrected index lists one 310-byte S9R entry at the callee. E1991 mentions it solely as the exclusive end
 of a separate literal window.
+
+
+## Caller entry attribution
+
+Five original BL instructions at `0x63ac6c36`, `0x63ac6de6`,
+`0x63ac84ec`, `0x63ac9778` and `0x63acca96` all target
+`0x63ae8b00`. Its first instruction reserves eight bytes with
+`sub sp, #8` and falls directly into the push at `0x63ae8b02`.
+The common epilogue releases the local frame and saved registers,
+then restores those first eight bytes at `0x63ae8c40` and
+returns at `0x63ae8c42`. The fixed index has no entry at
+`0x63ae8b00`. It has a 358-byte prologue row at `0x63ae8b02`
+with no indexed incoming calls. That row explains the index's
+source attribution for BL `0x63ae8b92`. The five callers and
+paired stack adjustments identify the actual entry. This
+correction carries no independent caller or interior function
+credit. The 310-byte callee replay and its grade are unchanged.
 
 The original operation expects a readable and writable u16 gain
 triple in r0, three rows of three signed i32 coefficients in r1,
@@ -198,7 +216,40 @@ from tools.research import avcam_shards as shards
 from verify import BASE, ENTRY, SHA, SLOT, CONFIG
 
 REFS = ("dbc5b7e5", "0ff7464a")
+# Indexed owners of the two original BLs into the verified callee.
 CALLERS = ((0x63ae8b92, 0x63ae8b02), (0x63ae8de2, 0x63ae8c68))
+NATIVE, INTERIOR = 0x63ae8b00, 0x63ae8b02
+INCOMING = {
+    (0x63ac6c36, 0x63ac6a98), (0x63ac6de6, 0x63ac6c5c),
+    (0x63ac84ec, 0x63ac82a4), (0x63ac9778, 0x63ac9626),
+    (0x63acca96, 0x63acc8bc),
+}
+
+
+def check_caller_entry(db, image, cs):
+    def insn(va):
+        return next(cs.disasm(image[va-BASE:va-BASE+4], va))
+
+    def operation(va):
+        word = insn(va)
+        return word.mnemonic, word.op_str, word.size
+
+    assert [operation(va) for va in (NATIVE, INTERIOR, 0x63ae8c3a, 0x63ae8c3c, 0x63ae8c40, 0x63ae8c42)] == [
+        ("sub", "sp, #8", 2),
+        ("push.w", "{r4, r5, r6, r7, r8, lr}", 4),
+        ("add", "sp, #0xb8", 2),
+        ("pop.w", "{r4, r5, r6, r7, r8, lr}", 4),
+        ("add", "sp, #8", 2),
+        ("bx", "lr", 2),
+    ]
+    assert operation(0x63ae8b06) == ("sub", "sp, #0xb8", 2)
+    assert db.execute("SELECT size,region,origins FROM function WHERE va=?", (INTERIOR,)).fetchall() == [
+        (358, "code", "prologue")]
+    assert not db.execute("SELECT 1 FROM function WHERE va=?", (NATIVE,)).fetchone()
+    assert not db.execute("SELECT 1 FROM call_edge WHERE callee_va=?", (INTERIOR,)).fetchone()
+    assert set(db.execute("SELECT site_va,caller_va FROM call_edge WHERE callee_va=? AND kind='bl'", (NATIVE,))) == INCOMING
+    for site, _ in INCOMING:
+        assert operation(site) == ("bl", f"#{NATIVE:#x}", 4)
 
 
 def membership(image, index, refs):
@@ -213,6 +264,7 @@ def membership(image, index, refs):
         assert owner.get(ENTRY,"9R")=="9R"
         assert db.execute("SELECT size,region,origins FROM function WHERE va=?",(ENTRY,)).fetchall()==[(310,"code","prologue")]
         assert set(db.execute("SELECT site_va,caller_va FROM call_edge WHERE callee_va=? AND kind='bl'",(ENTRY,)))==set(CALLERS)
+        check_caller_entry(db, image, cs)
         for site,_ in CALLERS:
             i=next(cs.disasm(image[site-BASE:site-BASE+4],site))
             assert (i.mnemonic,i.op_str)==("bl",f"#{ENTRY:#x}")
@@ -222,7 +274,9 @@ def membership(image, index, refs):
         assert len(hits)==1 and hits[0].endswith(
             "original=((0x63ae89c4,0x63ae89cc),(SLOT,SLOT+4))"), (ref,hits)
         assert ":docs/evidence/1991-avcam-color-correction-average-and-gain-lanes.md:" in hits[0]
-    return {"entry":hex(ENTRY),"size":310,"shard":"9R","denominator":58144,"refs":list(refs)}
+    return {"entry":hex(ENTRY),"size":310,"shard":"9R","denominator":58144,"refs":list(refs),
+            "caller_native":hex(NATIVE),"caller_indexed_interior":hex(INTERIOR),
+            "native_incoming":[hex(site) for site,_ in sorted(INCOMING)]}
 
 
 if __name__=="__main__":

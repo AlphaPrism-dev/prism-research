@@ -340,6 +340,11 @@ records = [
   "E2005",
   "E2006",
   "E2007",
+  "E2008",
+  "E2009",
+  "E2010",
+  "E2011",
+  "E2012",
 ]
 
 [[entity]]
@@ -2216,6 +2221,41 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The stock formatter renders the saved and requested signed bytes for six color-depth tags. Across two stock extractions the verifier reproduced 3,135 complete first-report buffers and 513 direct returns without a report."
 evidence = ["E2007"]
+
+[[claim]]
+id = "C239"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original initializer seeds the first panorama row, then accumulates two binary32 step streams into later rows and returns the last row pointer."
+evidence = ["E2008"]
+
+[[claim]]
+id = "C240"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "A 41-byte bitmap selects halfword pairs. Two signed rectangle routines clip endpoints and compute an intersection. The latter clears the result when either signed low-word span is nonpositive."
+evidence = ["E2009"]
+
+[[claim]]
+id = "C241"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original color helpers adjust one coefficient and pack rounded Q13 ratios. Their stock callers and zero or nonpositive divisor paths were checked on both extractions."
+evidence = ["E2010"]
+
+[[claim]]
+id = "C242"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Seven original picture-profile checks render a complete first diagnostic. Three fields compare an unsigned saved byte with a signed request byte, so identical high-bit encodings can report different values."
+evidence = ["E2011"]
+
+[[claim]]
+id = "C243"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The stock ISO setter stores six byte values in separate full words. The original checker and formatter report the first reachable difference, including the multi-shot noise-reduction field."
+evidence = ["E2012"]
 
 [[frontier]]
 id = "F01"

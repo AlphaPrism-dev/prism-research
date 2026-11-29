@@ -253,6 +253,11 @@ snapshot or its recorded test count.
 | [E2005](2005-avcam-color-depth-snapshots-and-consumer.md) | 2026-11-29 | Saved color-depth settings in two imaging snapshots |
 | [E2006](2006-avcam-imaging-snapshot-descriptor-constructor.md) | 2026-11-29 | Imaging snapshot descriptor constructor |
 | [E2007](2007-avcam-signed-color-depth-diagnostic-text.md) | 2026-11-29 | Signed color-depth diagnostic text |
+| [E2008](2008-avcam-panorama-row-initializer.md) | 2026-11-29 | Panorama row initialization and binary32 steps |
+| [E2009](2009-avcam-photo-bitmap-geometry-and-rectangle-operations.md) | 2026-11-29 | Geometry pairs and signed rectangle operations |
+| [E2010](2010-avcam-signed-color-coefficient-and-paired-ratios.md) | 2026-11-29 | Signed color coefficient adjustment and paired Q13 ratios |
+| [E2011](2011-avcam-picture-profile-detail-diagnostic-text.md) | 2026-11-29 | Picture-profile detail diagnostic text |
+| [E2012](2012-avcam-iso-and-multishot-nr-diagnostic-text.md) | 2026-11-29 | ISO and multi-shot noise-reduction diagnostic text |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |
