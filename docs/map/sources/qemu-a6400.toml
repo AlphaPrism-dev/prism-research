@@ -348,6 +348,7 @@ records = [
   "E2039",
   "E2040",
   "E2041",
+  "E2042",
   "E2011",
   "E2012",
   "E2013",
@@ -2490,6 +2491,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Each distortion, shading and chromatic-aberration writer updates one correction request and reruns the local policy. Its decisions reflect the most recent availability and request values in each independently tested field."
 evidence = ["E2041"]
+
+[[claim]]
+id = "C273"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original helpers copy distinct word ranges into the panorama contribution table. Their rounded-extent parent retains the extent on a nonzero-origin return and clears its mask on the verified single-row path."
+evidence = ["E2042"]
 
 [[frontier]]
 id = "F01"

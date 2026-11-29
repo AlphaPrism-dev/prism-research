@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 191 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 192 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -266,6 +266,7 @@ Current knowledge:
 - **C144** `OFFLINE` The original panorama configuration constructor passes two adjacent subrecords to local initializers. They make five and nine ordered stores respectively and return the input pointer with the remaining bytes preserved. ([E2031](../evidence/2031-avcam-panorama-default-subrecords.md))
 - **C145** `OFFLINE` Two original panorama helpers retain an inclusive range of 6-byte or 72-byte elements, copy the selected records to the start in order, and update the count. Invalid ranges retain the entire descriptor and array. ([E2032](../evidence/2032-avcam-panorama-inclusive-subranges.md))
 - **C150** `OFFLINE` The original panorama extent function rounds each row position to the nearest integer with ties away from zero. A separate native loop compacts inclusive ranges of four-word records. ([E2037](../evidence/2037-avcam-panorama-vertical-extent-and-four-word-records.md))
+- **C155** `OFFLINE` Two original helpers copy distinct word ranges into the panorama contribution table. Their rounded-extent parent retains the extent on a nonzero-origin return and clears its mask on the verified single-row path. ([E2042](../evidence/2042-avcam-panorama-contribution-transfers-and-mask.md))
 
 ### <a id="img-fc-exif-trailer"></a>FC EXIF face-record trailer
 
@@ -431,7 +432,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (191 files)
+## Record index (192 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -627,4 +628,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2039](../evidence/2039-avcam-lens-correction-data-selectors.md) |  | Lens correction data selectors |  | The stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. E0771 identifies these four comparisons and E1777 documents the shared local / The original formatter produces `FW: LiroSeq ParamCheckErr@CheckSetLensCorrectionData[<tag>] cur:<old> req:<new>` and a NUL terminator. Its saved word uses signed `%d`. The native writer domain is 0–255. Staged checker-o |
 | [E2040](../evidence/2040-avcam-autofocus-area-field-diagnostics.md) |  | Autofocus area fields and comparison order |  | 5.0.7 and the corrected SQLite index for the pinned stock image. |
 | [E2041](../evidence/2041-avcam-automatic-lens-correction-request-words.md) |  | Automatic lens correction request words |  | This study uses the 16,674,456-byte ILCE-6400 v2.00 ORIL at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. E0771 identifies these three stock comparison sites. E1777 establishes / The stock formatter writes a NUL-terminated ASCII report of the form `FW: LiroSeq ParamCheckErr@<name>[<tag>] cur:<old> req:<new>`. The exact checker names are `CheckSetDistortionCorrection`, `CheckSetShadingCorrection`  |
+| [E2042](../evidence/2042-avcam-panorama-contribution-transfers-and-mask.md) |  | Panorama contribution transfers and mask initialization |  | Place the two scripts under `PACKET` and run from the repository root. Use Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched SQLite index. |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

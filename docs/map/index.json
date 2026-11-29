@@ -972,7 +972,8 @@
         "C139",
         "C144",
         "C145",
-        "C150"
+        "C150",
+        "C155"
       ],
       "inactive_claims": []
     },
@@ -2360,7 +2361,8 @@
         "C269",
         "C270",
         "C271",
-        "C272"
+        "C272",
+        "C273"
       ],
       "inactive_claims": [
         "R06",
@@ -16020,6 +16022,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2042": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C155",
+        "file": "2042-avcam-panorama-contribution-transfers-and-mask.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C273",
+        "file": "2042-avcam-panorama-contribution-transfers-and-mask.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -20332,6 +20350,10 @@
       "qemu-a6400"
     ],
     "2041-avcam-automatic-lens-correction-request-words.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2042-avcam-panorama-contribution-transfers-and-mask.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],
