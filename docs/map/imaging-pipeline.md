@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 240 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 244 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -87,6 +87,7 @@ Current knowledge:
 - **C252** `OFFLINE` Two original color functions compute byte coefficient ratios. A third routine computes twelve signed coefficient differences and a mask identifying the affected lanes. ([E2139](../evidence/2139-avcam-color-ratio-and-coefficient-difference-arithmetic.md))
 - **C254** `OFFLINE` Three original functions rescale paired coefficients, interleave color lanes, and initialize a local color record. Both source extractions reproduce their native returns. ([E2141](../evidence/2141-avcam-color-coefficient-rescaling-lane-packing-and-record-initialization.md))
 - **C258** `OFFLINE` The original color calculation selects three signed coefficients from a local table, combines three channels and clamps the result. Two separate scalar routines reproduce the capped and rounded Q12 ratios. ([E2145](../evidence/2145-avcam-color-dot-product-and-two-q12-ratios.md))
+- **C260** `OFFLINE` Two original routines publish coefficient-limit bits while preserving unrelated seed bits. A third initializes the mode-four coefficient record. The original reads, writes and returns are verified. ([E2147](../evidence/2147-avcam-coefficient-limit-flags-and-mode-four-record.md))
 
 ### <a id="mod-arrivederci"></a>Arrivederci color mod
 
@@ -211,6 +212,7 @@ Current knowledge:
 - **C249** `OFFLINE` Three original functions scale and translate photographic centers and reconstruct rectangle edges. The original caps the number of records processed at nineteen. ([E2136](../evidence/2136-avcam-center-table-scaling-translation-and-edges.md))
 - **C253** `OFFLINE` A geometry caller selects an eleven-byte output record. The original builder fills every byte across its mode branches and preserves the measured integer narrowing and store order. ([E2140](../evidence/2140-avcam-geometry-mode-and-eleven-byte-output-record.md))
 - **C255** `OFFLINE` The stock class selector maps a mode and variant to a geometry class. The bitmap builder initializes sixteen slots and enumerates selected source bits on its ordinary prepared-record paths. ([E2142](../evidence/2142-avcam-photographic-geometry-class-and-bitmap-record.md))
+- **C261** `OFFLINE` The original coordinate-pair preparation reproduces inactive, cached and scaled shape paths. Its sibling verifies when a cached reference is published and which mode changes the local latch. ([E2148](../evidence/2148-avcam-coordinate-pair-selection-and-mode-latched-reference.md))
 
 ### <a id="img-fc-makernote"></a>FC MakerNote metadata fields
 
@@ -293,6 +295,7 @@ Current knowledge:
 - **C92** `OFFLINE` The original initializer populates all forty rows of the metering table. The region consumer then returns normally on 128 private inputs spanning every row. Running it before initialization reaches the zero-priority report. ([E1955](../evidence/1955-avcam-original-metering-threshold-initializer.md))
 - **C95** `OFFLINE` The original metering selector reads nine ordered points. Two post-provider continuations establish mode-specific positions and extents. A separate complete comparator checks region fields in order and ignores padding. ([E1958](../evidence/1958-avcam-metering-grid-and-region-comparison.md))
 - **C98** `OFFLINE` On bounded positive extents the original FRC leaf accepts a positive intersection when its area strictly exceeds the integer quarter-area of either input rectangle. The replay covers all three native returns. ([E1961](../evidence/1961-avcam-frc-rectangle-overlap.md))
+- **C259** `OFFLINE` Two metering-region reports and one subject-search count reach the stock formatter. Their distinct original gates select the text, and each report completes the source-name lookup before the first handoff. ([E2146](../evidence/2146-avcam-metering-region-and-subject-search-report-outputs.md))
 
 ### <a id="img-panorama-geometry"></a>Panorama geometry records
 
@@ -326,6 +329,7 @@ Current knowledge:
 - **C182** `OFFLINE` The original panorama wrapper and paired traversal complete forward and reverse multi-row fallback runs. Verified results include endpoints, pair scores, mask updates and contribution transfers. ([E2069](../evidence/2069-avcam-panorama-row-pair-mask-computation.md))
 - **C184** `OFFLINE` The original routine selects the nearest eligible window when its sum meets the cutoff and reports zero. Otherwise it minimizes sum, then midpoint distance; an exact tie retains the first ascending candidate. ([E2071](../evidence/2071-avcam-panorama-window-winners-and-tie-breaking.md))
 - **C193** `OFFLINE` The original panorama traversal accepts positive rounded origins in bounded fixtures and excludes occupied windows. Its finalized score retains 65536 and clips at signed 32-bit maximum. ([E2080](../evidence/2080-avcam-panorama-score-saturation-and-mask-exclusion.md))
+- **C262** `OFFLINE` Original sweep-entry gates distinguish subtypes 2 and 3 from other bytes. A later sweep-start stage selects one of four record fields. The original formatter also reproduces seven start, end and rotation formats. ([E2149](../evidence/2149-avcam-panorama-subtype-gates-and-local-result-selection.md))
 
 ### <a id="img-fc-exif-trailer"></a>FC EXIF face-record trailer
 
@@ -491,7 +495,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (240 files)
+## Record index (244 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -736,4 +740,8 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2142](../evidence/2142-avcam-photographic-geometry-class-and-bitmap-record.md) |  | Photographic geometry class and bitmap record |  | Use Unicorn 2.1.4 and Capstone 5.0.7 from the repository root. Save the Python fences in `PACKET`. Supply two independent stock ILCE-6400 v2.00 ORIL extractions and the corrected image-matched SQLite index. Membership de |
 | [E2143](../evidence/2143-avcam-five-complemental-person-report-formats.md) |  | Native CompFace local report formatting |  | E1801, E1923 and E1973 identify the four canonical S9R `CompFace` formats. The corrected index lists four, but the stock image contains five exact bracketed occurrences. The fifth string has a trailing newline and lacks  |
 | [E2145](../evidence/2145-avcam-color-dot-product-and-two-q12-ratios.md) |  | Color dot product and two Q12 quotient operations |  | Use Capstone and Unicorn, the corrected first-party SQLite index and two original 16,674,456-byte stock extractions at base `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. Run bo |
+| [E2146](../evidence/2146-avcam-metering-region-and-subject-search-report-outputs.md) |  | Native AED region and search report text |  |  |
+| [E2147](../evidence/2147-avcam-coefficient-limit-flags-and-mode-four-record.md) |  | Color coefficient flag updates and record initialization |  | Use Capstone and Unicorn, the corrected first-party SQLite index, and two local original stock extractions. Both inputs are 16,674,456 bytes at base `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a6524 |
+| [E2148](../evidence/2148-avcam-coordinate-pair-selection-and-mode-latched-reference.md) |  | Photographic reference pair publication |  | Use Unicorn 2.1.4 and Capstone 5.0.7. Save the two Python fences in `PACKET`. Run from the repository root with two independent ILCE-6400 v2.00 original extractions and the corrected image-matched av-cam SQLite index. Me |
+| [E2149](../evidence/2149-avcam-panorama-subtype-gates-and-local-result-selection.md) |  | Panorama sweep subtype gates and status selection |  | Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected 58,144-function index. Save the two Python fences in `PACKET` and run the following from the repository root. |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

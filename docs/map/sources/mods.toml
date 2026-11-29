@@ -253,5 +253,5 @@ evidence = ["E9204"]
 id = "C23"
 entities = ["mod.open-gate-32"]
 status = "verified-offline"
-text = "An ilce_6400_8257 target ports OpenGate32/OpenGateSensor to the public-updater ILCE-6400 2.00 build (8.2.5.7, av-cam 90d515cf…): addresses located from content, Unicorn e2e on the retail images, and four QEMU receipts with the same written/unchanged counts as E0741. No physical camera and no recorded clip; the live 16:9 boundary is unchanged."
+text = "An ilce_6400_8257 target ports OpenGate32/OpenGateSensor to the public-updater ILCE-6400 2.00 build (8.2.5.7, av-cam 90d515cf…): addresses located from content; for OpenGate32, Unicorn e2e on the retail images and four QEMU receipts with counter parity to E0741 (same written/unchanged counts, not byte identity); OpenGateSensor has synthetic Unicorn checks only. No physical camera and no modded clip: the E0786 stock movie flow records C0001.MP4 on these inputs, but every E0786 boot hits an NFC-driver kernel BUG at about 34 s, listed as open in E0789. E0741 recorded a 16:9 live output boundary on captured 8.2.6.0; the live output on retail 8.2.5.7 is unverified."
 evidence = ["doc:external-open-gate-retail-200/README.md"]

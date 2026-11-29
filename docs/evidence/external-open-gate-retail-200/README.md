@@ -58,7 +58,8 @@ OG32_OFF rsn=0 cfg=2000 st=ok w=035 u=0df nhv=294x71c mpr=071bd000
 ```
 
 The written/unchanged counts equal the `8.2.6.0` receipts in
-[E0741](../0741-open-gate-32-mode10-smod-v2.md) for all four states.
+[E0741](../0741-open-gate-32-mode10-smod-v2.md) for all four states. This is counter parity, not
+byte-level identity (see Boundaries). These receipts are for `OpenGate32.mod`.
 
 **Unicorn.** `tests/test_open_gate_32_mod.py` gains `COORDS_6400_8257`, the synthetic packaging
 and matrix checks for `mods/ilce_6400_8257`, and
@@ -78,8 +79,25 @@ shipped packages (`cf782455…`, `f6cfed52…`, `bfc03026…`, `4237297f…`).
 
 - No physical camera was used. Whether a given body runs `8.2.5.7` or `8.2.6.0` is not visible in
   the menu (both show 2.00) and must be checked before any RAM-only trial.
-- QEMU proves the writes, the preflight and the restore, not a recorded 3:2 clip. Movie recording
-  did not start in QEMU on these inputs, also with `MOVIE_CODEC_HLE=1`, a mounted virtual U3 SDHC
+- The QEMU receipts show counter parity with E0741 (the same written/unchanged counts), not
+  byte-level identity; the byte-level checks are the Unicorn assertions. Counts alone cannot prove
+  placement: the stock halfword `41 41` at `PA_REGLIST_R1_AL` (`PA 0x0452D3C6`) also occurs 4 bytes
+  earlier, at `PA 0x0452D3C2`.
+- The real-image Unicorn test and the four QEMU receipts cover `OpenGate32.mod`.
+  `OpenGateSensor.mod` is covered by the synthetic Unicorn matrix and its static package checks only.
+- No recorded 3:2 clip. With the emulator used for this port, movie recording did not start in QEMU
+  on these inputs, also with `MOVIE_CODEC_HLE=1`, a mounted virtual U3 SDHC
   card and `DDRB_CONTROL`, `DFS_CONTROL`, `ZMA1_STARTUP`, `SHUTTER_EDGE_IRQ`, `STILL_CAPTURE`,
   `CLKRST_MODEL`. `IDT_CAM` refuses non-captured inputs.
-- The live-camera 16:9 output boundary recorded for the `8.2.6.0` package is unchanged by this port.
+- With the emulator of [E0786](../0786-qemu-f01-packaged-fsys-media-flows.md), the stock headless
+  movie flow (`python -m tools.research.qemu_wbi_media_flows movie`) records
+  `PRIVATE/M4ROOT/CLIP/C0001.MP4` (`4,197,693 B`, XAVC S HD `1920x1080` `59.94p`,
+  `AVC_1920_1080_HP@L42` in `C0001M01.XML`) on these same packaged retail inputs.
+- A modded recording was not obtained. Every E0786 boot of these inputs that ran past 34 s, with or without the mods
+  and with or without the rear panel, hits a kernel BUG in Sony's NFC driver (`nfc_event.c:319`,
+  process `nfc_rsrc_event_`) at about 34 s guest uptime. In a stock headless control run the movie
+  flow had finished and ejected the card at 22.51 s uptime; the BUG followed at 34.06 s.
+  [E0789](../0789-qemu-f01-raw-jpeg-capture-and-shutter-determinism.md) lists the same
+  `nfc_rsrc_event_` Oops as open.
+- E0741 recorded a 16:9 live output boundary on the captured `8.2.6.0` build. The live output of
+  this port on retail `8.2.5.7` is unverified.

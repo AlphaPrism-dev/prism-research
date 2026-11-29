@@ -169,7 +169,7 @@
         "page": "0xf3420000",
         "literal_loads": 2,
         "state": "LOCATED",
-        "notes": "AudioIp DMA rings (E0700)",
+        "notes": "AudioIp DMA rings (E0700). Setters read (E2075): +0x000/+0x004/+0x008..+0x010, +0x400 bit 0, +0x410 bits 16/24 read, +0x800 = 1 and +0x810 = 1 (0x639e4780/0x639e4774), +0xC00 = 1, +0xC10/+0xC14 fields, +0xC20..+0xC54 (0xC50 = 6 in init 0x639e8b78, matching E0529); 0x639e9e64 not read",
         "auto": {
           "domain": "2E"
         }
@@ -186,8 +186,8 @@
       {
         "page": "0xf3422000",
         "literal_loads": 76,
-        "state": "LOCATED",
-        "notes": "AudioIp DMA rings (E0700). Configuration writer 0x639e4e44 decoded (E2030): about 150 registers from a 9-word record at 0x6438932c and the byte block at *0x64389320, incl. signed coefficient bank A (9 regs, list 0x63e2b570) and bank B (11 regs, list 0x63e2b418), +0x000 = 0 then 0x83; other writers 0x639e488e, 0x639e5982, 0x639e442a not read",
+        "state": "DECOMPILED",
+        "notes": "AudioIp DMA rings (E0700). Configuration writer 0x639e4e44 decoded (E2030): about 150 registers from a 9-word record at 0x6438932c and the byte block at *0x64389320, incl. signed coefficient bank A (9 regs, list 0x63e2b570) and bank B (11 regs, list 0x63e2b418), +0x000 = 0 then 0x83. Remaining writers 0x639e442a, 0x639e488e, 0x639e5982 read (E2075): coefficient updates via 0x639e4820, adj setter 0x639e4c58, +0x2400 setup 0x639e5d18 (+0x444 = 0xF30C000C), +0xC00/+0xC04/+0xC10/+0xC14 field setters; all index writers read",
         "auto": {
           "domain": "2E"
         }
@@ -196,7 +196,7 @@
         "page": "0xf3423000",
         "literal_loads": 7,
         "state": "LOCATED",
-        "notes": "AudioIp DMA rings (E0700)",
+        "notes": "AudioIp DMA rings (E0700). Setters read (E2075): +0x000 byte and +0x00C..+0x05C halfwords from a table (0x639e454c), +0x004/+0x008 = 0/1, +0xC00..+0xC28 = argument; 0x639e9e64 not read",
         "auto": {
           "domain": "2E"
         }
@@ -413,9 +413,9 @@
   },
   "functions": {
     "total": 50,
-    "unmapped": 36,
+    "unmapped": 33,
     "located": 3,
-    "decompiled": 11,
+    "decompiled": 14,
     "spec_ready": 0,
     "entry_points": [
       "0x639e4e44",

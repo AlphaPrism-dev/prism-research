@@ -766,7 +766,8 @@
         "C244",
         "C252",
         "C254",
-        "C258"
+        "C258",
+        "C260"
       ],
       "inactive_claims": []
     },
@@ -901,7 +902,8 @@
         "C245",
         "C249",
         "C253",
-        "C255"
+        "C255",
+        "C261"
       ],
       "inactive_claims": []
     },
@@ -1000,7 +1002,8 @@
         "C89",
         "C92",
         "C95",
-        "C98"
+        "C98",
+        "C259"
       ],
       "inactive_claims": []
     },
@@ -1035,7 +1038,8 @@
         "C175",
         "C182",
         "C184",
-        "C193"
+        "C193",
+        "C262"
       ],
       "inactive_claims": []
     },
@@ -2030,6 +2034,7 @@
         "C77",
         "C78",
         "C216",
+        "C974",
         "C925",
         "C922",
         "C923",
@@ -2037,8 +2042,7 @@
         "C926",
         "C927",
         "C928",
-        "C929",
-        "C974"
+        "C929"
       ],
       "inactive_claims": []
     },
@@ -2525,7 +2529,11 @@
         "C373",
         "C376",
         "C374",
-        "C375"
+        "C375",
+        "C378",
+        "C379",
+        "C377",
+        "C380"
       ],
       "inactive_claims": [
         "R06",
@@ -17450,6 +17458,70 @@
         "status": "verified-offline"
       }
     ],
+    "E2146": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C259",
+        "file": "2146-avcam-metering-region-and-subject-search-report-outputs.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C377",
+        "file": "2146-avcam-metering-region-and-subject-search-report-outputs.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2147": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C260",
+        "file": "2147-avcam-coefficient-limit-flags-and-mode-four-record.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C378",
+        "file": "2147-avcam-coefficient-limit-flags-and-mode-four-record.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2148": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C261",
+        "file": "2148-avcam-coordinate-pair-selection-and-mode-latched-reference.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C379",
+        "file": "2148-avcam-coordinate-pair-selection-and-mode-latched-reference.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2149": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C262",
+        "file": "2149-avcam-panorama-subtype-gates-and-local-result-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C380",
+        "file": "2149-avcam-panorama-subtype-gates-and-local-result-selection.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -21866,6 +21938,9 @@
     "2074-avcam-image-look-preference-reports.md": [
       "qemu-a6400"
     ],
+    "2075-avcam-2e-audioip-remaining-writers-and-init-sequence.md": [
+      "qemu-a6400"
+    ],
     "2076-avcam-frame-distortion-fallback-and-geometry-record-copy.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -22111,6 +22186,22 @@
       "qemu-a6400"
     ],
     "2145-avcam-color-dot-product-and-two-q12-ratios.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2146-avcam-metering-region-and-subject-search-report-outputs.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2147-avcam-coefficient-limit-flags-and-mode-four-record.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2148-avcam-coordinate-pair-selection-and-mode-latched-reference.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2149-avcam-panorama-subtype-gates-and-local-result-selection.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

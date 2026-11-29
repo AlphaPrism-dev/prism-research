@@ -216,6 +216,7 @@ records = [
   "E1975",
   "E1980",
   "E2030",
+  "E2075",
   "E0761",
   "E0763",
   "E0762",
@@ -361,6 +362,8 @@ records = [
   "E2031",
   "E2032",
   "E2033",
+  "E0792",
+  "E0793",
   "E2034",
   "E2035",
   "E2036",
@@ -478,6 +481,10 @@ records = [
   "E0760",
   "E0792",
   "E0793",
+  "E2147",
+  "E2148",
+  "E2146",
+  "E2149",
 ]
 
 [[entity]]
@@ -2391,6 +2398,13 @@ text = "The stock Picture Effect writer and checker select an option for ten of 
 evidence = ["E2020"]
 
 [[claim]]
+id = "C974"
+entities = ["qemu.board"]
+status = "verified-offline"
+text = "The five peripheral QEMU devices (cxd90045-i2c, cxd90045-tpu — unconditional on default sony-a6400 — plus peripherals=on devices cxd90045-touch, cxd90045-emount-lens, cxd90045-bcm4339-sdio) serialize all mutable register/FSM/latch state, the BCM4339 768 KiB TCM, their timers (VMSTATE_TIMER_PTR preserving restored deadlines in post_load) and their IRQ lines (re-driven in post_load) at version_id=1 with -EINVAL post_load bounds validation on migrated buffer indices. A bare-metal savevm/loadvm roundtrip under -M sony-a6400,peripherals=on restores the pre-save MMIO/I2C registers (including I2C1 and I2C0 +0x28 IRQ pending) in-process and from a fresh -loadvm process (test_qemu_snapshot 7/7, peripherals 17/17, clkrst 12/12; L0105 41/41, L0108 22/22, L0128b 3/3) with sony_a6400.c unchanged and rebuilt qemu-system-arm d581a305...."
+evidence = ["E0791"]
+
+[[claim]]
 id = "C252"
 entities = ["qemu.avcam-map"]
 status = "verified-offline"
@@ -3292,12 +3306,7 @@ entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 stored no chanspec, so the guest wl chanspec read answered (0x0) even after the WiFiSync AP script set 36/80. WLC_SET_VAR (CDC command 263) now keeps the four bytes after the NUL-terminated 'chanspec' iovar and WLC_GET_VAR (CDC command 262) returns them (0 before any set, a reset default). In the panel A/B from start-frame hash f60f46a3, the base arm answered ' (0x0)' and the change arm '36 (0xd024)', which is the driver's later 36/20 set, not the script's 36/80; the trace shows one 36/80 set (0xe02a) followed by a read of 2ae00000 with no retry set before the supplicant starts (the base was not traced). Both arms reach wpa_state=COMPLETED (wpa_cli status); the model sends no events. No on-air AP, client, association or traffic is shown. The qtest reads reply bytes [28:32] from the device frame and passes 3 of 3 checks on the change and 1 of 3 on the base; the 36/80 encoding is the driver's own bytes, stored verbatim."
 evidence = ["E0750"]
-[[claim]]
-id = "C974"
-entities = ["qemu.board"]
-status = "verified-offline"
-text = "The five peripheral QEMU devices (cxd90045-i2c, cxd90045-tpu — unconditional on default sony-a6400 — plus peripherals=on devices cxd90045-touch, cxd90045-emount-lens, cxd90045-bcm4339-sdio) serialize all mutable register/FSM/latch state, the BCM4339 768 KiB TCM, their timers (VMSTATE_TIMER_PTR preserving restored deadlines in post_load) and their IRQ lines (re-driven in post_load) at version_id=1 with -EINVAL post_load bounds validation on migrated buffer indices. A bare-metal savevm/loadvm roundtrip under -M sony-a6400,peripherals=on restores the pre-save MMIO/I2C registers (including I2C1 and I2C0 +0x28 IRQ pending) in-process and from a fresh -loadvm process (test_qemu_snapshot 7/7, peripherals 17/17, clkrst 12/12; L0105 41/41, L0108 22/22, L0128b 3/3) with sony_a6400.c unchanged and rebuilt qemu-system-arm d581a305...."
-evidence = ["E0791"]
+
 [[claim]]
 id = "C917"
 entities = ["qemu.a7m3-boot", "qemu.submicro"]
@@ -3330,6 +3339,34 @@ entities = ["qemu.a7m3-boot"]
 status = "open"
 text = "The first-boot wizard after the Language screen (privacy notice, area, date and time) has not been completed in QEMU, so the a7 III shooting screen and its live-view (YUV) path are not yet reached."
 evidence = ["E0793"]
+
+[[claim]]
+id = "C378"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original routines publish coefficient-limit bits while preserving unrelated seed bits. A third initializes the mode-four coefficient record. The original reads, writes and returns are verified."
+evidence = ["E2147"]
+
+[[claim]]
+id = "C379"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original coordinate-pair preparation reproduces inactive, cached and scaled shape paths. Its sibling verifies when a cached reference is published and which mode changes the local latch."
+evidence = ["E2148"]
+
+[[claim]]
+id = "C377"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two metering-region reports and one subject-search count reach the stock formatter. Their distinct original gates select the text, and each report completes the source-name lookup before the first handoff."
+evidence = ["E2146"]
+
+[[claim]]
+id = "C380"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original sweep-entry gates distinguish subtypes 2 and 3 from other bytes. A later sweep-start stage selects one of four record fields. The original formatter also reproduces seven start, end and rotation formats."
+evidence = ["E2149"]
 
 [[frontier]]
 id = "F01"

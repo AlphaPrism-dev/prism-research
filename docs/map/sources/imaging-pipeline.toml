@@ -226,6 +226,10 @@ records = [
   "E2142",
   "E2145",
   "E2143",
+  "E2147",
+  "E2148",
+  "E2146",
+  "E2149",
 ]
 
 [[entity]]
@@ -1708,6 +1712,34 @@ entities = ["img.fc-attributes"]
 status = "verified-offline"
 text = "Five original complemental-person diagnostic formats return through the native reporter. One contains an embedded newline and is absent from the printable-string index. Two incoming callback paths remain open."
 evidence = ["E2143"]
+
+[[claim]]
+id = "C260"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Two original routines publish coefficient-limit bits while preserving unrelated seed bits. A third initializes the mode-four coefficient record. The original reads, writes and returns are verified."
+evidence = ["E2147"]
+
+[[claim]]
+id = "C261"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The original coordinate-pair preparation reproduces inactive, cached and scaled shape paths. Its sibling verifies when a cached reference is published and which mode changes the local latch."
+evidence = ["E2148"]
+
+[[claim]]
+id = "C259"
+entities = ["img.fc-region-geometry"]
+status = "verified-offline"
+text = "Two metering-region reports and one subject-search count reach the stock formatter. Their distinct original gates select the text, and each report completes the source-name lookup before the first handoff."
+evidence = ["E2146"]
+
+[[claim]]
+id = "C262"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "Original sweep-entry gates distinguish subtypes 2 and 3 from other bytes. A later sweep-start stage selects one of four record fields. The original formatter also reproduces seven start, end and rotation formats."
+evidence = ["E2149"]
 
 [[frontier]]
 id = "F01"
