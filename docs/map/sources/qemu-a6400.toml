@@ -123,6 +123,10 @@ records = [
   "E1849",
   "E1848",
   "E1847",
+  "E1841",
+  "E1840",
+  "E1839",
+  "E1838",
   "E1833",
   "E1832",
   "E1837",
@@ -965,6 +969,34 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The original color routines compose two Q8 factors, apply the resulting gain to three unsigned coefficients with a 12-bit cap, and implement two rounded division variants. The signed variant narrows the result to a halfword when the divisor is nonzero. The offline replay verifies 428 returns and 243 ordered stores."
 evidence = ["E1837"]
+
+[[claim]]
+id = "C100"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The indexed YDET routine contains a verified 40-word normalization and 32-byte output slice. The byte conversion selects the mode-1 table and total. A separate complete helper rebins 40 counts with two original routing and interpolation schedules. The replay covers 145 staged normalizations and 88 native helper returns."
+evidence = ["E1838"]
+
+[[claim]]
+id = "C101"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The scene-image aspect selector writes five fixed ratios or a supplied pair. The rectangle formatter produces two full-frame rectangles for the tested neighboring dimensions and centers and aligns the second rectangle for a 160-by-120 input. Verification covers 24 selector and 96 formatter returns."
+evidence = ["E1839"]
+
+[[claim]]
+id = "C102"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The YC color parameter path brackets a key against monotonic unsigned halfword knots. Exact equality selects different adjacent intervals in ascending and descending tables. The 79 complete original calls check endpoint preservation, both interior modes and ordered stores."
+evidence = ["E1840"]
+
+[[claim]]
+id = "C103"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Fourteen offline replays link one of the five indexed STOP formats to the shared 120p/240p frame report. Five words are formatted and one additional word is passed. The PBX labels have no verified numeric operand source in this packet."
+evidence = ["E1841"]
 
 [[claim]]
 id = "C109"
