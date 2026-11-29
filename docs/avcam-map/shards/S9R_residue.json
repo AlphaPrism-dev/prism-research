@@ -1604,8 +1604,8 @@
       {
         "tag": "PP_color_correct_ch",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd81cc compares u32 [0x64407e14] with u8 message+0x28. Marker 1 enables comparison, equality branches to 0x63bd81dc, inequality passes r0=0x63f7f727 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd81dc. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd81cc compares u32 [0x64407e14] with u8 message+0x28. Marker 1 enables comparison, equality branches to 0x63bd81dc, inequality passes r0=0x63f7f727 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd81dc. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Stock writer zero-extends selector byte into a word. Original marker-1 checker compares the full saved word and renders the sole diagnostic to the first local consumer. 522 native reports per extraction, including separately staged wide-word formatting and equal-low-byte mismatches. No wide producer or delivery is claimed. (E2033)",
         "auto": {
           "domain": "9R"
         }
@@ -1703,8 +1703,8 @@
       {
         "tag": "PP_color_correct_type",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd81b4 compares u32 [0x64407e10] with u8 message+0x27. Marker 1 enables comparison, equality branches to 0x63bd81c4, inequality passes r0=0x63f7f6e5 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd81c4. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd81b4 compares u32 [0x64407e10] with u8 message+0x27. Marker 1 enables comparison, equality branches to 0x63bd81c4, inequality passes r0=0x63f7f6e5 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd81c4. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Stock writer zero-extends selector byte into a word. Original marker-1 checker compares the full saved word and renders the sole diagnostic to the first local consumer. 526 native reports per extraction, including separately staged wide-word formatting and equal-low-byte mismatches. No wide producer or delivery is claimed. (E2033)",
         "auto": {
           "domain": "9R"
         }
@@ -5096,8 +5096,8 @@
       {
         "tag": "uc_color_correct_ch",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x40c8 0x63bd9582 compares u32 [0x644082c8] and u8 message+0x09 with marker one. Equality branches to 0x63bd9592; mismatch reaches the original logger with format 0x63f810a7. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x40c8 0x63bd9582 compares u32 [0x644082c8] and u8 message+0x09 with marker one. Equality branches to 0x63bd9592; mismatch reaches the original logger with format 0x63f810a7. The probe stops before executing the common logger. (E0780) Stock writer zero-extends selector byte into a word. Original marker-1 checker compares the full saved word and renders the sole diagnostic to the first local consumer. 522 native reports per extraction, including separately staged wide-word formatting and equal-low-byte mismatches. No wide producer or delivery is claimed. (E2033)",
         "auto": {
           "domain": "9R"
         }
@@ -5141,8 +5141,8 @@
       {
         "tag": "uc_color_correct_type",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x40c8 0x63bd956c compares u32 [0x644082c4] and u8 message+0x08 with marker one. Equality branches to 0x63bd957c; mismatch reaches the original logger with format 0x63f81065. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x40c8 0x63bd956c compares u32 [0x644082c4] and u8 message+0x08 with marker one. Equality branches to 0x63bd957c; mismatch reaches the original logger with format 0x63f81065. The probe stops before executing the common logger. (E0780) Stock writer zero-extends selector byte into a word. Original marker-1 checker compares the full saved word and renders the sole diagnostic to the first local consumer. 526 native reports per extraction, including separately staged wide-word formatting and equal-low-byte mismatches. No wide producer or delivery is claimed. (E2033)",
         "auto": {
           "domain": "9R"
         }

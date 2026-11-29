@@ -171,6 +171,7 @@ records = [
   "E2029",
   "E2031",
   "E2032",
+  "E2033",
 ]
 
 [[entity]]
@@ -1261,6 +1262,13 @@ entities = ["img.panorama-geometry"]
 status = "verified-offline"
 text = "Two original panorama helpers retain an inclusive range of 6-byte or 72-byte elements, copy the selected records to the start in order, and update the count. Invalid ranges retain the entire descriptor and array."
 evidence = ["E2032"]
+
+[[claim]]
+id = "C146"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The original profile and standalone color-correction writers widen the selector bytes into words. Their checkers compare type before channel and both before either color bank, and disagreeing full words render as signed decimal."
+evidence = ["E2033"]
 
 [[frontier]]
 id = "F01"

@@ -758,7 +758,8 @@
         "C120",
         "C123",
         "C127",
-        "C136"
+        "C136",
+        "C146"
       ],
       "inactive_claims": []
     },
@@ -2344,7 +2345,8 @@
         "C259",
         "C260",
         "C262",
-        "C263"
+        "C263",
+        "C264"
       ],
       "inactive_claims": [
         "R06",
@@ -15831,6 +15833,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2033": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C146",
+        "file": "2033-avcam-color-correction-selector-diagnostics.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C264",
+        "file": "2033-avcam-color-correction-selector-diagnostics.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -20104,6 +20122,10 @@
       "qemu-a6400"
     ],
     "2032-avcam-panorama-inclusive-subranges.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2033-avcam-color-correction-selector-diagnostics.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

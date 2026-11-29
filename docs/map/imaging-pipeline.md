@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 185 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 186 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -79,6 +79,7 @@ Current knowledge:
 - **C123** `OFFLINE` Two original color helpers adjust one coefficient and pack rounded Q13 ratios. Their stock callers and zero or nonpositive divisor paths were checked on both extractions. ([E2010](../evidence/2010-avcam-signed-color-coefficient-and-paired-ratios.md))
 - **C127** `OFFLINE` Nine matrix coefficients compare signed halfwords assembled from a byte stream. A tenth field compares unsigned bytes. The native checker and formatter reproduce the first mismatch across every subset of the ten fields. ([E2014](../evidence/2014-avcam-rgb-matrix-diagnostic-text.md))
 - **C136** `OFFLINE` The standalone color-correction writer stores range before phase. The checker reads phase before range, then unsigned saturation and signed red and blue gains, testing the first bank before the second. ([E2023](../evidence/2023-avcam-standalone-color-correction-banks.md))
+- **C146** `OFFLINE` The original profile and standalone color-correction writers widen the selector bytes into words. Their checkers compare type before channel and both before either color bank, and disagreeing full words render as signed decimal. ([E2033](../evidence/2033-avcam-color-correction-selector-diagnostics.md))
 
 ### <a id="mod-arrivederci"></a>Arrivederci color mod
 
@@ -425,7 +426,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (185 files)
+## Record index (186 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -615,4 +616,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2029](../evidence/2029-avcam-movie-format-comparison-and-packing.md) |  | Movie format comparisons and request packing |  | Save both scripts under `PACKET`. Run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the image-matched corrected SQLite index. An optional local revision may follow the index path. |
 | [E2031](../evidence/2031-avcam-panorama-default-subrecords.md) |  | Panorama configuration record defaults |  | The sole stock formats for `cmp_fill_validArea` and `cmp_resizeMirror` are `0x63f085f9` and `0x63f08622`. Their tokens each occur once. The corrected index reports no inferred xrefs, consistent with E1842 and the prior c / The original panorama configuration constructor begins at `0x638b9928` and reaches its indexed prologue at `0x638b992e`. It supplies r0 = object+0x28 at BL `0x638b994a` and r0 = object+0x34 at BL `0x638b9952`. The correc |
 | [E2032](../evidence/2032-avcam-panorama-inclusive-subranges.md) |  | Panorama inclusive subrange compaction |  | Use Unicorn 2.1.4, Capstone 5.0.7 and the corrected SQLite index. Place both scripts under `PACKET` and run from the repository root. / """Check the panorama compaction call chain and exact corrected index rows.""" |
+| [E2033](../evidence/2033-avcam-color-correction-selector-diagnostics.md) |  | Color correction type and channel diagnostics |  | 5.0.7 and the corrected SQLite index for the pinned ORIL image. / """Render the stock color-correction selector diagnostics through their first local consumer.""" |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |
