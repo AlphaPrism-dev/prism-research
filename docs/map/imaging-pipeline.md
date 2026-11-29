@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 128 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 130 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -211,6 +211,7 @@ Current knowledge:
 
 - **C49** `OFFLINE` Four fixtures reproduce eleven ordered geometry writes followed by the SRotateLeftProc success report. One of ten formats justifies locating the OK tag. ([E1867](../evidence/1867-avcam-panorama-rotation-geometry-report.md))
 - **C60** `OFFLINE` All ten formats for three panorama tags resolve at original calls. Ninety-one bounded cases check status selection, a conditional store, and the capture-start label. ([E1878](../evidence/1878-avcam-panorama-report-operands.md))
+- **C81** `OFFLINE` Two original panorama functions check capture modes and dimensions before the next processing stage. The bounded replays establish function ownership for the sweep-start and sweep-end checks. ([E1937](../evidence/1937-avcam-panorama-sweep-admission.md))
 
 ### <a id="img-fc-exif-trailer"></a>FC EXIF face-record trailer
 
@@ -255,6 +256,7 @@ Current knowledge:
 - **C70** `OFFLINE` Two original routines compute binary32 strip sizing and prepare rotated rectangle pairs. A separate caller assembles two source records. The replay verifies 36 native returns and 12 bounded handoffs. ([E1894](../evidence/1894-avcam-rotated-pair-and-strip-geometry.md))
 - **C73** `OFFLINE` The existing E1853 Still extent entry now has 320 complete returns across seventeen of its nineteen selectors. Seven additional routes establish geometry rules for rounding, minimum margins and stock width-height pairs. ([E1899](../evidence/1899-avcam-still-extent-selector-routes.md))
 - **C79** `OFFLINE` Two original routines prepare aspect-ratio inputs and publish different rectangle layouts. A third packs two picture-area records. The 144 native returns check the exact output bytes for all three routines. ([E1927](../evidence/1927-avcam-paired-image-area-records.md))
+- **C80** `OFFLINE` Three original routines prepare image-area records and split-rotation extents. Two have complete local contracts. The third has a verified return for one source selector. ([E1935](../evidence/1935-avcam-image-area-and-split-rotation.md))
 
 ### <a id="img-fc-score"></a>FC face-score normalization
 
@@ -368,7 +370,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (128 files)
+## Record index (130 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -501,4 +503,6 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1924](../evidence/1924-avcam-photographic-setting-write-contracts.md) |  | Six photographic settings write contracts |  | Save the two Python blocks below in one directory. Run the membership check from the repository root with the corrected stock index and the checked-in E0779 ledger. Use Unicorn 2.1.4 and Capstone 5.0.7. |
 | [E1925](../evidence/1925-avcam-exposure-factor-reference-and-clamp.md) |  | Exposure-factor reference selection and lower clamp |  | The corrected 58,144-entry index assigns the exact 40-byte prologue at / and the corrected first-party index with string xrefs. Run membership |
 | [E1927](../evidence/1927-avcam-paired-image-area-records.md) |  | Aspect geometry and paired image-area records |  | Use Python, Unicorn 2.1.4 and Capstone 5.0.7. Run membership from the repository root with the corrected image-matched SQLite index and optional ledger paths after the database. |
+| [E1935](../evidence/1935-avcam-image-area-and-split-rotation.md) |  | Image-area preparation and split-rotation records |  | The input is the packaged ILCE-6400 v2.00 ORIL, 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-row SQLite index has SHA-256 `c441291adff / Use Python, Unicorn 2.1.4 and Capstone 5.0.7. Run membership from the repository root with the corrected image-matched SQLite index and optional exact ledgers. |
+| [E1937](../evidence/1937-avcam-panorama-sweep-admission.md) |  | Panorama sweep mode and dimension checks |  | The packaged ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-row SQLite index has SHA-256 `c441291adff17925a9efb6 / Use Python, Unicorn 2.1.4 and Capstone 5.0.7. Run membership from the repo root with the corrected index. Optional exact ledgers may follow the database. |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

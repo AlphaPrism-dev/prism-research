@@ -114,6 +114,8 @@ records = [
   "E1924",
   "E1925",
   "E1927",
+  "E1935",
+  "E1937",
 ]
 
 [[entity]]
@@ -805,6 +807,20 @@ status = "verified-offline"
 text = "Two original routines prepare aspect-ratio inputs and publish different rectangle layouts. A third packs two picture-area records. The 144 native returns check the exact output bytes for all three routines."
 evidence = ["E1927"]
 
+
+[[claim]]
+id = "C80"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "Three original routines prepare image-area records and split-rotation extents. Two have complete local contracts. The third has a verified return for one source selector."
+evidence = ["E1935"]
+
+[[claim]]
+id = "C81"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "Two original panorama functions check capture modes and dimensions before the next processing stage. The bounded replays establish function ownership for the sweep-start and sweep-end checks."
+evidence = ["E1937"]
 
 [[frontier]]
 id = "F01"

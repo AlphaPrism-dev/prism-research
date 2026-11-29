@@ -917,7 +917,8 @@
       "anchor": "imaging-pipeline.md#img-panorama-geometry",
       "active_claims": [
         "C49",
-        "C60"
+        "C60",
+        "C81"
       ],
       "inactive_claims": []
     },
@@ -967,7 +968,8 @@
         "C67",
         "C70",
         "C73",
-        "C79"
+        "C79",
+        "C80"
       ],
       "inactive_claims": []
     },
@@ -2178,7 +2180,11 @@
         "C160",
         "C161",
         "C162",
-        "C163"
+        "C163",
+        "C164",
+        "C165",
+        "C166",
+        "C167"
       ],
       "inactive_claims": [
         "R06",
@@ -14291,6 +14297,56 @@
         "status": "verified-offline"
       }
     ],
+    "E1934": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C164",
+        "file": "1934-avcam-reference-exposure-codes.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1935": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C80",
+        "file": "1935-avcam-image-area-and-split-rotation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C165",
+        "file": "1935-avcam-image-area-and-split-rotation.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1936": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C166",
+        "file": "1936-avcam-six-channel-color-additions.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1937": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C81",
+        "file": "1937-avcam-panorama-sweep-admission.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C167",
+        "file": "1937-avcam-panorama-sweep-admission.md",
+        "status": "verified-offline"
+      }
+    ],
     "E1963": [
       {
         "area": "qemu-a6400",
@@ -18155,6 +18211,20 @@
       "qemu-a6400"
     ],
     "1933-avcam-9r-jpeg-ctrl-iml-tags.md": [
+      "qemu-a6400"
+    ],
+    "1934-avcam-reference-exposure-codes.md": [
+      "qemu-a6400"
+    ],
+    "1935-avcam-image-area-and-split-rotation.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1936-avcam-six-channel-color-additions.md": [
+      "qemu-a6400"
+    ],
+    "1937-avcam-panorama-sweep-admission.md": [
+      "imaging-pipeline",
       "qemu-a6400"
     ],
     "1963-avcam-irq-delivery-contract.md": [

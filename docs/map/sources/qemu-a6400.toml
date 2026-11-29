@@ -271,6 +271,10 @@ records = [
   "E1931",
   "E1932",
   "E1933",
+  "E1934",
+  "E1935",
+  "E1936",
+  "E1937",
 ]
 
 [[entity]]
@@ -1690,6 +1694,34 @@ status = "verified-offline"
 text = "Nine original functions transfer one photographic setting byte into separate 32-bit state fields. Their native replays cover every byte value and verify the complete writes and native returns."
 evidence = ["E1928"]
 
+
+[[claim]]
+id = "C164"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four photographic exposure conversions use a shared reference byte. Native replays establish their clamping, signed division, sentinel handling and integer widths."
+evidence = ["E1934"]
+
+[[claim]]
+id = "C165"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three original routines prepare image-area records and split-rotation extents. Two have complete local contracts. The third has a verified return for one source selector."
+evidence = ["E1935"]
+
+[[claim]]
+id = "C166"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "An original color processing function adds six pairs of bytes, permutes their results and tests whether any channel is nonzero. Its caller-supplied record has no established link to the saved ColorDepth settings."
+evidence = ["E1936"]
+
+[[claim]]
+id = "C167"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original panorama functions check capture modes and dimensions before the next processing stage. The bounded replays establish function ownership for the sweep-start and sweep-end checks."
+evidence = ["E1937"]
 
 [[frontier]]
 id = "F01"
