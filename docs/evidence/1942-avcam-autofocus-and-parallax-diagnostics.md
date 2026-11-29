@@ -20,6 +20,8 @@ These five canonical tags move from LOCATED to DECOMPILED. No command or functio
 
 ## Reproduction
 
+The SQLite index records the source filename in its metadata. Membership accepts the recorded index SHA-256 or the equivalent logical contents under a different input path. The logical SHA-256 is `c7774511663c2b12c50b6933eca19b3e7e54bd1fbf29ba227bad88c6c6c11c0f`. It covers the column names and sorted rows in all eleven tables, omitting only `meta.image_path`.
+
 Run from the repository root with Python, Unicorn 2.1.4 and Capstone 5.0.7. Save both Python blocks in one directory. The membership verifier checks the baseline tag grades on main `df6185b3`, one indexed format per tag, the original checker identities, source strings, compares and report transfers.
 
 ```sh
@@ -189,6 +191,7 @@ if __name__=='__main__':
 from hashlib import sha256
 from pathlib import Path
 import json
+import sqlite3
 import subprocess
 import sys
 from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB
@@ -200,9 +203,26 @@ BASELINE = 'df6185b364259e5473c51315fd71735096ee927d'
 SHARD = 'docs/avcam-map/shards/S9R_residue.json'
 
 
+def index_content_hash(database):
+    fingerprint = sha256()
+    with sqlite3.connect(database.resolve().as_uri()+'?mode=ro',uri=True) as db:
+        tables = ('call_edge','command','function','literal_ref','meta','mmio_ref','region',
+                  'string','string_pointer','string_ref','string_tag')
+        assert tuple(row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"))==tables
+        for table in tables:
+            columns = [r[1] for r in db.execute(f'PRAGMA table_info("{table}")')]
+            fingerprint.update(json.dumps([table,columns],separators=(',',':')).encode()+b'\n')
+            order = ','.join(str(i) for i in range(1,len(columns)+1))
+            condition = "WHERE key!='image_path'" if table=='meta' else ''
+            for row in db.execute(f'SELECT * FROM "{table}" {condition} ORDER BY {order}'):
+                fingerprint.update(json.dumps(row,separators=(',',':')).encode()+b'\n')
+    return fingerprint.hexdigest()
+
+
 def verify(image, database, ref):
     assert __debug__ and len(image)==SIZE and sha256(image).hexdigest()==SHA
-    assert sha256(database.read_bytes()).hexdigest()==INDEX
+    if sha256(database.read_bytes()).hexdigest()!=INDEX:
+        assert index_content_hash(database)=="c7774511663c2b12c50b6933eca19b3e7e54bd1fbf29ba227bad88c6c6c11c0f"
     prior=json.loads(subprocess.check_output(['git','show',ref+':'+SHARD]))
     rows={r['tag']:r for r in prior['items']['tags']}
     decoder=Cs(CS_ARCH_ARM,CS_MODE_THUMB)
