@@ -634,9 +634,10 @@ class QemuPrerequisitesHardwareTests(unittest.TestCase):
                 self.assertNotEqual(blk0, bytes(16))
                 io.write(0xF3030104, 1)
 
-                # Verify 0xF3030000 CompressRaw also writes cRAW2 blocks into DDR-B (0x88000000),
-                # translates the 0xA0000000..0xBFFFFFFF alias, checks the last row, and fails
-                # closed (no completion bit/bytes) for an unmapped destination (0x60000000).
+                # Verify 0xF3030000 CompressRaw writes cRAW2 blocks into pure physical DDR-B
+                # (0x80000000..0xBF800000) with no VA-alias rewrite, checks first + last rows,
+                # and fails closed (0x13F0 == 0, no completion bit) for an overflow destination
+                # (0xBF000000 + 24_000_000 B) and an unmapped destination (0x60000000).
                 ddrb_pa = 0x88000000
                 io.write(0xF3031180, ddrb_pa)
                 io.write(0xF3030110, 0x00060000)
@@ -647,15 +648,26 @@ class QemuPrerequisitesHardwareTests(unittest.TestCase):
                 self.assertNotEqual(io.read_memory(ddrb_pa + 3999 * 6000, 16), bytes(16))
                 io.write(0xF3030104, 1)
 
-                alias_pa = 0xA9800000
-                phys_alias_pa = 0x89800000
-                io.write(0xF3031180, alias_pa)
+                upper_pa = 0xA9800000
+                alias_pa = 0x89800000
+                io.write(0xF3031180, upper_pa)
                 io.write(0xF3030110, 0x00060000)
                 io.write(0xF303000C, 1)
                 self.assertEqual(io.read(0xF30313F0), 24_000_000)
                 self.assertEqual(io.read(0xF3030104) & 1, 1)
-                self.assertNotEqual(io.read_memory(phys_alias_pa + 3999 * 6000, 16), bytes(16))
+                self.assertNotEqual(io.read_memory(upper_pa, 16), bytes(16))
+                self.assertNotEqual(io.read_memory(upper_pa + 3999 * 6000, 16), bytes(16))
+                self.assertEqual(io.read_memory(alias_pa, 16), bytes(16))
+                self.assertEqual(io.read_memory(alias_pa + 3999 * 6000, 16), bytes(16))
                 io.write(0xF3030104, 1)
+
+                # 0xBF000000 + 24_000_000 B crosses 0xBF800000: reject, do not truncate or alias.
+                io.write(0xF3031180, 0xBF000000)
+                io.write(0xF3031164, 0xBF000000)
+                io.write(0xF3030110, 0x00060000)
+                io.write(0xF303000C, 1)
+                self.assertEqual(io.read(0xF30313F0), 0)
+                self.assertEqual(io.read(0xF3030104) & 1, 0)
 
                 io.write(0xF3031180, 0x60000000)
                 io.write(0xF3031164, 0x60000000)

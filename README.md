@@ -28,7 +28,7 @@ More mods, formats and per-build notes: [mods/README.md](mods/README.md).
 
 | Camera | Level |
 | :--- | :--- |
-| `ILCE-6400` | Mods and SD auto-boot verified on camera; full QEMU + Unicorn emulation |
+| `ILCE-6400` | Mods and SD auto-boot verified on camera; full-system QEMU + user-space Unicorn emulation (HLE codecs, synthetic sensor data) |
 | `ILCE-6400A` | Mods and SD auto-boot verified in QEMU ([`mods/ilce_6400a/`](mods/ilce_6400a/README.md)) |
 | `ILCE-6100` | PhotonBin 6MP and Mod Loader v2 SD boot verified on camera |
 | `DSC-RX100M7` | Firmware 1.00, build `29110_03.2021050601`. The build CLI selects the original Phase B menu core. Verified offline against the owner's release. [Target guide](docs/evidence/mods/rx100m7-phase-b-core.md) |
