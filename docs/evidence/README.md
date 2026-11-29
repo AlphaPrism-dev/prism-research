@@ -467,6 +467,11 @@ snapshot or its recorded test count.
 | [E2218](2218-avcam-frame-geometry-row-copy.md) | 2026-11-29 | Local recording-frame geometry row copy |
 | [E2219](2219-avcam-aed-result-converter-square-region-clipping.md) | 2026-11-29 | AED result-converter square region clipping |
 | [E2220](2220-avcam-four-channel-calibration-coefficient-interpolation.md) | 2026-11-29 | Four-channel calibration coefficient interpolation |
+| [E2221](2221-avcam-calibration-grid-selector-table.md) | 2026-11-29 | All normal YC calibration table selectors |
+| [E2222](2222-avcam-movie-contrast-autofocus-threshold-reduction.md) | 2026-11-29 | Movie contrast autofocus threshold reduction |
+| [E2223](2223-avcam-aed-three-point-centroid-and-position-construction.md) | 2026-11-29 | AED three-point centroid and position construction |
+| [E2224](2224-avcam-white-balance-coefficient-publication.md) | 2026-11-29 | White-balance coefficient publication and the two RdcWB reports |
+| [E2226](2226-avcam-complete-calibration-grid-interpolation.md) | 2026-11-29 | Complete normal YC grid interpolation |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

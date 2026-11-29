@@ -874,7 +874,8 @@
       "active_claims": [
         "C322",
         "C323",
-        "C326"
+        "C326",
+        "C335"
       ],
       "inactive_claims": []
     },
@@ -927,7 +928,10 @@
         "C248",
         "C272",
         "C284",
-        "C333"
+        "C333",
+        "C334",
+        "C337",
+        "C339"
       ],
       "inactive_claims": []
     },
@@ -993,7 +997,8 @@
         "C324",
         "C325",
         "C331",
-        "C332"
+        "C332",
+        "C336"
       ],
       "inactive_claims": []
     },
@@ -2713,7 +2718,12 @@
         "C448",
         "C449",
         "C450",
-        "C451"
+        "C451",
+        "C452",
+        "C453",
+        "C454",
+        "C455",
+        "C457"
       ],
       "inactive_claims": [
         "R06",
@@ -18808,6 +18818,86 @@
         "status": "verified-offline"
       }
     ],
+    "E2221": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C334",
+        "file": "2221-avcam-calibration-grid-selector-table.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C452",
+        "file": "2221-avcam-calibration-grid-selector-table.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2222": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C335",
+        "file": "2222-avcam-movie-contrast-autofocus-threshold-reduction.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C453",
+        "file": "2222-avcam-movie-contrast-autofocus-threshold-reduction.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2223": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C336",
+        "file": "2223-avcam-aed-three-point-centroid-and-position-construction.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C454",
+        "file": "2223-avcam-aed-three-point-centroid-and-position-construction.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2224": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C337",
+        "file": "2224-avcam-white-balance-coefficient-publication.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C455",
+        "file": "2224-avcam-white-balance-coefficient-publication.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2226": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C339",
+        "file": "2226-avcam-complete-calibration-grid-interpolation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C457",
+        "file": "2226-avcam-complete-calibration-grid-interpolation.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -23766,6 +23856,26 @@
       "qemu-a6400"
     ],
     "2220-avcam-four-channel-calibration-coefficient-interpolation.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2221-avcam-calibration-grid-selector-table.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2222-avcam-movie-contrast-autofocus-threshold-reduction.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2223-avcam-aed-three-point-centroid-and-position-construction.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2224-avcam-white-balance-coefficient-publication.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2226-avcam-complete-calibration-grid-interpolation.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

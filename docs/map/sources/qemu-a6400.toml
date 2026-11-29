@@ -555,6 +555,11 @@ records = [
   "E2218",
   "E2219",
   "E2220",
+  "E2221",
+  "E2222",
+  "E2223",
+  "E2224",
+  "E2226",
 ]
 
 [[entity]]
@@ -3927,6 +3932,41 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Four original calibration lanes interpolate signed samples, clip the coefficients and pair them with bounded levels. A mode-dependent override copies eight raw calibration bytes."
 evidence = ["E2220"]
+
+[[claim]]
+id = "C452"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original calibration reader selects all 58 normal columns with their own widths, signedness, axis rules, null defaults and optional replacement values."
+evidence = ["E2221"]
+
+[[claim]]
+id = "C453"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The contrast autofocus helper scans three enabled thresholds in order and returns one as soon as an unsigned halfword exceeds the unsigned input limit."
+evidence = ["E2222"]
+
+[[claim]]
+id = "C454"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original eye-region converter constructs a point and averages three coordinate pairs in the stock binary32 operation order."
+evidence = ["E2223"]
+
+[[claim]]
+id = "C455"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The white-balance routine transfers seven halfwords into four coefficient words and three clipping words. Both numeric reports were reproduced in bounded original formatting windows."
+evidence = ["E2224"]
+
+[[claim]]
+id = "C457"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original multidimensional interpolator combines eight or sixteen samples with Q8 fractions. Native returns reproduce both rounding modes over all 58 valid calibration selectors."
+evidence = ["E2226"]
 
 [[frontier]]
 id = "F01"
