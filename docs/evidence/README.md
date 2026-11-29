@@ -258,6 +258,7 @@ snapshot or its recorded test count.
 | [E2010](2010-avcam-signed-color-coefficient-and-paired-ratios.md) | 2026-11-29 | Signed color coefficient adjustment and paired Q13 ratios |
 | [E2011](2011-avcam-picture-profile-detail-diagnostic-text.md) | 2026-11-29 | Picture-profile detail diagnostic text |
 | [E2012](2012-avcam-iso-and-multishot-nr-diagnostic-text.md) | 2026-11-29 | ISO and multi-shot noise-reduction diagnostic text |
+| [E2013](2013-avcam-picture-profile-color-depth-reports.md) | 2026-11-29 | Picture-profile color-depth reports |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

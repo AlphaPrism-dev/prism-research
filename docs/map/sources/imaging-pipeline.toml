@@ -158,6 +158,7 @@ records = [
   "E2009",
   "E2010",
   "E2011",
+  "E2013",
 ]
 
 [[entity]]
@@ -1157,6 +1158,13 @@ entities = ["img.detail-psf"]
 status = "verified-offline"
 text = "Seven original picture-profile checks render a complete first diagnostic. Three fields compare an unsigned saved byte with a signed request byte, so identical high-bit encodings can report different values."
 evidence = ["E2011"]
+
+[[claim]]
+id = "C126"
+entities = ["img.detail-psf"]
+status = "verified-offline"
+text = "Six picture-profile color-depth fields compare signed bytes and format the first difference. The marker and the preceding seven comparisons determine whether a record is reached."
+evidence = ["E2013"]
 
 [[frontier]]
 id = "F01"

@@ -1050,7 +1050,8 @@
         "C29",
         "C30",
         "C31",
-        "C124"
+        "C124",
+        "C126"
       ],
       "inactive_claims": []
     },
@@ -2311,7 +2312,8 @@
         "C240",
         "C241",
         "C242",
-        "C243"
+        "C243",
+        "C244"
       ],
       "inactive_claims": [
         "R06",
@@ -15527,6 +15529,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2013": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C126",
+        "file": "2013-avcam-picture-profile-color-depth-reports.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C244",
+        "file": "2013-avcam-picture-profile-color-depth-reports.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -19725,6 +19743,10 @@
       "qemu-a6400"
     ],
     "2012-avcam-iso-and-multishot-nr-diagnostic-text.md": [
+      "qemu-a6400"
+    ],
+    "2013-avcam-picture-profile-color-depth-reports.md": [
+      "imaging-pipeline",
       "qemu-a6400"
     ],
     "2030-avcam-2e-audioip-f3422000-configuration-writer.md": [

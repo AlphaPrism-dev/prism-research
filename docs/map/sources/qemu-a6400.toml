@@ -345,6 +345,7 @@ records = [
   "E2010",
   "E2011",
   "E2012",
+  "E2013",
 ]
 
 [[entity]]
@@ -2256,6 +2257,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The stock ISO setter stores six byte values in separate full words. The original checker and formatter report the first reachable difference, including the multi-shot noise-reduction field."
 evidence = ["E2012"]
+
+[[claim]]
+id = "C244"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Six picture-profile color-depth fields compare signed bytes and format the first difference. The marker and the preceding seven comparisons determine whether a record is reached."
+evidence = ["E2013"]
 
 [[frontier]]
 id = "F01"
