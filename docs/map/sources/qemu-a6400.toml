@@ -573,6 +573,7 @@ records = [
   "E2238",
   "E2239",
   "E2241",
+  "E2240",
 ]
 
 [[entity]]
@@ -4071,6 +4072,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The Astra preparation routine completes its paired-input mode using the packaged coefficient. Original execution verifies successful two-record publication and no-fit returns. The enclosing function retains DECOMPILED."
 evidence = ["E2241"]
+
+[[claim]]
+id = "C471"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Thirteen MovieContrastAF class tables share ten threshold methods. The methods compare one or two halfwords with an unsigned limit, select their observation record, and skip the second read when the first comparison succeeds."
+evidence = ["E2240"]
 
 [[frontier]]
 id = "F01"

@@ -484,6 +484,7 @@ snapshot or its recorded test count.
 | [E2237](2237-avcam-stock-image-coordinate-pair-selection.md) | 2026-11-29 | Photographic pair selection and geometry arithmetic |
 | [E2238](2238-avcam-paired-white-balance-record-publication.md) | 2026-11-29 | Paired white-balance record publication |
 | [E2239](2239-avcam-optical-fit-caller-span-and-second-vertex.md) | 2026-11-29 | Optical fit caller span and second vertex |
+| [E2240](2240-avcam-movie-af-direction-thresholds.md) | 2026-11-29 | Movie autofocus direction-mode thresholds |
 | [E2241](2241-avcam-astra-calibration-mode-output-size.md) | 2026-11-29 | Astra paired-input geometry returns |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |

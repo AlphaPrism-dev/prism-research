@@ -876,7 +876,8 @@
         "C322",
         "C323",
         "C326",
-        "C335"
+        "C335",
+        "C353"
       ],
       "inactive_claims": []
     },
@@ -2749,7 +2750,8 @@
         "C468",
         "C469",
         "C470",
-        "C472"
+        "C472",
+        "C471"
       ],
       "inactive_claims": [
         "R06",
@@ -19116,6 +19118,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2240": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C353",
+        "file": "2240-avcam-movie-af-direction-thresholds.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C471",
+        "file": "2240-avcam-movie-af-direction-thresholds.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2241": [
       {
         "area": "imaging-pipeline",
@@ -24166,6 +24184,10 @@
       "qemu-a6400"
     ],
     "2239-avcam-optical-fit-caller-span-and-second-vertex.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2240-avcam-movie-af-direction-thresholds.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

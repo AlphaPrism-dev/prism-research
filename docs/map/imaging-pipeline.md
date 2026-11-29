@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 329 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 330 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -183,6 +183,7 @@ Current knowledge:
 - **C323** `OFFLINE` The typed contrast comparator writes three ordered flags from unsigned measurement comparisons. Complete local return paths and the first unresolved continuation have separate evidence. ([E2210](../evidence/2210-avcam-contrast-autofocus-level-comparators.md))
 - **C326** `OFFLINE` A halfword flag and signed state byte control the final flag of the original contrast autofocus comparator. All local return paths reproduce. ([E2213](../evidence/2213-avcam-complete-local-movie-contrast-af-comparator.md))
 - **C335** `OFFLINE` The contrast autofocus helper scans three enabled thresholds in order and returns one as soon as an unsigned halfword exceeds the unsigned input limit. ([E2222](../evidence/2222-avcam-movie-contrast-autofocus-threshold-reduction.md))
+- **C353** `OFFLINE` Thirteen MovieContrastAF class tables share ten threshold methods. The methods compare one or two halfwords with an unsigned limit, select their observation record, and skip the second read when the first comparison succeeds. ([E2240](../evidence/2240-avcam-movie-af-direction-thresholds.md))
 
 ### <a id="img-optical-curve-fit"></a>Lens curve fitting
 
@@ -613,7 +614,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (329 files)
+## Record index (330 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -946,5 +947,6 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2237](../evidence/2237-avcam-stock-image-coordinate-pair-selection.md) |  | Photographic pair selection and geometry arithmetic |  | The corrected ILCE-6400 v2.00 ORIL index places the exact 208-byte native entry `0x637688ac` in **S2B**. One original call at `0x63767d7c` is inside E2235's Astra preparation routine. It follows four native halfword load / Save both Python fences as `verify.py` and `membership.py` in the same directory. Run with Python assertions enabled, Unicorn 2.1.4 and Capstone 5.0.7 (distribution 5.0.9). Use two independent stock extractions and the c |
 | [E2238](../evidence/2238-avcam-paired-white-balance-record-publication.md) |  | Paired white-balance record publication |  | Use Python with assertions enabled from the repository root, Capstone and Unicorn, and the corrected 58,144-entry first-party SQLite index. Both independent ILCE-6400 v2.00 stock ORIL images have length 16,674,456, base  |
 | [E2239](../evidence/2239-avcam-optical-fit-caller-span-and-second-vertex.md) |  | Optical fit caller span and second vertex |  | The corrected index assigns the exact 504-byte Thumb entry `0x637e0a4c` to S9R. The direct caller reaches it at `0x637e0d5c`. Inside the measured owner, BL `0x637e0bb6` calls `0x63cecf2e`, whose genuine BL at `0x63cecf56 / Save both Python blocks under `PACKET`. Run from the repository root using assertions, Unicorn 2.1.4, Capstone 5.0.7 and the corrected 58,144-row SQLite index. Both independent ILCE-6400 v2.00 original extractions have 1 |
+| [E2240](../evidence/2240-avcam-movie-af-direction-thresholds.md) |  | Movie autofocus direction-mode thresholds |  | The corrected index assigns all ten exact original starts to S9R. The six single-lane entries span 22 bytes each and the four two-lane entries span 38 bytes each. Their table pointers establish the typed virtual slots. N |
 | [E2241](../evidence/2241-avcam-astra-calibration-mode-output-size.md) |  | Astra paired-input geometry returns |  | Save both Python fences in `PACKET`. Use assertions enabled, Unicorn 2.1.4, Capstone 5.0.7 (distribution 5.0.9) and the corrected 58,144-row SQLite index. The image is 16,674,456 bytes at `0x635c6000` with SHA-256 `90d51 |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |
