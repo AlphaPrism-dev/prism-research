@@ -2350,7 +2350,8 @@
         "C263",
         "C264",
         "C265",
-        "C266"
+        "C266",
+        "C267"
       ],
       "inactive_claims": [
         "R06",
@@ -15928,6 +15929,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2036": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C267",
+        "file": "2036-avcam-preview-frame-rate-setting-records.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -20219,6 +20229,9 @@
       "qemu-a6400"
     ],
     "2035-avcam-exposure-bias-fields-and-report-order.md": [
+      "qemu-a6400"
+    ],
+    "2036-avcam-preview-frame-rate-setting-records.md": [
       "qemu-a6400"
     ],
     "2113-avcam-leaf-function-contracts-batch-2.md": [

@@ -229,8 +229,8 @@
       {
         "tag": "ee_frate_mode_by_evf",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetEeFrameRateMode_EVF (0x40ec) compares u32 at 0x64407d08 with u8 at message+0x08 at 0x63bd9eb4. Equality branches to 0x63bd9ec8. With marker 1, mismatch reaches the original logger with format 0x63f81bf6, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetEeFrameRateMode_EVF (0x40ec) compares u32 at 0x64407d08 with u8 at message+0x08 at 0x63bd9eb4. Equality branches to 0x63bd9ec8. With marker 1, mismatch reaches the original logger with format 0x63f81bf6, and old/requested in r2/r3. (E0771) Native local EVF preview-rate setting writer and exact marker-1 comparison to the independently saved word, with full first-consumer ASCII and native quiet returns. (E2036)",
         "auto": {
           "domain": "2C"
         }
@@ -238,8 +238,8 @@
       {
         "tag": "ee_frate_mode_by_hdmi",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetEeFrameRateMode_HDMI (0x40eb) compares u32 at 0x64407d04 with u8 at message+0x08 at 0x63bd9e80. Equality branches to 0x63bd9e94. With marker 1, mismatch reaches the original logger with format 0x63f81bb4, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetEeFrameRateMode_HDMI (0x40eb) compares u32 at 0x64407d04 with u8 at message+0x08 at 0x63bd9e80. Equality branches to 0x63bd9e94. With marker 1, mismatch reaches the original logger with format 0x63f81bb4, and old/requested in r2/r3. (E0771) Native local preview-rate setting under the stock HDMI-named format. Independent zero-extended word store, exact marker-1 comparison and first formatted consumer verified. No external interface behavior inferred. (E2036)",
         "auto": {
           "domain": "2C"
         }
@@ -247,8 +247,8 @@
       {
         "tag": "ee_frate_mode_req",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetStillEeFrameRateMode (0x40e1) compares u32 at 0x64407cfc with u8 at message+0x08 at 0x63bd9e18. Equality branches to 0x63bd9e2c. With marker 1, mismatch reaches the original logger with format 0x63f81b2f, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetStillEeFrameRateMode (0x40e1) compares u32 at 0x64407cfc with u8 at message+0x08 at 0x63bd9e18. Equality branches to 0x63bd9e2c. With marker 1, mismatch reaches the original logger with format 0x63f81b2f, and old/requested in r2/r3. (E0771) Native local preview-rate setting writer saves a zero-extended byte in its distinct word. Exact marker-1 signed-decimal report or quiet return checked through the first consumer. (E2036)",
         "auto": {
           "domain": "2C"
         }
@@ -256,8 +256,8 @@
       {
         "tag": "ee_frate_mode_req_hi_speed",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetStillHiSpeedEeFrameRateMode (0x410d) compares u32 at 0x64407d00 with u8 at message+0x08 at 0x63bd9e4c. Equality branches to 0x63bd9e60. With marker 1, mismatch reaches the original logger with format 0x63f81b6d, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetStillHiSpeedEeFrameRateMode (0x410d) compares u32 at 0x64407d00 with u8 at message+0x08 at 0x63bd9e4c. Equality branches to 0x63bd9e60. With marker 1, mismatch reaches the original logger with format 0x63f81b6d, and old/requested in r2/r3. (E0771) Native local high-speed preview-rate setting writer and exact word-versus-byte report through the first consumer. Native quiet returns and disjoint saved fields verified. (E2036)",
         "auto": {
           "domain": "2C"
         }
