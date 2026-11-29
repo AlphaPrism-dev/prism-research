@@ -1,5 +1,27 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-29 ~03:45 — PR review pass (sync 21ac1d48 + 9 PRs)
+
+- Synced upstream `21ac1d48` (24 commits; docs-only conflicts): unioned the `imaging-pipeline` and `qemu-a6400`
+  sources (kept our rows and upstream's E1949-E1951 / C179-C181), kept one `research-status.svg` embed, took
+  upstream's recounted S9R totals (spec_ready 313 covers the merged leaf ledger), regenerated the knowledge map and
+  both status SVGs; `tests.test_knowledge_map` + `tests.test_research_status_sync` pass. Committed/pushed private.
+  No `emulators/qemu-a6400/**` or `tools/toolchain.json` change, so no rebuild/oracle needed.
+- Merged upheld PRs: **#381** (portable E1942 content-hash membership), **#391** (E1948 metering region selection),
+  **#393** (18 S9R MMIO-page note errata), **#397** (10 S2A/S2B/S2D/S2E/S2F tag replays; its avcam-status.svg
+  omission is disclosed as #192, so we regenerated it on merge), **#399** (macOS osascript file/folder pickers).
+- Refuted, not merged: **#394** (records/code mismatch: `rcraw_pa_valid()` vs code `rcraw_translate_pa()`, DDR-B
+  range `0x80000000..0xC0000000` vs the code's replay-by-`-0x20000000` and `0xBF800000` cap, settle_s 16 vs 20);
+  **#395**, **#396**, **#398** (each changes shard states/counts but leaves `docs/images/avcam-status.svg` stale;
+  #396/#398 also claim a passing dashboard, which `render_avcam_status --check` refutes; #398 additionally states a
+  3,000-test suite while the README records 2,899). All four need a body/claim correction plus a regenerated SVG.
+- #374 is OPEN again with a changed title/body ("Restore 30 photographic function credits"; prior merge `72729d73`
+  covered the older "14" head). Its body hash differs, so the next pass must re-review it (not treated as backlog).
+- Recurring pattern: evidence PRs that edit avcam shards are not committing the regenerated `avcam-status.svg`.
+  When merging a PR whose omission is disclosed, regenerate it during the merge; when the body claims the dashboard
+  passed, refute.
+- `origin/main` advanced again during the pass (now `e888e0ba`); next pass should fetch/sync first.
+
 ## 2026-11-29 ~03:15 — PR review pass (sync + 9 PRs; origin/main advanced mid-pass)
 
 - Synced upstream `df6185b3` at pass start (326 commits; docs-only conflicts): unioned README, regenerated the
