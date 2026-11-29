@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 326 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 329 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -198,6 +198,7 @@ Current knowledge:
 - **C328** `OFFLINE` The original lens fit initializes its local sample record and updates five coordinate moments and three response moments. A sample with zero weight preserves every field. ([E2215](../evidence/2215-avcam-optical-curve-weighted-moments.md))
 - **C329** `OFFLINE` The degree-two fit solves a three-row system for the coefficients. A bounded window in its caller converts the fitted quadratic vertex into the center for the next weighting pass. ([E2216](../evidence/2216-avcam-optical-curve-peak-and-fit-coefficients.md))
 - **C330** `OFFLINE` The optical fit eliminates a three-row augmented matrix in place. Each of the 27 ordered binary64 stores per solve matches the original caller's local degree-two contract. ([E2217](../evidence/2217-avcam-optical-fit-matrix-elimination.md))
+- **C352** `OFFLINE` The optical-fit caller calculates its integer span from an encoded multiplier. A separately entered window converts the second fit coefficients to a signed rounded vertex before its next call. ([E2239](../evidence/2239-avcam-optical-fit-caller-span-and-second-vertex.md))
 
 ### <a id="img-yc-parameters"></a>YC color parameter interpolation
 
@@ -237,6 +238,7 @@ Current knowledge:
 - **C340** `OFFLINE` Three stock calibration routines transfer five halfwords, eight words and one halfword from separate offsets of the same input record. The five-value transfer fills the gap preserved by E2224. ([E2227](../evidence/2227-avcam-adjacent-white-balance-calibration-record-transfers.md))
 - **C343** `OFFLINE` The original mode selects the calibration records consumed by E2227. A paired selector prefers its primary slot, checks the fallback only when needed and returns zero if both are absent. ([E2230](../evidence/2230-avcam-calibration-record-slot-selection.md))
 - **C346** `OFFLINE` Two calibration selectors prefer the first available slot for the supplied bank. A third uses a fixed slot regardless of the second argument. Both stock extractions reproduced all three native returns. ([E2233](../evidence/2233-avcam-calibration-slot-fallback-and-fixed-slot-selection.md))
+- **C351** `OFFLINE` A white-balance publisher handles two optional private records in order. Direct original returns verify single, paired and aliased destinations, including the scalar stored by each child. ([E2238](../evidence/2238-avcam-paired-white-balance-record-publication.md))
 
 ### <a id="img-frame-geometry"></a>Frame coordinates for distortion, subject detection, and exposure metering
 
@@ -308,6 +310,7 @@ Current knowledge:
 - **C345** `OFFLINE` The eye-region converter selects from fifteen orientation labels using two binary32 inputs. A separate original region copy transfers mixed-width fields and preserves padding. ([E2232](../evidence/2232-avcam-aed-orientation-bins-and-typed-region-copy.md))
 - **C348** `OFFLINE` The original image-size preparation routine aligns the caller's rectangle and derives output size fields from two independent requested dimensions on the verified normal-copy path. ([E2235](../evidence/2235-avcam-requested-image-size-and-rectangle-alignment.md))
 - **C350** `OFFLINE` The original photographic geometry helper selects and combines two halfword-derived coordinate pairs and writes both result words on all four supported selectors with the packaged coefficient. ([E2237](../evidence/2237-avcam-stock-image-coordinate-pair-selection.md))
+- **C354** `OFFLINE` The Astra preparation routine completes its paired-input mode using the packaged coefficient. Original execution verifies successful two-record publication and no-fit returns. The enclosing function retains DECOMPILED. ([E2241](../evidence/2241-avcam-astra-calibration-mode-output-size.md))
 
 ### <a id="img-fc-makernote"></a>FC MakerNote metadata fields
 
@@ -610,7 +613,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (326 files)
+## Record index (329 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -941,4 +944,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2233](../evidence/2233-avcam-calibration-slot-fallback-and-fixed-slot-selection.md) |  | Calibration slot fallback and fixed-slot selection |  | Use Python with assertions enabled, Capstone and Unicorn from the repository root. Both independent ILCE-6400 v2.00 stock ORIL images are 16,674,456 bytes at base `0x635c6000` with SHA-256 `90d515cfec8b936f1ba9a69dcac462 |
 | [E2235](../evidence/2235-avcam-requested-image-size-and-rectangle-alignment.md) |  | Astra geometry preparation and size selection |  | Save both Python fences as `verify.py` and `membership.py` in one directory. Run from the repository root with Python assertions enabled, Unicorn 2.1.4, Capstone 5.0.7 (distribution 5.0.9) and the corrected 58,144-row SQ |
 | [E2237](../evidence/2237-avcam-stock-image-coordinate-pair-selection.md) |  | Photographic pair selection and geometry arithmetic |  | The corrected ILCE-6400 v2.00 ORIL index places the exact 208-byte native entry `0x637688ac` in **S2B**. One original call at `0x63767d7c` is inside E2235's Astra preparation routine. It follows four native halfword load / Save both Python fences as `verify.py` and `membership.py` in the same directory. Run with Python assertions enabled, Unicorn 2.1.4 and Capstone 5.0.7 (distribution 5.0.9). Use two independent stock extractions and the c |
+| [E2238](../evidence/2238-avcam-paired-white-balance-record-publication.md) |  | Paired white-balance record publication |  | Use Python with assertions enabled from the repository root, Capstone and Unicorn, and the corrected 58,144-entry first-party SQLite index. Both independent ILCE-6400 v2.00 stock ORIL images have length 16,674,456, base  |
+| [E2239](../evidence/2239-avcam-optical-fit-caller-span-and-second-vertex.md) |  | Optical fit caller span and second vertex |  | The corrected index assigns the exact 504-byte Thumb entry `0x637e0a4c` to S9R. The direct caller reaches it at `0x637e0d5c`. Inside the measured owner, BL `0x637e0bb6` calls `0x63cecf2e`, whose genuine BL at `0x63cecf56 / Save both Python blocks under `PACKET`. Run from the repository root using assertions, Unicorn 2.1.4, Capstone 5.0.7 and the corrected 58,144-row SQLite index. Both independent ILCE-6400 v2.00 original extractions have 1 |
+| [E2241](../evidence/2241-avcam-astra-calibration-mode-output-size.md) |  | Astra paired-input geometry returns |  | Save both Python fences in `PACKET`. Use assertions enabled, Unicorn 2.1.4, Capstone 5.0.7 (distribution 5.0.9) and the corrected 58,144-row SQLite index. The image is 16,674,456 bytes at `0x635c6000` with SHA-256 `90d51 |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

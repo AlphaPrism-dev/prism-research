@@ -312,6 +312,9 @@ records = [
   "E2233",
   "E2235",
   "E2237",
+  "E2238",
+  "E2239",
+  "E2241",
 ]
 
 [[entity]]
@@ -2417,6 +2420,27 @@ entities = ["img.frame-geometry"]
 status = "verified-offline"
 text = "The original photographic geometry helper selects and combines two halfword-derived coordinate pairs and writes both result words on all four supported selectors with the packaged coefficient."
 evidence = ["E2237"]
+
+[[claim]]
+id = "C351"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "A white-balance publisher handles two optional private records in order. Direct original returns verify single, paired and aliased destinations, including the scalar stored by each child."
+evidence = ["E2238"]
+
+[[claim]]
+id = "C352"
+entities = ["img.optical-curve-fit"]
+status = "verified-offline"
+text = "The optical-fit caller calculates its integer span from an encoded multiplier. A separately entered window converts the second fit coefficients to a signed rounded vertex before its next call."
+evidence = ["E2239"]
+
+[[claim]]
+id = "C354"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The Astra preparation routine completes its paired-input mode using the packaged coefficient. Original execution verifies successful two-record publication and no-fit returns. The enclosing function retains DECOMPILED."
+evidence = ["E2241"]
 
 [[frontier]]
 id = "F01"

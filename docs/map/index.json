@@ -894,7 +894,8 @@
         "C327",
         "C328",
         "C329",
-        "C330"
+        "C330",
+        "C352"
       ],
       "inactive_claims": []
     },
@@ -935,7 +936,8 @@
         "C339",
         "C340",
         "C343",
-        "C346"
+        "C346",
+        "C351"
       ],
       "inactive_claims": []
     },
@@ -1008,7 +1010,8 @@
         "C344",
         "C345",
         "C348",
-        "C350"
+        "C350",
+        "C354"
       ],
       "inactive_claims": []
     },
@@ -2743,7 +2746,10 @@
         "C464",
         "C465",
         "C466",
-        "C468"
+        "C468",
+        "C469",
+        "C470",
+        "C472"
       ],
       "inactive_claims": [
         "R06",
@@ -19078,6 +19084,54 @@
         "status": "verified-offline"
       }
     ],
+    "E2238": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C351",
+        "file": "2238-avcam-paired-white-balance-record-publication.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C469",
+        "file": "2238-avcam-paired-white-balance-record-publication.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2239": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C352",
+        "file": "2239-avcam-optical-fit-caller-span-and-second-vertex.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C470",
+        "file": "2239-avcam-optical-fit-caller-span-and-second-vertex.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2241": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C354",
+        "file": "2241-avcam-astra-calibration-mode-output-size.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C472",
+        "file": "2241-avcam-astra-calibration-mode-output-size.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2290": [
       {
         "area": "hardware-live",
@@ -24104,6 +24158,18 @@
       "qemu-a6400"
     ],
     "2237-avcam-stock-image-coordinate-pair-selection.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2238-avcam-paired-white-balance-record-publication.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2239-avcam-optical-fit-caller-span-and-second-vertex.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2241-avcam-astra-calibration-mode-output-size.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],
