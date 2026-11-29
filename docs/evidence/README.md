@@ -36,6 +36,9 @@ snapshot or its recorded test count.
 | ID | Date | Claim |
 | --- | --- | --- |
 | [E1975](1975-avcam-2e-sndrmc-decoder-command-loggers-and-pcm-rp-queue.md) | 2026-11-29 | Shard 2E: the six `[SndRMC]` functions are SFMC decoder command loggers (`AUDIO_DEC_STOP_DECODE`, `SET_AUGI`, `SET_ES_WP`, `VIDEO_DEC_STOP`, `VIDEO_DEC_CLOSE`) with their argument-record offsets, plus `AUDIO_DEC_SET_PCM_RP`, which drains a 46-entry `{vfc, pcm_read_address}` ring and sends a 16-byte message; 5 functions `DECOMPILED`, 3 `LOCATED` |
+| [E1969](1969-avcam-glee-reg-pnlevf-sio-tag-replay.md) | 2026-11-29 | glee_reg register dump, PNLEVF test dispatcher and SIO request submit: tag replay |
+| [E1968](1968-avcam-restart-release-idt-setaf-sync-tags.md) | 2026-11-29 | RESTART name mapper, gated Release print and idt_SetAF_sync validator |
+| [E1967](1967-avcam-sfr-rc-sdf-diagnostic-contracts.md) | 2026-11-29 | SFRa error helper, RC request-bit overlap logs, SDF message log and SFR not-ready check |
 | [E1932](1932-avcam-9r-mmio-pages.md) | 2026-11-29 | `av-cam.bin` Shard 9R MMIO Pages (`0xf1000000`, `0xf50a/b/c0000`, `0xf7ffxxxx`, `0xf44fxxxx`) |
 | [E1933](1933-avcam-9r-jpeg-ctrl-iml-tags.md) | 2026-11-29 | `av-cam.bin` Shard 9R: `CTRLIF` / `CTRLJPGDEC` / `CTRLJPGENC` / `CdDummyAvCtrlMemoryManager` / `DISCARDCTRL` / `CUT` / `IMLCMNSTATE` / `IMLDMACAPI` Tags Located |
 | [E1934](1934-avcam-reference-exposure-codes.md) | 2026-11-29 | Four reference-based exposure conversions |

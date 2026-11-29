@@ -291,6 +291,9 @@ records = [
   "E1950",
   "E1951",
   "E1948",
+  "E1967",
+  "E1968",
+  "E1969",
 ]
 
 [[entity]]
@@ -1844,6 +1847,28 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The original metering routine selects a threshold row, aligns a crop center and writes its region and priority records. Private threshold fixtures exercise all 40 row choices. The original search-count gate supplies the third AED report."
 evidence = ["E1948"]
+
+[[claim]]
+id = "C910"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four shard 2D diagnostic tags are replayed from original code in 43 bounded cases. The SFRa helper 0x63a85488 returns 0 for err 0 and otherwise tail-calls the stub logger 0x63c154f4, which returns 0. ProcessOverExecute 0x638e4b84 logs RCH or RCV when request bits overlap the state bytes, then ORs them in. The SDF log 0x636cb64c picks the RCV format for codes 0x0056000f and 0x00560013, and its name lookup gives 38 named message ids out of 65,536. Both updateSaResult copies return 8 on handle 0xffff, and their ready paths are replayed up to three unread callees."
+evidence = ["E1967"]
+
+
+[[claim]]
+id = "C911"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two av-cam tags are replayed over their complete observed code. RESTART leaf 0x639d48e8 maps 0, 1 and every other u32 to three name pointers. Release 0x6377e780 tail-branches to print helper 0x6393ff0c with the object's first word only when bit 0 of byte [0x645aba54]+0xa is set. The idt_SetAF_sync validator 0x63b26394 accepts a nonzero first pointer with exactly one of the other two, then setter 0x63b267a0 copies 0x140 bytes plus 16 or 6 bytes, applies an override block, may send a 0x16 message and may patch two fields under bits 1 and 3 of byte +0x69. Every idt branch runs as original code except the rejected-call tail after the logger, which runs only behind a faked logger return, so that tag is graded DECOMPILED. 82 bounded cases pass."
+evidence = ["E1968"]
+
+[[claim]]
+id = "C912"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three av-cam tags are replayed in 42 bounded Unicorn cases. glee_reg: the register dump 0x63627060 and its wrapper 0x63c116c0 pass 111 shadow bytes from 0x6445cf75 to the stub logger in seven row reports, ten reports in all. PNLEVF: dispatcher 0x63a9ecd8 stores two bytes and tail-calls 0x63a9ebe8 or 0x63a9ea9c or passes 128 bytes to the stub logger, and the ADJ parser reports a header version other than 0x302 and continues. SIO: request submit 0x63a5c908 validates channel and mode; mode 0 calls 0x63d7a52c and, on a zero result, 0x63a5c8d4, and mode 1 calls the OSAL message functions its reports name. Its post-call paths are replayed only with constructed call results."
+evidence = ["E1969"]
 
 [[frontier]]
 id = "F01"

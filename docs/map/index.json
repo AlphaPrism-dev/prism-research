@@ -2224,7 +2224,10 @@
         "C179",
         "C180",
         "C181",
-        "C178"
+        "C178",
+        "C910",
+        "C911",
+        "C912"
       ],
       "inactive_claims": [
         "R06",
@@ -14635,6 +14638,33 @@
         "status": "verified-offline"
       }
     ],
+    "E1967": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C910",
+        "file": "1967-avcam-sfr-rc-sdf-diagnostic-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1968": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C911",
+        "file": "1968-avcam-restart-release-idt-setaf-sync-tags.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1969": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C912",
+        "file": "1969-avcam-glee-reg-pnlevf-sio-tag-replay.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -18550,6 +18580,15 @@
       "qemu-a6400"
     ],
     "1966-avcam-leaf-function-contracts-pilot.md": [
+      "qemu-a6400"
+    ],
+    "1967-avcam-sfr-rc-sdf-diagnostic-contracts.md": [
+      "qemu-a6400"
+    ],
+    "1968-avcam-restart-release-idt-setaf-sync-tags.md": [
+      "qemu-a6400"
+    ],
+    "1969-avcam-glee-reg-pnlevf-sio-tag-replay.md": [
       "qemu-a6400"
     ],
     "1975-avcam-2e-sndrmc-decoder-command-loggers-and-pcm-rp-queue.md": [

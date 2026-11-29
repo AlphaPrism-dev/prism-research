@@ -67,8 +67,8 @@
       {
         "tag": "PNLEVF",
         "strings": 2,
-        "state": "LOCATED",
-        "notes": "Panel/EVF selection (E0536-E0542, E0651)",
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Both string sites replayed. Dispatcher 0x63a9ecd8 (Phase 0 lists 0x63a9ecdc) stores the low bytes of r1 and r2 at 0x644995e1/0x644995e2 (STRB 0x63a9ece0/0x63a9ece2); r0 = 0 tail-calls 0x63a9ebe8(0x644992e8, 2, 0x644995e1), 1 tail-calls 0x63a9ea9c(0x644995ea, 2, 0x644995e1), 2 passes the 128 bytes at 0x6449954e to the stub logger 0x63c154f4 with format 0x63f69c69 (loop 0x63a9ed08..0x63a9ed1a), any other value returns unchanged. ADJ parser 0x635d4628 compares u16 block+0x18 with 0x302 at 0x635d4682, reports 0x63f68ab0 on mismatch (LDR/BL 0x635d4686/0x635d4688) and continues identically; command byte 0x10 (TBH index 0xf) reaches ADJ_CMD_AVBB_PANELEVF_TEST_SIO_SEND and the only call to the dispatcher found (BL 0x635d5134; code-region BL/BLX/B.W/B<cond>.W, data-word and PIC scans, E1969) with block bytes +0x1c..+0x1e. 14 Unicorn runs, 7 from the parser entry. The tail callees are boundaries. The other 51 TBH indices are other ADJ commands that read neither block+0x18 nor the PNLEVF strings (E1969 scans) and are not replayed. Not established: what 0x63a9ebe8 and 0x63a9ea9c do, who sends the ADJ command with byte 0x10, and the rest of the parser. (E1969) Previously located: Panel/EVF selection (E0536-E0542, E0651).",
         "auto": {
           "domain": "2E"
         }
