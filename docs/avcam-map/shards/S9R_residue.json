@@ -4709,8 +4709,8 @@
       {
         "tag": "steadyshot_body_axis",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda6c0 compares u32 [0x644083b0] with u8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bda6d0, inequality passes r0=0x63f82688 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda6d0. 0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda798 compares u32 [0x644083b0] with u8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bda7a8, inequality passes r0=0x63f82688 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda7a8. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda6c0 compares u32 [0x644083b0] with u8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bda6d0, inequality passes r0=0x63f82688 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda6d0. 0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda798 compares u32 [0x644083b0] with u8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bda7a8, inequality passes r0=0x63f82688 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda7a8. Local diagnostic comparison only. The probe stops before the original logger. (E0773) The native writer sets the shared record used by both checkers. The local comparison uses full saved word and a zero-extended request byte. Original decimal formatting reached the first consumer in 1,070 cases per extraction. (E2038)",
         "auto": {
           "domain": "9R"
         }
@@ -4718,8 +4718,8 @@
       {
         "tag": "steadyshot_body_axis_movie",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda7e0 compares u32 [0x644083c8] with u8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bda7f0, inequality passes r0=0x63f82828 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda7f0. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda7e0 compares u32 [0x644083c8] with u8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bda7f0, inequality passes r0=0x63f82828 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda7f0. Local diagnostic comparison only. The probe stops before the original logger. (E0773) The native writer sets the movie record checked after the shared triple. The local comparison uses full saved word and a zero-extended request byte. Original decimal formatting reached the first consumer in 521 cases per extraction. (E2038)",
         "auto": {
           "domain": "9R"
         }
@@ -4727,8 +4727,8 @@
       {
         "tag": "steadyshot_body_axis_still",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda708 compares u32 [0x644083bc] with u8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bda718, inequality passes r0=0x63f82752 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda718. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda708 compares u32 [0x644083bc] with u8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bda718, inequality passes r0=0x63f82752 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda718. Local diagnostic comparison only. The probe stops before the original logger. (E0773) The native writer sets the still record checked after the shared triple. The local comparison uses full saved word and a zero-extended request byte. Original decimal formatting reached the first consumer in 521 cases per extraction. (E2038)",
         "auto": {
           "domain": "9R"
         }
@@ -4736,8 +4736,8 @@
       {
         "tag": "steadyshot_info",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda6aa compares u32 [0x644083ac] with u8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bda6ba, inequality passes r0=0x63f8264c and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda6ba. 0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda782 compares u32 [0x644083ac] with u8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bda792, inequality passes r0=0x63f8264c and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda792. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda6aa compares u32 [0x644083ac] with u8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bda6ba, inequality passes r0=0x63f8264c and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda6ba. 0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda782 compares u32 [0x644083ac] with u8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bda792, inequality passes r0=0x63f8264c and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda792. Local diagnostic comparison only. The probe stops before the original logger. (E0773) The native writer sets the shared record used by both checkers. The local comparison uses full saved word and a zero-extended request byte. Original decimal formatting reached the first consumer in 1,102 cases per extraction. (E2038)",
         "auto": {
           "domain": "9R"
         }
@@ -4745,8 +4745,8 @@
       {
         "tag": "steadyshot_info_movie",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda7ca compares u32 [0x644083c4] with u8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bda7da, inequality passes r0=0x63f827e6 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda7da. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda7ca compares u32 [0x644083c4] with u8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bda7da, inequality passes r0=0x63f827e6 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda7da. Local diagnostic comparison only. The probe stops before the original logger. (E0773) The native writer sets the movie record checked after the shared triple. The local comparison uses full saved word and a zero-extended request byte. Original decimal formatting reached the first consumer in 523 cases per extraction. (E2038)",
         "auto": {
           "domain": "9R"
         }
@@ -4754,8 +4754,8 @@
       {
         "tag": "steadyshot_info_still",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda6f2 compares u32 [0x644083b8] with u8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bda702, inequality passes r0=0x63f82710 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda702. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda6f2 compares u32 [0x644083b8] with u8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bda702, inequality passes r0=0x63f82710 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda702. Local diagnostic comparison only. The probe stops before the original logger. (E0773) The native writer sets the still record checked after the shared triple. The local comparison uses full saved word and a zero-extended request byte. Original decimal formatting reached the first consumer in 523 cases per extraction. (E2038)",
         "auto": {
           "domain": "9R"
         }
@@ -5375,8 +5375,8 @@
       {
         "tag": "us_steadyshot_focal_length",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda6dc compares u16 [0x644083b4] with u16 message+0xa. Marker 1 enables comparison, equality branches to 0x63bda6ec, inequality passes r0=0x63f826c9 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda6ec. 0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda7b4 compares u16 [0x644083b4] with u16 message+0xa. Marker 1 enables comparison, equality branches to 0x63bda7c4, inequality passes r0=0x63f826c9 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda7c4. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda6dc compares u16 [0x644083b4] with u16 message+0xa. Marker 1 enables comparison, equality branches to 0x63bda6ec, inequality passes r0=0x63f826c9 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda6ec. 0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda7b4 compares u16 [0x644083b4] with u16 message+0xa. Marker 1 enables comparison, equality branches to 0x63bda7c4, inequality passes r0=0x63f826c9 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda7c4. Local diagnostic comparison only. The probe stops before the original logger. (E0773) The native writer sets the shared record used by both checkers. The local comparison uses unsigned little-endian halfword. Original decimal formatting reached the first consumer in 2,092 cases per extraction. (E2038)",
         "auto": {
           "domain": "9R"
         }
@@ -5384,8 +5384,8 @@
       {
         "tag": "us_steadyshot_focal_length_movie",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda7fc compares u16 [0x644083cc] with u16 message+0xa. Marker 1 enables comparison, equality branches to 0x63bda810, inequality passes r0=0x63f8286f and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4101 CheckSetSteadyShotAdvancedMovie at 0x63bda7fc compares u16 [0x644083cc] with u16 message+0xa. Marker 1 enables comparison, equality branches to 0x63bda810, inequality passes r0=0x63f8286f and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773) The native writer sets the movie record checked after the shared triple. The local comparison uses unsigned little-endian halfword. Original decimal formatting reached the first consumer in 1,039 cases per extraction. (E2038)",
         "auto": {
           "domain": "9R"
         }
@@ -5393,8 +5393,8 @@
       {
         "tag": "us_steadyshot_focal_length_still",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda724 compares u16 [0x644083c0] with u16 message+0xa. Marker 1 enables comparison, equality branches to 0x63bda738, inequality passes r0=0x63f82799 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4100 CheckSetSteadyShotAdvancedStill at 0x63bda724 compares u16 [0x644083c0] with u16 message+0xa. Marker 1 enables comparison, equality branches to 0x63bda738, inequality passes r0=0x63f82799 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773) The native writer sets the still record checked after the shared triple. The local comparison uses unsigned little-endian halfword. Original decimal formatting reached the first consumer in 1,039 cases per extraction. (E2038)",
         "auto": {
           "domain": "9R"
         }
