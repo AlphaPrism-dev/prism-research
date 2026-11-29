@@ -1960,7 +1960,8 @@
         "C28",
         "C77",
         "C78",
-        "C216"
+        "C216",
+        "C974"
       ],
       "inactive_claims": []
     },
@@ -12847,8 +12848,8 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C921",
-        "file": "0791-qemu-captured-register-rules.md",
+        "id": "C974",
+        "file": "0791-qemu-peripherals-vmstate-five-devices.md",
         "status": "verified-offline"
       }
     ],
@@ -12858,6 +12859,15 @@
         "kind": "claim",
         "id": "C921",
         "file": "0792-qemu-sircs-write-only-rules-boot-score.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0793": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C921",
+        "file": "0793-qemu-captured-register-rules.md",
         "status": "verified-offline"
       }
     ],
@@ -19064,10 +19074,13 @@
     "0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md": [
       "qemu-a6400"
     ],
-    "0791-qemu-captured-register-rules.md": [
+    "0791-qemu-peripherals-vmstate-five-devices.md": [
       "qemu-a6400"
     ],
     "0792-qemu-sircs-write-only-rules-boot-score.md": [
+      "qemu-a6400"
+    ],
+    "0793-qemu-captured-register-rules.md": [
       "qemu-a6400"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
