@@ -1,5 +1,28 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-29 ~16:35 — PR review pass (sync batch10; #637 reviewed+merged locally, still OPEN upstream; sweep blocked)
+
+- Sync at start: `main..origin/main` = **137**; no merge in progress; no `PRREVIEW-STOP`. Merged `origin/main`
+  `b0716cbf` (batch10). Conflicts were docs-only (`README.md`, `docs/images/avcam-status.svg`,
+  `docs/images/research-status.svg`, `docs/map/{index.json,qemu-a6400.md,sources/qemu-a6400.toml}`); resolved as
+  union (the upstream side of every TOML hunk added evidence lists/claims, our side was empty) then
+  `knowledge_map build` + `render_research_status --write` + `render_avcam_status --write`. Checks:
+  `knowledge_map check` OK, status/avcam SVGs current; tests `test_knowledge_map`+`test_research_status_sync`
+  (28) and `test_avcam_status_svg` (2) pass. No `emulators/qemu-a6400/**` or `tools/toolchain.json` change, so no
+  build/oracle score. Committed `0c92e4d0`, pushed private. Research log synced as `dbf97dde`.
+- Merge backlog: none open with `verdict: upheld` and no `merged_at` (all older upheld entries are closed upstream).
+- **#637** (E2273) EXIF face-box normalization + cursor advance: red-team **upheld**. Reproduced base 43.56647156%
+  and branch 43.56698752% from the ten shards and dashboard weights (+0.00051596 pp = one function at 0.30 weight
+  over 58,144); only one counter moves UNMAPPED->SPEC_READY, located/decompiled unchanged; counts 512 trailer
+  returns / 2,304 coordinate groups / 9,216 divisions / 73 cursor returns reproduce; both EXIF trailer writers keep
+  DECOMPILED; docs-only, no firmware/secret/path/test edit. Verdict comment posted. Docs-only conflicts resolved by
+  regeneration; tests (30) pass. Merged locally and pushed as `1ee5f0f7`.
+- **Blocker:** #637's GitHub close was refused on four retries (`gh pr merge` failed, conflict/permissions) so it
+  still shows OPEN upstream. Because it is the oldest ready PR, the bottom-up gate refuses `prepare` for
+  **#638–#642**. The local `private/main` merge `1ee5f0f7` is authoritative and its verdict matches the body hash;
+  a later pass should just re-run `merge 637` to close it and then continue the sweep.
+- Remaining open ready at stop: **#638, #639, #640, #641, #642** (no verdicts yet).
+
 ## 2026-11-29 ~16:12 — PR review pass (#603 closed, #604–#610 & #612 merged; #613 reviewed then closed by upstream batch; upstream batch integration)
 
 - Sync at start: `main..origin/main` = 0, no merge in progress, no `PRREVIEW-STOP`.
