@@ -847,7 +847,8 @@
         "C141",
         "C147",
         "C152",
-        "C153"
+        "C153",
+        "C154"
       ],
       "inactive_claims": []
     },
@@ -2358,7 +2359,8 @@
         "C268",
         "C269",
         "C270",
-        "C271"
+        "C271",
+        "C272"
       ],
       "inactive_claims": [
         "R06",
@@ -16002,6 +16004,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2041": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C154",
+        "file": "2041-avcam-automatic-lens-correction-request-words.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C272",
+        "file": "2041-avcam-automatic-lens-correction-request-words.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -20310,6 +20328,10 @@
       "qemu-a6400"
     ],
     "2040-avcam-autofocus-area-field-diagnostics.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2041-avcam-automatic-lens-correction-request-words.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

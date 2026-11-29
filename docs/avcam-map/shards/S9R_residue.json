@@ -2909,8 +2909,8 @@
       {
         "tag": "chroma_aberr_correction",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetChromaAberrCorrection (0x40a2) compares u32 at 0x64407d9c with u8 at message+0x08 at 0x63bd8d88. Equality branches to 0x63bd8d9c. With marker 1, mismatch reaches the original logger with format 0x63f806a9, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetChromaAberrCorrection (0x40a2) compares u32 at 0x64407d9c with u8 at message+0x08 at 0x63bd8d88. Equality branches to 0x63bd8d9c. With marker 1, mismatch reaches the original logger with format 0x63f806a9, and old/requested in r2/r3. (E0771) Independent original request writer supplies its zero-extended word and runs the paired local lens policy. Exact marker-1 report, full-word operand, signed decimal buffer and first consumer verified. (E2041)",
         "auto": {
           "domain": "9R"
         }
@@ -3287,8 +3287,8 @@
       {
         "tag": "distortion_correction",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetDistortionCorrection (0x40a3) compares u32 at 0x64407d8c with u8 at message+0x08 at 0x63bd8dbc. Equality branches to 0x63bd8dd0. With marker 1, mismatch reaches the original logger with format 0x63f806ed, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetDistortionCorrection (0x40a3) compares u32 at 0x64407d8c with u8 at message+0x08 at 0x63bd8dbc. Equality branches to 0x63bd8dd0. With marker 1, mismatch reaches the original logger with format 0x63f806ed, and old/requested in r2/r3. (E0771) Independent original request writer supplies its zero-extended word and runs the paired local lens policy. Exact marker-1 report, full-word operand, signed decimal buffer and first consumer verified. (E2041)",
         "auto": {
           "domain": "9R"
         }
@@ -4493,8 +4493,8 @@
       {
         "tag": "shading_correction",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetShadingCorrection (0x40a1) compares u32 at 0x64407d94 with u8 at message+0x08 at 0x63bd8d54. Equality branches to 0x63bd8d68. With marker 1, mismatch reaches the original logger with format 0x63f8066a, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetShadingCorrection (0x40a1) compares u32 at 0x64407d94 with u8 at message+0x08 at 0x63bd8d54. Equality branches to 0x63bd8d68. With marker 1, mismatch reaches the original logger with format 0x63f8066a, and old/requested in r2/r3. (E0771) Independent original request writer supplies its zero-extended word and runs the paired local lens policy. Exact marker-1 report, full-word operand, signed decimal buffer and first consumer verified. (E2041)",
         "auto": {
           "domain": "9R"
         }
