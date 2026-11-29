@@ -579,6 +579,7 @@ records = [
   "E2245",
   "E2246",
   "E2247",
+  "E2250",
 ]
 
 [[entity]]
@@ -4119,6 +4120,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The PantiltAutocapture writer stores its request byte as a word. Its checker compares that full word and prints the original signed-decimal value on a mismatch, including when only the saved high bits differ."
 evidence = ["E2247"]
+
+[[claim]]
+id = "C481"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The eye-selection method expands the rectangle with per-axis padding. Its two callers reach it through the stock class table, then test inclusive containment or compare the low 32 bits of squared distances to a separately stored reference point."
+evidence = ["E2250"]
 
 [[frontier]]
 id = "F01"

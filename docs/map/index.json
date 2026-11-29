@@ -1015,7 +1015,8 @@
         "C345",
         "C348",
         "C350",
-        "C354"
+        "C354",
+        "C363"
       ],
       "inactive_claims": []
     },
@@ -2759,7 +2760,8 @@
         "C474",
         "C476",
         "C477",
-        "C478"
+        "C478",
+        "C481"
       ],
       "inactive_claims": [
         "R06",
@@ -19217,6 +19219,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2250": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C363",
+        "file": "2250-avcam-eye-selection-area-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C481",
+        "file": "2250-avcam-eye-selection-area-geometry.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2290": [
       {
         "area": "hardware-live",
@@ -24293,6 +24311,10 @@
       "qemu-a6400"
     ],
     "2247-avcam-local-capture-preference-reports.md": [
+      "qemu-a6400"
+    ],
+    "2250-avcam-eye-selection-area-geometry.md": [
+      "imaging-pipeline",
       "qemu-a6400"
     ],
     "2290-avcam-live-msc-oracle-and-mmio-baseline.md": [

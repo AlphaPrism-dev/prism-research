@@ -318,6 +318,7 @@ records = [
   "E2240",
   "E2242",
   "E2243",
+  "E2250",
 ]
 
 [[entity]]
@@ -2465,6 +2466,13 @@ entities = ["img.contrast-af"]
 status = "verified-offline"
 text = "Thirteen typed direction-mode slots share ten routines that compare the signs of two measurement words. With stable records, zero in either record or matching signs produces one."
 evidence = ["E2243"]
+
+[[claim]]
+id = "C363"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The eye-selection method expands the rectangle with per-axis padding. Its two callers reach it through the stock class table, then test inclusive containment or compare the low 32 bits of squared distances to a separately stored reference point."
+evidence = ["E2250"]
 
 [[frontier]]
 id = "F01"

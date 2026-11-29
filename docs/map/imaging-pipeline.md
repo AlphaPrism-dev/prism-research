@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 332 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 333 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -314,6 +314,7 @@ Current knowledge:
 - **C348** `OFFLINE` The original image-size preparation routine aligns the caller's rectangle and derives output size fields from two independent requested dimensions on the verified normal-copy path. ([E2235](../evidence/2235-avcam-requested-image-size-and-rectangle-alignment.md))
 - **C350** `OFFLINE` The original photographic geometry helper selects and combines two halfword-derived coordinate pairs and writes both result words on all four supported selectors with the packaged coefficient. ([E2237](../evidence/2237-avcam-stock-image-coordinate-pair-selection.md))
 - **C354** `OFFLINE` The Astra preparation routine completes its paired-input mode using the packaged coefficient. Original execution verifies successful two-record publication and no-fit returns. The enclosing function retains DECOMPILED. ([E2241](../evidence/2241-avcam-astra-calibration-mode-output-size.md))
+- **C363** `OFFLINE` The eye-selection method expands the rectangle with per-axis padding. Its two callers reach it through the stock class table, then test inclusive containment or compare the low 32 bits of squared distances to a separately stored reference point. ([E2250](../evidence/2250-avcam-eye-selection-area-geometry.md))
 
 ### <a id="img-fc-makernote"></a>FC MakerNote metadata fields
 
@@ -616,7 +617,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (332 files)
+## Record index (333 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -953,4 +954,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2241](../evidence/2241-avcam-astra-calibration-mode-output-size.md) |  | Astra paired-input geometry returns |  | Save both Python fences in `PACKET`. Use assertions enabled, Unicorn 2.1.4, Capstone 5.0.7 (distribution 5.0.9) and the corrected 58,144-row SQLite index. The image is 16,674,456 bytes at `0x635c6000` with SHA-256 `90d51 |
 | [E2242](../evidence/2242-avcam-movie-af-direction-choice.md) |  | Movie autofocus direction measurement results |  | Save the Python fences together in `PACKET`. Use Python assertions, Unicorn 2.1.4, Capstone 5.0.7 (distribution 5.0.9), and the corrected image-matched 58,144-row SQLite index. Membership defaults to Git revisions `8acf5 |
 | [E2243](../evidence/2243-avcam-movie-af-direction-sign-agreement.md) |  | Movie autofocus direction sign agreement |  | The corrected index assigns eight 94-byte and two 82-byte rows to S9R. The fifth-slot pointers and original type records establish identity. All ten rows were UNMAPPED and qualify for SPEC_READY on this local contract. T / Use Python with assertions enabled, Capstone and Unicorn from the repository root. Both independent ILCE-6400 v2.00 stock ORIL extractions are 16,674,456 bytes at base 0x635c6000 with SHA-256 90d515cfec8b936f1ba9a69dcac4 |
+| [E2250](../evidence/2250-avcam-eye-selection-area-geometry.md) |  | Eye-selection rectangle, containment and distance ranking |  | Original RTTI identifies `Camera::FC::EyeSelectAreaImpl` at table `0x64502480`. Slots +8, +0xc and +0x10 contain the three Thumb methods below. The corrected index assigns each exact entry to S9R, with no incoming direct / Save both scripts together under `PACKET`. Run from the repository root with assertions enabled, Unicorn 2.1.4, Capstone 5.0.7 and the corrected 58,144-row SQLite index. Both independently extracted ILCE-6400 v2.00 ORIL  |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |
