@@ -2761,7 +2761,12 @@
         "C476",
         "C477",
         "C478",
-        "C481"
+        "C481",
+        "C1201",
+        "C1202",
+        "C1203",
+        "C1204",
+        "C1205"
       ],
       "inactive_claims": [
         "R06",
@@ -13612,6 +13617,13 @@
         "id": "C73",
         "file": "1809-avcam-panorama-callback-results.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C1202",
+        "file": "1809-avcam-panorama-callback-results.md",
+        "status": "verified-offline"
       }
     ],
     "E1810": [
@@ -14896,6 +14908,13 @@
         "id": "C209",
         "file": "1911-avcam-1b-commands-and-tags-mapped.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C1204",
+        "file": "1911-avcam-1b-commands-and-tags-mapped.md",
+        "status": "verified-offline"
       }
     ],
     "E1912": [
@@ -14939,6 +14958,13 @@
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C214",
+        "file": "1916-avcam-task-semaphore-flag-service-contract.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C1202",
         "file": "1916-avcam-task-semaphore-flag-service-contract.md",
         "status": "verified-offline"
       }
@@ -15248,6 +15274,13 @@
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C177",
+        "file": "1947-avcam-three-status-field-comparisons.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C1205",
         "file": "1947-avcam-three-status-field-comparisons.md",
         "status": "verified-offline"
       }
@@ -15865,6 +15898,13 @@
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C232",
+        "file": "2001-avcam-panorama-callback-registration-and-consumers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C1202",
         "file": "2001-avcam-panorama-callback-registration-and-consumers.md",
         "status": "verified-offline"
       }
@@ -19258,6 +19298,51 @@
         "id": "C54",
         "file": "2291-avcam-live-msc-vs-liveview-mmio-diff-and-pointers.md",
         "status": "verified-physical"
+      }
+    ],
+    "E2701": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C1201",
+        "file": "2701-avcam-sysv-ccnr-cmp-fill-replays.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2702": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C1202",
+        "file": "2702-avcam-panorama-callback-full-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2703": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C1203",
+        "file": "2703-avcam-memarea-debug-print-and-codec-diag-wrappers.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2704": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C1204",
+        "file": "2704-avcam-vef-bug-and-vef-nof-methods.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2705": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C1205",
+        "file": "2705-avcam-rel-key-group-and-liroseq-check-tags.md",
+        "status": "verified-offline"
       }
     ],
     "E9001": [
@@ -24322,6 +24407,21 @@
     ],
     "2291-avcam-live-msc-vs-liveview-mmio-diff-and-pointers.md": [
       "hardware-live"
+    ],
+    "2701-avcam-sysv-ccnr-cmp-fill-replays.md": [
+      "qemu-a6400"
+    ],
+    "2702-avcam-panorama-callback-full-replay.md": [
+      "qemu-a6400"
+    ],
+    "2703-avcam-memarea-debug-print-and-codec-diag-wrappers.md": [
+      "qemu-a6400"
+    ],
+    "2704-avcam-vef-bug-and-vef-nof-methods.md": [
+      "qemu-a6400"
+    ],
+    "2705-avcam-rel-key-group-and-liroseq-check-tags.md": [
+      "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
       "l3-userspace"
