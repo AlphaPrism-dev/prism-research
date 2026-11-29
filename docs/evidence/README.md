@@ -527,6 +527,7 @@ snapshot or its recorded test count.
 | [E2269](2269-avcam-paired-axis-endpoints-and-bounds.md) | 2026-11-29 | Paired photographic axis endpoints and bounds |
 | [E2270](2270-avcam-panorama-rectangle-floor-and-residual-alignment.md) | 2026-11-29 | Panorama rectangle floor and residual alignment |
 | [E2271](2271-avcam-exif-face-record-iteration.md) | 2026-11-29 | Populated EXIF face metadata trailers |
+| [E2273](2273-avcam-exif-face-box-normalization.md) | 2026-11-29 | EXIF box scaling and FC cursor preincrement |
 | [E2274](2274-avcam-optical-color-coefficient-records.md) | 2026-11-29 | Color calibration record initialization |
 | [E2275](2275-avcam-still-image-block-and-argument-preparation.md) | 2026-11-29 | Still-image block and argument preparation |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |

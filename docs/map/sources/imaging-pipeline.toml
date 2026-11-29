@@ -338,6 +338,7 @@ records = [
   "E2271",
   "E2274",
   "E2275",
+  "E2273",
 ]
 
 [[entity]]
@@ -2625,6 +2626,13 @@ entities = ["img.frame-geometry"]
 status = "verified-offline"
 text = "The original still-image caller computes block sizes and selects the local arguments for its next operation."
 evidence = ["E2275"]
+
+[[claim]]
+id = "C386"
+entities = ["img.fc-exif-trailer"]
+status = "verified-offline"
+text = "The original EXIF writers rescale populated type-two rectangles and serialize their four coordinates in the measured order. The photographic cursor helper advances to the next entry."
+evidence = ["E2273"]
 
 [[frontier]]
 id = "F01"

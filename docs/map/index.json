@@ -1189,7 +1189,8 @@
       "anchor": "imaging-pipeline.md#img-fc-exif-trailer",
       "active_claims": [
         "C50",
-        "C384"
+        "C384",
+        "C386"
       ],
       "inactive_claims": []
     },
@@ -2817,7 +2818,8 @@
         "C1225",
         "C1226",
         "C505",
-        "C506"
+        "C506",
+        "C504"
       ],
       "inactive_claims": [
         "R06",
@@ -19641,6 +19643,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2273": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C386",
+        "file": "2273-avcam-exif-face-box-normalization.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C504",
+        "file": "2273-avcam-exif-face-box-normalization.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2274": [
       {
         "area": "imaging-pipeline",
@@ -24970,6 +24988,10 @@
       "qemu-a6400"
     ],
     "2271-avcam-exif-face-record-iteration.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2273-avcam-exif-face-box-normalization.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],
