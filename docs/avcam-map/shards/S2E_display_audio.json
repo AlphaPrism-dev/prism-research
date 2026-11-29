@@ -1,436 +1,436 @@
 {
-  "schema_version": 1,
-  "domain": "2E",
-  "title": "Display, EVF/LCD, HDMI, CEC and audio",
-  "phase": 2,
-  "milestone": "M3",
-  "summary": "VPH/SYSV frame clock and scanout, panel and EVF paths, HDMI TX, CEC, AudioIp and the SYSND/AIP audio routing.",
-  "owner": "unassigned",
-  "status": "LOCATED",
-  "image": {
-    "sha256": "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e",
-    "base": "0x635c6000"
-  },
-  "questions": [
-    "What is the SYSV/VPH frame-clock contract (start, period, phase bit), and how does scanout read OSD A/B buffers?",
-    "How are the rear LCD and EVF panels powered and configured, and what is the panel-vsync path?",
-    "What does the HDMI TX init sequence require (EDID/HPD/TMDS), and what does CEC share with it?",
-    "How are AudioIp DMA rings and [AIP]/[SYSND] message families driven?"
+ "schema_version": 1,
+ "domain": "2E",
+ "title": "Display, EVF/LCD, HDMI, CEC and audio",
+ "phase": 2,
+ "milestone": "M3",
+ "summary": "VPH/SYSV frame clock and scanout, panel and EVF paths, HDMI TX, CEC, AudioIp and the SYSND/AIP audio routing.",
+ "owner": "unassigned",
+ "status": "LOCATED",
+ "image": {
+  "sha256": "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e",
+  "base": "0x635c6000"
+ },
+ "questions": [
+  "What is the SYSV/VPH frame-clock contract (start, period, phase bit), and how does scanout read OSD A/B buffers?",
+  "How are the rear LCD and EVF panels powered and configured, and what is the panel-vsync path?",
+  "What does the HDMI TX init sequence require (EDID/HPD/TMDS), and what does CEC share with it?",
+  "How are AudioIp DMA rings and [AIP]/[SYSND] message families driven?"
+ ],
+ "deliverable": "Display/audio contract: frame clock, buffer formats, panel enable, and the minimum for OSD + live view on the rear panel (M3).",
+ "scope": {
+  "commands": 0,
+  "tags": 10,
+  "mmio_pages": 32,
+  "abi": 0,
+  "functions": 50
+ },
+ "items": {
+  "commands": [],
+  "tags": [
+   {
+    "tag": "AIP",
+    "strings": 10,
+    "state": "LOCATED",
+    "notes": "LPS mailbox error path. After the call at 0x639ed874, CBZ at 0x639ed87a skips the diagnostic on zero. LDR/ADD at 0x639ed87c/0x639ed87e resolve r0 to 0x63f56ea8 (\"[AIP]LPS SetMailBox Err\") for the BL at 0x639ed880 to 0x63c154f4.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "tag": "AVIO",
+    "strings": 92,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Audio I/O driver stack named Glee: the 92 tagged strings (0x63e98fea..0x63e9a74f) cover the sub-modules glee_drv, GleeInput, GleeOutput, GleePower, Glee and glee_reg, and the Phase 0 index resolves 58 of them to functions in 0x6361de00..0x63623a08. Glee Initialize 0x63622488 is reached through the pointer 0x63622489 at 0x644e5dbc, in a table that also holds 0x636223e9 (GetErr), 0x636226e1 (ProcVsync), 0x63622101 (ProcCommand) and 0x63622591 (BootExit). LDR/ADD at 0x6362248c/0x63622490 resolve r0 to 0x63e99ebd (\"[AVIO][Glee]Initialize(): cb:0x%x\") for the BL at 0x63622492 to the stub log helper 0x63c154f4. After BL 0x636296d8, a one-shot byte at 0x6445cf57 (LDR/ADD 0x6362249a/0x6362249c, CBNZ 0x636224a0, STRB 1 at 0x636224ea) gates BL 0x636224a6 to 0x63623978 (GleePower Initialize; its error log at 0x6362399a/0x6362399e is 0x63e9a6ae \"[AVIO][GleePower]Initialize(): Error:0x%x, Line:%d\") and BL 0x636224c6 to 0x63623910 (GleePower AfterInitialize; log 0x63e9a676 at 0x6362394e/0x63623954). A nonzero result from either step logs 0x63e99edf (\"[AVIO][Glee]Initialize(): Error:0x%x, Line:%d\", lines 0xba and 0xc0) and calls 0x63c11ae6 with r0 = 0x10018000 (literal 0x63622510), r1 = line + 1, r2 = error. The completion log 0x63e99f0d (LDR/ADD 0x636224f0/0x636224f8, line 0xc6) precedes BL 0x63622506 to 0x63c11dce with r0 = [r6+0x18], r1 = 0x10018002 (literal 0x63622514), r2 = error, r3 = callback. 0x63623978 calls glee_drv_initialize 0x6361ddfc (BL at 0x6362398a); after BL 0x6362735c at 0x6361de44 its error path resolves 0x63e98fea (\"[AVIO][glee_drv]glee_drv_initialize(): Error:0x%x, Line:%d\", LDR/ADD 0x6361de56/0x6361de58, line 0x92) and calls 0x63c11ae6 with r0 = 0x10018201 (literal 0x6361deac), r1 = 0x93. Not established: the codec and bus behind glee_drv, the register dump behind \"[AVIO][glee_reg]GLEE Register:\" (0x63e9a74f, no resolved reference), what 0x63c11ae6 and 0x63c11dce do with the 0x1001xxxx codes, and who calls through the pointer table. 92 [AVIO] strings across 47 functions (e.g. 0x6361de00, 0x6361dedc). (E1843)",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "tag": "EVF",
+    "strings": 1,
+    "state": "SPEC_READY",
+    "notes": "Local PS byte contract. Thumb setter 0x63a9d328 stores the low byte of r0 at 0x644995f6, forwards full original r0 in r1 with the format at 0x63f69b21, and tail-calls 0x63c154f4. The packaged printer uses a balanced stack and returns zero. Getter 0x63a9d318 loads the same byte unsigned. Eight return checks include 0x12345678 and 0xffffffff. No physical EVF effects were tested. (E0776) Previously located: EVF vs rear-LCD layout selection (E0536-E0542, E0651)",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "tag": "PNL",
+    "strings": 37,
+    "state": "LOCATED",
+    "notes": "Rear panel layout selection (E0571-E0574, E0651)",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "tag": "PNLEVF",
+    "strings": 2,
+    "state": "SPEC_READY",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Both string sites replayed. Dispatcher 0x63a9ecd8 (Phase 0 lists 0x63a9ecdc) stores the low bytes of r1 and r2 at 0x644995e1/0x644995e2 (STRB 0x63a9ece0/0x63a9ece2); r0 = 0 tail-calls 0x63a9ebe8(0x644992e8, 2, 0x644995e1), 1 tail-calls 0x63a9ea9c(0x644995ea, 2, 0x644995e1), 2 passes the 128 bytes at 0x6449954e to the stub logger 0x63c154f4 with format 0x63f69c69 (loop 0x63a9ed08..0x63a9ed1a), any other value returns unchanged. ADJ parser 0x635d4628 compares u16 block+0x18 with 0x302 at 0x635d4682, reports 0x63f68ab0 on mismatch (LDR/BL 0x635d4686/0x635d4688) and continues identically; command byte 0x10 (TBH index 0xf) reaches ADJ_CMD_AVBB_PANELEVF_TEST_SIO_SEND and the only call to the dispatcher found (BL 0x635d5134; code-region BL/BLX/B.W/B<cond>.W, data-word and PIC scans, E1969) with block bytes +0x1c..+0x1e. 14 Unicorn runs, 7 from the parser entry. The tail callees are boundaries. The other 51 TBH indices are other ADJ commands that read neither block+0x18 nor the PNLEVF strings (E1969 scans) and are not replayed. Not established: what 0x63a9ebe8 and 0x63a9ea9c do, who sends the ADJ command with byte 0x10, and the rest of the parser. (E1969) Previously located: Panel/EVF selection (E0536-E0542, E0651).",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "tag": "SYSND",
+    "strings": 13,
+    "state": "LOCATED",
+    "notes": "Timer release diagnostic. After the call at 0x63615232, both nonzero checks at 0x63615236 and 0x6361523a branch to the same log site. LDR/ADD at 0x6361523e/0x63615240 resolve r0 to 0x63e95f05 (\"[ADF][SYSND] OSAL_FREE_TIMER\") for the BL at 0x63615242 to 0x63c154f4. The message alone does not establish a successful release.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "tag": "SYSV",
+    "strings": 28,
+    "state": "DECOMPILED",
+    "notes": "SYSV frame clock and phase bit (E0529, E0535)",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "tag": "SndINF",
+    "strings": 18,
+    "state": "LOCATED",
+    "notes": "Audio encoder open completion diagnostic. LDR/ADD at 0x639dc7f6/0x639dc7f8 resolve r3 to 0x63f4bcae (\"[A ENC CTRL][SndINF]AUDIO_ENC_OPEN_COMP\"). STR at 0x639dc7fa places the pointer at [sp+0x10] for the BL at 0x639dc7fe to 0x63d5ad58.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "tag": "SndRMC",
+    "strings": 16,
+    "state": "LOCATED",
+    "notes": "Audio decoder open diagnostic. LDR at 0x63650e90 reads the literal at 0x63651058. ADD at 0x63650e96 resolves r3 to 0x63ea9012 (\"[%s][SndRMC]AUDIO_DEC_OPEN\"). STR at 0x63650e98 places the pointer at [sp+0x10] for the BL at 0x63650eae to 0x63d5ad58.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "tag": "Sysv",
+    "strings": 1,
+    "state": "DECOMPILED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Processing-time diagnostic in 0x636d8844, located by E1915. E2701 replays both tag blocks in original code. When byte 0x6445d286 is nonzero (LDRB 0x636d889c, CBZ 0x636d889e), BL 0x636d88a6 stores a start sample at [sp+0x10] through 0x636d8624, which copies the u64 at request +0x18 after the thunk 0x635dd420 (r0 0x00910042). After the message poll the same byte (LDRB 0x636d88cc) gates an end sample (BL 0x636d88d6); SUBS/SBC 0x636d88e4/0x636d88e6 form diff = end - start modulo 2^64, and STRD 0x636d88f6 replaces the u64 at 0x640b9248 only when diff exceeds it (unsigned). BL 0x636d890a to the original stub 0x63c154f4 receives r0 0x63ecfc31, r1 0x640b9248, r2:r3 diff and [sp] the updated maximum; BL 0x635dd228 and b 0x636d887c follow. 27 cases. The thunks 0x635dd20c, 0x635dd228 and 0x635dd420 are faked returns, so the grade is DECOMPILED, not SPEC_READY (E2701). Not established: the time unit, the targets of descriptor slots 0x15c/0x160/0x1dc, and what the two samples bracket.",
+    "auto": {
+     "domain": "2E"
+    }
+   }
   ],
-  "deliverable": "Display/audio contract: frame clock, buffer formats, panel enable, and the minimum for OSD + live view on the rear panel (M3).",
-  "scope": {
-    "commands": 0,
-    "tags": 10,
-    "mmio_pages": 32,
-    "abi": 0,
-    "functions": 50
-  },
-  "items": {
-    "commands": [],
-    "tags": [
-      {
-        "tag": "AIP",
-        "strings": 10,
-        "state": "LOCATED",
-        "notes": "LPS mailbox error path. After the call at 0x639ed874, CBZ at 0x639ed87a skips the diagnostic on zero. LDR/ADD at 0x639ed87c/0x639ed87e resolve r0 to 0x63f56ea8 (\"[AIP]LPS SetMailBox Err\") for the BL at 0x639ed880 to 0x63c154f4.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "tag": "AVIO",
-        "strings": 92,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Audio I/O driver stack named Glee: the 92 tagged strings (0x63e98fea..0x63e9a74f) cover the sub-modules glee_drv, GleeInput, GleeOutput, GleePower, Glee and glee_reg, and the Phase 0 index resolves 58 of them to functions in 0x6361de00..0x63623a08. Glee Initialize 0x63622488 is reached through the pointer 0x63622489 at 0x644e5dbc, in a table that also holds 0x636223e9 (GetErr), 0x636226e1 (ProcVsync), 0x63622101 (ProcCommand) and 0x63622591 (BootExit). LDR/ADD at 0x6362248c/0x63622490 resolve r0 to 0x63e99ebd (\"[AVIO][Glee]Initialize(): cb:0x%x\") for the BL at 0x63622492 to the stub log helper 0x63c154f4. After BL 0x636296d8, a one-shot byte at 0x6445cf57 (LDR/ADD 0x6362249a/0x6362249c, CBNZ 0x636224a0, STRB 1 at 0x636224ea) gates BL 0x636224a6 to 0x63623978 (GleePower Initialize; its error log at 0x6362399a/0x6362399e is 0x63e9a6ae \"[AVIO][GleePower]Initialize(): Error:0x%x, Line:%d\") and BL 0x636224c6 to 0x63623910 (GleePower AfterInitialize; log 0x63e9a676 at 0x6362394e/0x63623954). A nonzero result from either step logs 0x63e99edf (\"[AVIO][Glee]Initialize(): Error:0x%x, Line:%d\", lines 0xba and 0xc0) and calls 0x63c11ae6 with r0 = 0x10018000 (literal 0x63622510), r1 = line + 1, r2 = error. The completion log 0x63e99f0d (LDR/ADD 0x636224f0/0x636224f8, line 0xc6) precedes BL 0x63622506 to 0x63c11dce with r0 = [r6+0x18], r1 = 0x10018002 (literal 0x63622514), r2 = error, r3 = callback. 0x63623978 calls glee_drv_initialize 0x6361ddfc (BL at 0x6362398a); after BL 0x6362735c at 0x6361de44 its error path resolves 0x63e98fea (\"[AVIO][glee_drv]glee_drv_initialize(): Error:0x%x, Line:%d\", LDR/ADD 0x6361de56/0x6361de58, line 0x92) and calls 0x63c11ae6 with r0 = 0x10018201 (literal 0x6361deac), r1 = 0x93. Not established: the codec and bus behind glee_drv, the register dump behind \"[AVIO][glee_reg]GLEE Register:\" (0x63e9a74f, no resolved reference), what 0x63c11ae6 and 0x63c11dce do with the 0x1001xxxx codes, and who calls through the pointer table. 92 [AVIO] strings across 47 functions (e.g. 0x6361de00, 0x6361dedc). (E1843)",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "tag": "EVF",
-        "strings": 1,
-        "state": "SPEC_READY",
-        "notes": "Local PS byte contract. Thumb setter 0x63a9d328 stores the low byte of r0 at 0x644995f6, forwards full original r0 in r1 with the format at 0x63f69b21, and tail-calls 0x63c154f4. The packaged printer uses a balanced stack and returns zero. Getter 0x63a9d318 loads the same byte unsigned. Eight return checks include 0x12345678 and 0xffffffff. No physical EVF effects were tested. (E0776) Previously located: EVF vs rear-LCD layout selection (E0536-E0542, E0651)",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "tag": "PNL",
-        "strings": 37,
-        "state": "LOCATED",
-        "notes": "Rear panel layout selection (E0571-E0574, E0651)",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "tag": "PNLEVF",
-        "strings": 2,
-        "state": "SPEC_READY",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Both string sites replayed. Dispatcher 0x63a9ecd8 (Phase 0 lists 0x63a9ecdc) stores the low bytes of r1 and r2 at 0x644995e1/0x644995e2 (STRB 0x63a9ece0/0x63a9ece2); r0 = 0 tail-calls 0x63a9ebe8(0x644992e8, 2, 0x644995e1), 1 tail-calls 0x63a9ea9c(0x644995ea, 2, 0x644995e1), 2 passes the 128 bytes at 0x6449954e to the stub logger 0x63c154f4 with format 0x63f69c69 (loop 0x63a9ed08..0x63a9ed1a), any other value returns unchanged. ADJ parser 0x635d4628 compares u16 block+0x18 with 0x302 at 0x635d4682, reports 0x63f68ab0 on mismatch (LDR/BL 0x635d4686/0x635d4688) and continues identically; command byte 0x10 (TBH index 0xf) reaches ADJ_CMD_AVBB_PANELEVF_TEST_SIO_SEND and the only call to the dispatcher found (BL 0x635d5134; code-region BL/BLX/B.W/B<cond>.W, data-word and PIC scans, E1969) with block bytes +0x1c..+0x1e. 14 Unicorn runs, 7 from the parser entry. The tail callees are boundaries. The other 51 TBH indices are other ADJ commands that read neither block+0x18 nor the PNLEVF strings (E1969 scans) and are not replayed. Not established: what 0x63a9ebe8 and 0x63a9ea9c do, who sends the ADJ command with byte 0x10, and the rest of the parser. (E1969) Previously located: Panel/EVF selection (E0536-E0542, E0651).",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "tag": "SYSND",
-        "strings": 13,
-        "state": "LOCATED",
-        "notes": "Timer release diagnostic. After the call at 0x63615232, both nonzero checks at 0x63615236 and 0x6361523a branch to the same log site. LDR/ADD at 0x6361523e/0x63615240 resolve r0 to 0x63e95f05 (\"[ADF][SYSND] OSAL_FREE_TIMER\") for the BL at 0x63615242 to 0x63c154f4. The message alone does not establish a successful release.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "tag": "SYSV",
-        "strings": 28,
-        "state": "DECOMPILED",
-        "notes": "SYSV frame clock and phase bit (E0529, E0535)",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "tag": "SndINF",
-        "strings": 18,
-        "state": "LOCATED",
-        "notes": "Audio encoder open completion diagnostic. LDR/ADD at 0x639dc7f6/0x639dc7f8 resolve r3 to 0x63f4bcae (\"[A ENC CTRL][SndINF]AUDIO_ENC_OPEN_COMP\"). STR at 0x639dc7fa places the pointer at [sp+0x10] for the BL at 0x639dc7fe to 0x63d5ad58.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "tag": "SndRMC",
-        "strings": 16,
-        "state": "LOCATED",
-        "notes": "Audio decoder open diagnostic. LDR at 0x63650e90 reads the literal at 0x63651058. ADD at 0x63650e96 resolves r3 to 0x63ea9012 (\"[%s][SndRMC]AUDIO_DEC_OPEN\"). STR at 0x63650e98 places the pointer at [sp+0x10] for the BL at 0x63650eae to 0x63d5ad58.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "tag": "Sysv",
-        "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Processing-time diagnostic in 0x636d8844, located by E1915. E2701 replays both tag blocks in original code. When byte 0x6445d286 is nonzero (LDRB 0x636d889c, CBZ 0x636d889e), BL 0x636d88a6 stores a start sample at [sp+0x10] through 0x636d8624, which copies the u64 at request +0x18 after the thunk 0x635dd420 (r0 0x00910042). After the message poll the same byte (LDRB 0x636d88cc) gates an end sample (BL 0x636d88d6); SUBS/SBC 0x636d88e4/0x636d88e6 form diff = end - start modulo 2^64, and STRD 0x636d88f6 replaces the u64 at 0x640b9248 only when diff exceeds it (unsigned). BL 0x636d890a to the original stub 0x63c154f4 receives r0 0x63ecfc31, r1 0x640b9248, r2:r3 diff and [sp] the updated maximum; BL 0x635dd228 and b 0x636d887c follow. 27 cases. The thunks 0x635dd20c, 0x635dd228 and 0x635dd420 are faked returns, so the grade is DECOMPILED, not SPEC_READY (E2701). Not established: the time unit, the targets of descriptor slots 0x15c/0x160/0x1dc, and what the two samples bracket.",
-        "auto": {
-          "domain": "2E"
-        }
-      }
-    ],
-    "mmio": [
-      {
-        "page": "0xf3400000",
-        "literal_loads": 47,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Offset accessors 0x63d66a44, 0x63d66a4c and 0x63d66a62 start with sub.w r0, r0, #0xcc00000 (r0 = 0xF3400000 + offset) and branch to the posted-write helper 0x639f04c4 (str r1, [r0], then a read-back into a global); 0x63d66a3c does the same subtraction and loads through 0x63d66a38. The debug-command table at 0x64555bb8..0x64555f54 holds 12-byte records {number string, name string, handler}. pbl_htp_set_sg (record 0x64555c6c, handler 0x639f1574) stores 0 at offset 0 via 0x63d67058 -> 0x63d66a44; pbl_htp_get_sg (record 0x64555c60, handler 0x639f1590) loads offset 0 via 0x63d67054 -> 0x63d66a3c. Both then LDR 0xF3400000 (0x639f157e, 0x639f1598) and pass it with count 1 to the word-range formatter 0x639f052c. pbl_clkctl_on1 (record 0x64555be8, handler 0x639f0708) calls the 0x55-case switch 0x639f2de8 for indices 1..0x2b except 5, 0x17, 0x21 and 0x22 (MOVS r0 / BL pairs 0x639f070a..0x639f07f0), then formats overlapping 16-byte rows covering 0xF3400000..0xF3400DFF (first LDR at 0x639f07f4); switch case 1 (0x639f2e9e) stores 1 and 0x10 to +0x210 and 1, 0x100 and 0x400 to +0x010 through these accessors. Non-debug writer: 0x635dc810 stores 0x15 to 0xF3400260 and 0xF3400060 (LDR at 0x635dc820/0x635dc82a, writer 0x635dc708) before it programs 0xF30A1280, and 0x15 to 0xF3400064 and 0xF3400264 (LDR at 0x635dc95e/0x635dc966) after it (order traced in E0642). Other literal users not analysed here: 0x63a6c62c, 0x637790f0, 0x63778874, 0x63a0388c. Not established: the block's identity (E0535 and E0757 call it SUGI_CLK in the QEMU model), field meanings, and what the 0x639f2de8 indices select. Genuine MMIO: 79 verified sites (0xf3400000..0xf3400060+) in 0x635dc810, 0x63778874. (E1843)",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3402000",
-        "literal_loads": 16,
-        "state": "LOCATED",
-        "notes": "SYSV configuration word. Direct BL at 0x639ECDDE reaches 0x639EDDB8. Original 32-bit read 0x639EDDBE and write 0x639EDDCC at +0x144 replace bits 5:0 with 0x21 and preserve higher bits. Exact hardware meaning of this field remains open. (E0778)",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3405000",
-        "literal_loads": 1,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Wrapper 0x63d67018 moves r0 to r1, sets r0 = 0x5000 and branches to 0x63d66a44 (sub.w r0, r0, #0xcc00000, then the posted-write helper 0x639f04c4), so it stores its argument to 0xF3405000. Debug record 0x64555d44 {\"31\", \"pbl_fcs_trigger_mode\" (0x63f58031), 0x639f126d}: handler 0x639f126c passes 3 (BL at 0x639f1270), then the LDR at 0x639f1274 loads 0xF3405000 (literal 0x639f1280) for the word-range formatter 0x639f052c (count 1, BL at 0x639f1278). Non-debug writer: in the routine entered at 0x638e8da0 (LDR r3,[pc,#0x210] before the PUSH at 0x638e8da2 where Phase 0 starts it; Phase 0 call edge BL 0x638e8da0 at 0x639225b0 in 0x639220a0), when the word at 0x6433067c (load at 0x638e8ea0) is nonzero and byte +5 of the object at [r4+0x49fc] is zero, 0x638e8eb4..0x638e8ebc selects 3 if that word equals 2 and 1 otherwise, and the BL at 0x638e8ebe calls 0x63d67018. Phase 0 lists no other call edge to 0x63d67018, but a whole-image BL/B.W scan finds a third caller: the routine entered at 0x63d38378 (ADD.W r0/r1,#0x3f00 before the PUSH at 0x63d38380 where Phase 0 starts it; Phase 0 call edge BL 0x63d38378 at 0x6392c23e in function 0x6392c12c) calls 0x63c131a0 (BL at 0x63d38386), sets r0 = 1 (MOVS at 0x63d3838a) and tail-branches B.W 0x63d67018 at 0x63d38390, so it also stores 1 to 0xF3405000. No data word or PIC pair references 0x63d67018 or 0x63d67019 (whole-image scans). Not established: field layout beyond the stored values 1 and 3, the meaning of the selecting word, and readers. Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3408000",
-        "literal_loads": 1,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Wrapper 0x63d6702a stores its argument through 0x63d66a44 with r0 = 0x8000 (sub.w r0, r0, #0xcc00000 gives 0xF3408000; posted write 0x639f04c4); wrapper 0x63d67022 loads the same address through 0x63d66a3c. Debug record 0x64555d5c {\"33\", \"pbl_intbndl_set\" (0x63f58056), 0x639f1251}: handler 0x639f1250 passes 0xFFFFFFFF (mov.w r0, #-1 at 0x639f1252, BL at 0x639f1256), then the LDR at 0x639f125a loads 0xF3408000 (literal 0x639f1268) for the word-range formatter 0x639f052c (count 1). Record 0x64555d50 {\"32\", \"pbl_intbndl_get\" (0x63f58046), 0x63d66aeb}: handler 0x63d66aea calls 0x63d67022 (BL at 0x63d66aec) and returns 0, discarding the value. The call-edge index has no other caller of either wrapper. Not established: bit meanings and any non-debug access. Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf340f000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. The only literal load Phase 0 records here, 0xF340F083 in 0x6360fb9a, is a decode artifact. Its site 0x6360fd44 holds the halfword 0x48a6 (read as ldr r0, [pc, #0x298]), which is the low half of the literal pool word 0x008848a6 that the real LDR at 0x6360fba2 loads. Its target 0x6360ffe0 holds the instruction bl 0x63a93664 (halfwords 0xf083, 0xf340). No other 4-byte-aligned word with a value in 0xF340F000..0xF340FFFF is the target of a 16-bit or 32-bit PC-relative LDR encoding in the code region, and no MOVT #0xF340 exists. Not established: whether code outside av-cam.bin uses this page. Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3420000",
-        "literal_loads": 2,
-        "state": "DECOMPILED",
-        "notes": "AudioIp DMA rings (E0700). Setters read (E2075): +0x000/+0x004/+0x008..+0x010, +0x400 bit 0, +0x410 bits 16/24 read, +0x800 = 1 and +0x810 = 1 (0x639e4780/0x639e4774), +0xC00 = 1, +0xC10/+0xC14 fields, +0xC20..+0xC54 (0xC50 = 6 in init 0x639e8b78, matching E0529); 0x639e9e64 not read. All loaders read incl. 0x639e9e64 (+0xC00 bit 0, +0xC50 bits 0..3); literal scan in E2810.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3421000",
-        "literal_loads": 2,
-        "state": "DECOMPILED",
-        "notes": "AudioIp DMA rings (E0700). Register setters/getters in 0x639e9e64 (E2810): +0xC00/+0xC04/+0xC0C/+0xC18 = arg, +0xC08/+0xC2C bit 0, +0xC30 bits 0..7, +0xC60 bits 0/16, reads +0xC14, +0xC1C&3, +0xC34&7; all loaders read (E2810 literal scan); per-channel window 0xF3421000+ch*0x400 (E2075) not covered.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3422000",
-        "literal_loads": 76,
-        "state": "DECOMPILED",
-        "notes": "AudioIp DMA rings (E0700). Configuration writer 0x639e4e44 decoded (E2030): about 150 registers from a 9-word record at 0x6438932c and the byte block at *0x64389320, incl. signed coefficient bank A (9 regs, list 0x63e2b570) and bank B (11 regs, list 0x63e2b418), +0x000 = 0 then 0x83. Remaining writers 0x639e442a, 0x639e488e, 0x639e5982 read (E2075): coefficient updates via 0x639e4820, adj setter 0x639e4c58, +0x2400 setup 0x639e5d18 (+0x444 = 0xF30C000C), +0xC00/+0xC04/+0xC10/+0xC14 field setters; all index writers read; plus 0x639e9e64 setters +0xC00 bit 4 and +0xC08 bit 0, which the index mmio_ref omits (E2810 literal scan: no other loaders)",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3423000",
-        "literal_loads": 7,
-        "state": "DECOMPILED",
-        "notes": "AudioIp DMA rings (E0700). Setters read (E2075): +0x000 byte and +0x00C..+0x05C halfwords from a table (0x639e454c), +0x004/+0x008 = 0/1, +0xC00..+0xC28 = argument; 0x639e9e64 not read. Also 0x639e9e64 (E2810): +0x400 11-field packer, +0x800..+0x83C bits 0..13, +0x900/+0x904/+0x908 fields, +0xC0C/+0xC14/+0xC20 bit 0; all loaders read (E2810 literal scan).",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3428000",
-        "literal_loads": 24,
-        "state": "DECOMPILED",
-        "notes": "ABB RSW routing switch (E1980): 27 one-hot output selects +0x800..+0x868 checked against a guard table at 0x63e2b5c4 (0x639e9468, cleared by 0x639e94c8); control fields +0x100..+0x118, +0x200, +0x300, +0x480, +0x580, +0x600..+0x614, +0x700..+0x708, +0x900 written by 12-byte stubs 0x639e9334..0x639e945c through the 0x63d635xx API; packed word +0x000 (0x639e93e8); two presets at 0x645544cc applied by 0x639e92b4 from EXEC_SET_RSW_CONFIG 0x639e9190. Earlier QEMU label: AudioIp DMA rings (E0700)",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3440000",
-        "literal_loads": 8,
-        "state": "LOCATED",
-        "notes": "Original VPH packed-table readback. Native 128-entry loops at 0x63d786c6 and 0x63d78728 read 64 little-endian words from spans at 0xf3440600 and 0xf3440b00 and return low or high halfword by index parity. In addition to the six leaf runs, six bounded replays through original receiver 0x63a30ae4 validate direct output and a saturating unsigned halfword sum, including zero, exact 65535 and overflow. Successful single-thread coordination is an explicit fixture. Table meaning and physical display effects remain open. E1807.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3441000",
-        "literal_loads": 5,
-        "state": "LOCATED",
-        "notes": "Original VPH OSD stride calls at 0x63A47FFA and 0x63A48028 select 0xF3441348 and 0xF34413C8. The bounded CPU replay verifies two ordered 32-bit RMWs that replace low then high halfword with signed stride-derived deltas truncated to 16 bits. Physical effect of the upper halfword remains open. (E1787) Earlier evidence: VPH ch52 0xF3441280 4K UYVY HDMI (E0715, E0755)",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3442000",
-        "literal_loads": 2,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Unit 10 of the pbl_dcd driver. Its accessors index a 16-word base table at 0x63e2e494 (identical copy at 0x63e2e4d4; entry 10 at 0x63e2e4bc = 0xF3442000, entry 11 = 0xF3443000, entries 12/13 = 0xF3448000/0xF3449000) and skip null entries. Offsets: init 0x639efd0c stores +0x38 = 1, +0x3C = 0, +0x40 = 3, +0x44 = 4, +0x48 = 0, +0x4C = 0x02297F80 on every non-null unit; 0x639efd58 first stores +0x48 = 1 for units 10..13 (subs/cmp at 0x639efd66/0x639efd68), then +0x18 and +0x24 (bytes), +0x28 and +0x2C (halfwords), +0x30 and +0x34 (bytes >> 2) from an 8-byte descriptor; 0x639efda4 stores +0x08; 0x639efdcc loads +0x00; 0x639efde0 stores +0x00; 0x639efe08 stores +0x1C/+0x20/+0x10 = 1 or +0x10/+0x20/+0x1C = 0; 0x639efe44 returns +0x0C != 0; 0x639efe5c stores +0x48. Debug records 0x64555ae0..0x64555b34 ({number string, name string, handler}) name the paths: pbl_dcd_clr_int (0x639eff54) stores 0xF at +0x00, pbl_dcd_get_int (0x639eff98) loads +0x00 and pbl_dcd_ena_int (0x639effd4) stores 0xF then 0 at +0x08, each on units 2, 5 and 10; pbl_dcd_set_func (0x639f0048) applies {1, 1, 0xA000, 0xB000, 0x3C, 0x3C} to unit 10; pbl_dcd_set_intblock_filter reaches 0x639efe5c on unit 2. The LDRs at 0x639eff7e, 0x639effbc, 0x639f0000, 0x639f002e and 0x639f00da load 0xF3442000 for the word-range formatter 0x639efe88. The u32 load at 0x63a2b512 reads +0x004 into the diagnostic gate at 0x63a2b628..0x63a2b632 (E1807). Not established: what DCD denotes, bit meanings, and any non-debug code that selects unit 10. Genuine MMIO: 6 verified sites (0xf3442000, 0xf3442004) in 0x639eff08, 0x63a2b4d8. (E1843)",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3443000",
-        "literal_loads": 1,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Unit 11 of the pbl_dcd driver described under 0xF3442000: entry 11 of the base tables at 0x63e2e494 and 0x63e2e4d4 (0x63e2e4c0, 0x63e2e500) is 0xF3443000. The driver reaches it through the same offset accessors: init 0x639efd0c (stores +0x38..+0x4C on every non-null unit), the units 10..13 case of 0x639efd58 (+0x48 = 1 before the descriptor stores), and the init_pbl_dcd handler 0x639f00f4 (record 0x64555ae0), which passes every non-null entry of 0x63e2e4d4 to the word-range formatter 0x639efe88 with count 0x50. The only literal load is the LDR at 0x63a2b514 (0xF3443004, pool 0x63a2b76c); the u32 load at 0x63a2b51e puts +0x004 in r5, and the gate at 0x63a2b628..0x63a2b632 reaches the diagnostic path when ((r4 | r5) & 0xE) != 0 with r4 = [0xF3442004], or when r6 is nonzero (E1807). No debug handler passes unit 11 directly. Not established: what DCD denotes, bit meanings, and any code that selects unit 11 by index. Genuine MMIO: 0xf3443004 accessed in 0x63a2b4d8. (E1843)",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3445000",
-        "literal_loads": 2,
-        "state": "LOCATED",
-        "notes": "Original VPH setup call at 0x63d775ca feeds 0x63d79612 with three consecutive arrays of 33 halfwords. The original leaves select 17 words per span at 0xf3445400, 0xf3445450 and 0xf34454a0 and insert low 11 bits at shift zero or 16 according to index parity, preserving other bits. Four bounded native runs match 792 explicitly ordered reads and writes. Logical table names, hardware timing and physical panel effects remain open. E1807.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf346f000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. The only literal load Phase 0 records here, 0xF346F146 in 0x636cea50, is a decode artifact. Its site 0x636ceb80 holds the halfword 0x4cb8 (read as ldr r4, [pc, #0x2e0]), which is the low half of the literal pool word 0x00004cb8 that the real LDR at 0x636ceaf4 loads as a table offset. Its target 0x636cee64 holds the instruction bl 0x63c154f4 (halfwords 0xf146, 0xf346). No other 4-byte-aligned word with a value in 0xF346F000..0xF346FFFF is the target of a 16-bit or 32-bit PC-relative LDR encoding in the code region, and no MOVT #0xF346 exists. Not established: whether code outside av-cam.bin uses this page. Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3480000",
-        "literal_loads": 1,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. The constructor 0x63a0388c stores obj[0] = arg, obj[4] = 0, then calls 0x63d69750(arg); if it returns 1 it stores obj[8] = 0xF3580000, obj[0xC] = 0xF34004C0, obj[0x10] = 0xF34006C0 (0x63a038a2..0x63a038aa); otherwise obj[8] = 0xF3480000, obj[0xC] = 0xF34000D0, obj[0x10] = 0xF34002D0 (0x63a038ae..0x63a038b6). 0xF3480000 is the base used when 0x63d69750 does not return 1. Not established: the block's identity, what 0x63d69750 tests, and the registers accessed through the object.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf34a0000",
-        "literal_loads": 6,
-        "state": "DECOMPILED",
-        "notes": "SA DSP core register block. av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater), Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Confirmed: a bank of 40 leaf accessors at 0x63a6c804..0x63a6d27c selects the base from the core index in r0 (1->0xF34B0000, 2->0xF34C0000, 3->0xF35C0000, 4->0xF35D0000, any other value->0xF34A0000; e.g. selector at 0x63a6c804..0x63a6c826, literal pool 0x63a6c834..0x63a6c844). Accessed offsets: +0x000 bit0 RMW (0x63a6c804); +0x004 bit0 read (0x63a6c848) and RMW (0x63a6c888); +0x008 write (0x63a6c8cc); +0x00C byte0 RMW (0x63a6c908), byte2 RMW (0x63a6c97c), word write (0x63a6c9f0); +0x01C bits1:0 RMW (0x63a6ca2c); +0x030 write (0x63a6ca70); +0x080 u8 read (0x63a6caac); +0x084 read (0x63a6caec); +0x088 read (0x63a6cb2c); +0x0F0+4*(n&3) read (0x63a6cb6c); +0x100/+0x104/+0x108/+0x140/+0x144/+0x148 u8 reads with byte0 RMW on +0x104/+0x108/+0x144/+0x148, word arrays +0x110[4] (read 0x63a6ccf8, write 0x63a6cd3c), +0x120[4], +0x150[4] (read 0x63a6cf10, write 0x63a6cf54), +0x160[4], +0x180 read (base+0x100 literals, 0x63a6cbb0..0x63a6d01c); +0x200/+0x204/+0x208 u8 reads with byte0 RMW on +0x204/+0x208, +0x210[4] (write 0x63a6d1ac), +0x220[4], +0x280 read (base+0x200 literals, 0x63a6d020..0x63a6d27c). ID check at 0x63a6fdcc reads +0x0F0..+0x0FC of cores 0..4 via 0x63a6cb6c (calls 0x63a6fe2a..0x63a6fef8), stores them at 0x643a0428/0x643a0418/0x643a03f4/0x643a0438/0x643a0404, compares each 16 bytes with a constant and stores a mismatch byte (0 when all match) through the pointer at 0x645abbdc (0x63a6ffdc..0x63a6ffe0). Not established: the meaning of any register other than the ID words; GO/IRQ semantics (E0532 records +0x004 as GO from a5000 notes, not verified here). Same five-base layout as E0699 on a different av-cam build (SHA dd8f8d0c...), whose addresses do not apply to this image. Core index 0 (default case); expected ID \"ZMA0V1.0SA5_V1.0\" at 0x63f5f3b6 (compare 0x63a6ff4e..0x63a6ff6a). Bank read in full and every loader of this page found by a whole-image literal scan lies in index spans 0x63a6c62c/0x63a6cd3e/0x63a6cf56/0x63a6d1ae (E2815); unloaded words are instruction bytes.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf34b0000",
-        "literal_loads": 6,
-        "state": "DECOMPILED",
-        "notes": "SA DSP core register block. av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater), Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Confirmed: a bank of 40 leaf accessors at 0x63a6c804..0x63a6d27c selects the base from the core index in r0 (1->0xF34B0000, 2->0xF34C0000, 3->0xF35C0000, 4->0xF35D0000, any other value->0xF34A0000; e.g. selector at 0x63a6c804..0x63a6c826, literal pool 0x63a6c834..0x63a6c844). Accessed offsets: +0x000 bit0 RMW (0x63a6c804); +0x004 bit0 read (0x63a6c848) and RMW (0x63a6c888); +0x008 write (0x63a6c8cc); +0x00C byte0 RMW (0x63a6c908), byte2 RMW (0x63a6c97c), word write (0x63a6c9f0); +0x01C bits1:0 RMW (0x63a6ca2c); +0x030 write (0x63a6ca70); +0x080 u8 read (0x63a6caac); +0x084 read (0x63a6caec); +0x088 read (0x63a6cb2c); +0x0F0+4*(n&3) read (0x63a6cb6c); +0x100/+0x104/+0x108/+0x140/+0x144/+0x148 u8 reads with byte0 RMW on +0x104/+0x108/+0x144/+0x148, word arrays +0x110[4] (read 0x63a6ccf8, write 0x63a6cd3c), +0x120[4], +0x150[4] (read 0x63a6cf10, write 0x63a6cf54), +0x160[4], +0x180 read (base+0x100 literals, 0x63a6cbb0..0x63a6d01c); +0x200/+0x204/+0x208 u8 reads with byte0 RMW on +0x204/+0x208, +0x210[4] (write 0x63a6d1ac), +0x220[4], +0x280 read (base+0x200 literals, 0x63a6d020..0x63a6d27c). ID check at 0x63a6fdcc reads +0x0F0..+0x0FC of cores 0..4 via 0x63a6cb6c (calls 0x63a6fe2a..0x63a6fef8), stores them at 0x643a0428/0x643a0418/0x643a03f4/0x643a0438/0x643a0404, compares each 16 bytes with a constant and stores a mismatch byte (0 when all match) through the pointer at 0x645abbdc (0x63a6ffdc..0x63a6ffe0). Not established: the meaning of any register other than the ID words; GO/IRQ semantics (E0532 records +0x004 as GO from a5000 notes, not verified here). Same five-base layout as E0699 on a different av-cam build (SHA dd8f8d0c...), whose addresses do not apply to this image. Core index 1; expected ID \"ZMA1V1.0SA5_V1.0\" at 0x63f5f3e9 (compare 0x63a6ff6c..0x63a6ff86). Bank read in full and every loader of this page found by a whole-image literal scan lies in index spans 0x63a6c62c/0x63a6cd3e/0x63a6cf56/0x63a6d1ae (E2815); unloaded words are instruction bytes.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf34b2000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. The only literal load Phase 0 records here, 0xF34B241C in 0x637462d8, is a decode artifact. Its site 0x6374698c holds the halfword 0x4ccb (read as ldr r4, [pc, #0x32c]), which is the low half of the literal pool word 0x00794ccb that the real LDR.W at 0x637463bc loads (PIC string 0x63edb08f \"now v cycle    : %x\"). Its target 0x63746cbc holds 0x241c, the second half of ldrh.w r2, [sp, #0x41c] at 0x63746cba, and 0xf34b, the first half of bl 0x63a92bfc at 0x63746cbe. No other 4-byte-aligned word with a value in 0xF34B2000..0xF34B2FFF is the target of a 16-bit or 32-bit PC-relative LDR encoding in the code region, and no MOVT #0xF34B exists. Not established: whether code outside av-cam.bin uses this page. Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf34c0000",
-        "literal_loads": 6,
-        "state": "DECOMPILED",
-        "notes": "SA DSP core register block. av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater), Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Confirmed: a bank of 40 leaf accessors at 0x63a6c804..0x63a6d27c selects the base from the core index in r0 (1->0xF34B0000, 2->0xF34C0000, 3->0xF35C0000, 4->0xF35D0000, any other value->0xF34A0000; e.g. selector at 0x63a6c804..0x63a6c826, literal pool 0x63a6c834..0x63a6c844). Accessed offsets: +0x000 bit0 RMW (0x63a6c804); +0x004 bit0 read (0x63a6c848) and RMW (0x63a6c888); +0x008 write (0x63a6c8cc); +0x00C byte0 RMW (0x63a6c908), byte2 RMW (0x63a6c97c), word write (0x63a6c9f0); +0x01C bits1:0 RMW (0x63a6ca2c); +0x030 write (0x63a6ca70); +0x080 u8 read (0x63a6caac); +0x084 read (0x63a6caec); +0x088 read (0x63a6cb2c); +0x0F0+4*(n&3) read (0x63a6cb6c); +0x100/+0x104/+0x108/+0x140/+0x144/+0x148 u8 reads with byte0 RMW on +0x104/+0x108/+0x144/+0x148, word arrays +0x110[4] (read 0x63a6ccf8, write 0x63a6cd3c), +0x120[4], +0x150[4] (read 0x63a6cf10, write 0x63a6cf54), +0x160[4], +0x180 read (base+0x100 literals, 0x63a6cbb0..0x63a6d01c); +0x200/+0x204/+0x208 u8 reads with byte0 RMW on +0x204/+0x208, +0x210[4] (write 0x63a6d1ac), +0x220[4], +0x280 read (base+0x200 literals, 0x63a6d020..0x63a6d27c). ID check at 0x63a6fdcc reads +0x0F0..+0x0FC of cores 0..4 via 0x63a6cb6c (calls 0x63a6fe2a..0x63a6fef8), stores them at 0x643a0428/0x643a0418/0x643a03f4/0x643a0438/0x643a0404, compares each 16 bytes with a constant and stores a mismatch byte (0 when all match) through the pointer at 0x645abbdc (0x63a6ffdc..0x63a6ffe0). Not established: the meaning of any register other than the ID words; GO/IRQ semantics (E0532 records +0x004 as GO from a5000 notes, not verified here). Same five-base layout as E0699 on a different av-cam build (SHA dd8f8d0c...), whose addresses do not apply to this image. Core index 2; expected ID \"SA0_V1.0SA5_V1.0\" at 0x63f5f3c7 (compare 0x63a6ff88..0x63a6ffa2). Bank read in full and every loader of this page found by a whole-image literal scan lies in index spans 0x63a6c62c/0x63a6cd3e/0x63a6cf56/0x63a6d1ae (E2815); unloaded words are instruction bytes.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3502000",
-        "literal_loads": 2,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. The read-only dump starting at 0x63757048 (ldr r3/r0 literals at 0x63757048/0x6375704a, then push at 0x6375704c) prints three DST units through 0x6393ff0c with the same layout; by printf argument order: strt = +0x000, status = +0x008 bits 31:24, in = +0x028, out = +0x02C, in_cnt = +0x0A0, out_cnt = +0x0A8. This page is \"FW: DST_HV\" (string 0x63ee944a, print 0x63757070). Not established: what DST denotes, field bit widths beyond the printed shift, and writers.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3503000",
-        "literal_loads": 2,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. The read-only dump starting at 0x63757048 (ldr r3/r0 literals at 0x63757048/0x6375704a, then push at 0x6375704c) prints three DST units through 0x6393ff0c with the same layout; by printf argument order: strt = +0x000, status = +0x008 bits 31:24, in = +0x028, out = +0x02C, in_cnt = +0x0A0, out_cnt = +0x0A8. This page is \"FW: DST_H\" (string 0x63ee9491, print 0x63757098). Not established: what DST denotes and writers.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3506000",
-        "literal_loads": 2,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. The read-only dump starting at 0x63757048 (ldr r3/r0 literals at 0x63757048/0x6375704a, then push at 0x6375704c) prints three DST units through 0x6393ff0c with the same layout; by printf argument order: strt = +0x000, status = +0x008 bits 31:24, in = +0x028, out = +0x02C, in_cnt = +0x0A0, out_cnt = +0x0A8. This page is \"FW: DST_V\" (string 0x63ee94d8, print 0x637570c0). Not established: what DST denotes and writers.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3580000",
-        "literal_loads": 1,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. The constructor 0x63a0388c stores obj[0] = arg, obj[4] = 0, then calls 0x63d69750(arg); if it returns 1 it stores obj[8] = 0xF3580000, obj[0xC] = 0xF34004C0, obj[0x10] = 0xF34006C0 (0x63a038a2..0x63a038aa); otherwise obj[8] = 0xF3480000, obj[0xC] = 0xF34000D0, obj[0x10] = 0xF34002D0 (0x63a038ae..0x63a038b6). 0xF3580000 is the base used when 0x63d69750 returns 1. Not established: the block's identity and the registers accessed through the object.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf35c0000",
-        "literal_loads": 6,
-        "state": "DECOMPILED",
-        "notes": "SA DSP core register block. av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater), Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Confirmed: a bank of 40 leaf accessors at 0x63a6c804..0x63a6d27c selects the base from the core index in r0 (1->0xF34B0000, 2->0xF34C0000, 3->0xF35C0000, 4->0xF35D0000, any other value->0xF34A0000; e.g. selector at 0x63a6c804..0x63a6c826, literal pool 0x63a6c834..0x63a6c844). Accessed offsets: +0x000 bit0 RMW (0x63a6c804); +0x004 bit0 read (0x63a6c848) and RMW (0x63a6c888); +0x008 write (0x63a6c8cc); +0x00C byte0 RMW (0x63a6c908), byte2 RMW (0x63a6c97c), word write (0x63a6c9f0); +0x01C bits1:0 RMW (0x63a6ca2c); +0x030 write (0x63a6ca70); +0x080 u8 read (0x63a6caac); +0x084 read (0x63a6caec); +0x088 read (0x63a6cb2c); +0x0F0+4*(n&3) read (0x63a6cb6c); +0x100/+0x104/+0x108/+0x140/+0x144/+0x148 u8 reads with byte0 RMW on +0x104/+0x108/+0x144/+0x148, word arrays +0x110[4] (read 0x63a6ccf8, write 0x63a6cd3c), +0x120[4], +0x150[4] (read 0x63a6cf10, write 0x63a6cf54), +0x160[4], +0x180 read (base+0x100 literals, 0x63a6cbb0..0x63a6d01c); +0x200/+0x204/+0x208 u8 reads with byte0 RMW on +0x204/+0x208, +0x210[4] (write 0x63a6d1ac), +0x220[4], +0x280 read (base+0x200 literals, 0x63a6d020..0x63a6d27c). ID check at 0x63a6fdcc reads +0x0F0..+0x0FC of cores 0..4 via 0x63a6cb6c (calls 0x63a6fe2a..0x63a6fef8), stores them at 0x643a0428/0x643a0418/0x643a03f4/0x643a0438/0x643a0404, compares each 16 bytes with a constant and stores a mismatch byte (0 when all match) through the pointer at 0x645abbdc (0x63a6ffdc..0x63a6ffe0). Not established: the meaning of any register other than the ID words; GO/IRQ semantics (E0532 records +0x004 as GO from a5000 notes, not verified here). Same five-base layout as E0699 on a different av-cam build (SHA dd8f8d0c...), whose addresses do not apply to this image. Core index 3; expected ID \"SA1_V1.0SA5_V1.0\" at 0x63f5f3d8 (compare 0x63a6ffa4..0x63a6ffbe). Bank read in full and every loader of this page found by a whole-image literal scan lies in index spans 0x63a6c62c/0x63a6cd3e/0x63a6cf56/0x63a6d1ae (E2815); unloaded words are instruction bytes.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf35d0000",
-        "literal_loads": 6,
-        "state": "DECOMPILED",
-        "notes": "SA DSP core register block. av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater), Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Confirmed: a bank of 40 leaf accessors at 0x63a6c804..0x63a6d27c selects the base from the core index in r0 (1->0xF34B0000, 2->0xF34C0000, 3->0xF35C0000, 4->0xF35D0000, any other value->0xF34A0000; e.g. selector at 0x63a6c804..0x63a6c826, literal pool 0x63a6c834..0x63a6c844). Accessed offsets: +0x000 bit0 RMW (0x63a6c804); +0x004 bit0 read (0x63a6c848) and RMW (0x63a6c888); +0x008 write (0x63a6c8cc); +0x00C byte0 RMW (0x63a6c908), byte2 RMW (0x63a6c97c), word write (0x63a6c9f0); +0x01C bits1:0 RMW (0x63a6ca2c); +0x030 write (0x63a6ca70); +0x080 u8 read (0x63a6caac); +0x084 read (0x63a6caec); +0x088 read (0x63a6cb2c); +0x0F0+4*(n&3) read (0x63a6cb6c); +0x100/+0x104/+0x108/+0x140/+0x144/+0x148 u8 reads with byte0 RMW on +0x104/+0x108/+0x144/+0x148, word arrays +0x110[4] (read 0x63a6ccf8, write 0x63a6cd3c), +0x120[4], +0x150[4] (read 0x63a6cf10, write 0x63a6cf54), +0x160[4], +0x180 read (base+0x100 literals, 0x63a6cbb0..0x63a6d01c); +0x200/+0x204/+0x208 u8 reads with byte0 RMW on +0x204/+0x208, +0x210[4] (write 0x63a6d1ac), +0x220[4], +0x280 read (base+0x200 literals, 0x63a6d020..0x63a6d27c). ID check at 0x63a6fdcc reads +0x0F0..+0x0FC of cores 0..4 via 0x63a6cb6c (calls 0x63a6fe2a..0x63a6fef8), stores them at 0x643a0428/0x643a0418/0x643a03f4/0x643a0438/0x643a0404, compares each 16 bytes with a constant and stores a mismatch byte (0 when all match) through the pointer at 0x645abbdc (0x63a6ffdc..0x63a6ffe0). Not established: the meaning of any register other than the ID words; GO/IRQ semantics (E0532 records +0x004 as GO from a5000 notes, not verified here). Same five-base layout as E0699 on a different av-cam build (SHA dd8f8d0c...), whose addresses do not apply to this image. Core index 4; expected ID \"SA1_V1.0SA5_V1.0\" at 0x63f5f3fa, byte-identical to core 3's constant (compare 0x63a6ffc0..0x63a6ffda). Bank read in full and every loader of this page found by a whole-image literal scan lies in index spans 0x63a6c62c/0x63a6cd3e/0x63a6cf56/0x63a6d1ae (E2815); unloaded words are instruction bytes.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3c00000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. The only literal load Phase 0 records here, 0xF3C0009A in 0x63856aa0, is a decode artifact. Its site 0x63856ba0 holds the halfword 0x4972 (read as ldr r1, [pc, #0x1c8]), which is the low half of the literal pool word 0x00c34972 that the real LDR at 0x63856b24 loads (PIC base 0x6448b4a0). Its target 0x63856d6c holds 0x009a, the second half of ldrb.w r0, [r3, #0x9a] at 0x63856d6a, and 0xf3c0, the first half of ubfx r0, r0, #2, #1 at 0x63856d6e; the same pair recurs at 0x63856d24, 0x63856d48, 0x63856d90 and 0x63860e18. The one other aligned word in the page reached by a PC-relative LDR encoding, 0xF3C00050 at 0x63ac71d4, is code too, and that encoding (0x63ac6e10) is the second half of pop.w at 0x63ac6e0e. No MOVT #0xF3C0 exists. Not established: whether code outside av-cam.bin uses this page. Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3c04000",
-        "literal_loads": 1,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Seven-unit register block with sub-blocks at +0x100, +0x200, +0x300, +0x400 and +0x500. 69 leaf accessors at 0x63afa8e4..0x63afad20 each load one sub-block base from their own literal pool word (first: LDR r3 at 0x63afa8e4 from 0x63afa8f0 = 0xF3C04300) and do one read-modify-write or store. Sub-blocks +0x300 (leaves 0x63afa8e4..0x63afa97c), +0x400 (0x63afa98c..0x63afaa24), +0x500 (0x63afaa34..0x63afaacc) and +0x100 (0x63afac88..0x63afad20) share one layout: +0x0 bits 12, 8, 4 and 0; +0x4 bits 12, 8 and 1:0; +0x8 halfwords 31:16 and 15:0; +0xC bit 0. Sub-block +0x200 (0x63afaadc..0x63afac78) has +0x0 bits 12, 8, 6, 5, 4 and 0; +0x4 bits 14, 13, 12, 8, 6, 5, 4, 2 and 1:0; word stores at +0x8..+0x1C and +0x24..+0x2C; +0x20 bits 18, 17, 16 and 4:0; +0x30 bit 0. 0x63afad30 maps a logical id 0..7 to a unit through the word table at 0x643b6498 (0xFF above 7). Init 0x63afaff0, called once by the BL at 0x638ee0ba in 0x638edffc (which first logs \"FW: Liro Start\"), stores the map {0, 3, 4, 5, 0xFF, 0xFF, 5, 6} and then programs every sub-block (BLs 0x63afb062..0x63afb1f4, tail branch to 0x63afac78). 0x63afada4(id, mode 0..5, a, b) dispatches on the unit with the TBH at 0x63afae64: units 0..3 use sub-blocks +0x300, +0x400, +0x500 and +0x100 and write two 16-bit values to +0x8; units 4..6 share +0x200, write two words to +0x8/+0xC, +0x10/+0x14 or +0x18/+0x1C and own bits 12/4, 13/5 or 14/6 of +0x4. Modes 0 and 1 scale a and b with 0x63d974da (((t * 1000) >> 8) + d / 2, passed with divisor d to 0x63ac4100; d = 0xDE8 for units 0..3 and 0x1BC for units 4..6) and clamp to 0xFFFF or 0x3FFFF; mode 5 writes 0 to both values. The wrappers 0x63d97508 (mode 0), 0x63d9751a (mode 1) and 0x63d9752c (mode 5) have 119 BL/B.W sites, including 0x63851c9c (id 0) and 0x63bfe574 and 0x63dc9d02 (ids 6 and 7). Phase 0 records a single load because in its linear sweep only the LDR at 0x63afa8e4 decodes: each literal word (high half 0xf3c0) pairs with the next leaf's LDR into a 32-bit ubfx. It attributes that load to 0x63afa668, whose candidate extent spans the leaves; 0x63afa668 itself (code up to its pool ending 0x63afa8e3) does not access the block. Not established: the block's identity and what the units drive, the meaning of each bit and of the two values, the time unit of a and b, and why logical ids 3 and 6 both map to unit 5. Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3c07000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. The only literal load Phase 0 records here, 0xF3C07918 in 0x6383b4f8, is a decode artifact. Its site 0x6383b6dc holds the halfword 0x4b4c (read as ldr r3, [pc, #0x130]), which is the low half of the literal pool word 0x00004b4c that the real LDR at 0x6383b5ac loads as a table offset. Its target 0x6383b810 holds 0x7918 (ldrb r0, [r3, #4]) and 0xf3c0, the first half of ubfx r0, r0, #3, #1 at 0x6383b812, inside the leaf 0x6383b808. No other 4-byte-aligned word with a value in 0xF3C07000..0xF3C07FFF is the target of a 16-bit or 32-bit PC-relative LDR encoding in the code region, and no MOVT #0xF3C0 exists. Not established: whether code outside av-cam.bin uses this page. Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3c08000",
-        "literal_loads": 5,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Three-channel register block driven from lens code. 26 LDRs read 16 literal pool words holding 0xF3C08000 (0x6383a910..0x638547a0). Channel-indexed leaves take r0 = 0..2: 0x6383a924 inserts r1 into bit 4, 5 or 6 of +0xEC; 0x6383af20 (reached by the B.W at 0x6384680c) stores r1 to +0x04/+0x18/+0x2C, +0x38/+0x4C/+0x60 or +0x6C/+0x80/+0x94 (stride 0x34); 0x6383a960 copies a byte and halfword record at r1 into the channel registers (channel 0 path 0x6383a970..0x6383ab26 touches +0x04..+0x34, +0xBC, bit 0 of +0xEC, +0x1A8..+0x1B0 and +0x210..+0x220; channels 1 and 2 start at 0x6383ab2c and 0x6383ad00 with +0x40 and +0x74); 0x6383afd4 reads registers in +0x104..+0x1A4 and bits of +0xE4 and +0xE8 into the record at r1. Shared registers: +0x00 bit 0 (0x6383a914, 5 callers) and bit 1 (0x6383a904); 0x6383b220 stores 1 to +0x1E0, polls until it no longer reads 1, then reads bits 10 and 14 of +0x1E4 and +0xE4 and the pairs +0x1E8..+0x204; 0x6383af54 programs +0x88, +0x74 and +0x1CC..+0x1DC; 0x6383b298 (+0x270..+0x278), 0x6383b338 (+0x280..+0x29C) and 0x6383b37c (+0x2A0..+0x2BC) program further groups. The channel map comes from 0x6383a84c, which accepts six bytes only if each is 0, 1, 2 or 0xFF and copies them to 0x64591353; 0x6383a8a8 returns byte r0 (0..5) as the channel of a logical user, or 0xFF. The only caller of 0x6383a84c (BL at 0x63840dee) is 0x63840d7c, which passes 0x63f03f0a (\"void Camera::Lens::Initialize(UPM_BOOT_FACTOR*)\") to its error logs (LDR/ADD 0x63840e9e/0x63840ea2) and builds the six bytes from bytes 8..0xC and 0x12 of a configuration record. Channel users include 0x6384c016, 0x63846d6c, 0x63854bc0 and 0x6384d688, which directly follows 0x6384cd30 (references \"Lens_IrisInitStepper_Cam.cpp\" at 0x6384d0c4). Not established: the block's identity and what the three channels drive (the iris link rests on address proximity only), field meanings, and what 0x6383afd4 and 0x6383b220 report. Genuine MMIO: 19 verified sites (0xf3c08000) in 0x6383a84c, 0x6383afd6. (E1843)",
-        "auto": {
-          "domain": "2E"
-        }
-      },
-      {
-        "page": "0xf3c2f000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. The only literal load Phase 0 records here, 0xF3C2F0A9 in 0x6360cddc, is a decode artifact. Its site 0x6360ce20 holds the halfword 0x4c20 (read as ldr r4, [pc, #0x80]), which is the low half of the literal pool word 0x00884c20 that the real LDR at 0x6360cde0 loads (PIC string 0x63e91a08 \"[ADF][DBGCMD]SetInput-SetOutput\"). Its target 0x6360cea4 holds the instruction bl 0x63ab662c (halfwords 0xf0a9, 0xf3c2). No other 4-byte-aligned word with a value in 0xF3C2F000..0xF3C2FFFF is the target of a 16-bit or 32-bit PC-relative LDR encoding in the code region, and no MOVT #0xF3C2 exists. Not established: whether code outside av-cam.bin uses this page. Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2E"
-        }
-      }
-    ],
-    "abi": []
-  },
-  "functions": {
-    "total": 50,
-    "unmapped": 28,
-    "located": 3,
-    "decompiled": 19,
-    "spec_ready": 0,
-    "entry_points": [
-      "0x639e4e44",
-      "0x639e92f8",
-      "0x63a6c62c",
-      "0x639f1576",
-      "0x639e488e",
-      "0x639e5982",
-      "0x63a2b4d8",
-      "0x63a6cf56",
-      "0x639e442a",
-      "0x639e9e64",
-      "0x63a0388c",
-      "0x639e4d7e"
-    ]
-  },
-  "notes": []
+  "mmio": [
+   {
+    "page": "0xf3400000",
+    "literal_loads": 47,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Offset accessors 0x63d66a44, 0x63d66a4c and 0x63d66a62 start with sub.w r0, r0, #0xcc00000 (r0 = 0xF3400000 + offset) and branch to the posted-write helper 0x639f04c4 (str r1, [r0], then a read-back into a global); 0x63d66a3c does the same subtraction and loads through 0x63d66a38. The debug-command table at 0x64555bb8..0x64555f54 holds 12-byte records {number string, name string, handler}. pbl_htp_set_sg (record 0x64555c6c, handler 0x639f1574) stores 0 at offset 0 via 0x63d67058 -> 0x63d66a44; pbl_htp_get_sg (record 0x64555c60, handler 0x639f1590) loads offset 0 via 0x63d67054 -> 0x63d66a3c. Both then LDR 0xF3400000 (0x639f157e, 0x639f1598) and pass it with count 1 to the word-range formatter 0x639f052c. pbl_clkctl_on1 (record 0x64555be8, handler 0x639f0708) calls the 0x55-case switch 0x639f2de8 for indices 1..0x2b except 5, 0x17, 0x21 and 0x22 (MOVS r0 / BL pairs 0x639f070a..0x639f07f0), then formats overlapping 16-byte rows covering 0xF3400000..0xF3400DFF (first LDR at 0x639f07f4); switch case 1 (0x639f2e9e) stores 1 and 0x10 to +0x210 and 1, 0x100 and 0x400 to +0x010 through these accessors. Non-debug writer: 0x635dc810 stores 0x15 to 0xF3400260 and 0xF3400060 (LDR at 0x635dc820/0x635dc82a, writer 0x635dc708) before it programs 0xF30A1280, and 0x15 to 0xF3400064 and 0xF3400264 (LDR at 0x635dc95e/0x635dc966) after it (order traced in E0642). Other literal users not analysed here: 0x63a6c62c, 0x637790f0, 0x63778874, 0x63a0388c. Not established: the block's identity (E0535 and E0757 call it SUGI_CLK in the QEMU model), field meanings, and what the 0x639f2de8 indices select. Genuine MMIO: 79 verified sites (0xf3400000..0xf3400060+) in 0x635dc810, 0x63778874. (E1843)",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3402000",
+    "literal_loads": 16,
+    "state": "LOCATED",
+    "notes": "SYSV configuration word. Direct BL at 0x639ECDDE reaches 0x639EDDB8. Original 32-bit read 0x639EDDBE and write 0x639EDDCC at +0x144 replace bits 5:0 with 0x21 and preserve higher bits. Exact hardware meaning of this field remains open. (E0778)",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3405000",
+    "literal_loads": 1,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Wrapper 0x63d67018 moves r0 to r1, sets r0 = 0x5000 and branches to 0x63d66a44 (sub.w r0, r0, #0xcc00000, then the posted-write helper 0x639f04c4), so it stores its argument to 0xF3405000. Debug record 0x64555d44 {\"31\", \"pbl_fcs_trigger_mode\" (0x63f58031), 0x639f126d}: handler 0x639f126c passes 3 (BL at 0x639f1270), then the LDR at 0x639f1274 loads 0xF3405000 (literal 0x639f1280) for the word-range formatter 0x639f052c (count 1, BL at 0x639f1278). Non-debug writer: in the routine entered at 0x638e8da0 (LDR r3,[pc,#0x210] before the PUSH at 0x638e8da2 where Phase 0 starts it; Phase 0 call edge BL 0x638e8da0 at 0x639225b0 in 0x639220a0), when the word at 0x6433067c (load at 0x638e8ea0) is nonzero and byte +5 of the object at [r4+0x49fc] is zero, 0x638e8eb4..0x638e8ebc selects 3 if that word equals 2 and 1 otherwise, and the BL at 0x638e8ebe calls 0x63d67018. Phase 0 lists no other call edge to 0x63d67018, but a whole-image BL/B.W scan finds a third caller: the routine entered at 0x63d38378 (ADD.W r0/r1,#0x3f00 before the PUSH at 0x63d38380 where Phase 0 starts it; Phase 0 call edge BL 0x63d38378 at 0x6392c23e in function 0x6392c12c) calls 0x63c131a0 (BL at 0x63d38386), sets r0 = 1 (MOVS at 0x63d3838a) and tail-branches B.W 0x63d67018 at 0x63d38390, so it also stores 1 to 0xF3405000. No data word or PIC pair references 0x63d67018 or 0x63d67019 (whole-image scans). Not established: field layout beyond the stored values 1 and 3, the meaning of the selecting word, and readers. Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3408000",
+    "literal_loads": 1,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Wrapper 0x63d6702a stores its argument through 0x63d66a44 with r0 = 0x8000 (sub.w r0, r0, #0xcc00000 gives 0xF3408000; posted write 0x639f04c4); wrapper 0x63d67022 loads the same address through 0x63d66a3c. Debug record 0x64555d5c {\"33\", \"pbl_intbndl_set\" (0x63f58056), 0x639f1251}: handler 0x639f1250 passes 0xFFFFFFFF (mov.w r0, #-1 at 0x639f1252, BL at 0x639f1256), then the LDR at 0x639f125a loads 0xF3408000 (literal 0x639f1268) for the word-range formatter 0x639f052c (count 1). Record 0x64555d50 {\"32\", \"pbl_intbndl_get\" (0x63f58046), 0x63d66aeb}: handler 0x63d66aea calls 0x63d67022 (BL at 0x63d66aec) and returns 0, discarding the value. The call-edge index has no other caller of either wrapper. Not established: bit meanings and any non-debug access. Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf340f000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Red-team confirmed false positive / no consumer; kept UNMAPPED. av-cam.bin SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209 (camera build; ORIL base 0x635c6000), Thumb disassembly via capstone 5.0.7. In this build the index has 0 mmio_ref and 0 literal_ref values in the page, and a raw scan finds 0 PC-relative LDR literals and 0 MOVW/MOVT pairs resolving here. 34 aligned page-value words exist: 32 are code bytes (0x635d66b8..0x63d1c91c) and 2 are in a regularly-strided rodata table (0xF340F300 at 0x63e901b0 and 0x63e911b4; a whole-image search finds no 4-byte word equal to 0x63e901a0 or 0x63e911a4). Example: 0xF340F0FC at 0x635d66b8 is the 32-bit `bl 0x63ad2d3c` in function 0x635d6420, i.e. the page value is the two BL halfwords. Committed map-build (90d515cf) note records 0xF340F083 at function 0x6360fb9a (site 0x6360fd44, target 0x6360ffe0 `bl 0x63a93664`); that image is absent locally, so its VA was not re-read (E1880, E1883). Conclusion: no code reference to 0xF340F000 in dd8f8d0c; instruction/literal-pool false positive (method E1910), not an MMIO page. Residual: that rodata table was not interpreted.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3420000",
+    "literal_loads": 2,
+    "state": "DECOMPILED",
+    "notes": "AudioIp DMA rings (E0700). Setters read (E2075): +0x000/+0x004/+0x008..+0x010, +0x400 bit 0, +0x410 bits 16/24 read, +0x800 = 1 and +0x810 = 1 (0x639e4780/0x639e4774), +0xC00 = 1, +0xC10/+0xC14 fields, +0xC20..+0xC54 (0xC50 = 6 in init 0x639e8b78, matching E0529); 0x639e9e64 not read. All loaders read incl. 0x639e9e64 (+0xC00 bit 0, +0xC50 bits 0..3); literal scan in E2810.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3421000",
+    "literal_loads": 2,
+    "state": "DECOMPILED",
+    "notes": "AudioIp DMA rings (E0700). Register setters/getters in 0x639e9e64 (E2810): +0xC00/+0xC04/+0xC0C/+0xC18 = arg, +0xC08/+0xC2C bit 0, +0xC30 bits 0..7, +0xC60 bits 0/16, reads +0xC14, +0xC1C&3, +0xC34&7; all loaders read (E2810 literal scan); per-channel window 0xF3421000+ch*0x400 (E2075) not covered.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3422000",
+    "literal_loads": 76,
+    "state": "DECOMPILED",
+    "notes": "AudioIp DMA rings (E0700). Configuration writer 0x639e4e44 decoded (E2030): about 150 registers from a 9-word record at 0x6438932c and the byte block at *0x64389320, incl. signed coefficient bank A (9 regs, list 0x63e2b570) and bank B (11 regs, list 0x63e2b418), +0x000 = 0 then 0x83. Remaining writers 0x639e442a, 0x639e488e, 0x639e5982 read (E2075): coefficient updates via 0x639e4820, adj setter 0x639e4c58, +0x2400 setup 0x639e5d18 (+0x444 = 0xF30C000C), +0xC00/+0xC04/+0xC10/+0xC14 field setters; all index writers read; plus 0x639e9e64 setters +0xC00 bit 4 and +0xC08 bit 0, which the index mmio_ref omits (E2810 literal scan: no other loaders)",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3423000",
+    "literal_loads": 7,
+    "state": "DECOMPILED",
+    "notes": "AudioIp DMA rings (E0700). Setters read (E2075): +0x000 byte and +0x00C..+0x05C halfwords from a table (0x639e454c), +0x004/+0x008 = 0/1, +0xC00..+0xC28 = argument; 0x639e9e64 not read. Also 0x639e9e64 (E2810): +0x400 11-field packer, +0x800..+0x83C bits 0..13, +0x900/+0x904/+0x908 fields, +0xC0C/+0xC14/+0xC20 bit 0; all loaders read (E2810 literal scan).",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3428000",
+    "literal_loads": 24,
+    "state": "DECOMPILED",
+    "notes": "ABB RSW routing switch (E1980): 27 one-hot output selects +0x800..+0x868 checked against a guard table at 0x63e2b5c4 (0x639e9468, cleared by 0x639e94c8); control fields +0x100..+0x118, +0x200, +0x300, +0x480, +0x580, +0x600..+0x614, +0x700..+0x708, +0x900 written by 12-byte stubs 0x639e9334..0x639e945c through the 0x63d635xx API; packed word +0x000 (0x639e93e8); two presets at 0x645544cc applied by 0x639e92b4 from EXEC_SET_RSW_CONFIG 0x639e9190. Earlier QEMU label: AudioIp DMA rings (E0700)",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3440000",
+    "literal_loads": 8,
+    "state": "LOCATED",
+    "notes": "Original VPH packed-table readback. Native 128-entry loops at 0x63d786c6 and 0x63d78728 read 64 little-endian words from spans at 0xf3440600 and 0xf3440b00 and return low or high halfword by index parity. In addition to the six leaf runs, six bounded replays through original receiver 0x63a30ae4 validate direct output and a saturating unsigned halfword sum, including zero, exact 65535 and overflow. Successful single-thread coordination is an explicit fixture. Table meaning and physical display effects remain open. E1807.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3441000",
+    "literal_loads": 5,
+    "state": "LOCATED",
+    "notes": "Original VPH OSD stride calls at 0x63A47FFA and 0x63A48028 select 0xF3441348 and 0xF34413C8. The bounded CPU replay verifies two ordered 32-bit RMWs that replace low then high halfword with signed stride-derived deltas truncated to 16 bits. Physical effect of the upper halfword remains open. (E1787) Earlier evidence: VPH ch52 0xF3441280 4K UYVY HDMI (E0715, E0755)",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3442000",
+    "literal_loads": 2,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Unit 10 of the pbl_dcd driver. Its accessors index a 16-word base table at 0x63e2e494 (identical copy at 0x63e2e4d4; entry 10 at 0x63e2e4bc = 0xF3442000, entry 11 = 0xF3443000, entries 12/13 = 0xF3448000/0xF3449000) and skip null entries. Offsets: init 0x639efd0c stores +0x38 = 1, +0x3C = 0, +0x40 = 3, +0x44 = 4, +0x48 = 0, +0x4C = 0x02297F80 on every non-null unit; 0x639efd58 first stores +0x48 = 1 for units 10..13 (subs/cmp at 0x639efd66/0x639efd68), then +0x18 and +0x24 (bytes), +0x28 and +0x2C (halfwords), +0x30 and +0x34 (bytes >> 2) from an 8-byte descriptor; 0x639efda4 stores +0x08; 0x639efdcc loads +0x00; 0x639efde0 stores +0x00; 0x639efe08 stores +0x1C/+0x20/+0x10 = 1 or +0x10/+0x20/+0x1C = 0; 0x639efe44 returns +0x0C != 0; 0x639efe5c stores +0x48. Debug records 0x64555ae0..0x64555b34 ({number string, name string, handler}) name the paths: pbl_dcd_clr_int (0x639eff54) stores 0xF at +0x00, pbl_dcd_get_int (0x639eff98) loads +0x00 and pbl_dcd_ena_int (0x639effd4) stores 0xF then 0 at +0x08, each on units 2, 5 and 10; pbl_dcd_set_func (0x639f0048) applies {1, 1, 0xA000, 0xB000, 0x3C, 0x3C} to unit 10; pbl_dcd_set_intblock_filter reaches 0x639efe5c on unit 2. The LDRs at 0x639eff7e, 0x639effbc, 0x639f0000, 0x639f002e and 0x639f00da load 0xF3442000 for the word-range formatter 0x639efe88. The u32 load at 0x63a2b512 reads +0x004 into the diagnostic gate at 0x63a2b628..0x63a2b632 (E1807). Not established: what DCD denotes, bit meanings, and any non-debug code that selects unit 10. Genuine MMIO: 6 verified sites (0xf3442000, 0xf3442004) in 0x639eff08, 0x63a2b4d8. (E1843)",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3443000",
+    "literal_loads": 1,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Unit 11 of the pbl_dcd driver described under 0xF3442000: entry 11 of the base tables at 0x63e2e494 and 0x63e2e4d4 (0x63e2e4c0, 0x63e2e500) is 0xF3443000. The driver reaches it through the same offset accessors: init 0x639efd0c (stores +0x38..+0x4C on every non-null unit), the units 10..13 case of 0x639efd58 (+0x48 = 1 before the descriptor stores), and the init_pbl_dcd handler 0x639f00f4 (record 0x64555ae0), which passes every non-null entry of 0x63e2e4d4 to the word-range formatter 0x639efe88 with count 0x50. The only literal load is the LDR at 0x63a2b514 (0xF3443004, pool 0x63a2b76c); the u32 load at 0x63a2b51e puts +0x004 in r5, and the gate at 0x63a2b628..0x63a2b632 reaches the diagnostic path when ((r4 | r5) & 0xE) != 0 with r4 = [0xF3442004], or when r6 is nonzero (E1807). No debug handler passes unit 11 directly. Not established: what DCD denotes, bit meanings, and any code that selects unit 11 by index. Genuine MMIO: 0xf3443004 accessed in 0x63a2b4d8. (E1843)",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3445000",
+    "literal_loads": 2,
+    "state": "LOCATED",
+    "notes": "Original VPH setup call at 0x63d775ca feeds 0x63d79612 with three consecutive arrays of 33 halfwords. The original leaves select 17 words per span at 0xf3445400, 0xf3445450 and 0xf34454a0 and insert low 11 bits at shift zero or 16 according to index parity, preserving other bits. Four bounded native runs match 792 explicitly ordered reads and writes. Logical table names, hardware timing and physical panel effects remain open. E1807.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf346f000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Red-team confirmed false positive / no consumer; kept UNMAPPED. av-cam.bin SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209 (camera build; ORIL base 0x635c6000), Thumb disassembly via capstone 5.0.7. In this build the index has 0 mmio_ref and 0 literal_ref values in the page, and a raw scan finds 0 PC-relative LDR literals and 0 MOVW/MOVT pairs resolving here. 59 aligned page-value words exist, all in the code region (0x6361a0d4..0x63dbd1d0); they are instruction halfword pairs, e.g. 0xF346F205 at 0x6361a0d4 is the 32-bit `bl 0x63c1f764` in function 0x63619e1c. Committed map-build (90d515cf) note records 0xF346F146 at function 0x636cea50 (site 0x636ceb80, target 0x636cee64 `bl 0x63c154f4`); that image is absent locally, so its VA was not re-read (E1880, E1883). Conclusion: no code reference to 0xF346F000 in dd8f8d0c; instruction/literal-pool false positive (method E1910), not an MMIO page.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3480000",
+    "literal_loads": 1,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. The constructor 0x63a0388c stores obj[0] = arg, obj[4] = 0, then calls 0x63d69750(arg); if it returns 1 it stores obj[8] = 0xF3580000, obj[0xC] = 0xF34004C0, obj[0x10] = 0xF34006C0 (0x63a038a2..0x63a038aa); otherwise obj[8] = 0xF3480000, obj[0xC] = 0xF34000D0, obj[0x10] = 0xF34002D0 (0x63a038ae..0x63a038b6). 0xF3480000 is the base used when 0x63d69750 does not return 1. Not established: the block's identity, what 0x63d69750 tests, and the registers accessed through the object.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf34a0000",
+    "literal_loads": 6,
+    "state": "DECOMPILED",
+    "notes": "SA DSP core register block. av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater), Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Confirmed: a bank of 40 leaf accessors at 0x63a6c804..0x63a6d27c selects the base from the core index in r0 (1->0xF34B0000, 2->0xF34C0000, 3->0xF35C0000, 4->0xF35D0000, any other value->0xF34A0000; e.g. selector at 0x63a6c804..0x63a6c826, literal pool 0x63a6c834..0x63a6c844). Accessed offsets: +0x000 bit0 RMW (0x63a6c804); +0x004 bit0 read (0x63a6c848) and RMW (0x63a6c888); +0x008 write (0x63a6c8cc); +0x00C byte0 RMW (0x63a6c908), byte2 RMW (0x63a6c97c), word write (0x63a6c9f0); +0x01C bits1:0 RMW (0x63a6ca2c); +0x030 write (0x63a6ca70); +0x080 u8 read (0x63a6caac); +0x084 read (0x63a6caec); +0x088 read (0x63a6cb2c); +0x0F0+4*(n&3) read (0x63a6cb6c); +0x100/+0x104/+0x108/+0x140/+0x144/+0x148 u8 reads with byte0 RMW on +0x104/+0x108/+0x144/+0x148, word arrays +0x110[4] (read 0x63a6ccf8, write 0x63a6cd3c), +0x120[4], +0x150[4] (read 0x63a6cf10, write 0x63a6cf54), +0x160[4], +0x180 read (base+0x100 literals, 0x63a6cbb0..0x63a6d01c); +0x200/+0x204/+0x208 u8 reads with byte0 RMW on +0x204/+0x208, +0x210[4] (write 0x63a6d1ac), +0x220[4], +0x280 read (base+0x200 literals, 0x63a6d020..0x63a6d27c). ID check at 0x63a6fdcc reads +0x0F0..+0x0FC of cores 0..4 via 0x63a6cb6c (calls 0x63a6fe2a..0x63a6fef8), stores them at 0x643a0428/0x643a0418/0x643a03f4/0x643a0438/0x643a0404, compares each 16 bytes with a constant and stores a mismatch byte (0 when all match) through the pointer at 0x645abbdc (0x63a6ffdc..0x63a6ffe0). Not established: the meaning of any register other than the ID words; GO/IRQ semantics (E0532 records +0x004 as GO from a5000 notes, not verified here). Same five-base layout as E0699 on a different av-cam build (SHA dd8f8d0c...), whose addresses do not apply to this image. Core index 0 (default case); expected ID \"ZMA0V1.0SA5_V1.0\" at 0x63f5f3b6 (compare 0x63a6ff4e..0x63a6ff6a). Bank read in full and every loader of this page found by a whole-image literal scan lies in index spans 0x63a6c62c/0x63a6cd3e/0x63a6cf56/0x63a6d1ae (E2815); unloaded words are instruction bytes.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf34b0000",
+    "literal_loads": 6,
+    "state": "DECOMPILED",
+    "notes": "SA DSP core register block. av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater), Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Confirmed: a bank of 40 leaf accessors at 0x63a6c804..0x63a6d27c selects the base from the core index in r0 (1->0xF34B0000, 2->0xF34C0000, 3->0xF35C0000, 4->0xF35D0000, any other value->0xF34A0000; e.g. selector at 0x63a6c804..0x63a6c826, literal pool 0x63a6c834..0x63a6c844). Accessed offsets: +0x000 bit0 RMW (0x63a6c804); +0x004 bit0 read (0x63a6c848) and RMW (0x63a6c888); +0x008 write (0x63a6c8cc); +0x00C byte0 RMW (0x63a6c908), byte2 RMW (0x63a6c97c), word write (0x63a6c9f0); +0x01C bits1:0 RMW (0x63a6ca2c); +0x030 write (0x63a6ca70); +0x080 u8 read (0x63a6caac); +0x084 read (0x63a6caec); +0x088 read (0x63a6cb2c); +0x0F0+4*(n&3) read (0x63a6cb6c); +0x100/+0x104/+0x108/+0x140/+0x144/+0x148 u8 reads with byte0 RMW on +0x104/+0x108/+0x144/+0x148, word arrays +0x110[4] (read 0x63a6ccf8, write 0x63a6cd3c), +0x120[4], +0x150[4] (read 0x63a6cf10, write 0x63a6cf54), +0x160[4], +0x180 read (base+0x100 literals, 0x63a6cbb0..0x63a6d01c); +0x200/+0x204/+0x208 u8 reads with byte0 RMW on +0x204/+0x208, +0x210[4] (write 0x63a6d1ac), +0x220[4], +0x280 read (base+0x200 literals, 0x63a6d020..0x63a6d27c). ID check at 0x63a6fdcc reads +0x0F0..+0x0FC of cores 0..4 via 0x63a6cb6c (calls 0x63a6fe2a..0x63a6fef8), stores them at 0x643a0428/0x643a0418/0x643a03f4/0x643a0438/0x643a0404, compares each 16 bytes with a constant and stores a mismatch byte (0 when all match) through the pointer at 0x645abbdc (0x63a6ffdc..0x63a6ffe0). Not established: the meaning of any register other than the ID words; GO/IRQ semantics (E0532 records +0x004 as GO from a5000 notes, not verified here). Same five-base layout as E0699 on a different av-cam build (SHA dd8f8d0c...), whose addresses do not apply to this image. Core index 1; expected ID \"ZMA1V1.0SA5_V1.0\" at 0x63f5f3e9 (compare 0x63a6ff6c..0x63a6ff86). Bank read in full and every loader of this page found by a whole-image literal scan lies in index spans 0x63a6c62c/0x63a6cd3e/0x63a6cf56/0x63a6d1ae (E2815); unloaded words are instruction bytes.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf34b2000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Red-team confirmed false positive / no consumer; kept UNMAPPED. av-cam.bin SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209 (camera build; ORIL base 0x635c6000), Thumb disassembly via capstone 5.0.7. In this build the index has 0 mmio_ref and 0 literal_ref values in the page, and a raw scan finds 0 PC-relative LDR literals and 0 MOVW/MOVT pairs resolving here. Only 3 aligned page-value words exist, all code: 0x63a3a8d4, 0x63a3a990 and 0x63a3aae4 in function 0x63a3a45c (size 2370). At each, `movs r0,#0` (low half 0x2000) is followed by a BL whose first half is 0xf34b, so the aligned 32-bit word reads 0xF34B2000; none is an LDR literal target. Committed map-build (90d515cf) note records 0xF34B241C at function 0x637462d8 (site 0x6374698c, target 0x63746cbc: `ldrh.w` half plus a `bl` half); that image is absent locally, so its VA was not re-read (E1880, E1883). Conclusion: no code reference to 0xF34B2000 in dd8f8d0c; instruction/literal-pool false positive (method E1910), not an MMIO page.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf34c0000",
+    "literal_loads": 6,
+    "state": "DECOMPILED",
+    "notes": "SA DSP core register block. av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater), Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Confirmed: a bank of 40 leaf accessors at 0x63a6c804..0x63a6d27c selects the base from the core index in r0 (1->0xF34B0000, 2->0xF34C0000, 3->0xF35C0000, 4->0xF35D0000, any other value->0xF34A0000; e.g. selector at 0x63a6c804..0x63a6c826, literal pool 0x63a6c834..0x63a6c844). Accessed offsets: +0x000 bit0 RMW (0x63a6c804); +0x004 bit0 read (0x63a6c848) and RMW (0x63a6c888); +0x008 write (0x63a6c8cc); +0x00C byte0 RMW (0x63a6c908), byte2 RMW (0x63a6c97c), word write (0x63a6c9f0); +0x01C bits1:0 RMW (0x63a6ca2c); +0x030 write (0x63a6ca70); +0x080 u8 read (0x63a6caac); +0x084 read (0x63a6caec); +0x088 read (0x63a6cb2c); +0x0F0+4*(n&3) read (0x63a6cb6c); +0x100/+0x104/+0x108/+0x140/+0x144/+0x148 u8 reads with byte0 RMW on +0x104/+0x108/+0x144/+0x148, word arrays +0x110[4] (read 0x63a6ccf8, write 0x63a6cd3c), +0x120[4], +0x150[4] (read 0x63a6cf10, write 0x63a6cf54), +0x160[4], +0x180 read (base+0x100 literals, 0x63a6cbb0..0x63a6d01c); +0x200/+0x204/+0x208 u8 reads with byte0 RMW on +0x204/+0x208, +0x210[4] (write 0x63a6d1ac), +0x220[4], +0x280 read (base+0x200 literals, 0x63a6d020..0x63a6d27c). ID check at 0x63a6fdcc reads +0x0F0..+0x0FC of cores 0..4 via 0x63a6cb6c (calls 0x63a6fe2a..0x63a6fef8), stores them at 0x643a0428/0x643a0418/0x643a03f4/0x643a0438/0x643a0404, compares each 16 bytes with a constant and stores a mismatch byte (0 when all match) through the pointer at 0x645abbdc (0x63a6ffdc..0x63a6ffe0). Not established: the meaning of any register other than the ID words; GO/IRQ semantics (E0532 records +0x004 as GO from a5000 notes, not verified here). Same five-base layout as E0699 on a different av-cam build (SHA dd8f8d0c...), whose addresses do not apply to this image. Core index 2; expected ID \"SA0_V1.0SA5_V1.0\" at 0x63f5f3c7 (compare 0x63a6ff88..0x63a6ffa2). Bank read in full and every loader of this page found by a whole-image literal scan lies in index spans 0x63a6c62c/0x63a6cd3e/0x63a6cf56/0x63a6d1ae (E2815); unloaded words are instruction bytes.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3502000",
+    "literal_loads": 2,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. The read-only dump starting at 0x63757048 (ldr r3/r0 literals at 0x63757048/0x6375704a, then push at 0x6375704c) prints three DST units through 0x6393ff0c with the same layout; by printf argument order: strt = +0x000, status = +0x008 bits 31:24, in = +0x028, out = +0x02C, in_cnt = +0x0A0, out_cnt = +0x0A8. This page is \"FW: DST_HV\" (string 0x63ee944a, print 0x63757070). Not established: what DST denotes, field bit widths beyond the printed shift, and writers.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3503000",
+    "literal_loads": 2,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. The read-only dump starting at 0x63757048 (ldr r3/r0 literals at 0x63757048/0x6375704a, then push at 0x6375704c) prints three DST units through 0x6393ff0c with the same layout; by printf argument order: strt = +0x000, status = +0x008 bits 31:24, in = +0x028, out = +0x02C, in_cnt = +0x0A0, out_cnt = +0x0A8. This page is \"FW: DST_H\" (string 0x63ee9491, print 0x63757098). Not established: what DST denotes and writers.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3506000",
+    "literal_loads": 2,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. The read-only dump starting at 0x63757048 (ldr r3/r0 literals at 0x63757048/0x6375704a, then push at 0x6375704c) prints three DST units through 0x6393ff0c with the same layout; by printf argument order: strt = +0x000, status = +0x008 bits 31:24, in = +0x028, out = +0x02C, in_cnt = +0x0A0, out_cnt = +0x0A8. This page is \"FW: DST_V\" (string 0x63ee94d8, print 0x637570c0). Not established: what DST denotes and writers.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3580000",
+    "literal_loads": 1,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via REA execute_rizin_command at base 0x635c6000. The constructor 0x63a0388c stores obj[0] = arg, obj[4] = 0, then calls 0x63d69750(arg); if it returns 1 it stores obj[8] = 0xF3580000, obj[0xC] = 0xF34004C0, obj[0x10] = 0xF34006C0 (0x63a038a2..0x63a038aa); otherwise obj[8] = 0xF3480000, obj[0xC] = 0xF34000D0, obj[0x10] = 0xF34002D0 (0x63a038ae..0x63a038b6). 0xF3580000 is the base used when 0x63d69750 returns 1. Not established: the block's identity and the registers accessed through the object.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf35c0000",
+    "literal_loads": 6,
+    "state": "DECOMPILED",
+    "notes": "SA DSP core register block. av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater), Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Confirmed: a bank of 40 leaf accessors at 0x63a6c804..0x63a6d27c selects the base from the core index in r0 (1->0xF34B0000, 2->0xF34C0000, 3->0xF35C0000, 4->0xF35D0000, any other value->0xF34A0000; e.g. selector at 0x63a6c804..0x63a6c826, literal pool 0x63a6c834..0x63a6c844). Accessed offsets: +0x000 bit0 RMW (0x63a6c804); +0x004 bit0 read (0x63a6c848) and RMW (0x63a6c888); +0x008 write (0x63a6c8cc); +0x00C byte0 RMW (0x63a6c908), byte2 RMW (0x63a6c97c), word write (0x63a6c9f0); +0x01C bits1:0 RMW (0x63a6ca2c); +0x030 write (0x63a6ca70); +0x080 u8 read (0x63a6caac); +0x084 read (0x63a6caec); +0x088 read (0x63a6cb2c); +0x0F0+4*(n&3) read (0x63a6cb6c); +0x100/+0x104/+0x108/+0x140/+0x144/+0x148 u8 reads with byte0 RMW on +0x104/+0x108/+0x144/+0x148, word arrays +0x110[4] (read 0x63a6ccf8, write 0x63a6cd3c), +0x120[4], +0x150[4] (read 0x63a6cf10, write 0x63a6cf54), +0x160[4], +0x180 read (base+0x100 literals, 0x63a6cbb0..0x63a6d01c); +0x200/+0x204/+0x208 u8 reads with byte0 RMW on +0x204/+0x208, +0x210[4] (write 0x63a6d1ac), +0x220[4], +0x280 read (base+0x200 literals, 0x63a6d020..0x63a6d27c). ID check at 0x63a6fdcc reads +0x0F0..+0x0FC of cores 0..4 via 0x63a6cb6c (calls 0x63a6fe2a..0x63a6fef8), stores them at 0x643a0428/0x643a0418/0x643a03f4/0x643a0438/0x643a0404, compares each 16 bytes with a constant and stores a mismatch byte (0 when all match) through the pointer at 0x645abbdc (0x63a6ffdc..0x63a6ffe0). Not established: the meaning of any register other than the ID words; GO/IRQ semantics (E0532 records +0x004 as GO from a5000 notes, not verified here). Same five-base layout as E0699 on a different av-cam build (SHA dd8f8d0c...), whose addresses do not apply to this image. Core index 3; expected ID \"SA1_V1.0SA5_V1.0\" at 0x63f5f3d8 (compare 0x63a6ffa4..0x63a6ffbe). Bank read in full and every loader of this page found by a whole-image literal scan lies in index spans 0x63a6c62c/0x63a6cd3e/0x63a6cf56/0x63a6d1ae (E2815); unloaded words are instruction bytes.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf35d0000",
+    "literal_loads": 6,
+    "state": "DECOMPILED",
+    "notes": "SA DSP core register block. av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater), Thumb disassembly via REA execute_rizin_command at base 0x635c6000. Confirmed: a bank of 40 leaf accessors at 0x63a6c804..0x63a6d27c selects the base from the core index in r0 (1->0xF34B0000, 2->0xF34C0000, 3->0xF35C0000, 4->0xF35D0000, any other value->0xF34A0000; e.g. selector at 0x63a6c804..0x63a6c826, literal pool 0x63a6c834..0x63a6c844). Accessed offsets: +0x000 bit0 RMW (0x63a6c804); +0x004 bit0 read (0x63a6c848) and RMW (0x63a6c888); +0x008 write (0x63a6c8cc); +0x00C byte0 RMW (0x63a6c908), byte2 RMW (0x63a6c97c), word write (0x63a6c9f0); +0x01C bits1:0 RMW (0x63a6ca2c); +0x030 write (0x63a6ca70); +0x080 u8 read (0x63a6caac); +0x084 read (0x63a6caec); +0x088 read (0x63a6cb2c); +0x0F0+4*(n&3) read (0x63a6cb6c); +0x100/+0x104/+0x108/+0x140/+0x144/+0x148 u8 reads with byte0 RMW on +0x104/+0x108/+0x144/+0x148, word arrays +0x110[4] (read 0x63a6ccf8, write 0x63a6cd3c), +0x120[4], +0x150[4] (read 0x63a6cf10, write 0x63a6cf54), +0x160[4], +0x180 read (base+0x100 literals, 0x63a6cbb0..0x63a6d01c); +0x200/+0x204/+0x208 u8 reads with byte0 RMW on +0x204/+0x208, +0x210[4] (write 0x63a6d1ac), +0x220[4], +0x280 read (base+0x200 literals, 0x63a6d020..0x63a6d27c). ID check at 0x63a6fdcc reads +0x0F0..+0x0FC of cores 0..4 via 0x63a6cb6c (calls 0x63a6fe2a..0x63a6fef8), stores them at 0x643a0428/0x643a0418/0x643a03f4/0x643a0438/0x643a0404, compares each 16 bytes with a constant and stores a mismatch byte (0 when all match) through the pointer at 0x645abbdc (0x63a6ffdc..0x63a6ffe0). Not established: the meaning of any register other than the ID words; GO/IRQ semantics (E0532 records +0x004 as GO from a5000 notes, not verified here). Same five-base layout as E0699 on a different av-cam build (SHA dd8f8d0c...), whose addresses do not apply to this image. Core index 4; expected ID \"SA1_V1.0SA5_V1.0\" at 0x63f5f3fa, byte-identical to core 3's constant (compare 0x63a6ffc0..0x63a6ffda). Bank read in full and every loader of this page found by a whole-image literal scan lies in index spans 0x63a6c62c/0x63a6cd3e/0x63a6cf56/0x63a6d1ae (E2815); unloaded words are instruction bytes.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3c00000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Red-team confirmed false positive / no consumer; kept UNMAPPED. av-cam.bin SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209 (camera build; ORIL base 0x635c6000), Thumb disassembly via capstone 5.0.7. In this build the index has 0 mmio_ref and 0 literal_ref values in the page, and a raw scan finds 0 PC-relative LDR literals and 0 MOVW/MOVT pairs resolving here. 119 aligned page-value words exist: 115 in code (0x636aeb20..0x63dad790) and 4 in non-code static tables. The exact committed value 0xF3C0009A appears in code at 0x63865a8c, 0x63865ab0, 0x63865ad4, 0x63865af8 and 0x6386fb80, each the 0x009A second half of `ldrb.w r0,[r3,#0x9a]` plus the 0xF3C0 first half of the following `ubfx` (e.g. leaf 0x63865a78: ldrb.w at 0x63865a8a, ubfx at 0x63865a8e). The non-code words are 0xF3C00300/0xF3C00800/0xF3C00900 at 0x63e247e4..0x63e247ec (rodata) and 0xF3C00C12 at 0x644fccf0 (data); a whole-image scan finds no 4-byte word in 0x63e24700..0x63e248ff and no word equal to 0x644fccf0 or 0x644fcce0, so no reader is resolved. Committed map-build (90d515cf) note records 0xF3C0009A at function 0x63856aa0 (site 0x63856ba0, target 0x63856d6c); that image is absent locally, so its VA was not re-read (E1880, E1883). Conclusion: no code reference to 0xF3C00000 in dd8f8d0c; the cited literal is an instruction/literal-pool false positive (E1910), not an MMIO page. Residual: those tables were not interpreted, so an indirect reader cannot be excluded.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3c04000",
+    "literal_loads": 1,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Seven-unit register block with sub-blocks at +0x100, +0x200, +0x300, +0x400 and +0x500. 69 leaf accessors at 0x63afa8e4..0x63afad20 each load one sub-block base from their own literal pool word (first: LDR r3 at 0x63afa8e4 from 0x63afa8f0 = 0xF3C04300) and do one read-modify-write or store. Sub-blocks +0x300 (leaves 0x63afa8e4..0x63afa97c), +0x400 (0x63afa98c..0x63afaa24), +0x500 (0x63afaa34..0x63afaacc) and +0x100 (0x63afac88..0x63afad20) share one layout: +0x0 bits 12, 8, 4 and 0; +0x4 bits 12, 8 and 1:0; +0x8 halfwords 31:16 and 15:0; +0xC bit 0. Sub-block +0x200 (0x63afaadc..0x63afac78) has +0x0 bits 12, 8, 6, 5, 4 and 0; +0x4 bits 14, 13, 12, 8, 6, 5, 4, 2 and 1:0; word stores at +0x8..+0x1C and +0x24..+0x2C; +0x20 bits 18, 17, 16 and 4:0; +0x30 bit 0. 0x63afad30 maps a logical id 0..7 to a unit through the word table at 0x643b6498 (0xFF above 7). Init 0x63afaff0, called once by the BL at 0x638ee0ba in 0x638edffc (which first logs \"FW: Liro Start\"), stores the map {0, 3, 4, 5, 0xFF, 0xFF, 5, 6} and then programs every sub-block (BLs 0x63afb062..0x63afb1f4, tail branch to 0x63afac78). 0x63afada4(id, mode 0..5, a, b) dispatches on the unit with the TBH at 0x63afae64: units 0..3 use sub-blocks +0x300, +0x400, +0x500 and +0x100 and write two 16-bit values to +0x8; units 4..6 share +0x200, write two words to +0x8/+0xC, +0x10/+0x14 or +0x18/+0x1C and own bits 12/4, 13/5 or 14/6 of +0x4. Modes 0 and 1 scale a and b with 0x63d974da (((t * 1000) >> 8) + d / 2, passed with divisor d to 0x63ac4100; d = 0xDE8 for units 0..3 and 0x1BC for units 4..6) and clamp to 0xFFFF or 0x3FFFF; mode 5 writes 0 to both values. The wrappers 0x63d97508 (mode 0), 0x63d9751a (mode 1) and 0x63d9752c (mode 5) have 119 BL/B.W sites, including 0x63851c9c (id 0) and 0x63bfe574 and 0x63dc9d02 (ids 6 and 7). Phase 0 records a single load because in its linear sweep only the LDR at 0x63afa8e4 decodes: each literal word (high half 0xf3c0) pairs with the next leaf's LDR into a 32-bit ubfx. It attributes that load to 0x63afa668, whose candidate extent spans the leaves; 0x63afa668 itself (code up to its pool ending 0x63afa8e3) does not access the block. Not established: the block's identity and what the units drive, the meaning of each bit and of the two values, the time unit of a and b, and why logical ids 3 and 6 both map to unit 5. Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3c07000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Red-team confirmed false positive / no consumer; kept UNMAPPED. av-cam.bin SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209 (camera build; ORIL base 0x635c6000), Thumb disassembly via capstone 5.0.7. In this build the index has 0 mmio_ref and 0 literal_ref values in the page, and a raw scan finds 0 PC-relative LDR literals and 0 MOVW/MOVT pairs resolving here. 45 aligned page-value words exist, all in the code region (0x636271a0..0x63d78f38). The exact committed value 0xF3C07918 appears at 0x6384a578 and 0x638650c0, each the 0x7918 half of `ldrb r0,[r3,#4]` plus the 0xF3C0 first half of the following `ubfx` (0x6384a578, leaf 0x6384a4ec: ldrb at 0x6384a578, ubfx at 0x6384a57a; 0x638650c0, function 0x638650b8: ldrb at 0x638650c0, ubfx at 0x638650c2). Committed map-build (90d515cf) note records 0xF3C07918 at function 0x6383b4f8 (site 0x6383b6dc, target 0x6383b810); that image is absent locally, so its VA was not re-read (E1880, E1883). Conclusion: no code reference to 0xF3C07000 in dd8f8d0c; instruction/literal-pool false positive (method E1910), not an MMIO page.",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3c08000",
+    "literal_loads": 5,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Three-channel register block driven from lens code. 26 LDRs read 16 literal pool words holding 0xF3C08000 (0x6383a910..0x638547a0). Channel-indexed leaves take r0 = 0..2: 0x6383a924 inserts r1 into bit 4, 5 or 6 of +0xEC; 0x6383af20 (reached by the B.W at 0x6384680c) stores r1 to +0x04/+0x18/+0x2C, +0x38/+0x4C/+0x60 or +0x6C/+0x80/+0x94 (stride 0x34); 0x6383a960 copies a byte and halfword record at r1 into the channel registers (channel 0 path 0x6383a970..0x6383ab26 touches +0x04..+0x34, +0xBC, bit 0 of +0xEC, +0x1A8..+0x1B0 and +0x210..+0x220; channels 1 and 2 start at 0x6383ab2c and 0x6383ad00 with +0x40 and +0x74); 0x6383afd4 reads registers in +0x104..+0x1A4 and bits of +0xE4 and +0xE8 into the record at r1. Shared registers: +0x00 bit 0 (0x6383a914, 5 callers) and bit 1 (0x6383a904); 0x6383b220 stores 1 to +0x1E0, polls until it no longer reads 1, then reads bits 10 and 14 of +0x1E4 and +0xE4 and the pairs +0x1E8..+0x204; 0x6383af54 programs +0x88, +0x74 and +0x1CC..+0x1DC; 0x6383b298 (+0x270..+0x278), 0x6383b338 (+0x280..+0x29C) and 0x6383b37c (+0x2A0..+0x2BC) program further groups. The channel map comes from 0x6383a84c, which accepts six bytes only if each is 0, 1, 2 or 0xFF and copies them to 0x64591353; 0x6383a8a8 returns byte r0 (0..5) as the channel of a logical user, or 0xFF. The only caller of 0x6383a84c (BL at 0x63840dee) is 0x63840d7c, which passes 0x63f03f0a (\"void Camera::Lens::Initialize(UPM_BOOT_FACTOR*)\") to its error logs (LDR/ADD 0x63840e9e/0x63840ea2) and builds the six bytes from bytes 8..0xC and 0x12 of a configuration record. Channel users include 0x6384c016, 0x63846d6c, 0x63854bc0 and 0x6384d688, which directly follows 0x6384cd30 (references \"Lens_IrisInitStepper_Cam.cpp\" at 0x6384d0c4). Not established: the block's identity and what the three channels drive (the iris link rests on address proximity only), field meanings, and what 0x6383afd4 and 0x6383b220 report. Genuine MMIO: 19 verified sites (0xf3c08000) in 0x6383a84c, 0x6383afd6. (E1843)",
+    "auto": {
+     "domain": "2E"
+    }
+   },
+   {
+    "page": "0xf3c2f000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Red-team confirmed false positive / no consumer; kept UNMAPPED. av-cam.bin SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209 (camera build; ORIL base 0x635c6000), Thumb disassembly via capstone 5.0.7. In this build the index has 0 mmio_ref and 0 literal_ref values in the page, and a raw scan finds 0 PC-relative LDR literals and 0 MOVW/MOVT pairs resolving here. 35 aligned page-value words exist, all in the code region (0x635d724c..0x63d2d83c); they are instruction halfword pairs, e.g. 0xF3C2F0FB at 0x635d724c is the 32-bit `bl 0x63ad29d4` in function 0x635d6840. Committed map-build (90d515cf) note records 0xF3C2F0A9 at function 0x6360cddc (site 0x6360ce20, target 0x6360cea4 `bl 0x63ab662c`); that image is absent locally, so its VA was not re-read (E1880, E1883). Conclusion: no code reference to 0xF3C2F000 in dd8f8d0c; instruction/literal-pool false positive (method E1910), not an MMIO page.",
+    "auto": {
+     "domain": "2E"
+    }
+   }
+  ],
+  "abi": []
+ },
+ "functions": {
+  "total": 50,
+  "unmapped": 28,
+  "located": 3,
+  "decompiled": 19,
+  "spec_ready": 0,
+  "entry_points": [
+   "0x639e4e44",
+   "0x639e92f8",
+   "0x63a6c62c",
+   "0x639f1576",
+   "0x639e488e",
+   "0x639e5982",
+   "0x63a2b4d8",
+   "0x63a6cf56",
+   "0x639e442a",
+   "0x639e9e64",
+   "0x63a0388c",
+   "0x639e4d7e"
+  ]
+ },
+ "notes": []
 }

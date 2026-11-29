@@ -1,733 +1,733 @@
 {
-  "schema_version": 1,
-  "domain": "2F",
-  "title": "Peripherals, sub-micro, E-mount lens and touch",
-  "phase": 2,
-  "milestone": "M4",
-  "summary": "SIO channel 3 and the sub-micro link, E-mount BL lens protocol on UART1/PL080, GPIO/ADC keys, touch, USB/SDIO glue and SPI/PMIC windows.",
-  "owner": "unassigned",
-  "status": "LOCATED",
-  "image": {
-    "sha256": "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e",
-    "base": "0x635c6000"
-  },
-  "questions": [
-    "What are the SIO channel-3 and sub-micro link-buffer message formats, including the Slot A/B selection and the lens-rail latch?",
-    "What is the E-mount BL protocol state machine (UART1 + PL080 + P1.4) for focus, zoom and aperture?",
-    "How are GPIO/ADC keys and the touch IC reported into av-cam, and what debounce rules apply?",
-    "Which USB/SDIO/SPI/PMIC registers does av-cam touch, and which are Linux's?"
+ "schema_version": 1,
+ "domain": "2F",
+ "title": "Peripherals, sub-micro, E-mount lens and touch",
+ "phase": 2,
+ "milestone": "M4",
+ "summary": "SIO channel 3 and the sub-micro link, E-mount BL lens protocol on UART1/PL080, GPIO/ADC keys, touch, USB/SDIO glue and SPI/PMIC windows.",
+ "owner": "unassigned",
+ "status": "LOCATED",
+ "image": {
+  "sha256": "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e",
+  "base": "0x635c6000"
+ },
+ "questions": [
+  "What are the SIO channel-3 and sub-micro link-buffer message formats, including the Slot A/B selection and the lens-rail latch?",
+  "What is the E-mount BL protocol state machine (UART1 + PL080 + P1.4) for focus, zoom and aperture?",
+  "How are GPIO/ADC keys and the touch IC reported into av-cam, and what debounce rules apply?",
+  "Which USB/SDIO/SPI/PMIC registers does av-cam touch, and which are Linux's?"
+ ],
+ "deliverable": "Peripheral contract for lens and sub-micro traffic, plus the key input path. Blocks M4.",
+ "scope": {
+  "commands": 0,
+  "tags": 23,
+  "mmio_pages": 52,
+  "abi": 0,
+  "functions": 94
+ },
+ "items": {
+  "commands": [],
+  "tags": [
+   {
+    "tag": "BL",
+    "strings": 120,
+    "state": "LOCATED",
+    "notes": "Sony E-mount BL lens motors (E0700); frame/item layer and capability gate (E0648, E0718); transmit path 0xF0 frame builder 0x63d0ccc6 -> ring 0x645328e4 -> kick 0x63829604 -> DMA channel 1 -> UART1 0xF2001000 (E1808)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "BLSeq",
+    "strings": 1,
+    "state": "SPEC_READY",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The one BLSeq string, \"LIF: [BLSeq] time out error %d\" at 0x63f0132e, is referenced only from LDR 0x63855554 / ADD 0x6385555a, found by a whole-image scan of data words, LDR-literal+ADD pc pairs and MOVW encodings. That site is in the 168-byte dispatcher 0x63855504 (Phase 0 starts it two bytes late at the PUSH 0x63855506; 0x63855504 follows the previous function's one-word pool 0x63855500). Its first instruction SUBS r3,r2,#6 makes the selector r2 - 6: r2 < 6 or r2 > 15 (unsigned) and r2 = 7/11/13 tail-call 0x63d12062; TBB 0x63855510 sends r2 = 6, 8, 9, 10, 12 and 14 through gates on object (r1) fields +8, +0xc, +0x47, +0x49, +0x4b, +0x4c and +0x59 to the return at 0x638555a4 or to tail calls 0x63855454, 0x63d1204a and 0x638553d4. r2 = 14 with byte +0x59 nonzero stores 1 to byte +0x5a (STRB 0x6385558a) before tail-calling 0x63855380. r2 = 15 calls the logger 0x6393ff0c (BL 0x6385555c) with the format and r1 = 0x3a9. Its continuation 0x63855560 is shared with r2 = 6/8/9. Caller: the Thumb pointer 0x63855505 is slot +8 (word 0x644fc548) of the vtable 0x644fc540, whose typeinfo 0x64538ef0 names N6Camera4Lens22BLSequencerState_FocusE (base N6Camera4Lens16BLSequencerStateE); no BL/BLX/B.W/B<cond>.W, PIC pair, other data word or Phase 0 edge reaches 0x63855504/0x63855506 (whole-image scans). A Unicorn replay of 6,048 cases from the true entry 0x63855504 runs every path as original code with no synthesized return (E2726). The LOCATED note cited E0700, which models the BL bus in QEMU and does not mention this string. Not established: which code calls vtable slot +8 and with which r2 values, the meaning of r1, r2 and the object fields, what the tail-call targets do, and any link to lens timing.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "BT",
+    "strings": 45,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Tracker sub-module, not a Bluetooth driver: all 45 strings read \"[TRK]: [BT] ...\" or \"[TRK]: [Warning][BT] ...\"; resolved references come from six functions 0x6376ab44..0x6376bb20 in the [TRK] tracking code (belongs with 2C). In 0x6376b190, the zero path of the CBNZ at 0x6376b1b0 has LDR/ADD at 0x6376b1b2/0x6376b1b8 resolve r1 to 0x63eedfdb (\"[TRK]: [BT] CAM_MODE_CLOSE\") with r0 = 3 for the BL at 0x6376b1ba to the variadic log helper 0x63763eb4, then 0xa is stored at 0x6376ba4c through the pointer read from [r0+0x108] on entry. When the BL at 0x6376b9e2 to 0x63d7d880 returns nonzero (CBNZ at 0x6376b9e8), LDR/ADD at 0x6376b9f4/0x6376b9f8 resolve r1 to 0x63eee4a8 (\"[TRK]: [BT] ddl_saCalcStart(): %d\") with the return value in r2 for the BL at 0x6376b9fa; the same path later logs 0x63eee4ca (\"[TRK]: [BT] SA activation error:%d\", ADD at 0x6376ba1c, BL at 0x6376ba1e) and stores 8 the same way. Not established: what BT stands for, the tracking algorithm, and whether 0x63d7d880 is ddl_saCalcStart itself (only the format string names it). 45 [TRK]: [BT] strings across 6 functions (0x6376ab44..0x6376af98). (E1843)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "Glee",
+    "strings": 10,
+    "state": "LOCATED",
+    "notes": "Glee object: ProcCommand 0x63622100, Initialize 0x63622488, BootExit 0x63622590, ProcVsync 0x636226e0; method table 0x644e5dac; audio, belongs with 2E (E0784)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "GleeInput",
+    "strings": 15,
+    "state": "LOCATED",
+    "notes": "Audio input settings (input, rec volume, ref level, freq) via a command queue; 8 functions 0x63621384..0x63621e10; audio, belongs with 2E (E0784)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "GleeOutput",
+    "strings": 15,
+    "state": "LOCATED",
+    "notes": "Audio output settings (output, volume, sp mute, sp swap, freq) via a command queue; 8 functions 0x63622850..0x63623124; audio, belongs with 2E (E0784)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "GleePower",
+    "strings": 19,
+    "state": "LOCATED",
+    "notes": "Audio power/flush (Initialize, SetFreq, SetOutputReset, CheckFlushComp, FinalFlush 0x63623414); 10 functions 0x63623334..0x63623a08; audio, belongs with 2E (E0784)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "LensData0",
+    "strings": 1,
+    "state": "UNMAPPED",
+    "notes": "Red-team confirmed false positive / no consumer; kept UNMAPPED. Builds: 90d515cf (ILCE-6400 2.00 updater) string VA 0x63efa513 (E2157); dd8f8d0c (inputs-a, SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209) string VA 0x63f11a1c, bridge delta +0x17509. In dd8f8d0c the bare '[LensData0]' sits in .rodata in a contiguous lens-control tag block with [LensData1] 0x63f11a28, [LensDrive] 0x63f11a34 and [ImagerDrive] 0x63f11a40. The index has the string_tag row but zero string_ref/string_pointer rows, and a whole-image search for the absolute word 0x63f11a1c finds none; E1915 also reported zero 90d515cf references. Located as a string site only: no code or data user is known. (E1915, E2157)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "LensData1",
+    "strings": 1,
+    "state": "UNMAPPED",
+    "notes": "Red-team confirmed false positive / no consumer; kept UNMAPPED. Builds: 90d515cf (ILCE-6400 2.00 updater) string VA 0x63efa51f (E2157); dd8f8d0c (inputs-a, SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209) string VA 0x63f11a28, bridge delta +0x17509. In dd8f8d0c the bare '[LensData1]' sits in .rodata in the same lens-control tag block as [LensData0] 0x63f11a1c, [LensDrive] 0x63f11a34 and [ImagerDrive] 0x63f11a40. The index has the string_tag row but zero string_ref/string_pointer rows, and a whole-image search for the absolute word 0x63f11a28 finds none; E1915 also reported zero 90d515cf references. Located as a string site only: no code or data user is known. (E1915, E2157)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "LensDrive",
+    "strings": 1,
+    "state": "UNMAPPED",
+    "notes": "Red-team confirmed false positive / no consumer; kept UNMAPPED. Builds: 90d515cf (ILCE-6400 2.00 updater) string VA derived 0x63efa52b (E2157 gives [LensData0] 0x63efa513 and [LensData1] 0x63efa51f; the next tag is +0xc later, as measured in dd8f8d0c); dd8f8d0c (inputs-a, SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209) string VA 0x63f11a34. In dd8f8d0c the bare '[LensDrive]' sits in .rodata in the same lens-control tag block as [LensData0] 0x63f11a1c, [LensData1] 0x63f11a28 and [ImagerDrive] 0x63f11a40. The index has the string_tag row but zero string_ref/string_pointer rows, and a whole-image search for the absolute word 0x63f11a34 finds none; E1915 also reported zero 90d515cf references. Located as a string site only: no code or data user is known. (E1915, E2157)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "RcvINF",
+    "strings": 33,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Received-message diagnostics of three codec tasks: [A ENC CTRL] (12 strings, file string \"enc/sa_audio_enc_ctrl.cpp\"), the video decoder (8, \"task_resource_dec_video.cpp\") and [TSKVIDENC ] (13, \"task_resource_enc_video.cpp\"). In the audio encoder dispatcher 0x639dc10a, the u16 message id at r1+2 minus 0x301 indexes the TBH at 0x639dc13e (0..15). For id 0x301, LDR/ADD at 0x639dc16e/0x639dc180 resolve r6 to 0x63f4ba9b (\"[A ENC CTRL][RcvINF]AUDIO_ENC_ACTIVATE\") and STR at 0x639dc188 places it at [sp+0x10], with the file string 0x63f4ba81 at [sp+8], for the BL at 0x639dc18a to the log helper 0x63d5ad58; after a second log call the case passes r1+8 to 0x63d610de (BL at 0x639dc1b4). Same pattern for VIDEO_DEC_STOP in 0x639e05f4 (ADD at 0x639e0610, BL at 0x639e0620) and VIDEO_ENC_INITIALIZE in 0x639e16d8 (ADD at 0x639e16fc, BL at 0x639e1706). Not established: message payload layouts, the sender of each message, and what the handlers such as 0x63d610de do. 33 [A ENC CTRL][RcvINF] strings across 13 functions (e.g. 0x639dc10a, 0x639e05f4). (E1843)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "RcvRMC",
+    "strings": 39,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Diagnostics for received *_COMP and *_NOTIFY messages: 29 \"[%s][RcvRMC]...\" strings (12 VIDEO_DEC_*, 16 AUDIO_DEC_* and \"[%s][RcvRMC]unknown MSGID : 0x%08X\" 0x63eaa771) (file string \"dec/sfmc_dec_input.cpp\") and 10 \"[CODEC V   ][RcvRMC]VIDEO_ENC_*_COMP\" strings (\"enc/sfmc_enc_codec_video.cpp\"). In 0x6365728e the message id in r2 goes through a compare tree (0x63657298..0x63657392); id 0x208 branches at 0x636572cc to 0x63657394, where LDR.W/ADD at 0x636573b6/0x636573bc resolve r3 to 0x63eaa326 (\"[%s][RcvRMC]VIDEO_DEC_OPEN_COMP\") and STR at 0x636573be places it at [sp+0x10] for the BL at 0x636573ce to the log helper 0x63d5ad58; id 0x209 reaches VIDEO_DEC_START_COMP (ADD at 0x6365741c). Encoder side: in 0x636767b2, LDR/ADD at 0x63676922/0x63676924 resolve r3 to 0x63eb14f3 (\"[CODEC V   ][RcvRMC]VIDEO_ENC_STOP_COMP\") for the BL at 0x63676930 to 0x63d5ad58. Not established: message payload layouts, which unit sends each id, and the source of the %s argument. 39 [RcvRMC] strings across 0x6365728e, 0x636767b2. (E1843)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "SIO",
+    "strings": 3,
+    "state": "DECOMPILED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Request submit 0x63a5c908 holds all three strings (PIC ADD 0x63a5c9a0, 0x63a5c9e6, 0x63a5ca02); its Thumb pointer is formed at 0x63a5cb6c and passed with 0x00740017 to the OSAL service-table thunk 0x635dd490 (BL 0x63a5cb6e). It clears status byte req+1; channel req+0 above 4, or mode req+0x10 other than 0 and 1, gives status 4. Mode 0 calls 0x63d7a52c with the word at table[ch]+4 (table 0x63e2fe9c, five 0x14-byte entries): 0xfffffc02 gives status 3, other nonzero 1, zero copies the 64-byte request to 0x6439f1fc+0x40*ch, stores req+0x38 at 0x6439f33c+4*ch and calls 0x63a5c8d4. Mode 1 (when the word at table[ch]+0x10 is 1, as in all five entries of this image) calls 0x635dd4ac (osal_valloc_msg) with the word at table[ch]+0xc, copies the request, calls 0x635dd3e8 (osal_snd_msg) and after a send error 0x635dd4c8 (osal_free_msg); each error is reported and sets status 1. Of 14 Unicorn runs without constructed results, 4 (channel 5 and 0xff, mode 2 and 0xffffffff) return with status 4 and no call and 10 stop at the first external call; 8 more use constructed call results. Not established: the callee bodies, what 0x635dd490 does with the pointer, the run-time caller and the hardware channel of each entry. (E1969) Previously located: SIO ch3 sub-micro link (E0526, E0527).",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "SPI",
+    "strings": 6,
+    "state": "LOCATED",
+    "notes": "256-byte SPI Slot-C selection (E0715)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "glee_drv",
+    "strings": 33,
+    "state": "LOCATED",
+    "notes": "[AVIO] audio driver: mic inputs (int 2/3ch, shoe, zoom, wireless, ext, line, XLR box), sp/lineout/hp/sysnd outputs, volume; 16 functions 0x6361de00..0x636211b0; audio, belongs with 2E (E0784)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "glee_reg",
+    "strings": 1,
+    "state": "SPEC_READY",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Complete surface replayed. Register dump 0x63627060..0x636272ea (sole string site LDR/ADD 0x63627060/0x63627064 by literal-word and PIC scans, E1969) forms r4 = 0x6445cf75 and calls stub 0x63c154f4 ten times (BLs 0x6362706a..0x636272e4): header 0x63e9a74f, ruler 0x63e997a4, separator 0x63e997d7 and rows 00| (0x63e9980a) to 60| (0x63e999fc) carrying shadow bytes +0x00..+0x6e, 16 per row and 15 in the last; it has no other branch and returns r0 = 0. Wrapper 0x63c116c0 (only caller found, BL 0x63c116c2; code-region BL/BLX/B.W/B<cond>.W, data-word and PIC scans, E1969) returns 0; its only caller found the same way is Glee ProcCommand 0x63622100, command 0x29 (TBH at 0x63622114, BL 0x6362232a; chain re-decoded in E1969). Six Unicorn runs (both entries, three shadow contents) match all ten format pointers and every row operand and read no shadow byte outside +0x00..+0x6e. Domain note: an [AVIO] Glee audio register dump that belongs with 2E (E0784). Not established: who issues command 0x29 and whether the shadow mirrors hardware registers. (E1969) Located by E1915 (string 0x63e9a74f, PIC site 0x63627064).",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "lens_chroma_aberr_data",
+    "strings": 1,
+    "state": "SPEC_READY",
+    "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407da0 with u8 at message+0x0a at 0x63bd8f56. Equality branches to 0x63bd8f66. With marker 1, mismatch reaches the original logger with format 0x63f808e8, and old/requested in r2/r3. (E0771) Separate scalar local correction-data setting. The native writer zero-extends its byte, runs the local policy, and returns quietly. Exact marker-1 signed decimal mismatch report verified through first consumer. (E2039)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "lens_distortion_data",
+    "strings": 1,
+    "state": "SPEC_READY",
+    "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407d90 with u8 at message+0x08 at 0x63bd8f2a. Equality branches to 0x63bd8f3a. With marker 1, mismatch reaches the original logger with format 0x63f80869, and old/requested in r2/r3. (E0771) Separate scalar local correction-data setting. The native writer zero-extends its byte, runs the local policy, and returns quietly. Exact marker-1 signed decimal mismatch report verified through first consumer. (E2039)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "lens_pfr_data",
+    "strings": 1,
+    "state": "SPEC_READY",
+    "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407da4 with u8 at message+0x0b at 0x63bd8f6c. Equality branches to 0x63bd8f80. With marker 1, mismatch reaches the original logger with format 0x63f8092b, and old/requested in r2/r3. (E0771) Separate scalar local correction-data setting. The native writer zero-extends its byte, runs the local policy, and returns quietly. Exact marker-1 signed decimal mismatch report verified through first consumer. (E2039)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "lens_shading_data",
+    "strings": 1,
+    "state": "SPEC_READY",
+    "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407d98 with u8 at message+0x09 at 0x63bd8f40. Equality branches to 0x63bd8f50. With marker 1, mismatch reaches the original logger with format 0x63f808aa, and old/requested in r2/r3. (E0771) Separate scalar local correction-data setting. The native writer zero-extends its byte, runs the local policy, and returns quietly. Exact marker-1 signed decimal mismatch report verified through first consumer. (E2039)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "touch_shooting_mode",
+    "strings": 1,
+    "state": "SPEC_READY",
+    "notes": "CheckSetTouchShootingMode (0x412e) compares u8 at 0x64408403 with u8 at message+0x08 at 0x63bdab40. Equality branches to 0x63bdab54. With marker 1, mismatch reaches the original logger with format 0x63f82cf7, and old/requested in r2/r3. (E0771) The writer increments a byte on changes away from old modes other than 2, writes the requested mode and returns 1. The directly enabled checker compares the saved byte and formats the exact unsigned decimal difference at its first local consumer. (E2083)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "touch_spot_color_X",
+    "strings": 1,
+    "state": "SPEC_READY",
+    "notes": "CheckSetTouchSpotColor (0x40cd) compares u16 at 0x644082d8 with u16 at message+0x08 at 0x63bd97e0. Equality branches to 0x63bd97f0. With marker 1, mismatch reaches the original logger with format 0x63f81484, and old/requested in r2/r3. (E0771) The original writer stores both unsigned coordinate halfwords and a marker before the next call. The directly enabled checker formats X first when it differs, including when Y also differs. Its primary stock flag is zero. (E2083)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "tag": "touch_spot_color_Y",
+    "strings": 1,
+    "state": "SPEC_READY",
+    "notes": "CheckSetTouchSpotColor (0x40cd) compares u16 at 0x644082da with u16 at message+0x0a at 0x63bd97fc. Equality branches to 0x63bd9810. With marker 1, mismatch reaches the original logger with format 0x63f814c3, and old/requested in r2/r3. (E0771) With an equal X and a differing Y, the directly enabled checker formats the saved and requested unsigned Y halfwords and tail-calls the stock logger. The complete first consumer text is verified. Its primary stock flag is zero. (E2083)",
+    "auto": {
+     "domain": "2F"
+    }
+   }
   ],
-  "deliverable": "Peripheral contract for lens and sub-micro traffic, plus the key input path. Blocks M4.",
-  "scope": {
-    "commands": 0,
-    "tags": 23,
-    "mmio_pages": 52,
-    "abi": 0,
-    "functions": 94
-  },
-  "items": {
-    "commands": [],
-    "tags": [
-      {
-        "tag": "BL",
-        "strings": 120,
-        "state": "LOCATED",
-        "notes": "Sony E-mount BL lens motors (E0700); frame/item layer and capability gate (E0648, E0718); transmit path 0xF0 frame builder 0x63d0ccc6 -> ring 0x645328e4 -> kick 0x63829604 -> DMA channel 1 -> UART1 0xF2001000 (E1808)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "BLSeq",
-        "strings": 1,
-        "state": "SPEC_READY",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The one BLSeq string, \"LIF: [BLSeq] time out error %d\" at 0x63f0132e, is referenced only from LDR 0x63855554 / ADD 0x6385555a, found by a whole-image scan of data words, LDR-literal+ADD pc pairs and MOVW encodings. That site is in the 168-byte dispatcher 0x63855504 (Phase 0 starts it two bytes late at the PUSH 0x63855506; 0x63855504 follows the previous function's one-word pool 0x63855500). Its first instruction SUBS r3,r2,#6 makes the selector r2 - 6: r2 < 6 or r2 > 15 (unsigned) and r2 = 7/11/13 tail-call 0x63d12062; TBB 0x63855510 sends r2 = 6, 8, 9, 10, 12 and 14 through gates on object (r1) fields +8, +0xc, +0x47, +0x49, +0x4b, +0x4c and +0x59 to the return at 0x638555a4 or to tail calls 0x63855454, 0x63d1204a and 0x638553d4. r2 = 14 with byte +0x59 nonzero stores 1 to byte +0x5a (STRB 0x6385558a) before tail-calling 0x63855380. r2 = 15 calls the logger 0x6393ff0c (BL 0x6385555c) with the format and r1 = 0x3a9. Its continuation 0x63855560 is shared with r2 = 6/8/9. Caller: the Thumb pointer 0x63855505 is slot +8 (word 0x644fc548) of the vtable 0x644fc540, whose typeinfo 0x64538ef0 names N6Camera4Lens22BLSequencerState_FocusE (base N6Camera4Lens16BLSequencerStateE); no BL/BLX/B.W/B<cond>.W, PIC pair, other data word or Phase 0 edge reaches 0x63855504/0x63855506 (whole-image scans). A Unicorn replay of 6,048 cases from the true entry 0x63855504 runs every path as original code with no synthesized return (E2726). The LOCATED note cited E0700, which models the BL bus in QEMU and does not mention this string. Not established: which code calls vtable slot +8 and with which r2 values, the meaning of r1, r2 and the object fields, what the tail-call targets do, and any link to lens timing.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "BT",
-        "strings": 45,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Tracker sub-module, not a Bluetooth driver: all 45 strings read \"[TRK]: [BT] ...\" or \"[TRK]: [Warning][BT] ...\"; resolved references come from six functions 0x6376ab44..0x6376bb20 in the [TRK] tracking code (belongs with 2C). In 0x6376b190, the zero path of the CBNZ at 0x6376b1b0 has LDR/ADD at 0x6376b1b2/0x6376b1b8 resolve r1 to 0x63eedfdb (\"[TRK]: [BT] CAM_MODE_CLOSE\") with r0 = 3 for the BL at 0x6376b1ba to the variadic log helper 0x63763eb4, then 0xa is stored at 0x6376ba4c through the pointer read from [r0+0x108] on entry. When the BL at 0x6376b9e2 to 0x63d7d880 returns nonzero (CBNZ at 0x6376b9e8), LDR/ADD at 0x6376b9f4/0x6376b9f8 resolve r1 to 0x63eee4a8 (\"[TRK]: [BT] ddl_saCalcStart(): %d\") with the return value in r2 for the BL at 0x6376b9fa; the same path later logs 0x63eee4ca (\"[TRK]: [BT] SA activation error:%d\", ADD at 0x6376ba1c, BL at 0x6376ba1e) and stores 8 the same way. Not established: what BT stands for, the tracking algorithm, and whether 0x63d7d880 is ddl_saCalcStart itself (only the format string names it). 45 [TRK]: [BT] strings across 6 functions (0x6376ab44..0x6376af98). (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "Glee",
-        "strings": 10,
-        "state": "LOCATED",
-        "notes": "Glee object: ProcCommand 0x63622100, Initialize 0x63622488, BootExit 0x63622590, ProcVsync 0x636226e0; method table 0x644e5dac; audio, belongs with 2E (E0784)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "GleeInput",
-        "strings": 15,
-        "state": "LOCATED",
-        "notes": "Audio input settings (input, rec volume, ref level, freq) via a command queue; 8 functions 0x63621384..0x63621e10; audio, belongs with 2E (E0784)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "GleeOutput",
-        "strings": 15,
-        "state": "LOCATED",
-        "notes": "Audio output settings (output, volume, sp mute, sp swap, freq) via a command queue; 8 functions 0x63622850..0x63623124; audio, belongs with 2E (E0784)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "GleePower",
-        "strings": 19,
-        "state": "LOCATED",
-        "notes": "Audio power/flush (Initialize, SetFreq, SetOutputReset, CheckFlushComp, FinalFlush 0x63623414); 10 functions 0x63623334..0x63623a08; audio, belongs with 2E (E0784)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "LensData0",
-        "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "Zero SQLite/abs-word/PIC references found in av-cam.bin 90d515cf... (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "LensData1",
-        "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "Zero SQLite/abs-word/PIC references found in av-cam.bin 90d515cf... (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "LensDrive",
-        "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "Zero SQLite/abs-word/PIC references found in av-cam.bin 90d515cf... (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "RcvINF",
-        "strings": 33,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Received-message diagnostics of three codec tasks: [A ENC CTRL] (12 strings, file string \"enc/sa_audio_enc_ctrl.cpp\"), the video decoder (8, \"task_resource_dec_video.cpp\") and [TSKVIDENC ] (13, \"task_resource_enc_video.cpp\"). In the audio encoder dispatcher 0x639dc10a, the u16 message id at r1+2 minus 0x301 indexes the TBH at 0x639dc13e (0..15). For id 0x301, LDR/ADD at 0x639dc16e/0x639dc180 resolve r6 to 0x63f4ba9b (\"[A ENC CTRL][RcvINF]AUDIO_ENC_ACTIVATE\") and STR at 0x639dc188 places it at [sp+0x10], with the file string 0x63f4ba81 at [sp+8], for the BL at 0x639dc18a to the log helper 0x63d5ad58; after a second log call the case passes r1+8 to 0x63d610de (BL at 0x639dc1b4). Same pattern for VIDEO_DEC_STOP in 0x639e05f4 (ADD at 0x639e0610, BL at 0x639e0620) and VIDEO_ENC_INITIALIZE in 0x639e16d8 (ADD at 0x639e16fc, BL at 0x639e1706). Not established: message payload layouts, the sender of each message, and what the handlers such as 0x63d610de do. 33 [A ENC CTRL][RcvINF] strings across 13 functions (e.g. 0x639dc10a, 0x639e05f4). (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "RcvRMC",
-        "strings": 39,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Diagnostics for received *_COMP and *_NOTIFY messages: 29 \"[%s][RcvRMC]...\" strings (12 VIDEO_DEC_*, 16 AUDIO_DEC_* and \"[%s][RcvRMC]unknown MSGID : 0x%08X\" 0x63eaa771) (file string \"dec/sfmc_dec_input.cpp\") and 10 \"[CODEC V   ][RcvRMC]VIDEO_ENC_*_COMP\" strings (\"enc/sfmc_enc_codec_video.cpp\"). In 0x6365728e the message id in r2 goes through a compare tree (0x63657298..0x63657392); id 0x208 branches at 0x636572cc to 0x63657394, where LDR.W/ADD at 0x636573b6/0x636573bc resolve r3 to 0x63eaa326 (\"[%s][RcvRMC]VIDEO_DEC_OPEN_COMP\") and STR at 0x636573be places it at [sp+0x10] for the BL at 0x636573ce to the log helper 0x63d5ad58; id 0x209 reaches VIDEO_DEC_START_COMP (ADD at 0x6365741c). Encoder side: in 0x636767b2, LDR/ADD at 0x63676922/0x63676924 resolve r3 to 0x63eb14f3 (\"[CODEC V   ][RcvRMC]VIDEO_ENC_STOP_COMP\") for the BL at 0x63676930 to 0x63d5ad58. Not established: message payload layouts, which unit sends each id, and the source of the %s argument. 39 [RcvRMC] strings across 0x6365728e, 0x636767b2. (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "SIO",
-        "strings": 3,
-        "state": "DECOMPILED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Request submit 0x63a5c908 holds all three strings (PIC ADD 0x63a5c9a0, 0x63a5c9e6, 0x63a5ca02); its Thumb pointer is formed at 0x63a5cb6c and passed with 0x00740017 to the OSAL service-table thunk 0x635dd490 (BL 0x63a5cb6e). It clears status byte req+1; channel req+0 above 4, or mode req+0x10 other than 0 and 1, gives status 4. Mode 0 calls 0x63d7a52c with the word at table[ch]+4 (table 0x63e2fe9c, five 0x14-byte entries): 0xfffffc02 gives status 3, other nonzero 1, zero copies the 64-byte request to 0x6439f1fc+0x40*ch, stores req+0x38 at 0x6439f33c+4*ch and calls 0x63a5c8d4. Mode 1 (when the word at table[ch]+0x10 is 1, as in all five entries of this image) calls 0x635dd4ac (osal_valloc_msg) with the word at table[ch]+0xc, copies the request, calls 0x635dd3e8 (osal_snd_msg) and after a send error 0x635dd4c8 (osal_free_msg); each error is reported and sets status 1. Of 14 Unicorn runs without constructed results, 4 (channel 5 and 0xff, mode 2 and 0xffffffff) return with status 4 and no call and 10 stop at the first external call; 8 more use constructed call results. Not established: the callee bodies, what 0x635dd490 does with the pointer, the run-time caller and the hardware channel of each entry. (E1969) Previously located: SIO ch3 sub-micro link (E0526, E0527).",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "SPI",
-        "strings": 6,
-        "state": "LOCATED",
-        "notes": "256-byte SPI Slot-C selection (E0715)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "glee_drv",
-        "strings": 33,
-        "state": "LOCATED",
-        "notes": "[AVIO] audio driver: mic inputs (int 2/3ch, shoe, zoom, wireless, ext, line, XLR box), sp/lineout/hp/sysnd outputs, volume; 16 functions 0x6361de00..0x636211b0; audio, belongs with 2E (E0784)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "glee_reg",
-        "strings": 1,
-        "state": "SPEC_READY",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Complete surface replayed. Register dump 0x63627060..0x636272ea (sole string site LDR/ADD 0x63627060/0x63627064 by literal-word and PIC scans, E1969) forms r4 = 0x6445cf75 and calls stub 0x63c154f4 ten times (BLs 0x6362706a..0x636272e4): header 0x63e9a74f, ruler 0x63e997a4, separator 0x63e997d7 and rows 00| (0x63e9980a) to 60| (0x63e999fc) carrying shadow bytes +0x00..+0x6e, 16 per row and 15 in the last; it has no other branch and returns r0 = 0. Wrapper 0x63c116c0 (only caller found, BL 0x63c116c2; code-region BL/BLX/B.W/B<cond>.W, data-word and PIC scans, E1969) returns 0; its only caller found the same way is Glee ProcCommand 0x63622100, command 0x29 (TBH at 0x63622114, BL 0x6362232a; chain re-decoded in E1969). Six Unicorn runs (both entries, three shadow contents) match all ten format pointers and every row operand and read no shadow byte outside +0x00..+0x6e. Domain note: an [AVIO] Glee audio register dump that belongs with 2E (E0784). Not established: who issues command 0x29 and whether the shadow mirrors hardware registers. (E1969) Located by E1915 (string 0x63e9a74f, PIC site 0x63627064).",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "lens_chroma_aberr_data",
-        "strings": 1,
-        "state": "SPEC_READY",
-        "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407da0 with u8 at message+0x0a at 0x63bd8f56. Equality branches to 0x63bd8f66. With marker 1, mismatch reaches the original logger with format 0x63f808e8, and old/requested in r2/r3. (E0771) Separate scalar local correction-data setting. The native writer zero-extends its byte, runs the local policy, and returns quietly. Exact marker-1 signed decimal mismatch report verified through first consumer. (E2039)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "lens_distortion_data",
-        "strings": 1,
-        "state": "SPEC_READY",
-        "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407d90 with u8 at message+0x08 at 0x63bd8f2a. Equality branches to 0x63bd8f3a. With marker 1, mismatch reaches the original logger with format 0x63f80869, and old/requested in r2/r3. (E0771) Separate scalar local correction-data setting. The native writer zero-extends its byte, runs the local policy, and returns quietly. Exact marker-1 signed decimal mismatch report verified through first consumer. (E2039)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "lens_pfr_data",
-        "strings": 1,
-        "state": "SPEC_READY",
-        "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407da4 with u8 at message+0x0b at 0x63bd8f6c. Equality branches to 0x63bd8f80. With marker 1, mismatch reaches the original logger with format 0x63f8092b, and old/requested in r2/r3. (E0771) Separate scalar local correction-data setting. The native writer zero-extends its byte, runs the local policy, and returns quietly. Exact marker-1 signed decimal mismatch report verified through first consumer. (E2039)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "lens_shading_data",
-        "strings": 1,
-        "state": "SPEC_READY",
-        "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407d98 with u8 at message+0x09 at 0x63bd8f40. Equality branches to 0x63bd8f50. With marker 1, mismatch reaches the original logger with format 0x63f808aa, and old/requested in r2/r3. (E0771) Separate scalar local correction-data setting. The native writer zero-extends its byte, runs the local policy, and returns quietly. Exact marker-1 signed decimal mismatch report verified through first consumer. (E2039)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "touch_shooting_mode",
-        "strings": 1,
-        "state": "SPEC_READY",
-        "notes": "CheckSetTouchShootingMode (0x412e) compares u8 at 0x64408403 with u8 at message+0x08 at 0x63bdab40. Equality branches to 0x63bdab54. With marker 1, mismatch reaches the original logger with format 0x63f82cf7, and old/requested in r2/r3. (E0771) The writer increments a byte on changes away from old modes other than 2, writes the requested mode and returns 1. The directly enabled checker compares the saved byte and formats the exact unsigned decimal difference at its first local consumer. (E2083)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "touch_spot_color_X",
-        "strings": 1,
-        "state": "SPEC_READY",
-        "notes": "CheckSetTouchSpotColor (0x40cd) compares u16 at 0x644082d8 with u16 at message+0x08 at 0x63bd97e0. Equality branches to 0x63bd97f0. With marker 1, mismatch reaches the original logger with format 0x63f81484, and old/requested in r2/r3. (E0771) The original writer stores both unsigned coordinate halfwords and a marker before the next call. The directly enabled checker formats X first when it differs, including when Y also differs. Its primary stock flag is zero. (E2083)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "tag": "touch_spot_color_Y",
-        "strings": 1,
-        "state": "SPEC_READY",
-        "notes": "CheckSetTouchSpotColor (0x40cd) compares u16 at 0x644082da with u16 at message+0x0a at 0x63bd97fc. Equality branches to 0x63bd9810. With marker 1, mismatch reaches the original logger with format 0x63f814c3, and old/requested in r2/r3. (E0771) With an equal X and a differing Y, the directly enabled checker formats the saved and requested unsigned Y halfwords and tail-calls the stock logger. The complete first consumer text is verified. Its primary stock flag is zero. (E2083)",
-        "auto": {
-          "domain": "2F"
-        }
-      }
-    ],
-    "mmio": [
-      {
-        "page": "0xf0203000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf0204000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf020b000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf0230000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf0261000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf0266000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf0275000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf02af000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf030a000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf030f000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf0314000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf033f000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf034f000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf037f000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf03cf000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf2405000",
-        "literal_loads": 40,
-        "state": "LOCATED",
-        "notes": "SIO 5 channels, IRQ 201+ch (E0526)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3800000",
-        "literal_loads": 1,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Unit 0 of a five-channel register layout (unit 1 is 0xF3900000). Status read: 0x63a20b08 loads 0xF3800000 (LDR 0x63a20b0e, literal 0x63a20b50), reads +0x008 and returns bit 0, 4, 8, 12 or 16 for r0 = 0..4 through the TBB at 0x63a20b18 (0 otherwise); its only caller is the BL at 0x63d72272 (r0 = 4) in 0x63d72232. Channel records 0x41..0x45 of the 12-byte channel table at 0x63e2374c (pointer in GOT slot 0x645ab0bc = 0x645a21e4 + 0x8ed8, loaded e.g. by LDR 0x639afb22 / ADD 0x639afb24 / LDR 0x639afb26) are {word0 0xF3800000, word1 0xF3800200 + 0x80*n, byte 8 flag, byte 9 n} for n = 0..4 (record 0x41 at 0x63e23a58). Accessors on a record: 0x639afb20 returns 4-bit field n of word0 +0x000; 0x639afb4c stores (value & 0xF) << 4n to word0 +0x000; 0x639afad8 read-modify-writes field n of word0 +0x008; 0x639afb84 and 0x639afbd0 write word1 +0x028..+0x044 and +0x050..+0x05C. 0x639b1198, which takes a channel index of this table in r0, logs it as \"[AIF%d]\" (string 0x63f3ded0 \"[AIF%d]BAD startadrs 0x%08X\"). 0x63d72232 (0x63d72233 is word 0 of the 16-byte record {0x63d72233, 1, 0x4e, 0} at 0x64504300) writes 0xF to the fields of records 0x41..0x43 and 0xE to 0x44..0x45 (0x63d4dfbc -> 0x639afb4c), reads field 0x44 (0x63d4dfb8 -> 0x639afb20), then calls 0x63a20b08(4). The data array 0x64556620 (GOT slot 0x645ab650, offset 0x946c) lists the windows 0xF3800200..0xF3800400; 0x63a20a34, 0x63a20a78 and 0x63a20abc select it for r1 = 0, index it by r0 and read window +0x000 (bits 2:1, bit 11, bits 19:16 respectively). Not established: the block's identity, the meaning of the 4-bit fields and the flag byte, what 0x4e in the 0x64504300 record selects, and when 0x63d72232 runs. Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3801000",
-        "literal_loads": 2,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Two-unit register block: leaf setters at 0x63a1fb88..0x63a20a30 take a unit index (r1 with a config struct in r0, or r0 alone) and write 0xF3801000/0xF3801100 for unit 0 or 0xF3901000/0xF3901100 for unit 1; any other index skips the store (e.g. 0x63a1fc4a..0x63a1fc50). This page is unit 0. Only writes were found: +0x000/+0x004 bit fields packed from the struct (0x63a1ffe8, stores 0x63a201d2/0x63a201d6) and +0x000 := 0x40000 (0x63a20938); +0x008..+0x01C (0x63a203cc); +0x020..+0x030 (0x63a20290); +0x034..+0x03C (0x63a20544); +0x040..+0x04C (0x63a20604); +0x050 (0x63a206dc); +0x058..+0x064 (0x63a20734); +0x06C (0x63a207d0); +0x070 (0x63a20848); +0x074/+0x078/+0x07C (0x63a201e4) and +0x074 := 1, +0x07C := 0x13000000 (0x63a20964); +0x080 through the RAM shadow 0x64396f50: bits 2:0, 6:4, 10:8, 14:12, 18:16, 21:20 (0x63a1fb88, store 0x63a1fc28), bits 25:24 (0x63a1fc44) and := 0x110001 (0x63a2099c); +0x088 (0x63a208ac); +0x100 through the RAM shadow 0x64396f48: whole word (0x63a1fc98, store 0x63a1fd72), single bits 5, 6, 8..10, 12..20 and 28 (0x63a1fda0) and bits 4:0 (0x63a1ff10) read-modify-written from the shadow, and := 0x10100169 (0x63a209ec, store 0x63a20a02); +0x118 bit 0 (0x63a1ffb8). Callers: 0x63d71ef6 applies a config struct through the +0x000..+0x07C setters for the index in r1; 0x63d71f5e adds the +0x080 and +0x100 struct setters (0x63a1fb88, 0x63a1fc98); 0x63d71f80 calls the four constant setters with that index, then 0x63a207d0 and 0x63a208ac. Not established: the block's identity, field meanings, and when these callers run. Genuine MMIO page 0xf3801000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3802000",
-        "literal_loads": 3,
-        "state": "LOCATED",
-        "notes": "Genuine MMIO page 0xf3802000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3810000",
-        "literal_loads": 1,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Main register page of SPICA unit 0 (unit 1 is 0xF3910000). Class names from RTTI: constructor 0x63a1b9a8 stores the vptr 0x64500010 ([GOT slot 0x645a5078] + 8); the vtable at 0x64500008 has typeinfo 0x64556584, name 0x63f5da61 \"13SpicaHwAccess\". SpicaControl (constructor 0x63a19dc0, typeinfo name 0x63f5d9cb \"12SpicaControl\") embeds it at +0x3C. The SpicaFactory singleton 0x64393a14 (getter 0x63a1b750, constructor 0x63a1b6e8, typeinfo name 0x63f5da52 \"12SpicaFactory\") holds two SpicaControl objects at +0xC and +0xC0 (BL 0x63a1b700/0x63a1b710 to 0x63a19dc0); 0x63d7095e (called by BL at 0x63a19caa in 0x63a19c80, with r0 = the factory returned by BL 0x63a1b750 at 0x63a19ca6) initialises them with unit 0 (BL 0x63d70968) and unit 1 (B.W 0x63d70976) through 0x63d7068e -> 0x63a1b9f4. In 0x63a1b9f4 unit 0 stores 0xF3810000 (LDR 0x63a1ba02, literal 0x63a1ba3c, STR 0x63a1ba04) to this+0x2C and 0xF3817000 to this+0x30, with 0x1E at +0x34 and 0x27 at +0x38; any other unit logs 0x060102ee through 0x63a1c234 and clears +0x2C. Methods reach the page through this+0x2C: 0x63a1ba50 writes +0x000 := 0xF, +0x008 := 0xFF, +0x014 := 0x111111, +0x018 := 0x111010, +0x020/+0x028/+0x078/+0x0B0 := 0 and, for mode r1 = 0, +0x0BC := 0 and +0x0B8 := 1 (else +0x0B8 := 0) (0x63a1ba7e..0x63a1baec); 0x63a1bd70 reads +0x010 and writes the value to +0x014 (0x63a1bd78/0x63a1bd7c), then tests bit 20; 0x63a1bddc writes +0x014 := 0x111111 and +0x018 := 0; 0x63d70b4c writes +0x020 := 1; 0x63d70b8a writes +0x020 := 0, +0x004 := 8 then 0xF, +0x00C := 0xFF; 0x63a1bba8 writes +0x034, +0x024 (bits 8, 9), +0x028, +0x0B8, +0x0BC, +0x200..+0x27C (loop at 0x63a1bc3c) and +0x204/+0x208/+0x244/+0x248; 0x63a1be30 writes +0x024; 0x63a1bc7c and 0x63a1bcec write +0x040..+0x070; 0x63d709c4 writes +0x100..+0x148 and +0x038; 0x63a1bb24 reads +0x020/+0x028/+0x030 for a log. Callers pass SpicaControl+0x3C (e.g. 0x63a1a2f2/0x63a1a2fa, 0x63a19eba/0x63a19ec2). Not established: what the SPICA block computes, the register meanings, and what the values at +0x34/+0x38 select (they are passed to 0x63d66df8 and 0x63d671aa). Genuine MMIO page 0xf3810000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3811000",
-        "literal_loads": 3,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Channel windows of SPICA unit 0 (unit 1 is 0xF3911000). The SpicaHwAccess init 0x63a1b9f4 tail-calls 0x63a1b284 (B.W 0x63a1ba36) with r0 = this+4, its SpicaEtcDriverWrapper member (constructor 0x63a1b250 stores the vptr 0x644ffff0; vtable 0x644fffe8, typeinfo 0x64556574, name 0x63f5da3a \"21SpicaEtcDriverWrapper\"). For unit 0, 0x63a1b284 stores +0x04 := 0x35, +0x08 := 0x33, +0x0C := 0x34, +0x1C := 0xF3811280 (LDR 0x63a1b294, literal 0x63a1b2c0), +0x20 := 0xF3811200 (SUBS #0x80 at 0x63a1b298) and +0x24 := 0xF3811300 (LDR 0x63a1b29c, literal 0x63a1b2c4). The three indices are records of the 12-byte channel table at 0x63e2374c (pointer in GOT slot 0x645ab0bc = 0x645a21e4 + 0x8ed8, loaded e.g. by LDR 0x639afb22 / ADD 0x639afb24 / LDR 0x639afb26): 0x33 = {0xF3811000, 0xF3811200, flag 0, field 0} at 0x63e239b0, 0x34 = {0xF3811000, 0xF3811300, flag 0, field 2}, 0x35 = {0xF3811000, 0xF3811280, flag 1, field 1}, so each index names the window the wrapper stores beside it. Wrapper methods pass these indices to 0x639b1198, which logs its r0 index as \"[AIF%d]\" (string 0x63f3ded0): index +0x04 at 0x63a1b3b6 and 0x63a1b536, +0x08 at 0x63a1b352 and 0x63a1b474, +0x0C at 0x63a1b2fa (in 0x63a1b2d0, called from 0x63d709c4). 0x63a1b568 reads +0x000, +0x004, +0x008, +0x010, +0x020 and +0x024 of all three windows for a log (codes 0x070602ee..0x070608ee via 0x63a1c13c); 0x63a1b638 reads the three 4-bit fields of 0xF3811000 +0x000 (0x63d4dfb8 -> 0x639afb20), returns 9 when one equals 2 or 4, then writes 0xF to each (0x63d4dfbc -> 0x639afb4c). The third Phase 0 load of this page (0xF3811828: LDR at 0x639d4a14, literal 0x639d4c38) is a decode artifact: 0x639d4a14 lies in the literal pool whose word 0x639d4a18 the LDR at 0x639d49f0 loads, and the 'literal' is the ADDS at 0x639d4c38 plus the first halfword of the BL at 0x639d4c3a. Not established: what the three channels carry, the meaning of the fields and flag, and the window register meanings. Genuine MMIO page 0xf3811000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3817000",
-        "literal_loads": 1,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Second register page of SPICA unit 0 (unit 1 is 0xF3917000), held in SpicaHwAccess+0x30 (RTTI: vtable 0x64500008, typeinfo name 0x63f5da61 \"13SpicaHwAccess\"; see 0xF3810000). 0x63a1b9f4 stores it for unit 0 (LDR 0x63a1ba06, literal 0x63a1ba40, STR 0x63a1ba08). Writers through this+0x30: 0x63a1be30 (r5 = this, called by the BL at 0x63a1a2fa with SpicaControl+0x3C) stores +0x00C := 1 when parameter word +0xF8 is 1 (CMP at 0x63a1bee8, STR at 0x63a1bef0; the B at 0x63a1bef2 then skips the other writes to 0x63a1bf92), and otherwise +0x00C := 0 (0x63a1bef6), bits 13:0 and 29:16 of +0x014 (0x63a1bf18..0x63a1bf68; fixed 0x3C00/0x117 or 0x3C00/0x129 when the parameter pair at +0x58/+0x5C is 0x7C0/0x870 or 0x840/0x870), bits 29:16 of +0x018 (0x63a1bf78), and +0x01C/+0x024/+0x02C from parameter words +0x100/+0x104/+0x108 (0x63a1bf80/0x63a1bf88/0x63a1bf90); 0x63d70bb0 (BL at 0x63a1bfa0 and 0x63d70f7c) packs a parameter block into +0x000, +0x004, +0x008 and the words +0x034..+0x0D0 except +0x094 (0x63d70bc2..0x63d70e2a). The field writes to +0x014 and +0x018 are read-modify-write: the LDRs of +0x014 at 0x63a1bf12, 0x63a1bf1c, 0x63a1bf38, 0x63a1bf42, 0x63a1bf54 and 0x63a1bf60 and of +0x018 at 0x63a1bf72 in 0x63a1be30 read the page through the base held at this+0x30. No other read was found in these two writers. Not established: the page's function and the field meanings. Genuine MMIO page 0xf3817000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf382e000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3850000",
-        "literal_loads": 14,
-        "state": "LOCATED",
-        "notes": "APL selector 0. 0x6374F904 writes its caller word to +0x000. 0x63751448 performs two 32-bit read-modify-write pairs on each low halfword at +0x200..+0x224. Replayed with synthetic buffer and register values. Physical field meanings remain open. (E0775)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3851000",
-        "literal_loads": 13,
-        "state": "LOCATED",
-        "notes": "Open Gate F3851 MMIO (E0728)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3880000",
-        "literal_loads": 2,
-        "state": "LOCATED",
-        "notes": "Read-back register file (E0618)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3881000",
-        "literal_loads": 10,
-        "state": "LOCATED",
-        "notes": "Genuine MMIO page 0xf3881000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf388c000",
-        "literal_loads": 2,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Literal pool word 0x639f02fc (also 0x639f0338, 0x639f0374, 0x639f03e8, 0x639f0494) holds 0xf388c000. The map lists these inside function 0x639f02d0 (size 0x25c), which spans several small push {r3,lr}/pop {r3,pc} routines. In the routine at 0x639f02e8, BL 0x63d669fe (r0=4) at 0x639f02ec precedes LDR r0,[pc,#8] at 0x639f02f0 (pool 0x639f02fc = 0xf388c000), r1=0x50 at 0x639f02f2 and BL 0x639f0250 at 0x639f02f4. In the routine at 0x639f02d0, BL 0x63d66a34 (r0=4) at 0x639f02d4 (a b.w to 0x639f0238, which indexes a table by r0 and returns whether [entry+0xc] is nonzero) is followed by LDR at 0x639f02d8 loading 0xf388c00c from pool 0x639f02e4, r1=4 and BL 0x639f0250 at 0x639f02dc; the bytes after pool 0x639f02e4 decode as junk but the load is real code. In the routine at 0x639f0300, BL 0x63d669fa (r0=4, r1=0xf) at 0x639f0306 precedes LDR at 0x639f030c (pool 0x639f0338 = 0xf388c000), r1=0x50 and BL 0x639f0250 at 0x639f030e. Dump helper 0x639f0250 (map function 0x639f0250) saves r0 (start address) in r7 and r1 (size) in r8, calls 0x63c01d7c(r0 unchanged, r1=0x11, r2=3) at 0x639f025c, which branches (b.w at 0x63c01db6) to 0x635dd834 (indirect blx through [[table]+0x14]+0x304); r6 receives its return value. It then walks r1 as a BYTE count (r4 advances by 4 per word and the loop stops when r4 >= r1), four words per row: each row start calls 0x63ab9ecc with format \"0x%08X:\" (0x63f3d87b) and r3 = row address (r7, +0x10 per row), and each word, read with ldr r3,[r5],#4 from the pointer in r6, is formatted with \" 0x%08X\" (0x63ea3181) and passed to 0x63abaecc(r0=buffer, r1=word text, r2=0x10). So r1=0x50 gives 20 words in 5 rows and r1=4 gives one word. The observed use is a call pattern passing 0x50 bytes (20 words) with start address 0xf388c000 (instance index 4) to the dump helper. The instance index selects entry r0 of the base table at 0x63e2e514 used by the pbl_dce debug handlers (entry 4 = 0xF388C000 at 0x63e2e524; copy at 0x63e2e558), and code reached from the three routines accesses the page directly through that entry: 0x639f0238 (via the thunk 0x63d66a34, BL at 0x639f02d4) reads +0x00C; 0x639f01d4 (via the thunk 0x63d669fa, BL at 0x639f0306 with r1 = 0xF) stores r1 to +0x000 and reads it back; 0x63d669fe (BL at 0x639f02ec) calls 0x639f01fc with r1 = 1 and then 0, which stores that value to +0x01C, +0x020 and +0x010, and reads +0x00C twice through 0x639f0238 in between. The routines at 0x639f02d0, 0x639f02e8 and 0x639f0300 are the handlers of the debug command rows pbl_dce_get_run (0x64555ba0), pbl_dce_stop (0x64555b94) and pbl_dce_clr_int (0x64555b88). Not established: peripheral name or function, field layouts, what the indirect reader at the 0x304 slot returns or whether it reads the page at all (the row addresses may only be printed labels), and where the formatted text goes (no print call inside the helper). Genuine MMIO page 0xf388c000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf388d000",
-        "literal_loads": 3,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Literal pool word 0x639eff8c (also 0x639eff50, 0x639effc8, 0x639f003c, 0x639f00e8) holds 0xf388d000. The map lists these inside function 0x639eff08 (size 0x348), which spans several small routines. LDR r0,[pc,#imm] at 0x639eff44 (#8), 0x639eff60 (#0x28), 0x639effe0 (#0x58), 0x639f0010 (#0x28) and 0x639f0078 (#0x6c) load it with r1=0x50 and the one at 0x639effa2 with r1=4 (set at 0x639effa0), each followed by BL 0x639efe88 (e.g. at 0x639eff48, 0x639eff62, 0x639effa4). The same code loads 0xf388d00c (pool 0x639eff38) and 0xf388d048 (pool 0x639eff20) with r1=4 for BL 0x639efe88. Each dump is preceded by a BL with r0=2 to a thunk in 0x63d669xx; for the thunk at 0x63d669b0 (b.w 0x639efe5c, called at 0x639eff0e with r1=1) the target stores r1 normalised to 0 or 1 at [table[r0]+0x48] when the table entry is nonzero, and at 0x639f0072 an 8-byte stack struct is passed to thunk 0x63d66966 (b.w 0x639efd58, which copies fields of that struct into table[r0]). The sibling dumps in the same code use instances 5 and 10 with 0xf30ad000 and 0xf3442000. Dump helper 0x639efe88 (map function 0x639efe88) saves r0 (start address) in r7 and r1 (size) in r8, calls 0x63c01d7c(r0 unchanged, r1=0x11, r2=3) at 0x639efe94, which branches (b.w at 0x63c01db6) to 0x635dd834 (indirect blx through [[table]+0x14]+0x304); r6 receives its return value. It then walks r1 as a BYTE count (r4 advances by 4 per word and the loop stops when r4 >= r1), four words per row: each row start calls 0x63ab9ecc with format \"0x%08X:\" (0x63f3d87b) and r3 = row address (r7, +0x10 per row), and each word, read with ldr r3,[r5],#4 from the pointer in r6, is formatted with \" 0x%08X\" (0x63ea3181) and passed to 0x63abaecc(r0=buffer, r1=word text, r2=0x10). So r1=0x50 gives 20 words in 5 rows and r1=4 gives one word. The observed use is a call pattern passing 0x50 bytes (20 words) with start address 0xf388d000 (instance index 2) to the dump helper. The instance index selects entry r0 of the base table at 0x63e2e494 used by the pbl_dcd debug handlers (entry 2 = 0xF388D000 at 0x63e2e49c), so the thunk targets access the page directly: 0x639efe5c stores +0x048 (BL 0x63d669b0 at 0x639eff0e), 0x639efd58 stores +0x018..+0x034 from the stack struct (BL 0x63d66966 at 0x639f0072), and 0x639efde0, 0x639efdcc and 0x639efda4 store +0x000, read +0x000 and store +0x008 (through the thunks 0x63d66972, 0x63d6696e and 0x63d6696a, BLs at 0x639eff5a, 0x639eff9c and 0x639effda). Not established: peripheral name or function, field layouts, what the indirect reader at the 0x304 slot returns or whether it reads the page at all (the row addresses may only be printed labels), and where the formatted text goes (no print call inside the helper). Genuine MMIO page 0xf388d000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf388e000",
-        "literal_loads": 1,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Literal pool word 0x639f033c (also 0x639f0378, 0x639f03ec, 0x639f0498) holds 0xf388e000. The map lists it inside function 0x639f02d0 (size 0x25c); the load is in the routine at 0x639f0300 (push {r3,lr} to pop {r3,pc}). There BL 0x63d669fa (r0=5, r1=0xf) at 0x639f0316 precedes LDR r0,[pc,#0x1c] at 0x639f031c (pool 0x639f033c = 0xf388e000), r1=0x50 at 0x639f031a and BL 0x639f0250 at 0x639f031e. The neighbouring dumps in that routine use 0xf388c000 at 0x639f030c (r0=4) and 0xf3802000 at 0x639f032a (r0=0xa). Dump helper 0x639f0250 (map function 0x639f0250) saves r0 (start address) in r7 and r1 (size) in r8, calls 0x63c01d7c(r0 unchanged, r1=0x11, r2=3) at 0x639f025c, which branches (b.w at 0x63c01db6) to 0x635dd834 (indirect blx through [[table]+0x14]+0x304); r6 receives its return value. It then walks r1 as a BYTE count (r4 advances by 4 per word and the loop stops when r4 >= r1), four words per row: each row start calls 0x63ab9ecc with format \"0x%08X:\" (0x63f3d87b) and r3 = row address (r7, +0x10 per row), and each word, read with ldr r3,[r5],#4 from the pointer in r6, is formatted with \" 0x%08X\" (0x63ea3181) and passed to 0x63abaecc(r0=buffer, r1=word text, r2=0x10). So r1=0x50 gives 20 words in 5 rows and r1=4 gives one word. The observed use is a call pattern passing 0x50 bytes (20 words) with start address 0xf388e000 (instance index 5) to the dump helper. The instance index selects entry r0 of the base table at 0x63e2e514 used by the pbl_dce debug handlers (entry 5 = 0xF388E000 at 0x63e2e528), so the BL 0x63d669fa (r0 = 5, r1 = 0xF) at 0x639f0316 reaches 0x639f01d4, which stores 0xF to 0xF388E000 +0x000 directly (STR r1,[r2] at 0x639f01e2) and reads it back (LDR at 0x639f01e6). Not established: peripheral name or function, field layouts, what the indirect reader at the 0x304 slot returns or whether it reads the page at all (the row addresses may only be printed labels), and where the formatted text goes (no print call inside the helper). Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf388f000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf38e3000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf38e4000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3900000",
-        "literal_loads": 1,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Unit 1 of the five-channel layout described for 0xF3800000. Status read: 0x63a20b54 loads 0xF3900000 (LDR 0x63a20b5a, literal 0x63a20b9c), reads +0x008 and returns bit 4*r0 for r0 = 0..4 through the TBB at 0x63a20b64 (0 otherwise); its only caller is the BL at 0x63d72338 (r0 = 4) in 0x63d722f8. Channel records 0x46..0x4A of the 12-byte channel table at 0x63e2374c (pointer in GOT slot 0x645ab0bc = 0x645a21e4 + 0x8ed8, loaded e.g. by LDR 0x639afb22 / ADD 0x639afb24 / LDR 0x639afb26) are {word0 0xF3900000, word1 0xF3900200 + 0x80*n, byte 8 flag, byte 9 n} for n = 0..4 (record 0x46 at 0x63e23a94), served by the same accessors (0x639afb20 field read of +0x000, 0x639afb4c field write of +0x000, 0x639afad8 field read-modify-write of +0x008; 0x639b1198 logs the index as \"[AIF%d]\", string 0x63f3ded0). 0x63d722f8 (0x63d722f9 is word 0 of the record {0x63d722f9, 1, 0x4f, 0} at 0x64504310) writes 0xF to the fields of records 0x46..0x48 and 0xE to 0x49..0x4A, reads field 0x49, then calls 0x63a20b54(4). The data array 0x64556634 (GOT slot 0x645aaf70, offset 0x8d8c) lists the windows 0xF3900200..0xF3900400; 0x63a20a34, 0x63a20a78 and 0x63a20abc select it for r1 = 1 and read window +0x000. Not established: the block's identity, the meaning of the fields and the flag byte, what 0x4f selects, and when 0x63d722f8 runs. Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3901000",
-        "literal_loads": 2,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Two-unit register block: leaf setters at 0x63a1fb88..0x63a20a30 take a unit index (r1 with a config struct in r0, or r0 alone) and write 0xF3801000/0xF3801100 for unit 0 or 0xF3901000/0xF3901100 for unit 1; any other index skips the store (e.g. 0x63a1fc4a..0x63a1fc50). This page is unit 1, same offsets as 0xF3801000. Only writes were found: +0x000/+0x004 bit fields packed from the struct (0x63a1ffe8, stores 0x63a201d2/0x63a201d6) and +0x000 := 0x40000 (0x63a20938); +0x008..+0x01C (0x63a203cc); +0x020..+0x030 (0x63a20290); +0x034..+0x03C (0x63a20544); +0x040..+0x04C (0x63a20604); +0x050 (0x63a206dc); +0x058..+0x064 (0x63a20734); +0x06C (0x63a207d0); +0x070 (0x63a20848); +0x074/+0x078/+0x07C (0x63a201e4) and +0x074 := 1, +0x07C := 0x13000000 (0x63a20964); +0x080 through the RAM shadow 0x64396f44: bits 2:0, 6:4, 10:8, 14:12, 18:16, 21:20 (0x63a1fb88, store 0x63a1fc28), bits 25:24 (0x63a1fc44) and := 0x110001 (0x63a2099c); +0x088 (0x63a208ac); +0x100 through the RAM shadow 0x64396f4c: whole word (0x63a1fc98, store 0x63a1fd80), single bits 5, 6, 8..10, 12..20 and 28 (0x63a1fda0) and bits 4:0 (0x63a1ff10) read-modify-written from the shadow, and := 0x10100169 (0x63a209ec, store 0x63a20a10); +0x118 bit 0 (0x63a1ffb8). Callers: 0x63d71ef6 applies a config struct through the +0x000..+0x07C setters for the index in r1; 0x63d71f5e adds the +0x080 and +0x100 struct setters (0x63a1fb88, 0x63a1fc98); 0x63d71f80 calls the four constant setters with that index, then 0x63a207d0 and 0x63a208ac. Not established: the block's identity, field meanings, and when these callers run. Genuine MMIO page 0xf3901000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3910000",
-        "literal_loads": 1,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Main register page of SPICA unit 1, the same SpicaHwAccess layout as 0xF3810000 (RTTI: vtable 0x64500008, typeinfo 0x64556584, name 0x63f5da61 \"13SpicaHwAccess\"). 0x63d7095e calls 0x63d7068e with r1 = 1 on the second SpicaControl object, at SpicaFactory+0xC0 (B.W 0x63d70976), which calls 0x63a1b9f4 on SpicaControl+0x3C; for unit 1 0x63a1b9f4 stores 0xF3910000 (LDR 0x63a1ba12, literal 0x63a1ba44, STR 0x63a1ba14) to this+0x2C and 0xF3917000 to this+0x30, with 0x1F at +0x34 and 0x28 at +0x38. The methods listed for 0xF3810000 then address this page through this+0x2C with the same offsets: e.g. 0x63a1ba50 (+0x000 := 0xF, +0x008 := 0xFF, +0x014, +0x018, +0x020, +0x028, +0x078, +0x0B0, +0x0B8, +0x0BC), 0x63a1bd70 (+0x010 read, written back to +0x014), 0x63d70b8a (+0x004, +0x00C, +0x020), 0x63a1bba8 (+0x024, +0x028, +0x034, +0x200..+0x27C), 0x63a1bcec (+0x040..+0x070), 0x63d709c4 (+0x038, +0x100..+0x148). Not established: what the SPICA block computes, the register meanings, and when each unit is used. Genuine MMIO page 0xf3910000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3911000",
-        "literal_loads": 2,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Channel windows of SPICA unit 1, the same layout as 0xF3811000. For unit 1, 0x63a1b284 (tail-called by the SpicaHwAccess init 0x63a1b9f4 with r0 = this+4, the SpicaEtcDriverWrapper member; RTTI name 0x63f5da3a \"21SpicaEtcDriverWrapper\") stores +0x04 := 0x38, +0x08 := 0x36, +0x0C := 0x37, +0x1C := 0xF3911280 (LDR 0x63a1b2b2, literal 0x63a1b2c8), +0x20 := 0xF3911200 (SUBS #0x80 at 0x63a1b2b6) and +0x24 := 0xF3911300 (LDR 0x63a1b2ba, literal 0x63a1b2cc). The indices are records of the 12-byte channel table at 0x63e2374c (pointer in GOT slot 0x645ab0bc = 0x645a21e4 + 0x8ed8, loaded e.g. by LDR 0x639afb22 / ADD 0x639afb24 / LDR 0x639afb26): 0x36 = {0xF3911000, 0xF3911200, flag 0, field 0} at 0x63e239d4, 0x37 = {0xF3911000, 0xF3911300, flag 0, field 2}, 0x38 = {0xF3911000, 0xF3911280, flag 1, field 1}. The wrapper methods listed for 0xF3811000 use them the same way: calls to 0x639b1198 (\"[AIF%d]\", string 0x63f3ded0), the register dump 0x63a1b568 (window words +0x000..+0x024) and the field check/reset 0x63a1b638 on 0xF3911000 +0x000. Not established: what the three channels carry, the meaning of the fields and flag, and the window register meanings. Genuine MMIO page 0xf3911000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3914000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3917000",
-        "literal_loads": 1,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Second register page of SPICA unit 1, the same layout as 0xF3817000. For unit 1 the SpicaHwAccess init 0x63a1b9f4 (RTTI name 0x63f5da61 \"13SpicaHwAccess\"; reached from 0x63d7095e through B.W 0x63d70976 with r1 = 1) stores 0xF3917000 to this+0x30 (LDR 0x63a1ba16, literal 0x63a1ba48, STR 0x63a1ba18). The writers listed for 0xF3817000 then address this page through this+0x30: 0x63a1be30 (+0x00C, +0x014 bits 13:0 and 29:16, +0x018 bits 29:16, +0x01C, +0x024, +0x02C) and 0x63d70bb0 (+0x000, +0x004, +0x008, +0x034..+0x0D0 except +0x094). The field writes of 0x63a1be30 to +0x014 and +0x018 are read-modify-write (the same LDRs at 0x63a1bf12..0x63a1bf72 through this+0x30), so those two registers are read. No other read was found in these two writers. Not established: the page's function and the field meanings. Genuine MMIO page 0xf3917000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf392a000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3932000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3934000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf393a000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3950000",
-        "literal_loads": 10,
-        "state": "LOCATED",
-        "notes": "APL selector 1. 0x6374F904 writes its caller word to +0x000. 0x63751448 performs two 32-bit read-modify-write pairs on each low halfword at +0x200..+0x224. Replayed with synthetic buffer and register values. Physical field meanings remain open. (E0775)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3951000",
-        "literal_loads": 10,
-        "state": "LOCATED",
-        "notes": "APL selector 1. 0x63751528 performs paired 32-bit read-modify-writes at +0x000..+0x024. 0x63751608 uses the original ARM copy helper for +0x800/+0x900/+0xA00/+0xB00/+0xF00. Replayed for aligned fixture inputs. Physical field meanings remain open. (E0775)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf3980000",
-        "literal_loads": 1,
-        "state": "LOCATED",
-        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Function 0x637570ec (180 bytes) is a read-only register dump loop over two instances. LDR at 0x637570f2 loads r3 = 0xf3880000 from literal 0x6375718c; LDR at 0x637570f6 loads r5 = 0xf3980000 from literal 0x63757190; CMP r4,#0 / IT EQ / MOVEQ r5,r3 at 0x637570f8-0x637570fc selects 0xf3880000 on the first pass and 0xf3980000 on the second (loop ends at CMP r4,#2 at 0x63757184). The base is then read at +0x2000, +0x3000 and +0x6000 (e.g. ADD.W r1,r5,#0x2000 at 0x63757100, LDR r2,[r1] at 0x63757104, LDR r3,[r1,#8] then LSRS r3,r3,#0x18, plus +0x28 and +0x2c; the RC_HV and RC_H blocks also read +0x20a0/+0x20a8 and +0x30a0/+0x30a8 via ADD.W r1,r5,#0x2080 / #0x3080 at 0x6375710e / 0x6375713a, and RC_V reads +0x60a0/+0x60a8 at 0x63757166/0x6375716c). Each block calls the print helper 0x6393ff0c (BL at 0x63757128, 0x63757158, 0x63757180) with the format strings at 0x63ee951f \"FW: RC%d_HV strt:%d,status:%d,in:%08x,out:%08x,in_cnt:%08x,out_cnt:%08x\", 0x63ee9567 \"FW: RC%d_H  strt:%d,status:%d,in:%08x,out:%08x,in_cnt:%08x,out_cnt:%08x\" and 0x63ee95af \"FW: RC%d_V  strt:%d,status:%d,in:%08x,out:%08x,in_cnt:%08x,out_cnt:%08x\", so offsets +0x2000, +0x3000 and +0x6000 correspond to the RC_HV, RC_H and RC_V blocks of this register group; the %d argument is 0 on the first pass and 2 on the second (r6 = r4<<1 at 0x637570f4). The literal 0xf3980000 also appears as a data word at 0x63e2ea84, 0x63e2eb58 and other addresses in a data table, which were not decoded. Not established: what the RC blocks are functionally, the exact mapping of each printed argument to a register field (only the load order was read), the callers of 0x63cbc56c (0x637570ec is reached by the tail branch B.W 0x637570ec at 0x63cbc582 in Phase 0 function 0x63cbc56c, which Phase 0 calls by BL at 0x638dba8c from 0x638dba52; no Phase 0 call edge, other BL/B.W, data word or PIC pair targets 0x637570ec in whole-image scans), and whether the 0xf3880000/0xf3980000 pair are two instances of the same peripheral. Genuine MMIO page 0xf3980000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf39bf000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf39c2000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf39c9000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf39ca000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf39d5000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      },
-      {
-        "page": "0xf39d9000",
-        "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
-        "auto": {
-          "domain": "2F"
-        }
-      }
-    ],
-    "abi": []
-  },
-  "functions": {
-    "total": 94,
-    "unmapped": 90,
-    "located": 1,
-    "decompiled": 3,
-    "spec_ready": 0,
-    "entry_points": [
-      "0x6375160a",
-      "0x63a5bdac",
-      "0x6374f870",
-      "0x63751296",
-      "0x63a1fb54",
-      "0x639f02d0",
-      "0x63a5b91a",
-      "0x63a5bd4c",
-      "0x63a1b210",
-      "0x63a1b9f4",
-      "0x636b1c30",
-      "0x637570ec"
-    ]
-  },
-  "notes": []
+  "mmio": [
+   {
+    "page": "0xf0203000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Red-team confirmed false positive / no consumer; kept UNMAPPED. Build dd8f8d0c (artifacts/qemu-a6400/inputs-a/av-cam.bin, SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209). The only index reference is function 0x63916afc, address 0xf0203194. That word is at VA 0x6391777c, in the trailing data/pool area of 0x63916afc (function ends 0x63917f76); its bytes 94 31 20 f0 are the last half of strb.w r3,[sp,#0x194] at 0x6391777a plus the first half of bl 0x63d38704 at 0x6391777e. It is a word-scan artifact, not an MMIO literal load or store to page 0xf0203000. (E1915 classed the shard's remaining 2F pages as non-MMIO/scanner false positives.)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf0204000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf020b000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf0230000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf0261000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf0266000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf0275000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf02af000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf030a000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf030f000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf0314000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Red-team confirmed false positive / no consumer; kept UNMAPPED. Build dd8f8d0c (artifacts/qemu-a6400/inputs-a/av-cam.bin, SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209). The index attaches address 0xf0314681 to function 0x6383f728, but the word is at VA 0x6383f87c inside function 0x6383f80c (0x6383f728 ends at 0x6383f79e). Its bytes 81 46 31 f0 are the 2-byte mov sb,r0 at 0x6383f87c plus the first half of bl 0x638710c4 at 0x6383f87e, so the 4-byte word spans two instructions and is not a literal. The index records no other reference to page 0xf0314000.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf033f000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf034f000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf037f000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf03cf000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf2405000",
+    "literal_loads": 40,
+    "state": "LOCATED",
+    "notes": "SIO 5 channels, IRQ 201+ch (E0526)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3800000",
+    "literal_loads": 1,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Unit 0 of a five-channel register layout (unit 1 is 0xF3900000). Status read: 0x63a20b08 loads 0xF3800000 (LDR 0x63a20b0e, literal 0x63a20b50), reads +0x008 and returns bit 0, 4, 8, 12 or 16 for r0 = 0..4 through the TBB at 0x63a20b18 (0 otherwise); its only caller is the BL at 0x63d72272 (r0 = 4) in 0x63d72232. Channel records 0x41..0x45 of the 12-byte channel table at 0x63e2374c (pointer in GOT slot 0x645ab0bc = 0x645a21e4 + 0x8ed8, loaded e.g. by LDR 0x639afb22 / ADD 0x639afb24 / LDR 0x639afb26) are {word0 0xF3800000, word1 0xF3800200 + 0x80*n, byte 8 flag, byte 9 n} for n = 0..4 (record 0x41 at 0x63e23a58). Accessors on a record: 0x639afb20 returns 4-bit field n of word0 +0x000; 0x639afb4c stores (value & 0xF) << 4n to word0 +0x000; 0x639afad8 read-modify-writes field n of word0 +0x008; 0x639afb84 and 0x639afbd0 write word1 +0x028..+0x044 and +0x050..+0x05C. 0x639b1198, which takes a channel index of this table in r0, logs it as \"[AIF%d]\" (string 0x63f3ded0 \"[AIF%d]BAD startadrs 0x%08X\"). 0x63d72232 (0x63d72233 is word 0 of the 16-byte record {0x63d72233, 1, 0x4e, 0} at 0x64504300) writes 0xF to the fields of records 0x41..0x43 and 0xE to 0x44..0x45 (0x63d4dfbc -> 0x639afb4c), reads field 0x44 (0x63d4dfb8 -> 0x639afb20), then calls 0x63a20b08(4). The data array 0x64556620 (GOT slot 0x645ab650, offset 0x946c) lists the windows 0xF3800200..0xF3800400; 0x63a20a34, 0x63a20a78 and 0x63a20abc select it for r1 = 0, index it by r0 and read window +0x000 (bits 2:1, bit 11, bits 19:16 respectively). Not established: the block's identity, the meaning of the 4-bit fields and the flag byte, what 0x4e in the 0x64504300 record selects, and when 0x63d72232 runs. Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3801000",
+    "literal_loads": 2,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Two-unit register block: leaf setters at 0x63a1fb88..0x63a20a30 take a unit index (r1 with a config struct in r0, or r0 alone) and write 0xF3801000/0xF3801100 for unit 0 or 0xF3901000/0xF3901100 for unit 1; any other index skips the store (e.g. 0x63a1fc4a..0x63a1fc50). This page is unit 0. Only writes were found: +0x000/+0x004 bit fields packed from the struct (0x63a1ffe8, stores 0x63a201d2/0x63a201d6) and +0x000 := 0x40000 (0x63a20938); +0x008..+0x01C (0x63a203cc); +0x020..+0x030 (0x63a20290); +0x034..+0x03C (0x63a20544); +0x040..+0x04C (0x63a20604); +0x050 (0x63a206dc); +0x058..+0x064 (0x63a20734); +0x06C (0x63a207d0); +0x070 (0x63a20848); +0x074/+0x078/+0x07C (0x63a201e4) and +0x074 := 1, +0x07C := 0x13000000 (0x63a20964); +0x080 through the RAM shadow 0x64396f50: bits 2:0, 6:4, 10:8, 14:12, 18:16, 21:20 (0x63a1fb88, store 0x63a1fc28), bits 25:24 (0x63a1fc44) and := 0x110001 (0x63a2099c); +0x088 (0x63a208ac); +0x100 through the RAM shadow 0x64396f48: whole word (0x63a1fc98, store 0x63a1fd72), single bits 5, 6, 8..10, 12..20 and 28 (0x63a1fda0) and bits 4:0 (0x63a1ff10) read-modify-written from the shadow, and := 0x10100169 (0x63a209ec, store 0x63a20a02); +0x118 bit 0 (0x63a1ffb8). Callers: 0x63d71ef6 applies a config struct through the +0x000..+0x07C setters for the index in r1; 0x63d71f5e adds the +0x080 and +0x100 struct setters (0x63a1fb88, 0x63a1fc98); 0x63d71f80 calls the four constant setters with that index, then 0x63a207d0 and 0x63a208ac. Not established: the block's identity, field meanings, and when these callers run. Genuine MMIO page 0xf3801000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3802000",
+    "literal_loads": 3,
+    "state": "LOCATED",
+    "notes": "Genuine MMIO page 0xf3802000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3810000",
+    "literal_loads": 1,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Main register page of SPICA unit 0 (unit 1 is 0xF3910000). Class names from RTTI: constructor 0x63a1b9a8 stores the vptr 0x64500010 ([GOT slot 0x645a5078] + 8); the vtable at 0x64500008 has typeinfo 0x64556584, name 0x63f5da61 \"13SpicaHwAccess\". SpicaControl (constructor 0x63a19dc0, typeinfo name 0x63f5d9cb \"12SpicaControl\") embeds it at +0x3C. The SpicaFactory singleton 0x64393a14 (getter 0x63a1b750, constructor 0x63a1b6e8, typeinfo name 0x63f5da52 \"12SpicaFactory\") holds two SpicaControl objects at +0xC and +0xC0 (BL 0x63a1b700/0x63a1b710 to 0x63a19dc0); 0x63d7095e (called by BL at 0x63a19caa in 0x63a19c80, with r0 = the factory returned by BL 0x63a1b750 at 0x63a19ca6) initialises them with unit 0 (BL 0x63d70968) and unit 1 (B.W 0x63d70976) through 0x63d7068e -> 0x63a1b9f4. In 0x63a1b9f4 unit 0 stores 0xF3810000 (LDR 0x63a1ba02, literal 0x63a1ba3c, STR 0x63a1ba04) to this+0x2C and 0xF3817000 to this+0x30, with 0x1E at +0x34 and 0x27 at +0x38; any other unit logs 0x060102ee through 0x63a1c234 and clears +0x2C. Methods reach the page through this+0x2C: 0x63a1ba50 writes +0x000 := 0xF, +0x008 := 0xFF, +0x014 := 0x111111, +0x018 := 0x111010, +0x020/+0x028/+0x078/+0x0B0 := 0 and, for mode r1 = 0, +0x0BC := 0 and +0x0B8 := 1 (else +0x0B8 := 0) (0x63a1ba7e..0x63a1baec); 0x63a1bd70 reads +0x010 and writes the value to +0x014 (0x63a1bd78/0x63a1bd7c), then tests bit 20; 0x63a1bddc writes +0x014 := 0x111111 and +0x018 := 0; 0x63d70b4c writes +0x020 := 1; 0x63d70b8a writes +0x020 := 0, +0x004 := 8 then 0xF, +0x00C := 0xFF; 0x63a1bba8 writes +0x034, +0x024 (bits 8, 9), +0x028, +0x0B8, +0x0BC, +0x200..+0x27C (loop at 0x63a1bc3c) and +0x204/+0x208/+0x244/+0x248; 0x63a1be30 writes +0x024; 0x63a1bc7c and 0x63a1bcec write +0x040..+0x070; 0x63d709c4 writes +0x100..+0x148 and +0x038; 0x63a1bb24 reads +0x020/+0x028/+0x030 for a log. Callers pass SpicaControl+0x3C (e.g. 0x63a1a2f2/0x63a1a2fa, 0x63a19eba/0x63a19ec2). Not established: what the SPICA block computes, the register meanings, and what the values at +0x34/+0x38 select (they are passed to 0x63d66df8 and 0x63d671aa). Genuine MMIO page 0xf3810000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3811000",
+    "literal_loads": 3,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Channel windows of SPICA unit 0 (unit 1 is 0xF3911000). The SpicaHwAccess init 0x63a1b9f4 tail-calls 0x63a1b284 (B.W 0x63a1ba36) with r0 = this+4, its SpicaEtcDriverWrapper member (constructor 0x63a1b250 stores the vptr 0x644ffff0; vtable 0x644fffe8, typeinfo 0x64556574, name 0x63f5da3a \"21SpicaEtcDriverWrapper\"). For unit 0, 0x63a1b284 stores +0x04 := 0x35, +0x08 := 0x33, +0x0C := 0x34, +0x1C := 0xF3811280 (LDR 0x63a1b294, literal 0x63a1b2c0), +0x20 := 0xF3811200 (SUBS #0x80 at 0x63a1b298) and +0x24 := 0xF3811300 (LDR 0x63a1b29c, literal 0x63a1b2c4). The three indices are records of the 12-byte channel table at 0x63e2374c (pointer in GOT slot 0x645ab0bc = 0x645a21e4 + 0x8ed8, loaded e.g. by LDR 0x639afb22 / ADD 0x639afb24 / LDR 0x639afb26): 0x33 = {0xF3811000, 0xF3811200, flag 0, field 0} at 0x63e239b0, 0x34 = {0xF3811000, 0xF3811300, flag 0, field 2}, 0x35 = {0xF3811000, 0xF3811280, flag 1, field 1}, so each index names the window the wrapper stores beside it. Wrapper methods pass these indices to 0x639b1198, which logs its r0 index as \"[AIF%d]\" (string 0x63f3ded0): index +0x04 at 0x63a1b3b6 and 0x63a1b536, +0x08 at 0x63a1b352 and 0x63a1b474, +0x0C at 0x63a1b2fa (in 0x63a1b2d0, called from 0x63d709c4). 0x63a1b568 reads +0x000, +0x004, +0x008, +0x010, +0x020 and +0x024 of all three windows for a log (codes 0x070602ee..0x070608ee via 0x63a1c13c); 0x63a1b638 reads the three 4-bit fields of 0xF3811000 +0x000 (0x63d4dfb8 -> 0x639afb20), returns 9 when one equals 2 or 4, then writes 0xF to each (0x63d4dfbc -> 0x639afb4c). The third Phase 0 load of this page (0xF3811828: LDR at 0x639d4a14, literal 0x639d4c38) is a decode artifact: 0x639d4a14 lies in the literal pool whose word 0x639d4a18 the LDR at 0x639d49f0 loads, and the 'literal' is the ADDS at 0x639d4c38 plus the first halfword of the BL at 0x639d4c3a. Not established: what the three channels carry, the meaning of the fields and flag, and the window register meanings. Genuine MMIO page 0xf3811000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3817000",
+    "literal_loads": 1,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Second register page of SPICA unit 0 (unit 1 is 0xF3917000), held in SpicaHwAccess+0x30 (RTTI: vtable 0x64500008, typeinfo name 0x63f5da61 \"13SpicaHwAccess\"; see 0xF3810000). 0x63a1b9f4 stores it for unit 0 (LDR 0x63a1ba06, literal 0x63a1ba40, STR 0x63a1ba08). Writers through this+0x30: 0x63a1be30 (r5 = this, called by the BL at 0x63a1a2fa with SpicaControl+0x3C) stores +0x00C := 1 when parameter word +0xF8 is 1 (CMP at 0x63a1bee8, STR at 0x63a1bef0; the B at 0x63a1bef2 then skips the other writes to 0x63a1bf92), and otherwise +0x00C := 0 (0x63a1bef6), bits 13:0 and 29:16 of +0x014 (0x63a1bf18..0x63a1bf68; fixed 0x3C00/0x117 or 0x3C00/0x129 when the parameter pair at +0x58/+0x5C is 0x7C0/0x870 or 0x840/0x870), bits 29:16 of +0x018 (0x63a1bf78), and +0x01C/+0x024/+0x02C from parameter words +0x100/+0x104/+0x108 (0x63a1bf80/0x63a1bf88/0x63a1bf90); 0x63d70bb0 (BL at 0x63a1bfa0 and 0x63d70f7c) packs a parameter block into +0x000, +0x004, +0x008 and the words +0x034..+0x0D0 except +0x094 (0x63d70bc2..0x63d70e2a). The field writes to +0x014 and +0x018 are read-modify-write: the LDRs of +0x014 at 0x63a1bf12, 0x63a1bf1c, 0x63a1bf38, 0x63a1bf42, 0x63a1bf54 and 0x63a1bf60 and of +0x018 at 0x63a1bf72 in 0x63a1be30 read the page through the base held at this+0x30. No other read was found in these two writers. Not established: the page's function and the field meanings. Genuine MMIO page 0xf3817000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf382e000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3850000",
+    "literal_loads": 14,
+    "state": "LOCATED",
+    "notes": "APL selector 0. 0x6374F904 writes its caller word to +0x000. 0x63751448 performs two 32-bit read-modify-write pairs on each low halfword at +0x200..+0x224. Replayed with synthetic buffer and register values. Physical field meanings remain open. (E0775)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3851000",
+    "literal_loads": 13,
+    "state": "LOCATED",
+    "notes": "Open Gate F3851 MMIO (E0728)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3880000",
+    "literal_loads": 2,
+    "state": "LOCATED",
+    "notes": "Read-back register file (E0618)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3881000",
+    "literal_loads": 10,
+    "state": "LOCATED",
+    "notes": "Genuine MMIO page 0xf3881000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf388c000",
+    "literal_loads": 2,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Literal pool word 0x639f02fc (also 0x639f0338, 0x639f0374, 0x639f03e8, 0x639f0494) holds 0xf388c000. The map lists these inside function 0x639f02d0 (size 0x25c), which spans several small push {r3,lr}/pop {r3,pc} routines. In the routine at 0x639f02e8, BL 0x63d669fe (r0=4) at 0x639f02ec precedes LDR r0,[pc,#8] at 0x639f02f0 (pool 0x639f02fc = 0xf388c000), r1=0x50 at 0x639f02f2 and BL 0x639f0250 at 0x639f02f4. In the routine at 0x639f02d0, BL 0x63d66a34 (r0=4) at 0x639f02d4 (a b.w to 0x639f0238, which indexes a table by r0 and returns whether [entry+0xc] is nonzero) is followed by LDR at 0x639f02d8 loading 0xf388c00c from pool 0x639f02e4, r1=4 and BL 0x639f0250 at 0x639f02dc; the bytes after pool 0x639f02e4 decode as junk but the load is real code. In the routine at 0x639f0300, BL 0x63d669fa (r0=4, r1=0xf) at 0x639f0306 precedes LDR at 0x639f030c (pool 0x639f0338 = 0xf388c000), r1=0x50 and BL 0x639f0250 at 0x639f030e. Dump helper 0x639f0250 (map function 0x639f0250) saves r0 (start address) in r7 and r1 (size) in r8, calls 0x63c01d7c(r0 unchanged, r1=0x11, r2=3) at 0x639f025c, which branches (b.w at 0x63c01db6) to 0x635dd834 (indirect blx through [[table]+0x14]+0x304); r6 receives its return value. It then walks r1 as a BYTE count (r4 advances by 4 per word and the loop stops when r4 >= r1), four words per row: each row start calls 0x63ab9ecc with format \"0x%08X:\" (0x63f3d87b) and r3 = row address (r7, +0x10 per row), and each word, read with ldr r3,[r5],#4 from the pointer in r6, is formatted with \" 0x%08X\" (0x63ea3181) and passed to 0x63abaecc(r0=buffer, r1=word text, r2=0x10). So r1=0x50 gives 20 words in 5 rows and r1=4 gives one word. The observed use is a call pattern passing 0x50 bytes (20 words) with start address 0xf388c000 (instance index 4) to the dump helper. The instance index selects entry r0 of the base table at 0x63e2e514 used by the pbl_dce debug handlers (entry 4 = 0xF388C000 at 0x63e2e524; copy at 0x63e2e558), and code reached from the three routines accesses the page directly through that entry: 0x639f0238 (via the thunk 0x63d66a34, BL at 0x639f02d4) reads +0x00C; 0x639f01d4 (via the thunk 0x63d669fa, BL at 0x639f0306 with r1 = 0xF) stores r1 to +0x000 and reads it back; 0x63d669fe (BL at 0x639f02ec) calls 0x639f01fc with r1 = 1 and then 0, which stores that value to +0x01C, +0x020 and +0x010, and reads +0x00C twice through 0x639f0238 in between. The routines at 0x639f02d0, 0x639f02e8 and 0x639f0300 are the handlers of the debug command rows pbl_dce_get_run (0x64555ba0), pbl_dce_stop (0x64555b94) and pbl_dce_clr_int (0x64555b88). Not established: peripheral name or function, field layouts, what the indirect reader at the 0x304 slot returns or whether it reads the page at all (the row addresses may only be printed labels), and where the formatted text goes (no print call inside the helper). Genuine MMIO page 0xf388c000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf388d000",
+    "literal_loads": 3,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Literal pool word 0x639eff8c (also 0x639eff50, 0x639effc8, 0x639f003c, 0x639f00e8) holds 0xf388d000. The map lists these inside function 0x639eff08 (size 0x348), which spans several small routines. LDR r0,[pc,#imm] at 0x639eff44 (#8), 0x639eff60 (#0x28), 0x639effe0 (#0x58), 0x639f0010 (#0x28) and 0x639f0078 (#0x6c) load it with r1=0x50 and the one at 0x639effa2 with r1=4 (set at 0x639effa0), each followed by BL 0x639efe88 (e.g. at 0x639eff48, 0x639eff62, 0x639effa4). The same code loads 0xf388d00c (pool 0x639eff38) and 0xf388d048 (pool 0x639eff20) with r1=4 for BL 0x639efe88. Each dump is preceded by a BL with r0=2 to a thunk in 0x63d669xx; for the thunk at 0x63d669b0 (b.w 0x639efe5c, called at 0x639eff0e with r1=1) the target stores r1 normalised to 0 or 1 at [table[r0]+0x48] when the table entry is nonzero, and at 0x639f0072 an 8-byte stack struct is passed to thunk 0x63d66966 (b.w 0x639efd58, which copies fields of that struct into table[r0]). The sibling dumps in the same code use instances 5 and 10 with 0xf30ad000 and 0xf3442000. Dump helper 0x639efe88 (map function 0x639efe88) saves r0 (start address) in r7 and r1 (size) in r8, calls 0x63c01d7c(r0 unchanged, r1=0x11, r2=3) at 0x639efe94, which branches (b.w at 0x63c01db6) to 0x635dd834 (indirect blx through [[table]+0x14]+0x304); r6 receives its return value. It then walks r1 as a BYTE count (r4 advances by 4 per word and the loop stops when r4 >= r1), four words per row: each row start calls 0x63ab9ecc with format \"0x%08X:\" (0x63f3d87b) and r3 = row address (r7, +0x10 per row), and each word, read with ldr r3,[r5],#4 from the pointer in r6, is formatted with \" 0x%08X\" (0x63ea3181) and passed to 0x63abaecc(r0=buffer, r1=word text, r2=0x10). So r1=0x50 gives 20 words in 5 rows and r1=4 gives one word. The observed use is a call pattern passing 0x50 bytes (20 words) with start address 0xf388d000 (instance index 2) to the dump helper. The instance index selects entry r0 of the base table at 0x63e2e494 used by the pbl_dcd debug handlers (entry 2 = 0xF388D000 at 0x63e2e49c), so the thunk targets access the page directly: 0x639efe5c stores +0x048 (BL 0x63d669b0 at 0x639eff0e), 0x639efd58 stores +0x018..+0x034 from the stack struct (BL 0x63d66966 at 0x639f0072), and 0x639efde0, 0x639efdcc and 0x639efda4 store +0x000, read +0x000 and store +0x008 (through the thunks 0x63d66972, 0x63d6696e and 0x63d6696a, BLs at 0x639eff5a, 0x639eff9c and 0x639effda). Not established: peripheral name or function, field layouts, what the indirect reader at the 0x304 slot returns or whether it reads the page at all (the row addresses may only be printed labels), and where the formatted text goes (no print call inside the helper). Genuine MMIO page 0xf388d000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf388e000",
+    "literal_loads": 1,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Literal pool word 0x639f033c (also 0x639f0378, 0x639f03ec, 0x639f0498) holds 0xf388e000. The map lists it inside function 0x639f02d0 (size 0x25c); the load is in the routine at 0x639f0300 (push {r3,lr} to pop {r3,pc}). There BL 0x63d669fa (r0=5, r1=0xf) at 0x639f0316 precedes LDR r0,[pc,#0x1c] at 0x639f031c (pool 0x639f033c = 0xf388e000), r1=0x50 at 0x639f031a and BL 0x639f0250 at 0x639f031e. The neighbouring dumps in that routine use 0xf388c000 at 0x639f030c (r0=4) and 0xf3802000 at 0x639f032a (r0=0xa). Dump helper 0x639f0250 (map function 0x639f0250) saves r0 (start address) in r7 and r1 (size) in r8, calls 0x63c01d7c(r0 unchanged, r1=0x11, r2=3) at 0x639f025c, which branches (b.w at 0x63c01db6) to 0x635dd834 (indirect blx through [[table]+0x14]+0x304); r6 receives its return value. It then walks r1 as a BYTE count (r4 advances by 4 per word and the loop stops when r4 >= r1), four words per row: each row start calls 0x63ab9ecc with format \"0x%08X:\" (0x63f3d87b) and r3 = row address (r7, +0x10 per row), and each word, read with ldr r3,[r5],#4 from the pointer in r6, is formatted with \" 0x%08X\" (0x63ea3181) and passed to 0x63abaecc(r0=buffer, r1=word text, r2=0x10). So r1=0x50 gives 20 words in 5 rows and r1=4 gives one word. The observed use is a call pattern passing 0x50 bytes (20 words) with start address 0xf388e000 (instance index 5) to the dump helper. The instance index selects entry r0 of the base table at 0x63e2e514 used by the pbl_dce debug handlers (entry 5 = 0xF388E000 at 0x63e2e528), so the BL 0x63d669fa (r0 = 5, r1 = 0xF) at 0x639f0316 reaches 0x639f01d4, which stores 0xF to 0xF388E000 +0x000 directly (STR r1,[r2] at 0x639f01e2) and reads it back (LDR at 0x639f01e6). Not established: peripheral name or function, field layouts, what the indirect reader at the 0x304 slot returns or whether it reads the page at all (the row addresses may only be printed labels), and where the formatted text goes (no print call inside the helper). Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf388f000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Red-team confirmed false positive / no consumer; kept UNMAPPED. Build dd8f8d0c (artifacts/qemu-a6400/inputs-a/av-cam.bin, SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209). The index attaches 0xf388fa4f to function 0x6366cbea; at VA 0x6366ceb0 the 4-byte word is the Thumb instruction sxtb.w r3,r8 (bytes 4f fa 88 f3), not a literal. A whole-image scan finds 42 identical words (e.g. 0x6364dff8), all decoding as that same instruction, so the value is an instruction encoding that the word scan mistook for an MMIO address. The index records no other reference to page 0xf388f000.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf38e3000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf38e4000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3900000",
+    "literal_loads": 1,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Unit 1 of the five-channel layout described for 0xF3800000. Status read: 0x63a20b54 loads 0xF3900000 (LDR 0x63a20b5a, literal 0x63a20b9c), reads +0x008 and returns bit 4*r0 for r0 = 0..4 through the TBB at 0x63a20b64 (0 otherwise); its only caller is the BL at 0x63d72338 (r0 = 4) in 0x63d722f8. Channel records 0x46..0x4A of the 12-byte channel table at 0x63e2374c (pointer in GOT slot 0x645ab0bc = 0x645a21e4 + 0x8ed8, loaded e.g. by LDR 0x639afb22 / ADD 0x639afb24 / LDR 0x639afb26) are {word0 0xF3900000, word1 0xF3900200 + 0x80*n, byte 8 flag, byte 9 n} for n = 0..4 (record 0x46 at 0x63e23a94), served by the same accessors (0x639afb20 field read of +0x000, 0x639afb4c field write of +0x000, 0x639afad8 field read-modify-write of +0x008; 0x639b1198 logs the index as \"[AIF%d]\", string 0x63f3ded0). 0x63d722f8 (0x63d722f9 is word 0 of the record {0x63d722f9, 1, 0x4f, 0} at 0x64504310) writes 0xF to the fields of records 0x46..0x48 and 0xE to 0x49..0x4A, reads field 0x49, then calls 0x63a20b54(4). The data array 0x64556634 (GOT slot 0x645aaf70, offset 0x8d8c) lists the windows 0xF3900200..0xF3900400; 0x63a20a34, 0x63a20a78 and 0x63a20abc select it for r1 = 1 and read window +0x000. Not established: the block's identity, the meaning of the fields and the flag byte, what 0x4f selects, and when 0x63d722f8 runs. Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3901000",
+    "literal_loads": 2,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Two-unit register block: leaf setters at 0x63a1fb88..0x63a20a30 take a unit index (r1 with a config struct in r0, or r0 alone) and write 0xF3801000/0xF3801100 for unit 0 or 0xF3901000/0xF3901100 for unit 1; any other index skips the store (e.g. 0x63a1fc4a..0x63a1fc50). This page is unit 1, same offsets as 0xF3801000. Only writes were found: +0x000/+0x004 bit fields packed from the struct (0x63a1ffe8, stores 0x63a201d2/0x63a201d6) and +0x000 := 0x40000 (0x63a20938); +0x008..+0x01C (0x63a203cc); +0x020..+0x030 (0x63a20290); +0x034..+0x03C (0x63a20544); +0x040..+0x04C (0x63a20604); +0x050 (0x63a206dc); +0x058..+0x064 (0x63a20734); +0x06C (0x63a207d0); +0x070 (0x63a20848); +0x074/+0x078/+0x07C (0x63a201e4) and +0x074 := 1, +0x07C := 0x13000000 (0x63a20964); +0x080 through the RAM shadow 0x64396f44: bits 2:0, 6:4, 10:8, 14:12, 18:16, 21:20 (0x63a1fb88, store 0x63a1fc28), bits 25:24 (0x63a1fc44) and := 0x110001 (0x63a2099c); +0x088 (0x63a208ac); +0x100 through the RAM shadow 0x64396f4c: whole word (0x63a1fc98, store 0x63a1fd80), single bits 5, 6, 8..10, 12..20 and 28 (0x63a1fda0) and bits 4:0 (0x63a1ff10) read-modify-written from the shadow, and := 0x10100169 (0x63a209ec, store 0x63a20a10); +0x118 bit 0 (0x63a1ffb8). Callers: 0x63d71ef6 applies a config struct through the +0x000..+0x07C setters for the index in r1; 0x63d71f5e adds the +0x080 and +0x100 struct setters (0x63a1fb88, 0x63a1fc98); 0x63d71f80 calls the four constant setters with that index, then 0x63a207d0 and 0x63a208ac. Not established: the block's identity, field meanings, and when these callers run. Genuine MMIO page 0xf3901000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3910000",
+    "literal_loads": 1,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Main register page of SPICA unit 1, the same SpicaHwAccess layout as 0xF3810000 (RTTI: vtable 0x64500008, typeinfo 0x64556584, name 0x63f5da61 \"13SpicaHwAccess\"). 0x63d7095e calls 0x63d7068e with r1 = 1 on the second SpicaControl object, at SpicaFactory+0xC0 (B.W 0x63d70976), which calls 0x63a1b9f4 on SpicaControl+0x3C; for unit 1 0x63a1b9f4 stores 0xF3910000 (LDR 0x63a1ba12, literal 0x63a1ba44, STR 0x63a1ba14) to this+0x2C and 0xF3917000 to this+0x30, with 0x1F at +0x34 and 0x28 at +0x38. The methods listed for 0xF3810000 then address this page through this+0x2C with the same offsets: e.g. 0x63a1ba50 (+0x000 := 0xF, +0x008 := 0xFF, +0x014, +0x018, +0x020, +0x028, +0x078, +0x0B0, +0x0B8, +0x0BC), 0x63a1bd70 (+0x010 read, written back to +0x014), 0x63d70b8a (+0x004, +0x00C, +0x020), 0x63a1bba8 (+0x024, +0x028, +0x034, +0x200..+0x27C), 0x63a1bcec (+0x040..+0x070), 0x63d709c4 (+0x038, +0x100..+0x148). Not established: what the SPICA block computes, the register meanings, and when each unit is used. Genuine MMIO page 0xf3910000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3911000",
+    "literal_loads": 2,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Channel windows of SPICA unit 1, the same layout as 0xF3811000. For unit 1, 0x63a1b284 (tail-called by the SpicaHwAccess init 0x63a1b9f4 with r0 = this+4, the SpicaEtcDriverWrapper member; RTTI name 0x63f5da3a \"21SpicaEtcDriverWrapper\") stores +0x04 := 0x38, +0x08 := 0x36, +0x0C := 0x37, +0x1C := 0xF3911280 (LDR 0x63a1b2b2, literal 0x63a1b2c8), +0x20 := 0xF3911200 (SUBS #0x80 at 0x63a1b2b6) and +0x24 := 0xF3911300 (LDR 0x63a1b2ba, literal 0x63a1b2cc). The indices are records of the 12-byte channel table at 0x63e2374c (pointer in GOT slot 0x645ab0bc = 0x645a21e4 + 0x8ed8, loaded e.g. by LDR 0x639afb22 / ADD 0x639afb24 / LDR 0x639afb26): 0x36 = {0xF3911000, 0xF3911200, flag 0, field 0} at 0x63e239d4, 0x37 = {0xF3911000, 0xF3911300, flag 0, field 2}, 0x38 = {0xF3911000, 0xF3911280, flag 1, field 1}. The wrapper methods listed for 0xF3811000 use them the same way: calls to 0x639b1198 (\"[AIF%d]\", string 0x63f3ded0), the register dump 0x63a1b568 (window words +0x000..+0x024) and the field check/reset 0x63a1b638 on 0xF3911000 +0x000. Not established: what the three channels carry, the meaning of the fields and flag, and the window register meanings. Genuine MMIO page 0xf3911000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3914000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Red-team confirmed false positive / no consumer; kept UNMAPPED. Build dd8f8d0c (artifacts/qemu-a6400/inputs-a/av-cam.bin, SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209). The index attaches address 0xf3914638 to function 0x639d5540, but the word is at VA 0x639d5c8c inside function 0x639d5b9c (0x639d5540 ends at 0x639d5b9c). Its bytes 38 46 91 f3 are the 2-byte mov r0,r7 at 0x639d5c8c plus the first half of bl 0x63d67394 at 0x639d5c8e, so the 4-byte word spans two instructions and is not a literal. The index records no other reference to page 0xf3914000.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3917000",
+    "literal_loads": 1,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Second register page of SPICA unit 1, the same layout as 0xF3817000. For unit 1 the SpicaHwAccess init 0x63a1b9f4 (RTTI name 0x63f5da61 \"13SpicaHwAccess\"; reached from 0x63d7095e through B.W 0x63d70976 with r1 = 1) stores 0xF3917000 to this+0x30 (LDR 0x63a1ba16, literal 0x63a1ba48, STR 0x63a1ba18). The writers listed for 0xF3817000 then address this page through this+0x30: 0x63a1be30 (+0x00C, +0x014 bits 13:0 and 29:16, +0x018 bits 29:16, +0x01C, +0x024, +0x02C) and 0x63d70bb0 (+0x000, +0x004, +0x008, +0x034..+0x0D0 except +0x094). The field writes of 0x63a1be30 to +0x014 and +0x018 are read-modify-write (the same LDRs at 0x63a1bf12..0x63a1bf72 through this+0x30), so those two registers are read. No other read was found in these two writers. Not established: the page's function and the field meanings. Genuine MMIO page 0xf3917000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf392a000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3932000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3934000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf393a000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3950000",
+    "literal_loads": 10,
+    "state": "LOCATED",
+    "notes": "APL selector 1. 0x6374F904 writes its caller word to +0x000. 0x63751448 performs two 32-bit read-modify-write pairs on each low halfword at +0x200..+0x224. Replayed with synthetic buffer and register values. Physical field meanings remain open. (E0775)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3951000",
+    "literal_loads": 10,
+    "state": "LOCATED",
+    "notes": "APL selector 1. 0x63751528 performs paired 32-bit read-modify-writes at +0x000..+0x024. 0x63751608 uses the original ARM copy helper for +0x800/+0x900/+0xA00/+0xB00/+0xF00. Replayed for aligned fixture inputs. Physical field meanings remain open. (E0775)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf3980000",
+    "literal_loads": 1,
+    "state": "LOCATED",
+    "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Function 0x637570ec (180 bytes) is a read-only register dump loop over two instances. LDR at 0x637570f2 loads r3 = 0xf3880000 from literal 0x6375718c; LDR at 0x637570f6 loads r5 = 0xf3980000 from literal 0x63757190; CMP r4,#0 / IT EQ / MOVEQ r5,r3 at 0x637570f8-0x637570fc selects 0xf3880000 on the first pass and 0xf3980000 on the second (loop ends at CMP r4,#2 at 0x63757184). The base is then read at +0x2000, +0x3000 and +0x6000 (e.g. ADD.W r1,r5,#0x2000 at 0x63757100, LDR r2,[r1] at 0x63757104, LDR r3,[r1,#8] then LSRS r3,r3,#0x18, plus +0x28 and +0x2c; the RC_HV and RC_H blocks also read +0x20a0/+0x20a8 and +0x30a0/+0x30a8 via ADD.W r1,r5,#0x2080 / #0x3080 at 0x6375710e / 0x6375713a, and RC_V reads +0x60a0/+0x60a8 at 0x63757166/0x6375716c). Each block calls the print helper 0x6393ff0c (BL at 0x63757128, 0x63757158, 0x63757180) with the format strings at 0x63ee951f \"FW: RC%d_HV strt:%d,status:%d,in:%08x,out:%08x,in_cnt:%08x,out_cnt:%08x\", 0x63ee9567 \"FW: RC%d_H  strt:%d,status:%d,in:%08x,out:%08x,in_cnt:%08x,out_cnt:%08x\" and 0x63ee95af \"FW: RC%d_V  strt:%d,status:%d,in:%08x,out:%08x,in_cnt:%08x,out_cnt:%08x\", so offsets +0x2000, +0x3000 and +0x6000 correspond to the RC_HV, RC_H and RC_V blocks of this register group; the %d argument is 0 on the first pass and 2 on the second (r6 = r4<<1 at 0x637570f4). The literal 0xf3980000 also appears as a data word at 0x63e2ea84, 0x63e2eb58 and other addresses in a data table, which were not decoded. Not established: what the RC blocks are functionally, the exact mapping of each printed argument to a register field (only the load order was read), the callers of 0x63cbc56c (0x637570ec is reached by the tail branch B.W 0x637570ec at 0x63cbc582 in Phase 0 function 0x63cbc56c, which Phase 0 calls by BL at 0x638dba8c from 0x638dba52; no Phase 0 call edge, other BL/B.W, data word or PIC pair targets 0x637570ec in whole-image scans), and whether the 0xf3880000/0xf3980000 pair are two instances of the same peripheral. Genuine MMIO page 0xf3980000 verified in real Thumb code (0x63a1b210..0x63a1fb54 / 0x639eff08..0x639f02d0 / 0x636b5b76 / 0x637570ec). (E1843)",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf39bf000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf39c2000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf39c9000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf39ca000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf39d5000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   },
+   {
+    "page": "0xf39d9000",
+    "literal_loads": 1,
+    "state": "UNMAPPED",
+    "notes": "Not an MMIO page: verified in E1843 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+    "auto": {
+     "domain": "2F"
+    }
+   }
+  ],
+  "abi": []
+ },
+ "functions": {
+  "total": 94,
+  "unmapped": 90,
+  "located": 1,
+  "decompiled": 3,
+  "spec_ready": 0,
+  "entry_points": [
+   "0x6375160a",
+   "0x63a5bdac",
+   "0x6374f870",
+   "0x63751296",
+   "0x63a1fb54",
+   "0x639f02d0",
+   "0x63a5b91a",
+   "0x63a5bd4c",
+   "0x63a1b210",
+   "0x63a1b9f4",
+   "0x636b1c30",
+   "0x637570ec"
+  ]
+ },
+ "notes": []
 }

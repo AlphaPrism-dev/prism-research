@@ -160,7 +160,7 @@
         "page": "0xf0133000",
         "literal_loads": 7,
         "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1840 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+        "notes": "Not an MMIO page in the dd8f8d0c build (SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209); Capstone 5.0.7 Thumb at base 0x635c6000. The scanner value 0xf0133032 comes from function 0x63beb7dc (84 B, ends 0x63beb830): the ldr r2,[pc,#0xe0] at 0x63beb824 resolves to pool 0x63beb908, and 0x63beb824 lies after the terminal pop {r3,pc} at 0x63beb816, so it is literal-pool data. The word is two adjacent T16 halfwords (0x3032 = adds r0,#0x32 plus the 0xf013 prefix of the next 32-bit instruction) and the same pair recurs across 0x63beaa96..0x63bf0e16. Other refs 0xf0133045 (fn 0x63916afc, pool 0x639180e0) and 0xf01330a2 (fn 0x63b4a258, pool 0x63b4a54c) recur the same way. No instruction uses any of them as a base. False positive; no consumer; state stays UNMAPPED.",
         "auto": {
           "domain": "1C"
         }
@@ -169,7 +169,7 @@
         "page": "0xf0136000",
         "literal_loads": 40,
         "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1840 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+        "notes": "Not an MMIO page in the dd8f8d0c build (SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209); Capstone 5.0.7 Thumb at base 0x635c6000. The scanner value 0xf013683b comes from function 0x63aa2fc8 (1132 B, ends 0x63aa3434): the ldr r7,[pc,#0x320] at 0x63aa328c resolves to pool 0x63aa35b0 and lies 12 bytes after the terminal pop.w {r4,r5,r6,r7,r8,sb,pc} at 0x63aa3280, so it is literal-pool data. 0xf013683b is two adjacent T16 halfwords (0x683b = ldr r3,[r7] plus the 0xf013 prefix); the following bytes decode as str r4,[r7,#0x40]; lsls r0,r1,#1; b.w 0x641332a6 (0x641332a6 is in the bss/data region, not code). No instruction uses the value as a base. False positive; no consumer; state stays UNMAPPED.",
         "auto": {
           "domain": "1C"
         }
@@ -241,7 +241,7 @@
         "page": "0xf01ca000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1840 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+        "notes": "Not an MMIO page in the dd8f8d0c build (SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209); Capstone 5.0.7 Thumb at base 0x635c6000. The scanner value 0xf01ca809 comes from function 0x636bb52c (356 B, ends 0x636bb690): the ldr r7,[pc,#0x124] at 0x636bb558 resolves to pool 0x636bb680 and lies immediately after the tbb [pc,r3] at 0x636bb548, i.e. inside the TBB jump table/pool. 0xf01ca809 is two adjacent T16 halfwords (0xa809 = add r0,sp,#0x24 plus the 0xf01c prefix); the identical real instruction add r0,sp,#0x24 is at 0x636bb532. No instruction uses the value as a base. False positive; no consumer; state stays UNMAPPED.",
         "auto": {
           "domain": "1C"
         }
@@ -412,7 +412,7 @@
         "page": "0xf8403000",
         "literal_loads": 5,
         "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1840 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+        "notes": "Not an MMIO page in the dd8f8d0c build (SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209); Capstone 5.0.7 Thumb at base 0x635c6000. The scanner value 0xf8403308 comes from functions 0x63bdcea6 (site 0x63bdcec0 -> pool 0x63bdd284), 0x63bddaf4 (site 0x63bddb20 -> pool 0x63bddca4) and 0x63be1640 (site 0x63be16b8 -> pool 0x63be17cc). At 0x63bdcec0 the load is 2 bytes after the terminal pop {r4,pc} at 0x63bdcebe (fn 34 B, ends 0x63bdcec8), so it is literal-pool data. The word is two adjacent T16 halfwords (0x3308 = adds r3,#8 plus the 0xf840 prefix) and recurs about 800 times image-wide (e.g. 0x635e27b8..0x63be17cc), so it is an instruction pair, not a constant. No instruction uses it as a base. False positive; no consumer; state stays UNMAPPED.",
         "auto": {
           "domain": "1C"
         }
@@ -1024,7 +1024,7 @@
         "page": "0xf8935000",
         "literal_loads": 10,
         "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1840 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+        "notes": "Not an MMIO page in the dd8f8d0c build (SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209); Capstone 5.0.7 Thumb at base 0x635c6000. The scanner value 0xf893589b comes from function 0x638b47fc (498 B, ends 0x638b49ee): the ldr r2,[pc,#0xe0] at 0x638b4944 resolves to pool 0x638b4a28 and lies after the bx lr at 0x638b4938, so it is literal-pool data. The word is two adjacent T16 halfwords (0x589b = ldr r3,[r3,r2] plus the 0xf893 prefix). The other refs 0xf89358e3 (sites 0x638b5c04, 0x639ad3d8), 0xf8935340 and 0xf8935380 repeat the same instruction-pair pattern. No instruction uses any of them as a base. False positive; no consumer; state stays UNMAPPED.",
         "auto": {
           "domain": "1C"
         }
@@ -1276,7 +1276,7 @@
         "page": "0xf89d2000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1840 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+        "notes": "Not an MMIO page in the dd8f8d0c build (SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209); Capstone 5.0.7 Thumb at base 0x635c6000. The scanner value 0xf89d2000 is page-aligned but still a false positive. It comes from function 0x63730760 (410 B, ends 0x637308fa): the ldr r0,[pc,#0x110] at 0x637308d8 resolves to pool 0x637309ec, after the terminal pop.w {r4,r5,r6,r7,r8,sb,sl,fp,pc} at 0x637308b0 and the error-path/nop tail, so it is literal-pool data. The word is two adjacent T16 halfwords (0x2000 = movs r0,#0 plus the 0xf89d prefix). A whole-image little-endian scan finds it only at 0x6362bdda, 0x637309ec, 0x637a4aaa, 0x6385db30/0x6385db3c, 0x63a5a99e, 0x63c22c16/0x63c22cfe, 0x63d491f0, and the only ldr site that resolves to it is the pool site above. No instruction uses it as a base. False positive; no consumer; state stays UNMAPPED.",
         "auto": {
           "domain": "1C"
         }
@@ -2176,7 +2176,7 @@
         "page": "0xf8cd2000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1840 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+        "notes": "Not an MMIO page in the dd8f8d0c build (SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209); Capstone 5.0.7 Thumb at base 0x635c6000. The scanner value 0xf8cd2168 comes from function 0x639eed08 (140 B, ends 0x639eed94): the ldr r7,[pc,#0x32c] at 0x639eed88 resolves to pool 0x639ef0b8 and is 8 bytes after the terminal pop {r4,r5,r6,pc} at 0x639eed80, so it is literal-pool data. The word is two adjacent T16 halfwords (0x2168 = movs r1,#0x68 plus the 0xf8cd prefix) and occurs 20 times image-wide (e.g. 0x639c3ebe..0x63aae038). No instruction uses it as a base. False positive; no consumer; state stays UNMAPPED.",
         "auto": {
           "domain": "1C"
         }
@@ -2284,7 +2284,7 @@
         "page": "0xf8d34000",
         "literal_loads": 4,
         "state": "UNMAPPED",
-        "notes": "Not an MMIO page: verified in E1840 as non-MMIO constant or Phase-0 literal-pool/Thumb-bl.w scanner false positive.",
+        "notes": "Not an MMIO page in the dd8f8d0c build (SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209); Capstone 5.0.7 Thumb at base 0x635c6000. The scanner value 0xf8d34642 comes from function 0x637203c8 (1208 B, ends 0x63720880): the ldr r5,[pc,#0x2f0] at 0x63720688 resolves to pool 0x6372097c. The site lies inside a run of pool/jump-table halfwords after the unconditional b at 0x6372067e (bytes 0x63720680..0x6372069e decode as movs/ldc2l/lsrs/lsls, not code). The word is two adjacent T16 halfwords (0x4642 = mov r2,r8 plus the 0xf8d3 prefix) and is unaligned, so it cannot be a register base. No instruction uses it as a base. False positive; no consumer; state stays UNMAPPED.",
         "auto": {
           "domain": "1C"
         }

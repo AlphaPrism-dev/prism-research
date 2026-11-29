@@ -185,7 +185,7 @@
         "tag": "seq_bigImageClippingDecode",
         "strings": 4,
         "state": "UNMAPPED",
-        "notes": "Zero SQLite/abs-word/PIC references found in av-cam.bin 90d515cf... (E1841)",
+        "notes": "dd8f8d0c build (artifacts/qemu-a6400/inputs-a/av-cam.bin, SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209, ORIL base 0x635c6000; the shard's older 90d515cf citation is the updater build). Kept UNMAPPED, no attributed user. Its 4 strings 0x63f2110b, 0x63f2113f, 0x63f21175 and 0x63f211b2 have 0 string_ref and 0 string_pointer rows in the dd8f8d0c index. Whole-image scan: no 2-byte-aligned 4-byte LE pointer word anywhere and no MOVW/MOVT pair across all 58,626 indexed functions encodes any address in these strings. Register-tracked PIC ldr+add-pc scan over the code region with the corpus Thumb rule PC = instruction_address + 4 (Unicorn-verified: 0x638cd496 -> 0x63f211e7, 0x636ec746 -> 0x63ee809a) resolves 355 references into 0x63f1f000..0x63f21600, including E2256's 0x63f20adb at 0x638cc262 and the adjacent 0x63f211e7 '[Jpeg Close Callback]' at 0x638cd496, but none to these four strings. The surrounding panorama code is live (0x638c9404 refs 0x63f1fb41, 0x63f1fb71, 0x63f1fb8e, 0x63f1fbb3, 0x63f1fc69), so this is dead rodata, not a scanner limitation. E1913 recorded zero in 90d515cf; E2256 explains index misses of native Thumb pointers; E2270 keeps the tag UNMAPPED. (E1841)",
         "auto": {
           "domain": "2A"
         }
@@ -194,7 +194,7 @@
         "tag": "seq_bigImageEncode",
         "strings": 6,
         "state": "UNMAPPED",
-        "notes": "Zero SQLite/abs-word/PIC references found in av-cam.bin 90d515cf... (E1841)",
+        "notes": "dd8f8d0c build (artifacts/qemu-a6400/inputs-a/av-cam.bin, SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209, ORIL base 0x635c6000; the shard's older 90d515cf citation is the updater build). Kept UNMAPPED, no attributed user. Its 6 strings 0x63f208eb, 0x63f2092f, 0x63f2095b, 0x63f20989, 0x63f209c4 and 0x63f20a00 have 0 string_ref and 0 string_pointer rows in the dd8f8d0c index. No 2-byte-aligned 4-byte LE pointer word anywhere, no MOVW/MOVT pair in all 58,626 indexed functions, and no register-tracked PIC ldr+add-pc reference with PC = instruction_address + 4 (Unicorn-verified) reaches any of them; 0x63f20a2d, which also contains the token, is in the Resize set. The corrected PIC scan resolves 355 refs into the surrounding rodata (nearest live: 0x638cb6e6 and 0x638cb796 -> 0x63f207d1 before the block, and 0x638cb828 -> 0x63f20a72, 0x638cb85a -> 0x63f20a94, 0x638cb88a -> 0x63f20ab5 after it) yet none into 0x63f208eb..0x63f20a00. E1913 recorded zero in 90d515cf; E2270 keeps it UNMAPPED; E2256 explains index misses. (E1841)",
         "auto": {
           "domain": "2A"
         }
@@ -203,7 +203,7 @@
         "tag": "seq_bigImageResizeEncode",
         "strings": 4,
         "state": "UNMAPPED",
-        "notes": "Zero SQLite/abs-word/PIC references found in av-cam.bin 90d515cf... (E1841)",
+        "notes": "dd8f8d0c build (artifacts/qemu-a6400/inputs-a/av-cam.bin, SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209, ORIL base 0x635c6000; the shard's older 90d515cf citation is the updater build). Kept UNMAPPED, no attributed user. Its 4 strings 0x63f2081e, 0x63f2085d, 0x63f2089e and 0x63f20a2d have 0 string_ref and 0 string_pointer rows in the dd8f8d0c index. No 2-byte-aligned 4-byte LE pointer word anywhere, no MOVW/MOVT pair in all 58,626 indexed functions, and no register-tracked PIC ldr+add-pc reference with PC = instruction_address + 4 (Unicorn-verified) reaches them. The block is sandwiched by live references in the same corrected scan (0x638cb6e6 and 0x638cb796 -> 0x63f207d1 just before, 0x638cb828 -> 0x63f20a72 after), so it is dead rodata. S9R's PanoramaResizeEncode note reaches the same conclusion for the 90d515cf strings. E1913 recorded zero in 90d515cf; E2270 keeps it UNMAPPED; E2256 explains index misses. (E1841)",
         "auto": {
           "domain": "2A"
         }
@@ -221,7 +221,7 @@
         "tag": "seq_makePanoramaMakerNoteData",
         "strings": 1,
         "state": "UNMAPPED",
-        "notes": "Zero SQLite/abs-word/PIC references found in av-cam.bin 90d515cf... (E1841)",
+        "notes": "dd8f8d0c build (artifacts/qemu-a6400/inputs-a/av-cam.bin, SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209, ORIL base 0x635c6000; the shard's older 90d515cf citation is the updater build). Kept UNMAPPED, no attributed user. The item string 0x63f210d7 has 0 string_ref and 0 string_pointer rows in the dd8f8d0c index; the token also appears in 0x63f1fd29, which is likewise unreferenced in this build. No 2-byte-aligned 4-byte LE pointer word anywhere, no MOVW/MOVT pair in all 58,626 indexed functions, and no register-tracked PIC ldr+add-pc reference with PC = instruction_address + 4 (Unicorn-verified) reaches either string. The corrected PIC scan resolves 355 refs into the same rodata (nearest live: 0x638ccf74 -> 0x63f20fd8, 0x638cd140 -> 0x63f2109b, then 0x638cd496 -> 0x63f211e7), but neither MakerNote format is loaded. E1913 recorded zero in 90d515cf; E2270 records that the MakerNote format identifies an error path in that build yet keeps the tag UNMAPPED; E2256 explains index misses. (E1841)",
         "auto": {
           "domain": "2A"
         }
@@ -248,7 +248,7 @@
         "tag": "seq_panoramaResize",
         "strings": 2,
         "state": "UNMAPPED",
-        "notes": "Zero SQLite/abs-word/PIC references found in av-cam.bin 90d515cf... (E1841)",
+        "notes": "dd8f8d0c build (artifacts/qemu-a6400/inputs-a/av-cam.bin, SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209, ORIL base 0x635c6000; the shard's older 90d515cf citation is the updater build). Kept UNMAPPED, no attributed user. The 2 item strings 0x63f20b34 and 0x63f20b69 have 0 string_ref and 0 string_pointer rows in the dd8f8d0c index; the token also appears in 0x63f1fcec, which is likewise unreferenced in this build. No 2-byte-aligned 4-byte LE pointer word anywhere, no MOVW/MOVT pair in all 58,626 indexed functions, and no register-tracked PIC ldr+add-pc reference with PC = instruction_address + 4 (Unicorn-verified) reaches them. In the same 355-reference corrected scan the live sibling 0x638cc738 refs 0x63f20b17 (still_seq_panoramaStitch.cpp) and 0x638ccf74 refs 0x63f20fd8, but 0x63f20b34/0x63f20b69 are never loaded by a resolved static reference in dd8f8d0c. E1913 recorded zero in 90d515cf; E2270 ties the success format to an effect step whose numerical result is unverified and keeps the tag UNMAPPED; E2256 explains index misses. (E1841)",
         "auto": {
           "domain": "2A"
         }
