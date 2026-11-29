@@ -1345,7 +1345,7 @@ def extract_sgc0_syncseq_contracts(
         leo_set_reset_bit=leo_set_reset_bit,
         dfetop_set_core_bit=dfetop_set_core_bit,
         dfetop_clear_core_bit=dfetop_clear_core_bit,
-        slvsec_lock_literal_va=_find_literal_va(data, 0xFC0F00B0),
+        slvsec_lock_literal_va=_find_literal_va(data, 0xFC0F0080),
         sysv_master_cfg_literal_va=_find_literal_va(data, 0xF3402100),
         dfe_dat_sha256=sibling_dat_sha,
         dfe_app_sha256=sibling_app_sha,
@@ -1849,7 +1849,7 @@ class DrvSgc0SyncSeqModel:
             return self._p2s_status
         if addr in (0xFC088908, 0xFC088F08, 0xFC088F00):
             return 1 if self._p2s_busy else 0
-        if addr == 0xFC0F00B0:
+        if addr in (0xFC0F0080, 0xFC0F0180):
             return 1 if self._slvsec_link_locked() else 0
         if addr == 0xF3402024:
             return 1 if self.sysv_enabled else 0

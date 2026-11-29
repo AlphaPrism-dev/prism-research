@@ -182,7 +182,7 @@ class LiveCameraTransport:
 
     def detect_msc_identity(self) -> dict[str, str]:
         ensure_pmca(root=self.root, data_dir=self.data_dir)
-        return detect_msc_camera(driver_name=None)
+        return detect_msc_camera()
 
     def run_senser(self, callback: Callable[[Any], None]) -> None:
         ensure_pmca(root=self.root, data_dir=self.data_dir)

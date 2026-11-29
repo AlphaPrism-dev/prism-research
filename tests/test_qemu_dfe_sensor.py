@@ -248,7 +248,8 @@ class QemuDfeSensorRuntimeTests(unittest.TestCase):
                 self.assertEqual(io.read(0xFC080030), 0x00EE466C)
                 self.assertEqual(io.read(0xFC088F08) & 1, 1)
                 self.assertEqual(io.read(0xFC088F04), 0)
-                self.assertEqual(io.read(0xFC0F00B0), 0)
+                self.assertEqual(io.read(0xFC0F0080), 0)
+                self.assertEqual(io.read(0xFC0F0180), 0)
                 self.assertFalse(
                     qmp.request(
                         "qom-get",
@@ -334,7 +335,10 @@ class QemuDfeSensorRuntimeTests(unittest.TestCase):
                         {"path": "/machine/cxd90014-p2s-ch1", "property": "imx284-streaming"},
                     )
                 )
-                self.assertEqual(io.read(0xFC0F00B0), 1)
+                self.assertEqual(io.read(0xFC0F0080), 1)
+                self.assertEqual(io.read(0xFC0F0180), 1)
+                self.assertEqual(io.read(0xFC0F00B0), 0)
+                self.assertEqual(io.read(0xFC0F01B0), 0)
                 self.assertTrue(
                     qmp.request(
                         "qom-get",

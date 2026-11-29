@@ -35,6 +35,7 @@ snapshot or its recorded test count.
 
 | ID | Date | Claim |
 | --- | --- | --- |
+| [E1975](1975-avcam-2e-sndrmc-decoder-command-loggers-and-pcm-rp-queue.md) | 2026-11-29 | Shard 2E: the six `[SndRMC]` functions are SFMC decoder command loggers (`AUDIO_DEC_STOP_DECODE`, `SET_AUGI`, `SET_ES_WP`, `VIDEO_DEC_STOP`, `VIDEO_DEC_CLOSE`) with their argument-record offsets, plus `AUDIO_DEC_SET_PCM_RP`, which drains a 46-entry `{vfc, pcm_read_address}` ring and sends a 16-byte message; 5 functions `DECOMPILED`, 3 `LOCATED` |
 | [E1932](1932-avcam-9r-mmio-pages.md) | 2026-11-29 | `av-cam.bin` Shard 9R MMIO Pages (`0xf1000000`, `0xf50a/b/c0000`, `0xf7ffxxxx`, `0xf44fxxxx`) |
 | [E1933](1933-avcam-9r-jpeg-ctrl-iml-tags.md) | 2026-11-29 | `av-cam.bin` Shard 9R: `CTRLIF` / `CTRLJPGDEC` / `CTRLJPGENC` / `CdDummyAvCtrlMemoryManager` / `DISCARDCTRL` / `CUT` / `IMLCMNSTATE` / `IMLDMACAPI` Tags Located |
 | [E1934](1934-avcam-reference-exposure-codes.md) | 2026-11-29 | Four reference-based exposure conversions |
@@ -48,6 +49,16 @@ snapshot or its recorded test count.
 | [E1926](1926-avcam-lens-lookup-and-focal-prefix.md) | 2026-11-29 | Lens lookup and focal-length label prefixes |
 | [E1927](1927-avcam-paired-image-area-records.md) | 2026-11-29 | Aspect geometry and paired image-area records |
 | [E1928](1928-avcam-scalar-photographic-setting-writes.md) | 2026-11-29 | Nine scalar photographic settings writers |
+| [E1938](1938-avcam-reference-exposure-integer-arithmetic.md) | 2026-11-29 | Signed exposure rounding, target adjustment and reference offset |
+| [E1939](1939-avcam-panorama-auxiliary-record-geometry.md) | 2026-11-29 | Two panorama geometry records before composition |
+| [E1940](1940-avcam-aperture-presentation-values.md) | 2026-11-29 | Aperture presentation from ratios and packed decimal fields |
+| [E1941](1941-avcam-crop-coordinates-and-fixed-point-scales.md) | 2026-11-29 | Crop-coordinate periods, dimension records and fixed-point scales |
+| [E1944](1944-avcam-exposure-metadata-division.md) | 2026-11-29 | Signed and unsigned exposure metadata division |
+| [E1945](1945-avcam-paired-crop-windows.md) | 2026-11-29 | Paired image crop windows and output records |
+| [E1946](1946-avcam-yc-shading-curve-interpolation.md) | 2026-11-29 | Four YC lens-shading curves and their optional remapping |
+| [E1942](1942-avcam-autofocus-and-parallax-diagnostics.md) | 2026-11-29 | Five autofocus and parallax setting comparisons |
+| [E1943](1943-avcam-photographic-output-field-diagnostics.md) | 2026-11-29 | Three photographic output and focus-detection comparisons |
+| [E1947](1947-avcam-three-status-field-comparisons.md) | 2026-11-29 | Three saved status-field comparisons |
 | [E1965](1965-avcam-dma-cache-maintenance-and-memory-types.md) | 2026-11-29 | av-cam work-DMA cache maintenance: kernel service chain, memory types and path census |
 | [E1924](1924-avcam-photographic-setting-write-contracts.md) | 2026-11-29 | Six photographic settings write contracts |
 | [E1920](1920-avcam-tracking-color-patch-geometry.md) | 2026-11-29 | Color-patch geometry and feature parameters |

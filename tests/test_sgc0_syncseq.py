@@ -123,7 +123,7 @@ def _make_synthetic_oril_fixture() -> bytes:
     struct.pack_into("<3H", buf, nlr_off, 0xB570, 0x460C, 0x1D05)
 
     # Literal anchors for SLVS-EC and SYSV
-    struct.pack_into("<II", buf, 0x1400, 0xFC0F00B0, 0xF3402100)
+    struct.pack_into("<III", buf, 0x1400, 0xFC0F0080, 0xF3402100, 0xFC0F00B0)
 
     # RTTI strings, type_info, and vtables in +0x2000..+0x2800
     cursor = 0x2000
@@ -288,7 +288,8 @@ class TestDrvSgc0SyncSeqModel(unittest.TestCase):
         self.assertTrue(model.p2s_busy)
         self.assertEqual(model.read32(0xFC088F08), 1)
         self.assertEqual(model.completed_p2s_bursts, 6)
-        self.assertEqual(model.read32(0xFC0F00B0), 0)
+        self.assertEqual(model.read32(0xFC0F0080), 0)
+        self.assertEqual(model.read32(0xFC0F0180), 0)
 
         # Starting SYSV unlocks SyncSeq, DrvSGC0, P2S burst #7 (0x00B3=0x90), and SLVS-EC
         model.enable_sysv()
@@ -298,7 +299,10 @@ class TestDrvSgc0SyncSeqModel(unittest.TestCase):
         self.assertFalse(model.p2s_busy)
         self.assertEqual(model.completed_p2s_bursts, 7)
         self.assertEqual(model.sensor.read_u8(0x00B3), 0x90)
-        self.assertEqual(model.read32(0xFC0F00B0), 1)
+        self.assertEqual(model.read32(0xFC0F0080), 1)
+        self.assertEqual(model.read32(0xFC0F0180), 1)
+        self.assertEqual(model.read32(0xFC0F00B0), 0)
+        self.assertEqual(model.read32(0xFC0F01B0), 0)
         self.assertEqual(model.latch_fcnt(), 1)
 
         # Partial-frame tick advances HVcnt off idle sentinel; second SYSV frame increments Fcnt
@@ -311,15 +315,15 @@ class TestDrvSgc0SyncSeqModel(unittest.TestCase):
 
         # Masking VD0 drops SLVS-EC lock; unmasking restores it
         model.write32(0xFC0A113C, 1)
-        self.assertEqual(model.read32(0xFC0F00B0), 0)
+        self.assertEqual(model.read32(0xFC0F0080), 0)
         model.write32(0xFC0A113C, 0)
-        self.assertEqual(model.read32(0xFC0F00B0), 1)
+        self.assertEqual(model.read32(0xFC0F0080), 1)
 
         # Reset via DfeTop W1C BIT(8) clears DrvSGC0 active/request and drops SLVS-EC
         model.write32(0xFC0A0004, 1 << 8)
         self.assertEqual(model.read32(0xFC0A1110), 0x00000000)
         self.assertEqual(model.latch_hvcnt(), COLD_HVCNT_IDLE)
-        self.assertEqual(model.read32(0xFC0F00B0), 0)
+        self.assertEqual(model.read32(0xFC0F0080), 0)
 
     def test_one_shot_rpt0_and_leo_reset_and_alt_trig_modes(self) -> None:
         # One-shot rpt=0 stops after exactly 1 frame
@@ -328,7 +332,7 @@ class TestDrvSgc0SyncSeqModel(unittest.TestCase):
         self.assertTrue(model.sysv_tick())
         self.assertEqual(model.latch_fcnt(), 1)
         self.assertEqual(model.read32(0xFC0A1110), 0x00000000)
-        self.assertEqual(model.read32(0xFC0F00B0), 0)
+        self.assertEqual(model.read32(0xFC0F0080), 0)
 
         # trig_mode=0 starts immediately without SYSV; Leo reset BIT(6)=1 resets DrvSGC0
         model.reset()
@@ -420,11 +424,11 @@ class TestFirmwareExtractionAndUnicornReplay(unittest.TestCase):
         model.apply_replay(mode1)
         model.queue_p2s_frame(make_imx284_mode1_stream_burst(), run_mode=0)
         self.assertEqual(model.read32(0xFC0A1110), 0x00000001)
-        self.assertEqual(model.read32(0xFC0F00B0), 0)
+        self.assertEqual(model.read32(0xFC0F0080), 0)
         model.enable_sysv()
         model.sysv_tick()
         self.assertEqual(model.read32(0xFC0A1110), 0x00010001)
-        self.assertEqual(model.read32(0xFC0F00B0), 1)
+        self.assertEqual(model.read32(0xFC0F0080), 1)
 
         # Verify SetDrvSgc0Nlr programming and strict instruction cap guard
         nlr_replay = unicorn_replay_drv_sgc0_mode1(
