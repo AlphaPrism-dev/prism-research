@@ -2,7 +2,7 @@ import struct
 import unittest
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(r'C:\Users\Administrator\Desktop\a6400 project')))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.a6400.execution.guest_tty import GuestTty, UnsupportedTtyError
 class T(unittest.TestCase):
     def test_open_write_close(self):

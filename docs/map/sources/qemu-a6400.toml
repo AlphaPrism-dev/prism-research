@@ -212,6 +212,7 @@ records = [
   "E1791",
   "E0783",
   "E0784",
+  "E1975",
   "E0761",
   "E0763",
   "E0762",
@@ -267,6 +268,20 @@ records = [
   "E1931",
   "E1932",
   "E1933",
+  "E1934",
+  "E1935",
+  "E1936",
+  "E1937",
+  "E1938",
+  "E1939",
+  "E1940",
+  "E1941",
+  "E1944",
+  "E1945",
+  "E1946",
+  "E1942",
+  "E1943",
+  "E1947",
   "E1949",
   "E1950",
   "E1951",
@@ -558,7 +573,7 @@ evidence = ["E0759"]
 id = "C28"
 entities = ["qemu.dfe-sensor", "qemu.board"]
 status = "verified-offline"
-text = "Opt-in QEMU DFE sensor front-end properties (dfe-sensor=on, sysv-cold=on in cxd90045_dfe.c, cxd90014_vph.c, cxd90014_p2s.c, sony_a6400.c, and run.sh DFE_SENSOR / SYSV_COLD) preserve default -M sony-a6400 baselines when off, reproduce the cold-SYSV bare-metal stall (DrvSGC0 0xFC0A1110 = 0x00000001, HVcnt = 0x3FFF3FFF, Fcnt = 0x7C, SyncSeq 0xFC080030 = 0x00EE466C, P2S Ch 1 run-mode-0 burst #7 busy, SLVS-EC 0xFC0F00B0 = 0), and verify full SYSV 0xF3402000 master V-clock unlock -> SyncSeq 0x00125430 + 0x00012AC8 ext-trig -> P2S Ch 1 IMX284 0x00B3 = 0x90 -> DrvSGC0 0x00010001 -> SLVS-EC lock -> DfeTop / 0xFC01FF00 VIC vector dispatch ([0x11, 0x12, 0x17, 0x1A], GIC IRQs 135/136) -> standalone (0xFC0E1100) and DFE AIF (0xFC0A9200) RdcW0 14-bit RGGB Bayer RAW DMA writes."
+text = "Opt-in QEMU DFE sensor front-end properties (dfe-sensor=on, sysv-cold=on in cxd90045_dfe.c, cxd90014_vph.c, cxd90014_p2s.c, sony_a6400.c, and run.sh DFE_SENSOR / SYSV_COLD) preserve default -M sony-a6400 baselines when off, reproduce the cold-SYSV bare-metal stall (DrvSGC0 0xFC0A1110 = 0x00000001, HVcnt = 0x3FFF3FFF, Fcnt = 0x7C, SyncSeq 0xFC080030 = 0x00EE466C, P2S Ch 1 run-mode-0 burst #7 busy, modeled SLVS-EC OCMA_LOCK at 0xFC0F0080 = 0), and verify full SYSV 0xF3402000 master V-clock unlock -> SyncSeq 0x00125430 + 0x00012AC8 ext-trig -> P2S Ch 1 IMX284 0x00B3 = 0x90 -> DrvSGC0 0x00010001 -> SLVS-EC lock -> DfeTop / 0xFC01FF00 VIC vector dispatch ([0x11, 0x12, 0x17, 0x1A], GIC IRQs 135/136) -> standalone (0xFC0E1100) and DFE AIF (0xFC0A9200) RdcW0 14-bit RGGB Bayer RAW DMA writes."
 evidence = ["E0757:dfe"]
 
 [[claim]]
@@ -1421,7 +1436,7 @@ evidence = ["E1909", "E1900"]
 id = "C211"
 entities = ["qemu.avcam-map"]
 status = "verified-offline"
-text = "ORIL entry(pre) (ARM 0x635c6044, Thumb body 0x635dc810) is called by liro.ko .init.text+0x440 in ARM with r0=0 after the service table is filled, and the caller discards the result. In 56 Unicorn runs over 14 fixtures, two register seeds and both LR parities, it returned r0=0x635c6058 with r4-r12 and SP preserved, at most 0x90 bytes of stack. Incoming r0-r3 are ignored. No CRE, message-service or arch_va_to_phys result changed its return value, device sequence or object creation, and a zero PA is programmed unchecked. In those runs its writes outside the stack went only to the phase record 0x64504130, the read-back word 0x6450413c, message buffers and the 0xF0102000, 0xF30A1000 and 0xF3400000 register pages. Every data-dependent branch outcome was reached. The two status polls have no timeout."
+text = "ORIL entry(pre) (ARM 0x635c6044, Thumb body 0x635dc810) is called by liro.ko .init.text+0x440 in ARM with r0=0 after the service table is filled, and the caller discards the result. In 60 Unicorn runs over 15 fixtures, two register seeds and both LR parities, it returned r0=0x635c6058 with r4-r12 and SP preserved, at most 0x90 bytes of stack. Incoming r0-r3 are ignored. No CRE, message-service or arch_va_to_phys result changed its return value, device sequence or object creation, and a zero PA is programmed unchecked. In those runs its writes outside the stack went only to the phase record 0x64504130, the read-back word 0x6450413c, message buffers and the 0xF0102000, 0xF30A1000 and 0xF3400000 register pages. Every data-dependent branch outcome was reached. The two status polls have no timeout."
 evidence = ["E1918", "E1907", "E0765"]
 [[claim]]
 id = "C214"
@@ -1633,6 +1648,104 @@ status = "verified-offline"
 text = "Nine original functions transfer one photographic setting byte into separate 32-bit state fields. Their native replays cover every byte value and verify the complete writes and native returns."
 evidence = ["E1928"]
 
+
+[[claim]]
+id = "C164"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four photographic exposure conversions use a shared reference byte. Native replays establish their clamping, signed division, sentinel handling and integer widths."
+evidence = ["E1934"]
+
+[[claim]]
+id = "C165"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three original routines prepare image-area records and split-rotation extents. Two have complete local contracts. The third has a verified return for one source selector."
+evidence = ["E1935"]
+
+[[claim]]
+id = "C166"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "An original color processing function adds six pairs of bytes, permutes their results and tests whether any channel is nonzero. Its caller-supplied record has no established link to the saved ColorDepth settings."
+evidence = ["E1936"]
+
+[[claim]]
+id = "C167"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original panorama functions check capture modes and dimensions before the next processing stage. The bounded replays establish function ownership for the sweep-start and sweep-end checks."
+evidence = ["E1937"]
+
+[[claim]]
+id = "C168"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three numerical exposure routines round signed ratios, adjust a value toward a target by a power of two and apply a reference offset. Native returns establish the local integer contracts."
+evidence = ["E1938"]
+
+[[claim]]
+id = "C169"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original panorama helpers choose geometry fields from distinct source layouts. The verified windows prepare their outgoing coordinates and frame records before composition."
+evidence = ["E1939"]
+
+[[claim]]
+id = "C170"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "An original lens presentation function writes adjacent aperture values from ratio or packed decimal fields. The local replays check divisor operands, truncation, zero and fallback cases."
+evidence = ["E1940"]
+
+[[claim]]
+id = "C171"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three original crop routines adjust coordinates by a period, build a mode-dependent dimension record and calculate fixed-point scales. Native replays resolve the record-builder output and bound the scale rejection path."
+evidence = ["E1941"]
+
+[[claim]]
+id = "C174"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original exposure metadata routines return the numerator for a zero divisor. On nonzero divisors the signed path truncates toward zero and the unsigned path rounds down."
+evidence = ["E1944"]
+
+[[claim]]
+id = "C175"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "A Q14 crop routine calculates a pixel interval and phase. A second routine uses it on both axes and publishes three crop records. The replays check 148 complete native returns."
+evidence = ["E1945"]
+
+[[claim]]
+id = "C176"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "An original YC shading function interpolates four 32-sample curves and can remap them in place. The measured windows establish call operands and 24,960 ordered byte stores."
+evidence = ["E1946"]
+
+[[claim]]
+id = "C172"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original checkers compare five autofocus and parallax fields. The replays establish operand widths, signed extension, ordered comparisons, marker bypasses and first-mismatch report arguments."
+evidence = ["E1942"]
+
+[[claim]]
+id = "C173"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original photographic setting checkers compare stored and requested output and focus-detection fields. Replays verify operand widths, marker gates and the original reporting boundaries."
+evidence = ["E1943"]
+
+[[claim]]
+id = "C177"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three original diagnostic windows compare a saved word and request byte when the full-width marker equals one. Native replays identify the exact comparison operands, condition and original report arguments."
+evidence = ["E1947"]
 
 [[claim]]
 id = "C179"

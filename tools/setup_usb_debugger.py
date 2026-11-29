@@ -138,14 +138,18 @@ def ensure_payload_binaries(
     return resolved
 
 
-def detect_msc_camera(driver_name: str | None = None) -> dict[str, str]:
+def detect_msc_camera() -> dict[str, str]:
     """Query connected Sony camera model, product code, and firmware in MSC mode."""
-    from pmca.commands.usb import importDriver, getDevice
+    from pmca.commands.usb import getDevice
     from pmca.usb.sony import SonyExtCmdCamera, SonyExtCmdDevice, SonyUpdaterCamera
+    from tools.camera_debugger import pmca_device_with_fallback
 
-    with importDriver(driver_name) as driver:
+    def find(driver):
         device = getDevice(driver)
-        if not device or not isinstance(device, SonyExtCmdDevice):
+        return device if isinstance(device, SonyExtCmdDevice) else None
+
+    with pmca_device_with_fallback(find) as device:
+        if not device:
             raise RuntimeError(
                 'No Sony camera found in Mass Storage / MTP mode. '
                 'Connect the camera in normal Mass Storage mode and try again.'

@@ -39,7 +39,7 @@ Method. A whole-image scan looked for the Thumb sequence `ldr Rt,[Rn,#0x14]`, th
 | del_flg | +0x74 | `0x635dcf14` | 1 | 1 |
 | set_flg | +0x78 | `0x635dcf30` | 175 | 84 |
 | clr_flg | +0x7c | `0x635dcf4c` | 182 | 169 |
-| twai_flg | +0x80 | `0x635dcf68` | 114 | 0 |
+| twai_flg | +0x80 | `0x635dcf68` | 114 | 114 |
 | ref_flg | +0x84 | `0x635dcf88` | 25 | 25 |
 | get_tid | +0x134 | `0x635dd1f0` | 20 | 20 |
 | loc_cpu | +0x138 | `0x635dd20c` | 3 | 3 |
@@ -207,7 +207,7 @@ python -m tools.research.bl_disasm dis 0x6012e4c0 0x68 --arm --file "$kernel" --
 objdump -dr "$module"
 ```
 
-Script SHA-256: `e1910_core.py` `975f168fa336c289a0f5e52b65b9d6e8e54419ee0448eebda5c581b5c47b3713`, `e1910_replay.py` `e1233eaef0d2ad635a023fafca044f38960bde241e8d7bfc46d978cd0270cea9`, `e1910_kernel.py` `353f62410032e81a3ac2197b3a79d4fb9ee92c9d2896d2bc731618ea9949af92`, `cover.py` `48b05f15137819f36cde4f0b2e07bada94759bd484def399973a47405cc98efa`.
+Script SHA-256: `e1910_core.py` `ed145f0627d640f464c6791a96680748b90fc0eac62103df83c10e6697387e8a`, `e1910_replay.py` `1ac9daf3e7681360cb500fe21438f529b72b5005f3d83ae6e1e6f89822d520aa`, `e1910_kernel.py` `3d7fc543b9f90227d8beaa4a1436f2866d0ba1abd34655da644b5e3678555f2c`, `cover.py` `48b05f15137819f36cde4f0b2e07bada94759bd484def399973a47405cc98efa`.
 
 ### e1910_core.py
 

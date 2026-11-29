@@ -114,6 +114,12 @@ records = [
   "E1924",
   "E1925",
   "E1927",
+  "E1935",
+  "E1937",
+  "E1939",
+  "E1941",
+  "E1945",
+  "E1946",
   "E1950",
   "E1951",
 ]
@@ -267,7 +273,7 @@ kind = "device"
 name = "CXD90045 DFE sensor front-end: DrvSGC0, SyncSeq, DfeTop, SLVS-EC and RdcW0"
 aliases = ["DrvSGC0", "SyncSeq", "DfeTop", "RdcW0", "SLVS-EC", "0xFC0A1100", "0xFC080000", "0xFC0E1100", "0xFC0F00B0", "dfe_dat.bin"]
 related = ["img.recording-paths", "img.rcraw"]
-summary = "72 MHz CXD90045/CXD90057 DFE sensor timing generator (DrvSGC0 at 0xFC0A1100..0xFC0A1BE0), SYSV-qualified frame sequencer (SyncSeq at 0xFC080000..0xFC080114), DfeTop W1S/W1C core/IRQ router (0xFC0A0000..0xFC0A0208, GIC IRQs 135/136), 64 KiB DFE ARM mailbox (0xFC0300F4..FC), SLVS-EC link lock (0xFC0F00B0), and RdcW0 Bayer RAW DMA writers (0xFC0E1100 and 0xFC0A9200)."
+summary = "72 MHz CXD90045/CXD90057 DFE sensor timing generator (DrvSGC0 at 0xFC0A1100..0xFC0A1BE0), SYSV-qualified frame sequencer (SyncSeq at 0xFC080000..0xFC080114), DfeTop W1S/W1C core/IRQ router (0xFC0A0000..0xFC0A0208, GIC IRQs 135/136), 64 KiB DFE ARM mailbox (0xFC0300F4..FC), SLVS-EC receiver (a6400 diagnostic: OCMA_LOCK at 0xFC0F0080/0xFC0F0180, OERR_VAL at 0xFC0F00B0/0xFC0F01B0), and RdcW0 Bayer RAW DMA writers (0xFC0E1100 and 0xFC0A9200)."
 
 [[claim]]
 id = "C01"
@@ -427,14 +433,14 @@ evidence = ["E0758"]
 id = "C23"
 entities = ["img.dfe-sgc0-syncseq"]
 status = "verified-offline"
-text = "Across ILCE-6400 2.00 (av-cam.bin 90d515cf...), ILCE-6400A 1.01 (3029a174...), and ZV-E10 2.02/2.03 (bc6cba98..., qn06142/zv-e10-re@9b5debdd5f), dfe_dat.bin (703f457a..., 65,536 B) and dfe_app.bin (8f9a8d3f..., 1,956 B) are bit-identical and DrvSgc (0xFC0A1100..0xFC0A1BE0: +0x1108[0] internal trig_mode=0 start, +0x1130[16] trig_mode=1 SYSV/SyncSeq VD0 vs trig_mode=2 EXT_SYNC mux, +0x113C[0] Vd0Mask, +0x1194[16]/+0x1198[16] HD0/VD0 pad commits, +0x119C[16] secondary sync, +0x11A8/+0x11AC 17/97 fractional NLR -> 1,201,200 ticks = 0x00125430 @ 72 MHz, +0x1B80..1BE0 NLR LUT), SyncSeq (0xFC080000..0xFC080114: +0x030 live interval, +0x038 = 0x00125430, +0x0F4 = 0x00012AC8 -> P2S Ch 1 run-mode-0 burst #7), DfeTop W1S/W1C (0xFC0A0000/004, GIC IRQs 135/136 via 0xFC01FF00 VIC), SLVS-EC (0xFC0F00B0), and RdcW0 (0xFC0E1100 and 0xFC0A9200) replay identically in bounded Unicorn Thumb-2 execution (338 insns DrvSgc Mode-1, 583 insns SyncSeq_Setup)."
+text = "Across ILCE-6400 2.00 (av-cam.bin 90d515cf...), ILCE-6400A 1.01 (3029a174...), and ZV-E10 2.02/2.03 (bc6cba98..., qn06142/zv-e10-re@9b5debdd5f), dfe_dat.bin (703f457a..., 65,536 B) and dfe_app.bin (8f9a8d3f..., 1,956 B) are bit-identical and DrvSgc (0xFC0A1100..0xFC0A1BE0: +0x1108[0] internal trig_mode=0 start, +0x1130[16] trig_mode=1 SYSV/SyncSeq VD0 vs trig_mode=2 EXT_SYNC mux, +0x113C[0] Vd0Mask, +0x1194[16]/+0x1198[16] HD0/VD0 pad commits, +0x119C[16] secondary sync, +0x11A8/+0x11AC 17/97 fractional NLR -> 1,201,200 ticks = 0x00125430 @ 72 MHz, +0x1B80..1BE0 NLR LUT), SyncSeq (0xFC080000..0xFC080114: +0x030 live interval, +0x038 = 0x00125430, +0x0F4 = 0x00012AC8 -> P2S Ch 1 run-mode-0 burst #7), DfeTop W1S/W1C (0xFC0A0000/004, GIC IRQs 135/136 via 0xFC01FF00 VIC), SLVS-EC receiver, and RdcW0 (0xFC0E1100 and 0xFC0A9200) replay identically in bounded Unicorn Thumb-2 execution (338 insns DrvSgc Mode-1, 583 insns SyncSeq_Setup)."
 evidence = ["E0757:dfe"]
 
 [[claim]]
 id = "C24"
 entities = ["img.dfe-sgc0-syncseq"]
 status = "inference"
-text = "Cold bare-metal IMX284 bring-up stalls with DrvSGC0 0xFC0A1110 = 0x00000001 (HVcnt = 0x3FFF3FFF, Fcnt = 0x7C), SyncSeq 0xFC080030 = 0x00EE466C, P2S Ch 1 burst #7 (0x00B3 = 0x90) pending, and SLVS-EC 0xFC0F00B0 = 0 when upstream master SYSV (0xF3402000 + SUGI_CLK 0xF3400000 + CLKGEN 0xF280xxxx) is left unstarted while DrvSgc0Start uses trig_mode = 1 (0xFC0A1108[0] = 0, 0xFC0A1130[16] = 0) or if DfeTop BIT(8)/BIT(24) + 0xFC0A0108[0] = 1 / Leo 0xFC021024 BIT(6) == 0 are cleared."
+text = "Cold bare-metal IMX284 bring-up stalls with DrvSGC0 0xFC0A1110 = 0x00000001 (HVcnt = 0x3FFF3FFF, Fcnt = 0x7C), SyncSeq 0xFC080030 = 0x00EE466C, P2S Ch 1 burst #7 (0x00B3 = 0x90) pending, and SLVS-EC 0xFC0F00B0 (OERR_VAL) = 0 when upstream master SYSV (0xF3402000 + SUGI_CLK 0xF3400000 + CLKGEN 0xF280xxxx) is left unstarted while DrvSgc0Start uses trig_mode = 1 (0xFC0A1108[0] = 0, 0xFC0A1130[16] = 0) or if DfeTop BIT(8)/BIT(24) + 0xFC0A0108[0] = 1 / Leo 0xFC021024 BIT(6) == 0 are cleared."
 evidence = ["E0757:dfe"]
 
 [[claim]]
@@ -807,6 +813,48 @@ status = "verified-offline"
 text = "Two original routines prepare aspect-ratio inputs and publish different rectangle layouts. A third packs two picture-area records. The 144 native returns check the exact output bytes for all three routines."
 evidence = ["E1927"]
 
+
+[[claim]]
+id = "C80"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "Three original routines prepare image-area records and split-rotation extents. Two have complete local contracts. The third has a verified return for one source selector."
+evidence = ["E1935"]
+
+[[claim]]
+id = "C81"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "Two original panorama functions check capture modes and dimensions before the next processing stage. The bounded replays establish function ownership for the sweep-start and sweep-end checks."
+evidence = ["E1937"]
+
+[[claim]]
+id = "C82"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "Two original panorama helpers choose geometry fields from distinct source layouts. The verified windows prepare their outgoing coordinates and frame records before composition."
+evidence = ["E1939"]
+
+[[claim]]
+id = "C83"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "Three original crop routines adjust coordinates by a period, build a mode-dependent dimension record and calculate fixed-point scales. Native replays resolve the record-builder output and bound the scale rejection path."
+evidence = ["E1941"]
+
+[[claim]]
+id = "C84"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "A Q14 crop routine calculates a pixel interval and phase. A second routine uses it on both axes and publishes three crop records. The replays check 148 complete native returns."
+evidence = ["E1945"]
+
+[[claim]]
+id = "C85"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "An original YC shading function interpolates four 32-sample curves and can remap them in place. The measured windows establish call operands and 24,960 ordered byte stores."
+evidence = ["E1946"]
 
 [[claim]]
 id = "C87"

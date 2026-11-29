@@ -35,8 +35,13 @@ snapshot or its recorded test count.
 
 | ID | Date | Claim |
 | --- | --- | --- |
+| [E1975](1975-avcam-2e-sndrmc-decoder-command-loggers-and-pcm-rp-queue.md) | 2026-11-29 | Shard 2E: the six `[SndRMC]` functions are SFMC decoder command loggers (`AUDIO_DEC_STOP_DECODE`, `SET_AUGI`, `SET_ES_WP`, `VIDEO_DEC_STOP`, `VIDEO_DEC_CLOSE`) with their argument-record offsets, plus `AUDIO_DEC_SET_PCM_RP`, which drains a 46-entry `{vfc, pcm_read_address}` ring and sends a 16-byte message; 5 functions `DECOMPILED`, 3 `LOCATED` |
 | [E1932](1932-avcam-9r-mmio-pages.md) | 2026-11-29 | `av-cam.bin` Shard 9R MMIO Pages (`0xf1000000`, `0xf50a/b/c0000`, `0xf7ffxxxx`, `0xf44fxxxx`) |
 | [E1933](1933-avcam-9r-jpeg-ctrl-iml-tags.md) | 2026-11-29 | `av-cam.bin` Shard 9R: `CTRLIF` / `CTRLJPGDEC` / `CTRLJPGENC` / `CdDummyAvCtrlMemoryManager` / `DISCARDCTRL` / `CUT` / `IMLCMNSTATE` / `IMLDMACAPI` Tags Located |
+| [E1934](1934-avcam-reference-exposure-codes.md) | 2026-11-29 | Four reference-based exposure conversions |
+| [E1935](1935-avcam-image-area-and-split-rotation.md) | 2026-11-29 | Image-area preparation and split-rotation records |
+| [E1936](1936-avcam-six-channel-color-additions.md) | 2026-11-29 | Six-channel color adjustment and output ordering |
+| [E1937](1937-avcam-panorama-sweep-admission.md) | 2026-11-29 | Panorama sweep mode and dimension checks |
 | [E1929](1929-avcam-9r-jpeg-ddl-dda-tags.md) | 2026-11-29 | `av-cam.bin` Shard 9R JPEG `ddl`/`dda`/`ddls` Tag Locations |
 | [E1930](1930-avcam-9r-log-error-tags.md) | 2026-11-29 | `av-cam.bin` Shard 9R Log/Error/Debug Tag Family Audit |
 | [E1931](1931-avcam-9r-apl-tags.md) | 2026-11-29 | `av-cam.bin` Shard 9R `APL*` Residue Tags (APL, APL_ADDR, APL_ESR, APL_REF, APL_TAR) |
@@ -44,6 +49,16 @@ snapshot or its recorded test count.
 | [E1926](1926-avcam-lens-lookup-and-focal-prefix.md) | 2026-11-29 | Lens lookup and focal-length label prefixes |
 | [E1927](1927-avcam-paired-image-area-records.md) | 2026-11-29 | Aspect geometry and paired image-area records |
 | [E1928](1928-avcam-scalar-photographic-setting-writes.md) | 2026-11-29 | Nine scalar photographic settings writers |
+| [E1938](1938-avcam-reference-exposure-integer-arithmetic.md) | 2026-11-29 | Signed exposure rounding, target adjustment and reference offset |
+| [E1939](1939-avcam-panorama-auxiliary-record-geometry.md) | 2026-11-29 | Two panorama geometry records before composition |
+| [E1940](1940-avcam-aperture-presentation-values.md) | 2026-11-29 | Aperture presentation from ratios and packed decimal fields |
+| [E1941](1941-avcam-crop-coordinates-and-fixed-point-scales.md) | 2026-11-29 | Crop-coordinate periods, dimension records and fixed-point scales |
+| [E1944](1944-avcam-exposure-metadata-division.md) | 2026-11-29 | Signed and unsigned exposure metadata division |
+| [E1945](1945-avcam-paired-crop-windows.md) | 2026-11-29 | Paired image crop windows and output records |
+| [E1946](1946-avcam-yc-shading-curve-interpolation.md) | 2026-11-29 | Four YC lens-shading curves and their optional remapping |
+| [E1942](1942-avcam-autofocus-and-parallax-diagnostics.md) | 2026-11-29 | Five autofocus and parallax setting comparisons |
+| [E1943](1943-avcam-photographic-output-field-diagnostics.md) | 2026-11-29 | Three photographic output and focus-detection comparisons |
+| [E1947](1947-avcam-three-status-field-comparisons.md) | 2026-11-29 | Three saved status-field comparisons |
 | [E1949](1949-avcam-capture-table-and-record-scaling.md) | 2026-11-29 | Capture value lookup and Q8 exposure record scaling |
 | [E1950](1950-avcam-crop-arguments-and-record-copies.md) | 2026-11-29 | Crop arguments, record selection and a 40-byte copy |
 | [E1951](1951-avcam-yc-shading-grid-samples.md) | 2026-11-29 | Sampling two original YC shading grids |
@@ -69,6 +84,7 @@ snapshot or its recorded test count.
 | [E1909](1909-avcam-osal-uipc-queue-semantics.md) | 2026-11-29 | osal_uipc.ko queue code behind the av-cam UIPC stubs decompiled: queue object, message header, callback records, priority insertion, delivery ownership and broadcast reference counts, blocking receive, pool waits and every error return. A two-thread Unicorn replay of the relocated module passes 99 checks. |
 | [E1917](1917-avcam-pbl-dmac-runtime-driver-contract.md) | 2026-11-29 | Unicorn replays of the av-cam pbl_dmac runtime work-DMA driver establish its open/set_func/set_start/set_sc_start/status/close contract, completion by IRQ 173+ch callback or status poll, and no driver-side cache maintenance. Client buffer maintenance is attributed one call level deep only. |
 | [E1916](1916-avcam-task-semaphore-flag-service-contract.md) | 2026-11-29 | The 33 task, semaphore, event-flag, dispatch and CPU-lock services av-cam calls, replayed from the av-cam wrappers through liro.ko on the av-cam records: 217 checks, 2,376 of 2,414 reachable instructions executed, kernel SCHED_FIFO priority window, termination-hook behavior. |
+| [E1918](1918-avcam-entry-pre-call-contract.md) | 2026-11-29 | The ORIL entry(pre) (ARM `0x635c6044`, Thumb body `0x635dc810`) has a register and memory contract from the liro.ko call to the return. In 60 Unicorn runs over 15 fixtures it returned r0 = `0x635c6058` with r4-r12 and SP preserved, no service result changed its return value, device sequence or object creation, and its two status polls have no timeout. |
 | [E1896](1896-avcam-mode-differential-tasks-and-irqs.md) | 2026-11-29 | Live-camera comparison of MSC, live view and recording sorts av-cam's 94 interrupt handlers and 137 tasks by mode. 12 IRQs run only in live view and recording, 8 only while recording, and IRQ 99 quadruples while recording, all with named handlers. |
 | [E1895](1895-avcam-service-thunks-config-roots-live-tasks-and-avlog-state.md) | 2026-11-29 | av-cam's 107 service thunks are named, confirmed by kallsyms. Its kernel_cfg tables (137 tasks, 94 interrupt handlers, 12 alarms) match the camera's live threads and IRQs exactly and raise root reachability from 6,410 to 10,591 functions. avlog is initialized but disabled. |
 | [E1905](1905-avcam-oril-exit-and-time-base-contracts.md) | 2026-11-29 | The ORIL exit entry and the av-cam millisecond time base have complete original-instruction contracts up to the liro.ko service boundary. |

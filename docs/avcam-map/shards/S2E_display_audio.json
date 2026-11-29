@@ -413,9 +413,9 @@
   },
   "functions": {
     "total": 50,
-    "unmapped": 50,
-    "located": 0,
-    "decompiled": 0,
+    "unmapped": 42,
+    "located": 3,
+    "decompiled": 5,
     "spec_ready": 0,
     "entry_points": [
       "0x639e4e44",
