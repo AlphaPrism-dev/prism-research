@@ -752,7 +752,9 @@
         "C108",
         "C110",
         "C113",
-        "C117"
+        "C117",
+        "C118",
+        "C119"
       ],
       "inactive_claims": []
     },
@@ -2296,7 +2298,9 @@
         "C234",
         "C235",
         "C229",
-        "C232"
+        "C232",
+        "C236",
+        "C237"
       ],
       "inactive_claims": [
         "R06",
@@ -15391,6 +15395,38 @@
         "status": "verified-offline"
       }
     ],
+    "E2005": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C118",
+        "file": "2005-avcam-color-depth-snapshots-and-consumer.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C236",
+        "file": "2005-avcam-color-depth-snapshots-and-consumer.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2006": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C119",
+        "file": "2006-avcam-imaging-snapshot-descriptor-constructor.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C237",
+        "file": "2006-avcam-imaging-snapshot-descriptor-constructor.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -19557,6 +19593,14 @@
       "qemu-a6400"
     ],
     "2004-avcam-colour-matrix-derived-gains.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2005-avcam-color-depth-snapshots-and-consumer.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2006-avcam-imaging-snapshot-descriptor-constructor.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

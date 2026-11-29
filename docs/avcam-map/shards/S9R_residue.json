@@ -399,7 +399,7 @@
         "tag": "ColorDepthBlue",
         "strings": 1,
         "state": "DECOMPILED",
-        "notes": "0x40f2 CheckSetColorDepth at 0x63bda0f0 compares s8 [0x64408292] with s8 message+0xa. Marker 1 enables comparison, equality branches to 0x63bda100, inequality passes r0=0x63f81ed4 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda100. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "notes": "0x40f2 CheckSetColorDepth at 0x63bda0f0 compares s8 [0x64408292] with s8 message+0xa. Marker 1 enables comparison, equality branches to 0x63bda100, inequality passes r0=0x63f81ed4 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda100. Local diagnostic comparison only. The probe stops before the original logger. (E0773) E2005 traces the saved byte through two native imaging snapshots to output +0x35, where the local consumer stores its sum with the channel base modulo 256.",
         "auto": {
           "domain": "9R"
         }
@@ -408,7 +408,7 @@
         "tag": "ColorDepthCyan",
         "strings": 1,
         "state": "DECOMPILED",
-        "notes": "0x40f2 CheckSetColorDepth at 0x63bda108 compares s8 [0x64408293] with s8 message+0xb. Marker 1 enables comparison, equality branches to 0x63bda118, inequality passes r0=0x63f81f0f and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda118. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "notes": "0x40f2 CheckSetColorDepth at 0x63bda108 compares s8 [0x64408293] with s8 message+0xb. Marker 1 enables comparison, equality branches to 0x63bda118, inequality passes r0=0x63f81f0f and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda118. Local diagnostic comparison only. The probe stops before the original logger. (E0773) E2005 traces the saved byte through two native imaging snapshots to output +0x34, where the local consumer stores its sum with the channel base modulo 256.",
         "auto": {
           "domain": "9R"
         }
@@ -417,7 +417,7 @@
         "tag": "ColorDepthGreen",
         "strings": 1,
         "state": "DECOMPILED",
-        "notes": "0x40f2 CheckSetColorDepth at 0x63bda0d8 compares s8 [0x64408291] with s8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bda0e8, inequality passes r0=0x63f81e98 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda0e8. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "notes": "0x40f2 CheckSetColorDepth at 0x63bda0d8 compares s8 [0x64408291] with s8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bda0e8, inequality passes r0=0x63f81e98 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda0e8. Local diagnostic comparison only. The probe stops before the original logger. (E0773) E2005 traces the saved byte through two native imaging snapshots to output +0x33, where the local consumer stores its sum with the channel base modulo 256.",
         "auto": {
           "domain": "9R"
         }
@@ -426,7 +426,7 @@
         "tag": "ColorDepthMagenta",
         "strings": 1,
         "state": "DECOMPILED",
-        "notes": "0x40f2 CheckSetColorDepth at 0x63bda120 compares s8 [0x64408294] with s8 message+0xc. Marker 1 enables comparison, equality branches to 0x63bda130, inequality passes r0=0x63f81f4a and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda130. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "notes": "0x40f2 CheckSetColorDepth at 0x63bda120 compares s8 [0x64408294] with s8 message+0xc. Marker 1 enables comparison, equality branches to 0x63bda130, inequality passes r0=0x63f81f4a and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda130. Local diagnostic comparison only. The probe stops before the original logger. (E0773) E2005 traces the saved byte through two native imaging snapshots to output +0x36, where the local consumer stores its sum with the channel base modulo 256.",
         "auto": {
           "domain": "9R"
         }
@@ -435,7 +435,7 @@
         "tag": "ColorDepthRed",
         "strings": 1,
         "state": "DECOMPILED",
-        "notes": "0x40f2 CheckSetColorDepth at 0x63bda0c0 compares s8 [0x64408290] with s8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bda0d0, inequality passes r0=0x63f81e5e and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda0d0. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "notes": "0x40f2 CheckSetColorDepth at 0x63bda0c0 compares s8 [0x64408290] with s8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bda0d0, inequality passes r0=0x63f81e5e and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bda0d0. Local diagnostic comparison only. The probe stops before the original logger. (E0773) E2005 traces the saved byte through two native imaging snapshots to output +0x31, where the local consumer stores its sum with the channel base modulo 256.",
         "auto": {
           "domain": "9R"
         }
@@ -444,7 +444,7 @@
         "tag": "ColorDepthYellow",
         "strings": 1,
         "state": "DECOMPILED",
-        "notes": "0x40f2 CheckSetColorDepth at 0x63bda138 compares s8 [0x64408295] with s8 message+0xd. Marker 1 enables comparison, equality branches to 0x63bda14c, inequality passes r0=0x63f81f88 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "notes": "0x40f2 CheckSetColorDepth at 0x63bda138 compares s8 [0x64408295] with s8 message+0xd. Marker 1 enables comparison, equality branches to 0x63bda14c, inequality passes r0=0x63f81f88 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773) E2005 traces the saved byte through two native imaging snapshots to output +0x32, where the local consumer stores its sum with the channel base modulo 256.",
         "auto": {
           "domain": "9R"
         }
@@ -11346,10 +11346,10 @@
   },
   "functions": {
     "total": 56782,
-    "unmapped": 55586,
+    "unmapped": 55585,
     "located": 107,
     "decompiled": 431,
-    "spec_ready": 658,
+    "spec_ready": 659,
     "entry_points": []
   },
   "notes": [

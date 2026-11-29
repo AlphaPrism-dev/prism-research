@@ -151,6 +151,8 @@ records = [
   "E2004",
   "E1998",
   "E2001",
+  "E2005",
+  "E2006",
 ]
 
 [[entity]]
@@ -1101,6 +1103,20 @@ entities = ["img.panorama-geometry"]
 status = "verified-offline"
 text = "Original panorama callers stage the rotation, stitch and clipping callbacks. Four zero-dimension fixtures reach the clipping callback stores from the caller; positive dimensions take the other branch."
 evidence = ["E2001"]
+
+[[claim]]
+id = "C118"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Two native 2,376-byte copies preserve the original six color-depth settings and base bytes. The recovered callback pointer leads to a bounded consumer which reads the second snapshot and writes the six modular sums and active flag."
+evidence = ["E2005"]
+
+[[claim]]
+id = "C119"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "A local constructor reads eight words and fills all 47 words of an imaging descriptor. Its original color caller passes the addresses of the second color snapshot and descriptor."
+evidence = ["E2006"]
 
 [[frontier]]
 id = "F01"

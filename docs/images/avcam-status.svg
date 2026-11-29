@@ -44,7 +44,7 @@
 <rect x="269" y="251" width="430" height="12" rx="4" fill="#21262d"/>
 <rect x="269.0" y="251" width="4.9" height="12" rx="2" fill="#3fb950"/>
 <rect x="273.9" y="251" width="3.4" height="12" rx="2" fill="#58a6ff"/>
-<rect x="277.2" y="251" width="1.1" height="12" rx="2" fill="#d29922"/>
+<rect x="277.3" y="251" width="1.1" height="12" rx="2" fill="#d29922"/>
 <text x="876" y="261" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono">  1.67%  (n=58,144)</text>
 <text x="44" y="287" fill="#c9d1d9" font-size="12" font-weight="600">MMIO 4 KiB Pages</text>
 <text x="209" y="287" fill="#8b949e" font-size="11" class="mono">w=20%</text>
