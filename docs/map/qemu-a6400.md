@@ -409,7 +409,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1817](../evidence/1817-avcam-dual-cell-crop-and-aspect-height.md) |  | Still-image crop cells and aspect height |  | The normal Still RAW calls at `0x638d6c0a` and `0x638d6e8c` target this exact routine. The replay runs all native arithmetic, division and alignment leaves. The 120 cases cover every first quotient residue, with 50 upwar |
 | [E1818](../evidence/1818-avcam-subject-frame-extent-scaling-and-ratios.md) |  | Subject-frame extent scaling and ratios |  | Both are exact prologue entries in the corrected 58,144-row index, |
 | [E1819](../evidence/1819-avcam-fill-and-cmr-timing-reports.md) |  | Fill-result and CMR timing reports |  |  |
-| [E1820](../evidence/1820-avcam-pbl-dmac-two-unit-channel-map.md) | 2026-11-29 | `av-cam.bin` `pbl_dmac` driver: 16 channels on two PL080-layout units |  |  |
+| [E1820](../evidence/1820-avcam-pbl-dmac-two-unit-channel-map.md) | 2026-11-29 | `av-cam.bin` `pbl_dmac` driver: 16 channels on two PL080-layout units |  | See the red-team correction below. / Red-team correction |
 | [E1821](../evidence/1821-avcam-recording-level-report.md) |  | Recording-level channel and level operands |  |  |
 | [E1822](../evidence/1822-avcam-timecode-and-frame-report-fields.md) |  | Timecode and frame report fields |  | in the raw image and the corrected Phase 0 index. The new tests |
 | [E1823](../evidence/1823-avcam-superstablemovie-completion-report.md) |  | SuperStableMovie completion report |  |  |
@@ -419,7 +419,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1827](../evidence/1827-avcam-display-field-snapshots-and-mode-record.md) |  | Display field snapshots and nine-byte mode record |  |  |
 | [E1828](../evidence/1828-avcam-color-gain-and-coefficient-banks.md) |  | Color gain and coefficient normalization |  | The corrected image index contains all three exact prologue entries. The membership verifier checks 11 original BLs and the deterministic 9R assignment in the 58,144-row denominator. The common clamp at `0x63d8e18c` has  |
 | [E1829](../evidence/1829-avcam-image-parameter-and-preview-reports.md) |  | Image parameter and preview-preparation reports |  |  |
-| [E1830](../evidence/1830-avcam-1a-f0000000-not-mmio-and-sys-console.md) | 2026-11-29 | `av-cam.bin` shard 1A: page `0xF0000000` is not MMIO, and the `[SYS]` console table |  |  |
+| [E1830](../evidence/1830-avcam-1a-f0000000-not-mmio-and-sys-console.md) | 2026-11-29 | `av-cam.bin` shard 1A: page `0xF0000000` is not MMIO, and the `[SYS]` console table |  | Correction / Corrected after merge: section 3.5 first said "Seven handlers"; the list and the index |
 | [E1831](../evidence/1831-avcam-signed-frame-membership-sizing-and-placement.md) |  | Signed-frame containment, scaling and canvas placement |  |  |
 | [E1832](../evidence/1832-avcam-frame-distance-ratios-and-rectangle-order.md) |  | Frame distances, extent ratios and rectangle ordering |  |  |
 | [E1833](../evidence/1833-avcam-face-region-clip-shift-and-scale.md) |  | Face-region clipping, shifting and Q16 scaling |  |  |
