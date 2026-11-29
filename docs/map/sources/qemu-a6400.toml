@@ -396,7 +396,7 @@ text = "Opt-in CXD90045 peripherals (peripherals=on, or individual touchscreen=o
 evidence = ["E0700"]
 
 [[claim]]
-id = "C68"
+id = "C104"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "Exact-offset rules built from ILCE-6100 captured values and the guest's write order retire 35 of 41 distinct unmodelled pairs (41 to 6) at the same final sequencer step (42 of 43, 0x897F, 0 mismatches); the four 0xF2401xxx I2C reads stay with the existing I2C model, eMMC +0x124 stays unmodelled because a trial boot with its captured value never reached the final state, and captured-regs=off restores the full baseline."
@@ -449,49 +449,49 @@ text = "A contributor port adds a separate sony-a6000 machine for the ILCE-6000 
 evidence = ["doc:external-a6000-emulator/README.md"]
 
 [[claim]]
-id = "C69"
+id = "C105"
 entities = ["qemu.board", "qemu.display"]
 status = "verified-offline"
 text = "The default-off sram-standin option backs 0xFE100000..0xFE3FFFFF as RAM and lets the AIF accept a Y8 buffer whose whole span lies in 0xFE000000..0xFE3FFFFF. This is declared stand-in memory, not proven hardware. With it on, 2/2 NTSC boots showed the 8-column bar pattern in the panel centre after a rear-centre press at 130 s, with no rejected Y8 buffer and the same final state (42 of 43, 0x897F, 0 mismatches); with it off, the centre stayed black and both high buffers (0xfe060000, 0xfe16a400) were rejected. Re-applied and re-measured on the merged main (lead/L0175-v2) with the same result; the other address-limited AIF paths (DRAM-to-DRAM copy, still Bayer fill, RCRAW) keep their RAM0-only bounds. The bars are the declared LIVEVIEW_SOURCE=bars pixel source; the oracle request keeps the option off."
 evidence = ["E0760"]
 
 [[claim]]
-id = "C70"
+id = "C106"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 EROM was rejected by the guest bcmdhd.ko ai_scan because its CIB (0x113) had the wrong tag bits and NSP = 0; re-encoding it as CIA/CIB/MP/slave-address/master-wrapper words with NMP=1, NSP=1, NMW=1 removes 'si_attach failed' (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f) and the driver reaches the dongle RAM size and 'dhd_bus_init: enable 0x06, ready 0x06'. It then fails at the Fn2 SDPCM/BCDC control channel (ctrl_frame timeout, dhd_bus_start failed), so wlan0 is still absent."
 evidence = ["E0745"]
 
 [[claim]]
-id = "C71"
+id = "C107"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 Fn2 SDPCM reply advertised a constant flow-control byte (8), so the guest bcmdhd.ko tx_seq reached 8 after 9 control frames (host seq 0xFF..0x07) and the 10th queued frame was never sent: 'dhd_bus_txctl: ctrl_frame_stat == TRUE txcnt_timeout' and 'dhd_bus_start failed'. Advertising (host sequence byte + 8) mod 256 in reply header byte 9 removes the txctl timeout (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f), lets dhd_bus_start pass, reads 'Firmware version = BCM4' and registers wlan0, which then fails later at cfg80211 ('Version mismatch, please upgrade. Got 12, expected 2 or 1') and is removed after the mod powers the block off, so wlan0 is still not up. The window 8 is the model's pre-existing assumption."
 evidence = ["E0746"]
 
 [[claim]]
-id = "C72"
+id = "C108"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 answered WLC_GET_VERSION (ioctl 1) with the driver version 12, so the guest bcmdhd.ko logged 'wl_cfg80211_up : Version mismatch, please upgrade. Got 12, expected 2 or 1' and dhd_open failed. Replying WLC_IOCTL_VERSION (2) from Broadcom's wlioctl.h removes the error and the failed dhd_open (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f); the driver registers wlan0. WLC_GET_BANDLIST (ioctl 140) now answers {count 2, band 1, band 2} (WLC_BAND_2G/WLC_BAND_5G) instead of zeros. wlan0 is still absent at the 60 s probe: the WiFiSync AP script's 'wl bands' is empty, it reports 5g_unavailable and returns 4, and the mod powers the block off. Inferred, not observed: the chanspecs iovar (GET_VAR, 1024 bytes) is answered with zeros, so the driver builds no channels. Modelling the channel list is a scan/channel result, not a single reply value."
 evidence = ["E0747"]
 
 [[claim]]
-id = "C73"
+id = "C109"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 answered the 1024-byte chanspecs GET_VAR (CDC command 262) with a zero list, so bcmdhd's wl_construct_reginfo built no channels and the WiFiSync AP script reported 5g_unavailable. The model now replies with a wl_uint32_list of four 11ac chanspecs (5 GHz, BW_20, channels 36/40/44/48) and keeps the Fn2 reply queued across the driver's 32-byte reads instead of discarding it after the first chunk. That bcmdhd accepts the four values is inferred (the final arm logs no 'Invalid channel Sepc.' line; a trace arm with an older encoding was rejected by value); the qtest reads the reply in two chunks (3 of 3 checks on the fix, 1 of 3 on the base build); the AP script still reports wl bands empty and 5g_unavailable and wlan0 is still absent at 60 s (0 of 1 in each arm from start-frame hash 68c4060f), so this channel list alone does not keep the interface up. Why 'wl bands' is empty is not established; the four channels are an emulator assumption."
 evidence = ["E0748"]
 
 [[claim]]
-id = "C74"
+id = "C110"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 answered WLC_GET_MAGIC (CDC command 0, 4-byte buffer) with zeros, so the guest wl tool printed 'wl driver adapter not found' and the WiFiSync AP script's wl bands was empty. Replying WLC_IOCTL_MAGIC (0x14e46c77, public wlioctl.h) makes wl bands return 'a b' and the AP script run to its end (it logs chanspec 36/80, a DHCP listener and the unconditional 'up ok 36/80'; wl chanspec still answers (0x0) and wl status fails, so no access point, client or traffic is shown), and wlan0 remains in /sys/class/net at the 60 s probe (0 of 1 in the base arm, 1 of 1 in this arm, from start-frame hash f60f46a3). A temporary trace build logged 11 command-0 requests after attach, each answered 776ce414; the qtest reads the reply and passes 1 of 1 on the fix and 0 of 1 on the base build. The on-flash wl tool carries the driver_magic/get_magic/wl_validatedev symbols and the adapter-not-found string; because the wl file is block-compressed, the exact comparison instruction is inferred, and the A/B is the discriminating evidence."
 evidence = ["E0749"]
 
 [[claim]]
-id = "C75"
+id = "C111"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 stored no chanspec, so the guest wl chanspec read answered (0x0) even after the WiFiSync AP script set 36/80. WLC_SET_VAR (CDC command 263) now keeps the four bytes after the NUL-terminated 'chanspec' iovar and WLC_GET_VAR (CDC command 262) returns them (0 before any set, a reset default). In the panel A/B from start-frame hash f60f46a3, the base arm answered ' (0x0)' and the change arm '36 (0xd024)', which is the driver's later 36/20 set, not the script's 36/80; the trace shows one 36/80 set (0xe02a) followed by a read of 2ae00000 with no retry set before the supplicant starts (the base was not traced). Both arms reach wpa_state=COMPLETED (wpa_cli status); the model sends no events. No on-air AP, client, association or traffic is shown. The qtest reads reply bytes [28:32] from the device frame and passes 3 of 3 checks on the change and 1 of 3 on the base; the 36/80 encoding is the driver's own bytes, stored verbatim."
