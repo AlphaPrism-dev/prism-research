@@ -355,6 +355,26 @@ code pointers in the tables land inside indexed "functions". 79.7 % of them foll
 return or padding, against 7.6 % for random interior addresses. The `functions`
 denominator should be recomputed with these starts as an explicit, evidenced origin.
 
+### 5.1c Service thunks and kernel_cfg roots
+
+`tools/research/avcam_services.py` names av-cam's 107 one-slot service thunks from
+`liro.ko` (names confirmed on the camera through `/proc/kallsyms`). It also reads the kernel_cfg
+tables that the boot code creates in loops: 137 tasks (`CRE_TSK`, entry at record +0x50),
+94 interrupt handlers (`def_inh`, IRQ number at +0) and 12 alarms. 128 queue and backup callback
+registrations add further roots. The live camera runs exactly those 137 task ids as
+`liro-kliro_<id>` threads, and 94 of its 95 `liro-N` interrupt lines come from the table.
+`docs/avcam-map/service-roots.tsv` lists every thunk and root at map-build addresses, with the live
+wait channel per task ([E1895](evidence/1895-avcam-service-thunks-config-roots-live-tasks-and-avlog-state.md)).
+
+### 5.1d Activity by camera mode
+
+`docs/avcam-map/mode-activity.tsv` records the CPU rate of every task and the rate of every LIRO
+interrupt on the live camera in MSC, live view and movie recording, with the map-build entry or handler
+and a class (`all-modes`, `liveview+recording`, `liveview-only`, `recording-only`, `idle`)
+([E1896](evidence/1896-avcam-mode-differential-tasks-and-irqs.md)). Handlers and tasks that run only
+in a capture mode are the entry points to rank for 2B–2E. Repeat with
+`python -m tools.research.avcam_mode_activity capture`.
+
 ### 5.2 Ghidra raw import for the ORIL image
 
 Implemented and validated: `tools/research/avcam_ghidra.py` stages the eight

@@ -33,7 +33,7 @@
         "checker": "0x63bd6735",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "The original Movie Format checker compares four fields and emits exact mismatch operands. Setter supplies request +9 to the original check at 0x63d3aaca. Format acceptance remains open. (E0781)",
+        "notes": "Policy row 1/1: the dispatcher calls 0x63d38394 before the checker for both log-control bit 4 states; the replay stops at 0x63ab8098 in 0x63d38df8 after staging message+4..7, the ID and the header word at message-4 for 0x638ec1b8, so no direct route exists. Marker 1 checker compares u32@0x64407c64/+8, 0x64407c68/+9, 0x64407c70/+0xa, 0x64407c74/+0xd; the first mismatch calls 0x6393ff0c with its format, name 0x63f866bd, current and request; log control +0xe0 bit 4 first logs seven bytes from 0x644d1351. Setter stores nothing before 0x63d3aaca(r0=u8 message+9, r1=u8@0x64493637). Format acceptance remains open. (E1901) Earlier: (E0781)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -45,8 +45,8 @@
         "handler": "0x63dc41e7",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 1 at 0x645773d8 (id 0x4001, handler 0x63dc41e7, flag 0, checker 0x63dc41df). Handler 0x63dc41e6 is 'movs r0,#1; bx lr' (0120 7047): it returns r0 = 1 and reads no payload, stores nothing and calls nothing. Checker 0x63dc41df is Thumb 0x63dc41de, a single BX LR (7047) shared by 66 rows: no state access, no payload read. Policy row 0x63f86844 (0x63f8683e + 6 x (id - 0x4000)) = u32 0x4001, byte +4 = 1 (supported), byte +5 = 0. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). The handler word 0x63dc41e7 occurs only at 0x645773dc (row +4) and no BL targets 0x63dc41e6. None of the 168 immediate-id calls to the alternate dispatcher 0x63be0c88 (all inside the straight-line replay function 0x63dc3940) passes this id. Not established: the parameter name and meaning of 0x4001 (neither handler nor checker carries a string), which sender issues it, and the readers of 0x6448703c. Trivial leaf 0x63dc41e7 (movs r0, #1; bx lr), checker 0x63dc41df (bx lr). (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -97,8 +97,8 @@
         "handler": "0x63dc42ad",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 3 at 0x645773f8 (id 0x4005, handler 0x63dc42ad, flag 0, checker 0x63dc41df). Checker 0x63dc41df is Thumb 0x63dc41de, a single BX LR (7047) shared by 66 rows: no state access, no payload read. Policy row 0x63f8685c = u32 0x4005, byte +4 = 1 (supported), byte +5 = 1 (27 of the 285 rows set byte +5), so 0x63be0cd4 always calls 0x63d38394(message) at 0x63be0d30 before the checker; 0x63d38394 loads the word at message - 4 and branches to 0x63d38df8. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Handler 0x63dc42ac (push {r0-r4, lr}) builds a 12-byte reply at sp + 4: u8 1 at +0 (strb at 0x63dc42b0), u16 message[2] | message[3] << 8 (the command id) at +2 (strh at 0x63dc42bc), the little-endian word of message bytes +4..+7 at +4 (str at 0x63dc42d4) and u32 0xf000 at +8 (mov.w at 0x63dc42d6, str at 0x63dc42da). Reply byte +1 is not written; on the direct path it is byte 1 of the pushed r1, which is 0 because r1 is the zero-extended row byte +9 and the BX LR checker leaves it. The BL at 0x63dc42dc calls 0x63dc41e0 ('ldr r0, [r0, #-4]; bx lr'), which returns the word at message - 4, the same word ReceiverTaskFunc reads at 0x638edef0 and passes to 0x63be0cd4 in r1. The BL at 0x63dc42e6 calls 0x63dc4284(reply, 12, word): when word >> 16 is 0xbf or 0xdc (cmp at 0x63dc4286 and 0x63dc4292) it returns 0 without sending; otherwise the BL at 0x63dc4296 calls 0x63d3839c(reply), which passes reply byte +0, word +4, u16 +2 and word +8 to 0x63d38d58 (packs them into a 16-byte stack record for 0x638ec1b8(1, 16, record)), and 0x63dc42a4 tail-calls 0x638edd94 SendMessage(reply, 12, word), which allocates with 0x635dd4ac, copies the 12 bytes and sends with 0x635dd3e8 to dst_id = word (strings 'SendMessage' 0x63f1c76d, 'FW: %s: osal_valloc_msg error[%d] dst_id[0x%X] size[%d]' 0x63f128de, 'FW: %s: osal_snd_msg error[%d] dst_id[0x%X] size[%d]' 0x63f12916). The handler returns r0 = 1 (0x63dc42ea), which the dispatcher discards; it stores no setting. Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). For comparison, the unsupported-id path 0x63dc421c zero-fills the same 12-byte layout, sets 0xf001 at +8 and sends it to the fixed dst 0x20002 through 0x63d39fc2. The handler word 0x63dc42ad occurs only at 0x645773fc (row +4) and no BL targets 0x63dc42ac. None of the 168 immediate-id calls to the alternate dispatcher 0x63be0c88 (all inside the straight-line replay function 0x63dc3940) passes this id. Not established: the parameter name of 0x4005, the meaning of status 0xf000 and of message word +4, which senders carry the high halfwords 0xbf and 0xdc, and what 0x638ec1b8 records. Handler 0x63dc42ad builds 12-byte response {1, u16(msg+2), u32(msg+4), 0xf000} and sends via 0x63dc4284(pkt, 0xc, *(msg-4)); checker 0x63dc41df. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -136,8 +136,8 @@
         "handler": "0x63bdfaa1",
         "checker": "0x63dc41df",
         "flag": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 6 at 0x64577428 (id 0x4009, handler 0x63bdfaa1, flag 1, checker 0x63dc41df). Checker 0x63dc41df is Thumb 0x63dc41de, a single BX LR (7047) shared by 66 rows: no state access, no payload read. Policy row 0x63f86874 = u32 0x4009, byte +4 = 1 (supported), byte +5 = 0. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Handler 0x63bdfaa0 reads no payload byte. The BL at 0x63bdfaa2 calls 0x63dc4272, which stores u8 1 at sp + 0 and u32 1 at sp + 4 and calls 0x63b137fc(sp) at 0x63dc427e. 0x63b137fc requests a 12-byte message for osal id 0x00060197 through 0x63b1ce9c (0x6394141c, 'FC/Lib/fc_lib_message.cpp', 'OSAL_ALLOC_ERROR : %d'), writes byte +0 = 1, byte +1 = 9, byte +4 = record byte 0 and word +8 = record word +4, and sends it through 0x63b1cf9c (0x635dd3e8 to 0x00060197); on allocation failure it reports line 0x45 of 'FC/Api/fc_api_tracking.cpp' (0x63f710d5). Then, when log-control bit 0 is set (u8 at +0x32 of the object 0x643334e8 that 0x645a6be0 points to), it logs 'FW: SET_TRACKING_OFF' (0x63f84cee, literal 0x63bdfadc, add pc at 0x63bdfaba) with no operand through 0x6393ff0c at 0x63bdfabc. It then increments u8 0x64408209 (0x64407c40 + 0x5c9) modulo 256 (ldrb/adds/strb at 0x63bdfac6..0x63bdfacc) and returns r0 = 1 (0x63bdfac2), which the dispatcher discards. Row byte +8 is 1, so the bne at 0x63be0d5a skips 0x637b16c0 (no 0x6448703c store) and the dispatcher returns 1 at 0x63be0dca. Related: 0x40a6 sends the same {1, 1} record for request 2 (E0768); handler 0x63bdfa20 of 0x405c ('FW: SET_TRACKING_OFF,[is_delete_registered_face:%d]') sends {0, 1} and increments the same byte; 0x4029 (E0781) and the 0x412e handler (0x63bdb418) also increment 0x64408209. The handler word 0x63bdfaa1 occurs only at 0x6457742c (row +4) and no BL targets 0x63bdfaa0. None of the 168 immediate-id calls to the alternate dispatcher 0x63be0c88 (all inside the straight-line replay function 0x63dc3940) passes this id. Not established: the task behind osal id 0x00060197 and the meaning of the (1, 9) message and its two fields, the readers of 0x64408209, and any tracking effect. FW: SET_TRACKING_OFF (0x63bdfaa1): calls 0x63dc4272, sets 0x64407c40+0x5c9, logs via 0x6393ff0c; checker 0x63dc41df. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -149,8 +149,8 @@
         "handler": "0x63bdfa71",
         "checker": "0x63dc41df",
         "flag": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 7 at 0x64577438 (id 0x400a, handler 0x63bdfa71, flag 1, checker 0x63dc41df). Checker 0x63dc41df is Thumb 0x63dc41de, a single BX LR (7047) shared by 66 rows: no state access, no payload read. Policy row 0x63f8687a = u32 0x400a, byte +4 = 0, byte +5 = 0; 0x400a is one of five rows with byte +4 = 0 (0x400a, 0x411b, 0x411d, 0x411e, 0x4121). ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36); there the zero byte +4 takes the beq at 0x63be0d0c to 0x63be0d84: the BL there calls 0x63dc421c, which zero-fills a 12-byte reply {u8 1, u16 id from message +2, word from message +4, u32 0xf001} and sends it through 0x63d39fc2 (r2 = 0x20002, tail to SendMessage 0x638edd94); the dispatcher then logs 'FW: ERROR: PID is not supported: %x' (0x63f85297) with the policy word 0x400a through 0x6393ff0c at 0x63be0da2 and returns byte +4 (0). Neither the checker nor the handler runs on this path. Handler body 0x63bdfa70, for reference: it reads no payload byte. The BL at 0x63bdfa72 calls 0x63dc4272, which stores u8 1 at sp + 0 and u32 1 at sp + 4 and calls 0x63b137fc(sp) at 0x63dc427e. 0x63b137fc requests a 12-byte message for osal id 0x00060197 through 0x63b1ce9c (0x6394141c, 'FC/Lib/fc_lib_message.cpp', 'OSAL_ALLOC_ERROR : %d'), writes byte +0 = 1, byte +1 = 9, byte +4 = record byte 0 and word +8 = record word +4, and sends it through 0x63b1cf9c (0x635dd3e8 to 0x00060197); on allocation failure it reports line 0x45 of 'FC/Api/fc_api_tracking.cpp' (0x63f710d5). Then, when log-control bit 0 is set (u8 at +0x32 of 0x643334e8), it logs 'FW: SET_RSGIST_FACE_CLEAR' (0x63f84cd4, literal 0x63bdfa9c, add pc at 0x63bdfa8a) through 0x6393ff0c at 0x63bdfa8c and returns r0 = 1 (0x63bdfa90); it stores no setting. The handler word 0x63bdfa71 occurs only at 0x6457743c (row +4), no BL targets 0x63bdfa70, and none of the 168 immediate-id calls to the alternate dispatcher 0x63be0c88 (all inside 0x63dc3940) passes 0x400a, so this scan found no static path that runs the handler. The only code reference to the policy table is the load at 0x63be0cfa/0x63be0d02. Not established: whether an indirect path or a run-time change of the policy byte reaches the handler, the sender of 0x400a, the task behind osal id 0x00060197 and the meaning of the (1, 9) message. FW: SET_RSGIST_FACE_CLEAR (0x63bdfa71): calls 0x63dc4272, logs via 0x6393ff0c; checker 0x63dc41df. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -202,7 +202,7 @@
         "checker": "0x63bd6aa1",
         "flag": 1,
         "state": "LOCATED",
-        "notes": "SET_SELF_TIMER: u32@0x64407ccc=u8le(payload+0x8). Replay stops before original callee(s) 0x638ea49c, 0x63dc41e0. Log-enabled replay stops at 0x6393ff0c. Checker and downstream state consumers remain open. (E0767)",
+        "notes": "Policy row 1/1: the dispatcher calls 0x63d38394 before the checker for both log-control bit 4 states; the replay stops at 0x63ab8098 in 0x63d38df8 after staging message+4..7, the ID and the header word at message-4 for 0x638ec1b8, so no direct route exists. Marker 1 checker compares u32@0x64407ccc with u8(message+0x8) (format 0x63f7d655, name 0x63f85bdc). Setter writes u32@0x64407ccc=u8le(message+0x8); log bit 0 stops at 0x6393ff0c with the value in r1; nonzero stops at 0x638ea49c; zero sends reply {1, ID, message+4..7, 0xf000} to 0x63dc4284, which returns locally for header>>16 0xbf or 0xdc (setter r0=1) and otherwise stops at 0x63d3839c. (E1901) Earlier: (E0767)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -358,7 +358,7 @@
         "checker": "0x63bd6f3d",
         "flag": 1,
         "state": "LOCATED",
-        "notes": "Capture Mode compares five fields in the original callback. Its setter selects literal r0=0 for +8 equal to 0x19 or r0=1 otherwise and stops at original 0x638a2f00. (E0781)",
+        "notes": "Policy row 1/1: the dispatcher calls 0x63d38394 before the checker for both log-control bit 4 states; the replay stops at 0x63ab8098 in 0x63d38df8 after staging message+4..7, the ID and the header word at message-4 for 0x638ec1b8, so no direct route exists. Marker 1 checker compares u32@0x64407cd0/+8, 0x64407cc8/+9, 0x64407cd4/+0xa, 0x64407cb8/+0xb and 0x64407cc0/u32le +0xc (name 0x63f863b8) with exact mismatch operands. Setter stores nothing before 0x638a2f00 with r0=0 for +8 equal to 0x19, otherwise r0=1. (E1901) Earlier: (E0781)",
         "auto": {
           "candidate": "1C",
           "handler_domain": "1C",
@@ -487,8 +487,8 @@
         "handler": "0x63dc41eb",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 28 at 0x64577588 (id 0x4026, handler 0x63dc41eb, flag 0, checker 0x63dc41df). Handler 0x63dc41ea is 'movs r0,#0; bx lr' (0020 7047): it returns r0 = 0 and reads no payload, stores nothing and calls nothing. Checker 0x63dc41df is Thumb 0x63dc41de, a single BX LR (7047) shared by 66 rows: no state access, no payload read. Policy row 0x63f86922 (0x63f8683e + 6 x (id - 0x4000)) = u32 0x4026, byte +4 = 1 (supported), byte +5 = 0. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). The returned 0 does not change the dispatch result. The handler word 0x63dc41eb occurs only at 0x6457758c (row +4) and no BL targets 0x63dc41ea. None of the 168 immediate-id calls to the alternate dispatcher 0x63be0c88 (all inside the straight-line replay function 0x63dc3940) passes this id. Not established: the parameter name and meaning of 0x4026 (neither handler nor checker carries a string), which sender issues it, and the readers of 0x6448703c. Trivial leaf 0x63dc41eb (movs r0, #0; bx lr), checker 0x63dc41df (bx lr). (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -540,7 +540,7 @@
         "checker": "0x63bd7571",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "AF Mode checker compares three words and emits exact original mismatch operands. Setter stops before its first original mode helper 0x638614a0. No mode acceptance or setter completion claimed. (E0781)",
+        "notes": "Direct policy 1/0 with log-control bit 4 clear (bit 4 set forwards through 0x63d38394). Marker 1 compares u32@0x64408170 and u32@0x644080c4 with u8(message+0x8), then u32@0x64408178 with u8(message+0x9) (name 0x63f86600), exact mismatch operands. Setter calls mode helper 0x638614a0: word 0x6453964c 0/3/-1 gives 0, 2 maps byte 0x6448c7df 1/2/3 to 2/3/4 else 1, and 1 stops at 0x63d10184. Mode 0 with u32@0x64407ccc and u32@0x64407d30 zero, request differing from u32@0x644080c4 and not 0 or 8 stops at event sender 0x638ea4cc(r0=0). Other paths write u32@0x64408170=+8, u32@0x644080c4=+8, u32@0x64408178=+9, u8@0x64407e4a=0; log bit 0 stops at 0x6393ff0c, log clear returns r0=1 with task, marker and event stores. Open: mode word 1 and 0x638ea4cc. (E1901) Earlier: (E0781)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -669,8 +669,8 @@
         "handler": "0x63dc41f7",
         "checker": "0x63dc41df",
         "flag": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 47 at 0x645776b8 (id 0x4034, handler 0x63dc41f7, flag 1, checker 0x63dc41df). Handler 0x63dc41f6 is 'movs r0,#1; bx lr' (0120 7047): it returns r0 = 1 and reads no payload, stores nothing and calls nothing. Checker 0x63dc41df is Thumb 0x63dc41de, a single BX LR (7047) shared by 66 rows: no state access, no payload read. Policy row 0x63f86976 (0x63f8683e + 6 x (id - 0x4000)) = u32 0x4034, byte +4 = 1 (supported), byte +5 = 0. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Row byte +8 is 1, so the bne at 0x63be0d5a skips 0x637b16c0 (no 0x6448703c store) and the dispatcher returns 1 at 0x63be0dca. The handler word 0x63dc41f7 occurs only at 0x645776bc (row +4) and no BL targets 0x63dc41f6. None of the 168 immediate-id calls to the alternate dispatcher 0x63be0c88 (all inside the straight-line replay function 0x63dc3940) passes this id. Not established: the parameter name and meaning of 0x4034 (neither handler nor checker carries a string) and which sender issues it. Trivial leaf 0x63dc41f7 (movs r0, #1; bx lr), flag 1, checker 0x63dc41df (bx lr). (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -683,7 +683,7 @@
         "checker": "0x63bd7615",
         "flag": 1,
         "state": "LOCATED",
-        "notes": "SET_CUSTOM_WB_SAVE: u8@0x644082ac=1, u32@0x644082b0=u8le(payload+0x8). Replay stops before original callee(s) 0x63dc41e0. Log-enabled replay stops at 0x6393ff0c. Checker and downstream state consumers remain open. (E0767)",
+        "notes": "Policy row 1/1: the dispatcher calls 0x63d38394 before the checker for both log-control bit 4 states; the replay stops at 0x63ab8098 in 0x63d38df8 after staging message+4..7, the ID and the header word at message-4 for 0x638ec1b8, so no direct route exists. Marker 1 checker compares u32@0x644082b0 with u8(message+0x8) (format 0x63f7e596, name 0x63f85f83). Setter writes u8@0x644082ac=1, u32@0x644082b0=u8le(message+0x8); log bit 0 stops at 0x6393ff0c. Local 0x63bdfce0 then logs if u32@0x64407ae8 is nonzero, else writes u32@0x64407ae4=header, u32@0x64407ae8=0x63bde035, u8@0x64407adc=1, u16@0x64407ade=ID, u32@0x64407ae0=message+4..7; nonzero u32@0x64408598 logs, otherwise r0=1. Only the forwarded route is unreplayed. (E1901) Earlier: (E0767)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -696,7 +696,7 @@
         "checker": "0x63bd769d",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "Still Format original handler copies message +9,+0xa,+8,+0xb into distinct words with the fourth write after the first optional log. Log-clear execution stops at original 0x63bdf5e8. (E0781)",
+        "notes": "Policy row 1/1: the dispatcher calls 0x63d38394 before the checker for both log-control bit 4 states; the replay stops at 0x63ab8098 in 0x63d38df8 after staging message+4..7, the ID and the header word at message-4 for 0x638ec1b8, so no direct route exists. Marker 1 checker compares u32@0x64407cb0/+9, 0x64407cb4/+0xa, 0x64407ca4/+8, 0x64407cbc/+0xb (name 0x63f86270) with exact mismatch operands. Setter writes u32@0x64407cb0=+9, 0x64407cb4=+0xa, 0x64407ca4=+8; log bit 0 stops at 0x6393ff0c; log clear writes u32@0x64407cbc=+0xb and 0x63bdf5e8 stops at 0x638df004(0x64407ca0, stored +9, stored +8, u32@0x64407e2c, stack u32@0x64408388). (E1901) Earlier: (E0781)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -825,8 +825,8 @@
         "handler": "0x63dc41fb",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 255 at 0x645783b8 (id 0x4040, handler 0x63dc41fb, flag 0, checker 0x63dc41df). Handler 0x63dc41fa is 'movs r0,#1; bx lr' (0120 7047): it returns r0 = 1 and reads no payload, stores nothing and calls nothing. Checker 0x63dc41df is Thumb 0x63dc41de, a single BX LR (7047) shared by 66 rows: no state access, no payload read. Policy row 0x63f869be (0x63f8683e + 6 x (id - 0x4000)) = u32 0x4040, byte +4 = 1 (supported), byte +5 = 0. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). The same stub word 0x63dc41fb is the handler of rows 255, 256, 257, 267 and 268 (ids 0x4040, 0x409d, 0x40c3, 0x411b, 0x411e); no BL targets 0x63dc41fa. Second path: 0x63dc3940, a straight-line function of 168 BL 0x63be0c88 calls with immediate ids and no conditional branch, calls 0x63be0c88(0x4040, r4 + 0x1bb) at 0x63dc3b5a; its only caller is the BL at 0x63bdf52a in handler 0x63bdf528 of command 0x4074 (which logs 'FW: CNT[%d]', 0x63f84ba2). 0x63be0c88 does not read the policy row, calls the checker (0x63be0caa) and the handler (0x63be0cb0) with r0 = that pointer, discards r0 and tail-calls 0x63be06e0(row + 9) at 0x63be0cba, without the 0x6448703c store. Not established: the parameter name and meaning of 0x4040 (neither handler nor checker carries a string), the layout of the 0x4074 message that 0x63dc3940 walks, which sender issues 0x4040 directly, and the readers of 0x6448703c. Trivial leaf 0x63dc41fb (movs r0, #1; bx lr), checker 0x63dc41df (bx lr). (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -851,8 +851,8 @@
         "handler": "0x63dc41f3",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 62 at 0x645777a8 (id 0x4047, handler 0x63dc41f3, flag 0, checker 0x63dc41df). Handler 0x63dc41f2 is 'movs r0,#0; bx lr' (0020 7047): it returns r0 = 0 and reads no payload, stores nothing and calls nothing. Checker 0x63dc41df is Thumb 0x63dc41de, a single BX LR (7047) shared by 66 rows: no state access, no payload read. Policy row 0x63f869e8 (0x63f8683e + 6 x (id - 0x4000)) = u32 0x4047, byte +4 = 1 (supported), byte +5 = 0. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). The returned 0 does not change the dispatch result. The handler word 0x63dc41f3 occurs only at 0x645777ac (row +4) and no BL targets 0x63dc41f2. None of the 168 immediate-id calls to the alternate dispatcher 0x63be0c88 (all inside the straight-line replay function 0x63dc3940) passes this id. Not established: the parameter name and meaning of 0x4047 (neither handler nor checker carries a string), which sender issues it, and the readers of 0x6448703c. Trivial leaf 0x63dc41f3 (movs r0, #0; bx lr), checker 0x63dc41df (bx lr). (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -903,8 +903,8 @@
         "handler": "0x63dc41ef",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Command table row at 0x645777e8 holds id 0x404f, handler 0x63dc41ef, flag 0, checker 0x63dc41df. The handler body at 0x63dc41ee is movs r0,#0 (0x63dc41ee) then bx lr (0x63dc41f0): it reads no message field and no state, writes nothing and returns 0, unlike the setters in this table that return 1. The shared checker at 0x63dc41de is a single bx lr. Not established: the command name, what the dispatcher does with return value 0, and whether any other path implements this id. Trivial leaf 0x63dc41ef (movs r0, #0; bx lr), checker 0x63dc41df (bx lr). (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -943,7 +943,7 @@
         "checker": "0x63bd7b8d",
         "flag": 1,
         "state": "LOCATED",
-        "notes": "Request custom WB data writes pending byte 1, current sample byte and message +8 channel word, then reaches original 0x63bdfce0 on log-clear path. Private header and sequence fixtures bound the capture. (E0781)",
+        "notes": "Policy 1/1: the original dispatcher always calls 0x63d38394 before the checker; it forwards a 0x1d-byte type-8 record (message +4 word, command ID, two unwritten stack bytes, header word at message-4, message +8..+0x17) and stops at 0x635dd4ac, the liro.ko osal_valloc_msg_wait import (object 0x8f013a, size 0x3d), so no direct dispatch path is replayed. Direct entry: marker 1 compares u32@0x644082b8 with u8(message+0x8), mismatch calls 0x6393ff0c with format 0x63f7ec4d, name 0x63f8652c, current and request. Setter writes u8@0x644082bc=1, u8@0x644082bd=u8@0x644d1358, u32@0x644082b8=u8le(message+0x8); log bit 0 stops at the logger with 0x63f85017, r1=1, r2=request. Log-clear: completion helper 0x63bdfce0 stores header, callback 0x63bddbbd, 1, ID and message +4 at 0x64407ae4/ae8/adc/ade/ae0, or logs FAILED/QUEUEING when u32@0x64407ae8 or u32@0x64408598 is nonzero; then u8@0x644d1358 increments modulo 256 and r0=1. Keep LOCATED until the OSAL forward is serviced. (E1902; extends E0781)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -956,7 +956,7 @@
         "checker": "0x63bd7a51",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "SET_SPOT_METER_FOCUS: u32@0x6440805c=u32le(payload+0x4), u32@0x644080e4=3, u16@0x64408060=u16le(payload+0x8), u16@0x644080e8=u16le(payload+0x8), u16@0x64408062=u16le(payload+0xa), u16@0x644080ea=u16le(payload+0xa), u8@0x64408058=(old8(0x64408058)+1) mod 256. Replay stops before original callee(s) 0x63dc41e0. Log-enabled replay stops at 0x6393ff0c. Checker and downstream state consumers remain open. (E0767)",
+        "notes": "Policy 1/1: the original dispatcher always calls 0x63d38394 before the checker; it forwards a 0x1d-byte type-8 record (message +4 word, command ID, two unwritten stack bytes, header word at message-4, message +8..+0x17) and stops at 0x635dd4ac, the liro.ko osal_valloc_msg_wait import (object 0x8f013a, size 0x3d), so no direct dispatch path is replayed. Direct entry: marker 1 compares u16@0x64408060 with u16le(message+0x8) (format 0x63f7eaa8, logger by BL then continues) and u16@0x64408062 with u16le(message+0xa) (format 0x63f7eae7, tail call), name 0x63f85fb5, current and request. Setter writes u32@0x6440805c=u32le(message+0x4), u32@0x644080e4=3, u16@0x64408060 and u16@0x644080e8=u16le(message+0x8), u16@0x64408062 and u16@0x644080ea=u16le(message+0xa), u8@0x64408058+=1 mod 256; log bit 0 stops at the logger with 0x63f84f25, X, Y. Log-clear: completion helper 0x63bdfce0 stores header, callback 0x63bdf295, 1, ID and message +4 at 0x64407ae4/ae8/adc/ade/ae0, or logs FAILED/QUEUEING when u32@0x64407ae8 or u32@0x64408598 is nonzero; then local 0x63bd65ac sets u8@0x644d0ebb=1 and u8@0x644d0eba=1 and r0=1. Keep LOCATED until the OSAL forward is serviced. (E1902; extends E0767)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1072,8 +1072,8 @@
         "handler": "0x63bdfa21",
         "checker": "0x63dc41df",
         "flag": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Command table row at 0x645778c8 holds id 0x405c, handler 0x63bdfa21, flag 1, checker 0x63dc41df (bx lr at 0x63dc41de). Handler 0x63bdfa20 builds a stack record: str r2=1 to sp+4 at 0x63bdfa26 and strb r1=0 to sp+0 at 0x63bdfa2e. If the log-control pointer word at 0x645a6be0 (image value 0x643334e8), byte +0x32 bit 0 is set (tst/beq at 0x63bdfa38/0x63bdfa3c), LDR/ADD at 0x63bdfa3e/0x63bdfa40 resolve r0 to 0x63f84ca0 (\"FW: SET_TRACKING_OFF,[is_delete_registered_face:%d]\") with r1=0 for the BL at 0x63bdfa42 to 0x6393ff0c. BL at 0x63bdfa48 calls 0x63b137fc with r0=sp (record byte 0 at +0, word 1 at +4). LDR/ADD at 0x63bdfa4c/0x63bdfa50 resolve r3 to 0x64407c40; ldrb/adds/strb at 0x63bdfa52-0x63bdfa58 increment the byte at 0x64408209 modulo 256, and the handler returns r0=1 (0x63bdfa4e, pop at 0x63bdfa5c). The handler reads no message field. Not established: the behavior of 0x63b137fc, the meaning of the record fields and of the counter byte 0x64408209, and its consumers. FW: SET_TRACKING_OFF,[is_delete_registered_face:%d] (0x63bdfa21): sets 0x64407c40+0x5c9, calls 0x63b137fc; checker 0x63dc41df. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1215,8 +1215,8 @@
         "handler": "0x63be11e5",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Command table row at 0x64577978 holds id 0x4067, handler 0x63be11e5, flag 0, checker 0x63dc41df (bx lr at 0x63dc41de). Handler 0x63be11e4 keeps the message in r6 and calls 0x63dc41e0 (ldr r0,[r0,#-4]; bx lr) at 0x63be11ea, so r0 = word at message-4. It compares that word with the constant 0xbf0274 (literal 0x63be125c, cmp at 0x63be11f4) and selects record r5 = 0x64407c34 if equal (0x63be11fa/0x63be11fc) or 0x64407ac4 otherwise (0x63be1200/0x63be1202). Stores: word at message-4 to r5+8 (0x63be1204), little-endian u32 from message+4..+7 to r5+0 (0x63be121a), zero-extended message[8] to r5+4 (0x63be121e). If the log-control pointer word at 0x645a6be0 (image value 0x643334e8), byte +0x32 bit 0 is set, r0 = 0x63f853d7 (\"FW: SET_SETTING_LOAD[%d] OSAL Org ID[%x]\", LDR/ADD 0x63be122e/0x63be1232) with r1=message[8] and r2=the message-4 word for the BL at 0x63be1234 to 0x6393ff0c. Then BL 0x638f26a4 (returns constant 0x6433d82c) at 0x63be1238, BL 0x63dc4326 at 0x63be1244 with r0=sp+4 and r1=word at 0x645a38ec (image value 0x638f1865), and BL 0x6393ff78 at 0x63be1250 with r0=0x6433d82c, r1=sp+4, r2=r5, r3=0; returns r0=1. Not established: what 0x63dc4326, 0x6393ff78 and the callback value 0x638f1865 do, the meaning of Org ID 0xbf0274, and the layout of the two records. FW: SET_SETTING_LOAD[%d] OSAL Org ID[%x] (0x63be11e5): populates 0x64407ac4 (+0/+4/+8), calls 0x638f26a4 + 0x63dc4326. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1228,8 +1228,8 @@
         "handler": "0x63be1161",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Command table row at 0x64577988 holds id 0x4068, handler 0x63be1161, flag 0, checker 0x63dc41df (bx lr at 0x63dc41de). Handler 0x63be1160 keeps the message in r5 and calls 0x63dc41e0 (ldr r0,[r0,#-4]; bx lr) at 0x63be1166, so r0 = word at message-4. LDR/ADD at 0x63be116a/0x63be116e resolve r3 to record 0x64407ad0. Stores: word at message-4 to 0x64407ad8 (0x63be1172), little-endian u32 from message+4..+7 to 0x64407ad0 (0x63be118a), zero-extended message[8] to 0x64407ad4 (0x63be118e). If the log-control pointer word at 0x645a6be0 (image value 0x643334e8), byte +0x32 bit 0 is set, r0 = 0x63f853ae (\"FW: SET_SETTING_SAVE[%d] OSAL Org ID[%x]\", LDR/ADD 0x63be119e/0x63be11a0) with r1=message[8] and r2=the message-4 word for the BL at 0x63be11a2 to 0x6393ff0c. Then BL 0x638f26a4 (returns constant 0x6433d82c) at 0x63be11a6, BL 0x63dc4326 at 0x63be11b2 with r0=sp+4 and r1=word at 0x645aa374 (image value 0x638f1a35), and BL 0x6393ff78 at 0x63be11c0 with r0=0x6433d82c, r1=sp+4, r2=0x64407ad0, r3=0; returns r0=1. Not established: what 0x63dc4326, 0x6393ff78 and the callback value 0x638f1a35 do, the record layout, and what is saved. FW: SET_SETTING_SAVE[%d] OSAL Org ID[%x] (0x63be1161): populates 0x64407ad0 (+0/+4/+8), calls 0x638f26a4 + 0x63dc4326. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1371,8 +1371,8 @@
         "handler": "0x63bdf529",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Command table row at 0x64577a38 holds id 0x4074, handler 0x63bdf529, flag 0, checker 0x63dc41df (bx lr at 0x63dc41de). Handler 0x63bdf528 first calls 0x63dc3940 at 0x63bdf52a with the handler's r0 unchanged; 0x63dc3940 begins by calling 0x63be0c88 with (0x4002, r0+8), (0x4004, r0+0x11), (0x4006, r0+0x1c), (0x4007, r0+0x25), (0x400c, r0+0x2e), (0x400d, r0+0x40). Then LDR/ADD at 0x63bdf52e/0x63bdf532 resolve r3 to 0x64407c40 and ldr/adds/str at 0x63bdf536-0x63bdf53c increment the u32 at 0x64408548. Each of three logs is gated by the log-control pointer word at 0x645a6be0 (image value 0x643334e8), byte +0x32 bit 0: r0=0x63f84ba2 (\"FW: CNT[%d]\") with r1=the new count, BL 0x6393ff0c at 0x63bdf552; r0=0x63f8425f (\"FW: SET_AF_LIGHT[%d]\") with r1=u32 at 0x644080cc, BL at 0x63bdf56c; r0=0x63f849a7 (\"FW: SET_WB_MODE[%d: %d: %d: %d: %d]\") with r1=u32 at 0x64408264, r2=s8 at 0x64408268, r3=s8 at 0x64408269, stack u8 at 0x64408270 and s8 at 0x64408271, BL at 0x63bdf59a. Returns r0=1 (0x63bdf59e). Not established: the command name, whether 0x63be0c88 dispatches those ids with the given payload pointers, the full body of 0x63dc3940, and the meaning of the counter 0x64408548. FW: SET_WB_MODE (0x63bdf529): calls 0x63dc3940, increments 0x64407c40+0x908, logs via 0x6393ff0c. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1384,8 +1384,8 @@
         "handler": "0x63be042d",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: SET_AXIS_CALIBRATION_STBY[%d] (0x63be042d): sets 0x64407c40+0x74c=1, calls 0x63bdfce0. (E1839) Additional evidence: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 104 at 0x64577a48 (id 0x4075, handler 0x63be042d, flag 0, checker 0x63dc41df). Checker 0x63dc41df is Thumb 0x63dc41de, a single BX LR (7047) shared by 66 rows: no state access, no payload read. Policy row 0x63f86afc (0x63f8683e + 6 x (id - 0x4000)) = u32 0x4075, byte +4 = 1 (supported), byte +5 = 1 (27 of the 285 rows set byte +5), so 0x63be0cd4 always calls 0x63d38394(message) at 0x63be0d30 before the checker; 0x63d38394 loads the word at message - 4 and branches to 0x63d38df8. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Handler 0x63be042c stores u8 1 to 0x6440838c (0x64407c40 + 0x74c; literal 0x63be0484, add pc at 0x63be0432, strb.w at 0x63be0438); when log-control bit 0 (u8 at +0x32 of the object 0x643334e8 that the word at 0x645a6be0 = 0x645a21e4 + 0x49fc points to) is set it logs 'FW: SET_AXIS_CALIBRATION_STBY[%d]' (0x63f8505c, add pc at 0x63be044e) through 0x6393ff0c at 0x63be0450 with r1 still 1 from the movs at 0x63be042e. The BL at 0x63be0456 calls 0x63dc41e0 ('ldr r0, [r0, #-4]; bx lr'), which returns the word at message - 4; the BL at 0x63be047c calls 0x63bdfce0(r0 = message[2] | message[3] << 8, r1 = little-endian word of message +4..+7, r2 = the message - 4 word, r3 = callback 0x63bdd059 from the PIC pair at 0x63be0470/0x63be0472). 0x63bdfce0 uses the pending completion record 0x64407adc (literal 0x63bdfd30, add pc at 0x63bdfce8): when its callback word +0xc is nonzero (cbnz at 0x63bdfcec) it logs 'FW: receive[0x%x,0x%x] before comp[0x%x,0x%x] (FAILED)' (0x63f84e11) at 0x63bdfd24 and returns 0 without storing; otherwise it stores the dst word at +8 (0x63bdfcee), the callback at +0xc (0x63bdfcf4), u8 1 at +0 (0x63bdfcf8), the id at +2 (strh at 0x63bdfcfa) and the message word at +4 (0x63bdfcfe), logs the same format with '(QUEUEING)' (0x63f84dd8) at 0x63bdfd10 when the active record 0x6440858c already holds a callback (word +0xc), and returns 1. The handler returns r0 = 1 (0x63be0480), which the dispatcher discards. Callback 0x63bdd058 loads p = word [r0 + 0x30] (ldr at 0x63bdd058; r0 = 0x6434ca54 on the path below, so p is the word at 0x6434ca84) and returns 0 while u8 p + 0x74 is 0 (ldrb at 0x63bdd05c, cbz at 0x63bdd064); otherwise it writes 0xf000 when u8 p + 0x75 (ldrb at 0x63bdd066) is nonzero, else 0xf001, to reply word +8 (str at 0x63bdd076), stores u8 0 to 0x6440838c (strb.w at 0x63bdd07e), logs 'FW: SET_AXIS_CALIBRATION_STBY_COMP[0x%x]' (0x63f83d3a) with that status at 0x63bdd096 under log-control bit 0, and returns 12 (0x63bdd09a/0x63bdd09e). 0x63be071c (one BL caller, 0x639276d8) copies the 16-byte pending record to 0x6440858c (ldm/stm at 0x63be0748/0x63be074e) and clears the pending callback word (0x63be074c) when 0x635dcec0(0x17, 0) returned 0 (0x63be0728), the active callback word is 0 (0x63be073e) and the pending callback word is nonzero (0x63be0746). 0x63be0c1c (one BL caller, 0x63d3a018) calls the active callback at 0x63be0c34 with r0 = 0x6434ca54 (returned by 0x63921cc0, BL at 0x63be0c2e) and r1 = a stack reply; on a nonzero return it writes reply byte +0 = 1 (0x63be0c3c), the u16 id at +2 (0x63be0c4e) and the record word +4 at +4 (0x63be0c52), clears the active callback word (0x63be0c46) and, for an id other than 0x40bd (cmp at 0x63be0c4c), calls 0x63dc4284(reply, returned length, record word +8) at 0x63be0c64, which returns 0 without sending when dst >> 16 is 0xbf or 0xdc (cmp at 0x63dc4286 and 0x63dc4292) and otherwise tail-calls SendMessage 0x638edd94 (0x63dc42a4). Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). The handler word 0x63be042d occurs only at 0x64577a4c (row +4) and the callback is computed only by the PIC pair at 0x63be0470/0x63be0472 (whole-image word scan at every byte offset, literal-pool and PIC ldr+add pc scan); no BL/B.W targets 0x63be042c or 0x63bdd058 (whole-image BL/B.W scan). None of the 168 immediate-id calls to the alternate dispatcher 0x63be0c88 (all inside the straight-line replay function 0x63dc3940) passes this id. Not established: what the axis calibration standby does, which code sets u8 p + 0x74 and p + 0x75, the readers of 0x6440838c, the meaning of message word +4, and which sender issues 0x4075.",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1397,8 +1397,8 @@
         "handler": "0x63be0499",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: SET_AXIS_CALIBRATION_START[%d] (0x63be0499): sets 0x64407c40+0x74d=1, calls 0x63bdfce0. (E1839) Additional evidence: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 105 at 0x64577a58 (id 0x4076, handler 0x63be0499, flag 0, checker 0x63dc41df). Checker 0x63dc41df is Thumb 0x63dc41de, a single BX LR (7047) shared by 66 rows: no state access, no payload read. Policy row 0x63f86b02 (0x63f8683e + 6 x (id - 0x4000)) = u32 0x4076, byte +4 = 1 (supported), byte +5 = 1 (27 of the 285 rows set byte +5), so 0x63be0cd4 always calls 0x63d38394(message) at 0x63be0d30 before the checker; 0x63d38394 loads the word at message - 4 and branches to 0x63d38df8. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Handler 0x63be0498 stores u8 1 to 0x6440838d (0x64407c40 + 0x74d; literal 0x63be04f0, add pc at 0x63be049e, strb.w at 0x63be04a4); when log-control bit 0 (u8 at +0x32 of the object 0x643334e8 that the word at 0x645a6be0 = 0x645a21e4 + 0x49fc points to) is set it logs 'FW: SET_AXIS_CALIBRATION_START[%d]' (0x63f8507e, add pc at 0x63be04ba) through 0x6393ff0c at 0x63be04bc with r1 still 1 from the movs at 0x63be049a. The BL at 0x63be04c2 calls 0x63dc41e0 ('ldr r0, [r0, #-4]; bx lr'), which returns the word at message - 4; the BL at 0x63be04e8 calls 0x63bdfce0(r0 = message[2] | message[3] << 8, r1 = little-endian word of message +4..+7, r2 = the message - 4 word, r3 = callback 0x63bdcffd from the PIC pair at 0x63be04dc/0x63be04de). 0x63bdfce0 uses the pending completion record 0x64407adc (literal 0x63bdfd30, add pc at 0x63bdfce8): when its callback word +0xc is nonzero (cbnz at 0x63bdfcec) it logs 'FW: receive[0x%x,0x%x] before comp[0x%x,0x%x] (FAILED)' (0x63f84e11) at 0x63bdfd24 and returns 0 without storing; otherwise it stores the dst word at +8 (0x63bdfcee), the callback at +0xc (0x63bdfcf4), u8 1 at +0 (0x63bdfcf8), the id at +2 (strh at 0x63bdfcfa) and the message word at +4 (0x63bdfcfe), logs the same format with '(QUEUEING)' (0x63f84dd8) at 0x63bdfd10 when the active record 0x6440858c already holds a callback (word +0xc), and returns 1. The handler returns r0 = 1 (0x63be04ec), which the dispatcher discards. Callback 0x63bdcffc loads p = word [r0 + 0x30] (ldr at 0x63bdcffc; r0 = 0x6434ca54 on the path below, so p is the word at 0x6434ca84) and returns 0 while u8 p + 0x76 is 0 (ldrb at 0x63bdd000, cbz at 0x63bdd008); otherwise it writes 0xf000 when u8 p + 0x77 (ldrb at 0x63bdd00a) is nonzero, else 0xf001, to reply word +8 (str at 0x63bdd01a), stores u8 0 to 0x6440838d (strb.w at 0x63bdd022), logs 'FW: SET_AXIS_CALIBRATION_START_COMP[0x%x]' (0x63f83d10) with that status at 0x63bdd03a under log-control bit 0, and returns 12 (0x63bdd03e/0x63bdd042). 0x63be071c (one BL caller, 0x639276d8) copies the 16-byte pending record to 0x6440858c (ldm/stm at 0x63be0748/0x63be074e) and clears the pending callback word (0x63be074c) when 0x635dcec0(0x17, 0) returned 0 (0x63be0728), the active callback word is 0 (0x63be073e) and the pending callback word is nonzero (0x63be0746). 0x63be0c1c (one BL caller, 0x63d3a018) calls the active callback at 0x63be0c34 with r0 = 0x6434ca54 (returned by 0x63921cc0, BL at 0x63be0c2e) and r1 = a stack reply; on a nonzero return it writes reply byte +0 = 1 (0x63be0c3c), the u16 id at +2 (0x63be0c4e) and the record word +4 at +4 (0x63be0c52), clears the active callback word (0x63be0c46) and, for an id other than 0x40bd (cmp at 0x63be0c4c), calls 0x63dc4284(reply, returned length, record word +8) at 0x63be0c64, which returns 0 without sending when dst >> 16 is 0xbf or 0xdc (cmp at 0x63dc4286 and 0x63dc4292) and otherwise tail-calls SendMessage 0x638edd94 (0x63dc42a4). Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). The handler word 0x63be0499 occurs only at 0x64577a5c (row +4) and the callback is computed only by the PIC pair at 0x63be04dc/0x63be04de (whole-image word scan at every byte offset, literal-pool and PIC ldr+add pc scan); no BL/B.W targets 0x63be0498 or 0x63bdcffc (whole-image BL/B.W scan). None of the 168 immediate-id calls to the alternate dispatcher 0x63be0c88 (all inside the straight-line replay function 0x63dc3940) passes this id. Not established: what the axis calibration start does, which code sets u8 p + 0x76 and p + 0x77, the readers of 0x6440838d, the meaning of message word +4, and which sender issues 0x4076.",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1410,8 +1410,8 @@
         "handler": "0x63be0505",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: SET_AXIS_CALIBRATION_CANCEL[%d] (0x63be0505): sets 0x64407c40+0x74e=1, calls 0x63bdfce0. (E1839) Additional evidence: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 106 at 0x64577a68 (id 0x4077, handler 0x63be0505, flag 0, checker 0x63dc41df). Checker 0x63dc41df is Thumb 0x63dc41de, a single BX LR (7047) shared by 66 rows: no state access, no payload read. Policy row 0x63f86b08 (0x63f8683e + 6 x (id - 0x4000)) = u32 0x4077, byte +4 = 1 (supported), byte +5 = 1 (27 of the 285 rows set byte +5), so 0x63be0cd4 always calls 0x63d38394(message) at 0x63be0d30 before the checker; 0x63d38394 loads the word at message - 4 and branches to 0x63d38df8. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Handler 0x63be0504 stores u8 1 to 0x6440838e (0x64407c40 + 0x74e; literal 0x63be055c, add pc at 0x63be050a, strb.w at 0x63be0510); when log-control bit 0 (u8 at +0x32 of the object 0x643334e8 that the word at 0x645a6be0 = 0x645a21e4 + 0x49fc points to) is set it logs 'FW: SET_AXIS_CALIBRATION_CANCEL[%d]' (0x63f850a1, add pc at 0x63be0526) through 0x6393ff0c at 0x63be0528 with r1 still 1 from the movs at 0x63be0506. The BL at 0x63be052e calls 0x63dc41e0 ('ldr r0, [r0, #-4]; bx lr'), which returns the word at message - 4; the BL at 0x63be0554 calls 0x63bdfce0(r0 = message[2] | message[3] << 8, r1 = little-endian word of message +4..+7, r2 = the message - 4 word, r3 = callback 0x63bdcfa1 from the PIC pair at 0x63be0548/0x63be054a). 0x63bdfce0 uses the pending completion record 0x64407adc (literal 0x63bdfd30, add pc at 0x63bdfce8): when its callback word +0xc is nonzero (cbnz at 0x63bdfcec) it logs 'FW: receive[0x%x,0x%x] before comp[0x%x,0x%x] (FAILED)' (0x63f84e11) at 0x63bdfd24 and returns 0 without storing; otherwise it stores the dst word at +8 (0x63bdfcee), the callback at +0xc (0x63bdfcf4), u8 1 at +0 (0x63bdfcf8), the id at +2 (strh at 0x63bdfcfa) and the message word at +4 (0x63bdfcfe), logs the same format with '(QUEUEING)' (0x63f84dd8) at 0x63bdfd10 when the active record 0x6440858c already holds a callback (word +0xc), and returns 1. The handler returns r0 = 1 (0x63be0558), which the dispatcher discards. Callback 0x63bdcfa0 loads p = word [r0 + 0x30] (ldr at 0x63bdcfa0; r0 = 0x6434ca54 on the path below, so p is the word at 0x6434ca84) and returns 0 while u8 p + 0x78 is 0 (ldrb at 0x63bdcfa4, cbz at 0x63bdcfac); otherwise it writes 0xf000 when u8 p + 0x79 (ldrb at 0x63bdcfae) is nonzero, else 0xf001, to reply word +8 (str at 0x63bdcfbe), stores u8 0 to 0x6440838e (strb.w at 0x63bdcfc6), logs 'FW: SET_AXIS_CALIBRATION_CANCEL_COMP[0x%x]' (0x63f83ce5) with that status at 0x63bdcfde under log-control bit 0, and returns 12 (0x63bdcfe2/0x63bdcfe6). 0x63be071c (one BL caller, 0x639276d8) copies the 16-byte pending record to 0x6440858c (ldm/stm at 0x63be0748/0x63be074e) and clears the pending callback word (0x63be074c) when 0x635dcec0(0x17, 0) returned 0 (0x63be0728), the active callback word is 0 (0x63be073e) and the pending callback word is nonzero (0x63be0746). 0x63be0c1c (one BL caller, 0x63d3a018) calls the active callback at 0x63be0c34 with r0 = 0x6434ca54 (returned by 0x63921cc0, BL at 0x63be0c2e) and r1 = a stack reply; on a nonzero return it writes reply byte +0 = 1 (0x63be0c3c), the u16 id at +2 (0x63be0c4e) and the record word +4 at +4 (0x63be0c52), clears the active callback word (0x63be0c46) and, for an id other than 0x40bd (cmp at 0x63be0c4c), calls 0x63dc4284(reply, returned length, record word +8) at 0x63be0c64, which returns 0 without sending when dst >> 16 is 0xbf or 0xdc (cmp at 0x63dc4286 and 0x63dc4292) and otherwise tail-calls SendMessage 0x638edd94 (0x63dc42a4). Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). The handler word 0x63be0505 occurs only at 0x64577a6c (row +4) and the callback is computed only by the PIC pair at 0x63be0548/0x63be054a (whole-image word scan at every byte offset, literal-pool and PIC ldr+add pc scan); no BL/B.W targets 0x63be0504 or 0x63bdcfa0 (whole-image BL/B.W scan). None of the 168 immediate-id calls to the alternate dispatcher 0x63be0c88 (all inside the straight-line replay function 0x63dc3940) passes this id. Not established: what the axis calibration cancel does, which code sets u8 p + 0x78 and p + 0x79, the readers of 0x6440838e, the meaning of message word +4, and which sender issues 0x4077.",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1423,8 +1423,8 @@
         "handler": "0x63bdcf59",
         "checker": "0x63bd86a5",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: SET_PARALLAX_CALIBRATION_DRIVE[%d:%d] (0x63bdcf59): stores msg+8 at +0x74f, increments +0x750; checker 0x63bd86a5. (E1839) Additional evidence: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 107 at 0x64577a78 (id 0x4078, handler 0x63bdcf59, flag 0, checker 0x63bd86a5). Policy row 0x63f86b0e (0x63f8683e + 6 x (id - 0x4000)) = u32 0x4078, byte +4 = 1 (supported), byte +5 = 0. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Handler 0x63bdcf58 loads u8 message +8 (0x63bdcf5a) and the counter u8 0x64408390 (0x64407c40 + 0x750; literal 0x63bdcf90, add pc at 0x63bdcf60, ldrb.w at 0x63bdcf64), stores the message byte to u8 0x6440838f (0x64407c40 + 0x74f, strb.w at 0x63bdcf68) and the counter plus 1 modulo 256 back to 0x64408390 (adds/uxtb, strb.w at 0x63bdcf70); when log-control bit 0 (u8 at +0x32 of the object 0x643334e8 that the word at 0x645a6be0 = 0x645a21e4 + 0x49fc points to) is set it logs 'FW: SET_PARALLAX_CALIBRATION_DRIVE[%d:%d]' (0x63f83cbb, add pc at 0x63bdcf86) through 0x6393ff0c at 0x63bdcf88 with r1 = the sign-extended message byte (sxtb at 0x63bdcf84) and r2 = the new counter. It returns r0 = 1 (0x63bdcf8c), which the dispatcher discards. Checker 0x63bd86a4 calls 0x63be0c7c (returns 0x64407c40, BL at 0x63bd86aa); when r1 is 1 (cmp at 0x63bd86ae) it compares signed u8 0x6440838f (ldrsb.w at 0x63bd86b2) with signed message byte +8 (ldrsb.w at 0x63bd86b6) and on a mismatch tail-calls 0x6393ff0c (b.w at 0x63bd86ca) with 'FW: LiroSeq ParamCheckErr@%s[parallax_calibration_drive] cur:%d req:%d' (0x63f7fd3f), r1 = 'CheckSetParallaxCalibrationDrive' (0x63f85fcc), r2 = current and r3 = request. The checker compares only when r1 (row byte +9) is 1. The image value of this row's byte +9 is 0, and the only store of 1 to a row byte +9 found is 0x63bdfbb0 (strb at 0x63bdfbc0), whose two callers pass ids 0x4000 and 0x40cc (BL at 0x63bdfbe8 and 0x63bdfbf0, whole-image BL/B.W scan); the table base 0x645773c8 is computed only at 0x63bdb17c, 0x63bdfbba, 0x63be0ca0 and 0x63be0d3c (literal-pool and PIC ldr+add pc scan; no MOVT #0x6457 in the image), so no store arming this row's checker was found. Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). The handler word 0x63bdcf59 occurs only at 0x64577a7c (row +4) and the checker word 0x63bd86a5 only at 0x64577a84 (row +0xc) (whole-image word scan); no PIC pair computes either (literal-pool and PIC ldr+add pc scan) and no BL/B.W targets 0x63bdcf58 or 0x63bd86a4 (whole-image BL/B.W scan). None of the 168 immediate-id calls to the alternate dispatcher 0x63be0c88 (all inside the straight-line replay function 0x63dc3940) passes this id. Not established: what the drive value moves, the readers of 0x6440838f and 0x64408390, and which sender issues 0x4078.",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1436,8 +1436,8 @@
         "handler": "0x63be0571",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: SET_PARALLAX_CALIBRATION_RESET[%d] (0x63be0571): sets 0x64407c40+0x758=1, calls 0x63bdfce0. (E1839) Additional evidence: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 109 at 0x64577a98 (id 0x4079, handler 0x63be0571, flag 0, checker 0x63dc41df). Checker 0x63dc41df is Thumb 0x63dc41de, a single BX LR (7047) shared by 66 rows: no state access, no payload read. Policy row 0x63f86b14 (0x63f8683e + 6 x (id - 0x4000)) = u32 0x4079, byte +4 = 1 (supported), byte +5 = 1 (27 of the 285 rows set byte +5), so 0x63be0cd4 always calls 0x63d38394(message) at 0x63be0d30 before the checker; 0x63d38394 loads the word at message - 4 and branches to 0x63d38df8. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Handler 0x63be0570 stores u8 1 to 0x64408398 (0x64407c40 + 0x758; literal 0x63be05c8, add pc at 0x63be0576, strb.w at 0x63be057c); when log-control bit 0 (u8 at +0x32 of the object 0x643334e8 that the word at 0x645a6be0 = 0x645a21e4 + 0x49fc points to) is set it logs 'FW: SET_PARALLAX_CALIBRATION_RESET[%d]' (0x63f850c5, add pc at 0x63be0592) through 0x6393ff0c at 0x63be0594 with r1 still 1 from the movs at 0x63be0572. The BL at 0x63be059a calls 0x63dc41e0 ('ldr r0, [r0, #-4]; bx lr'), which returns the word at message - 4; the BL at 0x63be05c0 calls 0x63bdfce0(r0 = message[2] | message[3] << 8, r1 = little-endian word of message +4..+7, r2 = the message - 4 word, r3 = callback 0x63bdcec1 from the PIC pair at 0x63be05b4/0x63be05b6). 0x63bdfce0 uses the pending completion record 0x64407adc (literal 0x63bdfd30, add pc at 0x63bdfce8): when its callback word +0xc is nonzero (cbnz at 0x63bdfcec) it logs 'FW: receive[0x%x,0x%x] before comp[0x%x,0x%x] (FAILED)' (0x63f84e11) at 0x63bdfd24 and returns 0 without storing; otherwise it stores the dst word at +8 (0x63bdfcee), the callback at +0xc (0x63bdfcf4), u8 1 at +0 (0x63bdfcf8), the id at +2 (strh at 0x63bdfcfa) and the message word at +4 (0x63bdfcfe), logs the same format with '(QUEUEING)' (0x63f84dd8) at 0x63bdfd10 when the active record 0x6440858c already holds a callback (word +0xc), and returns 1. The handler returns r0 = 1 (0x63be05c4), which the dispatcher discards. Callback 0x63bdcec0 loads p = word [r0 + 0x30] (ldr at 0x63bdcec0; r0 = 0x6434ca54 on the path below, so p is the word at 0x6434ca84) and returns 0 while u8 p + 0x8d is 0 (ldrb at 0x63bdcec4, cbz at 0x63bdcecc); otherwise it writes 0xf000 when u8 p + 0x8e (ldrb at 0x63bdcece) is nonzero, else 0xf001, to reply word +8 (str at 0x63bdcede), stores u8 0 to 0x64408398 (strb.w at 0x63bdcee6), logs 'FW: SET_PARALLAX_CALIBRATION_RESET_COMP[0x%x]' (0x63f83c67) with that status at 0x63bdcefe under log-control bit 0, and returns 12 (0x63bdcf02/0x63bdcf06). 0x63be071c (one BL caller, 0x639276d8) copies the 16-byte pending record to 0x6440858c (ldm/stm at 0x63be0748/0x63be074e) and clears the pending callback word (0x63be074c) when 0x635dcec0(0x17, 0) returned 0 (0x63be0728), the active callback word is 0 (0x63be073e) and the pending callback word is nonzero (0x63be0746). 0x63be0c1c (one BL caller, 0x63d3a018) calls the active callback at 0x63be0c34 with r0 = 0x6434ca54 (returned by 0x63921cc0, BL at 0x63be0c2e) and r1 = a stack reply; on a nonzero return it writes reply byte +0 = 1 (0x63be0c3c), the u16 id at +2 (0x63be0c4e) and the record word +4 at +4 (0x63be0c52), clears the active callback word (0x63be0c46) and, for an id other than 0x40bd (cmp at 0x63be0c4c), calls 0x63dc4284(reply, returned length, record word +8) at 0x63be0c64, which returns 0 without sending when dst >> 16 is 0xbf or 0xdc (cmp at 0x63dc4286 and 0x63dc4292) and otherwise tail-calls SendMessage 0x638edd94 (0x63dc42a4). Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). The handler word 0x63be0571 occurs only at 0x64577a9c (row +4) and the callback is computed only by the PIC pair at 0x63be05b4/0x63be05b6 (whole-image word scan at every byte offset, literal-pool and PIC ldr+add pc scan); no BL/B.W targets 0x63be0570 or 0x63bdcec0 (whole-image BL/B.W scan). None of the 168 immediate-id calls to the alternate dispatcher 0x63be0c88 (all inside the straight-line replay function 0x63dc3940) passes this id. Not established: what the parallax calibration reset does, which code sets u8 p + 0x8d and p + 0x8e, the readers of 0x64408398, the meaning of message word +4, and which sender issues 0x4079.",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1528,7 +1528,7 @@
         "checker": "0x63bd8811",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "SET_FOCUS_ZOOM_CAUTION_REQ: u32@0x64408150=u8le(payload+0x8). Replay stops before original callee(s) 0x63dc41e0. Log-enabled replay stops at 0x6393ff0c. Checker and downstream state consumers remain open. (E0767)",
+        "notes": "Policy 1/1: the original dispatcher always calls 0x63d38394 before the checker; it forwards a 0x1d-byte type-8 record (message +4 word, command ID, two unwritten stack bytes, header word at message-4, message +8..+0x17) and stops at 0x635dd4ac, the liro.ko osal_valloc_msg_wait import (object 0x8f013a, size 0x3d), so no direct dispatch path is replayed. Direct entry: marker 1 compares u32@0x64408150 with u8(message+0x8), mismatch calls 0x6393ff0c with format 0x63f7feed, name 0x63f85cd8, current and request. Setter writes u32@0x64408150=u8le(message+0x8); log bit 0 stops at the logger with 0x63f85039, r1=request. Log-clear: completion helper 0x63bdfce0 stores header, callback 0x63bdd2f5, 1, ID and message +4 at 0x64407ae4/ae8/adc/ade/ae0, or logs FAILED/QUEUEING when u32@0x64407ae8 or u32@0x64408598 is nonzero; then r0=1. Keep LOCATED until the OSAL forward is serviced. (E1902; extends E0767)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1540,8 +1540,8 @@
         "handler": "0x63bdd221",
         "checker": "0x63bd8845",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 116 at 0x64577b08 (id 0x4083, handler 0x63bdd221, flag 0, checker 0x63bd8845). Policy row 0x63f86b50 (0x63f8683e + 6 x (id - 0x4000)) = u32 0x4083, byte +4 = 1 (supported), byte +5 = 0. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Handler 0x63bdd220 (base 0x64407c40 from literal 0x63bdd2e4, add pc at 0x63bdd226) stores u8 message +8 as a u32 to 0x64408154 (+0x514, str.w at 0x63bdd23a) and copies the twelve message bytes +9..+0x14 to u8 0x64408158..0x64408163 (+0x518..+0x523, strb from 0x63bdd230 to 0x63bdd286); when log-control bit 0 (u8 at +0x32 of the object 0x643334e8 that the word at 0x645a6be0 = 0x645a21e4 + 0x49fc points to) is set it logs 'FW: SET_AF_ADJUST[%d: %d: %d: %d: %d: %d: %d: %d: %d: %d: %d: %d: %d:]' (0x63f83e19, add pc at 0x63bdd2ce) through 0x6393ff0c at 0x63bdd2d6 with message byte +8 and the twelve bytes sign-extended, in order. It returns r0 = 1 (0x63bdd2da) and calls nothing else. Checker 0x63bd8844 calls 0x63be0c7c (BL at 0x63bd884a); when r1 is 1 (cmp at 0x63bd884e) it makes three independent comparisons, each logging through 0x6393ff0c with r1 = 'CheckSetAfAdjust' (0x63f862c4): u32 0x64408154 against u8 message +8 (0x63bd8854, 0x63bd8858; 'FW: LiroSeq ParamCheckErr@%s[af_adjust_mode] cur:%d req:%d', 0x63f7ff30, BL at 0x63bd8866), signed u8 0x64408158 against signed message +9 (0x63bd886a, 0x63bd886e; '...[af_adjust_value_user]...', 0x63f7ff6b, BL at 0x63bd887e) and signed u8 0x64408163 against signed message +0x14 (0x63bd8882, 0x63bd8886; '...[af_adjust_value_service]...', 0x63f7ffac, b.w at 0x63bd889a). The checker compares only when r1 (row byte +9) is 1. The image value of this row's byte +9 is 0, and the only store of 1 to a row byte +9 found is 0x63bdfbb0 (strb at 0x63bdfbc0), whose two callers pass ids 0x4000 and 0x40cc (BL at 0x63bdfbe8 and 0x63bdfbf0, whole-image BL/B.W scan); the table base 0x645773c8 is computed only at 0x63bdb17c, 0x63bdfbba, 0x63be0ca0 and 0x63be0d3c (literal-pool and PIC ldr+add pc scan; no MOVT #0x6457 in the image), so no store arming this row's checker was found. Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). The handler word 0x63bdd221 occurs only at 0x64577b0c (row +4) and the checker word 0x63bd8845 only at 0x64577b14 (row +0xc) (whole-image word scan); no PIC pair computes either and no BL/B.W targets 0x63bdd220 or 0x63bd8844 (whole-image BL/B.W scan). None of the 168 immediate-id calls to the alternate dispatcher 0x63be0c88 (all inside the straight-line replay function 0x63dc3940) passes this id. Not established: the meaning of the mode and of the ten bytes between the user (+0x518) and service (+0x523) values, the readers of 0x64408154..0x64408163, and which sender issues 0x4083. This replaces the earlier one-line note (E1839), which said the handler stores 10 fields at +0x514..0x51c+; the handler stores one u32 at +0x514 and twelve bytes at +0x518..+0x523.",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1619,7 +1619,7 @@
         "checker": "0x63bd89bd",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "Focus Hold writes the zero-extended message +8 to 0x64408168 on original bypass. The old-hold 1/request 0 branch with getter byte set stops at 0x638ea4cc before any write. (E0781)",
+        "notes": "Direct policy 1/0 with log-control bit 4 clear: marker 1 compares u32@0x64408168 with u8(message+0x8), mismatch calls 0x6393ff0c with format 0x63f800f3, name 0x63f86318, current and request. If u32@0x64407ccc and u32@0x64407d30 are zero the setter reads local getter 0x637b394c (u8@0x64487059); if that byte is nonzero, old u32@0x64408168==1 and request==0, it calls 0x638ea4cc(0) before any store: a 32-byte CAPCON message (word +4=0x8306) traced through 0x63d38d34 stops at liro.ko osal_valloc_msg_wait (0x8f013a, size 0x45); the send to object 0x302d9 is static only. Otherwise it writes u32@0x64408168=u8le(message+0x8); log bit 0 stops at the logger with 0x63f84c6c, r1=request; log-clear returns r0=1 with task, post-gate marker and event-byte writes. Keep LOCATED until the release message is serviced. (E1902; extends E0781)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1631,8 +1631,8 @@
         "handler": "0x63be10ed",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: BRACKET_STATE_CLEAR[] (0x63be10ed): calls 0x638b2498, 0x63cd6afc. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1645,7 +1645,7 @@
         "checker": "0x63dc41df",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "SET_EZOOM_RESET_REQ: u8@0x64408399=1. Replay stops before original callee(s) 0x63dc41e0. Log-enabled replay stops at 0x6393ff0c. Checker and downstream state consumers remain open. (E0767)",
+        "notes": "Policy 1/1: the original dispatcher always calls 0x63d38394 before the checker; it forwards a 0x1d-byte type-8 record (message +4 word, command ID, two unwritten stack bytes, header word at message-4, message +8..+0x17) and stops at 0x635dd4ac, the liro.ko osal_valloc_msg_wait import (object 0x8f013a, size 0x3d), so no direct dispatch path is replayed. Direct entry: checker 0x63dc41de is BX LR and reads nothing. Setter writes u8@0x64408399=1 and reads no payload byte beyond the ID, +4 word and header; log bit 0 stops at the logger with 0x63f850ec, r1=1. Log-clear: completion helper 0x63bdfce0 stores header, callback 0x63bdce71, 1, ID and message +4 at 0x64407ae4/ae8/adc/ade/ae0, or logs FAILED/QUEUEING when u32@0x64407ae8 or u32@0x64408598 is nonzero; then r0=1. Keep LOCATED until the OSAL forward is serviced. (E1902; extends E0767)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1670,8 +1670,8 @@
         "handler": "0x63be09a5",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: SET_NOTIFY_MODE / SET_NOTIFY_MODE_COMP (0x63be09a5): updates +0x1c, sends completion via 0x63dc4284, calls 0x63bdfce0. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1709,8 +1709,8 @@
         "handler": "0x63bdf90d",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: SET_STROBE_TEST[] (0x63bdf90d): calls 0x63dba3e0. (E1839) Additional evidence: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 130 at 0x64577be8 (id 0x4095, handler 0x63bdf90d, flag 0, checker 0x63dc41df). Checker 0x63dc41df is Thumb 0x63dc41de, a single BX LR (7047) shared by 66 rows: no state access, no payload read. Policy row 0x63f86bbc (0x63f8683e + 6 x (id - 0x4000)) = u32 0x4095, byte +4 = 1 (supported), byte +5 = 0. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Handler 0x63bdf90c reads no payload byte. The BL at 0x63bdf90e calls 0x63dba3e0, a single 'b.w 0x63bc1294'; 0x63bc1294 stores u8 1 to 0x644a0cfa (literal 0x63bc12a0, add pc at 0x63bc1298, strb at 0x63bc129a) and returns. When log-control bit 0 (u8 at +0x32 of the object 0x643334e8 that the word at 0x645a6be0 = 0x645a21e4 + 0x49fc points to) is set the handler logs 'FW: SET_STROBE_TEST[]' (0x63f84c56, add pc at 0x63bdf926) through 0x6393ff0c at 0x63bdf928. It returns r0 = 1 (0x63bdf92c), which the dispatcher discards. Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). The handler word 0x63bdf90d occurs only at 0x64577bec (row +4) (whole-image word scan); no PIC pair computes it; the whole-image BL/B.W scan finds no branch to 0x63bdf90c, the BL at 0x63bdf90e as the only branch to 0x63dba3e0 and the b.w at 0x63dba3e0 as the only branch to 0x63bc1294 (no data word holds 0x63dba3e1 or 0x63bc1295). None of the 168 immediate-id calls to the alternate dispatcher 0x63be0c88 (all inside the straight-line replay function 0x63dc3940) passes this id. Not established: the consumer of 0x644a0cfa (0x63bc1224 reads it with the ldrb at 0x63bc1234 and stores 0 to it at 0x63bc126c and 0x63bc127a; its callers and role were not analysed), any strobe firing, and which sender issues 0x4095.",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1735,8 +1735,8 @@
         "handler": "0x63be1521",
         "checker": "0x63bd8a79",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: SET_POWER_OFF_DETECT[%d] (0x63be1521): stores +0x870, calls 0x63cfdb6a. (E1839) Additional evidence: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 131 at 0x64577bf8 (id 0x4097, handler 0x63be1521, flag 0, checker 0x63bd8a79). Policy row 0x63f86bc8 (0x63f8683e + 6 x (id - 0x4000)) = u32 0x4097, byte +4 = 1 (supported), byte +5 = 0. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Handler 0x63be1520 calls 0x638b2498 (BL at 0x63be1526; returns 0x643265b0, kept in r5 at 0x63be1544), stores u8 message +8 (ldrb at 0x63be152c) as a u32 to 0x644084b0 (0x64407c40 + 0x870; literal 0x63be156c, add pc at 0x63be152e, str.w at 0x63be1532) and, when log-control bit 0 (u8 at +0x32 of the object 0x643334e8 that the word at 0x645a6be0 = 0x645a21e4 + 0x49fc points to) is set, logs 'FW: SET_POWER_OFF_DETECT[%d]' (0x63f854ca, add pc at 0x63be154a) with r1 = that byte through 0x6393ff0c at 0x63be154c. The BL at 0x63be1556 calls 0x63cfdb6a(sp + 4, r1 = 0x638b2545, the word at 0x645a7548 = 0x645a21e4 + 0x5364 loaded at 0x63be1554); 0x63cfdb6a calls 0x6380a608 (BL at 0x63cfdb6e), which zeroes the record words +8, +0xc and +0x10 through 0x63cb9088 (BL at 0x6380a610), then stores r1 at +8 (0x6380a61a), 0x63cfdb61 (the word at 0x645aa5e8 = 0x645a21e4 + 0x8404) at +0 (0x6380a61c) and 0 at +4 (0x6380a620); 0x63cfdb60 is 'ldr r3, [r0, #8]; mov r0, r1; blx r3', so the record's word +0 calls its word +8. The BL at 0x63be1562 then calls 0x6393ff78(0x643265b0, sp + 4, 0, 0), which copies the 20-byte record (ldm at 0x6393ff86, ldr at 0x6393ff90), calls 0x63d404bc(r0 + 0x18, ...) at 0x6393ffbc and, when that returns 0 (cbnz at 0x6393ffc0) and the counter u8 0x644939ca is at most 9, logs 'EvtDrvnTsk) Send Err tid:%d->%d, func:%08x, arg:%x, %x' (0x63f1e15c) at 0x6393fff2 with func = record word +8. The handler ignores that result and returns r0 = 1 (0x63be1566). Checker 0x63bd8a78 calls 0x63be0c7c (BL at 0x63bd8a7e); when r1 is 1 (cmp at 0x63bd8a82) it compares u32 0x644084b0 (ldr.w at 0x63bd8a86) with u8 message +8 (0x63bd8a8a) and on a mismatch tail-calls 0x6393ff0c (b.w at 0x63bd8a9c) with 'FW: LiroSeq ParamCheckErr@%s[DetectPowerOffFactor] cur:%d req:%d' (0x63f801e4) and r1 = 'CheckSetPowerOffDetect' (0x63f863f8). The checker compares only when r1 (row byte +9) is 1. The image value of this row's byte +9 is 0, and the only store of 1 to a row byte +9 found is 0x63bdfbb0 (strb at 0x63bdfbc0), whose two callers pass ids 0x4000 and 0x40cc (BL at 0x63bdfbe8 and 0x63bdfbf0, whole-image BL/B.W scan); the table base 0x645773c8 is computed only at 0x63bdb17c, 0x63bdfbba, 0x63be0ca0 and 0x63be0d3c (literal-pool and PIC ldr+add pc scan; no MOVT #0x6457 in the image), so no store arming this row's checker was found. Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). The handler word 0x63be1521 occurs only at 0x64577bfc (row +4) and the checker word 0x63bd8a79 only at 0x64577c04 (row +0xc) (whole-image word scan); no PIC pair computes either and no BL/B.W targets 0x63be1520 or 0x63bd8a78 (whole-image BL/B.W scan). None of the 168 immediate-id calls to the alternate dispatcher 0x63be0c88 (all inside the straight-line replay function 0x63dc3940) passes this id. Not established: what 0x638b2544 does when the event task behind 0x643265b0 runs it and whether it reads 0x644084b0, the meaning of the detect-factor values, and which sender issues 0x4097.",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1800,8 +1800,8 @@
         "handler": "0x63dc41fb",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "Trivial leaf 0x63dc41fb (movs r0, #1; bx lr), checker 0x63dc41df (bx lr). (E1839) Additional evidence: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 256 at 0x645783c8 (id 0x409d, handler 0x63dc41fb, flag 0, checker 0x63dc41df). Handler 0x63dc41fa is 'movs r0,#1; bx lr' (0120 7047): it returns r0 = 1 and reads no payload, stores nothing and calls nothing. Checker 0x63dc41df is Thumb 0x63dc41de, a single BX LR (7047) shared by 66 rows: no state access, no payload read. Policy row 0x63f86bec (0x63f8683e + 6 x (id - 0x4000)) = u32 0x409d, byte +4 = 1 (supported), byte +5 = 0. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). The same stub word 0x63dc41fb occurs at 0x645783bc, 0x645783cc, 0x645783dc, 0x6457847c and 0x6457848c, the +4 words of rows 255, 256, 257, 267 and 268 (ids 0x4040, 0x409d, 0x40c3, 0x411b, 0x411e) and nowhere else (whole-image word scan); no BL/B.W targets 0x63dc41fa (whole-image BL/B.W scan). Second path: 0x63dc3940, a straight-line function (168 add.w, 168 BL, no conditional branch) whose 168 BL sites are all the BL/B.W sites targeting 0x63be0c88 in the image, calls 0x63be0c88(0x409d, r4 + 0x346) at 0x63dc3d4a, r4 being the message of command 0x4074 (0x63dc3940's only BL caller is 0x63bdf52a in the 0x4074 handler 0x63bdf528); 0x63be0c88 does not read the policy row, calls the checker (0x63be0caa, r1 = row byte +9) and the handler (0x63be0cb0) with r0 = that pointer, discards r0 and tail-calls 0x63be06e0(row + 9) at 0x63be0cba, without the 0x6448703c store. Not established: the parameter name and meaning of 0x409d (neither handler nor checker carries a string), the layout of the 0x4074 message, which sender issues 0x409d directly, and the readers of 0x6448703c.",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -1892,7 +1892,7 @@
         "checker": "0x63bd8e11",
         "flag": 1,
         "state": "LOCATED",
-        "notes": "SET_object_tracking_mode[%d]. Writes 1-byte input byte +0x8 at 0x64408401. If input equals 2, calls 0x63b137fc with a stack record containing byte 1 at +0 and word 1 at +4. Callee is an unresolved boundary. Otherwise returns r0=1 when the fixture log bit is clear. Wire checker and state consumers are outside this mapping. Payload byte 2 reaches an unresolved callee with a stack record. Other tested values return with logging clear. Keep LOCATED. (E0768)",
+        "notes": "Direct policy 1/0 with log-control bit 4 clear: marker 1 compares u8@0x64408401 with u8(message+0x8), mismatch calls 0x6393ff0c with format 0x63f8076f, name 0x63f85f56, current and request. Setter writes u8@0x64408401=u8(message+0x8). Request 2 calls 0x63b137fc with a stack record (u8 1 at +0, u32 1 at +4), which reaches 0x63b1ce9c and stops at liro.ko osal_valloc_msg_wait (object 0x60197, size 0xc); the FC tracking message fill and osal_snd_msg are static only. Other requests: log bit 0 stops at the logger with 0x63f84d03, r1=stored byte; log-clear returns r0=1 with task and post-gate marker writes and no event byte (row flag 1). Keep LOCATED until the FC message is serviced. (E1902; extends E0768)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2034,8 +2034,8 @@
         "handler": "0x63bdcf1d",
         "checker": "0x63bd86d9",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: SET_PARALLAX_CALIBRATION_MODE[%d] (0x63bdcf1d): stores +0x754; checker 0x63bd86d9. (E1839) Additional evidence: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 108 at 0x64577a88 (id 0x40b1, handler 0x63bdcf1d, flag 0, checker 0x63bd86d9). Policy row 0x63f86c64 (0x63f8683e + 6 x (id - 0x4000)) = u32 0x40b1, byte +4 = 1 (supported), byte +5 = 0. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Handler 0x63bdcf1c stores u8 message +8 (ldrb at 0x63bdcf22) as a u32 to 0x64408394 (0x64407c40 + 0x754; literal 0x63bdcf48, add pc at 0x63bdcf20, str.w at 0x63bdcf26); when log-control bit 0 (u8 at +0x32 of the object 0x643334e8 that the word at 0x645a6be0 = 0x645a21e4 + 0x49fc points to) is set it logs 'FW: SET_PARALLAX_CALIBRATION_MODE[%d]' (0x63f83c95, add pc at 0x63bdcf3c) with r1 = that byte through 0x6393ff0c at 0x63bdcf3e. It returns r0 = 1 (0x63bdcf42) and calls nothing else. Checker 0x63bd86d8 calls 0x63be0c7c (BL at 0x63bd86de); when r1 is 1 (cmp at 0x63bd86e2) it compares u32 0x64408394 (ldr.w at 0x63bd86e6) with u8 message +8 (0x63bd86ea) and on a mismatch tail-calls 0x6393ff0c (b.w at 0x63bd86fc) with 'FW: LiroSeq ParamCheckErr@%s[parallax_calibration_mode] cur:%d req:%d' (0x63f7fd86) and r1 = 'CheckSetParallaxCalibrationMode' (0x63f8619d). The checker compares only when r1 (row byte +9) is 1. The image value of this row's byte +9 is 0, and the only store of 1 to a row byte +9 found is 0x63bdfbb0 (strb at 0x63bdfbc0), whose two callers pass ids 0x4000 and 0x40cc (BL at 0x63bdfbe8 and 0x63bdfbf0, whole-image BL/B.W scan); the table base 0x645773c8 is computed only at 0x63bdb17c, 0x63bdfbba, 0x63be0ca0 and 0x63be0d3c (literal-pool and PIC ldr+add pc scan; no MOVT #0x6457 in the image), so no store arming this row's checker was found. Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). Second path: 0x63dc3940, a straight-line function (168 add.w, 168 BL, no conditional branch) whose 168 BL sites are all the BL/B.W sites targeting 0x63be0c88 in the image, calls 0x63be0c88(0x40b1, r4 + 0x3c4) at 0x63dc3e06, r4 being the message of command 0x4074 (0x63dc3940's only BL caller is 0x63bdf52a in the 0x4074 handler 0x63bdf528); 0x63be0c88 does not read the policy row, calls the checker (0x63be0caa, r1 = row byte +9) and the handler (0x63be0cb0) with r0 = that pointer, discards r0 and tail-calls 0x63be06e0(row + 9) at 0x63be0cba, without the 0x6448703c store. On that path the handler stores the byte at 0x4074 message + 0x3cc. The handler word 0x63bdcf1d occurs only at 0x64577a8c (row +4) and the checker word 0x63bd86d9 only at 0x64577a94 (row +0xc) (whole-image word scan); no PIC pair computes either and no BL/B.W targets 0x63bdcf1c or 0x63bd86d8. Not established: the meaning of the mode values, the readers of 0x64408394, the layout of the 0x4074 message, and which sender issues 0x40b1 directly.",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2073,8 +2073,8 @@
         "handler": "0x63bdca3d",
         "checker": "0x63bd911d",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: SET_FALL_DETECTION_MODE[%d] (0x63bdca3d): stores +0x874; checker 0x63bd911d. (E1839) Additional evidence: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 155 at 0x64577d78 (id 0x40b4, handler 0x63bdca3d, flag 0, checker 0x63bd911d). Policy row 0x63f86c76 (0x63f8683e + 6 x (id - 0x4000)) = u32 0x40b4, byte +4 = 1 (supported), byte +5 = 0. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Handler 0x63bdca3c stores u8 message +8 (ldrb at 0x63bdca42) as a u32 to 0x644084b4 (0x64407c40 + 0x874; literal 0x63bdca68, add pc at 0x63bdca40, str.w at 0x63bdca46); when log-control bit 0 (u8 at +0x32 of the object 0x643334e8 that the word at 0x645a6be0 = 0x645a21e4 + 0x49fc points to) is set it logs 'FW: SET_FALL_DETECTION_MODE[%d]' (0x63f83a31, add pc at 0x63bdca5c) with r1 = that byte through 0x6393ff0c at 0x63bdca5e. It returns r0 = 1 (0x63bdca62) and calls nothing else. Checker 0x63bd911c calls 0x63be0c7c (BL at 0x63bd9122); when r1 is 1 (cmp at 0x63bd9126) it compares u32 0x644084b4 (ldr.w at 0x63bd912a) with u8 message +8 (0x63bd912e) and on a mismatch tail-calls 0x6393ff0c (b.w at 0x63bd9140) with 'FW: LiroSeq ParamCheckErr@%s[FallDetectionMode] cur:%d req:%d' (0x63f80acb) and r1 = 'CheckSetFallDetectionMode' (0x63f86637). The checker compares only when r1 (row byte +9) is 1. The image value of this row's byte +9 is 0, and the only store of 1 to a row byte +9 found is 0x63bdfbb0 (strb at 0x63bdfbc0), whose two callers pass ids 0x4000 and 0x40cc (BL at 0x63bdfbe8 and 0x63bdfbf0, whole-image BL/B.W scan); the table base 0x645773c8 is computed only at 0x63bdb17c, 0x63bdfbba, 0x63be0ca0 and 0x63be0d3c (literal-pool and PIC ldr+add pc scan; no MOVT #0x6457 in the image), so no store arming this row's checker was found. Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). Second path: 0x63dc3940, a straight-line function (168 add.w, 168 BL, no conditional branch) whose 168 BL sites are all the BL/B.W sites targeting 0x63be0c88 in the image, calls 0x63be0c88(0x40b4, r4 + 0x3cd) at 0x63dc3e14, r4 being the message of command 0x4074 (0x63dc3940's only BL caller is 0x63bdf52a in the 0x4074 handler 0x63bdf528); 0x63be0c88 does not read the policy row, calls the checker (0x63be0caa, r1 = row byte +9) and the handler (0x63be0cb0) with r0 = that pointer, discards r0 and tail-calls 0x63be06e0(row + 9) at 0x63be0cba, without the 0x6448703c store. On that path the handler stores the byte at 0x4074 message + 0x3d5. The handler word 0x63bdca3d occurs only at 0x64577d7c (row +4) and the checker word 0x63bd911d only at 0x64577d84 (row +0xc) (whole-image word scan); no PIC pair computes either and no BL/B.W targets 0x63bdca3c or 0x63bd911c. Not established: the meaning of the mode values, the readers of 0x644084b4, any fall-detection effect, and which sender issues 0x40b4 directly.",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2125,8 +2125,8 @@
         "handler": "0x63bdc985",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: FATAL! Cons/FunctionSetParam.cpp (0x63bdc985): logs fatal guard via 0x6393ff0c. (E1839) Additional evidence: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Table row 159 at 0x64577db8 (id 0x40b8, handler 0x63bdc985, flag 0, checker 0x63dc41df). Checker 0x63dc41df is Thumb 0x63dc41de, a single BX LR (7047) shared by 66 rows: no state access, no payload read. Policy row 0x63f86c8e (0x63f8683e + 6 x (id - 0x4000)) = u32 0x40b8, byte +4 = 1 (supported), byte +5 = 0. Direct path: ReceiverTaskFunc 0x638eded0 passes messages whose byte 0 is 5 to dispatcher 0x63be0cd4 (BL at 0x638edf36), which reads the id from message +2/+3, looks the row up with 0x63bdb174, calls the checker at 0x63be0d46 with r0 = message and r1 = row byte +9, calls the handler at 0x63be0d4c with r0 = message, then overwrites r0 at 0x63be0d4e, so the handler's return value is discarded, and calls 0x63be06e0 (clears row byte +9 when control byte +0xe0 is nonzero and the task word at 0x64408588 is not 0x00bf0274). Handler 0x63bdc984 loads u8 message +8 (ldrb at 0x63bdc986); when it is nonzero (cbz at 0x63bdc988) it logs 'FW: FATAL! %s:%d' (0x63ef984d, add pc at 0x63bdc992) with r1 = 'Cons/FunctionSetParam.cpp' (0x63f839d1, add pc at 0x63bdc994) and r2 = 0x1403 (movw at 0x63bdc98c) through 0x6393ff0c at 0x63bdc996. It stores nothing, calls nothing else and returns r0 = 1 (0x63bdc99a) on both paths; the dispatcher uses the same format and file for its own guards (lines 0x201f at 0x63be0d7a and 0x2028 at 0x63be0db8). Row byte +8 is 0, so the BL at 0x63be0d5c calls 0x637b16c0, which stores u8 1 to 0x6448703c; the dispatcher then returns 1 (0x63be0d60). Second path: 0x63dc3940, a straight-line function (168 add.w, 168 BL, no conditional branch) whose 168 BL sites are all the BL/B.W sites targeting 0x63be0c88 in the image, calls 0x63be0c88(0x40b8, r4 + 0x3f1) at 0x63dc3e4a, r4 being the message of command 0x4074 (0x63dc3940's only BL caller is 0x63bdf52a in the 0x4074 handler 0x63bdf528); 0x63be0c88 does not read the policy row, calls the checker (0x63be0caa, r1 = row byte +9) and the handler (0x63be0cb0) with r0 = that pointer, discards r0 and tail-calls 0x63be06e0(row + 9) at 0x63be0cba, without the 0x6448703c store. On that path the handler tests the byte at 0x4074 message + 0x3f9. The handler word 0x63bdc985 occurs only at 0x64577dbc (row +4) (whole-image word scan); no PIC pair computes it and no BL/B.W targets 0x63bdc984. Not established: the parameter name of 0x40b8 (only the fatal-guard string is referenced) and why a nonzero value is treated as fatal, the layout of the 0x4074 message, and which sender issues 0x40b8 directly.",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2151,8 +2151,8 @@
         "handler": "0x63be1335",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: SET_PROFILE_LOAD (0x63be1335): copies profile data to 0x6440859c, calls 0x638f26a4 + 0x63dc4332. (E1839)",
         "auto": {
           "candidate": "1C",
           "handler_domain": "1C",
@@ -2164,8 +2164,8 @@
         "handler": "0x63be129d",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: SET_PROFILE_SAVE (0x63be129d): updates 0x64408634, calls 0x638f26a4 + 0x63dc4332. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2178,7 +2178,7 @@
         "checker": "0x63dc41df",
         "flag": 1,
         "state": "LOCATED",
-        "notes": "SET_FACE_SELECT[%d]. Copies input byte +0x08 to a stack-local byte and passes its address in r0. Stops before unresolved original callee 0x63b13a30. Result and downstream effects open. Wire checker and state consumers are outside this mapping. Copies one request byte into stack-local scratch, then passes its address to 0x63b13a30. No persistent face selection effect is claimed. (E0768)",
+        "notes": "SET_FACE_SELECT[%d]. Direct policy 1/0 with log-control bit 4 clear; record +8 is 1, so completion writes no event byte. The checker is the shared BX LR stub 0x63dc41de and reads no state for any marker. The setter copies message[8] to a stack byte; with log bit 0 set it first calls 0x6393ff0c with format 0x63f84c3e and r1=message[8]. It then calls 0x63b13a30 with that byte's address, which calls the allocator 0x63b1ce9c with r1=5 before any store; the replay stops there. Original code after a successful allocation (not executed) writes 1 and 0x25 at buffer +0/+1 and the face byte at +4, then calls 0x63b1cf9c. No original return or face selection effect is established. (E1903) Earlier handler evidence: copies input byte +0x08 to a stack-local byte and passes its address in r0 to 0x63b13a30. (E0768)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2191,7 +2191,7 @@
         "checker": "0x63bd9249",
         "flag": 0,
         "state": "DECOMPILED",
-        "notes": "SET_RAW_EXTERNAL_OUTPUT idx 0xA6 @ 0x63BE0648 (E0622, E0739)",
+        "notes": "SET_RAW_EXTERNAL_OUTPUT. Policy row 1/1: for every marker and log state the dispatcher calls 0x63d38394 with r0=message before the checker. That path (not executed) builds an unconditional ulogio record of the message through 0x638ec1b8 to queue 0x8f013a, so no direct original return exists. Direct checker replay: marker 1 compares word 0x644084b8 with u8 message[8] (format 0x63f80c04, raw_external_output), word 0x644084bc with u8 message[9] (0x63f80c44, output_mode) and word 0x644084c0 with u32le message[0xa..0xd] (0x63f8025c, front_eshutter), name 0x63f85bc2; the first mismatch reaches 0x6393ff0c with current and request. Direct setter replay stores those three words, logs format 0x63f85108 only with log bit 0 set, reads the word at message-4 through 0x63dc41e0 and stops at service 0x63bdfce0 with r0=0x40bd, r1=u32le message[4..7], r2=that word, r3=0x63bdc8d9. (E1903) Earlier: SET_RAW_EXTERNAL_OUTPUT idx 0xA6 @ 0x63BE0648 (E0622, E0739)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2255,8 +2255,8 @@
         "handler": "0x63bdf5c5",
         "checker": "0x63bd9301",
         "flag": 0,
-        "state": "LOCATED",
-        "notes": "CheckSetFrameLockOnSteadyShot row: original setter stores message[8] as u8 at 0x644083a5 then reaches original callee 0x63d403e0 with r0=4, r1=0x202e, r2=r3=message[8]. Callee behavior and checker branch replay remain open. (E0774)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetFrameLockOnSteadyShot: 1 original checker field. Direct policy 1/0 with log-control bit 4 clear: marker 1 compares u8@0x644083a5 with u8(message+0x8); a mismatch tail-calls 0x6393ff0c with format 0x63f80cb9 (uc_frame_lock_on), name 0x63f857f1, current and request. Setter writes u8@0x644083a5=message[8] and calls the ulogio trace helper 0x63d403e0(4, 0x202e, message[8], message[8]); checker and setter never read the log-control byte. With the category-4 trace gate masked (halfword 0x6443054c nonzero, bit 4 clear) the helper returns and dispatch returns r0=1; completion writes follow row flag, post gate and task. With the gate open the replay stops at trace transport 0x6393f640 with the 12-byte record (4, 0x202e, value, value). Replay stops before any common logger or trace transport implementation; setting consumers remain open. (E1903) Earlier handler evidence: original setter stores message[8] as u8 at 0x644083a5 then reaches original callee 0x63d403e0 with r0=4, r1=0x202e, r2=r3=message[8]. (E0774)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2268,8 +2268,8 @@
         "handler": "0x63dc41fb",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "Trivial leaf 0x63dc41fb (movs r0, #1; bx lr), checker 0x63dc41df (bx lr). (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2347,7 +2347,7 @@
         "checker": "0x63bd9751",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "SET_CRANK_CONTROL_MODE[ImgFr:%d Trig:%d Term:%d Quality:%d]. Writes 4-byte input byte +0x8 at 0x64407d5c, 4-byte input byte +0x9 at 0x64407d60, 4-byte input byte +0xa at 0x64407d64, 4-byte input byte +0xb at 0x64407d68. Stops before unresolved original callee 0x63bd65ac. Result and downstream effects open. Wire checker and state consumers are outside this mapping. Four stores precede the unresolved 0x63bd65ac call with r0=0x2062. Further calls and any physical trigger or recording effect remain open. (E0768)",
+        "notes": "SET_CRANK_CONTROL_MODE[ImgFr:%d Trig:%d Term:%d Quality:%d]. Policy row 1/1: for every marker and log state the dispatcher calls 0x63d38394 with r0=message before the checker (unconditional ulogio record, not executed), so no direct original return exists. Direct checker replay: marker 1 with nonzero byte 0x645a21e0 (image value 1) compares word 0x64407d5c with u8 message[8] (format 0x63f8140a, image_frame_rate), then word 0x64407d68 with u8 message[0xb] (0x63f81447, slow_rec_quality), name 0x63f865e7; the first mismatch reaches 0x6393ff0c with current and request. Equal fields, other markers or a zero gate byte return. After a mismatch original code continues to 0x638e8bd4(0x40cc) and 0x638e87a8 (not executed). Direct setter replay stores message[8..0xb] as words at 0x64407d5c/0x64407d60/0x64407d64/0x64407d68, logs format 0x63f84f45 only with log bit 0 set, sets byte 0x644d0f1b through local helper 0x63bd65ac(0x2062), and stops at service 0x63bdfce0 with r0=0x40cc, r1=u32le message[4..7], r2=word at message-4, r3=0x63bdc56d. (E1903) Earlier handler evidence: four stores precede the 0x63bd65ac call with r0=0x2062. (E0768)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2360,7 +2360,7 @@
         "checker": "0x63bd97c5",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "SET_TOUCH_SPOT_COLOR[%d %d %d]. Writes 2-byte little-endian u16 at input +0x8 at 0x644082d8, 2-byte little-endian u16 at input +0xa at 0x644082da, 1-byte constant 1 at 0x644082dc. Stops before unresolved original callee 0x63dc41e0. Result and downstream effects open. Wire checker and state consumers are outside this mapping. Two halfword stores and a constant byte occur before 0x63dc41e0. The fixture checks raw fields, and the layout alone does not identify the color encoding or render effect. (E0768)",
+        "notes": "SET_TOUCH_SPOT_COLOR[%d %d %d]. Policy row 1/1: for every marker and log state the dispatcher calls 0x63d38394 with r0=message before the checker (unconditional ulogio record, not executed), so no direct original return exists. Direct checker replay: marker 1 compares u16@0x644082d8 with u16le message[8..9] (format 0x63f81484, touch_spot_color_X) and u16@0x644082da with u16le message[0xa..0xb] (0x63f814c3, touch_spot_color_Y), name 0x63f86663; the first mismatch reaches 0x6393ff0c with current and request. Direct setter replay stores both halfwords and byte 1 at 0x644082dc, logs format 0x63f84ff4 only with log bit 0 set, reads the word at message-4 through the two-instruction getter 0x63dc41e0, and stops at service 0x63bdfce0 with r0=0x40cd, r1=u32le message[4..7], r2=that word, r3=0x63bddfa5. Color encoding and render effect remain open. (E1903) Earlier handler evidence: two halfword stores and a constant byte. (E0768)",
         "auto": {
           "candidate": "2F",
           "handler_domain": null,
@@ -2425,7 +2425,7 @@
         "checker": "0x63bd99c9",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "APS-C mode: original getter returns the context. A private dependent object word causes either force-zero or message +8 in word 0x64407e28. Log-clear execution stops at 0x63d403e0 with (4,0x2039,value,0xff). (E0781)",
+        "notes": "APS-C mode. Direct policy 1/0 with log-control bit 4 clear. The setter stores 0 (dependent object word +0xfc nonzero) or message[8] in word 0x64407e28; with log bit 0 set it first calls 0x6393ff0c with format 0x63f85324 and the stored word. It then calls trace helper 0x63d403e0(4, 0x2039, word, 0xff): an open category-4 gate stops at transport 0x6393f640 with that record. With the gate masked the helper returns, the setter stores crop selector 0x63dc42f0(mode, APS-C, frame size) in byte 0x64407e30, runs the local lens policy 0x63bdb02c and stops at the settings-apply call 0x638b1760 (r0=0x64407c40), whose callees 0x638b1d0c and 0x638b61b0 are not executed. No original return is established. (E1903) Checker evidence: (E1789). Earlier: original getter returns the context; a private dependent object word causes force-zero or message +8 in word 0x64407e28. (E0781)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2438,7 +2438,7 @@
         "checker": "0x63bd9a65",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "Imager frame size: original getter and private object gate select force-zero or message +8 in word 0x64407e2c. Log-clear execution stops at 0x63d403e0 with (4,0x203b,value,0xff). (E0781)",
+        "notes": "Imager frame size, policy 1/0. Marker-1 checker compares word 0x64407e2c with request +8 (with 0 when private object word +0xfc is nonzero), then crop byte 0x64407e30 with original 0x63dc42f0(0x64407cd0, 0x64407e28, frame); exact logger operands verified. Setter stores 0 or +8 in 0x64407e2c. Every log-clear path stops at event recorder 0x63d403e0 with (4,0x203b,value,0xff), before 0x63bdf5e8, 0x63bdb02c and 0x638b1760. (E0781, E1904)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2555,7 +2555,7 @@
         "checker": "0x63bd9d9d",
         "flag": 1,
         "state": "LOCATED",
-        "notes": "SET_VIEW_ANGLE_TYPE[%d]. Writes 4-byte input byte +0x8 at 0x64408388. Stops before unresolved original callee 0x63bdf5e8. Result and downstream effects open. Wire checker and state consumers are outside this mapping. The clear-log run stops at 0x63bdf5e8, outside the selected handler window. Keep LOCATED and avoid asserting view-angle application. (E0768)",
+        "notes": "SET_VIEW_ANGLE_TYPE[%d], policy 1/0, flag 1. Marker-1 checker compares word 0x64408388 with request +8 and logs exact cur/req. Setter stores zero-extended +8 at 0x64408388; log-enabled path stops at the logger with the request, log-clear path enters 0x63bdf5e8 and stops at 0x638df004 (0x64407ca0, words 0x64407cb0, 0x64407ca4, 0x64407e2c, stacked angle). Provider 0x635dd5a8 beyond it remains open (E1802). (E0768, E1904)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2866,8 +2866,8 @@
         "handler": "0x63be0921",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Handler 0x63be0921: stores msg+8/+9 to +0x838/+0x839, calls 0x63cba82c, 0x63dc421c, 0x63dc4284. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2892,8 +2892,8 @@
         "handler": "0x63bdae09",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "Pure leaf store 0x63bdae09: u8[0x64407c40+0x767] = msg[8]; returns 1. Checker 0x63dc41df. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2970,8 +2970,8 @@
         "handler": "0x63be1479",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: SET_MR_PROFILE_LOAD (0x63be1479): copies to 0x64407aec, calls 0x638f26a4 + 0x63dc433e. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -2983,8 +2983,8 @@
         "handler": "0x63be13e9",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: SET_MR_PROFILE_SAVE (0x63be13e9): updates 0x6440797c, calls 0x638f26a4 + 0x63dc433e. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3022,8 +3022,8 @@
         "handler": "0x63bdaea5",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Handler 0x63bdaea5: copies 0x41 B from msg+9 to +0x888, stores msg+8 at +0x884 and +0x8cc..+0x8dc. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3114,7 +3114,7 @@
         "checker": "0x63dc41df",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "Movie Preview Init: original readiness word bypasses setter when nonzero. Equal existing format allows original local validators and six settings stores. Invalid table selection logs its exact operands. Changed format stops at 0x63d403e0 with packed mode bytes. (E0783)",
+        "notes": "SET_MOVIE_EE_INIT, policy 1/0, no-op checker. Nonzero readiness word 0x643305e0 returns 1 without stores. Post-gate byte sets the markers of rows 0x4000 and 0x40cc. Unchanged size/rate/aspect/high-size runs validators 0x63bdb108 and 0x63bdb138: valid input stores six words and returns, with high size 0 replaced by the table default and written back to message +0xb; invalid input always logs. Any changed field stops at event recorder 0x63d403e0 with (4,0x2044,packed fields,message +4). (E0783, E1904)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3126,8 +3126,8 @@
         "handler": "0x63bdba15",
         "checker": "0x63bda989",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: SET_POWER_STATUS[%d] (0x63bdba15): stores +0x844; checker 0x63bda989 compares +0x844. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3334,8 +3334,8 @@
         "handler": "0x63dc41fb",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "Trivial leaf 0x63dc41fb (movs r0, #1; bx lr), checker 0x63dc41df (bx lr). (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3347,8 +3347,8 @@
         "handler": "0x63be078d",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "FW: SET_STREAMING_FORMAT (0x63be078d): calls 0x63d403e0, memcpy. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3360,8 +3360,8 @@
         "handler": "0x63dc41fb",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "Trivial leaf 0x63dc41fb (movs r0, #1; bx lr), checker 0x63dc41df (bx lr). (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3400,7 +3400,7 @@
         "checker": "0x63bd9935",
         "flag": 0,
         "state": "DECOMPILED",
-        "notes": "MovieAFLockOnRange[%d]. Writes 4-byte input byte +0x8 at 0x64408200. With bit 0 of the fixture log control byte clear, returns r0=1. With it set, the checker stops before the original logger at 0x6393ff0c. Wire checker and state consumers are outside this mapping. (E0768)",
+        "notes": "MovieAFLockOnRange[%d]. Original policy row 0/0: the dispatcher never calls the checker or setter. It builds a 12-byte record (1, 0x4121, message +4 word, 0xf001) for unresolved 0x63d39fc2, then logs PID is not supported and returns 0. Standalone, the checker compares word 0x64408200 with request +8 and the setter stores +8 there, logging or returning 1. (E0768, E1785, E1904)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3413,7 +3413,7 @@
         "checker": "0x63bd9969",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "Movie refocus: constructed object flag selects two original paths. Zero flag stores two little-endian coordinate halfwords and wraps the counter. Nonzero flag sets 0x64408414 and passes the packed coordinates in a stack record to 0x63b13848. (E0781)",
+        "notes": "Movie AF refocus, policy 1/0. Marker-1 checker compares halfwords 0x64408204 and 0x64408206 with little-endian +8 and +0xa, logging exact X or Y operands. Object byte +0x2f1 zero: stores both coordinates, wraps counter 0x64408208, then logs RefocusTrigger or returns 1. Nonzero: sets byte 0x64408414 and stops at message sender 0x63b13848 with stack record (x, y, 1, 0) before any logger. (E0781, E1904)",
         "auto": {
           "candidate": "2A",
           "handler_domain": null,
@@ -3529,8 +3529,8 @@
         "handler": "0x63bdafa1",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "Pure leaf store 0x63bdafa1: u32[0x64407c40+0xd8] = msg[8]; returns 1. Checker 0x63dc41df. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3542,8 +3542,8 @@
         "handler": "0x63be1581",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Handler 0x63be1581: calls 0x638b2498, 0x63cd60cc. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3556,7 +3556,7 @@
         "checker": "0x63bd7409",
         "flag": 0,
         "state": "LOCATED",
-        "notes": "AF Area with comparison shares the original AF-area checker and 15 common setter stores, then sets byte 0x64408124. Log-clear path stops at the original 0x63bdfce0 call with fixture header and callback. (E0781)",
+        "notes": "AF Area with comparison: original policy row 1/1 always calls message tracer 0x63d38394 before the shared AF-area checker 0x63bd7409, so the direct path is unavailable. Standalone setter makes 15 stores, increments byte 0x64408124 modulo 256, optionally logs, then fills completion slot 0x64407adc through 0x63bdfce0 and returns 1; busy slots log FAILED or QUEUEING. (E0781, E1904)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3581,8 +3581,8 @@
         "handler": "0x63bdafb5",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "SPEC_READY",
+        "notes": "Pure leaf store 0x63bdafb5: u32[+0xdc]=msg[8], u32[+0xe0]=msg[9], u32[+0xe4]=u32le(msg+10), u32[+0xe8]=u32le(msg+14); returns 1. Checker 0x63dc41df. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3594,8 +3594,8 @@
         "handler": "0x63dc4269",
         "checker": "0x63dc41df",
         "flag": 0,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "Handler 0x63dc4269: calls 0x63dba49a, returns 1. (E1839)",
         "auto": {
           "candidate": "9R",
           "handler_domain": null,
@@ -3755,8 +3755,8 @@
       {
         "tag": "SDF",
         "strings": 177,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Tag [SDF] is a debug-print prefix on 177 strings at 0x63ec6166..0x63ecbaaa (65 of them referenced by Phase 0 string_ref rows, from 215 Phase 0 function records spanning 0x635c7c70..0x636d5de8). Strings include message dumps (\"[SDF] %s() msgId:0x%x\" at 0x63ec6166, referenced from 0x636a1e0c and 0x636cad70), \"[SDF] CMD ID: CMD_ID_SDF_EXEC\" (0x63ecb535), pin messages (MSGID_PIN_REQUEST_CONNECT, MSGID_PIN_DISCONNECT) and error-code names (SDF_ERR_*, SDF_INTRA_ERR_*, e.g. SDF_ERR_REDEYE_NOT_FOUND, SDF_INTRA_ERR_JPEG_QVALUE, \"DECODE_JPEG_RSS WAIT_PIN_SEND_COMP\" at 0x63ec7759). Concrete print site: in Phase 0 function record 0x636a2166, LDR at 0x636a2190 (literal word 0x636a21e0 = 0x008240a5) plus ADD r0,pc at 0x636a2194 resolve r0 to 0x63ec623d (\"[SDF] CMD ID      : %#x\"); LDRH r1,[r4,#8] at 0x636a2192 supplies the value and BL at 0x636a2196 calls 0x63c154f4 (stub log helper). The neighbouring prints in the same routine (e.g. ADD r0,pc at 0x636a2180, 0x636a21a8 and 0x636a21bc resolving to 0x63ec620d \"[SDF] MSG LEN     : %#x\", 0x63ec626d \"[SDF] ACK CATE ID : %#x\" and 0x63ec629d \"[SDF] CMP CATE ID : %#x\", with LDRH r1 from [r4,#4], [r4,#0xc] and [r4,#0x10]) read halfwords from the same r4 message structure, so this is a message-header dump. Not established: what SDF stands for, the module's actual function (the JPEG/red-eye error names suggest an image-processing service but this is not shown by code), the message structure layout beyond these halfword reads, the callers, the 112 tagged strings with no Phase 0 string_ref row, and whether function record 0x636a2166 starts exactly at that address (a literal load at 0x636a2164 precedes it). 177 [SDF] strings across 215 functions (e.g. 0x63ec6166 in 0x636a1e0c, 0x636cad70). (E1839)",
         "auto": {
           "domain": "1B"
         }
@@ -3764,8 +3764,8 @@
       {
         "tag": "VDF",
         "strings": 120,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Tag [VDF] is a debug-print prefix on 120 strings at 0x63ed8b33..0x63ee62df (55 distinct strings in this range referenced by Phase 0 string_ref rows from 47 function records spanning 0x636f9a00..0x637311c8; 65 have no row). Strings mention EVF/panel/display topics (e.g. \"[VDF]VdfDisplayCmdSetDetectExtPanel::Activate - detect = %x\" at 0x63ed8e0f, \"[VDF]FORCE SDI OFF SETTING!\" at 0x63ed8b33, \"[VDF]vph_set_yuv_mute_immediately OFF sel=%d\" at 0x63ed93bb, \"[VDF][Error] Invalid EvfParallax design index(%d)!!! max = %d\" at 0x63eda7b5). Concrete print site: in function record 0x63714db6, LDR at 0x63714e38 (literal word 0x63714e5c = 0x007c4bb5) plus ADD r0,pc at 0x63714e3c resolve r0 to 0x63ed99f5 (\"[VDF] Face frame num=%d\"); CBZ r4 at 0x63714e36 skips the print when the count is zero and BL at 0x63714e3e calls 0x63c154f4 (stub log helper). r4 is a count built at 0x63714dca..0x63714dfc from byte flags equal to 1 in a 0x18-stride array (byte at +0x1c, bound = byte at [r5,#0xf7]) plus bytes at [r5,#0xdc]/[r5,#0xf8]/[r5,#0xfa]/[r5,#0xf4] tests. Not established: what VDF stands for, the module's overall role (strings only suggest a display/EVF output pipeline), the meaning of the r5 object fields, callers, and the 65 tagged strings with no Phase 0 string_ref row. 120 [VDF] strings across 47 functions (e.g. 0x63ed8b33 in 0x636f9a00, 0x63ed8b82 in 0x636f9fe0). (E1839)",
         "auto": {
           "domain": "1B"
         }
@@ -3773,8 +3773,8 @@
       {
         "tag": "VEF",
         "strings": 135,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Tag [VEF] is a debug-print prefix on 135 strings at 0x63ee4f32..0x63ee6811 (76 distinct strings in this range referenced by Phase 0 string_ref rows from 58 function records spanning 0x63731bf6..0x6374b488; 59 have no row). Strings mention effect and path commands (e.g. \"[VEF]receive setEffect id = %x, ptm = %x\" at 0x63ee5731, \"[VEF]VefPathCmdSetPath::Activate setPath 0x%02x\" at 0x63ee5efe, \"[VEF] Receive InfraMulticast PauseNotify\" at 0x63ee65a1, \"[VEF] DOWNCON: NTSC 30p24p\" at 0x63ee617c). Concrete print site: in function record 0x6373b990 (push.w at 0x6373b990), LDR r0 at 0x6373b9ac (literal word 0x6373bbdc = 0x007a9d7d) plus ADD r0,pc at 0x6373b9b0 resolve r0 to 0x63ee5731; LDRH r1,[r7] at 0x6373b9ae and LDR r2,[r7,#8] at 0x6373b9b2 supply the two %x values, and BL at 0x6373b9b4 calls 0x63c154f4 (stub log helper). r7 is the result of a virtual call (LDR r3,[r4]; LDR r3,[r3,#8]; BLX r3 at 0x6373b9a0..0x6373b9a8) on the object passed in r1 (copied to r4 at 0x6373b996). The same function contains the [VEF-ABT] site at 0x6373bb90 (see that tag). Not established: what VEF stands for, the module's overall role (names suggest an effect/path command subsystem with source files such as VefEffectCmdSetEffect.cpp), object layouts, callers (virtual dispatch), and the 59 tagged strings with no Phase 0 string_ref row. 135 [VEF] strings across 58 functions (e.g. 0x63ee4f32 in 0x63731bf6, 0x63ee4f60 in 0x6374a340). (E1839)",
         "auto": {
           "domain": "1B"
         }
@@ -3782,8 +3782,8 @@
       {
         "tag": "VEF-ABT",
         "strings": 3,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Tag [VEF-ABT] marks three format strings used only as arguments to the stub log helper 0x63c154f4: 0x63ee5817 \"[VEF-ABT]%s %d,cd:0x%x\", 0x63ee590a \"[VEF-ABT]%s %d\" and 0x63ee61c1 \"[VEF-ABT]%s %d,cd:0x%x,cid:%x,mid:%x\". At each site ADD r0,pc resolves r0 to the string, ADD r1,pc resolves r1 to a source-file name, r2 carries a line number in the sites inspected and the BL goes to 0x63c154f4. Resolved sites (ADD r0,pc address, file string): 0x6373bb90 VefEffectCmdSetEffect.cpp (r2=0x9e, r3=r5 return value of a virtual call; function 0x6373b990); 0x6373c410 VefEffectCmdSetImage.cpp (r2=0x37; function 0x6373c3c6); 0x637418a4 VefPathCmdSetPath.cpp (function 0x6374162e); 0x63745bd4 SubsystemFactory.cpp (function 0x63745ad0; a second site, ADD r0,pc at 0x63745b6c, resolves r0 to 0x63ee61c1 with r1 = SubsystemFactory.cpp (ADD r1,pc at 0x63745b78), r2=0x5f, r3 = result of BL 0x63cb53d2, halfwords [0x640bb490,#0x20]/[#0x22] stored to [sp]/[sp,#4], and reaches the BL to 0x63c154f4 at 0x63745bc6); 0x63745d2c SubsystemMain.cpp (function 0x63745cd8); 0x63745ed0 SubsystemMain.cpp (function 0x63745dfc); 0x63747068 SystemCmdPinConnect.cpp (function 0x63747040); 0x637472ac SystemCmdPinRequestConnect.cpp; 0x637473bc SystemCmdPinRequestDisconnect.cpp; 0x637478dc, 0x63747d8c, 0x6374802c and 0x63748238 SystemCmdPinSend.cpp; 0x63749fd4 WaitQueue.cpp (function 0x63749fb4); 0x6374a290 WaitQueue.cpp (function 0x6374a22a). In the first site, the path to 0x6373bb88 follows a virtual call whose nonzero result (CBZ r0 at 0x6373bb72) is passed as r3, after two further virtual calls ([vtable+0x6c] and [vtable+0x5c]), so it is an error/abort path. Not established: the meaning of ABT (the abort reading is inferred from the tag and the error-path shape only), the meaning of the cd/cid/mid values, the line numbers at sites other than 0x6373bb90 (r2=0x9e, seen in disassembly) and 0x6373c410 (r2=0x37, seen in disassembly), which are not listed, and the callers (virtual dispatch). 3 [VEF-ABT] strings across 15 functions (e.g. 0x63ee5817 in 0x6373b990, 0x6374162e, 0x63745ad0). (E1839)",
         "auto": {
           "domain": "1B"
         }
@@ -3791,8 +3791,8 @@
       {
         "tag": "VEF-BUG",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Tag [VEF-BUG] marks one string, 0x63ee6077 \"[VEF-BUG]%s %d,cid:%x,mid:%x[0x%x]\". Its only reference is in the function at 0x63743548 (size 100): LDR r1 at 0x63743574 (literal word 0x637435a4 = 0x007978c7) plus ADD r1,pc at 0x6374357c resolve r1 to 0x63edae47 (\"MsgAccessor.cpp\"); LDR r0 at 0x63743582 (literal word 0x637435a8 = 0x007a2aef) plus ADD r0,pc at 0x63743584 resolve r0 to 0x63ee6077; MOVW r2,#0x12f at 0x63743576 (line 303); MOVS r3,#0xb at 0x6374357a (cid); two virtual-call results (LDR r3,[r3,#0x1c] / BLX at 0x63743566..0x63743568 and [vtable+0x20] at 0x6374356c..0x63743572) are stored to [sp] and [sp,#4] at 0x6374357e/0x63743580 for the mid and [0x%x] fields; BL at 0x63743586 calls 0x63c154f4 (stub log helper). The print is reached when the dword at [r0,#0x10] is 1 or 3 (CMP at 0x63743550/0x63743556) and a byte loaded at 0x6374355e through a GOT-style slot (LDR r3 at 0x6374354e, literal word 0x6374359c = 0x00e5ec8e, plus ADD r3,pc at 0x63743552 give base 0x645a21e4; offset word at 0x637435a0 = 0x0000a1a0; LDR r3,[r3,r2] at 0x6374355c reads the pointer) is nonzero (CBZ at 0x63743560). Otherwise (other values at [r0,#0x10]) the code sets the high nibble of byte [[r0,#4],#0x10] to 1 via BFI at 0x63743592. No direct BL caller exists in the Phase 0 call_edge table. Not established: meaning of BUG, the identity of the flag byte, the callers (virtual dispatch), and the object types. 1 [VEF-BUG] string 0x63ee6077 in 0x63743548. (E1839)",
         "auto": {
           "domain": "1B"
         }
@@ -3800,8 +3800,8 @@
       {
         "tag": "VEF-DFI",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "1 [VEF-DFI] string 0x63ee642d across 4 functions (0x63747040..0x63747280). (E1839)",
         "auto": {
           "domain": "1B"
         }
@@ -3809,8 +3809,8 @@
       {
         "tag": "VEF-NOF",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "1 [VEF-NOF] string 0x63ee603d in 0x637421f4. (E1839)",
         "auto": {
           "domain": "1B"
         }
@@ -3818,8 +3818,8 @@
       {
         "tag": "VEF_DEBUGMON",
         "strings": 3,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "3 [VEF_DEBUGMON] strings in 0x637332f4 (e.g. 0x63ee50f7, 0x63ee5121). (E1839)",
         "auto": {
           "domain": "1B"
         }
@@ -3827,8 +3827,8 @@
       {
         "tag": "adf",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "2 [ADF][adf] strings (0x63e89981 ProcBuffMgrWrAudioPin::StartNew1Comp in 0x635ffa72). (E1839)",
         "auto": {
           "domain": "1B"
         }

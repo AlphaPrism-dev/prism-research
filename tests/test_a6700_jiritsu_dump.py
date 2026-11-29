@@ -54,16 +54,24 @@ class ChunkJobTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 dump.chunk_job(*args)
 
-    def test_default_partitions_are_the_ten_missing_from_the_update(self):
-        self.assertEqual(
-            set(dump.DEFAULT_PARTITIONS) - {"nflasha7"},
-            {"nflasha1", "nflasha2", "nflasha4", "nflasha6", "nflasha10", "nflasha11",
-             "nflasha12", "nflasha13", "nflasha18", "nflasha22"})
+    def test_default_partitions_are_every_nonzero_partition_except_nflasha23(self):
+        selected = set(dump.expand_partitions(dump.DEFAULT_PARTITIONS))
+        self.assertEqual(selected, set(dump.ALL_PARTITIONS))
+        self.assertTrue({"nflasha3", "nflasha5", "nflasha8", "nflasha15", "nflasha30"} <= selected)
+        self.assertNotIn("nflasha23", selected)
         self.assertNotIn("nflasha23", dump.PARTITIONS)
+        with self.assertRaises(ValueError):
+            dump.expand_partitions(["all", "nflasha15"])
+        with self.assertRaises(ValueError):
+            dump.expand_partitions(["nflasha23"])
 
     def test_partition_sizes_match_live_proc_partitions_blocks(self):
-        live_kib = {"nflasha1": 24512, "nflasha2": 20480, "nflasha4": 12288, "nflasha6": 25600,
-                    "nflasha7": 16384, "nflasha10": 12288, "nflasha11": 307200, "nflasha12": 40960}
+        live_kib = {"nflasha1": 24512, "nflasha2": 20480, "nflasha3": 76800,
+                    "nflasha4": 12288, "nflasha5": 307200, "nflasha6": 25600,
+                    "nflasha7": 16384, "nflasha8": 65536, "nflasha10": 12288,
+                    "nflasha11": 307200, "nflasha12": 40960, "nflasha13": 4096,
+                    "nflasha15": 732160, "nflasha18": 20480, "nflasha22": 66560,
+                    "nflasha30": 22528}
         for name, kib in live_kib.items():
             self.assertEqual(dump.PARTITIONS[name], kib * 1024, name)
 
@@ -118,6 +126,37 @@ class ChannelTests(unittest.TestCase):
             self.assertEqual(dump.Channel(device, []).read_retry("/etc/hosts"), b"ok")
         with self.assertRaises(dump.JiritsuStatus):
             dump.Channel(FakeDevice([(0x10000001, b"")]), []).read_retry("/etc/hosts")
+
+
+class JobPollingTests(unittest.TestCase):
+    def run_with_reads(self, reads):
+        class Channel:
+            def __init__(self):
+                self.reads = list(reads)
+
+            def write(self, path, data, ram_dir):
+                pass
+
+            def read(self, path):
+                item = self.reads.pop(0)
+                if isinstance(item, Exception):
+                    raise item
+                return item
+
+        with mock.patch.object(dump.time, "sleep"):
+            return dump.run_job(Channel(), RAM, b"true\n")
+
+    def test_output_poll_retries_transient_statuses(self):
+        job_id = dump.JOB_COUNTER[0] + 1
+        text = self.run_with_reads([dump.JiritsuStatus(0x10000006),
+                                    dump.JiritsuStatus(0x10000008),
+                                    dump.JiritsuStatus(0x1000000A),
+                                    f"__JOB__:{job_id}\n".encode()])
+        self.assertIn(f"__JOB__:{job_id}", text)
+
+    def test_output_poll_still_fails_on_a_non_transient_status(self):
+        with self.assertRaises(dump.JiritsuStatus):
+            self.run_with_reads([dump.JiritsuStatus(0x10000001)])
 
 
 class FakeChannel:

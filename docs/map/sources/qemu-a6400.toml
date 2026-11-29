@@ -39,6 +39,7 @@ records = [
   "E0591",
   "E0614-E0618",
   "E0636-E0642",
+  "E1850",
   "E1820",
   "E1825",
   "E1830",
@@ -124,12 +125,55 @@ records = [
   "E1788",
   "E1789",
   "E1790",
+  "E1877",
+  "E1876",
+  "E1875",
+  "E1879",
+  "E1878",
+  "E1886",
+  "E1885",
+  "E1887",
+  "E1872",
+  "E1874",
+  "E1873",
+  "E1867",
+  "E1866",
+  "E1865",
+  "E1868",
+  "E1864",
+  "E1857",
+  "E1856",
+  "E1871",
+  "E1870",
+  "E1869",
   "E1841",
   "E1840",
   "E1839",
   "E1838",
+  "E1846",
+  "E1845",
+  "E1844",
+  "E1843",
+  "E1842",
+  "E1849",
+  "E1848",
+  "E1847",
+  "E1854",
+  "E1853",
+  "E1852",
+  "E1851",
+  "E1855",
+  "E1857",
+  "E1856",
+  "E1860",
+  "E1859",
+  "E1858",
+  "E1863",
+  "E1862",
+  "E1861",
   "E1833",
   "E1832",
+  "E1905",
   "E1837",
   "E1836",
   "E1834",
@@ -178,6 +222,55 @@ records = [
   "E0785",
   "E0786",
   "E0787",
+  "E0788",
+  "E1900",
+  "E1906",
+  "E1907",
+  "E1901",
+  "E1902",
+  "E1903",
+  "E1904",
+  "E1910",
+  "E1911",
+  "E1912",
+  "E1913",
+  "E1914",
+  "E1915",
+  "E1908",
+  "E1909",
+  "E1916",
+  "E1917",
+  "E1918",
+  "E1905",
+  "E1919",
+  "E1963",
+  "E1964",
+  "E1888",
+  "E1889",
+  "E1890",
+  "E1891",
+  "E1892",
+  "E1893",
+  "E1894",
+  "E1897",
+  "E1898",
+  "E1899",
+  "E1920",
+  "E1921",
+  "E1922",
+  "E1923",
+  "E1924",
+  "E1965",
+  "E0401",
+  "E1925",
+  "E1926",
+  "E1927",
+  "E1928",
+  "E1929",
+  "E1930",
+  "E1931",
+  "E1932",
+  "E1933",
 ]
 
 [[entity]]
@@ -396,7 +489,7 @@ text = "Opt-in CXD90045 peripherals (peripherals=on, or individual touchscreen=o
 evidence = ["E0700"]
 
 [[claim]]
-id = "C104"
+id = "C216"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "Exact-offset rules built from ILCE-6100 captured values and the guest's write order retire 35 of 41 distinct unmodelled pairs (41 to 6) at the same final sequencer step (42 of 43, 0x897F, 0 mismatches); the four 0xF2401xxx I2C reads stay with the existing I2C model, eMMC +0x124 stays unmodelled because a trial boot with its captured value never reached the final state, and captured-regs=off restores the full baseline."
@@ -449,49 +542,49 @@ text = "A contributor port adds a separate sony-a6000 machine for the ILCE-6000 
 evidence = ["doc:external-a6000-emulator/README.md"]
 
 [[claim]]
-id = "C105"
+id = "C217"
 entities = ["qemu.board", "qemu.display"]
 status = "verified-offline"
 text = "The default-off sram-standin option backs 0xFE100000..0xFE3FFFFF as RAM and lets the AIF accept a Y8 buffer whose whole span lies in 0xFE000000..0xFE3FFFFF. This is declared stand-in memory, not proven hardware. With it on, 2/2 NTSC boots showed the 8-column bar pattern in the panel centre after a rear-centre press at 130 s, with no rejected Y8 buffer and the same final state (42 of 43, 0x897F, 0 mismatches); with it off, the centre stayed black and both high buffers (0xfe060000, 0xfe16a400) were rejected. Re-applied and re-measured on the merged main (lead/L0175-v2) with the same result; the other address-limited AIF paths (DRAM-to-DRAM copy, still Bayer fill, RCRAW) keep their RAM0-only bounds. The bars are the declared LIVEVIEW_SOURCE=bars pixel source; the oracle request keeps the option off."
 evidence = ["E0760"]
 
 [[claim]]
-id = "C106"
+id = "C218"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 EROM was rejected by the guest bcmdhd.ko ai_scan because its CIB (0x113) had the wrong tag bits and NSP = 0; re-encoding it as CIA/CIB/MP/slave-address/master-wrapper words with NMP=1, NSP=1, NMW=1 removes 'si_attach failed' (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f) and the driver reaches the dongle RAM size and 'dhd_bus_init: enable 0x06, ready 0x06'. It then fails at the Fn2 SDPCM/BCDC control channel (ctrl_frame timeout, dhd_bus_start failed), so wlan0 is still absent."
 evidence = ["E0745"]
 
 [[claim]]
-id = "C107"
+id = "C219"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 Fn2 SDPCM reply advertised a constant flow-control byte (8), so the guest bcmdhd.ko tx_seq reached 8 after 9 control frames (host seq 0xFF..0x07) and the 10th queued frame was never sent: 'dhd_bus_txctl: ctrl_frame_stat == TRUE txcnt_timeout' and 'dhd_bus_start failed'. Advertising (host sequence byte + 8) mod 256 in reply header byte 9 removes the txctl timeout (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f), lets dhd_bus_start pass, reads 'Firmware version = BCM4' and registers wlan0, which then fails later at cfg80211 ('Version mismatch, please upgrade. Got 12, expected 2 or 1') and is removed after the mod powers the block off, so wlan0 is still not up. The window 8 is the model's pre-existing assumption."
 evidence = ["E0746"]
 
 [[claim]]
-id = "C108"
+id = "C220"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 answered WLC_GET_VERSION (ioctl 1) with the driver version 12, so the guest bcmdhd.ko logged 'wl_cfg80211_up : Version mismatch, please upgrade. Got 12, expected 2 or 1' and dhd_open failed. Replying WLC_IOCTL_VERSION (2) from Broadcom's wlioctl.h removes the error and the failed dhd_open (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f); the driver registers wlan0. WLC_GET_BANDLIST (ioctl 140) now answers {count 2, band 1, band 2} (WLC_BAND_2G/WLC_BAND_5G) instead of zeros. wlan0 is still absent at the 60 s probe: the WiFiSync AP script's 'wl bands' is empty, it reports 5g_unavailable and returns 4, and the mod powers the block off. Inferred, not observed: the chanspecs iovar (GET_VAR, 1024 bytes) is answered with zeros, so the driver builds no channels. Modelling the channel list is a scan/channel result, not a single reply value."
 evidence = ["E0747"]
 
 [[claim]]
-id = "C109"
+id = "C221"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 answered the 1024-byte chanspecs GET_VAR (CDC command 262) with a zero list, so bcmdhd's wl_construct_reginfo built no channels and the WiFiSync AP script reported 5g_unavailable. The model now replies with a wl_uint32_list of four 11ac chanspecs (5 GHz, BW_20, channels 36/40/44/48) and keeps the Fn2 reply queued across the driver's 32-byte reads instead of discarding it after the first chunk. That bcmdhd accepts the four values is inferred (the final arm logs no 'Invalid channel Sepc.' line; a trace arm with an older encoding was rejected by value); the qtest reads the reply in two chunks (3 of 3 checks on the fix, 1 of 3 on the base build); the AP script still reports wl bands empty and 5g_unavailable and wlan0 is still absent at 60 s (0 of 1 in each arm from start-frame hash 68c4060f), so this channel list alone does not keep the interface up. Why 'wl bands' is empty is not established; the four channels are an emulator assumption."
 evidence = ["E0748"]
 
 [[claim]]
-id = "C110"
+id = "C222"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 answered WLC_GET_MAGIC (CDC command 0, 4-byte buffer) with zeros, so the guest wl tool printed 'wl driver adapter not found' and the WiFiSync AP script's wl bands was empty. Replying WLC_IOCTL_MAGIC (0x14e46c77, public wlioctl.h) makes wl bands return 'a b' and the AP script run to its end (it logs chanspec 36/80, a DHCP listener and the unconditional 'up ok 36/80'; wl chanspec still answers (0x0) and wl status fails, so no access point, client or traffic is shown), and wlan0 remains in /sys/class/net at the 60 s probe (0 of 1 in the base arm, 1 of 1 in this arm, from start-frame hash f60f46a3). A temporary trace build logged 11 command-0 requests after attach, each answered 776ce414; the qtest reads the reply and passes 1 of 1 on the fix and 0 of 1 on the base build. The on-flash wl tool carries the driver_magic/get_magic/wl_validatedev symbols and the adapter-not-found string; because the wl file is block-compressed, the exact comparison instruction is inferred, and the A/B is the discriminating evidence."
 evidence = ["E0749"]
 
 [[claim]]
-id = "C111"
+id = "C223"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 stored no chanspec, so the guest wl chanspec read answered (0x0) even after the WiFiSync AP script set 36/80. WLC_SET_VAR (CDC command 263) now keeps the four bytes after the NUL-terminated 'chanspec' iovar and WLC_GET_VAR (CDC command 262) returns them (0 before any set, a reset default). In the panel A/B from start-frame hash f60f46a3, the base arm answered ' (0x0)' and the change arm '36 (0xd024)', which is the driver's later 36/20 set, not the script's 36/80; the trace shows one 36/80 set (0xe02a) followed by a read of 2ae00000 with no retry set before the supplicant starts (the base was not traced). Both arms reach wpa_state=COMPLETED (wpa_cli status); the model sends no events. No on-air AP, client, association or traffic is shown. The qtest reads reply bytes [28:32] from the device frame and passes 3 of 3 checks on the change and 1 of 3 on the base; the 36/80 encoding is the driver's own bytes, stored verbatim."
@@ -1017,7 +1110,7 @@ evidence = ["E1834"]
 id = "C98"
 entities = ["qemu.avcam-map"]
 status = "verified-offline"
-text = "Fourteen ordinary encoder report sites identify a local bit-rate conversion, unsigned size numerators, and signed quantizer differences. The 136 fixtures verify the operands at the reporter boundaries."
+text = "Fourteen ordinary encoder report sites identify a local bit-rate conversion, unsigned size numerators, and signed quantizer differences. The 136 fixtures verify the operands at the reporter boundaries. The twelve quality formats also locate the SFRA tag (12 of 107 indexed formats)."
 evidence = ["E1836"]
 
 [[claim]]
@@ -1035,11 +1128,25 @@ text = "The indexed YDET routine contains a verified 40-word normalization and 3
 evidence = ["E1838"]
 
 [[claim]]
+id = "C208"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Shard 1A offline audit of ILCE-6400 2.00 av-cam.bin (90d515cf...) and liro.ko (72cb5700...) resolves uipc-ring to direct osal_uipc.ko service-table dispatch (.rel.init.data +0x19c..+0x1e0, no shared ring), locates [SYS_SENSER_CA_PUTS] at 0x645281a0, and separates all 105 UNMAPPED 1A MMIO pages into 21 genuine 0xF2xxxxxx hardware pages (LOCATED) and 84 non-MMIO constants or literal-pool scanner false positives (kept UNMAPPED)."
+evidence = ["E1910"]
+
+[[claim]]
 id = "C101"
 entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The scene-image aspect selector writes five fixed ratios or a supplied pair. The rectangle formatter produces two full-frame rectangles for the tested neighboring dimensions and centers and aligns the second rectangle for a 160-by-120 input. Verification covers 24 selector and 96 formatter returns."
 evidence = ["E1839"]
+
+[[claim]]
+id = "C209"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Shard 1B offline disassembly of ILCE-6400 2.00 av-cam.bin (90d515cf...) maps all 43 UNMAPPED command handlers (13 pure-leaf handlers to SPEC_READY, 30 callee/logger-bounded handlers to LOCATED) and locates all 9 UNMAPPED diagnostic tags (SDF, VDF, VEF, VEF-ABT, VEF-BUG, VEF-DFI, VEF-NOF, VEF_DEBUGMON, adf) with SQLite string_ref function VAs."
+evidence = ["E1911"]
 
 [[claim]]
 id = "C102"
@@ -1054,6 +1161,535 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Fourteen offline replays link one of the five indexed STOP formats to the shared 120p/240p frame report. Five words are formatted and one additional word is passed. The PBX labels have no verified numeric operand source in this packet."
 evidence = ["E1841"]
+[[claim]]
+id = "C104"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three local contracts in the original frame-distortion code establish Q10 axis ratios and signed rounding, inclusive rectangle extents with a minimum, and corner ordering around unsigned image midpoints. The offline checks cover 36 point, 49 extent and 16 corner fixtures."
+evidence = ["E1842"]
+
+[[claim]]
+id = "C105"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The subject-box helper uses proportional trimming and even width. A second helper assembles the FACE working record. A separate interior slice rescales centers and extents. Ninety-five native returns and 100 interior stops verify 1,560 ordered stores."
+evidence = ["E1843"]
+
+[[claim]]
+id = "C106"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Twenty-four bounded original EC metering cases verify the four coordinate-cap calls, the resulting rectangle and the accepted strict ordering after clipping. Earlier selection and later metering use remain open."
+evidence = ["E1844"]
+
+[[claim]]
+id = "C107"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four original timecode reports pass the zero-extended frame, second, minute and hour bytes from a staged record. The same four distinct formats carry both TCUB and RG. Twelve checks establish operand routing at logger entry."
+evidence = ["E1845"]
+
+[[claim]]
+id = "C108"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four additional shared TCUB/RG formats read timecode bytes from a stack record. A second caller for the earlier four formats reads a distinct record layout. Twenty-four fixtures distinguish eight formats across three caller groups when combined with E1845."
+evidence = ["E1846"]
+[[claim]]
+id = "C109"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two complete FC MakerNote helpers read a word from different source layouts and write its low halfword as two bytes. Other verified windows copy paired fields, gather seven flag bits and export three halfword arrays. The destination bit 7 is preserved in the flag update."
+evidence = ["E1847"]
+
+[[claim]]
+id = "C110"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Ninety bounded native runs verify shifting and fractional interpolation across 32 luminance bins, the first-bin cap and inclusive cumulative counts. The stop precedes the percentile selection."
+evidence = ["E1848"]
+
+[[claim]]
+id = "C111"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The overlap window selects the narrower-width rectangle for the area threshold, with an explicit equal-width rule. A separate routine resolves equal nearest-scale distances and prepares rounded clip centers. The packet verifies 201 interior stops."
+evidence = ["E1849"]
+[[claim]]
+id = "C112"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two YC coring paths copy band-dependent fields and sum partial values. Their caller orders two independent triples and caps them at 511."
+evidence = ["E1851"]
+
+[[claim]]
+id = "C113"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original YDET helper scores an inclusive window of cumulative luminance counts against two Q8 thresholds. The verified score ranges from zero to 256."
+evidence = ["E1852"]
+
+[[claim]]
+id = "C114"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Ten Still geometry selectors set dimensions and alignment. A separate FACE routine packs selected geometry fields into 24-byte records."
+evidence = ["E1853"]
+
+[[claim]]
+id = "C115"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "One of 13 THM formats forwards three 64-bit values and a zero-extended marker byte from a proxy interlace record."
+evidence = ["E1854"]
+[[claim]]
+id = "C116"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The still-JPEG quantizer uses six size thresholds, a signed delta and two counters before bounding the new value."
+evidence = ["E1855"]
+[[claim]]
+id = "C117"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four face-record layouts read their score bytes from different source offsets, pack two halfwords, and prepare the score reported by the EXIF code."
+evidence = ["E1856"]
+
+[[claim]]
+id = "C118"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three original halfword writers serialize little-endian values at offsets zero or two and return one for the documented nonnull contract."
+evidence = ["E1857"]
+[[claim]]
+id = "C119"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original YKNEE path blends histogram bins, smooths an accumulator, and derives a bounded knee value. Its interpolation and two guarded quotient helpers have separate native return fixtures."
+evidence = ["E1858"]
+
+[[claim]]
+id = "C120"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The YC helper selects among three calibration rows, interpolates one byte and adds it to two halfwords. Its bypass leaves both outputs unchanged."
+evidence = ["E1859"]
+
+[[claim]]
+id = "C121"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "FC normalization clamps at the endpoints of a stock 20-record table and interpolates between signed breakpoints. Every interior integer and six tail probes reach the expected report boundary."
+evidence = ["E1860"]
+[[claim]]
+id = "C122"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The YC gain routine interpolates a calibration byte and applies it as a Q6 factor. A separate helper rounds a product divided by an integer and bounds the result."
+evidence = ["E1861"]
+
+[[claim]]
+id = "C123"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four FC routines contain signed category thresholds, two attribute output layouts and a weighted blink score. The evidence covers 765 bounded interior stops."
+evidence = ["E1862"]
+
+[[claim]]
+id = "C124"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two nominal JPEG reports pass the same 32-bit length to hexadecimal and decimal format fields. The corresponding two named tags and their shared cb tag receive partial report-boundary credit."
+evidence = ["E1863"]
+
+[[claim]]
+id = "C125"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The ORIL exit entry ignores r0-r3 and records phase 5 with argument 0x137 at 0x64504130. It sends a 0x2c-byte report to queue 0x8f013a and falls back to a freed 0x20-byte sync message to 0x8f0313. It returns 0 or the fallback status. get_tim reports floor(C/1000) of the current CPU's hwtimer counter and wraps from 4294967 to 0. liro.ko arms every timeout, cyclic and alarm as 1000*ms counts modulo 2^32, and the kernel's hwtimer_usleep treats a count as one microsecond."
+evidence = ["E1905"]
+
+[[claim]]
+id = "C126"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three routines compose calibrated gains, rescale a four-factor product, and apply selected scalar or curve adjustments. All 600 bounded cases returned through the original code."
+evidence = ["E1865"]
+
+[[claim]]
+id = "C127"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original interior windows construct a rectangle descriptor, rank signed 16-sample histories and classify Q8 smoothing bands. The 740 cases stop before downstream calls."
+evidence = ["E1866"]
+
+[[claim]]
+id = "C128"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four fixtures reproduce eleven ordered geometry writes followed by the SRotateLeftProc success report. One of ten formats justifies locating the OK tag."
+evidence = ["E1867"]
+
+[[claim]]
+id = "C129"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Each of four FC wrappers produced a complete 390-byte EXIF record in the zero-face mode. Two original trailer writers cleared 296 bytes and wrote the zero count. All 48 calls returned 390."
+evidence = ["E1868"]
+
+[[claim]]
+id = "C201"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "av-cam.bin reaches UIPC through 18 stubs at 0x635dd378..0x635dd554, which call the liro.ko service table at 0x635c60d8+0x19c..+0x204. osal_uipc.ko defines those functions. It keeps each queue as a priority-ordered linked list (head +0xc, tail +0x10, count +6), with a 12-byte header in front of every payload: next, 32-byte size class, priority, reference count and a word at +8. No shared-memory request/response ring exists on this path. The only ring in av-cam is msgpump::RingBufferQueue, which has four 8-slot instances; its tcub slots are 0x124 bytes, with the write pointer at +8 and the read pointer at +0xc. Unicorn replay passes 58 checks. The link from these rings to UIPC is not established."
+evidence = ["E1900"]
+
+[[claim]]
+id = "C202"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "ILCE-6400 liro.ko runs each uITRON task as a SCHED_FIFO kernel thread with priority 0x9f-pri. ID tables hold {spin lock, object} slots for 255 tasks and 64 semaphores and flags. The task, semaphore and flag services return uITRON codes; av-cam creates 137 tasks, 50 semaphores and 36 flags from static records. Its 94 IRQ records reach Linux through def_inh and subsys_request_irq. isr_wrapper calls the Thumb handler with the IRQ number on the record's CPU and writes the number to 0xf8000110."
+evidence = ["E1906"]
+
+[[claim]]
+id = "C203"
+entities = ["qemu.avcam-map", "qemu.handover"]
+status = "verified-offline"
+text = "entry(pre) starts the 0xF30A fill, then copies 0xcee64 bytes on work-DMA channel 6 of unit 0xF0102000 (channel registers at +0x100+0x20*ch, channels 8-15 on 0xF0103000). It polls DMA bit 6 per chunk and then fill bit 31, with no timeout, and issues no cache maintenance. Suspend ends av-cam's tasks and kernel objects through liro.ko services, resets malloc, zeroes BSS, restores 0x644d3380 from 0x645acf00 and recreates the static objects. Full replays with named service stubs cover every branch outcome."
+evidence = ["E1907", "E0640", "E0765"]
+
+[[claim]]
+id = "C130"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original calendar writer returns 19 and writes a terminated timestamp. Four original EXIF layouts produce complete 94-byte records under the documented locale and diagnostic-mask fixtures."
+evidence = ["E1864"]
+
+[[claim]]
+id = "C204"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "For LIRO rows 0x4000, 0x400f, 0x401b, 0x4035 and 0x4036, policy byte +5 is 1, so the original dispatcher stages a forwarded message copy through 0x63d38394 before any checker runs. The checker fields and the setter boundaries of these rows were replayed separately. The direct AF Mode row 0x402a completes in original code except mode word 1 and the 0x638ea4cc event-sender branch. 4,037 assertions pass and no row is promoted."
+evidence = ["E1901"]
+
+[[claim]]
+id = "C205"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Policy 1/1 rows 0x4052, 0x4053, 0x4082 and 0x408e make the original dispatcher forward a type-8 record to the liro.ko osal_valloc_msg_wait import before their checker. Focus Hold 0x408c and Object Tracking Mode 0x40a6 reach the same import on one state-gated branch. The other checker, setter and return paths replay in 3,097 cases, and all six rows remain LOCATED."
+evidence = ["E1902"]
+
+[[claim]]
+id = "C206"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Frame lock on SteadyShot (0x40c2) completes through the original direct dispatcher, its one-byte checker and setter in 1,634 cases. Its ulogio trace call returns when category 4 is masked and stops at the transport otherwise. Face select and APS-C stop at a queue allocator and a settings-apply call. Three policy 1/1 rows reach an ungated forward record before their checkers, so they stay unpromoted."
+evidence = ["E1903"]
+
+[[claim]]
+id = "C207"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Six remaining LIRO movie and AF setting rows were replayed through the original dispatcher in 1,472 cases and none qualifies as SPEC_READY. AF lock-on range has policy 0/0 and is refused before either callback. AF area with comparison has policy 1/1 and always enters the message tracer before its checker. Frame size and movie EE init reach the shared event recorder 0x63d403e0, view angle reaches 0x638df004 and refocus reaches the message sender 0x63b13848. Their checker fields, local stores and logger operands are verified up to those boundaries."
+evidence = ["E1904"]
+
+[[claim]]
+id = "C131"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "For selector 2, the original PROXYPin report forwards four unsigned halfwords in the observed order. The 24 runs also distinguish the adjacent recording report and the bypass paths."
+evidence = ["E1869"]
+
+[[claim]]
+id = "C132"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two YC routines select table values and write calibrated byte outputs. The 2,016 original returns check table operands and ordered writes, including the branch that preserves its first destination."
+evidence = ["E1870"]
+
+[[claim]]
+id = "C133"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original image geometry routines align rectangle origins and extents and write the resulting fields to local records."
+evidence = ["E1871"]
+[[claim]]
+id = "C135"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original imaging callers establish five numeric routines for rounded division, one- and two-stage interpolation, and a histogram recurrence. The comparison includes wrap and negative divisor cases."
+evidence = ["E1873"]
+
+[[claim]]
+id = "C136"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The copy, rotated-copy and resize methods update image rectangle records. Across 108 native returns the verifiers check the output fields, alignment arithmetic and binary32 scale calculation."
+evidence = ["E1874"]
+
+[[claim]]
+id = "C134"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Across every signed 16-bit input, the FC score routine returns the rounded table result through the native masked reporter. Two original EXIF windows store the returned score for type 2 and a sentinel byte for the four other tested types."
+evidence = ["E1872"]
+
+[[claim]]
+id = "C210"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Offline audit of remaining av-cam.bin (90d515cf...) domain shards (1C, 2A-2F) locates 27 of 39 UNMAPPED tags (documenting 12 unreferenced strings) and separates 398 UNMAPPED MMIO pages into 54 genuine hardware MMIO pages (LOCATED: 2 in 1C, 33 in 2B, 2 in 2C, 4 in 2E, 13 in 2F) and 344 non-MMIO/literal-pool/Thumb-bl.w scanner false positives (kept UNMAPPED)."
+evidence = ["E1912", "E1913", "E1914", "E1915"]
+
+[[claim]]
+id = "C137"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original routines convert signed calibration rows into 15-bit outputs and compute a bounded lens-shading gain. The 279 native returns include zero filling and all five observed gain levels."
+evidence = ["E1875"]
+
+[[claim]]
+id = "C138"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two methods copy a 24-byte rectangle and widen three halfwords into output words. Their exact read traces distinguish the source fields used in each layout across 48 native returns."
+evidence = ["E1876"]
+
+[[claim]]
+id = "C139"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "A bounded original movie YC path constructs its two byte ordinates, interpolates for selectors 3 and 4 and writes a word and a halfword. The 178 cases stop immediately after the output writes."
+evidence = ["E1877"]
+[[claim]]
+id = "C212"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The ORIL resume entry ignores the r0 flag that liro.ko thread_resume passes. It records phase 4 with argument 0x106, calls the entry(main) implementation 0x635dc9f4 directly, records phase 0x14 with 0x11a and returns the second report's status with r4-r12 restored. liro.ko enters entry(pre) and entry(main) in ARM with r0=0 after checking ORIL version 4 and copying 0x344 service-table bytes to 0x635c60d8. It ignores both return values and needs r10 preserved across entry(pre). The raw header entry stores 0xff at 0xfff07d21 and branches to ARM 0xffff0000."
+evidence = ["E1908"]
+[[claim]]
+id = "C213"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "osal_uipc.ko, which serves av-cam's UIPC stubs, keeps each queue as a 32-byte object with an IRQ-masking spin lock, a message list ordered by descending priority (FIFO among equals), a callback and waiter record list and one synchronous record. A send delivers in the sender's thread: the first record, either a blocked receiver or a persistent callback, takes the queue's single reference, while broadcast queues add one reference per record. Receive, allocation and unregistering a callback that runs in another thread can sleep in schedule or schedule_timeout; the services return 0xfffffc00-0xfffffc04 on errors. snd_sync_direct runs the handler on the caller's packet. A two-thread Unicorn replay of the relocated module, including av-cam's request helper 0x635dc720, passes 99 checks; user-space subscriber paths remain open."
+evidence = ["E1909", "E1900"]
+
+[[claim]]
+id = "C211"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "ORIL entry(pre) (ARM 0x635c6044, Thumb body 0x635dc810) is called by liro.ko .init.text+0x440 in ARM with r0=0 after the service table is filled, and the caller discards the result. In 56 Unicorn runs over 14 fixtures, two register seeds and both LR parities, it returned r0=0x635c6058 with r4-r12 and SP preserved, at most 0x90 bytes of stack. Incoming r0-r3 are ignored. No CRE, message-service or arch_va_to_phys result changed its return value, device sequence or object creation, and a zero PA is programmed unchecked. In those runs its writes outside the stack went only to the phase record 0x64504130, the read-back word 0x6450413c, message buffers and the 0xF0102000, 0xF30A1000 and 0xF3400000 register pages. Every data-dependent branch outcome was reached. The two status polls have no timeout."
+evidence = ["E1918", "E1907", "E0765"]
+[[claim]]
+id = "C214"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "av-cam calls 33 liro.ko task, semaphore, event-flag, dispatch and CPU-lock services. 32 wrappers pass r0/r1; the twai_flg wrapper also passes r2/r3 and the stacked timeout. A multi-thread Unicorn replay on the av-cam records passes 217 checks and executes 2,376 of the 2,414 reachable liro.ko instructions; the other 38 are classified. It establishes return codes, object effects and stop boundaries. Timeouts become hwtimer_schedule_timeout(1000*tmo). The kernel accepts priorities 0..158 as SCHED_FIFO 0x9f-pri. A ter_tsk that runs through the scheduler hook leaves the hook-deferral counter at 1 until the task is created again. Nested dis_dsp/ena_dsp pairs do not count."
+evidence = ["E1916", "E1906"]
+
+[[claim]]
+id = "C215"
+entities = ["qemu.avcam-map", "qemu.handover"]
+status = "verified-offline"
+text = "The av-cam runtime work-DMA driver (pbl_dmac, units 0xF0102000/0xF0103000, 16 channels) takes a channel semaphore on open, programs +0x110 and a callback in set_func, writes {dst,src,ctrl} to +0x104/+0x100/+0x10c and sets +0x110 bit 0 in set_start, and reports busy as status 3 (+0x110 bit 0). IRQ 173+ch (14 channels) calls the callback with U+0x0c bit c. The synchronous channel-6 copy polls with no timeout. The driver issues no cache maintenance; client buffer maintenance is attributed only one call level deep."
+evidence = ["E1917", "E1907"]
+[[claim]]
+id = "C140"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "All ten formats for three panorama tags resolve at original calls. Ninety-one bounded cases check status selection, a conditional store, and the capture-start label."
+evidence = ["E1878"]
+
+[[claim]]
+id = "C141"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original image scaling reports distinguish the sign bits of wrapped coordinate sums and a zero priority byte after a 25-byte record copy. Twenty-four bounded cases verify the gates and operands."
+evidence = ["E1879"]
+[[claim]]
+id = "C142"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four original arithmetic helpers interpolate tone-table entries and divide signed values. The 554 complete returns distinguish signed endpoints, zero-extended interiors and the zero-divisor fallback."
+evidence = ["E1887"]
+
+[[claim]]
+id = "C143"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three original still-image geometry methods compute sampling-unit extents, copy a 124-byte picture record and calculate two binary32 scale ratios. The replay checks 51 complete returns."
+evidence = ["E1885"]
+
+[[claim]]
+id = "C144"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original six-byte TrinityShot MakerNote preparation builds a packed word or reuses its cached value. The 268 bounded cases verify every source bit and the native store order."
+evidence = ["E1886"]
+
+[[claim]]
+id = "C905"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The ILCE-6400 kernel calls gic_init(0, 29, 0xf8001000, 0xf8000100), so Linux IRQ n is GIC INTID n and the 0xf8000110 word that liro's isr_wrapper writes is the GIC EOI register. def_inh reaches subsys_request_irq, which routes the line to 1 << cpu and installs handle_simple_irq with a non-threaded action (flags 0x10020) and IRQ_NOAUTOEN. The request writes no GIC enable bit; av-cam's ena_int does. isr_wrapper runs the Thumb handler on the record's CPU, then writes the EOI. On another CPU it returns IRQ_NONE with no EOI. CamPig IRQs 35, 36 and 37 dispatch tagged statuses through a 16-entry mask-inclusion table at 0x641dcc10. Matching delegates are copied under liro spin lock 0x13 and invoked after the unlock. SIO 201..205 call slot ch of 0x6439f1e4 with class 0, 1 or 2. A linked kernel, liro.ko and av-cam replay passes 46 checks."
+evidence = ["E1963", "E1906"]
+
+
+[[claim]]
+id = "C907"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The ORIL entry(main) reads no register argument. It records phase 2 with 0xc6, calls the ARM helper 0x635c60a8 and discards its result, calls each word of an empty first array and then the 632 Thumb words at 0x63dca700 in order with r0=1, r1=SP+4 and r2=SP, stores 0 to 0x635c60a4, calls 0x635dcbbc and 0x63c01dd8, and records phase 0x12 with 0xe5. It returns the second report's status with r4-r12 restored. The callbacks and the two callees are declared boundaries."
+evidence = ["E1964", "E0765"]
+
+
+[[claim]]
+id = "C145"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original YC report windows and initializers distinguish index, validity, table-number and reference-count fields in three record layouts. The replay covers ten formats and 250 bounded cases."
+evidence = ["E1888"]
+
+[[claim]]
+id = "C146"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "A stock lens key selects one presentation label from a 98-record table. Eighteen native cases check the lookup, bounded output copies and the alternate path for empty pointers."
+evidence = ["E1889"]
+
+[[claim]]
+id = "C147"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "A complete native geometry helper aligns two origins to multiples of four and their adjusted extents to multiples of sixteen. The 48 returns reproduce 528 ordered output stores."
+evidence = ["E1890"]
+
+[[claim]]
+id = "C148"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three original split-copy windows calculate strip counts and preserve prepared geometry records. Fifty-five bounded runs distinguish the 8,188 and 8,128 steps. The encoded length producer remains open."
+evidence = ["E1891"]
+
+
+[[claim]]
+id = "C149"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original subject windows check counts, rectangular bounds and ordered color fields. The replay covers nine reports and 1,366 bounded cases across DETSA, ATTR and EDTSA."
+evidence = ["E1892"]
+
+[[claim]]
+id = "C150"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three stock photographic operators implement a logarithm difference and two table conversions. The 1,750 complete native returns exercise every cell of the two logarithm tables and the exponent table."
+evidence = ["E1893"]
+
+[[claim]]
+id = "C151"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original routines compute binary32 strip sizing and prepare rotated rectangle pairs. A separate caller assembles two source records. The replay verifies 36 native returns and 12 bounded handoffs."
+evidence = ["E1894"]
+
+
+[[claim]]
+id = "C152"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original decision enables linked spot metering for three of thirteen tested AF-area indices. Its seven callers and two EC diagnostics identify the inputs. The replay covers 144 complete returns and 144 stops at original call sites."
+evidence = ["E1897"]
+
+[[claim]]
+id = "C153"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three original photographic routines implement a signed exposure exponent and two factor encodings. The 737 complete returns check both signs, rounding, table reads and the widths and order of two output fields."
+evidence = ["E1898"]
+
+[[claim]]
+id = "C154"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The existing E1853 Still extent entry now has 320 complete returns across seventeen of its nineteen selectors. Seven additional routes establish geometry rules for rounding, minimum margins and stock width-height pairs."
+evidence = ["E1899"]
+
+
+[[claim]]
+id = "C155"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Six original CF reports identify color-patch bounds and the lambda, clipHog and responseMaskRadius fields. The 599 native windows distinguish inclusive image edges and the three parameter limits."
+evidence = ["E1920"]
+
+[[claim]]
+id = "C156"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "An original exposure reducer selects up to eight words, optionally scales each by eight, and returns their unsigned mean. The 1,144 complete returns cover every low mask, both scaling paths and the empty selection."
+evidence = ["E1921"]
+
+[[claim]]
+id = "C157"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original lens presentation routine decodes six packed decimal bytes into four fractions. All 98 stock rows run with both destination forms. The 3,292 native returns cover per-field digit conversion, zero fallback, optional output and return status."
+evidence = ["E1922"]
+
+[[claim]]
+id = "C158"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Thirty-three native windows verify face report operands, the local human-body count, the expiry comparison and the proxy-image selector. These extend the existing DRT, CompFace and PROXYPin evidence."
+evidence = ["E1923"]
+
+
+[[claim]]
+id = "C159"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Six existing settings writers now have exact input widths, ordered state writes and native returns established for 10,024 calls. The evidence includes byte-domain sweeps and both orderings of still and movie stabilization settings."
+evidence = ["E1924"]
+
+
+[[claim]]
+id = "C908"
+entities = ["qemu.avcam-map", "qemu.handover"]
+status = "verified-offline"
+text = "av-cam's cache_flush_range(pa, n) runs liro.ko into kernel arch_phys_to_cache, v7_dma_clean_range (DCCMVAC per 32-byte line) and l2x0_clean_range (PL310 +0x7B0, then sync); cache_inv_range uses v7_dma_inv_range and l2x0_inv_range (+0x7F0 on partial edge lines, +0x770 otherwise). l2x0_init fills outer_cache with inv_range at +0 and clean_range at +4. With the live memrsv entries and mt_uc at its default, parse_memrsv_hook sets the cached limits to 0x14000000 and 0x80000000: the av-cam window (type-9 reserve) is cacheable lowmem at VA = PA + 0x60000000, and both services skip uc-pool addresses after an error message. av-cam contains no CP15 c7 maintenance instruction. The work-DMA boot path gets only the loader's clean to the point of unification, and the pbl_dmac driver issues no maintenance. dma-coherency stays DECOMPILED because client buffer maintenance, run-time use of the fill-engine blocks and engine coherency are open."
+evidence = ["E1965", "E1907", "E0401"]
+
+
+[[claim]]
+id = "C160"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original exposure factor selects a reference, applies calibrated exponent arithmetic and a wide shift, and clamps the result to at least one. The 1,088 native returns cover every stock exponent table cell."
+evidence = ["E1925"]
+
+[[claim]]
+id = "C161"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original lens presentation code normalizes input keys and chooses between stock lens labels and a formatter. A separate formatter window selects prefix strings across all 256 flags. The 478 cases include 24 complete returns."
+evidence = ["E1926"]
+
+[[claim]]
+id = "C162"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original routines prepare aspect-ratio inputs and publish different rectangle layouts. A third packs two picture-area records. The 144 native returns check the exact output bytes for all three routines."
+evidence = ["E1927"]
+
+
+[[claim]]
+id = "C163"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Nine original functions transfer one photographic setting byte into separate 32-bit state fields. Their native replays cover every byte value and verify the complete writes and native returns."
+evidence = ["E1928"]
+
 
 [[frontier]]
 id = "F01"

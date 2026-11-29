@@ -181,8 +181,13 @@ def _mem(ins):
 
 
 def scan_function(image: bytes, va: int, size: int, functions: set[int], tables: _Tables,
-                  md: Cs, base: int = ORIL_BASE) -> list[Edge]:
-    """Edges formed inside one Thumb function."""
+                  md: Cs, base: int = ORIL_BASE, on_load=None, on_call=None) -> list[Edge]:
+    """Edges formed inside one Thumb function.
+
+    ``on_load(site_va, address)`` is called for every load whose address the tracker knows, so a
+    caller can find reads of a fixed table (for example the ORIL service table) with the same rules.
+    ``on_call(site_va, target_or_None, {capstone_reg: value})`` sees the known registers at each call.
+    """
     edges: dict[tuple[int, str, int], Edge] = {}
     image_end = base + len(image)
     consts: dict[int, tuple[int, str]] = {}
@@ -218,6 +223,8 @@ def scan_function(image: bytes, va: int, size: int, functions: set[int], tables:
 
     for ins in instructions:
         if ARM_GRP_CALL in ins.groups:
+            if on_call is not None:
+                on_call(ins.address, _imm(ins), {reg: value for reg, (value, _via) in consts.items()})
             # r0-r3 and r12 do not survive a call (AAPCS)
             for reg in [r for r in consts if r in _CALLER_SAVED]:
                 consts.pop(reg)
@@ -269,6 +276,8 @@ def scan_function(image: bytes, va: int, size: int, functions: set[int], tables:
             elif mem.base in consts and mem.index != 0:
                 note(consts[mem.base][0], ins.address, "base", direct)   # indexed load from a table base
             if address is not None:
+                if on_load is not None and via != "literal":
+                    on_load(ins.address, address & 0xFFFFFFFF)
                 value = _word(image, address & 0xFFFFFFFF, base)
                 if value is not None:
                     assigned[dest] = (value, via)

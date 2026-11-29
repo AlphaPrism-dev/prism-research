@@ -6,6 +6,10 @@ Jiritsu SET_FILE_PATH/SET_FILE2 commands, and then reads allowlisted
 ``/dev/nflasha*`` partitions with ``busybox dd`` into a single reused chunk
 file on the camera's ``/tmp_wbshd`` tmpfs, fetching each chunk with GET_FILE.
 
+The default is a full coverage run: every non-zero partition in partinf.conf
+except the repository-excluded ``nflasha23`` (PMBP, E0222). ``--partitions all``
+is accepted explicitly; a subset can still be requested for a bounded run.
+
 Boundaries enforced here (see docs/evidence for the supporting record):
   * Only the two files ``/tmp/jiritsu/run.sh`` and ``/tmp/jiritsu/libJit.so`` and
     the control files in the nonce RAM directory are ever written. On this
@@ -45,14 +49,48 @@ PARTITIONS = {
     "nflasha6": 0xC800 * 512, "nflasha10": 0x6000 * 512, "nflasha11": 0x96000 * 512,
     "nflasha12": 0x14000 * 512, "nflasha13": 0x2000 * 512, "nflasha18": 0xA000 * 512,
     "nflasha22": 0x20800 * 512,
+    # Present in the update, but the update copies are incomplete for the GUI work:
+    # nflasha15 has appFw.so only (no gui.so/libDpro_EVF.so/libMpApp.so/libVssApp.so/
+    # subapp.so), and nflasha5 is a WBI2 RAM snapshot. Read them live for the full set.
+    "nflasha3": 0x25800 * 512,
+    "nflasha5": 0x96000 * 512,
+    "nflasha8": 0x20000 * 512,
+    "nflasha15": 0x165800 * 512,
     # Present in the update; read only to cross-check the channel against the update image.
     "nflasha7": 0x8000 * 512,
+    # Reserved user-group partition, non-zero in partinf. Optional: skip if the live
+    # kernel does not expose it rather than failing the whole coverage run.
+    "nflasha30": 0xB000 * 512,
 }
+
+
+def _partition_number(name: str) -> int:
+    return int(name.removeprefix("nflasha"))
+
+
+# Every non-zero partition except the repository-excluded nflasha23 (PMBP, E0222).
+ALL_PARTITIONS = tuple(sorted(PARTITIONS, key=_partition_number))
+OPTIONAL_PARTITIONS = frozenset({"nflasha30"})
 # One launch per power cycle: libJiritsu dlopens the uploaded loader and the library stays
 # mapped, so a second upload in the same boot does not run the constructor again.
-CROSSCHECK_CHUNKS = {"nflasha7": 4}  # 2 MiB compared against the update image
-DEFAULT_PARTITIONS = ("nflasha7", "nflasha1", "nflasha2", "nflasha4", "nflasha6", "nflasha10",
-                      "nflasha11", "nflasha12", "nflasha13", "nflasha18", "nflasha22")
+CROSSCHECK_CHUNKS = {}  # full nflasha7 in a coverage run; no silent truncation
+# Default to a full coverage run so a missing update copy cannot be overlooked again.
+DEFAULT_PARTITIONS = ("all",)
+
+
+def expand_partitions(names) -> list[str]:
+    """Expand the ``all`` token and validate the requested partition names."""
+    names = list(names)
+    if "all" in names:
+        if len(names) != 1:
+            raise ValueError("'all' cannot be combined with explicit partition names")
+        return list(ALL_PARTITIONS)
+    for name in names:
+        if name in EXCLUDED or name not in PARTITIONS:
+            raise ValueError(f"Partition not allowed: {name}")
+    return names
+
+
 ZERO_SHA1 = hashlib.sha1(bytes(CHUNK_BYTES)).hexdigest()
 
 
@@ -252,7 +290,9 @@ def run_job(channel: Channel, ram_dir: str, job: bytes, *, timeout: float = 90.0
         try:
             text = channel.read(f"{ram_dir}/output").decode("utf-8", "replace")
         except JiritsuStatus as error:
-            if error.status != 0x10000006:
+            # A job result can be briefly absent (0x...06) or busy (0x...08/0A) while the
+            # worker moves it into place; poll until the deadline instead of aborting.
+            if error.status not in Channel.TRANSIENT:
                 raise
             text = ""
         if marker in text.split("\n"):
@@ -296,13 +336,21 @@ def diagnose_reads(channel, ram_dir) -> list:
 
 
 def acquire(args) -> int:
+    try:
+        selected = expand_partitions(args.partitions)
+    except ValueError as error:
+        print(f"Refusing: {error}", file=sys.stderr)
+        return 2
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=False)
     events: list = []
     channel_log: list = []
     ram_dir = f"{RAM_PARENT}/a6700-{uuid.uuid4().hex}"
     report = {"tool": "a6700_jiritsu_dump", "started": now(), "events": events,
-              "partitions": {}, "ram_dir": ram_dir}
+              "partitions": {}, "ram_dir": ram_dir,
+              "coverage": {"selected": selected, "allowed": list(ALL_PARTITIONS),
+                           "excluded": sorted(EXCLUDED), "captured": [],
+                           "skipped": []}}
     usb = device = auth = None
     uploaded = False
     channel = None
@@ -343,14 +391,19 @@ def acquire(args) -> int:
             report["diagnose"] = diagnose_reads(channel, ram_dir)
             if args.diagnose:
                 args.partitions = []
-        for name in args.partitions:
-            if name in EXCLUDED or name not in PARTITIONS:
-                raise ValueError(f"Partition not allowed: {name}")
+        for name in selected:
             size = info["sizes"].get(name)
+            if size is None and name in OPTIONAL_PARTITIONS:
+                report["coverage"]["skipped"].append(
+                    {"partition": name, "reason": "not exposed by the live kernel"})
+                events.append({"t": now(), "event": "partition not exposed", "partition": name})
+                continue
             if size != PARTITIONS[name]:
                 raise RuntimeError(f"{name}: live size {size} differs from partinf {PARTITIONS[name]}")
             limit = CROSSCHECK_CHUNKS.get(name, args.max_chunks)
             capture_partition(channel, ram_dir, name, size, out, report, limit)
+            if report["partitions"].get(name, {}).get("sha256"):
+                report["coverage"]["captured"].append(name)
     except Exception as error:  # noqa: BLE001 - recorded, cleanup follows
         report["failure"] = repr(error)
         events.append({"t": now(), "event": "failure", "error": repr(error)})
@@ -365,8 +418,25 @@ def acquire(args) -> int:
             usb.util.dispose_resources(device)
         report["finished"] = now()
         report["channel_exchanges"] = channel_log
+        skipped = {row["partition"] for row in report["coverage"]["skipped"]}
+        missing = [name for name in selected
+                   if name not in report["coverage"]["captured"] and name not in skipped]
+        report["coverage"]["missing"] = missing
+        report["coverage"]["complete"] = not missing
+        sums = []
+        for name in selected:
+            entry = report["partitions"].get(name, {})
+            if entry.get("file") and entry.get("sha256"):
+                sums.append(f"{entry['sha256']}  {entry['file']}")
+        (out / "SHA256SUMS.txt").write_text("\n".join(sums) + ("\n" if sums else ""),
+                                            encoding="ascii")
+        (out / "coverage.json").write_text(
+            json.dumps(report["coverage"], indent=2), encoding="utf-8")
         (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    return 1 if "failure" in report else 0
+        print(f"captured {len(report['coverage']['captured'])}/{len(selected)} partitions; "
+              f"excluded={sorted(EXCLUDED)}; skipped={sorted(skipped)}; missing={missing}",
+              file=sys.stderr)
+    return 1 if ("failure" in report or report["coverage"].get("missing")) else 0
 
 
 STEP_STATE = {"bytes": CHUNK_BYTES}
@@ -445,7 +515,9 @@ def main(argv=None) -> int:
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--loader", required=True, help="AArch64 libJit.so loader")
     parser.add_argument("--pmca-source", required=True, help="Sony-PMCA-RE checkout at the pinned commit")
-    parser.add_argument("--partitions", nargs="+", default=list(DEFAULT_PARTITIONS))
+    parser.add_argument("--partitions", nargs="+", default=list(DEFAULT_PARTITIONS),
+                        help="partition names, or 'all' for every non-zero partition except "
+                             "nflasha23 (default: all)")
     parser.add_argument("--max-chunks", type=int, default=None,
                         help="Stop each partition after N chunks (staged qualification)")
     parser.add_argument("--diagnose-first", action="store_true",

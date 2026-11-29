@@ -8,16 +8,17 @@ title = "QEMU sony-a6700 machine"
 scope = """
 The QEMU sony-a6700 board for the ILCE-6700 (CXD90057, four Cortex-A35): camera-derived kernel,
 initrd and device tree, eMMC/partition path, Backup.bin and LIRO av-cam hand-off, SMP/icount,
-GPE FIFO and IRQ contract, PBL timer, SCU PLL readiness and the PE-sync boundary."""
-evidence_span = "E9201-E9202, E9205-E9211"
+GPE FIFO and IRQ contract, PBL timer, SCU PLL readiness, the PE-sync boundary, the SYSV frame
+clock, the GPIO/FUSB polling alias and the UIPC 0x86F transport boundary."""
+evidence_span = "E9201-E9202, E9205-E9212"
 reviewed = "2026-11-28"
-# E9205-E9211 were read in full for this page; E9201/E9202 are summarised from their
-# lead paragraphs and the E9205-E9211 references.
-deep_reviewed = ["E9205-E9211"]
+# E9205-E9212 were read in full for this page; E9201/E9202 are summarised from their
+# lead paragraphs and the E9205-E9212 references.
+deep_reviewed = ["E9205-E9212"]
 records = [
   "E9201",
   "E9202",
-  "E9205-E9211",
+  "E9205-E9212",
 ]
 
 [[entity]]
@@ -46,14 +47,42 @@ id = "qemu.a6700-timer"
 kind = "device"
 name = "PBL timer block"
 aliases = ["0xF1042000", "pbl_timer", "0xF104200C", "hwtimer0", "hwtimer1"]
-summary = "16-channel 32-bit timer at 0xF1042000 + ch*0x1000: control +0x0, W1C flags +0x4, compare +0x8, free-running counter +0xC, capture +0x14; channels 0..3 are the guest's hwtimer0..3 on GIC INTIDs 232-235, but no compare event or interrupt line exists."
+summary = "16-channel 32-bit timer at 0xF1042000 + ch*0x1000: control +0x0, W1C flags +0x4, compare +0x8, free-running counter +0xC, capture +0x14; channels 0..3 are the guest's hwtimer0..3 on GIC INTIDs 232-235. The opt-in hwtimer-irq model arms a one-shot compare and raises the level line (E9211); the default machine has no compare event or interrupt."
 
 [[entity]]
 id = "qemu.a6700-adc"
 kind = "device"
 name = "PBL ADC block"
 aliases = ["0xF1040000", "pbl_adc", "adc"]
-summary = "Two-channel 16-bit PBL ADC at 0xF1040000 + ch*0x1000 (ch0/ch1), driven from av-cam by the pbl_adc_* table published as service \"adc\"; completion arrives only through GIC INTIDs 264/265 (SPI 232/233)."
+summary = "Two-channel 16-bit PBL ADC at 0xF1040000 + ch*0x1000 (ch0/ch1), driven from av-cam by the pbl_adc_* table published as service \"adc\"; completion arrives only through GIC INTIDs 264/265 (SPI 232/233). The opt-in adc-complete model latches a released result and the BK4 0x01120000 table shows a 10-bit ladder."
+
+[[entity]]
+id = "qemu.a6700-sysv"
+kind = "device"
+name = "SYSV frame-clock block"
+aliases = ["0xF3402000", "SYSV", "INTID 69", "SPI 37", "0xF3402108"]
+summary = "SYSV timing sub-block at 0xF3402000: status/enable bit 8, 64-bit frame counter at +0x108/+0x10C, phase at +0x94, flags at +0x28 and period at +0x3C; INTID 69 is the only GIC line from this block. The opt-in sysv-clock model raises GIC input 37 and uses a placeholder tick whose rate is unverified."
+
+[[entity]]
+id = "qemu.a6700-gpio"
+kind = "device"
+name = "GPIO block and FUSB alias"
+aliases = ["0xF101D000", "0xF102E000", "GPIO_INT", "FUSB usbgpio", "0xF1030000"]
+summary = "19-port GPIO block at 0xF101D000 + 0x1000*port with DIR/SET/CLR/RDATA/INEN/FUNC/WDATA; port 17 is both GPIO_INT and the FUSB usbgpio alias, and 0xF102E010 is its RDATA. The opt-in gpio-model provides external lines, reset-high and port-17 level IRQs."
+
+[[entity]]
+id = "qemu.a6700-uipc"
+kind = "process"
+name = "OSAL UIPC transport"
+aliases = ["0x86F", "0x92B4086F", "0x820888", "GMSGQ", "PCIe peer"]
+summary = "OSAL UIPC queues used by im.elf and av-cam: public-dispatch ids bypass the local pending list and go to a registered callback. Queue 0x86F is the libObj GPS/PCIe request side, not a local receiver; its A=320 are outstanding allocations."
+
+[[entity]]
+id = "qemu.a6700-crypt-window"
+kind = "device"
+name = "crypt-eMMC staging window"
+aliases = ["0xF8000000", "crypt-window-wait", "crypt-eMMC", "SDHCI ADMA"]
+summary = "64 MiB crypt-eMMC staging window at 0xF8000000. The default machine keeps a RAM stub; the opt-in crypt-window-wait model tracks producer fills and defers card-bound SDHCI ADMA descriptors until the DMA330/PIO range is ready, with a 10 ms ADMA-error bound."
 
 [[claim]]
 id = "C01"
@@ -172,9 +201,10 @@ evidence = ["E9210"]
 [[claim]]
 id = "C17"
 entities = ["qemu.a6700-timer", "qemu.a6700-gpe"]
-status = "verified-offline"
-text = "arch_timer (INTID 27) is the only active interrupt source. hwtimer0..3 (GIC 232-235) have zero IRQ counts, but the guest does enable them: run-hwt-6 logs four byte writes to GICD_ISENABLER7 (0x11c..0x11f, 0x11d = 1/2/4/8). The committed model never asserts those lines, so the zero counts are a model gap, not a missing guest enable; the older 'no 0x11C write' negative came from a GIC filter that only logged 0x100-0x107, which also never covered 0x200 (ISPENDR). No write sets ISENABLER1 bit 22. The final GIC state of the sleep=on run is intid54 enabled=0 pending=1 level=1 target=1 (sleep=off prints target=2). The a6700-timer model at 0xF1042000 has no compare event and no IRQ output, so the utimer wakeup cannot arrive."
-evidence = ["E9210"]
+status = "retracted"
+superseded_by = "C20"
+text = "Before the hwtimer model, arch_timer (INTID 27) was the only active interrupt source. hwtimer0..3 (GIC 232-235) had zero IRQ counts even though the guest enabled them: run-hwt-6 logs four byte writes to GICD_ISENABLER7 (0x11c..0x11f, 0x11d = 1/2/4/8), and the then-committed timer model had no compare event or IRQ output, so the utimer wakeup could not arrive. E9211 supersedes this state: with the opt-in hwtimer-irq model the compare event and level lines exist and hwtimer0 runs at ~280-300 IRQ/s. The historical zero counts and the GICD_ISENABLER1 bit 22 observation remain correct for the runs that produced them."
+evidence = ["E9210", "E9211"]
 
 [[claim]]
 id = "C18"
@@ -212,13 +242,78 @@ status = "verified-offline"
 text = "With hwtimer-irq=on the registration completes: FUN_10733a0 returns (48 calls observed under a corrected gdbstub probe), osal_snd_sync_msg(0x8F013A) is called from liro init gpe0, GICD_ISENABLER1 byte 2 becomes 0x40 and INTID 54 reads enabled=1 pending=1, then pending=0, and the kernel boots on to userspace. The same GIC lines appear in two runs without any gdbstub (run-hwt-vmstate, run-hwt-clean-1). Queue 0x8F013A is the osal_ulogio.ko log service queue: the {type 2, id 0xBF} message is an asynchronous boot-checkpoint log record, and 0x910042 is the utimer.ko sync queue, not a wait object (static analysis, names partly inferred). The clean run executes 219 GPE C-FIFO words including three 0x01000000 PE terminators."
 evidence = ["E9211"]
 
+[[claim]]
+id = "C23"
+entities = ["qemu.a6700-sysv", "qemu.a6700-liro"]
+status = "verified-offline"
+text = "INTID 69 has exactly one source: the SYSV block at 0xF3402000. liro ena_int(0x45) writes GICD_ISENABLER2 bit 5; task 2 (0x11b5b60) calls clr_pic(0x45)+ena_int(0x45); handler 0x11b6280 acks +0x00/+0x08 and ends with dis_int(0x45). The accessor maps +0x2000 to 0xF3402000, not 0xF3410000; the av-cam register table has no 0xF3410000 and the only such values are 64-bit appFw user VAs. INTID 70 is a separate SYSV line at +0x34. The guest reads +0x108/+0x10C as a read-only 64-bit counter, +0x94 as phase and +0x28/+0x10 as flags/state; the frame rate and the +0x3C unit are unknown. Runtime after the reset-enable fix (`c8bafe2`, `run-sfifo-sysv-fix-1` and `-held-1`) shows one `liro-69` interrupt on CPU2, guest writes +0x000=0x100 and +0x008=0x100 once each, stable count 1 and no storm through guest uptime 27.90 s; the reset-enable default is a run-derived contract, and a held level could storm after a later re-enable (not observed). A 200 us pulse variant lost the one-shot bootstrap and was reverted."
+evidence = ["E9212"]
+
+[[claim]]
+id = "C24"
+entities = ["qemu.a6700-gpio", "qemu.a6700-board"]
+status = "verified-offline"
+text = "0xF102E010 is GPIO port 17 RDATA (CXD900XX_GPIO(17)=0xF102E000, GPIO_RDATA=0x10). The built-in FUSB/OTG VBUS readers at 0x82d2908/0x82d2950 call gpio_get_data_bit(17, 12/11); the helper reads +0x10 through the table at 0x862b600. The 92,458 reads in run-mmio-hist-1 start at 0.758 s, before LIRO, and are a normal timer-paced status poll, not a readiness wait or an unknown SoC block. The same page is the FUSB usbgpio UDIF alias; the FUSB gpioint block is port 19 at 0xF1030000."
+evidence = ["E9212"]
+
+[[claim]]
+id = "C25"
+entities = ["qemu.a6700-uipc", "qemu.a6700-liro", "qemu.a6700-board"]
+status = "verified-offline"
+text = "UIPC queue 0x86F is not a local queue with 320 pending messages. The OOM id 0x92B4086F is assembled only in libObj.so (17 sites, 0x5E0-byte GPS/geo sends); its public-dispatch bits make osal_snd_msg hand every message to the single pcie-if.ko callback and never link it into q+0x10. M=0 is expected; A=320 counts outstanding allocations (320 x 0x600 = 491,520 B). The GMSGQ columns are M=pending, C=receivers/callbacks, S=sync callback, B=broadcast, L=log, A=outstanding allocations, F=sticky allocation failure, W=sticky wait-for-memory; F=1 is not 'queue full'. The intended consumer is the PCIe peer; pciedma.ko/pci_ep_zq.ko are missing and the PCIe IRQs are zero. Queue 0x86F is off the GPE path."
+evidence = ["E9212"]
+
+[[claim]]
+id = "C26"
+entities = ["qemu.a6700-gpe", "qemu.a6700-liro"]
+status = "verified-offline"
+text = "The S-FIFO SP sync is the upstream GPE/display wait. cglWriteSPCReg1MC writes 0xb000|reg<<16|(count-1), data, optional 0xdecaface, then cglWaitIntrOnMC(0x10000000), the 0xd000 sync and IntrWaitBitCore on OSAL queue 0x820888. The waited bit is GPE0 core-0 status bit 28, fed by av-cam 0x12eb988 from 0xF3090014. run-hwt-clean-1 queued exactly five S-FIFO words (one cglWriteSPCReg1MC: header, value, terminator, 0xd000, terminator) after the PE-unit sync and then parked in IntrWaitBitCore; liro-54 fired once and the PE completion was consumed. The opt-in sfifo-complete model sets bit 28 after the drain and raises the line; run-sfifo-1 confirms the first sequence is reg 0x1 (matching the static table; 0x6 is a later sequence), eight sync completions, status bit 28 and irq core0=1, followed by regs 0x3..0x7. It does not execute SP payloads."
+evidence = ["E9212"]
+
+[[claim]]
+id = "C27"
+entities = ["qemu.a6700-adc"]
+status = "verified-offline"
+text = "BK4 unit 0x01120000 is a legible 10-bit key table. Backup.bin has a 0x2C-byte BIN! header at file 0x74284 and 64-byte records from 0x742B0: +0x00 low, +0x04 high, +0x08 debounce ms (10), +0x0C=2, +0x10 key code, +0x14 key value, +0x2C ref count. The first five bands are 0/0x5B->0x1AC, 0x5C/0x111->0x003, 0x112/0x1B7->0x015, 0x1B8/0x257->0x030, 0x258/0x304->0x1AF, identical to the a7c port-F ladder. The unscaled 0x304 top band proves a 10-bit scale; released is above 0x304, so 0x3FF is a derived full-scale value, not an a6400 copy. Only the first five records are decoded; the record has no port field and GPIO/FRONT mapping remains open. Runtime `run-adc-1` reads 24/24 ports as `03FF` (15,792 result reads, 1,318 starts, zero `0x0000`), so the released latch and the no-key state are confirmed for the modelled scan."
+evidence = ["E9212"]
+
+[[claim]]
+id = "C28"
+entities = ["qemu.a6700-gpio", "qemu.a6700-board"]
+status = "verified-offline"
+text = "The opt-in gpio-model provides 19 ports at 0xF101D000 + 0x1000*port, DIR/SET/CLR/RDATA/INEN/FUNC/WDATA, 19x32 qdev inputs, a reset-high list and port-17 level IRQs (bits 0..23 -> 88+bit, bit 24 -> 219, bit 25 -> 218). RDATA is the output latch on DIR=1 pins and the external line on DIR=0 pins; other offsets read zero and ignore writes. 0xF102E000 is both gpio_p17 and the FUSB usbgpio alias; the FUSB VBUS bits 11/12 read high for attached. With no reset-high list every active-low input reads as pressed; that is an explicit hazard, not a decoded no-key state. The a6700 key table has no decoded GPIO pins/polarity yet. Runtime `run-gpio-1`/`-2` confirms first RDATA 0 / `0x1800` with reset-high, no `a6700-soc` access at `0x102e010`, and the unchanged FUSB `dwc3 -19` boundary."
+evidence = ["E9212"]
+
+[[claim]]
+id = "C29"
+entities = ["qemu.a6700-board", "qemu.a6700-crypt-window"]
+status = "verified-offline"
+text = "The crypt-eMMC write corruption is an ordering mismatch, not missing crypto. QEMU's SDHCI runs the card-bound ADMA data phase inside the command-register write, before emmc.ko starts the DMA330 that fills the 0xF8000000 window, so the card received the previous transfer's bytes. The opt-in crypt-window-wait model tracks producer fills and defers the card-bound descriptor until the window range is ready; a 10 ms virtual bound raises an ADMA error instead of sending a partial block. Receipts: nflasha3 0x2C00000 and nflasha8 0x1D800000 equal the base sector with byte 0x25 OR 0x01, not zeros; /system and /setting write/drop_caches/read-back strings are exact; the default control still zeroes the boot sectors and corrupts both files. Limits: ADMA only, ascending high-water mark, 64 MiB VMState, no cross-version callback migration."
+evidence = ["E9212"]
+
 [[frontier]]
 id = "F05"
 title = "Firmware wait after GPE init and the unmask"
 state = "open"
-entities = ["qemu.a6700-liro", "qemu.a6700-gpe"]
-evidence = ["E9211"]
-next = "The unmask now happens and the GPE0 line is raised and cleared. Not yet established: whether /proc/interrupts counts for liro-54 rise, which firmware-owned wait follows GpeInit, and whether im.elf obtains frames. Use the observer-free runner for any claim that execution stops somewhere."
+entities = ["qemu.a6700-liro", "qemu.a6700-gpe", "qemu.a6700-sysv"]
+evidence = ["E9211", "E9212"]
+next = "The unmask happens and the GPE0 line is raised and cleared. E9212 identifies the next GPE wait as the S-FIFO SP sync (bit 28) and adds the opt-in sfifo-complete model; the SYSV INTID 69 line has one source at 0xF3402000 and the opt-in sysv-clock model. Runtime checks must show cglInitSPCRegsMC returning, liro-69 rising only after task 2's ena_int(0x45), and im.elf obtaining frames. Use the observer-free runner for any stop claim."
+
+[[frontier]]
+id = "F06"
+title = "S-FIFO SP-sync completion and SYSV line 69"
+state = "done"
+entities = ["qemu.a6700-gpe", "qemu.a6700-sysv", "qemu.a6700-liro"]
+evidence = ["E9212"]
+next = "S-FIFO passes: run-sfifo-1 shows reg 0x1 first, eight SP-sync completions, status bit 28 and irq core0=1. SYSV passes after resetting the source enable to 0x100 (commit c8bafe2): one liro-69 on CPU2, guest writes +0x000=0x100 and +0x008=0x100 once, stable count 1 and no storm through guest uptime 27.90 s. The reset-enable value is run-derived, not measured; a held level could storm if a later re-enable is not followed by dis_int(0x45), and a 200 us pulse variant lost the bootstrap and was reverted. The UART INT_SYSV_TOP/BTM log path, tick rate, +0x3C unit and real start condition remain open."
+
+[[frontier]]
+id = "F07"
+title = "Queue 0x86F PCIe transport and GPS allocations"
+state = "open"
+entities = ["qemu.a6700-uipc", "qemu.a6700-board", "qemu.a6700-liro"]
+evidence = ["E9212"]
+next = "0x86F is the libObj GPS/PCIe request side; 320 outstanding 0x5E0 allocations exhaust the normal vpool because pciedma.ko/pci_ep_zq.ko are missing and the PCIe IRQs are zero. Model or load the PCIe transport, or prove that the GPS path is not required for the display/UI frontier. Do not inject messages through the queue or treat F=1 as queue occupancy."
 
 [[frontier]]
 id = "F01"
@@ -252,6 +347,14 @@ entities = ["qemu.a6700-liro", "qemu.a6700-gpe"]
 evidence = ["E9209", "E9210", "E9211"]
 next = "Done with hwtimer-irq=on (E9211): task 1 falls through to act_tsk(3), FUN_10733a0 returns, liro init gpe0 runs and GICD_ISENABLER1 bit 22 (INTID 54) is set. The earlier 0x10725b8 stall claim is refuted (C21). Continue in F05."
 
+[[frontier]]
+id = "F08"
+title = "crypt-eMMC write-order model"
+state = "done"
+entities = ["qemu.a6700-crypt-window", "qemu.a6700-board"]
+evidence = ["E9212"]
+next = "Verified with crypt-window-wait=on: nflasha3/nflasha8 boot sectors are base|0x01, /system and /setting write/drop_caches/read-back strings are exact, and the default control still corrupts. Remaining limits: ADMA only, ascending high-water mark, 64 MiB VMState, no cross-version migration of the SDHCI callbacks; the option remains default-off."
+
 [[hazard]]
 id = "H01"
 title = "SMP with host-time virtual time"
@@ -272,3 +375,17 @@ title = "Copying the ad-hoc signed QEMU binary"
 effect = "Overwriting an existing signed qemu-system-aarch64 keeps its FinderInfo xattrs; macOS kills the new binary with SIGKILL (Killed: 9)."
 rule = "Remove the destination, copy, then xattr -c before running."
 evidence = ["E9208"]
+
+[[hazard]]
+id = "H04"
+title = "GPIO all-low is not a no-key state"
+effect = "With gpio-model=on and no reset-high list, every active-low GPIO input reads as pressed; the a6700 GPIO key polarity and pins are not decoded."
+rule = "Do not use gpio-model=on alone as a no-key state. Supply gpio-reset-high from a decoded key table, or keep gpio-model=off (default). Port 17 bits 11/12 are FUSB VBUS, not keys."
+evidence = ["E9212"]
+
+[[hazard]]
+id = "H05"
+title = "SYSV tick is not a camera frame rate"
+effect = "The sysv-clock default 16,666,667 ns is a placeholder; the a6700 SYSV rate, the +0x3c unit and the counter start condition are unknown."
+rule = "Use sysv-tick-ns to set an explicit experimental rate and record it. Do not claim 60 Hz or the a6400 33,367 us period as an a6700 fact."
+evidence = ["E9212"]
