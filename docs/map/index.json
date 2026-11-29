@@ -1138,7 +1138,13 @@
         "C79",
         "C80",
         "C296",
-        "C299"
+        "C299",
+        "C301",
+        "C302",
+        "C303",
+        "C304",
+        "C305",
+        "C306"
       ],
       "inactive_claims": []
     },
@@ -2618,7 +2624,13 @@
         "C414",
         "C416",
         "C417",
-        "C418"
+        "C418",
+        "C419",
+        "C420",
+        "C421",
+        "C422",
+        "C423",
+        "C424"
       ],
       "inactive_claims": [
         "R06",
@@ -18185,6 +18197,102 @@
         "status": "verified-offline"
       }
     ],
+    "E2188": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C301",
+        "file": "2188-avcam-rotated-copy-rectangle-delegate.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C419",
+        "file": "2188-avcam-rotated-copy-rectangle-delegate.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2189": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C302",
+        "file": "2189-avcam-copy-strip-clipping-and-padding.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C420",
+        "file": "2189-avcam-copy-strip-clipping-and-padding.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2190": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C303",
+        "file": "2190-avcam-resize-strip-accumulation-and-extent-clamp.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C421",
+        "file": "2190-avcam-resize-strip-accumulation-and-extent-clamp.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2191": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C304",
+        "file": "2191-avcam-rotated-resize-strip-step-and-remainder.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C422",
+        "file": "2191-avcam-rotated-resize-strip-step-and-remainder.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2192": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C305",
+        "file": "2192-avcam-resize-and-rotation-rectangle-coordinates.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C423",
+        "file": "2192-avcam-resize-and-rotation-rectangle-coordinates.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2193": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C306",
+        "file": "2193-avcam-rotated-strip-origin-and-first-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C424",
+        "file": "2193-avcam-rotated-strip-origin-and-first-handoff.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -23011,6 +23119,30 @@
       "qemu-a6400"
     ],
     "2187-avcam-color-lut-parameter-comparison-and-cache-updates.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2188-avcam-rotated-copy-rectangle-delegate.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2189-avcam-copy-strip-clipping-and-padding.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2190-avcam-resize-strip-accumulation-and-extent-clamp.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2191-avcam-rotated-resize-strip-step-and-remainder.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2192-avcam-resize-and-rotation-rectangle-coordinates.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2193-avcam-rotated-strip-origin-and-first-handoff.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

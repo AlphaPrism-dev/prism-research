@@ -265,6 +265,12 @@ records = [
   "E2185",
   "E2186",
   "E2187",
+  "E2188",
+  "E2189",
+  "E2190",
+  "E2191",
+  "E2192",
+  "E2193",
 ]
 
 [[entity]]
@@ -2027,6 +2033,48 @@ entities = ["img.cc-lut"]
 status = "verified-offline"
 text = "The color LUT comparator updates a per-stream cache and rewrites all seven adjustment bytes when any differs. Native returns verify the change decision, and three original mode-report formats receive the new and old mode bytes."
 evidence = ["E2187"]
+
+[[claim]]
+id = "C301"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "The rotated-copy wrapper executes the original strip preparation and same-class rectangle method. It preserves the first result across the second call."
+evidence = ["E2188"]
+
+[[claim]]
+id = "C302"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "The original copy method clips each prepared strip to the remaining extent and floors the padded origin before its first rectangle-method handoff."
+evidence = ["E2189"]
+
+[[claim]]
+id = "C303"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "The resize method accumulates the binary32 strip position and clips the requested step to the remaining extent. Mode two selects a signed origin adjustment before the rectangle delegate."
+evidence = ["E2190"]
+
+[[claim]]
+id = "C304"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "The rotated resize planner scales the usable height, rounds its candidate down to a multiple of 64 or 2 and retries until the remainder exceeds 15. The original alignment helper and planner return on the admitted positive dimensions."
+evidence = ["E2191"]
+
+[[claim]]
+id = "C305"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "Two original rectangle methods produce resize and rotated-resize coordinates for first, intermediate, final and shortened strips. Native returns verify binary32 fractional offsets and the packed output fields."
+evidence = ["E2192"]
+
+[[claim]]
+id = "C306"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "The rotated resize method computes its initial origin from orientation and image geometry, clips the first strip and passes the prepared record to the original rectangle method."
+evidence = ["E2193"]
 
 [[frontier]]
 id = "F01"
