@@ -965,7 +965,8 @@
         "C114",
         "C121",
         "C139",
-        "C144"
+        "C144",
+        "C145"
       ],
       "inactive_claims": []
     },
@@ -2342,7 +2343,8 @@
         "C258",
         "C259",
         "C260",
-        "C262"
+        "C262",
+        "C263"
       ],
       "inactive_claims": [
         "R06",
@@ -15813,6 +15815,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2032": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C145",
+        "file": "2032-avcam-panorama-inclusive-subranges.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C263",
+        "file": "2032-avcam-panorama-inclusive-subranges.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -20082,6 +20100,10 @@
       "qemu-a6400"
     ],
     "2031-avcam-panorama-default-subrecords.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2032-avcam-panorama-inclusive-subranges.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

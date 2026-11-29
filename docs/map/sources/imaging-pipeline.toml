@@ -170,6 +170,7 @@ records = [
   "E2028",
   "E2029",
   "E2031",
+  "E2032",
 ]
 
 [[entity]]
@@ -1253,6 +1254,13 @@ entities = ["img.panorama-geometry"]
 status = "verified-offline"
 text = "The original panorama configuration constructor passes two adjacent subrecords to local initializers. They make five and nine ordered stores respectively and return the input pointer with the remaining bytes preserved."
 evidence = ["E2031"]
+
+[[claim]]
+id = "C145"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "Two original panorama helpers retain an inclusive range of 6-byte or 72-byte elements, copy the selected records to the start in order, and update the count. Invalid ranges retain the entire descriptor and array."
+evidence = ["E2032"]
 
 [[frontier]]
 id = "F01"
