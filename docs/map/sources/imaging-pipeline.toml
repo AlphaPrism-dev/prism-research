@@ -262,6 +262,9 @@ records = [
   "E2180",
   "E2182",
   "E2183",
+  "E2185",
+  "E2186",
+  "E2187",
 ]
 
 [[entity]]
@@ -2003,6 +2006,27 @@ entities = ["img.aligned-rectangles"]
 status = "verified-offline"
 text = "Two private constructors from ModuleSplitDecodeCopy prepare strip records with ordered copies and rectangle overlays. Original returns verify each typed metadata store and the final contents of both records."
 evidence = ["E2183"]
+
+[[claim]]
+id = "C298"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Three original color routines normalize a positive reference or compute two packed coefficients. The coordinator selects endpoint, reciprocal or hybrid arithmetic through an original alternate provider."
+evidence = ["E2185"]
+
+[[claim]]
+id = "C299"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "The original split-copy helper rounds a nonnegative extent down to a multiple of a positive unit. Its still-image caller supplies 8,188 and 64, producing the 8,128 strip step."
+evidence = ["E2186"]
+
+[[claim]]
+id = "C300"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The color LUT comparator updates a per-stream cache and rewrites all seven adjustment bytes when any differs. Native returns verify the change decision, and three original mode-report formats receive the new and old mode bytes."
+evidence = ["E2187"]
 
 [[frontier]]
 id = "F01"

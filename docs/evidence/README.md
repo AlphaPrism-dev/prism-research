@@ -431,6 +431,9 @@ snapshot or its recorded test count.
 | [E2181](2181-avcam-still-jpeg-target-dimension-selection.md) | 2026-11-29 | Still-JPEG target dimension selection |
 | [E2182](2182-avcam-exposure-grid-coefficient-scale-and-status.md) | 2026-11-29 | EC exponential coefficient scaling and exact status |
 | [E2183](2183-avcam-still-image-picture-strip-record-construction.md) | 2026-11-29 | Still-image picture-strip record construction |
+| [E2185](2185-avcam-color-reference-normalization-and-packed-coefficient-selection.md) | 2026-11-29 | Color reference normalization and packed coefficient selection |
+| [E2186](2186-avcam-still-image-split-strip-step-alignment.md) | 2026-11-29 | Still-image split strip step alignment |
+| [E2187](2187-avcam-color-lut-parameter-comparison-and-cache-updates.md) | 2026-11-29 | Color LUT parameter comparison and cache updates |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

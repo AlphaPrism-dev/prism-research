@@ -780,7 +780,9 @@
         "C287",
         "C288",
         "C290",
-        "C293"
+        "C293",
+        "C298",
+        "C300"
       ],
       "inactive_claims": []
     },
@@ -1135,7 +1137,8 @@
         "C73",
         "C79",
         "C80",
-        "C296"
+        "C296",
+        "C299"
       ],
       "inactive_claims": []
     },
@@ -2612,7 +2615,10 @@
         "C411",
         "C412",
         "C413",
-        "C414"
+        "C414",
+        "C416",
+        "C417",
+        "C418"
       ],
       "inactive_claims": [
         "R06",
@@ -18131,6 +18137,54 @@
         "status": "verified-offline"
       }
     ],
+    "E2185": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C298",
+        "file": "2185-avcam-color-reference-normalization-and-packed-coefficient-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C416",
+        "file": "2185-avcam-color-reference-normalization-and-packed-coefficient-selection.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2186": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C299",
+        "file": "2186-avcam-still-image-split-strip-step-alignment.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C417",
+        "file": "2186-avcam-still-image-split-strip-step-alignment.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2187": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C300",
+        "file": "2187-avcam-color-lut-parameter-comparison-and-cache-updates.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C418",
+        "file": "2187-avcam-color-lut-parameter-comparison-and-cache-updates.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -22945,6 +22999,18 @@
       "qemu-a6400"
     ],
     "2183-avcam-still-image-picture-strip-record-construction.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2185-avcam-color-reference-normalization-and-packed-coefficient-selection.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2186-avcam-still-image-split-strip-step-alignment.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2187-avcam-color-lut-parameter-comparison-and-cache-updates.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

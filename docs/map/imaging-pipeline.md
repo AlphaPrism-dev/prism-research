@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 276 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 279 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -101,6 +101,8 @@ Current knowledge:
 - **C288** `OFFLINE` Two original packed color operators use opposite strict threshold comparisons for the low and high lanes. These select between Q13 gains or between a gain and endpoint interpolation. ([E2175](../evidence/2175-avcam-hybrid-two-lane-color-coefficient-selection.md))
 - **C290** `OFFLINE` Two original packed operators evaluate independent color lanes with signed endpoint adjustments or positive Q13 divisors. Native returns verify both lanes and the rounding and saturation rules. ([E2177](../evidence/2177-avcam-packed-color-endpoints-and-reciprocal-gains.md))
 - **C293** `OFFLINE` The original endpoint operator rounds signed coordinate differences and saturates to a halfword coefficient. A packed coordinator independently selects positive reciprocal-Q13 or endpoint arithmetic for each lane. ([E2180](../evidence/2180-avcam-signed-color-endpoints-and-hybrid-reciprocal-gains.md))
+- **C298** `OFFLINE` Three original color routines normalize a positive reference or compute two packed coefficients. The coordinator selects endpoint, reciprocal or hybrid arithmetic through an original alternate provider. ([E2185](../evidence/2185-avcam-color-reference-normalization-and-packed-coefficient-selection.md))
+- **C300** `OFFLINE` The color LUT comparator updates a per-stream cache and rewrites all seven adjustment bytes when any differs. Native returns verify the change decision, and three original mode-report formats receive the new and old mode bytes. ([E2187](../evidence/2187-avcam-color-lut-parameter-comparison-and-cache-updates.md))
 
 ### <a id="mod-arrivederci"></a>Arrivederci color mod
 
@@ -418,6 +420,7 @@ Current knowledge:
 - **C79** `OFFLINE` Two original routines prepare aspect-ratio inputs and publish different rectangle layouts. A third packs two picture-area records. The 144 native returns check the exact output bytes for all three routines. ([E1927](../evidence/1927-avcam-paired-image-area-records.md))
 - **C80** `OFFLINE` Three original routines prepare image-area records and split-rotation extents. Two have complete local contracts. The third has a verified return for one source selector. ([E1935](../evidence/1935-avcam-image-area-and-split-rotation.md))
 - **C296** `OFFLINE` Two private constructors from ModuleSplitDecodeCopy prepare strip records with ordered copies and rectangle overlays. Original returns verify each typed metadata store and the final contents of both records. ([E2183](../evidence/2183-avcam-still-image-picture-strip-record-construction.md))
+- **C299** `OFFLINE` The original split-copy helper rounds a nonnegative extent down to a multiple of a positive unit. Its still-image caller supplies 8,188 and 64, producing the 8,128 strip step. ([E2186](../evidence/2186-avcam-still-image-split-strip-step-alignment.md))
 
 ### <a id="img-fc-score"></a>FC face-score normalization
 
@@ -538,7 +541,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (276 files)
+## Record index (279 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -819,4 +822,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2180](../evidence/2180-avcam-signed-color-endpoints-and-hybrid-reciprocal-gains.md) |  | Scalar endpoints and packed hybrid reciprocal coefficients |  | The E2177 color family includes a separately callable original endpoint helper and a neighboring packed hybrid operator. The corrected 58,144-entry index assigns both to S9R. E2177 credited the other packed operators. It / The verifier checks exact child and signed-divider operands, original record read ordering, r0 and restoration of SP and r4–r11 at original returns. It allowlists original code and confines audited writes to private stac |
 | [E2182](../evidence/2182-avcam-exposure-grid-coefficient-scale-and-status.md) |  | EC exponential coefficient scaling and exact status |  | Use Python with Unicorn 2.1.4, the Capstone 5.0.9 distribution (Python binding reports 5.0.7) and the corrected stock SQLite index. The ILCE-6400 v2.00 ORIL has 16,674,456 bytes, base `0x635c6000`, SHA-256 `90d515cfec8b9 |
 | [E2183](../evidence/2183-avcam-still-image-picture-strip-record-construction.md) |  | Still-image picture-strip record construction |  | The E1874 class `ModuleSplitDecodeCopy` has a packaged table method at slot `0x644ea200` that points to original Thumb code `0x63c6fffc`. This method calls two distinct private record constructors. The corrected SQLite i / Save both scripts under `PACKET` and run from the repository root using Python, Capstone, Unicorn and the corrected 58,144-row av-cam SQLite index. Each local ILCE-6400 2.00 stock extraction contains 16,674,456 bytes at  |
+| [E2185](../evidence/2185-avcam-color-reference-normalization-and-packed-coefficient-selection.md) |  | Color reference normalization and packed coefficient selection |  | Save both scripts together under `PACKET` and run from the repository root. Use Python, Capstone, Unicorn and the corrected 58,144-function SQLite index. Both independent ILCE-6400 v2.00 ORIL extracts must have 16,674,45 |
+| [E2186](../evidence/2186-avcam-still-image-split-strip-step-alignment.md) |  | Still-image split strip step alignment |  | The original ModuleSplitDecodeCopy entry `0x63c702b4` uses `0x63c702a4` when the prepared image extent exceeds 8,188 and the mode word is one. The original call at `0x63c702f4` supplies 8,188 and 64 in r1 and r2. The cal / Run from the repository root with assertions enabled, using Unicorn, Capstone and the corrected 58,144-row index. Save both scripts together under `PACKET`. Both stock inputs contain 16,674,456 bytes at base `0x635c6000` |
+| [E2187](../evidence/2187-avcam-color-lut-parameter-comparison-and-cache-updates.md) |  | Color LUT parameter comparison and cache updates |  | Use Python with Unicorn 2.1.4 and the Capstone 5.0.9 distribution. Both independent 16,674,456-byte ILCE-6400 v2.00 extractions have SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e` and image ba / Each extraction reproduces 984 full returns and 72 first-report stops (12 SA, 12 CAP and 48 MOV/MON), with 6,232 ordered cache byte writes and 1,176 original sync accessor calls across the fixtures. The write callback us |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |
