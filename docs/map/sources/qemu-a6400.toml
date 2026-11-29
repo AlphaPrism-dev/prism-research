@@ -347,6 +347,7 @@ records = [
   "E2012",
   "E2013",
   "E2014",
+  "E2015",
 ]
 
 [[entity]]
@@ -2272,6 +2273,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Nine matrix coefficients compare signed halfwords assembled from a byte stream. A tenth field compares unsigned bytes. The native checker and formatter reproduce the first mismatch across every subset of the ten fields."
 evidence = ["E2014"]
+
+[[claim]]
+id = "C246"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Seven white-balance records compare a saved mode word, byte fields and signed halfwords. The original formatter reproduces the first mismatch, with separately staged wide-mode fixtures confirming the signed decimal conversion."
+evidence = ["E2015"]
 
 [[frontier]]
 id = "F01"

@@ -2315,7 +2315,8 @@
         "C242",
         "C243",
         "C244",
-        "C245"
+        "C245",
+        "C246"
       ],
       "inactive_claims": [
         "R06",
@@ -15563,6 +15564,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2015": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C246",
+        "file": "2015-avcam-white-balance-diagnostic-text.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -19769,6 +19779,9 @@
     ],
     "2014-avcam-rgb-matrix-diagnostic-text.md": [
       "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2015-avcam-white-balance-diagnostic-text.md": [
       "qemu-a6400"
     ],
     "2030-avcam-2e-audioip-f3422000-configuration-writer.md": [

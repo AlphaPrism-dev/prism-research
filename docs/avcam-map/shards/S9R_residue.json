@@ -5465,8 +5465,8 @@
       {
         "tag": "wb_adjust_CC",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetWBMode for 0x400c compares a sign-extended byte at 0x64408269 to a sign-extended byte at message+0x0a (CMP at 0x63bd690a). With r1=1, inequality reaches logger 0x6393ff0c with format 0x63f7d43f and the old/requested values in r2/r3. Equality skips that diagnostic. The single indexed tag names this comparison. (E0770)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetWBMode for 0x400c compares a sign-extended byte at 0x64408269 to a sign-extended byte at message+0x0a (CMP at 0x63bd690a). With r1=1, inequality reaches logger 0x6393ff0c with format 0x63f7d43f and the old/requested values in r2/r3. Equality skips that diagnostic. The single indexed tag names this comparison. (E0770) Complete original marker-1 local text through first consumer with signed bytes on both operands. Earlier fields match in lane-isolated cases. Quiet stock setter and direct checker bypasses verified. (E2015)",
         "auto": {
           "domain": "9R"
         }
@@ -5474,8 +5474,8 @@
       {
         "tag": "wb_adjust_CC_Decimal",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetWBMode (0x400c) compares s16 at 0x6440826c with s16 at message+0x0d at 0x63bd6946. Equality branches to 0x63bd6956. With marker 1, mismatch reaches the original logger with format 0x63f7d4b9, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetWBMode (0x400c) compares s16 at 0x6440826c with s16 at message+0x0d at 0x63bd6946. Equality branches to 0x63bd6956. With marker 1, mismatch reaches the original logger with format 0x63f7d4b9, and old/requested in r2/r3. (E0771) Complete original marker-1 local text through first consumer with little-endian signed halfwords on both operands. Earlier fields match in lane-isolated cases. Quiet stock setter and direct checker bypasses verified. (E2015)",
         "auto": {
           "domain": "9R"
         }
@@ -5483,8 +5483,8 @@
       {
         "tag": "wb_adjust_LB",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetWBMode for 0x400c compares a sign-extended byte at 0x64408268 to a sign-extended byte at message+0x09 (CMP at 0x63bd68f2). With r1=1, inequality reaches logger 0x6393ff0c with format 0x63f7d406 and the old/requested values in r2/r3. Equality skips that diagnostic. The single indexed tag names this comparison. (E0770)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetWBMode for 0x400c compares a sign-extended byte at 0x64408268 to a sign-extended byte at message+0x09 (CMP at 0x63bd68f2). With r1=1, inequality reaches logger 0x6393ff0c with format 0x63f7d406 and the old/requested values in r2/r3. Equality skips that diagnostic. The single indexed tag names this comparison. (E0770) Complete original marker-1 local text through first consumer with signed bytes on both operands. Earlier fields match in lane-isolated cases. Quiet stock setter and direct checker bypasses verified. (E2015)",
         "auto": {
           "domain": "9R"
         }
@@ -5492,8 +5492,8 @@
       {
         "tag": "wb_adjust_LB_Decimal",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetWBMode (0x400c) compares s16 at 0x6440826a with s16 at message+0x0b at 0x63bd6928. Equality branches to 0x63bd6938. With marker 1, mismatch reaches the original logger with format 0x63f7d478, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetWBMode (0x400c) compares s16 at 0x6440826a with s16 at message+0x0b at 0x63bd6928. Equality branches to 0x63bd6938. With marker 1, mismatch reaches the original logger with format 0x63f7d478, and old/requested in r2/r3. (E0771) Complete original marker-1 local text through first consumer with little-endian signed halfwords on both operands. Earlier fields match in lane-isolated cases. Quiet stock setter and direct checker bypasses verified. (E2015)",
         "auto": {
           "domain": "9R"
         }
@@ -5501,8 +5501,8 @@
       {
         "tag": "wb_color_temp",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetWBMode for 0x400c compares a zero-extended byte at 0x64408270 to a zero-extended byte at message+0x0f (CMP at 0x63bd695c). With r1=1, inequality reaches logger 0x6393ff0c with format 0x63f7d4fa and the old/requested values in r2/r3. Equality skips that diagnostic. The single indexed tag names this comparison. (E0770)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetWBMode for 0x400c compares a zero-extended byte at 0x64408270 to a zero-extended byte at message+0x0f (CMP at 0x63bd695c). With r1=1, inequality reaches logger 0x6393ff0c with format 0x63f7d4fa and the old/requested values in r2/r3. Equality skips that diagnostic. The single indexed tag names this comparison. (E0770) Complete original marker-1 local text through first consumer with unsigned bytes on both operands. Earlier fields match in lane-isolated cases. Quiet stock setter and direct checker bypasses verified. (E2015)",
         "auto": {
           "domain": "9R"
         }
@@ -5510,8 +5510,8 @@
       {
         "tag": "wb_daylight_level",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetWBMode for 0x400c compares a sign-extended byte at 0x64408271 to a sign-extended byte at message+0x10 (CMP at 0x63bd6974). With r1=1, inequality reaches logger 0x6393ff0c with format 0x63f7d534 and the old/requested values in r2/r3. Equality skips that diagnostic. The single indexed tag names this comparison. (E0770)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetWBMode for 0x400c compares a sign-extended byte at 0x64408271 to a sign-extended byte at message+0x10 (CMP at 0x63bd6974). With r1=1, inequality reaches logger 0x6393ff0c with format 0x63f7d534 and the old/requested values in r2/r3. Equality skips that diagnostic. The single indexed tag names this comparison. (E0770) Complete original marker-1 local text through first consumer with signed bytes on both operands. Earlier fields match in lane-isolated cases. Quiet stock setter and direct checker bypasses verified. (E2015)",
         "auto": {
           "domain": "9R"
         }
@@ -5528,8 +5528,8 @@
       {
         "tag": "wb_mode",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetWBMode for 0x400c compares a 32-bit word at 0x64408264 to a zero-extended byte at message+0x08 (CMP at 0x63bd68da). With r1=1, inequality reaches logger 0x6393ff0c with format 0x63f7d3d2 and the old/requested values in r2/r3. Equality skips that diagnostic. The single indexed tag names this comparison. (E0770)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetWBMode for 0x400c compares a 32-bit word at 0x64408264 to a zero-extended byte at message+0x08 (CMP at 0x63bd68da). With r1=1, inequality reaches logger 0x6393ff0c with format 0x63f7d3d2 and the old/requested values in r2/r3. Equality skips that diagnostic. The single indexed tag names this comparison. (E0770) Complete original marker-1 local text through first consumer with full u32 saved vs zero-extended request u8, signed decimal rendering. Earlier fields match in lane-isolated cases. Quiet stock setter and direct checker bypasses verified. (E2015)",
         "auto": {
           "domain": "9R"
         }
