@@ -168,6 +168,7 @@ records = [
   "E2025",
   "E2026",
   "E2028",
+  "E2029",
 ]
 
 [[entity]]
@@ -1237,6 +1238,13 @@ entities = ["img.frame-geometry"]
 status = "verified-offline"
 text = "The focus-assisted meter writer stores its X and Y in both the meter-focus and touch-focus records. Touch metering has a separate coordinate pair. Each checker compares unsigned halfwords in X then Y order."
 evidence = ["E2028"]
+
+[[claim]]
+id = "C142"
+entities = ["img.recording-paths"]
+status = "verified-offline"
+text = "The stock local checker compares each saved word with a request byte and prints signed decimal on the first difference. A separate interior window packs size, rate, aspect and sizeh into successive bytes from most to least significant."
+evidence = ["E2029"]
 
 [[frontier]]
 id = "F01"

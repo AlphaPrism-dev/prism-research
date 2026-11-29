@@ -1087,7 +1087,8 @@
         "C19",
         "C20",
         "C21",
-        "C22"
+        "C22",
+        "C142"
       ],
       "inactive_claims": []
     },
@@ -2338,7 +2339,8 @@
         "C256",
         "C257",
         "C258",
-        "C259"
+        "C259",
+        "C260"
       ],
       "inactive_claims": [
         "R06",
@@ -15777,6 +15779,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2029": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C142",
+        "file": "2029-avcam-movie-format-comparison-and-packing.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C260",
+        "file": "2029-avcam-movie-format-comparison-and-packing.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -20035,6 +20053,10 @@
       "qemu-a6400"
     ],
     "2028-avcam-spot-coordinate-storage-and-diagnostics.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2029-avcam-movie-format-comparison-and-packing.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 182 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 183 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -359,6 +359,7 @@ Current knowledge:
 - **C20** `OFFLINE` Unlocking ExlHelper output_aspect = 0 (3:2) on stock unbinned IMX284 Mode 16/17 (6000x3376 @ 24p/25p, FE <= 3445 avoiding E0728 Lost CAMOUT_V) and Mode 15 (4896x2760 @ 30p) invokes Sony's 0x6376E17C / 0x63CE2232 horizontal crop to extract 5064x3376 (17.09 MP 5.1K) and 4140x2760 (11.43 MP 4.1K) supersampled into 3240x2160 (validated by 0x63D67224 height == 2160 and MprLibCore::EncOpen .text +0x87025A/+0x870266 / +0x870696/+0x8706A2), while diffing all 13 IMX284 reglist columns isolates reg 0x0001 = 0x41 (16:9 window in cols 6,7,9,10,11) vs 0x40 (full-gate 3:2 continuous in cols 3,4,12, including Mode 10 0x44 1996x1332 unity capacitive averaging). ([E0728](../evidence/0728-a6400-open-gate-f3851-mmio-live.md), [E0741](../evidence/0741-open-gate-32-mode10-smod-v2.md))
 - **C21** `PHYSICAL` OpenGateA1 MP4-header hooks now target the captured camera libmpr.so (bb31351c...): tkhd +0x8612AC and stsd +0x8615F4 (unique 12-byte stock patterns, E0756 shift -0xF480; reference VAs 0x079A52AC / 0x079A55F4). The copied prologues are position-independent except tkhd's cbnz, whose taken path (return 4) the hook reproduces; build opengate-a1-build-2 (16f7c974...) passes the Unicorn test. Live (E0757): the stock bytes are at both addresses in im.elf and the mod applies (337 sites, 16 words, both hooks) and restores cleanly, but recording never called the hooked functions and the output stayed 16:9 because the id-0 output descriptors remain 3840x2160. ([E0756](../evidence/0756-opengate-a1-libmpr-hook-sites-and-guarded-test-kit.md), [E0757](../evidence/0757-opengate-a1-captured-libmpr-hooks-and-fast-loop-kit.md))
 - **C22** `PHYSICAL` Codec10 (mods/codec10, tools/codec10) implements a >8-bit Bayer/gray codec (14->10/12-bit minifloat curve, pack/Rice/BFL modes, crash-safe .c10 container) and verifies Cortex-A5 (no NEON, AT_HWCAP 0x1E0D7, ~520 MHz) performance on live ILCE-6400: 3-thread 1080p pack-mf runs in 25.2 ms wall (62.22 MB/s @ 24p, verify PASS), while fused BFL runs in 58.0 ms wall (38.29 MB/s, 1.625x smaller, verify PASS); 13/13 WSL tests match the Python reference bit-exactly, and the >8-bit frame tap remains open. ([E0758](../evidence/0758-codec10-high-bit-depth-cortex-a5-codec.md))
+- **C142** `OFFLINE` The stock local checker compares each saved word with a request byte and prints signed decimal on the first difference. A separate interior window packs size, rate, aspect and sizeh into successive bytes from most to least significant. ([E2029](../evidence/2029-avcam-movie-format-comparison-and-packing.md))
 
 ### <a id="img-rcraw"></a>RCRAW block (0xF3031xxx) and its probes
 
@@ -422,7 +423,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (182 files)
+## Record index (183 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -609,4 +610,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2025](../evidence/2025-avcam-manual-lens-correction-diagnostic-text.md) |  | Manual lens-correction setting diagnostics |  | Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched / """Render the ten stock manual lens-correction diagnostics through the first local text consumer.""" |
 | [E2026](../evidence/2026-avcam-panorama-row-coordinator.md) |  | Panorama row assembly and overlap rejection |  | The stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-entry index assigns exact prologue `0x63d2a318` (140 by / \| 1 \| `0x63d2a252` \| E2003 pair correction using the distance from flags byte +5 and the u16 allowance at flags +2. \| |
 | [E2028](../evidence/2028-avcam-spot-coordinate-storage-and-diagnostics.md) |  | Spot-coordinate storage and diagnostic records |  | Save the two scripts under PACKET. Run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched SQLite index. The pinned pre-study revision supplies the original tag grades. |
+| [E2029](../evidence/2029-avcam-movie-format-comparison-and-packing.md) |  | Movie format comparisons and request packing |  | Save both scripts under `PACKET`. Run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the image-matched corrected SQLite index. An optional local revision may follow the index path. |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |
