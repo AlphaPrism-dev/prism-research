@@ -37,7 +37,7 @@ The data at `0x645594b0` is a debug-command table of 12-byte rows {key string, d
 | `0x63d79fb2` | synchronous copy on channel 6 | (unused, dst, src, bytes) -> 0 or -3 |
 | `0x63d7a068` | message handler for that copy | (msg* {+0, +4, +8, +0xc result}) |
 
-The Phase 0 function index places three of these entries 2 bytes late, at `0x63a5a4ae`, `0x63a5a4f2` and `0x63a5a9da`. The table words (`0x63a5a4ad`, `0x63a5a4f1`) and the BL targets (`0x63a5a9d8`, 9 sites) give the addresses used here.
+The Phase 0 function index starts four of these entries 2 bytes late, at the `push` that follows their `cmp r0, #0xf`: open at `0x63a5a73e`, set_func at `0x63a5a846`, set_start at `0x63a5a9da` and set_sc_start at `0x63a5acb6`. Its close rows also start late, at `0x63a5a7b8` for the close body (4 bytes) and `0x63a5a80e` for the guarded close (6 bytes). It has no row at the debug handlers `0x63a5a4ac` and `0x63a5a4f0`, which lie inside the 0xe0-byte row `0x63a5a46c`. The table words (`0x63a5a4ad`, `0x63a5a4f1`) and the BL/B.W targets of a whole-image scan (`0x63a5a73c` 8 sites, `0x63a5a844` 10, `0x63a5a9d8` 9, `0x63a5acb4` 4, `0x63a5a7b4` 2, `0x63a5a808` 10) give the addresses used here.
 
 Register naming. `0x63d79f0c` maps ch 0..7 to unit U = `0xF0102000` and ch 8..15 to U = `0xF0103000` with in-unit channel c = ch-8. Any other value becomes unit 0, c = 6. The replay confirmed this for 0, 7, 8, 15, 16 and -1. Per channel the driver uses U+0x100+0x20c, +0x104, +0x108, +0x10c and +0x110, written below as +0x100..+0x110. The unit-wide words are U+0x00, +0x08, +0x0c, +0x10, +0x30 and +0x34. E1907 showed that the boot copy loads its source PA into +0x100 and its destination PA into +0x104. The roles src and dst below follow that.
 
@@ -114,7 +114,7 @@ python -m tools.research.bl_disasm hex 0x645594b0 0x78 --base 0x635c6000 --file 
 objdump -r -j .init.data "$module"                                                        # slot names
 ```
 
-The replay below loads the image from the path the reader gives (`python -I e1911.py "$image"`, about 0.1 s). It reproduces open(14), one set_func, one set_start, the 0xcee64-byte copy, the ch 6 interrupt and the chain-client fault. Its stdout was identical in two runs (SHA-256 `c13e1750fd6ea44b1fa4ea93c4b1af0e9fa3b0a61364b15b447a8ff02ddd26d6`). The other scenarios change only the arguments, the scripted words or the stub returns listed above.
+The replay below loads the image from the path the reader gives (`python -I e1911.py "$image"`, about 0.1 s). It reproduces open(14), one set_func, one set_start, the 0xcee64-byte copy, the ch 6 interrupt and the chain-client fault. Its stdout was identical in two runs (SHA-256 `c13e1750fd6ea44b1fa4ea93c4b1af0e9fa3b0a61364b15b447a8ff02ddd26d6`). The other scenarios change only the arguments, the scripted words or the stub returns listed above. The 183-call scenario harness behind the section 3 receipt `ac1e8ce3e7e288b34432267ed9f6f8001057e746782fdb0eb83b195abec4d556` is not included in this record, so that receipt cannot be reproduced from the record alone. The reduced replay below does reproduce its own receipt `c13e1750fd6ea44b1fa4ea93c4b1af0e9fa3b0a61364b15b447a8ff02ddd26d6`.
 
 ```python
 import hashlib, struct, sys

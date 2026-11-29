@@ -82,7 +82,7 @@ The first and last CRE arguments were (1, `0x64506c5c`) .. (0x10, `0x6450bf3c`) 
 ### Register contract
 
 - Entry: ARM state. No incoming r0-r3 or r12 value affects behavior. The two seeds produced the same service calls, MMIO trace, memory effects and r0.
-- Return: through the wrapper's `bx lr` to the sentinel, in ARM or Thumb state as LR bit 0 selects. r4-r12, SP and LR equal their entry values in all 56 runs. r0 = `0x635c6058` in all 56 runs, including every service-failure and zero-PA fixture.
+- Return: through the wrapper's `bx lr` to the sentinel, in ARM or Thumb state as LR bit 0 selects. r4-r12, SP and LR equal their entry values in all 60 runs. r0 = `0x635c6058` in all 60 runs, including every service-failure and zero-PA fixture.
 - Scratch at return (observed, not outputs): r1 = 0x11, r3 = 0x6914, and r2 = a fixture message pointer, or 0xb6 when the allocations fail.
 - Stack: at most 0x90 bytes below the entry SP (0x68 in L2). The SP-4 run gave the same receipt as N_base.
 

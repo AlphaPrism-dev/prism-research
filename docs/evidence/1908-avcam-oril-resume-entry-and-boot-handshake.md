@@ -103,7 +103,7 @@ Fourteen runs started at `tsk_entry` with r0 = the init completion and ran to `c
 | r3 | `0x635c6044` | `0x635c6058` |
 | r4 | liro.ko `.bss` base | liro.ko `.bss` base |
 | r5, r6 | 0x344 (copy loop end), image base | the same, except after the delay branch: r5 = `.bss+0x6c` and r6 = the proc entry, or r5 = 0x344 and r6 = 0 when the entry could not be created |
-| r7-r9 | inherited from the thread start; the reload branch leaves r9 = the saved `addr_limit` and, once it has read, r7 = the last read result | the same |
+| r7-r9 | inherited from the thread start; the reload branch leaves r9 = the saved `addr_limit` and, once `filp_open` has succeeded, r7 = the last read result and r8 = 0 (`mov r8, #0` at `.init.text+0x224`) | the same |
 | r10 | the init completion | the init completion |
 | r11 | `tsk_entry` frame pointer | `tsk_entry_2nd` frame pointer |
 | LR | `.init.text+0x444` (ARM) | `.text+0xb54` (ARM) |
