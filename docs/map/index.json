@@ -1849,7 +1849,8 @@
         "C96",
         "C97",
         "C98",
-        "C99"
+        "C99",
+        "C200"
       ],
       "inactive_claims": [
         "R06",
@@ -12628,6 +12629,15 @@
         "status": "verified-offline"
       }
     ],
+    "E1905": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C200",
+        "file": "1905-avcam-oril-exit-and-time-base-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -16032,6 +16042,9 @@
     ],
     "1883-avcam-reverse-translation-of-camera-build-findings.md": [
       "hardware-live"
+    ],
+    "1905-avcam-oril-exit-and-time-base-contracts.md": [
+      "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
       "l3-userspace"

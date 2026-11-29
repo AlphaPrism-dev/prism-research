@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 67 of 185 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 67 of 186 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -223,13 +223,14 @@ Current knowledge:
 - **C97** `OFFLINE` Native signed 32-bit and 64-bit coefficient division rounds ties away from zero in the documented bias-safe domain. The matrix routine composes two signed halfword Q10 matrices, rounds ties toward positive infinity and writes nine signed words. The 399 calls include 729 ordered matrix stores. ([E1834](../evidence/1834-avcam-signed-color-rounding-and-matrix-composition.md))
 - **C98** `OFFLINE` Fourteen ordinary encoder report sites identify a local bit-rate conversion, unsigned size numerators, and signed quantizer differences. The 136 fixtures verify the operands at the reporter boundaries. ([E1836](../evidence/1836-avcam-encoder-bitrate-and-quality-fields.md))
 - **C99** `OFFLINE` The original color routines compose two Q8 factors, apply the resulting gain to three unsigned coefficients with a 12-bit cap, and implement two rounded division variants. The signed variant narrows the result to a halfword when the divisor is nonzero. The offline replay verifies 428 returns and 243 ordered stores. ([E1837](../evidence/1837-avcam-q8-color-gain-and-coefficient-rounding.md))
+- **C200** `OFFLINE` The ORIL exit entry ignores r0-r3 and records phase 5 with argument 0x137 at 0x64504130. It sends a 0x2c-byte report to queue 0x8f013a and falls back to a freed 0x20-byte sync message to 0x8f0313. It returns 0 or the fallback status. get_tim reports floor(C/1000) of the current CPU's hwtimer counter and wraps from 4294967 to 0. liro.ko arms every timeout, cyclic and alarm as 1000*ms counts modulo 2^32, and the kernel's hwtimer_usleep treats a count as one microsecond. ([E1905](../evidence/1905-avcam-oril-exit-and-time-base-contracts.md))
 
 Do not rely on:
 
 - ~~The suspend CPU copy restores the run region in the same direction as the startup DMA copy.~~ **R06** `RETRACTED` ([E0642](../evidence/0642-a6400-f30a-fill-engine-and-liro-ram-section.md), [E0644](../evidence/0644-a6400-liro-ram-section-is-avcam-data.md)); see C30: Suspend calls ARM 0x63ab8098 with source 0x645acf00, destination 0x644d3380 and size 0xcee64. The original CPU routine copies in the reverse direction to the recorded startup DMA. *Note: The original ARM copy reads r1 and writes r0. A bounded full-length execution verified both buffers.*
 - ~~The ORIL header switches to Thumb at +0x44 and the 79-line forced Thumb decompilation at 0x635c60b4 represents an executable entry.~~ **R05** `RETRACTED` ([E0759](../evidence/0759-avcam-phase0-index-shards-and-research-map.md)); see C29: ILCE-6400 2.00 has eight ARM-callable ORIL header entries. Five wrappers use BLX to reach Thumb implementations and three leaves return via BX LR. Header +0x14 points to a loader descriptor at 0x635c60b4. liro.ko reads four address/size pairs and supplies a 209-word service table at descriptor+0x24. *Note: The original ARM entries and the paired liro.ko descriptor reader establish the header roles.*
 
-## Record index (185 files)
+## Record index (186 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -420,3 +421,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1835](../evidence/1835-avcam-1a-f2a-clock-group-units-and-banks.md) | 2026-11-29 | `av-cam.bin` shard 1A: the `0xF2A0..0xF2A2` clock/reset group, banks and units |  |  |
 | [E1836](../evidence/1836-avcam-encoder-bitrate-and-quality-fields.md) |  | Encoder bit-rate and quality report fields |  | occurrences respectively, matching the corrected image index. |
 | [E1837](../evidence/1837-avcam-q8-color-gain-and-coefficient-rounding.md) |  | Q8 color gain and coefficient rounding |  |  |
+| [E1905](../evidence/1905-avcam-oril-exit-and-time-base-contracts.md) | 2026-11-29 | ORIL exit entry and the av-cam time base |  |  |

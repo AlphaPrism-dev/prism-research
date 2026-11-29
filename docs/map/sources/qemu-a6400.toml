@@ -122,6 +122,7 @@ records = [
   "E1790",
   "E1833",
   "E1832",
+  "E1905",
   "E1837",
   "E1836",
   "E1834",
@@ -962,6 +963,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The original color routines compose two Q8 factors, apply the resulting gain to three unsigned coefficients with a 12-bit cap, and implement two rounded division variants. The signed variant narrows the result to a halfword when the divisor is nonzero. The offline replay verifies 428 returns and 243 ordered stores."
 evidence = ["E1837"]
+
+[[claim]]
+id = "C200"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The ORIL exit entry ignores r0-r3 and records phase 5 with argument 0x137 at 0x64504130. It sends a 0x2c-byte report to queue 0x8f013a and falls back to a freed 0x20-byte sync message to 0x8f0313. It returns 0 or the fallback status. get_tim reports floor(C/1000) of the current CPU's hwtimer counter and wraps from 4294967 to 0. liro.ko arms every timeout, cyclic and alarm as 1000*ms counts modulo 2^32, and the kernel's hwtimer_usleep treats a count as one microsecond."
+evidence = ["E1905"]
 
 [[frontier]]
 id = "F01"
