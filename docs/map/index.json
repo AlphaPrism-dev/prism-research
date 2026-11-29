@@ -2255,7 +2255,8 @@
         "C192",
         "C193",
         "C194",
-        "C195"
+        "C195",
+        "C973"
       ],
       "inactive_claims": [
         "R06",
@@ -14837,6 +14838,13 @@
         "id": "C909",
         "file": "1966-avcam-leaf-function-contracts-pilot.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C973",
+        "file": "1966-avcam-leaf-function-contracts-pilot.md",
+        "status": "verified-offline"
       }
     ],
     "E1967": [
@@ -14913,6 +14921,15 @@
         "kind": "claim",
         "id": "C195",
         "file": "1973-avcam-compface-init-and-no-body-reports.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2113": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C973",
+        "file": "2113-avcam-leaf-function-contracts-batch-2.md",
         "status": "verified-offline"
       }
     ],
@@ -18903,6 +18920,9 @@
       "qemu-a6400"
     ],
     "1980-avcam-2e-audioip-abb-rsw-routing-switch-page.md": [
+      "qemu-a6400"
+    ],
+    "2113-avcam-leaf-function-contracts-batch-2.md": [
       "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [

@@ -45,7 +45,7 @@ a6400 static matches and the runtime questions they leave open.
 
 `leaf-functions.jsonl` is a per-address ledger of small leaf functions (no call, no indirect
 branch, bounded paths) whose complete local contract was derived by exhaustive path enumeration
-and replayed against the original bytes (E1966, a 200-function pilot). Each line has the fields of
+and replayed against the original bytes (E1966, a 200-function pilot; E2113 adds 254 more). Each line has the fields of
 `setting-functions.jsonl` plus the contract as one line, the direct call that shows the address
 is an entry, and the hash of its replay receipt. Check it from the image with
 `python -m tools.research.avcam_leaf_specs verify <av-cam.bin> <avcam_map.sqlite> docs/avcam-map/leaf-functions.jsonl`;

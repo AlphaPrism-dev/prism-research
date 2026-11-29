@@ -382,7 +382,7 @@ call, no indirect branch and a bounded number of paths, derives its complete loc
 replays it against the original bytes
 ([E1966](evidence/1966-avcam-leaf-function-contracts-pilot.md)). 2,381 rows are such bodies and
 1,711 contracts survive the replay. 600 of them are called by a confirmed `BL` and are cited
-nowhere else; a pilot of 200 is recorded in `docs/avcam-map/leaf-functions.jsonl` as `SPEC_READY`.
+nowhere else; a pilot of 200 (E1966) and a second batch of 254 ([E2113](evidence/2113-avcam-leaf-function-contracts-batch-2.md)) are recorded in `docs/avcam-map/leaf-functions.jsonl` as `SPEC_READY`.
 The reach is small: the method needs a body without calls, and 53,493 rows have one.
 
 ```powershell

@@ -249,6 +249,7 @@ records = [
   "E1963",
   "E1964",
   "E1966",
+  "E2113",
   "E1888",
   "E1889",
   "E1890",
@@ -1990,6 +1991,13 @@ entities = ["qemu.board", "qemu.display"]
 status = "verified-offline"
 text = "Opt-in Cxd90045RcrawIdtState DDR-B (0x80000000..0xC0000000) cRAW2 compression, synchronous idtsa ch2-ch4 completion, and CAIF 2000 us inter-message spacing with sony_a6400_sm_in_pulse deferral enable offline WBI RAW+JPEG capture+reopen (DSC00001.ARW 6048x4024 + DSC00001.JPG 6000x4000, MAE=6.104 <= 12) while preserving L0105/L0108/L0128b default-machine baselines."
 evidence = ["E0789:qemu-f01"]
+
+[[claim]]
+id = "C973"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "A second batch adds the complete local contract of 254 more av-cam leaf functions (all in shard 9R) to the E1966 ledger as SPEC_READY, with the same tool, admission rules and 480-character contract limit. The scan excluded every address cited in the repository at 21ac1d48, so the batch is disjoint from the pilot. 319 paths and 2,759 instructions were replayed on 17,462 inputs with 234,728 memory accesses compared and no difference; avcam_leaf_specs verify re-proves all 454 ledger rows."
+evidence = ["E2113", "E1966"]
 
 [[frontier]]
 id = "F01"
