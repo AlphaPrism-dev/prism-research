@@ -319,6 +319,25 @@ records = [
   "E2242",
   "E2243",
   "E2250",
+  "E2251",
+  "E2253",
+  "E2254",
+  "E2256",
+  "E2255",
+  "E2257",
+  "E2258",
+  "E2259",
+  "E2261",
+  "E2262",
+  "E2264",
+  "E2265",
+  "E2267",
+  "E2269",
+  "E2270",
+  "E2268",
+  "E2271",
+  "E2274",
+  "E2275",
 ]
 
 [[entity]]
@@ -2473,6 +2492,139 @@ entities = ["img.frame-geometry"]
 status = "verified-offline"
 text = "The eye-selection method expands the rectangle with per-axis padding. Its two callers reach it through the stock class table, then test inclusive containment or compare the low 32 bits of squared distances to a separately stored reference point."
 evidence = ["E2250"]
+
+[[claim]]
+id = "C364"
+entities = ["img.contrast-af"]
+status = "verified-offline"
+text = "Three movie contrast autofocus methods store a branch result in a halfword and select a direction from signed observation fields. Equality, signed arithmetic and zero fallbacks are verified with the original class tables."
+evidence = ["E2251"]
+
+[[claim]]
+id = "C366"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "Four split-image copy and resize classes use one size-row selector. It tests decreasing divisors against two minimum dimensions and swaps those bounds for two orientation values."
+evidence = ["E2253"]
+
+[[claim]]
+id = "C367"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The original BRC size check returns 12 for an unsigned span up to 1,000. Eight diagnostic formats describe local estimation and retry decisions. The retry path tests the encoded size, status, count and mode before choosing the next quality."
+evidence = ["E2254"]
+
+[[claim]]
+id = "C369"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The original panorama clipping coordinator checks two nested rectangles. Stream analysis errors return unchanged. Decode failure selects the verified status format, while success selects a callback whose first argument is the destination word."
+evidence = ["E2256"]
+
+[[claim]]
+id = "C368"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The metering calculator appends a prepared record and reads both history banks through original helpers. Empty records and raw validity markers govern the fields written to the two output records."
+evidence = ["E2255"]
+
+[[claim]]
+id = "C370"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "Three stock routines classify the metering state, test whether either of two words equals two, and initialize the typed metering result. Direct returns and two caller windows verify the decisions and field writes."
+evidence = ["E2257"]
+
+[[claim]]
+id = "C371"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The original BRC owner passes the fallback quality through its clamp on the zero-slope path. A separately staged positive-ratio path continues through the original quantizer and clamp up to the next quality handoff."
+evidence = ["E2258"]
+
+[[claim]]
+id = "C372"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "The original calibration callback selects two independent record banks by mode. One transfer widens 35 halfwords into words and sets the ready byte. The other widens 12 halfwords into a separate destination."
+evidence = ["E2259"]
+
+[[claim]]
+id = "C374"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "The still-image caller derives horizontal and vertical units, checks rectangle containment and can retry its per-axis alignment using alternate rounding."
+evidence = ["E2261"]
+
+[[claim]]
+id = "C375"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "The original YC caller selects among five results using its mode gates and unsigned ISO thresholds. The tested profile-three condition runs through its original return. The caller handoff stops before later publication."
+evidence = ["E2262"]
+
+[[claim]]
+id = "C377"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "The calibration callback selects each populated bank in order. The third transfer widens twelve halfwords and packs forty-six pairs into the destination."
+evidence = ["E2264"]
+
+[[claim]]
+id = "C378"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The still-image preparation path rounds a size down to a positive block unit and publishes two words in a twelve-byte indexed record."
+evidence = ["E2265"]
+
+[[claim]]
+id = "C380"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The spatial geometry calculation selects a count and a fixed-point ratio for each axis of an image. Its local ratio helper chooses whole-unit or fractional precision."
+evidence = ["E2267"]
+
+[[claim]]
+id = "C382"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The paired-axis adapter checks the two axes in order. Its finalizer calculates endpoint and exponent fields, and a separate rectangle predicate compares five coordinates with inclusive bounds."
+evidence = ["E2269"]
+
+[[claim]]
+id = "C383"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "The panorama calculation rounds coordinates down to a unit, narrows the result to a halfword, and prepares residual extents on two axes."
+evidence = ["E2270"]
+
+[[claim]]
+id = "C381"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "Three panorama callback tags use the original formatter for nonzero statuses and return quietly on zero. The formatter writes the full 32-bit result in eight lowercase hexadecimal digits."
+evidence = ["E2268"]
+
+[[claim]]
+id = "C384"
+entities = ["img.fc-exif-trailer"]
+status = "verified-offline"
+text = "Two EXIF trailer writers traverse populated private face records and emit the verified fields for type zero. Four local helpers preserve the list sentinel and advance the cursor."
+evidence = ["E2271"]
+
+[[claim]]
+id = "C387"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The color initializer links local calibration records and writes fixed-point unity, scaled coefficient bytes and seven source coefficients."
+evidence = ["E2274"]
+
+[[claim]]
+id = "C388"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The original still-image caller computes block sizes and selects the local arguments for its next operation."
+evidence = ["E2275"]
 
 [[frontier]]
 id = "F01"

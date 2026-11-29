@@ -40,8 +40,8 @@
       {
         "tag": "BLSeq",
         "strings": 1,
-        "state": "LOCATED",
-        "notes": "Sony E-mount BL lens sequencer (E0700)",
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The one BLSeq string, \"LIF: [BLSeq] time out error %d\" at 0x63f0132e, is referenced only from LDR 0x63855554 / ADD 0x6385555a, found by a whole-image scan of data words, LDR-literal+ADD pc pairs and MOVW encodings. That site is in the 168-byte dispatcher 0x63855504 (Phase 0 starts it two bytes late at the PUSH 0x63855506; 0x63855504 follows the previous function's one-word pool 0x63855500). Its first instruction SUBS r3,r2,#6 makes the selector r2 - 6: r2 < 6 or r2 > 15 (unsigned) and r2 = 7/11/13 tail-call 0x63d12062; TBB 0x63855510 sends r2 = 6, 8, 9, 10, 12 and 14 through gates on object (r1) fields +8, +0xc, +0x47, +0x49, +0x4b, +0x4c and +0x59 to the return at 0x638555a4 or to tail calls 0x63855454, 0x63d1204a and 0x638553d4. r2 = 14 with byte +0x59 nonzero stores 1 to byte +0x5a (STRB 0x6385558a) before tail-calling 0x63855380. r2 = 15 calls the logger 0x6393ff0c (BL 0x6385555c) with the format and r1 = 0x3a9. Its continuation 0x63855560 is shared with r2 = 6/8/9. Caller: the Thumb pointer 0x63855505 is slot +8 (word 0x644fc548) of the vtable 0x644fc540, whose typeinfo 0x64538ef0 names N6Camera4Lens22BLSequencerState_FocusE (base N6Camera4Lens16BLSequencerStateE); no BL/BLX/B.W/B<cond>.W, PIC pair, other data word or Phase 0 edge reaches 0x63855504/0x63855506 (whole-image scans). A Unicorn replay of 6,048 cases from the true entry 0x63855504 runs every path as original code with no synthesized return (E2726). The LOCATED note cited E0700, which models the BL bus in QEMU and does not mention this string. Not established: which code calls vtable slot +8 and with which r2 values, the meaning of r1, r2 and the object fields, what the tail-call targets do, and any link to lens timing.",
         "auto": {
           "domain": "2F"
         }

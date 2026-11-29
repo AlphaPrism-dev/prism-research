@@ -580,11 +580,43 @@ records = [
   "E2246",
   "E2247",
   "E2250",
+  "E2252",
+  "E2251",
+  "E2253",
+  "E2254",
+  "E2256",
+  "E2255",
+  "E2260",
+  "E2257",
+  "E2258",
+  "E2259",
+  "E2261",
+  "E2262",
+  "E2264",
+  "E2265",
+  "E2267",
+  "E2269",
+  "E2270",
+  "E2268",
+  "E2271",
   "E2701",
   "E2702",
   "E2703",
   "E2704",
   "E2705",
+  "E2711",
+  "E2712",
+  "E2713",
+  "E2715",
+  "E2716",
+  "E2721",
+  "E2722",
+  "E2723",
+  "E2724",
+  "E2725",
+  "E2726",
+  "E2274",
+  "E2275",
 ]
 
 [[entity]]
@@ -1696,7 +1728,7 @@ evidence = ["E1872"]
 id = "C210"
 entities = ["qemu.avcam-map"]
 status = "verified-offline"
-text = "Offline audit of remaining av-cam.bin (90d515cf...) domain shards (1C, 2A-2F) locates 27 of 39 UNMAPPED tags (documenting 12 unreferenced strings) and separates 398 UNMAPPED MMIO pages into 54 genuine hardware MMIO pages (LOCATED: 2 in 1C, 33 in 2B, 2 in 2C, 4 in 2E, 13 in 2F) and 344 non-MMIO/literal-pool/Thumb-bl.w scanner false positives (kept UNMAPPED)."
+text = "Offline audit of remaining av-cam.bin (90d515cf...) domain shards (1C, 2A-2F) locates 27 of 39 UNMAPPED tags (documenting 12 tags whose references the scan did not resolve) and separates 398 UNMAPPED MMIO pages into 54 genuine hardware MMIO pages (LOCATED: 2 in 1C, 33 in 2B, 2 in 2C, 4 in 2E, 13 in 2F) and 344 non-MMIO/literal-pool/Thumb-bl.w scanner false positives (kept UNMAPPED)."
 evidence = ["E1912", "E1913", "E1914", "E1915"]
 
 [[claim]]
@@ -4134,6 +4166,139 @@ text = "The eye-selection method expands the rectangle with per-axis padding. It
 evidence = ["E2250"]
 
 [[claim]]
+id = "C483"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original writer stores a request byte in the saved word. With marker one the checker compares the full saved word, formats a mismatch and returns quietly on equality. The packaged primary entry has flag zero."
+evidence = ["E2252"]
+
+[[claim]]
+id = "C482"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three movie contrast autofocus methods store a branch result in a halfword and select a direction from signed observation fields. Equality, signed arithmetic and zero fallbacks are verified with the original class tables."
+evidence = ["E2251"]
+
+[[claim]]
+id = "C484"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four split-image copy and resize classes use one size-row selector. It tests decreasing divisors against two minimum dimensions and swaps those bounds for two orientation values."
+evidence = ["E2253"]
+
+[[claim]]
+id = "C485"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original BRC size check returns 12 for an unsigned span up to 1,000. Eight diagnostic formats describe local estimation and retry decisions. The retry path tests the encoded size, status, count and mode before choosing the next quality."
+evidence = ["E2254"]
+
+[[claim]]
+id = "C487"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original panorama clipping coordinator checks two nested rectangles. Stream analysis errors return unchanged. Decode failure selects the verified status format, while success selects a callback whose first argument is the destination word."
+evidence = ["E2256"]
+
+[[claim]]
+id = "C486"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The metering calculator appends a prepared record and reads both history banks through original helpers. Empty records and raw validity markers govern the fields written to the two output records."
+evidence = ["E2255"]
+
+[[claim]]
+id = "C491"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three JPEG wrappers prepare their full input descriptors, translate the supplied status and select the original report. After a successful analysis, the sampling wrapper converts its result word to zero or one."
+evidence = ["E2260"]
+
+[[claim]]
+id = "C488"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three stock routines classify the metering state, test whether either of two words equals two, and initialize the typed metering result. Direct returns and two caller windows verify the decisions and field writes."
+evidence = ["E2257"]
+
+[[claim]]
+id = "C489"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original BRC owner passes the fallback quality through its clamp on the zero-slope path. A separately staged positive-ratio path continues through the original quantizer and clamp up to the next quality handoff."
+evidence = ["E2258"]
+
+[[claim]]
+id = "C490"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original calibration callback selects two independent record banks by mode. One transfer widens 35 halfwords into words and sets the ready byte. The other widens 12 halfwords into a separate destination."
+evidence = ["E2259"]
+
+[[claim]]
+id = "C492"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The still-image caller derives horizontal and vertical units, checks rectangle containment and can retry its per-axis alignment using alternate rounding."
+evidence = ["E2261"]
+
+[[claim]]
+id = "C493"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original YC caller selects among five results using its mode gates and unsigned ISO thresholds. The tested profile-three condition runs through its original return. The caller handoff stops before later publication."
+evidence = ["E2262"]
+
+[[claim]]
+id = "C495"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The calibration callback selects each populated bank in order. The third transfer widens twelve halfwords and packs forty-six pairs into the destination."
+evidence = ["E2264"]
+
+[[claim]]
+id = "C496"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The still-image preparation path rounds a size down to a positive block unit and publishes two words in a twelve-byte indexed record."
+evidence = ["E2265"]
+
+[[claim]]
+id = "C498"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The spatial geometry calculation selects a count and a fixed-point ratio for each axis of an image. Its local ratio helper chooses whole-unit or fractional precision."
+evidence = ["E2267"]
+
+[[claim]]
+id = "C500"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The paired-axis adapter checks the two axes in order. Its finalizer calculates endpoint and exponent fields, and a separate rectangle predicate compares five coordinates with inclusive bounds."
+evidence = ["E2269"]
+
+[[claim]]
+id = "C501"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The panorama calculation rounds coordinates down to a unit, narrows the result to a halfword, and prepares residual extents on two axes."
+evidence = ["E2270"]
+
+[[claim]]
+id = "C499"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three panorama callback tags use the original formatter for nonzero statuses and return quietly on zero. The formatter writes the full 32-bit result in eight lowercase hexadecimal digits."
+evidence = ["E2268"]
+
+[[claim]]
+id = "C502"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two EXIF trailer writers traverse populated private face records and emit the verified fields for type zero. Four local helpers preserve the list sentinel and advance the cursor."
+evidence = ["E2271"]
+
+[[claim]]
 id = "C1201"
 entities = ["qemu.avcam-map"]
 status = "verified-offline"
@@ -4167,6 +4332,97 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The original GetRelKeyGroup helper returns 1 for types 1 and 5 and 0 for types 0, 2, 3 and 4. Larger types reach its diagnostic and then return 1, replayed only through a faked logger return, so the tag is DECOMPILED. The DetectPowerOffFactor and FallDetectionMode checkers, DECOMPILED by E1947, are also run from their true entries through the getter call and the executed tails: they compare a full-width context word with a request byte only when the marker is exactly one, and both packaged rows carry marker zero. 386 bounded runs match."
 evidence = ["E2705", "E1947"]
+
+[[claim]]
+id = "C1211"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three short tag routines run from their entries in 58 bounded replays. The Acquire and DrvSgc0Start print gates, getters, cached-word update and dispatch calls reached on every path run as original code, the code after each call also in cases without a faked return, so both are SPEC_READY. The ABB routine runs up to the unreplayed callee 0x63d65a0e and stays DECOMPILED."
+evidence = ["E2711"]
+
+[[claim]]
+id = "C1212"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three av-cam residue tags have every instruction of their own code replayed as original code with no synthesized callee return: the IMLDMACAPI three-channel handler lookup and setter at 0x639c7e2c/0x639c7e88, the ENCSTATE_I state-change wrapper at 0x639ca99c, and the SDF EXEC logger at 0x636cb64c. The logger 0x63d5ad58 runs through its suppression branch with the byte at singleton+0x1908 set as constructed state (the E0776 method); its printing path remains open."
+evidence = ["E2712", "E1933"]
+
+[[claim]]
+id = "C1213"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original replays of three short av-cam tag functions execute every instruction of each function. SCALAR_INFRA-NOF, entered at 0x63a8c054 through a code-pointer table, calls three slots of its object's own table, passes their results to the stub logger, calls a fourth slot and returns 0. SetRswConfigExecGard (0x639e9150) returns 0 for an unsigned record word up to 2 and otherwise returns 0x1001 after an optional caller callback, two firmware calls and the logger. SetDfmAVIO (0x635ecc3c) compares a u16 field with a full 32-bit value and logs, calls and stores it on mismatch. All three stay DECOMPILED because their callbacks or firmware callees are faked returns."
+evidence = ["E2713"]
+
+[[claim]]
+id = "C1215"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Sixteen bounded original-code runs cover the branch-free [SYSTEM] getime/cetime console handlers (four exec-time field pairs logged, eight field words cleared) and the RecLevel srl handler (signed argc test, low-byte level, message {0x118, level} to an indirect callee, return 0). SYSTEM is SPEC_READY: with the getter guard set, every handler instruction runs as original code with nothing faked; the one faked return is inside the getter's first-call singleton construction. RecLevel is DECOMPILED: its return code runs only after a faked return of the table callee 0x63d65016."
+evidence = ["E2715", "E1830", "E1913"]
+
+[[claim]]
+id = "C1216"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The ENCHANDLER function 0x639b58fc passes four diagnostic records and then tail-branches to 0x639d2fd0 with three zero-extended bytes. The replay executes all 75 instructions as original code, with the logger 0x63d5ad58 run through its suppression branch (SPEC_READY). The two SENSER functions 0x639def54 and 0x639def98 call a runtime service through a table pointer that the file does not resolve and tail-branch to the error format on a nonzero return. Every instruction is replayed, but with a supplied service return and a faked banner-logger return, so the tag moves to DECOMPILED."
+evidence = ["E2716"]
+
+[[claim]]
+id = "C1221"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The DECSTATE_I no-transition and state-change reports and the AVC_DEC_TASK channel-unset routine run as original code through the logger's own suppression branch in 6,308 replays. DECSTATE_I is complete; the AVC_DEC_TASK nonzero-channel path stops at a store to address 4."
+evidence = ["E2721"]
+
+[[claim]]
+id = "C1222"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "39 bounded original-code runs grade three shard 9R tags. PK is SPEC_READY: the three payload-keeper Get methods copy 0x14 bytes when the valid byte is set and otherwise print through the original packaged printer, with no synthesized return. MCSENS and MSGIF stay DECOMPILED: the NULL-check record functions run completely, but the callback register/unregister result comes from an OS-dispatch callee and its ok/err selection was replayed only with supplied returns."
+evidence = ["E2722"]
+
+[[claim]]
+id = "C1223"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original ZDL null guards, the ZNR selector and ring routines, and the SET_DIAG_MODE byte and halfword stores replay as native code to their first unreplayed callee; the ZNR selector runs completely. Each tag is graded DECOMPILED."
+evidence = ["E2723"]
+
+[[claim]]
+id = "C1224"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original code of the srotate and stitch SA start callbacks runs from entry in 522 cases, plus 10 continuation cases, to the report helper 0x638bb910 or the registered callback entry. The srotate code map and seven-entry table and the stitch byte forwarding are replayed. Code after a callback return or after a report return is not synthesized, so both tags stay DECOMPILED."
+evidence = ["E2724"]
+
+[[claim]]
+id = "C1225"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original replays of two tagged av-cam diagnostic windows (panorama clipping decode 0x638bd480 and the two RAW decompression dumps in 0x638dd294) identify their gates and the exact report arguments. Native callee results before each report are staged, so seq_panoramaClippingDecode and MemAreaMSDebug_RAW are DECOMPILED, not SPEC_READY."
+evidence = ["E2725"]
+
+[[claim]]
+id = "C1226"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The one BLSeq string (0x63f0132e) is referenced only from the timeout report in the 168-byte av-cam dispatcher 0x63855504, by a whole-image scan of data words, LDR-literal+ADD pc pairs and MOVW encodings. The dispatcher is virtual slot +8 of the BLSequencerState_Focus vtable 0x644fc540 (typeinfo 0x64538ef0). Its first instruction computes the selector r3 = r2 - 6 for TBB 0x63855510: r2 < 6 or r2 > 15 and r2 = 7/11/13 tail-call 0x63d12062, r2 = 15 calls the logger 0x6393ff0c with r1 = 0x3a9, and the other cases test object fields +8, +0xc, +0x47, +0x49, +0x4b, +0x4c and +0x59 before returning or tail-calling 0x63855454, 0x63d1204a, 0x638553d4 or (after storing 1 to +0x5a) 0x63855380. A 6,048-case replay from the true entry runs every path as original code without a synthesized return. Which code calls the vtable slot and the meaning of the fields are not established."
+evidence = ["E2726"]
+
+[[claim]]
+id = "C505"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The color initializer links local calibration records and writes fixed-point unity, scaled coefficient bytes and seven source coefficients."
+evidence = ["E2274"]
+
+[[claim]]
+id = "C506"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original still-image caller computes block sizes and selects the local arguments for its next operation."
+evidence = ["E2275"]
 
 [[frontier]]
 id = "F01"

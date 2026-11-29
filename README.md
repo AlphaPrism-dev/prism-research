@@ -89,7 +89,7 @@ python -m unittest discover -s tests -q
 
 The last recorded full offline suite had 2899 tests (2026-11-28, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes.
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=a3f0482f6f42)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=2bed764de702)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 
@@ -117,26 +117,6 @@ Layout details: [docs/REPOSITORY.md](docs/REPOSITORY.md).
 - [ma1co/fwtool.py](https://github.com/ma1co/fwtool.py) and [DavidBuchanan314/fwtool.py](https://github.com/DavidBuchanan314/fwtool.py): firmware unpacking.
 - [Oein/a5000-emulator](https://github.com/Oein/a5000-emulator) by Park SungHyun (Oein): clean-room reference for DMP SMAPH/P3D GPU commands, interrupt pre-routing and `im.elf` UI bring-up.
 - Everyone who sent physical test reports. More upstream work: [docs/RELATED_REPOSITORIES.md](docs/RELATED_REPOSITORIES.md).
-
-For deep reverse-engineering logs, memory maps, and USB traces, see:
-[Current Technical State](docs/CURRENT_STATE.md) · [Knowledge Map](docs/map/README.md) · [Evidence Archive](docs/evidence/README.md) · [UVC / PTP Progress](docs/UVC_PTP_STATUS.md) · [USB Debugger v2](docs/NATIVE_USB_DEBUGGER.md)
-
----
-
-## Safety Rules
-
-- **Honest claims only:** Host-written UI or camera logic is **never** presented as real firmware compatibility.
-- **Zero internal flash writes:** Never flash custom firmware or modify internal boot partitions.
-- **Clean-room emulation:** Original firmware owns camera logic; unimplemented hardware stops cleanly instead of faking success.
-- **Safe hardware inspection:** Read-only probes are allowed; bulk `/dev/mem` sweeps that can reboot the camera are strictly banned ([`AGENTS.MD`](AGENTS.MD)).
-
----
-
-## Links & Attribution
-
-[Docs Index](docs/INDEX.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Repository Layout](docs/REPOSITORY.md) · [Contributing](CONTRIBUTING.MD) · [Agent Rules](AGENTS.MD) · [Related Repositories](docs/RELATED_REPOSITORIES.md)
-
-- **Cross-generation BIONZ X research:** [Oein/a5000-emulator](https://github.com/Oein/a5000-emulator) by Park SungHyun (Oein) — clean-room reference for DMP SMAPH/P3D GPU commands and tiling (`docs/RE_GPU_P3D_CMD.md`, CC BY 4.0), interrupt pre-routing, and `im.elf` UI bringup.
 
 Independent research; not affiliated with or endorsed by Sony. Sony, a6400, ILCE-6400 and BIONZ X
 are trademarks of their respective owners. [Contributing](CONTRIBUTING.MD) · [Roadmap](docs/ROADMAP.md) · [Agent rules](AGENTS.MD)

@@ -25,3 +25,5 @@
 ## Next experiment
 
 - Decompile `0x63784c9c` (`imgSgc`) and `0x639a79c8` for per-register DFE contracts.
+
+**Subsequent correction.** For `seq_panoramaClippingDecode`, the index still has zero string-reference rows. The original Thumb instruction at `0x638bd4fa` forms the exact format address, and the report call receives it on the decode-error path. [E2256](2256-avcam-panorama-clipping-geometry-and-decode-status.md) supersedes this record's zero-reference conclusion for that format.
