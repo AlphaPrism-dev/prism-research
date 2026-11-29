@@ -486,6 +486,7 @@ snapshot or its recorded test count.
 | [E2239](2239-avcam-optical-fit-caller-span-and-second-vertex.md) | 2026-11-29 | Optical fit caller span and second vertex |
 | [E2240](2240-avcam-movie-af-direction-thresholds.md) | 2026-11-29 | Movie autofocus direction-mode thresholds |
 | [E2241](2241-avcam-astra-calibration-mode-output-size.md) | 2026-11-29 | Astra paired-input geometry returns |
+| [E2242](2242-avcam-movie-af-direction-choice.md) | 2026-11-29 | Movie autofocus direction measurement results |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

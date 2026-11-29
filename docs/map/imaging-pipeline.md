@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 330 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 331 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -184,6 +184,7 @@ Current knowledge:
 - **C326** `OFFLINE` A halfword flag and signed state byte control the final flag of the original contrast autofocus comparator. All local return paths reproduce. ([E2213](../evidence/2213-avcam-complete-local-movie-contrast-af-comparator.md))
 - **C335** `OFFLINE` The contrast autofocus helper scans three enabled thresholds in order and returns one as soon as an unsigned halfword exceeds the unsigned input limit. ([E2222](../evidence/2222-avcam-movie-contrast-autofocus-threshold-reduction.md))
 - **C353** `OFFLINE` Thirteen MovieContrastAF class tables share ten threshold methods. The methods compare one or two halfwords with an unsigned limit, select their observation record, and skip the second read when the first comparison succeeds. ([E2240](../evidence/2240-avcam-movie-af-direction-thresholds.md))
+- **C355** `OFFLINE` Ten typed MovieContrastAF direction methods use signed measurement words to choose a software result. The replay checks zero fallbacks, signed addition with wrapping, and the distinct unsigned override. ([E2242](../evidence/2242-avcam-movie-af-direction-choice.md))
 
 ### <a id="img-optical-curve-fit"></a>Lens curve fitting
 
@@ -614,7 +615,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (330 files)
+## Record index (331 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -949,4 +950,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2239](../evidence/2239-avcam-optical-fit-caller-span-and-second-vertex.md) |  | Optical fit caller span and second vertex |  | The corrected index assigns the exact 504-byte Thumb entry `0x637e0a4c` to S9R. The direct caller reaches it at `0x637e0d5c`. Inside the measured owner, BL `0x637e0bb6` calls `0x63cecf2e`, whose genuine BL at `0x63cecf56 / Save both Python blocks under `PACKET`. Run from the repository root using assertions, Unicorn 2.1.4, Capstone 5.0.7 and the corrected 58,144-row SQLite index. Both independent ILCE-6400 v2.00 original extractions have 1 |
 | [E2240](../evidence/2240-avcam-movie-af-direction-thresholds.md) |  | Movie autofocus direction-mode thresholds |  | The corrected index assigns all ten exact original starts to S9R. The six single-lane entries span 22 bytes each and the four two-lane entries span 38 bytes each. Their table pointers establish the typed virtual slots. N |
 | [E2241](../evidence/2241-avcam-astra-calibration-mode-output-size.md) |  | Astra paired-input geometry returns |  | Save both Python fences in `PACKET`. Use assertions enabled, Unicorn 2.1.4, Capstone 5.0.7 (distribution 5.0.9) and the corrected 58,144-row SQLite index. The image is 16,674,456 bytes at `0x635c6000` with SHA-256 `90d51 |
+| [E2242](../evidence/2242-avcam-movie-af-direction-choice.md) |  | Movie autofocus direction measurement results |  | Save the Python fences together in `PACKET`. Use Python assertions, Unicorn 2.1.4, Capstone 5.0.7 (distribution 5.0.9), and the corrected image-matched 58,144-row SQLite index. Membership defaults to Git revisions `8acf5 |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

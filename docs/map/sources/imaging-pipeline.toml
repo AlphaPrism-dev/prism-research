@@ -316,6 +316,7 @@ records = [
   "E2239",
   "E2241",
   "E2240",
+  "E2242",
 ]
 
 [[entity]]
@@ -2449,6 +2450,13 @@ entities = ["img.contrast-af"]
 status = "verified-offline"
 text = "Thirteen MovieContrastAF class tables share ten threshold methods. The methods compare one or two halfwords with an unsigned limit, select their observation record, and skip the second read when the first comparison succeeds."
 evidence = ["E2240"]
+
+[[claim]]
+id = "C355"
+entities = ["img.contrast-af"]
+status = "verified-offline"
+text = "Ten typed MovieContrastAF direction methods use signed measurement words to choose a software result. The replay checks zero fallbacks, signed addition with wrapping, and the distinct unsigned override."
+evidence = ["E2242"]
 
 [[frontier]]
 id = "F01"
