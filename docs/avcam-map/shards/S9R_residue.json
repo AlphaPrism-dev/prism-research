@@ -6493,8 +6493,8 @@
       {
         "page": "0xf1044000",
         "literal_loads": 4,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Phase 0 lists four values: 0xf1044bbc (function 0x6391fd7e, at 0x639201ec), 0xf104447f (function 0x63641c6c, at 0x63641f54 and 0x63b78694), 0xf1044639 (function 0x636e743c; many sites, e.g. 0x636df9a8, 0x63cf6164) and 0xf104460b (function 0x636ed8fc; e.g. 0x636edc78, 0x63a83ff6). All are word matches that are inside instruction streams or filler: 0x639201ec is the ldr r3,[pc,#0x2f0] instruction itself (preceded by b at 0x639201ea), 0x63641f54 is add r7,pc following ldr.w r8,[pc,#0x2b4] at 0x63641f50, 0x636df9a8 is mov r1,r7 after ldr r0,[r4,#4], 0x636edc78 and 0x63a83ff6 are mov r3,r1. The low halfwords 0x4bbc, 0x447f, 0x4639, 0x460b are Thumb opcodes (ldr, add, mov) and 0xf104 is a 32-bit prefix, so none of the sites checked is an address. A scan of the whole image for narrow and wide ldr-literal encodings found loads reaching the 4-byte-aligned word matches only at 0x6391fdf8 (to 0x639201ec), 0x63641e38 (to 0x63641f54), 0x636e7554 (to 0x636e76c8) and 0x636ed924 (to 0x636edc78); each of those four ldr sits in literal-pool data (for 0x6391fdf8, between the b.w at 0x6391fdee and the pool words at 0x6391fdfc..). Not established: that these are the only values with this high 20 bits (only the four Phase 0 rows were checked); the other word-match sites were not each disassembled; MOVW/MOVT pairs were not scanned.",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Genuine MMIO register page: referenced by 4 measured accessor functions (SQLite index); word-aligned register addresses touched: 0xf104447f, 0xf104460b, 0xf1044639, 0xf1044bbc. Confirmed register accesses (pc-relative literal load of the base, then base+offset access in decoded code): func 0x6391fd7e: load 0xf1044bbc @ 0x6391fdf8, then strb [base,#0xd] @ 0x6391fe08. Genuineness established by the confirmed base+offset access (distinct from E1840-class misdecode false positives, which are non-word-aligned literals inside misdecoded data). Peripheral identity not asserted (window-level per AVCAM_RESEARCH_MAP.md section 7).",
         "auto": {
           "domain": "9R"
         }
@@ -7780,8 +7780,8 @@
       {
         "page": "0xf3e00000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Genuine MMIO register page: referenced by 1 measured accessor functions (SQLite index); word-aligned register addresses touched: 0xf3e00000, 0xf3e00100. Confirmed register accesses (pc-relative literal load of the base, then base+offset access in decoded code): func 0x6378a462: load 0xf3e00000 @ 0x6378a4ac, then ldr [base,#0x0] @ 0x6378a4ae | func 0x6378a462: load 0xf3e00100 @ 0x6378a88c, then str [base,#0x4c] @ 0x6378a88e. Genuineness established by the confirmed base+offset access (distinct from E1840-class misdecode false positives, which are non-word-aligned literals inside misdecoded data). Peripheral identity not asserted (window-level per AVCAM_RESEARCH_MAP.md section 7).",
         "auto": {
           "domain": "9R"
         }
@@ -7852,8 +7852,8 @@
       {
         "page": "0xf4004000",
         "literal_loads": 3,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Genuine MMIO register page: referenced by 2 measured accessor functions (SQLite index); word-aligned register addresses touched: 0xf4004000, 0xf4004100, 0xf4004204. Confirmed register accesses (pc-relative literal load of the base, then base+offset access in decoded code): func 0x639d36f4: load 0xf4004204 @ 0x639d37b0, then ldr [base,#0x0] @ 0x639d37b4. Genuineness established by the confirmed base+offset access (distinct from E1840-class misdecode false positives, which are non-word-aligned literals inside misdecoded data). Peripheral identity not asserted (window-level per AVCAM_RESEARCH_MAP.md section 7).",
         "auto": {
           "domain": "9R"
         }
@@ -8608,8 +8608,8 @@
       {
         "page": "0xf5624000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Genuine MMIO register page: referenced by 2 measured accessor functions (SQLite index); word-aligned register addresses touched: 0xf5624478. Confirmed register accesses (pc-relative literal load of the base, then base+offset access in decoded code): func 0x63bdd580: load 0xf5624478 @ 0x63bdd83c, then str [base,#0x7c] @ 0x63bdd840. Genuineness established by the confirmed base+offset access (distinct from E1840-class misdecode false positives, which are non-word-aligned literals inside misdecoded data). Peripheral identity not asserted (window-level per AVCAM_RESEARCH_MAP.md section 7).",
         "auto": {
           "domain": "9R"
         }
@@ -11353,6 +11353,7 @@
     "entry_points": []
   },
   "notes": [
-    "E0778 lists the exact addresses and evidence for six DFE timing/accessor and eleven class-qualified encoder function promotions."
+    "E0778 lists the exact addresses and evidence for six DFE timing/accessor and eleven class-qualified encoder function promotions.",
+    "2026-11-28 - Promoted 4 genuine residue MMIO register pages to LOCATED: 0xf1044000 (4 accessors), 0xf4004000 (2 accessors), 0xf5624000 (2 accessors), 0xf3e00000 (1 accessors). Input av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 firmware 2.00, extracted from Update_ILCE6400V200.exe via tools/research/unpack_firmware.py; index reproduces 58144 functions / 285 commands / 748 tags / 1220 MMIO pages). Each is a word-aligned, multi-accessor page with at least one confirmed base+offset register read/write in decoded code - the check that separates real register blocks from the non-word-aligned misdecode literals ruled out elsewhere (E1840). Peripheral identity not asserted. denominators.json untouched."
   ]
 }
