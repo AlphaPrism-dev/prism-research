@@ -65,9 +65,10 @@ to `ddr_init`, `ddr_cpy` and `tdmemcpy`. The handlers call the driver:
 static reference to `0xF0103000` in the index is `0x63a10ae6`, which loads both unit
 bases; it was not followed.
 
-The driver entry points the callers branch to (`0x63a5a73c`, `0x63a5a808`,
-`0x63a5a844`, `0x63a5a9d8`, `0x63a5acb4`) each sit 2 bytes before the index's
-function start (`0x63a5a73e`, `0x63a5a80e`, `0x63a5a846`, `0x63a5a9da`, `0x63a5acb6`).
+The driver entry points the callers branch to sit before the index's function start:
+`0x63a5a73c`, `0x63a5a844`, `0x63a5a9d8` and `0x63a5acb4` by 2 bytes (`0x63a5a73e`,
+`0x63a5a846`, `0x63a5a9da`, `0x63a5acb6`), and `0x63a5a808` by 6 bytes (`0x63a5a80e`).
+See the red-team correction below.
 
 ### 3.2 Channel split `0x63d79f0c`
 
@@ -180,3 +181,13 @@ Results are recorded in the pull request.
 Decode the selector tables in `0x63a5a844` to map request numbers to peripherals; list
 every caller of `0x63a5a844`/`0x63a5a9d8` to build a channel-allocation table (lens,
 work DMA, others); then compare the result with the QEMU models in E0640 and E0734.
+
+## Red-team correction
+
+Upheld with correction (review on PR #227): section 3.1 first said that all five driver
+entry points sit 2 bytes before the index's function start. That holds for four of them;
+the close entry is 6 bytes before. In Capstone Thumb disassembly `0x63a5a808` is
+`cmp r0, #0xf` (2 bytes) followed by `mov.w r3, #-1` (4 bytes), and the `push
+{r0, r1, r4, lr}` at `0x63a5a80e` is where the index starts the function. The index has
+8 call edges to `0x63a5a808` and none to `0x63a5a80e`. No other finding or shard change
+in this record depends on the offset.

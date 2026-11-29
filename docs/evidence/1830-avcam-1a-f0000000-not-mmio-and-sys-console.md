@@ -136,7 +136,7 @@ name of a 12-byte `{short name, long name, handler}` entry:
 | `0x6450dae8` | `cetime` | `[SYSTEM]ClearExecTime` | `0x6360b02c` |
 
 The table has further entries between `0x6450d65c` and `0x6450d700` and after
-`0x6450d8f0` whose long names do not carry `[SYS]`; they were not listed. Seven
+`0x6450d8f0` whose long names do not carry `[SYS]`; they were not listed. Six
 handlers sit 2 bytes before the index's function start (`0x6360b56c`, `0x6360b550`,
 `0x6360b13c`, `0x6360b37c`, `0x6360b360`, `0x6360b02c` and their `+2` starts).
 
@@ -194,6 +194,14 @@ Results are recorded in the pull request.
 ## 7. Next boundary
 
 Decide whether `avcam_image` should exclude constant-only values from the MMIO page
-set; decode the 36 confirmed 1A pages (clock/reset `0xF28xx`, `0xF29xx`, timers
-`0xF2Axx`); decode the `[SYS]` handlers, starting with `eboot` (`0x6360b4c0`) and the
+set; decode the 36 confirmed 1A pages (clock/reset `0xF28xx`, `0xF29xx`, and the
+`0xF2Axx` clock/reset group, see E1835); decode the `[SYS]` handlers, starting with `eboot` (`0x6360b4c0`) and the
 message-queue commands.
+
+## Correction
+
+Corrected after merge: section 3.5 first said "Seven handlers"; the list and the index
+have six (`0x6360b56c`, `0x6360b550`, `0x6360b13c`, `0x6360b37c`, `0x6360b360`,
+`0x6360b02c`, each 2 bytes before its index start). Section 7 first called the `0xF2Axx`
+pages timers; E1835 shows they are the clock/reset group. No shard count depended on
+either statement.
