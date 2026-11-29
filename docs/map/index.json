@@ -782,7 +782,10 @@
         "C290",
         "C293",
         "C298",
-        "C300"
+        "C300",
+        "C311",
+        "C312",
+        "C313"
       ],
       "inactive_claims": []
     },
@@ -1006,7 +1009,8 @@
       "anchor": "imaging-pipeline.md#img-yknee",
       "active_claims": [
         "C44",
-        "C55"
+        "C55",
+        "C314"
       ],
       "inactive_claims": []
     },
@@ -2638,7 +2642,11 @@
         "C425",
         "C426",
         "C427",
-        "C428"
+        "C428",
+        "C429",
+        "C430",
+        "C431",
+        "C432"
       ],
       "inactive_claims": [
         "R06",
@@ -18365,6 +18373,70 @@
         "status": "verified-offline"
       }
     ],
+    "E2198": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C311",
+        "file": "2198-avcam-packed-color-coefficient-provider-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C429",
+        "file": "2198-avcam-packed-color-coefficient-provider-selection.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2199": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C312",
+        "file": "2199-avcam-signed-color-coefficient-clamp.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C430",
+        "file": "2199-avcam-signed-color-coefficient-clamp.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2200": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C313",
+        "file": "2200-avcam-signed-color-span-and-reference-rounding.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C431",
+        "file": "2200-avcam-signed-color-span-and-reference-rounding.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2201": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C314",
+        "file": "2201-avcam-luminance-histogram-blend-for-descending-knots.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C432",
+        "file": "2201-avcam-luminance-histogram-blend-for-descending-knots.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -23231,6 +23303,22 @@
       "qemu-a6400"
     ],
     "2197-avcam-strip-heights-and-fractional-positions.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2198-avcam-packed-color-coefficient-provider-selection.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2199-avcam-signed-color-coefficient-clamp.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2200-avcam-signed-color-span-and-reference-rounding.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2201-avcam-luminance-histogram-blend-for-descending-knots.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

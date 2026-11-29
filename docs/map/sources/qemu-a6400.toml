@@ -532,6 +532,10 @@ records = [
   "E2195",
   "E2196",
   "E2197",
+  "E2198",
+  "E2199",
+  "E2200",
+  "E2201",
 ]
 
 [[entity]]
@@ -3743,6 +3747,34 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The per-strip updater handles first, intermediate and final heights and fractional positions. The final branch clamps the distance and uses a binary64 bias of 0.999. The enclosing loop reaches its first downstream call with the verified first strip."
 evidence = ["E2197"]
+
+[[claim]]
+id = "C429"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The packed color selector uses either baseline Q8 coefficients or the designated alternate operator. Both lanes and all original child arguments reproduce on the admitted signed-safe inputs."
+evidence = ["E2198"]
+
+[[claim]]
+id = "C430"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original color coefficient clamp compares signed 64-bit pairs and returns the selected value in both output words. Its Q13 caller supplies limits of 1 and 65535."
+evidence = ["E2199"]
+
+[[claim]]
+id = "C431"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The scalar color interpolator defines equal and reversed knots and word-width rounding. The reference ratio takes a local zero path when its denominator is zero."
+evidence = ["E2200"]
+
+[[claim]]
+id = "C432"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The stock luminance blend treats reversed histogram indices as an empty middle interval. Descending knee coefficients exercise an unsigned slope followed by signed division, and the smoothing accumulator wraps before shifting."
+evidence = ["E2201"]
 
 [[frontier]]
 id = "F01"

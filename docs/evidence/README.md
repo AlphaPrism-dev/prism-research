@@ -444,6 +444,10 @@ snapshot or its recorded test count.
 | [E2195](2195-avcam-resize-rotation-pair-preparation.md) | 2026-11-29 | No-memory resize-rotate rectangle preparation |
 | [E2196](2196-avcam-rotated-picture-pair-geometry-selection.md) | 2026-11-29 | Rotated picture-pair geometry selection |
 | [E2197](2197-avcam-strip-heights-and-fractional-positions.md) | 2026-11-29 | Per-strip heights and fractional positions |
+| [E2198](2198-avcam-packed-color-coefficient-provider-selection.md) | 2026-11-29 | Packed Q8 and Q13 color coefficient selection |
+| [E2199](2199-avcam-signed-color-coefficient-clamp.md) | 2026-11-29 | Signed color coefficient clamp |
+| [E2200](2200-avcam-signed-color-span-and-reference-rounding.md) | 2026-11-29 | Complete local color endpoint and reference arithmetic |
+| [E2201](2201-avcam-luminance-histogram-blend-for-descending-knots.md) | 2026-11-29 | Luminance histogram blend for descending knots |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |
