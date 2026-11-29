@@ -159,6 +159,7 @@ records = [
   "E2010",
   "E2011",
   "E2013",
+  "E2014",
 ]
 
 [[entity]]
@@ -1165,6 +1166,13 @@ entities = ["img.detail-psf"]
 status = "verified-offline"
 text = "Six picture-profile color-depth fields compare signed bytes and format the first difference. The marker and the preceding seven comparisons determine whether a record is reached."
 evidence = ["E2013"]
+
+[[claim]]
+id = "C127"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Nine matrix coefficients compare signed halfwords assembled from a byte stream. A tenth field compares unsigned bytes. The native checker and formatter reproduce the first mismatch across every subset of the ten fields."
+evidence = ["E2014"]
 
 [[frontier]]
 id = "F01"

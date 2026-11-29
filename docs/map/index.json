@@ -756,7 +756,8 @@
         "C118",
         "C119",
         "C120",
-        "C123"
+        "C123",
+        "C127"
       ],
       "inactive_claims": []
     },
@@ -2313,7 +2314,8 @@
         "C241",
         "C242",
         "C243",
-        "C244"
+        "C244",
+        "C245"
       ],
       "inactive_claims": [
         "R06",
@@ -15545,6 +15547,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2014": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C127",
+        "file": "2014-avcam-rgb-matrix-diagnostic-text.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C245",
+        "file": "2014-avcam-rgb-matrix-diagnostic-text.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -19746,6 +19764,10 @@
       "qemu-a6400"
     ],
     "2013-avcam-picture-profile-color-depth-reports.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2014-avcam-rgb-matrix-diagnostic-text.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],
