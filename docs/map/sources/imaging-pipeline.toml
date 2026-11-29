@@ -161,6 +161,7 @@ records = [
   "E2013",
   "E2014",
   "E2017",
+  "E2018",
 ]
 
 [[entity]]
@@ -1181,6 +1182,13 @@ entities = ["img.detail-psf"]
 status = "verified-offline"
 text = "Seven picture-profile fields produce distinct first diagnostic records. Black level and black gamma level use signed bytes. The three word-backed fields are verified over values produced by the original setter."
 evidence = ["E2017"]
+
+[[claim]]
+id = "C131"
+entities = ["img.detail-psf"]
+status = "verified-offline"
+text = "Four signed white-balance adjustments and one filter-type word have distinct picture-profile diagnostics. Tests distinguish the filter word checked by the formatter from the byte written by the setter."
+evidence = ["E2018"]
 
 [[frontier]]
 id = "F01"

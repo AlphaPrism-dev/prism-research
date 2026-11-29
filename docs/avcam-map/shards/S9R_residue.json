@@ -1559,8 +1559,8 @@
       {
         "tag": "PP_WBShiftBgain",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f52 compares s8 [0x64407de4] with s8 message+0xd. Marker 1 enables comparison, equality branches to 0x63bd7f62, inequality passes r0=0x63f7f0b2 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f62. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f52 compares s8 [0x64407de4] with s8 message+0xd. Marker 1 enables comparison, equality branches to 0x63bd7f62, inequality passes r0=0x63f7f0b2 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f62. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original picture-profile setter and marker-1 checker produce the sole local ASCII report through first handoff with signed saved and requested bytes. Quiet and first-mismatch controls verified. (E2018)",
         "auto": {
           "domain": "9R"
         }
@@ -1568,8 +1568,8 @@
       {
         "tag": "PP_WBShiftCC",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f22 compares s8 [0x64407de2] with s8 message+0xb. Marker 1 enables comparison, equality branches to 0x63bd7f32, inequality passes r0=0x63f7f03d and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f32. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f22 compares s8 [0x64407de2] with s8 message+0xb. Marker 1 enables comparison, equality branches to 0x63bd7f32, inequality passes r0=0x63f7f03d and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f32. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original picture-profile setter and marker-1 checker produce the sole local ASCII report through first handoff with signed saved and requested bytes. Quiet and first-mismatch controls verified. (E2018)",
         "auto": {
           "domain": "9R"
         }
@@ -1577,8 +1577,8 @@
       {
         "tag": "PP_WBShiftFilterType",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f68 compares u32 [0x64407de8] with u8 message+0xe. Marker 1 enables comparison, equality branches to 0x63bd7f78, inequality passes r0=0x63f7f0ee and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f78. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f68 compares u32 [0x64407de8] with u8 message+0xe. Marker 1 enables comparison, equality branches to 0x63bd7f78, inequality passes r0=0x63f7f0ee and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f78. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original picture-profile setter and marker-1 checker produce the sole local ASCII report through first handoff with full saved word compared with an unsigned requested byte, then signed decimal rendering. Quiet and first-mismatch controls verified. (E2018)",
         "auto": {
           "domain": "9R"
         }
@@ -1586,8 +1586,8 @@
       {
         "tag": "PP_WBShiftLB",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f0a compares s8 [0x64407de1] with s8 message+0xa. Marker 1 enables comparison, equality branches to 0x63bd7f1a, inequality passes r0=0x63f7f004 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f1a. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f0a compares s8 [0x64407de1] with s8 message+0xa. Marker 1 enables comparison, equality branches to 0x63bd7f1a, inequality passes r0=0x63f7f004 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f1a. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original picture-profile setter and marker-1 checker produce the sole local ASCII report through first handoff with signed saved and requested bytes. Quiet and first-mismatch controls verified. (E2018)",
         "auto": {
           "domain": "9R"
         }
@@ -1595,8 +1595,8 @@
       {
         "tag": "PP_WBShiftRgain",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f3a compares s8 [0x64407de3] with s8 message+0xc. Marker 1 enables comparison, equality branches to 0x63bd7f4a, inequality passes r0=0x63f7f076 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f4a. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7f3a compares s8 [0x64407de3] with s8 message+0xc. Marker 1 enables comparison, equality branches to 0x63bd7f4a, inequality passes r0=0x63f7f076 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f4a. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original picture-profile setter and marker-1 checker produce the sole local ASCII report through first handoff with signed saved and requested bytes. Quiet and first-mismatch controls verified. (E2018)",
         "auto": {
           "domain": "9R"
         }

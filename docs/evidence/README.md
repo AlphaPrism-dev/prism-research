@@ -263,6 +263,7 @@ snapshot or its recorded test count.
 | [E2015](2015-avcam-white-balance-diagnostic-text.md) | 2026-11-29 | White-balance diagnostic text |
 | [E2016](2016-avcam-exposure-bracketing-diagnostic-records.md) | 2026-11-29 | Exposure-bracketing diagnostic records |
 | [E2017](2017-avcam-picture-profile-tone-and-mode-diagnostic-text.md) | 2026-11-29 | Picture-profile tone and mode diagnostic text |
+| [E2018](2018-avcam-picture-profile-white-balance-shift-diagnostic-text.md) | 2026-11-29 | Picture-profile white-balance shift diagnostic text |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

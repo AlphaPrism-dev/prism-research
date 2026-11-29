@@ -1053,7 +1053,8 @@
         "C31",
         "C124",
         "C126",
-        "C130"
+        "C130",
+        "C131"
       ],
       "inactive_claims": []
     },
@@ -2319,7 +2320,8 @@
         "C245",
         "C246",
         "C247",
-        "C248"
+        "C248",
+        "C249"
       ],
       "inactive_claims": [
         "R06",
@@ -15601,6 +15603,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2018": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C131",
+        "file": "2018-avcam-picture-profile-white-balance-shift-diagnostic-text.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C249",
+        "file": "2018-avcam-picture-profile-white-balance-shift-diagnostic-text.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -19816,6 +19834,10 @@
       "qemu-a6400"
     ],
     "2017-avcam-picture-profile-tone-and-mode-diagnostic-text.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2018-avcam-picture-profile-white-balance-shift-diagnostic-text.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],
