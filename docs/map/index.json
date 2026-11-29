@@ -841,7 +841,8 @@
         "C106",
         "C115",
         "C111",
-        "C122"
+        "C122",
+        "C138"
       ],
       "inactive_claims": []
     },
@@ -2331,7 +2332,8 @@
         "C252",
         "C253",
         "C254",
-        "C255"
+        "C255",
+        "C256"
       ],
       "inactive_claims": [
         "R06",
@@ -15713,6 +15715,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2025": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C138",
+        "file": "2025-avcam-manual-lens-correction-diagnostic-text.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C256",
+        "file": "2025-avcam-manual-lens-correction-diagnostic-text.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -19957,6 +19975,10 @@
       "qemu-a6400"
     ],
     "2024-avcam-still-format-diagnostic-records.md": [
+      "qemu-a6400"
+    ],
+    "2025-avcam-manual-lens-correction-diagnostic-text.md": [
+      "imaging-pipeline",
       "qemu-a6400"
     ],
     "2030-avcam-2e-audioip-f3422000-configuration-writer.md": [

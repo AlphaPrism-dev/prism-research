@@ -165,6 +165,7 @@ records = [
   "E2019",
   "E2022",
   "E2023",
+  "E2025",
 ]
 
 [[entity]]
@@ -1213,6 +1214,13 @@ entities = ["img.cc-lut"]
 status = "verified-offline"
 text = "The standalone color-correction writer stores range before phase. The checker reads phase before range, then unsigned saturation and signed red and blue gains, testing the first bank before the second."
 evidence = ["E2023"]
+
+[[claim]]
+id = "C138"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The manual lens-correction writer saves the complete switch byte and nine level bytes. The writer selects the override for switch value one, while the local checker compares the signed level fields after any equal switch."
+evidence = ["E2025"]
 
 [[frontier]]
 id = "F01"

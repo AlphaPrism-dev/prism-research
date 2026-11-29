@@ -2891,8 +2891,8 @@
       {
         "tag": "chroma_aberr_B_level",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x6440844a with s8 at message+0x0f at 0x63bd94be. Equality branches to 0x63bd94ce. With marker 1, mismatch reaches the original logger with format 0x63f80fa6, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x6440844a with s8 at message+0x0f at 0x63bd94be. Equality branches to 0x63bd94ce. With marker 1, mismatch reaches the original logger with format 0x63f80fa6, and old/requested in r2/r3. (E0771) Original manual lens-correction writer and marker-1 checker render the sole local format with signed byte on both sides. 516 exact first-consumer stops. No downstream image or lens operation is claimed. (E2025)",
         "auto": {
           "domain": "9R"
         }
@@ -2900,8 +2900,8 @@
       {
         "tag": "chroma_aberr_R_level",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408449 with s8 at message+0x0e at 0x63bd94a6. Equality branches to 0x63bd94b6. With marker 1, mismatch reaches the original logger with format 0x63f80f65, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408449 with s8 at message+0x0e at 0x63bd94a6. Equality branches to 0x63bd94b6. With marker 1, mismatch reaches the original logger with format 0x63f80f65, and old/requested in r2/r3. (E0771) Original manual lens-correction writer and marker-1 checker render the sole local format with signed byte on both sides. 520 exact first-consumer stops. No downstream image or lens operation is claimed. (E2025)",
         "auto": {
           "domain": "9R"
         }
@@ -2936,8 +2936,8 @@
       {
         "tag": "color_shd_B_level",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408445 with s8 at message+0x0a at 0x63bd9446. Equality branches to 0x63bd9456. With marker 1, mismatch reaches the original logger with format 0x63f80e77, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408445 with s8 at message+0x0a at 0x63bd9446. Equality branches to 0x63bd9456. With marker 1, mismatch reaches the original logger with format 0x63f80e77, and old/requested in r2/r3. (E0771) Original manual lens-correction writer and marker-1 checker render the sole local format with signed byte on both sides. 640 exact first-consumer stops. No downstream image or lens operation is claimed. (E2025)",
         "auto": {
           "domain": "9R"
         }
@@ -2945,8 +2945,8 @@
       {
         "tag": "color_shd_R_level",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408444 with s8 at message+0x09 at 0x63bd942e. Equality branches to 0x63bd943e. With marker 1, mismatch reaches the original logger with format 0x63f80e39, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408444 with s8 at message+0x09 at 0x63bd942e. Equality branches to 0x63bd943e. With marker 1, mismatch reaches the original logger with format 0x63f80e39, and old/requested in r2/r3. (E0771) Original manual lens-correction writer and marker-1 checker render the sole local format with signed byte on both sides. 768 exact first-consumer stops. No downstream image or lens operation is claimed. (E2025)",
         "auto": {
           "domain": "9R"
         }
@@ -2954,8 +2954,8 @@
       {
         "tag": "color_shd_mid_level",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408446 with s8 at message+0x0b at 0x63bd945e. Equality branches to 0x63bd946e. With marker 1, mismatch reaches the original logger with format 0x63f80eb5, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408446 with s8 at message+0x0b at 0x63bd945e. Equality branches to 0x63bd946e. With marker 1, mismatch reaches the original logger with format 0x63f80eb5, and old/requested in r2/r3. (E0771) Original manual lens-correction writer and marker-1 checker render the sole local format with signed byte on both sides. 576 exact first-consumer stops. No downstream image or lens operation is claimed. (E2025)",
         "auto": {
           "domain": "9R"
         }
@@ -3296,8 +3296,8 @@
       {
         "tag": "distortion_level",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x6440844b with s8 at message+0x10 at 0x63bd94d6. Equality branches to 0x63bd94e6. With marker 1, mismatch reaches the original logger with format 0x63f80fe7, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x6440844b with s8 at message+0x10 at 0x63bd94d6. Equality branches to 0x63bd94e6. With marker 1, mismatch reaches the original logger with format 0x63f80fe7, and old/requested in r2/r3. (E0771) Original manual lens-correction writer and marker-1 checker render the sole local format with signed byte on both sides. 514 exact first-consumer stops. No downstream image or lens operation is claimed. (E2025)",
         "auto": {
           "domain": "9R"
         }
@@ -3305,8 +3305,8 @@
       {
         "tag": "distortion_mid_level",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x6440844c with s8 at message+0x11 at 0x63bd94ee. Equality branches to 0x63bd9502. With marker 1, mismatch reaches the original logger with format 0x63f81024, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x6440844c with s8 at message+0x11 at 0x63bd94ee. Equality branches to 0x63bd9502. With marker 1, mismatch reaches the original logger with format 0x63f81024, and old/requested in r2/r3. (E0771) Original manual lens-correction writer and marker-1 checker render the sole local format with signed byte on both sides. 525 exact first-consumer stops. No downstream image or lens operation is claimed. (E2025)",
         "auto": {
           "domain": "9R"
         }
@@ -3917,8 +3917,8 @@
       {
         "tag": "manual_lens_correction_sw",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetManualLensCorrection (0x40c7) compares u32 at 0x64407dac with u8 at message+0x08 at 0x63bd9416. Equality branches to 0x63bd9426. With marker 1, mismatch reaches the original logger with format 0x63f80df3, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares u32 at 0x64407dac with u8 at message+0x08 at 0x63bd9416. Equality branches to 0x63bd9426. With marker 1, mismatch reaches the original logger with format 0x63f80df3, and old/requested in r2/r3. (E0771) Original manual lens-correction writer and marker-1 checker render the sole local format with full saved word versus zero-extended request byte in the setter-produced domain. 1024 exact first-consumer stops. No downstream image or lens operation is claimed. (E2025)",
         "auto": {
           "domain": "9R"
         }
@@ -4511,8 +4511,8 @@
       {
         "tag": "shd_level",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408447 with s8 at message+0x0c at 0x63bd9476. Equality branches to 0x63bd9486. With marker 1, mismatch reaches the original logger with format 0x63f80ef5, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408447 with s8 at message+0x0c at 0x63bd9476. Equality branches to 0x63bd9486. With marker 1, mismatch reaches the original logger with format 0x63f80ef5, and old/requested in r2/r3. (E0771) Original manual lens-correction writer and marker-1 checker render the sole local format with signed byte on both sides. 544 exact first-consumer stops. No downstream image or lens operation is claimed. (E2025)",
         "auto": {
           "domain": "9R"
         }
@@ -4520,8 +4520,8 @@
       {
         "tag": "shd_mid_level",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408448 with s8 at message+0x0d at 0x63bd948e. Equality branches to 0x63bd949e. With marker 1, mismatch reaches the original logger with format 0x63f80f2b, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetManualLensCorrection (0x40c7) compares s8 at 0x64408448 with s8 at message+0x0d at 0x63bd948e. Equality branches to 0x63bd949e. With marker 1, mismatch reaches the original logger with format 0x63f80f2b, and old/requested in r2/r3. (E0771) Original manual lens-correction writer and marker-1 checker render the sole local format with signed byte on both sides. 528 exact first-consumer stops. No downstream image or lens operation is claimed. (E2025)",
         "auto": {
           "domain": "9R"
         }
