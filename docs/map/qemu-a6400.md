@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 69 of 320 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 69 of 321 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -361,7 +361,7 @@ Do not rely on:
 - ~~The suspend CPU copy restores the run region in the same direction as the startup DMA copy.~~ **R06** `RETRACTED` ([E0642](../evidence/0642-a6400-f30a-fill-engine-and-liro-ram-section.md), [E0644](../evidence/0644-a6400-liro-ram-section-is-avcam-data.md)); see C30: Suspend calls ARM 0x63ab8098 with source 0x645acf00, destination 0x644d3380 and size 0xcee64. The original CPU routine copies in the reverse direction to the recorded startup DMA. *Note: The original ARM copy reads r1 and writes r0. A bounded full-length execution verified both buffers.*
 - ~~The ORIL header switches to Thumb at +0x44 and the 79-line forced Thumb decompilation at 0x635c60b4 represents an executable entry.~~ **R05** `RETRACTED` ([E0759](../evidence/0759-avcam-phase0-index-shards-and-research-map.md)); see C29: ILCE-6400 2.00 has eight ARM-callable ORIL header entries. Five wrappers use BLX to reach Thumb implementations and three leaves return via BX LR. Header +0x14 points to a loader descriptor at 0x635c60b4. liro.ko reads four address/size pairs and supplies a 209-word service table at descriptor+0x24. *Note: The original ARM entries and the paired liro.ko descriptor reader establish the header roles.*
 
-## Record index (320 files)
+## Record index (321 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -687,3 +687,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1972](../evidence/1972-avcam-ec-log-adjustment-and-limit-reduction.md) |  | EC log adjustment and five-limit reduction |  | Stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-entry index assigns both exact prologues to S9R. / The r0 record supplies s16 bias at +0, u8 multiplier at +2 and u16 extent at +8. The original forms `p = low16(multiplier × floor(extent/2))` and calls the already-mapped native log routine to compute `q = L(p) − L(4096) |
 | [E1973](../evidence/1973-avcam-compface-init-and-no-body-reports.md) |  | CompFace initialization and no-body report sites |  | The stock ILCE-6400 v2.00 ORIL image contains 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. E1801 and E1923 verify the local stabilization and expiry report / Place the two accompanying Python files together and set `PACKET` to their directory. Run from the repository root with Python, Unicorn 2.1.4 and Capstone 5.0.7. Use independently extracted local stock images and the cor |
 | [E1975](../evidence/1975-avcam-2e-sndrmc-decoder-command-loggers-and-pcm-rp-queue.md) | 2026-11-29 | `av-cam.bin` shard 2E: the `[SndRMC]` decoder command loggers and the `SET_PCM_RP` queue |  |  |
+| [E1980](../evidence/1980-avcam-2e-audioip-abb-rsw-routing-switch-page.md) | 2026-11-29 | `av-cam.bin` shard 2E: AudioIp page `0xF3428000` is the ABB `RSW` routing switch |  |  |

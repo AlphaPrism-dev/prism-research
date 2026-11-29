@@ -204,8 +204,8 @@
       {
         "page": "0xf3428000",
         "literal_loads": 24,
-        "state": "LOCATED",
-        "notes": "AudioIp DMA rings (E0700)",
+        "state": "DECOMPILED",
+        "notes": "ABB RSW routing switch (E1980): 27 one-hot output selects +0x800..+0x868 checked against a guard table at 0x63e2b5c4 (0x639e9468, cleared by 0x639e94c8); control fields +0x100..+0x118, +0x200, +0x300, +0x480, +0x580, +0x600..+0x614, +0x700..+0x708, +0x900 written by 12-byte stubs 0x639e9334..0x639e9450 through the 0x63d635xx API; packed word +0x000 (0x639e93e8); two presets at 0x645544cc applied by 0x639e92b4 from EXEC_SET_RSW_CONFIG 0x639e9190. Earlier QEMU label: AudioIp DMA rings (E0700)",
         "auto": {
           "domain": "2E"
         }
@@ -413,9 +413,9 @@
   },
   "functions": {
     "total": 50,
-    "unmapped": 42,
+    "unmapped": 38,
     "located": 3,
-    "decompiled": 5,
+    "decompiled": 9,
     "spec_ready": 0,
     "entry_points": [
       "0x639e4e44",

@@ -18902,6 +18902,9 @@
     "1975-avcam-2e-sndrmc-decoder-command-loggers-and-pcm-rp-queue.md": [
       "qemu-a6400"
     ],
+    "1980-avcam-2e-audioip-abb-rsw-routing-switch-page.md": [
+      "qemu-a6400"
+    ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
       "l3-userspace"
     ],
