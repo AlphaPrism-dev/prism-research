@@ -1,5 +1,29 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-29 ~12:38 — PR review pass (sync cec10191; #462, #573–#580, #583–#585, #587–#592 merged; #581, #586 refuted)
+
+- Sync: merged `origin/main` `cec10191` (137 commits). No merge was in progress at start.
+- Conflicts were docs-only (README, `docs/evidence/README.md`, `docs/map/sources/{qemu-a6400,imaging-pipeline}.toml`,
+  `S9R_residue.json`, generated map/status/image files). Resolved by union of every row/claim/evidence id, dropped one
+  identical duplicate claim `C974`, then `knowledge_map build` + `render_research_status --write` +
+  `render_avcam_status --write`; `test_knowledge_map`/`test_research_status_sync`/`test_research_status_dashboard`
+  pass (45 tests). No QEMU build/score: the only `emulators/qemu-a6400/**` change was `README.md` (documentation).
+- Merged into private `main` after red-team `upheld`: **#462** integration through E2165, **#573–#580**, **#583–#585**,
+  **#587–#592** (docs/evidence-only PRs; each verdict comment posted). #462 needed a real docs union (its head is the
+  integration branch); #573–#580 were already contained by it and merged as no-ops.
+- **#575**'s head also carried the upstream repository-layout update: moved `qemu-a7c/` to `emulators/qemu-a7c/`,
+  deleted root scratch `_*.py`, and added a strict root-entry allowlist test. The merge kept the layout update and
+  extended `tests/test_repository_layout.py`'s `TOP_LEVEL_DIRECTORIES` with our private `a6400-nflasha-readonly/`
+  and `research-log/` so the repo stays green (46 tests pass).
+- **#581 refuted, not merged**: the mod-manager PR claims ILCE-6400 backup property `0x003c04b6` is a 1-byte `0x0c`
+  field and drops `recLimit4k` from the guided preset. Its own cited hardware evidence E0084 records the property as
+  2 bytes `0xff 0x7f`, the catalog still says 2-byte, and the new test declares size 2 while injecting 1 byte —
+  an unsourced constant contradicting the evidence. **#586 refuted, not merged**: the batch integration repeats the
+  same #581 defect. Verdict comments state the reason, strongest alternative and deciding check.
+- GitHub-side `gh pr merge` is refused for the upstream repo (no permission); the merge target is our
+  `private/main`, pushed for every merged PR. The upstream PRs therefore remain OPEN there.
+- Pass ended at a clean boundary: every open ready PR has a `Verdict:` comment; next pass resumes with any new PR.
+
 ## 2026-11-29 ~11:01 — PR review pass (#456–#464, #466–#475 merged; #465 refuted; #462 integration union)
 
 - Sync: `main..origin/main` = 0; no upstream merge needed. No merge was in progress at start.
