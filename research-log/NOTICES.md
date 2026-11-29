@@ -1,5 +1,123 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-29 ~16:12 — PR review pass (#603 closed, #604–#610 & #612 merged; #613 reviewed then closed by upstream batch; upstream batch integration)
+
+- Sync at start: `main..origin/main` = 0, no merge in progress, no `PRREVIEW-STOP`.
+- Merge backlog: none open. The many stale `verdict: upheld` entries with no `merged_at` (#171–#357)
+  are no longer open upstream, so they are not mergeable and were left untouched.
+- Closed the stuck **#603** (merged locally earlier as `e4f9f32f`, still OPEN upstream): re-ran `merge 603`;
+  `gh pr merge` succeeded and it is now MERGED.
+- Reviewed with the red team (**upheld**), commented, merged into `main`, pushed private, and closed upstream:
+  - **#604** image-coordinate selection modes — `50560b4d`
+  - **#605** white-balance / optical-fit — `cbf2a61c`
+  - **#606** movie AF thresholds — `2c7451d4`
+  - **#607** movie AF direction-choice — `117bad47` (head/body moved mid-pass after rebasing onto new main;
+    red team re-run on the new body, upheld, refreshed verdict posted)
+  - **#608** movie AF sign-agreement — `1800f59c`
+  - **#609** parallax/flash/capture prefs — `4279778c`
+  - **#610** eye-selection geometry — `18ed31ac`
+  - **#612** (EnzoPoint) eleven LOCATED→DECOMPILED tags, E2701–E2705 — `a64eb0e2`
+  All were docs-only PRs; conflicts were README/research-status.svg/qemu-a6400.md (and for #612
+  `qemu-a6400.toml`/`index.json`). Resolved with ours + `knowledge_map build` + `render_research_status --write`;
+  #612's TOML was unioned (our C468–C481 kept, upstream C1201–C1205 kept). Checks: 28/30 knowledge-map+status+
+  avcam-svg tests pass, `avcam_dashboard --check` = 285/748/1220/17/58144, `knowledge_map check` OK.
+- **#611** (E2291) was merged upstream by the maintainer mid-pass; it was never reviewed here and is now in
+  `origin/main`. It arrived via the moved #607 head.
+- **#613** (FallDetectionMode E2252) reviewed: red team **upheld** after checking that its 284/520/276 counts
+  are the same fixed test matrix as E2247, not copied. Verdict posted; upstream then initialised it and CLOSED
+  it through batch integration (#633), so `state.json` records it closed with no direct merge.
+- **Upstream batch integration:** the maintainer is integrating many open PRs in batches. `origin/main` is now
+  `36619c24` (merge of **#633** `integrate/all-open-prs-batch9`, which rebuilds docs for 22 PRs #610, #612–#632).
+  `main..origin/main` is now **107**. Local `main` is stale.
+- **Next pass must sync first** and expect large docs conflicts (`README.md`, `docs/images/research-status.svg`,
+  `docs/map/qemu-a6400.md`, `docs/map/index.json`, `docs/map/sources/qemu-a6400.toml`). Resolve as union +
+  `knowledge_map build` + `render_research_status --write`, then run the tests before continuing.
+- Remaining open ready at stop: **#634, #635, #636** (#636 is a batch10 integrating #620/#624/#634/#635). No
+  verdicts yet; the loop stopped before these because merging individual PRs against the stale local main would
+  conflict with the maintainer's batch9 integration.
+
+## 2026-11-29 ~14:46 — PR review pass (#598 re-reviewed+closed, #599/#600/#602 merged+closed, #601 refuted, #603 merged locally/still OPEN)
+
+- Sync: `main..origin/main` = 0 at start; no merge in progress; no `PRREVIEW-STOP`.
+- Merge backlog: none open with `verdict: upheld` and no `merged_at` before this pass.
+- **#598** body hash changed again (`b24cf8bf…` vs stored `894f138f…`), so the red team was re-run on refreshed head
+  `d381cfe1`. Upheld again (43.11094077% / +0.00221863 pp reproduce, shard delta matches). Fresh verdict comment
+  posted. It was already merged locally as `5179ecfb`; the merge retry this time closed it upstream (the earlier
+  three refusals are gone).
+- **#599** E2221–E2226 calibration-grid interpolation and white-balance: red-team `upheld` (43.11403653%,
+  +0.00309576 pp; S9R −6 UNMAPPED/+6 SPEC_READY). Docs-only conflicts (`README.md`, `research-status.svg`,
+  `qemu-a6400.md`) resolved by ours+regenerate; `test_knowledge_map`/`test_research_status_sync` pass (28).
+  Merged locally and pushed as `6a322b51`; closed upstream on the merge retry.
+- **#600** E2227–E2230 calibration records and image-region geometry: red-team `upheld` (43.11842219%,
+  +0.00438566 pp; +8 SPEC_READY/+2 LOCATED). Same docs conflicts and resolution; merged locally as `ce8d498c`;
+  closed upstream on the merge retry.
+- **#601** (ivica00) Live MSC Oracle tooling, DfeZpdCtl pointers and MMIO baseline: red-team **`refuted`**.
+  The committed `live-bss-pointers.tsv` has 24 `function-exact` rows and 20 `indexed_func=yes`, but the prose
+  claims 23 and 21; `live-runtime-answers.md` even enumerates 24 target VAs while calling them 23. The 26 pointer
+  rows and 13 ALLOWED MMIO pages do check out. Verdict comment posted; **not merged** (never merge a refuted PR).
+- **#601** was closed upstream by the author after the refutation, which freed the gate.
+- **#602** Astra output-size calculation (E2231): red-team `upheld` (43.11860278%, +0.00018059 pp; S2C
+  +1 DECOMPILED/−1 LOCATED; 288 cases, 14 fields). Same docs conflicts/resolution; merged locally and pushed as
+  `63282044`; closed upstream on the merge retry.
+- **#603** eye-region orientation and calibration selection (E2232–E2235): red-team `upheld` (43.12149216%,
+  +0.00288938 pp; S9R +5 SPEC_READY/+1 DECOMPILED/−6 UNMAPPED; counts 405/344, 528/54/78, 3134/1579/1027,
+  1920/1536 match). Same docs conflicts/resolution; merged locally and pushed as `e4f9f32f`.
+- **Blocker:** #603's GitHub close was refused (`gh pr merge` failed on two retries, conflict/permissions) so it
+  still shows OPEN upstream. Because it is the oldest ready PR, the bottom-up gate refuses `prepare` for #604–#608.
+  The local `private/main` merge `e4f9f32f` is authoritative; its verdict comment matches the body hash, so a later
+  pass should just re-run `merge 603` to close it and then continue the sweep.
+
+## 2026-11-29 ~13:52 — PR review pass (#597 body re-reviewed and merged upstream; #598 merged locally, still OPEN upstream)
+
+- Sync: `main..origin/main` = 0 at start; later fetch showed origin/main advanced to `add90a8b` (merge of #597) but
+  still contained in `main`, `main..origin/main` = 0, so no upstream merge was needed. No merge in progress at start.
+- **#597** body changed after the previous verdict (new hash `1d45ae05…` vs stored `cdd04e7c…`), so the red team was
+  re-run on head `726e4bd3`. Upheld again (grade ledger, 53,822/1,458 fixture totals and the +0.00490162 pp delta
+  reproduce; docs-only). New verdict comment posted; `gh pr merge` succeeded this time and the PR is now MERGED.
+- **#598** E2217–E2220 four-channel calibration, frame geometry and eye-region clipping: red-team `upheld`
+  (43.11094077% and +0.00221863 pp reproduce; shard delta -7 UNMAPPED/+2 LOCATED/+3 DECOMPILED/+2 SPEC_READY;
+  docs/JSON/SVG/TOML only). Verdict comment posted.
+- #598 hit the usual docs-only conflicts (`README.md`, `docs/images/research-status.svg`, `docs/map/qemu-a6400.md`).
+  Resolved by taking the current tree then `knowledge_map build` + `render_research_status --write`; record index
+  560 -> 564, one README SVG embed, every row kept (E2217–E2220 in the evidence index and `index.json`).
+  `test_knowledge_map`/`test_research_status_sync` pass (28 tests). Merged locally and pushed `private/main` as
+  `5179ecfb`.
+- GitHub-side close: **#598** `gh pr merge` was refused on three retries (conflict/permissions) even though a local
+  `git merge-tree origin/main c3649228` is clean; the upstream PR remains OPEN and the local `private/main` merge is
+  authoritative. Its verdict comment matches the body hash, so a later pass will not re-review it.
+
+## 2026-11-29 ~13:34 — PR review pass (#596, #597 merged locally; #597 still OPEN upstream)
+
+- Sync: `main..origin/main` = 0; no upstream merge needed. No merge was in progress at start.
+- Merge backlog: none open with `verdict: upheld` and no `merged_at` before this pass.
+- Red-team `upheld` and merged locally: **#596** E2206–E2210 contrast autofocus, colour selector and frame geometry
+  `e9a70592`; **#597** E2211–E2216 optical curve weights and eye-metering calculations `293cee27`.
+  Verdict comments posted on both.
+- Both PRs hit the same docs-only conflicts (`README.md`, `docs/images/research-status.svg`,
+  `docs/map/qemu-a6400.md`). Resolved by taking the current tree then `knowledge_map build` +
+  `render_research_status --write`; record index 549 -> 554 -> 560. One auto-merged source hunk in #596 had dropped
+  the PR's `E0791` deep-review entry; restored it (69 deep of 554) before regeneration. Every row/claim/evidence id
+  and shard total was checked for union. `test_knowledge_map`/`test_research_status_sync`/
+  `test_research_status_dashboard` pass (45 tests).
+- GitHub-side close: **#596** closed upstream after the merge retry. **#597** `gh pr merge` was refused
+  (conflict/permissions); the upstream PR remains OPEN and the local `private/main` merge is authoritative.
+  Its verdict comment matches the body hash, so a later pass will not re-review it.
+
+## 2026-11-29 ~13:14 — PR review pass (#594, #595 merged locally; #595 still OPEN upstream)
+
+- Sync: `main..origin/main` = 0; no upstream merge needed. No merge was in progress at start.
+- Merge backlog: none open with `verdict: upheld` and no `merged_at` before this pass.
+- Red-team `upheld` and merged locally: **#594** E2198–E2201 color coefficient selection / luminance blend
+  `bbb24ef5`; **#595** E2202–E2205 exposure fallbacks, histogram selection and image alignment `6b1c89ae`.
+  Verdict comments posted on both.
+- Both PRs hit docs-only conflicts in the generated files (`README.md`, `docs/images/research-status.svg`,
+  `docs/map/qemu-a6400.md`). Resolved by taking the current tree then `knowledge_map build` +
+  `render_research_status --write`; record index 541 -> 545 -> 549, no duplicate SVG embed, every row kept.
+  `test_knowledge_map`/`test_research_status_sync`/`test_research_status_dashboard` pass (45 tests).
+- GitHub-side close: **#594** merged upstream (state MERGED). **#595** `gh pr merge` was refused
+  (conflict/permissions) and the upstream PR therefore remains OPEN; the local `private/main` merge is authoritative.
+  Next pass will see #595 still open, but its verdict comment matches the body hash so it is not re-reviewed.
+
 ## 2026-11-29 ~12:38 — PR review pass (sync cec10191; #462, #573–#580, #583–#585, #587–#592 merged; #581, #586 refuted)
 
 - Sync: merged `origin/main` `cec10191` (137 commits). No merge was in progress at start.
