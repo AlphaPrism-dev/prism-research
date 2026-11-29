@@ -1,5 +1,26 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-29 ~06:20 — PR review pass (no upstream sync; #428, #430, #431 merged)
+
+- Sync: `main..origin/main` = 0 (already at `14eada64`); no upstream merge needed this pass.
+- **#428** (YoungTeurus, ISO/multi-shot NR diagnostic E2012, stacked on #426/#427) — upheld/merged `9f5aad41`.
+  Recomputed 3,712 cases = 3,135 reports + 577 quiet returns from its own script; numbers match. The stacked
+  #426 wording contradiction is now reconciled in the tree: E2005 says the six color-depth tags were DECOMPILED
+  at the E2005 snapshot and became SPEC_READY after the E2007 formatter replay, so #428's combined change no
+  longer carries unresolved wording.
+- **#430** (YoungTeurus, picture-profile color-depth reports E2013) — upheld/merged `9c9ead2a`; 3,712 = 3,135 +
+  577 and the six per-tag counts reproduce.
+- **#431** (YoungTeurus, RGB matrix diagnostics E2014) — upheld/merged `c9a60527`; 2,210 reports + 5,377 quiet =
+  7,587 cases and the ten per-tag counts reproduce from the included scripts.
+- All three are docs-only (no `emulators/qemu-a6400/**` or `tools/toolchain.json`), so no rebuild/oracle score.
+  Each merge conflicted only in README status embed, `docs/images/research-status.svg` and `docs/map/qemu-a6400.md`
+  counts; unioned + regenerated (`knowledge_map build`, `render_research_status --write`), single status embed,
+  docs tests 28/28. Map is now 358 records.
+- #426/#427 content reached `main` through #428; their own PR records are still `inconclusive` in
+  `loop/scratch/prreview/state.json`, so a later pass may re-review them normally (merging would now be a no-op).
+- Still open/unreviewed: #432-#437, #438, #439-#450, #451-#458. #438 adds `E0791`, which collides with our
+  unsent `E0791`; on merge renumber ours (e.g. `E0793`), never upstream's.
+
 ## 2026-11-29 ~05:58 — PR review pass (sync 14eada64 + PRs #424, #425, #429 merged; #426/#427 held)
 
 - Sync: merged 25 upstream commits (`14eada64`). Conflicts only in docs (`README.md`, `docs/images/*.svg`,
