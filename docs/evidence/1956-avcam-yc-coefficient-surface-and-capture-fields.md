@@ -9,6 +9,8 @@ Stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, with SHA-256 `90
 
 E1873 records the first routine as the caller of the already-credited interpolator. The second routine connects the named stock `YC: api_YC_CaptureAfterDev` caller to E1875's `YC: focus_ratio` coefficient routine. No prior grade is transferred to a caller or callee.
 
+**Credit correction.** E1873 held the signed interpolator at `0x63d419a8`. Its first SPEC_READY credit is recorded in [E2073](2073-avcam-yc-signed-interpolation-and-capture-adapter.md), which reconciles the historical counts and verifies the YC caller.
+
 ## Coefficient surface
 
 The original pointer slot `0x645a57f8` selects a prepared calibration record. Its 15 byte ordinates at +0x3c are laid out as five groups of three. The first-axis knots are five u8 fields at +0x50, and the second-axis knots are three s16 fields at +0x56. The request contains s16 coordinates at +0/+2 and byte indices `i,j` at +4/+5. This contract admits increasing knots, indices `0..4` and `0..2`, and in-interval coordinates wherever the adjacent knots are used.

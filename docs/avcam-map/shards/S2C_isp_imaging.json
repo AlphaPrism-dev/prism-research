@@ -202,8 +202,8 @@
       {
         "tag": "cmp_fill",
         "strings": 1,
-        "state": "LOCATED",
-        "notes": "E1799 verifies the still-image fill route. The sole cmp_fill format 0x63F085C5 is forwarded with its unchanged renderer result, source pointer and line 47 at original call 0x638B9FD2. Zero bypasses that call. Renderer and logger remain boundaries; no duplicate function credit. E1819.",
+        "state": "DECOMPILED",
+        "notes": "E1799 verifies the still-image fill route. The sole cmp_fill format 0x63F085C5 is forwarded with its unchanged renderer result, source pointer and line 47 at original call 0x638B9FD2. Zero bypasses that call. Renderer and logger remain boundaries; no duplicate function credit. E1819. A staged zero post-render status returns quietly. Eight staged nonzero status words reach the original formatter unchanged and yield the complete sole diagnostic including lowercase eight-digit hexadecimal status and still_cmp_effect.cpp:47. Execution stops at the first allocation entry before it runs. (E2055)",
         "auto": {
           "domain": "2C"
         }
@@ -265,8 +265,8 @@
       {
         "tag": "face_det_on_fc_internal",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetInternalFcFaceDetectionMode (0x411a) reads the current byte at 0x644083d7 and request byte at +8 only when the marker equals 1. The packaged marker is zero. The comparison tests whether the current byte is nonzero and whether the request is nonzero. A difference passes both Booleans to the original logger. E1795.",
+        "state": "SPEC_READY",
+        "notes": "CheckSetInternalFcFaceDetectionMode (0x411a) reads the current byte at 0x644083d7 and request byte at +8 only when the marker equals 1. The packaged marker is zero. The comparison tests whether the current byte is nonzero and whether the request is nonzero. A difference passes both Booleans to the original logger. E1795. The original writer stores one for any nonzero request. With marker one, the checker reports the nonzero predicates of the saved and requested bytes. The packaged table supplies marker zero. (E2058)",
         "auto": {
           "domain": "2C"
         }
@@ -274,8 +274,8 @@
       {
         "tag": "face_det_on_internal",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetInternalFaceDetectionMode (0x40f5) reads the current byte at 0x644083d6 and request byte at +8 only when the marker equals 1. The packaged marker is zero. The comparison tests whether the current byte is nonzero and whether the request is nonzero. A difference passes both Booleans to the original logger. E1795.",
+        "state": "SPEC_READY",
+        "notes": "CheckSetInternalFaceDetectionMode (0x40f5) reads the current byte at 0x644083d6 and request byte at +8 only when the marker equals 1. The packaged marker is zero. The comparison tests whether the current byte is nonzero and whether the request is nonzero. A difference passes both Booleans to the original logger. E1795. The original writer stores one for any nonzero request. With marker one, the checker reports the nonzero predicates of the saved and requested bytes. The packaged table supplies marker zero. (E2058)",
         "auto": {
           "domain": "2C"
         }
@@ -283,8 +283,8 @@
       {
         "tag": "face_priority_tracking_mode",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetFacePriorityTrackingMode (0x40b6) reads the current byte at 0x64408402 and request byte at +8 only when the marker equals 1. The packaged marker is zero. The comparison tests whether the current byte is nonzero and whether the request equals one. A difference passes both Booleans to the original logger. E1795.",
+        "state": "SPEC_READY",
+        "notes": "CheckSetFacePriorityTrackingMode (0x40b6) reads the current byte at 0x64408402 and request byte at +8 only when the marker equals 1. The packaged marker is zero. The comparison tests whether the current byte is nonzero and whether the request equals one. A difference passes both Booleans to the original logger. E1795. The original writer stores one only for a request of one. The marker-one checker prints the nonzero predicate of the saved byte and the exact-one predicate of the request. The packaged table supplies marker zero. (E2058)",
         "auto": {
           "domain": "2C"
         }
@@ -292,8 +292,8 @@
       {
         "tag": "face_record_on",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x409e 0x63bd8cee compares u8 [0x644083e8] and u8 message+0x08 after exact-one Boolean conversion with marker one. Equality branches to 0x63bd8d02; mismatch reaches the original logger with format 0x63f805f2, with the original zero-extended request still passed in r3. The probe stops before executing the common logger. (E0780)",
+        "state": "SPEC_READY",
+        "notes": "0x409e 0x63bd8cee compares u8 [0x644083e8] and u8 message+0x08 after exact-one Boolean conversion with marker one. Equality branches to 0x63bd8d02; mismatch reaches the original logger with format 0x63f805f2, with the original zero-extended request still passed in r3. The probe stops before executing the common logger. (E0780) Only the request is normalized for comparison: the original checker compares the raw saved byte with the exact-one predicate on the request. A mismatch prints both raw bytes. The ordinary writer itself stores zero or one. (E2058)",
         "auto": {
           "domain": "2C"
         }
@@ -521,8 +521,8 @@
   },
   "functions": {
     "total": 156,
-    "unmapped": 153,
-    "located": 3,
+    "unmapped": 152,
+    "located": 4,
     "decompiled": 0,
     "spec_ready": 0,
     "entry_points": [

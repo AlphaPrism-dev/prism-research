@@ -157,10 +157,6 @@ records = [
   "E2008",
   "E2009",
   "E2010",
-  "E2039",
-  "E2040",
-  "E2041",
-  "E2042",
   "E2011",
   "E2013",
   "E2014",
@@ -178,6 +174,58 @@ records = [
   "E2033",
   "E2034",
   "E2037",
+  "E2039",
+  "E2040",
+  "E2041",
+  "E2042",
+  "E2044",
+  "E2048",
+  "E2054",
+  "E2055",
+  "E2056",
+  "E2062",
+  "E2069",
+  "E2070",
+  "E2071",
+  "E2073",
+  "E2076",
+  "E2077",
+  "E2078",
+  "E2079",
+  "E2080",
+  "E2082",
+  "E2086",
+  "E2088",
+  "E2092",
+  "E2094",
+  "E2098",
+  "E2101",
+  "E2104",
+  "E2106",
+  "E2107",
+  "E2108",
+  "E2112",
+  "E2114",
+  "E2115",
+  "E2118",
+  "E2119",
+  "E2120",
+  "E2123",
+  "E2125",
+  "E2129",
+  "E2126",
+  "E2130",
+  "E2131",
+  "E2132",
+  "E2133",
+  "E2136",
+  "E2139",
+  "E2140",
+  "E2135",
+  "E2141",
+  "E2142",
+  "E2145",
+  "E2143",
 ]
 
 [[entity]]
@@ -199,6 +247,13 @@ kind = "process"
 name = "YDET luminance histogram"
 aliases = ["YDET/EC_YDET.cpp"]
 summary = "Normalization of 40 luminance counts, conversion to 32 byte bins, and table-directed rebinning."
+
+[[entity]]
+id = "img.exposure-arithmetic"
+kind = "process"
+name = "Exposure blending and fixed-point coefficient arithmetic"
+aliases = ["CapRawDSLR", "exposure smoothing"]
+summary = "Local scalar arithmetic for a capture-exposure blend and a fixed-point coefficient multiplier."
 
 [[entity]]
 id = "img.yc-parameters"
@@ -1317,6 +1372,342 @@ entities = ["img.panorama-geometry"]
 status = "verified-offline"
 text = "Two original helpers copy distinct word ranges into the panorama contribution table. Their rounded-extent parent retains the extent on a nonzero-origin return and clears its mask on the verified single-row path."
 evidence = ["E2042"]
+
+[[claim]]
+id = "C157"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "The original panorama pass adjusts adjacent row endpoints in either direction. The replay verifies signed averaging, two endpoint clipping limits and the ordered native halfword writes."
+evidence = ["E2044"]
+
+[[claim]]
+id = "C161"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "Across the admitted multi-row panorama records, the original parent stores the rounded extent, clears exactly the mask span and completes both endpoint traversals. A nonzero origin preserves the extent and skips both traversals."
+evidence = ["E2048"]
+
+[[claim]]
+id = "C167"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "The native panorama accumulator clears the work row and adds a weighted signed difference over each inclusive segment, with 32-bit wrapping. It passes the completed work array to the original table copier."
+evidence = ["E2054"]
+
+[[claim]]
+id = "C168"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The original formatter renders the supplied fill result as eight hexadecimal digits. Both JPG and Rcrt wrappers separately generate a native rectangle-rejection result and format it before the first allocation request."
+evidence = ["E2055"]
+
+[[claim]]
+id = "C169"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "The original sweep-start and sweep-end guards select five source-line and status combinations for each operation. The later-stage report formats remain open."
+evidence = ["E2056"]
+
+[[claim]]
+id = "C175"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "The original paired panorama routine handles the equal-index case through its contribution accumulator. Unequal-index trials reach the first pair and the start of the subsequent processing."
+evidence = ["E2062"]
+
+[[claim]]
+id = "C182"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "The original panorama wrapper and paired traversal complete forward and reverse multi-row fallback runs. Verified results include endpoints, pair scores, mask updates and contribution transfers."
+evidence = ["E2069"]
+
+[[claim]]
+id = "C183"
+entities = ["img.ydet-histogram"]
+status = "verified-offline"
+text = "The original YDET entry initializes forty count words and passes their address to its provider. Two local zero tests return after the first nonzero word or byte. The provider output and enclosing return remain open."
+evidence = ["E2070"]
+
+[[claim]]
+id = "C184"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "The original routine selects the nearest eligible window when its sum meets the cutoff and reports zero. Otherwise it minimizes sum, then midpoint distance; an exact tie retains the first ascending candidate."
+evidence = ["E2071"]
+
+[[claim]]
+id = "C186"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "The YC coefficient surface calls the original signed interpolator. The capture adapter passes its computed values to the original continuation. The evidence records exact prior-credit accounting and the observed return boundary."
+evidence = ["E2073"]
+
+[[claim]]
+id = "C189"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The object-frame distortion fallback completes seven geometry-record copies. A separate original saver copies four halfwords into its destination record and then sets a marker byte."
+evidence = ["E2076"]
+
+[[claim]]
+id = "C190"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The stock distortion fallback returns zero for an empty object record. An occupied record reaches the first object method selection after resolving its object and table pointer."
+evidence = ["E2077"]
+
+[[claim]]
+id = "C191"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The Astra distortion entry reports its source and routine label, returns on disabled or zero-count empty-list inputs and passes the selector byte to its original geometry lookup on enabled records."
+evidence = ["E2078"]
+
+[[claim]]
+id = "C192"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "An original YC coefficient routine translates encoded coordinates through a stock table and interpolates the output. The replay exercises all low-byte inputs in each position and checks the caller-visible stack argument."
+evidence = ["E2079"]
+
+[[claim]]
+id = "C193"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "The original panorama traversal accepts positive rounded origins in bounded fixtures and excludes occupied windows. Its finalized score retains 65536 and clips at signed 32-bit maximum."
+evidence = ["E2080"]
+
+[[claim]]
+id = "C195"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "Two FC entries reach a source-line report on an empty list or prepare rectangle origins with signed Q12 adjustments. The second routine returns when both candidates are inactive and the list is empty."
+evidence = ["E2082"]
+
+[[claim]]
+id = "C199"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "Three original numerical routines clip a supplied rectangle, place a centered box or expand autofocus overlap using scaled margins. The native replays measure the complete destination writes and returns."
+evidence = ["E2086"]
+
+[[claim]]
+id = "C201"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The isolated numerical window routine computes one scalar and ten output words from its supplied input dimensions and signed terms. Both stock image extractions reproduce the same values and stores."
+evidence = ["E2088"]
+
+[[claim]]
+id = "C205"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "Three original routines center one extent within its bounds, compose and clip both axes or pack a pair of rectangles and three metadata bytes. Private-record replays measure exact stores and native returns."
+evidence = ["E2092"]
+
+[[claim]]
+id = "C207"
+entities = ["img.exposure-arithmetic"]
+status = "verified-offline"
+text = "The stock capture-exposure blend returns the historical value within its enabled threshold. A separate coefficient multiplier accumulates individually shifted terms at the observed Q16 caller."
+evidence = ["E2094"]
+
+[[claim]]
+id = "C211"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "Three original numerical routines adjust four rectangles, construct origins from separate half-dimensions and narrow an unsigned bin midpoint to a signed halfword."
+evidence = ["E2098"]
+
+[[claim]]
+id = "C214"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "Three original functions select a square size, center it and publish two geometry records. The interpolator uses the original byte-knot data."
+evidence = ["E2101"]
+
+[[claim]]
+id = "C217"
+entities = ["img.exposure-arithmetic"]
+status = "verified-offline"
+text = "The original coefficient correction uses a 512-entry exponential table and signed Q16 scaling. A negative wrapped difference or a unity factor writes status 6 and returns the original signed halfword."
+evidence = ["E2104"]
+
+[[claim]]
+id = "C219"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The original rectangle-history routine fills a 16-sample window with the oldest populated extent, averages and quantizes its dimensions, and recenters and clips the latest rectangle."
+evidence = ["E2106"]
+
+[[claim]]
+id = "C220"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "Two original YC helpers select between four or six coefficient banks, returning zero or 4096 when a selected bank is absent. Their index calculation and exact halfword reads are verified."
+evidence = ["E2107"]
+
+[[claim]]
+id = "C221"
+entities = ["img.exposure-arithmetic"]
+status = "verified-offline"
+text = "The original exposure conversion rounds a corrected unsigned reference code to units of 32, subtracts the rounded value from 176, and returns its low byte."
+evidence = ["E2108"]
+
+[[claim]]
+id = "C225"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "The stock shading routine follows the sampled grid through gain selection and descending thresholds to one of fourteen levels. The replay checks its active and inactive returns and each admitted output destination."
+evidence = ["E2112"]
+
+[[claim]]
+id = "C227"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The two native builders produce eight- and seven-byte color coefficient records. One has complete signed interpolation and clearing rules. The seven-byte builder retains an unverified selector branch."
+evidence = ["E2114"]
+
+[[claim]]
+id = "C228"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "On the measured YC shading route the original code computes four gains, optionally remaps interpolated curves and publishes four banks of unity values. The other dispatch branches remain open."
+evidence = ["E2115"]
+
+[[claim]]
+id = "C231"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The original parent assembles the outputs from the two color coefficient builders into the destination record. The measured span and remaining continuation are recorded separately."
+evidence = ["E2118"]
+
+[[claim]]
+id = "C232"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "The original active shading bank consumes precomputed or permuted channel values and applies fixed-point scaling and saturation. Three measured routes extend E2115 while preserving the existing grade."
+evidence = ["E2119"]
+
+[[claim]]
+id = "C233"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The second color coefficient builder has a complete local numerical contract, including the selector-set route, scene precedence and the independent gate that forces selection."
+evidence = ["E2120"]
+
+[[claim]]
+id = "C236"
+entities = ["img.exposure-arithmetic"]
+status = "verified-offline"
+text = "The original numerical selector compares log-scaled channel differences with table thresholds. The measured selector and open alternatives determine the credited scope."
+evidence = ["E2123"]
+
+[[claim]]
+id = "C238"
+entities = ["img.exposure-arithmetic"]
+status = "verified-offline"
+text = "For selection one, the original coefficient reducer checks a signed spread against the row limits, routes a sample through the stock correction and supplies the verified fallback fields."
+evidence = ["E2125"]
+
+[[claim]]
+id = "C242"
+entities = ["img.exposure-arithmetic"]
+status = "verified-offline"
+text = "Three routines reached by the same original metering caller implement an unsigned ratio, local reference selection and an adjustment from six numerical bins. The evidence identifies the verified domains of each."
+evidence = ["E2129"]
+
+[[claim]]
+id = "C239"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "Three local functions compute a mask-intersection flag and a selector-dependent unsigned ratio. The adapter publishes the low halfword to its original focal-record caller."
+evidence = ["E2126"]
+
+[[claim]]
+id = "C243"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The original picture-record path computes a centered rectangle and composes two six-halfword rectangle records. The local helpers preserve the measured integer rounding rules."
+evidence = ["E2130"]
+
+[[claim]]
+id = "C244"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The stock color path publishes seven coefficients and a separate mode byte. Two original calls use a signed 64-bit minimum to bound a coefficient intermediate."
+evidence = ["E2131"]
+
+[[claim]]
+id = "C245"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "A rectangle composition caller compares its input records. Three other original functions supply a table-based ratio and two class predicates to the focal and geometry caller."
+evidence = ["E2132"]
+
+[[claim]]
+id = "C246"
+entities = ["img.exposure-arithmetic"]
+status = "verified-offline"
+text = "An original metering function selects four sources. Both calculated routes use stock logarithm tables, while two fallback routes preserve a full word."
+evidence = ["E2133"]
+
+[[claim]]
+id = "C249"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "Three original functions scale and translate photographic centers and reconstruct rectangle edges. The original caps the number of records processed at nineteen."
+evidence = ["E2136"]
+
+[[claim]]
+id = "C252"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Two original color functions compute byte coefficient ratios. A third routine computes twelve signed coefficient differences and a mask identifying the affected lanes."
+evidence = ["E2139"]
+
+[[claim]]
+id = "C253"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "A geometry caller selects an eleven-byte output record. The original builder fills every byte across its mode branches and preserves the measured integer narrowing and store order."
+evidence = ["E2140"]
+
+[[claim]]
+id = "C248"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "Thirteen local size-report sites reproduce exact hexadecimal text. A distinct original lookup writes a 4K2K flag. Its producer and the two-bank report are independently verified, with three intervening calls still open."
+evidence = ["E2135"]
+
+[[claim]]
+id = "C254"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Three original functions rescale paired coefficients, interleave color lanes, and initialize a local color record. Both source extractions reproduce their native returns."
+evidence = ["E2141"]
+
+[[claim]]
+id = "C255"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The stock class selector maps a mode and variant to a geometry class. The bitmap builder initializes sixteen slots and enumerates selected source bits on its ordinary prepared-record paths."
+evidence = ["E2142"]
+
+[[claim]]
+id = "C258"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The original color calculation selects three signed coefficients from a local table, combines three channels and clamps the result. Two separate scalar routines reproduce the capped and rounded Q12 ratios."
+evidence = ["E2145"]
+
+[[claim]]
+id = "C256"
+entities = ["img.fc-attributes"]
+status = "verified-offline"
+text = "Five original complemental-person diagnostic formats return through the native reporter. One contains an embedded newline and is absent from the printable-string index. Two incoming callback paths remain open."
+evidence = ["E2143"]
 
 [[frontier]]
 id = "F01"

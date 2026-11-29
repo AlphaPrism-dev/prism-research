@@ -94,8 +94,8 @@
       {
         "tag": "RedEyeReductionMode",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetRedEyeReductionMode (0x4025) compares u32 at 0x64408070 with u8 at message+0x08 at 0x63bd6eb4. Equality branches to 0x63bd6ec8. With marker 1, mismatch reaches the original logger with format 0x63f7db25, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetRedEyeReductionMode (0x4025) compares u32 at 0x64408070 with u8 at message+0x08 at 0x63bd6eb4. Equality branches to 0x63bd6ec8. With marker 1, mismatch reaches the original logger with format 0x63f7db25, and old/requested in r2/r3. (E0771) The native quiet writer zero-extends its unsigned setting byte into word 0x64408070. Full marker 1 compares the full saved word to the request byte. The mismatch tail renders the saved word as signed decimal and request as nonnegative decimal at the original first local handoff. (E2057)",
         "auto": {
           "domain": "2A"
         }
@@ -104,7 +104,7 @@
         "tag": "RefocusPoint_X",
         "strings": 1,
         "state": "DECOMPILED",
-        "notes": "CheckSetMovieAFRefocusPoint (0x4122) compares u16 at 0x64408204 with u16 at message+0x08 at 0x63bd9984. Equality branches to 0x63bd9994. With marker 1, mismatch reaches the original logger with format 0x63f81644, and old/requested in r2/r3. (E0771)",
+        "notes": "CheckSetMovieAFRefocusPoint (0x4122) compares u16 at 0x64408204 with u16 at message+0x08 at 0x63bd9984. Equality branches to 0x63bd9994. With marker 1, mismatch reaches the original logger with format 0x63f81644, and old/requested in r2/r3. (E0771) The original first formatted X report has a native return edge to the Y comparison. (E2057)",
         "auto": {
           "domain": "2A"
         }
@@ -113,7 +113,7 @@
         "tag": "RefocusPoint_Y",
         "strings": 1,
         "state": "DECOMPILED",
-        "notes": "CheckSetMovieAFRefocusPoint (0x4122) compares u16 at 0x64408206 with u16 at message+0x0a at 0x63bd99a0. Equality branches to 0x63bd99b4. With marker 1, mismatch reaches the original logger with format 0x63f8167f, and old/requested in r2/r3. (E0771)",
+        "notes": "CheckSetMovieAFRefocusPoint (0x4122) compares u16 at 0x64408206 with u16 at message+0x0a at 0x63bd99a0. Equality branches to 0x63bd99b4. With marker 1, mismatch reaches the original logger with format 0x63f8167f, and old/requested in r2/r3. (E0771) The terminal Y handoff is verified when X matches. The path after an X report remains outside the first-consumer stop. (E2057)",
         "auto": {
           "domain": "2A"
         }

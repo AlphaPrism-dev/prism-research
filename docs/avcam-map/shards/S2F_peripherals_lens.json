@@ -211,8 +211,8 @@
       {
         "tag": "touch_shooting_mode",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetTouchShootingMode (0x412e) compares u8 at 0x64408403 with u8 at message+0x08 at 0x63bdab40. Equality branches to 0x63bdab54. With marker 1, mismatch reaches the original logger with format 0x63f82cf7, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetTouchShootingMode (0x412e) compares u8 at 0x64408403 with u8 at message+0x08 at 0x63bdab40. Equality branches to 0x63bdab54. With marker 1, mismatch reaches the original logger with format 0x63f82cf7, and old/requested in r2/r3. (E0771) The writer increments a byte on changes away from old modes other than 2, writes the requested mode and returns 1. The directly enabled checker compares the saved byte and formats the exact unsigned decimal difference at its first local consumer. (E2083)",
         "auto": {
           "domain": "2F"
         }
@@ -220,8 +220,8 @@
       {
         "tag": "touch_spot_color_X",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetTouchSpotColor (0x40cd) compares u16 at 0x644082d8 with u16 at message+0x08 at 0x63bd97e0. Equality branches to 0x63bd97f0. With marker 1, mismatch reaches the original logger with format 0x63f81484, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetTouchSpotColor (0x40cd) compares u16 at 0x644082d8 with u16 at message+0x08 at 0x63bd97e0. Equality branches to 0x63bd97f0. With marker 1, mismatch reaches the original logger with format 0x63f81484, and old/requested in r2/r3. (E0771) The original writer stores both unsigned coordinate halfwords and a marker before the next call. The directly enabled checker formats X first when it differs, including when Y also differs. Its primary stock flag is zero. (E2083)",
         "auto": {
           "domain": "2F"
         }
@@ -229,8 +229,8 @@
       {
         "tag": "touch_spot_color_Y",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetTouchSpotColor (0x40cd) compares u16 at 0x644082da with u16 at message+0x0a at 0x63bd97fc. Equality branches to 0x63bd9810. With marker 1, mismatch reaches the original logger with format 0x63f814c3, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetTouchSpotColor (0x40cd) compares u16 at 0x644082da with u16 at message+0x0a at 0x63bd97fc. Equality branches to 0x63bd9810. With marker 1, mismatch reaches the original logger with format 0x63f814c3, and old/requested in r2/r3. (E0771) With an equal X and a differing Y, the directly enabled checker formats the saved and requested unsigned Y halfwords and tail-calls the stock logger. The complete first consumer text is verified. Its primary stock flag is zero. (E2083)",
         "auto": {
           "domain": "2F"
         }
