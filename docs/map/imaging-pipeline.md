@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 297 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 302 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -107,6 +107,7 @@ Current knowledge:
 - **C312** `OFFLINE` The original color coefficient clamp compares signed 64-bit pairs and returns the selected value in both output words. Its Q13 caller supplies limits of 1 and 65535. ([E2199](../evidence/2199-avcam-signed-color-coefficient-clamp.md))
 - **C313** `OFFLINE` The scalar color interpolator defines equal and reversed knots and word-width rounding. The reference ratio takes a local zero path when its denominator is zero. ([E2200](../evidence/2200-avcam-signed-color-span-and-reference-rounding.md))
 - **C316** `OFFLINE` The stock color selector separates Q8 multiplication wrap from bias wrap. Direct returns verify both gating bytes, all selector encodings and the alternate and hybrid numerical paths. ([E2203](../evidence/2203-avcam-packed-color-selector-word-arithmetic.md))
+- **C319** `OFFLINE` The original packed coefficient coordinator returns through both selector banks. Equal knots, reversed spans, and wrapped arithmetic are verified for the associated scalar interpolator. ([E2206](../evidence/2206-avcam-complete-packed-interpolation-and-coefficient-selection.md))
 
 ### <a id="mod-arrivederci"></a>Arrivederci color mod
 
@@ -167,6 +168,19 @@ Aliases: `ACTSENS_R_I`
 Current knowledge:
 
 - **C282** `OFFLINE` Two original getters transform a shared sample triple using distinct signed matrices. The accelerometer masks four low bits, the gyroscope preserves them, and both publish signed report operands. ([E2169](../evidence/2169-avcam-motion-sample-matrices-and-signed-report-operands.md))
+
+### <a id="img-contrast-af"></a>Contrast autofocus measurements
+
+`img.contrast-af` | process
+
+Local numerical methods for estimating image noise and comparing contrast measurements.
+
+Aliases: `MovieContrastAF`, `CImagerNoiseEstimator`, `CComparatorS`
+
+Current knowledge:
+
+- **C322** `OFFLINE` Both original image-noise estimator methods use the same fixed-point numerical core with different input weights. The 16-bit square-root helper was checked for all 65,536 inputs in both rounding modes. ([E2209](../evidence/2209-avcam-contrast-autofocus-noise-estimation.md))
+- **C323** `OFFLINE` The typed contrast comparator writes three ordered flags from unsigned measurement comparisons. Complete local return paths and the first unresolved continuation have separate evidence. ([E2210](../evidence/2210-avcam-contrast-autofocus-level-comparators.md))
 
 ### <a id="img-yc-parameters"></a>YC color parameter interpolation
 
@@ -257,6 +271,8 @@ Current knowledge:
 - **C267** `OFFLINE` The stock proxy-frame record supplies the dimensions reported through the original formatter. A preceding state bit gates the path to that report. The entire reporting sequence remains open. ([E2154](../evidence/2154-avcam-proxy-frame-dimensions-and-local-report-gates.md))
 - **C270** `OFFLINE` The original optical metadata packer publishes three scalar fields and copies 65 bytes into an 80-byte record. Original callers, copied bytes and preserved padding establish the local output. ([E2157](../evidence/2157-avcam-optical-metadata-record-packing.md))
 - **C278** `OFFLINE` An optical numerical window scales a prepared provider value. The measured bounds and the original call sites establish the extent of the local result. ([E2165](../evidence/2165-avcam-optical-reference-scaling-and-caller-use.md))
+- **C320** `OFFLINE` The original frame-distortion parent uses two signed points and an unsigned rectangle in one compound record. Its stock initializer and finalizer preserve the observed field and padding boundaries. ([E2207](../evidence/2207-avcam-frame-distortion-point-and-rectangle-lifetime.md))
+- **C321** `OFFLINE` The measured local rectangle comparison accepts a doubled extent strictly within its percentage band. Equality rejects at either endpoint. Upstream extent selection remains open. ([E2208](../evidence/2208-avcam-rectangle-extent-comparison-band.md))
 
 ### <a id="img-fc-makernote"></a>FC MakerNote metadata fields
 
@@ -559,7 +575,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (297 files)
+## Record index (302 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -861,4 +877,9 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2203](../evidence/2203-avcam-packed-color-selector-word-arithmetic.md) |  | Packed color coefficient word arithmetic |  | Both stock extractions reproduce 1,056 complete parent returns per observer variant. The corpus includes product truncation and bias wrap in the baseline, both alternate Q8 routes and the Q8 side of the hybrid. The priva / Use Python with assertions enabled, Unicorn, Capstone and the corrected 58,144-row SQLite index. Both independently extracted ILCE-6400 v2.00 images are 16,674,456 bytes at base `0x635c6000` and have SHA-256 `90d515cfec8 |
 | [E2204](../evidence/2204-avcam-cumulative-luminance-percentiles-and-peak-selection.md) |  | YDET shifted luminance and native window-score publication |  | and the corrected 58,144-row SQLite index. The two independent |
 | [E2205](../evidence/2205-avcam-exposure-grid-fallbacks-and-word-arithmetic.md) |  | Exposure grid fallbacks and word arithmetic |  | Run the two scripts below from the repository root, with assertions enabled, Unicorn 2.1.4 and the Capstone 5.0.9 distribution. Both original ILCE-6400 v2.00 extractions must contain the 16,674,456-byte packaged image at |
+| [E2206](../evidence/2206-avcam-complete-packed-interpolation-and-coefficient-selection.md) |  | Complete packed interpolation and alternate coefficient selection |  | The verifier sweeps the full selector byte in both record layouts and each gate and linked byte independently. It compares the exact original entry and operand sequence for both packed lanes, including the real alternate / Use Python with assertions enabled, Unicorn, Capstone and the corrected 58,144-row SQLite index. Both independent ILCE-6400 v2.00 ORIL images must have 16,674,456 bytes at base `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9 |
+| [E2207](../evidence/2207-avcam-frame-distortion-point-and-rectangle-lifetime.md) |  | Distortion point-pair and frame lifetime records |  | distribution 5.0.9 (module 5.0.7) and the corrected 58,144-entry |
+| [E2208](../evidence/2208-avcam-rectangle-extent-comparison-band.md) |  | Photographic rectangle extent band |  | The original E2086/E2092 rectangle caller at `0x63da5b6c` passes a local record in r2 from frame +0x48 and calls `0x63da7504` at `0x63da5d00`. The caller then tests r0 for zero. Four other stock BLs reach the same entry. / Use Python, Capstone, Unicorn and the corrected image-matched 58,144-entry SQLite index. Both independent ILCE-6400 2.00 stock extractions contain 16,674,456 ORIL bytes at base `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9 |
+| [E2209](../evidence/2209-avcam-contrast-autofocus-noise-estimation.md) |  | Image-noise estimation in movie contrast autofocus |  | Save the scripts below under `PACKET`. Run from the repository root with assertions enabled, Unicorn 2.1.4, the Capstone 5.0.9 distribution and the corrected 58,144-row index. Both stock ILCE-6400 v2.00 ORIL extractions  |
+| [E2210](../evidence/2210-avcam-contrast-autofocus-level-comparators.md) |  | Original MovieContrastAF comparator flags |  | The packaged C++ class table at `0x644fbb40` contains the odd Thumb address `0x637d8f29`. Its original RTTI at `0x645318ac` names `Camera::LC::MovieContrastAF::CComparatorS`. The corrected index gives this method one exa / Use Python with assertions enabled, Capstone, Unicorn and the corrected 58,144-row SQLite index. Both ILCE-6400 v2.00 stock extracts have 16,674,456 bytes at base `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

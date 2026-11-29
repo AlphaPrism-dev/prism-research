@@ -786,7 +786,8 @@
         "C311",
         "C312",
         "C313",
-        "C316"
+        "C316",
+        "C319"
       ],
       "inactive_claims": []
     },
@@ -856,6 +857,23 @@
       "anchor": "imaging-pipeline.md#img-motion-sample-transform",
       "active_claims": [
         "C282"
+      ],
+      "inactive_claims": []
+    },
+    "img.contrast-af": {
+      "area": "imaging-pipeline",
+      "name": "Contrast autofocus measurements",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "MovieContrastAF",
+        "CImagerNoiseEstimator",
+        "CComparatorS"
+      ],
+      "anchor": "imaging-pipeline.md#img-contrast-af",
+      "active_claims": [
+        "C322",
+        "C323"
       ],
       "inactive_claims": []
     },
@@ -949,7 +967,9 @@
         "C264",
         "C267",
         "C270",
-        "C278"
+        "C278",
+        "C320",
+        "C321"
       ],
       "inactive_claims": []
     },
@@ -2654,7 +2674,12 @@
         "C433",
         "C434",
         "C435",
-        "C436"
+        "C436",
+        "C437",
+        "C438",
+        "C439",
+        "C440",
+        "C441"
       ],
       "inactive_claims": [
         "R06",
@@ -18509,6 +18534,86 @@
         "status": "verified-offline"
       }
     ],
+    "E2206": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C319",
+        "file": "2206-avcam-complete-packed-interpolation-and-coefficient-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C437",
+        "file": "2206-avcam-complete-packed-interpolation-and-coefficient-selection.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2207": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C320",
+        "file": "2207-avcam-frame-distortion-point-and-rectangle-lifetime.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C438",
+        "file": "2207-avcam-frame-distortion-point-and-rectangle-lifetime.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2208": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C321",
+        "file": "2208-avcam-rectangle-extent-comparison-band.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C439",
+        "file": "2208-avcam-rectangle-extent-comparison-band.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2209": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C322",
+        "file": "2209-avcam-contrast-autofocus-noise-estimation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C440",
+        "file": "2209-avcam-contrast-autofocus-noise-estimation.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2210": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C323",
+        "file": "2210-avcam-contrast-autofocus-level-comparators.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C441",
+        "file": "2210-avcam-contrast-autofocus-level-comparators.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -23407,6 +23512,26 @@
       "qemu-a6400"
     ],
     "2205-avcam-exposure-grid-fallbacks-and-word-arithmetic.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2206-avcam-complete-packed-interpolation-and-coefficient-selection.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2207-avcam-frame-distortion-point-and-rectangle-lifetime.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2208-avcam-rectangle-extent-comparison-band.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2209-avcam-contrast-autofocus-noise-estimation.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2210-avcam-contrast-autofocus-level-comparators.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],
