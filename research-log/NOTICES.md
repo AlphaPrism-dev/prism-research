@@ -1,5 +1,21 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-29 ~05:12 — PR review pass (sync dbc5b7e5 + 4 PRs)
+
+- Synced upstream `dbc5b7e5` (24 commits; docs-only conflicts in README, `docs/avcam-map/shards/S9R_residue.json`,
+  both status SVGs and the `docs/map/*` outputs). Unioned README and the `qemu-a6400` map sources (kept our
+  C178 + the incoming C196-C223 claims), then regenerated the knowledge map and both status SVGs. For the S9R
+  counter block I took upstream's batch-four recount (`55677 / 107 / 431 / 567`) because origin explicitly rebuilt
+  it for the full open-PR batch; it was superseded additively by the stacked PRs below. `tests.test_knowledge_map` +
+  `tests.test_research_status_sync` pass (28 tests). Committed/pushed private. No `emulators/qemu-a6400/**` or
+  `tools/toolchain.json` change, so no rebuild/oracle needed; `sync_research_log.py` produced no diff.
+- Merged upheld PRs (each needed README + status-SVG regeneration on merge): **#413** (E1993, ten lens record
+  flags/selectors; S9R -> 631), **#414** (E1994, lens identity fields; -> 638), **#415** (E1995-E1997, lens flags,
+  panorama geometry, exposure split; -> 648). **#416** (batch-four 54-credit counter restore) was already an
+  ancestor of the stacked #413 branch, so its merge was a no-op (`Already up to date`).
+- Remaining ready backlog for the next pass: **#417, #419, #420, #421** (draft #418 skipped). All are based on
+  batch four and stacked above the lens work just merged.
+
 ## 2026-11-29 ~04:45 — PR review pass (sync e888e0ba + 5 PRs)
 
 - Synced upstream `e888e0ba` (24 commits; code + docs conflicts). Kept both intents in
