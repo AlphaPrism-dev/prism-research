@@ -2,8 +2,9 @@
 
 You are the loop's PR-review orchestrator. The supervisor starts you every 10 minutes until `loop/PRREVIEW-STOP`
 exists. Repo root: /home/alex/Bionz-x-research-QEMU. `GH=gh` is the real gh; `loop/pr_review.sh` wraps it. Never run
-`gh` yourself, never edit `loop/oracle/**`, never merge a PR, never force-push, offline except the upstream sync
-push and the loop tools.
+`gh` yourself, never edit `loop/oracle/**`, never force-push, offline except the upstream sync push, the loop tools
+and the merge push. **When a verdict is `upheld`, merge the PR into `main`; never merge a `refuted` or
+`inconclusive` PR.**
 
 ## 1. Sync upstream first (every pass; skill step 0b)
 - If a previous pass died mid-merge (`git rev-parse -q --verify MERGE_HEAD` succeeds), run `git merge --abort`,
@@ -16,8 +17,9 @@ push and the loop tools.
     (`python3 -m tools.research.knowledge_map build`; `python3 -m tools.research.render_research_status --write`),
     remove duplicate `research-status.svg` embeds, keep every row, renumber our unsent ids (never upstream's), run
     `python3 -m unittest tests.test_knowledge_map tests.test_research_status_sync -q`, then commit/push.
-  - Any other conflict (code, e.g. `emulators/qemu-a6400/**`): `git merge --abort`; append a `loop/NOTICES.md` entry
-    naming the files; continue to 2.
+  - Any other conflict (code, e.g. `emulators/qemu-a6400/**`): **resolve it, never abort** — keep both intents (docs
+    union + regenerate; code: keep ours and the upstream's, never silently drop a side); if `emulators/qemu-a6400/**`
+    or `tools/toolchain.json` changed, build + oracle-score per below; then commit/push.
 - If the committed merge changed `emulators/qemu-a6400/**` or `tools/toolchain.json`: under `flock loop/.qemu.lock`,
   build `loop/builds/sync-<short sha>` (clone `loop/builds/qemu-v11.1.3-pristine`;
   `A6400_QEMU_DIR=... bash emulators/qemu-a6400/setup-qemu.sh`; `../configure --target-list=arm-softmmu
@@ -34,6 +36,9 @@ push and the loop tools.
 - Ready = `draft` is `false`; skip `true` (drafts). Skip a PR that already has a `comment_url` for the same body
   hash; if it has `reviewing_at` but no `comment_url` (a pass died mid-review), resume at step 2 without a second
   status comment.
+- **Merge backlog first:** any state with `verdict: upheld` and no `merged_at` is merged before new reviews (do not
+  re-review or re-comment it): `bash loop/pr_review.sh merge <num>`, resolve conflicts if any, record `merged_at` and
+  `merge_commit`.
 - For each ready PR not skipped (process as many as fit this pass):
   1. **Announce the review first:** if the state has no `reviewing_at` for this body hash, run
      `bash loop/pr_review.sh reviewing <num>` (it posts "Currently in review"), then record `reviewing_at` and
@@ -49,9 +54,14 @@ push and the loop tools.
      or the private repo name.
   5. `bash loop/pr_review.sh comment <num> loop/scratch/prreview/<num>/comment.md`. If refused, remove the offending
      line and retry once; else record the refusal.
-  6. Update `loop/scratch/prreview/state.json` key `"<num>"`:
+  6. **Merge an upheld PR:** if the verdict is `upheld`, `bash loop/pr_review.sh merge <num>` (fetches the PR head,
+     merges it into `main`; a clean merge is committed and pushed by the script). Exit 10 = conflicts: resolve them in
+     the working tree — docs union + regenerate, code keep both intents, never `git merge --abort`; run the relevant
+     tests (and a build + oracle score if `emulators/qemu-a6400/**` changed); then `git add -A`, commit with the PR
+     merge message + the trailer, `git push private main`. Never merge a `refuted`/`inconclusive` verdict.
+  7. Update `loop/scratch/prreview/state.json` key `"<num>"`:
      `{"state":..., "draft":false, "body_sha256":"<sha of body.md>", "reviewing_at":"<ISO>", "status_comment_url":...,
-     "reviewed_at":"<ISO>", "comment_url":..., "verdict":...}`.
+     "reviewed_at":"<ISO>", "comment_url":..., "verdict":..., "merged_at":"<ISO or null>", "merge_commit":"<short sha or null>"}`.
 - Time running out: stop after the current PR; the next pass resumes from the state.
 
 ## 3. Record and stop

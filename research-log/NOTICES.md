@@ -1,5 +1,100 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-29 — Upstream sync eba703e9 still BLOCKED (code conflicts)
+
+- `git fetch` shows 89 upstream commits (`origin/main` at `eba703e9`); the merge re-conflicted outside the
+  docs-only union path, so it was aborted and NOT synced this pass.
+- Code conflicts: `emulators/qemu-a6400/qemu-overlay/hw/arm/sony_a6400.c`,
+  `emulators/qemu-a6400/qemu-overlay/hw/misc/cxd90045_cam.c`.
+- Docs conflicts (same aborted merge): `README.md`, `docs/images/research-status.svg`, `docs/map/index.json`,
+  `docs/map/qemu-a6400.md`, `docs/map/sources/qemu-a6400.toml`.
+- Needs manual/lead resolution of the two code files before the sync can proceed.
+
+## 2026-11-29 ~00:12 — PR review pass
+
+- **#248** (YoungTeurus, luminance histograms/aspect/YC/STOP) — re-reviewed after the body changed; upheld;
+  every embedded count reconciles and the dashboard moves 31.167920%->31.175126%.
+- **#250** (joemens21, av-cam 1C 0xF30A fill-engine E1850) — upheld; docs-only, counters/dashboard/SVG hash reconcile.
+- **#251** (EnzoPoint, av-cam 2E pbl/Sysv) — upheld with notes; one shard, citations match; revert the body's
+  "only debug commands write the DCD units" wording to match the notes' driver-init stores.
+- **#252** (EnzoPoint, av-cam 2C ADJ/CCNR/GOLFSHOT/STAPLE) — upheld; shard-only, tests pass, cited firmware hash absent.
+- **#253** (EnzoPoint, av-cam 2F BT/RcvINF/RcvRMC) — upheld; tag counts match the available image (45/33/39).
+- **#254** (YoungTeurus, FC MakerNote/luminance/FACE) — upheld; fixture counts and regenerated SVG byte-identical.
+- **#255** (Knallli, a6700 opt-in models + E9212) — upheld; code diff but models default-off, no tests/paths touched;
+  runtime receipts are git-ignored and disclosed.
+- **#256** (YoungTeurus, YC coring/YDET/Still) — upheld; counts match verifiers; dashboard delta not in the diff.
+- **#257** (YoungTeurus, SFRA/quantizer E1855) — upheld; dashboard recomputes 31.167920%->31.173062%, 600 cases.
+- Remaining ready backlog for next pass: #258, #260, #263, #264, #265, #267, #268, #269, #271-#278.
+- No `research-log/` change this pass; upstream sync still blocked (see below).
+
+## 2026-11-28 ~23:35 — Upstream sync 2dd26d4 still BLOCKED (code conflicts)
+
+- `git fetch` again shows 78 upstream commits (`origin/main` at `2dd26d4`); the merge was attempted and
+  re-conflicted outside the docs-only union path, so it was aborted and NOT synced this pass.
+- Code conflicts: `emulators/qemu-a6400/qemu-overlay/hw/arm/sony_a6400.c`,
+  `emulators/qemu-a6400/qemu-overlay/hw/misc/cxd90045_cam.c`.
+- Docs conflicts (same aborted merge): `README.md`, `docs/images/research-status.svg`, `docs/map/index.json`,
+  `docs/map/qemu-a6400.md`, `docs/map/sources/qemu-a6400.toml`.
+- Needs manual/lead resolution of the two code files before the sync can proceed.
+
+## 2026-11-28 ~23:25 — PR review pass
+
+- **#247** (joemens21, E1820 entry-offset + E1830 count corrections) — upheld; docs-only, the five entry/start
+  offsets and the six-entry count match the records' own addresses.
+- **#248** (YoungTeurus, luminance histograms / scene aspect / YC color / STOP E1838-E1841) — upheld; docs-only,
+  counters and the 31.1679%->31.1751% delta reconcile; saved replays need the absent image and the body's suite
+  count (2,909 vs 2,875) is stale.
+- **#249** (YoungTeurus, distortion/metering geometry + timecode E1842-E1846) — inconclusive; docs-only and the
+  31.167920%->31.179623% delta plus fixture counts reproduce, but the body still describes only the first commit
+  (four verifiers / 12 timecode fixtures vs the branch's five / 36) and the replays need the absent image.
+- No `research-log/` change this pass. Upstream sync still blocked on the two code conflicts noted below.
+
+## 2026-11-28 ~23:1x — Upstream sync 2dd26d4 BLOCKED (code conflicts)
+
+- `git fetch` brought 78 upstream commits (`origin/main` at `2dd26d4`). Merge conflicted outside the docs-only
+  union path, so it was aborted and NOT synced this pass.
+- Code conflicts: `emulators/qemu-a6400/qemu-overlay/hw/arm/sony_a6400.c`,
+  `emulators/qemu-a6400/qemu-overlay/hw/misc/cxd90045_cam.c`.
+- Docs conflicts (same merge, not actioned because the merge was aborted): `README.md`,
+  `docs/images/research-status.svg`, `docs/map/index.json`, `docs/map/qemu-a6400.md`,
+  `docs/map/sources/qemu-a6400.toml`.
+- Still needs manual/lead resolution of the two code files before the sync can proceed.
+
+## 2026-11-28 ~23:03 — PR review pass
+
+- **#243** (YoungTeurus, signed color arithmetic / encoder quality / Q8 gain E1834/1836/1837) — upheld; docs-only,
+  all counts re-derived (399 calls/729 stores; 428/243; 136 encoder fixtures).
+- **#244** (ivica00, integrates the same three records) — upheld; docs-only, counts reconcile. Fork head ref
+  `integrate/open-prs-2026-11-28g` is gone, so it was reviewed from `diff.patch` only (no tree/diffstat).
+- No `research-log/` change this pass.
+
+## 2026-11-28 ~22:58 — Upstream sync 141b969 BLOCKED (code conflicts)
+
+- `git fetch` brought 71 upstream commits (`origin/main` at `141b969`). Merge conflicted outside the docs-only
+  union path, so it was aborted and NOT synced this pass.
+- Code conflicts: `emulators/qemu-a6400/qemu-overlay/hw/arm/sony_a6400.c`,
+  `emulators/qemu-a6400/qemu-overlay/hw/misc/cxd90045_cam.c`.
+- Docs conflicts (same merge, not actioned because the merge was aborted): `README.md`,
+  `docs/images/research-status.svg`, `docs/map/index.json`, `docs/map/qemu-a6400.md`,
+  `docs/map/sources/qemu-a6400.toml`.
+- Still needs manual/lead resolution of the two code files before the sync can proceed.
+
+## 2026-11-28 ~22:41 — Upstream sync d991bdf BLOCKED (code conflicts)
+
+- `git fetch` brought 65 upstream commits (`origin/main` at `d991bdf`). Merge attempt conflicted outside the
+  docs-only union path, so it was aborted and NOT synced this pass.
+- Code conflicts: `emulators/qemu-a6400/qemu-overlay/hw/arm/sony_a6400.c`,
+  `emulators/qemu-a6400/qemu-overlay/hw/misc/cxd90045_cam.c`.
+- Docs conflicts (same merge, not actioned because the merge was aborted): `README.md`,
+  `docs/images/research-status.svg`, `docs/map/index.json`, `docs/map/qemu-a6400.md`,
+  `docs/map/sources/qemu-a6400.toml`.
+- Needs manual/lead resolution of the two code files before the sync can proceed.
+- **#237** (YoungTeurus, signed frame containment/scaling/placement E1831) — upheld; docs-only, case counts
+  36/10, 30/13, 25 (13/17 clamps), 24 (12/12/3/3 clips), shard totals and 31.101795%->31.103446% all reproduce.
+- **#239** (joemens21, av-cam 1A 0xF2A0..0xF2A2 clock/reset banks/units E1835) — refuted; evidence/shard edits are
+  internally consistent but the body's progress numbers are stale: repo dashboard recomputes 1A 4.08%->5.43%
+  (not 5.16%) and MMIO 1.69%->1.81% (not 1.65%->1.72%); body also says 2,905 tests vs README's 2,875.
+
 ## 2026-11-28 ~21:59 — Synced upstream ec44286 (15 commits)
 
 - Sync: merged 15 upstream commits. Conflicts only in docs (`README.md`, `docs/images/research-status.svg`,
