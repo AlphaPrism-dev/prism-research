@@ -35,6 +35,7 @@ snapshot or its recorded test count.
 
 | ID | Date | Claim |
 | --- | --- | --- |
+| [E1908](1908-avcam-oril-resume-entry-and-boot-handshake.md) | 2026-11-29 | The ORIL resume entry and the liro.ko boot handshake have original-instruction contracts from the liro.ko caller to return, with entry(main) and the message services as declared boundaries. |
 | [E1905](1905-avcam-oril-exit-and-time-base-contracts.md) | 2026-11-29 | The ORIL exit entry and the av-cam millisecond time base have complete original-instruction contracts up to the liro.ko service boundary. |
 | [E1907](1907-avcam-work-dma-completion-and-suspend-contract.md) | 2026-11-29 | Full replays of av-cam entry(pre) and suspend establish the fill and work-DMA completion polls (channel 6 at `+0x100+0x20*ch`, no timeout, no cache maintenance) and the complete suspend service-call, BSS and data-restore contract from both liro.ko callers to return. |
 | [E1906](1906-avcam-liro-task-sync-and-irq-delivery-abi.md) | 2026-11-29 | liro.ko task, semaphore, event-flag and IRQ services decompiled with Unicorn replays: SCHED_FIFO task threads, uITRON return codes, 94 av-cam IRQ records through def_inh to isr_wrapper. |

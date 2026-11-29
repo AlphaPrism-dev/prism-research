@@ -2107,7 +2107,8 @@
         "C135",
         "C136",
         "C134",
-        "C210"
+        "C210",
+        "C906"
       ],
       "inactive_claims": [
         "R06",
@@ -13532,6 +13533,15 @@
         "status": "verified-offline"
       }
     ],
+    "E1908": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C906",
+        "file": "1908-avcam-oril-resume-entry-and-boot-handshake.md",
+        "status": "verified-offline"
+      }
+    ],
     "E1910": [
       {
         "area": "qemu-a6400",
@@ -17253,6 +17263,9 @@
       "qemu-a6400"
     ],
     "1907-avcam-work-dma-completion-and-suspend-contract.md": [
+      "qemu-a6400"
+    ],
+    "1908-avcam-oril-resume-entry-and-boot-handshake.md": [
       "qemu-a6400"
     ],
     "1910-avcam-1a-uipc-ring-tag-and-mmio-audit.md": [

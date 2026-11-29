@@ -1210,8 +1210,8 @@
         "id": "vector-4",
         "kind": "vector",
         "address": "0x635c6078",
-        "state": "DECOMPILED",
-        "notes": "resume at 0x635c6078 is an ARM wrapper for Thumb 0x63c01d54. The latter logs (4,0x106), invokes the Thumb entry(main) implementation 0x635dc9f4 directly, and tail-calls the shared logger with (0x14,0x11a). Unicorn verifies entry and first phase boundary. Runtime callback contracts remain open. See E0765.",
+        "state": "SPEC_READY",
+        "notes": "resume (ARM, any LR parity) takes no argument: liro thread_resume passes r0=[.bss+0x28] (1 only after a state-4 restore) and ignores the result. Thumb 0x63c01d54 reports (4,0x106) through logger 0x635dc770, BLs entry(main) body 0x635dc9f4 (Thumb, LR 0x63c01d65, SP-0x30, r0=report status) and uses none of its outputs, then tail-reports (0x14,0x11a). r0 = second report status; r4-r12/SP/LR restored. 144 liro-linked and 32 direct Unicorn runs. Boundaries: entry(main) itself (vector-1) and the services. See E1908.",
         "auto": {
           "source": "ORIL header +0x0c"
         }
@@ -1300,8 +1300,8 @@
         "id": "boot-handshake",
         "kind": "contract",
         "description": "Loader register state at entry and the ARM stub's effect",
-        "state": "DECOMPILED",
-        "notes": "Paired liro.ko .init.text+0x440 and .text+0xb50 call the pre/main pointers at header +0x0c/+0x10 with r0=0 in ARM. The separate raw entry at +0x00 writes 0xff to 0xfff07d21 and branches to ARM 0xffff0000. Offline replay stops before the external target; its behavior and physical initial state are open. See E0766.",
+        "state": "SPEC_READY",
+        "notes": "liro kthread tsk_entry checks ORIL magic and version 4 (else clears adr, completes init, returns -1), memcpys the 0x344-byte service table to 0x635c60d8, then BLXes header +0x0c with r0=0 in ARM (LR .init.text+0x444). tsk_entry_2nd completes init and BLXes +0x10 with r0=0 (LR .text+0xb54), then complete_and_exit(0,0). Both results are ignored; r10 must survive entry(pre). Raw +0x00: one byte 0xff to 0xfff07d21, then BX 0xffff0000 (r0=0xffff0000, r1=0xff, rest unchanged). 19 liro runs, 8 stub runs. CPU mode/IRQ state and the 0xffff0000 code are open. See E1908.",
         "auto": {
           "source": "avcam_domains.ABI_CONTRACTS"
         }
