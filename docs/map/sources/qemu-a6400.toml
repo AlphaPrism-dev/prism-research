@@ -501,6 +501,9 @@ records = [
   "E2163",
   "E2164",
   "E2165",
+  "E2166",
+  "E2167",
+  "E2168",
 ]
 
 [[entity]]
@@ -3495,6 +3498,27 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "An optical numerical window scales a prepared provider value. The measured bounds and the original call sites establish the extent of the local result."
 evidence = ["E2165"]
+
+[[claim]]
+id = "C397"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original scalar and paired coefficient routines interpolate the packed lanes independently on positive spans. Two rounding modes and the boundary of the alternate provider are verified."
+evidence = ["E2166"]
+
+[[claim]]
+id = "C398"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two opposing searches in the original color-grid caller compare three channel differences, retain the first crossing strictly above the threshold, and begin reducing the span when both searches succeed."
+evidence = ["E2167"]
+
+[[claim]]
+id = "C399"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four original EC capture routines scale a signed byte, reduce positive-denominator quotients and interpolate signed table keys. The verified domains determine each function grade."
+evidence = ["E2168"]
 
 [[frontier]]
 id = "F01"
