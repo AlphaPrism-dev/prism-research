@@ -40,8 +40,8 @@
       {
         "tag": "AVIO",
         "strings": 92,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Audio I/O driver stack named Glee: the 92 tagged strings (0x63e98fea..0x63e9a74f) cover the sub-modules glee_drv, GleeInput, GleeOutput, GleePower, Glee and glee_reg, and the Phase 0 index resolves 58 of them to functions in 0x6361de00..0x63623a08. Glee Initialize 0x63622488 is reached through the pointer 0x63622489 at 0x644e5dbc, in a table that also holds 0x636223e9 (GetErr), 0x636226e1 (ProcVsync), 0x63622101 (ProcCommand) and 0x63622591 (BootExit). LDR/ADD at 0x6362248c/0x63622490 resolve r0 to 0x63e99ebd (\"[AVIO][Glee]Initialize(): cb:0x%x\") for the BL at 0x63622492 to the stub log helper 0x63c154f4. After BL 0x636296d8, a one-shot byte at 0x6445cf57 (LDR/ADD 0x6362249a/0x6362249c, CBNZ 0x636224a0, STRB 1 at 0x636224ea) gates BL 0x636224a6 to 0x63623978 (GleePower Initialize; its error log at 0x6362399a/0x6362399e is 0x63e9a6ae \"[AVIO][GleePower]Initialize(): Error:0x%x, Line:%d\") and BL 0x636224c6 to 0x63623910 (GleePower AfterInitialize; log 0x63e9a676 at 0x6362394e/0x63623954). A nonzero result from either step logs 0x63e99edf (\"[AVIO][Glee]Initialize(): Error:0x%x, Line:%d\", lines 0xba and 0xc0) and calls 0x63c11ae6 with r0 = 0x10018000 (literal 0x63622510), r1 = line + 1, r2 = error. The completion log 0x63e99f0d (LDR/ADD 0x636224f0/0x636224f8, line 0xc6) precedes BL 0x63622506 to 0x63c11dce with r0 = [r6+0x18], r1 = 0x10018002 (literal 0x63622514), r2 = error, r3 = callback. 0x63623978 calls glee_drv_initialize 0x6361ddfc (BL at 0x6362398a); after BL 0x6362735c at 0x6361de44 its error path resolves 0x63e98fea (\"[AVIO][glee_drv]glee_drv_initialize(): Error:0x%x, Line:%d\", LDR/ADD 0x6361de56/0x6361de58, line 0x92) and calls 0x63c11ae6 with r0 = 0x10018201 (literal 0x6361deac), r1 = 0x93. Not established: the codec and bus behind glee_drv, the register dump behind \"[AVIO][glee_reg]GLEE Register:\" (0x63e9a74f, no resolved reference), what 0x63c11ae6 and 0x63c11dce do with the 0x1001xxxx codes, and who calls through the pointer table.",
         "auto": {
           "domain": "2E"
         }
@@ -112,8 +112,8 @@
       {
         "tag": "Sysv",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Processing-time diagnostic in the loop of 0x636d8844, which first calls 0x635dd324 and 0x635dd308 with 0x62. When the byte at 0x6445d286 is nonzero (checks at 0x636d889c and 0x636d88cc), two 64-bit values from 0x636d8624 (service code 0x00910042 through 0x635dd420), taken at 0x636d88a6 and 0x636d88d6, are subtracted at 0x636d88e4/0x636d88e6, and the running maximum at 0x640b9248 is replaced at 0x636d88f6 when exceeded. LDR/ADD at 0x636d88fc/0x636d8900 resolve r0 to 0x63ecfc31 (\"[Sysv] Time , %lld , Max , %lld\"); r2:r3 hold the difference and [sp] the maximum for the BL at 0x636d890a to 0x63c154f4. Not established: the time unit, what the two samples bracket, and what 0x62 selects.",
         "auto": {
           "domain": "2E"
         }
@@ -123,8 +123,8 @@
       {
         "page": "0xf3400000",
         "literal_loads": 47,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Offset accessors 0x63d66a44, 0x63d66a4c and 0x63d66a62 start with sub.w r0, r0, #0xcc00000 (r0 = 0xF3400000 + offset) and branch to the posted-write helper 0x639f04c4 (str r1, [r0], then a read-back into a global); 0x63d66a3c does the same subtraction and loads through 0x63d66a38. The debug-command table at 0x64555bb8..0x64555f54 holds 12-byte records {number string, name string, handler}. pbl_htp_set_sg (record 0x64555c6c, handler 0x639f1574) stores 0 at offset 0 via 0x63d67058 -> 0x63d66a44; pbl_htp_get_sg (record 0x64555c60, handler 0x639f1590) loads offset 0 via 0x63d67054 -> 0x63d66a3c. Both then LDR 0xF3400000 (0x639f157e, 0x639f1598) and pass it with count 1 to the word-range formatter 0x639f052c. pbl_clkctl_on1 (record 0x64555be8, handler 0x639f0708) calls the 0x55-case switch 0x639f2de8 for indices 1..0x2b, then formats overlapping 16-byte rows covering 0xF3400000..0xF3400DFF (first LDR at 0x639f07f4); switch case 1 (0x639f2e9e) stores 1 and 0x10 to +0x210 and 1, 0x100 and 0x400 to +0x010 through these accessors. Non-debug writer: 0x635dc810 stores 0x15 to 0xF3400260 and 0xF3400060 (LDR at 0x635dc820/0x635dc82a, writer 0x635dc708) before it programs 0xF30A1280, and 0x15 to 0xF3400064 and 0xF3400264 (LDR at 0x635dc95e/0x635dc966) after it (order traced in E0642). Other literal users not analysed here: 0x63a6c62c, 0x637790f0, 0x63778874, 0x63a0388c. Not established: the block's identity (E0535 and E0757 call it SUGI_CLK in the QEMU model), field meanings, and what the 0x639f2de8 indices select.",
         "auto": {
           "domain": "2E"
         }
@@ -141,8 +141,8 @@
       {
         "page": "0xf3405000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Wrapper 0x63d67018 moves r0 to r1, sets r0 = 0x5000 and branches to 0x63d66a44 (sub.w r0, r0, #0xcc00000, then the posted-write helper 0x639f04c4), so it stores its argument to 0xF3405000. Debug record 0x64555d44 {\"31\", \"pbl_fcs_trigger_mode\" (0x63f58031), 0x639f126d}: handler 0x639f126c passes 3 (BL at 0x639f1270), then the LDR at 0x639f1274 loads 0xF3405000 (literal 0x639f1280) for the word-range formatter 0x639f052c (count 1, BL at 0x639f1278). Non-debug writer: in 0x638e8da2, when the word at 0x6433067c (load at 0x638e8ea0) is nonzero and byte +5 of the object at [r4+0x49fc] is zero, 0x638e8eb4..0x638e8ebc selects 3 if that word equals 2 and 1 otherwise, and the BL at 0x638e8ebe calls 0x63d67018. The call-edge index has no other caller of 0x63d67018. Not established: field layout beyond the stored values 1 and 3, the meaning of the selecting word, and readers.",
         "auto": {
           "domain": "2E"
         }
@@ -150,8 +150,8 @@
       {
         "page": "0xf3408000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Wrapper 0x63d6702a stores its argument through 0x63d66a44 with r0 = 0x8000 (sub.w r0, r0, #0xcc00000 gives 0xF3408000; posted write 0x639f04c4); wrapper 0x63d67022 loads the same address through 0x63d66a3c. Debug record 0x64555d5c {\"33\", \"pbl_intbndl_set\" (0x63f58056), 0x639f1251}: handler 0x639f1250 passes 0xFFFFFFFF (mov.w r0, #-1 at 0x639f1252, BL at 0x639f1256), then the LDR at 0x639f125a loads 0xF3408000 (literal 0x639f1268) for the word-range formatter 0x639f052c (count 1). Record 0x64555d50 {\"32\", \"pbl_intbndl_get\" (0x63f58046), 0x63d66aeb}: handler 0x63d66aea calls 0x63d67022 (BL at 0x63d66aec) and returns 0, discarding the value. The call-edge index has no other caller of either wrapper. Not established: bit meanings and any non-debug access.",
         "auto": {
           "domain": "2E"
         }
@@ -160,7 +160,7 @@
         "page": "0xf340f000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. The only literal load Phase 0 records here, 0xF340F083 in 0x6360fb9a, is a decode artifact. Its site 0x6360fd44 holds the halfword 0x48a6 (read as ldr r0, [pc, #0x298]), which is the low half of the literal pool word 0x008848a6 that the real LDR at 0x6360fba2 loads. Its target 0x6360ffe0 holds the instruction bl 0x63a93664 (halfwords 0xf083, 0xf340). No other 4-byte-aligned word with a value in 0xF340F000..0xF340FFFF is the target of a 16-bit or 32-bit PC-relative LDR encoding in the code region, and no MOVT #0xF340 exists. Not established: whether code outside av-cam.bin uses this page.",
         "auto": {
           "domain": "2E"
         }
@@ -231,8 +231,8 @@
       {
         "page": "0xf3442000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Unit 10 of the pbl_dcd driver. Its accessors index a 16-word base table at 0x63e2e494 (identical copy at 0x63e2e4d4; entry 10 at 0x63e2e4bc = 0xF3442000, entry 11 = 0xF3443000, entries 12/13 = 0xF3448000/0xF3449000) and skip null entries. Offsets: init 0x639efd0c stores +0x38 = 1, +0x3C = 0, +0x40 = 3, +0x44 = 4, +0x48 = 0, +0x4C = 0x02297F80 on every non-null unit; 0x639efd58 first stores +0x48 = 1 for units 10..13 (subs/cmp at 0x639efd66/0x639efd68), then +0x18 and +0x24 (bytes), +0x28 and +0x2C (halfwords), +0x30 and +0x34 (bytes >> 2) from an 8-byte descriptor; 0x639efda4 stores +0x08; 0x639efdcc loads +0x00; 0x639efde0 stores +0x00; 0x639efe08 stores +0x1C/+0x20/+0x10 = 1 or +0x10/+0x20/+0x1C = 0; 0x639efe44 returns +0x0C != 0; 0x639efe5c stores +0x48. Debug records 0x64555ae0..0x64555b34 ({number string, name string, handler}) name the paths: pbl_dcd_clr_int (0x639eff54) stores 0xF at +0x00, pbl_dcd_get_int (0x639eff98) loads +0x00 and pbl_dcd_ena_int (0x639effd4) stores 0xF then 0 at +0x08, each on units 2, 5 and 10; pbl_dcd_set_func (0x639f0048) applies {1, 1, 0xA000, 0xB000, 0x3C, 0x3C} to unit 10; pbl_dcd_set_intblock_filter reaches 0x639efe5c on unit 2. The LDRs at 0x639eff7e, 0x639effbc, 0x639f0000, 0x639f002e and 0x639f00da load 0xF3442000 for the word-range formatter 0x639efe88. The u32 load at 0x63a2b512 reads +0x004 into the diagnostic gate at 0x63a2b628..0x63a2b632 (E1807). Not established: what DCD denotes, bit meanings, and any non-debug code that selects unit 10.",
         "auto": {
           "domain": "2E"
         }
@@ -240,8 +240,8 @@
       {
         "page": "0xf3443000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Unit 11 of the pbl_dcd driver described under 0xF3442000: entry 11 of the base tables at 0x63e2e494 and 0x63e2e4d4 (0x63e2e4c0, 0x63e2e500) is 0xF3443000. The driver reaches it through the same offset accessors: init 0x639efd0c (stores +0x38..+0x4C on every non-null unit), the units 10..13 case of 0x639efd58 (+0x48 = 1 before the descriptor stores), and the init_pbl_dcd handler 0x639f00f4 (record 0x64555ae0), which passes every non-null entry of 0x63e2e4d4 to the word-range formatter 0x639efe88 with count 0x50. The only literal load is the LDR at 0x63a2b514 (0xF3443004, pool 0x63a2b76c); the u32 load at 0x63a2b51e puts +0x004 in r5, and the gate at 0x63a2b628..0x63a2b632 reaches the diagnostic path when ((r4 | r5) & 0xE) != 0 with r4 = [0xF3442004], or when r6 is nonzero (E1807). No debug handler passes unit 11 directly. Not established: what DCD denotes, bit meanings, and any code that selects unit 11 by index.",
         "auto": {
           "domain": "2E"
         }
@@ -259,7 +259,7 @@
         "page": "0xf346f000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. The only literal load Phase 0 records here, 0xF346F146 in 0x636cea50, is a decode artifact. Its site 0x636ceb80 holds the halfword 0x4cb8 (read as ldr r4, [pc, #0x2e0]), which is the low half of the literal pool word 0x00004cb8 that the real LDR at 0x636ceaf4 loads as a table offset. Its target 0x636cee64 holds the instruction bl 0x63c154f4 (halfwords 0xf146, 0xf346). No other 4-byte-aligned word with a value in 0xF346F000..0xF346FFFF is the target of a 16-bit or 32-bit PC-relative LDR encoding in the code region, and no MOVT #0xF346 exists. Not established: whether code outside av-cam.bin uses this page.",
         "auto": {
           "domain": "2E"
         }
@@ -295,7 +295,7 @@
         "page": "0xf34b2000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. The only literal load Phase 0 records here, 0xF34B241C in 0x637462d8, is a decode artifact. Its site 0x6374698c holds the halfword 0x4ccb (read as ldr r4, [pc, #0x32c]), which is the low half of the literal pool word 0x00794ccb that the real LDR.W at 0x637463bc loads (PIC string 0x63edb08f \"now v cycle    : %x\"). Its target 0x63746cbc holds 0x241c, the second half of ldrh.w r2, [sp, #0x41c] at 0x63746cba, and 0xf34b, the first half of bl 0x63a92bfc at 0x63746cbe. No other 4-byte-aligned word with a value in 0xF34B2000..0xF34B2FFF is the target of a 16-bit or 32-bit PC-relative LDR encoding in the code region, and no MOVT #0xF34B exists. Not established: whether code outside av-cam.bin uses this page.",
         "auto": {
           "domain": "2E"
         }
@@ -367,7 +367,7 @@
         "page": "0xf3c00000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. The only literal load Phase 0 records here, 0xF3C0009A in 0x63856aa0, is a decode artifact. Its site 0x63856ba0 holds the halfword 0x4972 (read as ldr r1, [pc, #0x1c8]), which is the low half of the literal pool word 0x00c34972 that the real LDR at 0x63856b24 loads (PIC base 0x6448b4a0). Its target 0x63856d6c holds 0x009a, the second half of ldrb.w r0, [r3, #0x9a] at 0x63856d6a, and 0xf3c0, the first half of ubfx r0, r0, #2, #1 at 0x63856d6e; the same pair recurs at 0x63856d24, 0x63856d48, 0x63856d90 and 0x63860e18. The one other aligned word in the page reached by a PC-relative LDR encoding, 0xF3C00050 at 0x63ac71d4, is code too, and that encoding (0x63ac6e10) is the second half of pop.w at 0x63ac6e0e. No MOVT #0xF3C0 exists. Not established: whether code outside av-cam.bin uses this page.",
         "auto": {
           "domain": "2E"
         }
@@ -375,8 +375,8 @@
       {
         "page": "0xf3c04000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Seven-unit register block with sub-blocks at +0x100, +0x200, +0x300, +0x400 and +0x500. 69 leaf accessors at 0x63afa8e4..0x63afad20 each load one sub-block base from their own literal pool word (first: LDR r3 at 0x63afa8e4 from 0x63afa8f0 = 0xF3C04300) and do one read-modify-write or store. Sub-blocks +0x300 (leaves 0x63afa8e4..0x63afa97c), +0x400 (0x63afa98c..0x63afaa24), +0x500 (0x63afaa34..0x63afaacc) and +0x100 (0x63afac88..0x63afad20) share one layout: +0x0 bits 12, 8, 4 and 0; +0x4 bits 12, 8 and 1:0; +0x8 halfwords 31:16 and 15:0; +0xC bit 0. Sub-block +0x200 (0x63afaadc..0x63afac78) has +0x0 bits 12, 8, 6, 5, 4 and 0; +0x4 bits 14, 13, 12, 8, 6, 5, 4, 2 and 1:0; word stores at +0x8..+0x1C and +0x24..+0x2C; +0x20 bits 18, 17, 16 and 4:0; +0x30 bit 0. 0x63afad30 maps a logical id 0..7 to a unit through the word table at 0x643b6498 (0xFF above 7). Init 0x63afaff0, called once by the BL at 0x638ee0ba in 0x638edffc (which first logs \"FW: Liro Start\"), stores the map {0, 3, 4, 5, 0xFF, 0xFF, 5, 6} and then programs every sub-block (BLs 0x63afb062..0x63afb1f4, tail branch to 0x63afac78). 0x63afada4(id, mode 0..5, a, b) dispatches on the unit with the TBH at 0x63afae64: units 0..3 use sub-blocks +0x300, +0x400, +0x500 and +0x100 and write two 16-bit values to +0x8; units 4..6 share +0x200, write two words to +0x8/+0xC, +0x10/+0x14 or +0x18/+0x1C and own bits 12/4, 13/5 or 14/6 of +0x4. Modes 0 and 1 scale a and b with 0x63d974da (((t * 1000) >> 8) + d / 2, passed with divisor d to 0x63ac4100; d = 0xDE8 for units 0..3 and 0x1BC for units 4..6) and clamp to 0xFFFF or 0x3FFFF; mode 5 writes 0 to both values. The wrappers 0x63d97508 (mode 0), 0x63d9751a (mode 1) and 0x63d9752c (mode 5) have 119 BL/B.W sites, including 0x63851c9c (id 0) and 0x63bfe574 and 0x63dc9d02 (ids 6 and 7). Phase 0 records a single load because in its linear sweep only the LDR at 0x63afa8e4 decodes: each literal word (high half 0xf3c0) pairs with the next leaf's LDR into a 32-bit ubfx. It attributes that load to 0x63afa668, whose candidate extent spans the leaves; 0x63afa668 itself (code up to its pool ending 0x63afa8e3) does not access the block. Not established: the block's identity and what the units drive, the meaning of each bit and of the two values, the time unit of a and b, and why logical ids 3 and 6 both map to unit 5.",
         "auto": {
           "domain": "2E"
         }
@@ -385,7 +385,7 @@
         "page": "0xf3c07000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. The only literal load Phase 0 records here, 0xF3C07918 in 0x6383b4f8, is a decode artifact. Its site 0x6383b6dc holds the halfword 0x4b4c (read as ldr r3, [pc, #0x130]), which is the low half of the literal pool word 0x00004b4c that the real LDR at 0x6383b5ac loads as a table offset. Its target 0x6383b810 holds 0x7918 (ldrb r0, [r3, #4]) and 0xf3c0, the first half of ubfx r0, r0, #3, #1 at 0x6383b812, inside the leaf 0x6383b808. No other 4-byte-aligned word with a value in 0xF3C07000..0xF3C07FFF is the target of a 16-bit or 32-bit PC-relative LDR encoding in the code region, and no MOVT #0xF3C0 exists. Not established: whether code outside av-cam.bin uses this page.",
         "auto": {
           "domain": "2E"
         }
@@ -393,8 +393,8 @@
       {
         "page": "0xf3c08000",
         "literal_loads": 5,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. Three-channel register block driven from lens code. 26 LDRs read 16 literal pool words holding 0xF3C08000 (0x6383a910..0x638547a0). Channel-indexed leaves take r0 = 0..2: 0x6383a924 inserts r1 into bit 4, 5 or 6 of +0xEC; 0x6383af20 (reached by the B.W at 0x6384680c) stores r1 to +0x04/+0x18/+0x2C, +0x38/+0x4C/+0x60 or +0x6C/+0x80/+0x94 (stride 0x34); 0x6383a960 copies a byte and halfword record at r1 into the channel registers (channel 0 path 0x6383a970..0x6383ab26 touches +0x04..+0x34, +0xBC, bit 0 of +0xEC, +0x1A8..+0x1B0 and +0x210..+0x220; channels 1 and 2 start at 0x6383ab2c and 0x6383ad00 with +0x40 and +0x74); 0x6383afd4 reads registers in +0x104..+0x1A4 and bits of +0xE4 and +0xE8 into the record at r1. Shared registers: +0x00 bit 0 (0x6383a914, 5 callers) and bit 1 (0x6383a904); 0x6383b220 stores 1 to +0x1E0, polls until it no longer reads 1, then reads bits 10 and 14 of +0x1E4 and +0xE4 and the pairs +0x1E8..+0x204; 0x6383af54 programs +0x88, +0x74 and +0x1CC..+0x1DC; 0x6383b298 (+0x270..+0x278), 0x6383b338 (+0x280..+0x29C) and 0x6383b37c (+0x2A0..+0x2BC) program further groups. The channel map comes from 0x6383a84c, which accepts six bytes only if each is 0, 1, 2 or 0xFF and copies them to 0x64591353; 0x6383a8a8 returns byte r0 (0..5) as the channel of a logical user, or 0xFF. The only caller of 0x6383a84c (BL at 0x63840dee) is 0x63840d7c, which passes 0x63f03f0a (\"void Camera::Lens::Initialize(UPM_BOOT_FACTOR*)\") to its error logs (LDR/ADD 0x63840e9e/0x63840ea2) and builds the six bytes from bytes 8..0xC and 0x12 of a configuration record. Channel users include 0x6384c016, 0x63846d6c, 0x63854bc0 and 0x6384d688, which directly follows 0x6384cd30 (references \"Lens_IrisInitStepper_Cam.cpp\" at 0x6384d0c4). Not established: the block's identity and what the three channels drive (the iris link rests on address proximity only), field meanings, and what 0x6383afd4 and 0x6383b220 report.",
         "auto": {
           "domain": "2E"
         }
@@ -403,7 +403,7 @@
         "page": "0xf3c2f000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.7 at base 0x635c6000. The only literal load Phase 0 records here, 0xF3C2F0A9 in 0x6360cddc, is a decode artifact. Its site 0x6360ce20 holds the halfword 0x4c20 (read as ldr r4, [pc, #0x80]), which is the low half of the literal pool word 0x00884c20 that the real LDR at 0x6360cde0 loads (PIC string 0x63e91a08 \"[ADF][DBGCMD]SetInput-SetOutput\"). Its target 0x6360cea4 holds the instruction bl 0x63ab662c (halfwords 0xf0a9, 0xf3c2). No other 4-byte-aligned word with a value in 0xF3C2F000..0xF3C2FFFF is the target of a 16-bit or 32-bit PC-relative LDR encoding in the code region, and no MOVT #0xF3C2 exists. Not established: whether code outside av-cam.bin uses this page.",
         "auto": {
           "domain": "2E"
         }

@@ -22,8 +22,31 @@ records = [
   "E1871",
   "E1870",
   "E1869",
+  "E1867",
+  "E1866",
+  "E1865",
+  "E1868",
   "E1840",
   "E1838",
+  "E1844",
+  "E1843",
+  "E1842",
+  "E1849",
+  "E1848",
+  "E1847",
+  "E1854",
+  "E1853",
+  "E1852",
+  "E1851",
+  "E1855",
+  "E1857",
+  "E1856",
+  "E1860",
+  "E1859",
+  "E1858",
+  "E1863",
+  "E1862",
+  "E1861",
   "E1837",
   "E1834",
   "E1810",
@@ -89,6 +112,63 @@ kind = "process"
 name = "YC color parameter interpolation"
 aliases = ["DCV::job_YC_CalcParam"]
 summary = "Bracket selection and interpolation weights for the YC color parameter calculation."
+[[entity]]
+id = "img.frame-geometry"
+kind = "process"
+name = "Frame coordinates for distortion, subject detection, and exposure metering"
+aliases = ["FC/Alg/fc_alg_distortion.cpp"]
+summary = "Image-coordinate transformations, subject-box preparation, and clipping of exposure-metering rectangles."
+[[entity]]
+id = "img.fc-makernote"
+kind = "process"
+name = "FC MakerNote metadata fields"
+aliases = ["FC/Alg/fc_alg_exif_makernote.cpp"]
+summary = "Packing photographic FC MakerNote data into byte fields in the original image."
+[[entity]]
+id = "img.yc-coring"
+kind = "process"
+name = "YC coring output parameters"
+aliases = ["ModulateCoringSYNC", "ModulateCoringCAP", "CalcCoring"]
+summary = "The YC coring paths form two groups of output values and bound the halfword triples."
+[[entity]]
+id = "img.fc-exif-face"
+kind = "process"
+name = "FC EXIF face records"
+aliases = ["fc_alg_exif_face_data.cpp", "POWER SCORE"]
+summary = "Score fields and halfword placement in four original face metadata layouts."
+[[entity]]
+id = "img.yknee"
+kind = "process"
+name = "YKNEE luminance processing"
+aliases = ["YKNEE/EC_YCYKnee.cpp"]
+summary = "Histogram weighting, integer interpolation and smoothing in the original luminance knee path."
+[[entity]]
+id = "img.fc-attributes"
+kind = "process"
+name = "FC face-attribute and blink estimates"
+aliases = ["fc_alg_attribute.cpp", "fc_alg_blink.cpp"]
+summary = "Local face classifications, attribute record fields and numerical blink estimates."
+
+[[entity]]
+id = "img.fc-region-geometry"
+kind = "process"
+name = "FC region geometry and smoothing"
+aliases = ["fc_alg_frc.cpp", "fc_alg_smoothing.cpp"]
+summary = "Rectangle descriptors, circular history ranking and directional comparison bands."
+
+[[entity]]
+id = "img.panorama-geometry"
+kind = "process"
+name = "Panorama geometry records"
+aliases = ["SRotateLeftProc"]
+summary = "Geometry fields written around panorama rotation results."
+
+[[entity]]
+id = "img.fc-exif-trailer"
+kind = "process"
+name = "FC EXIF face-record trailer"
+aliases = ["zero-face EXIF record"]
+summary = "A 94-byte header and a 296-byte trailer in the zero-face record."
 
 [[entity]]
 id = "img.proxy-geometry-report"
@@ -397,6 +477,91 @@ entities = ["img.yc-parameters"]
 status = "verified-offline"
 text = "The YC color parameter path brackets a key against monotonic unsigned halfword knots. Exact equality selects different adjacent intervals in ascending and descending tables. The 79 complete original calls check endpoint preservation, both interior modes and ordered stores."
 evidence = ["E1840"]
+[[claim]]
+id = "C37"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "Three local contracts in the original frame-distortion code establish Q10 axis ratios and signed rounding, inclusive rectangle extents with a minimum, and corner ordering around unsigned image midpoints. The offline checks cover 36 point, 49 extent and 16 corner fixtures."
+evidence = ["E1842"]
+
+[[claim]]
+id = "C38"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The subject-box helper uses proportional trimming and even width. A second helper assembles the FACE working record. A separate interior slice rescales centers and extents. Ninety-five native returns and 100 interior stops verify 1,560 ordered stores."
+evidence = ["E1843"]
+
+[[claim]]
+id = "C39"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "Twenty-four bounded original EC metering cases verify the four coordinate-cap calls, the resulting rectangle and the accepted strict ordering after clipping. Earlier selection and later metering use remain open."
+evidence = ["E1844"]
+[[claim]]
+id = "C40"
+entities = ["img.fc-makernote"]
+status = "verified-offline"
+text = "Two complete FC MakerNote helpers read a word from different source layouts and write its low halfword as two bytes. Other verified windows copy paired fields, gather seven flag bits and export three halfword arrays. The destination bit 7 is preserved in the flag update."
+evidence = ["E1847"]
+[[claim]]
+id = "C41"
+entities = ["img.yc-coring"]
+status = "verified-offline"
+text = "Two YC coring paths copy band-dependent fields and sum partial values. Their caller orders two independent triples and caps them at 511."
+evidence = ["E1851"]
+[[claim]]
+id = "C42"
+entities = ["img.fc-exif-face"]
+status = "verified-offline"
+text = "Four face-record layouts read their score bytes from different source offsets, pack two halfwords, and prepare the score reported by the EXIF code."
+evidence = ["E1856"]
+
+[[claim]]
+id = "C43"
+entities = ["img.fc-exif-face"]
+status = "verified-offline"
+text = "Three original halfword writers serialize little-endian values at offsets zero or two and return one for the documented nonnull contract."
+evidence = ["E1857"]
+[[claim]]
+id = "C44"
+entities = ["img.yknee"]
+status = "verified-offline"
+text = "The original YKNEE path blends histogram bins, smooths an accumulator, and derives a bounded knee value. Its interpolation and two guarded quotient helpers have separate native return fixtures."
+evidence = ["E1858"]
+[[claim]]
+id = "C45"
+entities = ["img.fc-attributes"]
+status = "verified-offline"
+text = "Four FC routines contain signed category thresholds, two attribute output layouts and a weighted blink score. The evidence covers 765 bounded interior stops."
+evidence = ["E1862"]
+
+[[claim]]
+id = "C47"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "Three routines compose calibrated gains, rescale a four-factor product, and apply selected scalar or curve adjustments. All 600 bounded cases returned through the original code."
+evidence = ["E1865"]
+
+[[claim]]
+id = "C48"
+entities = ["img.fc-region-geometry"]
+status = "verified-offline"
+text = "Original interior windows construct a rectangle descriptor, rank signed 16-sample histories and classify Q8 smoothing bands. The 740 cases stop before downstream calls."
+evidence = ["E1866"]
+
+[[claim]]
+id = "C49"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "Four fixtures reproduce eleven ordered geometry writes followed by the SRotateLeftProc success report. One of ten formats justifies locating the OK tag."
+evidence = ["E1867"]
+
+[[claim]]
+id = "C50"
+entities = ["img.fc-exif-trailer"]
+status = "verified-offline"
+text = "Each of four FC wrappers produced a complete 390-byte EXIF record in the zero-face mode. Two original trailer writers cleared 296 bytes and wrote the zero count. All 48 calls returned 390."
+evidence = ["E1868"]
 
 [[claim]]
 id = "C51"

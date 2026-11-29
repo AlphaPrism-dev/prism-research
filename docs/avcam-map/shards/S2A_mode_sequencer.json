@@ -40,8 +40,8 @@
       {
         "tag": "DBGCMD",
         "strings": 89,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Prefix of 89 strings of the form \"[ADF][DBGCMD]...\" (first 0x63e90a10 \"[ADF][DBGCMD]System ClearExecTime\"). Each is loaded by LDR/ADD pc-relative literal pairs (91 sites, e.g. LDR 0x6360b02c, the entry instruction of the handler whose table word 0x6360b02d is at 0x6450daf0; the Phase 0 function table lists that function at 0x6360b02e) and passed to the stub log helper 0x63c154f4 by a BL, typically the first action of a small console command handler with signature (argc, argv) that returns 0. Example: handler 0x6360d264 (148 bytes) loads 0x63e91b4d \"[ADF][DBGCMD]Input SetRecLevel\" (LDR 0x6360d268, ADD 0x6360d26e, BL 0x6360d270 to 0x63c154f4); with argc>2 it converts argv[1] and argv[2] via BL 0x63ab662c into bytes at sp+0x118/sp+0x119, otherwise it logs 0x63e91b6c \"[ADF][DBGCMD]BAR ARG!!\" at BL 0x6360d2ae. The handlers are registered in data tables of 3 words (name string, help string, handler|1): e.g. the word at 0x6450d46c holds 0x6360d265 and is preceded by 0x63e92d2c \"slevel\" and 0x63e92d33 \"[ IN]SetRecLevel\"; 0x6450dae4 holds 0x6360b051 (handler 0x6360b050) with \"getime\" / \"[SYSTEM]GetExecTime\"; 0x6450d124 holds 0x6360c1c9 with \"spmode\" / \"[PRC]SetProispMode\". Observed: the tag is a log prefix for debug-console command handlers (System/Input/Output/Proc/SystemSound/SoundAnalyzer wording, audio-related names). Not established: the console dispatcher that reads these tables, the meaning of ADF, what each handler writes to the audio pipeline, and handlers for the strings not individually traced.",
         "auto": {
           "domain": "2A"
         }
@@ -58,8 +58,8 @@
       {
         "tag": "RE",
         "strings": 30,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Tag is the second bracket token of 30 log strings in three families: \"[VDF][RE]\" (0x63ed8c05 \"[VDF][RE] NeedSubOn. Send Cmd to Sub\", 0x63ed8c2a \"[VDF][RE] NOT NeedSubOn.\", loaded by LDR 0x636fbfc0/0x636fbfd6 in function 0x636fbe1c), \"[VEF][RE]\" (27 strings in functions 0x6373ad00..0x637456ba, e.g. 0x63ee5247 \"[VEF][RE] Received EFFECT_CANCEL COMP (uniqueId = %d)\" loaded by LDR 0x6373ad0e, ADD 0x6373ad12, BL 0x6373ad14 to 0x63c154f4 in function 0x6373ad00) and \"[SFR][RE]\" (0x63f6432f \"[SFR][RE] SubsystemAccessorIf::SetMode %d\", LDR 0x63a8db34 in function 0x63a8db22, tail call B.W 0x63a8db3c to 0x63c154f4). Each of the 30 strings is loaded by an LDR literal plus ADD pc pair (33 sites); every site reaches BL or B.W to the stub log helper 0x63c154f4 (the LDR/ADD pair at 0x6373bade/0x6373bae0 reaches the BL at 0x6373bafc through B 0x6373bafc at 0x6373bae2, shared with the pair at 0x6373baf8/0x6373bafa; three strings, SetStatus( COMP_SEND ), SetStatus( NOTIFY_SEND ) and Received EFFECT_READY NOTIFY, are each loaded at two sites). The [VEF] functions are named in their own strings (VefEffectCmdEffectCancel/EffectCancelComp/EffectReadyComp/SetEffect, VefPathCmdSetPath/SetPathComp, SubsystemAccessorIf). Not established: what RE stands for, whether the three prefixes belong to one mechanism, the command/status state machines behind the messages, and any link to the mode sequencer.",
         "auto": {
           "domain": "2A"
         }
@@ -67,8 +67,8 @@
       {
         "tag": "RECPin",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. String 0x63f18b0a \"FW: [RECPin] vx[%d] vy[%d] rx[%d] ry[%d]\" is reached by LDR 0x6392bbb0 (pool 0x6392bed8 = 0x005ecf54) and ADD r0,pc at 0x6392bbb2 (0x6392bbb6 + 0x5ecf54 = 0x63f18b0a), in function 0x6392add4 (4464 bytes, push.w {r4-fp,lr}, sub sp,#0x6f0). It is the r5==1 branch (CMP at 0x6392bb96, BNE 0x6392bbb6 for r5==2): r0 = pool 0x6392bed4 (0xa2de68) + pc at 0x6392bb9c resolves to 0x64359a08; LDRH loads from +0x5c, +0x5e, +0x50, +0x52 (0x6392bb9e..0x6392bbaa) give r1, r2, r3 and the stack argument [sp] (STR at 0x6392bbae), matching the vx, vy, rx, ry placeholders; B 0x6392bbd4 then BL 0x6393ff0c prints. The r5==2 branch prints 0x63f18b33 \"FW: [PROXYPin] ...\" from the same base 0x64359a08 (pool 0x6392bedc, LDRH +0x98/+0x9a/+0x8c/+0x8e) through the same BL at 0x6392bbd4. On the fall-through path the branch is reached after BL 0x63d3d98e (0x6392bb86) returns nonzero (BEQ 0x6392bc02 at 0x6392bb8c) and LDRSB [sb,#3] is negative (BGE 0x6392bc02 at 0x6392bb94); other entries to 0x6392bb96 were not checked. Not established: what vx/vy/rx/ry mean, what object lies at 0x64359a08, the other callers of 0x6392add4 (the call-edge table has one: BL 0x6392add4 at 0x638f922a in function 0x638f8fb0, with r0 = r4 from MOV at 0x638f9228, not analysed further), and that 0x6393ff0c here is more than a formatted print.",
         "auto": {
           "domain": "2A"
         }
@@ -76,8 +76,8 @@
       {
         "tag": "RESTART",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. String 0x63f495a3 \"NORMAL/[RESTART]\" is loaded by LDR 0x639d48fc (pool 0x639d490c = 0x00574ca1) and ADD r0,pc at 0x639d48fe, then BX lr at 0x639d4900, inside the small leaf function 0x639d48e8 (not in the Phase 0 function table). It maps r0 to a name: CBZ at 0x639d48e8 sends 0 to the string at 0x63f49592 \"[NORMAL]/RESTART\", CMP r0,#1 at 0x639d48ea sends 1 to 0x63f495a3 \"NORMAL/[RESTART]\", any other value returns 0x63ea9778 \"undefined?\". Callers (call-edge table): BL 0x63658b5e in function 0x63658758 and BL 0x639e0528 in function 0x639e0258; in both the argument is a field loaded as [r5+0x48]/[r7+0x48] (LDR 0x639e0520 [r5,#0x48]) and the returned pointer is stored on the stack as an argument for a following log call through 0x63d5ad58. Not established: what the 0/1 value is (a mode or a restart flag), the owner of the field at +0x48, and the meaning of NORMAL versus RESTART.",
         "auto": {
           "domain": "2A"
         }
@@ -85,8 +85,8 @@
       {
         "tag": "RecLevel",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. String 0x63f56760 \"[RecLevel]SetRecLevel [volume]\" is a help string in a 3-word command table entry at 0x645558a0: word 0x645558a0 = 0x63f5675c \"srl\" (name), word 0x645558a4 = 0x63f56760 (this string), word 0x645558a8 = 0x639ecd3d (Thumb handler 0x639ecd3c, 66 bytes). Handler: push {r4,r5,lr}; LDR 0x639ecd40/ADD 0x639ecd46 resolve r0 to 0x63f56609 \"RecLevel SetRecLevel\\n\" for BL 0x639ecd48 to 0x63c154f4; if argc (r0) > 1 (CMP 0x639ecd4c, BLE 0x639ecd5e) argv[1] is converted by BL 0x63ab662c and stored as a byte at [sp+8], else 0; [sp+4] = 0x118 (0x639ecd4e/0x639ecd52); BL 0x63d63d46 returns an object whose vtable slot +0x24 is called by BLX at 0x639ecd6e with r1 = sp+4; returns 0. Neighbouring entries use the same layout (0x645558ac \"siv\" / \"[MAGIC]SetiVoice [0:OFF, 1:ON]\" / 0x639eccd1, following 0x645558a0 in the same table that is preceded by a \"15AudioIpCmdQueue\" pointer at 0x6455589c). Not established: the command ID 0x118 meaning, the object returned by 0x63d63d46, what 0x63ab662c does exactly (string to number is inferred only from use), the table dispatcher, and the relation to the [ADF][DBGCMD] Input SetRecLevel handler 0x6360d264.",
         "auto": {
           "domain": "2A"
         }

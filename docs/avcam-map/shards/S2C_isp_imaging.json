@@ -31,8 +31,8 @@
       {
         "tag": "ADJ",
         "strings": 27,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Audio settings, not image adjustment: all 27 strings are \"[ADF][ADJ]AdfSenserCtrl::...\" error formats. 32 PIC LDR/ADD load sites resolve them into r0, each followed by a BL to 0x63c154f4, a four-instruction stub (push {r0-r3}; movs r0, #0; add sp, #0x10; bx lr) that returns 0 without reading its arguments. 18 SetParam formats (MicMode, RecLevel, ChSource, InputType, RecLevelMode, HpMonitor, InputTrim, LowCut, HpOut, AudI2sMute, ShoeMic, MicSens, AgcLink, two RecLevelLimitter, VsSetPath, VsSetInput, VsSetOutput) sit in 17 setters from 0x6361124c to 0x636117d4. Example: 0x6361124c loads the selector byte [r1]; above 7 (CMP/BHI at 0x63611254/0x63611256) it reaches LDR/ADD at 0x636112a6/0x636112a8 (r0 = 0x63e94adf, \"...SetParamSetMicMode err %x\") and the BL at 0x636112aa with that byte in r1. SenserSetSweepFile (2 formats), SenserChkSoundSweep (4) and SenserChkSoundTone (3) sit in 0x63612144, 0x63612258 and 0x636123c0 (ADD at 0x636121f8, 0x63612212, 0x636122ce, 0x636122fc, 0x63612356, 0x63612372, 0x63612488, 0x6361250e, 0x63612534). The Phase 0 index resolved 12 of the 27. Not established: the Senser request each setter builds, what the Vs path is, and whether the tag should move to the audio domain 2E.",
         "auto": {
           "domain": "2C"
         }
@@ -67,8 +67,8 @@
       {
         "tag": "CCNR",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Timeout path of the SDF ModuleOnePassCcnrEncode module. The only string, 0x63eca1f4 (\"[SDF][CCNR] Timeout! (...going to whole module RETRY)\"), had no Phase 0 reference: LDR/ADD at 0x636b8ba0/0x636b8ba6 (literal 0x636b8dfc) resolve r0 for the BL at 0x636b8ba8 to 0x63c154f4 (a stub that returns 0 without reading its arguments) at the start of 0x636b8b9c. That function then passes the words at this+0x470..+0x4DC to the record helper 0x636c8f34 (r0 0x80, r2 0x6012) and calls 0x636b5b70, 0x63c6a734 and 0x636b89e4; 0x636b89e4 names itself ExecPreRetryProcess in ModuleOnePassCcnrEncode.cpp (formats at 0x636b8a70..0x636b8a76) and loads \"[SDF][INT_ERROR] [CCNR TimeOut] SetPblAifIibNum\" (0x63eca177) at 0x636b8a7c/0x636b8a7e. Callers: 0x636b9120 in 0x636b8e00 and 0x636b97ce in 0x636b921c, each reached when the call 0x635dcf68 (r1 0x03CF0000, stack word 0x4E20) at 0x636b8e7a or 0x636b9462 returns -50 (CMN #0x32 at 0x636b9118 and 0x636b95a4). Not established: what CCNR stands for, the object waited on, the meaning of -50, and the outcome of the retry.",
         "auto": {
           "domain": "2C"
         }
@@ -103,8 +103,8 @@
       {
         "tag": "GOLFSHOT",
         "strings": 64,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Golf-shot capture sequence: \"FW: [GOLFSHOT]\" formats from Seq._GolfBgest, Seq._GolfSsp, Seq._SndDetEE and Seq._HSPre/_HSEnd, SA_LPF/SA_BGEST/SA_SSP job errors, JPEG_DEC/APL_LMV resource locks and ADF_START/STOP/ANALYZE send/receive retries, all passed to the print helper 0x6393ff0c. The Phase 0 index resolves 35 of the 64 strings in 13 functions: 0x638cfac4, 0x638f7418, 0x638f75f8, 0x639092c8, 0x6390a43c, 0x6390a924, 0x6390ae40, 0x6390b95c, 0x6390d928, 0x6390e0e8, 0x6390e6b8, 0x63911240, 0x6392ca34. Load sites checked (LDR/ADD, then the call to 0x6393ff0c): \"SA_BGEST Exec Err\" 0x638f744c/0x638f7454, tail B.W at 0x638f745c; \"vfc2indx: Shot Timing Transform Error\" 0x638f76bc/0x638f76c0, BL 0x638f76c8; \"Seq._SndDetEE: FATAL ERR\" 0x6390961a/0x6390961c, BL 0x6390961e; \"SA Open Err\" 0x6390a6d2/0x6390a6d4, BL 0x6390a6d6; \"ADF_START: SEND ERR\" 0x6390aade/0x6390aae2, BL 0x6390aae4 (r1 = r8, nonzero); \"ADF_ANALYZE: SEND ERR\" 0x6390b57c/0x6390b580, BL 0x6390b582; \"Seq._GolfBgest: GetRsrcErr: RESOURCE_APL\" 0x6390eb0e/0x6390eb10, BL 0x6390eb12; \"Seq._GolfSsp: ALOCK_ERR: JPEG_DEC\" 0x639115f6/0x639115f8, BL 0x639115fa; \"GS_Apl_Wrapper: ALOCK_SHARE_ERR\" 0x6392cc36/0x6392cc38, BL 0x6392cc3a. Not established: the entry point and trigger of the sequence, the SA job and ADF message layouts, the other 29 strings, and whether the mode is reachable on this body.",
         "auto": {
           "domain": "2C"
         }
@@ -175,8 +175,8 @@
       {
         "tag": "STAPLE",
         "strings": 9,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Staple tracking-unit MMU and SA setup errors (\"[TRK]: [STAPLE] ...\"), printed through the [TRK] log helper 0x63763eb4 (r0 level 3, r1 format); 7 of 9 formats located (Phase 0: 4). In comp_cbfunc 0x637749d0, when 0x637748c8 returns 0, LDR/ADD at 0x637749dc/0x637749e0 resolve r1 to 0x63ef01e8 (\"<comp_cbfunc> osal_handle == NULL\") for the tail B.W 0x63763eb4 at 0x637749e2. In 0x63774bbe: \"GetHundleMMU Input error\" LDR/ADD 0x637758a4/0x637758a8, BL 0x637758aa, when the halfword loaded at 0x63775a88 is zero; \"mmu make param error %x\" 0x63775900/0x63775906, BL 0x63775908, with r2 = the nonzero word [sp+0x114] after BL 0x63d7eadc at 0x637758f4; \"SetMmu - MMU_HANDLE CloseError\" 0x63775a06/0x63775a0a when BL 0x63940ad0 at 0x637759fe returns nonzero, and \"OpenError\" 0x63775a0e/0x63775a12, both printed by the BL at 0x63775a14; \"ddl_saCalcStart(): %d\" 0x63775a42/0x63775a48, BL 0x63775a4a, when BL 0x63d7d880 at 0x63775a1a returns nonzero, followed by \"SA activation error:%d\" 0x63775a66/0x63775a6c, BL 0x63775a6e, with the result of BL 0x63940720 (r1 2, r2 6) at 0x63775a54. Not established: references to \"CAM_MODE_CLOSE\" (0x63ef02f6) and \"STATE ERROR : %d\" (0x63ef0315), the MMU and SA call contracts, and the relation to the Staple tag.",
         "auto": {
           "domain": "2C"
         }
@@ -330,8 +330,8 @@
       {
         "page": "0xf300c000",
         "literal_loads": 4,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Address configuration only. A byte scan finds 0xF300C000 and 0xF300C9D0 as literal words only in the pools of 0x6375d0c4 (0x6375d230, 0x6375d238) and 0x6375e3f8 (0x6375ef58, 0x6375ef60), and no MOVW/MOVT pair in the code builds a 0xF300xxxx value. Both functions pass the value in r1 to 0x63cbe094 (str r1, [r0, #4]). In 0x6375d0c4, LDR r1 at 0x6375d1fc and 0x6375d212 feed the BLs at 0x6375d200 and 0x6375d214, storing 0xF300C000 to this+0x484 and 0xF300C9D0 to this+0x49C, only when the selector word at +0x68 of the second argument (getter 0x63cce700) is at most 0x1B (CMP/BHI at 0x6375d1e6/0x6375d1e8) and its bit is set in 0x0E000400 (selector 10, 25, 26 or 27). In 0x6375e3f8, under the same selector test and a third argument of 2 (CMP at 0x6375ee92), LDR r1 at 0x6375eed0 and 0x6375ef1e feed the BLs at 0x6375eed2 and 0x6375ef20 for this+0x79C and this+0x7B4, each only when 0x63ccf754 accepts the old word (zero, or all 0xF3000000 bits set) and bit 27 or 26 of [this+0x7E0] is clear. The same sequences store 0xF300D1C0 and 0xF3020F38 in the neighbouring words. Not established: the registers at these addresses, the code that accesses them through the stored words, the meaning of selector values 10, 25, 26 and 27, and whether other code reaches the page through a computed base.",
         "auto": {
           "domain": "2C"
         }
@@ -339,8 +339,8 @@
       {
         "page": "0xf300d000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Address configuration only, in the same two sequences as 0xF300C000. A byte scan finds 0xF300D1C0 as a literal word only at 0x6375d234 (pool of 0x6375d0c4) and 0x6375ef5c (pool of 0x6375e3f8). In 0x6375d0c4, LDR r1 at 0x6375d208 feeds the BL at 0x6375d20a to 0x63cbe094 (str r1, [r0, #4]) with r0 = this+0x48C, storing to this+0x490 when the selector word at +0x68 of the second argument is 10, 25, 26 or 27 (mask 0x0E000400, literal 0x6375d22c). In 0x6375e3f8, LDR r1 at 0x6375eef8 feeds the BL at 0x6375eefa for this+0x7A8 when the third argument is 2, 0x63ccf754 accepts the old word (zero, or all 0xF3000000 bits set) and bit 25 of [this+0x7E0] is clear. Not established: the register at 0xF300D1C0, the code that accesses it through the stored word, its relation to the 0xF300C000 words, and whether other code reaches the page through a computed base.",
         "auto": {
           "domain": "2C"
         }

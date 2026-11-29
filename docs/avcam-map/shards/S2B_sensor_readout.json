@@ -105,8 +105,8 @@
       {
         "page": "0xfc001000",
         "literal_loads": 16,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Unit-1 base of Camera::DFECore register objects (unit 0 is 0xFC000000). Phase 0 counts 16 literal-pool words holding 0xFC001000; a scan of 16-bit LDR-literal and LDR.W (positive offset) encodings over the code region finds 29 loads of them. Seven constructors form the PIC base 0x645A21E4, store a vtable from a GOT slot at [r4], then pass 0xFC000000 for id 0 or 0xFC001000 for id 1 with r0 = r4+4 to 0x63cd6b68 (str r1,[r0]); class names are the typeinfo names at vtable+4: 0x6378081c \"N6Camera7DFECore6DrvSgcE\" (slot 0x645A4E60, name 0x63EF44A3; 0xFC001000 loaded at 0x63780846), 0x63783b84 \"N6Camera7DFECore11Ifmt_LnkSgcE\" (0x63EF4A0F; 0x63783baa), 0x6378417c \"N6Camera7DFECore14Ifmt_LnkSgcSubE\" (0x63EF4A2E; 0x637841a2), 0x637847ec \"N6Camera7DFECore11Ifmt_RcvSgcE\" (0x63EF4A9D; 0x63784816), 0x63784b9c \"N6Camera7DFECore10Img_imgSgcE\" (0x63EF4AD6; 0x63784bc2, id from byte [r4+8]), 0x63786248 \"N6Camera7DFECore10Ofmt_OfSgcE\" (0x63EF4C18; 0x63786274; id 2 selects 0xFC002000 at 0x63786278) and 0x63787264 \"N6Camera7DFECore6TrsSgcE\" (0x63EF4CCA; 0x63787290; id 2 selects 0xFC00A000 at 0x63787294). The two decoded accessors add large offsets to the unit base: 0x637842f8 reads byte [r4+8] and passes 0xFC000000 (value 0) to 0x63cd8b0e (call at 0x63784314) or 0xFC001000 (value 1, ldr at 0x63784324) to 0x63cd8b16 (call at 0x63784328), both add.w r0,r0,#0xA3000; str r1,[r0]; keyed by the word [r4+0x28] it then passes 0xFC000000 (value 1, call at 0x637843a6) or 0xFC001000 (value 2, ldr at 0x637843b8 or 0x637843be, call at 0x637843c2) to 0x63784288 (read-modify-write of bit 0 at [r0+0xA3214]). Unit 1 therefore reaches 0xFC0A4000 and 0xFC0A4214, the page this shard lists as unit 1 of the 0xFC0A3000 layout. 0x63788ef4 returns 1 when 0x63cdab4c returns 0xFC001000 (0x63788efa..0x63788f00). 0x637879ec passes 0xFC000000 (r1 = 0) and 0xFC001000 (r1 = 1, e.g. ldr at 0x63787a4c, 0x63787b08) to 0x63cdb6e2 and 0x63cdb734, which store the base through 0x63cdb6c2 (str r1,[r0,#4]) into sub-objects at r0 + 12 * unit + 0x00, 0x18, 0x30, 0x48, 0x60, 0x78 (0x63cdb6e2) and + 0x9C, 0xCC, 0xF0, 0x108, 0x120, 0x138, 0x150 (0x63cdb734). 0x6378494c passes 0xFC001000 or 0xFC000000 (byte [r0+8], ldr at 0x63784950) to 0x63cd91e4. Other users (0x63784438, 0x63784606, 0x637849a0, 0x63788260, 0x637883c8) were not decoded. Not established: whether any register lies in the 0xFC001000..0xFC001FFF page itself (the two decoded accessors add 0xA3000 and 0xA3214), the offsets used through the sub-objects, and the meaning of \"Sgc\".",
         "auto": {
           "domain": "2B"
         }
@@ -150,8 +150,8 @@
       {
         "page": "0xfc01e000",
         "literal_loads": 7,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Register block read by a record routine and written by a register-object library. Reads: 0x639a79c8 loads 0xFC01E000, +0x004, +0x008, +0x00C, +0x010 and +0x018 in turn (ldr r3 at 0x639a7a84, 0x639a7a90, 0x639a7a9c, 0x639a7aa8, 0x639a7ab4, 0x639a7ac0; literals 0x639a7b38..0x639a7b60; ldr r2,[r3] two instructions later) and passes each value as r2, with r0 = 2 and r1 = 0xE000A107, 0xE004A107, 0xE008A107, 0xE00CA107, 0xE010A107, 0xE018A107 (the high halfword equals the low halfword of the address), to 0x639a73b4, which stores r1 and r2 at +4 and +8 of a 12-byte ring record (0x639a7438, 0x639a743a). The same routine reads 0xFC080100..0xFC080114 (r1 = 0x0100A007..0x0114A007) and 0xFC020028 (r1 = 0x0028A207) the same way. It is entered by the tail branch at 0x639a7bba from 0x639a7b84, which passes an (address, size) pair from the 8-byte-entry table at 0x63E21ED8 (entry 0 is (0xFC010000, 0x8000), entry 1 (0xFC000000, 0x10000)) as r0/r1. Write: 0x639ad594 loads 0xFC01E000 (literal 0x639ad5a0), sets r1 = 0x08000000 (0x639ad596) and branches to 0x63d4c452 (str r1,[r0,#0x18]; bx lr), a 32-bit store of 0x08000000 to 0xFC01E018. A scan of BL/BLX/B.W encodings over the code region finds three callers, matching the Phase 0 call edges: 0x63d4c1ca (in 0x63d4c1ba), 0x63d4c2ba (in 0x63d4c258) and 0x63d4c33c (in 0x63d4c2de). Each call follows a read-modify-write of [base+0xFC] of the object at +4 (base read from [object] by 0x63d49188): bit 16 through 0x63d4ca4a -> 0x63d4c7a0 (0x63d4c1c6) or bit 28 through 0x63d4ca74 -> 0x63d4c7ae (0x63d4c2b6, 0x63d4c338). Not established: the block's identity and register names, the meaning of 0x08000000 at +0x018, and what consumes the 0x639a73b4 records.",
         "auto": {
           "domain": "2B"
         }
@@ -168,8 +168,8 @@
       {
         "page": "0xfc020000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. One 32-bit register at +0x028 with read and write leaf functions. 0x63781ea8 loads 0xFC020028 (literal 0x63781eb0) and returns ldr r0,[r3] (0x63781eaa); 0x63781e9c (literal 0x63781ea4) stores r0 with str r0,[r3] (0x63781e9e). Callers found by a scan of BL/BLX/B.W encodings over the code region, matching the Phase 0 call edges, use them as read-modify-write pairs: 0x63cd8138/0x63cd8140 set bits 0, 1, 3 and 4 (orr r0,r0,#0x1B at 0x63cd813c) and 0x63cd822e/0x63cd8236 set bit 5 (orr r0,r0,#0x20 at 0x63cd8232) when r5 is nonzero (cbz at 0x63cd822c). 0x639a79c8 also reads 0xFC020028 (ldr r3 at 0x639a7acc, literal 0x639a7b68, ldr r2,[r3] at 0x639a7ad2) and passes the value to the record helper 0x639a73b4 with r1 = 0x0028A207. Not established: the register name, the meaning of bits 0 to 5, and the rest of the 0xFC020000 page.",
         "auto": {
           "domain": "2B"
         }
@@ -213,8 +213,8 @@
       {
         "page": "0xfc02d000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. MIPI CSI-2 transmitter object, id 0. The constructor at 0x63784f48 (ldr r3 just before the push at 0x63784f4a; both callers branch to 0x63784f48) forms the PIC base 0x645A21E4 (add r3,pc at 0x63784f50), loads the vtable from slot 0x645A4D20 (offset 0x2B3C) and stores vtable+8 at [r4] (0x63784f58); the typeinfo name at vtable+4 is \"N6Camera7DFECore14MipiCsi2TxCtrlE\" (0x63EF4B0A). It stores the id byte at [r4+8] (0x63784f54), then passes 0xFC02D000 for id 0 (ldr r1 at 0x63784f64, literal 0x63784f84) or 0xFC02E000 for id 1 (ldr r1 at 0x63784f68, literal 0x63784f88) with r0 = r4+4 to 0x63cd6b68 (str r1,[r0]) at 0x63784f6c, and prints \"IMG:MIPI CSI-2 unknown id %d\" (0x63EF37F9) through 0x6393ff0c (0x63784f76) for any other id. The calls are 0x63781276 (r1 = 0) and 0x63781294 (r1 = 1), found by a scan of BL/BLX/B.W encodings over the code region and matching the Phase 0 call edges. Same pattern as the D-PHY constructor recorded for 0xFC02A000. Not established: the register layout and which methods access registers through [object+4].",
         "auto": {
           "domain": "2B"
         }
@@ -222,8 +222,8 @@
       {
         "page": "0xfc02e000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. MIPI CSI-2 transmitter object, id 1. The constructor at 0x63784f48 (vtable from slot 0x645A4D20, typeinfo name \"N6Camera7DFECore14MipiCsi2TxCtrlE\" at 0x63EF4B0A) passes 0xFC02E000 for id 1 (ldr r1 at 0x63784f68, literal 0x63784f88) or 0xFC02D000 for id 0 (ldr r1 at 0x63784f64) with r0 = r4+4 to 0x63cd6b68 (str r1,[r0]) at 0x63784f6c, and prints \"IMG:MIPI CSI-2 unknown id %d\" (0x63EF37F9) through 0x6393ff0c (0x63784f76) for any other id. The id-1 object is built by the call at 0x63781294 (movs r1,#1 at 0x6378128e); the only other call, found by a scan of BL/BLX/B.W encodings over the code region and matching the Phase 0 call edges, is 0x63781276 with r1 = 0. The two unit bases are 0x1000 apart. Not established: the register layout and which methods access registers through [object+4].",
         "auto": {
           "domain": "2B"
         }
@@ -258,8 +258,8 @@
       {
         "page": "0xfc038000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. \"Leo\" wake-up status, read as low bytes of the words at +0x000, +0x004 and +0x008. 0x6378a3e0 sets a count of 1000 (mov.w r4,#0x3E8 at 0x6378a3e2), loads 0xFC038000 (ldr r0 at 0x6378a400, literal 0x6378a410) and calls 0x63cdd71a (ldr r0,[r0]; uxtb r0) at 0x6378a402; while the byte is zero it calls 0x635dce50 with r0 = 1 (0x6378a3ec) and retries, and after 1000 zero reads prints \"IMG:Leo WakeUp Error!\" (0x63EF54DC) through 0x6393ff0c (0x6378a3f8) and returns 1; a nonzero byte returns 0. 0x6378a3a8 calls 0x635dd5a8 (r0 = 0x00510041) into a stack word (0x6378a3b4) and, when bit 1 of that word is set, compares the low bytes of +0x004 (0x63cdd720, ldr r0 at 0x6378a3c0) and +0x008 (0x63cdd726, ldr r0 at 0x6378a3c8) and returns 1 when they differ, else 0. Callers, found by a scan of BL/BLX/B.W encodings over the code region and matching the Phase 0 call edges: 0x63797c9c calls 0x6378a3a8, and 0x63797cae calls 0x6378a3e0 when 0x6378a3a8 returned nonzero and the byte at 0x64483B57 is zero. The shard records 0xFC021000 as the Leo clock generator (E0534). Not established: the block's identity and register names, whether 0xFC038000 belongs to the same Leo block as 0xFC021000, and what 0x635dce50 and 0x635dd5a8 do.",
         "auto": {
           "domain": "2B"
         }
@@ -267,8 +267,8 @@
       {
         "page": "0xfc03b000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Result word of the DFE DDR register read helper 0x63782944 (the read helper the 0xFC01C000 note cites). 0x63782944 builds three words on the stack, r0 + 0x05000000 (add.w at 0x6378294a), 0x0103BFF0 (literal 0x63782980) and 4, and calls 0x63cd7110 with r0 = 5, r1 = pointer to them and r2 = r3 = 0 (0x63782960). When that returns 0 it loads 0xFC03BFF0 (ldr r3 at 0x63782968, literal 0x63782984), reads the word (ldr r3,[r3] at 0x6378296c), stores it to the caller's r1 (str r3,[r4] at 0x6378296e) and returns 1; otherwise it prints \"IMG:DFE DDR3 getDdrRegValue Err=%d\" (0x63EF31F8) through 0x6393ff0c (0x63782976) and returns 0. Callers, found by a scan of BL/BLX/B.W encodings over the code region and matching the Phase 0 call edges: 0x637829e0, 0x63782a64, 0x63783428, 0x6378356a, 0x637835a6. The low 24 bits of 0x0103BFF0 equal those of 0xFC03BFF0. Not established: what 0x63cd7110 does with the three words, the meaning of 0x0103BFF0 and of r0 + 0x05000000, and the rest of the 0xFC03B000 page.",
         "auto": {
           "domain": "2B"
         }
@@ -538,7 +538,7 @@
         "page": "0xfc0cf000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Phase 0 records one load for this page, 0xFC0CFB00, attributed to candidate function 0x63b8c0b4, and it is a decode artifact. The 16-bit \"ldr r1,[pc,#0x178]\" at 0x63b8c3c8 is the low halfword of the literal-pool word 0x00A0495E at 0x63b8c3c8, which 0x63b8c136 loads (ldr r2,[pc,#0x290]) and adds to PC at 0x63b8c13c (giving 0x64590A9E). The pool lies between the epilogue pop.w {r4-r8, sb, sl, fp, pc} at 0x63b8c3ae and the prologue push {r3-r7, lr} at 0x63b8c3e4. The \"literal\" 0xFC0CFB00 at 0x63b8c544 is the instruction mul ip,r0,ip inside candidate function 0x63b8c478. Not established: no register in the 0xFC0CF000 page is identified by this check.",
         "auto": {
           "domain": "2B"
         }

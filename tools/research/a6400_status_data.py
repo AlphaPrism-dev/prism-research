@@ -221,25 +221,34 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-11-28",
     latest=EvidenceRef(
-        evidence_id="E9211",
-        path="docs/evidence/9211-a6700-hwtimer-model-and-refuted-registration-boundary.md",
+        evidence_id="E9212",
+        path="docs/evidence/9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md",
         date="2026-11-28",
-        title="ILCE-6700 hwtimer model landed; the registration-RPC stall is refuted and the GPE0 interrupt is unmasked",
+        title="ILCE-6700 S-FIFO SP sync, SYSV line 69, GPIO/FUSB polling and the UIPC 0x86F boundary",
         demonstrated=(
-            "The opt-in hwtimer-irq model (default off) delivers the PBL timer compare interrupt, task 1 leaves its "
-            "ADC wait, and FUN_10733a0 returns, so liro init gpe0 runs and GICD_ISENABLER1 bit 22 (INTID 54) is set; "
-            "the same GIC lines appear in two runs without any gdbstub, and the earlier 0x10725b8 stall came from a "
-            "gdb harness that stepped the wrong vCPU and dropped register values starting with 'e'. Queue 0x8F013A is "
-            "the osal_ulogio log queue. The clean run executes 219 GPE C-FIFO words including three PE terminators "
-            "and the kernel continues to userspace."
+            "The post-GpeInit GPE wait is the S-FIFO SP sync (GPE0 status bit 28, OSAL queue 0x820888), not UIPC "
+            "queue 0x86F. INTID 69 has one source, SYSV 0xF3402000; 0xF3410000 is refuted and INTID 70 is a separate "
+            "SYSV line at +0x34. 0xF102E010 is GPIO port 17 RDATA, read by the FUSB VBUS path (bits 12/11), not an "
+            "unknown SoC block. Queue 0x86F is a public-dispatch libObj GPS/PCIe request with 320 outstanding "
+            "allocations, no local consumer and a dead PCIe transport. BK4 0x01120000 is a legible 10-bit ADC ladder; "
+            "0x3FF is a derived released value, and the ADC model reads all 24 ports as 03FF. The GPIO model serves "
+            "0x102E010 and passes the first-RDATA/reset-high/FUSB checks. The opt-in crypt-window-wait model fixes the "
+            "eMMC write order: the nflasha3/nflasha8 boot sectors are base|0x01 instead of zeros, and /system//setting "
+            "write/drop_caches/read-back strings are exact while the default control still corrupts. The S-FIFO model "
+            "passes (reg 0x1 first, eight sync completions, status bit 28, irq core0=1). The SYSV model passes after "
+            "resetting the source enable to 0x100: one liro-69 interrupt on CPU2, guest writes +0x000=0x100 and "
+            "+0x008=0x100 once, stable count 1 and no storm. Opt-in sfifo-complete, sysv-clock, adc-complete, gpio-model "
+            "and crypt-window-wait remain default-off."
         ),
         boundary=(
-            "Which firmware wait follows GpeInit, whether liro-54 interrupt counts rise and whether im.elf obtains "
-            "frames are not established. Restored timer fields after loadvm were not read back, and the harness "
-            "attribution of the old stall is an inference. Any claim that execution blocks somewhere now needs an "
-            "observer-free control run."
+            "The SYSV reset-enable value is a run-derived contract, not a hardware measurement; the held level kept one "
+            "interrupt and no storm through guest uptime 27.90 s, but a later re-enable without dis_int(0x45) is still "
+            "unmeasured and a 200 us pulse variant lost the one-shot bootstrap and was reverted. The UART INT_SYSV_TOP/BTM log path, the SYSV rate, the +0x3C unit and the real counter start "
+            "condition remain unknown. The S-FIFO payload is not executed; GPIO key pins/polarity and the FRONT/VGRIP "
+            "producers are undecoded. Queue 0x86F needs the PCIe transport. The crypt model gates ADMA only, assumes "
+            "ascending producer writes, carries a 64 MiB VMState and does not claim cross-version migration."
         ),
-        tier="OFFLINE EMULATION (QEMU, camera-derived inputs)",
+        tier="OFFLINE EMULATION + STATIC ANALYSIS (QEMU, camera-derived inputs)",
     ),
     headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
     cards=(
@@ -1077,10 +1086,10 @@ STATUS_SNAPSHOT = StatusSnapshot(
         ),
     ),
     suite=SuiteRecord(
-        test_count=2875,
+        test_count=2899,
         recorded_at="2026-11-28",
-        evidence_id="E9211",
-        command="python -m unittest discover -s tests -q (Python 3.15, macOS; 2875 run, 354 skipped)",
+        evidence_id="E9212",
+        command="python -m unittest discover -s tests -q (Python 3.15, macOS; 2899 run, 367 skipped)",
     ),
     footer=(
         "Independent results, not a compatibility percentage. "
@@ -1209,10 +1218,10 @@ DAILY_TEST_HISTORY: tuple[DailyTestPoint, ...] = (
     DailyTestPoint("2026-11-18", 2091, 99, "E0578", "Integrated upstream, native Unicorn and guarded USB/GPU research"),
     DailyTestPoint(
         "2026-11-28",
-        2875,
-        784,
-        "E9211",
-        "a6700 hwtimer model, refuted registration stall and GPE0 unmask",
+        2899,
+        808,
+        "E9212",
+        "a6700 S-FIFO SP sync, SYSV line 69, GPIO/FUSB poll and UIPC 0x86F boundary",
     ),
 )
 
