@@ -844,7 +844,8 @@
         "C111",
         "C122",
         "C138",
-        "C141"
+        "C141",
+        "C147"
       ],
       "inactive_claims": []
     },
@@ -2347,7 +2348,8 @@
         "C260",
         "C262",
         "C263",
-        "C264"
+        "C264",
+        "C265"
       ],
       "inactive_claims": [
         "R06",
@@ -15900,6 +15902,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2034": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C147",
+        "file": "2034-avcam-astra-rectangle-scaling-and-expansion.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C265",
+        "file": "2034-avcam-astra-rectangle-scaling-and-expansion.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -20183,6 +20201,10 @@
       "qemu-a6400"
     ],
     "2033-avcam-color-correction-selector-diagnostics.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2034-avcam-astra-rectangle-scaling-and-expansion.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

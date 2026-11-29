@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 186 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 187 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -157,6 +157,7 @@ Current knowledge:
 - **C122** `OFFLINE` A 41-byte bitmap selects halfword pairs. Two signed rectangle routines clip endpoints and compute an intersection. The latter clears the result when either signed low-word span is nonpositive. ([E2009](../evidence/2009-avcam-photo-bitmap-geometry-and-rectangle-operations.md))
 - **C138** `OFFLINE` The manual lens-correction writer saves the complete switch byte and nine level bytes. The writer selects the override for switch value one, while the local checker compares the signed level fields after any equal switch. ([E2025](../evidence/2025-avcam-manual-lens-correction-diagnostic-text.md))
 - **C141** `OFFLINE` The focus-assisted meter writer stores its X and Y in both the meter-focus and touch-focus records. Touch metering has a separate coordinate pair. Each checker compares unsigned halfwords in X then Y order. ([E2028](../evidence/2028-avcam-spot-coordinate-storage-and-diagnostics.md))
+- **C147** `OFFLINE` The original geometry routine applies optional horizontal expansion and per-axis Q10 rounding to the rectangle. Positive inputs that exceed the reference width or recenter past the left edge reach distinct original report sites before the first output store. ([E2034](../evidence/2034-avcam-astra-rectangle-scaling-and-expansion.md))
 
 ### <a id="img-fc-makernote"></a>FC MakerNote metadata fields
 
@@ -426,7 +427,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (186 files)
+## Record index (187 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -617,4 +618,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2031](../evidence/2031-avcam-panorama-default-subrecords.md) |  | Panorama configuration record defaults |  | The sole stock formats for `cmp_fill_validArea` and `cmp_resizeMirror` are `0x63f085f9` and `0x63f08622`. Their tokens each occur once. The corrected index reports no inferred xrefs, consistent with E1842 and the prior c / The original panorama configuration constructor begins at `0x638b9928` and reaches its indexed prologue at `0x638b992e`. It supplies r0 = object+0x28 at BL `0x638b994a` and r0 = object+0x34 at BL `0x638b9952`. The correc |
 | [E2032](../evidence/2032-avcam-panorama-inclusive-subranges.md) |  | Panorama inclusive subrange compaction |  | Use Unicorn 2.1.4, Capstone 5.0.7 and the corrected SQLite index. Place both scripts under `PACKET` and run from the repository root. / """Check the panorama compaction call chain and exact corrected index rows.""" |
 | [E2033](../evidence/2033-avcam-color-correction-selector-diagnostics.md) |  | Color correction type and channel diagnostics |  | 5.0.7 and the corrected SQLite index for the pinned ORIL image. / """Render the stock color-correction selector diagnostics through their first local consumer.""" |
+| [E2034](../evidence/2034-avcam-astra-rectangle-scaling-and-expansion.md) |  | Astra rectangle scaling and centered expansion |  | The stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected first-party index assigns exact instruction entry `0x63b34304` / Place the two scripts together under `PACKET`. From the repository root use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched index. Optional trailing revisions add exact credit-ledger checks. |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |
