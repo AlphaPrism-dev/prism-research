@@ -3612,7 +3612,7 @@
         "tag": "front_eshutter",
         "strings": 1,
         "state": "DECOMPILED",
-        "notes": "CheckSetFrontEshutter (0x4099) compares u32 at 0x64407ed0 with u8 at message+0x08 at 0x63bd8af4. Equality branches to 0x63bd8b08. CheckSetAELockMode (0x40a8) compares u8 at 0x64407eb1 with u8 at message+0x08 at 0x63bd8e8c. Equality branches to 0x63bd8ea0. CheckSetAutoReviewTime (0x40ae) compares u32 at 0x64407d40 with u8 at message+0x08 at 0x63bd9020. Equality branches to 0x63bd9034. With marker 1, mismatch reaches the original logger with format 0x63f8025c, and old/requested in r2/r3. (E0771)",
+        "notes": "CheckSetFrontEshutter (0x4099) compares u32 at 0x64407ed0 with u8 at message+0x08 at 0x63bd8af4. Equality branches to 0x63bd8b08. CheckSetAELockMode (0x40a8) compares u8 at 0x64407eb1 with u8 at message+0x08 at 0x63bd8e8c. Equality branches to 0x63bd8ea0. CheckSetAutoReviewTime (0x40ae) compares u32 at 0x64407d40 with u8 at message+0x08 at 0x63bd9020. Equality branches to 0x63bd9034. With marker 1, mismatch reaches the original logger with format 0x63f8025c, and old/requested in r2/r3. (E0771) Fourth original owner 0x63bd9248 compares the saved word at 0x644084c0 with four little-endian request bytes after two priority fields. Original local writer stores and separate checker entry yield native signed-decimal text through the first handoff. Writer stops before its first reached outgoing call, so the tag grade stays DECOMPILED. (E2234)",
         "auto": {
           "domain": "9R"
         }
@@ -11346,10 +11346,10 @@
   },
   "functions": {
     "total": 56782,
-    "unmapped": 55374,
+    "unmapped": 55368,
     "located": 132,
-    "decompiled": 457,
-    "spec_ready": 819,
+    "decompiled": 458,
+    "spec_ready": 824,
     "entry_points": []
   },
   "notes": [

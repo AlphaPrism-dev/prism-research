@@ -565,6 +565,10 @@ records = [
   "E2229",
   "E2230",
   "E2231",
+  "E2232",
+  "E2233",
+  "E2234",
+  "E2235",
 ]
 
 [[entity]]
@@ -4007,6 +4011,34 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "CalcSdevOutSize publishes fourteen output fields and returns success on the tested normal geometry path. The observed thresholds distinguish four width and height outcomes."
 evidence = ["E2231"]
+
+[[claim]]
+id = "C463"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The eye-region converter selects from fifteen orientation labels using two binary32 inputs. A separate original region copy transfers mixed-width fields and preserves padding."
+evidence = ["E2232"]
+
+[[claim]]
+id = "C464"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two calibration selectors prefer the first available slot for the supplied bank. A third uses a fixed slot regardless of the second argument. Both stock extractions reproduced all three native returns."
+evidence = ["E2233"]
+
+[[claim]]
+id = "C465"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The RAW external output checker is the fourth owner of the shared front_eshutter format. Its final comparison uses all four request bytes. The tag retains DECOMPILED because the writer has an unresolved outgoing call."
+evidence = ["E2234"]
+
+[[claim]]
+id = "C466"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original image-size preparation routine aligns the caller's rectangle and derives output size fields from two independent requested dimensions on the verified normal-copy path."
+evidence = ["E2235"]
 
 [[frontier]]
 id = "F01"

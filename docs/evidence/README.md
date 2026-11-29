@@ -477,6 +477,10 @@ snapshot or its recorded test count.
 | [E2229](2229-avcam-aed-midpoint-and-squared-distance.md) | 2026-11-29 | AED midpoint and truncated distance score |
 | [E2230](2230-avcam-calibration-record-slot-selection.md) | 2026-11-29 | Selection of the calibration records used by the field transfers |
 | [E2231](2231-avcam-continuous-astra-output-size-geometry.md) | 2026-11-29 | Continuous Astra output-size geometry |
+| [E2232](2232-avcam-aed-orientation-bins-and-typed-region-copy.md) | 2026-11-29 | AED orientation bins and typed region copy |
+| [E2233](2233-avcam-calibration-slot-fallback-and-fixed-slot-selection.md) | 2026-11-29 | Calibration slot fallback and fixed-slot selection |
+| [E2234](2234-avcam-fourth-front-eshutter-report-owner.md) | 2026-11-29 | Fourth front_eshutter report owner |
+| [E2235](2235-avcam-requested-image-size-and-rectangle-alignment.md) | 2026-11-29 | Astra geometry preparation and size selection |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

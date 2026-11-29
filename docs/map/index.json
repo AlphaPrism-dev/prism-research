@@ -934,7 +934,8 @@
         "C337",
         "C339",
         "C340",
-        "C343"
+        "C343",
+        "C346"
       ],
       "inactive_claims": []
     },
@@ -1004,7 +1005,9 @@
         "C336",
         "C341",
         "C342",
-        "C344"
+        "C344",
+        "C345",
+        "C348"
       ],
       "inactive_claims": []
     },
@@ -2734,7 +2737,11 @@
         "C459",
         "C460",
         "C461",
-        "C462"
+        "C462",
+        "C463",
+        "C464",
+        "C465",
+        "C466"
       ],
       "inactive_claims": [
         "R06",
@@ -18996,6 +19003,63 @@
         "status": "verified-offline"
       }
     ],
+    "E2232": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C345",
+        "file": "2232-avcam-aed-orientation-bins-and-typed-region-copy.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C463",
+        "file": "2232-avcam-aed-orientation-bins-and-typed-region-copy.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2233": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C346",
+        "file": "2233-avcam-calibration-slot-fallback-and-fixed-slot-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C464",
+        "file": "2233-avcam-calibration-slot-fallback-and-fixed-slot-selection.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2234": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C465",
+        "file": "2234-avcam-fourth-front-eshutter-report-owner.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2235": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C348",
+        "file": "2235-avcam-requested-image-size-and-rectangle-alignment.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C466",
+        "file": "2235-avcam-requested-image-size-and-rectangle-alignment.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2290": [
       {
         "area": "hardware-live",
@@ -24003,6 +24067,21 @@
       "qemu-a6400"
     ],
     "2231-avcam-continuous-astra-output-size-geometry.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2232-avcam-aed-orientation-bins-and-typed-region-copy.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2233-avcam-calibration-slot-fallback-and-fixed-slot-selection.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2234-avcam-fourth-front-eshutter-report-owner.md": [
+      "qemu-a6400"
+    ],
+    "2235-avcam-requested-image-size-and-rectangle-alignment.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],
