@@ -2,7 +2,7 @@
 
 - **Date:** 2026-11-26
 - **Scope:** Sony ILCE-7C (`sony-a7c`) QEMU machine, `hostwin` fast file transfer, sub-micro slot-B lens reply, and Mod Loader v2 (`mlv2`) target `a7c` (`--target a7c`).
-- **Code:** [qemu-a7c/qemu-overlay/hw/arm/sony_a7c.c](../../qemu-a7c/qemu-overlay/hw/arm/sony_a7c.c), [tools/native_camera/mlv2/a7c_layout.py](../../tools/native_camera/mlv2/a7c_layout.py), [tests/test_mlv2_a7c_layout.py](../../tests/test_mlv2_a7c_layout.py).
+- **Code:** [emulators/qemu-a7c/qemu-overlay/hw/arm/sony_a7c.c](../../emulators/qemu-a7c/qemu-overlay/hw/arm/sony_a7c.c), [tools/native_camera/mlv2/a7c_layout.py](../../tools/native_camera/mlv2/a7c_layout.py), [tests/test_mlv2_a7c_layout.py](../../tests/test_mlv2_a7c_layout.py).
 
 ## Question
 
@@ -13,7 +13,7 @@ Can the Sony ILCE-7C (`sony-a7c`) QEMU emulator run the full Mod Loader v2 (`mlv
 ### 1. ILCE-7C QEMU machine (`qemu-a7c`)
 
 - **Board & SoC peripherals:** Ported `CxdDfsControl` (`0xF2916000`), `CxdDdrbControl` (`0xF0105000`), `CxdWorkDma` (`0xF0102000`), `cxd90045_cam`, `cxd90045_camcore` (`0xF3020000` windows), `cxd90014_sa` (`ZMA1` startup), `cxd90045_dwc3`, `SonyUsbVbus`, `pl330-dma`, `PL011 UART3` (`0xF2003000`, IRQ 120), `/system/sabin/idt_cam.bin` preload, `cxd90045_shutter_stub`, `a7c_submicro_lens_reply` (attached on slot B `0x31` and `len > 128` exchanges), and `sd_erase()` 1 MiB chunking.
-- **Host window (`hostwin`):** Added `-M sony-a7c,hostwin=FILE` mapping a 16 MiB shared RAM file at `PA 0x50000000`, paired with `qemu-a7c/tools/hostwin_get.c` and `qemu-a7c/tools/moddev.py`. Uploading `mlv2_guard` (594,960 B) dropped from 328.6 s over serial raw/gzip to **2.67 s** (`fnv ok`), and `core.bin` (10,572 B) transferred in **0.25 s**.
+- **Host window (`hostwin`):** Added `-M sony-a7c,hostwin=FILE` mapping a 16 MiB shared RAM file at `PA 0x50000000`, paired with `emulators/qemu-a7c/tools/hostwin_get.c` and `emulators/qemu-a7c/tools/moddev.py`. Uploading `mlv2_guard` (594,960 B) dropped from 328.6 s over serial raw/gzip to **2.67 s** (`fnv ok`), and `core.bin` (10,572 B) transferred in **0.25 s**.
 
 ### 2. Mod Loader v2 (`mlv2`) A7C layout and build (`--target a7c`)
 

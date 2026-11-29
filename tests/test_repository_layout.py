@@ -38,11 +38,27 @@ MOVED_LAUNCHERS = {
 # Top-level layout (docs/LAYOUT_MIGRATION.md): products in apps/, emulators in
 # emulators/, preserved research in research/. Old top-level homes must not return.
 TOP_LEVEL_DIRECTORIES = (
-    ".github", "apps", "docs", "emulators", "mods", "research", "scripts", "src", "tests", "tools",
+    ".github", "a6400-nflasha-readonly", "apps", "docs", "emulators", "installer", "mods", "research",
+    "research-log", "scripts", "src", "tests", "tools",
+)
+ALLOWED_ROOT_FILES = (
+    ".gitattributes",
+    ".gitignore",
+    ".mcp.json.example",
+    "AGENTS.MD",
+    "CONTRIBUTING.MD",
+    "LICENSE",
+    "README.md",
+    "project_paths.py",
+    "pyproject.toml",
+    "requirements-gui.txt",
+    "requirements-tools.txt",
+    "requirements.txt",
 )
 MOVED_DIRECTORIES = {
     "qemu-a6400": "emulators/qemu-a6400",
     "qemu-a6700": "emulators/qemu-a6700",
+    "qemu-a7c": "emulators/qemu-a7c",
     "isp-studio": "apps/isp-studio",
     "a6400-lut-converter": "apps/lut-converter",
     "camera-daemon": "apps/camera-daemon",
@@ -91,6 +107,30 @@ class TestRootDirectory(unittest.TestCase):
             self.assertTrue((ROOT / new).is_dir(), f"missing {new}")
             self.assertFalse(self._tracked_under(old),
                              f"{old}/ moved to {new}/; do not recreate it at the root")
+
+    def test_tracked_root_entries_match_allowlist(self):
+        import subprocess
+        out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, timeout=30)
+        if out.returncode != 0:
+            self.skipTest("git ls-files unavailable")
+        allowed_dirs = set(TOP_LEVEL_DIRECTORIES)
+        allowed_files = set(ALLOWED_ROOT_FILES)
+        unexpected = []
+        for rel in out.stdout.splitlines():
+            if not rel:
+                continue
+            top = rel.split("/", 1)[0]
+            if "/" in rel:
+                if top not in allowed_dirs:
+                    unexpected.append(f"{top}/ (place emulators under emulators/, apps under apps/, research under research/)")
+            else:
+                if top not in allowed_files:
+                    unexpected.append(top)
+        self.assertEqual(
+            sorted(set(unexpected)),
+            [],
+            "Unexpected tracked entries in repository root; keep root clean and place new emulators under emulators/",
+        )
 
     @staticmethod
     def _tracked_under(relative):

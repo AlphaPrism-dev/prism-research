@@ -1,12 +1,12 @@
 # E9204 — ILCE-7C QEMU: MENU after live view, S-Ele panel crash, black-LCD cause, and FocusBracket.mod
 
 - **Date:** 2026-11-27
-- **Scope:** Sony ILCE-7C (`sony-a7c`) QEMU machine in `qemu-a7c`. Covers sub-micro front keys (`CAkey1`), the av-cam panel-refresh exception, the eMMC overlay state behind the black LCD, the moddev install timing, the post-boot still-capture handshake port, and the A7C `FocusBracket.mod` (SMOD v2).
+- **Scope:** Sony ILCE-7C (`sony-a7c`) QEMU machine in `emulators/qemu-a7c`. Covers sub-micro front keys (`CAkey1`), the av-cam panel-refresh exception, the eMMC overlay state behind the black LCD, the moddev install timing, the post-boot still-capture handshake port, and the A7C `FocusBracket.mod` (SMOD v2).
 - **Code:**
-  - [qemu-a7c/qemu-overlay/hw/arm/sony_a7c.c](../../qemu-a7c/qemu-overlay/hw/arm/sony_a7c.c)
-  - [qemu-a7c/qemu-overlay/hw/display/cxd90014_vph.c](../../qemu-a7c/qemu-overlay/hw/display/cxd90014_vph.c)
-  - [qemu-a7c/tools/moddev.py](../../qemu-a7c/tools/moddev.py)
-  - [qemu-a7c/tools/a7c_panel.py](../../qemu-a7c/tools/a7c_panel.py)
+  - [emulators/qemu-a7c/qemu-overlay/hw/arm/sony_a7c.c](../../emulators/qemu-a7c/qemu-overlay/hw/arm/sony_a7c.c)
+  - [emulators/qemu-a7c/qemu-overlay/hw/display/cxd90014_vph.c](../../emulators/qemu-a7c/qemu-overlay/hw/display/cxd90014_vph.c)
+  - [emulators/qemu-a7c/tools/moddev.py](../../emulators/qemu-a7c/tools/moddev.py)
+  - [emulators/qemu-a7c/tools/a7c_panel.py](../../emulators/qemu-a7c/tools/a7c_panel.py)
   - [mods/focus_bracket_a7c/focus_bracket.c](../../mods/focus_bracket_a7c/focus_bracket.c)
 - **Builds on:** [E9203](9203-ilce-7c-qemu-and-mlv2-port.md) (board, hostwin, mlv2 `--target a7c`).
 
@@ -118,7 +118,7 @@ SMOD v2 mod for the Mods tab, with six SMNU items:
 ## Reproduce
 
 ```sh
-cd qemu-a7c
+cd emulators/qemu-a7c
 python3 tools/a7c_panel.py --card none --mod out/mlv2-a7c/FocusBracket.mod \
   --env A7C_FRESH=1 --env A7C_STILL_CAPTURE=1 --env A7C_CAIF_LOG=1
 # after "installed": MENU (works after live view), Mods tab -> Focus Bracket
