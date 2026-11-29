@@ -150,6 +150,27 @@ class Rsp:
         except ValueError:
             return None
 
+    def insert_breakpoint(self, addr: int, kind: int = 4) -> bool:
+        """Software breakpoint (``Z0``) at a guest virtual address."""
+        return self.command(f"Z0,{addr:x},{kind}") == "OK"
+
+    def remove_breakpoint(self, addr: int, kind: int = 4) -> bool:
+        return self.command(f"z0,{addr:x},{kind}") == "OK"
+
+    def resume_until_stop(self, timeout: float = 60.0) -> Optional[str]:
+        """Continue all vCPUs (``vCont;c``) and return the next stop reply."""
+        self.send_packet("vCont;c")
+        end = time.time() + timeout
+        while True:
+            left = end - time.time()
+            if left <= 0:
+                return None
+            r = self.read_packet(left)
+            if r is None:
+                return None
+            if r and r[0] in "TSWX":
+                return r
+
     def interrupt(self) -> Optional[str]:
         self.sock.sendall(b"\x03")
         return self.read_packet(20)

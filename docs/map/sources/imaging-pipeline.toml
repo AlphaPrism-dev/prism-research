@@ -135,6 +135,14 @@ records = [
   "E1961",
   "E1972",
   "E1973",
+  "E1983",
+  "E1984",
+  "E1985",
+  "E1987",
+  "E1988",
+  "E1989",
+  "E1991",
+  "E1992",
 ]
 
 [[entity]]
@@ -973,6 +981,62 @@ entities = ["img.fc-attributes"]
 status = "verified-offline"
 text = "Original report calls establish the initialization and no-detected-body formats. The latter follows a full-word equality check. All four indexed formats have original call-site evidence. The upstream state producer remains open."
 evidence = ["E1973"]
+
+[[claim]]
+id = "C101"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "Three original geometry routines align two extents to 64, translate and clip row coordinates, and adjust parity. The replay checks 565 complete returns with exact record accesses."
+evidence = ["E1983"]
+
+[[claim]]
+id = "C102"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The EC tone consumer weights a clipped log correction using the native five-limit result. The replay verifies the parent stores and conditional state update in 2,304 complete returns."
+evidence = ["E1984"]
+
+[[claim]]
+id = "C103"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "An original instruction immediately before the indexed crop prologue aliases the input pointers. The complete prefix and indexed-entry fixtures distinguish one normal input record from two independently staged pointers. Entry provenance remains open."
+evidence = ["E1985"]
+
+[[claim]]
+id = "C104"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Two original color-correction adapters transfer 165 bytes across 11 spans in opposite directions and preserve the intervening bytes. One shared helper copies 18 halfwords."
+evidence = ["E1987"]
+
+[[claim]]
+id = "C105"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Original calls verify six 10-bit-saturating chroma-coefficient writes and capture calibration interpolation between seven stock knots in 6,164 native returns."
+evidence = ["E1988"]
+
+[[claim]]
+id = "C106"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "Original writer and consumer windows use the same four recording or proxy geometry fields. The native consumer reads the bytes left by the writer in the same VM, with 24 selected reports and 72 bypasses."
+evidence = ["E1989"]
+
+[[claim]]
+id = "C107"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Two original color-correction routines compute three coefficients from default, direct, average or ratio inputs and apply up to two Q7 gain stages. The replay checks 5,760 native calls and 68,166 ordered output stores."
+evidence = ["E1991"]
+
+[[claim]]
+id = "C108"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Two original capture routines populate a mixed-width metadata record and paired exposure fields. The replay checks 960 returns and 15,360 ordered stores across the admitted reference modes."
+evidence = ["E1992"]
 
 [[frontier]]
 id = "F01"

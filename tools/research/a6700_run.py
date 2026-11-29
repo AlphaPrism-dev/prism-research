@@ -34,11 +34,13 @@ from project_paths import PROJECT_ROOT
 BOOT = PROJECT_ROOT / "artifacts" / "a6700-boot"
 QBIN = Path(os.environ.get(
     "QBIN", os.path.expanduser("~/qemu-a6700-build/qemu-10.0.0/build/qemu-system-aarch64")))
-EMMC_BASE = BOOT / "emmc-full.img"
+EMMC_BASE = Path(os.environ.get(
+    "A6700_EMMC", str(BOOT / "emmc-full.img")))
 KERNEL = BOOT / "vmlinux.bin"
 DTB = BOOT / "cxd90057.dtb"
 INITRD = BOOT / "initrd.img"
-BACKUP = BOOT / "run" / "fat" / "Backup.bin"
+BACKUP = Path(os.environ.get(
+    "A6700_BACKUP", str(BOOT / "run" / "fat" / "Backup.bin")))
 AVCAM = BOOT / "av-cam.bin"
 KEMCO = BOOT / "kemco.txt"
 DEFAULT_OPTS = "gpe-execute=on,hwtimer-irq=on"
@@ -64,8 +66,13 @@ def build_qemu_cmd(rundir: Path, drive: Path, opts: str, unimp: bool, hmp: bool,
            "-device", f"loader,file={INITRD},addr=0x408000000,force-raw=on",
            "-drive", f"if=sd,format=qcow2,file={drive}",
            "-device", f"loader,file={BACKUP},addr=0x404000000,force-raw=on",
-           "-device", f"loader,file={AVCAM},addr=0x401000000,force-raw=on",
-           "-icount", "shift=1,sleep=off"]
+           "-device", f"loader,file={AVCAM},addr=0x401000000,force-raw=on"]
+    # icount forces single-threaded TCG ("No MTTCG when icount is enabled").
+    # A6700_MTTCG=1 is an opt-in speed experiment without the deterministic clock.
+    if os.environ.get("A6700_MTTCG") == "1":
+        cmd += ["-accel", "tcg,thread=multi"]
+    else:
+        cmd += ["-icount", "shift=1,sleep=off"]
     if unimp:
         cmd += ["-d", "unimp,guest_errors", "-D", f"{rundir}/unimp.log"]
     if load_tag:

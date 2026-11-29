@@ -219,34 +219,27 @@ class StatusSnapshot:
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of="2026-11-28",
+    as_of="2026-11-29",
     latest=EvidenceRef(
-        evidence_id="E9212",
-        path="docs/evidence/9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md",
-        date="2026-11-28",
-        title="ILCE-6700 S-FIFO SP sync, SYSV line 69, GPIO/FUSB polling and the UIPC 0x86F boundary",
+        evidence_id="E9213",
+        path="docs/evidence/9213-a6700-appconfig-ufp-exit-cp-wait.md",
+        date="2026-11-29",
+        title="ILCE-6700 stock AppConfig AppFw waits in udtr_ufp_exit for CP-bound queue 0x912503D0",
         demonstrated=(
-            "The post-GpeInit GPE wait is the S-FIFO SP sync (GPE0 status bit 28, OSAL queue 0x820888), not UIPC "
-            "queue 0x86F. INTID 69 has one source, SYSV 0xF3402000; 0xF3410000 is refuted and INTID 70 is a separate "
-            "SYSV line at +0x34. 0xF102E010 is GPIO port 17 RDATA, read by the FUSB VBUS path (bits 12/11), not an "
-            "unknown SoC block. Queue 0x86F is a public-dispatch libObj GPS/PCIe request with 320 outstanding "
-            "allocations, no local consumer and a dead PCIe transport. BK4 0x01120000 is a legible 10-bit ADC ladder; "
-            "0x3FF is a derived released value, and the ADC model reads all 24 ports as 03FF. The GPIO model serves "
-            "0x102E010 and passes the first-RDATA/reset-high/FUSB checks. The opt-in crypt-window-wait model fixes the "
-            "eMMC write order: the nflasha3/nflasha8 boot sectors are base|0x01 instead of zeros, and /system//setting "
-            "write/drop_caches/read-back strings are exact while the default control still corrupts. The S-FIFO model "
-            "passes (reg 0x1 first, eight sync completions, status bit 28, irq core0=1). The SYSV model passes after "
-            "resetting the source enable to 0x100: one liro-69 interrupt on CPU2, guest writes +0x000=0x100 and "
-            "+0x008=0x100 once, stable count 1 and no storm. Opt-in sfifo-complete, sysv-clock, adc-complete, gpio-model "
-            "and crypt-window-wait remain default-off."
+            "One gdbstub-attached stop (no breakpoints, no stepping) of the full opt-in sony-a6700 machine with the stock "
+            "Backup.bin shows the AppConfig AppFw thread sleeping in osal_rcv_msg_tmo on reply queue 0x811D619B with "
+            "timeout -1: App init sends 0x940021 to im.elf, the BLE service creation calls pvtImClose (0x940022), and "
+            "libupdaterufp udtr_ufp_exit posts cmd 4 to 0x912503D0 and waits with no retry. 0x912503D0 is a CP-forwarded "
+            "id and the AP-CP handshake never completes, so the frame loop is not reached. The earlier DMM helper "
+            "(0x191a2f0) and DMM allocator attributions are refuted; memmgr answered every request seen under gdbstub. "
+            "The serial 'console wedge' is a harness artifact: an undrained -chardev socket client freezes QEMU after "
+            "8,192 bytes (3/3, draining controls pass)."
         ),
         boundary=(
-            "The SYSV reset-enable value is a run-derived contract, not a hardware measurement; the held level kept one "
-            "interrupt and no storm through guest uptime 27.90 s, but a later re-enable without dis_int(0x45) is still "
-            "unmeasured and a 200 us pulse variant lost the one-shot bootstrap and was reverted. The UART INT_SYSV_TOP/BTM log path, the SYSV rate, the +0x3C unit and the real counter start "
-            "condition remain unknown. The S-FIFO payload is not executed; GPIO key pins/polarity and the FRONT/VGRIP "
-            "producers are undecoded. Queue 0x86F needs the PCIe transport. The crypt model gates ADMA only, assumes "
-            "ascending producer writes, carries a 64 MiB VMState and does not claim cross-version migration."
+            "The stop location is one gdbstub-attached snapshot, not yet repeated or observer-free. An AP-side registrant "
+            "of 0x912503D0 is not ruled out, the cmd-4 reply layout is undecoded, and no CP responder or endpoint stub "
+            "exists. No GPE draw has run and the machine has no display model. /proc/osal/minfo oopses the guest and "
+            "/proc/udm/dmm_global_que is destructive on read."
         ),
         tier="OFFLINE EMULATION + STATIC ANALYSIS (QEMU, camera-derived inputs)",
     ),

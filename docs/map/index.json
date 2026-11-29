@@ -82,8 +82,8 @@
     "qemu-a6700": {
       "title": "QEMU sony-a6700 machine",
       "doc": "docs/map/qemu-a6700.md",
-      "reviewed": "2026-11-28",
-      "evidence_span": "E9201-E9202, E9205-E9212"
+      "reviewed": "2026-11-29",
+      "evidence_span": "E9201-E9202, E9205-E9213"
     },
     "storage-sd-backup": {
       "title": "Storage, SD card and backup service",
@@ -744,7 +744,12 @@
         "C75",
         "C77",
         "C78",
-        "C99"
+        "C99",
+        "C102",
+        "C104",
+        "C105",
+        "C107",
+        "C108"
       ],
       "inactive_claims": []
     },
@@ -822,7 +827,9 @@
         "C87",
         "C90",
         "C94",
-        "C97"
+        "C97",
+        "C103",
+        "C106"
       ],
       "inactive_claims": []
     },
@@ -937,7 +944,8 @@
         "C49",
         "C60",
         "C81",
-        "C82"
+        "C82",
+        "C101"
       ],
       "inactive_claims": []
     },
@@ -2256,7 +2264,19 @@
         "C193",
         "C194",
         "C195",
-        "C973"
+        "C973",
+        "C196",
+        "C197",
+        "C198",
+        "C199",
+        "C200",
+        "C217",
+        "C218",
+        "C219",
+        "C220",
+        "C221",
+        "C222",
+        "C223"
       ],
       "inactive_claims": [
         "R06",
@@ -2284,7 +2304,9 @@
         "C24",
         "C25",
         "C28",
-        "C29"
+        "C29",
+        "C33",
+        "C34"
       ],
       "inactive_claims": [
         "C09"
@@ -2443,7 +2465,9 @@
       ],
       "anchor": "qemu-a6700.md#qemu-a6700-uipc",
       "active_claims": [
-        "C25"
+        "C25",
+        "C32",
+        "C33"
       ],
       "inactive_claims": []
     },
@@ -2461,6 +2485,48 @@
       "anchor": "qemu-a6700.md#qemu-a6700-crypt-window",
       "active_claims": [
         "C29"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.a6700-appfw": {
+      "area": "qemu-a6700",
+      "name": "im.elf AppFw thread (appFw.so, AppConfig personality)",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "AppFw",
+        "appFw.so",
+        "AppConfig.so",
+        "0x811D619B",
+        "0x0094016A",
+        "0x940021",
+        "0x940022"
+      ],
+      "anchor": "qemu-a6700.md#qemu-a6700-appfw",
+      "active_claims": [
+        "C31"
+      ],
+      "inactive_claims": [
+        "C30"
+      ]
+    },
+    "qemu.a6700-cp-link": {
+      "area": "qemu-a6700",
+      "name": "AP-to-CP link (pcie-if) and CP-bound UIPC ids",
+      "kind": "device",
+      "address": null,
+      "aliases": [
+        "0x912503D0",
+        "pcie-if",
+        "udtr_ufp_exit",
+        "libupdaterufp",
+        "P17.4",
+        "Trigger from other chip"
+      ],
+      "anchor": "qemu-a6700.md#qemu-a6700-cp-link",
+      "active_claims": [
+        "C31",
+        "C32"
       ],
       "inactive_claims": []
     },
@@ -14924,6 +14990,170 @@
         "status": "verified-offline"
       }
     ],
+    "E1981": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C196",
+        "file": "1981-avcam-complete-stock-lens-labels-and-aperture.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1982": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C197",
+        "file": "1982-avcam-lens-cache-label-publication.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1983": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C101",
+        "file": "1983-avcam-panorama-alignment-clipping-and-parity.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C198",
+        "file": "1983-avcam-panorama-alignment-clipping-and-parity.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1984": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C102",
+        "file": "1984-avcam-ec-weighted-log-correction.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C199",
+        "file": "1984-avcam-ec-weighted-log-correction.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1985": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C103",
+        "file": "1985-avcam-crop-adapter-entry-and-shared-input.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C200",
+        "file": "1985-avcam-crop-adapter-entry-and-shared-input.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1986": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C217",
+        "file": "1986-avcam-lens-cache-reuse-and-replacement.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1987": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C104",
+        "file": "1987-avcam-color-correction-record-transfers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C218",
+        "file": "1987-avcam-color-correction-record-transfers.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1988": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C105",
+        "file": "1988-avcam-chroma-gain-and-capture-interpolation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C219",
+        "file": "1988-avcam-chroma-gain-and-capture-interpolation.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1989": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C106",
+        "file": "1989-avcam-recording-and-proxy-report-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C220",
+        "file": "1989-avcam-recording-and-proxy-report-geometry.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1990": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C221",
+        "file": "1990-avcam-lens-metadata-classification-and-focal-pair.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1991": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C107",
+        "file": "1991-avcam-color-correction-average-and-gain-lanes.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C222",
+        "file": "1991-avcam-color-correction-average-and-gain-lanes.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1992": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C108",
+        "file": "1992-avcam-capture-metadata-and-exposure-reference-fields.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C223",
+        "file": "1992-avcam-capture-metadata-and-exposure-reference-fields.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -15567,6 +15797,13 @@
       },
       {
         "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C32",
+        "file": "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md",
+        "status": "inference"
+      },
+      {
+        "area": "qemu-a6700",
         "kind": "frontier",
         "id": "F05",
         "file": "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md"
@@ -15600,6 +15837,79 @@
         "kind": "hazard",
         "id": "H05",
         "file": "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md"
+      }
+    ],
+    "E9213": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C30",
+        "file": "9213-a6700-appconfig-ufp-exit-cp-wait.md",
+        "status": "refuted"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C31",
+        "file": "9213-a6700-appconfig-ufp-exit-cp-wait.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C32",
+        "file": "9213-a6700-appconfig-ufp-exit-cp-wait.md",
+        "status": "inference"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C33",
+        "file": "9213-a6700-appconfig-ufp-exit-cp-wait.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C34",
+        "file": "9213-a6700-appconfig-ufp-exit-cp-wait.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F09",
+        "file": "9213-a6700-appconfig-ufp-exit-cp-wait.md"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F05",
+        "file": "9213-a6700-appconfig-ufp-exit-cp-wait.md"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "hazard",
+        "id": "H06",
+        "file": "9213-a6700-appconfig-ufp-exit-cp-wait.md"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "hazard",
+        "id": "H07",
+        "file": "9213-a6700-appconfig-ufp-exit-cp-wait.md"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "hazard",
+        "id": "H08",
+        "file": "9213-a6700-appconfig-ufp-exit-cp-wait.md"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "hazard",
+        "id": "H09",
+        "file": "9213-a6700-appconfig-ufp-exit-cp-wait.md"
       }
     ],
     "README": [
@@ -18922,6 +19232,50 @@
     "1980-avcam-2e-audioip-abb-rsw-routing-switch-page.md": [
       "qemu-a6400"
     ],
+    "1981-avcam-complete-stock-lens-labels-and-aperture.md": [
+      "qemu-a6400"
+    ],
+    "1982-avcam-lens-cache-label-publication.md": [
+      "qemu-a6400"
+    ],
+    "1983-avcam-panorama-alignment-clipping-and-parity.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1984-avcam-ec-weighted-log-correction.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1985-avcam-crop-adapter-entry-and-shared-input.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1986-avcam-lens-cache-reuse-and-replacement.md": [
+      "qemu-a6400"
+    ],
+    "1987-avcam-color-correction-record-transfers.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1988-avcam-chroma-gain-and-capture-interpolation.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1989-avcam-recording-and-proxy-report-geometry.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1990-avcam-lens-metadata-classification-and-focal-pair.md": [
+      "qemu-a6400"
+    ],
+    "1991-avcam-color-correction-average-and-gain-lanes.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1992-avcam-capture-metadata-and-exposure-reference-fields.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
     "2113-avcam-leaf-function-contracts-batch-2.md": [
       "qemu-a6400"
     ],
@@ -18998,6 +19352,9 @@
       "qemu-a6700"
     ],
     "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md": [
+      "qemu-a6700"
+    ],
+    "9213-a6700-appconfig-ufp-exit-cp-wait.md": [
       "qemu-a6700"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

@@ -311,6 +311,18 @@ records = [
   "E1971",
   "E1972",
   "E1973",
+  "E1981",
+  "E1982",
+  "E1983",
+  "E1984",
+  "E1985",
+  "E1986",
+  "E1987",
+  "E1988",
+  "E1989",
+  "E1990",
+  "E1991",
+  "E1992",
 ]
 
 [[entity]]
@@ -1998,6 +2010,90 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "A second batch adds the complete local contract of 254 more av-cam leaf functions (all in shard 9R) to the E1966 ledger as SPEC_READY, with the same tool, admission rules and 480-character contract limit. The scan excluded every address cited in the repository at 21ac1d48, so the batch is disjoint from the pilot. 319 paths and 2,759 instructions were replayed on 17,462 inputs with 234,728 memory accesses compared and no difference; avcam_leaf_specs verify re-proves all 454 ledger rows."
 evidence = ["E2113", "E1966"]
+
+[[claim]]
+id = "C196"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original formatter and lookup construct complete lens names and fraction records from the packaged table. The aperture presenter now returns on all 141 earlier formatter stops under the documented stable-state and locale fixtures."
+evidence = ["E1981"]
+
+[[claim]]
+id = "C197"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Ten complete calls show publication of the lens record containing the named or generated label. In two fixtures the original parent replaces its 64 label bytes from a prepared provider. The single T4.5 tag advances to DECOMPILED for this local record path."
+evidence = ["E1982"]
+
+[[claim]]
+id = "C198"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three original geometry routines align two extents to 64, translate and clip row coordinates, and adjust parity. The replay checks 565 complete returns with exact record accesses."
+evidence = ["E1983"]
+
+[[claim]]
+id = "C199"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The EC tone consumer weights a clipped log correction using the native five-limit result. The replay verifies the parent stores and conditional state update in 2,304 complete returns."
+evidence = ["E1984"]
+
+[[claim]]
+id = "C200"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "An original instruction immediately before the indexed crop prologue aliases the input pointers. The complete prefix and indexed-entry fixtures distinguish one normal input record from two independently staged pointers. Entry provenance remains open."
+evidence = ["E1985"]
+
+[[claim]]
+id = "C217"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The lens publisher tests eight payload bytes and the cached key. Four consecutive native calls distinguish retaining a replacement on a cache hit from regenerating the label when the payload changes."
+evidence = ["E1986"]
+
+[[claim]]
+id = "C218"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original color-correction adapters transfer 165 bytes across 11 spans in opposite directions and preserve the intervening bytes. One shared helper copies 18 halfwords."
+evidence = ["E1987"]
+
+[[claim]]
+id = "C219"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original calls verify six 10-bit-saturating chroma-coefficient writes and capture calibration interpolation between seven stock knots in 6,164 native returns."
+evidence = ["E1988"]
+
+[[claim]]
+id = "C220"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original writer and consumer windows use the same four recording or proxy geometry fields. The native consumer reads the bytes left by the writer in the same VM, with 24 selected reports and 72 bypasses."
+evidence = ["E1989"]
+
+[[claim]]
+id = "C221"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two versioned getters supply an eight-byte lens payload and a table key. Native consumers classify the focal range and round a pair of focal-length values. The prepared publication paths and the independent quotient helper are covered by 3,051 native calls."
+evidence = ["E1990"]
+
+[[claim]]
+id = "C222"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original color-correction routines compute three coefficients from default, direct, average or ratio inputs and apply up to two Q7 gain stages. The replay checks 5,760 native calls and 68,166 ordered output stores."
+evidence = ["E1991"]
+
+[[claim]]
+id = "C223"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original capture routines populate a mixed-width metadata record and paired exposure fields. The replay checks 960 returns and 15,360 ordered stores across the admitted reference modes."
+evidence = ["E1992"]
 
 [[frontier]]
 id = "F01"

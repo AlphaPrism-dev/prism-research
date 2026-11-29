@@ -9,16 +9,17 @@ scope = """
 The QEMU sony-a6700 board for the ILCE-6700 (CXD90057, four Cortex-A35): camera-derived kernel,
 initrd and device tree, eMMC/partition path, Backup.bin and LIRO av-cam hand-off, SMP/icount,
 GPE FIFO and IRQ contract, PBL timer, SCU PLL readiness, the PE-sync boundary, the SYSV frame
-clock, the GPIO/FUSB polling alias and the UIPC 0x86F transport boundary."""
-evidence_span = "E9201-E9202, E9205-E9212"
-reviewed = "2026-11-28"
-# E9205-E9212 were read in full for this page; E9201/E9202 are summarised from their
-# lead paragraphs and the E9205-E9212 references.
-deep_reviewed = ["E9205-E9212"]
+clock, the GPIO/FUSB polling alias, the UIPC 0x86F transport boundary, the stock AppConfig AppFw
+wait for the CP-bound updater queue 0x912503D0 and the socket-console harness wedge."""
+evidence_span = "E9201-E9202, E9205-E9213"
+reviewed = "2026-11-29"
+# E9205-E9213 were read in full for this page; E9201/E9202 are summarised from their
+# lead paragraphs and the E9205-E9213 references.
+deep_reviewed = ["E9205-E9213"]
 records = [
   "E9201",
   "E9202",
-  "E9205-E9212",
+  "E9205-E9213",
 ]
 
 [[entity]]
@@ -83,6 +84,20 @@ kind = "device"
 name = "crypt-eMMC staging window"
 aliases = ["0xF8000000", "crypt-window-wait", "crypt-eMMC", "SDHCI ADMA"]
 summary = "64 MiB crypt-eMMC staging window at 0xF8000000. The default machine keeps a RAM stub; the opt-in crypt-window-wait model tracks producer fills and defers card-bound SDHCI ADMA descriptors until the DMA330/PIO range is ready, with a 10 ms ADMA-error bound."
+
+[[entity]]
+id = "qemu.a6700-appfw"
+kind = "process"
+name = "im.elf AppFw thread (appFw.so, AppConfig personality)"
+aliases = ["AppFw", "appFw.so", "AppConfig.so", "0x811D619B", "0x0094016A", "0x940021", "0x940022"]
+summary = "The im.elf thread that runs appFw.so; with the stock Backup.bin its personality is AppConfig.so. App init calls im.elf through sync queue 0x0094016A (commands 0x940021/0x940022) before the frame loop at 0x190c5f0 is reached."
+
+[[entity]]
+id = "qemu.a6700-cp-link"
+kind = "device"
+name = "AP-to-CP link (pcie-if) and CP-bound UIPC ids"
+aliases = ["0x912503D0", "pcie-if", "udtr_ufp_exit", "libupdaterufp", "P17.4", "Trigger from other chip"]
+summary = "UIPC ids with bit 31 and any of bits 28..30 set go to the single public callback of pcie-if.ko, i.e. to the separate co-processor LSI. The CP-ready handshake (P17.4 or IRQ 92) never completes on sony-a6700; the machine has no PCIe endpoint, CP core or ring consumer."
 
 [[claim]]
 id = "C01"
@@ -291,13 +306,57 @@ status = "verified-offline"
 text = "The crypt-eMMC write corruption is an ordering mismatch, not missing crypto. QEMU's SDHCI runs the card-bound ADMA data phase inside the command-register write, before emmc.ko starts the DMA330 that fills the 0xF8000000 window, so the card received the previous transfer's bytes. The opt-in crypt-window-wait model tracks producer fills and defers the card-bound descriptor until the window range is ready; a 10 ms virtual bound raises an ADMA error instead of sending a partial block. Receipts: nflasha3 0x2C00000 and nflasha8 0x1D800000 equal the base sector with byte 0x25 OR 0x01, not zeros; /system and /setting write/drop_caches/read-back strings are exact; the default control still zeroes the boot sectors and corrupts both files. Limits: ADMA only, ascending high-water mark, 64 MiB VMState, no cross-version callback migration."
 evidence = ["E9212"]
 
+[[claim]]
+id = "C30"
+entities = ["qemu.a6700-appfw"]
+status = "refuted"
+superseded_by = "C31"
+text = "The stock AppConfig AppFw thread blocks in appFw's DMM helper 0x191a2f0 waiting for a reply from the DMM queue 0x61003C (working note appfw-gui-gate.md Part IV, run-gdb-3), or, in the later 'strong' attribution, in the App::init DMM allocator 0x350d2d8 (appfw-post-dmm-gates.md A.4, gate 9). 0x191a140/0x191a2f0 are alloc/free handlers called only from the adjust-command sync callback on 0x80870935, the earlier stack scan stopped at the .text size instead of the mapping end, and neither 0x350d2d8, 0x191a27c nor 0x191a3f8 is on the live AppFw stack in run-appfw-stopdump-3."
+evidence = ["E9213"]
+
+[[claim]]
+id = "C31"
+entities = ["qemu.a6700-appfw", "qemu.a6700-cp-link"]
+status = "verified-offline"
+text = "One gdbstub-attached stop (no -S, no breakpoints, no stepping; run-appfw-stopdump-3, full opt-in machine, emmc-full-live2.img, stock Backup.bin) shows AppFw (tid 688, im.elf pid 506) in TASK_INTERRUPTIBLE inside osal_rcv_msg_tmo (ioctl 0x80000007) on reply queue 0x811D619B with timeout 0xFFFFFFFF. Innermost first: libupdaterufp 0x1928 from udtr_ufp_exit posts async {cmd 4} to 0x912503D0 and then receives with no retry; im.elf 0x940022 handler 0x4066b0 <- libInfraBluetoothLowEnergy pvtImClose (+0x55278) <- pvtCreateServiceInstance (+0x34b8c) <- im.elf 0x940021 handler 0x406374 <- appFw 0x34c0a88 sync {0x940021, 0x1a0, 3} to 0x0094016A <- 0x34c0f00 <- 0x3496e1c <- 0x34a9f44 <- 0x2e03fa0 <- 0x2e05734 <- 0x190c184 <- 0x190ca90 <- 0x190a4a8 <- 0x361b6e4. The kernel walk validates (init_task swapper/0, init_mm.pgd == swapper_pg_dir, 47 modules, 368 tasks); memmgr (dmm.ko) is idle in its receive. Limit: a single stop, not yet repeated with a second snapshot or observer-free (E9211), so it is a location, not yet a proven block."
+evidence = ["E9213"]
+
+[[claim]]
+id = "C32"
+entities = ["qemu.a6700-cp-link", "qemu.a6700-uipc"]
+status = "inference"
+text = "0x912503D0 has bit 31 and bit 28 set, so by the osal_snd_msg routing rule it is forwarded to the co-processor through pcie-if.ko, and its server is CP-side. No reply can arrive on sony-a6700: pcie-if logs 'Trigger to other chip' at 4.59 s and never 'Trigger from other chip', P17.4 reads 0, IRQ 91/92 count 0 and the machine has no PCIe endpoint or CP ring consumer. An AP-side registrant of 0x912503D0 is not yet ruled out and the cmd-4 reply layout is not decoded."
+evidence = ["E9213", "E9212"]
+
+[[claim]]
+id = "C33"
+entities = ["qemu.a6700-uipc", "qemu.a6700-board"]
+status = "verified-offline"
+text = "Under gdbstub breakpoints (run-dmm-bp-2, 57 hits; run-dmm-bp-3, 55 hits) every memmgr receive on 0x61003C was followed by dispatch status 2, dmm_reply_sender and dmm_SndMsg to the source qid; no defer, timer or SndDyn path was hit. This is gdbstub-observed, not observer-free. run-dmm-bp-3 is a failure receipt: with breakpoints armed from -S the guest logged 77 SDHCI wait_cmd_done timeouts from 16.13 s and panicked at 393.78 s in va_emmc_reset."
+evidence = ["E9213"]
+
+[[claim]]
+id = "C34"
+entities = ["qemu.a6700-board"]
+status = "verified-offline"
+text = "The serial 'console wedge' is a harness artifact, not a PL011/GIC model bug: a client of the -chardev socket console that never recv()s freezes QEMU after exactly 8,192 bytes (macOS AF_UNIX recvspace), because qemu_chr_fe_write_all retries EAGAIN with g_usleep on the only TCG vCPU thread under the BQL. Reproduced observer-free 3/3 (wedge at uart0.log byte 23,648, resumes on close); draining controls pass 40/40 x3 and 600/600 commands (4.9 MB, guest 5.52-250.90 s) with no lost UART interrupt. This supersedes the uipc table lock / console path attribution of the working note uipc-dump-stall.md and the run-dmm-state-1/-3 receipts. Unexplained: run-dmm-bp-2 stopped at 2,972 bytes under gdbstub, and a -serial file: run stalled at guest ~5.35 s with a vCPU polling in emmc.ko."
+evidence = ["E9213"]
+
+[[frontier]]
+id = "F09"
+title = "AppFw udtr_ufp_exit reply from CP-bound queue 0x912503D0"
+state = "open"
+entities = ["qemu.a6700-appfw", "qemu.a6700-cp-link"]
+evidence = ["E9213"]
+next = "Repeat the stop location with a second independent snapshot and an observer-free control (tools.research.a6700_run). Search 0x912503D0 across all of usr_full to rule out an AP-side registrant; decode the reply udtr_ufp_exit expects (0x19c4, udtr_conv_stat2err 0x3cd0) and why AppConfig's BLE service path runs udtr_ufp_exit. Then decide between an opt-in fail-closed 0x912503D0 cmd-4 responder derived from that contract and a CP endpoint stub for the P17.4 / IRQ 92 handshake. No GPE draw has run yet and the machine has no display model."
+
 [[frontier]]
 id = "F05"
 title = "Firmware wait after GPE init and the unmask"
 state = "open"
 entities = ["qemu.a6700-liro", "qemu.a6700-gpe", "qemu.a6700-sysv"]
-evidence = ["E9211", "E9212"]
-next = "The unmask happens and the GPE0 line is raised and cleared. E9212 identifies the next GPE wait as the S-FIFO SP sync (bit 28) and adds the opt-in sfifo-complete model; the SYSV INTID 69 line has one source at 0xF3402000 and the opt-in sysv-clock model. Runtime checks must show cglInitSPCRegsMC returning, liro-69 rising only after task 2's ena_int(0x45), and im.elf obtaining frames. Use the observer-free runner for any stop claim."
+evidence = ["E9211", "E9212", "E9213"]
+next = "The unmask happens and the GPE0 line is raised and cleared. E9212 identifies the next GPE wait as the S-FIFO SP sync (bit 28) and adds the opt-in sfifo-complete model; the SYSV INTID 69 line has one source at 0xF3402000 and the opt-in sysv-clock model. Runtime checks must show cglInitSPCRegsMC returning, liro-69 rising only after task 2's ena_int(0x45), and im.elf obtaining frames. E9213 places the stock AppConfig AppFw thread before its frame loop, waiting for the CP-bound queue 0x912503D0 (tracked in F09); no GPE draw has run. Use the observer-free runner for any stop claim."
 
 [[frontier]]
 id = "F06"
@@ -389,3 +448,31 @@ title = "SYSV tick is not a camera frame rate"
 effect = "The sysv-clock default 16,666,667 ns is a placeholder; the a6700 SYSV rate, the +0x3c unit and the counter start condition are unknown."
 rule = "Use sysv-tick-ns to set an explicit experimental rate and record it. Do not claim 60 Hz or the a6400 33,367 us period as an a6700 fact."
 evidence = ["E9212"]
+
+[[hazard]]
+id = "H06"
+title = "Undrained -chardev socket console"
+effect = "A client that connects to the socket console and never reads freezes the whole guest after 8,192 bytes of output; probes then misreport a guest stall."
+rule = "Every driver that connects to serial.sock must drain it (for example a recv thread); uart0.log still records everything."
+evidence = ["E9213"]
+
+[[hazard]]
+id = "H07"
+title = "/proc/osal/minfo oopses the kernel"
+effect = "Reading /proc/osal/minfo raised a kernel Oops in vpool_dump (osal_uipc) and stopped the guest; on a camera the exception monitor would most likely reboot it."
+rule = "Never read /proc/osal/minfo, in the emulator or on hardware."
+evidence = ["E9213"]
+
+[[hazard]]
+id = "H08"
+title = "/proc/udm/dmm_global_que is destructive"
+effect = "The read handler dequeues and frees one pending 0x61003C DMM message."
+rule = "Do not read /proc/udm/dmm_global_que in a probe that is meant to observe DMM state."
+evidence = ["E9213"]
+
+[[hazard]]
+id = "H09"
+title = "Boot-time gdb breakpoints starve eMMC interrupts"
+effect = "With software breakpoints armed from -S and step-over, the guest logged SDHCI command-done timeouts and panicked in va_emmc_reset (run-dmm-bp-3)."
+rule = "Use breakpoint runs only for 'where / on what'; never for stop or block claims, and treat later eMMC errors in such runs as perturbation."
+evidence = ["E9213"]
