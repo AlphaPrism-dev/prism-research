@@ -3647,8 +3647,8 @@
       {
         "tag": "hdr_art_effect_level",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x409a CheckSetPictureEffect at 0x63bd8bd4 compares u32 [0x64407d38] with u8 message+0x9 when equal current/request effect selector is 9. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f80465 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8bd4 compares u32 [0x64407d38] with u8 message+0x9 when equal current/request effect selector is 9. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f80465 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original PictureEffect selector 9 selects request +0x9 and stores it zero-extended. The marker-1 checker formats the sole tag at 0x63f80465 on the first reached mismatch. 513 stock first-consumer stops. Delivery and image effects are outside this contract. (E2020)",
         "auto": {
           "domain": "9R"
         }
@@ -3728,8 +3728,8 @@
       {
         "tag": "illust_effect_level",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x409a CheckSetPictureEffect at 0x63bd8c10 compares u32 [0x64407d38] with u8 message+0x11 when equal current/request effect selector is 13. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f8052b and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8c10 compares u32 [0x64407d38] with u8 message+0x11 when equal current/request effect selector is 13. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f8052b and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original PictureEffect selector 13 selects request +0x11 and stores it zero-extended. The marker-1 checker formats the sole tag at 0x63f8052b on the first reached mismatch. 513 stock first-consumer stops. Delivery and image effects are outside this contract. (E2020)",
         "auto": {
           "domain": "9R"
         }
@@ -3944,8 +3944,8 @@
       {
         "tag": "miniature_focus_area",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x409a CheckSetPictureEffect at 0x63bd8be8 compares u32 [0x64407d38] with u8 message+0xf when equal current/request effect selector is 11. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f804a6 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8be8 compares u32 [0x64407d38] with u8 message+0xf when equal current/request effect selector is 11. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f804a6 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original PictureEffect selector 11 selects request +0xf and stores it zero-extended. The marker-1 checker formats the sole tag at 0x63f804a6 on the first reached mismatch. 513 stock first-consumer stops. Delivery and image effects are outside this contract. (E2020)",
         "auto": {
           "domain": "9R"
         }
@@ -4142,8 +4142,8 @@
       {
         "tag": "part_color_effect",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x409a CheckSetPictureEffect at 0x63bd8b98 compares u32 [0x64407d38] with u8 message+0xc when equal current/request effect selector is 6. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f80392 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8b98 compares u32 [0x64407d38] with u8 message+0xc when equal current/request effect selector is 6. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f80392 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original PictureEffect selector 6 selects request +0xc and stores it zero-extended. The marker-1 checker formats the sole tag at 0x63f80392 on the first reached mismatch. 513 stock first-consumer stops. Delivery and image effects are outside this contract. (E2020)",
         "auto": {
           "domain": "9R"
         }
@@ -4178,8 +4178,8 @@
       {
         "tag": "posterization_effect",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x409a CheckSetPictureEffect at 0x63bd8b84 compares u32 [0x64407d38] with u8 message+0xa when equal current/request effect selector is 3. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f80351 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8b84 compares u32 [0x64407d38] with u8 message+0xa when equal current/request effect selector is 3. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f80351 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original PictureEffect selector 3 selects request +0xa and stores it zero-extended. The marker-1 checker formats the sole tag at 0x63f80351 on the first reached mismatch. 513 stock first-consumer stops. Delivery and image effects are outside this contract. (E2020)",
         "auto": {
           "domain": "9R"
         }
@@ -4259,8 +4259,8 @@
       {
         "tag": "rough_monochrome_effect_grainy_level",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x409a CheckSetPictureEffect at 0x63bd8bac compares u32 [0x64407d38] with u8 message+0xd when equal current/request effect selector is 7. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f803d0 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8bac compares u32 [0x64407d38] with u8 message+0xd when equal current/request effect selector is 7. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f803d0 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original PictureEffect selector 7 selects request +0xd and stores it zero-extended. The marker-1 checker formats the sole tag at 0x63f803d0 on the first reached mismatch. 513 stock first-consumer stops. Delivery and image effects are outside this contract. (E2020)",
         "auto": {
           "domain": "9R"
         }
@@ -4556,8 +4556,8 @@
       {
         "tag": "soft_focus_effect_level",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x409a CheckSetPictureEffect at 0x63bd8bc0 compares u32 [0x64407d38] with u8 message+0xe when equal current/request effect selector is 8. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f80421 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8bc0 compares u32 [0x64407d38] with u8 message+0xe when equal current/request effect selector is 8. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f80421 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original PictureEffect selector 8 selects request +0xe and stores it zero-extended. The marker-1 checker formats the sole tag at 0x63f80421 on the first reached mismatch. 513 stock first-consumer stops. Delivery and image effects are outside this contract. (E2020)",
         "auto": {
           "domain": "9R"
         }
@@ -4565,8 +4565,8 @@
       {
         "tag": "soft_high_key_effect",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x409a CheckSetPictureEffect at 0x63bd8c24 compares u32 [0x64407d38] with u8 message+0x12 when equal current/request effect selector is 5. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f8056b and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8c24 compares u32 [0x64407d38] with u8 message+0x12 when equal current/request effect selector is 5. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f8056b and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original PictureEffect selector 5 selects request +0x12 and stores it zero-extended. The marker-1 checker formats the sole tag at 0x63f8056b on the first reached mismatch. 513 stock first-consumer stops. Delivery and image effects are outside this contract. (E2020)",
         "auto": {
           "domain": "9R"
         }
@@ -4925,8 +4925,8 @@
       {
         "tag": "toy_camera_effect",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x409a CheckSetPictureEffect at 0x63bd8b58 compares u32 [0x64407d38] with u8 message+0xb when equal current/request effect selector is 1. Marker 1 enables comparison, equality branches to 0x63bd8b68, inequality passes r0=0x63f802d2 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8b68. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8b58 compares u32 [0x64407d38] with u8 message+0xb when equal current/request effect selector is 1. Marker 1 enables comparison, equality branches to 0x63bd8b68, inequality passes r0=0x63f802d2 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8b68. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original PictureEffect selector 1 selects request +0xb and stores it zero-extended. The marker-1 checker formats the sole tag at 0x63f802d2 on the first reached mismatch. 515 stock first-consumer stops. Delivery and image effects are outside this contract. (E2020)",
         "auto": {
           "domain": "9R"
         }
@@ -5456,8 +5456,8 @@
       {
         "tag": "watercolor_effect_level",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x409a CheckSetPictureEffect at 0x63bd8bfc compares u32 [0x64407d38] with u8 message+0x10 when equal current/request effect selector is 12. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f804e7 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x409a CheckSetPictureEffect at 0x63bd8bfc compares u32 [0x64407d38] with u8 message+0x10 when equal current/request effect selector is 12. Marker 1 enables comparison, equality branches to 0x63bd8c38, inequality passes r0=0x63f804e7 and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original PictureEffect selector 12 selects request +0x10 and stores it zero-extended. The marker-1 checker formats the sole tag at 0x63f804e7 on the first reached mismatch. 513 stock first-consumer stops. Delivery and image effects are outside this contract. (E2020)",
         "auto": {
           "domain": "9R"
         }

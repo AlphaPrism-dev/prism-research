@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 69 of 363 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 69 of 364 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -395,6 +395,7 @@ Current knowledge:
 - **C248** `OFFLINE` Seven picture-profile fields produce distinct first diagnostic records. Black level and black gamma level use signed bytes. The three word-backed fields are verified over values produced by the original setter. ([E2017](../evidence/2017-avcam-picture-profile-tone-and-mode-diagnostic-text.md))
 - **C249** `OFFLINE` Four signed white-balance adjustments and one filter-type word have distinct picture-profile diagnostics. Tests distinguish the filter word checked by the formatter from the byte written by the setter. ([E2018](../evidence/2018-avcam-picture-profile-white-balance-shift-diagnostic-text.md))
 - **C250** `OFFLINE` The original checker and formatter produce local reports for seven knee, saturation and hue fields. The knee sense checker compares the full saved word and prints its signed decimal value. ([E2019](../evidence/2019-avcam-picture-profile-knee-saturation-and-hue-reports.md))
+- **C251** `OFFLINE` The stock Picture Effect writer and checker select an option for ten of the 256 raw selectors. With the selector held equal, the other 246 skip the option comparison. The toy camera path separately checks its shade byte. ([E2020](../evidence/2020-avcam-picture-effect-selector-and-option-diagnostics.md))
 
 Do not rely on:
 
@@ -416,7 +417,7 @@ Current knowledge:
 - **C915** `OFFLINE` With opt-in fe-dmac-poll and dfe-ddr-ready (assumed: synchronous copy, status 5 = success, DDR flags constant, DFE DRAM not modelled), 6/6 pcie-linkup boots reach DMP and the known RC-not-found BUG, and 3/3 boots with root port and card reader pass DMP with no BUG or Oops and go idle after mmc_pci_remove_cb(1). ([E0790](../evidence/0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md))
 - **C916** `OPEN` After DMP the full-option a7 III boot is idle; the wait is suspected to be the sub-micro power state, whose frames were skipped because the a6400 WBI addresses fail the CRC on this body. ([E0790](../evidence/0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md))
 
-## Record index (363 files)
+## Record index (364 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -783,5 +784,6 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2017](../evidence/2017-avcam-picture-profile-tone-and-mode-diagnostic-text.md) |  | Picture-profile tone and mode diagnostic text |  | Capstone 5.0.7, the corrected SQLite index for the pinned image |
 | [E2018](../evidence/2018-avcam-picture-profile-white-balance-shift-diagnostic-text.md) |  | Picture-profile white-balance shift diagnostic text |  | Place the two scripts together under `PACKET` and run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched SQLite index. |
 | [E2019](../evidence/2019-avcam-picture-profile-knee-saturation-and-hue-reports.md) |  | Picture-profile knee, saturation and hue diagnostics |  | Place both scripts in `PACKET`. Run from the repository root with Python, Unicorn 2.1.4, Capstone 5.0.7, and the corrected SQLite index. / Twin SHA-256 is `b43262661635d0e5548ca771bcb36426dd94dd4e848ad8d08105d4a354c7876f`. Each has 4,620 cases, comprising 3,717 formatted first handoffs and 903 quiet returns. Membership confirms seven single-format DECOMPILE |
+| [E2020](../evidence/2020-avcam-picture-effect-selector-and-option-diagnostics.md) |  | Picture Effect selector and option diagnostics |  | Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected |
 | [E2030](../evidence/2030-avcam-2e-audioip-f3422000-configuration-writer.md) | 2026-11-29 | `av-cam.bin` shard 2E: the AudioIp `0xF3422000` configuration writer `0x639e4e44` |  |  |
 | [E2113](../evidence/2113-avcam-leaf-function-contracts-batch-2.md) | 2026-11-29 | Complete local contracts of 254 more av-cam leaf functions (batch 2) |  |  |

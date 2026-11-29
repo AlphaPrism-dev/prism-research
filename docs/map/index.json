@@ -2323,7 +2323,8 @@
         "C247",
         "C248",
         "C249",
-        "C250"
+        "C250",
+        "C251"
       ],
       "inactive_claims": [
         "R06",
@@ -15637,6 +15638,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2020": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C251",
+        "file": "2020-avcam-picture-effect-selector-and-option-diagnostics.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -19861,6 +19871,9 @@
     ],
     "2019-avcam-picture-profile-knee-saturation-and-hue-reports.md": [
       "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2020-avcam-picture-effect-selector-and-option-diagnostics.md": [
       "qemu-a6400"
     ],
     "2030-avcam-2e-audioip-f3422000-configuration-writer.md": [
