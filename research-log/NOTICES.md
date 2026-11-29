@@ -1,5 +1,29 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-29 ~07:13 — PR review pass (#432–#438 merged; #438 code build+oracle)
+
+- Sync: `main..origin/main` = 0; no upstream merge needed this pass.
+- Docs PRs (docs/map only, no rebuild): **#432** E2015 WB diagnostics `07b1f3af`, **#433** E2016 exposure
+  bracketing `37de25d6`, **#434** E2017 tone/mode `a41b17b2`, **#435** E2018 profile WB shift `84b6f981`,
+  **#436** E2019 knee/hue/saturation `c71ae7b5`, **#437** E2020 picture-effect `055fa1a8`. Each upheld after
+  independently recomputing its case totals and per-tag map rows; merges conflicted only in the README status
+  embed, `docs/images/research-status.svg`, `docs/map/index.json` and `docs/map/qemu-a6400.md`, unioned +
+  regenerated, single status embed, docs tests 28/28 each.
+- **#438** (taylptrsn, VMState for the five peripheral devices, E0791) — upheld/merged `ab4a2ef5`. Code change
+  to `emulators/qemu-a6400/**` + `tests/test_qemu_snapshot.py`. Resolved the predicted E0791 collision by
+  renumbering OUR unsent captured-register record `E0791` -> `E0793` (file `0793-qemu-captured-register-rules.md`
+  and every map/prose reference), keeping upstream's `E0791` (vmstate); the source toml union keeps both our
+  C236… claims and upstream's C974; `emulators/qemu-a6400/README.md` prose takes the PR's accurate "devices now
+  serialize" wording.
+  Built `loop/builds/pr438` (overlay staged; `../configure --target-list=arm-softmmu --disable-sdl
+  --disable-werror`; ninja qemu-system-arm/qemu-img/qemu-io OK). `tests.test_qemu_snapshot` 7/7 and
+  `tests.test_qemu_peripherals_and_models` 17/17 pass; `test_qemu_clkrst_pmic_uhs_hdmi` errors are environmental
+  (`artifacts/` is a read-only mount here), not code. Oracle `pr438`: admissible, Q0 same state (seq 42, 0
+  mismatches, unhandled 0); compare moved=false, regressed=false. Speed not judged: host load stayed >2 on 4
+  CPUs throughout (no other QEMU).
+- Backlog: none. Still open/unreviewed ready PRs: #439–#450, #451–#463 (as of this pass).
+
+
 ## 2026-11-29 ~06:20 — PR review pass (no upstream sync; #428, #430, #431 merged)
 
 - Sync: `main..origin/main` = 0 (already at `14eada64`); no upstream merge needed this pass.
