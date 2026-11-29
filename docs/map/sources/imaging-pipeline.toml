@@ -160,6 +160,7 @@ records = [
   "E2011",
   "E2013",
   "E2014",
+  "E2017",
 ]
 
 [[entity]]
@@ -1173,6 +1174,13 @@ entities = ["img.cc-lut"]
 status = "verified-offline"
 text = "Nine matrix coefficients compare signed halfwords assembled from a byte stream. A tenth field compares unsigned bytes. The native checker and formatter reproduce the first mismatch across every subset of the ten fields."
 evidence = ["E2014"]
+
+[[claim]]
+id = "C130"
+entities = ["img.detail-psf"]
+status = "verified-offline"
+text = "Seven picture-profile fields produce distinct first diagnostic records. Black level and black gamma level use signed bytes. The three word-backed fields are verified over values produced by the original setter."
+evidence = ["E2017"]
 
 [[frontier]]
 id = "F01"

@@ -1379,8 +1379,8 @@
       {
         "tag": "PP_BlackGammaLevel",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd806e compares s8 [0x64407dfc] with s8 message+0x19. Marker 1 enables comparison, equality branches to 0x63bd807e, inequality passes r0=0x63f7f398 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd807e. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd806e compares s8 [0x64407dfc] with s8 message+0x19. Marker 1 enables comparison, equality branches to 0x63bd807e, inequality passes r0=0x63f7f398 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd807e. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, checker and formatter specify the sole local diagnostic for setter-produced s8 operands. 516 first-consumer stops with 80–86 ASCII bytes before NUL. Later reports and image effects remain open. (E2017)",
         "auto": {
           "domain": "9R"
         }
@@ -1388,8 +1388,8 @@
       {
         "tag": "PP_BlackGammaRange",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8056 compares u32 [0x64407df8] with u8 message+0x18. Marker 1 enables comparison, equality branches to 0x63bd8066, inequality passes r0=0x63f7f359 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8066. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8056 compares u32 [0x64407df8] with u8 message+0x18. Marker 1 enables comparison, equality branches to 0x63bd8066, inequality passes r0=0x63f7f359 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8066. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, checker and formatter specify the sole local diagnostic for setter-produced nonnegative byte-valued operands. 520 first-consumer stops with 80–84 ASCII bytes before NUL. Later reports and image effects remain open. (E2017)",
         "auto": {
           "domain": "9R"
         }
@@ -1397,8 +1397,8 @@
       {
         "tag": "PP_BlackLevel",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8040 compares s8 [0x64407df4] with s8 message+0x17. Marker 1 enables comparison, equality branches to 0x63bd8050, inequality passes r0=0x63f7f31f and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8050. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8040 compares s8 [0x64407df4] with s8 message+0x17. Marker 1 enables comparison, equality branches to 0x63bd8050, inequality passes r0=0x63f7f31f and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8050. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, checker and formatter specify the sole local diagnostic for setter-produced s8 operands. 528 first-consumer stops with 75–81 ASCII bytes before NUL. Later reports and image effects remain open. (E2017)",
         "auto": {
           "domain": "9R"
         }
@@ -1469,8 +1469,8 @@
       {
         "tag": "PP_ColorMode",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7ed4 compares u32 [0x64407ddc] with u8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bd7ee8, inequality passes r0=0x63f7ef8d and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7ee8. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7ed4 compares u32 [0x64407ddc] with u8 message+0x8. Marker 1 enables comparison, equality branches to 0x63bd7ee8, inequality passes r0=0x63f7ef8d and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7ee8. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, checker and formatter specify the sole local diagnostic for setter-produced nonnegative byte-valued operands. 576 first-consumer stops with 74–78 ASCII bytes before NUL. Later reports and image effects remain open. (E2017)",
         "auto": {
           "domain": "9R"
         }
@@ -1478,8 +1478,8 @@
       {
         "tag": "PP_ColorModeLevel",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7eee compares u8 [0x64407de0] with u8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bd7f02, inequality passes r0=0x63f7efc6 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f02. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd7eee compares u8 [0x64407de0] with u8 message+0x9. Marker 1 enables comparison, equality branches to 0x63bd7f02, inequality passes r0=0x63f7efc6 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd7f02. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, checker and formatter specify the sole local diagnostic for setter-produced nonnegative byte-valued operands. 544 first-consumer stops with 79–83 ASCII bytes before NUL. Later reports and image effects remain open. (E2017)",
         "auto": {
           "domain": "9R"
         }
@@ -1496,8 +1496,8 @@
       {
         "tag": "PP_GammaType",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8084 compares u8 [0x64407dfd] with u8 message+0x1a. Marker 1 enables comparison, equality branches to 0x63bd8094, inequality passes r0=0x63f7f3d7 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8094. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8084 compares u8 [0x64407dfd] with u8 message+0x1a. Marker 1 enables comparison, equality branches to 0x63bd8094, inequality passes r0=0x63f7f3d7 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8094. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, checker and formatter specify the sole local diagnostic for setter-produced nonnegative byte-valued operands. 514 first-consumer stops with 74–78 ASCII bytes before NUL. Later reports and image effects remain open. (E2017)",
         "auto": {
           "domain": "9R"
         }
@@ -1550,8 +1550,8 @@
       {
         "tag": "PP_Mode",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd82e4 compares u32 [0x64407dd8] with u8 message+0x35. Marker 1 enables comparison, equality branches to 0x63bd82f8, inequality passes r0=0x63f7fa2f and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd82e4 compares u32 [0x64407dd8] with u8 message+0x35. Marker 1 enables comparison, equality branches to 0x63bd82f8, inequality passes r0=0x63f7fa2f and original r1/r2/r3 to the logger. The mismatch tail-calls the logger. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, checker and formatter specify the sole local diagnostic for setter-produced nonnegative byte-valued operands. 513 first-consumer stops with 69–73 ASCII bytes before NUL. Later reports and image effects remain open. (E2017)",
         "auto": {
           "domain": "9R"
         }

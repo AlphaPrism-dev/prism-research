@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 69 of 360 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 69 of 361 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -392,6 +392,7 @@ Current knowledge:
 - **C245** `OFFLINE` Nine matrix coefficients compare signed halfwords assembled from a byte stream. A tenth field compares unsigned bytes. The native checker and formatter reproduce the first mismatch across every subset of the ten fields. ([E2014](../evidence/2014-avcam-rgb-matrix-diagnostic-text.md))
 - **C246** `OFFLINE` Seven white-balance records compare a saved mode word, byte fields and signed halfwords. The original formatter reproduces the first mismatch, with separately staged wide-mode fixtures confirming the signed decimal conversion. ([E2015](../evidence/2015-avcam-white-balance-diagnostic-text.md))
 - **C247** `OFFLINE` The original exposure-bracketing setter saves one byte and four words. Five local diagnostics check these fields in order and pass exact decimal text to the first consumer. ([E2016](../evidence/2016-avcam-exposure-bracketing-diagnostic-records.md))
+- **C248** `OFFLINE` Seven picture-profile fields produce distinct first diagnostic records. Black level and black gamma level use signed bytes. The three word-backed fields are verified over values produced by the original setter. ([E2017](../evidence/2017-avcam-picture-profile-tone-and-mode-diagnostic-text.md))
 
 Do not rely on:
 
@@ -413,7 +414,7 @@ Current knowledge:
 - **C915** `OFFLINE` With opt-in fe-dmac-poll and dfe-ddr-ready (assumed: synchronous copy, status 5 = success, DDR flags constant, DFE DRAM not modelled), 6/6 pcie-linkup boots reach DMP and the known RC-not-found BUG, and 3/3 boots with root port and card reader pass DMP with no BUG or Oops and go idle after mmc_pci_remove_cb(1). ([E0790](../evidence/0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md))
 - **C916** `OPEN` After DMP the full-option a7 III boot is idle; the wait is suspected to be the sub-micro power state, whose frames were skipped because the a6400 WBI addresses fail the CRC on this body. ([E0790](../evidence/0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md))
 
-## Record index (360 files)
+## Record index (361 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -777,5 +778,6 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2014](../evidence/2014-avcam-rgb-matrix-diagnostic-text.md) |  | RGB matrix diagnostic text |  | Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched |
 | [E2015](../evidence/2015-avcam-white-balance-diagnostic-text.md) |  | White-balance diagnostic text |  | Save both scripts under `PACKET`. Run from the repository root with Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched index. Additional revisions for membership can be passed after the index. |
 | [E2016](../evidence/2016-avcam-exposure-bracketing-diagnostic-records.md) |  | Exposure-bracketing diagnostic records |  | Save the scripts together under `PACKET`. Run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched SQLite index. Membership checks both original direct comparison operands, five for |
+| [E2017](../evidence/2017-avcam-picture-profile-tone-and-mode-diagnostic-text.md) |  | Picture-profile tone and mode diagnostic text |  | Capstone 5.0.7, the corrected SQLite index for the pinned image |
 | [E2030](../evidence/2030-avcam-2e-audioip-f3422000-configuration-writer.md) | 2026-11-29 | `av-cam.bin` shard 2E: the AudioIp `0xF3422000` configuration writer `0x639e4e44` |  |  |
 | [E2113](../evidence/2113-avcam-leaf-function-contracts-batch-2.md) | 2026-11-29 | Complete local contracts of 254 more av-cam leaf functions (batch 2) |  |  |

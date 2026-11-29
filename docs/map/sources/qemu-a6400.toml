@@ -349,6 +349,7 @@ records = [
   "E2014",
   "E2015",
   "E2016",
+  "E2017",
 ]
 
 [[entity]]
@@ -2288,6 +2289,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The original exposure-bracketing setter saves one byte and four words. Five local diagnostics check these fields in order and pass exact decimal text to the first consumer."
 evidence = ["E2016"]
+
+[[claim]]
+id = "C248"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Seven picture-profile fields produce distinct first diagnostic records. Black level and black gamma level use signed bytes. The three word-backed fields are verified over values produced by the original setter."
+evidence = ["E2017"]
 
 [[frontier]]
 id = "F01"

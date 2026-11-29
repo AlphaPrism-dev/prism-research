@@ -1052,7 +1052,8 @@
         "C30",
         "C31",
         "C124",
-        "C126"
+        "C126",
+        "C130"
       ],
       "inactive_claims": []
     },
@@ -2317,7 +2318,8 @@
         "C244",
         "C245",
         "C246",
-        "C247"
+        "C247",
+        "C248"
       ],
       "inactive_claims": [
         "R06",
@@ -15583,6 +15585,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2017": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C130",
+        "file": "2017-avcam-picture-profile-tone-and-mode-diagnostic-text.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C248",
+        "file": "2017-avcam-picture-profile-tone-and-mode-diagnostic-text.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -19795,6 +19813,10 @@
       "qemu-a6400"
     ],
     "2016-avcam-exposure-bracketing-diagnostic-records.md": [
+      "qemu-a6400"
+    ],
+    "2017-avcam-picture-profile-tone-and-mode-diagnostic-text.md": [
+      "imaging-pipeline",
       "qemu-a6400"
     ],
     "2030-avcam-2e-audioip-f3422000-configuration-writer.md": [
