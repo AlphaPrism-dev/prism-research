@@ -545,6 +545,12 @@ records = [
   "E2208",
   "E2209",
   "E2210",
+  "E2211",
+  "E2212",
+  "E2213",
+  "E2214",
+  "E2215",
+  "E2216",
 ]
 
 [[entity]]
@@ -3847,6 +3853,48 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The typed contrast comparator writes three ordered flags from unsigned measurement comparisons. Complete local return paths and the first unresolved continuation have separate evidence."
 evidence = ["E2210"]
+
+[[claim]]
+id = "C442"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The display-eye calculator measures squared distances from two candidates to a common reference point. A bounded comparison verifies both strict orders and equality."
+evidence = ["E2211"]
+
+[[claim]]
+id = "C443"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The metering-result calculator appends one prepared record to its ten-entry history. Its cursor wraps, its count saturates, and the original append clears the input marker."
+evidence = ["E2212"]
+
+[[claim]]
+id = "C444"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "A halfword flag and signed state byte control the final flag of the original contrast autofocus comparator. All local return paths reproduce."
+evidence = ["E2213"]
+
+[[claim]]
+id = "C445"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original lens fit constructs a Bell weight from two endpoint distances. Its sample callback returns a weight determined by distance from center and a slope byte."
+evidence = ["E2214"]
+
+[[claim]]
+id = "C446"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original lens fit initializes its local sample record and updates five coordinate moments and three response moments. A sample with zero weight preserves every field."
+evidence = ["E2215"]
+
+[[claim]]
+id = "C447"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The degree-two fit solves a three-row system for the coefficients. A bounded window in its caller converts the fitted quadratic vertex into the center for the next weighting pass."
+evidence = ["E2216"]
 
 [[frontier]]
 id = "F01"

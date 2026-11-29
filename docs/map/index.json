@@ -873,7 +873,25 @@
       "anchor": "imaging-pipeline.md#img-contrast-af",
       "active_claims": [
         "C322",
-        "C323"
+        "C323",
+        "C326"
+      ],
+      "inactive_claims": []
+    },
+    "img.optical-curve-fit": {
+      "area": "imaging-pipeline",
+      "name": "Lens curve fitting",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "BellWeightFunction",
+        "IWeightFunction"
+      ],
+      "anchor": "imaging-pipeline.md#img-optical-curve-fit",
+      "active_claims": [
+        "C327",
+        "C328",
+        "C329"
       ],
       "inactive_claims": []
     },
@@ -969,7 +987,9 @@
         "C270",
         "C278",
         "C320",
-        "C321"
+        "C321",
+        "C324",
+        "C325"
       ],
       "inactive_claims": []
     },
@@ -2679,7 +2699,13 @@
         "C438",
         "C439",
         "C440",
-        "C441"
+        "C441",
+        "C442",
+        "C443",
+        "C444",
+        "C445",
+        "C446",
+        "C447"
       ],
       "inactive_claims": [
         "R06",
@@ -18614,6 +18640,102 @@
         "status": "verified-offline"
       }
     ],
+    "E2211": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C324",
+        "file": "2211-avcam-eye-region-distance-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C442",
+        "file": "2211-avcam-eye-region-distance-selection.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2212": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C325",
+        "file": "2212-avcam-aed-result-calculator-metering-history.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C443",
+        "file": "2212-avcam-aed-result-calculator-metering-history.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2213": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C326",
+        "file": "2213-avcam-complete-local-movie-contrast-af-comparator.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C444",
+        "file": "2213-avcam-complete-local-movie-contrast-af-comparator.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2214": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C327",
+        "file": "2214-avcam-lens-curve-bell-weights.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C445",
+        "file": "2214-avcam-lens-curve-bell-weights.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2215": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C328",
+        "file": "2215-avcam-optical-curve-weighted-moments.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C446",
+        "file": "2215-avcam-optical-curve-weighted-moments.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2216": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C329",
+        "file": "2216-avcam-optical-curve-peak-and-fit-coefficients.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C447",
+        "file": "2216-avcam-optical-curve-peak-and-fit-coefficients.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -23532,6 +23654,30 @@
       "qemu-a6400"
     ],
     "2210-avcam-contrast-autofocus-level-comparators.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2211-avcam-eye-region-distance-selection.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2212-avcam-aed-result-calculator-metering-history.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2213-avcam-complete-local-movie-contrast-af-comparator.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2214-avcam-lens-curve-bell-weights.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2215-avcam-optical-curve-weighted-moments.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2216-avcam-optical-curve-peak-and-fit-coefficients.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

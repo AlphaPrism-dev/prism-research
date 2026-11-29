@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 302 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 308 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -181,6 +181,21 @@ Current knowledge:
 
 - **C322** `OFFLINE` Both original image-noise estimator methods use the same fixed-point numerical core with different input weights. The 16-bit square-root helper was checked for all 65,536 inputs in both rounding modes. ([E2209](../evidence/2209-avcam-contrast-autofocus-noise-estimation.md))
 - **C323** `OFFLINE` The typed contrast comparator writes three ordered flags from unsigned measurement comparisons. Complete local return paths and the first unresolved continuation have separate evidence. ([E2210](../evidence/2210-avcam-contrast-autofocus-level-comparators.md))
+- **C326** `OFFLINE` A halfword flag and signed state byte control the final flag of the original contrast autofocus comparator. All local return paths reproduce. ([E2213](../evidence/2213-avcam-complete-local-movie-contrast-af-comparator.md))
+
+### <a id="img-optical-curve-fit"></a>Lens curve fitting
+
+`img.optical-curve-fit` | process
+
+Local weighting and moment calculations used to fit a curve to optical samples.
+
+Aliases: `BellWeightFunction`, `IWeightFunction`
+
+Current knowledge:
+
+- **C327** `OFFLINE` The original lens fit constructs a Bell weight from two endpoint distances. Its sample callback returns a weight determined by distance from center and a slope byte. ([E2214](../evidence/2214-avcam-lens-curve-bell-weights.md))
+- **C328** `OFFLINE` The original lens fit initializes its local sample record and updates five coordinate moments and three response moments. A sample with zero weight preserves every field. ([E2215](../evidence/2215-avcam-optical-curve-weighted-moments.md))
+- **C329** `OFFLINE` The degree-two fit solves a three-row system for the coefficients. A bounded window in its caller converts the fitted quadratic vertex into the center for the next weighting pass. ([E2216](../evidence/2216-avcam-optical-curve-peak-and-fit-coefficients.md))
 
 ### <a id="img-yc-parameters"></a>YC color parameter interpolation
 
@@ -273,6 +288,8 @@ Current knowledge:
 - **C278** `OFFLINE` An optical numerical window scales a prepared provider value. The measured bounds and the original call sites establish the extent of the local result. ([E2165](../evidence/2165-avcam-optical-reference-scaling-and-caller-use.md))
 - **C320** `OFFLINE` The original frame-distortion parent uses two signed points and an unsigned rectangle in one compound record. Its stock initializer and finalizer preserve the observed field and padding boundaries. ([E2207](../evidence/2207-avcam-frame-distortion-point-and-rectangle-lifetime.md))
 - **C321** `OFFLINE` The measured local rectangle comparison accepts a doubled extent strictly within its percentage band. Equality rejects at either endpoint. Upstream extent selection remains open. ([E2208](../evidence/2208-avcam-rectangle-extent-comparison-band.md))
+- **C324** `OFFLINE` The display-eye calculator measures squared distances from two candidates to a common reference point. A bounded comparison verifies both strict orders and equality. ([E2211](../evidence/2211-avcam-eye-region-distance-selection.md))
+- **C325** `OFFLINE` The metering-result calculator appends one prepared record to its ten-entry history. Its cursor wraps, its count saturates, and the original append clears the input marker. ([E2212](../evidence/2212-avcam-aed-result-calculator-metering-history.md))
 
 ### <a id="img-fc-makernote"></a>FC MakerNote metadata fields
 
@@ -575,7 +592,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (302 files)
+## Record index (308 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -882,4 +899,10 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2208](../evidence/2208-avcam-rectangle-extent-comparison-band.md) |  | Photographic rectangle extent band |  | The original E2086/E2092 rectangle caller at `0x63da5b6c` passes a local record in r2 from frame +0x48 and calls `0x63da7504` at `0x63da5d00`. The caller then tests r0 for zero. Four other stock BLs reach the same entry. / Use Python, Capstone, Unicorn and the corrected image-matched 58,144-entry SQLite index. Both independent ILCE-6400 2.00 stock extractions contain 16,674,456 ORIL bytes at base `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9 |
 | [E2209](../evidence/2209-avcam-contrast-autofocus-noise-estimation.md) |  | Image-noise estimation in movie contrast autofocus |  | Save the scripts below under `PACKET`. Run from the repository root with assertions enabled, Unicorn 2.1.4, the Capstone 5.0.9 distribution and the corrected 58,144-row index. Both stock ILCE-6400 v2.00 ORIL extractions  |
 | [E2210](../evidence/2210-avcam-contrast-autofocus-level-comparators.md) |  | Original MovieContrastAF comparator flags |  | The packaged C++ class table at `0x644fbb40` contains the odd Thumb address `0x637d8f29`. Its original RTTI at `0x645318ac` names `Camera::LC::MovieContrastAF::CComparatorS`. The corrected index gives this method one exa / Use Python with assertions enabled, Capstone, Unicorn and the corrected 58,144-row SQLite index. Both ILCE-6400 v2.00 stock extracts have 16,674,456 bytes at base `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b |
+| [E2211](../evidence/2211-avcam-eye-region-distance-selection.md) |  | Display-eye point distance ordering |  | contains the original Thumb pointer `0x63d97dc3`. The corrected / and the corrected stock SQLite index with 58,144 function rows. |
+| [E2212](../evidence/2212-avcam-aed-result-calculator-metering-history.md) |  | AED result-calculator metering history |  | The stock `Camera::FC::aed::ResultCalculator` table at `0x645021f8` has the Thumb method pointer `0x63b02ee5`. Its type information at `0x64561370` points to the packaged class name. The constructor at `0x63b02864` resol / Save the two Python scripts together in `PACKET`. From the repository root, use Python with Unicorn 2.1.4 and Capstone 5.0.7, the fixed corrected SQLite index, and two independent packaged ILCE-6400 v2.00 extractions. Bo |
+| [E2213](../evidence/2213-avcam-complete-local-movie-contrast-af-comparator.md) |  | Complete local MovieContrastAF comparator |  | Run Python from the repository root with assertions enabled, using Capstone, Unicorn and the corrected 58,144-row SQLite index. Both independently extracted ILCE-6400 2.00 ORIL images are 16,674,456 bytes at base `0x635c |
+| [E2214](../evidence/2214-avcam-lens-curve-bell-weights.md) |  | Lens curve-fitting weights |  | Use Unicorn 2.1.4 and Capstone 5.0.9 (Python module 5.0.7). Both separately extracted ILCE-6400 v2.00 stock files have length 16,674,456, base `0x635c6000` and SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d |
+| [E2215](../evidence/2215-avcam-optical-curve-weighted-moments.md) |  | Bell-weighted fit initialization and moments |  | and the corrected 58,144-entry SQLite index. Both independent |
+| [E2216](../evidence/2216-avcam-optical-curve-peak-and-fit-coefficients.md) |  | Weighted optical quadratic solve and first vertex handoff |  | The original weighted optical fit parent `0x63cece2a` has a single incoming BL from `0x63cecf2e` at `0x63cecf56`. Its weighting context uses the named original `Camera::LC::BellWeightFunction` object. Both stock calls to / Use Python with assertions enabled, Capstone, Unicorn and the corrected 58,144-row SQLite index. Both stock ILCE-6400 v2.00 ORIL inputs have 16,674,456 bytes, base `0x635c6000`, and SHA-256 `90d515cfec8b936f1ba9a69dcac46 |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

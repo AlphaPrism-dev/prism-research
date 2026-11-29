@@ -288,6 +288,12 @@ records = [
   "E2208",
   "E2209",
   "E2210",
+  "E2211",
+  "E2212",
+  "E2213",
+  "E2214",
+  "E2215",
+  "E2216",
 ]
 
 [[entity]]
@@ -330,6 +336,13 @@ kind = "process"
 name = "Contrast autofocus measurements"
 aliases = ["MovieContrastAF", "CImagerNoiseEstimator", "CComparatorS"]
 summary = "Local numerical methods for estimating image noise and comparing contrast measurements."
+
+[[entity]]
+id = "img.optical-curve-fit"
+kind = "process"
+name = "Lens curve fitting"
+aliases = ["BellWeightFunction", "IWeightFunction"]
+summary = "Local weighting and moment calculations used to fit a curve to optical samples."
 
 [[entity]]
 id = "img.yc-parameters"
@@ -2218,6 +2231,48 @@ entities = ["img.contrast-af"]
 status = "verified-offline"
 text = "The typed contrast comparator writes three ordered flags from unsigned measurement comparisons. Complete local return paths and the first unresolved continuation have separate evidence."
 evidence = ["E2210"]
+
+[[claim]]
+id = "C324"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The display-eye calculator measures squared distances from two candidates to a common reference point. A bounded comparison verifies both strict orders and equality."
+evidence = ["E2211"]
+
+[[claim]]
+id = "C325"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The metering-result calculator appends one prepared record to its ten-entry history. Its cursor wraps, its count saturates, and the original append clears the input marker."
+evidence = ["E2212"]
+
+[[claim]]
+id = "C326"
+entities = ["img.contrast-af"]
+status = "verified-offline"
+text = "A halfword flag and signed state byte control the final flag of the original contrast autofocus comparator. All local return paths reproduce."
+evidence = ["E2213"]
+
+[[claim]]
+id = "C327"
+entities = ["img.optical-curve-fit"]
+status = "verified-offline"
+text = "The original lens fit constructs a Bell weight from two endpoint distances. Its sample callback returns a weight determined by distance from center and a slope byte."
+evidence = ["E2214"]
+
+[[claim]]
+id = "C328"
+entities = ["img.optical-curve-fit"]
+status = "verified-offline"
+text = "The original lens fit initializes its local sample record and updates five coordinate moments and three response moments. A sample with zero weight preserves every field."
+evidence = ["E2215"]
+
+[[claim]]
+id = "C329"
+entities = ["img.optical-curve-fit"]
+status = "verified-offline"
+text = "The degree-two fit solves a three-row system for the coefficients. A bounded window in its caller converts the fitted quadratic vertex into the center for the next weighting pass."
+evidence = ["E2216"]
 
 [[frontier]]
 id = "F01"

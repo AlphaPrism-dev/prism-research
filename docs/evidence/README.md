@@ -457,6 +457,12 @@ snapshot or its recorded test count.
 | [E2208](2208-avcam-rectangle-extent-comparison-band.md) | 2026-11-29 | Photographic rectangle extent band |
 | [E2209](2209-avcam-contrast-autofocus-noise-estimation.md) | 2026-11-29 | Image-noise estimation in movie contrast autofocus |
 | [E2210](2210-avcam-contrast-autofocus-level-comparators.md) | 2026-11-29 | Original MovieContrastAF comparator flags |
+| [E2211](2211-avcam-eye-region-distance-selection.md) | 2026-11-29 | Display-eye point distance ordering |
+| [E2212](2212-avcam-aed-result-calculator-metering-history.md) | 2026-11-29 | AED result-calculator metering history |
+| [E2213](2213-avcam-complete-local-movie-contrast-af-comparator.md) | 2026-11-29 | Complete local MovieContrastAF comparator |
+| [E2214](2214-avcam-lens-curve-bell-weights.md) | 2026-11-29 | Lens curve-fitting weights |
+| [E2215](2215-avcam-optical-curve-weighted-moments.md) | 2026-11-29 | Bell-weighted fit initialization and moments |
+| [E2216](2216-avcam-optical-curve-peak-and-fit-coefficients.md) | 2026-11-29 | Weighted optical quadratic solve and first vertex handoff |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |
