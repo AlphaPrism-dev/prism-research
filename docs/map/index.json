@@ -2362,7 +2362,8 @@
         "C270",
         "C271",
         "C272",
-        "C273"
+        "C273",
+        "C274"
       ],
       "inactive_claims": [
         "R06",
@@ -16038,6 +16039,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2043": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C274",
+        "file": "2043-avcam-tc-setting-words-and-mode-report.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -20355,6 +20365,9 @@
     ],
     "2042-avcam-panorama-contribution-transfers-and-mask.md": [
       "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2043-avcam-tc-setting-words-and-mode-report.md": [
       "qemu-a6400"
     ],
     "2113-avcam-leaf-function-contracts-batch-2.md": [

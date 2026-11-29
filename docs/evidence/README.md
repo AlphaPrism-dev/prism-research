@@ -290,6 +290,7 @@ snapshot or its recorded test count.
 | [E2040](2040-avcam-autofocus-area-field-diagnostics.md) | 2026-11-29 | Autofocus area fields and comparison order |
 | [E2041](2041-avcam-automatic-lens-correction-request-words.md) | 2026-11-29 | Automatic lens correction request words |
 | [E2042](2042-avcam-panorama-contribution-transfers-and-mask.md) | 2026-11-29 | Panorama contribution transfers and mask initialization |
+| [E2043](2043-avcam-tc-setting-words-and-mode-report.md) | 2026-11-29 | Tc setting words and the mode report |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

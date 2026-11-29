@@ -3773,8 +3773,8 @@
       {
         "tag": "is_cap_mode",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetTcCapMode (0x4011) compares u32 at 0x64408378 with u8 at message+0x08 at 0x63bd6b1c. Equality branches to 0x63bd6b30. With marker 1, mismatch reaches the original logger with format 0x63f7d6c4, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetTcCapMode (0x4011) compares u32 at 0x64408378 with u8 at message+0x08 at 0x63bd6b1c. Equality branches to 0x63bd6b30. With marker 1, mismatch reaches the original logger with format 0x63f7d6c4, and old/requested in r2/r3. (E0771) The original writer zero-extends request byte +8 into its own saved word. The stock checker reads all 32 saved bits at marker 1. The full compared word supplies the signed decimal current value to the original formatter. The first consumer receives the complete checked buffer. (E2043)",
         "auto": {
           "domain": "9R"
         }
@@ -3782,8 +3782,8 @@
       {
         "tag": "is_mode",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "Original CheckSetTcMode compares full word 0x64408380 to request byte +8 when marker equals 1. On mismatch it reports separate current word 0x6440837c and the request through format 0x63f7d734. E1822.",
+        "state": "SPEC_READY",
+        "notes": "Original CheckSetTcMode compares full word 0x64408380 to request byte +8 when marker equals 1. On mismatch it reports separate current word 0x6440837c and the request through format 0x63f7d734. E1822. The original writer zero-extends request byte +8 into its own saved word. The stock checker reads all 32 saved bits at marker 1. On mismatch the movie word supplies the printed current value, including verified equal-number reports after both native writer orders. The first consumer receives the complete checked buffer. (E2043)",
         "auto": {
           "domain": "9R"
         }
@@ -3791,8 +3791,8 @@
       {
         "tag": "is_on_movie",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetTcOnMovie (0x4012) compares u32 at 0x6440837c with u8 at message+0x08 at 0x63bd6b50. Equality branches to 0x63bd6b64. With marker 1, mismatch reaches the original logger with format 0x63f7d6fc, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetTcOnMovie (0x4012) compares u32 at 0x6440837c with u8 at message+0x08 at 0x63bd6b50. Equality branches to 0x63bd6b64. With marker 1, mismatch reaches the original logger with format 0x63f7d6fc, and old/requested in r2/r3. (E0771) The original writer zero-extends request byte +8 into its own saved word. The stock checker reads all 32 saved bits at marker 1. The full compared word supplies the signed decimal current value to the original formatter. The first consumer receives the complete checked buffer. (E2043)",
         "auto": {
           "domain": "9R"
         }
@@ -3800,8 +3800,8 @@
       {
         "tag": "is_on_still",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetTcOnStill (0x4010) compares u32 at 0x64408374 with u8 at message+0x08 at 0x63bd6ae8. Equality branches to 0x63bd6afc. With marker 1, mismatch reaches the original logger with format 0x63f7d68c, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetTcOnStill (0x4010) compares u32 at 0x64408374 with u8 at message+0x08 at 0x63bd6ae8. Equality branches to 0x63bd6afc. With marker 1, mismatch reaches the original logger with format 0x63f7d68c, and old/requested in r2/r3. (E0771) The original writer zero-extends request byte +8 into its own saved word. The stock checker reads all 32 saved bits at marker 1. The full compared word supplies the signed decimal current value to the original formatter. The first consumer receives the complete checked buffer. (E2043)",
         "auto": {
           "domain": "9R"
         }
@@ -3818,8 +3818,8 @@
       {
         "tag": "is_type",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetTcType (0x4014) compares u32 at 0x64408384 with u8 at message+0x08 at 0x63bd6bbc. Equality branches to 0x63bd6bd0. With marker 1, mismatch reaches the original logger with format 0x63f7d768, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetTcType (0x4014) compares u32 at 0x64408384 with u8 at message+0x08 at 0x63bd6bbc. Equality branches to 0x63bd6bd0. With marker 1, mismatch reaches the original logger with format 0x63f7d768, and old/requested in r2/r3. (E0771) The original writer zero-extends request byte +8 into its own saved word. The stock checker reads all 32 saved bits at marker 1. The full compared word supplies the signed decimal current value to the original formatter. The first consumer receives the complete checked buffer. (E2043)",
         "auto": {
           "domain": "9R"
         }

@@ -349,6 +349,7 @@ records = [
   "E2040",
   "E2041",
   "E2042",
+  "E2043",
   "E2011",
   "E2012",
   "E2013",
@@ -2498,6 +2499,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Two original helpers copy distinct word ranges into the panorama contribution table. Their rounded-extent parent retains the extent on a nonzero-origin return and clears its mask on the verified single-row path."
 evidence = ["E2042"]
+
+[[claim]]
+id = "C274"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The mode checker tests the mode word but prints the independently saved movie word if the comparison fails. Original writers can therefore produce a diagnostic whose displayed current and requested numbers are identical."
+evidence = ["E2043"]
 
 [[frontier]]
 id = "F01"
