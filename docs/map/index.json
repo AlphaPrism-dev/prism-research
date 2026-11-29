@@ -742,6 +742,7 @@
         "C69",
         "C72",
         "C75",
+        "C77",
         "C78"
       ],
       "inactive_claims": []
@@ -1976,7 +1977,8 @@
         "C13",
         "C24",
         "C203",
-        "C215"
+        "C215",
+        "C908"
       ],
       "inactive_claims": [
         "R01"
@@ -2162,6 +2164,8 @@
         "C156",
         "C157",
         "C158",
+        "C159",
+        "C908",
         "C160",
         "C161",
         "C162"
@@ -7942,6 +7946,13 @@
         "id": "C08",
         "file": "0401-usb-debugger-v2-ring-recover-and-mode-boundary.md",
         "status": "verified-physical"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C908",
+        "file": "0401-usb-debugger-v2-ring-recover-and-mode-boundary.md",
+        "status": "verified-offline"
       }
     ],
     "E0402": [
@@ -13958,6 +13969,13 @@
         "id": "C215",
         "file": "1907-avcam-work-dma-completion-and-suspend-contract.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C908",
+        "file": "1907-avcam-work-dma-completion-and-suspend-contract.md",
+        "status": "verified-offline"
       }
     ],
     "E1908": [
@@ -14116,6 +14134,22 @@
         "status": "verified-offline"
       }
     ],
+    "E1924": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C77",
+        "file": "1924-avcam-photographic-setting-write-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C159",
+        "file": "1924-avcam-photographic-setting-write-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
     "E1925": [
       {
         "area": "imaging-pipeline",
@@ -14172,6 +14206,15 @@
         "kind": "claim",
         "id": "C907",
         "file": "1964-avcam-oril-entry-main-contract.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1965": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C908",
+        "file": "1965-avcam-dma-cache-maintenance-and-memory-types.md",
         "status": "verified-offline"
       }
     ],
@@ -16256,7 +16299,8 @@
       "native-debugger"
     ],
     "0401-usb-debugger-v2-ring-recover-and-mode-boundary.md": [
-      "native-debugger"
+      "native-debugger",
+      "qemu-a6400"
     ],
     "0402-always-on-winusb-debugger-feasibility-and-phase-a.md": [
       "native-debugger"
@@ -17971,6 +18015,10 @@
       "imaging-pipeline",
       "qemu-a6400"
     ],
+    "1924-avcam-photographic-setting-write-contracts.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
     "1925-avcam-exposure-factor-reference-and-clamp.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -17986,6 +18034,9 @@
       "qemu-a6400"
     ],
     "1964-avcam-oril-entry-main-contract.md": [
+      "qemu-a6400"
+    ],
+    "1965-avcam-dma-cache-maintenance-and-memory-types.md": [
       "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
