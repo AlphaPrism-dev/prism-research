@@ -67,7 +67,7 @@ records = [
   "E1835",
   "E0706",
   "E0759",
-  "E0790",
+  "E0792",
   "E0791",
   "E0708",
   "E0713",
@@ -219,6 +219,7 @@ records = [
   "E0784",
   "E1975",
   "E1980",
+  "E2030",
   "E0761",
   "E0763",
   "E0762",
@@ -328,6 +329,14 @@ records = [
   "E1995",
   "E1996",
   "E1997",
+  "E1999",
+  "E2000",
+  "E2002",
+  "E2003",
+  "E2004",
+  "E1998",
+  "E2001",
+  "E0790",
 ]
 
 [[entity]]
@@ -546,11 +555,11 @@ text = "Opt-in CXD90045 peripherals (peripherals=on, or individual touchscreen=o
 evidence = ["E0700"]
 
 [[claim]]
-id = "C913"
+id = "C921"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "Exact-offset rules built from ILCE-6100 captured values and the guest's write order retire 35 of 41 distinct unmodelled pairs (41 to 6) at the same final sequencer step (42 of 43, 0x897F, 0 mismatches); the four 0xF2401xxx I2C reads stay with the existing I2C model, eMMC +0x124 stays unmodelled because a trial boot with its captured value never reached the final state, and captured-regs=off restores the full baseline."
-evidence = ["E0791", "E0790"]
+evidence = ["E0791", "E0792"]
 
 [[claim]]
 id = "R03"
@@ -599,21 +608,21 @@ text = "A contributor port adds a separate sony-a6000 machine for the ILCE-6000 
 evidence = ["doc:external-a6000-emulator/README.md"]
 
 [[claim]]
-id = "C914"
+id = "C922"
 entities = ["qemu.board", "qemu.display"]
 status = "verified-offline"
 text = "The default-off sram-standin option backs 0xFE100000..0xFE3FFFFF as RAM and lets the AIF accept a Y8 buffer whose whole span lies in 0xFE000000..0xFE3FFFFF. This is declared stand-in memory, not proven hardware. With it on, 2/2 NTSC boots showed the 8-column bar pattern in the panel centre after a rear-centre press at 130 s, with no rejected Y8 buffer and the same final state (42 of 43, 0x897F, 0 mismatches); with it off, the centre stayed black and both high buffers (0xfe060000, 0xfe16a400) were rejected. Re-applied and re-measured on the merged main (lead/L0175-v2) with the same result; the other address-limited AIF paths (DRAM-to-DRAM copy, still Bayer fill, RCRAW) keep their RAM0-only bounds. The bars are the declared LIVEVIEW_SOURCE=bars pixel source; the oracle request keeps the option off."
 evidence = ["E0760"]
 
 [[claim]]
-id = "C915"
+id = "C923"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 EROM was rejected by the guest bcmdhd.ko ai_scan because its CIB (0x113) had the wrong tag bits and NSP = 0; re-encoding it as CIA/CIB/MP/slave-address/master-wrapper words with NMP=1, NSP=1, NMW=1 removes 'si_attach failed' (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f) and the driver reaches the dongle RAM size and 'dhd_bus_init: enable 0x06, ready 0x06'. It then fails at the Fn2 SDPCM/BCDC control channel (ctrl_frame timeout, dhd_bus_start failed), so wlan0 is still absent."
 evidence = ["E0745"]
 
 [[claim]]
-id = "C916"
+id = "C924"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 Fn2 SDPCM reply advertised a constant flow-control byte (8), so the guest bcmdhd.ko tx_seq reached 8 after 9 control frames (host seq 0xFF..0x07) and the 10th queued frame was never sent: 'dhd_bus_txctl: ctrl_frame_stat == TRUE txcnt_timeout' and 'dhd_bus_start failed'. Advertising (host sequence byte + 8) mod 256 in reply header byte 9 removes the txctl timeout (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f), lets dhd_bus_start pass, reads 'Firmware version = BCM4' and registers wlan0, which then fails later at cfg80211 ('Version mismatch, please upgrade. Got 12, expected 2 or 1') and is removed after the mod powers the block off, so wlan0 is still not up. The window 8 is the model's pre-existing assumption."
@@ -2135,6 +2144,55 @@ status = "verified-offline"
 text = "The original capture exposure routine follows five paths to split prepared exposure codes into two halfwords and a signed residual. The replay checks both writes in each of 648 native returns."
 evidence = ["E1997"]
 
+[[claim]]
+id = "C230"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two version-gated halfword getters read lens calibration fields. The original collector stores both fields, and mode 2 selects among 256 records by index byte."
+evidence = ["E1999"]
+
+[[claim]]
+id = "C231"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "A nonzero signed capture value is compared with an unsigned reference byte. The original caller uses this decision to retain or clear a halfword candidate."
+evidence = ["E2000"]
+
+[[claim]]
+id = "C233"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three original image-geometry routines select a pair, rescale signed coordinates to a 640 by 480 reference and clip each axis. The source and destination records are checked across 331 native returns."
+evidence = ["E2002"]
+
+[[claim]]
+id = "C234"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two original panorama routines adjust a pair of halfword endpoints by upward-rounded half overlap. The second subtracts a halfword allowance before deciding whether to adjust."
+evidence = ["E2003"]
+
+[[claim]]
+id = "C235"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "An original color-correction routine derives three bounded channel gains from signed matrix coefficients. The numerical replay covers the optional normalization and exact output stores in 625 native returns."
+evidence = ["E2004"]
+
+[[claim]]
+id = "C229"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "A local Astra window stages ten geometry halfwords and a marker before native 4:3 correction and Q10 scaling. A separate prepared window transfers fourteen result fields. The outer return remains open."
+evidence = ["E1998"]
+
+[[claim]]
+id = "C232"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original panorama callers stage the rotation, stitch and clipping callbacks. Four zero-dimension fixtures reach the clipping callback stores from the caller; positive dimensions take the other branch."
+evidence = ["E2001"]
+
 [[frontier]]
 id = "F01"
 title = "Stock playback, still capture and remaining controls in QEMU"
@@ -2149,3 +2207,38 @@ title = "QEMU backs the reserved first MiB with RAM"
 effect = "A /dev/mem read that warm-rebooted the camera passes silently in the default board."
 rule = "Use lowmem-abort=on to reproduce the camera's AXI DECERR for PA 0x000F8000-0x000F8FFF before trusting a low-memory probe."
 evidence = ["E0647"]
+
+[[entity]]
+id = "qemu.a7m3-boot"
+kind = "process"
+name = "ILCE-7M3 4.04 packaged boot on sony-a7m3"
+aliases = ["sony-a7m3", "pcie-linkup", "fe-dmac-poll", "dfe-ddr-ready", "pollingWait_Denali_0E8", "pollingWait_DdyPhy_F20", "0xFC01D000"]
+summary = "Packaged ILCE-7M3 4.04 boot on the sony-a7m3 machine: opt-in PCIe link-up/root port/card reader, the av-cam DFE DDR3 polling stall and the opt-in polled FE-DMAC and DDR ready models."
+
+[[claim]]
+id = "C913"
+entities = ["qemu.a7m3-boot"]
+status = "verified-offline"
+text = "About half of the packaged ILCE-7M3 4.04 sony-a7m3 boots stalled at about 0.8 s whatever the PCIe options: av-cam's FE-DMAC poll 0x63CE8CCA (channel 5, no timeout) or its 2 s DFE DDR3 polls ran on CPU 0, the eMMC hard handler disabled GIC 227 and its IRQ thread never re-enabled it; boots whose loop ran on CPU 2 reached DMP_2D_Initialize."
+evidence = ["E0790"]
+
+[[claim]]
+id = "C914"
+entities = ["qemu.a7m3-boot"]
+status = "verified-offline"
+text = "av-cam's FE-DMAC dispatcher 0x637AB50C programs 0xFC01D000 + ch*0x10 (+0x10 ctrl start 0xA0800000|(len/4-1), +0x14 cfg with 0x180000 for IRQ mode, +0x18 src, +0x1C dst); channels above 4 only poll, and status (+0x14>>16)&7 == 5 is success. pollingWait_Denali_0E8 reads Denali INT_STATUS 0xFC01C0E8 through channel 5 (id 0 mask 0x8, ids 1-3 mask 0x10000); pollingWait_DdyPhy_F20 waits for 0xFC02CF20 bit 0 to clear."
+evidence = ["E0790"]
+
+[[claim]]
+id = "C915"
+entities = ["qemu.a7m3-boot"]
+status = "verified-offline"
+text = "With opt-in fe-dmac-poll and dfe-ddr-ready (assumed: synchronous copy, status 5 = success, DDR flags constant, DFE DRAM not modelled), 6/6 pcie-linkup boots reach DMP and the known RC-not-found BUG, and 3/3 boots with root port and card reader pass DMP with no BUG or Oops and go idle after mmc_pci_remove_cb(1)."
+evidence = ["E0790"]
+
+[[claim]]
+id = "C916"
+entities = ["qemu.a7m3-boot"]
+status = "open"
+text = "After DMP the full-option a7 III boot is idle; the wait is suspected to be the sub-micro power state, whose frames were skipped because the a6400 WBI addresses fail the CRC on this body."
+evidence = ["E0790"]

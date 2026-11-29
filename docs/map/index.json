@@ -750,7 +750,9 @@
         "C105",
         "C107",
         "C108",
-        "C110"
+        "C110",
+        "C113",
+        "C117"
       ],
       "inactive_claims": []
     },
@@ -830,7 +832,9 @@
         "C94",
         "C97",
         "C103",
-        "C106"
+        "C106",
+        "C115",
+        "C111"
       ],
       "inactive_claims": []
     },
@@ -947,7 +951,9 @@
         "C81",
         "C82",
         "C101",
-        "C109"
+        "C109",
+        "C116",
+        "C114"
       ],
       "inactive_claims": []
     },
@@ -1929,12 +1935,12 @@
         "C16",
         "C21",
         "C22",
-        "C913",
+        "C921",
         "C23",
         "C25",
-        "C914",
-        "C915",
-        "C916",
+        "C922",
+        "C923",
+        "C924",
         "C917",
         "C918",
         "C919",
@@ -2014,7 +2020,7 @@
         "C20",
         "C22",
         "C23",
-        "C914",
+        "C922",
         "C77",
         "C78",
         "C216"
@@ -2283,12 +2289,42 @@
         "C225",
         "C226",
         "C227",
-        "C228"
+        "C228",
+        "C230",
+        "C231",
+        "C233",
+        "C234",
+        "C235",
+        "C229",
+        "C232"
       ],
       "inactive_claims": [
         "R06",
         "R05"
       ]
+    },
+    "qemu.a7m3-boot": {
+      "area": "qemu-a6400",
+      "name": "ILCE-7M3 4.04 packaged boot on sony-a7m3",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "sony-a7m3",
+        "pcie-linkup",
+        "fe-dmac-poll",
+        "dfe-ddr-ready",
+        "pollingWait_Denali_0E8",
+        "pollingWait_DdyPhy_F20",
+        "0xFC01D000"
+      ],
+      "anchor": "qemu-a6400.md#qemu-a7m3-boot",
+      "active_claims": [
+        "C913",
+        "C914",
+        "C915",
+        "C916"
+      ],
+      "inactive_claims": []
     },
     "qemu.a6700-board": {
       "area": "qemu-a6700",
@@ -12346,7 +12382,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C915",
+        "id": "C923",
         "file": "0745-qemu-bcm4339-bcmdhd-attach.md",
         "status": "verified-offline"
       }
@@ -12355,7 +12391,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C916",
+        "id": "C924",
         "file": "0746-qemu-bcm4339-sdpcm-control.md",
         "status": "verified-offline"
       }
@@ -12488,7 +12524,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C914",
+        "id": "C922",
         "file": "0760-qemu-sram-standin-probe.md",
         "status": "verified-offline"
       }
@@ -12754,16 +12790,46 @@
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C913",
-        "file": "0790-qemu-sircs-write-only-rules-boot-score.md",
+        "file": "0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C914",
+        "file": "0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C915",
+        "file": "0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C916",
+        "file": "0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md",
+        "status": "open"
       }
     ],
     "E0791": [
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C913",
+        "id": "C921",
         "file": "0791-qemu-captured-register-rules.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0792": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C921",
+        "file": "0792-qemu-sircs-write-only-rules-boot-score.md",
         "status": "verified-offline"
       }
     ],
@@ -15217,6 +15283,111 @@
         "kind": "claim",
         "id": "C228",
         "file": "1997-avcam-capture-exposure-split-and-residual.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1998": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C111",
+        "file": "1998-avcam-astra-output-size-and-geometry-transfer.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C229",
+        "file": "1998-avcam-astra-output-size-and-geometry-transfer.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1999": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C230",
+        "file": "1999-avcam-lens-calibration-halfwords-and-record-selector.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2000": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C113",
+        "file": "2000-avcam-capture-exposure-reference-predicate.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C231",
+        "file": "2000-avcam-capture-exposure-reference-predicate.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2001": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C114",
+        "file": "2001-avcam-panorama-callback-registration-and-consumers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C232",
+        "file": "2001-avcam-panorama-callback-registration-and-consumers.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2002": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C115",
+        "file": "2002-avcam-photo-geometry-selection-scaling-and-clipping.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C233",
+        "file": "2002-avcam-photo-geometry-selection-scaling-and-clipping.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2003": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C116",
+        "file": "2003-avcam-panorama-row-overlap-and-allowance.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C234",
+        "file": "2003-avcam-panorama-row-overlap-and-allowance.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2004": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C117",
+        "file": "2004-avcam-colour-matrix-derived-gains.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C235",
+        "file": "2004-avcam-colour-matrix-derived-gains.md",
         "status": "verified-offline"
       }
     ],
@@ -18634,10 +18805,13 @@
     "0789-qemu-f01-raw-jpeg-capture-and-shutter-determinism.md": [
       "qemu-a6400"
     ],
-    "0790-qemu-sircs-write-only-rules-boot-score.md": [
+    "0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md": [
       "qemu-a6400"
     ],
     "0791-qemu-captured-register-rules.md": [
+      "qemu-a6400"
+    ],
+    "0792-qemu-sircs-write-only-rules-boot-score.md": [
       "qemu-a6400"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
@@ -19357,6 +19531,36 @@
     ],
     "1997-avcam-capture-exposure-split-and-residual.md": [
       "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1998-avcam-astra-output-size-and-geometry-transfer.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1999-avcam-lens-calibration-halfwords-and-record-selector.md": [
+      "qemu-a6400"
+    ],
+    "2000-avcam-capture-exposure-reference-predicate.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2001-avcam-panorama-callback-registration-and-consumers.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2002-avcam-photo-geometry-selection-scaling-and-clipping.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2003-avcam-panorama-row-overlap-and-allowance.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2004-avcam-colour-matrix-derived-gains.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2030-avcam-2e-audioip-f3422000-configuration-writer.md": [
       "qemu-a6400"
     ],
     "2113-avcam-leaf-function-contracts-batch-2.md": [

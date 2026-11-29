@@ -145,6 +145,12 @@ records = [
   "E1992",
   "E1996",
   "E1997",
+  "E2000",
+  "E2002",
+  "E2003",
+  "E2004",
+  "E1998",
+  "E2001",
 ]
 
 [[entity]]
@@ -1053,6 +1059,48 @@ entities = ["img.cc-lut"]
 status = "verified-offline"
 text = "The original capture exposure routine follows five paths to split prepared exposure codes into two halfwords and a signed residual. The replay checks both writes in each of 648 native returns."
 evidence = ["E1997"]
+
+[[claim]]
+id = "C113"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "A nonzero signed capture value is compared with an unsigned reference byte. The original caller uses this decision to retain or clear a halfword candidate."
+evidence = ["E2000"]
+
+[[claim]]
+id = "C115"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "Three original image-geometry routines select a pair, rescale signed coordinates to a 640 by 480 reference and clip each axis. The source and destination records are checked across 331 native returns."
+evidence = ["E2002"]
+
+[[claim]]
+id = "C116"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "Two original panorama routines adjust a pair of halfword endpoints by upward-rounded half overlap. The second subtracts a halfword allowance before deciding whether to adjust."
+evidence = ["E2003"]
+
+[[claim]]
+id = "C117"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "An original color-correction routine derives three bounded channel gains from signed matrix coefficients. The numerical replay covers the optional normalization and exact output stores in 625 native returns."
+evidence = ["E2004"]
+
+[[claim]]
+id = "C111"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "A local Astra window stages ten geometry halfwords and a marker before native 4:3 correction and Q10 scaling. A separate prepared window transfers fourteen result fields. The outer return remains open."
+evidence = ["E1998"]
+
+[[claim]]
+id = "C114"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "Original panorama callers stage the rotation, stitch and clipping callbacks. Four zero-dimension fixtures reach the clipping callback stores from the caller; positive dimensions take the other branch."
+evidence = ["E2001"]
 
 [[frontier]]
 id = "F01"
