@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 70 of 371 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 70 of 372 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -403,6 +403,7 @@ Current knowledge:
 - **C255** `OFFLINE` The measured writer prefix stores four format words before entering its geometry helper. The original checker reports differences in aspect, JPEG quality, size and RAW format in that order. ([E2024](../evidence/2024-avcam-still-format-diagnostic-records.md))
 - **C256** `OFFLINE` The manual lens-correction writer saves the complete switch byte and nine level bytes. The writer selects the override for switch value one, while the local checker compares the signed level fields after any equal switch. ([E2025](../evidence/2025-avcam-manual-lens-correction-diagnostic-text.md))
 - **C257** `OFFLINE` The original panorama row coordinator initializes its rows before checking adjacent overlap. A failed comparison retains the initialized rows. Accepted inputs apply up to four flag-selected operations in order. ([E2026](../evidence/2026-avcam-panorama-row-coordinator.md))
+- **C258** `OFFLINE` The original standard-exposure writer preserves the six request bytes. The local checker prints the step as unsigned and the five metering shifts as signed, choosing the first difference in field order. ([E2027](../evidence/2027-avcam-standard-exposure-diagnostic-records.md))
 
 Do not rely on:
 
@@ -424,7 +425,7 @@ Current knowledge:
 - **C915** `OFFLINE` With opt-in fe-dmac-poll and dfe-ddr-ready (assumed: synchronous copy, status 5 = success, DDR flags constant, DFE DRAM not modelled), 6/6 pcie-linkup boots reach DMP and the known RC-not-found BUG, and 3/3 boots with root port and card reader pass DMP with no BUG or Oops and go idle after mmc_pci_remove_cb(1). ([E0790](../evidence/0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md))
 - **C916** `OPEN` After DMP the full-option a7 III boot is idle; the wait is suspected to be the sub-micro power state, whose frames were skipped because the a6400 WBI addresses fail the CRC on this body. ([E0790](../evidence/0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md))
 
-## Record index (371 files)
+## Record index (372 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -799,5 +800,6 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2024](../evidence/2024-avcam-still-format-diagnostic-records.md) |  | Still-format diagnostic records |  | Place both scripts together under `PACKET`. Use Unicorn 2.1.4 and Capstone 5.0.7 with the corrected 58,144-function SQLite index. |
 | [E2025](../evidence/2025-avcam-manual-lens-correction-diagnostic-text.md) |  | Manual lens-correction setting diagnostics |  | Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched / """Render the ten stock manual lens-correction diagnostics through the first local text consumer.""" |
 | [E2026](../evidence/2026-avcam-panorama-row-coordinator.md) |  | Panorama row assembly and overlap rejection |  | The stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-entry index assigns exact prologue `0x63d2a318` (140 by / \| 1 \| `0x63d2a252` \| E2003 pair correction using the distance from flags byte +5 and the u16 allowance at flags +2. \| |
+| [E2027](../evidence/2027-avcam-standard-exposure-diagnostic-records.md) |  | Standard exposure step and shift diagnostics |  | Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected SQLite |
 | [E2030](../evidence/2030-avcam-2e-audioip-f3422000-configuration-writer.md) | 2026-11-29 | `av-cam.bin` shard 2E: the AudioIp `0xF3422000` configuration writer `0x639e4e44` |  |  |
 | [E2113](../evidence/2113-avcam-leaf-function-contracts-batch-2.md) | 2026-11-29 | Complete local contracts of 254 more av-cam leaf functions (batch 2) |  |  |

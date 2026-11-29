@@ -360,6 +360,7 @@ records = [
   "E2024",
   "E2025",
   "E2026",
+  "E2027",
 ]
 
 [[entity]]
@@ -2376,6 +2377,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The original panorama row coordinator initializes its rows before checking adjacent overlap. A failed comparison retains the initialized rows. Accepted inputs apply up to four flag-selected operations in order."
 evidence = ["E2026"]
+
+[[claim]]
+id = "C258"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original standard-exposure writer preserves the six request bytes. The local checker prints the step as unsigned and the five metering shifts as signed, choosing the first difference in field order."
+evidence = ["E2027"]
 
 [[frontier]]
 id = "F01"

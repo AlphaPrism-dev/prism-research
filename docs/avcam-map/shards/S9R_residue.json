@@ -2207,8 +2207,8 @@
       {
         "tag": "StdExposureShiftAverage",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetStandardExposureSetting (0x4115) compares s8 at 0x64407f3b with s8 at message+0x0d at 0x63bdaae6. Equality branches to 0x63bdaafa. With marker 1, mismatch reaches the original logger with format 0x63f82cb3, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetStandardExposureSetting (0x4115) compares s8 at 0x64407f3b with s8 at message+0x0d at 0x63bdaae6. Equality branches to 0x63bdaafa. With marker 1, mismatch reaches the original logger with format 0x63f82cb3, and old/requested in r2/r3. (E0771) Original Standard Exposure writer saves the full byte. At marker 1 the checker renders the sole format with s8 operands through the first local consumer, with 513 exact buffers per extraction. Report delivery and exposure effects stay open. (E2027)",
         "auto": {
           "domain": "9R"
         }
@@ -2216,8 +2216,8 @@
       {
         "tag": "StdExposureShiftCenter",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetStandardExposureSetting (0x4115) compares s8 at 0x64407f38 with s8 at message+0x0a at 0x63bdaa9e. Equality branches to 0x63bdaaae. With marker 1, mismatch reaches the original logger with format 0x63f82be9, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetStandardExposureSetting (0x4115) compares s8 at 0x64407f38 with s8 at message+0x0a at 0x63bdaa9e. Equality branches to 0x63bdaaae. With marker 1, mismatch reaches the original logger with format 0x63f82be9, and old/requested in r2/r3. (E0771) Original Standard Exposure writer saves the full byte. At marker 1 the checker renders the sole format with s8 operands through the first local consumer, with 520 exact buffers per extraction. Report delivery and exposure effects stay open. (E2027)",
         "auto": {
           "domain": "9R"
         }
@@ -2225,8 +2225,8 @@
       {
         "tag": "StdExposureShiftHighlight",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetStandardExposureSetting (0x4115) compares s8 at 0x64407f3a with s8 at message+0x0c at 0x63bdaace. Equality branches to 0x63bdaade. With marker 1, mismatch reaches the original logger with format 0x63f82c6d, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetStandardExposureSetting (0x4115) compares s8 at 0x64407f3a with s8 at message+0x0c at 0x63bdaace. Equality branches to 0x63bdaade. With marker 1, mismatch reaches the original logger with format 0x63f82c6d, and old/requested in r2/r3. (E0771) Original Standard Exposure writer saves the full byte. At marker 1 the checker renders the sole format with s8 operands through the first local consumer, with 514 exact buffers per extraction. Report delivery and exposure effects stay open. (E2027)",
         "auto": {
           "domain": "9R"
         }
@@ -2234,8 +2234,8 @@
       {
         "tag": "StdExposureShiftMulti",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetStandardExposureSetting (0x4115) compares s8 at 0x64407f37 with s8 at message+0x09 at 0x63bdaa86. Equality branches to 0x63bdaa96. With marker 1, mismatch reaches the original logger with format 0x63f82ba7, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetStandardExposureSetting (0x4115) compares s8 at 0x64407f37 with s8 at message+0x09 at 0x63bdaa86. Equality branches to 0x63bdaa96. With marker 1, mismatch reaches the original logger with format 0x63f82ba7, and old/requested in r2/r3. (E0771) Original Standard Exposure writer saves the full byte. At marker 1 the checker renders the sole format with s8 operands through the first local consumer, with 528 exact buffers per extraction. Report delivery and exposure effects stay open. (E2027)",
         "auto": {
           "domain": "9R"
         }
@@ -2243,8 +2243,8 @@
       {
         "tag": "StdExposureShiftSpot",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetStandardExposureSetting (0x4115) compares s8 at 0x64407f39 with s8 at message+0x0b at 0x63bdaab6. Equality branches to 0x63bdaac6. With marker 1, mismatch reaches the original logger with format 0x63f82c2c, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetStandardExposureSetting (0x4115) compares s8 at 0x64407f39 with s8 at message+0x0b at 0x63bdaab6. Equality branches to 0x63bdaac6. With marker 1, mismatch reaches the original logger with format 0x63f82c2c, and old/requested in r2/r3. (E0771) Original Standard Exposure writer saves the full byte. At marker 1 the checker renders the sole format with s8 operands through the first local consumer, with 516 exact buffers per extraction. Report delivery and exposure effects stay open. (E2027)",
         "auto": {
           "domain": "9R"
         }
@@ -2252,8 +2252,8 @@
       {
         "tag": "StdExposureStep",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetStandardExposureSetting (0x4115) compares u8 at 0x64407f36 with u8 at message+0x08 at 0x63bdaa6e. Equality branches to 0x63bdaa7e. With marker 1, mismatch reaches the original logger with format 0x63f82b6b, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetStandardExposureSetting (0x4115) compares u8 at 0x64407f36 with u8 at message+0x08 at 0x63bdaa6e. Equality branches to 0x63bdaa7e. With marker 1, mismatch reaches the original logger with format 0x63f82b6b, and old/requested in r2/r3. (E0771) Original Standard Exposure writer saves the full byte. At marker 1 the checker renders the sole format with u8 operands through the first local consumer, with 544 exact buffers per extraction. Report delivery and exposure effects stay open. (E2027)",
         "auto": {
           "domain": "9R"
         }

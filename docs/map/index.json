@@ -2335,7 +2335,8 @@
         "C254",
         "C255",
         "C256",
-        "C257"
+        "C257",
+        "C258"
       ],
       "inactive_claims": [
         "R06",
@@ -15749,6 +15750,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2027": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C258",
+        "file": "2027-avcam-standard-exposure-diagnostic-records.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -20001,6 +20011,9 @@
     ],
     "2026-avcam-panorama-row-coordinator.md": [
       "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2027-avcam-standard-exposure-diagnostic-records.md": [
       "qemu-a6400"
     ],
     "2030-avcam-2e-audioip-f3422000-configuration-writer.md": [
