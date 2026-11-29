@@ -2107,7 +2107,8 @@
         "C135",
         "C136",
         "C134",
-        "C210"
+        "C210",
+        "C902"
       ],
       "inactive_claims": [
         "R06",
@@ -12199,6 +12200,13 @@
         "id": "C203",
         "file": "0765-oril-header-loader-roles.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C902",
+        "file": "0765-oril-header-loader-roles.md",
+        "status": "verified-offline"
       }
     ],
     "E0766": [
@@ -13530,6 +13538,13 @@
         "id": "C203",
         "file": "1907-avcam-work-dma-completion-and-suspend-contract.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C902",
+        "file": "1907-avcam-work-dma-completion-and-suspend-contract.md",
+        "status": "verified-offline"
       }
     ],
     "E1910": [
@@ -13583,6 +13598,15 @@
         "kind": "claim",
         "id": "C210",
         "file": "1915-avcam-2e-2f-tags-and-mmio-audit.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1962": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C902",
+        "file": "1962-avcam-entry-pre-call-contract.md",
         "status": "verified-offline"
       }
     ],
@@ -17271,6 +17295,9 @@
       "qemu-a6400"
     ],
     "1915-avcam-2e-2f-tags-and-mmio-audit.md": [
+      "qemu-a6400"
+    ],
+    "1962-avcam-entry-pre-call-contract.md": [
       "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
