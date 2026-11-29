@@ -339,6 +339,7 @@ records = [
   "E2274",
   "E2275",
   "E2273",
+  "E2276",
 ]
 
 [[entity]]
@@ -2633,6 +2634,13 @@ entities = ["img.fc-exif-trailer"]
 status = "verified-offline"
 text = "The original EXIF writers rescale populated type-two rectangles and serialize their four coordinates in the measured order. The photographic cursor helper advances to the next entry."
 evidence = ["E2273"]
+
+[[claim]]
+id = "C389"
+entities = ["img.optical-curve-fit"]
+status = "verified-offline"
+text = "The optical-fit initializer chooses the stock accessor and prepares two matching sample buffers. Each original append stores a signed coordinate and the binary64 reciprocal of a positive measurement."
+evidence = ["E2276"]
 
 [[frontier]]
 id = "F01"

@@ -901,7 +901,8 @@
         "C328",
         "C329",
         "C330",
-        "C352"
+        "C352",
+        "C389"
       ],
       "inactive_claims": []
     },
@@ -2819,7 +2820,8 @@
         "C1226",
         "C505",
         "C506",
-        "C504"
+        "C504",
+        "C507"
       ],
       "inactive_claims": [
         "R06",
@@ -19691,6 +19693,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2276": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C389",
+        "file": "2276-avcam-optical-fit-sample-buffers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C507",
+        "file": "2276-avcam-optical-fit-sample-buffers.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2290": [
       {
         "area": "hardware-live",
@@ -25000,6 +25018,10 @@
       "qemu-a6400"
     ],
     "2275-avcam-still-image-block-and-argument-preparation.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2276-avcam-optical-fit-sample-buffers.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

@@ -530,6 +530,7 @@ snapshot or its recorded test count.
 | [E2273](2273-avcam-exif-face-box-normalization.md) | 2026-11-29 | EXIF box scaling and FC cursor preincrement |
 | [E2274](2274-avcam-optical-color-coefficient-records.md) | 2026-11-29 | Color calibration record initialization |
 | [E2275](2275-avcam-still-image-block-and-argument-preparation.md) | 2026-11-29 | Still-image block and argument preparation |
+| [E2276](2276-avcam-optical-fit-sample-buffers.md) | 2026-11-29 | Optical sample-buffer initialization and paired appends |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

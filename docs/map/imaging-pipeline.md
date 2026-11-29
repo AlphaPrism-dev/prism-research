@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 353 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 354 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -204,6 +204,7 @@ Current knowledge:
 - **C329** `OFFLINE` The degree-two fit solves a three-row system for the coefficients. A bounded window in its caller converts the fitted quadratic vertex into the center for the next weighting pass. ([E2216](../evidence/2216-avcam-optical-curve-peak-and-fit-coefficients.md))
 - **C330** `OFFLINE` The optical fit eliminates a three-row augmented matrix in place. Each of the 27 ordered binary64 stores per solve matches the original caller's local degree-two contract. ([E2217](../evidence/2217-avcam-optical-fit-matrix-elimination.md))
 - **C352** `OFFLINE` The optical-fit caller calculates its integer span from an encoded multiplier. A separately entered window converts the second fit coefficients to a signed rounded vertex before its next call. ([E2239](../evidence/2239-avcam-optical-fit-caller-span-and-second-vertex.md))
+- **C389** `OFFLINE` The optical-fit initializer chooses the stock accessor and prepares two matching sample buffers. Each original append stores a signed coordinate and the binary64 reciprocal of a positive measurement. ([E2276](../evidence/2276-avcam-optical-fit-sample-buffers.md))
 
 ### <a id="img-yc-parameters"></a>YC color parameter interpolation
 
@@ -637,7 +638,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (353 files)
+## Record index (354 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -995,4 +996,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2273](../evidence/2273-avcam-exif-face-box-normalization.md) |  | EXIF box scaling and FC cursor preincrement |  | The corrected index places exact 24-byte `0x63d9cd68` in S9R. The native preincrement body ends at `0x63d9cd74`, before adjacent helpers. The original FC attribute routine `0x63b064b4` and blink routine `0x63b07128` call / Save both Python fences in `PACKET`. Use Python assertions, Unicorn 2.1.4, Capstone 5.0.7 (distribution 5.0.9) and the corrected 58,144-row SQLite index. Both independent ILCE-6400 v2.00 ORIL files are 16,674,456 bytes a |
 | [E2274](../evidence/2274-avcam-optical-color-coefficient-records.md) |  | Color calibration record initialization |  | The established E2145 color owner at `0x63acba68` calls stock Thumb entry `0x63ae4230` at BL `0x63acbab2`. The corrected first-party index assigns the exact 154-byte row to S9R and identifies six original BLs. The local  / Save the two Python listings together and use Python with assertions enabled, Unicorn 2.1.4, Capstone 5.0.7, and the corrected 58,144-entry index. Both ILCE-6400 v2.00 stock images are 16,674,456 bytes at base `0x635c600 |
 | [E2275](../evidence/2275-avcam-still-image-block-and-argument-preparation.md) |  | Still-image block and argument preparation |  | E2261 traces the rectangle-alignment call in the still-image owner at `0x638bb184`. E2265 traces its block calculation through `0x638bb4f8` and independently verifies the indexed store later in the parent. This run start / Use Python with assertions, Unicorn, Capstone and the corrected 58,144-row index. Save both scripts under PACKET. Both independent ILCE-6400 v2.00 ORIL extracts have 16,674,456 bytes and image SHA-256 `90d515cfec8b936f1b |
+| [E2276](../evidence/2276-avcam-optical-fit-sample-buffers.md) |  | Optical sample-buffer initialization and paired appends |  | Run with Python assertions, Capstone, Unicorn and the corrected 58,144-row index. Save both scripts under PACKET. The two original ILCE-6400 v2.00 ORIL extractions are 16,674,456 bytes with SHA-256 `90d515cfec8b936f1ba9a |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |
