@@ -400,7 +400,10 @@
         "C46",
         "C47",
         "C48",
-        "C49"
+        "C49",
+        "C50",
+        "C51",
+        "C52"
       ],
       "inactive_claims": []
     },
@@ -12099,6 +12102,15 @@
         "status": "verified-offline"
       }
     ],
+    "E0754": [
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C51",
+        "file": "0754-a6400-open-gate-round6-avlog-and-3200-3264-candidates.md",
+        "status": "verified-physical"
+      }
+    ],
     "E0755": [
       {
         "area": "imaging-pipeline",
@@ -13410,6 +13422,13 @@
         "id": "C46",
         "file": "1880-avcam-live-service-table-irq-routing-and-build-identity.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C50",
+        "file": "1880-avcam-live-service-table-irq-routing-and-build-identity.md",
+        "status": "verified-physical"
       }
     ],
     "E1881": [
@@ -13458,6 +13477,38 @@
         "id": "C49",
         "file": "1883-avcam-reverse-translation-of-camera-build-findings.md",
         "status": "verified-offline"
+      }
+    ],
+    "E1895": [
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C50",
+        "file": "1895-avcam-service-thunks-config-roots-live-tasks-and-avlog-state.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C51",
+        "file": "1895-avcam-service-thunks-config-roots-live-tasks-and-avlog-state.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C52",
+        "file": "1895-avcam-service-thunks-config-roots-live-tasks-and-avlog-state.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E1896": [
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C52",
+        "file": "1896-avcam-mode-differential-tasks-and-irqs.md",
+        "status": "verified-physical"
       }
     ],
     "E1900": [
@@ -17229,6 +17280,12 @@
       "hardware-live"
     ],
     "1883-avcam-reverse-translation-of-camera-build-findings.md": [
+      "hardware-live"
+    ],
+    "1895-avcam-service-thunks-config-roots-live-tasks-and-avlog-state.md": [
+      "hardware-live"
+    ],
+    "1896-avcam-mode-differential-tasks-and-irqs.md": [
       "hardware-live"
     ],
     "1900-avcam-uipc-queue-and-msgpump-ring.md": [
