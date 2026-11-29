@@ -345,6 +345,7 @@ records = [
   "E2009",
   "E2010",
   "E2038",
+  "E2039",
   "E2011",
   "E2012",
   "E2013",
@@ -2466,6 +2467,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The still and movie SteadyShot writers update a mode-specific record and a shared record. Both checkers compare the most recently written shared settings before their own mode settings."
 evidence = ["E2038"]
+
+[[claim]]
+id = "C270"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four lens correction-data request bytes are saved as scalar words. The original policy tests separate distortion, shading and chromatic-aberration conditions, and the manual branch uses the PFR selector to choose the effective byte."
+evidence = ["E2039"]
 
 [[frontier]]
 id = "F01"

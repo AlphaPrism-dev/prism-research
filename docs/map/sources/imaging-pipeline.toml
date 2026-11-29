@@ -157,6 +157,7 @@ records = [
   "E2008",
   "E2009",
   "E2010",
+  "E2039",
   "E2011",
   "E2013",
   "E2014",
@@ -1285,6 +1286,13 @@ entities = ["img.panorama-geometry"]
 status = "verified-offline"
 text = "The original panorama extent function rounds each row position to the nearest integer with ties away from zero. A separate native loop compacts inclusive ranges of four-word records."
 evidence = ["E2037"]
+
+[[claim]]
+id = "C152"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "Four lens correction-data request bytes are saved as scalar words. The original policy tests separate distortion, shading and chromatic-aberration conditions, and the manual branch uses the PFR selector to choose the effective byte."
+evidence = ["E2039"]
 
 [[frontier]]
 id = "F01"

@@ -286,6 +286,7 @@ snapshot or its recorded test count.
 | [E2036](2036-avcam-preview-frame-rate-setting-records.md) | 2026-11-29 | Preview frame-rate setting records |
 | [E2037](2037-avcam-panorama-vertical-extent-and-four-word-records.md) | 2026-11-29 | Panorama vertical extent and four-word records |
 | [E2038](2038-avcam-still-and-movie-steadyshot-records.md) | 2026-11-29 | Still and movie SteadyShot settings |
+| [E2039](2039-avcam-lens-correction-data-selectors.md) | 2026-11-29 | Lens correction data selectors |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

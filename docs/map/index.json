@@ -845,7 +845,8 @@
         "C122",
         "C138",
         "C141",
-        "C147"
+        "C147",
+        "C152"
       ],
       "inactive_claims": []
     },
@@ -2354,7 +2355,8 @@
         "C266",
         "C267",
         "C268",
-        "C269"
+        "C269",
+        "C270"
       ],
       "inactive_claims": [
         "R06",
@@ -15966,6 +15968,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2039": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C152",
+        "file": "2039-avcam-lens-correction-data-selectors.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C270",
+        "file": "2039-avcam-lens-correction-data-selectors.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -20267,6 +20285,10 @@
       "qemu-a6400"
     ],
     "2038-avcam-still-and-movie-steadyshot-records.md": [
+      "qemu-a6400"
+    ],
+    "2039-avcam-lens-correction-data-selectors.md": [
+      "imaging-pipeline",
       "qemu-a6400"
     ],
     "2113-avcam-leaf-function-contracts-batch-2.md": [

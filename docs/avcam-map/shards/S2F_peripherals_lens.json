@@ -175,8 +175,8 @@
       {
         "tag": "lens_chroma_aberr_data",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407da0 with u8 at message+0x0a at 0x63bd8f56. Equality branches to 0x63bd8f66. With marker 1, mismatch reaches the original logger with format 0x63f808e8, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407da0 with u8 at message+0x0a at 0x63bd8f56. Equality branches to 0x63bd8f66. With marker 1, mismatch reaches the original logger with format 0x63f808e8, and old/requested in r2/r3. (E0771) Separate scalar local correction-data setting. The native writer zero-extends its byte, runs the local policy, and returns quietly. Exact marker-1 signed decimal mismatch report verified through first consumer. (E2039)",
         "auto": {
           "domain": "2F"
         }
@@ -184,8 +184,8 @@
       {
         "tag": "lens_distortion_data",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407d90 with u8 at message+0x08 at 0x63bd8f2a. Equality branches to 0x63bd8f3a. With marker 1, mismatch reaches the original logger with format 0x63f80869, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407d90 with u8 at message+0x08 at 0x63bd8f2a. Equality branches to 0x63bd8f3a. With marker 1, mismatch reaches the original logger with format 0x63f80869, and old/requested in r2/r3. (E0771) Separate scalar local correction-data setting. The native writer zero-extends its byte, runs the local policy, and returns quietly. Exact marker-1 signed decimal mismatch report verified through first consumer. (E2039)",
         "auto": {
           "domain": "2F"
         }
@@ -193,8 +193,8 @@
       {
         "tag": "lens_pfr_data",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407da4 with u8 at message+0x0b at 0x63bd8f6c. Equality branches to 0x63bd8f80. With marker 1, mismatch reaches the original logger with format 0x63f8092b, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407da4 with u8 at message+0x0b at 0x63bd8f6c. Equality branches to 0x63bd8f80. With marker 1, mismatch reaches the original logger with format 0x63f8092b, and old/requested in r2/r3. (E0771) Separate scalar local correction-data setting. The native writer zero-extends its byte, runs the local policy, and returns quietly. Exact marker-1 signed decimal mismatch report verified through first consumer. (E2039)",
         "auto": {
           "domain": "2F"
         }
@@ -202,8 +202,8 @@
       {
         "tag": "lens_shading_data",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407d98 with u8 at message+0x09 at 0x63bd8f40. Equality branches to 0x63bd8f50. With marker 1, mismatch reaches the original logger with format 0x63f808aa, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetLensCorrectionData (0x40ab) compares u32 at 0x64407d98 with u8 at message+0x09 at 0x63bd8f40. Equality branches to 0x63bd8f50. With marker 1, mismatch reaches the original logger with format 0x63f808aa, and old/requested in r2/r3. (E0771) Separate scalar local correction-data setting. The native writer zero-extends its byte, runs the local policy, and returns quietly. Exact marker-1 signed decimal mismatch report verified through first consumer. (E2039)",
         "auto": {
           "domain": "2F"
         }
