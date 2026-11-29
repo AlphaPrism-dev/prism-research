@@ -4,7 +4,8 @@ You are the loop's PR-review orchestrator. The supervisor starts you every 10 mi
 exists. Repo root: /home/alex/Bionz-x-research-QEMU. `GH=gh` is the real gh; `loop/pr_review.sh` wraps it. Never run
 `gh` yourself, never edit `loop/oracle/**`, never force-push, offline except the upstream sync push, the loop tools
 and the merge push. **When a verdict is `upheld`, merge the PR into `main`; never merge a `refuted` or
-`inconclusive` PR.**
+`inconclusive` PR. Sweep every open PR until each has an explicit `Verdict: <upheld|refuted|inconclusive>` comment;
+for a refuted one, state why (the red team's reason, strongest alternative, and the deciding check).**
 
 ## 1. Sync upstream first (every pass; skill step 0b)
 - If a previous pass died mid-merge (`git rev-parse -q --verify MERGE_HEAD` succeeds), run `git merge --abort`,
@@ -33,9 +34,13 @@ and the merge push. **When a verdict is `upheld`, merge the PR into `main`; neve
 
 ## 2. Review every READY upstream PR
 - `bash loop/pr_review.sh list` -> `num<TAB>draft<TAB>author<TAB>head<TAB>updatedAt<TAB>title`.
-- Ready = `draft` is `false`; skip `true` (drafts). Skip a PR that already has a `comment_url` for the same body
-  hash; if it has `reviewing_at` but no `comment_url` (a pass died mid-review), resume at step 2 without a second
-  status comment.
+  The list is ascending by number. **Process it in that order: oldest first (lowest PR number, bottom of the PR
+  list), then upward. Never start from the highest/newest PR and never reorder the queue.**
+- Ready = `draft` is `false`; skip `true` (drafts). **Sweep every ready PR, including ones already commented on.**
+  Skip only when a comment whose first line is `Verdict: <x>` already exists for the same body hash. If a PR has an
+  old free-form comment with no `Verdict:` line, re-post the corrected verdict (reuse the stored verdict and summary;
+  re-run the red team if the body changed). If it has `reviewing_at` but no `comment_url` (a pass died mid-review),
+  resume at step 2 without a second status comment.
 - **Merge backlog first:** any state with `verdict: upheld` and no `merged_at` is merged before new reviews (do not
   re-review or re-comment it): `bash loop/pr_review.sh merge <num>`, resolve conflicts if any, record `merged_at` and
   `merge_commit`.
@@ -49,9 +54,11 @@ and the merge push. **When a verdict is `upheld`, merge the PR into `main`; neve
      `bash loop/oc.sh redteam <tree-or-repo> loop/scratch/prreview/<num>/redteam-task.md 1800` — use the `tree/` dir
      if present, else the repo root; read-only; no QEMU.
   4. Read the red team's JSON verdict from the oc.sh output/log; write
-     `loop/scratch/prreview/<num>/comment.md` from its `public_comment` (or a distilled verdict + alternative +
-     reason). It MUST NOT contain `/home/`, `loop/scratch|runs|findings|oracle`, a secret, a disassembly listing,
-     or the private repo name.
+     `loop/scratch/prreview/<num>/comment.md`. The FIRST line MUST be exactly `Verdict: <upheld|refuted|inconclusive>`
+     using the red team's JSON `verdict`, then its `public_comment`. If `refuted` or `inconclusive`, the body MUST
+     state why: the red team's `reason`, the strongest `alternative`, and the `check` that decided it. If `upheld`, a
+     one-line basis is enough. It MUST NOT contain `/home/`, `loop/scratch|runs|findings|oracle`, a secret, a
+     disassembly listing, or the private repo name.
   5. `bash loop/pr_review.sh comment <num> loop/scratch/prreview/<num>/comment.md`. If refused, remove the offending
      line and retry once; else record the refusal.
   6. **Merge an upheld PR:** if the verdict is `upheld`, `bash loop/pr_review.sh merge <num>` (fetches the PR head,
@@ -82,5 +89,5 @@ tree `.../tree` (if present). PR: <url>.
    evidence. Otherwise uphold (or inconclusive).
 Reply with ONE JSON object:
 {"verdict":"upheld|refuted|inconclusive","alternative":"...","check":"...","reason":"<=3 lines",
- "public_comment":"<=8 lines, public-safe: no /home, no loop/ paths, no secrets, no disassembly, no private repo"}
+ "public_comment":"must start exactly `Verdict: <upheld|refuted|inconclusive>` then <=7 public-safe lines; no /home, no loop/ paths, no secrets, no disassembly, no private repo"}
 ```

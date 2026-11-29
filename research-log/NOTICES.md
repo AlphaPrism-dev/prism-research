@@ -1,5 +1,71 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-29 ~09:40 — PR review pass (#449–#455 merged; #451 code build+oracle; id renumbering)
+
+- Sync: `main..origin/main` = 0; no upstream merge needed. No merge was in progress at start.
+- Merge backlog: none **open** with `verdict: upheld` and no `merged_at` (the old upheld states for
+  #171–#357 remain closed/superseded upstream, so they were not re-merged).
+- Reviewed and merged seven ready PRs, each independently checked by the red team and upheld:
+  **#449** E2032 panorama subranges `9fa8c962`; **#450** E2033 color-correction selectors `4b8bd11c`;
+  **#451** ILCE-7M3 E0792/E0793 code+docs `4cee8aa7`; **#452** E2034 Astra rectangles `7072274e`;
+  **#453** E2035 exposure bias `c5706351`; **#454** E2036 preview rates `b6e73502`; **#455** E2037
+  panorama extent + four-word records `1cde6284`.
+- **#451** changes emulator docs + `tools/research/qemu_packaged_inputs.py` + tests (no C source). Built
+  `loop/builds/pr451` from the pristine clone (`setup-qemu.sh`, `../configure --target-list=arm-softmmu
+  --disable-sdl --disable-werror`, ninja `qemu-system-arm qemu-img qemu-io` OK). Oracle `pr451`: admissible,
+  Q0 same state (seq 42, 0 mismatches, unhandled 0); compare moved=false, regressed=false. Speed not judged:
+  the host shared load (the build's tail) during scoring. `tests.test_qemu_packaged_inputs` 12/12.
+- **ID collisions from #451** (upstream ids win): our earlier unsent **E0792/E0793 → E0794/E0795**, with
+  files renamed (`0794-qemu-sircs…`, `0795-qemu-captured…`) and every map/prose reference updated. Our
+  locally-added qemu claims **C917–C920 (BCM4339) and C921 (captured rules) → C926–C929 and C925**, freeing
+  upstream's C916–C921. Our E0792/E0793/C917–C921 were not in `origin/main`.
+- **#455** S9R shard counts cannot auto-merge: applied its +2 `spec_ready` / −2 `unmapped` delta to main
+  (now `unmapped 55572`, `spec_ready 672`, sum 56782).
+- All doc merges conflicted only in `README.md`, `docs/images/research-status.svg`, `docs/map/index.json`,
+  `docs/map/qemu-a6400.md`, `docs/map/imaging-pipeline.md`, and the `docs/map/sources/*.toml` record/claim
+  tails; resolved by union of both sides then `knowledge_map build` + `render_research_status --write`,
+  single status embed, `tests.test_knowledge_map` + `tests.test_research_status_sync` 28/28 each.
+- **Tooling note:** `loop/pr_review.sh` gained a gate requiring every posted comment to begin with
+  `Verdict: upheld|refuted|inconclusive`. That now refuses the `reviewing` "Currently in review" status
+  post, so this pass recorded `reviewing_at` with `status_comment_url: null` and posted only the final
+  verdict comments (each prefixed `Verdict: …`).
+- Research log: `sync_research_log.py` run; `research-log/` committed and pushed.
+- Remaining ready PRs not reviewed this pass (next pass resumes): #456–#504.
+
+## 2026-11-29 ~08:30 — PR review pass (#426, #427, #446–#448 merged, docs-only)
+
+- Sync: `main..origin/main` = 0; no upstream merge needed this pass. No merge was in progress.
+- Merge backlog: no **open** PR has `verdict: upheld` without `merged_at` (state entries for #171–#435 are
+  upheld but those PRs are closed/superseded upstream, so they were not re-merged).
+- Reviewed and merged five ready docs/evidence PRs (YoungTeurus), each independently recomputed by the red
+  team and upheld: **#426** E2010 photo geometry/panorama `4bb6cef4` (already contained in main),
+  **#427** E2011 profile detail diagnostics `4bb6cef4` (already contained), **#446** E2028 spot coordinates
+  `d345cdaa`, **#447** E2029 movie-format packing `273be1ae`, **#448** E2031 panorama default subrecords
+  `24ae52a8`. #426/#427 bodies had changed since their earlier `inconclusive` review; both were re-reviewed
+  under a fresh "Currently in review" status comment.
+- Every merge conflicted only in the README status embed, `docs/images/research-status.svg` and
+  `docs/map/qemu-a6400.md`; resolved by keeping main's generated files, then `knowledge_map build` +
+  `render_research_status --write`, single status embed, `tests.test_knowledge_map` +
+  `tests.test_research_status_sync` 28/28.
+- Research log: `sync_research_log.py` not needed (no `research-log/` change).
+- Remaining ready PRs not reviewed this pass (next pass resumes): #449–#490.
+
+## 2026-11-29 ~07:58 — PR review pass (#439–#445 merged, docs-only)
+
+- Sync: `main..origin/main` = 0; no upstream merge needed this pass. No merge was in progress.
+- Merge backlog: none open — every `verdict: upheld` state without `merged_at` is already MERGED upstream.
+- Reviewed and merged seven ready docs/evidence PRs (YoungTeurus), each independently recomputed by the red
+  team and upheld: **#439** E2021 standalone color/tone `3c06ac5c`, **#440** E2022 profile CC banks `0669512a`,
+  **#441** E2023 standalone CC banks `9ba189f1`, **#442** E2024 still-format `aa9a71b6`, **#443** E2025 manual
+  lens correction `a3b1d345`, **#444** E2026 panorama row coordinator `f4933874`, **#445** E2027 standard
+  exposure `4bb6cef4`. No emulator/code files touched.
+- Every merge conflicted only in the README status embed, `docs/images/research-status.svg` and
+  `docs/map/qemu-a6400.md` (once also `docs/map/sources/qemu-a6400.toml`, where both claims were kept);
+  resolved by keeping main's generated files, then `knowledge_map build` + `render_research_status --write`,
+  single status embed, `tests.test_knowledge_map` + `tests.test_research_status_sync` 28/28 each.
+- Research log: `sync_research_log.py` reports no changes.
+- Remaining ready PRs not reviewed this pass (next pass resumes): #446–#474.
+
 ## 2026-11-29 ~07:13 — PR review pass (#432–#438 merged; #438 code build+oracle)
 
 - Sync: `main..origin/main` = 0; no upstream merge needed this pass.
