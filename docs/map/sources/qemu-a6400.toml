@@ -324,6 +324,7 @@ records = [
   "E1991",
   "E1992",
   "E1993",
+  "E1994",
 ]
 
 [[entity]]
@@ -2102,6 +2103,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Ten versioned getters read the stock lens record. The collector stores seven predicates and three table-directed selectors with verified inactive defaults."
 evidence = ["E1993"]
+
+[[claim]]
+id = "C225"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Seven original routines publish a packed identity, individual fields and a 13-byte record next to the lens key and focal payload. Native windows verify the collector's exact write widths."
+evidence = ["E1994"]
 
 [[frontier]]
 id = "F01"

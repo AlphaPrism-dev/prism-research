@@ -51,6 +51,7 @@ snapshot or its recorded test count.
 | [E1991](1991-avcam-color-correction-average-and-gain-lanes.md) | 2026-11-29 | Color-correction coefficient averages, ratios and gains |
 | [E1992](1992-avcam-capture-metadata-and-exposure-reference-fields.md) | 2026-11-29 | Capture metadata record and paired exposure fields |
 | [E1993](1993-avcam-lens-record-flags-and-selectors.md) | 2026-11-29 | Lens record flags and table selectors |
+| [E1994](1994-avcam-lens-record-identity-and-fields.md) | 2026-11-29 | Lens record identity and numeric fields |
 | [E1969](1969-avcam-glee-reg-pnlevf-sio-tag-replay.md) | 2026-11-29 | glee_reg register dump, PNLEVF test dispatcher and SIO request submit: tag replay |
 | [E1968](1968-avcam-restart-release-idt-setaf-sync-tags.md) | 2026-11-29 | RESTART name mapper, gated Release print and idt_SetAF_sync validator |
 | [E1967](1967-avcam-sfr-rc-sdf-diagnostic-contracts.md) | 2026-11-29 | SFRa error helper, RC request-bit overlap logs, SDF message log and SFR not-ready check |
