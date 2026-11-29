@@ -355,6 +355,7 @@ records = [
   "E2019",
   "E2020",
   "E2021",
+  "E2022",
 ]
 
 [[entity]]
@@ -2336,6 +2337,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Six independent settings write one color-mode word and five adjacent byte fields. The native checkers compare the full word or sign-extend both byte operands before formatting the exact diagnostic."
 evidence = ["E2021"]
+
+[[claim]]
+id = "C253"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two picture-profile color-correction banks compare unsigned phase halfwords, unsigned range and saturation bytes and signed reverse saturation and hue bytes. The original formatter reproduces each reported difference."
+evidence = ["E2022"]
 
 [[frontier]]
 id = "F01"

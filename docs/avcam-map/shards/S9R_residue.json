@@ -1613,8 +1613,8 @@
       {
         "tag": "PP_color_correct_phase1",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd81ec compares u16 [0x64407e18] with u16 message+0x29. Marker 1 enables comparison, equality branches to 0x63bd81fc, inequality passes r0=0x63f7f767 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd81fc. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd81ec compares u16 [0x64407e18] with u16 message+0x29. Marker 1 enables comparison, equality branches to 0x63bd81fc, inequality passes r0=0x63f7f767 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd81fc. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, marker-1 checker and first local consumer verify the sole format for saved and requested little-endian u16 operands. 2070 first reports and exact formatter buffers per stock extraction. Subsequent reporting and pixel effects remain open. (E2022)",
         "auto": {
           "domain": "9R"
         }
@@ -1622,8 +1622,8 @@
       {
         "tag": "PP_color_correct_phase2",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd826c compares u16 [0x64407e1e] with u16 message+0x2f. Marker 1 enables comparison, equality branches to 0x63bd827c, inequality passes r0=0x63f7f8cb and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd827c. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd826c compares u16 [0x64407e1e] with u16 message+0x2f. Marker 1 enables comparison, equality branches to 0x63bd827c, inequality passes r0=0x63f7f8cb and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd827c. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, marker-1 checker and first local consumer verify the sole format for saved and requested little-endian u16 operands. 1573 first reports and exact formatter buffers per stock extraction. Subsequent reporting and pixel effects remain open. (E2022)",
         "auto": {
           "domain": "9R"
         }
@@ -1631,8 +1631,8 @@
       {
         "tag": "PP_color_correct_range1",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8204 compares u8 [0x64407e1a] with u8 message+0x2b. Marker 1 enables comparison, equality branches to 0x63bd8214, inequality passes r0=0x63f7f7ab and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8214. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8204 compares u8 [0x64407e1a] with u8 message+0x2b. Marker 1 enables comparison, equality branches to 0x63bd8214, inequality passes r0=0x63f7f7ab and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8214. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, marker-1 checker and first local consumer verify the sole format for saved and requested u8 operands. 768 first reports and exact formatter buffers per stock extraction. Subsequent reporting and pixel effects remain open. (E2022)",
         "auto": {
           "domain": "9R"
         }
@@ -1640,8 +1640,8 @@
       {
         "tag": "PP_color_correct_range2",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8284 compares u8 [0x64407e20] with u8 message+0x31. Marker 1 enables comparison, equality branches to 0x63bd8294, inequality passes r0=0x63f7f90f and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8294. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8284 compares u8 [0x64407e20] with u8 message+0x31. Marker 1 enables comparison, equality branches to 0x63bd8294, inequality passes r0=0x63f7f90f and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8294. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, marker-1 checker and first local consumer verify the sole format for saved and requested u8 operands. 520 first reports and exact formatter buffers per stock extraction. Subsequent reporting and pixel effects remain open. (E2022)",
         "auto": {
           "domain": "9R"
         }
@@ -1649,8 +1649,8 @@
       {
         "tag": "PP_color_correct_rev_hue1",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd824c compares s8 [0x64407e1d] with s8 message+0x2e. Marker 1 enables comparison, equality branches to 0x63bd825c, inequality passes r0=0x63f7f885 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd825c. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd824c compares s8 [0x64407e1d] with s8 message+0x2e. Marker 1 enables comparison, equality branches to 0x63bd825c, inequality passes r0=0x63f7f885 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd825c. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, marker-1 checker and first local consumer verify the sole format for saved and requested s8 operands. 544 first reports and exact formatter buffers per stock extraction. Subsequent reporting and pixel effects remain open. (E2022)",
         "auto": {
           "domain": "9R"
         }
@@ -1658,8 +1658,8 @@
       {
         "tag": "PP_color_correct_rev_hue2",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd82cc compares s8 [0x64407e23] with s8 message+0x34. Marker 1 enables comparison, equality branches to 0x63bd82dc, inequality passes r0=0x63f7f9e9 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd82dc. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd82cc compares s8 [0x64407e23] with s8 message+0x34. Marker 1 enables comparison, equality branches to 0x63bd82dc, inequality passes r0=0x63f7f9e9 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd82dc. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, marker-1 checker and first local consumer verify the sole format for saved and requested s8 operands. 513 first reports and exact formatter buffers per stock extraction. Subsequent reporting and pixel effects remain open. (E2022)",
         "auto": {
           "domain": "9R"
         }
@@ -1667,8 +1667,8 @@
       {
         "tag": "PP_color_correct_rev_saturation1",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8234 compares s8 [0x64407e1c] with s8 message+0x2d. Marker 1 enables comparison, equality branches to 0x63bd8244, inequality passes r0=0x63f7f838 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8244. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8234 compares s8 [0x64407e1c] with s8 message+0x2d. Marker 1 enables comparison, equality branches to 0x63bd8244, inequality passes r0=0x63f7f838 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8244. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, marker-1 checker and first local consumer verify the sole format for saved and requested s8 operands. 576 first reports and exact formatter buffers per stock extraction. Subsequent reporting and pixel effects remain open. (E2022)",
         "auto": {
           "domain": "9R"
         }
@@ -1676,8 +1676,8 @@
       {
         "tag": "PP_color_correct_rev_saturation2",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd82b4 compares s8 [0x64407e22] with s8 message+0x33. Marker 1 enables comparison, equality branches to 0x63bd82c4, inequality passes r0=0x63f7f99c and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd82c4. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd82b4 compares s8 [0x64407e22] with s8 message+0x33. Marker 1 enables comparison, equality branches to 0x63bd82c4, inequality passes r0=0x63f7f99c and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd82c4. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, marker-1 checker and first local consumer verify the sole format for saved and requested s8 operands. 514 first reports and exact formatter buffers per stock extraction. Subsequent reporting and pixel effects remain open. (E2022)",
         "auto": {
           "domain": "9R"
         }
@@ -1685,8 +1685,8 @@
       {
         "tag": "PP_color_correct_saturation1",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd821c compares u8 [0x64407e1b] with u8 message+0x2c. Marker 1 enables comparison, equality branches to 0x63bd822c, inequality passes r0=0x63f7f7ef and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd822c. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd821c compares u8 [0x64407e1b] with u8 message+0x2c. Marker 1 enables comparison, equality branches to 0x63bd822c, inequality passes r0=0x63f7f7ef and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd822c. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, marker-1 checker and first local consumer verify the sole format for saved and requested u8 operands. 640 first reports and exact formatter buffers per stock extraction. Subsequent reporting and pixel effects remain open. (E2022)",
         "auto": {
           "domain": "9R"
         }
@@ -1694,8 +1694,8 @@
       {
         "tag": "PP_color_correct_saturation2",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd829c compares u8 [0x64407e21] with u8 message+0x32. Marker 1 enables comparison, equality branches to 0x63bd82ac, inequality passes r0=0x63f7f953 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd82ac. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd829c compares u8 [0x64407e21] with u8 message+0x32. Marker 1 enables comparison, equality branches to 0x63bd82ac, inequality passes r0=0x63f7f953 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd82ac. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer, marker-1 checker and first local consumer verify the sole format for saved and requested u8 operands. 516 first reports and exact formatter buffers per stock extraction. Subsequent reporting and pixel effects remain open. (E2022)",
         "auto": {
           "domain": "9R"
         }

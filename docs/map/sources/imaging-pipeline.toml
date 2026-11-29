@@ -163,6 +163,7 @@ records = [
   "E2017",
   "E2018",
   "E2019",
+  "E2022",
 ]
 
 [[entity]]
@@ -1197,6 +1198,13 @@ entities = ["img.detail-psf"]
 status = "verified-offline"
 text = "The original checker and formatter produce local reports for seven knee, saturation and hue fields. The knee sense checker compares the full saved word and prints its signed decimal value."
 evidence = ["E2019"]
+
+[[claim]]
+id = "C135"
+entities = ["img.detail-psf"]
+status = "verified-offline"
+text = "Two picture-profile color-correction banks compare unsigned phase halfwords, unsigned range and saturation bytes and signed reverse saturation and hue bytes. The original formatter reproduces each reported difference."
+evidence = ["E2022"]
 
 [[frontier]]
 id = "F01"
