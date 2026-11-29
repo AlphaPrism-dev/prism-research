@@ -1,4 +1,4 @@
-# E0793 — Captured-register rules at exact offsets retire 35 unmodelled pairs
+# E0795 — Captured-register rules at exact offsets retire 35 unmodelled pairs
 
 Date: 2026-11-26. Lead L0170.
 

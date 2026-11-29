@@ -17,6 +17,11 @@ What is packaged and what is constructed is recorded per output in manifest.json
   not camera content), and the sub-micro RX frames from the packaged warm-boot image with
   slot B switched from hibernate to powered as E0651 did for a camera's own image.
 
+The frames sit at a body-specific physical address in the warm-boot image (``--body``,
+SUBMICRO_RX_BY_BODY): ILCE-6400 2.00 at 0x034433A4 (E0651), ILCE-7M3 4.04 0x11000 lower at
+0x034323A4 (E0792).  The address is checked, never searched: all three 128-byte slots must
+pass their CRC, or the build stops.
+
 Boot the powered menu with
 SUBMICRO_FRAMES=<out>/submicro-frames-powered.bin SUBMICRO_FRAMES_SHA=<its SHA-256>.
 
@@ -49,6 +54,13 @@ PACKAGED_IMAGES = (3, 5, 7, 15)
 APPLI_DIRS = {"setting": "/setting", "lens": "/lens", "tmp": "/tmp"}
 #: The 384-byte SIO ch3 sub-micro RX slots A/C/B in the warm-boot image (E0651).
 SUBMICRO_RX = (0x034433A4, 0x03443524)
+#: The same 384-byte A/C/B block per body: ILCE-6400 2.00 (E0651) and ILCE-7M3 4.04 (E0792,
+#: found by a CRC scan of the packaged nflasha5 and pinned here, not searched at build time).
+SUBMICRO_RX_BY_BODY = {
+    "ilce_6400": SUBMICRO_RX,
+    "ilce_7m3": (0x034323A4, 0x03432524),
+}
+DEFAULT_BODY = "ilce_6400"
 #: Slot B TLV 0x03 data: hibernate as packaged, powered as E0527 section 0.2 records it.
 TLV03_HIBERNATE = bytes.fromhex("00400002")
 TLV03_POWERED = bytes.fromhex("00000003")
@@ -103,15 +115,18 @@ def backing_size(rows: list[dict]) -> int:
     return 1 << (USER_AREA_OFFSET + end - 1).bit_length()
 
 
-def submicro_frames_from_wbi(raw: bytes) -> tuple[bytes, bytes]:
+def submicro_frames_from_wbi(raw: bytes, body: str = DEFAULT_BODY) -> tuple[bytes, bytes]:
     """The packaged A/C/B sub-micro frames, and the same frames with slot B powered.
 
     The powered copy is the E0651 transformation applied to public data: slot B TLV 0x03
     goes from hibernate to powered and the slot's CRC is restamped; nothing else changes.
+    ``body`` selects the frames' address (SUBMICRO_RX_BY_BODY).
     """
     from tools.research.wbi_memory import decode_section, parse_sections
 
-    low, high = SUBMICRO_RX
+    if body not in SUBMICRO_RX_BY_BODY:
+        raise ValueError(f"no sub-micro RX address is known for body {body!r}")
+    low, high = SUBMICRO_RX_BY_BODY[body]
     _, sections = parse_sections(raw)
     section = next((s for s in sections
                     if s["physical"] <= low and high <= s["physical"] + s["size"]), None)
@@ -182,7 +197,9 @@ def _write_at(disk, offset: int, source: Path, limit: int) -> int:
     return size
 
 
-def build(updater: Path, output: Path) -> dict:
+def build(updater: Path, output: Path, body: str = DEFAULT_BODY) -> dict:
+    if body not in SUBMICRO_RX_BY_BODY:
+        raise ValueError(f"no sub-micro RX address is known for body {body!r}")
     updater, output = updater.resolve(), output.resolve()
     if output.is_relative_to(updater) or updater.is_relative_to(output):
         raise ValueError("outputs must not overlap the updater tree")
@@ -190,7 +207,9 @@ def build(updater: Path, output: Path) -> dict:
     mounts = parse_mount_conf((updater / "0100_config/mount.conf").read_text(errors="replace"))
     output.mkdir(parents=True, exist_ok=False)
     devdir = updater / "0700_part_image/dev"
-    report = dict(schema_version=1, source="packaged updater", inputs=[], outputs=[],
+    low, high = SUBMICRO_RX_BY_BODY[body]
+    report = dict(schema_version=1, source="packaged updater", body=body,
+                  submicro_rx=[f"0x{low:08X}", f"0x{high:08X}"], inputs=[], outputs=[],
                   partitions=[])
 
     def note_input(path: Path) -> None:
@@ -258,7 +277,7 @@ def build(updater: Path, output: Path) -> dict:
         shutil.copyfile(idt_cam, output / "idt_cam.bin")
 
     wbi = devdir / "nflasha5"
-    packaged, powered = submicro_frames_from_wbi(wbi.read_bytes())
+    packaged, powered = submicro_frames_from_wbi(wbi.read_bytes(), body)
     (output / "submicro-frames-packaged.bin").write_bytes(packaged)
     (output / "submicro-frames-powered.bin").write_bytes(powered)
 
@@ -282,11 +301,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("updater", type=Path,
                         help="the unpacked updater: the directory holding 0700_part_image")
     parser.add_argument("output", type=Path, help="a new directory, e.g. emulators/qemu-a6400/data")
+    parser.add_argument("--body", choices=sorted(SUBMICRO_RX_BY_BODY), default=DEFAULT_BODY,
+                        help="the body whose warm-boot image carries the sub-micro frames "
+                             f"(default {DEFAULT_BODY})")
     args = parser.parse_args(argv)
     for tool in ("mkfs.fat", "mcopy"):
         if shutil.which(tool) is None:
             parser.error(f"{tool} is required (dosfstools, mtools)")
-    report = build(args.updater, args.output)
+    report = build(args.updater, args.output, args.body)
     for item in report["partitions"]:
         print(f"{item['device']:>10}  {item['mount'] or '-':<16} {item['origin']}")
     for item in report["outputs"]:

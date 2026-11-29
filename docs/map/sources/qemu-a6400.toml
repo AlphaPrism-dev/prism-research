@@ -13,7 +13,7 @@ reviewed = "2026-11-28"
 deep_reviewed = ["E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
   "E0528", "E0529", "E0530:qemu", "E0531", "E0532:qemu", "E0533:qemu", "E0534:qemu", "E0535-E0544",
   "E0549-E0551", "E0553", "E0557", "E0561", "E0563-E0569", "E0571-E0574", "E0591",
-  "E0614-E0618", "E0636", "E0637", "E0638-E0642", "E0644", "E0650", "E0651", "E0652", "E0665", "E0700", "E0705", "E0706", "E0715", "E0729", "E0757:dfe", "E0785", "E0786", "E0789:qemu-f01", "E0791", "E0793"]
+  "E0614-E0618", "E0636", "E0637", "E0638-E0642", "E0644", "E0650", "E0651", "E0652", "E0665", "E0700", "E0705", "E0706", "E0715", "E0729", "E0757:dfe", "E0785", "E0786", "E0789:qemu-f01", "E0791", "E0795"]
 records = [
   "E0791",
   "E0789:qemu-f01",
@@ -68,8 +68,8 @@ records = [
   "E1835",
   "E0706",
   "E0759",
-  "E0792",
-  "E0793",
+  "E0794",
+  "E0795",
   "E0708",
   "E0713",
   "E0714",
@@ -366,6 +366,8 @@ records = [
   "E2031",
   "E2032",
   "E2033",
+  "E0792",
+  "E0793",
 ]
 
 [[entity]]
@@ -584,11 +586,11 @@ text = "Opt-in CXD90045 peripherals (peripherals=on, or individual touchscreen=o
 evidence = ["E0700"]
 
 [[claim]]
-id = "C921"
+id = "C925"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "Exact-offset rules built from ILCE-6100 captured values and the guest's write order retire 35 of 41 distinct unmodelled pairs (41 to 6) at the same final sequencer step (42 of 43, 0x897F, 0 mismatches); the four 0xF2401xxx I2C reads stay with the existing I2C model, eMMC +0x124 stays unmodelled because a trial boot with its captured value never reached the final state, and captured-regs=off restores the full baseline."
-evidence = ["E0793", "E0792"]
+evidence = ["E0795", "E0794"]
 
 [[claim]]
 id = "R03"
@@ -658,28 +660,28 @@ text = "The modelled BCM4339 Fn2 SDPCM reply advertised a constant flow-control 
 evidence = ["E0746"]
 
 [[claim]]
-id = "C917"
+id = "C926"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 answered WLC_GET_VERSION (ioctl 1) with the driver version 12, so the guest bcmdhd.ko logged 'wl_cfg80211_up : Version mismatch, please upgrade. Got 12, expected 2 or 1' and dhd_open failed. Replying WLC_IOCTL_VERSION (2) from Broadcom's wlioctl.h removes the error and the failed dhd_open (0 of 1 vs 1 of 1 in one panel session per arm from start-frame hash 68c4060f); the driver registers wlan0. WLC_GET_BANDLIST (ioctl 140) now answers {count 2, band 1, band 2} (WLC_BAND_2G/WLC_BAND_5G) instead of zeros. wlan0 is still absent at the 60 s probe: the WiFiSync AP script's 'wl bands' is empty, it reports 5g_unavailable and returns 4, and the mod powers the block off. Inferred, not observed: the chanspecs iovar (GET_VAR, 1024 bytes) is answered with zeros, so the driver builds no channels. Modelling the channel list is a scan/channel result, not a single reply value."
 evidence = ["E0747"]
 
 [[claim]]
-id = "C918"
+id = "C927"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 answered the 1024-byte chanspecs GET_VAR (CDC command 262) with a zero list, so bcmdhd's wl_construct_reginfo built no channels and the WiFiSync AP script reported 5g_unavailable. The model now replies with a wl_uint32_list of four 11ac chanspecs (5 GHz, BW_20, channels 36/40/44/48) and keeps the Fn2 reply queued across the driver's 32-byte reads instead of discarding it after the first chunk. That bcmdhd accepts the four values is inferred (the final arm logs no 'Invalid channel Sepc.' line; a trace arm with an older encoding was rejected by value); the qtest reads the reply in two chunks (3 of 3 checks on the fix, 1 of 3 on the base build); the AP script still reports wl bands empty and 5g_unavailable and wlan0 is still absent at 60 s (0 of 1 in each arm from start-frame hash 68c4060f), so this channel list alone does not keep the interface up. Why 'wl bands' is empty is not established; the four channels are an emulator assumption."
 evidence = ["E0748"]
 
 [[claim]]
-id = "C919"
+id = "C928"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 answered WLC_GET_MAGIC (CDC command 0, 4-byte buffer) with zeros, so the guest wl tool printed 'wl driver adapter not found' and the WiFiSync AP script's wl bands was empty. Replying WLC_IOCTL_MAGIC (0x14e46c77, public wlioctl.h) makes wl bands return 'a b' and the AP script run to its end (it logs chanspec 36/80, a DHCP listener and the unconditional 'up ok 36/80'; wl chanspec still answers (0x0) and wl status fails, so no access point, client or traffic is shown), and wlan0 remains in /sys/class/net at the 60 s probe (0 of 1 in the base arm, 1 of 1 in this arm, from start-frame hash f60f46a3). A temporary trace build logged 11 command-0 requests after attach, each answered 776ce414; the qtest reads the reply and passes 1 of 1 on the fix and 0 of 1 on the base build. The on-flash wl tool carries the driver_magic/get_magic/wl_validatedev symbols and the adapter-not-found string; because the wl file is block-compressed, the exact comparison instruction is inferred, and the A/B is the discriminating evidence."
 evidence = ["E0749"]
 
 [[claim]]
-id = "C920"
+id = "C929"
 entities = ["qemu.board"]
 status = "verified-offline"
 text = "The modelled BCM4339 stored no chanspec, so the guest wl chanspec read answered (0x0) even after the WiFiSync AP script set 36/80. WLC_SET_VAR (CDC command 263) now keeps the four bytes after the NUL-terminated 'chanspec' iovar and WLC_GET_VAR (CDC command 262) returns them (0 before any set, a reset default). In the panel A/B from start-frame hash f60f46a3, the base arm answered ' (0x0)' and the change arm '36 (0xd024)', which is the driver's later 36/20 set, not the script's 36/80; the trace shows one 36/80 set (0xe02a) followed by a read of 2ae00000 with no retry set before the supplicant starts (the base was not traced). Both arms reach wpa_state=COMPLETED (wpa_cli status); the model sends no events. No on-air AP, client, association or traffic is shown. The qtest reads reply bytes [28:32] from the device frame and passes 3 of 3 checks on the change and 1 of 3 on the base; the 36/80 encoding is the driver's own bytes, stored verbatim."
@@ -2444,7 +2446,7 @@ evidence = ["E0647"]
 id = "qemu.a7m3-boot"
 kind = "process"
 name = "ILCE-7M3 4.04 packaged boot on sony-a7m3"
-aliases = ["sony-a7m3", "pcie-linkup", "fe-dmac-poll", "dfe-ddr-ready", "pollingWait_Denali_0E8", "pollingWait_DdyPhy_F20", "0xFC01D000"]
+aliases = ["sony-a7m3", "pcie-linkup", "fe-dmac-poll", "dfe-ddr-ready", "pollingWait_Denali_0E8", "pollingWait_DdyPhy_F20", "0xFC01D000", "OFF_BY_KEY", "0x034323A4", "0x63770DF0", "rear-controls", "/proc/udm/input"]
 summary = "Packaged ILCE-7M3 4.04 boot on the sony-a7m3 machine: opt-in PCIe link-up/root port/card reader, the av-cam DFE DDR3 polling stall and the opt-in polled FE-DMAC and DDR ready models."
 
 [[claim]]
@@ -2471,6 +2473,45 @@ evidence = ["E0790"]
 [[claim]]
 id = "C916"
 entities = ["qemu.a7m3-boot"]
-status = "open"
+status = "retracted"
 text = "After DMP the full-option a7 III boot is idle; the wait is suspected to be the sub-micro power state, whose frames were skipped because the a6400 WBI addresses fail the CRC on this body."
 evidence = ["E0790"]
+superseded_by = "C917"
+note = "E0792: the guest is not waiting; without sub-micro frames av-cam logs OFF_BY_KEY and suspends. The suspicion about the sub-micro power state was right."
+
+[[claim]]
+id = "C917"
+entities = ["qemu.a7m3-boot", "qemu.submicro"]
+status = "verified-offline"
+text = "Without sub-micro frames the full-option ILCE-7M3 4.04 boot powers itself off after DMP (ulogio LOGB: ActionReqPowerOff, OFF_BY_KEY, ALL OFF, Suspend; 2/2). The body's own frames are in its packaged nflasha5 WBI at PA 0x034323A4..0x03432524 (A/C/B, 0x11000 below the a6400 block, slot B TLV 0x03 hibernate); replayed powered (qemu_packaged_inputs --body ilce_7m3) the boot no longer powers off and logs media mount and ModeNtfy (2/2). av-cam 0x63770DF0 reads the link lines from Backup as strobe P0.8, request P2.5, release-lock P0.9, CS P5.14, S2REQ P7.15, exposure P1.2, SIO channel 3, the wiring the machine already models."
+evidence = ["E0792"]
+
+[[claim]]
+id = "C918"
+entities = ["qemu.a7m3-boot"]
+status = "retracted"
+text = "With the powered a7 III frames the boot reaches ModeNtfy, logs OFF Err, keeps the YUV layer off and goes quiet; what the application waits for before it turns on the view is not known (first check: whether the CPU sends sub-micro slot A, which on the ILCE-7C needed evsel frame events)."
+evidence = ["E0792"]
+superseded_by = "C919"
+note = "E0793: after ModeNtfy the stock first-boot Language screen is on the OSD and the application waits for a key; the CPU does send slot A."
+
+[[claim]]
+id = "C919"
+entities = ["qemu.a7m3-boot"]
+status = "verified-offline"
+text = "With the powered a7 III frames the firmware draws the stock first-boot Language screen on the OSD (VPH channel 53, 640x480 RGBA4444 buffers at PA 0x22A80000 and 0x22B16000) and waits for a key; without frames the same buffers stay transparent. SIO channel 3 carries CPU slot A (0x21), 0x61 and 0x31 frames, all answered by the replay."
+evidence = ["E0793"]
+
+[[claim]]
+id = "C920"
+entities = ["qemu.a7m3-boot"]
+status = "verified-offline"
+text = "The ILCE-7M3 4.04 /proc/udm/input lists the arrow ladder on ADC port 0x0F (bands 0x000-0x05B, 0x05C-0x111, 0x112-0x1B7, 0x1B8-0x257, 0x258-0x304) and C2/Fn codes 0x1F8/0x7095 on port 0x0C; the a6400 rear-controls levels fall one per band, and with REAR_CONTROLS=1 down, up and center navigate the Language screen and open the next first-boot screen (only these keys exercised)."
+evidence = ["E0793"]
+
+[[claim]]
+id = "C921"
+entities = ["qemu.a7m3-boot"]
+status = "open"
+text = "The first-boot wizard after the Language screen (privacy notice, area, date and time) has not been completed in QEMU, so the a7 III shooting screen and its live-view (YUV) path are not yet reached."
+evidence = ["E0793"]

@@ -4,6 +4,8 @@ What these protect: the SDM table the kernel parses (a wrong magic, count or row
 the guest reject every partition), the power-of-two backing size the eMMC model requires, and
 the powered sub-micro transformation, which must change slot B TLV 0x03 and its CRC and
 nothing else, or the replay would claim a camera state the frames do not carry.
+The per-body address table is protected too: the a7 III frames sit 0x11000 below the a6400
+ones (E0792), and reading a body's image at another body's address must fail closed.
 """
 from __future__ import annotations
 
@@ -11,6 +13,7 @@ import struct
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -18,8 +21,9 @@ sys.path.insert(0, str(ROOT))
 from src.a6400.execution.submicro_link import (  # noqa: E402
     decode_slot_b_frame, encode_slot_b_frame, stamp_frame_crc, verify_frame_crc)
 from tools.research.qemu_packaged_inputs import (  # noqa: E402
-    TLV03_HIBERNATE, TLV03_POWERED, USER_AREA_OFFSET, backing_size, encode_sdm_header,
-    parse_mount_conf, parse_partinf, power_slot_b)
+    DEFAULT_BODY, SUBMICRO_RX, SUBMICRO_RX_BY_BODY, TLV03_HIBERNATE, TLV03_POWERED,
+    USER_AREA_OFFSET, backing_size, build, encode_sdm_header, parse_mount_conf, parse_partinf,
+    power_slot_b, submicro_frames_from_wbi)
 
 PARTINF = """
 # /dev/nflasha1    7.9375MB(System Group  SYSTEM (Updater)  /dev/nflasha1  )
@@ -94,6 +98,58 @@ class PoweredFramesTests(unittest.TestCase):
         broken[5] ^= 0xFF
         with self.assertRaises(ValueError):
             power_slot_b(bytes(broken))
+
+
+SECTION_BASE = 0x03400000
+
+
+def _warm_boot_memory(at: int) -> bytes:
+    """One decoded 1 MiB section holding hibernate frames at physical address ``at``."""
+    memory = bytearray(0x100000)
+    offset = at - SECTION_BASE
+    memory[offset:offset + 384] = _frames(TLV03_HIBERNATE)
+    return bytes(memory)
+
+
+def _with_section(memory: bytes):
+    section = {"physical": SECTION_BASE, "size": len(memory)}
+    return (mock.patch("tools.research.wbi_memory.parse_sections",
+                       return_value=({}, [section])),
+            mock.patch("tools.research.wbi_memory.decode_section",
+                       return_value=(memory, 1, 0)))
+
+
+class BodyAddressTests(unittest.TestCase):
+    def test_table_keeps_the_a6400_default_and_pins_the_a7m3_block(self) -> None:
+        self.assertEqual(DEFAULT_BODY, "ilce_6400")
+        self.assertEqual(SUBMICRO_RX_BY_BODY["ilce_6400"], SUBMICRO_RX)
+        low, high = SUBMICRO_RX_BY_BODY["ilce_7m3"]
+        self.assertEqual((low, high), (0x034323A4, 0x03432524))
+        self.assertEqual(SUBMICRO_RX[0] - low, 0x11000)
+        for low, high in SUBMICRO_RX_BY_BODY.values():
+            self.assertEqual(high - low, 384)
+
+    def test_the_selected_body_reads_its_own_address(self) -> None:
+        memory = _warm_boot_memory(SUBMICRO_RX_BY_BODY["ilce_7m3"][0])
+        parse, decode = _with_section(memory)
+        with parse, decode:
+            packaged, powered = submicro_frames_from_wbi(b"", "ilce_7m3")
+        self.assertEqual(packaged, _frames(TLV03_HIBERNATE))
+        self.assertEqual(powered, power_slot_b(packaged))
+
+    def test_another_body_address_fails_closed(self) -> None:
+        memory = _warm_boot_memory(SUBMICRO_RX_BY_BODY["ilce_7m3"][0])
+        parse, decode = _with_section(memory)
+        with parse, decode, self.assertRaises(ValueError):
+            submicro_frames_from_wbi(b"")
+
+    def test_an_unknown_body_is_refused_before_any_output(self) -> None:
+        with self.assertRaises(ValueError):
+            submicro_frames_from_wbi(b"", "ilce_9")
+        missing = ROOT / "artifacts/tests/qemu-packaged-inputs-unknown-body"
+        with self.assertRaises(ValueError):
+            build(missing / "updater", missing / "out", "ilce_9")
+        self.assertFalse(missing.exists())
 
 
 if __name__ == "__main__":

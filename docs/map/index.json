@@ -1956,16 +1956,16 @@
         "C16",
         "C21",
         "C22",
-        "C921",
+        "C925",
         "C23",
         "C25",
         "C922",
         "C923",
         "C924",
-        "C917",
-        "C918",
-        "C919",
-        "C920",
+        "C926",
+        "C927",
+        "C928",
+        "C929",
         "C28",
         "C77",
         "C78",
@@ -2016,7 +2016,8 @@
       "active_claims": [
         "C03",
         "C17",
-        "C23"
+        "C23",
+        "C917"
       ],
       "inactive_claims": []
     },
@@ -2365,16 +2366,27 @@
         "dfe-ddr-ready",
         "pollingWait_Denali_0E8",
         "pollingWait_DdyPhy_F20",
-        "0xFC01D000"
+        "0xFC01D000",
+        "OFF_BY_KEY",
+        "0x034323A4",
+        "0x63770DF0",
+        "rear-controls",
+        "/proc/udm/input"
       ],
       "anchor": "qemu-a6400.md#qemu-a7m3-boot",
       "active_claims": [
         "C913",
         "C914",
         "C915",
-        "C916"
+        "C917",
+        "C919",
+        "C920",
+        "C921"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "C916",
+        "C918"
+      ]
     },
     "qemu.a6700-board": {
       "area": "qemu-a6700",
@@ -12450,7 +12462,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C917",
+        "id": "C926",
         "file": "0747-qemu-bcm4339-wlan-up.md",
         "status": "verified-offline"
       }
@@ -12459,7 +12471,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C918",
+        "id": "C927",
         "file": "0748-qemu-bcm4339-chanspecs.md",
         "status": "verified-offline"
       }
@@ -12468,7 +12480,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C919",
+        "id": "C928",
         "file": "0749-qemu-bcm4339-wl-magic.md",
         "status": "verified-offline"
       }
@@ -12477,7 +12489,7 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C920",
+        "id": "C929",
         "file": "0750-qemu-bcm4339-chanspec-state.md",
         "status": "verified-offline"
       }
@@ -12862,7 +12874,7 @@
         "kind": "claim",
         "id": "C916",
         "file": "0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md",
-        "status": "open"
+        "status": "retracted"
       }
     ],
     "E0791": [
@@ -12878,17 +12890,56 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
-        "id": "C921",
-        "file": "0792-qemu-sircs-write-only-rules-boot-score.md",
+        "id": "C917",
+        "file": "0792-ilce-7m3-submicro-frames-and-off-by-key-power-off.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C918",
+        "file": "0792-ilce-7m3-submicro-frames-and-off-by-key-power-off.md",
+        "status": "retracted"
       }
     ],
     "E0793": [
       {
         "area": "qemu-a6400",
         "kind": "claim",
+        "id": "C919",
+        "file": "0793-ilce-7m3-first-boot-language-menu-and-rear-keys.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C920",
+        "file": "0793-ilce-7m3-first-boot-language-menu-and-rear-keys.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
         "id": "C921",
-        "file": "0793-qemu-captured-register-rules.md",
+        "file": "0793-ilce-7m3-first-boot-language-menu-and-rear-keys.md",
+        "status": "open"
+      }
+    ],
+    "E0794": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C925",
+        "file": "0794-qemu-sircs-write-only-rules-boot-score.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0795": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C925",
+        "file": "0795-qemu-captured-register-rules.md",
         "status": "verified-offline"
       }
     ],
@@ -19269,10 +19320,16 @@
     "0791-qemu-peripherals-vmstate-five-devices.md": [
       "qemu-a6400"
     ],
-    "0792-qemu-sircs-write-only-rules-boot-score.md": [
+    "0792-ilce-7m3-submicro-frames-and-off-by-key-power-off.md": [
       "qemu-a6400"
     ],
-    "0793-qemu-captured-register-rules.md": [
+    "0793-ilce-7m3-first-boot-language-menu-and-rear-keys.md": [
+      "qemu-a6400"
+    ],
+    "0794-qemu-sircs-write-only-rules-boot-score.md": [
+      "qemu-a6400"
+    ],
+    "0795-qemu-captured-register-rules.md": [
       "qemu-a6400"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
