@@ -248,6 +248,7 @@ records = [
   "E2166",
   "E2167",
   "E2168",
+  "E2169",
 ]
 
 [[entity]]
@@ -276,6 +277,13 @@ kind = "process"
 name = "Exposure blending and fixed-point coefficient arithmetic"
 aliases = ["CapRawDSLR", "exposure smoothing"]
 summary = "Local scalar arithmetic for a capture-exposure blend and a fixed-point coefficient multiplier."
+
+[[entity]]
+id = "img.motion-sample-transform"
+kind = "process"
+name = "Motion sample coordinate transforms"
+aliases = ["ACTSENS_R_I"]
+summary = "Local numerical conversion and reporting of accelerometer and gyroscope sample triples in av-cam.bin."
 
 [[entity]]
 id = "img.yc-parameters"
@@ -1884,6 +1892,13 @@ entities = ["img.exposure-arithmetic"]
 status = "verified-offline"
 text = "Four original EC capture routines scale a signed byte, reduce positive-denominator quotients and interpolate signed table keys. The verified domains determine each function grade."
 evidence = ["E2168"]
+
+[[claim]]
+id = "C282"
+entities = ["img.motion-sample-transform"]
+status = "verified-offline"
+text = "Two original getters transform a shared sample triple using distinct signed matrices. The accelerometer masks four low bits, the gyroscope preserves them, and both publish signed report operands."
+evidence = ["E2169"]
 
 [[frontier]]
 id = "F01"

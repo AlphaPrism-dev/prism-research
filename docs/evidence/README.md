@@ -416,6 +416,7 @@ snapshot or its recorded test count.
 | [E2166](2166-avcam-packed-color-coefficient-interpolation-and-rounding.md) | 2026-11-29 | Packed color-coefficient interpolation and rounding |
 | [E2167](2167-avcam-opposed-grid-searches-and-initial-span-reduction.md) | 2026-11-29 | Opposed photographic grid searches and initial span reduction |
 | [E2168](2168-avcam-capture-coefficient-scaling-and-ordered-interpolation.md) | 2026-11-29 | EC capture coefficient scaling and ordered interpolation |
+| [E2169](2169-avcam-motion-sample-matrices-and-signed-report-operands.md) | 2026-11-29 | Accelerometer and gyroscope sample transforms and signed report operands |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

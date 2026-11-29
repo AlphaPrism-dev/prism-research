@@ -828,6 +828,20 @@
       ],
       "inactive_claims": []
     },
+    "img.motion-sample-transform": {
+      "area": "imaging-pipeline",
+      "name": "Motion sample coordinate transforms",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "ACTSENS_R_I"
+      ],
+      "anchor": "imaging-pipeline.md#img-motion-sample-transform",
+      "active_claims": [
+        "C282"
+      ],
+      "inactive_claims": []
+    },
     "img.yc-parameters": {
       "area": "imaging-pipeline",
       "name": "YC color parameter interpolation",
@@ -2570,7 +2584,8 @@
         "C396",
         "C397",
         "C398",
-        "C399"
+        "C399",
+        "C400"
       ],
       "inactive_claims": [
         "R06",
@@ -17856,6 +17871,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2169": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C282",
+        "file": "2169-avcam-motion-sample-matrices-and-signed-report-operands.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C400",
+        "file": "2169-avcam-motion-sample-matrices-and-signed-report-operands.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -22611,6 +22642,10 @@
       "qemu-a6400"
     ],
     "2168-avcam-capture-coefficient-scaling-and-ordered-interpolation.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2169-avcam-motion-sample-matrices-and-signed-report-operands.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

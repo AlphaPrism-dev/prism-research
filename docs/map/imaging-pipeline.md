@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 262 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 263 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -138,6 +138,18 @@ Current knowledge:
 - **C242** `OFFLINE` Three routines reached by the same original metering caller implement an unsigned ratio, local reference selection and an adjustment from six numerical bins. The evidence identifies the verified domains of each. ([E2129](../evidence/2129-avcam-exposure-ratio-reference-and-six-bin-adjustment.md))
 - **C246** `OFFLINE` An original metering function selects four sources. Both calculated routes use stock logarithm tables, while two fallback routes preserve a full word. ([E2133](../evidence/2133-avcam-metering-source-selection-and-log-bias.md))
 - **C281** `OFFLINE` Four original EC capture routines scale a signed byte, reduce positive-denominator quotients and interpolate signed table keys. The verified domains determine each function grade. ([E2168](../evidence/2168-avcam-capture-coefficient-scaling-and-ordered-interpolation.md))
+
+### <a id="img-motion-sample-transform"></a>Motion sample coordinate transforms
+
+`img.motion-sample-transform` | process
+
+Local numerical conversion and reporting of accelerometer and gyroscope sample triples in av-cam.bin.
+
+Aliases: `ACTSENS_R_I`
+
+Current knowledge:
+
+- **C282** `OFFLINE` Two original getters transform a shared sample triple using distinct signed matrices. The accelerometer masks four low bits, the gyroscope preserves them, and both publish signed report operands. ([E2169](../evidence/2169-avcam-motion-sample-matrices-and-signed-report-operands.md))
 
 ### <a id="img-yc-parameters"></a>YC color parameter interpolation
 
@@ -513,7 +525,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (262 files)
+## Record index (263 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -780,4 +792,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2166](../evidence/2166-avcam-packed-color-coefficient-interpolation-and-rounding.md) |  | Packed color-coefficient interpolation and rounding |  | The E2141 color caller `0x63ac699e` invokes the 112-byte S9R coordinator `0x63aed118` at original BL `0x63ac69e0`. The coordinator invokes the independent 112-byte scalar entry `0x63aecef4` at `0x63aed15c` and `0x63aed16 / Save the two scripts together in `PACKET` and run from the repository root using Python, Capstone, Unicorn and the corrected image-matched SQLite index. Both independent ILCE-6400 v2.00 extractions must contain a 16,674, |
 | [E2167](../evidence/2167-avcam-opposed-grid-searches-and-initial-span-reduction.md) |  | Opposed photographic grid searches and initial span reduction |  | Use Unicorn 2.1.4 and Capstone 5.0.7. Save the two Python fences in `PACKET`. Run from the repository root with both independent ILCE-6400 v2.00 stock ORIL extractions and the corrected image-matched SQLite index. Member |
 | [E2168](../evidence/2168-avcam-capture-coefficient-scaling-and-ordered-interpolation.md) |  | EC capture coefficient scaling and ordered interpolation |  | Use Python with Unicorn 2.1.4 and Capstone 5.0.7. The stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected SQLite index |
+| [E2169](../evidence/2169-avcam-motion-sample-matrices-and-signed-report-operands.md) |  | Accelerometer and gyroscope sample transforms and signed report operands |  | Use Capstone 5.0.7, Unicorn 2.1.4, the corrected SQLite index and two independently extracted ILCE-6400 2.00 images. Both inputs have 16,674,456 bytes at base `0x635c6000` and SHA-256 `90d515cfec8b936f1ba9a69dcac462816b8 |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |
