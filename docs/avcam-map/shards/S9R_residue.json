@@ -236,8 +236,8 @@
       {
         "tag": "BUF",
         "strings": 11,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Trace/diagnostic strings of a JPEG buffer pool in the SFRA code, printed through the stub log helper 0x63c154f4 (push {r0-r3}; movs r0,#0; add sp,#0x10; bx lr). Functions (each resolves its string by LDR/ADD(pc)): 0x63a82698 getReadyBuf: 0x63a826d8 resolves r0 to 0x63f60851 \"[SFRA][BUF] getReadyBuf: id=%d,  buf[id].handle=0x%04x, addr=0x%08x\" (BL 0x63c154f4 at 0x63a826da); 0x63a826ec resolves 0x63f60895 \"[SFRA][BUF] getReadyBuf: NO READY JPEG BUF\" (BL at 0x63a826ee, reached when the call result at 0x63a826a6 is zero via CBZ at 0x63a826ac). 0x63a82708 dumpBufState: 0x63a82710 -> 0x63f608c0 \"[SFRA][BUF] dumpBufState:\" and 0x63a82720 -> 0x63f608da \"[SFRA][BUF]   id=%2d, stat=%d, hdl=0x%04x, size=%d, vfc=%d\" (entries are stepped by 0xc bytes, ADDS r4,#0xc at 0x63a82724). Function 0x63a82e88 getWriteBuf: 0x63a82eb0 -> 0x63f60e18 \"[SFRA][BUF] getWriteBuf: Alloc WRITE(hdl=0x%04x)\", 0x63a82ef2 -> 0x63f60e49 \"[SFRA][BUF] getWriteBuf: Alloc EMPTY(hdl=0x%04x)\", 0x63a82f34 -> 0x63f60e7a \"[SFRA][BUF] getWriteBuf: Alloc READY(hdl=0x%04x)\", 0x63a82f54/0x63a82f56 -> 0x63f60760 \"[SFRA][BUF] FATAL ERROR fname=%s, line=%d\" with file string 0x63f6078a (a /home/.../181H.DSLR.DX2_Planned_UUD1.reco.LATEST.diadem.set/ScalarA-ScalarInfra_171H/src/sequence/include/SfrJpegBuffer.h build path, loaded into r1 with ADD at 0x63a82f56; r2 = 0xeb at 0x63a82f50), 0x63a82f78/0x63a82f7a -> 0x63f60eab \"[SFRA][BUF] ERROR(user should free jpeg handles.) fname=%s, line=%d\". Function at 0x63a82fa4 (freeWriteBuf) 0x63a82fde -> 0x63f60eef \"[SFRA][BUF] freeWriteBuf: FreeOnly( handle = 0x%04x )\" (BL 0x63c154f4 at 0x63a82fe0) and FATAL ERROR at 0x63a82fd2 (same file string, r2 = 0x100). The string 0x63f6081c (freeReadyBufAll) has no Phase 0 string_ref entry; its user was not located. Not established: the buffer-entry layout beyond the 0xc stride, what the SFRA prefix stands for, and callers of these functions.",
         "auto": {
           "domain": "9R"
         }
@@ -290,8 +290,8 @@
       {
         "tag": "CHANGE_STATE",
         "strings": 11,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. State-transition log strings passed to the log helper 0x63d5ad58 together with a source-file string and a line number. Each site is an LDR/ADD(pc) pair for the file name, a MOVS of the line number, an LDR/ADD(pc) pair for the format string, then BL 0x63d5ad58. Shared format \"[%s][CHANGE_STATE][%s]: %s -> %s\" at 0x63ea612f is loaded in nine functions (add-pc site, file string, line): 0x63643590 bgm/sfmc_bgm_output_i.cpp 0x49; 0x63645bfc bgm/sfmc_bgm_state_i.cpp 0x4a; 0x6364a31c bgm/sfmc_bgm_timing_sm.cpp 0x46; 0x6364e374 dec/sfmc_dec_audio_pin_editor_i.cpp 0x47; 0x63653f38 dec/sfmc_dec_input_i.cpp 0x49; 0x6365e1e4 dec/sfmc_dec_output_i.cpp 0x4b; 0x636671b8 dec/sfmc_dec_state_i.cpp 0x46; 0x6366d658 dec/sfmc_dec_timing_sm.cpp 0x48; 0x6363f3a0 bgm/sfmc_bgm_input_i.cpp 0x4a. Nine more sites each use their own prefixed string (BL to 0x63d5ad58 in brackets): 0x63677928 \"[INPUT A_I ]...\" enc/sfmc_enc_input_audio_i.cpp (0x63677934); 0x63679534 \"[INPUT V_I ]...\" enc/sfmc_enc_input_yc_i.cpp (0x63679540); 0x636879e4 \"[PAUSE V_I]...\" enc/sfmc_enc_pause_video_i.cpp (0x636879f0); 0x636871e4 \"[PAUSE A_I]...\" enc/sfmc_enc_pause_audio_i.cpp (0x636871f0); 0x6367b634 \"[OUTPUT A_I]...\" enc/sfmc_enc_output_audio_i.cpp (0x6367b640); 0x6367e49c \"[OUTPUT_I  ]...\" enc/sfmc_enc_output_if_i.cpp (0x6367e4a8); 0x63683038 \"[OUTPUT V_I]...\" enc/sfmc_enc_output_video_i.cpp (0x63683044); 0x636883a4 \"[STATECAC_I]...\" enc/sfmc_enc_state_cacherec_i.cpp (0x636883b0); 0x6368ffe0 \"[STATE_I   ]...\" enc/sfmc_enc_state_normal_i.cpp (0x6368ffec); and 0x639bf2ac \"[DECSTATE_I][CHANGE_STATE][%s]: %s -> %s\" at 0x63f43096 with file dec/imola_dec_state_i.cpp at 0x63f4305f, line 0x3d, BL 0x63d5ad58 at 0x639bf2b6 (function 0x639bf252). Example reproduction: 0x6363f388..0x6363f3b8. Domain note: the file names show SFMC audio/video/bgm/dec/enc state machines and an imola decoder state machine, not a hardware block. Not established: what the three %s arguments hold at runtime (state names are inferred only from the format), the state machines' state enums, who calls these functions, and the meaning of the log level/category constants (0x57/0x68, 1..3) passed in r1/r2/r3 and on the stack.",
         "auto": {
           "domain": "9R"
         }
@@ -866,8 +866,8 @@
       {
         "tag": "GET_HW_LOG",
         "strings": 10,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Log strings of video codec task-resource code that fetches a sensor hardware log, printed by the log helper 0x63d5ad58 with a file string and line. Decoder side (file string 0x63f4c799 task_resource_dec_video.cpp): function 0x639e09d8 logs 0x63f4cdb8 \"[GET_HW_LOG][DEC]: senser get hw log(start)\" (add-pc 0x639e0a12, BL 0x639e0a20, line 0x122), then calls 0x639dfdf4 (BL at 0x639e0a2c), then logs 0x63f4cde4 \"...(end)\" (add-pc 0x639e0a42, BL 0x639e0a4c, line 0x124); if the lookup call at 0x639e09ee returns zero (CBZ 0x639e09fe) it logs 0x63f4ce0e \"channel_id(%d) is not within the range\" (add-pc 0x639e0a6c, line 0x128). Function 0x639dfdf4 (entered at the LDR at 0x639dfdf4; Phase 0 lists its start as 0x639dfdf6) logs 0x63f4c7b5 \"codec_ip(%d) is not found.\" (add-pc 0x639dfe54, BL 0x639dfe5e, line 0x73) when r4 (the selected object) equals [r0+4] (CMP at 0x639dfe1e, BNE at 0x639dfe20 not taken) and r4 is zero (CBZ at 0x639dfe22), and 0x63f4c7e3 \"codec_ip(%d) is not active\" (add-pc 0x639dfe88, BL 0x639dfe92, line 0x7a) when r4 differs from [r0+4] (BNE at 0x639dfe20 taken); when they are equal and r4 is nonzero it makes an indirect call through vtable slot 0x10 (LDR/BLX at 0x639dfe30/0x639dfe32). Encoder side (file string 0x63f4ce48 task_resource_enc_video.cpp): function 0x639e2a84 logs 0x63f4e566 \"[TSKVIDENC ][GET_HW_LOG][ENC]: senser get hw log(start)\" (add-pc 0x639e2ad8, line 0x1a4), 0x63f4e59e \"...(end)\" (0x639e2b08, line 0x1a6) around a call to 0x639e0d88 (BL 0x639e2af2), and 0x63f4e5d4 \"channel_id(%d) is not within the range\" (0x639e2b30, line 0x1aa). The ENC strings 0x63f4ce64 \"codec_ip(%d) is not found.\" and 0x63f4ce9e \"codec_ip(%d) is not active\" have no Phase 0 string_ref entry; their users were not located. Not established: the layout of the returned hw log, what the object at [r0+4] is, and callers.",
         "auto": {
           "domain": "9R"
         }
@@ -983,8 +983,8 @@
       {
         "tag": "IRO2G",
         "strings": 11,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Message strings with prefix \"[TRK]: [IRO2G] \" printed through the log helper 0x63763eb4 (r0=3, r1=string, r2=value). Function 0x63768ce4 (stop request): when the alloc call at 0x63768cea (BL 0x63763f3c) returns zero (CBNZ 0x63768cee) it logs 0x63eed573 \"Stop Message Alloc Error\" (add-pc 0x63768cf4, BL 0x63768cf6) and returns 2; otherwise it fills a message (STRB at 0x63768d08 stores 0 to [r0+1], 0x63768d0a stores 1 to [r0], 0x63768d0e stores 5 to [r0+2]) and sends it via BL 0x63763f6c (0x63768d12). Function 0x63768e78 (start/validate request, parameter block in r4) logs 0x63eed60d \"CAM_MODE_CLOSE\" (add-pc 0x63768e8c, when 0x6376a10c at 0x63768e7e returns zero, status r5 becomes 0xc), 0x63eed62b \"CORE3 RESOURCE CONTENTION : %d\" (0x63768ea4, when 0x63cd3006 at 0x63768e94 returns nonzero, status 0xb), 0x63eed659 \"ALIGNMENT ERR : %d\" (0x63768f26; r0, the return value of the call BL 0x63c01d7c at 0x63768ece, is tested by TST r0,#0x7f at 0x63768f12; the message is reached when the TST result is nonzero (BNE at 0x63768f1a) or r0 is zero (CBNZ at 0x63768f1c falls through), status 6), 0x63eed67b \"HUE ERR : %d\" (0x63768f42; taken when the halfword [r4+8] plus 0x3c exceeds 0x168, CMP at 0x63768f34, status 8), 0x63eed697 \"HEIGHT ERR : %d\" (0x63768f5a; taken when byte [r4+0x12] minus 0x55 exceeds 0x23, CMP at 0x63768f50, status 9), 0x63eed6b6 \"ValidWidth ERR : %d\" (0x63768f78, status 0xa) and 0x63eed6d9 \"CB Message Alloc Error\" (0x63768f90, status 5). The strings 0x63eed550 \"Message Alloc Error\", 0x63eed5d4 \"Unexpected Interruption : %d\", 0x63eed70b \"CB IS NULL\" have no Phase 0 string_ref entry; their users were not located. Domain note: the \"[TRK]\" prefix is shared with the TRK tag (another shard describes tracking geometry reports); the IRO2G strings themselves do not state a domain. Not established: what IRO2G stands for, the parameter block layout beyond the offsets above, what the call at 0x63768ece returns, and the callers of both functions.",
         "auto": {
           "domain": "9R"
         }
@@ -1289,8 +1289,8 @@
       {
         "tag": "OK",
         "strings": 10,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "E1867. Original panorama rotation path publishes a local geometry record before reporting SRotateLeftProc OK at 0x638be3dc with format 0x63f09bb1, source 0x63f0962d and line 0x1d3. Four bounded replays verify ordered geometry stores and reporter operands. Upstream rotation and remaining formats are outside this proof.",
         "auto": {
           "domain": "9R"
         }
@@ -1361,8 +1361,8 @@
       {
         "tag": "PINSEND",
         "strings": 7,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Log strings of a class whose source file string is \"SystemCmdPinSend.cpp\" (0x63edada0), printed through the stub log helper 0x63c154f4. Sites (LDR/ADD(pc) resolved): 0x63a8f3f0 -> 0x63f64720 \"[SFRS][ERROR][PINSEND]  ERROR!!: file=%s line=%d\" with r1 -> SystemCmdPinSend.cpp at 0x63a8f3f6, BL 0x63c154f4 at 0x63a8f3f8 (function 0x63a8f3e4); same string also at 0x63a8fce4, 0x63a9053a (BL 0x63a9053e) and 0x63a9082c; 0x63a90b7c -> 0x63f646f1 \"[SFRS][ERR][PINSEND]  ERROR!!: file=%s line=%d\" (BL 0x63a90b80, function 0x63a90aec, which first logs 0x63f6499f \"[SFRS][PIN] AudioPinSend handle(%#x)\" at 0x63a90b08); 0x63a8ffd8 -> 0x63f647fb \"[SFRS][DEBUG][PINSEND] IP trans: file=%s line=%d\" (BL 0x63a8ffdc) and 0x63a9012c -> 0x63f648ab \"kari review free\" (BL 0x63a90130) both in function 0x63a8fdc6, which, when the call result r7 at 0x63a8fdec is nonzero (CBZ at 0x63a8fdee), logs at 0x63a8fdf8-0x63a8fdfe with format 0x63f647e0 \"[SCALAR_INFRA-ABT]%s %s %d\" (BL 0x63c154f4 at 0x63a8fdfe), r1 = SystemCmdPinSend.cpp, r2 = 0x63f68080 \"NS_SCALAR_INFRA::SFR_ERR NS_SCALAR_INFRA::SystemCmdPinSend::ActivateYc(NS_SCALAR_INFRA::MsgAccessorIf*, NS_SCALAR_INFRA::SubsystemAccessorIf*)\", r3 = 0x7a; 0x63a90148 \"kari review thru\" (string 0x63f648dd, same function); 0x63a90524 -> 0x63f64942 \"[SFRS][PINSEND]  YC FREE at async task: file=%s line=%d\" (BL 0x63a90528, function 0x63a90302). The string 0x63f6490f \"shutter mute thru\" has no Phase 0 string_ref entry. Domain note: the strings are scalar-infra (SFRS/NS_SCALAR_INFRA) log messages of a pin send class (YC pin and AudioPinSend strings both appear), not hardware register dumps. Not established: the pin object layout, what \"kari review\" means, callers of the send functions, and the code that uses the unreferenced \"shutter mute thru\" string.",
         "auto": {
           "domain": "9R"
         }
@@ -1847,8 +1847,8 @@
       {
         "tag": "RG",
         "strings": 39,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "E1845 and this supplement verify eight distinct shared frame, second, minute and hour formats of 39. The plain formats take four consecutive zero-extended bytes through r6+0x0c or r4+0x18. The dash formats take bytes at SP+0x14..0x17. Remaining formats are outside this proof. E1846.",
         "auto": {
           "domain": "9R"
         }
@@ -2333,8 +2333,8 @@
       {
         "tag": "TCUB",
         "strings": 74,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "E1845 and this supplement verify eight distinct shared frame, second, minute and hour formats of 74. The plain formats take four consecutive zero-extended bytes through r6+0x0c or r4+0x18. The dash formats take bytes at SP+0x14..0x17. Remaining formats are outside this proof. E1846.",
         "auto": {
           "domain": "9R"
         }
@@ -2342,8 +2342,8 @@
       {
         "tag": "THM",
         "strings": 13,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "E1854. The original proxy interlace report at 0x6369e31e passes format 0x63eb93c7, three u64 values at record +0/+8/+0x10 and the zero-extended u8 at +0x18. Twelve other indexed formats are outside this operand proof.",
         "auto": {
           "domain": "9R"
         }
@@ -2873,8 +2873,8 @@
       {
         "tag": "cb",
         "strings": 10,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "E1863. Two canonical cb JPEG code-length formats, 0x63f58347 and 0x63f583a3, each receive a duplicated saved incoming 32-bit length word at the original reporter boundary. Eight other indexed formats are outside the proof.",
         "auto": {
           "domain": "9R"
         }
@@ -3197,8 +3197,8 @@
       {
         "tag": "ddl_jpeg_tanz_encode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "E1863. The original nominal code-length tail at 0x639f56f8 supplies format 0x63f58347 and copies the saved incoming 32-bit r1 word to both substitutions. The upstream producer is outside the proof.",
         "auto": {
           "domain": "9R"
         }
@@ -3206,8 +3206,8 @@
       {
         "tag": "ddl_jpeg_tanz_ready",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "E1863. The original nominal code-length tail at 0x639f5720 supplies format 0x63f583a3 and copies the saved incoming 32-bit r1 word to both substitutions. One other format and the upstream producer are outside the proof.",
         "auto": {
           "domain": "9R"
         }
@@ -11346,10 +11346,10 @@
   },
   "functions": {
     "total": 56782,
-    "unmapped": 56249,
-    "located": 60,
-    "decompiled": 427,
-    "spec_ready": 46,
+    "unmapped": 56200,
+    "located": 89,
+    "decompiled": 432,
+    "spec_ready": 61,
     "entry_points": []
   },
   "notes": [

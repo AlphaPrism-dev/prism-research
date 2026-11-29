@@ -83,7 +83,7 @@
       "title": "QEMU sony-a6700 machine",
       "doc": "docs/map/qemu-a6700.md",
       "reviewed": "2026-11-28",
-      "evidence_span": "E9201-E9202, E9205-E9211"
+      "evidence_span": "E9201-E9202, E9205-E9212"
     },
     "storage-sd-backup": {
       "title": "Storage, SD card and backup service",
@@ -774,7 +774,54 @@
       ],
       "anchor": "imaging-pipeline.md#img-yc-parameters",
       "active_claims": [
-        "C36"
+        "C36",
+        "C47"
+      ],
+      "inactive_claims": []
+    },
+    "img.frame-geometry": {
+      "area": "imaging-pipeline",
+      "name": "Frame coordinates for distortion, subject detection, and exposure metering",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "FC/Alg/fc_alg_distortion.cpp"
+      ],
+      "anchor": "imaging-pipeline.md#img-frame-geometry",
+      "active_claims": [
+        "C37",
+        "C38",
+        "C39"
+      ],
+      "inactive_claims": []
+    },
+    "img.fc-makernote": {
+      "area": "imaging-pipeline",
+      "name": "FC MakerNote metadata fields",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "FC/Alg/fc_alg_exif_makernote.cpp"
+      ],
+      "anchor": "imaging-pipeline.md#img-fc-makernote",
+      "active_claims": [
+        "C40"
+      ],
+      "inactive_claims": []
+    },
+    "img.yc-coring": {
+      "area": "imaging-pipeline",
+      "name": "YC coring output parameters",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "ModulateCoringSYNC",
+        "ModulateCoringCAP",
+        "CalcCoring"
+      ],
+      "anchor": "imaging-pipeline.md#img-yc-coring",
+      "active_claims": [
+        "C41"
       ],
       "inactive_claims": []
     },
@@ -792,6 +839,78 @@
         "C42",
         "C43",
         "C46"
+      ],
+      "inactive_claims": []
+    },
+    "img.yknee": {
+      "area": "imaging-pipeline",
+      "name": "YKNEE luminance processing",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "YKNEE/EC_YCYKnee.cpp"
+      ],
+      "anchor": "imaging-pipeline.md#img-yknee",
+      "active_claims": [
+        "C44"
+      ],
+      "inactive_claims": []
+    },
+    "img.fc-attributes": {
+      "area": "imaging-pipeline",
+      "name": "FC face-attribute and blink estimates",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "fc_alg_attribute.cpp",
+        "fc_alg_blink.cpp"
+      ],
+      "anchor": "imaging-pipeline.md#img-fc-attributes",
+      "active_claims": [
+        "C45"
+      ],
+      "inactive_claims": []
+    },
+    "img.fc-region-geometry": {
+      "area": "imaging-pipeline",
+      "name": "FC region geometry and smoothing",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "fc_alg_frc.cpp",
+        "fc_alg_smoothing.cpp"
+      ],
+      "anchor": "imaging-pipeline.md#img-fc-region-geometry",
+      "active_claims": [
+        "C48"
+      ],
+      "inactive_claims": []
+    },
+    "img.panorama-geometry": {
+      "area": "imaging-pipeline",
+      "name": "Panorama geometry records",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "SRotateLeftProc"
+      ],
+      "anchor": "imaging-pipeline.md#img-panorama-geometry",
+      "active_claims": [
+        "C49"
+      ],
+      "inactive_claims": []
+    },
+    "img.fc-exif-trailer": {
+      "area": "imaging-pipeline",
+      "name": "FC EXIF face-record trailer",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "zero-face EXIF record"
+      ],
+      "anchor": "imaging-pipeline.md#img-fc-exif-trailer",
+      "active_claims": [
+        "C50"
       ],
       "inactive_claims": []
     },
@@ -1785,7 +1904,8 @@
       "active_claims": [
         "C12",
         "C13",
-        "C24"
+        "C24",
+        "C203"
       ],
       "inactive_claims": [
         "R01"
@@ -1899,8 +2019,35 @@
         "C101",
         "C102",
         "C103",
+        "C104",
+        "C105",
+        "C106",
+        "C107",
+        "C108",
+        "C109",
+        "C110",
+        "C111",
+        "C112",
+        "C113",
+        "C114",
+        "C115",
+        "C116",
         "C117",
         "C118",
+        "C119",
+        "C120",
+        "C121",
+        "C122",
+        "C123",
+        "C124",
+        "C125",
+        "C126",
+        "C127",
+        "C128",
+        "C129",
+        "C201",
+        "C202",
+        "C203",
         "C130"
       ],
       "inactive_claims": [
@@ -1925,7 +2072,11 @@
         "C07",
         "C12",
         "C19",
-        "C20"
+        "C20",
+        "C24",
+        "C25",
+        "C28",
+        "C29"
       ],
       "inactive_claims": [
         "C09"
@@ -1952,12 +2103,13 @@
         "C08",
         "C10",
         "C13",
-        "C17",
         "C18",
-        "C22"
+        "C22",
+        "C26"
       ],
       "inactive_claims": [
         "C11",
+        "C17",
         "C21"
       ]
     },
@@ -1983,7 +2135,10 @@
         "C15",
         "C16",
         "C19",
-        "C22"
+        "C22",
+        "C23",
+        "C25",
+        "C26"
       ],
       "inactive_claims": [
         "C11",
@@ -2006,10 +2161,11 @@
       "active_claims": [
         "C06",
         "C07",
-        "C17",
         "C20"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "C17"
+      ]
     },
     "qemu.a6700-adc": {
       "area": "qemu-a6700",
@@ -2023,7 +2179,80 @@
       ],
       "anchor": "qemu-a6700.md#qemu-a6700-adc",
       "active_claims": [
-        "C16"
+        "C16",
+        "C27"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.a6700-sysv": {
+      "area": "qemu-a6700",
+      "name": "SYSV frame-clock block",
+      "kind": "device",
+      "address": null,
+      "aliases": [
+        "0xF3402000",
+        "SYSV",
+        "INTID 69",
+        "SPI 37",
+        "0xF3402108"
+      ],
+      "anchor": "qemu-a6700.md#qemu-a6700-sysv",
+      "active_claims": [
+        "C23"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.a6700-gpio": {
+      "area": "qemu-a6700",
+      "name": "GPIO block and FUSB alias",
+      "kind": "device",
+      "address": null,
+      "aliases": [
+        "0xF101D000",
+        "0xF102E000",
+        "GPIO_INT",
+        "FUSB usbgpio",
+        "0xF1030000"
+      ],
+      "anchor": "qemu-a6700.md#qemu-a6700-gpio",
+      "active_claims": [
+        "C24",
+        "C28"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.a6700-uipc": {
+      "area": "qemu-a6700",
+      "name": "OSAL UIPC transport",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "0x86F",
+        "0x92B4086F",
+        "0x820888",
+        "GMSGQ",
+        "PCIe peer"
+      ],
+      "anchor": "qemu-a6700.md#qemu-a6700-uipc",
+      "active_claims": [
+        "C25"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.a6700-crypt-window": {
+      "area": "qemu-a6700",
+      "name": "crypt-eMMC staging window",
+      "kind": "device",
+      "address": null,
+      "aliases": [
+        "0xF8000000",
+        "crypt-window-wait",
+        "crypt-eMMC",
+        "SDHCI ADMA"
+      ],
+      "anchor": "qemu-a6700.md#qemu-a6700-crypt-window",
+      "active_claims": [
+        "C29"
       ],
       "inactive_claims": []
     },
@@ -10843,6 +11072,13 @@
         "id": "C30",
         "file": "0640-a6400-work-dma-0xf0102000-contract.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C203",
+        "file": "0640-a6400-work-dma-0xf0102000-contract.md",
+        "status": "verified-offline"
       }
     ],
     "E0641": [
@@ -11897,6 +12133,13 @@
         "id": "C30",
         "file": "0765-oril-header-loader-roles.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C203",
+        "file": "0765-oril-header-loader-roles.md",
+        "status": "verified-offline"
       }
     ],
     "E0766": [
@@ -12652,6 +12895,158 @@
         "status": "verified-offline"
       }
     ],
+    "E1842": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C37",
+        "file": "1842-avcam-local-distortion-coordinate-arithmetic.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C104",
+        "file": "1842-avcam-local-distortion-coordinate-arithmetic.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1843": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C38",
+        "file": "1843-avcam-subject-box-trim-and-face-working-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C105",
+        "file": "1843-avcam-subject-box-trim-and-face-working-geometry.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1844": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C39",
+        "file": "1844-avcam-exposure-metering-coordinate-caps.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C106",
+        "file": "1844-avcam-exposure-metering-coordinate-caps.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1845": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C107",
+        "file": "1845-avcam-shared-timecode-report-fields.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1846": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C108",
+        "file": "1846-avcam-secondary-timecode-report-fields.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1847": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C40",
+        "file": "1847-avcam-fc-makernote-byte-packing.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C109",
+        "file": "1847-avcam-fc-makernote-byte-packing.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1848": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C110",
+        "file": "1848-avcam-ydet-shifted-luminance-and-cumulative-bins.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1849": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C111",
+        "file": "1849-avcam-face-overlap-and-nearest-scale.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1851": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C41",
+        "file": "1851-avcam-yc-coring-layout-and-order.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C112",
+        "file": "1851-avcam-yc-coring-layout-and-order.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1852": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C113",
+        "file": "1852-avcam-ydet-cumulative-window-score.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1853": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C114",
+        "file": "1853-avcam-still-extent-and-face-records.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1854": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C115",
+        "file": "1854-avcam-thm-proxy-interlace-metadata.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1855": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C116",
+        "file": "1855-avcam-still-jpeg-quantizer-adjustment.md",
+        "status": "verified-offline"
+      }
+    ],
     "E1856": [
       {
         "area": "imaging-pipeline",
@@ -12684,6 +13079,74 @@
         "status": "verified-offline"
       }
     ],
+    "E1858": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C44",
+        "file": "1858-avcam-yknee-histogram-blend-and-interpolation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C119",
+        "file": "1858-avcam-yknee-histogram-blend-and-interpolation.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1859": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C120",
+        "file": "1859-avcam-yc-dual-coefficient-adjustment.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1860": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C121",
+        "file": "1860-avcam-fc-normalization-table.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1861": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C122",
+        "file": "1861-avcam-yc-apgain-quantized-gain.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1862": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C45",
+        "file": "1862-avcam-fc-attributes-and-blink-scoring.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C123",
+        "file": "1862-avcam-fc-attributes-and-blink-scoring.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1863": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C124",
+        "file": "1863-avcam-jpeg-code-length-report-operands.md",
+        "status": "verified-offline"
+      }
+    ],
     "E1864": [
       {
         "area": "imaging-pipeline",
@@ -12697,6 +13160,70 @@
         "kind": "claim",
         "id": "C130",
         "file": "1864-avcam-fc-exif-calendar-and-full-records.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1865": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C47",
+        "file": "1865-avcam-yc-apgain-composition.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C126",
+        "file": "1865-avcam-yc-apgain-composition.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1866": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C48",
+        "file": "1866-avcam-fc-rectangle-ranking-and-smoothing.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C127",
+        "file": "1866-avcam-fc-rectangle-ranking-and-smoothing.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1867": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C49",
+        "file": "1867-avcam-panorama-rotation-geometry-report.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C128",
+        "file": "1867-avcam-panorama-rotation-geometry-report.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1868": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C50",
+        "file": "1868-avcam-fc-exif-zero-face-trailers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C129",
+        "file": "1868-avcam-fc-exif-zero-face-trailers.md",
         "status": "verified-offline"
       }
     ],
@@ -12775,6 +13302,42 @@
         "kind": "claim",
         "id": "C49",
         "file": "1883-avcam-reverse-translation-of-camera-build-findings.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1900": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C201",
+        "file": "1900-avcam-uipc-queue-and-msgpump-ring.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1905": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C125",
+        "file": "1905-avcam-oril-exit-and-time-base-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1906": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C202",
+        "file": "1906-avcam-liro-task-sync-and-irq-delivery-abi.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1907": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C203",
+        "file": "1907-avcam-work-dma-completion-and-suspend-contract.md",
         "status": "verified-offline"
       }
     ],
@@ -13271,7 +13834,7 @@
         "kind": "claim",
         "id": "C17",
         "file": "9210-a6700-gpe-service-chain-hwtimer-wait.md",
-        "status": "verified-offline"
+        "status": "retracted"
       },
       {
         "area": "qemu-a6700",
@@ -13316,6 +13879,13 @@
       {
         "area": "qemu-a6700",
         "kind": "claim",
+        "id": "C17",
+        "file": "9211-a6700-hwtimer-model-and-refuted-registration-boundary.md",
+        "status": "retracted"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
         "id": "C20",
         "file": "9211-a6700-hwtimer-model-and-refuted-registration-boundary.md",
         "status": "verified-offline"
@@ -13351,6 +13921,93 @@
         "kind": "frontier",
         "id": "F04",
         "file": "9211-a6700-hwtimer-model-and-refuted-registration-boundary.md"
+      }
+    ],
+    "E9212": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C23",
+        "file": "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C24",
+        "file": "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C25",
+        "file": "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C26",
+        "file": "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C27",
+        "file": "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C28",
+        "file": "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C29",
+        "file": "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F05",
+        "file": "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F06",
+        "file": "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F07",
+        "file": "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F08",
+        "file": "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "hazard",
+        "id": "H04",
+        "file": "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "hazard",
+        "id": "H05",
+        "file": "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md"
       }
     ],
     "README": [
@@ -15996,6 +16653,9 @@
     "0787-avcam-2d-ratecontrol-rc-rch-rcv-located.md": [
       "qemu-a6400"
     ],
+    "0788-avcam-2d-prc-block-and-sfra-diagnostic-tags-located.md": [
+      "qemu-a6400"
+    ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
       "qemu-a6400"
     ],
@@ -16185,6 +16845,59 @@
     "1841-avcam-stop-frame-report-tag.md": [
       "qemu-a6400"
     ],
+    "1842-avcam-local-distortion-coordinate-arithmetic.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1843-avcam-subject-box-trim-and-face-working-geometry.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1844-avcam-exposure-metering-coordinate-caps.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1845-avcam-shared-timecode-report-fields.md": [
+      "qemu-a6400"
+    ],
+    "1846-avcam-secondary-timecode-report-fields.md": [
+      "qemu-a6400"
+    ],
+    "1847-avcam-fc-makernote-byte-packing.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1848-avcam-ydet-shifted-luminance-and-cumulative-bins.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1849-avcam-face-overlap-and-nearest-scale.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1850-avcam-1c-f30a-fill-engine-static-contract.md": [
+      "qemu-a6400"
+    ],
+    "1851-avcam-yc-coring-layout-and-order.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1852-avcam-ydet-cumulative-window-score.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1853-avcam-still-extent-and-face-records.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1854-avcam-thm-proxy-interlace-metadata.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1855-avcam-still-jpeg-quantizer-adjustment.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
     "1856-avcam-fc-exif-face-record-layouts.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -16193,7 +16906,47 @@
       "imaging-pipeline",
       "qemu-a6400"
     ],
+    "1858-avcam-yknee-histogram-blend-and-interpolation.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1859-avcam-yc-dual-coefficient-adjustment.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1860-avcam-fc-normalization-table.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1861-avcam-yc-apgain-quantized-gain.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1862-avcam-fc-attributes-and-blink-scoring.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1863-avcam-jpeg-code-length-report-operands.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
     "1864-avcam-fc-exif-calendar-and-full-records.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1865-avcam-yc-apgain-composition.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1866-avcam-fc-rectangle-ranking-and-smoothing.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1867-avcam-panorama-rotation-geometry-report.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1868-avcam-fc-exif-zero-face-trailers.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],
@@ -16208,6 +16961,18 @@
     ],
     "1883-avcam-reverse-translation-of-camera-build-findings.md": [
       "hardware-live"
+    ],
+    "1900-avcam-uipc-queue-and-msgpump-ring.md": [
+      "qemu-a6400"
+    ],
+    "1905-avcam-oril-exit-and-time-base-contracts.md": [
+      "qemu-a6400"
+    ],
+    "1906-avcam-liro-task-sync-and-irq-delivery-abi.md": [
+      "qemu-a6400"
+    ],
+    "1907-avcam-work-dma-completion-and-suspend-contract.md": [
+      "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
       "l3-userspace"
@@ -16279,6 +17044,9 @@
       "qemu-a6700"
     ],
     "9211-a6700-hwtimer-model-and-refuted-registration-boundary.md": [
+      "qemu-a6700"
+    ],
+    "9212-a6700-gpe-sysv-gpio-and-uipc-boundaries.md": [
       "qemu-a6700"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

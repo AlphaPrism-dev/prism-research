@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 79 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 100 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -92,6 +92,45 @@ Aliases: `DCV::job_YC_CalcParam`
 Current knowledge:
 
 - **C36** `OFFLINE` The YC color parameter path brackets a key against monotonic unsigned halfword knots. Exact equality selects different adjacent intervals in ascending and descending tables. The 79 complete original calls check endpoint preservation, both interior modes and ordered stores. ([E1840](../evidence/1840-avcam-yc-color-interpolation-bracket.md))
+- **C47** `OFFLINE` Three routines compose calibrated gains, rescale a four-factor product, and apply selected scalar or curve adjustments. All 600 bounded cases returned through the original code. ([E1865](../evidence/1865-avcam-yc-apgain-composition.md))
+
+### <a id="img-frame-geometry"></a>Frame coordinates for distortion, subject detection, and exposure metering
+
+`img.frame-geometry` | process
+
+Image-coordinate transformations, subject-box preparation, and clipping of exposure-metering rectangles.
+
+Aliases: `FC/Alg/fc_alg_distortion.cpp`
+
+Current knowledge:
+
+- **C37** `OFFLINE` Three local contracts in the original frame-distortion code establish Q10 axis ratios and signed rounding, inclusive rectangle extents with a minimum, and corner ordering around unsigned image midpoints. The offline checks cover 36 point, 49 extent and 16 corner fixtures. ([E1842](../evidence/1842-avcam-local-distortion-coordinate-arithmetic.md))
+- **C38** `OFFLINE` The subject-box helper uses proportional trimming and even width. A second helper assembles the FACE working record. A separate interior slice rescales centers and extents. Ninety-five native returns and 100 interior stops verify 1,560 ordered stores. ([E1843](../evidence/1843-avcam-subject-box-trim-and-face-working-geometry.md))
+- **C39** `OFFLINE` Twenty-four bounded original EC metering cases verify the four coordinate-cap calls, the resulting rectangle and the accepted strict ordering after clipping. Earlier selection and later metering use remain open. ([E1844](../evidence/1844-avcam-exposure-metering-coordinate-caps.md))
+
+### <a id="img-fc-makernote"></a>FC MakerNote metadata fields
+
+`img.fc-makernote` | process
+
+Packing photographic FC MakerNote data into byte fields in the original image.
+
+Aliases: `FC/Alg/fc_alg_exif_makernote.cpp`
+
+Current knowledge:
+
+- **C40** `OFFLINE` Two complete FC MakerNote helpers read a word from different source layouts and write its low halfword as two bytes. Other verified windows copy paired fields, gather seven flag bits and export three halfword arrays. The destination bit 7 is preserved in the flag update. ([E1847](../evidence/1847-avcam-fc-makernote-byte-packing.md))
+
+### <a id="img-yc-coring"></a>YC coring output parameters
+
+`img.yc-coring` | process
+
+The YC coring paths form two groups of output values and bound the halfword triples.
+
+Aliases: `ModulateCoringSYNC`, `ModulateCoringCAP`, `CalcCoring`
+
+Current knowledge:
+
+- **C41** `OFFLINE` Two YC coring paths copy band-dependent fields and sum partial values. Their caller orders two independent triples and caps them at 511. ([E1851](../evidence/1851-avcam-yc-coring-layout-and-order.md))
 
 ### <a id="img-fc-exif-face"></a>FC EXIF face records
 
@@ -106,6 +145,66 @@ Current knowledge:
 - **C42** `OFFLINE` Four face-record layouts read their score bytes from different source offsets, pack two halfwords, and prepare the score reported by the EXIF code. ([E1856](../evidence/1856-avcam-fc-exif-face-record-layouts.md))
 - **C43** `OFFLINE` Three original halfword writers serialize little-endian values at offsets zero or two and return one for the documented nonnull contract. ([E1857](../evidence/1857-avcam-fc-exif-face-halfword-writers.md))
 - **C46** `OFFLINE` The original calendar writer returns 19 and writes a terminated timestamp. Four original EXIF layouts produce complete 94-byte records under the documented locale and diagnostic-mask fixtures. ([E1864](../evidence/1864-avcam-fc-exif-calendar-and-full-records.md))
+
+### <a id="img-yknee"></a>YKNEE luminance processing
+
+`img.yknee` | process
+
+Histogram weighting, integer interpolation and smoothing in the original luminance knee path.
+
+Aliases: `YKNEE/EC_YCYKnee.cpp`
+
+Current knowledge:
+
+- **C44** `OFFLINE` The original YKNEE path blends histogram bins, smooths an accumulator, and derives a bounded knee value. Its interpolation and two guarded quotient helpers have separate native return fixtures. ([E1858](../evidence/1858-avcam-yknee-histogram-blend-and-interpolation.md))
+
+### <a id="img-fc-attributes"></a>FC face-attribute and blink estimates
+
+`img.fc-attributes` | process
+
+Local face classifications, attribute record fields and numerical blink estimates.
+
+Aliases: `fc_alg_attribute.cpp`, `fc_alg_blink.cpp`
+
+Current knowledge:
+
+- **C45** `OFFLINE` Four FC routines contain signed category thresholds, two attribute output layouts and a weighted blink score. The evidence covers 765 bounded interior stops. ([E1862](../evidence/1862-avcam-fc-attributes-and-blink-scoring.md))
+
+### <a id="img-fc-region-geometry"></a>FC region geometry and smoothing
+
+`img.fc-region-geometry` | process
+
+Rectangle descriptors, circular history ranking and directional comparison bands.
+
+Aliases: `fc_alg_frc.cpp`, `fc_alg_smoothing.cpp`
+
+Current knowledge:
+
+- **C48** `OFFLINE` Original interior windows construct a rectangle descriptor, rank signed 16-sample histories and classify Q8 smoothing bands. The 740 cases stop before downstream calls. ([E1866](../evidence/1866-avcam-fc-rectangle-ranking-and-smoothing.md))
+
+### <a id="img-panorama-geometry"></a>Panorama geometry records
+
+`img.panorama-geometry` | process
+
+Geometry fields written around panorama rotation results.
+
+Aliases: `SRotateLeftProc`
+
+Current knowledge:
+
+- **C49** `OFFLINE` Four fixtures reproduce eleven ordered geometry writes followed by the SRotateLeftProc success report. One of ten formats justifies locating the OK tag. ([E1867](../evidence/1867-avcam-panorama-rotation-geometry-report.md))
+
+### <a id="img-fc-exif-trailer"></a>FC EXIF face-record trailer
+
+`img.fc-exif-trailer` | process
+
+A 94-byte header and a 296-byte trailer in the zero-face record.
+
+Aliases: `zero-face EXIF record`
+
+Current knowledge:
+
+- **C50** `OFFLINE` Each of four FC wrappers produced a complete 390-byte EXIF record in the zero-face mode. Two original trailer writers cleared 296 bytes and wrote the zero count. All 48 calls returned 390. ([E1868](../evidence/1868-avcam-fc-exif-zero-face-trailers.md))
 
 ### <a id="img-detail-psf"></a>Debayer, dcv_psf / spica and detail stages
 
@@ -207,7 +306,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (79 files)
+## Record index (100 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -288,7 +387,28 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1837](../evidence/1837-avcam-q8-color-gain-and-coefficient-rounding.md) |  | Q8 color gain and coefficient rounding |  |  |
 | [E1838](../evidence/1838-avcam-luminance-histogram-normalization-and-rebinning.md) |  | Luminance histogram normalization and rebinning |  |  |
 | [E1840](../evidence/1840-avcam-yc-color-interpolation-bracket.md) |  | YC color interpolation bracket and weights |  | Use Python and Unicorn 2.1.4. The membership check additionally needs Capstone 5.0.7 and a corrected project index with xrefs. |
+| [E1842](../evidence/1842-avcam-local-distortion-coordinate-arithmetic.md) |  | Local frame-distortion coordinate arithmetic |  | The packaged ILCE-6400 v2.00 image has SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`, length 16,674,456 bytes and base `0x635c6000`. All three exact Thumb prologues have independent reference / With Capstone 5.0.7 and Unicorn 2.1.4, extract the scripts below, supply the identified image and the corrected first-party SQLite index, and run from the repository root. |
+| [E1843](../evidence/1843-avcam-subject-box-trim-and-face-working-geometry.md) |  | Subject-box trimming and FACE working geometry |  |  |
+| [E1844](../evidence/1844-avcam-exposure-metering-coordinate-caps.md) |  | Exposure-metering coordinate caps |  | Run from the repository root with Python and Unicorn 2.1.4. The membership check also uses Capstone 5.0.7 and a corrected repository SQLite index enriched with xrefs. Optional ledger arguments are checked for overlapping |
+| [E1847](../evidence/1847-avcam-fc-makernote-byte-packing.md) |  | FC MakerNote field and flag packing |  | Use Unicorn 2.1.4 and Capstone 5.0.7. Supply the identified firmware and the corrected SQLite index built with the project indexer and xref tools. The membership check reproduces six exact 9R prologues, eight original ca |
+| [E1848](../evidence/1848-avcam-ydet-shifted-luminance-and-cumulative-bins.md) |  | YDET shifted luminance and cumulative bins |  | Run with Python and Unicorn 2.1.4. The membership check additionally uses Capstone 5.0.7 and the corrected repository SQLite index with xrefs. Pass optional ledger paths after the database for overlap checks. |
+| [E1849](../evidence/1849-avcam-face-overlap-and-nearest-scale.md) |  | FACE overlap test, nearest scale, and clip-center preparation |  |  |
+| [E1851](../evidence/1851-avcam-yc-coring-layout-and-order.md) |  | YC coring output layouts and ordered limits |  |  |
+| [E1852](../evidence/1852-avcam-ydet-cumulative-window-score.md) |  | YDET cumulative-window score |  | Use Python with Unicorn 2.1.4. The independent membership script needs Capstone 5.0.7 and the corrected SQLite index with xrefs. Supply any extra ledger paths after the database to check overlaps. |
+| [E1853](../evidence/1853-avcam-still-extent-and-face-records.md) |  | Still extent selection and FACE record packing |  |  |
+| [E1854](../evidence/1854-avcam-thm-proxy-interlace-metadata.md) |  | THM proxy interlace metadata report |  |  |
+| [E1855](../evidence/1855-avcam-still-jpeg-quantizer-adjustment.md) |  | Still-JPEG quantizer adjustment |  | Run with Python and Unicorn 2.1.4. Membership uses Capstone 5.0.7 and the corrected SQLite index with xrefs. |
 | [E1856](../evidence/1856-avcam-fc-exif-face-record-layouts.md) |  | FC EXIF face-record score layouts |  |  |
 | [E1857](../evidence/1857-avcam-fc-exif-face-halfword-writers.md) |  | FC EXIF face-data halfword writers |  | Use Python and Unicorn 2.1.4. Run membership from the repository root with Capstone 5.0.7 and the corrected project SQLite index enriched with xrefs. Pass extra ledger paths after the database to check overlap. |
+| [E1858](../evidence/1858-avcam-yknee-histogram-blend-and-interpolation.md) |  | YKNEE histogram blend and interpolation |  |  |
+| [E1859](../evidence/1859-avcam-yc-dual-coefficient-adjustment.md) |  | YC dual-coefficient adjustment |  | Run with Python and Unicorn 2.1.4. The independent membership check uses Capstone 5.0.7 and the corrected project index with xrefs. Extra ledger arguments are checked for exact address overlap. |
+| [E1860](../evidence/1860-avcam-fc-normalization-table.md) |  | FC normalization over twenty signed breakpoints |  | using the corrected first-party 58,144-row index with xrefs. Membership / """Check exact corrected-index ownership and optional prior ledger addresses.""" |
+| [E1861](../evidence/1861-avcam-yc-apgain-quantized-gain.md) |  | YC calibrated gain and rounded product |  | Both entries support SPEC_READY for the stated local domains. The 1,420 full native returns include 720 curve cases and 700 bounded products. They verify normal original returns, restored SP, ordered output stores where  |
+| [E1862](../evidence/1862-avcam-fc-attributes-and-blink-scoring.md) |  | FC face-attribute thresholds, record layouts and blink scoring |  |  |
+| [E1863](../evidence/1863-avcam-jpeg-code-length-report-operands.md) |  | JPEG code-length report operands |  | Corrected-index and shard coverage is one of one indexed formats |
 | [E1864](../evidence/1864-avcam-fc-exif-calendar-and-full-records.md) |  | FC EXIF calendar and complete face records |  | Use Python and Unicorn 2.1.4. The membership script additionally uses Capstone 5.0.7 and the corrected SQLite index with xrefs. The replay checks the original bytes locally and records output hashes without including the / """Verify stock EXIF helper and layout attribution against the corrected index.""" |
+| [E1865](../evidence/1865-avcam-yc-apgain-composition.md) |  | YC aperture gain composition and adjustment |  | Use Python and Unicorn 2.1.4. The independent membership verifier also requires Capstone 5.0.7 and the corrected SQLite index with xrefs. Additional ledger paths are checked for an exact overlap. |
+| [E1866](../evidence/1866-avcam-fc-rectangle-ranking-and-smoothing.md) |  | FC rectangle construction, history ranking and smoothing |  |  |
+| [E1867](../evidence/1867-avcam-panorama-rotation-geometry-report.md) |  | Panorama geometry writeback and its success report |  |  |
+| [E1868](../evidence/1868-avcam-fc-exif-zero-face-trailers.md) |  | FC EXIF zero-face records and their 296-byte trailer |  | The verifier is self-contained. The membership script uses the corrected |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

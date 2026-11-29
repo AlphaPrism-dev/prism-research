@@ -49,8 +49,8 @@
       {
         "tag": "BT",
         "strings": 45,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Tracker sub-module, not a Bluetooth driver: all 45 strings read \"[TRK]: [BT] ...\" or \"[TRK]: [Warning][BT] ...\"; resolved references come from six functions 0x6376ab44..0x6376bb20 in the [TRK] tracking code (belongs with 2C). In 0x6376b190, the zero path of the CBNZ at 0x6376b1b0 has LDR/ADD at 0x6376b1b2/0x6376b1b8 resolve r1 to 0x63eedfdb (\"[TRK]: [BT] CAM_MODE_CLOSE\") with r0 = 3 for the BL at 0x6376b1ba to the variadic log helper 0x63763eb4, then 0xa is stored at 0x6376ba4c through the pointer read from [r0+0x108] on entry. When the BL at 0x6376b9e2 to 0x63d7d880 returns nonzero (CBNZ at 0x6376b9e8), LDR/ADD at 0x6376b9f4/0x6376b9f8 resolve r1 to 0x63eee4a8 (\"[TRK]: [BT] ddl_saCalcStart(): %d\") with the return value in r2 for the BL at 0x6376b9fa; the same path later logs 0x63eee4ca (\"[TRK]: [BT] SA activation error:%d\", ADD at 0x6376ba1c, BL at 0x6376ba1e) and stores 8 the same way. Not established: what BT stands for, the tracking algorithm, and whether 0x63d7d880 is ddl_saCalcStart itself (only the format string names it).",
         "auto": {
           "domain": "2F"
         }
@@ -121,8 +121,8 @@
       {
         "tag": "RcvINF",
         "strings": 33,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Received-message diagnostics of three codec tasks: [A ENC CTRL] (12 strings, file string \"enc/sa_audio_enc_ctrl.cpp\"), the video decoder (8, \"task_resource_dec_video.cpp\") and [TSKVIDENC ] (13, \"task_resource_enc_video.cpp\"). In the audio encoder dispatcher 0x639dc10a, the u16 message id at r1+2 minus 0x301 indexes the TBH at 0x639dc13e (0..15). For id 0x301, LDR/ADD at 0x639dc16e/0x639dc180 resolve r6 to 0x63f4ba9b (\"[A ENC CTRL][RcvINF]AUDIO_ENC_ACTIVATE\") and STR at 0x639dc188 places it at [sp+0x10], with the file string 0x63f4ba81 at [sp+8], for the BL at 0x639dc18a to the log helper 0x63d5ad58; after a second log call the case passes r1+8 to 0x63d610de (BL at 0x639dc1b4). Same pattern for VIDEO_DEC_STOP in 0x639e05f4 (ADD at 0x639e0610, BL at 0x639e0620) and VIDEO_ENC_INITIALIZE in 0x639e16d8 (ADD at 0x639e16fc, BL at 0x639e1706). Not established: message payload layouts, the sender of each message, and what the handlers such as 0x63d610de do.",
         "auto": {
           "domain": "2F"
         }
@@ -130,8 +130,8 @@
       {
         "tag": "RcvRMC",
         "strings": 39,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Diagnostics for received *_COMP and *_NOTIFY messages: 29 \"[%s][RcvRMC]VIDEO_DEC_*\" and \"AUDIO_DEC_*\" strings (file string \"dec/sfmc_dec_input.cpp\") and 10 \"[CODEC V   ][RcvRMC]VIDEO_ENC_*_COMP\" strings (\"enc/sfmc_enc_codec_video.cpp\"). In 0x6365728e the message id in r2 goes through a compare tree (0x63657298..0x63657392); id 0x208 branches at 0x636572cc to 0x63657394, where LDR.W/ADD at 0x636573b6/0x636573bc resolve r3 to 0x63eaa326 (\"[%s][RcvRMC]VIDEO_DEC_OPEN_COMP\") and STR at 0x636573be places it at [sp+0x10] for the BL at 0x636573ce to the log helper 0x63d5ad58; id 0x209 reaches VIDEO_DEC_START_COMP (ADD at 0x6365741c). Encoder side: in 0x636767b2, LDR/ADD at 0x63676922/0x63676924 resolve r3 to 0x63eb14f3 (\"[CODEC V   ][RcvRMC]VIDEO_ENC_STOP_COMP\") for the BL at 0x63676930 to 0x63d5ad58. Not established: message payload layouts, which unit sends each id, and the source of the %s argument.",
         "auto": {
           "domain": "2F"
         }
@@ -384,8 +384,8 @@
       {
         "page": "0xf3800000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Unit 0 of a five-channel register layout (unit 1 is 0xF3900000). Status read: 0x63a20b08 loads 0xF3800000 (LDR 0x63a20b0e, literal 0x63a20b50), reads +0x008 and returns bit 0, 4, 8, 12 or 16 for r0 = 0..4 through the TBB at 0x63a20b18 (0 otherwise); its only caller is the BL at 0x63d72272 (r0 = 4) in 0x63d72232. Channel records 0x41..0x45 of the 12-byte channel table at 0x63e2374c (pointer in GOT slot 0x645ab0bc = 0x645a21e4 + 0x8ed8, loaded e.g. by LDR 0x639afb22 / ADD 0x639afb24 / LDR 0x639afb26) are {word0 0xF3800000, word1 0xF3800200 + 0x80*n, byte 8 flag, byte 9 n} for n = 0..4 (record 0x41 at 0x63e23a58). Accessors on a record: 0x639afb20 returns 4-bit field n of word0 +0x000; 0x639afb4c stores (value & 0xF) << 4n to word0 +0x000; 0x639afad8 read-modify-writes field n of word0 +0x008; 0x639afb84 and 0x639afbd0 write word1 +0x028..+0x044 and +0x050..+0x05C. 0x639b1198, which takes a channel index of this table in r0, logs it as \"[AIF%d]\" (string 0x63f3ded0 \"[AIF%d]BAD startadrs 0x%08X\"). 0x63d72232 (0x63d72233 is word 0 of the 16-byte record {0x63d72233, 1, 0x4e, 0} at 0x64504300) writes 0xF to the fields of records 0x41..0x43 and 0xE to 0x44..0x45 (0x63d4dfbc -> 0x639afb4c), reads field 0x44 (0x63d4dfb8 -> 0x639afb20), then calls 0x63a20b08(4). The data array 0x64556620 (GOT slot 0x645ab650, offset 0x946c) lists the windows 0xF3800200..0xF3800400; 0x63a20a34, 0x63a20a78 and 0x63a20abc select it for r1 = 0, index it by r0 and read window +0x000 (bits 2:1, bit 11, bits 19:16 respectively). Not established: the block's identity, the meaning of the 4-bit fields and the flag byte, what 0x4e in the 0x64504300 record selects, and when 0x63d72232 runs.",
         "auto": {
           "domain": "2F"
         }
@@ -393,8 +393,8 @@
       {
         "page": "0xf3801000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Two-unit register block: leaf setters at 0x63a1fb88..0x63a20a30 take a unit index (r1 with a config struct in r0, or r0 alone) and write 0xF3801000/0xF3801100 for unit 0 or 0xF3901000/0xF3901100 for unit 1; any other index skips the store (e.g. 0x63a1fc4a..0x63a1fc50). This page is unit 0. Only writes were found: +0x000/+0x004 bit fields packed from the struct (0x63a1ffe8, stores 0x63a201d2/0x63a201d6) and +0x000 := 0x40000 (0x63a20938); +0x008..+0x01C (0x63a203cc); +0x020..+0x030 (0x63a20290); +0x034..+0x03C (0x63a20544); +0x040..+0x04C (0x63a20604); +0x050 (0x63a206dc); +0x058..+0x064 (0x63a20734); +0x06C (0x63a207d0); +0x070 (0x63a20848); +0x074/+0x078/+0x07C (0x63a201e4) and +0x074 := 1, +0x07C := 0x13000000 (0x63a20964); +0x080 through the RAM shadow 0x64396f50: bits 2:0, 6:4, 10:8, 14:12, 18:16, 21:20 (0x63a1fb88, store 0x63a1fc28), bits 25:24 (0x63a1fc44) and := 0x110001 (0x63a2099c); +0x088 (0x63a208ac); +0x100 through the RAM shadow 0x64396f48: whole word (0x63a1fc98, store 0x63a1fd72), single bits 5, 6, 8..10, 12..20 and 28 (0x63a1fda0) and bits 4:0 (0x63a1ff10) read-modify-written from the shadow, and := 0x10100169 (0x63a209ec, store 0x63a20a02); +0x118 bit 0 (0x63a1ffb8). Callers: 0x63d71ef6 applies a config struct through the +0x000..+0x07C setters for the index in r1; 0x63d71f5e adds the +0x080 and +0x100 struct setters (0x63a1fb88, 0x63a1fc98); 0x63d71f80 calls the four constant setters with that index, then 0x63a207d0 and 0x63a208ac. Not established: the block's identity, field meanings, and when these callers run.",
         "auto": {
           "domain": "2F"
         }
@@ -411,8 +411,8 @@
       {
         "page": "0xf3810000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Main register page of SPICA unit 0 (unit 1 is 0xF3910000). Class names from RTTI: constructor 0x63a1b9a8 stores the vptr 0x64500010 ([GOT slot 0x645a5078] + 8); the vtable at 0x64500008 has typeinfo 0x64556584, name 0x63f5da61 \"13SpicaHwAccess\". SpicaControl (constructor 0x63a19dc0, typeinfo name 0x63f5d9cb \"12SpicaControl\") embeds it at +0x3C. The SpicaFactory singleton 0x64393a14 (getter 0x63a1b750, constructor 0x63a1b6e8, typeinfo name 0x63f5da52 \"12SpicaFactory\") holds two SpicaControl objects at +0xC and +0xC0 (BL 0x63a1b700/0x63a1b710 to 0x63a19dc0); 0x63d7095e (BL 0x63a19caa, factory from 0x63a1b750) initialises them with unit 0 (BL 0x63d70968) and unit 1 (B.W 0x63d70976) through 0x63d7068e -> 0x63a1b9f4. In 0x63a1b9f4 unit 0 stores 0xF3810000 (LDR 0x63a1ba02, literal 0x63a1ba3c, STR 0x63a1ba04) to this+0x2C and 0xF3817000 to this+0x30, with 0x1E at +0x34 and 0x27 at +0x38; any other unit logs 0x060102ee through 0x63a1c234 and clears +0x2C. Methods reach the page through this+0x2C: 0x63a1ba50 writes +0x000 := 0xF, +0x008 := 0xFF, +0x014 := 0x111111, +0x018 := 0x111010, +0x020/+0x028/+0x078/+0x0B0 := 0 and, for mode r1 = 0, +0x0BC := 0 and +0x0B8 := 1 (else +0x0B8 := 0) (0x63a1ba7e..0x63a1baec); 0x63a1bd70 reads +0x010 and writes the value to +0x014 (0x63a1bd78/0x63a1bd7c), then tests bit 20; 0x63a1bddc writes +0x014 := 0x111111 and +0x018 := 0; 0x63d70b4c writes +0x020 := 1; 0x63d70b8a writes +0x020 := 0, +0x004 := 8 then 0xF, +0x00C := 0xFF; 0x63a1bba8 writes +0x034, +0x024 (bits 8, 9), +0x028, +0x0B8, +0x0BC, +0x200..+0x27C (loop at 0x63a1bc3c) and +0x204/+0x208/+0x244/+0x248; 0x63a1be30 writes +0x024; 0x63a1bc7c and 0x63a1bcec write +0x040..+0x070; 0x63d709c4 writes +0x100..+0x148 and +0x038; 0x63a1bb24 reads +0x020/+0x028/+0x030 for a log. Callers pass SpicaControl+0x3C (e.g. 0x63a1a2f2/0x63a1a2fa, 0x63a19eba/0x63a19ec2). Not established: what the SPICA block computes, the register meanings, and what the values at +0x34/+0x38 select (they are passed to 0x63d66df8 and 0x63d671aa).",
         "auto": {
           "domain": "2F"
         }
@@ -420,8 +420,8 @@
       {
         "page": "0xf3811000",
         "literal_loads": 3,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Channel windows of SPICA unit 0 (unit 1 is 0xF3911000). The SpicaHwAccess init 0x63a1b9f4 tail-calls 0x63a1b284 (B.W 0x63a1ba36) with r0 = this+4, its SpicaEtcDriverWrapper member (constructor 0x63a1b250 stores the vptr 0x644ffff0; vtable 0x644fffe8, typeinfo 0x64556574, name 0x63f5da3a \"21SpicaEtcDriverWrapper\"). For unit 0, 0x63a1b284 stores +0x04 := 0x35, +0x08 := 0x33, +0x0C := 0x34, +0x1C := 0xF3811280 (LDR 0x63a1b294, literal 0x63a1b2c0), +0x20 := 0xF3811200 (SUBS #0x80 at 0x63a1b298) and +0x24 := 0xF3811300 (LDR 0x63a1b29c, literal 0x63a1b2c4). The three indices are records of the 12-byte channel table at 0x63e2374c (pointer in GOT slot 0x645ab0bc = 0x645a21e4 + 0x8ed8, loaded e.g. by LDR 0x639afb22 / ADD 0x639afb24 / LDR 0x639afb26): 0x33 = {0xF3811000, 0xF3811200, flag 0, field 0} at 0x63e239b0, 0x34 = {0xF3811000, 0xF3811300, flag 0, field 2}, 0x35 = {0xF3811000, 0xF3811280, flag 1, field 1}, so each index names the window the wrapper stores beside it. Wrapper methods pass these indices to 0x639b1198, which logs its r0 index as \"[AIF%d]\" (string 0x63f3ded0): index +0x04 at 0x63a1b3b6 and 0x63a1b536, +0x08 at 0x63a1b352 and 0x63a1b474, +0x0C at 0x63a1b2fa (in 0x63a1b2d0, called from 0x63d709c4). 0x63a1b568 reads +0x000, +0x004, +0x008, +0x010, +0x020 and +0x024 of all three windows for a log (codes 0x070602ee..0x070608ee via 0x63a1c13c); 0x63a1b638 reads the three 4-bit fields of 0xF3811000 +0x000 (0x63d4dfb8 -> 0x639afb20), returns 9 when one equals 2 or 4, then writes 0xF to each (0x63d4dfbc -> 0x639afb4c). The third Phase 0 load of this page (0xF3811828: LDR at 0x639d4a14, literal 0x639d4c38) is a decode artifact: 0x639d4a14 lies in the literal pool whose word 0x639d4a18 the LDR at 0x639d49f0 loads, and the 'literal' is the ADDS at 0x639d4c38 plus the first halfword of the BL at 0x639d4c3a. Not established: what the three channels carry, the meaning of the fields and flag, and the window register meanings.",
         "auto": {
           "domain": "2F"
         }
@@ -429,8 +429,8 @@
       {
         "page": "0xf3817000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Second register page of SPICA unit 0 (unit 1 is 0xF3917000), held in SpicaHwAccess+0x30 (RTTI: vtable 0x64500008, typeinfo name 0x63f5da61 \"13SpicaHwAccess\"; see 0xF3810000). 0x63a1b9f4 stores it for unit 0 (LDR 0x63a1ba06, literal 0x63a1ba40, STR 0x63a1ba08). Writers through this+0x30: 0x63a1be30 (r5 = this, called by the BL at 0x63a1a2fa with SpicaControl+0x3C) stores +0x00C := 1 or 0 (0x63a1bef0/0x63a1bef6), bits 13:0 and 29:16 of +0x014 (0x63a1bf18..0x63a1bf68; fixed 0x3C00/0x117 or 0x3C00/0x129 when the parameter pair at +0x58/+0x5C is 0x7C0/0x870 or 0x840/0x870), bits 29:16 of +0x018 (0x63a1bf78), and +0x01C/+0x024/+0x02C from parameter words +0x100/+0x104/+0x108 (0x63a1bf80/0x63a1bf88/0x63a1bf90); 0x63d70bb0 (BL at 0x63a1bfa0 and 0x63d70f7c) packs a parameter block into +0x000, +0x004, +0x008 and the words +0x034..+0x0D0 except +0x094 (0x63d70bc2..0x63d70e2a). No read of this page was found. Not established: the page's function and the field meanings.",
         "auto": {
           "domain": "2F"
         }
@@ -483,8 +483,8 @@
       {
         "page": "0xf388c000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Literal pool word 0x639f02fc (also 0x639f0338, 0x639f0374, 0x639f03e8, 0x639f0494) holds 0xf388c000. The map lists these inside function 0x639f02d0 (size 0x25c), which spans several small push {r3,lr}/pop {r3,pc} routines. In the routine at 0x639f02e8, BL 0x63d669fe (r0=4) at 0x639f02ec precedes LDR r0,[pc] at 0x639f02f0 (pool 0x639f02fc = 0xf388c000), r1=0x50 at 0x639f02f2 and BL 0x639f0250 at 0x639f02f4. In the routine at 0x639f02d0, BL 0x63d66a34 (r0=4) at 0x639f02d4 (a b.w to 0x639f0238, which indexes a table by r0 and returns whether [entry+0xc] is nonzero) is followed by LDR at 0x639f02d8 loading 0xf388c00c from pool 0x639f02e4, r1=4 and BL 0x639f0250 at 0x639f02dc; the bytes after pool 0x639f02e4 decode as junk but the load is real code. In the routine at 0x639f0300, BL 0x63d669fa (r0=4, r1=0xf) at 0x639f0306 precedes LDR at 0x639f030c (pool 0x639f0338 = 0xf388c000), r1=0x50 and BL 0x639f0250 at 0x639f030e. Dump helper 0x639f0250 (map function 0x639f0250) saves r0 (start address) in r7 and r1 (size) in r8, calls 0x63c01d7c(r0 unchanged, r1=0x11, r2=3) at 0x639f025c, which branches (b.w at 0x63c01db6) to 0x635dd834 (indirect blx through [[table]+0x14]+0x304); r6 receives its return value. It then walks r1 as a BYTE count (r4 advances by 4 per word and the loop stops when r4 >= r1), four words per row: each row start calls 0x63ab9ecc with format \"0x%08X:\" (0x63f3d87b) and r3 = row address (r7, +0x10 per row), and each word, read with ldr r3,[r5],#4 from the pointer in r6, is formatted with \" 0x%08X\" (0x63ea3181) and passed to 0x63abaecc(r0=buffer, r1=word text, r2=0x10). So r1=0x50 gives 20 words in 5 rows and r1=4 gives one word. The observed use is a call pattern passing 0x50 bytes (20 words) with start address 0xf388c000 (instance index 4) to the dump helper. Not established: peripheral name or function, field layouts, what the indirect reader at the 0x304 slot returns or whether it reads the page at all (the row addresses may only be printed labels), where the formatted text goes (no print call inside the helper), and how the instance index in r0 maps to hardware.",
         "auto": {
           "domain": "2F"
         }
@@ -492,8 +492,8 @@
       {
         "page": "0xf388d000",
         "literal_loads": 3,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Literal pool word 0x639eff8c (also 0x639eff50, 0x639effc8, 0x639f003c, 0x639f00e8) holds 0xf388d000. The map lists these inside function 0x639eff08 (size 0x348), which spans several small routines. LDR r0,[pc] at 0x639eff44, 0x639eff60, 0x639effe0, 0x639f0010 and 0x639f0078 load it with r1=0x50 and the one at 0x639effa2 with r1=4 (set at 0x639effa0), each followed by BL 0x639efe88 (e.g. at 0x639eff48, 0x639eff62, 0x639effa4). The same code loads 0xf388d00c (pool 0x639eff38) and 0xf388d048 (pool 0x639eff20) with r1=4 for BL 0x639efe88. Each dump is preceded by a BL with r0=2 to a thunk in 0x63d669xx; for the thunk at 0x63d669b0 (b.w 0x639efe5c, called at 0x639eff0e with r1=1) the target stores r1 normalised to 0 or 1 at [table[r0]+0x48] when the table entry is nonzero, and at 0x639f0072 an 8-byte stack struct is passed to thunk 0x63d66966 (b.w 0x639efd58, which copies fields of that struct into table[r0]). The sibling dumps in the same code use instances 5 and 10 with 0xf30ad000 and 0xf3442000. Dump helper 0x639efe88 (map function 0x639efe88) saves r0 (start address) in r7 and r1 (size) in r8, calls 0x63c01d7c(r0 unchanged, r1=0x11, r2=3) at 0x639efe94, which branches (b.w at 0x63c01db6) to 0x635dd834 (indirect blx through [[table]+0x14]+0x304); r6 receives its return value. It then walks r1 as a BYTE count (r4 advances by 4 per word and the loop stops when r4 >= r1), four words per row: each row start calls 0x63ab9ecc with format \"0x%08X:\" (0x63f3d87b) and r3 = row address (r7, +0x10 per row), and each word, read with ldr r3,[r5],#4 from the pointer in r6, is formatted with \" 0x%08X\" (0x63ea3181) and passed to 0x63abaecc(r0=buffer, r1=word text, r2=0x10). So r1=0x50 gives 20 words in 5 rows and r1=4 gives one word. The observed use is a call pattern passing 0x50 bytes (20 words) with start address 0xf388d000 (instance index 2) to the dump helper. Not established: peripheral name or function, field layouts, what the indirect reader at the 0x304 slot returns or whether it reads the page at all (the row addresses may only be printed labels), where the formatted text goes (no print call inside the helper), and how the instance index in r0 maps to hardware.",
         "auto": {
           "domain": "2F"
         }
@@ -501,8 +501,8 @@
       {
         "page": "0xf388e000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Literal pool word 0x639f033c (also 0x639f0378, 0x639f03ec, 0x639f0498) holds 0xf388e000. The map lists it inside function 0x639f02d0 (size 0x25c); the load is in the routine at 0x639f0300 (push {r3,lr} to pop {r3,pc}). There BL 0x63d669fa (r0=5, r1=0xf) at 0x639f0316 precedes LDR r0,[pc] at 0x639f031c (pool 0x639f033c = 0xf388e000), r1=0x50 at 0x639f031a and BL 0x639f0250 at 0x639f031e. The neighbouring dumps in that routine use 0xf388c000 at 0x639f030c (r0=4) and 0xf3802000 at 0x639f032a (r0=0xa). Dump helper 0x639f0250 (map function 0x639f0250) saves r0 (start address) in r7 and r1 (size) in r8, calls 0x63c01d7c(r0 unchanged, r1=0x11, r2=3) at 0x639f025c, which branches (b.w at 0x63c01db6) to 0x635dd834 (indirect blx through [[table]+0x14]+0x304); r6 receives its return value. It then walks r1 as a BYTE count (r4 advances by 4 per word and the loop stops when r4 >= r1), four words per row: each row start calls 0x63ab9ecc with format \"0x%08X:\" (0x63f3d87b) and r3 = row address (r7, +0x10 per row), and each word, read with ldr r3,[r5],#4 from the pointer in r6, is formatted with \" 0x%08X\" (0x63ea3181) and passed to 0x63abaecc(r0=buffer, r1=word text, r2=0x10). So r1=0x50 gives 20 words in 5 rows and r1=4 gives one word. The observed use is a call pattern passing 0x50 bytes (20 words) with start address 0xf388e000 (instance index 5) to the dump helper. Not established: peripheral name or function, field layouts, what the indirect reader at the 0x304 slot returns or whether it reads the page at all (the row addresses may only be printed labels), where the formatted text goes (no print call inside the helper), and how the instance index in r0 maps to hardware.",
         "auto": {
           "domain": "2F"
         }
@@ -537,8 +537,8 @@
       {
         "page": "0xf3900000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Unit 1 of the five-channel layout described for 0xF3800000. Status read: 0x63a20b54 loads 0xF3900000 (LDR 0x63a20b5a, literal 0x63a20b9c), reads +0x008 and returns bit 4*r0 for r0 = 0..4 through the TBB at 0x63a20b64 (0 otherwise); its only caller is the BL at 0x63d72338 (r0 = 4) in 0x63d722f8. Channel records 0x46..0x4A of the 12-byte channel table at 0x63e2374c (pointer in GOT slot 0x645ab0bc = 0x645a21e4 + 0x8ed8, loaded e.g. by LDR 0x639afb22 / ADD 0x639afb24 / LDR 0x639afb26) are {word0 0xF3900000, word1 0xF3900200 + 0x80*n, byte 8 flag, byte 9 n} for n = 0..4 (record 0x46 at 0x63e23a94), served by the same accessors (0x639afb20 field read of +0x000, 0x639afb4c field write of +0x000, 0x639afad8 field read-modify-write of +0x008; 0x639b1198 logs the index as \"[AIF%d]\", string 0x63f3ded0). 0x63d722f8 (0x63d722f9 is word 0 of the record {0x63d722f9, 1, 0x4f, 0} at 0x64504310) writes 0xF to the fields of records 0x46..0x48 and 0xE to 0x49..0x4A, reads field 0x49, then calls 0x63a20b54(4). The data array 0x64556634 (GOT slot 0x645aaf70, offset 0x8d8c) lists the windows 0xF3900200..0xF3900400; 0x63a20a34, 0x63a20a78 and 0x63a20abc select it for r1 = 1 and read window +0x000. Not established: the block's identity, the meaning of the fields and the flag byte, what 0x4f selects, and when 0x63d722f8 runs.",
         "auto": {
           "domain": "2F"
         }
@@ -546,8 +546,8 @@
       {
         "page": "0xf3901000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone 5.0.9 at base 0x635c6000. Two-unit register block: leaf setters at 0x63a1fb88..0x63a20a30 take a unit index (r1 with a config struct in r0, or r0 alone) and write 0xF3801000/0xF3801100 for unit 0 or 0xF3901000/0xF3901100 for unit 1; any other index skips the store (e.g. 0x63a1fc4a..0x63a1fc50). This page is unit 1, same offsets as 0xF3801000. Only writes were found: +0x000/+0x004 bit fields packed from the struct (0x63a1ffe8, stores 0x63a201d2/0x63a201d6) and +0x000 := 0x40000 (0x63a20938); +0x008..+0x01C (0x63a203cc); +0x020..+0x030 (0x63a20290); +0x034..+0x03C (0x63a20544); +0x040..+0x04C (0x63a20604); +0x050 (0x63a206dc); +0x058..+0x064 (0x63a20734); +0x06C (0x63a207d0); +0x070 (0x63a20848); +0x074/+0x078/+0x07C (0x63a201e4) and +0x074 := 1, +0x07C := 0x13000000 (0x63a20964); +0x080 through the RAM shadow 0x64396f44: bits 2:0, 6:4, 10:8, 14:12, 18:16, 21:20 (0x63a1fb88, store 0x63a1fc28), bits 25:24 (0x63a1fc44) and := 0x110001 (0x63a2099c); +0x088 (0x63a208ac); +0x100 through the RAM shadow 0x64396f4c: whole word (0x63a1fc98, store 0x63a1fd80), single bits 5, 6, 8..10, 12..20 and 28 (0x63a1fda0) and bits 4:0 (0x63a1ff10) read-modify-written from the shadow, and := 0x10100169 (0x63a209ec, store 0x63a20a10); +0x118 bit 0 (0x63a1ffb8). Callers: 0x63d71ef6 applies a config struct through the +0x000..+0x07C setters for the index in r1; 0x63d71f5e adds the +0x080 and +0x100 struct setters (0x63a1fb88, 0x63a1fc98); 0x63d71f80 calls the four constant setters with that index, then 0x63a207d0 and 0x63a208ac. Not established: the block's identity, field meanings, and when these callers run.",
         "auto": {
           "domain": "2F"
         }
@@ -555,8 +555,8 @@
       {
         "page": "0xf3910000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Main register page of SPICA unit 1, the same SpicaHwAccess layout as 0xF3810000 (RTTI: vtable 0x64500008, typeinfo 0x64556584, name 0x63f5da61 \"13SpicaHwAccess\"). 0x63d7095e calls 0x63d7068e with r1 = 1 on the second SpicaControl object, at SpicaFactory+0xC0 (B.W 0x63d70976), which calls 0x63a1b9f4 on SpicaControl+0x3C; for unit 1 0x63a1b9f4 stores 0xF3910000 (LDR 0x63a1ba12, literal 0x63a1ba44, STR 0x63a1ba14) to this+0x2C and 0xF3917000 to this+0x30, with 0x1F at +0x34 and 0x28 at +0x38. The methods listed for 0xF3810000 then address this page through this+0x2C with the same offsets: e.g. 0x63a1ba50 (+0x000 := 0xF, +0x008 := 0xFF, +0x014, +0x018, +0x020, +0x028, +0x078, +0x0B0, +0x0B8, +0x0BC), 0x63a1bd70 (+0x010 read, written back to +0x014), 0x63d70b8a (+0x004, +0x00C, +0x020), 0x63a1bba8 (+0x024, +0x028, +0x034, +0x200..+0x27C), 0x63a1bcec (+0x040..+0x070), 0x63d709c4 (+0x038, +0x100..+0x148). Not established: what the SPICA block computes, the register meanings, and when each unit is used.",
         "auto": {
           "domain": "2F"
         }
@@ -564,8 +564,8 @@
       {
         "page": "0xf3911000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Channel windows of SPICA unit 1, the same layout as 0xF3811000. For unit 1, 0x63a1b284 (tail-called by the SpicaHwAccess init 0x63a1b9f4 with r0 = this+4, the SpicaEtcDriverWrapper member; RTTI name 0x63f5da3a \"21SpicaEtcDriverWrapper\") stores +0x04 := 0x38, +0x08 := 0x36, +0x0C := 0x37, +0x1C := 0xF3911280 (LDR 0x63a1b2b2, literal 0x63a1b2c8), +0x20 := 0xF3911200 (SUBS #0x80 at 0x63a1b2b6) and +0x24 := 0xF3911300 (LDR 0x63a1b2ba, literal 0x63a1b2cc). The indices are records of the 12-byte channel table at 0x63e2374c (pointer in GOT slot 0x645ab0bc = 0x645a21e4 + 0x8ed8, loaded e.g. by LDR 0x639afb22 / ADD 0x639afb24 / LDR 0x639afb26): 0x36 = {0xF3911000, 0xF3911200, flag 0, field 0} at 0x63e239d4, 0x37 = {0xF3911000, 0xF3911300, flag 0, field 2}, 0x38 = {0xF3911000, 0xF3911280, flag 1, field 1}. The wrapper methods listed for 0xF3811000 use them the same way: calls to 0x639b1198 (\"[AIF%d]\", string 0x63f3ded0), the register dump 0x63a1b568 (window words +0x000..+0x024) and the field check/reset 0x63a1b638 on 0xF3911000 +0x000. Not established: what the three channels carry, the meaning of the fields and flag, and the window register meanings.",
         "auto": {
           "domain": "2F"
         }
@@ -582,8 +582,8 @@
       {
         "page": "0xf3917000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Second register page of SPICA unit 1, the same layout as 0xF3817000. For unit 1 the SpicaHwAccess init 0x63a1b9f4 (RTTI name 0x63f5da61 \"13SpicaHwAccess\"; reached from 0x63d7095e through B.W 0x63d70976 with r1 = 1) stores 0xF3917000 to this+0x30 (LDR 0x63a1ba16, literal 0x63a1ba48, STR 0x63a1ba18). The writers listed for 0xF3817000 then address this page through this+0x30: 0x63a1be30 (+0x00C, +0x014 bits 13:0 and 29:16, +0x018 bits 29:16, +0x01C, +0x024, +0x02C) and 0x63d70bb0 (+0x000, +0x004, +0x008, +0x034..+0x0D0 except +0x094). No read of this page was found. Not established: the page's function and the field meanings.",
         "auto": {
           "domain": "2F"
         }
@@ -645,8 +645,8 @@
       {
         "page": "0xf3980000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Function 0x637570ec (180 bytes) is a read-only register dump loop over two instances. LDR at 0x637570f2 loads r3 = 0xf3880000 from literal 0x6375718c; LDR at 0x637570f6 loads r5 = 0xf3980000 from literal 0x63757190; CMP r4,#0 / IT EQ / MOVEQ r5,r3 at 0x637570f8-0x637570fc selects 0xf3880000 on the first pass and 0xf3980000 on the second (loop ends at CMP r4,#2 at 0x63757184). The base is then read at +0x2000, +0x3000 and +0x6000 (e.g. ADD.W r1,r5,#0x2000 at 0x63757100, LDR r2,[r1] at 0x63757104, LDR r3,[r1,#8] then LSRS r3,r3,#0x18, plus +0x28 and +0x2c; the RC_HV and RC_H blocks also read +0x20a0/+0x20a8 and +0x30a0/+0x30a8 via ADD.W r1,r5,#0x2080 / #0x3080 at 0x6375710e / 0x6375713a, and RC_V reads +0x60a0/+0x60a8 at 0x63757166/0x6375716c). Each block calls the print helper 0x6393ff0c (BL at 0x63757128, 0x63757158, 0x63757180) with the format strings at 0x63ee951f \"FW: RC%d_HV strt:%d,status:%d,in:%08x,out:%08x,in_cnt:%08x,out_cnt:%08x\", 0x63ee9567 \"FW: RC%d_H  strt:%d,status:%d,in:%08x,out:%08x,in_cnt:%08x,out_cnt:%08x\" and 0x63ee95af \"FW: RC%d_V  strt:%d,status:%d,in:%08x,out:%08x,in_cnt:%08x,out_cnt:%08x\", so offsets +0x2000, +0x3000 and +0x6000 correspond to the RC_HV, RC_H and RC_V blocks of this register group; the %d argument is 0 on the first pass and 2 on the second (r6 = r4<<1 at 0x637570f4). The literal 0xf3980000 also appears as a data word at 0x63e2ea84, 0x63e2eb58 and other addresses in a data table, which were not decoded. Not established: what the RC blocks are functionally, the exact mapping of each printed argument to a register field (only the load order was read), the caller of 0x637570ec, and whether the 0xf3880000/0xf3980000 pair are two instances of the same peripheral.",
         "auto": {
           "domain": "2F"
         }

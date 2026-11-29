@@ -31,8 +31,8 @@
       {
         "tag": "CODEC_DIAG",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. CodecDiagLog logger. String \"[CODEC_DIAG]: %s\" at 0x63e9ed15 is loaded by the PIC pairs at 0x6362f6ac/0x6362f6b8 and 0x6362f70c/0x6362f718. The two variadic loggers start at 0x6362f6a0 and 0x6362f700 (push {r3} before push {r4,r5,lr}; Phase 0 lists them as 0x6362f6a2/0x6362f702): each calls the level gate 0x63c144fa (enabled unless r2 is 0 or 3), formats the format string in r3 and its arguments into a 256-byte stack buffer with BL 0x63abea24(buf, 0x100, fmt, va_list), passes it to 0x63d5acec with \"[CODEC_DIAG]: %s\", then to the log helper 0x63d5ad58 with file \"CodecDiagLog.cpp\" (0x63e9ed26), line 60 (0x6362f6a0) or 42 (0x6362f700). Singleton accessor 0x6362f68c returns the GOT object at offset 0x7cbc; 0x6362f760 (pointer at 0x63dca718) is its static-init routine. Call edges: 187 BL sites in 78 functions to 0x6362f6a0 and 57 sites in 40 functions to 0x6362f700, all in 0x6362bcb4..0x636325e0; the image holds 35 strings starting \"[CDiag <component>]\" (CdCtrlCore 19, CdSeqCtrlEnc/Dec, CdMsgIf, CdMemMgr/Enc/Dec, CdCtrlIf), e.g. \"[CDiag CdCtrlCore] [ERR]Exec SetMemArea ENC!!\" from 0x6362bcb4. Not established: the role of r1 (always 0 at the sites read), what 0x63d5acec does with the formatted text, and which codec engine the CdCtrlCore paths drive. CodecDiagLog.cpp (0x63e9ed26) printf-style log wrappers 0x6362f6a0 (line 0x3c; 187 BL sites, 78 callers) and 0x6362f700 (line 0x2a; 57 sites, 40 callers); both gate on 0x63c144fa, format into 256 B with 0x63abea24 and emit '[CODEC_DIAG]: %s' (0x63e9ed15, PIC sites 0x6362f6b8/0x6362f718) via 0x63d5acec and 0x63d5ad58 (E0788)",
         "auto": {
           "domain": "2D"
         }
@@ -112,8 +112,8 @@
       {
         "tag": "RcvMPR",
         "strings": 7,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Message handler 0x6366aa9e of the decoder state machine in \"dec/sfmc_dec_state.cpp\" (0x63eae345). Message 0x201 with word +0x24 == 0x220 copies a 32-byte payload and switches on its halfword cid through tbh at 0x6366ab24 (7 cases): 0 DEC_OPEN 0x6366ab36, 1 DEC_START 0x6366ac3e, 2 DEC_CHGSPEED 0x6366acc4, 3 DEC_NEXTFRAME 0x6366ad4a, 4 DEC_CLOSE 0x6366adc4, 5 DEC_STOP 0x6366ae4a, 6 DEC_NEXTTHM 0x6366aed0; each logs \"[%s][RcvMPR]DEC_*\" (strings 0x63eaea5d..0x63eaeae6, %s = the \"SFD_STATE \" pointer read through GOT offset 0xaa80) twice through 0x63d5ad58, then calls a per-cid sequence (OPEN 0x63669e28/0x63c32a52/0x63669a30, START 0x6366a3a4/0x63c32a72/0x63669828, CHGSPEED 0x6366a854/0x63c32ac6/0x63669210, NEXTFRAME 0x6366a970/0x63669008, CLOSE 0x6366a9d4/0x63c32aa6/0x63669418, STOP 0x6366aa38/0x63c32a9a/0x63669620). DEC_NEXTTHM only logs \"[%s]Err\" (0x63eaeafe); cid > 6 logs \"[%s]Unknown cid : 0x%02X(%u)\" (0x63eaeb06). Message 0x107 logs \"[%s]SET_SCENARIO\" and calls 0x63c32bb2; 0x1302 and 0x9303 go to 0x63c32bbe. Not established: who calls 0x6366aa9e (no BL, pointer word or PIC reference found), what MPR and sfmc stand for, and the payload layout beyond the cid.",
         "auto": {
           "domain": "2D"
         }
@@ -121,8 +121,8 @@
       {
         "tag": "SEG",
         "strings": 24,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Tracker [TRK] segmentation sub-module; all 24 strings are \"[TRK]: [SEG] ...\" (0x63eef831..0x63eefc4a) and log through 0x63763eb4. Start 0x6377326c: mode check 0x6376a10c (else \"CAM_MODE_CLOSE\", result 0xA), state check 0x6376a3cc(4) (result 4), work memory 0x63772f2c (result 0xB); copies the request block into the work area with address conversion 0x63c01d7c; requires non-null 128-byte aligned buffers (tst #0x7f at 0x6377351a) and checks a QVGA plane (width <= 0x140, byte width 0x280, height 0xF0, 0xD5 or 0xB4) and a QQVGA plane (width <= 0xA0, byte width 0x180, height 0x78, 0x6A or 0x5A), result 7 on mismatch; builds MMU parameters 0x63d7eadc (result 6), allocates a message 0x63763f3c (result 5), sets the MMU handles 0x63940978/0x63940ad0, then calls ddl_saCalcStart 0x63d7d880 (result 8 on error, \"SA activation error\"). Error paths store the result code through the third argument and call 0x6376a0b0. Stop 0x63772e2c builds a stop message (alloc 0x63763f3c, post 0x63763f6c); completion callback 0x637730b0 (\"<comp_cbfunc>\"); error and status decode 0x63773114. Not established: what is segmented, the SA engine behind ddl_saCalcStart, and why the tag sits in this shard (the strings say tracker).",
         "auto": {
           "domain": "2D"
         }
@@ -139,8 +139,8 @@
       {
         "tag": "SFRA",
         "strings": 107,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "E1836 verifies 12 of 107 SFRA formats. Six target-size numerators use unsigned bytes and six quantizer differences use signed bytes. All twelve formats also carry RATECONTROL and OPTION.",
         "auto": {
           "domain": "2D"
         }
@@ -157,8 +157,8 @@
       {
         "tag": "SFR_ERR_NOTREADY",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. updateSaResult 0x63a88758 (sole BL caller 0x63a8894a in 0x63a887d2). It gets the context with 0x63a87f68 and reads the halfword handle at ctx + 0x4c*index + 0x55c; if it is 0xFFFF it logs \"[SFRA][SFR_ERR_NOTREADY] updateSaResult: context.saInfo.handle == 0x%04x\" (0x63f6152a, PIC pair 0x63a88776/0x63a88778) through the stub log 0x63c154f4 and returns 8. Otherwise it releases a held result (0x63a7d8b4(ctx+0x7b8, -1, -1) when ctx+0x7bc != 0xFFFF, then ctx+0x7bc := 0xFFFF), copies the 0x4c-byte entry at ctx+0x558+0x4c*index to ctx+0x7b8 (BLX 0x63ab8098), marks the source handle 0xFFFF, calls 0x63a8865c(original r0, ctx byte +0x85a, 0) and returns 0. Not established: the entry layout beyond the handle, what 0x63a7d8b4 and 0x63a8865c do, and whether 8 is a named SFR error code. [SFRA] updateSaResult not-ready check: handle 0xFFFF logs the string (PIC sites 0x63a84b76 in 0x63a84b68, 0x63a88778 in 0x63a88758) through stub 0x63c154f4 (returns 0, 7018 indexed call edges) and returns 8; otherwise 0x4c-byte saInfo move; 0x63a88758 sole caller 0x63a887d2 (site 0x63a8894a), 0x63a84b68 no direct caller (E0788)",
         "auto": {
           "domain": "2D"
         }
@@ -166,8 +166,8 @@
       {
         "tag": "SFRa",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Error-check helper 0x63a85488(err, file, line) of the SFRA service: it returns at once when err is 0 (cbz at 0x63a85490); otherwise it loads \"[SFRa] ERROR!! (err=0x%08x, file=%s, line=%d)\" (0x63f616dd; literal 0x004DC243 at 0x63a854a4, add r0,pc at 0x63a85496) and tail-calls 0x63c154f4 (b.w at 0x63a8549c) with err, file and line. 0x63c154f4 is push {r0-r3}; movs r0,#0; add sp,#0x10; bx lr, so the message is dropped in this build. Callers: 40 BL sites in 15 functions in 0x63a81cb4..0x63a862ec, including the ScalarInfraAsyncMain loop 0x63a81cb4 with file \"ScalarInfraAsyncMain.cpp\" (0x63f6046e) at 0x63a81d52 (line 0x66), 0x63a81d68 (0x69), 0x63a81d8a (0x6F) and 0x63a8207c (0xF5). Not established: the meaning of the err values passed at each site. [SFRa] ERROR helper 0x63a85488 (err, file, line): when err != 0 tail-calls stub 0x63c154f4 with the string (PIC site 0x63a85496); 40 BL sites from 15 callers in the SFRA scalar infra 0x63a81cb4..0x63a862ec (E0788)",
         "auto": {
           "domain": "2D"
         }
@@ -205,7 +205,7 @@
         "page": "0xf303a000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The only Phase 0 load (0xF303A902 in function 0x63a7f140) is a decode artifact. The literal-pool word 0x00004E7C at 0x63a7f168 is a GOT offset, really loaded by ldr r2,[pc,#0x20] at 0x63a7f144 and used by ldr r5,[r3,r2] at 0x63a7f148; decoded as an instruction it reads as ldr r6,[pc,#0x1f0], whose target 0x63a7f35c holds code (add r1,sp,#8 at 0x63a7f35c and the first halfword 0xF303 of bl 0x63d82372 at 0x63a7f35e, in function 0x63a7f308). The other ten aligned code-region words in 0xF303A000..0xF303AFFF have no Thumb LDR-literal site, no MOVW/MOVT pair in the code region builds a 0xF303xxxx value, and no word in the data regions falls in the page. Not established: whether hardware decodes this page. Scanner false positive, not an MMIO access (E0788): the indexed 'load' at 0x63a7f168 is pool word 0x4e7c decoded as ldr; 0xf303a902 is code bytes 'add r1,sp,#8' plus a BL prefix at 0x63a7f35c in 0x63a7f308. State kept for a reviewed false-positive policy",
         "auto": {
           "domain": "2D"
         }
@@ -214,7 +214,7 @@
         "page": "0xf303f000",
         "literal_loads": 1,
         "state": "UNMAPPED",
-        "notes": "",
+        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The Phase 0 load (0xF303FA0C in function 0x6393b408) is a decode artifact. The literal-pool word 0x00AF49AC at 0x6393bd28 is a PIC offset, really loaded by ldr.w ip,[pc,#0x27c] at 0x6393baaa and added to pc at 0x6393bab2; decoded as an instruction it reads as ldr r1,[pc,#0x2b0], whose target 0x6393bfdc is the instruction lsl.w r3,ip,r3 in function 0x6393bfb8. Of the 150 aligned code-region words in 0xF303F000..0xF303FFFF, only one other has an LDR-literal encoding aimed at it, and that encoding is also a misdecode: 0x63957d52 is the second halfword of add.w sb,r6,#0x4a00 at 0x63957d50, aimed at 0x63957fa4 = lsls.w r3,r2,r3 in function 0x63957f88. All 150 words have a low halfword in 0xF0xx..0xFExx (95 are 0xFAxx), the first-halfword range of 32-bit Thumb-2 encodings, with 0xF303 as the second halfword; no MOVW/MOVT pair builds a 0xF303xxxx value and no data-region word falls in the page. Not established: whether hardware decodes this page. Scanner false positive, not an MMIO access (E0788): the indexed 'load' at 0x6393bd28 is PIC offset 0x00af49ac in the pool of 0x6393b408; 0xf303fa0c is 'lsl.w r3,ip,r3' at 0x6393bfdc (also 0x6393d4a4, 0x63acc3e8). State kept for a reviewed false-positive policy",
         "auto": {
           "domain": "2D"
         }
@@ -222,8 +222,8 @@
       {
         "page": "0xf3040000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. PRC register block driven by the C++ class Camera::Prc (RTTI name \"N6Camera3PrcE\" at 0x63ef18a5, typeinfo 0x6452c088, vtable 0x644fab80 with typeinfo at +4 and slots 0x637793a1/0x63cd5ec7; constructor 0x637793b8; static instance 0x641e33bc built by 0x6377964c). Leaf accessors, each ldr r3,[pc,#k] on the literal 0xF3040100 then one access: 0x63779680 +0x100 := r0; 0x6377968c +0x108 bit 16; 0x6377969c +0x108 bit 0; 0x637796ac +0x110 bit 0 := r0; 0x637796bc reads +0x110; 0x637796c8 +0x11C; 0x637796d4 +0x120 bits 23:16; 0x637796e8 +0x120 bits 9:0; 0x637796f8 reads +0x120 bits 9:0; 0x63779708 +0x124; 0x63779714/0x63779720/0x6377972c/0x63779738/0x63779744 +0x128/+0x12C/+0x130/+0x134/+0x138; 0x63779750 +0x13C. On the literal 0xF3040000: 0x637797b8/0x637797c8/0x637797e8 store r0 & 0xF to +0x000/+0x004/+0x008 and 0x637797d8 reads +0x004 & 0xF. Wrappers 0x63cd5f02..0x63cd60b6. Start 0x6377941c: +0x108 bit 16 := 0, +0x11C := saved word, +0x100 := 1 (0x63cd5f02), +0x108 bit 0 := arg. Stop 0x637794a0: +0x100 := 0 (0x63cd5f08), then loops on +0x110 (0x63cd5f14) until it reads 0, the order E0761 models in QEMU. Configure 0x63779524: 0x637798ac sets +0x120[23:16] = 0xA0 and +0x120[9:0] = argument word +4, then aif_set_func/aif_set_func_double for channel 0x17 (BL 0x639b1198/0x639b1254, strings \"FW: aif_set_func prc_r0 error %d.\" 0x63ef1961, 0x63ef19e1); 0x63cd5fbc reads W from +0x120[9:0], writes up to five caller-supplied addresses to +0x128..+0x138, fills a caller table with (0x280, W, 0x280), (0x140, W>>1, 0x140), (0xC0, W>>2, 0xA0), (0x80, W>>3, 0x50), (0x40, W>>4, 0x28) and writes the enabled-level mask (bits 0..4) to +0x13C; +0x124 := argument word +0x10; on a new callback +0x008 := 6 (0x63cd60ae); +0x110 bit 0 := 1. IntSrc handler 0x637795ec reads +0x004, writes the value back (0x63cd60a2), passes bits 1 and 2 to the registered callback and logs \"FW: IntSrc(%d) is not supported\" (0x63ef18cf) otherwise. StopIIB 0x63779830 logs pbl_iib_hold_stop and \"pbl_bdmgr_nml_aicarb_vmc(PRC0_W0, DDR0)\" errors (0x63ef1941, 0x63ef1909). The AIF channel registers it also touches (0xF3041200, 0xF3041280, leaves 0x6377975c..0x637797a8) are on page 0xF3041000. Not established: what PRC computes, the meaning of the five-level table (E0703 calls the page AIF; the a6000 notes in docs/a6000/ISP_REGISTER_MAP.md guess DRO), whether the +0x004 write-back clears status, and the work done by 0x63cd5f48 and 0x63d671aa. Register block named PRC in the QEMU model (E0761). All 20 literal-pool words (16x 0xf3040100 at 0x63779688..0x63779758, 4x 0xf3040000 at 0x637797c4..0x637797f4; no movt 0xf304) belong to 20 accessors inside 0x63779680..0x637797f4 (six interleaved ones use 0xf3041200/0xf3041280, another page) reached via wrappers 0x63cd5f02..0x63cd60b6: +0x000/+0x004/+0x008 low nibble, +0x100 write, +0x108 bit 0/16, +0x110 bit 0, +0x11c, +0x120 bits 9:0/23:16, +0x124..+0x13c. Stop 0x637794a0 writes 0 to +0x100 then polls +0x110 until 0 (E0788)",
         "auto": {
           "domain": "2D"
         }
@@ -233,8 +233,8 @@
   },
   "functions": {
     "total": 95,
-    "unmapped": 93,
-    "located": 2,
+    "unmapped": 92,
+    "located": 3,
     "decompiled": 0,
     "spec_ready": 0,
     "entry_points": [

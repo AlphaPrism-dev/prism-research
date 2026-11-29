@@ -39,6 +39,7 @@ records = [
   "E0591",
   "E0614-E0618",
   "E0636-E0642",
+  "E1850",
   "E1820",
   "E1825",
   "E1830",
@@ -121,14 +122,38 @@ records = [
   "E1789",
   "E1790",
   "E1864",
-  "E1857",
-  "E1856",
+  "E1867",
+  "E1866",
+  "E1865",
+  "E1868",
   "E1841",
   "E1840",
   "E1839",
   "E1838",
+  "E1846",
+  "E1845",
+  "E1844",
+  "E1843",
+  "E1842",
+  "E1849",
+  "E1848",
+  "E1847",
+  "E1854",
+  "E1853",
+  "E1852",
+  "E1851",
+  "E1855",
+  "E1857",
+  "E1856",
+  "E1860",
+  "E1859",
+  "E1858",
+  "E1863",
+  "E1862",
+  "E1861",
   "E1833",
   "E1832",
+  "E1905",
   "E1837",
   "E1836",
   "E1834",
@@ -177,6 +202,10 @@ records = [
   "E0785",
   "E0786",
   "E0787",
+  "E0788",
+  "E1900",
+  "E1906",
+  "E1907",
 ]
 
 [[entity]]
@@ -960,7 +989,7 @@ evidence = ["E1834"]
 id = "C98"
 entities = ["qemu.avcam-map"]
 status = "verified-offline"
-text = "Fourteen ordinary encoder report sites identify a local bit-rate conversion, unsigned size numerators, and signed quantizer differences. The 136 fixtures verify the operands at the reporter boundaries."
+text = "Fourteen ordinary encoder report sites identify a local bit-rate conversion, unsigned size numerators, and signed quantizer differences. The 136 fixtures verify the operands at the reporter boundaries. The twelve quality formats also locate the SFRA tag (12 of 107 indexed formats)."
 evidence = ["E1836"]
 
 [[claim]]
@@ -997,7 +1026,93 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Fourteen offline replays link one of the five indexed STOP formats to the shared 120p/240p frame report. Five words are formatted and one additional word is passed. The PBX labels have no verified numeric operand source in this packet."
 evidence = ["E1841"]
+[[claim]]
+id = "C104"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three local contracts in the original frame-distortion code establish Q10 axis ratios and signed rounding, inclusive rectangle extents with a minimum, and corner ordering around unsigned image midpoints. The offline checks cover 36 point, 49 extent and 16 corner fixtures."
+evidence = ["E1842"]
 
+[[claim]]
+id = "C105"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The subject-box helper uses proportional trimming and even width. A second helper assembles the FACE working record. A separate interior slice rescales centers and extents. Ninety-five native returns and 100 interior stops verify 1,560 ordered stores."
+evidence = ["E1843"]
+
+[[claim]]
+id = "C106"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Twenty-four bounded original EC metering cases verify the four coordinate-cap calls, the resulting rectangle and the accepted strict ordering after clipping. Earlier selection and later metering use remain open."
+evidence = ["E1844"]
+
+[[claim]]
+id = "C107"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four original timecode reports pass the zero-extended frame, second, minute and hour bytes from a staged record. The same four distinct formats carry both TCUB and RG. Twelve checks establish operand routing at logger entry."
+evidence = ["E1845"]
+
+[[claim]]
+id = "C108"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four additional shared TCUB/RG formats read timecode bytes from a stack record. A second caller for the earlier four formats reads a distinct record layout. Twenty-four fixtures distinguish eight formats across three caller groups when combined with E1845."
+evidence = ["E1846"]
+[[claim]]
+id = "C109"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two complete FC MakerNote helpers read a word from different source layouts and write its low halfword as two bytes. Other verified windows copy paired fields, gather seven flag bits and export three halfword arrays. The destination bit 7 is preserved in the flag update."
+evidence = ["E1847"]
+
+[[claim]]
+id = "C110"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Ninety bounded native runs verify shifting and fractional interpolation across 32 luminance bins, the first-bin cap and inclusive cumulative counts. The stop precedes the percentile selection."
+evidence = ["E1848"]
+
+[[claim]]
+id = "C111"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The overlap window selects the narrower-width rectangle for the area threshold, with an explicit equal-width rule. A separate routine resolves equal nearest-scale distances and prepares rounded clip centers. The packet verifies 201 interior stops."
+evidence = ["E1849"]
+[[claim]]
+id = "C112"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two YC coring paths copy band-dependent fields and sum partial values. Their caller orders two independent triples and caps them at 511."
+evidence = ["E1851"]
+
+[[claim]]
+id = "C113"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original YDET helper scores an inclusive window of cumulative luminance counts against two Q8 thresholds. The verified score ranges from zero to 256."
+evidence = ["E1852"]
+
+[[claim]]
+id = "C114"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Ten Still geometry selectors set dimensions and alignment. A separate FACE routine packs selected geometry fields into 24-byte records."
+evidence = ["E1853"]
+
+[[claim]]
+id = "C115"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "One of 13 THM formats forwards three 64-bit values and a zero-extended marker byte from a proxy interlace record."
+evidence = ["E1854"]
+[[claim]]
+id = "C116"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The still-JPEG quantizer uses six size thresholds, a signed delta and two counters before bounding the new value."
+evidence = ["E1855"]
 [[claim]]
 id = "C117"
 entities = ["qemu.avcam-map"]
@@ -1011,6 +1126,102 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Three original halfword writers serialize little-endian values at offsets zero or two and return one for the documented nonnull contract."
 evidence = ["E1857"]
+[[claim]]
+id = "C119"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original YKNEE path blends histogram bins, smooths an accumulator, and derives a bounded knee value. Its interpolation and two guarded quotient helpers have separate native return fixtures."
+evidence = ["E1858"]
+
+[[claim]]
+id = "C120"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The YC helper selects among three calibration rows, interpolates one byte and adds it to two halfwords. Its bypass leaves both outputs unchanged."
+evidence = ["E1859"]
+
+[[claim]]
+id = "C121"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "FC normalization clamps at the endpoints of a stock 20-record table and interpolates between signed breakpoints. Every interior integer and six tail probes reach the expected report boundary."
+evidence = ["E1860"]
+[[claim]]
+id = "C122"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The YC gain routine interpolates a calibration byte and applies it as a Q6 factor. A separate helper rounds a product divided by an integer and bounds the result."
+evidence = ["E1861"]
+
+[[claim]]
+id = "C123"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four FC routines contain signed category thresholds, two attribute output layouts and a weighted blink score. The evidence covers 765 bounded interior stops."
+evidence = ["E1862"]
+
+[[claim]]
+id = "C124"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Two nominal JPEG reports pass the same 32-bit length to hexadecimal and decimal format fields. The corresponding two named tags and their shared cb tag receive partial report-boundary credit."
+evidence = ["E1863"]
+
+[[claim]]
+id = "C125"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The ORIL exit entry ignores r0-r3 and records phase 5 with argument 0x137 at 0x64504130. It sends a 0x2c-byte report to queue 0x8f013a and falls back to a freed 0x20-byte sync message to 0x8f0313. It returns 0 or the fallback status. get_tim reports floor(C/1000) of the current CPU's hwtimer counter and wraps from 4294967 to 0. liro.ko arms every timeout, cyclic and alarm as 1000*ms counts modulo 2^32, and the kernel's hwtimer_usleep treats a count as one microsecond."
+evidence = ["E1905"]
+
+[[claim]]
+id = "C126"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Three routines compose calibrated gains, rescale a four-factor product, and apply selected scalar or curve adjustments. All 600 bounded cases returned through the original code."
+evidence = ["E1865"]
+
+[[claim]]
+id = "C127"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Original interior windows construct a rectangle descriptor, rank signed 16-sample histories and classify Q8 smoothing bands. The 740 cases stop before downstream calls."
+evidence = ["E1866"]
+
+[[claim]]
+id = "C128"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Four fixtures reproduce eleven ordered geometry writes followed by the SRotateLeftProc success report. One of ten formats justifies locating the OK tag."
+evidence = ["E1867"]
+
+[[claim]]
+id = "C129"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Each of four FC wrappers produced a complete 390-byte EXIF record in the zero-face mode. Two original trailer writers cleared 296 bytes and wrote the zero count. All 48 calls returned 390."
+evidence = ["E1868"]
+
+[[claim]]
+id = "C201"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "av-cam.bin reaches UIPC through 18 stubs at 0x635dd378..0x635dd554, which call the liro.ko service table at 0x635c60d8+0x19c..+0x204. osal_uipc.ko defines those functions. It keeps each queue as a priority-ordered linked list (head +0xc, tail +0x10, count +6), with a 12-byte header in front of every payload: next, 32-byte size class, priority, reference count and a word at +8. No shared-memory request/response ring exists on this path. The only ring in av-cam is msgpump::RingBufferQueue, which has four 8-slot instances; its tcub slots are 0x124 bytes, with the write pointer at +8 and the read pointer at +0xc. Unicorn replay passes 58 checks. The link from these rings to UIPC is not established."
+evidence = ["E1900"]
+
+[[claim]]
+id = "C202"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "ILCE-6400 liro.ko runs each uITRON task as a SCHED_FIFO kernel thread with priority 0x9f-pri. ID tables hold {spin lock, object} slots for 255 tasks and 64 semaphores and flags. The task, semaphore and flag services return uITRON codes; av-cam creates 137 tasks, 50 semaphores and 36 flags from static records. Its 94 IRQ records reach Linux through def_inh and subsys_request_irq. isr_wrapper calls the Thumb handler with the IRQ number on the record's CPU and writes the number to 0xf8000110."
+evidence = ["E1906"]
+
+[[claim]]
+id = "C203"
+entities = ["qemu.avcam-map", "qemu.handover"]
+status = "verified-offline"
+text = "entry(pre) starts the 0xF30A fill, then copies 0xcee64 bytes on work-DMA channel 6 of unit 0xF0102000 (channel registers at +0x100+0x20*ch, channels 8-15 on 0xF0103000). It polls DMA bit 6 per chunk and then fill bit 31, with no timeout, and issues no cache maintenance. Suspend ends av-cam's tasks and kernel objects through liro.ko services, resets malloc, zeroes BSS, restores 0x644d3380 from 0x645acf00 and recreates the static objects. Full replays with named service stubs cover every branch outcome."
+evidence = ["E1907", "E0640", "E0765"]
 
 [[claim]]
 id = "C130"
