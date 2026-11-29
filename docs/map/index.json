@@ -959,7 +959,11 @@
         "C412",
         "C413",
         "C414",
-        "C415"
+        "C415",
+        "C416",
+        "C417",
+        "C418",
+        "C419"
       ],
       "inactive_claims": []
     },
@@ -2858,7 +2862,11 @@
         "C530",
         "C531",
         "C532",
-        "C533"
+        "C533",
+        "C534",
+        "C535",
+        "C536",
+        "C537"
       ],
       "inactive_claims": [
         "R06",
@@ -20072,6 +20080,70 @@
         "status": "verified-offline"
       }
     ],
+    "E2303": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C416",
+        "file": "2303-avcam-yc-shading-rate-bank-order.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C534",
+        "file": "2303-avcam-yc-shading-rate-bank-order.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2304": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C417",
+        "file": "2304-avcam-camhead-and-leo-shading-center-publication.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C535",
+        "file": "2304-avcam-camhead-and-leo-shading-center-publication.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2305": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C418",
+        "file": "2305-avcam-yc-shading-center-bank-layouts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C536",
+        "file": "2305-avcam-yc-shading-center-bank-layouts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2306": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C419",
+        "file": "2306-avcam-yc-shading-center-three-and-four-output-paths.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C537",
+        "file": "2306-avcam-yc-shading-center-three-and-four-output-paths.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2701": [
       {
         "area": "qemu-a6400",
@@ -25445,6 +25517,22 @@
       "qemu-a6400"
     ],
     "2302-avcam-yc-shading-eight-pair-writer.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2303-avcam-yc-shading-rate-bank-order.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2304-avcam-camhead-and-leo-shading-center-publication.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2305-avcam-yc-shading-center-bank-layouts.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2306-avcam-yc-shading-center-three-and-four-output-paths.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

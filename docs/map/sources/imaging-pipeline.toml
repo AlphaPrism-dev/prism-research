@@ -356,6 +356,10 @@ records = [
   "E2300",
   "E2301",
   "E2302",
+  "E2303",
+  "E2304",
+  "E2305",
+  "E2306",
 ]
 
 [[entity]]
@@ -2769,6 +2773,34 @@ entities = ["img.yc-parameters"]
 status = "verified-offline"
 text = "The original eight-pair writer visits sixteen shading columns in order and conditionally copies sixteen raw calibration halfwords over the results."
 evidence = ["E2302"]
+
+[[claim]]
+id = "C416"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "The original shading-rate writer selects one of two four-lane orders or publishes high columns directly. Raw calibration replaces both eight-halfword banks in physical order."
+evidence = ["E2303"]
+
+[[claim]]
+id = "C417"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "Two original shading-center callers use distinct coordinate caps and zero-denominator rules. Only the CamHead route mirrors the corrected coordinates on the paired flag path."
+evidence = ["E2304"]
+
+[[claim]]
+id = "C418"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "Two original assemblers lay out four colors of shading-center values. The Leo layouts preserve different auxiliary halfwords when the first two banks are overwritten."
+evidence = ["E2305"]
+
+[[claim]]
+id = "C419"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "The three- and four-output variants construct distinct horizontal bases. The fourth Leo output records negative secondary displacement in quarter units through the last admitted excess of 4095."
+evidence = ["E2306"]
 
 [[frontier]]
 id = "F01"

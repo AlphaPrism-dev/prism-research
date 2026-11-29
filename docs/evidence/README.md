@@ -553,6 +553,10 @@ snapshot or its recorded test count.
 | [E2300](2300-avcam-yc-shading-center-record-layouts.md) | 2026-11-29 | YC shading-center arithmetic in two record layouts |
 | [E2301](2301-avcam-yc-shading-shape-color-lanes.md) | 2026-11-29 | ShapeQsrfShd color selection and signed output scaling |
 | [E2302](2302-avcam-yc-shading-eight-pair-writer.md) | 2026-11-29 | Eight shading coefficient pairs and the final calibration override |
+| [E2303](2303-avcam-yc-shading-rate-bank-order.md) | 2026-11-29 | YC shading lane order and final calibration override |
+| [E2304](2304-avcam-camhead-and-leo-shading-center-publication.md) | 2026-11-29 | CamHead and Leo shading-center coordinate publication |
+| [E2305](2305-avcam-yc-shading-center-bank-layouts.md) | 2026-11-29 | Four-color CamHead and Leo shading assemblers |
+| [E2306](2306-avcam-yc-shading-center-three-and-four-output-paths.md) | 2026-11-29 | Three- and four-output shading-center calculations |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

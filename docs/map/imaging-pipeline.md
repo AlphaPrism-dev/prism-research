@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 370 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 374 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -260,6 +260,10 @@ Current knowledge:
 - **C413** `OFFLINE` Two original shading-center routines read the same dimensions through byte and halfword ratio layouts, apply signed scaling and emit paired coordinates. ([E2300](../evidence/2300-avcam-yc-shading-center-record-layouts.md))
 - **C414** `OFFLINE` ShapeQsrfShd selects and scales four signed shading coefficients and writes a fifth unscaled halfword for each of four ordinary color selections. ([E2301](../evidence/2301-avcam-yc-shading-shape-color-lanes.md))
 - **C415** `OFFLINE` The original eight-pair writer visits sixteen shading columns in order and conditionally copies sixteen raw calibration halfwords over the results. ([E2302](../evidence/2302-avcam-yc-shading-eight-pair-writer.md))
+- **C416** `OFFLINE` The original shading-rate writer selects one of two four-lane orders or publishes high columns directly. Raw calibration replaces both eight-halfword banks in physical order. ([E2303](../evidence/2303-avcam-yc-shading-rate-bank-order.md))
+- **C417** `OFFLINE` Two original shading-center callers use distinct coordinate caps and zero-denominator rules. Only the CamHead route mirrors the corrected coordinates on the paired flag path. ([E2304](../evidence/2304-avcam-camhead-and-leo-shading-center-publication.md))
+- **C418** `OFFLINE` Two original assemblers lay out four colors of shading-center values. The Leo layouts preserve different auxiliary halfwords when the first two banks are overwritten. ([E2305](../evidence/2305-avcam-yc-shading-center-bank-layouts.md))
+- **C419** `OFFLINE` The three- and four-output variants construct distinct horizontal bases. The fourth Leo output records negative secondary displacement in quarter units through the last admitted excess of 4095. ([E2306](../evidence/2306-avcam-yc-shading-center-three-and-four-output-paths.md))
 
 ### <a id="img-frame-geometry"></a>Frame coordinates for distortion, subject detection, and exposure metering
 
@@ -654,7 +658,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (370 files)
+## Record index (374 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -1029,4 +1033,8 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2300](../evidence/2300-avcam-yc-shading-center-record-layouts.md) |  | YC shading-center arithmetic in two record layouts |  | The corrected spans end at 0x63989e70 and 0x6398bf38 respectively. The last native POP instructions in those bodies start at 0x63989e5a and 0x6398bf22. Both functions take two aligned writable word pointers and an aligne / Run from the repository root, using Python assertions, Capstone, Unicorn and the corrected 58,144-row index. The verifier accepts the 16,674,456-byte stock ILCE-6400 2.00 ORIL image at `0x635c6000`, with SHA-256 `90d515c |
 | [E2301](../evidence/2301-avcam-yc-shading-shape-color-lanes.md) |  | ShapeQsrfShd color selection and signed output scaling |  | Save both Python blocks under `PACKET`. Run from the repository root using Python with assertions, Unicorn 2.1.4, Capstone 5.0.7 and the corrected first-party 58,144-function SQLite index. Both original ILCE-6400 v2.00 O |
 | [E2302](../evidence/2302-avcam-yc-shading-eight-pair-writer.md) |  | Eight shading coefficient pairs and the final calibration override |  | Use two independently extracted ILCE-6400 v2.00 stock images with base `0x635c6000`, length 16,674,456 and SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. Save the scripts below together in PA |
+| [E2303](../evidence/2303-avcam-yc-shading-rate-bank-order.md) |  | YC shading lane order and final calibration override |  | E2299 verified the original byte-ratio shading-pair writer at `0x63989bac`. Its original host `0x6398b272` has an exact 586-byte S9R index row and 22 unique BL sites targeting that writer, with the final call shared by t / Save both Python fences as `verify.py` and `membership.py` in the same directory. Run from the repository root with assertions enabled, Unicorn 2.1.4, Capstone 5.0.7 and the corrected 58,144-row SQLite index. Both indepe |
+| [E2304](../evidence/2304-avcam-camhead-and-leo-shading-center-publication.md) |  | CamHead and Leo shading-center coordinate publication |  | Save both scripts under PACKET. Run with Python assertions, Unicorn, Capstone and the corrected 58,144-row SQLite index. Both independent ILCE-6400 2.00 stock ORIL files contain 16,674,456 bytes at base `0x635c6000`, SHA |
+| [E2305](../evidence/2305-avcam-yc-shading-center-bank-layouts.md) |  | Four-color CamHead and Leo shading assemblers |  | The stock S9R entries at `0x6398b17c` (246 indexed bytes) and `0x6398c1a0` (300) each assemble four shading results in order. The original children carry the indexed CamHead and Leo shading-center labels. The corrected S / Save both Python listings under `PACKET` and run from the repository root with Python assertions, Unicorn 2.1.4, Capstone 5.0.7 and the corrected 58,144-function SQLite index. The stock ILCE-6400 v2.00 ORIL is 16,674,456 |
+| [E2306](../evidence/2306-avcam-yc-shading-center-three-and-four-output-paths.md) |  | Three- and four-output shading-center calculations |  | The stock CamHead and Leo paths use distinct coordinate bases and output layouts. The corrected S9R index gives CamHead `0x63989f8c` a 594-byte row. Its measured body returns at the POP starting at `0x6398a112`. The Leo  / The active path takes one horizontal and one vertical column for each of four colors. Each signed projection subtracts its calibration reference from the interpolated sample, multiplies by the axis numerator and divides  |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |
