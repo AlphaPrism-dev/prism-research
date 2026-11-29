@@ -249,6 +249,8 @@ records = [
   "E2167",
   "E2168",
   "E2169",
+  "E2170",
+  "E2171",
 ]
 
 [[entity]]
@@ -1899,6 +1901,20 @@ entities = ["img.motion-sample-transform"]
 status = "verified-offline"
 text = "Two original getters transform a shared sample triple using distinct signed matrices. The accelerometer masks four low bits, the gyroscope preserves them, and both publish signed report operands."
 evidence = ["E2169"]
+
+[[claim]]
+id = "C283"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "The original straight-seam method constructs two halfword endpoints from each row coordinate, then subtracts the same coordinate offset from the updated endpoints in its restoration loop."
+evidence = ["E2170"]
+
+[[claim]]
+id = "C284"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "Two original YC shading routines widen four banks of 32 halfword coefficients. One caps each value at 16383 and the other multiplies it by four and caps it at 65535 before its next call."
+evidence = ["E2171"]
 
 [[frontier]]
 id = "F01"

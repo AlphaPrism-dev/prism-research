@@ -871,7 +871,8 @@
         "C228",
         "C232",
         "C248",
-        "C272"
+        "C272",
+        "C284"
       ],
       "inactive_claims": []
     },
@@ -1069,7 +1070,8 @@
         "C184",
         "C193",
         "C262",
-        "C266"
+        "C266",
+        "C283"
       ],
       "inactive_claims": []
     },
@@ -2585,7 +2587,9 @@
         "C397",
         "C398",
         "C399",
-        "C400"
+        "C400",
+        "C401",
+        "C402"
       ],
       "inactive_claims": [
         "R06",
@@ -17887,6 +17891,38 @@
         "status": "verified-offline"
       }
     ],
+    "E2170": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C283",
+        "file": "2170-avcam-panorama-row-coordinate-restoration.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C401",
+        "file": "2170-avcam-panorama-row-coordinate-restoration.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2171": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C284",
+        "file": "2171-avcam-yc-four-channel-bank-conversions.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C402",
+        "file": "2171-avcam-yc-four-channel-bank-conversions.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -22646,6 +22682,14 @@
       "qemu-a6400"
     ],
     "2169-avcam-motion-sample-matrices-and-signed-report-operands.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2170-avcam-panorama-row-coordinate-restoration.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2171-avcam-yc-four-channel-bank-conversions.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

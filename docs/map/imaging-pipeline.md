@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 263 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 265 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -181,6 +181,7 @@ Current knowledge:
 - **C232** `OFFLINE` The original active shading bank consumes precomputed or permuted channel values and applies fixed-point scaling and saturation. Three measured routes extend E2115 while preserving the existing grade. ([E2119](../evidence/2119-avcam-active-yc-shading-bank-arithmetic.md))
 - **C248** `OFFLINE` Thirteen local size-report sites reproduce exact hexadecimal text. A distinct original lookup writes a 4K2K flag. Its producer and the two-bank report are independently verified, with three intervening calls still open. ([E2135](../evidence/2135-avcam-yc-size-reports-and-4k2k-flag-selection.md))
 - **C272** `OFFLINE` Thirteen original report sites supply all nine YC parameter formats. Two index sources select the same four numerical fields, and three distinct flags gate the report groups. ([E2159](../evidence/2159-avcam-yc-parameter-formats-and-lane-selection.md))
+- **C284** `OFFLINE` Two original YC shading routines widen four banks of 32 halfword coefficients. One caps each value at 16383 and the other multiplies it by four and caps it at 65535 before its next call. ([E2171](../evidence/2171-avcam-yc-four-channel-bank-conversions.md))
 
 ### <a id="img-frame-geometry"></a>Frame coordinates for distortion, subject detection, and exposure metering
 
@@ -358,6 +359,7 @@ Current knowledge:
 - **C193** `OFFLINE` The original panorama traversal accepts positive rounded origins in bounded fixtures and excludes occupied windows. Its finalized score retains 65536 and clips at signed 32-bit maximum. ([E2080](../evidence/2080-avcam-panorama-score-saturation-and-mask-exclusion.md))
 - **C262** `OFFLINE` Original sweep-entry gates distinguish subtypes 2 and 3 from other bytes. A later sweep-start stage selects one of four record fields. The original formatter also reproduces seven start, end and rotation formats. ([E2149](../evidence/2149-avcam-panorama-subtype-gates-and-local-result-selection.md))
 - **C266** `OFFLINE` The panorama stitch and canvas routines select end status differently. The original canvas compares a widened sequence with an incoming byte. A successful local stitch stage publishes two records, and sixteen original formats have verified output. ([E2153](../evidence/2153-avcam-panorama-canvas-sequence-and-stitch-record-publication.md))
+- **C283** `OFFLINE` The original straight-seam method constructs two halfword endpoints from each row coordinate, then subtracts the same coordinate offset from the updated endpoints in its restoration loop. ([E2170](../evidence/2170-avcam-panorama-row-coordinate-restoration.md))
 
 ### <a id="img-fc-exif-trailer"></a>FC EXIF face-record trailer
 
@@ -525,7 +527,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (263 files)
+## Record index (265 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -793,4 +795,6 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2167](../evidence/2167-avcam-opposed-grid-searches-and-initial-span-reduction.md) |  | Opposed photographic grid searches and initial span reduction |  | Use Unicorn 2.1.4 and Capstone 5.0.7. Save the two Python fences in `PACKET`. Run from the repository root with both independent ILCE-6400 v2.00 stock ORIL extractions and the corrected image-matched SQLite index. Member |
 | [E2168](../evidence/2168-avcam-capture-coefficient-scaling-and-ordered-interpolation.md) |  | EC capture coefficient scaling and ordered interpolation |  | Use Python with Unicorn 2.1.4 and Capstone 5.0.7. The stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected SQLite index |
 | [E2169](../evidence/2169-avcam-motion-sample-matrices-and-signed-report-operands.md) |  | Accelerometer and gyroscope sample transforms and signed report operands |  | Use Capstone 5.0.7, Unicorn 2.1.4, the corrected SQLite index and two independently extracted ILCE-6400 2.00 images. Both inputs have 16,674,456 bytes at base `0x635c6000` and SHA-256 `90d515cfec8b936f1ba9a69dcac462816b8 |
+| [E2170](../evidence/2170-avcam-panorama-row-coordinate-restoration.md) |  | Straight-seam row endpoint construction and restoration |  | The packaged first method slot at `0x644fdeb8` contains the Thumb pointer `0x63d29027`. Its table header points to type information naming `MapBasedStraightSeam`. The corrected image-index row starts at `0x63d29026`, spa / Use Python, Unicorn, Capstone and the corrected 58,144-entry SQLite index. Both independent ILCE-6400 v2.00 extractions must contain a 16,674,456-byte ORIL image at base `0x635c6000` with SHA-256 `90d515cfec8b936f1ba9a69 |
+| [E2171](../evidence/2171-avcam-yc-four-channel-bank-conversions.md) |  | YC shading coefficient bank widening and saturation |  | During traced replay Unicorn can materialize stale Thumb ITSTATE in predicated-store memory callbacks as documented by E0657. The trace corrects only the cached ITSTATE bits. A separate pass without any memory hooks or C / Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected SQLite index. The stock ILCE-6400 v2.00 ORIL has 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. T |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |
