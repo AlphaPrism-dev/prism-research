@@ -35,6 +35,7 @@ snapshot or its recorded test count.
 
 | ID | Date | Claim |
 | --- | --- | --- |
+| [E2815](2815-avcam-2e-sa-dsp-accessor-bank-and-page-coverage.md) | 2026-11-29 | Shard 2E: the four SA DSP index spans read in full (39-accessor core bank matching the existing page notes, per-core `0xF3400000` writers, `0xF3402000` setters, a message sender); a whole-image literal scan shows they hold every loader of the five SA DSP pages; 5 pages and 4 functions `DECOMPILED` |
 | [E2810](2810-avcam-2e-audioip-9e64-span-and-page-coverage.md) | 2026-11-29 | Shard 2E: the last AudioIp span `0x639e9e64` read in full (`[AIP][SYSND] UPDATE_SP` check and 48 setters/getters); a whole-image literal scan shows every loader of `0xF3420000..0xF3423FFF` is now read; pages `0xF3420000`, `0xF3421000`, `0xF3423000` `DECOMPILED`, 1 function `DECOMPILED` |
 | [E2705](2705-avcam-rel-key-group-and-liroseq-check-tags.md) | 2026-11-29 | GetRelKeyGroup lookup replayed on every path, the return after its diagnostic only through a faked logger return (DECOMPILED); DetectPowerOffFactor and FallDetectionMode checkers run from their true entries as evidence added to E1947 |
 | [E2704](2704-avcam-vef-bug-and-vef-nof-methods.md) | 2026-11-29 | All 25 VEF-BUG load sites in `VEF::MsgAccessor` and `VEF::MsgIterator` methods replayed as original code, one path of `0x63743840` stopping at a `VEF::WaitQueue` call (DECOMPILED); VEF-NOF `VEF::SystemCmdNotfound` method replayed on its single path with fixture argument-object callees (DECOMPILED) |
