@@ -1,5 +1,22 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-29 ~03:15 — PR review pass (sync + 9 PRs; origin/main advanced mid-pass)
+
+- Synced upstream `df6185b3` at pass start (326 commits; docs-only conflicts): unioned README, regenerated the
+  knowledge map and status SVGs, and renumbered our local unsent claims C104-C111 to C216-C223 (upstream took those
+  ids). Committed and pushed private.
+- Merged upheld PRs: **#364** (9R tag promotions), **#368** (S1B/E1908/E1916-E1918 errata), **#369** (PANELEVF),
+  **#370** (ZV-E10 function names), **#371** (exposure/color/panorama), **#374** (restore 14 function credits).
+- Refuted: **#366** and **#372** (MMIO page promotions contradict retained byte-level "not MMIO" evidence; #372 also
+  mis-cites E1840 and says "multi-accessor" against notes saying 1 accessor); **#373** (2E shard counts reproduce
+  but the body's global rollups do not: 39.24% vs 39.20%, candidate 0.70%->0.71% vs 0.69%->0.69%).
+- #374's head was based on a newer upstream main, so merging it also pulled ~33 newer upstream commits (SLVS-EC OCMA
+  lock offsets 0x080/0x180 in `cxd90045_dfe.c`, E1938-E1946). Built `sync-72729d73`; oracle compare: same state
+  (42 / 0x897F / 0 mismatches), not regressed. Deleted old sync builds except the pristine, `sync-merged`, and this one.
+- `#361` was closed upstream mid-review; not reviewed.
+- Remaining ready backlog: #375-#382. `origin/main` advanced during the pass (~33 commits); next pass should
+  fetch/sync before reviewing, since new PRs are based on that newer main.
+
 ## 2026-11-29 — Upstream sync eba703e9 still BLOCKED (code conflicts)
 
 - `git fetch` shows 89 upstream commits (`origin/main` at `eba703e9`); the merge re-conflicted outside the
