@@ -1,5 +1,34 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-29 ~05:58 — PR review pass (sync 14eada64 + PRs #424, #425, #429 merged; #426/#427 held)
+
+- Sync: merged 25 upstream commits (`14eada64`). Conflicts only in docs (`README.md`, `docs/images/*.svg`,
+  `docs/map/index.json`, `docs/map/qemu-a6400.md`); unioned + regenerated (`knowledge_map build`,
+  `render_research_status --write`, `render_avcam_status --write`), single status embed; docs tests 28/28.
+  Commits `1dbc1e39` (merge), `20bb527f` (research log), pushed private.
+- ID collisions: upstream added `E0790` (ILCE-7M3) and claims `C913-C916` (a7 III). Renumbered OUR unsent
+  `E0790`->`E0792` (`0792-qemu-sircs-...`) and OUR claims `C913`->`C921`, `C914`->`C922`, `C915`->`C923`,
+  `C916`->`C924`; upstream kept `E0790` and `C913-C916`. Our captured-register record stays `E0791`.
+- Merge changed `emulators/qemu-a6400/**` (`sony_a6400.c`, `run.sh`): built `sync-1dbc1e39`, oracle score same
+  state as baseline (seq 42, `0x897F`, 0 mismatches, 0 unhandled; 52.6 s, not contended), not regressed.
+- **#424** (YoungTeurus, color-depth snapshots E2005/E2006) — upheld/merged `02242288`; figures reproduce.
+- **#425** (YoungTeurus, color-depth diagnostic E2007) — upheld/merged `3e4f9fd4`; 39.981394% recomputes.
+- **#426** (YoungTeurus, panorama/rect/color E2008-E2010 + E2004 edit) — **inconclusive**: E2005 still says the
+  six color-depth tags "retain DECOMPILED" while the same change sets them SPEC_READY, and its 39.984489% is not
+  reproducible from the tree. Not merged.
+- **#427** (YoungTeurus, picture-profile detail E2011) — E2011 layer verified, but it is stacked on #426, so the
+  combined change still carries #426's unresolved wording. Recorded inconclusive so the merge backlog does not
+  auto-merge #426's content; re-review once #426 is reconciled.
+- **#429** (taylptrsn, physical DDR-B cRAW2 + E0789 alignment, follow-up to #394) — upheld/merged `17aee6c8`;
+  `rcraw_pa_valid()` bound matches RAM1 and the alias removal is genuine. Merge changed `emulators/qemu-a6400/**`:
+  built `sync-17aee6c8`, oracle same state (53.3 s, not contended), not regressed. The changed qtest could not run
+  here (`artifacts/tests` is read-only in the container); static verification passed.
+- **#438** (taylptrsn, VMState for five PERIPHERALS devices) — not yet reviewed; note it adds a record as `E0791`,
+  which collides with our unsent `E0791`; on merge, renumber ours (e.g. `E0791`->`E0793`), never upstream's.
+- Remaining ready PRs (#428, #430-#437, #439-#441) not reviewed this pass; #428+ are stacked on #426/#427.
+
+Written by the opencode orchestrator.
+
 ## 2026-11-29 ~05:12 — PR review pass (sync dbc5b7e5 + 4 PRs)
 
 - Synced upstream `dbc5b7e5` (24 commits; docs-only conflicts in README, `docs/avcam-map/shards/S9R_residue.json`,
