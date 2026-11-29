@@ -279,6 +279,10 @@ records = [
   "E2199",
   "E2200",
   "E2201",
+  "E2202",
+  "E2203",
+  "E2204",
+  "E2205",
 ]
 
 [[entity]]
@@ -2139,6 +2143,34 @@ entities = ["img.yknee"]
 status = "verified-offline"
 text = "The stock luminance blend treats reversed histogram indices as an empty middle interval. Descending knee coefficients exercise an unsigned slope followed by signed division, and the smoothing accumulator wraps before shifting."
 evidence = ["E2201"]
+
+[[claim]]
+id = "C315"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "Two original rectangle helpers independently return the unsigned remainder and the aligned coordinate below or equal to the input. Exact native returns verify both values across 941 input pairs."
+evidence = ["E2202"]
+
+[[claim]]
+id = "C316"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The stock color selector separates Q8 multiplication wrap from bias wrap. Direct returns verify both gating bytes, all selector encodings and the alternate and hybrid numerical paths."
+evidence = ["E2203"]
+
+[[claim]]
+id = "C317"
+entities = ["img.ydet-histogram"]
+status = "verified-offline"
+text = "The YDET routine derives three native cumulative-window scores, selects the percentile and the first maximum bin, and publishes both 40-word banks before returning."
+evidence = ["E2204"]
+
+[[claim]]
+id = "C318"
+entities = ["img.exposure-arithmetic"]
+status = "verified-offline"
+text = "Four exposure routines have distinct zero-divisor and zero-weight outcomes. The weighted blend sign-extends the remaining weight before composing the wide dividend."
+evidence = ["E2205"]
 
 [[frontier]]
 id = "F01"

@@ -448,6 +448,10 @@ snapshot or its recorded test count.
 | [E2199](2199-avcam-signed-color-coefficient-clamp.md) | 2026-11-29 | Signed color coefficient clamp |
 | [E2200](2200-avcam-signed-color-span-and-reference-rounding.md) | 2026-11-29 | Complete local color endpoint and reference arithmetic |
 | [E2201](2201-avcam-luminance-histogram-blend-for-descending-knots.md) | 2026-11-29 | Luminance histogram blend for descending knots |
+| [E2202](2202-avcam-image-coordinate-remainder-and-downward-alignment.md) | 2026-11-29 | Rectangle unit remainder and downward alignment |
+| [E2203](2203-avcam-packed-color-selector-word-arithmetic.md) | 2026-11-29 | Packed color coefficient word arithmetic |
+| [E2204](2204-avcam-cumulative-luminance-percentiles-and-peak-selection.md) | 2026-11-29 | YDET shifted luminance and native window-score publication |
+| [E2205](2205-avcam-exposure-grid-fallbacks-and-word-arithmetic.md) | 2026-11-29 | Exposure grid fallbacks and word arithmetic |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

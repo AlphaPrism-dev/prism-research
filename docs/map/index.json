@@ -785,7 +785,8 @@
         "C300",
         "C311",
         "C312",
-        "C313"
+        "C313",
+        "C316"
       ],
       "inactive_claims": []
     },
@@ -812,7 +813,8 @@
       "anchor": "imaging-pipeline.md#img-ydet-histogram",
       "active_claims": [
         "C35",
-        "C183"
+        "C183",
+        "C317"
       ],
       "inactive_claims": []
     },
@@ -838,7 +840,8 @@
         "C285",
         "C289",
         "C292",
-        "C295"
+        "C295",
+        "C318"
       ],
       "inactive_claims": []
     },
@@ -1152,7 +1155,8 @@
         "C307",
         "C308",
         "C309",
-        "C310"
+        "C310",
+        "C315"
       ],
       "inactive_claims": []
     },
@@ -2646,7 +2650,11 @@
         "C429",
         "C430",
         "C431",
-        "C432"
+        "C432",
+        "C433",
+        "C434",
+        "C435",
+        "C436"
       ],
       "inactive_claims": [
         "R06",
@@ -18437,6 +18445,70 @@
         "status": "verified-offline"
       }
     ],
+    "E2202": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C315",
+        "file": "2202-avcam-image-coordinate-remainder-and-downward-alignment.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C433",
+        "file": "2202-avcam-image-coordinate-remainder-and-downward-alignment.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2203": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C316",
+        "file": "2203-avcam-packed-color-selector-word-arithmetic.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C434",
+        "file": "2203-avcam-packed-color-selector-word-arithmetic.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2204": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C317",
+        "file": "2204-avcam-cumulative-luminance-percentiles-and-peak-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C435",
+        "file": "2204-avcam-cumulative-luminance-percentiles-and-peak-selection.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2205": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C318",
+        "file": "2205-avcam-exposure-grid-fallbacks-and-word-arithmetic.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C436",
+        "file": "2205-avcam-exposure-grid-fallbacks-and-word-arithmetic.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -23319,6 +23391,22 @@
       "qemu-a6400"
     ],
     "2201-avcam-luminance-histogram-blend-for-descending-knots.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2202-avcam-image-coordinate-remainder-and-downward-alignment.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2203-avcam-packed-color-selector-word-arithmetic.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2204-avcam-cumulative-luminance-percentiles-and-peak-selection.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2205-avcam-exposure-grid-fallbacks-and-word-arithmetic.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

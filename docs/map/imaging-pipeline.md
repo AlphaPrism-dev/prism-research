@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 293 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 297 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -106,6 +106,7 @@ Current knowledge:
 - **C311** `OFFLINE` The packed color selector uses either baseline Q8 coefficients or the designated alternate operator. Both lanes and all original child arguments reproduce on the admitted signed-safe inputs. ([E2198](../evidence/2198-avcam-packed-color-coefficient-provider-selection.md))
 - **C312** `OFFLINE` The original color coefficient clamp compares signed 64-bit pairs and returns the selected value in both output words. Its Q13 caller supplies limits of 1 and 65535. ([E2199](../evidence/2199-avcam-signed-color-coefficient-clamp.md))
 - **C313** `OFFLINE` The scalar color interpolator defines equal and reversed knots and word-width rounding. The reference ratio takes a local zero path when its denominator is zero. ([E2200](../evidence/2200-avcam-signed-color-span-and-reference-rounding.md))
+- **C316** `OFFLINE` The stock color selector separates Q8 multiplication wrap from bias wrap. Direct returns verify both gating bytes, all selector encodings and the alternate and hybrid numerical paths. ([E2203](../evidence/2203-avcam-packed-color-selector-word-arithmetic.md))
 
 ### <a id="mod-arrivederci"></a>Arrivederci color mod
 
@@ -129,6 +130,7 @@ Current knowledge:
 
 - **C35** `OFFLINE` The indexed YDET routine contains a verified 40-word normalization and 32-byte output slice. The byte conversion selects the mode-1 table and total. A separate complete helper rebins 40 counts with two original routing and interpolation schedules. The replay covers 145 staged normalizations and 88 native helper returns. ([E1838](../evidence/1838-avcam-luminance-histogram-normalization-and-rebinning.md))
 - **C183** `OFFLINE` The original YDET entry initializes forty count words and passes their address to its provider. Two local zero tests return after the first nonzero word or byte. The provider output and enclosing return remain open. ([E2070](../evidence/2070-avcam-histogram-count-source-and-zero-tests.md))
+- **C317** `OFFLINE` The YDET routine derives three native cumulative-window scores, selects the percentile and the first maximum bin, and publishes both 40-word banks before returning. ([E2204](../evidence/2204-avcam-cumulative-luminance-percentiles-and-peak-selection.md))
 
 ### <a id="img-exposure-arithmetic"></a>Exposure blending and fixed-point coefficient arithmetic
 
@@ -152,6 +154,7 @@ Current knowledge:
 - **C289** `OFFLINE` The EC capture routine reduces nine exposure values to a spread. The original child routines update retained state and interpolate between positive-span endpoints. ([E2176](../evidence/2176-avcam-exposure-grid-spread-and-retained-state-updates.md))
 - **C292** `OFFLINE` Three original exposure routines average a retained sample history, initialize an eight-halfword adapter window and update a cyclic ten-bit state. Native returns verify the bypass result and both signs of a half-cycle displacement. ([E2179](../evidence/2179-avcam-capture-coefficient-history-and-retained-state.md))
 - **C295** `OFFLINE` The original exposure routine applies a stock exponential factor across all 4,097 admitted coefficient inputs. A second routine returns one for three accepted modes only when the full coefficient word equals one. ([E2182](../evidence/2182-avcam-exposure-grid-coefficient-scale-and-status.md))
+- **C318** `OFFLINE` Four exposure routines have distinct zero-divisor and zero-weight outcomes. The weighted blend sign-extends the remaining weight before composing the wide dividend. ([E2205](../evidence/2205-avcam-exposure-grid-fallbacks-and-word-arithmetic.md))
 
 ### <a id="img-motion-sample-transform"></a>Motion sample coordinate transforms
 
@@ -435,6 +438,7 @@ Current knowledge:
 - **C308** `OFFLINE` The resize-and-rotation parent clears two temporary rectangles, executes the original pair geometry and hands off both populated records. The replay distinguishes changed extents, aligned origins and the area threshold. ([E2195](../evidence/2195-avcam-resize-rotation-pair-preparation.md))
 - **C309** `OFFLINE` A local rotated-picture selector checks six unsigned limits in order. Full original returns verify equality, each short-circuit branch and which later fields are left unread. ([E2196](../evidence/2196-avcam-rotated-picture-pair-geometry-selection.md))
 - **C310** `OFFLINE` The per-strip updater handles first, intermediate and final heights and fractional positions. The final branch clamps the distance and uses a binary64 bias of 0.999. The enclosing loop reaches its first downstream call with the verified first strip. ([E2197](../evidence/2197-avcam-strip-heights-and-fractional-positions.md))
+- **C315** `OFFLINE` Two original rectangle helpers independently return the unsigned remainder and the aligned coordinate below or equal to the input. Exact native returns verify both values across 941 input pairs. ([E2202](../evidence/2202-avcam-image-coordinate-remainder-and-downward-alignment.md))
 
 ### <a id="img-fc-score"></a>FC face-score normalization
 
@@ -555,7 +559,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (293 files)
+## Record index (297 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -853,4 +857,8 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2199](../evidence/2199-avcam-signed-color-coefficient-clamp.md) |  | Signed color coefficient clamp |  | The corrected index contains one 40-byte S9R prologue at / Supply the corrected 58,144-row stock SQLite index and two |
 | [E2200](../evidence/2200-avcam-signed-color-span-and-reference-rounding.md) |  | Complete local color endpoint and reference arithmetic |  | Use Python with assertions enabled, Unicorn, Capstone and the corrected 58,144-row index. Both stock extractions contain 16,674,456 bytes at base `0x635c6000` with SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652 |
 | [E2201](../evidence/2201-avcam-luminance-histogram-blend-for-descending-knots.md) |  | Luminance histogram blend for descending knots |  | Use the 16,674,456-byte packaged image at base `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. Save the two scripts below in one directory and run them from the repository root.  |
+| [E2202](../evidence/2202-avcam-image-coordinate-remainder-and-downward-alignment.md) |  | Rectangle unit remainder and downward alignment |  | Two exact Thumb entries in the E2192 still-image rectangle family split a coordinate into its aligned multiple and residual offset. Both are independent rows in the corrected S9R index. Earlier records cite them as suppo / Use Python, Unicorn, Capstone and the corrected 58,144-function index. Save both scripts under `PACKET` and run from the repository root. Both independent stock ILCE-6400 2.00 ORIL images must be 16,674,456 bytes at base |
+| [E2203](../evidence/2203-avcam-packed-color-selector-word-arithmetic.md) |  | Packed color coefficient word arithmetic |  | Both stock extractions reproduce 1,056 complete parent returns per observer variant. The corpus includes product truncation and bias wrap in the baseline, both alternate Q8 routes and the Q8 side of the hybrid. The priva / Use Python with assertions enabled, Unicorn, Capstone and the corrected 58,144-row SQLite index. Both independently extracted ILCE-6400 v2.00 images are 16,674,456 bytes at base `0x635c6000` and have SHA-256 `90d515cfec8 |
+| [E2204](../evidence/2204-avcam-cumulative-luminance-percentiles-and-peak-selection.md) |  | YDET shifted luminance and native window-score publication |  | and the corrected 58,144-row SQLite index. The two independent |
+| [E2205](../evidence/2205-avcam-exposure-grid-fallbacks-and-word-arithmetic.md) |  | Exposure grid fallbacks and word arithmetic |  | Run the two scripts below from the repository root, with assertions enabled, Unicorn 2.1.4 and the Capstone 5.0.9 distribution. Both original ILCE-6400 v2.00 extractions must contain the 16,674,456-byte packaged image at |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |
