@@ -507,7 +507,7 @@
         "tag": "DEBUG",
         "strings": 8,
         "state": "LOCATED",
-        "notes": "Log/diagnostic convention (severity token inside bracketed string prefixes, e.g. '[SDF][DEBUG] ...'). 8 strings, 4 refs in 4 functions (SDF 2, SFRS 2, VDF 1, FW/Panorama 1). Verified PIC refs (ldr pc-lit + add rX,pc, Capstone Thumb): '[SDF][DEBUG] detaNum:%d' 0x63ec792d at 0x636a49f8 in 0x636a49dc (callers 0x636a4ad4, 0x636a4b78); '[SFRS][DEBUG] NowVfc=%d, lastSendTime=%d' 0x63f5fbce at 0x63a80e58 in 0x63a80da6; '[SFRS][DEBUG][PINSEND] IP trans: file=%s line=%d' 0x63f647fb at 0x63a8ffd8 in 0x63a8fdc6 (lit 0x63a90084 val 0x4d481f + pc). All 4 functions call the variadic logger stub 0x63c154f4. 4 strings unreferenced. E1921",
+        "notes": "Log/diagnostic convention (severity token inside bracketed string prefixes, e.g. '[SDF][DEBUG] ...'). 8 strings, 4 refs in 4 functions (SDF 2, SFRS 2, VDF 1, FW/Panorama 1). Verified PIC refs (ldr pc-lit + add rX,pc, Capstone Thumb): '[SDF][DEBUG] detaNum:%d' 0x63ec792d at 0x636a49f8 in 0x636a49dc (callers 0x636a4ad4, 0x636a4b78); '[SFRS][DEBUG] NowVfc=%d, lastSendTime=%d' 0x63f5fbce at 0x63a80e58 in 0x63a80da6; '[SFRS][DEBUG][PINSEND] IP trans: file=%s line=%d' 0x63f647fb at 0x63a8ffd8 in 0x63a8fdc6 (lit 0x63a90084 val 0x4d481f + pc). All 4 functions call the variadic logger stub 0x63c154f4. 4 strings unreferenced. E1921 LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. All 4 measured code references confirmed (4 distinct functions, 4 tagged strings): each resolves by the PIC idiom 'ldr rD,[pc,#k] (delta) ; add rD,pc' (or a direct literal) to the exact tagged-string VA. Representative sites: func 0x636a49dc: ldr@0x636a49f4+add pc@0x636a49f8 -> str 0x63ec792d | func 0x6371c608: ldr@0x6371c684+add pc@0x6371c688 -> str 0x63eda268 | func 0x63a80da6: ldr@0x63a80e56+add pc@0x63a80e58 -> str 0x63f5fbce. Example string: \"[SDF][DEBUG] detaNum:%d\". Attribution is to the referencing functions and exact sites; the tag stays classified in 9R (cross-cutting string, not reassigned here).",
         "auto": {
           "domain": "9R"
         }
@@ -687,7 +687,7 @@
         "tag": "EC",
         "strings": 13,
         "state": "LOCATED",
-        "notes": "Two original focus-point spot-metering labels distinguish AF-area and metering-point inputs. Both report sites are reached through the pinned image's local selector checks. (E1897)",
+        "notes": "Two original focus-point spot-metering labels distinguish AF-area and metering-point inputs. Both report sites are reached through the pinned image's local selector checks. (E1897) LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. All 8 measured code references confirmed (4 distinct functions, 8 tagged strings): each resolves by the PIC idiom 'ldr rD,[pc,#k] (delta) ; add rD,pc' (or a direct literal) to the exact tagged-string VA. Representative sites: func 0x6384b4d4: ldr@0x6384b942+add pc@0x6384b944 -> str 0x63f01197 | func 0x6384b4d4: ldr@0x6384b9aa+add pc@0x6384b9ac -> str 0x63f011e8 | func 0x6384b4d4: ldr@0x6384b9e6+add pc@0x6384b9e8 -> str 0x63f01217. Example string: \"[EC][CMR] Astra<->CMRBonobo Download Err\". Attribution is to the referencing functions and exact sites; the tag stays classified in 9R (cross-cutting string, not reassigned here).",
         "auto": {
           "domain": "9R"
         }
@@ -1145,8 +1145,8 @@
       {
         "tag": "MC",
         "strings": 36,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. All 20 measured code references confirmed (7 distinct functions, 19 tagged strings): each resolves by the PIC idiom 'ldr rD,[pc,#k] (delta) ; add rD,pc' (or a direct literal) to the exact tagged-string VA. Representative sites: func 0x639def54: ldr@0x639def58+add pc@0x639def5c -> str 0x63f4c15e | func 0x639def98: ldr@0x639defae+add pc@0x639defb0 -> str 0x63f4c1b8 | func 0x639defc8: ldr@0x639defec+add pc@0x639deff4 -> str 0x63f4c1e6. Example string: \"[MC][SENS]: regist_cb\". Attribution is to the referencing functions and exact sites; the tag stays classified in 9R (cross-cutting string, not reassigned here).",
         "auto": {
           "domain": "9R"
         }
@@ -1236,7 +1236,7 @@
         "tag": "NG",
         "strings": 13,
         "state": "LOCATED",
-        "notes": "Log/diagnostic convention (severity token in '[ddl_jpeg_*][NG]' prefixes). 13 strings, 11 refs in 4 functions of the JPEG DDL driver: 0x639f5d70 (ddl_jpeg_close, callers 0x63d67dc6/0x63d67dfe), 0x639f5e08 (ddl_jpeg_sort_close, callers 0x63d67e3a/0x63d67e44), 0x63a01c8e (ddl_jpeg_open), 0x63a01d70 (ddl_jpeg_sort_open). Representative PIC refs (ldr pc-lit + add rX,pc verified in Capstone Thumb): '[ddl_jpeg_close][NG] uid : 0x%x (%d)' 0x63f585b2 at 0x639f5d88 in 0x639f5d70; '[ddl_jpeg_sort_open][NG] mode : %d' 0x63f5874a at 0x639f5eb8 in 0x639f5e08; '[ddl_jpeg_close][NG] HW TROUBLE' 0x63f5a702 at 0x63a01dd4 in 0x63a01d70. All 4 functions call logger stub 0x63c154f4. E1921",
+        "notes": "Log/diagnostic convention (severity token in '[ddl_jpeg_*][NG]' prefixes). 13 strings, 11 refs in 4 functions of the JPEG DDL driver: 0x639f5d70 (ddl_jpeg_close, callers 0x63d67dc6/0x63d67dfe), 0x639f5e08 (ddl_jpeg_sort_close, callers 0x63d67e3a/0x63d67e44), 0x63a01c8e (ddl_jpeg_open), 0x63a01d70 (ddl_jpeg_sort_open). Representative PIC refs (ldr pc-lit + add rX,pc verified in Capstone Thumb): '[ddl_jpeg_close][NG] uid : 0x%x (%d)' 0x63f585b2 at 0x639f5d88 in 0x639f5d70; '[ddl_jpeg_sort_open][NG] mode : %d' 0x63f5874a at 0x639f5eb8 in 0x639f5e08; '[ddl_jpeg_close][NG] HW TROUBLE' 0x63f5a702 at 0x63a01dd4 in 0x63a01d70. All 4 functions call logger stub 0x63c154f4. E1921 LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. All 11 measured code references confirmed (4 distinct functions, 10 tagged strings): each resolves by the PIC idiom 'ldr rD,[pc,#k] (delta) ; add rD,pc' (or a direct literal) to the exact tagged-string VA. Representative sites: func 0x639f5d70: ldr@0x639f5d82+add pc@0x639f5d88 -> str 0x63f585b2 | func 0x639f5d70: ldr@0x639f5d8e+add pc@0x639f5d90 -> str 0x63f585d7 | func 0x639f5d70: ldr@0x639f5db2+add pc@0x639f5db8 -> str 0x63f58638. Example string: \"[ddl_jpeg_close][NG] uid : 0x%x (%d)\". Attribution is to the referencing functions and exact sites; the tag stays classified in 9R (cross-cutting string, not reassigned here).",
         "auto": {
           "domain": "9R"
         }
@@ -1982,8 +1982,8 @@
       {
         "tag": "SMOD",
         "strings": 21,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. All 9 measured code references confirmed (5 distinct functions, 7 tagged strings): each resolves by the PIC idiom 'ldr rD,[pc,#k] (delta) ; add rD,pc' (or a direct literal) to the exact tagged-string VA. Representative sites: func 0x63773864: ldr@0x63773870+add pc@0x63773874 -> str 0x63eefc6b | func 0x637738a0: ldr@0x637738ac+add pc@0x637738b0 -> str 0x63eefc6b | func 0x637738dc: ldr@0x637738e8+add pc@0x637738ec -> str 0x63eefc6b. Example string: \"[TRK]: [SMOD] Message Alloc Error\". Attribution is to the referencing functions and exact sites; the tag stays classified in 9R (cross-cutting string, not reassigned here).",
         "auto": {
           "domain": "9R"
         }
@@ -11353,6 +11353,7 @@
     "entry_points": []
   },
   "notes": [
-    "E0778 lists the exact addresses and evidence for six DFE timing/accessor and eleven class-qualified encoder function promotions."
+    "E0778 lists the exact addresses and evidence for six DFE timing/accessor and eleven class-qualified encoder function promotions.",
+    "2026-11-28 - Promoted 5 more residue [TAG] subsystems to LOCATED: MC (20 refs/7 funcs), SMOD (9 refs/5 funcs), EC (8 refs/4 funcs), NG (11 refs/4 funcs), DEBUG (4 refs/4 funcs). Input av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 firmware 2.00, extracted from Update_ILCE6400V200.exe via tools/research/unpack_firmware.py; index reproduces 58144 functions / 285 commands / 748 tags / 1220 MMIO pages). Every measured string reference was independently re-derived from the bytes: the 'ldr rD,[pc,#k] ; add rD,pc' PIC idiom (or a direct literal) lands on the exact tagged-string VA in each case. Cross-cutting strings left in 9R; denominators.json untouched."
   ]
 }
