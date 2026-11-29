@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 70 of 374 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 70 of 375 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -406,6 +406,7 @@ Current knowledge:
 - **C258** `OFFLINE` The original standard-exposure writer preserves the six request bytes. The local checker prints the step as unsigned and the five metering shifts as signed, choosing the first difference in field order. ([E2027](../evidence/2027-avcam-standard-exposure-diagnostic-records.md))
 - **C259** `OFFLINE` The focus-assisted meter writer stores its X and Y in both the meter-focus and touch-focus records. Touch metering has a separate coordinate pair. Each checker compares unsigned halfwords in X then Y order. ([E2028](../evidence/2028-avcam-spot-coordinate-storage-and-diagnostics.md))
 - **C260** `OFFLINE` The stock local checker compares each saved word with a request byte and prints signed decimal on the first difference. A separate interior window packs size, rate, aspect and sizeh into successive bytes from most to least significant. ([E2029](../evidence/2029-avcam-movie-format-comparison-and-packing.md))
+- **C262** `OFFLINE` The original panorama configuration constructor passes two adjacent subrecords to local initializers. They make five and nine ordered stores respectively and return the input pointer with the remaining bytes preserved. ([E2031](../evidence/2031-avcam-panorama-default-subrecords.md))
 
 Do not rely on:
 
@@ -427,7 +428,7 @@ Current knowledge:
 - **C915** `OFFLINE` With opt-in fe-dmac-poll and dfe-ddr-ready (assumed: synchronous copy, status 5 = success, DDR flags constant, DFE DRAM not modelled), 6/6 pcie-linkup boots reach DMP and the known RC-not-found BUG, and 3/3 boots with root port and card reader pass DMP with no BUG or Oops and go idle after mmc_pci_remove_cb(1). ([E0790](../evidence/0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md))
 - **C916** `OPEN` After DMP the full-option a7 III boot is idle; the wait is suspected to be the sub-micro power state, whose frames were skipped because the a6400 WBI addresses fail the CRC on this body. ([E0790](../evidence/0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md))
 
-## Record index (374 files)
+## Record index (375 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -806,4 +807,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2028](../evidence/2028-avcam-spot-coordinate-storage-and-diagnostics.md) |  | Spot-coordinate storage and diagnostic records |  | Save the two scripts under PACKET. Run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched SQLite index. The pinned pre-study revision supplies the original tag grades. |
 | [E2029](../evidence/2029-avcam-movie-format-comparison-and-packing.md) |  | Movie format comparisons and request packing |  | Save both scripts under `PACKET`. Run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the image-matched corrected SQLite index. An optional local revision may follow the index path. |
 | [E2030](../evidence/2030-avcam-2e-audioip-f3422000-configuration-writer.md) | 2026-11-29 | `av-cam.bin` shard 2E: the AudioIp `0xF3422000` configuration writer `0x639e4e44` |  |  |
+| [E2031](../evidence/2031-avcam-panorama-default-subrecords.md) |  | Panorama configuration record defaults |  | The sole stock formats for `cmp_fill_validArea` and `cmp_resizeMirror` are `0x63f085f9` and `0x63f08622`. Their tokens each occur once. The corrected index reports no inferred xrefs, consistent with E1842 and the prior c / The original panorama configuration constructor begins at `0x638b9928` and reaches its indexed prologue at `0x638b992e`. It supplies r0 = object+0x28 at BL `0x638b994a` and r0 = object+0x34 at BL `0x638b9952`. The correc |
 | [E2113](../evidence/2113-avcam-leaf-function-contracts-batch-2.md) | 2026-11-29 | Complete local contracts of 254 more av-cam leaf functions (batch 2) |  |  |

@@ -964,7 +964,8 @@
         "C116",
         "C114",
         "C121",
-        "C139"
+        "C139",
+        "C144"
       ],
       "inactive_claims": []
     },
@@ -2340,7 +2341,8 @@
         "C257",
         "C258",
         "C259",
-        "C260"
+        "C260",
+        "C262"
       ],
       "inactive_claims": [
         "R06",
@@ -15795,6 +15797,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2031": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C144",
+        "file": "2031-avcam-panorama-default-subrecords.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C262",
+        "file": "2031-avcam-panorama-default-subrecords.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -20061,6 +20079,10 @@
       "qemu-a6400"
     ],
     "2030-avcam-2e-audioip-f3422000-configuration-writer.md": [
+      "qemu-a6400"
+    ],
+    "2031-avcam-panorama-default-subrecords.md": [
+      "imaging-pipeline",
       "qemu-a6400"
     ],
     "2113-avcam-leaf-function-contracts-batch-2.md": [

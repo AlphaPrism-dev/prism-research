@@ -276,6 +276,7 @@ snapshot or its recorded test count.
 | [E2027](2027-avcam-standard-exposure-diagnostic-records.md) | 2026-11-29 | Standard exposure step and shift diagnostics |
 | [E2028](2028-avcam-spot-coordinate-storage-and-diagnostics.md) | 2026-11-29 | Spot-coordinate storage and diagnostic records |
 | [E2029](2029-avcam-movie-format-comparison-and-packing.md) | 2026-11-29 | Movie format comparisons and request packing |
+| [E2031](2031-avcam-panorama-default-subrecords.md) | 2026-11-29 | Panorama configuration record defaults |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

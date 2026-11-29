@@ -169,6 +169,7 @@ records = [
   "E2026",
   "E2028",
   "E2029",
+  "E2031",
 ]
 
 [[entity]]
@@ -1245,6 +1246,13 @@ entities = ["img.recording-paths"]
 status = "verified-offline"
 text = "The stock local checker compares each saved word with a request byte and prints signed decimal on the first difference. A separate interior window packs size, rate, aspect and sizeh into successive bytes from most to least significant."
 evidence = ["E2029"]
+
+[[claim]]
+id = "C144"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "The original panorama configuration constructor passes two adjacent subrecords to local initializers. They make five and nine ordered stores respectively and return the input pointer with the remaining bytes preserved."
+evidence = ["E2031"]
 
 [[frontier]]
 id = "F01"
