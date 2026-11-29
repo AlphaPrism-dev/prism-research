@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 325 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 326 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -307,6 +307,7 @@ Current knowledge:
 - **C344** `OFFLINE` CalcSdevOutSize publishes fourteen output fields and returns success on the tested normal geometry path. The observed thresholds distinguish four width and height outcomes. ([E2231](../evidence/2231-avcam-continuous-astra-output-size-geometry.md))
 - **C345** `OFFLINE` The eye-region converter selects from fifteen orientation labels using two binary32 inputs. A separate original region copy transfers mixed-width fields and preserves padding. ([E2232](../evidence/2232-avcam-aed-orientation-bins-and-typed-region-copy.md))
 - **C348** `OFFLINE` The original image-size preparation routine aligns the caller's rectangle and derives output size fields from two independent requested dimensions on the verified normal-copy path. ([E2235](../evidence/2235-avcam-requested-image-size-and-rectangle-alignment.md))
+- **C350** `OFFLINE` The original photographic geometry helper selects and combines two halfword-derived coordinate pairs and writes both result words on all four supported selectors with the packaged coefficient. ([E2237](../evidence/2237-avcam-stock-image-coordinate-pair-selection.md))
 
 ### <a id="img-fc-makernote"></a>FC MakerNote metadata fields
 
@@ -609,7 +610,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (325 files)
+## Record index (326 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -939,4 +940,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2232](../evidence/2232-avcam-aed-orientation-bins-and-typed-region-copy.md) |  | AED orientation bins and typed region copy |  | The stock `Camera::FC::aed::ResultConverter` route reaches the region copy from `0x63b03350` at BL `0x63b03396` and its orientation selector at BL `0x63b0358e`. The E2229 score caller also uses the copy at `0x63b02ebc`.  / Save both scripts under `PACKET`. Run from the repository root with assertions enabled, Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched SQLite index. Both independently extracted ILCE-6400 v2.00 ORIL files  |
 | [E2233](../evidence/2233-avcam-calibration-slot-fallback-and-fixed-slot-selection.md) |  | Calibration slot fallback and fixed-slot selection |  | Use Python with assertions enabled, Capstone and Unicorn from the repository root. Both independent ILCE-6400 v2.00 stock ORIL images are 16,674,456 bytes at base `0x635c6000` with SHA-256 `90d515cfec8b936f1ba9a69dcac462 |
 | [E2235](../evidence/2235-avcam-requested-image-size-and-rectangle-alignment.md) |  | Astra geometry preparation and size selection |  | Save both Python fences as `verify.py` and `membership.py` in one directory. Run from the repository root with Python assertions enabled, Unicorn 2.1.4, Capstone 5.0.7 (distribution 5.0.9) and the corrected 58,144-row SQ |
+| [E2237](../evidence/2237-avcam-stock-image-coordinate-pair-selection.md) |  | Photographic pair selection and geometry arithmetic |  | The corrected ILCE-6400 v2.00 ORIL index places the exact 208-byte native entry `0x637688ac` in **S2B**. One original call at `0x63767d7c` is inside E2235's Astra preparation routine. It follows four native halfword load / Save both Python fences as `verify.py` and `membership.py` in the same directory. Run with Python assertions enabled, Unicorn 2.1.4 and Capstone 5.0.7 (distribution 5.0.9). Use two independent stock extractions and the c |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

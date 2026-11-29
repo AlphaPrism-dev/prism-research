@@ -1007,7 +1007,8 @@
         "C342",
         "C344",
         "C345",
-        "C348"
+        "C348",
+        "C350"
       ],
       "inactive_claims": []
     },
@@ -2741,7 +2742,8 @@
         "C463",
         "C464",
         "C465",
-        "C466"
+        "C466",
+        "C468"
       ],
       "inactive_claims": [
         "R06",
@@ -19060,6 +19062,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2237": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C350",
+        "file": "2237-avcam-stock-image-coordinate-pair-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C468",
+        "file": "2237-avcam-stock-image-coordinate-pair-selection.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2290": [
       {
         "area": "hardware-live",
@@ -24082,6 +24100,10 @@
       "qemu-a6400"
     ],
     "2235-avcam-requested-image-size-and-rectangle-alignment.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2237-avcam-stock-image-coordinate-pair-selection.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

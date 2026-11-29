@@ -311,6 +311,7 @@ records = [
   "E2232",
   "E2233",
   "E2235",
+  "E2237",
 ]
 
 [[entity]]
@@ -2409,6 +2410,13 @@ entities = ["img.frame-geometry"]
 status = "verified-offline"
 text = "The original image-size preparation routine aligns the caller's rectangle and derives output size fields from two independent requested dimensions on the verified normal-copy path."
 evidence = ["E2235"]
+
+[[claim]]
+id = "C350"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The original photographic geometry helper selects and combines two halfword-derived coordinate pairs and writes both result words on all four supported selectors with the packaged coefficient."
+evidence = ["E2237"]
 
 [[frontier]]
 id = "F01"
