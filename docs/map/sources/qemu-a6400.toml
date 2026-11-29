@@ -351,6 +351,7 @@ records = [
   "E2016",
   "E2017",
   "E2018",
+  "E2019",
 ]
 
 [[entity]]
@@ -2304,6 +2305,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Four signed white-balance adjustments and one filter-type word have distinct picture-profile diagnostics. Tests distinguish the filter word checked by the formatter from the byte written by the setter."
 evidence = ["E2018"]
+
+[[claim]]
+id = "C250"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original checker and formatter produce local reports for seven knee, saturation and hue fields. The knee sense checker compares the full saved word and prints its signed decimal value."
+evidence = ["E2019"]
 
 [[frontier]]
 id = "F01"

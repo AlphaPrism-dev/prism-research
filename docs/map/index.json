@@ -1054,7 +1054,8 @@
         "C124",
         "C126",
         "C130",
-        "C131"
+        "C131",
+        "C132"
       ],
       "inactive_claims": []
     },
@@ -2321,7 +2322,8 @@
         "C246",
         "C247",
         "C248",
-        "C249"
+        "C249",
+        "C250"
       ],
       "inactive_claims": [
         "R06",
@@ -15619,6 +15621,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2019": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C132",
+        "file": "2019-avcam-picture-profile-knee-saturation-and-hue-reports.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C250",
+        "file": "2019-avcam-picture-profile-knee-saturation-and-hue-reports.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -19838,6 +19856,10 @@
       "qemu-a6400"
     ],
     "2018-avcam-picture-profile-white-balance-shift-diagnostic-text.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2019-avcam-picture-profile-knee-saturation-and-hue-reports.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

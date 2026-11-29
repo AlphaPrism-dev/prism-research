@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 176 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 177 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -334,6 +334,7 @@ Current knowledge:
 - **C126** `OFFLINE` Six picture-profile color-depth fields compare signed bytes and format the first difference. The marker and the preceding seven comparisons determine whether a record is reached. ([E2013](../evidence/2013-avcam-picture-profile-color-depth-reports.md))
 - **C130** `OFFLINE` Seven picture-profile fields produce distinct first diagnostic records. Black level and black gamma level use signed bytes. The three word-backed fields are verified over values produced by the original setter. ([E2017](../evidence/2017-avcam-picture-profile-tone-and-mode-diagnostic-text.md))
 - **C131** `OFFLINE` Four signed white-balance adjustments and one filter-type word have distinct picture-profile diagnostics. Tests distinguish the filter word checked by the formatter from the byte written by the setter. ([E2018](../evidence/2018-avcam-picture-profile-white-balance-shift-diagnostic-text.md))
+- **C132** `OFFLINE` The original checker and formatter produce local reports for seven knee, saturation and hue fields. The knee sense checker compares the full saved word and prints its signed decimal value. ([E2019](../evidence/2019-avcam-picture-profile-knee-saturation-and-hue-reports.md))
 
 ### <a id="img-recording-paths"></a>Open Gate, high-bit-depth and RAW video paths
 
@@ -416,7 +417,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (176 files)
+## Record index (177 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -597,4 +598,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2014](../evidence/2014-avcam-rgb-matrix-diagnostic-text.md) |  | RGB matrix diagnostic text |  | Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched |
 | [E2017](../evidence/2017-avcam-picture-profile-tone-and-mode-diagnostic-text.md) |  | Picture-profile tone and mode diagnostic text |  | Capstone 5.0.7, the corrected SQLite index for the pinned image |
 | [E2018](../evidence/2018-avcam-picture-profile-white-balance-shift-diagnostic-text.md) |  | Picture-profile white-balance shift diagnostic text |  | Place the two scripts together under `PACKET` and run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched SQLite index. |
+| [E2019](../evidence/2019-avcam-picture-profile-knee-saturation-and-hue-reports.md) |  | Picture-profile knee, saturation and hue diagnostics |  | Place both scripts in `PACKET`. Run from the repository root with Python, Unicorn 2.1.4, Capstone 5.0.7, and the corrected SQLite index. / Twin SHA-256 is `b43262661635d0e5548ca771bcb36426dd94dd4e848ad8d08105d4a354c7876f`. Each has 4,620 cases, comprising 3,717 formatted first handoffs and 903 quiet returns. Membership confirms seven single-format DECOMPILE |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

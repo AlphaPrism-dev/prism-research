@@ -1460,8 +1460,8 @@
       {
         "tag": "PP_ColorHue",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8028 compares s8 [0x64407df3] with s8 message+0x16. Marker 1 enables comparison, equality branches to 0x63bd8038, inequality passes r0=0x63f7f2e7 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8038. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8028 compares s8 [0x64407df3] with s8 message+0x16. Marker 1 enables comparison, equality branches to 0x63bd8038, inequality passes r0=0x63f7f2e7 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8038. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer and s8 / s8 comparison through sole stock ASCII format and first consumer. 544 verified renders. Later reports and delivery are outside the local contract. (E2019)",
         "auto": {
           "domain": "9R"
         }
@@ -1487,8 +1487,8 @@
       {
         "tag": "PP_ColorSaturation",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8010 compares s8 [0x64407df2] with s8 message+0x15. Marker 1 enables comparison, equality branches to 0x63bd8020, inequality passes r0=0x63f7f2a8 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8020. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd8010 compares s8 [0x64407df2] with s8 message+0x15. Marker 1 enables comparison, equality branches to 0x63bd8020, inequality passes r0=0x63f7f2a8 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8020. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer and s8 / s8 comparison through sole stock ASCII format and first consumer. 576 verified renders. Later reports and delivery are outside the local contract. (E2019)",
         "auto": {
           "domain": "9R"
         }
@@ -1505,8 +1505,8 @@
       {
         "tag": "PP_KneeMaxPoint",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd80b0 compares u8 [0x64407dff] with u8 message+0x1c. Marker 1 enables comparison, equality branches to 0x63bd80c0, inequality passes r0=0x63f7f448 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd80c0. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd80b0 compares u8 [0x64407dff] with u8 message+0x1c. Marker 1 enables comparison, equality branches to 0x63bd80c0, inequality passes r0=0x63f7f448 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd80c0. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer and u8 / u8 comparison through sole stock ASCII format and first consumer. 520 verified renders. Later reports and delivery are outside the local contract. (E2019)",
         "auto": {
           "domain": "9R"
         }
@@ -1514,8 +1514,8 @@
       {
         "tag": "PP_KneeMode",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd809a compares u8 [0x64407dfe] with u8 message+0x1b. Marker 1 enables comparison, equality branches to 0x63bd80aa, inequality passes r0=0x63f7f410 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd80aa. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd809a compares u8 [0x64407dfe] with u8 message+0x1b. Marker 1 enables comparison, equality branches to 0x63bd80aa, inequality passes r0=0x63f7f410 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd80aa. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer and u8 / u8 comparison through sole stock ASCII format and first consumer. 528 verified renders. Later reports and delivery are outside the local contract. (E2019)",
         "auto": {
           "domain": "9R"
         }
@@ -1523,8 +1523,8 @@
       {
         "tag": "PP_KneePoint",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd80dc compares u8 [0x64407e04] with u8 message+0x1e. Marker 1 enables comparison, equality branches to 0x63bd80ec, inequality passes r0=0x63f7f4bd and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd80ec. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd80dc compares u8 [0x64407e04] with u8 message+0x1e. Marker 1 enables comparison, equality branches to 0x63bd80ec, inequality passes r0=0x63f7f4bd and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd80ec. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer and u8 / u8 comparison through sole stock ASCII format and first consumer. 514 verified renders. Later reports and delivery are outside the local contract. (E2019)",
         "auto": {
           "domain": "9R"
         }
@@ -1532,8 +1532,8 @@
       {
         "tag": "PP_KneeSense",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd80c6 compares u32 [0x64407e00] with u8 message+0x1d. Marker 1 enables comparison, equality branches to 0x63bd80d6, inequality passes r0=0x63f7f484 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd80d6. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd80c6 compares u32 [0x64407e00] with u8 message+0x1d. Marker 1 enables comparison, equality branches to 0x63bd80d6, inequality passes r0=0x63f7f484 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd80d6. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer and u32 / u8 comparison through sole stock ASCII format and first consumer. 522 verified renders. Later reports and delivery are outside the local contract. (E2019)",
         "auto": {
           "domain": "9R"
         }
@@ -1541,8 +1541,8 @@
       {
         "tag": "PP_KneeSlope",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "0x4066 CheckSetPictureProfile at 0x63bd80f4 compares s8 [0x64407e05] with s8 message+0x1f. Marker 1 enables comparison, equality branches to 0x63bd8104, inequality passes r0=0x63f7f4f6 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8104. Local diagnostic comparison only. The probe stops before the original logger. (E0773)",
+        "state": "SPEC_READY",
+        "notes": "0x4066 CheckSetPictureProfile at 0x63bd80f4 compares s8 [0x64407e05] with s8 message+0x1f. Marker 1 enables comparison, equality branches to 0x63bd8104, inequality passes r0=0x63f7f4f6 and original r1/r2/r3 to the logger. Normal logger return resumes at 0x63bd8104. Local diagnostic comparison only. The probe stops before the original logger. (E0773) Original profile writer and s8 / s8 comparison through sole stock ASCII format and first consumer. 513 verified renders. Later reports and delivery are outside the local contract. (E2019)",
         "auto": {
           "domain": "9R"
         }
