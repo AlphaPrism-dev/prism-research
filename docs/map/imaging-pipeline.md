@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 77 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 79 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -68,6 +68,30 @@ RAM-only color mod using a matrix fitted to the official ARRI Classic LUT; CC+8 
 Current knowledge:
 
 - **C02** `PHYSICAL` Arrivederci applies without a Color Mode round trip because CC+8 is refilled every frame; it uses a matrix fitted to the official ARRI Classic LUT, and an A/B recording test (C0029 on vs C0030 off) verified it live. ([E0555](../evidence/0555-arrivederci-menu-exit-recompute-and-cc8-refill.md), [E0556](../evidence/0556-arrivederci-classic-fitted-matrix.md), [E0610](../evidence/0610-live-a6400-arrivederci-v4-zebra-ab-test.md))
+
+### <a id="img-ydet-histogram"></a>YDET luminance histogram
+
+`img.ydet-histogram` | process
+
+Normalization of 40 luminance counts, conversion to 32 byte bins, and table-directed rebinning.
+
+Aliases: `YDET/EC_YDET.cpp`
+
+Current knowledge:
+
+- **C35** `OFFLINE` The indexed YDET routine contains a verified 40-word normalization and 32-byte output slice. The byte conversion selects the mode-1 table and total. A separate complete helper rebins 40 counts with two original routing and interpolation schedules. The replay covers 145 staged normalizations and 88 native helper returns. ([E1838](../evidence/1838-avcam-luminance-histogram-normalization-and-rebinning.md))
+
+### <a id="img-yc-parameters"></a>YC color parameter interpolation
+
+`img.yc-parameters` | process
+
+Bracket selection and interpolation weights for the YC color parameter calculation.
+
+Aliases: `DCV::job_YC_CalcParam`
+
+Current knowledge:
+
+- **C36** `OFFLINE` The YC color parameter path brackets a key against monotonic unsigned halfword knots. Exact equality selects different adjacent intervals in ascending and descending tables. The 79 complete original calls check endpoint preservation, both interior modes and ordered stores. ([E1840](../evidence/1840-avcam-yc-color-interpolation-bracket.md))
 
 ### <a id="img-yknee"></a>YKNEE luminance processing
 
@@ -181,7 +205,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (77 files)
+## Record index (79 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -260,6 +284,8 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1828](../evidence/1828-avcam-color-gain-and-coefficient-banks.md) |  | Color gain and coefficient normalization |  | The corrected image index contains all three exact prologue entries. The membership verifier checks 11 original BLs and the deterministic 9R assignment in the 58,144-row denominator. The common clamp at `0x63d8e18c` has  |
 | [E1834](../evidence/1834-avcam-signed-color-rounding-and-matrix-composition.md) |  | Signed coefficient rounding and Q10 matrix composition |  |  |
 | [E1837](../evidence/1837-avcam-q8-color-gain-and-coefficient-rounding.md) |  | Q8 color gain and coefficient rounding |  |  |
+| [E1838](../evidence/1838-avcam-luminance-histogram-normalization-and-rebinning.md) |  | Luminance histogram normalization and rebinning |  |  |
+| [E1840](../evidence/1840-avcam-yc-color-interpolation-bracket.md) |  | YC color interpolation bracket and weights |  | Use Python and Unicorn 2.1.4. The membership check additionally needs Capstone 5.0.7 and a corrected project index with xrefs. |
 | [E1858](../evidence/1858-avcam-yknee-histogram-blend-and-interpolation.md) |  | YKNEE histogram blend and interpolation |  |  |
 | [E1859](../evidence/1859-avcam-yc-dual-coefficient-adjustment.md) |  | YC dual-coefficient adjustment |  | Run with Python and Unicorn 2.1.4. The independent membership check uses Capstone 5.0.7 and the corrected project index with xrefs. Extra ledger arguments are checked for exact address overlap. |
 | [E1860](../evidence/1860-avcam-fc-normalization-table.md) |  | FC normalization over twenty signed breakpoints |  | using the corrected first-party 58,144-row index with xrefs. Membership / """Check exact corrected-index ownership and optional prior ledger addresses.""" |

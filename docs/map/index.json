@@ -750,6 +750,34 @@
       ],
       "inactive_claims": []
     },
+    "img.ydet-histogram": {
+      "area": "imaging-pipeline",
+      "name": "YDET luminance histogram",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "YDET/EC_YDET.cpp"
+      ],
+      "anchor": "imaging-pipeline.md#img-ydet-histogram",
+      "active_claims": [
+        "C35"
+      ],
+      "inactive_claims": []
+    },
+    "img.yc-parameters": {
+      "area": "imaging-pipeline",
+      "name": "YC color parameter interpolation",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "DCV::job_YC_CalcParam"
+      ],
+      "anchor": "imaging-pipeline.md#img-yc-parameters",
+      "active_claims": [
+        "C36"
+      ],
+      "inactive_claims": []
+    },
     "img.yknee": {
       "area": "imaging-pipeline",
       "name": "YKNEE luminance processing",
@@ -1864,6 +1892,10 @@
         "C97",
         "C98",
         "C99",
+        "C100",
+        "C101",
+        "C102",
+        "C103",
         "C119",
         "C120",
         "C121"
@@ -12567,6 +12599,56 @@
         "status": "verified-offline"
       }
     ],
+    "E1838": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C35",
+        "file": "1838-avcam-luminance-histogram-normalization-and-rebinning.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C100",
+        "file": "1838-avcam-luminance-histogram-normalization-and-rebinning.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1839": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C101",
+        "file": "1839-avcam-scene-aspect-ratios-and-rectangle-formatting.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1840": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C36",
+        "file": "1840-avcam-yc-color-interpolation-bracket.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C102",
+        "file": "1840-avcam-yc-color-interpolation-bracket.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1841": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C103",
+        "file": "1841-avcam-stop-frame-report-tag.md",
+        "status": "verified-offline"
+      }
+    ],
     "E1858": [
       {
         "area": "imaging-pipeline",
@@ -16070,6 +16152,20 @@
     ],
     "1837-avcam-q8-color-gain-and-coefficient-rounding.md": [
       "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1838-avcam-luminance-histogram-normalization-and-rebinning.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1839-avcam-scene-aspect-ratios-and-rectangle-formatting.md": [
+      "qemu-a6400"
+    ],
+    "1840-avcam-yc-color-interpolation-bracket.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1841-avcam-stop-frame-report-tag.md": [
       "qemu-a6400"
     ],
     "1858-avcam-yknee-histogram-blend-and-interpolation.md": [

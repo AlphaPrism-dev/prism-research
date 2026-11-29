@@ -22,6 +22,8 @@ records = [
   "E1860",
   "E1859",
   "E1858",
+  "E1840",
+  "E1838",
   "E1837",
   "E1834",
   "E1810",
@@ -73,6 +75,20 @@ id = "mod.arrivederci"
 kind = "module"
 name = "Arrivederci color mod"
 summary = "RAM-only color mod using a matrix fitted to the official ARRI Classic LUT; CC+8 is refilled every frame."
+
+[[entity]]
+id = "img.ydet-histogram"
+kind = "process"
+name = "YDET luminance histogram"
+aliases = ["YDET/EC_YDET.cpp"]
+summary = "Normalization of 40 luminance counts, conversion to 32 byte bins, and table-directed rebinning."
+
+[[entity]]
+id = "img.yc-parameters"
+kind = "process"
+name = "YC color parameter interpolation"
+aliases = ["DCV::job_YC_CalcParam"]
+summary = "Bracket selection and interpolation weights for the YC color parameter calculation."
 
 [[entity]]
 id = "img.yknee"
@@ -360,6 +376,20 @@ entities = ["img.cc-lut"]
 status = "verified-offline"
 text = "The original color routines compose two Q8 factors, apply the resulting gain to three unsigned coefficients with a 12-bit cap, and implement two rounded division variants. The signed variant narrows the result to a halfword when the divisor is nonzero. The offline replay verifies 428 returns and 243 ordered stores."
 evidence = ["E1837"]
+
+[[claim]]
+id = "C35"
+entities = ["img.ydet-histogram"]
+status = "verified-offline"
+text = "The indexed YDET routine contains a verified 40-word normalization and 32-byte output slice. The byte conversion selects the mode-1 table and total. A separate complete helper rebins 40 counts with two original routing and interpolation schedules. The replay covers 145 staged normalizations and 88 native helper returns."
+evidence = ["E1838"]
+
+[[claim]]
+id = "C36"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "The YC color parameter path brackets a key against monotonic unsigned halfword knots. Exact equality selects different adjacent intervals in ascending and descending tables. The 79 complete original calls check endpoint preservation, both interior modes and ordered stores."
+evidence = ["E1840"]
 
 [[claim]]
 id = "C44"
