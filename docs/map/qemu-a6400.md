@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 69 of 350 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 69 of 351 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -382,6 +382,7 @@ Current knowledge:
 - **C232** `OFFLINE` Original panorama callers stage the rotation, stitch and clipping callbacks. Four zero-dimension fixtures reach the clipping callback stores from the caller; positive dimensions take the other branch. ([E2001](../evidence/2001-avcam-panorama-callback-registration-and-consumers.md))
 - **C236** `OFFLINE` Two native 2,376-byte copies preserve the original six color-depth settings and base bytes. The recovered callback pointer leads to a bounded consumer which reads the second snapshot and writes the six modular sums and active flag. ([E2005](../evidence/2005-avcam-color-depth-snapshots-and-consumer.md))
 - **C237** `OFFLINE` A local constructor reads eight words and fills all 47 words of an imaging descriptor. Its original color caller passes the addresses of the second color snapshot and descriptor. ([E2006](../evidence/2006-avcam-imaging-snapshot-descriptor-constructor.md))
+- **C238** `OFFLINE` The stock formatter renders the saved and requested signed bytes for six color-depth tags. Across two stock extractions the verifier reproduced 3,135 complete first-report buffers and 513 direct returns without a report. ([E2007](../evidence/2007-avcam-signed-color-depth-diagnostic-text.md))
 
 Do not rely on:
 
@@ -403,7 +404,7 @@ Current knowledge:
 - **C915** `OFFLINE` With opt-in fe-dmac-poll and dfe-ddr-ready (assumed: synchronous copy, status 5 = success, DDR flags constant, DFE DRAM not modelled), 6/6 pcie-linkup boots reach DMP and the known RC-not-found BUG, and 3/3 boots with root port and card reader pass DMP with no BUG or Oops and go idle after mmc_pci_remove_cb(1). ([E0790](../evidence/0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md))
 - **C916** `OPEN` After DMP the full-option a7 III boot is idle; the wait is suspected to be the sub-micro power state, whose frames were skipped because the a6400 WBI addresses fail the CRC on this body. ([E0790](../evidence/0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md))
 
-## Record index (350 files)
+## Record index (351 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -757,5 +758,6 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2004](../evidence/2004-avcam-colour-matrix-derived-gains.md) |  | Three gains derived from a color matrix |  | owned by `0x63ae8b02`. The corrected index lists one 310-byte S9R / Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected stock |
 | [E2005](../evidence/2005-avcam-color-depth-snapshots-and-consumer.md) |  | Saved color-depth settings in two imaging snapshots |  |  |
 | [E2006](../evidence/2006-avcam-imaging-snapshot-descriptor-constructor.md) |  | Imaging snapshot descriptor constructor |  | The ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected index assigns the exact prologue `0x63d3d11e` to S9R with a nominal  / Place the two scripts together under `PACKET`. Run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched index. Additional Git refs can be passed after the index to check available p |
+| [E2007](../evidence/2007-avcam-signed-color-depth-diagnostic-text.md) |  | Signed color-depth diagnostic text |  | Save the two scripts together in the directory named by `PACKET`. Use Python with Unicorn 2.1.4 and Capstone 5.0.7. Run the membership command from the repository root against the corrected 58,144-function index. |
 | [E2030](../evidence/2030-avcam-2e-audioip-f3422000-configuration-writer.md) | 2026-11-29 | `av-cam.bin` shard 2E: the AudioIp `0xF3422000` configuration writer `0x639e4e44` |  |  |
 | [E2113](../evidence/2113-avcam-leaf-function-contracts-batch-2.md) | 2026-11-29 | Complete local contracts of 254 more av-cam leaf functions (batch 2) |  |  |

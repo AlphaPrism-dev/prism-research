@@ -754,7 +754,8 @@
         "C113",
         "C117",
         "C118",
-        "C119"
+        "C119",
+        "C120"
       ],
       "inactive_claims": []
     },
@@ -2300,7 +2301,8 @@
         "C229",
         "C232",
         "C236",
-        "C237"
+        "C237",
+        "C238"
       ],
       "inactive_claims": [
         "R06",
@@ -15427,6 +15429,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2007": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C120",
+        "file": "2007-avcam-signed-color-depth-diagnostic-text.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C238",
+        "file": "2007-avcam-signed-color-depth-diagnostic-text.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -19601,6 +19619,10 @@
       "qemu-a6400"
     ],
     "2006-avcam-imaging-snapshot-descriptor-constructor.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2007-avcam-signed-color-depth-diagnostic-text.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

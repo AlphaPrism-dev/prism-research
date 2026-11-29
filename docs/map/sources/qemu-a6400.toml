@@ -339,6 +339,7 @@ records = [
   "E0790",
   "E2005",
   "E2006",
+  "E2007",
 ]
 
 [[entity]]
@@ -2208,6 +2209,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "A local constructor reads eight words and fills all 47 words of an imaging descriptor. Its original color caller passes the addresses of the second color snapshot and descriptor."
 evidence = ["E2006"]
+
+[[claim]]
+id = "C238"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The stock formatter renders the saved and requested signed bytes for six color-depth tags. Across two stock extractions the verifier reproduced 3,135 complete first-report buffers and 513 direct returns without a report."
+evidence = ["E2007"]
 
 [[frontier]]
 id = "F01"

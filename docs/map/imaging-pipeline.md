@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 167 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 168 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -75,6 +75,7 @@ Current knowledge:
 - **C117** `OFFLINE` An original color-correction routine derives three bounded channel gains from signed matrix coefficients. The numerical replay covers the optional normalization and exact output stores in 625 native returns. ([E2004](../evidence/2004-avcam-colour-matrix-derived-gains.md))
 - **C118** `OFFLINE` Two native 2,376-byte copies preserve the original six color-depth settings and base bytes. The recovered callback pointer leads to a bounded consumer which reads the second snapshot and writes the six modular sums and active flag. ([E2005](../evidence/2005-avcam-color-depth-snapshots-and-consumer.md))
 - **C119** `OFFLINE` A local constructor reads eight words and fills all 47 words of an imaging descriptor. Its original color caller passes the addresses of the second color snapshot and descriptor. ([E2006](../evidence/2006-avcam-imaging-snapshot-descriptor-constructor.md))
+- **C120** `OFFLINE` The stock formatter renders the saved and requested signed bytes for six color-depth tags. Across two stock extractions the verifier reproduced 3,135 complete first-report buffers and 513 direct returns without a report. ([E2007](../evidence/2007-avcam-signed-color-depth-diagnostic-text.md))
 
 ### <a id="mod-arrivederci"></a>Arrivederci color mod
 
@@ -407,7 +408,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (167 files)
+## Record index (168 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -579,4 +580,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2004](../evidence/2004-avcam-colour-matrix-derived-gains.md) |  | Three gains derived from a color matrix |  | owned by `0x63ae8b02`. The corrected index lists one 310-byte S9R / Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected stock |
 | [E2005](../evidence/2005-avcam-color-depth-snapshots-and-consumer.md) |  | Saved color-depth settings in two imaging snapshots |  |  |
 | [E2006](../evidence/2006-avcam-imaging-snapshot-descriptor-constructor.md) |  | Imaging snapshot descriptor constructor |  | The ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected index assigns the exact prologue `0x63d3d11e` to S9R with a nominal  / Place the two scripts together under `PACKET`. Run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched index. Additional Git refs can be passed after the index to check available p |
+| [E2007](../evidence/2007-avcam-signed-color-depth-diagnostic-text.md) |  | Signed color-depth diagnostic text |  | Save the two scripts together in the directory named by `PACKET`. Use Python with Unicorn 2.1.4 and Capstone 5.0.7. Run the membership command from the repository root against the corrected 58,144-function index. |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |
