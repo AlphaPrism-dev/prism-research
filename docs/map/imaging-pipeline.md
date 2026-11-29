@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 180 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 181 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -256,6 +256,7 @@ Current knowledge:
 - **C116** `OFFLINE` Two original panorama routines adjust a pair of halfword endpoints by upward-rounded half overlap. The second subtracts a halfword allowance before deciding whether to adjust. ([E2003](../evidence/2003-avcam-panorama-row-overlap-and-allowance.md))
 - **C114** `OFFLINE` Original panorama callers stage the rotation, stitch and clipping callbacks. Four zero-dimension fixtures reach the clipping callback stores from the caller; positive dimensions take the other branch. ([E2001](../evidence/2001-avcam-panorama-callback-registration-and-consumers.md))
 - **C121** `OFFLINE` The original initializer seeds the first panorama row, then accumulates two binary32 step streams into later rows and returns the last row pointer. ([E2008](../evidence/2008-avcam-panorama-row-initializer.md))
+- **C139** `OFFLINE` The original panorama row coordinator initializes its rows before checking adjacent overlap. A failed comparison retains the initialized rows. Accepted inputs apply up to four flag-selected operations in order. ([E2026](../evidence/2026-avcam-panorama-row-coordinator.md))
 
 ### <a id="img-fc-exif-trailer"></a>FC EXIF face-record trailer
 
@@ -420,7 +421,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (180 files)
+## Record index (181 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -605,4 +606,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2022](../evidence/2022-avcam-picture-profile-color-correction-banks.md) |  | Picture-profile color-correction bank diagnostics |  | Capstone 5.0.7 and the corrected SQLite index for the pinned image. / """Render the stock picture-profile color-correction diagnostics through their first local consumer.""" |
 | [E2023](../evidence/2023-avcam-standalone-color-correction-banks.md) |  | Standalone color-correction bank diagnostics |  | The reference is the stock ILCE-6400 v2.00 ORIL, 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. E0780 establishes the original comparisons and E0774 the surr / Save both scripts together under `PACKET`. Run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched SQLite index. Additional local revisions can be supplied after the index. |
 | [E2025](../evidence/2025-avcam-manual-lens-correction-diagnostic-text.md) |  | Manual lens-correction setting diagnostics |  | Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched / """Render the ten stock manual lens-correction diagnostics through the first local text consumer.""" |
+| [E2026](../evidence/2026-avcam-panorama-row-coordinator.md) |  | Panorama row assembly and overlap rejection |  | The stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-entry index assigns exact prologue `0x63d2a318` (140 by / \| 1 \| `0x63d2a252` \| E2003 pair correction using the distance from flags byte +5 and the u16 allowance at flags +2. \| |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

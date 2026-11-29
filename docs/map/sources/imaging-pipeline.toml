@@ -166,6 +166,7 @@ records = [
   "E2022",
   "E2023",
   "E2025",
+  "E2026",
 ]
 
 [[entity]]
@@ -1221,6 +1222,13 @@ entities = ["img.frame-geometry"]
 status = "verified-offline"
 text = "The manual lens-correction writer saves the complete switch byte and nine level bytes. The writer selects the override for switch value one, while the local checker compares the signed level fields after any equal switch."
 evidence = ["E2025"]
+
+[[claim]]
+id = "C139"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "The original panorama row coordinator initializes its rows before checking adjacent overlap. A failed comparison retains the initialized rows. Accepted inputs apply up to four flag-selected operations in order."
+evidence = ["E2026"]
 
 [[frontier]]
 id = "F01"
