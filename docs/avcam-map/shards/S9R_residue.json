@@ -47,8 +47,8 @@
       {
         "tag": "AED",
         "strings": 3,
-        "state": "LOCATED",
-        "notes": "Two calcScalingRegion formats reach the original report boundary after the wrapped halfword sign tests or the zero staged priority byte. The third AED format remains outside this evidence. (E1879) av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Three strings, all passed with a source-file path string by BL 0x63b1d2ec. (1) 0x63f6f28b \"[AED][calcScalingRegion] cx < 0 or cy < 0 !!\" in the function at 0x63b02334 (end 0x63b02580): LDR r2 at 0x63b02372 loads literal 0x63b0256c, ADD r2,pc at 0x63b02376 resolves to the string; r1 (literal 0x63b02568, ADD at 0x63b02374) resolves to 0x63f6f270 \"FC/aed/region_provider.cpp\"; r0=0x127 (MOVW at 0x63b0236e); BL at 0x63b02378. (2) 0x63f6f2b8 \"[AED][calcScalingRegion] invalid priority (=0)\" in the same function: LDR r2 at 0x63b02512 loads literal 0x63b0257c, ADD at 0x63b02516; r1 = 0x63f6f270 again (literal 0x63b02578, ADD at 0x63b02514); r0=0x152; BL at 0x63b02518; reached when CBZ r3 at 0x63b02500 sees zero. (3) 0x63f6f3e3 \"[AED] Not Match Search Result Num!\" in the function at 0x63b03a2c (end 0x63b03a6c): LDR r2 at 0x63b03a3a loads literal 0x63b03a68, ADD at 0x63b03a3e; r1 (literal 0x63b03a64) resolves to 0x63f6f3c6 \"FC/aed/search_controller.cpp\"; r0=0xbe; BL 0x63b1d2ec at 0x63b03a40, then BL 0x63b1abb4 and tail B.W 0x63d97f74; taken when the byte at [r0] is zero (CBNZ at 0x63b03a34 skips it). Not established: what AED expands to, what 0x63b1d2ec does with its arguments (assert or log), the meaning of 0x127, 0x152 and 0xbe, and the callers.",
+        "state": "DECOMPILED",
+        "notes": "E1879 had verified two bounded calcScalingRegion report windows. Original entry replay now verifies their wrapped coordinate and computed priority predicates and the third indexed report's zero-count predicate, distinct continuation, line identifiers and exact format and source operands. (E1948) The previous disassembly records the following static references. av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Three strings, all passed with a source-file path string by BL 0x63b1d2ec. (1) 0x63f6f28b \"[AED][calcScalingRegion] cx < 0 or cy < 0 !!\" in the function at 0x63b02334 (end 0x63b02580): LDR r2 at 0x63b02372 loads literal 0x63b0256c, ADD r2,pc at 0x63b02376 resolves to the string; r1 (literal 0x63b02568, ADD at 0x63b02374) resolves to 0x63f6f270 \"FC/aed/region_provider.cpp\"; r0=0x127 (MOVW at 0x63b0236e); BL at 0x63b02378. (2) 0x63f6f2b8 \"[AED][calcScalingRegion] invalid priority (=0)\" in the same function: LDR r2 at 0x63b02512 loads literal 0x63b0257c, ADD at 0x63b02516; r1 = 0x63f6f270 again (literal 0x63b02578, ADD at 0x63b02514); r0=0x152; BL at 0x63b02518; reached when CBZ r3 at 0x63b02500 sees zero. (3) 0x63f6f3e3 \"[AED] Not Match Search Result Num!\" in the function at 0x63b03a2c (end 0x63b03a6c): LDR r2 at 0x63b03a3a loads literal 0x63b03a68, ADD at 0x63b03a3e; r1 (literal 0x63b03a64) resolves to 0x63f6f3c6 \"FC/aed/search_controller.cpp\"; r0=0xbe; BL 0x63b1d2ec at 0x63b03a40, then BL 0x63b1abb4 and tail B.W 0x63d97f74; taken when the byte at [r0] is zero (CBNZ at 0x63b03a34 skips it). The reporter body, the meaning of its numeric identifiers and the expansion of AED remain open.",
         "auto": {
           "domain": "9R"
         }
@@ -2819,8 +2819,8 @@
       {
         "tag": "calcScalingRegion",
         "strings": 2,
-        "state": "LOCATED",
-        "notes": "Original slices verify both format addresses and report operands. One site uses sign tests on low-16-bit coordinate sums. The other checks the copied priority byte. The priority producer's return domain and reporter execution remain open. (E1879)",
+        "state": "DECOMPILED",
+        "notes": "E1879 had verified both report windows with staged operands. Replay from the original entry now verifies the wrapped coordinate-sign report and the computed priority report after actual stock threshold selection and priority arithmetic, with exact line, source and format operands. (E1948) The packaged table is zero-filled. The 40 row choices use private threshold fixtures. Reporting stops at the original callee entry.",
         "auto": {
           "domain": "9R"
         }
@@ -11346,10 +11346,10 @@
   },
   "functions": {
     "total": 56782,
-    "unmapped": 55954,
+    "unmapped": 55952,
     "located": 95,
-    "decompiled": 420,
-    "spec_ready": 313,
+    "decompiled": 421,
+    "spec_ready": 314,
     "entry_points": []
   },
   "notes": [

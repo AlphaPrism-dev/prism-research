@@ -907,7 +907,8 @@
       ],
       "anchor": "imaging-pipeline.md#img-fc-region-geometry",
       "active_claims": [
-        "C48"
+        "C48",
+        "C86"
       ],
       "inactive_claims": []
     },
@@ -2222,7 +2223,8 @@
         "C177",
         "C179",
         "C180",
-        "C181"
+        "C181",
+        "C178"
       ],
       "inactive_claims": [
         "R06",
@@ -14540,6 +14542,22 @@
         "status": "verified-offline"
       }
     ],
+    "E1948": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C86",
+        "file": "1948-avcam-metering-region-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C178",
+        "file": "1948-avcam-metering-region-selection.md",
+        "status": "verified-offline"
+      }
+    ],
     "E1949": [
       {
         "area": "qemu-a6400",
@@ -18505,6 +18523,10 @@
       "qemu-a6400"
     ],
     "1947-avcam-three-status-field-comparisons.md": [
+      "qemu-a6400"
+    ],
+    "1948-avcam-metering-region-selection.md": [
+      "imaging-pipeline",
       "qemu-a6400"
     ],
     "1949-avcam-capture-table-and-record-scaling.md": [

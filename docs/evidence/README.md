@@ -59,6 +59,7 @@ snapshot or its recorded test count.
 | [E1942](1942-avcam-autofocus-and-parallax-diagnostics.md) | 2026-11-29 | Five autofocus and parallax setting comparisons |
 | [E1943](1943-avcam-photographic-output-field-diagnostics.md) | 2026-11-29 | Three photographic output and focus-detection comparisons |
 | [E1947](1947-avcam-three-status-field-comparisons.md) | 2026-11-29 | Three saved status-field comparisons |
+| [E1948](1948-avcam-metering-region-selection.md) | 2026-11-29 | Metering region selection and search counts |
 | [E1949](1949-avcam-capture-table-and-record-scaling.md) | 2026-11-29 | Capture value lookup and Q8 exposure record scaling |
 | [E1950](1950-avcam-crop-arguments-and-record-copies.md) | 2026-11-29 | Crop arguments, record selection and a 40-byte copy |
 | [E1951](1951-avcam-yc-shading-grid-samples.md) | 2026-11-29 | Sampling two original YC shading grids |

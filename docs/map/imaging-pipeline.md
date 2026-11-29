@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 136 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 137 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -203,6 +203,7 @@ Aliases: `fc_alg_frc.cpp`, `fc_alg_smoothing.cpp`
 Current knowledge:
 
 - **C48** `OFFLINE` Original interior windows construct a rectangle descriptor, rank signed 16-sample histories and classify Q8 smoothing bands. The 740 cases stop before downstream calls. ([E1866](../evidence/1866-avcam-fc-rectangle-ranking-and-smoothing.md))
+- **C86** `OFFLINE` The original metering routine selects a threshold row, aligns a crop center and writes its region and priority records. Private threshold fixtures exercise all 40 row choices. The original search-count gate supplies the third AED report. ([E1948](../evidence/1948-avcam-metering-region-selection.md))
 
 ### <a id="img-panorama-geometry"></a>Panorama geometry records
 
@@ -376,7 +377,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (136 files)
+## Record index (137 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -515,6 +516,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1941](../evidence/1941-avcam-crop-coordinates-and-fixed-point-scales.md) |  | Crop-coordinate periods, dimension records and fixed-point scales |  | The input is the packaged ILCE-6400 v2.00 ORIL image, 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected index has 58,144 entries and SHA-256 `c441 / The first oracle expected r0 to retain the selector at return. The original stores its local output pointer over the saved r0 stack slot at `0x63cd08c0`. The corrected replay checks the observed value `entry SP − 28`, al |
 | [E1945](../evidence/1945-avcam-paired-crop-windows.md) |  | Paired image crop windows and output records |  | The two local stock extractions of ILCE-6400 v2.00 each provide a 16,674,456-byte ORIL at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-row index used here |
 | [E1946](../evidence/1946-avcam-yc-shading-curve-interpolation.md) |  | Four YC lens-shading curves and their optional remapping |  | The packaged ILCE-6400 v2.00 ORIL maps at `0x635c6000`, has 16,674,456 bytes and SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-function index assigns the exact 786-byte  / Run from the checkout using Python, Unicorn 2.1.4 and, for membership, Capstone 5.0.7 plus the corrected image SQLite index. Set `PACKET` to this directory. |
+| [E1948](../evidence/1948-avcam-metering-region-selection.md) |  | Metering region selection and search counts |  | The packaged ILCE-6400 v2.00 ORIL has 16,674,456 bytes, base `0x635c6000` and SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected index attributes all three exact entries to S9R. E18 / Use Python and Unicorn 2.1.4. Membership also needs Capstone 5.0.7 and the corrected, identity-matched SQLite index with xrefs. Save the two Python blocks below as `verify.py` and `membership.py` in the directory named b |
 | [E1950](../evidence/1950-avcam-crop-arguments-and-record-copies.md) |  | Crop arguments, record selection and a 40-byte copy |  | Stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-function index assigns all three exact owners to S9R. E1945 / Use Python with Unicorn 2.1.4 and Capstone 5.0.7. The verifier allowlists instruction ranges and private RAM reads/writes. It tests exact byte coverage, output contents and canaries, native call paths and endpoints. The  |
 | [E1951](../evidence/1951-avcam-yc-shading-grid-samples.md) |  | Sampling two original YC shading grids |  | The packaged ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected index owns exact Thumb entry `0x639835c8` as a 444-byte S9R |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

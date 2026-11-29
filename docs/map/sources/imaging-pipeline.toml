@@ -122,6 +122,7 @@ records = [
   "E1946",
   "E1950",
   "E1951",
+  "E1948",
 ]
 
 [[entity]]
@@ -869,6 +870,13 @@ entities = ["img.yc-parameters"]
 status = "verified-offline"
 text = "A selector in the YC lens-shading sample routine chooses between two stock grids. The replay checks 3,456 halfword stores for interpolated and capped samples across the active paths and four complete inactive returns."
 evidence = ["E1951"]
+
+[[claim]]
+id = "C86"
+entities = ["img.fc-region-geometry"]
+status = "verified-offline"
+text = "The original metering routine selects a threshold row, aligns a crop center and writes its region and priority records. Private threshold fixtures exercise all 40 row choices. The original search-count gate supplies the third AED report."
+evidence = ["E1948"]
 
 [[frontier]]
 id = "F01"
