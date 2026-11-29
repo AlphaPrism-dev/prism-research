@@ -564,6 +564,7 @@ records = [
   "E2228",
   "E2229",
   "E2230",
+  "E2231",
 ]
 
 [[entity]]
@@ -3999,6 +4000,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The original mode selects the calibration records consumed by E2227. A paired selector prefers its primary slot, checks the fallback only when needed and returns zero if both are absent."
 evidence = ["E2230"]
+
+[[claim]]
+id = "C462"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "CalcSdevOutSize publishes fourteen output fields and returns success on the tested normal geometry path. The observed thresholds distinguish four width and height outcomes."
+evidence = ["E2231"]
 
 [[frontier]]
 id = "F01"

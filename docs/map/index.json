@@ -403,7 +403,8 @@
         "C49",
         "C50",
         "C51",
-        "C52"
+        "C52",
+        "C53"
       ],
       "inactive_claims": []
     },
@@ -1002,7 +1003,8 @@
         "C332",
         "C336",
         "C341",
-        "C342"
+        "C342",
+        "C344"
       ],
       "inactive_claims": []
     },
@@ -2731,7 +2733,8 @@
         "C458",
         "C459",
         "C460",
-        "C461"
+        "C461",
+        "C462"
       ],
       "inactive_claims": [
         "R06",
@@ -14435,6 +14438,13 @@
         "id": "C50",
         "file": "1880-avcam-live-service-table-irq-routing-and-build-identity.md",
         "status": "verified-physical"
+      },
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C53",
+        "file": "1880-avcam-live-service-table-irq-routing-and-build-identity.md",
+        "status": "verified-physical"
       }
     ],
     "E1881": [
@@ -18968,6 +18978,31 @@
         "id": "C461",
         "file": "2230-avcam-calibration-record-slot-selection.md",
         "status": "verified-offline"
+      }
+    ],
+    "E2231": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C344",
+        "file": "2231-avcam-continuous-astra-output-size-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C462",
+        "file": "2231-avcam-continuous-astra-output-size-geometry.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2290": [
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C53",
+        "file": "2290-avcam-live-msc-oracle-and-mmio-baseline.md",
+        "status": "verified-physical"
       }
     ],
     "E9001": [
@@ -23966,6 +24001,13 @@
     "2230-avcam-calibration-record-slot-selection.md": [
       "imaging-pipeline",
       "qemu-a6400"
+    ],
+    "2231-avcam-continuous-astra-output-size-geometry.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2290-avcam-live-msc-oracle-and-mmio-baseline.md": [
+      "hardware-live"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
       "l3-userspace"

@@ -4,7 +4,7 @@
 
 - **Scope:** Read-only observations of the physical ILCE-6400: GPIO, bus power, HDMI/CEC, touch input, display/OSD, GPES BAR, MISCREG and the /dev/mem safety boundary, lens interface.
 - **Evidence span:** E0068-E0075, E0084, E0297-E0298, E0313-E0314, E0647-E0649; last reviewed 2026-11-26.
-- **Deep review:** 15 of 28 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 15 of 29 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -64,6 +64,7 @@ Current knowledge:
 - **C50** `PHYSICAL` av-cam's kernel_cfg task table (137 records, stride 0x9c, entry at +0x50) equals the live camera's 137 liro-kliro_<id> kernel threads id for id, and its def_inh table (94 records, IRQ number at +0, handler at +8) accounts for 94 of the 95 liro-N lines in /proc/interrupts; all 77 external service-table names from liro.ko relocations equal /proc/kallsyms at the live addresses. ([E1895](../evidence/1895-avcam-service-thunks-config-roots-live-tasks-and-avlog-state.md), [E1880](../evidence/1880-avcam-live-service-table-irq-routing-and-build-identity.md))
 - **C51** `PHYSICAL` In MSC mode av-cam's avlog state is initialized (magic 0xB5, version 4) but disabled and empty: budget 0x64378A10 = 0, enable and level bytes 0, category mask 0 (camera-build addresses), so passive reads cannot recover av-cam log records. ([E1895](../evidence/1895-avcam-service-thunks-config-roots-live-tasks-and-avlog-state.md), [E0754](../evidence/0754-a6400-open-gate-round6-avlog-and-3200-3264-candidates.md))
 - **C52** `PHYSICAL` On the live camera, 12 LIRO interrupts (36 CamPig, 40, 41, 70, 73, 88, 89, 136, 143, 151, 163, 174) run only in live view and recording, 3 (42, 43, 64) only in live view and 8 (37, 44, 45, 58, 74, 75, 81, 82) only while recording; IRQ 99 rises from 60 to 238.5 Hz while recording and the frame-clock group drops from 60 to 47.7 Hz; 100 of 137 av-cam tasks stay idle in all three modes. Handlers and task entries are named in docs/avcam-map/mode-activity.tsv. ([E1896](../evidence/1896-avcam-mode-differential-tasks-and-irqs.md), [E1895](../evidence/1895-avcam-service-thunks-config-roots-live-tasks-and-avlog-state.md))
+- **C53** `PHYSICAL` In MSC mode, 32 policy-verified ro_page v2 reads on the live ILCE-6400 complete the final 7 words of the live service table (0x635c63e0), extract 26 Thumb pointers from DfeZpdCtl (0x644facc0 -> 0x64518c80; 23 reverse-translated function-exact to 90d515cf), and record MSC register baselines across 13 ALLOWED MMIO/SRAM pages in docs/avcam-map/live-bss-pointers.tsv and live-mmio-msc.jsonl. ([E2290](../evidence/2290-avcam-live-msc-oracle-and-mmio-baseline.md), [E1880](../evidence/1880-avcam-live-service-table-irq-routing-and-build-identity.md))
 
 ### <a id="dev-gpio-buspower"></a>GPIO and USB bus-power drivers
 
@@ -295,7 +296,7 @@ Current knowledge:
 
 - **C33** `PHYSICAL` A single-page read of PA 0x000F8000 faults with FSR 0x008 (external abort on non-linefetch). Uncaught, it reaches force_sig_info(SIGBUS), the default core-dump path and em_exception_monitor, which warm-reboots; ro_page v2 with SIGBUS handling reported 'bus error caught: signal 7' at 0x000F8000 and the camera stayed up (uptime 3,198.8 -> 3,243.9 s). Imprecise aborts and kernel-mode faults still reboot. ([E0647](../evidence/0647-ilce6400-devmem-reboot-root-cause-and-policy.md))
 
-## Record index (28 files)
+## Record index (29 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -328,4 +329,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1883](../evidence/1883-avcam-reverse-translation-of-camera-build-findings.md) | 2026-11-29 | Reverse translation: camera-build findings carried into the av-cam map |  |  |
 | [E1895](../evidence/1895-avcam-service-thunks-config-roots-live-tasks-and-avlog-state.md) | 2026-11-29 | av-cam service thunks, kernel_cfg roots, live tasks and IRQs, and the avlog state |  |  |
 | [E1896](../evidence/1896-avcam-mode-differential-tasks-and-irqs.md) | 2026-11-29 | av-cam tasks and interrupt handlers by camera mode (MSC, live view, recording) |  |  |
+| [E2290](../evidence/2290-avcam-live-msc-oracle-and-mmio-baseline.md) | 2026-11-29 | Live MSC Oracle capture on physical ILCE-6400 (`ORIL_RAM`, `VERIFIED_PAGES`, `VERIFIED_WBIMEM_PAGES`, and `/proc/osal`) |  |  |
 | [2026-11-06-motion-sensor-findings.md](../evidence/notes/2026-11-06-motion-sensor-findings.md) | 2026-11-06 | Motion sensor investigation — 2026-11-06 |  | gentle horizon correction or combine it with video-derived motion estimates. |

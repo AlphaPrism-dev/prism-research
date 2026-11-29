@@ -522,8 +522,8 @@
   "functions": {
     "total": 156,
     "unmapped": 152,
-    "located": 4,
-    "decompiled": 0,
+    "located": 3,
+    "decompiled": 1,
     "spec_ready": 0,
     "entry_points": [
       "0x6395103a",
