@@ -348,6 +348,7 @@ records = [
   "E2013",
   "E2014",
   "E2015",
+  "E2016",
 ]
 
 [[entity]]
@@ -2280,6 +2281,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Seven white-balance records compare a saved mode word, byte fields and signed halfwords. The original formatter reproduces the first mismatch, with separately staged wide-mode fixtures confirming the signed decimal conversion."
 evidence = ["E2015"]
+
+[[claim]]
+id = "C247"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original exposure-bracketing setter saves one byte and four words. Five local diagnostics check these fields in order and pass exact decimal text to the first consumer."
+evidence = ["E2016"]
 
 [[frontier]]
 id = "F01"

@@ -2738,8 +2738,8 @@
       {
         "tag": "bracket_ev_step",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetBracketMode (0x401c) compares u8 at 0x64407ce0 with u8 at message+0x0a at 0x63bd703a. Equality branches to 0x63bd704a. With marker 1, mismatch reaches the original logger with format 0x63f7dcf5, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetBracketMode (0x401c) compares u8 at 0x64407ce0 with u8 at message+0x0a at 0x63bd703a. Equality branches to 0x63bd704a. With marker 1, mismatch reaches the original logger with format 0x63f7dcf5, and old/requested in r2/r3. (E0771) The saved EV step occupies one byte and preserves the three adjacent padding bytes. The stock checker and formatter produced 516 first-handoff buffers for this tag. (E2016)",
         "auto": {
           "domain": "9R"
         }
@@ -2747,8 +2747,8 @@
       {
         "tag": "bracket_ev_width",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetBracketMode (0x401c) compares u32 at 0x64407cdc with u8 at message+0x09 at 0x63bd7024. Equality branches to 0x63bd7034. With marker 1, mismatch reaches the original logger with format 0x63f7dcb8, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetBracketMode (0x401c) compares u32 at 0x64407cdc with u8 at message+0x09 at 0x63bd7024. Equality branches to 0x63bd7034. With marker 1, mismatch reaches the original logger with format 0x63f7dcb8, and old/requested in r2/r3. (E0771) The original setter zero-extends a byte to a full word. Staged wider checker words render as signed decimal. The stock checker and formatter produced 527 first-handoff buffers for this tag. (E2016)",
         "auto": {
           "domain": "9R"
         }
@@ -2756,8 +2756,8 @@
       {
         "tag": "bracket_level",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetBracketMode (0x401c) compares u32 at 0x64407ce4 with u8 at message+0x0b at 0x63bd7050. Equality branches to 0x63bd7060. With marker 1, mismatch reaches the original logger with format 0x63f7dd31, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetBracketMode (0x401c) compares u32 at 0x64407ce4 with u8 at message+0x0b at 0x63bd7050. Equality branches to 0x63bd7060. With marker 1, mismatch reaches the original logger with format 0x63f7dd31, and old/requested in r2/r3. (E0771) The original setter zero-extends a byte to a full word. Staged wider checker words render as signed decimal. The stock checker and formatter produced 521 first-handoff buffers for this tag. (E2016)",
         "auto": {
           "domain": "9R"
         }
@@ -2765,8 +2765,8 @@
       {
         "tag": "bracket_mode",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetBracketMode (0x401c) compares u32 at 0x64407cd8 with u8 at message+0x08 at 0x63bd700e. Equality branches to 0x63bd701e. With marker 1, mismatch reaches the original logger with format 0x63f7dc7f, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetBracketMode (0x401c) compares u32 at 0x64407cd8 with u8 at message+0x08 at 0x63bd700e. Equality branches to 0x63bd701e. With marker 1, mismatch reaches the original logger with format 0x63f7dc7f, and old/requested in r2/r3. (E0771) The original setter zero-extends a byte to a full word. Staged wider checker words render as signed decimal. The stock checker and formatter produced 535 first-handoff buffers for this tag. (E2016)",
         "auto": {
           "domain": "9R"
         }
@@ -2774,8 +2774,8 @@
       {
         "tag": "bracket_order",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetBracketMode (0x401c) compares u32 at 0x64407ce8 with u8 at message+0x0c at 0x63bd7066. Equality branches to 0x63bd707a. With marker 1, mismatch reaches the original logger with format 0x63f7dd6b, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetBracketMode (0x401c) compares u32 at 0x64407ce8 with u8 at message+0x0c at 0x63bd7066. Equality branches to 0x63bd707a. With marker 1, mismatch reaches the original logger with format 0x63f7dd6b, and old/requested in r2/r3. (E0771) The original setter zero-extends a byte to a full word. Staged wider checker words render as signed decimal. The stock checker and formatter produced 520 first-handoff buffers for this tag. (E2016)",
         "auto": {
           "domain": "9R"
         }
