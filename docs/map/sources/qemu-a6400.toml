@@ -246,6 +246,7 @@ records = [
   "E1919",
   "E1963",
   "E1964",
+  "E1966",
   "E1888",
   "E1889",
   "E1890",
@@ -286,6 +287,9 @@ records = [
   "E1942",
   "E1943",
   "E1947",
+  "E1949",
+  "E1950",
+  "E1951",
 ]
 
 [[entity]]
@@ -1677,6 +1681,14 @@ evidence = ["E1965", "E1907", "E0401"]
 
 
 [[claim]]
+id = "C909"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "A pilot ledger records the complete local contract of 200 av-cam leaf functions (199 in shard 9R, one in 1C) as SPEC_READY. Each body was decoded by recursive descent from an entry that a confirmed BL targets, every path was derived symbolically (361 paths), and the contract was replayed against the original bytes in Unicorn on 14,717 path, boundary, alias and random inputs with every register, flag and 168,532 memory accesses compared. Of the 58,144 index rows 2,381 are call-free bounded bodies and 1,711 contracts survive replay, 600 of them admissible; the method does not reach the 53,493 rows that contain a call. A contract states reads, writes and results of the instructions only, not callers, meanings or device side effects."
+evidence = ["E1966", "E0779"]
+
+
+[[claim]]
 id = "C160"
 entities = ["qemu.avcam-map"]
 status = "verified-offline"
@@ -1803,6 +1815,27 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Three original diagnostic windows compare a saved word and request byte when the full-width marker equals one. Native replays identify the exact comparison operands, condition and original report arguments."
 evidence = ["E1947"]
+
+[[claim]]
+id = "C179"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original exposure lookup reaches each of 48 stock table entries. A second routine scales ordered private record values with two integer divisions. Replays verify 2,176 complete returns."
+evidence = ["E1949"]
+
+[[claim]]
+id = "C180"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "A crop adapter stages extents, offsets and work pointers. A second routine selects and copies three records. The 40-byte helper returns with its original register and memory effects across 24 independent cases."
+evidence = ["E1950"]
+
+[[claim]]
+id = "C181"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "A selector in the YC lens-shading sample routine chooses between two stock grids. The replay checks 3,456 halfword stores for interpolated and capped samples across the active paths and four complete inactive returns."
+evidence = ["E1951"]
 
 [[frontier]]
 id = "F01"

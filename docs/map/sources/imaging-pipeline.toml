@@ -120,6 +120,8 @@ records = [
   "E1941",
   "E1945",
   "E1946",
+  "E1950",
+  "E1951",
 ]
 
 [[entity]]
@@ -853,6 +855,20 @@ entities = ["img.yc-parameters"]
 status = "verified-offline"
 text = "An original YC shading function interpolates four 32-sample curves and can remap them in place. The measured windows establish call operands and 24,960 ordered byte stores."
 evidence = ["E1946"]
+
+[[claim]]
+id = "C87"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "A crop adapter stages extents, offsets and work pointers. A second routine selects and copies three records. The 40-byte helper returns with its original register and memory effects across 24 independent cases."
+evidence = ["E1950"]
+
+[[claim]]
+id = "C88"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "A selector in the YC lens-shading sample routine chooses between two stock grids. The replay checks 3,456 halfword stores for interpolated and capped samples across the active paths and four complete inactive returns."
+evidence = ["E1951"]
 
 [[frontier]]
 id = "F01"

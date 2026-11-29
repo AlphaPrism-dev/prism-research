@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 134 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 136 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -105,6 +105,7 @@ Current knowledge:
 - **C59** `OFFLINE` A bounded original movie YC path constructs its two byte ordinates, interpolates for selectors 3 and 4 and writes a word and a halfword. The 178 cases stop immediately after the output writes. ([E1877](../evidence/1877-avcam-movie-yc-two-knot-coefficient.md))
 - **C65** `OFFLINE` Original YC report windows and initializers distinguish index, validity, table-number and reference-count fields in three record layouts. The replay covers ten formats and 250 bounded cases. ([E1888](../evidence/1888-avcam-yc-reference-and-target-records.md))
 - **C85** `OFFLINE` An original YC shading function interpolates four 32-sample curves and can remap them in place. The measured windows establish call operands and 24,960 ordered byte stores. ([E1946](../evidence/1946-avcam-yc-shading-curve-interpolation.md))
+- **C88** `OFFLINE` A selector in the YC lens-shading sample routine chooses between two stock grids. The replay checks 3,456 halfword stores for interpolated and capped samples across the active paths and four complete inactive returns. ([E1951](../evidence/1951-avcam-yc-shading-grid-samples.md))
 
 ### <a id="img-frame-geometry"></a>Frame coordinates for distortion, subject detection, and exposure metering
 
@@ -126,6 +127,7 @@ Current knowledge:
 - **C74** `OFFLINE` Six original CF reports identify color-patch bounds and the lambda, clipHog and responseMaskRadius fields. The 599 native windows distinguish inclusive image edges and the three parameter limits. ([E1920](../evidence/1920-avcam-tracking-color-patch-geometry.md))
 - **C83** `OFFLINE` Three original crop routines adjust coordinates by a period, build a mode-dependent dimension record and calculate fixed-point scales. Native replays resolve the record-builder output and bound the scale rejection path. ([E1941](../evidence/1941-avcam-crop-coordinates-and-fixed-point-scales.md))
 - **C84** `OFFLINE` A Q14 crop routine calculates a pixel interval and phase. A second routine uses it on both axes and publishes three crop records. The replays check 148 complete native returns. ([E1945](../evidence/1945-avcam-paired-crop-windows.md))
+- **C87** `OFFLINE` A crop adapter stages extents, offsets and work pointers. A second routine selects and copies three records. The 40-byte helper returns with its original register and memory effects across 24 independent cases. ([E1950](../evidence/1950-avcam-crop-arguments-and-record-copies.md))
 
 ### <a id="img-fc-makernote"></a>FC MakerNote metadata fields
 
@@ -374,7 +376,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (134 files)
+## Record index (136 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -513,4 +515,6 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1941](../evidence/1941-avcam-crop-coordinates-and-fixed-point-scales.md) |  | Crop-coordinate periods, dimension records and fixed-point scales |  | The input is the packaged ILCE-6400 v2.00 ORIL image, 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected index has 58,144 entries and SHA-256 `c441 / The first oracle expected r0 to retain the selector at return. The original stores its local output pointer over the saved r0 stack slot at `0x63cd08c0`. The corrected replay checks the observed value `entry SP − 28`, al |
 | [E1945](../evidence/1945-avcam-paired-crop-windows.md) |  | Paired image crop windows and output records |  | The two local stock extractions of ILCE-6400 v2.00 each provide a 16,674,456-byte ORIL at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-row index used here |
 | [E1946](../evidence/1946-avcam-yc-shading-curve-interpolation.md) |  | Four YC lens-shading curves and their optional remapping |  | The packaged ILCE-6400 v2.00 ORIL maps at `0x635c6000`, has 16,674,456 bytes and SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-function index assigns the exact 786-byte  / Run from the checkout using Python, Unicorn 2.1.4 and, for membership, Capstone 5.0.7 plus the corrected image SQLite index. Set `PACKET` to this directory. |
+| [E1950](../evidence/1950-avcam-crop-arguments-and-record-copies.md) |  | Crop arguments, record selection and a 40-byte copy |  | Stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-function index assigns all three exact owners to S9R. E1945 / Use Python with Unicorn 2.1.4 and Capstone 5.0.7. The verifier allowlists instruction ranges and private RAM reads/writes. It tests exact byte coverage, output contents and canaries, native call paths and endpoints. The  |
+| [E1951](../evidence/1951-avcam-yc-shading-grid-samples.md) |  | Sampling two original YC shading grids |  | The packaged ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected index owns exact Thumb entry `0x639835c8` as a 444-byte S9R |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |

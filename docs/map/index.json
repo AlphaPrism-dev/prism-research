@@ -70,7 +70,7 @@
     "platform-multidevice": {
       "title": "CXD90045 multi-device platform",
       "doc": "docs/map/platform-multidevice.md",
-      "reviewed": "2026-11-22",
+      "reviewed": "2026-11-28",
       "evidence_span": "see record index"
     },
     "qemu-a6400": {
@@ -790,7 +790,8 @@
         "C57",
         "C59",
         "C65",
-        "C85"
+        "C85",
+        "C88"
       ],
       "inactive_claims": []
     },
@@ -813,7 +814,8 @@
         "C71",
         "C74",
         "C83",
-        "C84"
+        "C84",
+        "C87"
       ],
       "inactive_claims": []
     },
@@ -1867,6 +1869,24 @@
       ],
       "inactive_claims": []
     },
+    "platform.ilce7m3": {
+      "area": "platform-multidevice",
+      "name": "ILCE-7M3 (a7 III) reference body",
+      "kind": "usb-identity",
+      "address": null,
+      "aliases": [
+        "054C:0C02",
+        "a7 III",
+        "ilce_7m3",
+        "PMHOME"
+      ],
+      "anchor": "platform-multidevice.md#platform-ilce7m3",
+      "active_claims": [
+        "C15",
+        "C16"
+      ],
+      "inactive_claims": []
+    },
     "qemu.board": {
       "area": "qemu-a6400",
       "name": "QEMU sony-a6400 board",
@@ -2181,6 +2201,7 @@
         "C158",
         "C159",
         "C908",
+        "C909",
         "C160",
         "C161",
         "C162",
@@ -2198,7 +2219,10 @@
         "C176",
         "C172",
         "C173",
-        "C177"
+        "C177",
+        "C179",
+        "C180",
+        "C181"
       ],
       "inactive_claims": [
         "R06",
@@ -9431,6 +9455,13 @@
         "id": "C05",
         "file": "0482-three-stubs-gain-sourced-values.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "platform-multidevice",
+        "kind": "claim",
+        "id": "C16",
+        "file": "0482-three-stubs-gain-sourced-values.md",
+        "status": "verified-offline"
       }
     ],
     "E0483": [
@@ -11754,6 +11785,13 @@
         "id": "C08",
         "file": "0674-a6400a-readonly-msc-lun-capture-and-flash-boundary.md",
         "status": "verified-physical"
+      },
+      {
+        "area": "platform-multidevice",
+        "kind": "claim",
+        "id": "C15",
+        "file": "0674-a6400a-readonly-msc-lun-capture-and-flash-boundary.md",
+        "status": "verified-physical"
       }
     ],
     "E0675": [
@@ -12500,6 +12538,13 @@
         "id": "C44",
         "file": "0779-avcam-setting-function-ledger.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C909",
+        "file": "0779-avcam-setting-function-ledger.md",
+        "status": "verified-offline"
       }
     ],
     "E0780": [
@@ -12566,6 +12611,22 @@
         "kind": "frontier",
         "id": "F01",
         "file": "0786-qemu-f01-packaged-fsys-media-flows.md"
+      }
+    ],
+    "E0789": [
+      {
+        "area": "platform-multidevice",
+        "kind": "claim",
+        "id": "C15",
+        "file": "0789-ilce-7m3-host-usb-identity-and-pmbp-lun.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "platform-multidevice",
+        "kind": "claim",
+        "id": "C16",
+        "file": "0789-ilce-7m3-host-usb-identity-and-pmbp-lun.md",
+        "status": "verified-offline"
       }
     ],
     "E0790": [
@@ -14479,6 +14540,47 @@
         "status": "verified-offline"
       }
     ],
+    "E1949": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C179",
+        "file": "1949-avcam-capture-table-and-record-scaling.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1950": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C87",
+        "file": "1950-avcam-crop-arguments-and-record-copies.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C180",
+        "file": "1950-avcam-crop-arguments-and-record-copies.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1951": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C88",
+        "file": "1951-avcam-yc-shading-grid-samples.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C181",
+        "file": "1951-avcam-yc-shading-grid-samples.md",
+        "status": "verified-offline"
+      }
+    ],
     "E1963": [
       {
         "area": "qemu-a6400",
@@ -14503,6 +14605,15 @@
         "kind": "claim",
         "id": "C908",
         "file": "1965-avcam-dma-cache-maintenance-and-memory-types.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1966": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C909",
+        "file": "1966-avcam-leaf-function-contracts-pilot.md",
         "status": "verified-offline"
       }
     ],
@@ -17825,6 +17936,9 @@
     "0788-avcam-2d-prc-block-and-sfra-diagnostic-tags-located.md": [
       "qemu-a6400"
     ],
+    "0789-ilce-7m3-host-usb-identity-and-pmbp-lun.md": [
+      "platform-multidevice"
+    ],
     "0790-qemu-sircs-write-only-rules-boot-score.md": [
       "qemu-a6400"
     ],
@@ -18393,6 +18507,17 @@
     "1947-avcam-three-status-field-comparisons.md": [
       "qemu-a6400"
     ],
+    "1949-avcam-capture-table-and-record-scaling.md": [
+      "qemu-a6400"
+    ],
+    "1950-avcam-crop-arguments-and-record-copies.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "1951-avcam-yc-shading-grid-samples.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
     "1963-avcam-irq-delivery-contract.md": [
       "qemu-a6400"
     ],
@@ -18400,6 +18525,9 @@
       "qemu-a6400"
     ],
     "1965-avcam-dma-cache-maintenance-and-memory-types.md": [
+      "qemu-a6400"
+    ],
+    "1966-avcam-leaf-function-contracts-pilot.md": [
       "qemu-a6400"
     ],
     "1975-avcam-2e-sndrmc-decoder-command-loggers-and-pcm-rp-queue.md": [

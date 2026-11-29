@@ -375,6 +375,22 @@ and a class (`all-modes`, `liveview+recording`, `liveview-only`, `recording-only
 in a capture mode are the entry points to rank for 2B–2E. Repeat with
 `python -m tools.research.avcam_mode_activity capture`.
 
+### 5.1e Leaf function contracts
+
+`tools/research/avcam_leaf_specs.py` examines every row of the function table for a body with no
+call, no indirect branch and a bounded number of paths, derives its complete local contract and
+replays it against the original bytes
+([E1966](evidence/1966-avcam-leaf-function-contracts-pilot.md)). 2,381 rows are such bodies and
+1,711 contracts survive the replay. 600 of them are called by a confirmed `BL` and are cited
+nowhere else; a pilot of 200 is recorded in `docs/avcam-map/leaf-functions.jsonl` as `SPEC_READY`.
+The reach is small: the method needs a body without calls, and 53,493 rows have one.
+
+```powershell
+.\venv\Scripts\python.exe -m tools.research.avcam_leaf_specs verify `
+    artifacts\qemu-a6400\capture-20261117\run\av-cam.bin `
+    artifacts\analysis\avcam-map\avcam_map.sqlite docs\avcam-map\leaf-functions.jsonl
+```
+
 ### 5.2 Ghidra raw import for the ORIL image
 
 Implemented and validated: `tools/research/avcam_ghidra.py` stages the eight

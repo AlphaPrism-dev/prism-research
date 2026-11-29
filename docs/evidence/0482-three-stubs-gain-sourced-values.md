@@ -1,6 +1,11 @@
 # E0482 — Three declared stubs gain sourced values: ILCE-6100A, ILCE-6600, ILCE-7M3
 
 Date: 2026-11-13. Offline packaged firmware only: no camera, no USB, no updater execution.
+
+> **Correction ([E0789](0789-ilce-7m3-host-usb-identity-and-pmbp-lun.md), 2026-11-28):** the ILCE-7M3
+> build date in the "Build identity" table below is superseded. The banner in the same `vmlinux.bin`
+> (`175df4fc…`) reads `Mon Feb 9 15:18:43 JST 2026`, so the date is 2026-02-09, not 2026-05-02. The
+> ILCE-6100A date was not re-checked. No address, hash or table in this record depends on the date.
 This record exists because `docs/ADDING_A_BIONZX_CAMERA.md` asks for exactly this and
 `src/a6400/targets/catalog.py` declares `ilce_6100`, `ilce_6600` and `ilce_7m3` as stubs with
 no claims. All three have a packaged Sony updater, so their kernel symbols, device-node table

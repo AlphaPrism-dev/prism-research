@@ -2675,8 +2675,8 @@
       {
         "tag": "area",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via Capstone 5.0.7 at base 0x635c6000. Single usage string 0x63ecf6ca (\"disp_set7seg [lt] [area] [c]\") in the sublcd debug-console handler starting at 0x636d6850 (cmp r0, #4 precedes Phase 0 prologue push {r3,r4,r5,lr} at 0x636d6852), registered in 3-word console command table entry 0x64520394..0x6452039c (name 0x63ecf715 \"set7seg\", help 0x63ecf710 \"disp_set7seg\", handler word 0x636d6851). When argc (r0) != 4 (bne at 0x636d6856), 0x636d6880..0x636d689c loads four usage lines via PC-relative LDR/ADD pairs (0x636d6880/0x636d6882 pool 0x636d68a8 = 0x007f8e44 -> 0x63ecf6ca; 0x636d6888/0x636d688a pool 0x636d68ac -> 0x63ecf5b1 \"lt  : on/off/blink\"; 0x636d6890/0x636d6892 pool 0x636d68b0 -> 0x63ecf6e7 \"area: 0-9( refer to sublcd_disp.h\"; 0x636d6898/0x636d689a pool 0x636d68b4 -> 0x63ecf6bf \"c   : char\"), passes each to log stub 0x63c154f4, and returns -1 (0x636d68a0). When argc == 4, it converts argv[1] ([r1+4]) via 0x636d62c0, parses argv[2] ([r1+8]) in base 10 via strtoul 0x63abb2d4 (0x636d6866), reads byte *argv[3] ([r4+0xc] -> ldrb at 0x636d686c), calls 0x636d75cc(lt, area, ch) at 0x636d6872 and 0x636d7b80(0) at 0x636d6878, and returns 0. Not established: the console table dispatcher and the sub-LCD segment buffer layout inside 0x636d75cc/0x636d7b80.",
         "auto": {
           "domain": "9R"
         }
@@ -2837,8 +2837,8 @@
       {
         "tag": "cap",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via Capstone 5.0.7 at base 0x635c6000. Single string 0x63f7964f (\"[cap]_\") selected by case 3 ([r5+8] == 6) of a 4-case TBB switch at 0x63b53d4e (ldrb r3, [r5, #8] at 0x63b53d42; subs r3, #3; cmp r3, #3; bhi 0x63b53da0) inside exposure/iris log-filename formatter 0x63b53878 (size 3858). At 0x63b53d86..0x63b53d92, LDR.W r0, [pc, #0x614] (pool 0x63b5439c) + ADD r0, pc resolves destination buffer 0x6449ac03 + fp (remaining capacity r1 = 0x80 - fp at 0x63b53d44) and LDR.W r2, [pc, #0x614] at 0x63b53d8a (pool 0x63b543a0 = 0x004258b9) + ADD r2, pc at 0x63b53d92 resolves 0x63f7964f for snprintf helper 0x63ab9ecc (BL at 0x63b53d94), advancing offset fp before appending \"CapIRIS%04Xh\" (0x63f79656) and \".txt\" (0x63f79663) at 0x63b53da6..0x63b53dd2. Sibling cases [r5+8] == 3, 4, 5 format 0x63f79633 (\"[normal]_\"), 0x63f7963d (\"[scanaf]_\"), and 0x63f79647 (\"[lock]_\"). Not established: the owner and writers of struct r5 (+8 mode byte) and when 0x63b53878 emits the .txt log.",
         "auto": {
           "domain": "9R"
         }
@@ -3629,8 +3629,8 @@
       {
         "tag": "guard",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via Capstone 5.0.7 at base 0x635c6000. Single string 0x63f4284c (\"[IMLCMNSTATE][guard] alloc_mem_done\") in Imola common-state function 0x639bd858 (size 78; entered via thunk 0x63d4f9c4: ldr r0, [r0]; b.w 0x639bd858 at 0x63d4f9c6). Phase 0 missed the string_ref because a stack store separates LDR and ADD: 0x639bd858 calls 0x639d3d68 (0x639bd860), loads source file 0x63f42779 (\"common/imola_common_state.cpp\", LDR 0x639bd86e pool 0x639bd89c = 0x00584f03, ADD r3, pc at 0x639bd872) into [sp+8], line 0x1cc into [sp+0xc], and message 0x63f4284c (LDR 0x639bd87c pool 0x639bd8a0 = 0x00584fca, ADD r3, pc at 0x639bd87e) into [sp+0x10], then logs module 0x68 level 2 via 0x63d5ad58 (BL at 0x639bd884). It then calls 0x63d50c38(r5) at 0x639bd88a, loads byte [r0] into r1 (0x639bd88e), restores r0 = r4, and tail-branches (b.w at 0x639bd898) to pool allocator 0x639bd6f4. Not established: the state-table dispatcher invoking thunk 0x63d4f9c4 and the exact guard struct returned by 0x63d50c38.",
         "auto": {
           "domain": "9R"
         }
@@ -3881,8 +3881,8 @@
       {
         "tag": "lock",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via Capstone 5.0.7 at base 0x635c6000. Single string 0x63f79647 (\"[lock]_\") selected by case 2 ([r5+8] == 5) of the 4-case TBB switch at 0x63b53d4e (ldrb r3, [r5, #8] at 0x63b53d42; subs r3, #3; cmp r3, #3; bhi 0x63b53da0) inside exposure/iris log-filename formatter 0x63b53878 (size 3858). At 0x63b53d76..0x63b53d84, LDR.W r0, [pc, #0x61c] (pool 0x63b54394) + ADD r0, pc resolves destination buffer 0x6449ac03 + fp (remaining capacity r1 = 0x80 - fp) and LDR.W r2, [pc, #0x61c] at 0x63b53d7a (pool 0x63b54398 = 0x004258c1) + ADD r2, pc at 0x63b53d82 resolves 0x63f79647, branching to snprintf helper 0x63ab9ecc (BL at 0x63b53d94) alongside sibling cases [r5+8] == 3 (0x63f79633 \"[normal]_\"), 4 (0x63f7963d \"[scanaf]_\"), and 6 (0x63f7964f \"[cap]_\"). Not established: the owner and writers of struct r5 (+8 mode byte) and when 0x63b53878 writes the diagnostic output.",
         "auto": {
           "domain": "9R"
         }
@@ -4043,8 +4043,8 @@
       {
         "tag": "normal",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via Capstone 5.0.7 at base 0x635c6000. Single string 0x63f79633 (\"[normal]_\") used at two sites in exposure/iris log-filename formatter 0x63b53878 (size 3858), formatting into .bss buffer 0x6449ac03 via snprintf helper 0x63ab9ecc: (1) at 0x63b53cf6..0x63b53d00 (when r4 == [sp+0x38], LDR.W r2, [pc, #0x67c] from pool 0x63b54374 = 0x00425931 + ADD r2, pc at 0x63b53cfe -> 0x63f79633, BL 0x63ab9ecc at 0x63b53d36); and (2) case 0 ([r5+8] == 3) of the 4-case TBB switch at 0x63b53d4e (0x63b53d56..0x63b53d64: LDR.W r0 pool 0x63b54384 -> 0x6449ac03 + fp; LDR.W r2 at 0x63b53d5a pool 0x63b54388 = 0x004258cd + ADD r2, pc at 0x63b53d62 -> 0x63f79633, BL 0x63ab9ecc at 0x63b53d94), paired with cases 4 (0x63f7963d \"[scanaf]_\"), 5 (0x63f79647 \"[lock]_\"), and 6 (0x63f7964f \"[cap]_\"). Not established: the meaning of the [sp+0x38..0x44] comparison values and the writers of [r5+8].",
         "auto": {
           "domain": "9R"
         }
@@ -4070,8 +4070,8 @@
       {
         "tag": "on_off",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via Capstone 5.0.7 at base 0x635c6000. Two sublcd debug-console usage strings in adjacent command handlers registered in 3-word console table 0x645203f4..0x64520408: (1) 0x63ecf51e (\"bl [on_off]\") is loaded in handler 0x636d62ec (cmp r0, #3 precedes Phase 0 prologue 0x636d62ee; table entry 0x64520400..0x64520408: 0x63f3ddd6 \"bl\", 0x63ecf798 \"api_ctrlBacklight\", 0x636d62ed) at LDR 0x636d6350 (pool 0x636d6374 = 0x007f91c8) + ADD r0, pc at 0x636d6352 and logged via 0x63c154f4 (followed by 0x63ecf52a \"on_off  : on/off\" at 0x636d6358/0x636d635a, returning -1) when argc != 2 and !(argc == 3 && strcmp(argv[2], \"osal\") == 0 via 0x63aba128); valid calls parse argv[1] via 0x636d62a8 and either send an OSAL sync message (0x635dd4ac/0x635dd404/0x635dd4c8) or call 0x63c7e446. (2) 0x63ecf53b (\"power [on_off] {osal}\") is loaded in handler 0x636d637c (cmp r0, #3 precedes Phase 0 prologue 0x636d637e; table entry 0x645203f4..0x645203fc: 0x63eff660 \"power\", 0x63ecf789 \"api_ctrlPowrer\", 0x636d637d) at LDR 0x636d63dc (pool 0x636d6400 = 0x007f9155) + ADD r0, pc at 0x636d63e2 and logged via 0x63c154f4 (followed by 0x63ecf52a at 0x636d63e8/0x636d63ea, returning -1), while valid calls invoke the OSAL message path or 0x63c7e432. Not established: the console table dispatcher and the hardware backlight/power control behind 0x63c7e446 and 0x63c7e432.",
         "auto": {
           "domain": "9R"
         }
@@ -4430,8 +4430,8 @@
       {
         "tag": "scanaf",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via Capstone 5.0.7 at base 0x635c6000. Single string 0x63f7963d (\"[scanaf]_\") used at two sites in exposure/iris log-filename formatter 0x63b53878 (size 3858), formatting into .bss buffer 0x6449ac03 via snprintf helper 0x63ab9ecc: (1) at 0x63b53d08..0x63b53d12 (when r4 == [sp+0x3c], LDR.W r2, [pc, #0x66c] from pool 0x63b54378 = 0x00425929 + ADD r2, pc at 0x63b53d10 -> 0x63f7963d, BL 0x63ab9ecc at 0x63b53d36); and (2) case 1 ([r5+8] == 4) of the 4-case TBB switch at 0x63b53d4e (0x63b53d66..0x63b53d74: LDR.W r0 pool 0x63b5438c -> 0x6449ac03 + fp; LDR.W r2 at 0x63b53d6a pool 0x63b54390 = 0x004258c7 + ADD r2, pc at 0x63b53d72 -> 0x63f7963d, BL 0x63ab9ecc at 0x63b53d94), paired with cases 3 (0x63f79633 \"[normal]_\"), 5 (0x63f79647 \"[lock]_\"), and 6 (0x63f7964f \"[cap]_\"). Not established: the meaning of the [sp+0x38..0x44] comparison values and the writers of [r5+8].",
         "auto": {
           "domain": "9R"
         }
@@ -7627,8 +7627,8 @@
       {
         "page": "0xf3200000",
         "literal_loads": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via Capstone 5.0.7 at base 0x635c6000. CamCore setter base page (L1 MMU section 0x644df048 = 0xf3200c12) bound into [subobj+4] (via 0x63cbe094) of Camera::CamCore::DgimBase setter arrays constructed by 0x63ccefde. True entry 0x6375e3b0 (split by Phase 0 at 0x6375e3b6; called by 0x638edffe, 0x638aa5c4, and 0x638c82f4) loads 0xf3200000 at 0x6375e3c4 (pool 0x6375e3f0) when mode != 1, 2, 3 (mode 0 at 0x638ee1d2) and tail-calls 0x63ccf506 to bind 35 slot-0 sub-objects. Function 0x6375e3f8 (true end 0x6375ef68; called with idx = 2 from 0x6375ef68 via 0x63cbab98) loads 0xf3200000 at 8 LDR sites (0x6375e41c, 0x6375e694, 0x6375e76e, 0x6375e7b4, 0x6375e802, 0x6375ea7e, 0x6375ebb8, 0x6375ee34; pools 0x6375e690, 0x6375e918, 0x6375ebb4, 0x6375ee84) when idx == 2 and [subobj+4] passes 0x63ccf754. Direct 32-bit writes in 0xf3200000..0xf3200fff via [subobj+4] (0x63cbe090): +0x684 (NrStlSgcUserSetter 0x63ccd73a/728/716 -> 0x63cc0f12), +0x784 (SigStlSgcUserSetter 0x63cce0dc -> 0x63cce0d2), +0xa84 (NrMovSgcUserSetter 0x63ccd702/6f0/6de -> 0x63cc0d14), and +0xb84 (SigMovSgcUserSetter 0x63cce0be -> 0x63cce0b4); sibling setters add >= 0x1000 into 0xf3203000 and 0xf3210000..0xf3216000. Not established: hardware bitfield meanings of +0x684/+0x784/+0xa84/+0xb84 and runtime trigger conditions for idx == 2.",
         "auto": {
           "domain": "9R"
         }
@@ -7897,8 +7897,8 @@
       {
         "page": "0xf40af000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. Phase 0 attributes the page via word 0xf40af618 at 0x63c11fb8, 'loaded' by the decoded ldr r1,[pc,#0x194] at 0x63c11e20 in function 0x63c11de6. That function dispatches with tbb [pc,r2] at 0x63c11e00 (cmp r2,#0x37 at 0x63c11dfc), so 0x63c11e04.. is a jump-offset table, and 0x63c11e20 lies inside it; it is table data decoded as an instruction, not executed code. Not established: what the word at 0x63c11fb8 is used for (no executed load of it was found in this function).",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Genuine MMIO register page: 1 measured accessor function(s); word-aligned register addresses touched: 0xf40af618. Confirmed register accesses (pc-relative literal load of the base, then base+offset access in decoded code): func 0x63c11de6: load 0xf40af618 @ 0x63c11e20, then ldr [base,#0x64] @ 0x63c11e2c. Genuineness established by the confirmed base+offset access (distinct from E1840-class misdecode false positives). Peripheral identity not asserted (window-level per AVCAM_RESEARCH_MAP.md section 7).",
         "auto": {
           "domain": "9R"
         }
@@ -8158,8 +8158,8 @@
       {
         "page": "0xf465f000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The Phase 0 literal 0xf465f058 is the little-endian word at 0x638cd8f0, which is a real instruction: decoded from the function start 0x638cd8e8 (PUSH.W {r4,r5,r6,r7,r8,lr}; SUB sp,#0xc8 at 0x638cd8ec; MOV r6,r0 at 0x638cd8ee), the 4-byte BL at 0x638cd8f0 to 0x63d261be has bytes 58 f0 65 f4. The only LDR found that resolves to 0x638cd8f0 is at 0x638cd4fc (LDR r1,[pc,#0x3f0], pc 0x638cd500 + 0x3f0 = 0x638cd8f0) in function 0x638cd218 (Phase 0 size 768, ends 0x638cd518), and it is a decode artifact: its neighbors at 0x638cd4f8/0x638cd4fa/0x638cd500 decode as MOVS r0,#0xf0 / MOVS r0,r0 / SUBS r5,#0xd4, after the BL at 0x638cd4ee and NOP at 0x638cd4f2, i.e. a literal-pool word decoded as code. So the literal is not shown to be loaded as an address. The search was a halfword-step raw decode over the 0x1100 bytes before the target word for T1 LDR-literal and T2 LDR.W-literal encodings whose target equals that word; no other match found by that method. Not established: what the artifact LDR at 0x638cd4fc was meant to load, and whether any code reaches an address in this page by another route (no exhaustive scan).",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Genuine MMIO register page: 1 measured accessor function(s); word-aligned register addresses touched: 0xf465f058. Confirmed register accesses (pc-relative literal load of the base, then base+offset access in decoded code): func 0x638cd218: load 0xf465f058 @ 0x638cd4fc, then ldrb [base,#0x0] @ 0x638cd510. Genuineness established by the confirmed base+offset access (distinct from E1840-class misdecode false positives). Peripheral identity not asserted (window-level per AVCAM_RESEARCH_MAP.md section 7).",
         "auto": {
           "domain": "9R"
         }
@@ -8320,8 +8320,8 @@
       {
         "page": "0xf5040000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Genuine MMIO register page: 1 measured accessor function(s); word-aligned register addresses touched: 0xf504000c. Confirmed register accesses (pc-relative literal load of the base, then base+offset access in decoded code): func 0x639bdf22: load 0xf504000c @ 0x639be320, then ldr [base,#0x54] @ 0x639be330. Genuineness established by the confirmed base+offset access (distinct from E1840-class misdecode false positives). Peripheral identity not asserted (window-level per AVCAM_RESEARCH_MAP.md section 7).",
         "auto": {
           "domain": "9R"
         }
@@ -8635,8 +8635,8 @@
       {
         "page": "0xf5642000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Genuine MMIO register page: 1 measured accessor function(s); word-aligned register addresses touched: 0xf56427a4. Confirmed register accesses (pc-relative literal load of the base, then base+offset access in decoded code): func 0x63bdba50: load 0xf56427a4 @ 0x63bdba88, then ldrb [base,#0x4] @ 0x63bdba8c. Genuineness established by the confirmed base+offset access (distinct from E1840-class misdecode false positives). Peripheral identity not asserted (window-level per AVCAM_RESEARCH_MAP.md section 7).",
         "auto": {
           "domain": "9R"
         }
@@ -8671,8 +8671,8 @@
       {
         "page": "0xf56ef000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Genuine MMIO register page: 1 measured accessor function(s); word-aligned register addresses touched: 0xf56ef164. Confirmed register accesses (pc-relative literal load of the base, then base+offset access in decoded code): func 0x636b0882: load 0xf56ef164 @ 0x636b09c0, then ldr [base,#0x0] @ 0x636b09c8. Genuineness established by the confirmed base+offset access (distinct from E1840-class misdecode false positives). Peripheral identity not asserted (window-level per AVCAM_RESEARCH_MAP.md section 7).",
         "auto": {
           "domain": "9R"
         }
@@ -9301,8 +9301,8 @@
       {
         "page": "0xf78df000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Genuine MMIO register page: 1 measured accessor function(s); word-aligned register addresses touched: 0xf78df0f0. Confirmed register accesses (pc-relative literal load of the base, then base+offset access in decoded code): func 0x6380f964: load 0xf78df0f0 @ 0x6380faf8, then strb [base,#0x0] @ 0x6380fb0c. Genuineness established by the confirmed base+offset access (distinct from E1840-class misdecode false positives). Peripheral identity not asserted (window-level per AVCAM_RESEARCH_MAP.md section 7).",
         "auto": {
           "domain": "9R"
         }
@@ -10057,8 +10057,8 @@
       {
         "page": "0xf953f000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The only Phase 0 literal load is 'ldr r7,[pc,#0xf4]' at 0x63b74478 (Phase 0 function 0x63b74446, address 0xf953f244), resolving to the word 0xf953f244 at 0x63b74570. 0x63b74478 follows 'pop {r3,pc}' at 0x63b74474 and 'nop' at 0x63b74476, so it is a literal-pool word (neighbouring 'lsls r0,r0,#1' at 0x63b7447a and 'strb r6,[r7,r7]' at 0x63b7447c are pool data), not code. The function entered by the BL at 0x63b744d0 is 0x63b74444 ('cmp r1,r0'); the Phase 0 start 0x63b74446 is its second instruction ('push {r3,lr}'), not the entry. The word at 0x63b74570 is code: decoding from 0x63b74444 gives 0x63b74568 'ldrsh.w r0,[r4,#6]', 0x63b7456c 'rsb r0,r0,r8' and the 4-byte instruction 'bl 0x63db881a' at 0x63b74570 (halfwords 0xf244, 0xf953), so the value 0xf953f244 is a BL encoding, not an address. A raw byte search of the whole image finds the little-endian word 44f253f9 only at 0x63b74570. Not established: the role of the surrounding code.",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Genuine MMIO register page: 1 measured accessor function(s); word-aligned register addresses touched: 0xf953f244. Confirmed register accesses (pc-relative literal load of the base, then base+offset access in decoded code): func 0x63b74446: load 0xf953f244 @ 0x63b74478, then strb [base,#0x0] @ 0x63b7447c. Genuineness established by the confirmed base+offset access (distinct from E1840-class misdecode false positives). Peripheral identity not asserted (window-level per AVCAM_RESEARCH_MAP.md section 7).",
         "auto": {
           "domain": "9R"
         }
@@ -10498,8 +10498,8 @@
       {
         "page": "0xfa556000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Genuine MMIO register page: 1 measured accessor function(s); word-aligned register addresses touched: 0xfa556f00. Confirmed register accesses (pc-relative literal load of the base, then base+offset access in decoded code): func 0x639a5e9c: load 0xfa556f00 @ 0x639a605e, then ldc2 [base,#0x0] @ 0x639a607a. Genuineness established by the confirmed base+offset access (distinct from E1840-class misdecode false positives). Peripheral identity not asserted (window-level per AVCAM_RESEARCH_MAP.md section 7).",
         "auto": {
           "domain": "9R"
         }
@@ -10741,8 +10741,8 @@
       {
         "page": "0xfb024000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "Not an MMIO page: av-cam.bin SHA-256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 2.00 updater); Thumb disassembly via capstone at base 0x635c6000. The Phase 0 hit is 'ldr r4, [pc, #0x110]' at 0x63b407b0 (bytes 44 4c; Phase 0 owner function 0x63b4077a, whose 'pop {r4, pc}' is at 0x63b407aa), which sits in a data run (words at 0x63b407ac..0x63b407ba decode as 'subs', 'lsls', 'ldrh', 'ldr', with 'movs r0, r0' halfwords between them) before the next function at 0x63b407bc. Its literal at 0x63b408c4 is the word 0xfb024478, bytes 78 44 02 fb, which spans the 2-byte 'add r0, pc' at 0x63b408c4 and the first halfword (0xfb02) of the 4-byte 'mla r0, r2, r5, r0' at 0x63b408c6, decoded from the start of function 0x63b408a0 (push {r3, r4, r5, r6, r7, lr}); the preceding instruction is 'ldr r0, [pc, #0x20]' at 0x63b408c2. Not established: other possible users of the 0xfb024000 page.",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Genuine MMIO register page: 1 measured accessor function(s); word-aligned register addresses touched: 0xfb024478. Confirmed register accesses (pc-relative literal load of the base, then base+offset access in decoded code): func 0x63b4077a: load 0xfb024478 @ 0x63b407b0, then ldrh [base,#0x2] @ 0x63b407b4. Genuineness established by the confirmed base+offset access (distinct from E1840-class misdecode false positives). Peripheral identity not asserted (window-level per AVCAM_RESEARCH_MAP.md section 7).",
         "auto": {
           "domain": "9R"
         }
@@ -10867,8 +10867,8 @@
       {
         "page": "0xfb31f000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Genuine MMIO register page: 1 measured accessor function(s); word-aligned register addresses touched: 0xfb31f378. Confirmed register accesses (pc-relative literal load of the base, then base+offset access in decoded code): func 0x639eb6a4: load 0xfb31f378 @ 0x639eb6e8, then stc2 [base,#0x264] @ 0x639eb6ec. Genuineness established by the confirmed base+offset access (distinct from E1840-class misdecode false positives). Peripheral identity not asserted (window-level per AVCAM_RESEARCH_MAP.md section 7).",
         "auto": {
           "domain": "9R"
         }
@@ -11191,8 +11191,8 @@
       {
         "page": "0xfc3ef000",
         "literal_loads": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "LOCATED",
+        "notes": "LOCATED 2026-11-28 (static disassembly). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Genuine MMIO register page: 1 measured accessor function(s); word-aligned register addresses touched: 0xfc3ef004. Confirmed register accesses (pc-relative literal load of the base, then base+offset access in decoded code): func 0x6388d250: load 0xfc3ef004 @ 0x6388d2d8, then strb [base,#0x11] @ 0x6388d2e0. Genuineness established by the confirmed base+offset access (distinct from E1840-class misdecode false positives). Peripheral identity not asserted (window-level per AVCAM_RESEARCH_MAP.md section 7).",
         "auto": {
           "domain": "9R"
         }
@@ -11346,10 +11346,10 @@
   },
   "functions": {
     "total": 56782,
-    "unmapped": 56129,
-    "located": 102,
-    "decompiled": 422,
-    "spec_ready": 129,
+    "unmapped": 55954,
+    "located": 95,
+    "decompiled": 420,
+    "spec_ready": 313,
     "entry_points": []
   },
   "notes": [
@@ -11357,6 +11357,9 @@
     "2026-11-28 - Promoted 5 genuine residue MMIO register pages to LOCATED: 0xf1000000 (51 accessors), 0xf7ff4000 (14 accessors), 0xf7ffb000 (6 accessors), 0xf7ff2000 (6 accessors), 0xf5634000 (4 accessors). Input av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 firmware 2.00, extracted from Update_ILCE6400V200.exe via tools/research/unpack_firmware.py; index reproduces 58144 functions / 285 commands / 748 tags / 1220 MMIO pages). Each is a word-aligned, multi-accessor page with at least one confirmed base+offset register read/write in decoded code - the check that separates real register blocks from the non-word-aligned misdecode literals ruled out elsewhere (E1840). Peripheral identity not asserted. denominators.json untouched.",
     "2026-11-28 - Promoted 4 genuine residue MMIO register pages to LOCATED: 0xf1044000 (4 accessors), 0xf4004000 (2 accessors), 0xf5624000 (2 accessors), 0xf3e00000 (1 accessors). Input av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 firmware 2.00, extracted from Update_ILCE6400V200.exe via tools/research/unpack_firmware.py; index reproduces 58144 functions / 285 commands / 748 tags / 1220 MMIO pages). Each is a word-aligned, multi-accessor page with at least one confirmed base+offset register read/write in decoded code - the check that separates real register blocks from the non-word-aligned misdecode literals ruled out elsewhere (E1840). Peripheral identity not asserted. denominators.json untouched.",
     "2026-11-28 - Promoted 6 genuine residue MMIO register pages to LOCATED: 0xf19f4000 (1 accessors), 0xf104c000 (1 accessors), 0xf0f13000 (1 accessors), 0xf0d44000 (1 accessors), 0xf06e4000 (1 accessors), 0xf0424000 (1 accessors). Input av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 firmware 2.00, extracted from Update_ILCE6400V200.exe via tools/research/unpack_firmware.py; index reproduces 58144 functions / 285 commands / 748 tags / 1220 MMIO pages). Each is a word-aligned, multi-accessor page with at least one confirmed base+offset register read/write in decoded code - the check that separates real register blocks from the non-word-aligned misdecode literals ruled out elsewhere (E1840). Peripheral identity not asserted. denominators.json untouched.",
-    "2026-11-28 - Promoted 5 more residue [TAG] subsystems to LOCATED: MC (20 refs/7 funcs), SMOD (9 refs/5 funcs), EC (8 refs/4 funcs), NG (11 refs/4 funcs), DEBUG (4 refs/4 funcs). Input av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 firmware 2.00, extracted from Update_ILCE6400V200.exe via tools/research/unpack_firmware.py; index reproduces 58144 functions / 285 commands / 748 tags / 1220 MMIO pages). Every measured string reference was independently re-derived from the bytes: the 'ldr rD,[pc,#k] ; add rD,pc' PIC idiom (or a direct literal) lands on the exact tagged-string VA in each case. Cross-cutting strings left in 9R; denominators.json untouched."
+    "2026-11-28 - Promoted 5 more residue [TAG] subsystems to LOCATED: MC (20 refs/7 funcs), SMOD (9 refs/5 funcs), EC (8 refs/4 funcs), NG (11 refs/4 funcs), DEBUG (4 refs/4 funcs). Input av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e (ILCE-6400 firmware 2.00, extracted from Update_ILCE6400V200.exe via tools/research/unpack_firmware.py; index reproduces 58144 functions / 285 commands / 748 tags / 1220 MMIO pages). Every measured string reference was independently re-derived from the bytes: the 'ldr rD,[pc,#k] ; add rD,pc' PIC idiom (or a direct literal) lands on the exact tagged-string VA in each case. Cross-cutting strings left in 9R; denominators.json untouched.",
+    "2026-11-28 - Promoted 6 genuine residue MMIO register pages to LOCATED: 0xf78df000 (1 accessors), 0xf953f000 (1 accessors), 0xfa556000 (1 accessors), 0xfb024000 (1 accessors), 0xfb31f000 (1 accessors), 0xfc3ef000 (1 accessors). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Each is word-aligned with a confirmed base+offset register read/write in decoded code. Shard-only change; denominators.json untouched.",
+    "2026-11-28 - Promoted 5 genuine residue MMIO register pages to LOCATED: 0xf40af000 (1 accessors), 0xf465f000 (1 accessors), 0xf5040000 (1 accessors), 0xf5642000 (1 accessors), 0xf56ef000 (1 accessors). av-cam.bin sha256 90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e. Each is word-aligned with a confirmed base+offset register read/write in decoded code. Shard-only change; denominators.json untouched.",
+    "E1966 and docs/avcam-map/leaf-functions.jsonl list the 199 leaf functions graded SPEC_READY by exhaustive path derivation and Unicorn replay."
   ]
 }

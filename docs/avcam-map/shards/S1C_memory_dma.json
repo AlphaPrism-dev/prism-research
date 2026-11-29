@@ -2708,10 +2708,10 @@
   },
   "functions": {
     "total": 336,
-    "unmapped": 323,
+    "unmapped": 322,
     "located": 6,
     "decompiled": 7,
-    "spec_ready": 0,
+    "spec_ready": 1,
     "entry_points": [
       "0x63be0f34",
       "0x63bdec24",
@@ -2727,5 +2727,7 @@
       "0x63850178"
     ]
   },
-  "notes": []
+  "notes": [
+    "E1966 and docs/avcam-map/leaf-functions.jsonl list the one leaf function (0x636845ec) graded SPEC_READY by exhaustive path derivation and Unicorn replay."
+  ]
 }
