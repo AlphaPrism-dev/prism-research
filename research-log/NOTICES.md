@@ -1,5 +1,26 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-29 ~04:45 — PR review pass (sync e888e0ba + 5 PRs)
+
+- Synced upstream `e888e0ba` (24 commits; code + docs conflicts). Kept both intents in
+  `emulators/qemu-a6400/qemu-overlay/hw/arm/sony_a6400.c` (E0789 CAIF pulse deferral and RcRAW2
+  translate/fire-ch changes) and the auto-merged `STATUS.md`. Docs union: took upstream's recounted S9R
+  totals (55,920 / 105 / 423 / 334), unioned the README/evidence/map sources (E0789 and C182-C195, C216),
+  and renumbered our local unsent claims **C216-C223 -> C913-C920** because upstream took C216 for E0789.
+  Regenerated the knowledge map and both status SVGs; `tests.test_knowledge_map` +
+  `tests.test_research_status_sync` + `tests.test_avcam_status_svg` pass. Committed/pushed private.
+- Built `sync-e888e0ba`; oracle rerun was admissible at 42 / 0x897F / 0 mismatches, `compare` to BASELINE:
+  same state, not regressed (speed moved faster, `worse` empty). Deleted older `sync-72729d73` build.
+- Merged upheld PRs: **#403** (E1980, AudioIp 0xF3428000 = ABB RSW routing switch; regenerated avcam-status.svg
+  on merge), **#405** (E2113, 254 more leaf-function ledger rows; S9R reconciled additively to 55,666 / 105 / 423 / 588),
+  **#407** (restore 23 S9R credits after batch three; final S9R now **55,643 / 109 / 427 / 603**).
+- Refuted/inconclusive, not merged: **#402** (57 notes-only corrections; structure and totals verified but the
+  corrections pin a firmware image absent from the repo, so the address-level claims could not be confirmed).
+- **#408-#411 were merged upstream at ~04:39 mid-pass**, before their reviews finished; skipped and recorded
+  `merged_upstream`. #408 had already received the automatic "Currently in review" status comment.
+- `origin/main` advanced again during the pass to `dbc5b7e5` (24 commits, batch four incl. 408-411). Next pass
+  must fetch/sync first. New ready backlog: **#413-#417** (plus draft #418), all based on batch four.
+
 ## 2026-11-29 ~03:45 — PR review pass (sync 21ac1d48 + 9 PRs)
 
 - Synced upstream `21ac1d48` (24 commits; docs-only conflicts): unioned the `imaging-pipeline` and `qemu-a6400`
