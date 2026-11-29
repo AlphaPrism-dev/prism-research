@@ -51,6 +51,6 @@ is an entry, and the hash of its replay receipt. Check it from the image with
 `python -m tools.research.avcam_leaf_specs verify <av-cam.bin> <avcam_map.sqlite> docs/avcam-map/leaf-functions.jsonl`;
 `... counts docs/avcam-map/leaf-functions.jsonl` prints the shard totals it stands for.
 
-[`live-bss-pointers.tsv`](live-bss-pointers.tsv), [`live-mmio-msc.jsonl`](live-mmio-msc.jsonl), and
-[`live-runtime-answers.md`](live-runtime-answers.md) provide policy-verified, cross-build-translated
-MSC-mode ground truth from a physical `ILCE-6400` (`tools.research.avcam_live_oracle`, E2290).
+[`live-bss-pointers.tsv`](live-bss-pointers.tsv), [`live-mmio-msc.jsonl`](live-mmio-msc.jsonl), [`live-mmio-msc-vs-liveview.jsonl`](live-mmio-msc-vs-liveview.jsonl),
+and [`live-runtime-answers.md`](live-runtime-answers.md) provide policy-verified, cross-build-translated
+MSC and Live View ground truth from a physical `ILCE-6400` (`tools.research.avcam_live_oracle`, E2290, E2291).

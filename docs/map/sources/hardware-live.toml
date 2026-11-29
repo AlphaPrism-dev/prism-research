@@ -35,6 +35,7 @@ records = [
   "E1895",
   "E1896",
   "E2290",
+  "E2291",
 ]
 deep_reviewed = [
   "E0068",
@@ -549,6 +550,13 @@ entities = ["dev.liro-avcam"]
 status = "verified-physical"
 text = "In MSC mode, 32 policy-verified ro_page v2 reads on the live ILCE-6400 complete the final 7 words of the live service table (0x635c63e0), extract 26 Thumb pointers from DfeZpdCtl (0x644facc0 -> 0x64518c80; 23 reverse-translated function-exact to 90d515cf), and record MSC register baselines across 13 ALLOWED MMIO/SRAM pages in docs/avcam-map/live-bss-pointers.tsv and live-mmio-msc.jsonl."
 evidence = ["E2290", "E1880"]
+
+[[claim]]
+id = "C54"
+entities = ["dev.liro-avcam"]
+status = "verified-physical"
+text = "Across MSC (22 ro_page v2 reads) and Wi-Fi TCP Live View (28 ro_page v2 reads), 215 live Thumb pointers (203 reverse-translated to 90d515cf) and a 22-page MSC-vs-Live-View MMIO diff are recorded in docs/avcam-map/live-bss-pointers.tsv and live-mmio-msc-vs-liveview.jsonl; 0xF8002000 (PL310 L2CC) raises a SIGBUS caught safely by ro_page v2 without rebooting."
+evidence = ["E2291", "E2290"]
 
 [[hazard]]
 id = "H01"

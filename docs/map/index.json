@@ -404,7 +404,8 @@
         "C50",
         "C51",
         "C52",
-        "C53"
+        "C53",
+        "C54"
       ],
       "inactive_claims": []
     },
@@ -19175,6 +19176,22 @@
         "id": "C53",
         "file": "2290-avcam-live-msc-oracle-and-mmio-baseline.md",
         "status": "verified-physical"
+      },
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C54",
+        "file": "2290-avcam-live-msc-oracle-and-mmio-baseline.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E2291": [
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C54",
+        "file": "2291-avcam-live-msc-vs-liveview-mmio-diff-and-pointers.md",
+        "status": "verified-physical"
       }
     ],
     "E9001": [
@@ -24218,6 +24235,9 @@
       "qemu-a6400"
     ],
     "2290-avcam-live-msc-oracle-and-mmio-baseline.md": [
+      "hardware-live"
+    ],
+    "2291-avcam-live-msc-vs-liveview-mmio-diff-and-pointers.md": [
       "hardware-live"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [

@@ -168,10 +168,10 @@ def build_plan(
     }
 
 
-def _run_dbg(args: list[str]) -> str:
+def _run_dbg(args: list[str], dbg_prefix: list[str] | None = None) -> str:
     """Invoke ``tools.camera_debugger`` and return stdout (raises on non-zero exit)."""
     proc = subprocess.run(
-        [sys.executable, "-m", "tools.camera_debugger", *args],
+        [sys.executable, "-m", "tools.camera_debugger", *(dbg_prefix or []), *args],
         cwd=str(ROOT),
         capture_output=True,
         text=True,
@@ -189,6 +189,7 @@ def run_plan(
     out_dir: Path,
     ro_page_bin: Path,
     allow_go: set[int] | None = None,
+    dbg_prefix: list[str] | None = None,
 ) -> dict[str, Any]:
     """Execute a policy-checked plan on the connected camera via ``ro_page`` v2."""
     if not ro_page_bin.is_file():
@@ -196,13 +197,13 @@ def run_plan(
     go_set = allow_go or set()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    ping_before = _run_dbg(["ping"])
-    uptime_before = _parse_uptime(_run_dbg(["read", "/proc/uptime"]))
-    tmp_before = _run_dbg(["exec", "ls -1 /tmp_bt"])
+    ping_before = _run_dbg(["ping"], dbg_prefix)
+    uptime_before = _parse_uptime(_run_dbg(["read", "/proc/uptime"], dbg_prefix))
+    tmp_before = _run_dbg(["exec", "ls -1 /tmp_bt"], dbg_prefix)
 
     ro_hash = hashlib.sha256(ro_page_bin.read_bytes()).hexdigest()
-    _run_dbg(["push", str(ro_page_bin), "/tmp_bt/ro_page"])
-    _run_dbg(["exec", "chmod 700 /tmp_bt/ro_page"])
+    _run_dbg(["push", str(ro_page_bin), "/tmp_bt/ro_page"], dbg_prefix)
+    _run_dbg(["exec", "chmod 700 /tmp_bt/ro_page"], dbg_prefix)
 
     results: list[dict[str, Any]] = []
     try:
@@ -212,14 +213,25 @@ def run_plan(
             if verdict.level == "FORBIDDEN" or (verdict.level == "GO" and page_pa not in go_set):
                 raise PermissionError(f"Policy blocked 0x{page_pa:08x}: {verdict.level} ({verdict.reason})")
             cmd = f"/tmp_bt/ro_page {op['page_pa']} {op['offset']} {int(op['length'])}"
-            hex_out = _run_dbg(["exec", cmd]).splitlines()[-1].strip()
+            proc = subprocess.run(
+                [sys.executable, "-m", "tools.camera_debugger", *(dbg_prefix or []), "exec", cmd],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+            )
+            if proc.returncode == 3:
+                results.append({**op, "hex": "", "sigbus": True})
+                continue
+            if proc.returncode != 0:
+                raise subprocess.CalledProcessError(proc.returncode, proc.args, output=proc.stdout, stderr=proc.stderr)
+            hex_out = proc.stdout.strip().splitlines()[-1].strip()
             results.append({**op, "hex": hex_out})
     finally:
-        _run_dbg(["exec", "rm -f /tmp_bt/ro_page"])
+        _run_dbg(["exec", "rm -f /tmp_bt/ro_page"], dbg_prefix)
 
-    tmp_after = _run_dbg(["exec", "ls -1 /tmp_bt"])
-    uptime_after = _parse_uptime(_run_dbg(["read", "/proc/uptime"]))
-    ping_after = _run_dbg(["ping"])
+    tmp_after = _run_dbg(["exec", "ls -1 /tmp_bt"], dbg_prefix)
+    uptime_after = _parse_uptime(_run_dbg(["read", "/proc/uptime"], dbg_prefix))
+    ping_after = _run_dbg(["ping"], dbg_prefix)
     if uptime_after <= uptime_before:
         raise RuntimeError(f"Camera uptime did not advance: {uptime_before} -> {uptime_after}")
 
@@ -307,6 +319,10 @@ def extract_mmio_records(receipt: dict[str, Any], evidence_id: str) -> list[dict
             "evidence_id": evidence_id,
         })
         off_base = int(read["offset"], 16)
+        if read.get("sigbus"):
+            rec["sigbus"] = True
+            rec["windows_read"].append(f"0x{off_base:03x}+SIGBUS")
+            continue
         raw = bytes.fromhex(read["hex"])
         rec["windows_read"].append(f"0x{off_base:03x}+0x{len(raw):x}")
         for idx in range(0, len(raw) - 3, 4):
@@ -371,6 +387,8 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--out", type=Path, required=True)
     p_run.add_argument("--ro-page", type=Path, default=ROOT / "artifacts/tests/ro-page-check/ro_page")
     p_run.add_argument("--allow-go", nargs="*", default=[])
+    p_run.add_argument("--transport", default=None)
+    p_run.add_argument("--host", default=None)
 
     p_exp = sub.add_parser("export", help="Export live-bss-pointers.tsv and live-mmio-msc.jsonl.")
     p_exp.add_argument("--receipt", type=Path, required=True)
@@ -390,7 +408,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "run":
         plan = json.loads(args.plan.read_text(encoding="utf-8"))
-        receipt = run_plan(plan, args.out, args.ro_page, allow_go=_parse_go_arg(args.allow_go))
+        dbg_prefix: list[str] = []
+        if args.transport:
+            dbg_prefix += ["--transport", args.transport]
+        if args.host:
+            dbg_prefix += ["--host", args.host]
+        receipt = run_plan(plan, args.out, args.ro_page, allow_go=_parse_go_arg(args.allow_go), dbg_prefix=dbg_prefix)
         print(f"Completed {receipt['read_count']} reads; uptime {receipt['uptime_before']} -> {receipt['uptime_after']}")
         return 0
 
