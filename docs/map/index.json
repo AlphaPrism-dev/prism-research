@@ -832,7 +832,8 @@
         "C281",
         "C285",
         "C289",
-        "C292"
+        "C292",
+        "C295"
       ],
       "inactive_claims": []
     },
@@ -1133,7 +1134,8 @@
         "C70",
         "C73",
         "C79",
-        "C80"
+        "C80",
+        "C296"
       ],
       "inactive_claims": []
     },
@@ -2608,7 +2610,9 @@
         "C409",
         "C410",
         "C411",
-        "C412"
+        "C412",
+        "C413",
+        "C414"
       ],
       "inactive_claims": [
         "R06",
@@ -18095,6 +18099,38 @@
         "status": "verified-offline"
       }
     ],
+    "E2182": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C295",
+        "file": "2182-avcam-exposure-grid-coefficient-scale-and-status.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C413",
+        "file": "2182-avcam-exposure-grid-coefficient-scale-and-status.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2183": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C296",
+        "file": "2183-avcam-still-image-picture-strip-record-construction.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C414",
+        "file": "2183-avcam-still-image-picture-strip-record-construction.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -22902,6 +22938,14 @@
       "qemu-a6400"
     ],
     "2181-avcam-still-jpeg-target-dimension-selection.md": [
+      "qemu-a6400"
+    ],
+    "2182-avcam-exposure-grid-coefficient-scale-and-status.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2183-avcam-still-image-picture-strip-record-construction.md": [
+      "imaging-pipeline",
       "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [

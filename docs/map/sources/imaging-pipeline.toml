@@ -260,6 +260,8 @@ records = [
   "E2178",
   "E2179",
   "E2180",
+  "E2182",
+  "E2183",
 ]
 
 [[entity]]
@@ -1987,6 +1989,20 @@ entities = ["img.cc-lut"]
 status = "verified-offline"
 text = "The original endpoint operator rounds signed coordinate differences and saturates to a halfword coefficient. A packed coordinator independently selects positive reciprocal-Q13 or endpoint arithmetic for each lane."
 evidence = ["E2180"]
+
+[[claim]]
+id = "C295"
+entities = ["img.exposure-arithmetic"]
+status = "verified-offline"
+text = "The original exposure routine applies a stock exponential factor across all 4,097 admitted coefficient inputs. A second routine returns one for three accepted modes only when the full coefficient word equals one."
+evidence = ["E2182"]
+
+[[claim]]
+id = "C296"
+entities = ["img.aligned-rectangles"]
+status = "verified-offline"
+text = "Two private constructors from ModuleSplitDecodeCopy prepare strip records with ordered copies and rectangle overlays. Original returns verify each typed metadata store and the final contents of both records."
+evidence = ["E2183"]
 
 [[frontier]]
 id = "F01"

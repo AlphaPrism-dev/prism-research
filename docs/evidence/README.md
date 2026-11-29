@@ -429,6 +429,8 @@ snapshot or its recorded test count.
 | [E2179](2179-avcam-capture-coefficient-history-and-retained-state.md) | 2026-11-29 | EC history averaging and cyclic coefficient update |
 | [E2180](2180-avcam-signed-color-endpoints-and-hybrid-reciprocal-gains.md) | 2026-11-29 | Scalar endpoints and packed hybrid reciprocal coefficients |
 | [E2181](2181-avcam-still-jpeg-target-dimension-selection.md) | 2026-11-29 | Still-JPEG target dimension selection |
+| [E2182](2182-avcam-exposure-grid-coefficient-scale-and-status.md) | 2026-11-29 | EC exponential coefficient scaling and exact status |
+| [E2183](2183-avcam-still-image-picture-strip-record-construction.md) | 2026-11-29 | Still-image picture-strip record construction |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |
