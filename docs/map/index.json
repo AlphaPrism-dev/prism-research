@@ -849,7 +849,9 @@
         "C292",
         "C295",
         "C318",
-        "C408"
+        "C408",
+        "C420",
+        "C421"
       ],
       "inactive_claims": []
     },
@@ -2866,7 +2868,9 @@
         "C534",
         "C535",
         "C536",
-        "C537"
+        "C537",
+        "C538",
+        "C539"
       ],
       "inactive_claims": [
         "R06",
@@ -20144,6 +20148,38 @@
         "status": "verified-offline"
       }
     ],
+    "E2307": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C420",
+        "file": "2307-avcam-exposure-curve-weight-and-output.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C538",
+        "file": "2307-avcam-exposure-curve-weight-and-output.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2308": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C421",
+        "file": "2308-avcam-capture-exposure-threshold-ratio.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C539",
+        "file": "2308-avcam-capture-exposure-threshold-ratio.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2701": [
       {
         "area": "qemu-a6400",
@@ -25533,6 +25569,14 @@
       "qemu-a6400"
     ],
     "2306-avcam-yc-shading-center-three-and-four-output-paths.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2307-avcam-exposure-curve-weight-and-output.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2308-avcam-capture-exposure-threshold-ratio.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

@@ -646,6 +646,8 @@ records = [
   "E2304",
   "E2305",
   "E2306",
+  "E2307",
+  "E2308",
 ]
 
 [[entity]]
@@ -4641,6 +4643,20 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The three- and four-output variants construct distinct horizontal bases. The fourth Leo output records negative secondary displacement in quarter units through the last admitted excess of 4095."
 evidence = ["E2306"]
+
+[[claim]]
+id = "C538"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original exposure-curve routine combines calibrated gain limits with the requested code. A suppression flag preserves the two output records while the arithmetic still runs."
+evidence = ["E2307"]
+
+[[claim]]
+id = "C539"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "A stock raw-capture routine selects one of two reference paths at exposure code 5607 and writes a scale-normalized unsigned quotient."
+evidence = ["E2308"]
 
 [[frontier]]
 id = "F01"

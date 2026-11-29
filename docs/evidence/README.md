@@ -558,6 +558,8 @@ snapshot or its recorded test count.
 | [E2304](2304-avcam-camhead-and-leo-shading-center-publication.md) | 2026-11-29 | CamHead and Leo shading-center coordinate publication |
 | [E2305](2305-avcam-yc-shading-center-bank-layouts.md) | 2026-11-29 | Four-color CamHead and Leo shading assemblers |
 | [E2306](2306-avcam-yc-shading-center-three-and-four-output-paths.md) | 2026-11-29 | Three- and four-output shading-center calculations |
+| [E2307](2307-avcam-exposure-curve-weight-and-output.md) | 2026-11-29 | Calibrated high-resolution exposure selection |
+| [E2308](2308-avcam-capture-exposure-threshold-ratio.md) | 2026-11-29 | Raw-capture exposure reference and quotient |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |
