@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 70 of 380 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 70 of 381 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -411,6 +411,7 @@ Current knowledge:
 - **C263** `OFFLINE` Two original panorama helpers retain an inclusive range of 6-byte or 72-byte elements, copy the selected records to the start in order, and update the count. Invalid ranges retain the entire descriptor and array. ([E2032](../evidence/2032-avcam-panorama-inclusive-subranges.md))
 - **C264** `OFFLINE` The original profile and standalone color-correction writers widen the selector bytes into words. Their checkers compare type before channel and both before either color bank, and disagreeing full words render as signed decimal. ([E2033](../evidence/2033-avcam-color-correction-selector-diagnostics.md))
 - **C265** `OFFLINE` The original geometry routine applies optional horizontal expansion and per-axis Q10 rounding to the rectangle. Positive inputs that exceed the reference width or recenter past the left edge reach distinct original report sites before the first output store. ([E2034](../evidence/2034-avcam-astra-rectangle-scaling-and-expansion.md))
+- **C266** `OFFLINE` The original exposure-bias writer preserves the raw bias and switch bytes and zero-extends the step into a word. The checker compares the signed bias, full step word and unsigned switch in that order. ([E2035](../evidence/2035-avcam-exposure-bias-fields-and-report-order.md))
 
 Do not rely on:
 
@@ -440,7 +441,7 @@ Do not rely on:
 - ~~After DMP the full-option a7 III boot is idle; the wait is suspected to be the sub-micro power state, whose frames were skipped because the a6400 WBI addresses fail the CRC on this body.~~ **C916** `RETRACTED` ([E0790](../evidence/0790-ilce-7m3-qemu-boot-pcie-fe-dmac-dfe-ddr.md)); see C917: Without sub-micro frames the full-option ILCE-7M3 4.04 boot powers itself off after DMP (ulogio LOGB: ActionReqPowerOff, OFF_BY_KEY, ALL OFF, Suspend; 2/2). The body's own frames are in its packaged nflasha5 WBI at PA 0x034323A4..0x03432524 (A/C/B, 0x11000 below the a6400 block, slot B TLV 0x03 hibernate); replayed powered (qemu_packaged_inputs --body ilce_7m3) the boot no longer powers off and logs media mount and ModeNtfy (2/2). av-cam 0x63770DF0 reads the link lines from Backup as strobe P0.8, request P2.5, release-lock P0.9, CS P5.14, S2REQ P7.15, exposure P1.2, SIO channel 3, the wiring the machine already models. *Note: E0792: the guest is not waiting; without sub-micro frames av-cam logs OFF_BY_KEY and suspends. The suspicion about the sub-micro power state was right.*
 - ~~With the powered a7 III frames the boot reaches ModeNtfy, logs OFF Err, keeps the YUV layer off and goes quiet; what the application waits for before it turns on the view is not known (first check: whether the CPU sends sub-micro slot A, which on the ILCE-7C needed evsel frame events).~~ **C918** `RETRACTED` ([E0792](../evidence/0792-ilce-7m3-submicro-frames-and-off-by-key-power-off.md)); see C919: With the powered a7 III frames the firmware draws the stock first-boot Language screen on the OSD (VPH channel 53, 640x480 RGBA4444 buffers at PA 0x22A80000 and 0x22B16000) and waits for a key; without frames the same buffers stay transparent. SIO channel 3 carries CPU slot A (0x21), 0x61 and 0x31 frames, all answered by the replay. *Note: E0793: after ModeNtfy the stock first-boot Language screen is on the OSD and the application waits for a key; the CPU does send slot A.*
 
-## Record index (380 files)
+## Record index (381 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -825,4 +826,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2032](../evidence/2032-avcam-panorama-inclusive-subranges.md) |  | Panorama inclusive subrange compaction |  | Use Unicorn 2.1.4, Capstone 5.0.7 and the corrected SQLite index. Place both scripts under `PACKET` and run from the repository root. / """Check the panorama compaction call chain and exact corrected index rows.""" |
 | [E2033](../evidence/2033-avcam-color-correction-selector-diagnostics.md) |  | Color correction type and channel diagnostics |  | 5.0.7 and the corrected SQLite index for the pinned ORIL image. / """Render the stock color-correction selector diagnostics through their first local consumer.""" |
 | [E2034](../evidence/2034-avcam-astra-rectangle-scaling-and-expansion.md) |  | Astra rectangle scaling and centered expansion |  | The stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected first-party index assigns exact instruction entry `0x63b34304` / Place the two scripts together under `PACKET`. From the repository root use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected image-matched index. Optional trailing revisions add exact credit-ledger checks. |
+| [E2035](../evidence/2035-avcam-exposure-bias-fields-and-report-order.md) |  | Exposure bias, step and switch diagnostics |  | Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected index |
 | [E2113](../evidence/2113-avcam-leaf-function-contracts-batch-2.md) | 2026-11-29 | Complete local contracts of 254 more av-cam leaf functions (batch 2) |  |  |

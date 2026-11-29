@@ -2349,7 +2349,8 @@
         "C262",
         "C263",
         "C264",
-        "C265"
+        "C265",
+        "C266"
       ],
       "inactive_claims": [
         "R06",
@@ -15918,6 +15919,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2035": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C266",
+        "file": "2035-avcam-exposure-bias-fields-and-report-order.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2113": [
       {
         "area": "qemu-a6400",
@@ -20206,6 +20216,9 @@
     ],
     "2034-avcam-astra-rectangle-scaling-and-expansion.md": [
       "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2035-avcam-exposure-bias-fields-and-report-order.md": [
       "qemu-a6400"
     ],
     "2113-avcam-leaf-function-contracts-batch-2.md": [

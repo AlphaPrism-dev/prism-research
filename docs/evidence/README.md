@@ -282,6 +282,7 @@ snapshot or its recorded test count.
 | [E2032](2032-avcam-panorama-inclusive-subranges.md) | 2026-11-29 | Panorama inclusive subrange compaction |
 | [E2033](2033-avcam-color-correction-selector-diagnostics.md) | 2026-11-29 | Color correction type and channel diagnostics |
 | [E2034](2034-avcam-astra-rectangle-scaling-and-expansion.md) | 2026-11-29 | Astra rectangle scaling and centered expansion |
+| [E2035](2035-avcam-exposure-bias-fields-and-report-order.md) | 2026-11-29 | Exposure bias, step and switch diagnostics |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

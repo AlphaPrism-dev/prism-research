@@ -369,6 +369,7 @@ records = [
   "E0792",
   "E0793",
   "E2034",
+  "E2035",
 ]
 
 [[entity]]
@@ -2434,6 +2435,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The original geometry routine applies optional horizontal expansion and per-axis Q10 rounding to the rectangle. Positive inputs that exceed the reference width or recenter past the left edge reach distinct original report sites before the first output store."
 evidence = ["E2034"]
+
+[[claim]]
+id = "C266"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The original exposure-bias writer preserves the raw bias and switch bytes and zero-extends the step into a word. The checker compares the signed bias, full step word and unsigned switch in that order."
+evidence = ["E2035"]
 
 [[frontier]]
 id = "F01"

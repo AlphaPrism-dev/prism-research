@@ -812,8 +812,8 @@
       {
         "tag": "ExposureBiasStep",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetExposureBias (0x4055) compares u32 at 0x64407e54 with u8 at message+0x09 at 0x63bd7b46. Equality branches to 0x63bd7b56. With marker 1, mismatch reaches the original logger with format 0x63f7ebd2, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetExposureBias (0x4055) compares u32 at 0x64407e54 with u8 at message+0x09 at 0x63bd7b46. Equality branches to 0x63bd7b56. With marker 1, mismatch reaches the original logger with format 0x63f7ebd2, and old/requested in r2/r3. (E0771) Original writer saves the zero-extended request byte as a word. Marker-1 compares the full word and emits signed decimal, verified in 520 native first-consumer buffers including six separately staged wide words. No wide producer is asserted. (E2035)",
         "auto": {
           "domain": "9R"
         }
@@ -4322,8 +4322,8 @@
       {
         "tag": "sc_ExposureBias",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetExposureBias (0x4055) compares s8 at 0x64407e50 with s8 at message+0x08 at 0x63bd7b30. Equality branches to 0x63bd7b40. With marker 1, mismatch reaches the original logger with format 0x63f7eb96, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetExposureBias (0x4055) compares s8 at 0x64407e50 with s8 at message+0x08 at 0x63bd7b30. Equality branches to 0x63bd7b40. With marker 1, mismatch reaches the original logger with format 0x63f7eb96, and old/requested in r2/r3. (E0771) Original exposure-bias writer saves the raw s8 encoding. Marker-1 checker sign-extends both operands, with 516 verified native first-consumer buffers. Delivery and image effects remain open. (E2035)",
         "auto": {
           "domain": "9R"
         }
@@ -4997,8 +4997,8 @@
       {
         "tag": "uc_ExposureBiasSW",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetExposureBias (0x4055) compares u8 at 0x64407e4f with u8 at message+0x0a at 0x63bd7b5c. Equality branches to 0x63bd7b70. With marker 1, mismatch reaches the original logger with format 0x63f7ec0f, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetExposureBias (0x4055) compares u8 at 0x64407e4f with u8 at message+0x0a at 0x63bd7b5c. Equality branches to 0x63bd7b70. With marker 1, mismatch reaches the original logger with format 0x63f7ec0f, and old/requested in r2/r3. (E0771) Original writer and checker preserve the full u8 switch value. Native tail report verified through 513 first-consumer handoffs. Delivery and image effects remain open. (E2035)",
         "auto": {
           "domain": "9R"
         }
