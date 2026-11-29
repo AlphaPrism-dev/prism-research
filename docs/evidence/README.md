@@ -396,10 +396,23 @@ snapshot or its recorded test count.
 | [E2147](2147-avcam-coefficient-limit-flags-and-mode-four-record.md) | 2026-11-29 | Color coefficient flag updates and record initialization |
 | [E2148](2148-avcam-coordinate-pair-selection-and-mode-latched-reference.md) | 2026-11-29 | Photographic reference pair publication |
 | [E2146](2146-avcam-metering-region-and-subject-search-report-outputs.md) | 2026-11-29 | Native AED region and search report text |
-| [E2146](2146-avcam-metering-region-and-subject-search-report-outputs.md) | 2026-11-29 | Native AED region and search report text |
-| [E2147](2147-avcam-coefficient-limit-flags-and-mode-four-record.md) | 2026-11-29 | Color coefficient flag updates and record initialization |
-| [E2148](2148-avcam-coordinate-pair-selection-and-mode-latched-reference.md) | 2026-11-29 | Photographic reference pair publication |
 | [E2149](2149-avcam-panorama-subtype-gates-and-local-result-selection.md) | 2026-11-29 | Panorama sweep subtype gates and status selection |
+| [E2150](2150-avcam-two-axis-color-calibration-and-fixed-point-conversions.md) | 2026-11-29 | Two-axis color calibration and fixed-point helpers |
+| [E2151](2151-avcam-additional-coordinate-shapes-and-crop-argument-packing.md) | 2026-11-29 | Photographic indexed pairs and bounded crop argument packing |
+| [E2152](2152-avcam-subject-candidate-count-arithmetic.md) | 2026-11-29 | DRT candidate-count arithmetic |
+| [E2153](2153-avcam-panorama-canvas-sequence-and-stitch-record-publication.md) | 2026-11-29 | Panorama canvas sequence checks and stitch record publication |
+| [E2154](2154-avcam-proxy-frame-dimensions-and-local-report-gates.md) | 2026-11-29 | Proxy-frame geometry text and adjacent report gate |
+| [E2155](2155-avcam-s9r-accounting-reconciliation.md) | 2026-11-29 | AV-Cam S9R photographic evidence accounting reconciliation |
+| [E2156](2156-avcam-sibling-subject-count-arithmetic.md) | 2026-11-29 | Second subject-candidate count calculation |
+| [E2157](2157-avcam-optical-metadata-record-packing.md) | 2026-11-29 | Fixed-width optical metadata record packing |
+| [E2158](2158-avcam-four-lane-color-adjustment-and-bank-publication.md) | 2026-11-29 | Photographic color lane adjustment and reference bank publication |
+| [E2159](2159-avcam-yc-parameter-formats-and-lane-selection.md) | 2026-11-29 | Nine YC parameter formats and their numerical inputs |
+| [E2160](2160-avcam-color-grid-cell-writing-and-stencil-geometry.md) | 2026-11-29 | Photographic color-grid cell and stencil |
+| [E2161](2161-avcam-color-grid-single-cell-and-rectangle-sampling.md) | 2026-11-29 | Original packed photographic grid sampling |
+| [E2162](2162-avcam-color-grid-dimension-and-class-presets.md) | 2026-11-29 | Color-grid size and class presets |
+| [E2163](2163-avcam-subject-framing-coordinates-count-and-drt-reports.md) | 2026-11-29 | Subject-framing coordinates, count and four original DRT reports |
+| [E2164](2164-avcam-color-grid-center-projection-and-first-sample.md) | 2026-11-29 | Photographic grid parameter preparation and first sample |
+| [E2165](2165-avcam-optical-reference-scaling-and-caller-use.md) | 2026-11-29 | Focal-record scaling and two halfword publications |
 | [E1790](1790-avcam-main-yc-jpeg-request.md) | 2026-11-28 | Two original JPEG selectors and an exact source-format correction for the Main YC registrar. |
 | [E1789](1789-avcam-apsc-and-frame-size-crop.md) | 2026-11-28 | Original crop computation, checker gates and three named camera-setting diagnostics. |
 | [E1788](1788-avcam-color-lut-and-gamma-inverse.md) | 2026-11-28 | Original per-node color LUT packing and local inverse gamma interpolation against independent scalar formulas. |

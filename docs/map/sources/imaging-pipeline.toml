@@ -230,6 +230,21 @@ records = [
   "E2148",
   "E2146",
   "E2149",
+  "E2150",
+  "E2151",
+  "E2152",
+  "E2153",
+  "E2154",
+  "E2156",
+  "E2157",
+  "E2158",
+  "E2159",
+  "E2160",
+  "E2161",
+  "E2162",
+  "E2163",
+  "E2164",
+  "E2165",
 ]
 
 [[entity]]
@@ -1740,6 +1755,111 @@ entities = ["img.panorama-geometry"]
 status = "verified-offline"
 text = "Original sweep-entry gates distinguish subtypes 2 and 3 from other bytes. A later sweep-start stage selects one of four record fields. The original formatter also reproduces seven start, end and rotation formats."
 evidence = ["E2149"]
+
+[[claim]]
+id = "C263"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The two-axis calibration routine publishes six halfwords and selects nine combinations of threshold classes. The stock reference calculation, positive-divisor Q18 ratio and Q16 adjustment have independent arithmetic receipts."
+evidence = ["E2150"]
+
+[[claim]]
+id = "C264"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The original coordinate-pair producer completes additional shape branches and reaches the shape-nine producer boundary. A separate original crop routine clamps its dimensions and packs the first consumer arguments."
+evidence = ["E2151"]
+
+[[claim]]
+id = "C265"
+entities = ["img.proxy-geometry-report"]
+status = "verified-offline"
+text = "The stock candidate-count function reads six aligned words and applies signed shifts and 32-bit arithmetic. Two distinct records, a shared input and the original caller adapter reproduce the measured returns."
+evidence = ["E2152"]
+
+[[claim]]
+id = "C266"
+entities = ["img.panorama-geometry"]
+status = "verified-offline"
+text = "The panorama stitch and canvas routines select end status differently. The original canvas compares a widened sequence with an incoming byte. A successful local stitch stage publishes two records, and sixteen original formats have verified output."
+evidence = ["E2153"]
+
+[[claim]]
+id = "C267"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The stock proxy-frame record supplies the dimensions reported through the original formatter. A preceding state bit gates the path to that report. The entire reporting sequence remains open."
+evidence = ["E2154"]
+
+[[claim]]
+id = "C269"
+entities = ["img.proxy-geometry-report"]
+status = "verified-offline"
+text = "A second original subject-count routine computes a scaled count from six source words. Two original paths reach it, and native returns cover separate, equal and overlapping aligned records."
+evidence = ["E2156"]
+
+[[claim]]
+id = "C270"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The original optical metadata packer publishes three scalar fields and copies 65 bytes into an 80-byte record. Original callers, copied bytes and preserved padding establish the local output."
+evidence = ["E2157"]
+
+[[claim]]
+id = "C271"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "A four-lane color builder and its bank wrapper complete their native returns. A mode router publishes selected reference pairs and reaches the original tail boundary."
+evidence = ["E2158"]
+
+[[claim]]
+id = "C272"
+entities = ["img.yc-parameters"]
+status = "verified-offline"
+text = "Thirteen original report sites supply all nine YC parameter formats. Two index sources select the same four numerical fields, and three distinct flags gate the report groups."
+evidence = ["E2159"]
+
+[[claim]]
+id = "C273"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Two original grid routines select a four-byte cell, publish its four lanes, and trace seven- or nine-center stencils. Ordered private-plane writes and canaries establish the local geometry."
+evidence = ["E2160"]
+
+[[claim]]
+id = "C274"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The packed grid reader samples a single four-byte cell or reduces a fully contained nonempty rectangle. Separate numerical and read-order checks establish the three packed result lanes."
+evidence = ["E2161"]
+
+[[claim]]
+id = "C275"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Two original selectors normalize the shared ordinary preset byte and return packed dimensions or a numerical class. Their local stores, exact table reads and native returns were reproduced."
+evidence = ["E2162"]
+
+[[claim]]
+id = "C276"
+entities = ["img.fc-attributes"]
+status = "verified-offline"
+text = "All four original subject-framing reports return through the selected mask or formatter path. The frame and count windows supply original numerical results and the face window uses staged coordinates."
+evidence = ["E2163"]
+
+[[claim]]
+id = "C277"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Two original paths in the grid caller project nine center pairs and two lengths or form a first sample from a coordinate and half the grid height. Both stop at the bounded continuation."
+evidence = ["E2164"]
+
+[[claim]]
+id = "C278"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "An optical numerical window scales a prepared provider value. The measured bounds and the original call sites establish the extent of the local result."
+evidence = ["E2165"]
 
 [[frontier]]
 id = "F01"
