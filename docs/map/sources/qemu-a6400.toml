@@ -361,6 +361,7 @@ records = [
   "E2025",
   "E2026",
   "E2027",
+  "E2028",
 ]
 
 [[entity]]
@@ -2384,6 +2385,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The original standard-exposure writer preserves the six request bytes. The local checker prints the step as unsigned and the five metering shifts as signed, choosing the first difference in field order."
 evidence = ["E2027"]
+
+[[claim]]
+id = "C259"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "The focus-assisted meter writer stores its X and Y in both the meter-focus and touch-focus records. Touch metering has a separate coordinate pair. Each checker compares unsigned halfwords in X then Y order."
+evidence = ["E2028"]
 
 [[frontier]]
 id = "F01"

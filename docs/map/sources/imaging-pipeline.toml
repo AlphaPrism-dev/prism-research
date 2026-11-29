@@ -167,6 +167,7 @@ records = [
   "E2023",
   "E2025",
   "E2026",
+  "E2028",
 ]
 
 [[entity]]
@@ -1229,6 +1230,13 @@ entities = ["img.panorama-geometry"]
 status = "verified-offline"
 text = "The original panorama row coordinator initializes its rows before checking adjacent overlap. A failed comparison retains the initialized rows. Accepted inputs apply up to four flag-selected operations in order."
 evidence = ["E2026"]
+
+[[claim]]
+id = "C141"
+entities = ["img.frame-geometry"]
+status = "verified-offline"
+text = "The focus-assisted meter writer stores its X and Y in both the meter-focus and touch-focus records. Touch metering has a separate coordinate pair. Each checker compares unsigned halfwords in X then Y order."
+evidence = ["E2028"]
 
 [[frontier]]
 id = "F01"

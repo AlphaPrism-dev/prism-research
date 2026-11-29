@@ -4574,8 +4574,8 @@
       {
         "tag": "spotX",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetTouchSpotFocus (0x4065) compares u16 at 0x644080e8 with u16 at message+0x08 at 0x63bd7e78. Equality branches to 0x63bd7e88. With marker 1, mismatch reaches the original logger with format 0x63f7e2cb, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetTouchSpotFocus (0x4065) compares u16 at 0x644080e8 with u16 at message+0x08 at 0x63bd7e78. Equality branches to 0x63bd7e88. With marker 1, mismatch reaches the original logger with format 0x63f7e2cb, and old/requested in r2/r3. (E0771) The touch-focus reader accepts the latest pair from either the touch-focus writer or the focus-assisted meter writer. With marker 1 the checker formats the first differing unsigned halfword through the first local consumer. X takes priority when both differ. (E2028)",
         "auto": {
           "domain": "9R"
         }
@@ -4583,8 +4583,8 @@
       {
         "tag": "spotY",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetTouchSpotFocus (0x4065) compares u16 at 0x644080ea with u16 at message+0x0a at 0x63bd7e94. Equality branches to 0x63bd7ea8. With marker 1, mismatch reaches the original logger with format 0x63f7e2fd, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetTouchSpotFocus (0x4065) compares u16 at 0x644080ea with u16 at message+0x0a at 0x63bd7e94. Equality branches to 0x63bd7ea8. With marker 1, mismatch reaches the original logger with format 0x63f7e2fd, and old/requested in r2/r3. (E0771) The touch-focus reader accepts the latest pair from either the touch-focus writer or the focus-assisted meter writer. With marker 1 the checker formats the first differing unsigned halfword through the first local consumer. The Y comparison follows an equal X. (E2028)",
         "auto": {
           "domain": "9R"
         }
@@ -5294,8 +5294,8 @@
       {
         "tag": "us_SpotMeterFocusX",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetSpotMeterFocus (0x4053) compares u16 at 0x64408060 with u16 at message+0x08 at 0x63bd7a6c. Equality branches to 0x63bd7a7c. With marker 1, mismatch reaches the original logger with format 0x63f7eaa8, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetSpotMeterFocus (0x4053) compares u16 at 0x64408060 with u16 at message+0x08 at 0x63bd7a6c. Equality branches to 0x63bd7a7c. With marker 1, mismatch reaches the original logger with format 0x63f7eaa8, and old/requested in r2/r3. (E0771) The focus-assisted meter writer sets this coordinate in its record and the touch-focus record before its first call. With marker 1 the checker formats the first differing unsigned halfword through the first local consumer. X takes priority when both differ. (E2028)",
         "auto": {
           "domain": "9R"
         }
@@ -5303,8 +5303,8 @@
       {
         "tag": "us_SpotMeterFocusY",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetSpotMeterFocus (0x4053) compares u16 at 0x64408062 with u16 at message+0x0a at 0x63bd7a88. Equality branches to 0x63bd7a9c. With marker 1, mismatch reaches the original logger with format 0x63f7eae7, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetSpotMeterFocus (0x4053) compares u16 at 0x64408062 with u16 at message+0x0a at 0x63bd7a88. Equality branches to 0x63bd7a9c. With marker 1, mismatch reaches the original logger with format 0x63f7eae7, and old/requested in r2/r3. (E0771) The focus-assisted meter writer sets this coordinate in its record and the touch-focus record before its first call. With marker 1 the checker formats the first differing unsigned halfword through the first local consumer. The Y comparison follows an equal X. (E2028)",
         "auto": {
           "domain": "9R"
         }
@@ -5312,8 +5312,8 @@
       {
         "tag": "us_SpotMeterX",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetTouchSpotMeter (0x4064) compares u16 at 0x64407e40 with u16 at message+0x08 at 0x63bd7e18. Equality branches to 0x63bd7e28. With marker 1, mismatch reaches the original logger with format 0x63f7ef19, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetTouchSpotMeter (0x4064) compares u16 at 0x64407e40 with u16 at message+0x08 at 0x63bd7e18. Equality branches to 0x63bd7e28. With marker 1, mismatch reaches the original logger with format 0x63f7ef19, and old/requested in r2/r3. (E0771) The touch-meter writer sets its independent coordinate pair and returns 1 on the packaged quiet path. With marker 1 the checker formats the first differing unsigned halfword through the first local consumer. X takes priority when both differ. (E2028)",
         "auto": {
           "domain": "9R"
         }
@@ -5321,8 +5321,8 @@
       {
         "tag": "us_SpotMeterY",
         "strings": 1,
-        "state": "DECOMPILED",
-        "notes": "CheckSetTouchSpotMeter (0x4064) compares u16 at 0x64407e42 with u16 at message+0x0a at 0x63bd7e34. Equality branches to 0x63bd7e48. With marker 1, mismatch reaches the original logger with format 0x63f7ef53, and old/requested in r2/r3. (E0771)",
+        "state": "SPEC_READY",
+        "notes": "CheckSetTouchSpotMeter (0x4064) compares u16 at 0x64407e42 with u16 at message+0x0a at 0x63bd7e34. Equality branches to 0x63bd7e48. With marker 1, mismatch reaches the original logger with format 0x63f7ef53, and old/requested in r2/r3. (E0771) The touch-meter writer sets its independent coordinate pair and returns 1 on the packaged quiet path. With marker 1 the checker formats the first differing unsigned halfword through the first local consumer. The Y comparison follows an equal X. (E2028)",
         "auto": {
           "domain": "9R"
         }
