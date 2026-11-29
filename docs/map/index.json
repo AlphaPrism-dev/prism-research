@@ -775,7 +775,10 @@
         "C275",
         "C277",
         "C279",
-        "C280"
+        "C280",
+        "C286",
+        "C287",
+        "C288"
       ],
       "inactive_claims": []
     },
@@ -824,7 +827,8 @@
         "C238",
         "C242",
         "C246",
-        "C281"
+        "C281",
+        "C285"
       ],
       "inactive_claims": []
     },
@@ -2589,7 +2593,11 @@
         "C399",
         "C400",
         "C401",
-        "C402"
+        "C402",
+        "C403",
+        "C404",
+        "C405",
+        "C406"
       ],
       "inactive_claims": [
         "R06",
@@ -17923,6 +17931,70 @@
         "status": "verified-offline"
       }
     ],
+    "E2172": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C285",
+        "file": "2172-avcam-ec-grid-decoding-and-weighted-exposure-coefficients.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C403",
+        "file": "2172-avcam-ec-grid-decoding-and-weighted-exposure-coefficients.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2173": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C286",
+        "file": "2173-avcam-color-grid-center-and-dimension-publication.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C404",
+        "file": "2173-avcam-color-grid-center-and-dimension-publication.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2174": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C287",
+        "file": "2174-avcam-paired-linear-and-fixed-point-color-coefficients.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C405",
+        "file": "2174-avcam-paired-linear-and-fixed-point-color-coefficients.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2175": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C288",
+        "file": "2175-avcam-hybrid-two-lane-color-coefficient-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C406",
+        "file": "2175-avcam-hybrid-two-lane-color-coefficient-selection.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -22690,6 +22762,22 @@
       "qemu-a6400"
     ],
     "2171-avcam-yc-four-channel-bank-conversions.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2172-avcam-ec-grid-decoding-and-weighted-exposure-coefficients.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2173-avcam-color-grid-center-and-dimension-publication.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2174-avcam-paired-linear-and-fixed-point-color-coefficients.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2175-avcam-hybrid-two-lane-color-coefficient-selection.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

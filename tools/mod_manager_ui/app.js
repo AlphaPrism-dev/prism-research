@@ -43,6 +43,7 @@
     runtimeSelection: {},
     tweakSelection: {},
     knownTweaks: {},
+    unavailableTweaks: {},
     sdDrives: [],
     selectedDrive: "",
     eventSeq: 0,
@@ -293,21 +294,24 @@
     const container = document.getElementById("pmca-tweaks-list");
     const tweaks = state.catalog.pmca_tweaks || [];
     container.innerHTML = tweaks.map((tw) => {
-      const target = state.tweakSelection[tw.id];
+      const isUnavailable = Boolean(state.unavailableTweaks?.[tw.id]);
+      const target = isUnavailable ? null : state.tweakSelection[tw.id];
       const known = state.knownTweaks[tw.id];
       const hasKnown = typeof known === "boolean";
-      const effectiveOn = target !== null && target !== undefined ? Boolean(target) : Boolean(known);
-      const isDirty = target !== null && target !== undefined && (!hasKnown || target !== known);
+      const effectiveOn = !isUnavailable && (target !== null && target !== undefined ? Boolean(target) : Boolean(known));
+      const isDirty = !isUnavailable && target !== null && target !== undefined && (!hasKnown || target !== known);
 
       let badgeHtml = `<span class="pill pill-muted">Unchanged</span>`;
-      if (isDirty) {
+      if (isUnavailable) {
+        badgeHtml = `<span class="pill pill-muted">Not on this model</span>`;
+      } else if (isDirty) {
         badgeHtml = `<span class="pill pill-flash">Pending: ${target ? "ON" : "OFF"}</span>`;
       } else if (hasKnown) {
         badgeHtml = `<span class="pill ${known ? "pill-verified" : "pill-muted"}">Camera: ${known ? "ON" : "OFF"}</span>`;
       }
 
       return `
-        <article class="mod-card ${effectiveOn ? "is-on" : ""}">
+        <article class="mod-card ${effectiveOn ? "is-on" : ""} ${isUnavailable ? "is-unavailable" : ""}">
           <div class="mod-main">
             <div class="mod-info">
               <div class="mod-title-row">
@@ -318,8 +322,8 @@
             </div>
             <div class="mod-right">
               ${isDirty ? `<button class="btn btn-ghost" style="padding:4px 8px;font-size:11px" data-tweak-clear="${esc(tw.id)}" type="button">Clear</button>` : ""}
-              <label class="switch">
-                <input type="checkbox" data-tweak-toggle="${esc(tw.id)}" ${effectiveOn ? "checked" : ""}>
+              <label class="switch" title="${isUnavailable ? "Not applicable on this camera model" : "Toggle ON/OFF"}">
+                <input type="checkbox" data-tweak-toggle="${esc(tw.id)}" ${effectiveOn ? "checked" : ""} ${isUnavailable ? "disabled" : ""}>
                 <span class="switch-track"><span class="switch-thumb"></span></span>
                 <span class="switch-label">${effectiveOn ? "ON" : "OFF"}</span>
               </label>
@@ -711,7 +715,7 @@
             }
             if (ev.status === "waiting_power_cycle") {
               document.getElementById("power-cycle-callout").classList.remove("hidden");
-            } else if (ev.step === "bootstrap" && ev.status === "done") {
+            } else {
               document.getElementById("power-cycle-callout").classList.add("hidden");
             }
           } else if (ev.kind === "job_done") {
@@ -751,9 +755,21 @@
     btn.disabled = true;
     try {
       const res = await apiCall("read_live_tweaks");
-      for (const tw of res.tweaks || []) {
+      const liveList = res.tweaks || [];
+      const returnedIds = new Set(liveList.map((tw) => tw.id));
+      state.unavailableTweaks = {};
+      for (const tw of liveList) {
         state.knownTweaks[tw.id] = Boolean(tw.enabled);
         state.tweakSelection[tw.id] = Boolean(tw.enabled);
+      }
+      if (!res.practice && liveList.length > 0) {
+        for (const catTw of state.catalog.pmca_tweaks || []) {
+          if (!returnedIds.has(catTw.id)) {
+            state.unavailableTweaks[catTw.id] = true;
+            state.tweakSelection[catTw.id] = null;
+            delete state.knownTweaks[catTw.id];
+          }
+        }
       }
       renderPmcaTweaks();
       renderActionBar();
@@ -986,6 +1002,9 @@
       try {
         const res = await apiCall("set_target_profile", { target_id: nextTarget });
         state.runtimeSelection = {};
+        state.knownTweaks = {};
+        state.unavailableTweaks = {};
+        state.tweakSelection = {};
         state.catalog = res.catalog;
         state.toolchain = res.toolchain;
         initializeSelections(state.catalog);
@@ -1215,8 +1234,8 @@
     ram_rec: {
       title: "Recommended + unlimited recording",
       badge: "Permanent, undoable",
-      describe: (c) => `Everything in Recommended, plus removing the video recording time limits (normal and 4K). Saved in the camera; "Restore camera to stock" undoes it.`,
-      tweaks: { recLimit: true, recLimit4k: true },
+      describe: (c) => `Everything in Recommended, plus removing the video recording time limit. Saved in the camera; "Restore camera to stock" undoes it.`,
+      tweaks: { recLimit: true },
     },
   };
 
@@ -1414,6 +1433,7 @@
     state.wizard.ready = false;
     state.wizard.misses = 0;
     state.knownTweaks = {};
+    state.unavailableTweaks = {};
     document.getElementById("wiz-done").classList.add("hidden");
     initializeSelections(state.catalog);
     renderAll();

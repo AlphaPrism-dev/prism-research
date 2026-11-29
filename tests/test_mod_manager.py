@@ -1397,5 +1397,503 @@ class TestRearLcd60fpsMod(unittest.TestCase):
         run_suite(mod_6400a, "ilce_6400a", bias_backup=0x00300000, bias_view=-0x00400000)
 
 
+def _install_fake_pmca_modules() -> dict[str, object]:
+    """Construct an offline stand-in matching Sony-PMCA-RE's platform backup/tweak classes."""
+    import abc
+    from collections import OrderedDict
+    import types
+
+    pmca_mod = types.ModuleType("pmca")
+    plat_mod = types.ModuleType("pmca.platform")
+    be_pkg = types.ModuleType("pmca.platform.backend")
+    senser_mod = types.ModuleType("pmca.platform.backend.senser")
+    backup_mod = types.ModuleType("pmca.platform.backup")
+    tweaks_mod = types.ModuleType("pmca.platform.tweaks")
+
+    class SenserPlatformBackend:
+        def __init__(self, dev):
+            self.dev = dev
+
+        def start(self):
+            self.dev.readHasp()
+
+        def readBackup(self, prop_id):
+            return self.dev.readBackup(prop_id)
+
+        def writeBackup(self, prop_id, data):
+            self.dev.writeBackup(prop_id, data)
+
+        def syncBackup(self):
+            self.dev.saveBackup(0)
+
+        def getBackupStatus(self):
+            return self.dev.getBackupPresetDataStatus()
+
+        def getBackupData(self):
+            return self.dev.getBackupPresetData(True)
+
+        def setBackupData(self, data):
+            self.dev.setBackupPresetData(2, data)
+
+        def setBackupProtection(self, enable):
+            self.dev.setBackupId1(enable)
+
+    class BackupProp:
+        def __init__(self, data_iface, prop_id, size):
+            self.dataInterface = data_iface
+            self.id = prop_id
+            self.size = size
+
+        def read(self):
+            data = self.dataInterface.readProp(self.id)
+            if len(data) != self.size:
+                raise Exception("Wrong size")
+            return data
+
+        def write(self, data):
+            if len(data) != self.size:
+                raise Exception("Wrong size")
+            self.dataInterface.writeProp(self.id, data)
+
+    class CompoundBackupProp:
+        def __init__(self, data_iface, props):
+            self._props = [BackupProp(data_iface, pid, sz) for pid, sz in props]
+            self.size = sum(sz for _, sz in props)
+
+        def read(self):
+            return b"".join(p.read() for p in self._props)
+
+        def write(self, data):
+            if len(data) != self.size:
+                raise Exception("Wrong size")
+            for p in self._props:
+                p.write(data[: p.size])
+                data = data[p.size :]
+
+    class BackupPlatformDataInterface:
+        def __init__(self, backend):
+            self.backend = backend
+
+        def getRegion(self):
+            return self.backend.getBackupStatus()[0x14:].decode("latin1").rstrip("\0")
+
+        def readProp(self, prop_id):
+            return self.backend.readBackup(prop_id)
+
+        def writeProp(self, prop_id, data):
+            return self.backend.writeBackup(prop_id, data)
+
+    class BackupInterface:
+        UC2_LANGS = [1, 0, 1, 0, 1, 1, 0, 1, 1] + [0] * 26
+
+        def __init__(self, data_iface):
+            self.dataInterface = data_iface
+            self._props = OrderedDict(
+                [
+                    ("recLimit", CompoundBackupProp(data_iface, [(0x003C0373 + i, 1) for i in range(3)])),
+                    ("recLimit4k", BackupProp(data_iface, 0x003C04B6, 2)),
+                    ("palNtscSelector", BackupProp(data_iface, 0x01070148, 1)),
+                    ("language", CompoundBackupProp(data_iface, [(0x010D008F + i, 1) for i in range(35)])),
+                    ("usbAppInstaller", BackupProp(data_iface, 0x01640001, 1)),
+                ]
+            )
+
+        def readProp(self, name):
+            return self._props[name].read()
+
+        def writeProp(self, name, data):
+            return self._props[name].write(data)
+
+        def getRegion(self):
+            return self.dataInterface.getRegion()
+
+        def getDefaultLanguages(self, region):
+            return {"ALLLANG": [1] * 35, "UC2": list(self.UC2_LANGS)}[region]
+
+    class BackupTweak(abc.ABC):
+        def __init__(self, backup, name, check_value):
+            self._backup = backup
+            self._name = name
+            self._checkValue = check_value
+
+        def read(self):
+            return self._backup.readProp(self._name)
+
+        def available(self):
+            try:
+                data = self.read()
+                return (data in [self.onValue(), self.offValue()]) if self._checkValue else True
+            except Exception:
+                return False
+
+        def enabled(self):
+            return self.read() == self.onValue()
+
+        def setEnabled(self, enabled):
+            self._backup.writeProp(self._name, self.onValue() if enabled else self.offValue())
+
+        def strValue(self):
+            return "Enabled" if self.enabled() else "Disabled"
+
+        @abc.abstractmethod
+        def offValue(self):
+            pass
+
+        @abc.abstractmethod
+        def onValue(self):
+            pass
+
+    class BooleanBackupTweak(BackupTweak):
+        def __init__(self, backup, name):
+            super().__init__(backup, name, True)
+
+        def offValue(self):
+            return b"\x00"
+
+        def onValue(self):
+            return b"\x01"
+
+    class RecLimitTweak(BackupTweak):
+        def __init__(self, backup):
+            super().__init__(backup, "recLimit", False)
+
+        def offValue(self):
+            return bytearray([0, 29, 50])
+
+        def onValue(self):
+            return bytearray([13, 1, 0])
+
+        def strValue(self):
+            h, m, s = bytearray(self.read())
+            return f"{h}h {m:02d}m {s:02d}s"
+
+    class RecLimit4kTweak(BackupTweak):
+        def __init__(self, backup):
+            super().__init__(backup, "recLimit4k", False)
+
+        def offValue(self):
+            return struct.pack("<H", 300)
+
+        def onValue(self):
+            return struct.pack("<H", 0x7FFF)
+
+        def strValue(self):
+            limit = struct.unpack("<H", self.read())[0]
+            return f"{limit}s"
+
+    class LanguageTweak(BackupTweak):
+        BACKUP_LANG_ENABLED = 1
+        BACKUP_LANG_DISABLED = 2
+
+        def __init__(self, backup):
+            super().__init__(backup, "language", False)
+
+        def available(self):
+            try:
+                _ = self.read()
+                for v in bytearray(self.read()):
+                    if v not in (self.BACKUP_LANG_ENABLED, self.BACKUP_LANG_DISABLED):
+                        return False
+                self.offValue()
+                return True
+            except Exception:
+                return False
+
+        def _getLangs(self, region):
+            return bytearray(
+                self.BACKUP_LANG_ENABLED if flag else self.BACKUP_LANG_DISABLED
+                for flag in self._backup.getDefaultLanguages(region)
+            )
+
+        def offValue(self):
+            region = self._backup.getRegion()
+            return self._getLangs(region[region.index("_") + 1 :])
+
+        def onValue(self):
+            return self._getLangs("ALLLANG")
+
+        def strValue(self):
+            val = bytearray(self.read())
+            return f"{sum(1 for x in val if x == self.BACKUP_LANG_ENABLED)} / {len(val)} languages activated"
+
+    class TweakInterface:
+        def __init__(self, backend):
+            # Reproduces Sony-PMCA-RE's exact failure mode when BACKUP_PDT_READ stalls.
+            try:
+                backend.getBackupData()
+            except Exception:
+                self.backupPatch = None
+                return
+            raise AssertionError("TweakInterface must never be used")
+
+    senser_mod.SenserPlatformBackend = SenserPlatformBackend
+    backup_mod.BackupPlatformDataInterface = BackupPlatformDataInterface
+    backup_mod.BackupInterface = BackupInterface
+    tweaks_mod.BooleanBackupTweak = BooleanBackupTweak
+    tweaks_mod.LanguageTweak = LanguageTweak
+    tweaks_mod.RecLimit4kTweak = RecLimit4kTweak
+    tweaks_mod.RecLimitTweak = RecLimitTweak
+    tweaks_mod.TweakInterface = TweakInterface
+    return {
+        "pmca": pmca_mod,
+        "pmca.platform": plat_mod,
+        "pmca.platform.backend": be_pkg,
+        "pmca.platform.backend.senser": senser_mod,
+        "pmca.platform.backup": backup_mod,
+        "pmca.platform.tweaks": tweaks_mod,
+    }
+
+
+class _FakeIlce6400SenserCam:
+    """Simulates ILCE-6400 backup.ko Senser behavior, including PDT_READ pipe stall & ID1 lock."""
+
+    def __init__(self, *, region: str = "CX62600_UC2"):
+        self.region = region
+        self.id1_locked = True
+        self.hasp_reads = 0
+        self.save_calls = 0
+        self.id1_history: list[bool] = []
+        self.read_counts: dict[int, int] = {}
+        uc2_langs = [1, 0, 1, 0, 1, 1, 0, 1, 1] + [0] * 26
+        # (value_bytes, protected_attr_bit0)
+        self.ram: dict[int, tuple[bytes, bool]] = {
+            0x003C0373: (b"\x00", False),
+            0x003C0374: (b"\x1d", False),
+            0x003C0375: (b"\x32", False),
+            # ILCE-6400 0x003c04b6 is a 1-byte property (0x0c), not the 2-byte legacy recLimit4k.
+            0x003C04B6: (b"\x0c", False),
+            0x01070148: (b"\x00", True),
+            0x01640001: (b"\x01", False),
+        }
+        for idx, enabled in enumerate(uc2_langs):
+            self.ram[0x010D008F + idx] = (bytes([1 if enabled else 2]), True)
+        self.flash: dict[int, bytes] = {k: v[0] for k, v in self.ram.items()}
+
+    def readHasp(self) -> bytes:
+        self.hasp_reads += 1
+        return b"\x00"
+
+    def getBackupPresetData(self, _from_memory: bool) -> bytes:
+        raise IOError("[Errno 32] Pipe error on SONY_ADJUST_BACKUP_PDT_READ")
+
+    def setBackupPresetData(self, _mode: int, _data: bytes) -> None:
+        raise AssertionError("setBackupPresetData must never be called")
+
+    def getBackupPresetDataStatus(self) -> bytes:
+        return b"\x00" * 0x14 + self.region.encode("latin1").ljust(0x20, b"\x00")
+
+    def setBackupId1(self, enable: bool) -> int:
+        self.id1_locked = bool(enable)
+        self.id1_history.append(self.id1_locked)
+        return 0
+
+    def readBackup(self, prop_id: int) -> bytes:
+        key = int(prop_id)
+        self.read_counts[key] = self.read_counts.get(key, 0) + 1
+        if key not in self.ram:
+            raise RuntimeError("Senser adjust control error 129")
+        return self.ram[key][0]
+
+    def writeBackup(self, prop_id: int, data: bytes) -> None:
+        key = int(prop_id)
+        if not isinstance(data, bytes):
+            raise TypeError(f"writeBackup expected immutable bytes, got {type(data).__name__}")
+        if key not in self.ram:
+            raise RuntimeError("Senser adjust control error 129")
+        cur_val, protected = self.ram[key]
+        if len(data) != len(cur_val):
+            raise RuntimeError("Senser adjust control error 129")
+        if protected and self.id1_locked:
+            raise RuntimeError("Senser adjust control error 129")
+        self.ram[key] = (data, protected)
+
+    def saveBackup(self, subsystem: int) -> None:
+        if subsystem != 0:
+            raise AssertionError(f"Expected full saveBackup(0), got {subsystem}")
+        self.save_calls += 1
+        self.flash = {k: v[0] for k, v in self.ram.items()}
+
+
+class TestPerPropertyPmcaTweaks(unittest.TestCase):
+    def test_live_transport_queries_applies_and_reverts_tweaks_without_pdt_read(self):
+        from src.a6400.mod_manager.camera_service import LiveCameraTransport
+
+        fake_mods = _install_fake_pmca_modules()
+        cam = _FakeIlce6400SenserCam()
+        with tempfile.TemporaryDirectory() as tmp, \
+             mock.patch.dict("sys.modules", fake_mods), \
+             mock.patch("src.a6400.mod_manager.camera_service.ensure_pmca", return_value=Path(tmp)):
+            transport = LiveCameraTransport(PROJECT_ROOT, Path(tmp))
+
+            queried = {row["id"]: row for row in transport.query_tweaks(cam)}
+            # 1-byte 0x003c04b6 on ILCE-6400 is cleanly excluded; PDT_READ was never called.
+            self.assertEqual(set(queried), {"recLimit", "language", "palNtscSelector", "usbAppInstaller"})
+            self.assertFalse(queried["recLimit"]["enabled"])
+            self.assertFalse(queried["language"]["enabled"])
+            self.assertFalse(queried["palNtscSelector"]["enabled"])
+            # Per-instance cache avoids redundant 35-byte language re-reads during query.
+            self.assertEqual(cam.read_counts[0x010D008F], 1)
+
+            applied = transport.apply_tweaks(
+                cam,
+                {"recLimit": True, "language": True, "palNtscSelector": True},
+            )
+            by_id = {r["id"]: r for r in applied}
+            self.assertTrue(by_id["recLimit"]["enabled"])
+            self.assertEqual(by_id["recLimit"]["value"], "13h 01m 00s")
+            self.assertTrue(by_id["language"]["enabled"])
+            self.assertEqual(by_id["language"]["value"], "35 / 35 languages activated")
+            self.assertTrue(by_id["palNtscSelector"]["enabled"])
+            self.assertEqual(cam.id1_history, [False, True])
+            self.assertEqual(cam.save_calls, 1)
+            self.assertTrue(cam.id1_locked)
+            self.assertEqual(cam.flash[0x01070148], b"\x01")
+            self.assertTrue(all(cam.flash[0x010D008F + i] == b"\x01" for i in range(35)))
+
+            # Revert back to stock UC2 defaults via apply_tweaks.
+            reverted = transport.apply_tweaks(
+                cam,
+                {"recLimit": False, "language": False, "palNtscSelector": False},
+            )
+            self.assertTrue(all(not r["enabled"] for r in reverted))
+            self.assertEqual(cam.flash[0x01070148], b"\x00")
+            self.assertEqual(sum(1 for i in range(35) if cam.flash[0x010D008F + i] == b"\x01"), 6)
+            self.assertTrue(cam.id1_locked)
+
+            # Requesting unavailable recLimit4k fails closed without unlocking or saving.
+            saves_before = cam.save_calls
+            with self.assertRaisesRegex(RuntimeError, "recLimit4k.*not available"):
+                transport.apply_tweaks(cam, {"recLimit4k": True})
+            self.assertEqual(cam.save_calls, saves_before)
+            self.assertTrue(cam.id1_locked)
+
+            # Mid-write failure still re-locks ID1 protection and skips saveBackup.
+            with mock.patch.object(cam, "writeBackup", side_effect=RuntimeError("Injected write failure")):
+                with self.assertRaisesRegex(RuntimeError, "Injected write failure"):
+                    transport.apply_tweaks(cam, {"palNtscSelector": True})
+            self.assertEqual(cam.save_calls, saves_before)
+            self.assertTrue(cam.id1_locked)
+
+            # Complete readout failure surfaces the underlying error instead of returning [].
+            with mock.patch.object(cam, "readBackup", side_effect=IOError("USB disconnected")):
+                with self.assertRaisesRegex(RuntimeError, "USB disconnected"):
+                    transport.query_tweaks(cam)
+
+    def test_combined_tweaks_bootstrap_single_senser_and_post_senser_reconnect(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            mlv2_dir = tmp_path / "mlv2"
+            meta = _create_fake_mlv2_dir(mlv2_dir)
+            mlv2_status = validate_mlv2_build(mlv2_dir)
+            cat = build_catalog(root=PROJECT_ROOT, data_dir=tmp_path / "data")
+            for mod in cat["runtime_mods"]:
+                if mod["id"].startswith("open_gate_"):
+                    fake_mod = tmp_path / mod["filename"]
+                    fake_mod.write_bytes(_make_smod_v2(mod["title"]))
+                    mod["available"] = True
+                    mod["path"] = str(fake_mod)
+
+            payload_dir = tmp_path / "payloads"
+            for rel in ("devcrashday_a6400/a6400_usb_debugd.elf", "devcrashday_a6400/hook/usb_debug_launcher.so"):
+                p = payload_dir / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(b"ELF")
+
+            # 1) Onboarding abort with tweaks + bootstrap must write ZERO tweaks to camera.
+            onboarding_transport = _FakeTransport(
+                debugger=None,
+                msc_identity={"model_name": "ILCE-6400", "model_code": "1", "firmware_version": "2.00"},
+            )
+            svc_onb = CameraService(root=PROJECT_ROOT, data_dir=tmp_path / "d_onb", transport=onboarding_transport)
+            cam_onb = svc_onb.detect_camera(mlv2_status=mlv2_status)
+            plan_onb = svc_onb.plan_install(
+                {"runtime_mods": {"menu_touch_full": True}, "pmca_tweaks": {"recLimit": True}},
+                cat,
+                cam_onb,
+                mlv2_status,
+            )
+            with mock.patch("src.a6400.mod_manager.camera_service.resolve_debugger_payload_root", return_value=payload_dir), \
+                 mock.patch(
+                     "src.a6400.mod_manager.camera_service.verify_camera_debugger_compatibility",
+                     return_value={"compatible": False, "reason": "ABI mismatch"},
+                 ):
+                res_onb = svc_onb.execute_install(plan_onb, cat, mlv2_status, confirmed_permanent=True)
+            self.assertEqual(res_onb["status"], "onboarding_collected")
+            self.assertEqual(onboarding_transport.senser_calls, 1)
+            self.assertEqual(onboarding_transport.applied_tweaks, {})
+
+            # 2) Supported tweaks + bootstrap shares ONE Senser session (senser_calls == 1).
+            dbg = _FakeDebugger(hook_state="stock", mlv2_entries=meta["entries"])
+            boot_transport = _FakeTransport(
+                debugger=None,
+                msc_identity={"model_name": "ILCE-6400", "model_code": "1", "firmware_version": "2.00"},
+            )
+            svc_boot = CameraService(root=PROJECT_ROOT, data_dir=tmp_path / "d_boot", transport=boot_transport)
+            cam_boot = svc_boot.detect_camera(mlv2_status=mlv2_status)
+            plan_boot = svc_boot.plan_install(
+                {"runtime_mods": {"menu_touch_full": True}, "pmca_tweaks": {"recLimit": True}},
+                cat,
+                cam_boot,
+                mlv2_status,
+            )
+            with mock.patch("src.a6400.mod_manager.camera_service.resolve_debugger_payload_root", return_value=payload_dir), \
+                 mock.patch("src.a6400.mod_manager.camera_service.verify_camera_debugger_compatibility", return_value={"compatible": True}), \
+                 mock.patch("src.a6400.mod_manager.camera_service.upload_and_verify_debugger"):
+                res_boot = svc_boot.execute_install(
+                    plan_boot,
+                    cat,
+                    mlv2_status,
+                    confirmed_permanent=True,
+                    wait_for_power_cycle_cb=lambda probe_fn, _c: setattr(boot_transport, "debugger", dbg) or probe_fn(),
+                )
+            self.assertEqual(res_boot["status"], "success")
+            self.assertEqual(boot_transport.senser_calls, 1)
+            self.assertEqual(boot_transport.applied_tweaks, {"recLimit": True})
+
+            # 3) Already-bootstrapped camera (Discord user flow): Senser suspends USB, then
+            # mlv2_sync waits for reconnect before syncing runtime mods.
+            dbg_ready = _FakeDebugger(hook_state="stock", mlv2_entries=meta["entries"])
+            ready_transport = _FakeTransport(
+                debugger=dbg_ready,
+                msc_identity={"model_name": "ILCE-6400", "model_code": "1", "firmware_version": "2.00"},
+            )
+            orig_run_senser = ready_transport.run_senser
+
+            def _senser_suspends_usb(cb):
+                orig_run_senser(cb)
+                ready_transport.debugger = None  # StopSenser disconnects USB until replug/power-cycle
+
+            ready_transport.run_senser = _senser_suspends_usb  # type: ignore[method-assign]
+            svc_ready = CameraService(root=PROJECT_ROOT, data_dir=tmp_path / "d_ready", transport=ready_transport)
+            cam_ready = svc_ready.detect_camera(mlv2_status=mlv2_status)
+            self.assertEqual(cam_ready["state"], "debugger_ready")
+            plan_ready = svc_ready.plan_install(
+                {"runtime_mods": {"menu_touch_full": True}, "pmca_tweaks": {"language": True}},
+                cat,
+                cam_ready,
+                mlv2_status,
+            )
+            self.assertFalse(plan_ready["needs_debugger_bootstrap"])
+            events: list[dict[str, object]] = []
+
+            def _replug_msc(probe_fn, _cancel):
+                self.assertFalse(probe_fn())
+                ready_transport.debugger = dbg_ready
+                return probe_fn()
+
+            res_ready = svc_ready.execute_install(
+                plan_ready,
+                cat,
+                mlv2_status,
+                confirmed_permanent=True,
+                progress_cb=events.append,
+                wait_for_power_cycle_cb=_replug_msc,
+            )
+            self.assertEqual(res_ready["status"], "success")
+            self.assertEqual(ready_transport.applied_tweaks, {"language": True})
+            self.assertIn("/tmp_bt/mods/MenuTouchFull.mod", dbg_ready.files)
+            self.assertTrue(any(e["step"] == "mlv2_sync" and e["status"] == "waiting_power_cycle" for e in events))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -251,6 +251,10 @@ records = [
   "E2169",
   "E2170",
   "E2171",
+  "E2172",
+  "E2173",
+  "E2174",
+  "E2175",
 ]
 
 [[entity]]
@@ -1915,6 +1919,34 @@ entities = ["img.yc-parameters"]
 status = "verified-offline"
 text = "Two original YC shading routines widen four banks of 32 halfword coefficients. One caps each value at 16383 and the other multiplies it by four and caps it at 65535 before its next call."
 evidence = ["E2171"]
+
+[[claim]]
+id = "C285"
+entities = ["img.exposure-arithmetic"]
+status = "verified-offline"
+text = "The original EC routines decode a seven-row, nine-column coefficient grid into two banks, compute a weighted mean, and blend two values using a widened dividend."
+evidence = ["E2172"]
+
+[[claim]]
+id = "C286"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "The original color-grid publisher writes nine center pairs, two lengths, dimensions and a plane value to two records before its first report call."
+evidence = ["E2173"]
+
+[[claim]]
+id = "C287"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Two original color routines evaluate separate packed curves or adjust a single coefficient using a signed displacement, Q13 gain and saturation to 1 through 65535."
+evidence = ["E2174"]
+
+[[claim]]
+id = "C288"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Two original packed color operators use opposite strict threshold comparisons for the low and high lanes. These select between Q13 gains or between a gain and endpoint interpolation."
+evidence = ["E2175"]
 
 [[frontier]]
 id = "F01"

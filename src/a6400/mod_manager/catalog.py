@@ -397,25 +397,25 @@ BUILTIN_PMCA_TWEAKS: tuple[TweakSpec, ...] = (
         id="recLimit",
         title="Unlimited Video Recording",
         summary="Removes the 29m50s continuous movie recording cap.",
-        details="Updates Sony backup property for video time limit via PMCA TweakInterface and saves to flash.",
+        details="Updates Sony backup property 0x003c0373..75 via per-property PMCA Senser access and saves to flash.",
     ),
     TweakSpec(
         id="recLimit4k",
         title="Unlimited 4K Recording",
-        summary="Extends the 4K movie recording time cap beyond the factory limit.",
-        details="Updates Sony backup property for 4K video time limit via PMCA TweakInterface and saves to flash.",
+        summary="Extends the 4K movie recording time cap on legacy 5-minute-capped bodies.",
+        details="Updates 2-byte Sony backup property 0x003c04b6 via per-property PMCA Senser access on bodies that define it.",
     ),
     TweakSpec(
         id="language",
         title="Unlock All 35 Languages",
         summary="Enables all 35 Sony menu languages on region-locked camera bodies.",
-        details="Enables all language flags in Sony backup storage via PMCA TweakInterface.",
+        details="Enables all 35 language flags (0x010d008f..b1) in Sony backup storage via per-property PMCA Senser access.",
     ),
     TweakSpec(
         id="palNtscSelector",
         title="PAL / NTSC Selector",
         summary="Exposes the PAL / NTSC video standard selector in the Sony Setup menu.",
-        details="Enables the PAL/NTSC selector backup property via PMCA TweakInterface.",
+        details="Enables the PAL/NTSC selector backup property (0x01070148) via per-property PMCA Senser access.",
     ),
 )
 

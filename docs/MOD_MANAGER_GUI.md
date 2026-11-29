@@ -34,7 +34,7 @@ Requirements: Windows 10 1803 or newer (x64), or Windows 11. If the WebView2 win
 The app opens in a simple mode that shows only Guided Setup. **Show advanced options** (sidebar, remembered per PC) brings back the target picker, **Scan Camera**, **Mods & Tweaks**, **SD Card Sync**, **Tools & Setup** and the bottom install bar. Steps 2 and 3 stay greyed out until the camera is found, a **Camera not found?** checklist opens by itself after a few failed checks, known errors are shown in plain words (the original text stays in the log), and closing the window during an install asks first.
 
 1. **Connect:** the app polls for the camera. If it finds the camera in MTP/PC Remote mode, it sends Sony PTP `SonyReqReconnect` once to switch it to mass storage. Unsupported bodies get a read-only **Send diagnostics** button instead.
-2. **Choose:** *Recommended* (verified RAM-only mods; gone after power-off) or *Recommended + unlimited recording* (adds the `recLimit` / `recLimit4k` firmware tweaks; permanent but undoable).
+2. **Choose:** *Recommended* (verified RAM-only mods; gone after power-off) or *Recommended + unlimited recording* (adds the `recLimit` firmware tweak; permanent but undoable).
 3. **Install:** one button and one administrator prompt per app session. A plain-language warning appears whenever Arrivederci is ON.
 4. **What changed & undo:** lists every persistent change this app made on the connected camera. **Undo last install** reverts the newest install; **Restore camera to stock** reverts all of them.
 
