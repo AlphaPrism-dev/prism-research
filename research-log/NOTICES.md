@@ -1,5 +1,37 @@
 # Notices from the human's setup session (read every tick, newest first)
 
+## 2026-11-29 ~11:01 — PR review pass (#456–#464, #466–#475 merged; #465 refuted; #462 integration union)
+
+- Sync: `main..origin/main` = 0; no upstream merge needed. No merge was in progress at start.
+- Merge backlog: none open with `verdict: upheld` and no `merged_at` before this pass.
+- Reviewed and merged fifteen ready PRs, each independently checked by the red team and upheld:
+  **#456** E2038 SteadyShot records `d7678b12`; **#457** E2039 lens-correction selectors `80f8341e`;
+  **#458** E2040 autofocus-area fields `769eed3f`; **#459** E2041 lens-correction request words `be32bb7c`;
+  **#460** E2042 panorama contribution/mask `5255f11a`; **#461** E2043 Tc mode reports `5a3f109e`;
+  **#462** integration through E2145 `efda931d`; **#463** E2047 DRO/HDR/NR, **#464** E2051 date stamp,
+  **#466** E2052/E2053 capture/autofocus, **#467** E2058 face flags, **#468** E2060/E2061 eye/lens,
+  **#469** E2059/E2063 shutter/flash, **#470** E2064 macro/MF, **#471** E2065 component/gain,
+  **#472** E2066/E2072 scene/recording, **#473** E2067/E2068 iris/zoom, **#474** E2076/E2077 distortion,
+  **#475** E2074/E2081 image-look/AF — all already contained by the #462 integration (`Already up to date`).
+- **#465 refuted** (not merged): the record/body claim that a base-commit grep found the three span entry
+  addresses only in E2030/E1980 is contradicted at `14eada64`, where all three are already
+  `functions.entry_points` in `docs/avcam-map/shards/S2E_display_audio.json` and `0x639e488e` is a measured
+  entry point in `docs/AVCAM_RESEARCH_MAP.md`. Verdict comment posted with the deciding check.
+- **#462** needed a real union: the integration branch lacked the ILCE-7M3 claims C917–C929/C974 and records
+  E0716, E0760, E0791–E0795 that our main carries; those were re-added to `qemu-a6400.toml`, same-id blocks
+  C916 (retracted) and C216 (corrected DDR-B range/test count) kept from ours, and the merged index is a strict
+  superset (1104 evidence keys vs the branch's 1092). S9R function totals were taken from the more advanced
+  integration (55492 unmapped / 112 located / 441 decompiled / 737 spec-ready) since it is a superset in every
+  mapped state. Map/status regenerated; `test_knowledge_map`, `test_research_status_sync`, `test_avcam_status_svg`
+  pass (30 tests).
+- #456–#461 conflicts were only README/evidence/`docs/map/*`/SVG; resolved by union (E2038–E2043 records and
+  claims C269–C274) then `knowledge_map build` + `render_research_status --write`; 28 docs tests pass each time.
+- `test_avcam_dashboard` cannot import here (`ModuleNotFoundError: capstone`); pre-existing env limitation, not
+  caused by these merges (the SVG/map tests that do run pass).
+- GitHub-side `gh pr merge` is refused for the upstream repo (no permission); the required merge target is our
+  `private/main`, which is pushed for every merged PR. The upstream PRs remain OPEN there.
+- Pass stopped at a clean boundary after #475; next pass resumes at **#476**.
+
 ## 2026-11-29 ~09:40 — PR review pass (#449–#455 merged; #451 code build+oracle; id renumbering)
 
 - Sync: `main..origin/main` = 0; no upstream merge needed. No merge was in progress at start.

@@ -35,7 +35,8 @@ for a refuted one, state why (the red team's reason, strongest alternative, and 
 ## 2. Review every READY upstream PR
 - `bash loop/pr_review.sh list` -> `num<TAB>draft<TAB>author<TAB>head<TAB>updatedAt<TAB>title`.
   The list is ascending by number. **Process it in that order: oldest first (lowest PR number, bottom of the PR
-  list), then upward. Never start from the highest/newest PR and never reorder the queue.**
+  list), then upward. Use `bash loop/pr_review.sh next` to get the single oldest ready PR; never use `tail`, never
+  start from the highest/newest PR and never reorder the queue.**
 - Ready = `draft` is `false`; skip `true` (drafts). **Sweep every ready PR, including ones already commented on.**
   Skip only when a comment whose first line is `Verdict: <x>` already exists for the same body hash. If a PR has an
   old free-form comment with no `Verdict:` line, re-post the corrected verdict (reuse the stored verdict and summary;
