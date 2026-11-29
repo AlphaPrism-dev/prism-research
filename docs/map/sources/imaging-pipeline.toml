@@ -255,6 +255,9 @@ records = [
   "E2173",
   "E2174",
   "E2175",
+  "E2176",
+  "E2177",
+  "E2178",
 ]
 
 [[entity]]
@@ -1947,6 +1950,27 @@ entities = ["img.cc-lut"]
 status = "verified-offline"
 text = "Two original packed color operators use opposite strict threshold comparisons for the low and high lanes. These select between Q13 gains or between a gain and endpoint interpolation."
 evidence = ["E2175"]
+
+[[claim]]
+id = "C289"
+entities = ["img.exposure-arithmetic"]
+status = "verified-offline"
+text = "The EC capture routine reduces nine exposure values to a spread. The original child routines update retained state and interpolate between positive-span endpoints."
+evidence = ["E2176"]
+
+[[claim]]
+id = "C290"
+entities = ["img.cc-lut"]
+status = "verified-offline"
+text = "Two original packed operators evaluate independent color lanes with signed endpoint adjustments or positive Q13 divisors. Native returns verify both lanes and the rounding and saturation rules."
+evidence = ["E2177"]
+
+[[claim]]
+id = "C291"
+entities = ["img.fc-makernote"]
+status = "verified-offline"
+text = "Two FC MakerNote writers select five and thirteen records through the original lookup. Complete returns reproduce all byte stores, source read widths, field order and preserved destination bits."
+evidence = ["E2178"]
 
 [[frontier]]
 id = "F01"

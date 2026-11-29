@@ -778,7 +778,8 @@
         "C280",
         "C286",
         "C287",
-        "C288"
+        "C288",
+        "C290"
       ],
       "inactive_claims": []
     },
@@ -828,7 +829,8 @@
         "C242",
         "C246",
         "C281",
-        "C285"
+        "C285",
+        "C289"
       ],
       "inactive_claims": []
     },
@@ -950,7 +952,8 @@
       ],
       "anchor": "imaging-pipeline.md#img-fc-makernote",
       "active_claims": [
-        "C40"
+        "C40",
+        "C291"
       ],
       "inactive_claims": []
     },
@@ -2597,7 +2600,10 @@
         "C403",
         "C404",
         "C405",
-        "C406"
+        "C406",
+        "C407",
+        "C408",
+        "C409"
       ],
       "inactive_claims": [
         "R06",
@@ -17995,6 +18001,54 @@
         "status": "verified-offline"
       }
     ],
+    "E2176": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C289",
+        "file": "2176-avcam-exposure-grid-spread-and-retained-state-updates.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C407",
+        "file": "2176-avcam-exposure-grid-spread-and-retained-state-updates.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2177": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C290",
+        "file": "2177-avcam-packed-color-endpoints-and-reciprocal-gains.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C408",
+        "file": "2177-avcam-packed-color-endpoints-and-reciprocal-gains.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2178": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C291",
+        "file": "2178-avcam-complete-fc-makernote-field-serialization.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C409",
+        "file": "2178-avcam-complete-fc-makernote-field-serialization.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -22778,6 +22832,18 @@
       "qemu-a6400"
     ],
     "2175-avcam-hybrid-two-lane-color-coefficient-selection.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2176-avcam-exposure-grid-spread-and-retained-state-updates.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2177-avcam-packed-color-endpoints-and-reciprocal-gains.md": [
+      "imaging-pipeline",
+      "qemu-a6400"
+    ],
+    "2178-avcam-complete-fc-makernote-field-serialization.md": [
       "imaging-pipeline",
       "qemu-a6400"
     ],

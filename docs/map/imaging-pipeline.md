@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-11-28.
-- **Deep review:** 0 of 269 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 272 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -99,6 +99,7 @@ Current knowledge:
 - **C286** `OFFLINE` The original color-grid publisher writes nine center pairs, two lengths, dimensions and a plane value to two records before its first report call. ([E2173](../evidence/2173-avcam-color-grid-center-and-dimension-publication.md))
 - **C287** `OFFLINE` Two original color routines evaluate separate packed curves or adjust a single coefficient using a signed displacement, Q13 gain and saturation to 1 through 65535. ([E2174](../evidence/2174-avcam-paired-linear-and-fixed-point-color-coefficients.md))
 - **C288** `OFFLINE` Two original packed color operators use opposite strict threshold comparisons for the low and high lanes. These select between Q13 gains or between a gain and endpoint interpolation. ([E2175](../evidence/2175-avcam-hybrid-two-lane-color-coefficient-selection.md))
+- **C290** `OFFLINE` Two original packed operators evaluate independent color lanes with signed endpoint adjustments or positive Q13 divisors. Native returns verify both lanes and the rounding and saturation rules. ([E2177](../evidence/2177-avcam-packed-color-endpoints-and-reciprocal-gains.md))
 
 ### <a id="mod-arrivederci"></a>Arrivederci color mod
 
@@ -142,6 +143,7 @@ Current knowledge:
 - **C246** `OFFLINE` An original metering function selects four sources. Both calculated routes use stock logarithm tables, while two fallback routes preserve a full word. ([E2133](../evidence/2133-avcam-metering-source-selection-and-log-bias.md))
 - **C281** `OFFLINE` Four original EC capture routines scale a signed byte, reduce positive-denominator quotients and interpolate signed table keys. The verified domains determine each function grade. ([E2168](../evidence/2168-avcam-capture-coefficient-scaling-and-ordered-interpolation.md))
 - **C285** `OFFLINE` The original EC routines decode a seven-row, nine-column coefficient grid into two banks, compute a weighted mean, and blend two values using a widened dividend. ([E2172](../evidence/2172-avcam-ec-grid-decoding-and-weighted-exposure-coefficients.md))
+- **C289** `OFFLINE` The EC capture routine reduces nine exposure values to a spread. The original child routines update retained state and interpolate between positive-span endpoints. ([E2176](../evidence/2176-avcam-exposure-grid-spread-and-retained-state-updates.md))
 
 ### <a id="img-motion-sample-transform"></a>Motion sample coordinate transforms
 
@@ -256,6 +258,7 @@ Aliases: `FC/Alg/fc_alg_exif_makernote.cpp`
 Current knowledge:
 
 - **C40** `OFFLINE` Two complete FC MakerNote helpers read a word from different source layouts and write its low halfword as two bytes. Other verified windows copy paired fields, gather seven flag bits and export three halfword arrays. The destination bit 7 is preserved in the flag update. ([E1847](../evidence/1847-avcam-fc-makernote-byte-packing.md))
+- **C291** `OFFLINE` Two FC MakerNote writers select five and thirteen records through the original lookup. Complete returns reproduce all byte stores, source read widths, field order and preserved destination bits. ([E2178](../evidence/2178-avcam-complete-fc-makernote-field-serialization.md))
 
 ### <a id="img-yc-coring"></a>YC coring output parameters
 
@@ -531,7 +534,7 @@ Current knowledge:
 
 Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths), [RCRAW block (0xF3031xxx) and its probes](#img-rcraw)
 
-## Record index (269 files)
+## Record index (272 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -805,4 +808,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2173](../evidence/2173-avcam-color-grid-center-and-dimension-publication.md) |  | Color-grid coordinate and dimension publication |  | The original E2164 color-grid caller `0x63ac716e` calls exact Thumb entry `0x63ac6f90` at `0x63ac729e`, `0x63ac7718`, `0x63ac8122` and `0x63ac814c`. The first call is the stopping point of E2164's local projection window / Save both scripts together under `PACKET` and run from the repository root. Use Python, Unicorn, Capstone and the corrected 58,144-function SQLite index. Both independent ILCE-6400 2.00 ORIL images must be 16,674,456 byt |
 | [E2174](../evidence/2174-avcam-paired-linear-and-fixed-point-color-coefficients.md) |  | Packed linear curves and a fixed-point color coefficient |  | Use Capstone 5.0.7, Unicorn 2.1.4, both independent ILCE-6400 v2.00 extractions, and the corrected 58,144-row index. Each av-cam.bin is 16,674,456 bytes at base `0x635c6000` with SHA-256 `90d515cfec8b936f1ba9a69dcac46281 |
 | [E2175](../evidence/2175-avcam-hybrid-two-lane-color-coefficient-selection.md) |  | Packed slope selection and hybrid coefficient interpolation |  | Each replay checks original child entry arguments, both Q13 quotient words, selected record reads, exact packed return and restored SP and r4–r11. The read/write audit uses the E0657 correction for Unicorn's stale callba / Save both scripts together in `PACKET` and run from the repository root using Python, Capstone, Unicorn and the corrected 58,144-entry SQLite index. Both original ILCE-6400 2.00 extractions must contain a 16,674,456-byte |
+| [E2176](../evidence/2176-avcam-exposure-grid-spread-and-retained-state-updates.md) |  | EC capture spread, retained-state recurrence and two-knot interpolation |  | Use Python with Unicorn 2.1.4, Capstone 5.0.7 and the corrected SQLite index. The ILCE-6400 v2.00 ORIL is 16,674,456 bytes at base `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. / correction=(state+(half if state>x*(1<<s)+half else -half))//(1<<s) |
+| [E2177](../evidence/2177-avcam-packed-color-endpoints-and-reciprocal-gains.md) |  | Packed color endpoints and reciprocal Q13 coefficients |  | The verified contract is limited to the positive spans or positive divisors stated above and signed-safe intermediate arithmetic. Preparation and wider runtime domains remain open. The audited replay uses the E0657 stale / Save both scripts together in `PACKET` and run from the repository root using Python, Capstone, Unicorn and the corrected 58,144-row SQLite index. Both local ILCE-6400 2.00 ORIL extractions must contain 16,674,456 bytes  |
+| [E2178](../evidence/2178-avcam-complete-fc-makernote-field-serialization.md) |  | Complete FC MakerNote field serialization |  | Use Python, Capstone 5.0.7, Unicorn 2.1.4 and the corrected 58,144-row SQLite index. Both independent ILCE-6400 2.00 extractions contain the 16,674,456-byte ORIL image at `0x635c6000` with SHA-256 `90d515cfec8b936f1ba9a6 |
 | [E9105](../evidence/9105-a6100-rcraw-aif-w2-and-fopd-gates.md) | 2026-11-26 | ILCE-6100 `RCRAW` / `AIF0 W2` (`0xF3002480`) and `S_SetFOPD` Gate Chain |  |  |
