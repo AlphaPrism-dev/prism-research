@@ -15,7 +15,7 @@ Related: [mod README](../mods/wifisync/README.md),
 
 ```text
 im.elf (ILCE-6400 2.00)
-├── WiFiSync.mod (SMOD v2, 29,672 B, 311,296 B bss, 1 hook)
+├── WiFiSync.mod (SMOD v2, 67,392 B, 315,392 B bss, 1 hook)
 │   ├── ConPutWriteStill hook ──► capture counter + timestamp (O(1))
 │   ├── HTTP :8765 ◄── worker thread (SYS_clone, 64 KiB mmap stack)
 │   │     ├── /status /events /manifest /file /ack /preview
@@ -26,7 +26,7 @@ im.elf (ILCE-6400 2.00)
 ```
 
 All writable state lives in the loader-allocated bss (`struct ws_mod_state`,
-311,032 bytes: `ws_server` with its 1,250-byte delivered bitmap + 256 KiB
+311,560 bytes: `ws_server` with its 1,250-byte delivered bitmap + 256 KiB
 streaming buffer + Fsys table + flags; page-aligned for the loader).
 Nothing is allocated from `im.elf`'s heap. The worker stack is a separate
 64 KiB `mmap2`.
@@ -74,15 +74,6 @@ still-file types, not a path, so the mod does not interpret its layout.
   as a brief `/bin/sh` helper from the UI thread at ON (`up`) and OFF (`down`),
   and from this worker for STANDBY and ACTIVE (`standby`, `active`, or `down`
   with deep standby); every call is capped (see the mod README).
-* The worker is cloned from the camera's menu thread and would inherit its
-  real-time class. At start it logs that class (`worker_sched`,
-  `worker_sched_prio` in `/log`), then runs as a normal task (SCHED_OTHER,
-  nice 0), like the `ap.sh` child: a real-time worker in a long Fsys loop can
-  starve the Wi-Fi driver's threads (bcmdhd SDIO/DPC). A camera reboot during
-  transfers with Range resumes came with an SDIO error storm in the kernel log.
-* The stream, the Range skip and every CRC pass check between reads whether
-  the client hung up (a `poll` that does not wait, for POLLHUP, POLLERR or
-  POLLRDHUP) or OFF came, and stop at once.
 * The HTTP accept loop uses `poll(200 ms)`. Between requests, and between
   `/events` long-poll slices, the same thread runs `ws_scan` (1 s cadence),
   `ws_crc_step` and `ws_power_tick`. This keeps a single Fsys user on the hot
@@ -96,6 +87,9 @@ still-file types, not a path, so the mod does not interpret its layout.
   Every long loop on it (a stream, a Range skip, a CRC pass, a sweep of
   probes) pauses with a 2 ms sleep at least every 50 ms of work or 1 MiB
   read (`WS_YIELD_MS`, `WS_YIELD_BYTES`), so lower-priority threads run.
+* The worker logs the class it inherited (`worker_sched`, `worker_sched_prio`)
+  and then runs as SCHED_OTHER, nice 0. Long loops (stream, Range skip, CRC
+  pass, `/preview`) also stop at once when the client hung up or OFF came.
 * `/preview/<seq>` uses the same single open/read/close pass: the first
   64 KiB of the `.ARW` go into the streaming buffer, `ws_preview_find()` walks
   at most 8 IFDs of at most 256 entries with every offset bounded by the
@@ -135,9 +129,11 @@ still-file types, not a path, so the mod does not interpret its layout.
   (B17); without `folder=` the "new photos only" floor still applies.
 * Photos the full queue refused during the first sweep are walked by a
   separate backfill cursor behind the watch window, after the window has been
-  offered each free slot. The walk ignores the `acked_index` floor (the
-  delivered bitmap still applies): an ack of a newer photo raises that floor
-  above the refused stems, which passed it when they were refused.
+  offered each free slot.
+* The first sweep uses the floor of the ON, not one raised by acks during it.
+  A folder listing of 1,000 entries or more is checked once it has served:
+  each stem up to its highest that it did not name is probed once, last
+  (see the mod README, "Card listings").
 
 ## 6. Power state machine
 
@@ -150,7 +146,9 @@ any --(menu OFF / shutdown)--> OFF
 `standby=low`: `wl pm 2`, AP stays associated (wake < 200 ms claimed by the
 plan; not measured). `standby=deep`: AP down + WL_REG_ON low, which is only
 useful once the Phase 2.5 BLE wake exists; the phone currently has to retry, so
-`low` is the default.
+`low` is the default. On a body without the suspend hook neither `wl pm` call
+is made (the AP stays at full power): see the mod README, "Without the suspend
+hook".
 
 ## 7. Safety boundaries
 
@@ -170,12 +168,13 @@ useful once the Phase 2.5 BLE wake exists; the phone currently has to retry, so
 
 | Suite | Result | Artifact |
 | --- | --- | --- |
-| Core assertions (x86-64) | 303/303 | `mods/wifisync/test_checks_host.c` output |
-| Unicorn Cortex-A5 Thumb + packaging | 322/322 (`8.2.5.7`) | `artifacts/tests/wifisync-unicorn/receipt-ilce_6400_8257.json` |
-| Host protocol matrix (TCP, Range, CRC, SHA-256, ack, per-file ack, events, burst, OFF/ON, progress fields, `/preview`, cfg parsing, ack of a file still being written) | 158/158 | `artifacts/tests/wifisync-host-matrix/receipt.json` |
-| Phase 0 contracts | 22/22 | `artifacts/analysis/wifisync-contracts/manifest.json` |
-| Script/config guard tests | 8/8 | `tests/test_wifisync_scripts.py` |
-| Contract unittest | 6/6 | `tests/test_wifisync_contracts.py` |
+| Core assertions (x86-64) | 380/380 (372 portable + 8 host-only) | `mods/wifisync/test_checks_host.c` output |
+| Unicorn Cortex-A5 Thumb + packaging + suspend-hook profiles | 410/410 (`8.2.5.7`); 408 + 2 skips (live build without its `libmpr.so`) | `artifacts/tests/wifisync-unicorn/receipt-ilce_6400_8257.json` |
+| Host protocol matrix (TCP, Range, CRC, SHA-256, ack, events, burst, OFF/ON, `/preview`, progress fields, cfg parsing) | 168/168 | `artifacts/tests/wifisync-host-matrix/receipt.json` |
+| Adapter host shim (`wifisync_mod.c` itself, Linux) | 110/110 | `tests/test_wifisync_adapter_shim.py` |
+| Phase 0 contracts (not re-run for this revision: needs the extracted firmware) | 22/22 | `artifacts/analysis/wifisync-contracts/manifest.json` |
+| Script/config guard and `ap.sh` behaviour tests | 52/52 | `tests/test_wifisync_scripts.py` |
+| Contract unittest (needs the extracted firmware; not re-run for this revision) | 6/6 | `tests/test_wifisync_contracts.py` |
 ## 9. Open gates (physical session)
 
 1. **5 GHz exposure.** With stock `bcm4339.bin` + `high/` NVRAM, run `wl bands`

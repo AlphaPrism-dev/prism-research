@@ -21,6 +21,7 @@ records = [
   "cross_model/scalarwebapi-apis.json",
   "cross_model/imaging-edge-mobile-control.json",
   "E2763",
+  "E2760",
 ]
 
 [[entity]]
@@ -125,3 +126,24 @@ entities = ["dev.bcm4339"]
 status = "verified-offline"
 text = "WL_REG_ON is port group 9, bit 18 on both the ILCE-6400 2.00 (Backup units 0x00F905ED = 9 and 0x00F905EE = 18 in all 11 factory presets) and the ILCE-6400A 1.01 (same values in an owner's Backup.bin and Backup.bak); Sony's initializePort_bcm4339 issues the same /dev/gpio ioctl 0xC0104702 with the same request layout and mode 17 on both, as mods/wifisync does."
 evidence = ["E2763", "E0407:bcm4339", "E0410"]
+
+[[claim]]
+id = "C07"
+entities = ["dev.bcm4339"]
+status = "verified-physical"
+text = "On an ILCE-6400 2.00 (8.2.5.7) with WiFiSync's own bcmdhd/AP up, the BCM4339 no longer answers after a power-save suspend and wake (endless request_cmd52 mmcio_read_ioreg/write_ioreg failed lines) while wlan0, bcmdhd and wpa_supplicant stay present. Any ioctl to it then blocks in D state (wl in dhd_os_sdlock from dhd_bus_txctl; wpa_supplicant, wl and ifconfig on rtnl_lock), and the next suspend fails: Freezing of tasks failed after 5.01 seconds, kernel BUG at kernel/power/suspend.c:214 in im.elf (enter_state from state_store), exception monitor, WARMBOOT."
+evidence = ["E2760"]
+
+[[claim]]
+id = "C08"
+entities = ["dev.bcm4339"]
+status = "verified-offline"
+text = "im.elf suspends Linux itself: in the 8.2.5.7 file one function (0x93D8) opens /sys/power/state, writes warm or mem and closes it through open@plt (GOT 0x14C20) and close@plt (GOT 0x14CAC); its only caller handles upm message 0x0092014F (as E0799 on the ILCE-7M3), and no other file of the updater's /usr, / or /system trees contains power/state. The 8.2.6.0 im.elf of an owner's dump is byte-identical at every one of these ranges. In bcmdhd.ko the unload path dhd_detach -> dhd_bus_detach -> dhd_bus_stop also calls dhd_os_sdlock."
+evidence = ["E2760", "E0799"]
+
+[[hazard]]
+id = "H02"
+title = "A command to the Wi-Fi chip after a power-save wake"
+effect = "A chip probe (wl) and an AP restart (ifconfig) on the chip that had lost power during the suspend blocked in D state; the next suspend failed to freeze them and the camera hit kernel BUG suspend.c:214 and restarted."
+rule = "After a camera wake, send no ioctl to a chip whose driver stayed loaded and do not rmmod it; tear the AP down before the suspend instead (im.elf's /sys/power/state writer is the hook point), and cold-start it after the wake."
+evidence = ["E2760"]

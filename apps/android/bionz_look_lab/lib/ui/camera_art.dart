@@ -7,8 +7,9 @@ import 'tokens.dart';
 
 /// The connected camera on an orange disc, as in the approved mockup.
 ///
-/// Shows the local-only photo [kCameraPhotoAsset] when it is bundled and a
-/// flat painted mirrorless body otherwise (no gradients, no brand marks).
+/// Shows the photo [asset] when it is bundled (by default the ILCE-6400's,
+/// [kCameraPhotoAsset]) and a flat painted mirrorless body otherwise (no
+/// gradients, no brand marks).
 /// The box is 1.4:1; the camera is fitted inside it and centered, and the
 /// disc sits behind its upper-left part and may overflow the box a little.
 class CameraArt extends StatelessWidget {

@@ -675,9 +675,21 @@ void main() {
       'ILCE-7RM4A',
       'ILCE-6000',
     });
-    // ILCE-6400 keeps the existing local photo slot.
-    expect(CameraCatalog.defaultModel.localAsset, 'assets/local/a6400.png');
+    // The ILCE-6400 photo ships with the app; other bodies keep an optional
+    // local-only slot.
+    expect(CameraCatalog.defaultModel.localAsset, 'assets/cameras/a6400.png');
     expect(CameraCatalog.byId('zv_e10')!.localAsset, 'assets/local/zv-e10.png');
+    expect(
+      CameraCatalog.byId('ilce_6400a')!.localAsset,
+      'assets/local/a6400a.png',
+    );
+  });
+
+  testWidgets('the ILCE-6400 photo is bundled with the app', (tester) async {
+    final data = await tester.runAsync(
+      () => rootBundle.load(CameraCatalog.defaultModel.localAsset),
+    );
+    expect(data!.lengthInBytes, greaterThan(0));
   });
 }
 

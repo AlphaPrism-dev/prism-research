@@ -140,40 +140,50 @@
       "vaddr": "0x004098ae",
       "size": 314,
       "cpp_class": "HighlightManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8503"
+      ]
     },
     {
       "symbol": "_ZN16HighlightManager22setDefaultHighlightPosEi",
       "vaddr": "0x004099e8",
       "size": 26,
       "cpp_class": "HighlightManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8503"
+      ]
     },
     {
       "symbol": "_ZN16HighlightManager13isWidgetValidEi",
       "vaddr": "0x00409a94",
       "size": 36,
       "cpp_class": "HighlightManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8503"
+      ]
     },
     {
       "symbol": "_ZN16HighlightManager19clearSelfDrawTargetEi",
       "vaddr": "0x00409ad2",
       "size": 112,
       "cpp_class": "HighlightManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8503"
+      ]
     },
     {
       "symbol": "_ZN16HighlightManager18updateHighlightPosEi21HighlightKeyDirection",
       "vaddr": "0x00409b42",
       "size": 354,
       "cpp_class": "HighlightManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8503"
+      ]
     },
     {
       "symbol": "_ZN16HighlightManager11getDistanceEN2ux4core7Vector2ES2_",
@@ -200,48 +210,60 @@
       "vaddr": "0x0040a030",
       "size": 356,
       "cpp_class": "HighlightManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8503"
+      ]
     },
     {
       "symbol": "_ZN16HighlightManager18setDefaultHighligtEi",
       "vaddr": "0x0040a1d8",
       "size": 188,
       "cpp_class": "HighlightManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8503"
+      ]
     },
     {
       "symbol": "_ZN16HighlightManager19updateHighlightInfoEi",
       "vaddr": "0x0040a324",
       "size": 78,
       "cpp_class": "HighlightManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8503"
+      ]
     },
     {
       "symbol": "_ZN16HighlightManager15setHighlightPosEijj",
       "vaddr": "0x0040a372",
       "size": 82,
       "cpp_class": "HighlightManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8503"
+      ]
     },
     {
       "symbol": "_ZN16HighlightManager17notifyCloseLayoutEi",
       "vaddr": "0x0040a3c4",
       "size": 162,
       "cpp_class": "HighlightManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8503"
+      ]
     },
     {
       "symbol": "_ZN16HighlightManager18setHighlightLayoutEijji",
       "vaddr": "0x0040a466",
       "size": 200,
       "cpp_class": "HighlightManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8503"
+      ]
     },
     {
       "symbol": "_ZN10LkmLineout17setDisplayPrepareEb",
@@ -809,8 +831,8 @@
   "functions": {
     "total": 35,
     "unmapped": 0,
-    "located": 19,
-    "decompiled": 11,
+    "located": 8,
+    "decompiled": 22,
     "spec_ready": 5,
     "sample_entries": [
       {

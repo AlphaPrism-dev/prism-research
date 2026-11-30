@@ -106,6 +106,7 @@ records = [
   "E5016",
   "E5017",
   "E5018",
+  "E5019",
   "E5004",
   "E5000",
   "E5001",
@@ -497,18 +498,21 @@ kind = "process"
 name = "YC color parameter interpolation"
 aliases = ["DCV::job_YC_CalcParam"]
 summary = "Bracket selection and interpolation weights for the YC color parameter calculation."
+
 [[entity]]
 id = "img.frame-geometry"
 kind = "process"
 name = "Frame coordinates for distortion, subject detection, and exposure metering"
 aliases = ["FC/Alg/fc_alg_distortion.cpp"]
 summary = "Image-coordinate transformations, subject-box preparation, and clipping of exposure-metering rectangles."
+
 [[entity]]
 id = "img.fc-makernote"
 kind = "process"
 name = "FC MakerNote metadata fields"
 aliases = ["FC/Alg/fc_alg_exif_makernote.cpp"]
 summary = "Packing photographic FC MakerNote data into byte fields in the original image."
+
 [[entity]]
 id = "img.yc-coring"
 kind = "process"
@@ -522,12 +526,14 @@ kind = "process"
 name = "FC EXIF face records"
 aliases = ["fc_alg_exif_face_data.cpp", "POWER SCORE"]
 summary = "Score fields and halfword placement in four original face metadata layouts."
+
 [[entity]]
 id = "img.yknee"
 kind = "process"
 name = "YKNEE luminance processing"
 aliases = ["YKNEE/EC_YCYKnee.cpp"]
 summary = "Histogram weighting, integer interpolation and smoothing in the original luminance knee path."
+
 [[entity]]
 id = "img.fc-attributes"
 kind = "process"
@@ -569,6 +575,7 @@ kind = "process"
 name = "Aligned image rectangle records"
 aliases = ["ModuleMath rectangle alignment"]
 summary = "Original integer arithmetic for aligning origins and extents in rectangle records."
+
 [[entity]]
 id = "img.fc-score"
 kind = "process"
@@ -3608,4 +3615,9 @@ status = "verified-offline"
 text = "Completing 10-binary 209/209 ORIL linkage (vmlinux.bin tmonitor_write/start/stop/dump + dmac.ko + dma330.ko) with .ko spinlock dirty-page rollback, separating osal_uipc.ko vpool (0x00300000) and k_osal_init (0x00400000) with inbound osal_snd_msg delivery (0x63b1ce9c -> rv == 1), adding VT_ITA_DEREF4 (0x63c15e4a: ldr r0, [r0, #4]; bx lr), 1,024-slot 4-KiB vtables, Pool #2 (0x644089e8), wide CamCore arenas, and single .rodata/.data Thumb function-pointer witnesses cold-verifies 47 disjoint DECOMPILED -> SPEC_READY upgrades in Slot-3 band 0x63900000..0x63aa0000 in s3-band-upgrades-5.jsonl (2,776 instructions, 236 conditional-branch edges across 174 runs, up to 484 instructions and 22 edges in 0x6394ca34, stub_hits == [])."
 evidence = ["E5018", "E5017", "E5016"]
 
-
+[[claim]]
+id = "C5019"
+entities = ["img.recording-paths"]
+status = "verified-offline"
+text = "Booting live dmm_module_InitModule(/setting/DmmConfig.bin), av-cam.bin DMM client init 0x63be06d4, AudioIp 0x639e8480, and 8 open DmmConfig.bin unit handles (0x01010403..0x0101040a via 0x63940be4) with a 65,000-step 2,048-slot scan budget, pre-write 4-KiB Copy-On-Write (COW) full-4-GiB page rollback, ARM ELF TLS DTV ([TPIDRURO] -> 0x01f05000 for ___tls_get_addr 0x63ab9eb4), CMP-bounded TBB/TBH switch CFG decoding, and 2-hop .bss callee flag probing forward- and reverse-order cold-verifies 52 disjoint DECOMPILED -> SPEC_READY upgrades in Slot-3 band 0x63900000..0x63aa0000 in s3-band-upgrades-6.jsonl (2,178 instructions, 277 conditional-branch edges across 209 runs, stub_hits == [])."
+evidence = ["E5019", "E5018", "E5006"]
