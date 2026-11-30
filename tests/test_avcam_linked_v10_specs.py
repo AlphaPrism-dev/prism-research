@@ -91,7 +91,7 @@ class TrackedLinkedV10LedgerTests(unittest.TestCase):
         # Collect all prior SPEC_READY VAs outside v10 to prove 0 double-counting:
         prior_sr: set[int] = set()
         for fp in sorted(map_dir.glob("*.jsonl")):
-            if fp.name.startswith(("linked-v10-", "camera-build", "live-mmio", "s9r-tag-contracts", "dbgcmd-")):
+            if fp.name.startswith(("linked-v10-", "linked-v11-", "camera-build", "live-mmio", "s9r-tag-contracts", "dbgcmd-")):
                 continue
             for ln in fp.read_text(encoding="utf-8").splitlines():
                 if not ln.strip():

@@ -987,7 +987,7 @@ def collect_prior_decompiled_non_s4(map_dir: Path) -> set[int]:
     dec_vas: set[int] = set()
     sr_vas: set[int] = set()
     for fp in sorted(map_dir.glob("*.jsonl")):
-        if fp.name.startswith(("linked-v10-", "camera-build", "live-mmio", "s9r-tag-contracts", "dbgcmd-")):
+        if fp.name.startswith(("linked-v10-", "linked-v11-", "camera-build", "live-mmio", "s9r-tag-contracts", "dbgcmd-")):
             continue
         for ln in fp.read_text(encoding="utf-8").splitlines():
             if not ln.strip():

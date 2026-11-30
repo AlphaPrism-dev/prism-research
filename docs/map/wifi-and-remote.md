@@ -4,7 +4,7 @@
 
 - **Scope:** BCM4339 Wi-Fi/Bluetooth, SDIO and the WLAN baseline, ScalarWebAPI over Wi-Fi, Imaging Edge Mobile behavior and the Wi-Fi shutter.
 - **Evidence span:** see record index; last reviewed 2026-11-24.
-- **Deep review:** 0 of 16 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 17 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -22,6 +22,7 @@ The evidence records are authoritative; follow the links before acting on a clai
 | ID | Hazard | Effect | Rule | Evidence |
 | --- | --- | --- | --- | --- |
 | <a id="h01"></a>H01 | Enabling Wi-Fi on the unit with the SDIO fault | The camera rebooted every time Wi-Fi was enabled from the menu. | Treat that unit's WLAN as faulty; do not inject OSAL 0x1000 or override bands/TX while investigating. | [E0409](../evidence/0409-wlan-live-baseline.md), [E0411](../evidence/0411-p4-preload-isolation-result.md) |
+| <a id="h02"></a>H02 | A command to the Wi-Fi chip after a power-save wake | A chip probe (wl) and an AP restart (ifconfig) on the chip that had lost power during the suspend blocked in D state; the next suspend failed to freeze them and the camera hit kernel BUG suspend.c:214 and restarted. | After a camera wake, send no ioctl to a chip whose driver stayed loaded and do not rmmod it; tear the AP down before the suspend instead (im.elf's /sys/power/state writer is the hook point), and cold-start it after the wake. | [E2760](../evidence/2760-wifisync-power-save-suspend-dead-wifi-chip-and-pre-suspend-teardown.md) |
 
 ## Entities
 
@@ -40,6 +41,8 @@ Current knowledge:
 - **C03** `PHYSICAL` A live Wi-Fi baseline and the SDIO detection contract were recorded; the saved crash does not show whether CMD5 was sent or answered. ([E0412](../evidence/0412-wifi-cmd5-and-live-v1-baseline.md))
 - **C04** `PHYSICAL` Camera Wi-Fi works and exposes ScalarWebAPI, which has no Creative Style; the camera ships 221 camera methods and advertises 47, the shutter among the missing. ([E0658](../evidence/0658-wifi-scalarwebapi-and-its-missing-settings.md), [E0659](../evidence/0659-camera-advertises-47-of-221-methods.md), [a6400-scalarwebapi-session](../evidence/cross_model/a6400-scalarwebapi-session.json))
 - **C10** `OFFLINE` WL_REG_ON is port group 9, bit 18 on both the ILCE-6400 2.00 (Backup units 0x00F905ED = 9 and 0x00F905EE = 18 in all 11 factory presets) and the ILCE-6400A 1.01 (same values in an owner's Backup.bin and Backup.bak); Sony's initializePort_bcm4339 issues the same /dev/gpio ioctl 0xC0104702 with the same request layout and mode 17 on both, as mods/wifisync does. ([E2763](../evidence/2763-busybox-shell-and-wifi-tools-per-body-and-wl-reg-on.md), [E0407](../evidence/0407-bcm4339-insmod-args-and-zve10-diff.md), [E0410](../evidence/0410-wifi-mmcio-mount-root-cause.md))
+- **C07** `PHYSICAL` On an ILCE-6400 2.00 (8.2.5.7) with WiFiSync's own bcmdhd/AP up, the BCM4339 no longer answers after a power-save suspend and wake (endless request_cmd52 mmcio_read_ioreg/write_ioreg failed lines) while wlan0, bcmdhd and wpa_supplicant stay present. Any ioctl to it then blocks in D state (wl in dhd_os_sdlock from dhd_bus_txctl; wpa_supplicant, wl and ifconfig on rtnl_lock), and the next suspend fails: Freezing of tasks failed after 5.01 seconds, kernel BUG at kernel/power/suspend.c:214 in im.elf (enter_state from state_store), exception monitor, WARMBOOT. ([E2760](../evidence/2760-wifisync-power-save-suspend-dead-wifi-chip-and-pre-suspend-teardown.md))
+- **C08** `OFFLINE` im.elf suspends Linux itself: in the 8.2.5.7 file one function (0x93D8) opens /sys/power/state, writes warm or mem and closes it through open@plt (GOT 0x14C20) and close@plt (GOT 0x14CAC); its only caller handles upm message 0x0092014F (as E0799 on the ILCE-7M3), and no other file of the updater's /usr, / or /system trees contains power/state. The 8.2.6.0 im.elf of an owner's dump is byte-identical at every one of these ranges. In bcmdhd.ko the unload path dhd_detach -> dhd_bus_detach -> dhd_bus_stop also calls dhd_os_sdlock. ([E2760](../evidence/2760-wifisync-power-save-suspend-dead-wifi-chip-and-pre-suspend-teardown.md), [E0799](../evidence/0799-ilce-7m3-avcam-suspend-ter-tsk-stall-and-power-lever-chain.md))
 
 Do not rely on:
 
@@ -73,7 +76,7 @@ Current knowledge:
 
 Related: [BCM4339 Wi-Fi/Bluetooth and SDIO](#dev-bcm4339)
 
-## Record index (20 files)
+## Record index (21 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -94,6 +97,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0664](../evidence/0664-shutter-works-drive-mode-decides.md) | 2026-11-21 | The a6400 shutter works over Wi-Fi; the drive mode decides whether it is offered |  | Supersedes E0659 §0 items 3 and 5, §3 and §4's storage bullet; see §8 for the full list. |
 | [E0688](../evidence/0688-android-gpu-spektrafilm-film-roll-architecture.md) | 2026-11-24 | Candidate SpektraFilm Mobile GPU & 36-Exposure Film Roll Architecture for CinemaHUD Android |  |  |
 | [E0689](../evidence/0689-fotufilm-engine-mobile-gpu-film-roll-architecture.md) | 2026-11-24 | Candidate `fotufilm-engine` Mobile GPU & 36-Exposure Film Roll Architecture |  | Iterative chemical reaction-diffusion PDEs or Metal compute shaders inside LayeredMetalTransport.swift were hypothesized prior to source inspection and refuted by reading Sources/FotufilmCore/, Sources/FotufilmHalide/, a |
+| [E2760](../evidence/2760-wifisync-power-save-suspend-dead-wifi-chip-and-pre-suspend-teardown.md) | 2026-11-30 | WiFiSync and the camera's power-save suspend: the Wi-Fi chip comes back dead, a command to it wedges the next suspend, and `im.elf`'s suspend writer is a safe place to tear the AP down first |  |  |
 | [E2763](../evidence/2763-busybox-shell-and-wifi-tools-per-body-and-wl-reg-on.md) | 2026-11-30 | Shell and Wi-Fi tools on ILCE-6400 2.00 and ILCE-6400A 1.01 for script authors, and WL_REG_ON on both bodies |  |  |
 | [a6400-scalarwebapi-2026-11-20-transcript.jsonl](../evidence/cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl) |  | attachment |  |  |
 | [a6400-scalarwebapi-session.json](../evidence/cross_model/a6400-scalarwebapi-session.json) |  | attachment |  |  |

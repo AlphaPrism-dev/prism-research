@@ -4,8 +4,9 @@ import 'package:flutter/widgets.dart';
 
 import 'tokens.dart';
 
-/// Optional camera photo. Not committed: see assets/local/README.md.
-const String kCameraPhotoAsset = 'assets/local/a6400.png';
+/// Cut-out photo of the ILCE-6400, bundled with the app (a contributor's own
+/// photo, under the repository's licence).
+const String kCameraPhotoAsset = 'assets/cameras/a6400.png';
 
 /// Optional reference photo for a film stock. Not committed.
 String lookReferenceAsset(String stockId) => 'assets/local/looks/$stockId.jpg';

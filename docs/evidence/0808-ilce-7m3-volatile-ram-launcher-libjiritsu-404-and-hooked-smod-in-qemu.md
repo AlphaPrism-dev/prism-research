@@ -11,6 +11,12 @@ RAM. Everything below is validated only in QEMU and/or Unicorn.
 Labels: [C] confirmed by disassembly of the 4.04 files, a Unicorn run or a QEMU run receipt, [H] hypothesis,
 [I] inference, [A] assumption.
 
+Correction (2026-11-30, same day, before merge): a full per-function trace of the 4.04 `libJiritsu.so` corrects
+two statements of the first version of section 2. `/tmp/jbusy` is a script-in-progress lock that must be
+**absent** for `SET_FILE2` of `libJit.so` (the first version said it must exist), and the `/tmp/jiritsu/ramdsk`
+tmpfs exists only inside `SET_FIRM` (the first version left its caller open). It also records that `/tmp` is the
+NAND partition `nflasha10`, so Jiritsu `MOUNT` writes there. Sections 0, 1, 2, 6 and 7 are updated.
+
 ## 0. Short answer
 
 - [C] **A volatile launch path works in QEMU.** `tools/native_camera/mlv2/ram_launch_ilce7m3.sh` runs the
@@ -27,8 +33,10 @@ Labels: [C] confirmed by disassembly of the 4.04 files, a Unicorn run or a QEMU 
   `O_WRONLY|O_CREAT|O_TRUNC` (`0x241`, mode 0755), writes, **`fsync`s**, closes, and only then, when the path is
   exactly `/tmp/jiritsu/libJit.so`, calls `dlopen(path, RTLD_LAZY)` (`0x60F8`) and `dlclose` (`0x6110`). Any
   `libJit.so` route on this body therefore writes `libJit.so` to the NAND service partition `nflasha6` before it
-  runs; it can be deleted afterwards (`FILE_DELETE2`), but it is not zero-write. It need not touch `/setting`
-  (`nflasha2`) or `/etc`.
+  runs; it can be deleted afterwards (`FILE_DELETE2`), but it is not zero-write. Jiritsu `MOUNT` also creates and
+  removes its mount point `/tmp/jiritsu` on `/tmp`, which on 4.04 is the NAND partition `nflasha10` (vfat, shared
+  with `/etc`; [E0806](0806-ilce-7m3-persistent-sd-boot-companion-in-qemu.md)). It need not touch `/setting`
+  (`nflasha2`) or the files in `/etc`.
 - [C] **Same command structure as the ILCE-6400A 1.01 library**, other addresses (section 2).
 - [C] **First hooked SMOD v2 mod on 4.04.** RearLcd60fps ([E0740](0740-rear-lcd-60fps-high-quality-mod.md))
   builds for `TARGET_ILCE7M3` (Backup_read hook only, no live apply). Unicorn on the real 4.04 `libbackup.so`
@@ -57,7 +65,7 @@ Built here with host clang and the single-object linkers of E0806/E0807 (no ARM 
 
 | Output | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `libJit.so` from `jiritsu_ram_loader_ilce7m3.S` (camera path `/tmp/jiritsu/ramdsk/mlv2_ram_launch.sh`) | 392 | `1ced9ee5f1c631b1b0ca6bd5d87b6bc23807603ebffccecc071ca73e7ad6393a` |
+| `libJit.so` from `jiritsu_ram_loader_ilce7m3.S` (camera path `/tmp/jiritsu/ramdsk/mlv2_ram_launch.sh`, not usable: section 2) | 392 | `1ced9ee5f1c631b1b0ca6bd5d87b6bc23807603ebffccecc071ca73e7ad6393a` |
 | same, QEMU path `/tmp_bt/kit/mlv2_ram_launch.sh` | 384 | `a668962233233084be7fa4b472f1d51209500108ffdf41982a587337c3d777eb` |
 | `RearLcd60fps.mod` (`TARGET_ILCE7M3`, fixed build) | 956 | `7e3f8f78f1c4fc0be9ceaf64fae3f9069af2536ef1a064ef1d11db3b1ac655ef` |
 
@@ -77,14 +85,31 @@ The 4.04 library exports 126 symbols, including every handler name, so the addre
 | `GET_FILE` | halfword 8 | 8 |
 | `adj_cmd_set_file2` | `0x5A68..0x5D26` | `0x5E20..0x61C8` |
 | `dlopen("/tmp/jiritsu/libJit.so", 1)` / `dlclose` | `0x5D08` / `0x5D20` | `0x60F8` / `0x6110` |
-| `cmd_mount`, `sys_mount`, `ramdisk_mount` | — | `0x58CC`, `0x3834`, `0x4988` |
+| `cmd_mount`, `sys_mount`, `ramdisk_mount`, `ramdisk_umount` | — | `0x58CC`, `0x3834`, `0x4988`, `0x49E0` |
+| `adj_cmd_set_firm`, `sys_file_chk_exist`, `jit_thread` | — | `0x5BE8`, `0x3A60`, `CImJiritsu::jit_thread` (`0x6B24`) |
 | `get_access_filename`, `adj_cmd_get_file2`, `adj_cmd_get_file_hash` | — | `0x4F6C`, `0x53E0`, `0x62DC` |
 
-- `cmd_mount` mode 0 creates `/tmp/jiritsu` and mounts `/dev/nflasha6` there; `sys_mount` uses `vfat` with
-  flags `0xC0ED0490`.
-- `ramdisk_mount` mounts a `tmpfs` with `size=5M` on `/tmp/jiritsu/ramdsk`. Who calls it was not traced [I].
+- `cmd_mount` (`MOUNT`) area 0 creates the directory `/tmp/jiritsu` and mounts `/dev/nflasha6` there; the unmount
+  form unmounts it and removes the directory. `/tmp` is not a tmpfs on 4.04: it is `nflasha10` vfat rw (E0806, QEMU
+  run118 `/proc/mounts`, shared with `/etc`), so both steps change `nflasha10`. `sys_mount` always uses `vfat`
+  with flags `0xC0ED0490`; for the card area (`sys_media_mount`, `/dev/mmca1` or `/dev/ms1` on `/mnt`) an exFAT
+  card would therefore not mount [I, not executed].
+- `sys_file_chk_exist` (`0x3A60`) returns **0 when the path exists** (`stat` succeeds) and 1 otherwise.
+- **`/tmp/jbusy` is a script-in-progress lock.** `jit_thread` creates it (`open`, `0x6ECE`) right before the
+  official Jiritsu script entry `RunScriptI` and `unlink`s it after (`0x6EF4`); at load time it falls back to
+  the emergency script `/tmp/jiritsu/tmmc.jit` if it is still there (`0x6CD2`), and `cmd_format` deletes it.
+  `adj_cmd_set_file2` (`0x5FD4`, only for the exact path `/tmp/jiritsu/libJit.so`) and `adj_cmd_set_firm`
+  (`0x5C12`, log "jiritsu running") **refuse with `0x10000011` when it exists**. The normal state is no
+  `/tmp/jbusy`; nothing has to create it. Because `/tmp` is on NAND, a lock left by an interrupted script would
+  survive a restart until `cmd_format` [I].
+- **`/tmp/jiritsu/ramdsk` exists only inside `SET_FIRM`.** `ramdisk_mount` (`tmpfs`, `size=5M`) has one caller,
+  `adj_cmd_set_firm` (`0x5C94`). That handler mounts `nflasha6`, mounts the ramdisk, writes and `fsync`s
+  `/tmp/jiritsu/ramdsk/jiritsu.dat` (at most 5 MiB), extracts it with `tar` into `/tmp/jiritsu` (that is, onto
+  `nflasha6`), removes `/tmp/jiritsu/jcount`, and calls `ramdisk_umount` on every exit path (`0x5CD2`, `0x5D5C`,
+  `0x5D64`). No other command leaves a tmpfs mounted under `/tmp/jiritsu`, so it cannot hold a launcher kit.
 - `adj_cmd_set_file2`: byte `+0x1C` selects the target (0 → `nflasha6` on `/tmp/jiritsu`, 1 → the card on `/mnt`,
-  `0xFF` → DMM); for `libJit.so` it also requires `/tmp/jbusy` to exist (`sys_file_chk_exist`).
+  `0xFF` → DMM); it refuses `jit.log` and `history.txt` as targets, and for `libJit.so` it requires `/tmp/jbusy`
+  to be **absent** and at most 5 MiB used in the area.
 - Read-only commands exist: `GET_FILE2` opens with `O_RDONLY` (flags 0 at `0x556A`) and `GET_FILE_HASH` returns an
   MD5. The path comes from `SET_FILE_PATH` and is joined to the area base (`/tmp/jiritsu` or `/mnt`);
   `get_access_filename` has no `..` filter, so a base-prefixed path such as `/mnt/../etc/ld.so.preload` would
@@ -237,17 +262,19 @@ headers and C files were parsed as data with regexes. Upstream claims are leads 
 
 ## 6. Assumptions and limits
 
-- [A] Section 3's transport stand-in replaces Senser/Jiritsu; the 5 MiB `/tmp/jiritsu/ramdsk` path of the
-  camera build is untested, as is whether `im.elf` keeps the injected loader after leaving service mode (on the
-  ILCE-6400A, recovery needed an ordinary restart, E0668).
+- [A] Section 3's transport stand-in replaces Senser/Jiritsu. The camera build's default script path
+  `/tmp/jiritsu/ramdsk/mlv2_ram_launch.sh` does not exist outside `SET_FIRM` (section 2), so a camera route needs
+  another way to place the launcher on a tmpfs. Whether `im.elf` keeps the injected loader after leaving service
+  mode is untested (on the ILCE-6400A, recovery needed an ordinary restart, E0668).
 - [A] E0805/E0807 emulator options (powered sub-micro frames, `idt-reg-readback`, …).
 - Binaries are clang builds; the CI gcc builds were not run here.
 - Nothing was run on a camera. The owner's rules exclude Senser/Jiritsu on this body.
 
 ## 7. Next boundary
 
-1. A camera route for the kit that does not write `nflasha6`, or an owner decision to accept that write and its
-   deletion.
+1. A camera route for the kit that does not write `nflasha6` or `nflasha10`, or an owner decision to accept those
+   writes and the deletions. It also needs a launcher delivery that does not rely on `/tmp/jiritsu/ramdsk`, and a
+   result channel that the host can read without a `..` path.
 2. The two 4.04 helpers for RearLcd60fps live apply; an emulated Display Quality = High run to observe the
    `0x01071489` override.
 3. A decision on the 1080p comp=0 patch: it needs av-cam DRAM writes through `/dev/mem`, which AGENTS.MD forbids on
