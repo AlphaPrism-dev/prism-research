@@ -12,14 +12,14 @@
 | `av-cam.bin` | `0x635C6000` (ORIL v4) | `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e` (Sony ILCE-6400 Ver. 2.00 updater `00016147`) |
 | `vmlinux.bin` | `0x60108000` | `8c18b4675059dbad9a18d712d4298dfbeaa4a2b8bece8aa21af5975a33bf25e7` (`0700_part_image/dev/nflasha2`, `adrs_conv` initialized from `kemco.txt`) |
 | `osal_uipc.ko`, `liro.ko`, `backup.ko`, `utimer.ko`, `dmm.ko` | `0x00100000..0x00900000` | `nflasha3_unpacked/modules/2.6.35-arm1/*.ko` + `DmmConfig.bin` + `CX62600_UC2.bin` |
-| Verification Suite | `tests/test_avcam_s9r_7bin_tags_batch3.py` | Cleanroom byte-exact Unicorn (`0x63768ce4..0x63768d20`) + 7-binary forward & reverse order-independent Unicorn replay (`10` tags, `64` unique consumer functions, `104` indexed strings) |
+| Verification Suite | `tests/test_avcam_s9r_7bin_tags_batch3.py` | Cleanroom byte-exact Unicorn (`0x63768ce4..0x63768d20`) + 7-binary forward & reverse order-independent Unicorn replay (`10` tags, `65` unique consumer functions, `104` indexed strings) |
 
 ## 2. Root-Cause Diagnosis & Contract Closure
 
 1. **State-machine name resolvers (`0x63c19b9c`, `0x63c3ea9a`, `0x63c49e3a`) & enum-indexed transition tables (`0x6363f15c`, `0x6363f244`):**
    - All `19` `CHANGE_STATE` consumer functions (`0x6363f34c..0x639bf252`) take `(this, event_id, old_state, new_state)` where `event_id`/`state` index `.data` name pointer arrays `table[idx * 4]` (`idx in {0, 1}` rather than pointer addresses), while resolving the state-machine owner string through `[this + 0]` -> `[sub + 0]` -> `0x63c15e4a` (`ldr r0, [r0, #4]`), including wide sub-object offsets `+0x29400` (`0x6367b5de`) and `+0x847b0` (`0x63682fe2`).
-2. **2-slot unmodified `.data` vtable `0x644e33e8`, `.bss` singletons (`0x641f3b2c`, `0x642fdb9c`), and `PANELEVF` CLI option-help table:**
-   - Allocating `Panorama`/`DEBUG` singleton `0x641f3b2c` (`0x638c38ec`, shared between `DEBUG` and `Panorama`) and `EC` singleton `0x642fdb9c` (`+0 = 0`, `+4 = 2`), providing out-pointer slots `+0x18` (`IRO2G`) and `+0x5c` (`DETSA`), and resolving `byte`'s `PANELEVF` CLI option-help table entries (`0x63e936ef`, `0x63e9370f` at `0x6450d93c..0x6450d948` -> `0x6360c4c0`, alongside `0x63796200`) closes all `10` tags with `stub_hits == []`.
+2. **2-slot unmodified `.data` vtable `0x644e33e8`, `.bss` singletons (`0x641f3b2c`, `0x642fdb9c`), and `"adf"` CLI `sstab` option-help table (`0x6450cf0c..0x6450daf4`):**
+   - Allocating `Panorama`/`DEBUG` singleton `0x641f3b2c` (`0x638c38ec`, shared between `DEBUG` and `Panorama`) and `EC` singleton `0x642fdb9c` (`+0 = 0`, `+4 = 2`), providing out-pointer slots `+0x18` (`IRO2G`) and `+0x5c` (`DETSA`), and programmatically deriving `byte`'s `"adf"` CLI `sstab` row (`0x6450d8fc`, handler `0x6360c358` with `argc = 7 > 6` parsing `argv[5]`/`argv[6]`) plus the `"adf"` CLI registration initializer (`0x6360dfc4` -> `0x63633a90` -> `0x641954cc`) and CLI help dispatcher (`0x636337bc("*adf")`, verified via `UC_HOOK_MEM_READ` to dereference both `0x6450d93c -> 0x63e936ef` and `0x6450d948 -> 0x63e9370f` in both forward and reverse replay passes, alongside `0x63796200`) closes all `10` tags with `stub_hits == []`.
 
 ## 3. Promoted Shard `9R` Tags (`10 DECOMPILED -> SPEC_READY`)
 
@@ -31,10 +31,10 @@
 - `IRO2G`: `4` consumer functions (`0x63768c94`, `0x63768ce4`, `0x63768d20`, `0x63768e78`), `11` indexed strings
 - `Panorama`: `1` consumer function (`0x638c38ec`), `1` indexed string
 - `SA`: `14` consumer functions (`0x639ecd3c`, `0x639ecd7e`, `0x639ecd9a`, `0x639ecdb6`, `0x639ecdd2`, `0x639ecdee`, `0x639ece0a`, `0x639ece26`, `0x639ece42`, `0x639ece5e`, `0x639ece94`, `0x639ecec4`, `0x639ecef4`, `0x639ecfcc`), `13` indexed strings
-- `byte`: `2` consumer functions (`0x6360c4c0`, `0x63796200`), `4` indexed strings
+- `byte`: `3` consumer functions (`0x6360c358`, `0x636337bc`, `0x63796200`), `4` indexed strings
 - `calcaddr`: `1` consumer function (`0x63678a54`), `1` indexed string
 
-Total: `104` indexed `[TAG]` strings (`102` active + `2` verified dead-stripped) across `64` unique consumer functions (`0x638c38ec` shared between `DEBUG` and `Panorama`), `4` unmodified `.data` code-pointer tables (`0x644e33e8`, `0x644e6370`, `0x64501050`, `0x6452be40`), forward & reverse order-independent, AAPCS `r4..r11` preserved.
+Total: `104` indexed `[TAG]` strings (`102` active + `2` verified dead-stripped) across `65` unique consumer functions (`0x638c38ec` shared between `DEBUG` and `Panorama`), `4` unmodified `.data` code-pointer tables (`0x644e33e8`, `0x644e6370`, `0x64501050`, `0x6452be40`), forward & reverse order-independent, AAPCS `r4..r11` preserved.
 
 ## 4. Verification Commands & Repeatable Results
 

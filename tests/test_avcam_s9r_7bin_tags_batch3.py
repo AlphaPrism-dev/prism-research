@@ -3,12 +3,12 @@
 Proves via whole-image Thumb-2 PIC + SQLite + .data string-table census and
 order-independent (ascending and descending) 7-binary linked Unicorn execution
 (av-cam.bin 90d515cf + vmlinux.bin + osal_uipc.ko + liro.ko + backup.ko +
-utimer.ko + dmm.ko + ScalarInfra/AudioIp initializers 0x63a81cb4/0x639e8480)
-using exclusively unmodified code-pointer tables in relocated av-cam.bin .data
-(0x644e33e8..0x6452be40), zero synthesized callee returns (stub_hits == []),
-and AAPCS r4..r11 preservation that all 64 unique consumer functions across
-10 disjoint S9R tags (104 indexed strings: 102 active + 2 verified zero-xref
-dead-stripped strings in CF) execute cleanly end-to-end.
+utimer.ko + dmm.ko + ScalarInfra/AudioIp/CLI initializers 0x63a81cb4/0x639e8480/
+0x6360dfc4) using exclusively unmodified code-pointer tables in relocated
+av-cam.bin .data (0x644e33e8..0x6452be40), zero synthesized callee returns
+(stub_hits == []), and AAPCS r4..r11 preservation that all 65 unique consumer
+functions across 10 disjoint S9R tags (104 indexed strings: 102 active + 2
+verified zero-xref dead-stripped strings in CF) execute cleanly end-to-end.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ import struct
 import subprocess
 import unittest
 
-from unicorn import UC_ARCH_ARM, UC_MODE_THUMB, UC_PROT_ALL, Uc, UcError
+from unicorn import UC_ARCH_ARM, UC_HOOK_MEM_READ, UC_MODE_THUMB, UC_PROT_ALL, Uc, UcError
 from unicorn.arm_const import (
     UC_ARM_REG_C13_C0_3,
     UC_ARM_REG_CPSR,
@@ -89,9 +89,10 @@ UNMODIFIED_DATA_TABLES_E7046: tuple[int, ...] = (
 )
 
 # Order-independent (entry_delta, vt_data, tail_mode, arg_idx, max_insns) recipes
-# for all 64 unique consumer functions across the 10 S9R tags.
+# for all 65 unique consumer functions across the 10 S9R tags.
 S9R_7BIN_BATCH3_RECIPES: dict[int, tuple[int, int, int, int, int]] = {
-    0x6360C4C0: (0, 0, 5, 2, 250000),
+    0x6360C358: (0, 0, 5, 15, 250000),
+    0x636337BC: (0, 0, 5, 16, 500000),
     0x6363F34C: (0, 0, 5, 0, 250000),
     0x6364353C: (0, 0, 5, 0, 250000),
     0x63645BA8: (0, 0, 5, 0, 250000),
@@ -188,7 +189,7 @@ class TestAvcamS9r7BinTagsBatch3(unittest.TestCase):
 
     def test_s9r_10_tags_shard_state_and_evidence_doc(self) -> None:
         self.assertEqual(len(S9R_7BIN_TAGS_BATCH3), 10)
-        self.assertEqual(len(S9R_7BIN_BATCH3_RECIPES), 64)
+        self.assertEqual(len(S9R_7BIN_BATCH3_RECIPES), 65)
         self.assertTrue(EVIDENCE_PATH.is_file(), f"Missing {EVIDENCE_PATH}")
         ev_text = EVIDENCE_PATH.read_text(encoding="utf-8")
         self.assertIn(
@@ -196,6 +197,8 @@ class TestAvcamS9r7BinTagsBatch3(unittest.TestCase):
             ev_text,
         )
         self.assertIn("0x63768ce4", ev_text)
+        self.assertIn("0x6360c358", ev_text)
+        self.assertIn("0x636337bc", ev_text)
         self.assertIn("0x63796200", ev_text)
         self.assertIn("0x644e33e8", ev_text)
 
@@ -247,7 +250,7 @@ class TestAvcamS9r7BinTagsBatch3(unittest.TestCase):
         self.assertEqual(bytes(mu.mem_read(0x01F19200, 3)), b"\x01\x00\x05")
         self.assertEqual(struct.unpack("<I", bytes(mu.mem_read(0x01F19108, 4)))[0], 0x77)
 
-    def test_s9r_10_tags_and_64_functions_seven_binary_order_independent(self) -> None:
+    def test_s9r_10_tags_and_65_functions_seven_binary_order_independent(self) -> None:
         from tests.test_avcam_s2d_seven_binary_tags_and_contracts import (
             TestAvcamS2dSevenBinaryTagsAndContracts,
         )
@@ -284,6 +287,8 @@ class TestAvcamS9r7BinTagsBatch3(unittest.TestCase):
             finally:
                 con.close()
 
+            pic_to_fns: dict[int, set[int]] = {}
+            fn_pic_targets: dict[int, set[int]] = {}
             pending: dict[int, tuple[int, int]] = {}
             off = 0
             code_limit = (0x63DD6000 - AVCAM_BASE) - 4
@@ -312,8 +317,11 @@ class TestAvcamS9r7BinTagsBatch3(unittest.TestCase):
                         ldr_va, pval = pending[rd]
                         if va - ldr_va <= 1024:
                             val = (pval + va + 4) & 0xFFFFFFFF
+                            owner = f_starts[bisect.bisect_right(f_starts, va) - 1]
+                            pic_to_fns.setdefault(val, set()).add(owner)
+                            fn_pic_targets.setdefault(owner, set()).add(val)
                             if val in str_to_fns:
-                                str_to_fns[val].add(f_starts[bisect.bisect_right(f_starts, va) - 1])
+                                str_to_fns[val].add(owner)
                     off += 2
                     continue
                 off += 4 if ((hw0 & 0xE000) == 0xE000 and (hw0 & 0x1800) != 0) else 2
@@ -323,9 +331,65 @@ class TestAvcamS9r7BinTagsBatch3(unittest.TestCase):
                 for fva, _site, _via in refs:
                     str_to_fns[sva].add(fva)
 
+            # Derive both the parent CLI command handler (0x6360c358) and the CLI
+            # help dispatcher (0x636337bc) directly from the 12-byte {cmd, desc, fn}
+            # option-help rows in av-cam.bin .data (no hard-coded pairing).
             for bva in (0x63E936EF, 0x63E9370F):
-                self.assertNotEqual(img.find(struct.pack("<I", bva)), -1)
-                str_to_fns[bva].add(0x6360C4C0)
+                desc_off = img.find(struct.pack("<I", bva))
+                self.assertNotEqual(desc_off, -1)
+                row_off = desc_off - 4
+                _cmd_w, desc_w, fn_w = struct.unpack_from("<3I", img, row_off)
+                self.assertEqual(desc_w, bva)
+                self.assertEqual(fn_w, 0)
+                p_off = row_off
+                while struct.unpack_from("<I", img, p_off + 8)[0] == 0:
+                    p_off -= 12
+                parent_fn = struct.unpack_from("<I", img, p_off + 8)[0] & ~1
+                str_to_fns[bva].add(parent_fn)
+                t_off = p_off
+                while t_off >= 12:
+                    c0, d0, f0 = struct.unpack_from("<3I", img, t_off - 12)
+                    if not (0x63E00000 <= c0 < 0x64040000 and 0x63E00000 <= d0 < 0x64040000):
+                        break
+                    if f0 != 0 and not (0x635C6001 <= f0 < 0x63DD6000 and (f0 & 1)):
+                        break
+                    t_off -= 12
+                tbl_va = AVCAM_BASE + t_off
+                for reg_fn in pic_to_fns.get(tbl_va, ()):
+                    reg_idx = bisect.bisect_left(f_starts, reg_fn)
+                    reg_end = (
+                        f_starts[reg_idx + 1]
+                        if reg_idx + 1 < len(f_starts)
+                        else reg_fn + 0x40
+                    )
+                    r_off = reg_fn - AVCAM_BASE
+                    while r_off < reg_end - AVCAM_BASE - 2:
+                        h0, h1 = struct.unpack_from("<HH", img, r_off)
+                        if (h0 & 0xF800) == 0xF000 and (h1 & 0xD000) == 0xD000:
+                            s = (h0 >> 10) & 1
+                            j1 = (h1 >> 13) & 1
+                            j2 = (h1 >> 11) & 1
+                            i1 = (~(j1 ^ s)) & 1
+                            i2 = (~(j2 ^ s)) & 1
+                            imm = (
+                                (s << 24)
+                                | (i1 << 23)
+                                | (i2 << 22)
+                                | ((h0 & 0x3FF) << 12)
+                                | ((h1 & 0x7FF) << 1)
+                            )
+                            if s:
+                                imm -= 1 << 25
+                            callee = ((AVCAM_BASE + r_off + 4) + imm) & 0xFFFFFFFF
+                            callee_owner = f_starts[bisect.bisect_right(f_starts, callee + 4) - 1]
+                            for bss_arr in fn_pic_targets.get(callee_owner, ()):
+                                if 0x64040000 <= bss_arr < 0x64400000:
+                                    for reader_fn in pic_to_fns.get(bss_arr, ()):
+                                        if reader_fn != callee_owner:
+                                            str_to_fns[bva].add(reader_fn)
+                            r_off += 4
+                        else:
+                            r_off += 2
 
             verified_dead = {"CF": {0x63EEE60A, 0x63EEE62F}}
             for tg, svas in tag_str_map.items():
@@ -369,6 +433,7 @@ class TestAvcamS9r7BinTagsBatch3(unittest.TestCase):
         call_fn(0x63A866F4 | 1)
         audio_tbl = SCRATCH + 0x2A000
         call_fn(0x639E8480 | 1, audio_tbl)
+        call_fn(0x6360DFC4 | 1)
 
         b0, b1, b2 = SCRATCH + 0x0B8000, SCRATCH + 0x120280, SCRATCH + 0x140280
         cam_ctx = SCRATCH + 0x160000
@@ -376,10 +441,12 @@ class TestAvcamS9r7BinTagsBatch3(unittest.TestCase):
         ec_sub = SCRATCH + 0x2D000
         out_sink = SCRATCH + 0x2B000
         cstr_ok = SCRATCH + 0x70200
+        cmd_adf = SCRATCH + 0x70300
         str_zero = SCRATCH + 0x70000
         argv_16 = SCRATCH + 0x70100
         mu.mem_write(str_zero, b"0\x00\x00\x00")
         mu.mem_write(cstr_ok, b"OK\x00\x00")
+        mu.mem_write(cmd_adf, b"*adf\x00\x00\x00\x00")
         mu.mem_write(argv_16, struct.pack("<16I", *([str_zero] * 16)))
 
         mu.mem_write(ec_sub, struct.pack("<4I", 0, 2, 0, 0) + b"\x00" * 0x1F0)
@@ -430,10 +497,13 @@ class TestAvcamS9r7BinTagsBatch3(unittest.TestCase):
             (1, b1, b2, b2),
             (b0, b1, b2, 1),
             (5, argv_16, 0, 0),
+            (7, argv_16, 0, 0),
+            (cmd_adf, 0, 0, 0),
         )
 
         def setup_buffers(vt_val: int, tm: int) -> None:
             vt_def = vt_val if vt_val else 0x644E33E8
+            mu.mem_write(cmd_adf, b"*adf\x00\x00\x00\x00")
             mu.mem_write(
                 self_node,
                 struct.pack("<8I", self_node, cstr_ok, 0, 0, *([self_node] * 4)) + b"\x00" * 0x3E0,
@@ -534,8 +604,19 @@ class TestAvcamS9r7BinTagsBatch3(unittest.TestCase):
                 )
                 mu.mem_write(sp_v, struct.pack("<32I", *([b2] * 32)))
 
+        byte_help_reads: set[int] = set()
+
+        def _track_byte_help_reads(
+            _uc: Uc, _access: int, address: int, _size: int, _value: int, _user_data: object
+        ) -> None:
+            if address in (0x6450D93C, 0x6450D948, 0x63E936EF, 0x63E9370F):
+                byte_help_reads.add(address)
+
+        read_hook = mu.hook_add(UC_HOOK_MEM_READ, _track_byte_help_reads)
+
         def run_one(fva: int, d_off: int, vt_val: int, tm: int, ai: int, max_cnt: int) -> None:
             stub_hits.clear()
+            byte_help_reads.clear()
             for s_va, s_bytes in full_snaps:
                 mu.mem_write(s_va, s_bytes)
             mu.reg_write(UC_ARM_REG_C13_C0_3, liro_tcb)
@@ -554,6 +635,11 @@ class TestAvcamS9r7BinTagsBatch3(unittest.TestCase):
             self.assertEqual(mu.reg_read(UC_ARM_REG_PC), ret_base, f"0x{fva:08x} did not return")
             self.assertEqual(mu.reg_read(UC_ARM_REG_SP), sp_v, f"0x{fva:08x} SP mismatch")
             self.assertEqual(stub_hits, [], f"0x{fva:08x} hit stub(s): {stub_hits}")
+            if fva == 0x636337BC:
+                self.assertEqual(
+                    byte_help_reads,
+                    {0x6450D93C, 0x6450D948, 0x63E936EF, 0x63E9370F},
+                )
             for cs_r in CS_REGS:
                 self.assertEqual(
                     mu.reg_read(cs_r),
@@ -561,9 +647,15 @@ class TestAvcamS9r7BinTagsBatch3(unittest.TestCase):
                     f"0x{fva:08x} corrupted callee-saved reg {cs_r}",
                 )
 
-        for order in (sorted(S9R_7BIN_BATCH3_RECIPES), sorted(S9R_7BIN_BATCH3_RECIPES, reverse=True)):
-            for fva in order:
-                run_one(fva, *S9R_7BIN_BATCH3_RECIPES[fva])
+        try:
+            for order in (
+                sorted(S9R_7BIN_BATCH3_RECIPES),
+                sorted(S9R_7BIN_BATCH3_RECIPES, reverse=True),
+            ):
+                for fva in order:
+                    run_one(fva, *S9R_7BIN_BATCH3_RECIPES[fva])
+        finally:
+            mu.hook_del(read_hook)
 
 
 if __name__ == "__main__":
