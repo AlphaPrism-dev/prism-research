@@ -5712,10 +5712,10 @@
   },
   "functions": {
     "total": 56782,
-    "unmapped": 11139,
+    "unmapped": 4322,
     "located": 141,
-    "decompiled": 11021,
-    "spec_ready": 34481,
+    "decompiled": 17451,
+    "spec_ready": 34868,
     "entry_points": []
   },
   "notes": [
@@ -5745,6 +5745,7 @@
     "E7032 and docs/avcam-map/linked-v3-decompiled-functions-2.jsonl add 1,396 shard-9R functions graded DECOMPILED via Linked Scale Engine v3 (53,254 / 103,444 local instructions executed across 15,855 clean runs; combined Linked v3 DECOMPILED ledgers: 2,661 rows).",
     "E7033 and docs/avcam-map/s9r-tag-contracts.jsonl promote 140 shard-9R tags via 6-binary linked Unicorn consumer replay and local Thumb-2 CFG/PIC-site decode: 13 LOCATED -> SPEC_READY, 5 DECOMPILED -> SPEC_READY, and 122 LOCATED -> DECOMPILED across 1,981 string load sites and 590 consumer functions (functions untouched).",
     "E7034 and docs/avcam-map/linked-v4-{functions-1,upgrades-1}.jsonl promote 639 UNMAPPED -> SPEC_READY and upgrade 1,091 DECOMPILED -> SPEC_READY shard-9R functions (1,730 SPEC_READY contracts, 64,737 local instructions, stub_hits == []) via Linked Scale Engine v4 (TPIDRURO/addr_limit, relocated .data C++ vtables, low pointer/index scratch, and dynamic UC_HOOK_MEM_READ probing).",
-    "E6011: Slot-4 VA-band (0x63aa0000..0x63c40000) 5-binary linked Unicorn replay promotes 23 S9R tags (22 CheckSet tags + DepthMap -> 413/618 SPEC_READY) and 387 S9R functions (all 379 Slot-4 band setting-functions.jsonl DECOMPILED rows across 8,511/8,511 instructions & 1,469/1,469 branch edges + 8 non-ledger CheckSet/DepthMap UNMAPPED rows 0x63b2d53a, 0x63bd7570, 0x63bd8a78, 0x63bd9248, 0x63bd9300, 0x63bd9750, 0x63bd99c8, 0x63bd9a64 -> spec_ready: 32,751 -> 33,138) with stub_hits == []."
+    "E6011: Slot-4 VA-band (0x63aa0000..0x63c40000) 5-binary linked Unicorn replay promotes 23 S9R tags (22 CheckSet tags + DepthMap -> 413/618 SPEC_READY) and 387 S9R functions (all 379 Slot-4 band setting-functions.jsonl DECOMPILED rows across 8,511/8,511 instructions & 1,469/1,469 branch edges + 8 non-ledger CheckSet/DepthMap UNMAPPED rows 0x63b2d53a, 0x63bd7570, 0x63bd8a78, 0x63bd9248, 0x63bd9300, 0x63bd9750, 0x63bd99c8, 0x63bd9a64 -> spec_ready: 32,751 -> 33,138) with stub_hits == [].",
+    "E7035 and docs/avcam-map/linked-v4-decompiled-functions-{1..4}.jsonl promote 6,809 additional shard-9R functions from UNMAPPED to DECOMPILED (492,671 local instructions decoded with frame/field/callee contracts; 93,131 instructions executed across 9,416 clean 6-binary linked Unicorn runs; 8,539 combined Linked v4 rows verified with 0 diffs after per-page .ko ctl_remove_cache hardening), and reconcile the disjoint E6011 merge delta (-8 unmapped, -379 decompiled, +387 spec_ready) from batch-21 merge 88b1b7ad."
   ]
 }

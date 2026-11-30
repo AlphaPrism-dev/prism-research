@@ -55,8 +55,10 @@ from unicorn import (
     UcError,
 )
 from unicorn.arm_const import (
+    UC_ARM_REG_C1_C0_2,
     UC_ARM_REG_C13_C0_3,
     UC_ARM_REG_CPSR,
+    UC_ARM_REG_FPEXC,
     UC_ARM_REG_FPSCR,
     UC_ARM_REG_LR,
     UC_ARM_REG_PC,
@@ -159,6 +161,47 @@ class LinkedHarnessV4(lv3.LinkedHarnessV3):
         for start, sz in extra_spans:
             self.mu.hook_add(UC_HOOK_MEM_WRITE, mark_dirty_v4, begin=start, end=start + sz - 1)
 
+        self.dirty_exec_pages: set[int] = set()
+
+        def mark_exec_dirty(_u: object, _acc: int, addr: int, sz: int, _val: int, _d: object) -> None:
+            lo = addr & ~0xFFF
+            hi = ((addr + max(sz, 1) - 1) & ~0xFFF) + 0x1000
+            for pg in range(lo, hi, 0x1000):
+                self.dirty_exec_pages.add(pg)
+
+        for ex_s, ex_l in ((0x00100000, 0x00100000), (self.svc_stub, 0x00010000), (self.dmm_base, 0x00400000)):
+            self.mu.hook_add(UC_HOOK_MEM_WRITE, mark_exec_dirty, begin=ex_s, end=ex_s + ex_l - 1)
+
+        def mark_ext_dirty(u: object, _addr: int, _sz: int, _d: object) -> None:
+            dst = u.reg_read(UC_ARM_REG_R0)  # type: ignore[attr-defined]
+            r1v = u.reg_read(UC_ARM_REG_R1)  # type: ignore[attr-defined]
+            r2v = u.reg_read(UC_ARM_REG_R2)  # type: ignore[attr-defined]
+            span = min(max(r1v, r2v, 4), 0x10000)
+            if 0x00100000 <= dst < 0x00200000 or self.svc_stub <= dst < self.svc_stub + 0x10000 or self.dmm_base <= dst < self.dmm_base + 0x400000:
+                lo = dst & ~0xFFF
+                hi = ((dst + span - 1) & ~0xFFF) + 0x1000
+                for pg in range(lo, hi, 0x1000):
+                    self.dirty_exec_pages.add(pg)
+            if (
+                0x00940000 <= dst < 0x00D00000
+                or 0x20100000 <= dst < 0x21000000
+                or 0x64A00000 <= dst < 0x65000000
+                or 0x80000000 <= dst < 0x86000000
+                or 0xA0000000 <= dst < 0xA2000000
+                or (CODE_END | 0x80000000) <= dst < 0xE4A00000
+                or 0xF0000000 <= dst < 0xFF000000
+            ):
+                lo = dst & ~0xFFF
+                hi = ((dst + span - 1) & ~0xFFF) + 0x1000
+                for pg in range(lo, hi, 0x1000):
+                    self.dirty_pages.add(pg)
+
+        self.mu.hook_add(UC_HOOK_CODE, mark_ext_dirty, begin=self.ext_base, end=self.ext_base + 0x1FFF)
+
+        self.cpacr_boot = self.mu.reg_read(UC_ARM_REG_C1_C0_2)
+        self.svc_snap = bytes(self.mu.mem_read(self.svc_stub, 0x10000))
+        self.dmm_snap = bytes(self.mu.mem_read(self.dmm_base, 0x40000))
+        self.zero_low_scratch = b"\x00" * 0x000E0000
         self.low_lvl1 = 0x00014000
         self.low_lvl2 = 0x00024000
         self.low_leaf = 0x00034000
@@ -169,6 +212,14 @@ class LinkedHarnessV4(lv3.LinkedHarnessV3):
 
     def reset_for_fn(self) -> None:
         super().reset_for_fn()
+        self.mu.reg_write(UC_ARM_REG_C1_C0_2, self.cpacr_boot)
+        self.mu.reg_write(UC_ARM_REG_FPEXC, 0x40000000)
+        self.mu.mem_write(self.svc_stub, self.svc_snap)
+        self.mu.mem_write(self.dmm_base, self.dmm_snap)
+        self.mu.mem_write(0x00010000, self.zero_low_scratch)
+        for pg in self.dirty_exec_pages:
+            self.mu.ctl_remove_cache(pg, pg + 0x1000)
+        self.dirty_exec_pages.clear()
         self.mu.reg_write(UC_ARM_REG_C13_C0_3, self.threads)
 
     def replay_v4(

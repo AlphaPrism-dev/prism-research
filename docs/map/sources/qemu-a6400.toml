@@ -317,6 +317,7 @@ records = [
   "E7032",
   "E7033",
   "E7034",
+  "E7035",
   "E1888",
   "E1889",
   "E1890",
@@ -5908,4 +5909,11 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "5-binary linked Unicorn 2.1.4 execution across Slot 4's Shard 9R VA band (0x63aa0000..0x63c40000, toggling LiroSeq trace-control bit [0x643334e8 + 0x32] & 1 and camera-settings g_set = 0x64407c40 match/mismatch/TBB profiles) proves 100.00% local instruction and conditional-branch coverage across all 379 Slot-4 band setting-functions.jsonl DECOMPILED rows (8,511/8,511 instructions, 1,469/1,469 branch edges) plus 8 non-ledger CheckSet and DepthMap functions (0x63b2d53a at pre-push 0x63b2d538, 0x63bd7570, 0x63bd8a78, 0x63bd9248, 0x63bd9300, 0x63bd9750, 0x63bd99c8, 0x63bd9a64; 354/354 instructions, 86/86 branch edges), promoting 23 Shard 9R tags (22 CheckSet tags + DepthMap -> 413/618 SPEC_READY) and 387 Shard 9R functions (spec_ready: 32,751 -> 33,138) with zero synthesized callee returns."
 evidence = ["E6011", "E0779", "E0776", "E1789", "E1797", "E1947", "E2234"]
+
+[[claim]]
+id = "C7935"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Linked Unicorn Function Scale Engine v4 DECOMPILED ledgers (docs/avcam-map/linked-v4-decompiled-functions-1..4.jsonl, with per-page .ko ctl_remove_cache hardening in tools/research/avcam_linked_v4_specs.py and disjoint E6011 batch-21 merge-counter reconciliation) promote 6,809 disjoint shard-9R functions (0x635c8480..0x63dca648) from UNMAPPED to DECOMPILED with complete local CFG, stack-frame, register/field, and direct-callee decode plus 93,131 / 492,671 instructions executed across 9,416 clean 6-binary linked Unicorn runs (8,539 combined Linked v4 rows verified with 0 diffs)."
+evidence = ["E7035", "E7034", "E6011"]
 
