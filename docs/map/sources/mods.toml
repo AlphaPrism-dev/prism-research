@@ -350,3 +350,11 @@ entities = ["mod.loader-v2"]
 status = "verified-offline"
 text = "The mlv2 a7c target called setTextDirect and setMode at viewUnified2.so +0x181c44 and +0x188b3c, 0x40 below their PLT entries (+0x181c84, +0x188b7c) in the pinned ILCE-7C 2.00 file: the old offsets are 8 bytes inside the entries of WidgetBase::setAnimate and ACT_LabelCaptureTime::cast, and the repository's own a7c_layout.verify() rejects them on that file. mlv2.h and a7c_layout.py now use the PLT entries, and verify() also checks the imported symbol. Corrects E9203 section 2; not run on an ILCE-7C or in qemu-a7c."
 evidence = ["E2766", "E9203"]
+
+[[frontier]]
+id = "F02"
+title = "WiFiSync across the camera's power-save suspend"
+state = "open"
+entities = ["mod.wifisync"]
+evidence = ["E2760"]
+next = "The pre-suspend teardown through im.elf's /sys/power/state writer is proposed with the WiFiSync code; a test build synced about 400 photos and resumed after a real sleep on an ILCE-6400 8.2.5.7 (owner observation, no /log captured). Capture /log (presuspends, wakes, last_presuspend_rc) across one supervised sleep, and measure the delay the teardown adds before the suspend write."

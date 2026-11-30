@@ -3,14 +3,14 @@
 - image `libObj.so` (`20,860,436` B)
 - sha256 `60ffd2b0f31f4bc139a7c13a4f62c25cdeb6a531ad5ef35df48471e6e36e88b1`
 
-**Overall maturity: 33.73 %**
+**Overall maturity: 33.85 %**
 
 | Metric | Weight | Maturity | Denominator |
 | --- | ---: | ---: | ---: |
 | ELF ABI & Init | 15% | 65.00 % | 10 |
-| Exported C++ API | 20% | 48.54 % | 1,853 |
-| `[TAG]` Subsystems | 15% | 24.77 % | 1,548 |
-| `.ARM.exidx` Functions | 30% | 18.60 % | 60,213 |
+| Exported C++ API | 20% | 49.03 % | 1,853 |
+| `[TAG]` Subsystems | 15% | 24.89 % | 1,548 |
+| `.ARM.exidx` Functions | 30% | 18.62 % | 60,213 |
 | External `UND` Imports | 20% | 24.90 % | 1,919 |
 
 ## Domains
@@ -20,10 +20,10 @@
 | O1A ELF ABI, .init_array, OSAL/UIPC & DefRootView | 1 | 22 | 22 | 95 | 10 | 5 | 32.37 % |
 | O1B ux, ViewBase, InputService & Layout core | 1 | 407 | 409 | 0 | 13 | 1 | 53.30 % |
 | O1C GEN_* widgets & CmnViewMenuData | 1 | 472 | 472 | 0 | 36 | 1 | 53.91 % |
-| O2A ModelCamera, M_MEDIA, M_REPAIR & InfBase | 2 | 188 | 188 | 0 | 19 | 1 | 30.23 % |
+| O2A ModelCamera, M_MEDIA, M_REPAIR & InfBase | 2 | 188 | 188 | 0 | 19 | 1 | 33.32 % |
 | O2B InfMovieEncoder, MprAcsr & Movie/Open Gate | 2 | 14 | 14 | 442 | 9 | 1 | 25.95 % |
 | O2C ObjEffect, InfAVEFCT, InfDecoder & Still | 2 | 21 | 21 | 0 | 61 | 0 | 32.86 % |
-| O2D ObjRenderer, ObjDisplay & HighlightManager | 2 | 35 | 35 | 59 | 7 | 1 | 36.35 % |
+| O2D ObjRenderer, ObjDisplay & HighlightManager | 2 | 35 | 35 | 59 | 7 | 1 | 41.97 % |
 | O2E ObjSpeaker, AudioProcessor & ObjMixer | 2 | 14 | 14 | 2 | 12 | 0 | 55.00 % |
 | O2F USB, PTP, Network & External Interfaces | 2 | 48 | 48 | 74 | 18 | 0 | 29.36 % |
 | O9R Residue: unclassified tags, exports, imports & functions | 2 | 58,992 | 630 | 1,247 | 1,363 | 0 | 18.54 % |
