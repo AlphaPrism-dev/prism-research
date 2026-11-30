@@ -17,6 +17,12 @@ The evidence records are authoritative; follow the links before acting on a clai
 - **Next:** Prototype an SMNU stock-selector (with fitted 5x9x9 RefAdr[0] EVF preview restoring 0x6444a044 on exit) and MakeRawInfoArea 36-shot roll manifest in QEMU, and extend card_read.c for 2-level DCIM/100MSDCF traversal + 16 KiB-aligned zero-scratch USTAR/ZIP-STORE streaming over a backpressured socket within the 8 MiB MemFree floor.
 - **Evidence:** [E0680](../evidence/0680-photonbin-6mp-and-mlv2-nested-submenus.md), [E0681](../evidence/0681-ilce-6400a-standalone-sd-boot-and-exfat-reader.md), [E0688](../evidence/0688-android-gpu-spektrafilm-film-roll-architecture.md), [E0689](../evidence/0689-fotufilm-engine-mobile-gpu-film-roll-architecture.md)
 
+### <a id="f02"></a>F02 - WiFiSync across the camera's power-save suspend
+
+- **State:** `open`
+- **Next:** The pre-suspend teardown through im.elf's /sys/power/state writer is proposed with the WiFiSync code; a test build synced about 400 photos and resumed after a real sleep on an ILCE-6400 8.2.5.7 (owner observation, no /log captured). Capture /log (presuspends, wakes, last_presuspend_rc) across one supervised sleep, and measure the delay the teardown adds before the suspend write.
+- **Evidence:** [E2760](../evidence/2760-wifisync-power-save-suspend-dead-wifi-chip-and-pre-suspend-teardown.md)
+
 ## Entities
 
 ### <a id="mod-loader-v2"></a>Mod Loader v2

@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../ui/local_assets.dart';
+
 /// Camera bodies the setup lists, and whether WiFiSync runs on them.
 ///
 /// Only repository facts, nothing guessed:
@@ -28,6 +30,7 @@ class CameraModel {
     this.support = WifiSyncSupport.notYet,
     this.modsFirmware,
     this.prism = false,
+    this.photo,
   });
 
   /// Target id in `src/a6400/targets/` (ilce_6400, zv_e10, ...).
@@ -49,6 +52,9 @@ class CameraModel {
   /// camera's proportions.
   final bool prism;
 
+  /// Photo of this body bundled with the app, or null when there is none.
+  final String? photo;
+
   /// WiFiSync is built for it: photos reach the app.
   bool get supported => support == WifiSyncSupport.supported;
 
@@ -58,10 +64,13 @@ class CameraModel {
   /// Name used in sentences and headlines: "Connected to a6400".
   String get shortName => nickname ?? code;
 
-  /// Optional local-only photo of this body, never committed (see
-  /// assets/local/README.md): the code in lower case with "ILCE-" written
-  /// "a", so ILCE-6400 keeps the existing `a6400.png` slot.
+  /// The photo shown for this body: the bundled [photo] when it has one,
+  /// else an optional local-only slot, never committed (see
+  /// assets/local/README.md), named after the code in lower case with
+  /// "ILCE-" written "a" (ZV-E10: `zv-e10.png`). When neither is bundled,
+  /// the painted camera shows.
   String get localAsset =>
+      photo ??
       'assets/local/${code.toLowerCase().replaceFirst('ilce-', 'a')}.png';
 }
 
@@ -72,6 +81,7 @@ abstract final class CameraCatalog {
     nickname: 'a6400',
     support: WifiSyncSupport.supported,
     modsFirmware: '2.00',
+    photo: kCameraPhotoAsset,
   );
 
   /// Firmware builds with a WiFiSync package. Both show 2.00 in the menu.

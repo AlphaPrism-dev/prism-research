@@ -23,11 +23,15 @@ flutter:
   uses-material-design: true
   # App strings live in lib/l10n/app_<lang>.arb (see l10n.yaml).
   generate: true
-  # Optional local-only preview images (camera photo, film reference photos).
-  # Only README files are committed; see assets/local/README.md.
+  # Optional local-only preview images (photos of other camera bodies, film
+  # reference photos). Only README files are committed; see
+  # assets/local/README.md.
   assets:
     - assets/local/
     - assets/local/looks/
+    # Cut-out photo of the ILCE-6400 (a contributor's own), bundled for
+    # everyone: Home card, device page and setup.
+    - assets/cameras/
     # Mods tab catalog, generated from the Mod Manager's catalog.py and
     # window (tools/mod_manager_ui) by tool/gen_mods_catalog.py, and the
     # phone's pins (tool/fetch_mods.py). Text only: no mod binaries, no images.
