@@ -2614,6 +2614,7 @@
         "C3006",
         "C3007",
         "C3008",
+        "C3014",
         "C131",
         "C3100",
         "C132",
@@ -23194,6 +23195,15 @@
         "status": "verified-offline"
       }
     ],
+    "E3014": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C3014",
+        "file": "3014-avcam-s9r-br-tag-consumers.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3100": [
       {
         "area": "qemu-a6400",
@@ -30497,6 +30507,9 @@
       "qemu-a6400"
     ],
     "3008-avcam-s2c-residual-small-tags.md": [
+      "qemu-a6400"
+    ],
+    "3014-avcam-s9r-br-tag-consumers.md": [
       "qemu-a6400"
     ],
     "3100-avcam-s1a-tags-and-functions-closure.md": [

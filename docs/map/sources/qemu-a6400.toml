@@ -265,6 +265,7 @@ records = [
   "E3006:vef-abt",
   "E3006:vef-consumers",
   "E3007",
+  "E3014",
   "E1910",
   "E1911",
   "E1912",
@@ -1931,6 +1932,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "On av-cam.bin dd8f8d0c, S2C residual small tags were promoted to DECOMPILED: CMP (all 25 indexed [SFRA/SFRS][CMP] formats, 28 LDR+ADD sites, 13 functions: 0x63A902F8 SET_PATH_CMP helper, 0x63A90C38 ScalarInfraAsyncMain pump with 10 formats, close helpers 0x63A912B0/0x63A91CA8/0x63A92BFC/0x63A921C0, SA close 0x63A93E88/0x63A94098, EffectMovieRec 0x63A97BBC/0x63A97EFC, MotionShotVideo finaliser 0x63A986E6, SuperStableMovie 0x63A99812/0x63A99ED6; shared 0x63F77C24 at 0x63A912C6/0x63A91CE2/0x63A92C82 and 0x63F78B44 at 0x63A93EC6/0x63A940D8); CMR (all 22 indexed [CMR] formats, 24 accepted sites; ExtInt disable 0x6385557C, sequence mapper 0x6385574E, timer init/teardown 0x638559BA/0x63855C62, interrupt/timer handler 0x63855DD4 with PI1/PI2/RTG latency and over-36 ms brake, CMRBonobo supervisor 0x6385A23C; index entry 0x63856610 is a spurious split of 0x63855DD4 continuation at 0x63856618 reached by bne.w 0x63856488; three census sites 0x6373C900/0x63946474/0x63A9D960 target 0x63F18585 (%02x) and are rejected, and unindexed 0x63F1833B is consumed at 0x63855A7A); STAPLE (9/9 strings, 0x637836E8 and 0x637838D6) and Staple (49/49 strings, panorama-staple family 0x637830A0/0x63783110/0x6378314C/0x63783188/0x637836E8/0x6378374C/0x637838D6/0x637847F4), with 7 Thumb-2 LDR.W+ADD sites (0x63783914/0x63783930/0x63783966/0x63783F76/0x63783FE2/0x63784014/0x63784048) that a 16-bit-only census missed. Four workers and four independent verifiers re-decoded every site from raw bytes; no site was reverted."
 evidence = ["E3008", "E1823", "E1819", "E1813", "E1842"]
+
+[[claim]]
+id = "C3014"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "On av-cam.bin dd8f8d0c, S9R tag BR stays LOCATED after an exhaustive negative consumer search. The 44 '[BR]...' strings (0x63f17dab..0x63f18092) are the name fields of 44 consecutive 16-byte records at 0x64556ae8..0x64556d98 (layout {name VA, size 1/2/4, 0, global}; record0 {0x63f17dab,1,0,0x64319efc}, record43 {0x63f18092,1,0,0x645b090f}), between a 'dummy' record at 0x64556ad8 and uc_SetBearLatch_LatchChange_StepperCam at 0x64556da8. Index: 44 strings / 44 string_tag / 0 string_ref / 44 string_pointer (at record starts). No code reads the table: aligned words equal to a BR string VA are only the 44 name slots (1 coincidental unaligned in Thumb bytes); 0 aligned words equal any record start/base/page value; raw MOVW/MOVT over [0x635c6000,0x63de465a) resolves 0 constants in 0x6455xxxx (MOVT high page 0x6454/0x6455 both 0) and 0 ADR/PC-relative targets reach 0x64540000..0x64560000; 0 LDR-literal pools point into 0x6455xxxx; the nearest data base 0x64557cd4 is 3900 bytes from the table end and is not loaded; 0/44 word3 globals are referenced outside the table. No DECOMPILED/SPEC_READY is claimed because there is no consumer body to read. Corrects the stale 90d515cf VAs by the build shifts (string +0x17509, table +0x1f0e0, first global +0x1c7a8, last word3 +0x1f5b4). Four workers and four independent read-only verifiers reproduced every count."
+evidence = ["E3014"]
 
 [[claim]]
 id = "C131"
