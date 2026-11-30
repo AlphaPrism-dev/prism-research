@@ -333,6 +333,7 @@ records = [
   "E7043",
   "E7044",
   "E7045",
+  "E7046",
   "E1888",
   "E1889",
   "E1890",
@@ -6252,3 +6253,10 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Order-independent (ascending and descending) 7-binary linked Unicorn replay batch 2 (tests/test_avcam_s9r_7bin_tags_batch2.py: av-cam.bin 90d515cf + vmlinux.bin + osal_uipc.ko + liro.ko + backup.ko + utimer.ko + dmm.ko + ScalarInfra/SSM/AudioIp real firmware initializers 0x63a81cb4/0x63a7d558/0x639e8480, spinlock-clean .ko RW snapshots, 8 KiB sub-object and 64 KiB zero-filled CamCore/out-pointer struct modes, unmodified .rodata/.data code-pointer tables 0x63e37428..0x645a87bc, AAPCS r4..r11 preserved, stub_hits == []) promotes 34 additional Shard 9R tags (137 indexed strings across 73 unique consumer functions: AFmap, ATTR, BASE, Buffering, Core, Core2, CrePIN, IMME, LC, LIF, LockError, MON, OK, PROC, PanelEvf, PanoramaStitch, PanoramaSweepEnd, SCN, STOP, SYNC_MGR, SndPIN, THM, Transfer, UpdateSweepCanvas, WRAP, dda_jpg_decode, dda_jpg_fill, dda_jpg_get_stream_samplingfactor, dda_jpg_stream_anlyze, dda_rc_fill, ddl_set_rcraw_params, ddls_srotate_sa_start_cb, ddls_stitch_sa_start_cb, history) from DECOMPILED to SPEC_READY (S9R tags 541 -> 575 SPEC_READY, overall maturity 94.86220855% -> 95.13493582%)."
 evidence = ["E7045", "E7044", "E5013", "E2724"]
+
+[[claim]]
+id = "C7946"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Order-independent (ascending and descending) 7-binary linked Unicorn replay batch 3 (tests/test_avcam_s9r_7bin_tags_batch3.py: av-cam.bin 90d515cf + vmlinux.bin + osal_uipc.ko + liro.ko + backup.ko + utimer.ko + dmm.ko + ScalarInfra/SSM/AudioIp real firmware initializers 0x63a81cb4/0x63a7d558/0x639e8480, +0x29400/+0x847b0 state-machine owner chains, unmodified .data 2-slot vtable 0x644e33e8..0x6452be40, Panorama/EC .bss singletons 0x641f3b2c/0x642fdb9c, AAPCS r4..r11 preserved, stub_hits == []) promotes 10 disjoint Shard 9R tags (104 indexed strings across 64 unique consumer functions: CF, CHANGE_STATE, DEBUG, DETSA, EC, IRO2G, Panorama, SA, byte, calcaddr) from DECOMPILED to SPEC_READY (S9R tags 575 -> 585 SPEC_READY, overall maturity 95.19819257% -> 95.27840647%)."
+evidence = ["E7046", "E7045", "E7044"]
