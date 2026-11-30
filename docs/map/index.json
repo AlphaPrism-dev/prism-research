@@ -1421,7 +1421,8 @@
         "C494",
         "C5011",
         "C5012",
-        "C5013"
+        "C5013",
+        "C5014"
       ],
       "inactive_claims": []
     },
@@ -24199,6 +24200,13 @@
         "id": "C5012",
         "file": "5010-avcam-s2c-cmp-and-154-real-functions-closure.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C5014",
+        "file": "5010-avcam-s2c-cmp-and-154-real-functions-closure.md",
+        "status": "verified-offline"
       }
     ],
     "E5011": [
@@ -24232,6 +24240,22 @@
         "kind": "claim",
         "id": "C5013",
         "file": "5013-avcam-9r-s3-band-polymorphic-tags-closure.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C5014",
+        "file": "5013-avcam-9r-s3-band-polymorphic-tags-closure.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E5014": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C5014",
+        "file": "5014-avcam-9r-s3-band-unmapped-sweep-and-upgrades.md",
         "status": "verified-offline"
       }
     ],
@@ -24520,6 +24544,13 @@
     ],
     "E6012": [
       {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C5014",
+        "file": "6012-avcam-9r-s4-band-unmapped-sweep-and-upgrades.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C6012",
@@ -24634,6 +24665,13 @@
       }
     ],
     "E6017": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C5014",
+        "file": "6017-avcam-9r-s4-band-wide-ops-and-pimpl-upgrades.md",
+        "status": "verified-offline"
+      },
       {
         "area": "qemu-a6400",
         "kind": "claim",
@@ -25601,6 +25639,13 @@
       }
     ],
     "E7042": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C5014",
+        "file": "7042-avcam-linked-scale-engine-v8-subobject-lanes.md",
+        "status": "verified-offline"
+      },
       {
         "area": "qemu-a6400",
         "kind": "claim",
@@ -31896,6 +31941,9 @@
       "imaging-pipeline"
     ],
     "5013-avcam-9r-s3-band-polymorphic-tags-closure.md": [
+      "imaging-pipeline"
+    ],
+    "5014-avcam-9r-s3-band-unmapped-sweep-and-upgrades.md": [
       "imaging-pipeline"
     ],
     "6000-avcam-2e-sadsp-rsw-pnlevf-original-replay.md": [

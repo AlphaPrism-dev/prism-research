@@ -105,6 +105,7 @@ records = [
   "E5011",
   "E5012",
   "E5013",
+  "E5014",
   "E5004",
   "E5000",
   "E5001",
@@ -3556,3 +3557,11 @@ entities = ["img.recording-paths"]
 status = "verified-offline"
 text = "Order-independent 7-binary linked Unicorn execution using exclusively unmodified Itanium C++ vtables in relocated ILCE-6400 2.00 av-cam.bin .data (0x644e6370, 0x64500528, 0x64500970, 0x64500988, 0x64500c50, 0x64500d60, 0x64501050, 0x645011d8, 0x64501270, 0x64501538, and 0x64501f48, with zero scratch vtables and stub_hits == []) promotes all 16 remaining feasible pure Slot-3-band (0x63900000..0x63aa0000) S9R tags (CMD, DFS, DRV_CALL_UPM, END, FUNC, GETPIN, INFO, PIN, PINSEND, SCALAR_INFRA-ABT, SCALAR_INFRA-BUG, SCALAR_INFRA-DFI, SCALAR_INFRA-NOF, SETPIN, end, and start: 62/62 strings across all 78 unique consumer functions 0x63a7ee90..0x63a91caa, including SCALAR_INFRA-NOF 0x63a8c054 four-slot dispatch through concrete .data vtable 0x64501050) to SPEC_READY."
 evidence = ["E5013", "E5011", "E2713", "E2865", "E1979"]
+
+[[claim]]
+id = "C5014"
+entities = ["img.recording-paths"]
+status = "verified-offline"
+text = "Strict full-extent UNMAPPED closure and 4-State OSAL + 8-KiB genuine-.text wide-ops concolic Unicorn verification in Slot-3 VA band 0x63900000..0x63aa0000 closes 105 zero-evidence-overlap UNMAPPED S9R entries (13 genuine Thumb-2 functions in s3-band-functions-1.jsonl: 4 SPEC_READY + 9 DECOMPILED, 1,525 instructions, plus 92/92 byte-proven LDR Rt, [PC, #disp] literal-pool pseudo-entries -> LOCATED) and promotes 67 disjoint DECOMPILED -> SPEC_READY upgrades in s3-band-upgrades-1.jsonl (2,417 instructions, 115 conditional branches, 242 clean runs, stub_hits == [])."
+evidence = ["E5014", "E5010", "E5013", "E6012", "E6017", "E7042"]
+
