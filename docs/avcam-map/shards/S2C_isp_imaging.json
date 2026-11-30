@@ -49,8 +49,8 @@
       {
         "tag": "Astra",
         "strings": 43,
-        "state": "LOCATED",
-        "notes": "SyncGetPrcFlow/Astra 640x480 cap (E9105)",
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209 (artifacts/qemu-a6400/inputs-a/av-cam.bin), Thumb disassembly via capstone 5.0.7 at base 0x635c6000, bodies read 2026-11-30. All 43 mixed-case [Astra] strings (0x63f24366, 0x63f86f54..0x63f8a47e) resolve to 52 LDR/LDR.W+ADD-pc sites in 24 consumer functions; 0 missing, 0 absolute words. Groups: IDTSA delay 0x63f24366 in 0x638e0f58/0x638e1144/0x638e2d54; distortion/PRC entry traces 0x63f86f54/0x63f86fee/0x63f8713d in 0x63b179c8/0x63b17ba8/0x63b180b0; PRC memory 0x63f87ebe/0x63f87f0e in 0x63b20214/0x63b202fe; StartMonitoringFace/StartAll 0x63f8800d..0x63f88130 in 0x63b20f6c/0x63b216f6; FinishPrc/SetDist/GetDist/KickPrc 0x63f89983..0x63f89e15 in 0x63b2d178/0x63b2d332/0x63b2d50e/0x63b2d658; sdev sync/async 0x63f89e6c..0x63f89fdf in 0x63b2dc84/0x63b2decc/0x63b2e200/0x63b2e388; canvas size 0x63f8a010/0x63f8a055 in 0x63b2e118/0x63b2e2a0; GetPrcRequest 0x63f8a07a..0x63f8a0ef in 0x63b2e468; Sync/AsyncGetPrcFlow 0x63f8a134..0x63f8a432 in 0x63b2e7be/0x63b2e9fa; SetSyncSdevParamStatic 0x63f8a47e in 0x63b2ef50. Each log is gated by a global debug-mask byte (object+0xf7 bits 0..2/4 and +0xf9 bit 3) and reaches the shared logger 0x63b2cbc4. Four workers and four independent read-only verifiers re-decoded every site from raw bytes; no site reverted. (E3009)",
         "auto": {
           "domain": "2C"
         }

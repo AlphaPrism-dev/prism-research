@@ -255,6 +255,7 @@ records = [
   "E3003",
   "E3004",
   "E3005",
+  "E3009",
   "E3006:vef-abt",
   "E3006:vef-consumers",
   "E1910",
@@ -1904,6 +1905,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Linking av-cam.bin with vmlinux.bin, osal_uipc.ko, liro.ko, backup.ko (Backup_read_4Byte on CX62600_UC2.bin), and utimer.ko and executing VEF::CmdFactory::Initialize (0x63742230) plus VEF::SubsystemMain::Initialize (0x63746070) proves all 22 VEF-ABT functions and 3/3 [VEF-ABT] strings to SPEC_READY with zero unlinked stubs, resolves whole-image PIC sites and replays ADF, SDF (0x636a2164), VDF (0x63714db4), and VEF to DECOMPILED, and promotes 49 S1B functions to SPEC_READY (11 -> 60) and 102 S1B functions to DECOMPILED (1 -> 103)."
 evidence = ["E3006:vef-abt", "E3004", "E2712", "E1967", "E1911", "E1839", "E0528", "E0529"]
+
+[[claim]]
+id = "C3009"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "On av-cam.bin dd8f8d0c, S2C tag Astra (43 mixed-case [Astra] strings, 0x63f24366 and 0x63f86f54..0x63f8a47e) was promoted LOCATED -> DECOMPILED: all 43 strings resolve to 52 LDR/LDR.W+ADD-pc sites in 24 consumer functions (0 missing, 0 absolute words), grouped as IDTSA delay 0x638e0f58/0x638e1144/0x638e2d54; distortion entry traces 0x63b179c8/0x63b17ba8/0x63b180b0; PRC memory/StartAll 0x63b20214/0x63b202fe/0x63b20f6c/0x63b216f6; Finish/Set/Get/Kick 0x63b2d178/0x63b2d332/0x63b2d50e/0x63b2d658; sdev/canvas 0x63b2dc84/0x63b2decc/0x63b2e118/0x63b2e200/0x63b2e2a0/0x63b2e388; GetPrcRequest and Sync/Async flow 0x63b2e468/0x63b2e7be/0x63b2e9fa; SetSyncSdevParamStatic 0x63b2ef50. Each log is gated by object+0xf7/+0xf9 debug-mask bits and reaches the shared logger 0x63b2cbc4. Four workers and four independent read-only verifiers re-decoded every site from raw bytes; no site reverted."
+evidence = ["E3009"]
 
 [[claim]]
 id = "C131"

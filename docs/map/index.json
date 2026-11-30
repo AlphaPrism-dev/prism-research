@@ -2605,6 +2605,7 @@
         "C7532",
         "C3005",
         "C3006",
+        "C3009",
         "C131",
         "C132",
         "C133",
@@ -22916,6 +22917,15 @@
         "status": "verified-offline"
       }
     ],
+    "E3009": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C3009",
+        "file": "3009-avcam-s2c-astra-tag.md",
+        "status": "verified-offline"
+      }
+    ],
     "E4000": [
       {
         "area": "qemu-a6400",
@@ -30076,6 +30086,9 @@
       "qemu-a6400"
     ],
     "3006-avcam-s1b-vef-consumers.md": [
+      "qemu-a6400"
+    ],
+    "3009-avcam-s2c-astra-tag.md": [
       "qemu-a6400"
     ],
     "4000-avcam-mmio-scanner-in-extent-deref-hardening.md": [
