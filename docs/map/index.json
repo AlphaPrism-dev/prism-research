@@ -3317,7 +3317,8 @@
         "C3110",
         "C3111",
         "C4022",
-        "C4023"
+        "C4023",
+        "C7947"
       ],
       "inactive_claims": [
         "R06",
@@ -25726,6 +25727,13 @@
         "id": "C6024",
         "file": "6019-avcam-9r-s4-band-7bin-dmm-wide48-upgrades.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C7947",
+        "file": "6019-avcam-9r-s4-band-7bin-dmm-wide48-upgrades.md",
+        "status": "verified-offline"
       }
     ],
     "E6020": [
@@ -25777,6 +25785,13 @@
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C3108",
+        "file": "6021-avcam-9r-s4-band-v12-subobject-lanes-and-unmapped-closure.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C7947",
         "file": "6021-avcam-9r-s4-band-v12-subobject-lanes-and-unmapped-closure.md",
         "status": "verified-offline"
       }
@@ -26869,6 +26884,13 @@
         "id": "C3110",
         "file": "7043-avcam-linked-scale-engine-v9-dual-pool-rtti.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C7947",
+        "file": "7043-avcam-linked-scale-engine-v9-dual-pool-rtti.md",
+        "status": "verified-offline"
       }
     ],
     "E7044": [
@@ -26893,6 +26915,15 @@
         "kind": "claim",
         "id": "C7945",
         "file": "7045-avcam-s9r-7bin-tags-batch2.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E7047": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C7947",
+        "file": "7047-avcam-linked-scale-engine-v10-s5-band.md",
         "status": "verified-offline"
       }
     ],
@@ -34346,6 +34377,9 @@
       "qemu-a6400"
     ],
     "7045-avcam-s9r-7bin-tags-batch2.md": [
+      "qemu-a6400"
+    ],
+    "7047-avcam-linked-scale-engine-v10-s5-band.md": [
       "qemu-a6400"
     ],
     "8100-dfeout-o2b-outsgc-mwrap-object-base-census.md": [
