@@ -334,6 +334,7 @@ records = [
   "E7044",
   "E7045",
   "E7046",
+  "E7047",
   "E1888",
   "E1889",
   "E1890",
@@ -6277,3 +6278,10 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Order-independent (ascending and descending) 7-binary linked Unicorn replay batch 3 (tests/test_avcam_s9r_7bin_tags_batch3.py: av-cam.bin 90d515cf + vmlinux.bin + osal_uipc.ko + liro.ko + backup.ko + utimer.ko + dmm.ko + ScalarInfra/SSM/AudioIp/CLI real firmware initializers 0x63a81cb4/0x63a7d558/0x639e8480/0x6360dfc4, +0x29400/+0x847b0 state-machine owner chains, unmodified .data code-pointer tables 0x644e33e8, 0x644e6370, 0x64501050, 0x6452be40, Panorama/EC .bss singletons 0x641f3b2c/0x642fdb9c, UC_HOOK_MEM_READ verified CLI help dispatcher 0x636337bc + sstab handler 0x6360c358, AAPCS r4..r11 preserved, stub_hits == []) promotes 10 disjoint Shard 9R tags (104 indexed strings across 65 unique consumer functions: CF, CHANGE_STATE, DEBUG, DETSA, EC, IRO2G, Panorama, SA, byte, calcaddr) from DECOMPILED to SPEC_READY (S9R tags 575 -> 585 SPEC_READY, 31 -> 21 DECOMPILED, overall maturity 95.19819257% -> 95.27840647%)."
 evidence = ["E7046", "E7045", "E7044"]
+
+[[claim]]
+id = "C7947"
+entities = ["qemu.avcam-map"]
+status = "verified-offline"
+text = "Linked Unicorn Function Scale Engine v10 (tools/research/avcam_linked_v10_specs.py, docs/avcam-map/linked-v10-{upgrades-1,functions-1,decompiled-functions-1}.jsonl: 0x70000000..0x80000000 uncached MMIO, Dual-Pool 0x644071a8/0x644089e8 + std::locale::_S_initialize_once 0x63aa2cec, breadth-first VT_ITA_NEG1 0x6367439e / VT_ITA_DEREF4 0x63c15e4a & direct callback structs, 64-KiB wide48 extents, all-byte-nonzero 0x20041104 .bss seeding, [first, last) iterator & small-count container modes, 6-deep greedy concolic hill-climber, and LDR/VLDR [PC] + 0x63dc7280 .text boundary guards, stub_hits == []) cold-verifies 474 Slot-5-band (0x63c40000..0x63dc7280) Shard 9R contracts with 0 diffs: 464 DECOMPILED -> SPEC_READY (10,888 / 10,888 insns across 2,172 runs), 3 UNMAPPED -> SPEC_READY (50 / 50 insns across 6 runs), and 7 UNMAPPED -> DECOMPILED (267 insns), advancing S9R spec_ready 39,816 -> 40,283 and overall maturity 95.27840647% -> 95.37788363%."
+evidence = ["E7047", "E7043", "E6019", "E6021"]

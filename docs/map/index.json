@@ -3286,7 +3286,8 @@
         "C7944",
         "C3105",
         "C7945",
-        "C7946"
+        "C7946",
+        "C7947"
       ],
       "inactive_claims": [
         "R06",
@@ -24923,6 +24924,13 @@
         "id": "C6021",
         "file": "6019-avcam-9r-s4-band-7bin-dmm-wide48-upgrades.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C7947",
+        "file": "6019-avcam-9r-s4-band-7bin-dmm-wide48-upgrades.md",
+        "status": "verified-offline"
       }
     ],
     "E6020": [
@@ -24939,6 +24947,13 @@
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C6021",
+        "file": "6021-avcam-9r-s4-band-v12-subobject-lanes-and-unmapped-closure.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C7947",
         "file": "6021-avcam-9r-s4-band-v12-subobject-lanes-and-unmapped-closure.md",
         "status": "verified-offline"
       }
@@ -25904,6 +25919,13 @@
         "id": "C7943",
         "file": "7043-avcam-linked-scale-engine-v9-dual-pool-rtti.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C7947",
+        "file": "7043-avcam-linked-scale-engine-v9-dual-pool-rtti.md",
+        "status": "verified-offline"
       }
     ],
     "E7044": [
@@ -25951,6 +25973,15 @@
         "kind": "claim",
         "id": "C7946",
         "file": "7046-avcam-s9r-7bin-tags-batch3.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E7047": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C7947",
+        "file": "7047-avcam-linked-scale-engine-v10-s5-band.md",
         "status": "verified-offline"
       }
     ],
@@ -32472,6 +32503,9 @@
       "qemu-a6400"
     ],
     "7046-avcam-s9r-7bin-tags-batch3.md": [
+      "qemu-a6400"
+    ],
+    "7047-avcam-linked-scale-engine-v10-s5-band.md": [
       "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
