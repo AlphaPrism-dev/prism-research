@@ -5,10 +5,12 @@
  * process in QEMU) continues. It makes no other system call and does not write /setting or
  * /etc/ld.so.preload.
  *
- * MLV2_RAM_SCRIPT defaults to the camera kit path inside libJiritsu's 5 MiB tmpfs
- * (/tmp/jiritsu/ramdsk, ramdisk_mount 0x4988 in the 4.04 libJiritsu.so); QEMU builds pass
- * -DMLV2_RAM_SCRIPT='"/tmp_bt/kit/mlv2_ram_launch.sh"'. Not qualified on a camera: the 4.04
- * SET_FILE2 handler writes libJit.so to /dev/nflasha6 before dlopen() (E0808).
+ * MLV2_RAM_SCRIPT defaults to /tmp/jiritsu/ramdsk, but that tmpfs exists only inside the 4.04
+ * SET_FIRM handler (ramdisk_mount 0x4988 has that single caller, which unmounts it on every exit;
+ * E0808 section 2), so the default does not exist on a camera. QEMU builds pass
+ * -DMLV2_RAM_SCRIPT='"/tmp_bt/kit/mlv2_ram_launch.sh"'. Superseded for camera use by
+ * tools/native_camera/mlv2/ram_kit_ilce7m3.c, which carries the kit itself. Not qualified on a
+ * camera: the 4.04 SET_FILE2 handler writes libJit.so to /dev/nflasha6 before dlopen() (E0808).
  */
 #ifndef MLV2_RAM_SCRIPT
 #define MLV2_RAM_SCRIPT "/tmp/jiritsu/ramdsk/mlv2_ram_launch.sh"

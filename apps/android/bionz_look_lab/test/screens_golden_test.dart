@@ -31,6 +31,7 @@ import 'package:bionz_look_lab/services/mods_bridge.dart';
 import 'package:bionz_look_lab/services/phone_mods_bridge.dart';
 import 'package:bionz_look_lab/services/sync_bridge.dart';
 import 'package:bionz_look_lab/ui/camera_status.dart';
+import 'package:bionz_look_lab/ui/local_assets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -655,12 +656,18 @@ Future<void> _loadFonts() async {
   }
 }
 
-/// Lets thumbnails decode and local assets resolve (or fail) for real.
+/// Lets thumbnails decode and bundled or local photos resolve (or fail) for
+/// real.
 Future<void> _settleImages(WidgetTester tester) async {
   for (var pass = 0; pass < 3; pass++) {
     await tester.runAsync(() async {
       for (final e in find.byType(Image).evaluate()) {
         await precacheImage((e.widget as Image).image, e, onError: (_, _) {});
+      }
+      // Bundled photos (the camera) load through LocalAssetImage, not Image.
+      for (final e in find.byType(LocalAssetImage).evaluate()) {
+        final asset = (e.widget as LocalAssetImage).asset;
+        await precacheImage(AssetImage(asset), e, onError: (_, _) {});
       }
       await Future<void>.delayed(const Duration(milliseconds: 60));
     });

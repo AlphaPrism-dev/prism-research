@@ -16,21 +16,25 @@ enum DetectionSource {
   usb,
 }
 
-/// One WiFiSync package (a `build_wsl.sh --target`), from the mod's sources
-/// by tool/gen_wifisync_builds.py (see [wifiSyncPackages]).
+/// One WiFiSync package (a `build_wsl.sh --target`, or a camera profile of
+/// the multi-body package), from the mod's sources by
+/// tool/gen_wifisync_builds.py (see [wifiSyncPackages]).
 ///
-/// WiFiSync sets camera_id to `0xA6400000 | (LIBFSYS_FNV4096 & 0x00FFFFFF)`
-/// when it switches ON (`mods/wifisync/wifisync_mod.c`) and prints it as 8
-/// lower-case hex digits. LIBFSYS_FNV4096 is the FNV-1a of the first 4 KiB
-/// of `/usr/lib/libInfraFsys.so` that the package pins, one per build, so
-/// the id names the package, hence the build, not the camera body: two
-/// cameras of the same build report the same id. A `camera_id=` line in
-/// wifisync.cfg does not change it (the mod overwrites it after reading
-/// the file).
+/// WiFiSync prints camera_id as 8 lower-case hex digits. For the ILCE-6400
+/// it is `0xA6400000 | (LIBFSYS_FNV4096 & 0x00FFFFFF)`
+/// (`mods/wifisync/wifisync_mod.c`), LIBFSYS_FNV4096 being the FNV-1a of the
+/// first 4 KiB of `/usr/lib/libInfraFsys.so` that the package pins. Other
+/// bodies' camera profiles mix their body code in, because several bodies
+/// share one library (the ILCE-6100 and ILCE-7RM3A have the ILCE-6400
+/// 8.2.6.0 one). So the id names the package, hence the body and build, not
+/// the camera: two cameras of the same body and build report the same id. A
+/// `camera_id=` line in wifisync.cfg does not change it (the mod overwrites
+/// it after reading the file).
 @immutable
 class WifiSyncPackage {
   const WifiSyncPackage({
     required this.cameraId,
+    this.formerCameraIds = const [],
     required this.libFsysFnv4096,
     required this.target,
     required this.modelCode,
@@ -41,8 +45,13 @@ class WifiSyncPackage {
   /// As /status prints it ("a6e41f02").
   final String cameraId;
 
+  /// Ids older builds of the same package printed, still this package
+  /// ("a6fb59f6": ILCE-6400A test builds from before camera profiles).
+  final List<String> formerCameraIds;
+
   /// The libInfraFsys.so fingerprint the package pins ("61e41f02"): a
-  /// camera whose own file gives it runs this build.
+  /// camera of this body whose own file gives it runs this build. Other
+  /// bodies may pin the same one.
   final String libFsysFnv4096;
 
   /// `mods/wifisync/build_wsl.sh --target` of the package.
@@ -278,21 +287,30 @@ abstract final class CameraIdentities {
   /// [text] as the camera prints hex: trimmed, lower case.
   static String normalize(String text) => text.trim().toLowerCase();
 
+  /// The package [cameraId] names, under its current id or a former one;
+  /// null for an id this app does not know.
   static WifiSyncPackage? packageOf(String cameraId) {
     final id = normalize(cameraId);
     return id.isEmpty
         ? null
-        : packages.where((p) => p.cameraId == id).firstOrNull;
+        : packages
+              .where((p) => p.cameraId == id || p.formerCameraIds.contains(id))
+              .firstOrNull;
   }
 
   static WifiSyncPackage? packageOfTarget(String target) =>
       packages.where((p) => p.target == target.trim()).firstOrNull;
 
-  static WifiSyncPackage? packageOfFingerprint(String fnv) {
+  /// The package of [modelCode] that pins the libInfraFsys.so fingerprint
+  /// [fnv]. The fingerprint alone does not name a body: the ILCE-6100,
+  /// ILCE-6400 and ILCE-7RM3A 8.2.6.0 share one.
+  static WifiSyncPackage? packageOfFingerprint(String modelCode, String fnv) {
     final hex = normalize(fnv).replaceFirst('0x', '');
     return hex.isEmpty
         ? null
-        : packages.where((p) => p.libFsysFnv4096 == hex).firstOrNull;
+        : packages
+              .where((p) => p.modelCode == modelCode && p.libFsysFnv4096 == hex)
+              .firstOrNull;
   }
 
   /// The package made for [build] of [modelCode]; null when none is.
@@ -303,10 +321,11 @@ abstract final class CameraIdentities {
 
   /// The camera behind a WiFiSync /status. Its own "model", "firmware",
   /// "build" and "target" fields come first, when the mod sends them; then
-  /// the package its camera_id (or target) names. A package this app does
-  /// not know still counts as a WiFiSync camera, of unknown model and
-  /// build: never guessed. Null without an id ("" before a camera
-  /// answered, "unknown" when /status had none).
+  /// the package its camera_id (or target) names. A field the mod sends as
+  /// "unknown" (the firmware of a body read from a camera dump) is not
+  /// known. A package this app does not know still counts as a WiFiSync
+  /// camera, of unknown model and build: never guessed. Null without an id
+  /// ("" before a camera answered, "unknown" when /status had none).
   static CameraIdentity? fromWifi(
     String cameraId, {
     String model = '',
@@ -318,8 +337,13 @@ abstract final class CameraIdentities {
     final id = normalize(cameraId);
     if (id.isEmpty || id == 'unknown') return null;
     final p = packageOfTarget(target) ?? packageOf(id);
-    String pick(String own, String? known) =>
-        own.trim().isNotEmpty ? own.trim() : (known ?? '');
+    String pick(String own, String? known) {
+      final mine = own.trim();
+      return mine.isNotEmpty && normalize(mine) != 'unknown'
+          ? mine
+          : (known ?? '');
+    }
+
     return CameraIdentity(
       source: DetectionSource.wifi,
       modelCode: pick(model, p?.modelCode).toUpperCase(),
@@ -345,8 +369,7 @@ abstract final class CameraIdentities {
   }) {
     final code = model?.trim().toUpperCase() ?? '';
     if (code.isEmpty || code == _unnamed.toUpperCase()) return null;
-    final byPrint = packageOfFingerprint(fingerprint ?? '');
-    final p = byPrint != null && byPrint.modelCode == code ? byPrint : null;
+    final p = packageOfFingerprint(code, fingerprint ?? '');
     final ownBuild = build?.trim() ?? '';
     final theBuild = p?.build ?? ownBuild;
     return CameraIdentity(

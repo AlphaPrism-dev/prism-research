@@ -12,7 +12,8 @@
       "state": "LOCATED",
       "description": "ModelCamera / M_MEDIA readiness and mode transition contract",
       "evidence": [
-        "E0795:O2A:carrier"
+        "E0795:O2A:carrier",
+        "E8509:O2A:model-camera"
       ]
     }
   ],
@@ -264,32 +265,40 @@
       "vaddr": "0x003e5134",
       "size": 14,
       "cpp_class": "LkmBase",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8507"
+      ]
     },
     {
       "symbol": "_ZNK8ViewBase29WriteViewBlogDataGetModelInfoEPKcsiiiii",
       "vaddr": "0x003ed144",
       "size": 72,
       "cpp_class": "K8ViewBase29WriteViewBlogDataGetModelInfoEPKcsiiiii",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8507"
+      ]
     },
     {
       "symbol": "_ZN13viewManagerIf12getModelInfoEPKciP9ParamListPKS2_",
       "vaddr": "0x003f2a10",
       "size": 92,
       "cpp_class": "viewManagerIf",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8507"
+      ]
     },
     {
       "symbol": "_ZN13viewManagerIf19requestModelExecuteEPKcmP9ParamList",
       "vaddr": "0x003f2aa8",
       "size": 68,
       "cpp_class": "viewManagerIf",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8507"
+      ]
     },
     {
       "symbol": "_ZN9LkmBeepIF12ModelExecuteEPKciP9ParamList",
@@ -1252,72 +1261,90 @@
       "vaddr": "0x00840d9c",
       "size": 18,
       "cpp_class": "View",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8507"
+      ]
     },
     {
       "symbol": "_ZN4View18compareModelStatusEi",
       "vaddr": "0x00840dae",
       "size": 18,
       "cpp_class": "View",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8507"
+      ]
     },
     {
       "symbol": "_ZN4View12requestModelEi",
       "vaddr": "0x00840dc0",
       "size": 18,
       "cpp_class": "View",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8507"
+      ]
     },
     {
       "symbol": "_ZN4View12getModelInfoEiiP9ParamListPKS0_",
       "vaddr": "0x00840dda",
       "size": 14,
       "cpp_class": "View",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8507"
+      ]
     },
     {
       "symbol": "_ZN14ModelIdSoTable11getInstanceEv",
       "vaddr": "0x00840f74",
       "size": 88,
       "cpp_class": "ModelIdSoTable",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8507"
+      ]
     },
     {
       "symbol": "_ZN22AbstractUtilityManager30createRequestModelExecuteEventEimP9ParamList",
       "vaddr": "0x008430ac",
       "size": 108,
       "cpp_class": "AbstractUtilityManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8507"
+      ]
     },
     {
       "symbol": "_ZN11ViewManager12getModelInfoEiiP9ParamListPKS0_",
       "vaddr": "0x008448f4",
       "size": 14,
       "cpp_class": "ViewManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8507"
+      ]
     },
     {
       "symbol": "_ZN9ModelTree11getInstanceEv",
       "vaddr": "0x00846e7c",
       "size": 88,
       "cpp_class": "ModelTree",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8507"
+      ]
     },
     {
       "symbol": "_ZN12ModelManager9pushEventEP5Event",
       "vaddr": "0x0084826c",
       "size": 16,
       "cpp_class": "ModelManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8506"
+      ]
     },
     {
       "symbol": "_ZN12ModelManager11checkStatusEi",
@@ -1334,16 +1361,20 @@
       "vaddr": "0x008488e0",
       "size": 42,
       "cpp_class": "ModelManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8506"
+      ]
     },
     {
       "symbol": "_ZN12ModelManager13acquireStatusEi",
       "vaddr": "0x0084890a",
       "size": 46,
       "cpp_class": "ModelManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8506"
+      ]
     },
     {
       "symbol": "_ZN9InfraLanc17ChangeModelStatusEii",
@@ -1587,45 +1618,50 @@
       "tag": "CAMERA_MODE_BIGIMAGE",
       "occurrences": 1,
       "sample_vaddr": "0x0106cc90",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E8508"
       ]
     },
     {
       "tag": "CAMERA_MODE_GOLFSHOT",
       "occurrences": 1,
       "sample_vaddr": "0x0106cd0b",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E8508"
       ]
     },
     {
       "tag": "CAMERA_MODE_MOVIE",
       "occurrences": 1,
       "sample_vaddr": "0x0106cccf",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E8508"
       ]
     },
     {
       "tag": "CAMERA_MODE_PANORAMA",
       "occurrences": 1,
       "sample_vaddr": "0x0106cc51",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E8508"
       ]
     },
     {
       "tag": "CAMERA_MODE_STILL",
       "occurrences": 1,
       "sample_vaddr": "0x0106cc15",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E8508"
       ]
     },
     {
@@ -1743,8 +1779,8 @@
   "functions": {
     "total": 188,
     "unmapped": 0,
-    "located": 163,
-    "decompiled": 21,
+    "located": 148,
+    "decompiled": 36,
     "spec_ready": 4,
     "sample_entries": [
       {
