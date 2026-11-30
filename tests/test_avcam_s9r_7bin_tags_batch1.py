@@ -266,13 +266,25 @@ S9R_7BIN_BATCH1_RECIPES: dict[int, tuple[int, int, int, int]] = {
 
 
 def _find_sqlite_db() -> Path | None:
-    candidates = [
-        REPO_ROOT / "artifacts" / "analysis" / "avcam-map" / "avcam_map.sqlite",
-        Path(
-            r"C:\Users\scosmiuc\OneDrive - Microsoft\Documents\VSCode Repos"
-            r"\sony-a6400-research\artifacts\analysis\avcam-map\avcam_map.sqlite"
-        ),
-    ]
+    import os
+    import subprocess
+
+    candidates: list[Path] = []
+    env_db = os.environ.get("AVCAM_SQLITE_DB")
+    if env_db:
+        candidates.append(Path(env_db))
+    candidates.append(REPO_ROOT / "artifacts" / "analysis" / "avcam-map" / "avcam_map.sqlite")
+    try:
+        common_git = subprocess.check_output(
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "--git-common-dir"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+        if common_git:
+            common_root = (REPO_ROOT / common_git).resolve().parent
+            candidates.append(common_root / "artifacts" / "analysis" / "avcam-map" / "avcam_map.sqlite")
+    except (OSError, subprocess.SubprocessError):
+        pass
     for cand in candidates:
         if cand.is_file():
             return cand

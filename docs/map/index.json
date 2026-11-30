@@ -3285,7 +3285,8 @@
         "C6021",
         "C7944",
         "C3105",
-        "C7945"
+        "C7945",
+        "C7946"
       ],
       "inactive_claims": [
         "R06",
@@ -25919,6 +25920,13 @@
         "id": "C7945",
         "file": "7044-avcam-s9r-7bin-tags-batch1.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C7946",
+        "file": "7044-avcam-s9r-7bin-tags-batch1.md",
+        "status": "verified-offline"
       }
     ],
     "E7045": [
@@ -25927,6 +25935,22 @@
         "kind": "claim",
         "id": "C7945",
         "file": "7045-avcam-s9r-7bin-tags-batch2.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C7946",
+        "file": "7045-avcam-s9r-7bin-tags-batch2.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E7046": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C7946",
+        "file": "7046-avcam-s9r-7bin-tags-batch3.md",
         "status": "verified-offline"
       }
     ],
@@ -32445,6 +32469,9 @@
       "qemu-a6400"
     ],
     "7045-avcam-s9r-7bin-tags-batch2.md": [
+      "qemu-a6400"
+    ],
+    "7046-avcam-s9r-7bin-tags-batch3.md": [
       "qemu-a6400"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
