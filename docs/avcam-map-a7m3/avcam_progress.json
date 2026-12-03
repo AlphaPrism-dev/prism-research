@@ -1,0 +1,334 @@
+{
+  "schema_version": 1,
+  "image": "artifacts\\tests\\a7m3-qemu-data\\av-cam.bin",
+  "image_sha256": "e1b0f84e8323005a34b43de6dd0083fca712d2c654f0d9716512e0a54631bbe7",
+  "weights": {
+    "abi": 0.15,
+    "commands": 0.2,
+    "tags": 0.15,
+    "functions": 0.3,
+    "mmio": 0.2
+  },
+  "overall": 0.644034,
+  "metrics": {
+    "abi": {
+      "weight": 0.15,
+      "score": 0.7411764705882353,
+      "total": 17,
+      "states": {
+        "SPEC_READY": 6,
+        "DECOMPILED": 11
+      }
+    },
+    "commands": {
+      "weight": 0.2,
+      "score": 0.9602484472049689,
+      "total": 322,
+      "states": {
+        "DECOMPILED": 32,
+        "SPEC_READY": 290
+      }
+    },
+    "tags": {
+      "weight": 0.15,
+      "score": 0.4176548089591568,
+      "total": 759,
+      "states": {
+        "DECOMPILED": 515,
+        "LOCATED": 16,
+        "UNMAPPED": 224,
+        "SPEC_READY": 4
+      }
+    },
+    "functions": {
+      "weight": 0.3,
+      "score": 0.5136380217833133,
+      "total": 57567,
+      "states": {
+        "UNMAPPED": 7703,
+        "LOCATED": 22732,
+        "DECOMPILED": 8116,
+        "SPEC_READY": 19016
+      }
+    },
+    "mmio": {
+      "weight": 0.2,
+      "score": 0.6203389830508474,
+      "total": 177,
+      "states": {
+        "DECOMPILED": 168,
+        "SPEC_READY": 9
+      }
+    }
+  },
+  "domains": [
+    {
+      "domain": "1A",
+      "title": "ORIL boot, RTOS kernel and task scheduler",
+      "phase": 1,
+      "milestone": "M1",
+      "owner": "unassigned",
+      "status": "UNMAPPED",
+      "maturity": 0.5211206896551723,
+      "items": {
+        "commands": {},
+        "tags": {
+          "DECOMPILED": 1,
+          "LOCATED": 3
+        },
+        "mmio": {
+          "DECOMPILED": 34,
+          "SPEC_READY": 2
+        },
+        "abi": {
+          "SPEC_READY": 6,
+          "DECOMPILED": 11
+        }
+      },
+      "functions": {
+        "UNMAPPED": 11,
+        "LOCATED": 26,
+        "DECOMPILED": 11,
+        "SPEC_READY": 11
+      }
+    },
+    {
+      "domain": "1B",
+      "title": "Linux-LIRO boundary, UIPC/ADF/SDF and the command dispatcher",
+      "phase": 1,
+      "milestone": "M1",
+      "owner": "unassigned",
+      "status": "UNMAPPED",
+      "maturity": 0.6847785977859779,
+      "items": {
+        "commands": {
+          "DECOMPILED": 32,
+          "SPEC_READY": 290
+        },
+        "tags": {
+          "DECOMPILED": 11
+        },
+        "mmio": {},
+        "abi": {}
+      },
+      "functions": {
+        "UNMAPPED": 22,
+        "LOCATED": 167,
+        "DECOMPILED": 16,
+        "SPEC_READY": 4
+      }
+    },
+    {
+      "domain": "1C",
+      "title": "DMM memory map, cache and DMA coherency",
+      "phase": 1,
+      "milestone": "M1",
+      "owner": "unassigned",
+      "status": "UNMAPPED",
+      "maturity": 0.34375,
+      "items": {
+        "commands": {},
+        "tags": {
+          "UNMAPPED": 3
+        },
+        "mmio": {
+          "DECOMPILED": 5
+        },
+        "abi": {}
+      },
+      "functions": {
+        "UNMAPPED": 1,
+        "LOCATED": 6,
+        "DECOMPILED": 0,
+        "SPEC_READY": 1
+      }
+    },
+    {
+      "domain": "2A",
+      "title": "Mode sequencer, camera state machine and diagnostics",
+      "phase": 2,
+      "milestone": "M3",
+      "owner": "unassigned",
+      "status": "UNMAPPED",
+      "maturity": 0.30480769230769234,
+      "items": {
+        "commands": {},
+        "tags": {
+          "DECOMPILED": 14,
+          "UNMAPPED": 10,
+          "LOCATED": 1
+        },
+        "mmio": {},
+        "abi": {}
+      },
+      "functions": {
+        "UNMAPPED": 1,
+        "LOCATED": 24,
+        "DECOMPILED": 2,
+        "SPEC_READY": 0
+      }
+    },
+    {
+      "domain": "2B",
+      "title": "IMX284 sensor, readout timing and P2S",
+      "phase": 2,
+      "milestone": "M3",
+      "owner": "unassigned",
+      "status": "UNMAPPED",
+      "maturity": 0.4381526104417671,
+      "items": {
+        "commands": {},
+        "tags": {
+          "DECOMPILED": 4,
+          "UNMAPPED": 1
+        },
+        "mmio": {
+          "SPEC_READY": 3,
+          "DECOMPILED": 48
+        },
+        "abi": {}
+      },
+      "functions": {
+        "UNMAPPED": 29,
+        "LOCATED": 98,
+        "DECOMPILED": 39,
+        "SPEC_READY": 27
+      }
+    },
+    {
+      "domain": "2C",
+      "title": "ISP, imaging pipeline and AE/AF/AWB front end",
+      "phase": 2,
+      "milestone": "M3",
+      "owner": "unassigned",
+      "status": "UNMAPPED",
+      "maturity": 0.3223809523809523,
+      "items": {
+        "commands": {},
+        "tags": {
+          "DECOMPILED": 23,
+          "UNMAPPED": 7
+        },
+        "mmio": {
+          "DECOMPILED": 19
+        },
+        "abi": {}
+      },
+      "functions": {
+        "UNMAPPED": 47,
+        "LOCATED": 82,
+        "DECOMPILED": 25,
+        "SPEC_READY": 7
+      }
+    },
+    {
+      "domain": "2D",
+      "title": "Still/video encoders, RAW develop and AIF DMA",
+      "phase": 2,
+      "milestone": "M4",
+      "owner": "unassigned",
+      "status": "UNMAPPED",
+      "maturity": 0.41791666666666666,
+      "items": {
+        "commands": {},
+        "tags": {
+          "DECOMPILED": 12,
+          "UNMAPPED": 5
+        },
+        "mmio": {
+          "DECOMPILED": 3
+        },
+        "abi": {}
+      },
+      "functions": {
+        "UNMAPPED": 11,
+        "LOCATED": 59,
+        "DECOMPILED": 9,
+        "SPEC_READY": 21
+      }
+    },
+    {
+      "domain": "2E",
+      "title": "Display, EVF/LCD, HDMI, CEC and audio",
+      "phase": 2,
+      "milestone": "M3",
+      "owner": "unassigned",
+      "status": "UNMAPPED",
+      "maturity": 0.4522727272727272,
+      "items": {
+        "commands": {},
+        "tags": {
+          "DECOMPILED": 9,
+          "UNMAPPED": 1
+        },
+        "mmio": {
+          "DECOMPILED": 25,
+          "SPEC_READY": 1
+        },
+        "abi": {}
+      },
+      "functions": {
+        "UNMAPPED": 10,
+        "LOCATED": 24,
+        "DECOMPILED": 14,
+        "SPEC_READY": 4
+      }
+    },
+    {
+      "domain": "2F",
+      "title": "Peripherals, sub-micro, E-mount lens and touch",
+      "phase": 2,
+      "milestone": "M4",
+      "owner": "unassigned",
+      "status": "UNMAPPED",
+      "maturity": 0.36311475409836064,
+      "items": {
+        "commands": {},
+        "tags": {
+          "DECOMPILED": 16,
+          "UNMAPPED": 9
+        },
+        "mmio": {
+          "DECOMPILED": 20,
+          "SPEC_READY": 2
+        },
+        "abi": {}
+      },
+      "functions": {
+        "UNMAPPED": 22,
+        "LOCATED": 34,
+        "DECOMPILED": 17,
+        "SPEC_READY": 2
+      }
+    },
+    {
+      "domain": "9R",
+      "title": "Residue: unclassified tags, pages and functions",
+      "phase": 2,
+      "milestone": "none",
+      "owner": "unassigned",
+      "status": "UNMAPPED",
+      "maturity": 0.5155197376454377,
+      "items": {
+        "commands": {},
+        "tags": {
+          "UNMAPPED": 188,
+          "DECOMPILED": 425,
+          "LOCATED": 12,
+          "SPEC_READY": 4
+        },
+        "mmio": {
+          "DECOMPILED": 14,
+          "SPEC_READY": 1
+        },
+        "abi": {}
+      },
+      "functions": {
+        "UNMAPPED": 7549,
+        "LOCATED": 22212,
+        "DECOMPILED": 7983,
+        "SPEC_READY": 18939
+      }
+    }
+  ]
+}

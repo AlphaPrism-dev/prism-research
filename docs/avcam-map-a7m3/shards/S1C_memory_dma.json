@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "domain": "1C",
+  "title": "DMM memory map, cache and DMA coherency",
+  "phase": 1,
+  "milestone": "M1",
+  "summary": "DDR-A/DDR-B use from DmmConfig.bin, the work DMA at 0xF0102000, the 0xF30A fill engine and the cache maintenance that keeps Linux and av-cam coherent.",
+  "owner": "unassigned",
+  "status": "UNMAPPED",
+  "image": {
+    "sha256": "e1b0f84e8323005a34b43de6dd0083fca712d2c654f0d9716512e0a54631bbe7",
+    "base": "0x635c6000"
+  },
+  "questions": [
+    "Which physical DRAM extents does av-cam own versus borrow from Linux, and how is DmmConfig.bin interpreted at run time?",
+    "What is the work-DMA descriptor/start/stop/busy contract (E0640), and which transfers use it rather than a PL080 channel?",
+    "What does the 0xF30A fill engine do, and how does a guest observe completion?",
+    "Where are the cache clean/invalidate points around shared buffers?"
+  ],
+  "deliverable": "Memory and DMA contract: extents, descriptors, completion and coherency rules, with the minimal set needed for boot (M1).",
+  "scope": {
+    "commands": 0,
+    "tags": 3,
+    "mmio_pages": 5,
+    "abi": 0,
+    "functions": 8
+  },
+  "items": {
+    "commands": [],
+    "tags": [
+      {
+        "tag": "MemAreaMSDebug_MiniRAW",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "1C"
+        }
+      },
+      {
+        "tag": "MemAreaMSDebug_RAW",
+        "strings": 2,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "1C"
+        }
+      },
+      {
+        "tag": "MemAreaMSDebug_YC",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "1C"
+        }
+      }
+    ],
+    "mmio": [
+      {
+        "page": "0xf0102000",
+        "literal_loads": 21,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 7 referencing function(s) (smallest 0x63a82f3c (xbuild A6400 0x63a5a124), 43 insns: push {r0, r1, r2, r3, r4, lr}; movs r0, #6; bl #0x63d7fe4a); literal targets [0xf0102000, 0xf0102004, 0xf0102008, 0xf010200c, 0xf0102010 (+10 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "1C"
+        }
+      },
+      {
+        "page": "0xf0103000",
+        "literal_loads": 7,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 3 referencing function(s) (smallest 0x63a83284 (xbuild A6400 0x63a5a46c), 90 insns: push {r4, r5, r6, lr}; movs r4, #0; ldr r5, [pc, #0x34]); literal targets [0xf0103000, 0xf0103004, 0xf0103008, 0xf010300c, 0xf0103010 (+2 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "1C"
+        }
+      },
+      {
+        "page": "0xf30a1000",
+        "literal_loads": 10,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 1 referencing function(s) (smallest 0x635e2c28 (xbuild A6400 0x635dc810), 100 insns: push.w {r4, r5, r6, r7, r8, lr}; movs r0, #1; movs r1, #0x94); literal targets [0xf30a1200, 0xf30a1280, 0xf30a1284, 0xf30a128c, 0xf30a12a0 (+5 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "1C"
+        }
+      },
+      {
+        "page": "0xf30ad000",
+        "literal_loads": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 1 referencing function(s) (smallest 0x63a194a8 (xbuild A6400 0x639eff08), 95 insns: push {r3, lr}; movs r0, #2; movs r1, #1); literal targets [0xf30ad000]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "1C"
+        }
+      },
+      {
+        "page": "0xf8cd9000",
+        "literal_loads": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 1 referencing function(s) (smallest 0x63853244, 4 insns: push {r4, r7, lr}; lsls r2, r4, #3; ldr r7, [pc, #0x70]); literal targets [0xf8cd9300]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "1C"
+        }
+      }
+    ],
+    "abi": []
+  },
+  "functions": {
+    "unmapped": 1,
+    "located": 6,
+    "decompiled": 0,
+    "spec_ready": 1,
+    "total": 8
+  },
+  "notes": []
+}

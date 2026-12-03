@@ -1,0 +1,485 @@
+{
+  "schema_version": 1,
+  "domain": "2C",
+  "title": "ISP, imaging pipeline and AE/AF/AWB front end",
+  "phase": 2,
+  "milestone": "M3",
+  "summary": "CamCore 0xF3000000/0xF3010000 register programming, CC: 3D LUT, EC_Gamma, dcv_psf/spica/PP_Detail, Ydet statistics, CamPig, face/tracking and adjustment.",
+  "owner": "unassigned",
+  "status": "UNMAPPED",
+  "image": {
+    "sha256": "e1b0f84e8323005a34b43de6dd0083fca712d2c654f0d9716512e0a54631bbe7",
+    "base": "0x635c6000"
+  },
+  "questions": [
+    "Which 0xF300/0xF301/0xF310..0xF312 windows are programmed for a still versus a live-view frame, and in what order?",
+    "What is the CC: 3D LUT / Q10 matrix / EC_Gamma byte layout and where does the pipeline read it?",
+    "What does the PQD Ydet producer publish, and what makes the step-32 wait pass legitimately?",
+    "Which AE/AF/AWB statistics does av-cam compute, and which are consumed by im.elf?"
+  ],
+  "deliverable": "Imaging register sequence and data-format specification for the smallest pipeline that produces a live-view frame. Blocks M3.",
+  "scope": {
+    "commands": 0,
+    "tags": 30,
+    "mmio_pages": 19,
+    "abi": 0,
+    "functions": 161
+  },
+  "items": {
+    "commands": [],
+    "tags": [
+      {
+        "tag": "ADJ",
+        "strings": 27,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 27 string(s) across 11 consumer function(s) (2 SPEC_READY; sample: 0x636173b8@0x63617414, 0x63617478@0x6361749c, 0x63617508@0x63617524, 0x6361757c@0x636175c8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "ASTRA",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6391ab88@0x6391abc4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "Astra",
+        "strings": 43,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 43 string(s) across 15 consumer function(s) (0 SPEC_READY; sample: 0x63910d84@0x63910db0, 0x63b17ff4@0x63b18010, 0x63b21524@0x63b21574, 0x63b2160e@0x63b21628 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "CC",
+        "strings": 2,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "CCNR",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "CMP",
+        "strings": 25,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 25 string(s) across 9 consumer function(s) (0 SPEC_READY; sample: 0x63aab994@0x63aabbac, 0x63aac00c@0x63aac024, 0x63aaca04@0x63aaca40, 0x63aad958@0x63aad9e0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "CMR",
+        "strings": 9,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 9 string(s) across 5 consumer function(s) (0 SPEC_READY; sample: 0x63888838@0x63888850, 0x638888f8@0x63888920, 0x63888cee@0x63888da4, 0x63888f6a@0x63888fb0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "FACE",
+        "strings": 72,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 72 string(s) across 21 consumer function(s) (0 SPEC_READY; sample: 0x635f36ac@0x635f36b4, 0x635f37a0@0x635f37a8, 0x63789840@0x637898c8, 0x63789a50@0x63789aa4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "GOLFSHOT",
+        "strings": 64,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 64 string(s) across 10 consumer function(s) (0 SPEC_READY; sample: 0x63934004@0x63934040, 0x639341e4@0x639342ac, 0x6394015c@0x639405fc, 0x639408d4@0x63940990 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "PP_DetailBWBalance",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7af8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "PP_DetailCrispening",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7b28 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "PP_DetailHighlightDetailSet",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7b40 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "PP_DetailLevel",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7ac8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "PP_DetailLimit",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7b10 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "PP_DetailMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7ab0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "PP_DetailVHBalance",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7ae0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "STAPLE",
+        "strings": 9,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 9 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x637992f0@0x63799300, 0x637994de@0x6379a14c (`add r1, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "Staple",
+        "strings": 49,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 49 string(s) across 5 consumer function(s) (0 SPEC_READY; sample: 0x63798cf0@0x63798d0c, 0x63798d60@0x63798d70, 0x637992f0@0x63799344, 0x63799354@0x637994b4 (`add r1, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "TRK",
+        "strings": 340,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 339 string(s) across 121 consumer function(s) (0 SPEC_READY; sample: 0x637889fe@0x63788a0c, 0x63788a52@0x63788a60, 0x63788f4c@0x63789018, 0x6378903c@0x63789140 (`add r1, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "cmp_fill",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "cmp_fill_validArea",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "cmp_resizeMirror",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "ee_frate_mode_by_evf",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be983c@0x63be9858 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "ee_frate_mode_by_hdmi",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9808@0x63be9824 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "ee_frate_mode_req",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be97a0@0x63be97bc (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "ee_frate_mode_req_hi_speed",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be97d4@0x63be97f0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "face_det_on_fc_internal",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9eac@0x63be9ed8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "face_det_on_internal",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9e60@0x63be9e8c (`add r0, pc`)).",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "face_priority_tracking_mode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "tag": "face_record_on",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2C"
+        }
+      }
+    ],
+    "mmio": [
+      {
+        "page": "0xf3000000",
+        "literal_loads": 41,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 7 referencing function(s) (smallest 0x6397cd42, 83 insns: push {r0, r1, r2, lr}; ldr r3, [r3]; ldr r0, [pc, #0xe8]); literal targets [0xf3000200, 0xf3000210, 0xf3000212, 0xf3000218, 0xf300021a (+30 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf3002000",
+        "literal_loads": 20,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 3 referencing function(s) (smallest 0x6377ae24, 117 insns: push {r4, r5, lr}; movs r4, #0; sub sp, #0x14); literal targets [0xf3002200, 0xf3002204, 0xf3002208, 0xf300220c, 0xf3002210 (+13 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf3003000",
+        "literal_loads": 86,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 3 referencing function(s) (smallest 0x6397c3ce, 113 insns: push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}; sub sp, #0x24; ldr r3, [r3, r2]); literal targets [0xf300318c, 0xf3003198, 0xf300319c, 0xf30031a0, 0xf30031a4 (+48 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf300c000",
+        "literal_loads": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 2 referencing function(s) (smallest 0x63781428 (xbuild A6400 0x6375d0c4), 88 insns: push.w {r4, r5, r6, r7, r8, lr}; mov r4, r0; mov r5, r2); literal targets [0xf300c000, 0xf300c9d0]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf300d000",
+        "literal_loads": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 2 referencing function(s) (smallest 0x63781428 (xbuild A6400 0x6375d0c4), 88 insns: push.w {r4, r5, r6, r7, r8, lr}; mov r4, r0; mov r5, r2); literal targets [0xf300d1c0]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf3010000",
+        "literal_loads": 10,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 3 referencing function(s) (smallest 0x6388c8f0 (xbuild A6400 0x638492ac), 105 insns: push.w {r4, r5, r6, r7, r8, lr}; movs r7, #1; ldr.w r8, [pc, #0x114]); literal targets [0xf3010200, 0xf3010240, 0xf3010250, 0xf3010304, 0xf3010500 (+5 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf3011000",
+        "literal_loads": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 3 referencing function(s) (smallest 0x6397ce5a, 83 insns: push {r0, r1, r2, lr}; ldr r3, [r3]; ldr r0, [pc, #0xe8]); literal targets [0xf301118c, 0xf3011198]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf3014000",
+        "literal_loads": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 2 referencing function(s) (smallest 0x6397cd42, 83 insns: push {r0, r1, r2, lr}; ldr r3, [r3]; ldr r0, [pc, #0xe8]); literal targets [0xf3014a00, 0xf3014a0c]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf3015000",
+        "literal_loads": 27,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 6 referencing function(s) (smallest 0x63b0e3ea (xbuild A6400 0x63afa456), 42 insns: push {r4, r5, r6, lr}; mov r3, r2; b #0x63b0e412); literal targets [0xf3015000, 0xf3015800, 0xf3015808, 0xf3015810, 0xf3015814 (+17 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf3100000",
+        "literal_loads": 24,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 12 referencing function(s) (smallest 0x6377ff2c (xbuild A6400 0x6375bbbc), 16 insns: push {r4, lr}; bl #0x63d6d3dc; eor r0, r0, #1); literal targets [0xf3100000, 0xf3100400, 0xf3100414, 0xf3100684, 0xf3100784 (+7 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf3102000",
+        "literal_loads": 6,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 1 referencing function(s) (smallest 0x6377ae24, 117 insns: push {r4, r5, lr}; movs r4, #0; sub sp, #0x14); literal targets [0xf3102200, 0xf3102280, 0xf3102300, 0xf3102380, 0xf3102400 (+1 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf3103000",
+        "literal_loads": 87,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 3 referencing function(s) (smallest 0x6397c3ce, 113 insns: push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}; sub sp, #0x24; ldr r3, [r3, r2]); literal targets [0xf310318c, 0xf3103198, 0xf310319c, 0xf31031a0, 0xf31031a4 (+48 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf3111000",
+        "literal_loads": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 2 referencing function(s) (smallest 0x6397cd42, 83 insns: push {r0, r1, r2, lr}; ldr r3, [r3]; ldr r0, [pc, #0xe8]); literal targets [0xf311118c, 0xf3111198]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf3114000",
+        "literal_loads": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 2 referencing function(s) (smallest 0x6397cd42, 83 insns: push {r0, r1, r2, lr}; ldr r3, [r3]; ldr r0, [pc, #0xe8]); literal targets [0xf3114a00, 0xf3114a0c]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf3115000",
+        "literal_loads": 16,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 1 referencing function(s) (smallest 0x63bb2e74, 102 insns: push.w {r3, r4, r5, r6, r7, r8, sb, lr}; cmp r0, #1; ldr.w r8, [pc, #0x1c]); literal targets [0xf3115800, 0xf3115808, 0xf3115810, 0xf3115814, 0xf3115818 (+11 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf3120000",
+        "literal_loads": 19,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 14 referencing function(s) (smallest 0x637805fc (xbuild A6400 0x6375c298), 19 insns: push {r3, r4, r5, lr}; mov r4, r0; mov r5, r1); literal targets [0xf3120000, 0xf3120028, 0xf3120200, 0xf3120214, 0xf3120300 (+3 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf3121000",
+        "literal_loads": 7,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 2 referencing function(s) (smallest 0x6377abec, 118 insns: push {r4, r5, r6, r7, lr}; movs r4, #0; str r3, [r2]); literal targets [0xf3121000, 0xf3121200, 0xf3121214, 0xf3121300, 0xf3121314 (+2 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf3122000",
+        "literal_loads": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 2 referencing function(s) (smallest 0x637afe50, 43 insns: push {r4, lr}; mov r4, r1; ldr r1, [r1]); literal targets [0xf3122000]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      },
+      {
+        "page": "0xf3123000",
+        "literal_loads": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 2 referencing function(s) (smallest 0x637afe50, 43 insns: push {r4, lr}; mov r4, r1; ldr r1, [r1]); literal targets [0xf3123000]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "2C"
+        }
+      }
+    ],
+    "abi": []
+  },
+  "functions": {
+    "unmapped": 47,
+    "located": 82,
+    "decompiled": 25,
+    "spec_ready": 7,
+    "total": 161
+  },
+  "notes": []
+}

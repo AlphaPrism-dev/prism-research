@@ -1,0 +1,4329 @@
+{
+  "schema_version": 1,
+  "domain": "1B",
+  "title": "Linux-LIRO boundary, UIPC/ADF/SDF and the command dispatcher",
+  "phase": 1,
+  "milestone": "M1",
+  "summary": "How im.elf and Linux reach av-cam: shared-memory rings, UIPC framing, the [ADF]/[SDF]/[VDF]/[VEF] message families, and the 285-entry av_command_table.",
+  "owner": "unassigned",
+  "status": "UNMAPPED",
+  "image": {
+    "sha256": "e1b0f84e8323005a34b43de6dd0083fca712d2c654f0d9716512e0a54631bbe7",
+    "base": "0x635c6000"
+  },
+  "questions": [
+    "What is the exact shared-memory layout of the LIRO copy and the UIPC ring (header, slot size, producer/consumer indices, ownership)?",
+    "What are the argument and return conventions of an av_command_table handler, and what does the checker word gate?",
+    "How are ADF/SDF/VDF/VEF message families framed and routed, and which of them are synchronous?",
+    "Which command ids does im.elf send during boot (CheckerBootState, ObjMic, ObjPower), and what does av-cam do differently for a timeout?"
+  ],
+  "deliverable": "UIPC/command ABI specification with a byte-level ring contract and a table of the 285 command ids with handler signatures. Blocks M2.",
+  "scope": {
+    "commands": 322,
+    "tags": 11,
+    "mmio_pages": 0,
+    "abi": 0,
+    "functions": 209
+  },
+  "items": {
+    "commands": [
+      {
+        "id": 16384,
+        "handler": "0x63be4c71",
+        "checker": "0x63be6121",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be6121 (67 insns, ok); handler 0x63be4c71 (111 insns: push {r4, r5, r6, r7, lr}; sub sp, #0x1c, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16385,
+        "handler": "0x63dc5fe1",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63dc5fe1 (xbuild A6400 0x63dc41e6) returned r0=0x1 (0 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16386,
+        "handler": "0x63be403d",
+        "checker": "0x63be61c1",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be61c1 returned r0=0x645ff774 (0 writes); handler 0x63be403d (xbuild A6400 0x63bdf258) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16387,
+        "handler": "0x63be3f71",
+        "checker": "0x63be61f5",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be61f5 (xbuild A6400 0x63bd6854) returned r0=0x645ff774 (0 writes); handler 0x63be3f71 returned r0=0x1 (3 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16388,
+        "handler": "0x63be3e55",
+        "checker": "0x63dc6109",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6109 returned r0=0x20020000 (0 writes); handler 0x63be3e55 returned r0=0x1 (9 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16389,
+        "handler": "0x63dc6067",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63dc6117 (3 insns, ok); handler 0x63dc6067 (23 insns: push {r0, r1, r2, r3, r4, lr}; movs r4, #1, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16390,
+        "handler": "0x63be2c81",
+        "checker": "0x63be7481",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7481 returned r0=0x645ff774 (0 writes); handler 0x63be2c81 (xbuild A6400 0x63bddc10) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16391,
+        "handler": "0x63be2d29",
+        "checker": "0x63be72b5",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be72b5 returned r0=0x645ff774 (0 writes); handler 0x63be2d29 (xbuild A6400 0x63bddcc4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16393,
+        "handler": "0x63be49e5",
+        "checker": "0x63dc6117",
+        "flag": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63dc6117 (3 insns, ok); handler 0x63be49e5 (2 insns: ldr r3, [pc, #0x24]; push {r0, r1, r2, lr}, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16394,
+        "handler": "0x63dc5fe5",
+        "checker": "0x63dc6117",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63dc5fe5 returned r0=0x1 (0 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16396,
+        "handler": "0x63be3d89",
+        "checker": "0x63be6265",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6265 (xbuild A6400 0x63bd68c4) returned r0=0x645ff774 (0 writes); handler 0x63be3d89 returned r0=0x1 (8 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16397,
+        "handler": "0x63be3d11",
+        "checker": "0x63be6365",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6365 returned r0=0x645ff774 (0 writes); handler 0x63be3d11 (xbuild A6400 0x63bdef08) returned r0=0x1 (2 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16398,
+        "handler": "0x63be3cc1",
+        "checker": "0x63be63bd",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be63bd (xbuild A6400 0x63bd6a1c) returned r0=0x645ff774 (0 writes); handler 0x63be3cc1 (xbuild A6400 0x63bdeeb0) returned r0=0x1 (3 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16399,
+        "handler": "0x63be4ed9",
+        "checker": "0x63be643d",
+        "flag": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be643d (22 insns, ok); handler 0x63be4ed9 (xbuild A6400 0x63be0b54) (2 insns: ldr r2, [pc, #0x98]; push {r4, r5, lr}, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16400,
+        "handler": "0x63be3c89",
+        "checker": "0x63be6471",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6471 returned r0=0x645ff774 (0 writes); handler 0x63be3c89 (xbuild A6400 0x63bdee74) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16401,
+        "handler": "0x63be3c51",
+        "checker": "0x63be64a5",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be64a5 returned r0=0x645ff774 (0 writes); handler 0x63be3c51 (xbuild A6400 0x63bdee38) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16402,
+        "handler": "0x63be3c19",
+        "checker": "0x63be64d9",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be64d9 returned r0=0x645ff774 (0 writes); handler 0x63be3c19 (xbuild A6400 0x63bdedfc) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16403,
+        "handler": "0x63be3be1",
+        "checker": "0x63be650d",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be650d (xbuild A6400 0x63bd6b70) returned r0=0x645ff774 (0 writes); handler 0x63be3be1 (xbuild A6400 0x63bdedc0) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16404,
+        "handler": "0x63be3ba9",
+        "checker": "0x63be6545",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6545 returned r0=0x645ff774 (0 writes); handler 0x63be3ba9 (xbuild A6400 0x63bded84) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16405,
+        "handler": "0x63be3b65",
+        "checker": "0x63be6579",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6579 (xbuild A6400 0x63bd6bdc) returned r0=0x645ff774 (0 writes); handler 0x63be3b65 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16406,
+        "handler": "0x63be3b2d",
+        "checker": "0x63be65e9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be65e9 returned r0=0x645ff774 (0 writes); handler 0x63be3b2d (xbuild A6400 0x63bded00) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16407,
+        "handler": "0x63be3af5",
+        "checker": "0x63be661d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be661d returned r0=0x645ff774 (0 writes); handler 0x63be3af5 (xbuild A6400 0x63bdecc4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16408,
+        "handler": "0x63be3abd",
+        "checker": "0x63be6651",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6651 returned r0=0x645ff774 (0 writes); handler 0x63be3abd (xbuild A6400 0x63bdec88) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16409,
+        "handler": "0x63be4531",
+        "checker": "0x63be6871",
+        "flag": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be6871 (22 insns, ok); handler 0x63be4531 (21 insns: push {r3, r4, r5, lr}; ldr r4, [pc, #0x2c], stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16410,
+        "handler": "0x63be353d",
+        "checker": "0x63be68a5",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be68a5 returned r0=0x645ff774 (0 writes); handler 0x63be353d (xbuild A6400 0x63bde614) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16411,
+        "handler": "0x63be5ad1",
+        "checker": "0x63be68d9",
+        "flag": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be68d9 (xbuild A6400 0x63bd6f3c) (81 insns, ok); handler 0x63be5ad1 (109 insns: push {r4, r5, r6, lr}; mov r4, r0, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16412,
+        "handler": "0x63be34e9",
+        "checker": "0x63be6995",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6995 (xbuild A6400 0x63bd6ff8) returned r0=0x645ff774 (0 writes); handler 0x63be34e9 returned r0=0x1 (5 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16413,
+        "handler": "0x63be4571",
+        "checker": "0x63be6685",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be6685 (xbuild A6400 0x63bd6ce8) (36 insns, ok); handler 0x63be4571 (35 insns: push {r0, r1, r2, r4, r5, lr}; ldr r5, [pc, #0x50], stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16414,
+        "handler": "0x63be3a85",
+        "checker": "0x63be66d9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be66d9 returned r0=0x645ff774 (0 writes); handler 0x63be3a85 (xbuild A6400 0x63bdebe8) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16416,
+        "handler": "0x63be296d",
+        "checker": "0x63be70c1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be70c1 returned r0=0x645ff774 (0 writes); handler 0x63be296d (xbuild A6400 0x63bdd888) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16417,
+        "handler": "0x63be3a3d",
+        "checker": "0x63be670d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be670d (xbuild A6400 0x63bd6d70) returned r0=0x645ff774 (0 writes); handler 0x63be3a3d (xbuild A6400 0x63bdeb9c) returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16418,
+        "handler": "0x63be39ed",
+        "checker": "0x63be6761",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6761 (xbuild A6400 0x63bd6dc4) returned r0=0x645ff774 (0 writes); handler 0x63be39ed (xbuild A6400 0x63bdeb48) returned r0=0x1 (4 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16419,
+        "handler": "0x63be3971",
+        "checker": "0x63be67b5",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be67b5 (xbuild A6400 0x63bd6e18) returned r0=0x645ff774 (0 writes); handler 0x63be3971 (xbuild A6400 0x63bdeac4) returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16420,
+        "handler": "0x63be38ed",
+        "checker": "0x63be67e9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be67e9 (xbuild A6400 0x63bd6e4c) returned r0=0x645ff774 (0 writes); handler 0x63be38ed returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16421,
+        "handler": "0x63be38b5",
+        "checker": "0x63be683d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be683d returned r0=0x645ff774 (0 writes); handler 0x63be38b5 (xbuild A6400 0x63bde9fc) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "2A",
+          "handler_domain": null,
+          "checker_domain": "2A"
+        }
+      },
+      {
+        "id": 16422,
+        "handler": "0x63dc5fe9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63dc5fe9 (xbuild A6400 0x63dc41ea) returned r0=0x0 (0 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16423,
+        "handler": "0x63be3281",
+        "checker": "0x63be6d09",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6d09 returned r0=0x645ff774 (0 writes); handler 0x63be3281 (xbuild A6400 0x63bde2d4) returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16424,
+        "handler": "0x63be320d",
+        "checker": "0x63be6d71",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6d71 returned r0=0x645ff774 (0 writes); handler 0x63be320d (xbuild A6400 0x63bde258) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16425,
+        "handler": "0x63be3125",
+        "checker": "0x63be6da5",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6da5 (xbuild A6400 0x63bd7408) returned r0=0x645ff774 (0 writes); handler 0x63be3125 returned r0=0x1 (15 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16426,
+        "handler": "0x63be4939",
+        "checker": "0x63be6f0d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6f0d (xbuild A6400 0x63bd7570) returned r0=0x645ff774 (0 writes); handler 0x63be4939 (xbuild A6400 0x63bdf9a4) returned r0=0x1 (4 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16427,
+        "handler": "0x63be30b9",
+        "checker": "0x63be6f7d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6f7d returned r0=0x645ff774 (0 writes); handler 0x63be30b9 (xbuild A6400 0x63bde08c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16428,
+        "handler": "0x63be3475",
+        "checker": "0x63be6a75",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6a75 (xbuild A6400 0x63bd70d8) returned r0=0x645ff774 (0 writes); handler 0x63be3475 (xbuild A6400 0x63bde540) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16429,
+        "handler": "0x63be3439",
+        "checker": "0x63be6aad",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6aad (xbuild A6400 0x63bd7110) returned r0=0x645ff774 (0 writes); handler 0x63be3439 (xbuild A6400 0x63bde500) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16430,
+        "handler": "0x63be3401",
+        "checker": "0x63be6ae5",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6ae5 returned r0=0x645ff774 (0 writes); handler 0x63be3401 (xbuild A6400 0x63bde4c4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16431,
+        "handler": "0x63be33c9",
+        "checker": "0x63be6b19",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6b19 returned r0=0x645ff774 (0 writes); handler 0x63be33c9 (xbuild A6400 0x63bde488) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16432,
+        "handler": "0x63be338d",
+        "checker": "0x63be6b4d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6b4d (xbuild A6400 0x63bd71b0) returned r0=0x645ff774 (0 writes); handler 0x63be338d (xbuild A6400 0x63bde448) returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16433,
+        "handler": "0x63be3325",
+        "checker": "0x63be6ba1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6ba1 (xbuild A6400 0x63bd7204) returned r0=0x645ff774 (0 writes); handler 0x63be3325 returned r0=0x1 (5 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16434,
+        "handler": "0x63be44c9",
+        "checker": "0x63be6c3d",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be6c3d (xbuild A6400 0x63bd72a0) (88 insns, ok); handler 0x63be44c9 (35 insns: push {r0, r1, r2, r4, r5, lr}; ldr r4, [pc, #0x54], stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16435,
+        "handler": "0x63be34b1",
+        "checker": "0x63be6a41",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6a41 returned r0=0x645ff774 (0 writes); handler 0x63be34b1 (xbuild A6400 0x63bde580) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16436,
+        "handler": "0x63dc5ff5",
+        "checker": "0x63dc6117",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63dc5ff5 (xbuild A6400 0x63dc41f6) returned r0=0x1 (0 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16437,
+        "handler": "0x63be52fd",
+        "checker": "0x63be6fb1",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6fb1 returned r0=0x645ff774 (0 writes); handler 0x63be52fd returned r0=0x1 (6 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16438,
+        "handler": "0x63be4401",
+        "checker": "0x63be7039",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be7039 (62 insns, ok); handler 0x63be4401 (81 insns: push {r4, r5, lr}; mov r4, r0, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16439,
+        "handler": "0x63be2f9d",
+        "checker": "0x63be6fe5",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6fe5 (xbuild A6400 0x63bd7648) returned r0=0x645ff774 (0 writes); handler 0x63be2f9d (xbuild A6400 0x63bddf64) returned r0=0x1 (2 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16440,
+        "handler": "0x63be2f59",
+        "checker": "0x63be70f5",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be70f5 (xbuild A6400 0x63bd7758) returned r0=0x645ff774 (0 writes); handler 0x63be2f59 (xbuild A6400 0x63bddf1c) returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16441,
+        "handler": "0x63be2eb1",
+        "checker": "0x63be7149",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7149 returned r0=0x645ff774 (0 writes); handler 0x63be2eb1 (xbuild A6400 0x63bdde68) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16442,
+        "handler": "0x63be2e79",
+        "checker": "0x63be717d",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be717d (xbuild A6400 0x63bd77e0) returned r0=0x645ff774 (0 writes); handler 0x63be2e79 (xbuild A6400 0x63bdde2c) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16443,
+        "handler": "0x63be2e41",
+        "checker": "0x63be71b1",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be71b1 (xbuild A6400 0x63bd7814) returned r0=0x645ff774 (0 writes); handler 0x63be2e41 (xbuild A6400 0x63bdddf0) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16444,
+        "handler": "0x63be2e09",
+        "checker": "0x63be71e5",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be71e5 (xbuild A6400 0x63bd7848) returned r0=0x645ff774 (0 writes); handler 0x63be2e09 (xbuild A6400 0x63bdddb4) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16445,
+        "handler": "0x63be2dd1",
+        "checker": "0x63be7219",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7219 (xbuild A6400 0x63bd787c) returned r0=0x645ff774 (0 writes); handler 0x63be2dd1 (xbuild A6400 0x63bddd78) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16446,
+        "handler": "0x63be2d99",
+        "checker": "0x63be724d",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be724d (xbuild A6400 0x63bd78b0) returned r0=0x645ff774 (0 writes); handler 0x63be2d99 (xbuild A6400 0x63bddd3c) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16447,
+        "handler": "0x63be2d61",
+        "checker": "0x63be7281",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7281 returned r0=0x645ff774 (0 writes); handler 0x63be2d61 (xbuild A6400 0x63bddd00) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16448,
+        "handler": "0x63dc5ff9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63dc5ff9 (xbuild A6400 0x63dc41fa) returned r0=0x1 (0 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16454,
+        "handler": "0x63be3839",
+        "checker": "0x63be72e9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be72e9 returned r0=0x645ff774 (0 writes); handler 0x63be3839 (xbuild A6400 0x63bde978) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16455,
+        "handler": "0x63dc5ff1",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63dc5ff1 (xbuild A6400 0x63dc41f2) returned r0=0x0 (0 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16456,
+        "handler": "0x63be392d",
+        "checker": "0x63be7351",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7351 (xbuild A6400 0x63bd79b4) returned r0=0x645ff774 (0 writes); handler 0x63be392d (xbuild A6400 0x63bdea7c) returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16461,
+        "handler": "0x63be2cf1",
+        "checker": "0x63be731d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be731d returned r0=0x645ff774 (0 writes); handler 0x63be2cf1 (xbuild A6400 0x63bddc88) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16462,
+        "handler": "0x63be2f21",
+        "checker": "0x63be7385",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7385 returned r0=0x645ff774 (0 writes); handler 0x63be2f21 (xbuild A6400 0x63bddee0) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16463,
+        "handler": "0x63dc5fed",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63dc5fed (xbuild A6400 0x63dc41ee) returned r0=0x0 (0 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16464,
+        "handler": "0x63be39b5",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be39b5 (xbuild A6400 0x63bdeb0c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16465,
+        "handler": "0x63be2ee9",
+        "checker": "0x63be73b9",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be73b9 returned r0=0x645ff774 (0 writes); handler 0x63be2ee9 (xbuild A6400 0x63bddea4) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16466,
+        "handler": "0x63be53dd",
+        "checker": "0x63be7529",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7529 returned r0=0x645ff774 (0 writes); handler 0x63be53dd (xbuild A6400 0x63be0328) returned r0=0x1 (8 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16467,
+        "handler": "0x63be4f8d",
+        "checker": "0x63be73ed",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be73ed returned r0=0x645ff774 (0 writes); handler 0x63be4f8d returned r0=0x1 (13 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16468,
+        "handler": "0x63be2cb9",
+        "checker": "0x63be744d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be744d returned r0=0x645ff774 (0 writes); handler 0x63be2cb9 (xbuild A6400 0x63bddc4c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16469,
+        "handler": "0x63be3871",
+        "checker": "0x63be74b5",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be74b5 (xbuild A6400 0x63bd7b18) returned r0=0x645ff774 (0 writes); handler 0x63be3871 (xbuild A6400 0x63bde9b4) returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16470,
+        "handler": "0x63be2b2d",
+        "checker": "0x63be762d",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be762d returned r0=0x645ff774 (0 writes); handler 0x63be2b2d (xbuild A6400 0x63bdda68) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16471,
+        "handler": "0x63be43c1",
+        "checker": "0x63be755d",
+        "flag": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be755d (22 insns, ok); handler 0x63be43c1 (21 insns: push {r3, r4, r5, lr}; ldr r4, [pc, #0x2c], stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16472,
+        "handler": "0x63be2bd5",
+        "checker": "0x63be7591",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7591 returned r0=0x645ff774 (0 writes); handler 0x63be2bd5 (xbuild A6400 0x63bddb1c) returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16473,
+        "handler": "0x63be2b9d",
+        "checker": "0x63be75c5",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be75c5 returned r0=0x645ff774 (0 writes); handler 0x63be2b9d (xbuild A6400 0x63bddae0) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16474,
+        "handler": "0x63be2b65",
+        "checker": "0x63be75f9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be75f9 returned r0=0x645ff774 (0 writes); handler 0x63be2b65 (xbuild A6400 0x63bddaa4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16475,
+        "handler": "0x63be3801",
+        "checker": "0x63be7661",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7661 returned r0=0x645ff774 (0 writes); handler 0x63be3801 (xbuild A6400 0x63bde93c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16476,
+        "handler": "0x63be49b1",
+        "checker": "0x63dc6117",
+        "flag": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63dc6117 (3 insns, ok); handler 0x63be49b1 (xbuild A6400 0x63bdfa20) (2 insns: ldr r3, [pc, #0x24]; push {r0, r1, r2, lr}, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16477,
+        "handler": "0x63be37c9",
+        "checker": "0x63be7695",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7695 returned r0=0x645ff774 (0 writes); handler 0x63be37c9 (xbuild A6400 0x63bde900) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16478,
+        "handler": "0x63be3791",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be3791 (xbuild A6400 0x63bde8c4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16479,
+        "handler": "0x63be3759",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be3759 (xbuild A6400 0x63bde888) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16480,
+        "handler": "0x63be2a85",
+        "checker": "0x63be76c9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be76c9 returned r0=0x645ff774 (0 writes); handler 0x63be2a85 (xbuild A6400 0x63bdd9b4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16481,
+        "handler": "0x63be2a15",
+        "checker": "0x63be7731",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7731 returned r0=0x645ff774 (0 writes); handler 0x63be2a15 (xbuild A6400 0x63bdd93c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16482,
+        "handler": "0x63be29dd",
+        "checker": "0x63be7765",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7765 returned r0=0x645ff774 (0 writes); handler 0x63be29dd (xbuild A6400 0x63bdd900) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16483,
+        "handler": "0x63be2a4d",
+        "checker": "0x63be76fd",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be76fd returned r0=0x645ff774 (0 writes); handler 0x63be2a4d (xbuild A6400 0x63bdd978) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16484,
+        "handler": "0x63be36e9",
+        "checker": "0x63be7799",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7799 returned r0=0x645ff774 (0 writes); handler 0x63be36e9 returned r0=0x1 (4 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16485,
+        "handler": "0x63be3575",
+        "checker": "0x63be77f9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be77f9 returned r0=0x645ff774 (0 writes); handler 0x63be3575 returned r0=0x1 (7 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16486,
+        "handler": "0x63be2681",
+        "checker": "0x63be7859",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7859 (xbuild A6400 0x63bd7ebc) returned r0=0x645ff774 (0 writes); handler 0x63be2681 (xbuild A6400 0x63bdd580) returned r0=0x1 (44 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16487,
+        "handler": "0x63be5d69",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63dc6117 (3 insns, ok); handler 0x63be5d69 (xbuild A6400 0x63be11e4) (63 insns: push {r4, r5, r6, lr}; sub sp, #0x18, stop@0x63dc5fda(Invalid memory read (UC_ERR_READ_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16488,
+        "handler": "0x63be5ce9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63dc6117 (3 insns, ok); handler 0x63be5ce9 (55 insns: push {r4, r5, lr}; sub sp, #0x1c, stop@0x63dc5fda(Invalid memory read (UC_ERR_READ_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16490,
+        "handler": "0x63be369d",
+        "checker": "0x63be7df9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7df9 (xbuild A6400 0x63bd845c) returned r0=0x645ff774 (0 writes); handler 0x63be369d returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16491,
+        "handler": "0x63be3665",
+        "checker": "0x63be7e4d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7e4d returned r0=0x645ff774 (0 writes); handler 0x63be3665 (xbuild A6400 0x63bde788) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16492,
+        "handler": "0x63be362d",
+        "checker": "0x63be7e81",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7e81 returned r0=0x645ff774 (0 writes); handler 0x63be362d (xbuild A6400 0x63bde74c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16493,
+        "handler": "0x63be35f5",
+        "checker": "0x63be7eb5",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7eb5 returned r0=0x645ff774 (0 writes); handler 0x63be35f5 (xbuild A6400 0x63bde710) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16494,
+        "handler": "0x63be2af5",
+        "checker": "0x63be7ee9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7ee9 returned r0=0x645ff774 (0 writes); handler 0x63be2af5 (xbuild A6400 0x63bdda2c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16495,
+        "handler": "0x63be2abd",
+        "checker": "0x63be7f1d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7f1d returned r0=0x645ff774 (0 writes); handler 0x63be2abd (xbuild A6400 0x63bdd9f0) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16496,
+        "handler": "0x63be29a5",
+        "checker": "0x63be7f51",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7f51 returned r0=0x645ff774 (0 writes); handler 0x63be29a5 (xbuild A6400 0x63bdd8c4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16497,
+        "handler": "0x63be2935",
+        "checker": "0x63be7f85",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7f85 returned r0=0x645ff774 (0 writes); handler 0x63be2935 (xbuild A6400 0x63bdd84c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16498,
+        "handler": "0x63be260d",
+        "checker": "0x63be7fb9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7fb9 returned r0=0x645ff774 (0 writes); handler 0x63be260d (xbuild A6400 0x63bdd504) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16499,
+        "handler": "0x63be2645",
+        "checker": "0x63be7fed",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be7fed (xbuild A6400 0x63bd8650) returned r0=0x645ff774 (0 writes); handler 0x63be2645 (xbuild A6400 0x63bdd540) returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16500,
+        "handler": "0x63be41b9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63dc6117 (3 insns, ok); handler 0x63be41b9 (41 insns: push {r0, r1, r4, lr}; bl #0x63dc578c, stop@0x63bdf992(None)), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16501,
+        "handler": "0x63be54c9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be54c9 returned r0=0x1 (5 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16502,
+        "handler": "0x63be5529",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be5529 returned r0=0x1 (5 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16503,
+        "handler": "0x63be5589",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be5589 returned r0=0x1 (5 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16504,
+        "handler": "0x63be20ad",
+        "checker": "0x63be8041",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8041 (xbuild A6400 0x63bd86a4) returned r0=0x645ff774 (0 writes); handler 0x63be20ad returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16505,
+        "handler": "0x63be55e9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be55e9 returned r0=0x1 (5 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16506,
+        "handler": "0x63be25d5",
+        "checker": "0x63be80a9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be80a9 returned r0=0x645ff774 (0 writes); handler 0x63be25d5 (xbuild A6400 0x63bdd4c8) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16507,
+        "handler": "0x63be2521",
+        "checker": "0x63be80dd",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be80dd (xbuild A6400 0x63bd8740) returned r0=0x645ff774 (0 writes); handler 0x63be2521 (xbuild A6400 0x63bdd408) returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16508,
+        "handler": "0x63be24e9",
+        "checker": "0x63be8111",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8111 returned r0=0x645ff774 (0 writes); handler 0x63be24e9 (xbuild A6400 0x63bdd3cc) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16509,
+        "handler": "0x63be24b1",
+        "checker": "0x63be8145",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8145 returned r0=0x645ff774 (0 writes); handler 0x63be24b1 (xbuild A6400 0x63bdd390) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16511,
+        "handler": "0x63be2479",
+        "checker": "0x63be8179",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8179 returned r0=0x645ff774 (0 writes); handler 0x63be2479 (xbuild A6400 0x63bdd354) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16512,
+        "handler": "0x63be3245",
+        "checker": "0x63be6d3d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be6d3d returned r0=0x645ff774 (0 writes); handler 0x63be3245 (xbuild A6400 0x63bde294) returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16514,
+        "handler": "0x63be5469",
+        "checker": "0x63be81ad",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be81ad returned r0=0x645ff774 (0 writes); handler 0x63be5469 (xbuild A6400 0x63be03c0) returned r0=0x1 (5 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16515,
+        "handler": "0x63be234d",
+        "checker": "0x63be81e1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be81e1 (xbuild A6400 0x63bd8844) returned r0=0x645ff774 (0 writes); handler 0x63be234d (xbuild A6400 0x63bdd220) returned r0=0x1 (13 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16516,
+        "handler": "0x63be2315",
+        "checker": "0x63be8255",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8255 returned r0=0x645ff774 (0 writes); handler 0x63be2315 (xbuild A6400 0x63bdd1e4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16517,
+        "handler": "0x63be22dd",
+        "checker": "0x63be8289",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8289 returned r0=0x645ff774 (0 writes); handler 0x63be22dd (xbuild A6400 0x63bdd1a8) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16519,
+        "handler": "0x63be22a5",
+        "checker": "0x63be82bd",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be82bd returned r0=0x645ff774 (0 writes); handler 0x63be22a5 (xbuild A6400 0x63bdd16c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16521,
+        "handler": "0x63be226d",
+        "checker": "0x63be82f1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be82f1 returned r0=0x645ff774 (0 writes); handler 0x63be226d (xbuild A6400 0x63bdd130) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16523,
+        "handler": "0x63be2235",
+        "checker": "0x63be8325",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8325 returned r0=0x645ff774 (0 writes); handler 0x63be2235 (xbuild A6400 0x63bdd0f4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16524,
+        "handler": "0x63be48d5",
+        "checker": "0x63be8359",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8359 returned r0=0x645ff774 (0 writes); handler 0x63be48d5 returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16525,
+        "handler": "0x63be5c79",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63dc6117 (3 insns, ok); handler 0x63be5c79 (33 insns: push {r4, r5, lr}; sub sp, #0x1c, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16526,
+        "handler": "0x63be5649",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be5649 returned r0=0x1 (5 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16527,
+        "handler": "0x63be21f9",
+        "checker": "0x63be838d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be838d (xbuild A6400 0x63bd89f0) returned r0=0x645ff774 (0 writes); handler 0x63be21f9 returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16528,
+        "handler": "0x63be523d",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63dc6117 (3 insns, ok); handler 0x63be523d (78 insns: push {r0, r1, r2, r3, r4, r5, r6, lr}; mov r4, r0, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16529,
+        "handler": "0x63be30f1",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be30f1 returned r0=0x1 (0 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16531,
+        "handler": "0x63be1f69",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be1f69 (xbuild A6400 0x63bdce00) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16533,
+        "handler": "0x63be48a9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be48a9 (xbuild A6400 0x63bdf90c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16534,
+        "handler": "0x63be1f31",
+        "checker": "0x63be83e1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be83e1 returned r0=0x645ff774 (0 writes); handler 0x63be1f31 (xbuild A6400 0x63bdcdc4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16535,
+        "handler": "0x63be6091",
+        "checker": "0x63be8415",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be8415 (22 insns, ok); handler 0x63be6091 (xbuild A6400 0x63be1520) (40 insns: push {r4, r5, r6, lr}; sub sp, #0x18, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16536,
+        "handler": "0x63be1ef5",
+        "checker": "0x63be8449",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8449 returned r0=0x645ff774 (0 writes); handler 0x63be1ef5 (xbuild A6400 0x63bdcd84) returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16537,
+        "handler": "0x63be1ebd",
+        "checker": "0x63be847d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be847d returned r0=0x645ff774 (0 writes); handler 0x63be1ebd (xbuild A6400 0x63bdcd48) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16538,
+        "handler": "0x63be477d",
+        "checker": "0x63be84b1",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be84b1 (112 insns, ok); handler 0x63be477d (xbuild A6400 0x63bdf7e4) (2 insns: ldr r3, [pc, #0xb4]; push {r4, lr}, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16540,
+        "handler": "0x63be1e85",
+        "checker": "0x63be8639",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8639 returned r0=0x645ff774 (0 writes); handler 0x63be1e85 (xbuild A6400 0x63bdcd0c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16541,
+        "handler": "0x63dc5ff9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63dc5ff9 (xbuild A6400 0x63dc41fa) returned r0=0x1 (0 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16542,
+        "handler": "0x63be3e01",
+        "checker": "0x63be866d",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be866d (xbuild A6400 0x63bd8cd0) returned r0=0x645ff774 (0 writes); handler 0x63be3e01 returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16544,
+        "handler": "0x63be1e4d",
+        "checker": "0x63be86a9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be86a9 returned r0=0x645ff774 (0 writes); handler 0x63be1e4d (xbuild A6400 0x63bdccd0) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16545,
+        "handler": "0x63be4179",
+        "checker": "0x63be86dd",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be86dd returned r0=0x645ff774 (0 writes); handler 0x63be4179 returned r0=0x1 (5 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16546,
+        "handler": "0x63be4139",
+        "checker": "0x63be8711",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8711 returned r0=0x645ff774 (0 writes); handler 0x63be4139 returned r0=0x1 (5 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16547,
+        "handler": "0x63be46e1",
+        "checker": "0x63be8745",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be8745 (22 insns, ok); handler 0x63be46e1 (27 insns: push {r3, r4, r5, lr}; ldr r4, [pc, #0x30], stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16549,
+        "handler": "0x63be1e15",
+        "checker": "0x63be8779",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8779 returned r0=0x645ff774 (0 writes); handler 0x63be1e15 (xbuild A6400 0x63bdcc94) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16550,
+        "handler": "0x63be4a19",
+        "checker": "0x63be87ad",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be87ad returned r0=0x645ff774 (0 writes); handler 0x63be4a19 returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16551,
+        "handler": "0x63be1ddd",
+        "checker": "0x63be87e1",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be87e1 returned r0=0x645ff774 (0 writes); handler 0x63be1ddd (xbuild A6400 0x63bdcc58) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16552,
+        "handler": "0x63be1d35",
+        "checker": "0x63be8815",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8815 returned r0=0x645ff774 (0 writes); handler 0x63be1d35 (xbuild A6400 0x63bdcba4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16553,
+        "handler": "0x63be1da5",
+        "checker": "0x63be8849",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8849 returned r0=0x645ff774 (0 writes); handler 0x63be1da5 (xbuild A6400 0x63bdcc1c) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16554,
+        "handler": "0x63be1d6d",
+        "checker": "0x63be887d",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be887d returned r0=0x645ff774 (0 writes); handler 0x63be1d6d (xbuild A6400 0x63bdcbe0) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16555,
+        "handler": "0x63be467d",
+        "checker": "0x63be88b1",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be88b1 (xbuild A6400 0x63bd8f14) (62 insns, ok); handler 0x63be467d (32 insns: push {r0, r1, r2, r4, r5, lr}; ldr r4, [pc, #0x50], stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "2F",
+          "handler_domain": null,
+          "checker_domain": "2F"
+        }
+      },
+      {
+        "id": 16556,
+        "handler": "0x63be1cfd",
+        "checker": "0x63be8941",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8941 returned r0=0x645ff774 (0 writes); handler 0x63be1cfd (xbuild A6400 0x63bdcb68) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16557,
+        "handler": "0x63be1cc5",
+        "checker": "0x63be8975",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8975 returned r0=0x645ff774 (0 writes); handler 0x63be1cc5 (xbuild A6400 0x63bdcb2c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16558,
+        "handler": "0x63be1c8d",
+        "checker": "0x63be89a9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be89a9 returned r0=0x645ff774 (0 writes); handler 0x63be1c8d (xbuild A6400 0x63bdcaf0) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16559,
+        "handler": "0x63be3fed",
+        "checker": "0x63be89dd",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be89dd returned r0=0x645ff774 (0 writes); handler 0x63be3fed (xbuild A6400 0x63bdf204) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16560,
+        "handler": "0x63be3fb5",
+        "checker": "0x63be8a1d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8a1d returned r0=0x645ff774 (0 writes); handler 0x63be3fb5 (xbuild A6400 0x63bdf1c8) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16561,
+        "handler": "0x63be2075",
+        "checker": "0x63be8075",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8075 returned r0=0x645ff774 (0 writes); handler 0x63be2075 (xbuild A6400 0x63bdcf1c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16562,
+        "handler": "0x63be1c55",
+        "checker": "0x63be8a51",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8a51 returned r0=0x645ff774 (0 writes); handler 0x63be1c55 (xbuild A6400 0x63bdcab4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16563,
+        "handler": "0x63be1c1d",
+        "checker": "0x63be8a85",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8a85 returned r0=0x645ff774 (0 writes); handler 0x63be1c1d (xbuild A6400 0x63bdca78) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16564,
+        "handler": "0x63be1be5",
+        "checker": "0x63be8ab9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8ab9 returned r0=0x645ff774 (0 writes); handler 0x63be1be5 (xbuild A6400 0x63bdca3c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16565,
+        "handler": "0x63be1bad",
+        "checker": "0x63be8aed",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8aed returned r0=0x645ff774 (0 writes); handler 0x63be1bad (xbuild A6400 0x63bdca00) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16566,
+        "handler": "0x63be1b59",
+        "checker": "0x63be8b21",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8b21 (xbuild A6400 0x63bd9184) returned r0=0x645ff774 (0 writes); handler 0x63be1b59 returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16567,
+        "handler": "0x63be32ed",
+        "checker": "0x63be8b6d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8b6d returned r0=0x645ff774 (0 writes); handler 0x63be32ed (xbuild A6400 0x63bde3a0) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16568,
+        "handler": "0x63be1b35",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be1b35 (xbuild A6400 0x63bdc984) returned r0=0x1 (0 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16569,
+        "handler": "0x63be1ae1",
+        "checker": "0x63be8ba1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8ba1 (xbuild A6400 0x63bd9204) returned r0=0x645ff774 (0 writes); handler 0x63be1ae1 returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16570,
+        "handler": "0x63be5eb1",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63dc6117 (3 insns, ok); handler 0x63be5eb1 (xbuild A6400 0x63be1334) (57 insns: push {r4, r5, r6, r7, lr}; sub sp, #0x1c, stop@0x63dc5fda(Invalid memory read (UC_ERR_READ_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16571,
+        "handler": "0x63be5e1d",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63dc6117 (3 insns, ok); handler 0x63be5e1d (64 insns: push {r4, r5, lr}; sub sp, #0x1c, stop@0x63dc5fda(Invalid memory read (UC_ERR_READ_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16572,
+        "handler": "0x63be4875",
+        "checker": "0x63dc6117",
+        "flag": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63dc6117 (3 insns, ok); handler 0x63be4875 (xbuild A6400 0x63bdf8d4) (2 insns: ldr r3, [pc, #0x24]; push {r0, r1, r2, lr}, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16573,
+        "handler": "0x63be56a9",
+        "checker": "0x63be8be5",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8be5 (xbuild A6400 0x63bd9248) returned r0=0x645ff774 (0 writes); handler 0x63be56a9 returned r0=0x1 (7 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16574,
+        "handler": "0x63be1a59",
+        "checker": "0x63be8c69",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8c69 returned r0=0x645ff774 (0 writes); handler 0x63be1a59 (xbuild A6400 0x63bdc89c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16575,
+        "handler": "0x63be1a09",
+        "checker": "0x63be8cd1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8cd1 returned r0=0x645ff774 (0 writes); handler 0x63be1a09 returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16576,
+        "handler": "0x63be4725",
+        "checker": "0x63be8d05",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8d05 returned r0=0x645ff774 (0 writes); handler 0x63be4725 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16577,
+        "handler": "0x63be1939",
+        "checker": "0x63be8d39",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8d39 (xbuild A6400 0x63bd939c) returned r0=0x645ff774 (0 writes); handler 0x63be1939 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16578,
+        "handler": "0x63be4249",
+        "checker": "0x63be8c9d",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be8c9d (22 insns, ok); handler 0x63be4249 (xbuild A6400 0x63bdf5c4) (2 insns: ldr r1, [pc, #0x1c]; push {r3, lr}, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16579,
+        "handler": "0x63dc5ff9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63dc5ff9 (xbuild A6400 0x63dc41fa) returned r0=0x1 (0 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16583,
+        "handler": "0x63be45dd",
+        "checker": "0x63be8d9d",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be8d9d (xbuild A6400 0x63bd9400) (97 insns, ok); handler 0x63be45dd (58 insns: push {r0, r1, r2, r3, r4, r5, r6, lr}; mov r6, r0, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16584,
+        "handler": "0x63be1879",
+        "checker": "0x63be8ef1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be8ef1 (xbuild A6400 0x63bd9554) returned r0=0x645ff774 (0 writes); handler 0x63be1879 returned r0=0x1 (12 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16585,
+        "handler": "0x63be1841",
+        "checker": "0x63be9085",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9085 returned r0=0x645ff774 (0 writes); handler 0x63be1841 (xbuild A6400 0x63bdc670) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16586,
+        "handler": "0x63be3d51",
+        "checker": "0x63be90b9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be90b9 returned r0=0x645ff774 (0 writes); handler 0x63be3d51 (xbuild A6400 0x63bdef4c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16587,
+        "handler": "0x63be170d",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be170d (xbuild A6400 0x63bdc52c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16588,
+        "handler": "0x63be5041",
+        "checker": "0x63be90ed",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be90ed (xbuild A6400 0x63bd9750) returned r0=0x645ff774 (0 writes); handler 0x63be5041 returned r0=0x1 (9 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16589,
+        "handler": "0x63be5365",
+        "checker": "0x63be9161",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9161 returned r0=0x645ff774 (0 writes); handler 0x63be5365 returned r0=0x1 (7 writes), flag=0.",
+        "auto": {
+          "candidate": "2F",
+          "handler_domain": null,
+          "checker_domain": "2F"
+        }
+      },
+      {
+        "id": 16590,
+        "handler": "0x63be16c5",
+        "checker": "0x63be91c1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be91c1 (xbuild A6400 0x63bd9824) returned r0=0x645ff774 (0 writes); handler 0x63be16c5 (xbuild A6400 0x63bdc4e0) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16591,
+        "handler": "0x63be19a1",
+        "checker": "0x63be9205",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9205 (xbuild A6400 0x63bd9868) returned r0=0x645ff774 (0 writes); handler 0x63be19a1 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16592,
+        "handler": "0x63be168d",
+        "checker": "0x63be9269",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9269 returned r0=0x645ff774 (0 writes); handler 0x63be168d (xbuild A6400 0x63bdc4a4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16593,
+        "handler": "0x63be1655",
+        "checker": "0x63be929d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be929d returned r0=0x645ff774 (0 writes); handler 0x63be1655 (xbuild A6400 0x63bdc468) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16594,
+        "handler": "0x63be5a3d",
+        "checker": "0x63be9365",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be9365 (xbuild A6400 0x63bd99c8) (61 insns, ok); handler 0x63be5a3d (58 insns: push {r3, r4, r5, lr}; mov r5, r0, stop@0x63be5a4a(Invalid memory read (UC_ERR_READ_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16596,
+        "handler": "0x63be59a5",
+        "checker": "0x63be9401",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be9401 (xbuild A6400 0x63bd9a64) (51 insns, ok); handler 0x63be59a5 (59 insns: push {r3, r4, r5, lr}; mov r5, r0, stop@0x63be59b2(Invalid memory read (UC_ERR_READ_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16597,
+        "handler": "0x63be259d",
+        "checker": "0x63be949d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be949d returned r0=0x645ff774 (0 writes); handler 0x63be259d (xbuild A6400 0x63bdd48c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16599,
+        "handler": "0x63bdf4a5",
+        "checker": "0x63be94d1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be94d1 returned r0=0x645ff774 (0 writes); handler 0x63bdf4a5 (xbuild A6400 0x63bdac98) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16600,
+        "handler": "0x63bdf4b9",
+        "checker": "0x63be9505",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9505 returned r0=0x645ff774 (0 writes); handler 0x63bdf4b9 (xbuild A6400 0x63bdacac) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16601,
+        "handler": "0x63bdf4cd",
+        "checker": "0x63be9539",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9539 returned r0=0x645ff774 (0 writes); handler 0x63bdf4cd (xbuild A6400 0x63bdacc0) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16602,
+        "handler": "0x63bdf4e1",
+        "checker": "0x63be956d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be956d returned r0=0x645ff774 (0 writes); handler 0x63bdf4e1 (xbuild A6400 0x63bdacd4) returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16603,
+        "handler": "0x63be2565",
+        "checker": "0x63be95c5",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be95c5 returned r0=0x645ff774 (0 writes); handler 0x63be2565 (xbuild A6400 0x63bdd450) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16604,
+        "handler": "0x63be1809",
+        "checker": "0x63be95f9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be95f9 returned r0=0x645ff774 (0 writes); handler 0x63be1809 (xbuild A6400 0x63bdc634) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16605,
+        "handler": "0x63be17a1",
+        "checker": "0x63be962d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be962d (xbuild A6400 0x63bd9c90) returned r0=0x645ff774 (0 writes); handler 0x63be17a1 (xbuild A6400 0x63bdc5c8) returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16606,
+        "handler": "0x63be4385",
+        "checker": "0x63be9739",
+        "flag": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63be9739 (22 insns, ok); handler 0x63be4385 (xbuild A6400 0x63bdf684) (2 insns: ldr r2, [pc, #0x28]; push {r3, lr}, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16607,
+        "handler": "0x63bdf505",
+        "checker": "0x63be976d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be976d returned r0=0x645ff774 (0 writes); handler 0x63bdf505 (xbuild A6400 0x63bdacf8) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16608,
+        "handler": "0x63bdf541",
+        "checker": "0x63be96c1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be96c1 (xbuild A6400 0x63bd9d24) returned r0=0x645ff774 (0 writes); handler 0x63bdf541 (xbuild A6400 0x63bdad34) returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16609,
+        "handler": "0x63be1591",
+        "checker": "0x63be97a1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be97a1 returned r0=0x645ff774 (0 writes); handler 0x63be1591 (xbuild A6400 0x63bdc3f0) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "2C",
+          "handler_domain": null,
+          "checker_domain": "2C"
+        }
+      },
+      {
+        "id": 16610,
+        "handler": "0x63bdf519",
+        "checker": "0x63be9871",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9871 returned r0=0x645ff774 (0 writes); handler 0x63bdf519 (xbuild A6400 0x63bdad0c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16611,
+        "handler": "0x63bdf52d",
+        "checker": "0x63be98a5",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be98a5 returned r0=0x645ff774 (0 writes); handler 0x63bdf52d (xbuild A6400 0x63bdad20) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16612,
+        "handler": "0x63be14b1",
+        "checker": "0x63be98d9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be98d9 returned r0=0x645ff774 (0 writes); handler 0x63be14b1 (xbuild A6400 0x63bdc300) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16613,
+        "handler": "0x63be1479",
+        "checker": "0x63be990d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be990d returned r0=0x645ff774 (0 writes); handler 0x63be1479 (xbuild A6400 0x63bdc2c4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16614,
+        "handler": "0x63be1441",
+        "checker": "0x63be9941",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9941 returned r0=0x645ff774 (0 writes); handler 0x63be1441 (xbuild A6400 0x63bdc288) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16615,
+        "handler": "0x63be13e5",
+        "checker": "0x63be9975",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9975 returned r0=0x645ff774 (0 writes); handler 0x63be13e5 (xbuild A6400 0x63bdc224) returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16616,
+        "handler": "0x63be13ad",
+        "checker": "0x63be99a9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be99a9 returned r0=0x645ff774 (0 writes); handler 0x63be13ad (xbuild A6400 0x63bdc1e8) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16617,
+        "handler": "0x63be1371",
+        "checker": "0x63be99dd",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be99dd returned r0=0x645ff774 (0 writes); handler 0x63be1371 (xbuild A6400 0x63bdc1a8) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16618,
+        "handler": "0x63be1339",
+        "checker": "0x63be9a11",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9a11 returned r0=0x645ff774 (0 writes); handler 0x63be1339 (xbuild A6400 0x63bdc16c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16619,
+        "handler": "0x63be1521",
+        "checker": "0x63be9809",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9809 returned r0=0x645ff774 (0 writes); handler 0x63be1521 (xbuild A6400 0x63bdc378) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "2C",
+          "handler_domain": null,
+          "checker_domain": "2C"
+        }
+      },
+      {
+        "id": 16620,
+        "handler": "0x63be14e9",
+        "checker": "0x63be983d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be983d returned r0=0x645ff774 (0 writes); handler 0x63be14e9 (xbuild A6400 0x63bdc33c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "2C",
+          "handler_domain": null,
+          "checker_domain": "2C"
+        }
+      },
+      {
+        "id": 16621,
+        "handler": "0x63be1301",
+        "checker": "0x63be9ca9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9ca9 returned r0=0x645ff774 (0 writes); handler 0x63be1301 (xbuild A6400 0x63bdc130) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16622,
+        "handler": "0x63be12c5",
+        "checker": "0x63be9cdd",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9cdd (xbuild A6400 0x63bda340) returned r0=0x645ff774 (0 writes); handler 0x63be12c5 returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16623,
+        "handler": "0x63be1289",
+        "checker": "0x63be9d15",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9d15 (xbuild A6400 0x63bda378) returned r0=0x645ff774 (0 writes); handler 0x63be1289 returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16624,
+        "handler": "0x63be1235",
+        "checker": "0x63be9d4d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9d4d (xbuild A6400 0x63bda3b0) returned r0=0x645ff774 (0 writes); handler 0x63be1235 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16625,
+        "handler": "0x63be11f5",
+        "checker": "0x63be9dd1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9dd1 returned r0=0x645ff774 (0 writes); handler 0x63be11f5 returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16626,
+        "handler": "0x63bdf565",
+        "checker": "0x63be9a45",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9a45 returned r0=0x645ff774 (0 writes); handler 0x63bdf565 (xbuild A6400 0x63bdad58) returned r0=0x1 (6 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16627,
+        "handler": "0x63bdf595",
+        "checker": "0x63be9b1d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9b1d (xbuild A6400 0x63bda180) returned r0=0x645ff774 (0 writes); handler 0x63bdf595 (xbuild A6400 0x63bdad88) returned r0=0x1 (10 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16628,
+        "handler": "0x63be1145",
+        "checker": "0x63be9e0d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9e0d (xbuild A6400 0x63bda470) returned r0=0x645ff774 (0 writes); handler 0x63be1145 returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16629,
+        "handler": "0x63be10f5",
+        "checker": "0x63be9e61",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9e61 (xbuild A6400 0x63bda4c4) returned r0=0x645ff774 (0 writes); handler 0x63be10f5 returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "2C",
+          "handler_domain": null,
+          "checker_domain": "2C"
+        }
+      },
+      {
+        "id": 16630,
+        "handler": "0x63be426d",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63dc6117 (3 insns, ok); handler 0x63be426d (45 insns: push {r0, r1, r2, r3, r4, r5, r6, lr}; mov r4, r0, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16631,
+        "handler": "0x63be0e25",
+        "checker": "0x63be9ef9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9ef9 returned r0=0x645ff774 (0 writes); handler 0x63be0e25 (xbuild A6400 0x63bdbbe4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16632,
+        "handler": "0x63bdf615",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdf615 (xbuild A6400 0x63bdae08) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16633,
+        "handler": "0x63be11bd",
+        "checker": "0x63be9f2d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9f2d returned r0=0x645ff774 (0 writes); handler 0x63be11bd (xbuild A6400 0x63bdbfd8) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16634,
+        "handler": "0x63be1185",
+        "checker": "0x63be9f61",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9f61 returned r0=0x645ff774 (0 writes); handler 0x63be1185 (xbuild A6400 0x63bdbf9c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16635,
+        "handler": "0x63bdf629",
+        "checker": "0x63be9f95",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9f95 returned r0=0x645ff774 (0 writes); handler 0x63bdf629 (xbuild A6400 0x63bdae1c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16636,
+        "handler": "0x63bdf63d",
+        "checker": "0x63be9fc9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9fc9 returned r0=0x645ff774 (0 writes); handler 0x63bdf63d (xbuild A6400 0x63bdae30) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16637,
+        "handler": "0x63be3f39",
+        "checker": "0x63be9ffd",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9ffd returned r0=0x645ff774 (0 writes); handler 0x63be3f39 (xbuild A6400 0x63bdf144) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16638,
+        "handler": "0x63be5fed",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63dc6117 (3 insns, ok); handler 0x63be5fed (xbuild A6400 0x63be1478) (64 insns: push.w {r4, r5, r6, r7, r8, lr}; movs r1, #0, stop@0x63dc5fda(Invalid memory read (UC_ERR_READ_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16639,
+        "handler": "0x63be5f61",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63dc6117 (3 insns, ok); handler 0x63be5f61 (58 insns: push {r4, r5, r6, lr}; movs r1, #0, stop@0x63dc5fda(Invalid memory read (UC_ERR_READ_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16640,
+        "handler": "0x63bdf651",
+        "checker": "0x63bea031",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63bea031 (xbuild A6400 0x63bda694) returned r0=0x645ff774 (0 writes); handler 0x63bdf651 (xbuild A6400 0x63bdae44) returned r0=0x1 (6 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16641,
+        "handler": "0x63bdf681",
+        "checker": "0x63bea109",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63bea109 (xbuild A6400 0x63bda76c) returned r0=0x645ff774 (0 writes); handler 0x63bdf681 (xbuild A6400 0x63bdae74) returned r0=0x1 (6 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16642,
+        "handler": "0x63bdf6b1",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdf6b1 (xbuild A6400 0x63bdaea4) returned r0=0x1 (24 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16643,
+        "handler": "0x63be0ded",
+        "checker": "0x63dc6117",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0ded (xbuild A6400 0x63bdbba8) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16644,
+        "handler": "0x63be0d91",
+        "checker": "0x63bea1e1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63bea1e1 (xbuild A6400 0x63bda844) returned r0=0x645ff774 (0 writes); handler 0x63be0d91 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16645,
+        "handler": "0x63be0d59",
+        "checker": "0x63bea269",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63bea269 returned r0=0x645ff774 (0 writes); handler 0x63be0d59 (xbuild A6400 0x63bdbb0c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16646,
+        "handler": "0x63be0d1d",
+        "checker": "0x63bea29d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63bea29d (xbuild A6400 0x63bda900) returned r0=0x645ff774 (0 writes); handler 0x63be0d1d (xbuild A6400 0x63bdbacc) returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16647,
+        "handler": "0x63be0ce5",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0ce5 (xbuild A6400 0x63bdba90) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16648,
+        "handler": "0x63be0ca9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0ca9 (xbuild A6400 0x63bdba50) returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16649,
+        "handler": "0x63be4afd",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be4afd returned r0=0x1 (6 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16650,
+        "handler": "0x63be0c71",
+        "checker": "0x63bea325",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63bea325 returned r0=0x645ff774 (0 writes); handler 0x63be0c71 (xbuild A6400 0x63bdba14) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16651,
+        "handler": "0x63be0c39",
+        "checker": "0x63bea2f1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63bea2f1 returned r0=0x645ff774 (0 writes); handler 0x63be0c39 (xbuild A6400 0x63bdb9d8) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16652,
+        "handler": "0x63be0c01",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0c01 (xbuild A6400 0x63bdb99c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16653,
+        "handler": "0x63be1559",
+        "checker": "0x63be97d5",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be97d5 returned r0=0x645ff774 (0 writes); handler 0x63be1559 (xbuild A6400 0x63bdc3b4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "2C",
+          "handler_domain": null,
+          "checker_domain": "2C"
+        }
+      },
+      {
+        "id": 16654,
+        "handler": "0x63be0bc9",
+        "checker": "0x63bea359",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63bea359 returned r0=0x645ff774 (0 writes); handler 0x63be0bc9 (xbuild A6400 0x63bdb960) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16655,
+        "handler": "0x63be0b91",
+        "checker": "0x63bea38d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63bea38d returned r0=0x645ff774 (0 writes); handler 0x63be0b91 (xbuild A6400 0x63bdb924) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16656,
+        "handler": "0x63bdf799",
+        "checker": "0x63bea3c1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63bea3c1 returned r0=0x645ff774 (0 writes); handler 0x63bdf799 (xbuild A6400 0x63bdaf8c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16657,
+        "handler": "0x63be0b59",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0b59 (xbuild A6400 0x63bdb8e8) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16658,
+        "handler": "0x63be0b15",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0b15 returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16659,
+        "handler": "0x63be0ad9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0ad9 (xbuild A6400 0x63bdb860) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16660,
+        "handler": "0x63be0aa1",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0aa1 (xbuild A6400 0x63bdb824) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16661,
+        "handler": "0x63be09b5",
+        "checker": "0x63bea3f5",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63bea3f5 (xbuild A6400 0x63bdaa58) returned r0=0x645ff774 (0 writes); handler 0x63be09b5 (xbuild A6400 0x63bdb720) returned r0=0x1 (6 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16662,
+        "handler": "0x63be097d",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be097d (xbuild A6400 0x63bdb6e4) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16663,
+        "handler": "0x63be0919",
+        "checker": "0x63dc6117",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0919 returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16665,
+        "handler": "0x63be0845",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0845 (xbuild A6400 0x63bdb594) returned r0=0x1 (5 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16666,
+        "handler": "0x63be10a5",
+        "checker": "0x63be9ead",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9ead (xbuild A6400 0x63bda510) returned r0=0x645ff774 (0 writes); handler 0x63be10a5 returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "2C",
+          "handler_domain": null,
+          "checker_domain": "2C"
+        }
+      },
+      {
+        "id": 16667,
+        "handler": "0x63dc5ff9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63dc5ff9 (xbuild A6400 0x63dc41fa) returned r0=0x1 (0 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16669,
+        "handler": "0x63be50bd",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be50bd (xbuild A6400 0x63be078c) returned r0=0x1 (7 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16670,
+        "handler": "0x63dc5ff9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63dc5ff9 (xbuild A6400 0x63dc41fa) returned r0=0x1 (0 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16671,
+        "handler": "0x63be0721",
+        "checker": "0x63dc6117",
+        "flag": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0721 (xbuild A6400 0x63bdb45c) returned r0=0x1 (1 writes), flag=1.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16672,
+        "handler": "0x63be080d",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be080d (xbuild A6400 0x63bdb558) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16673,
+        "handler": "0x63be161d",
+        "checker": "0x63be92d1",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be92d1 returned r0=0x645ff774 (0 writes); handler 0x63be161d (xbuild A6400 0x63bdc42c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16674,
+        "handler": "0x63be15c9",
+        "checker": "0x63be9305",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63be9305 returned r0=0x645ff774 (0 writes); handler 0x63be15c9 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "2A",
+          "handler_domain": null,
+          "checker_domain": "2A"
+        }
+      },
+      {
+        "id": 16675,
+        "handler": "0x63be07d5",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be07d5 (xbuild A6400 0x63bdb51c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16676,
+        "handler": "0x63be079d",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be079d (xbuild A6400 0x63bdb4e0) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16677,
+        "handler": "0x63be0fed",
+        "checker": "0x63dc610b",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc610b returned r0=0x20020000 (0 writes); handler 0x63be0fed returned r0=0x1 (5 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16678,
+        "handler": "0x63be0f9d",
+        "checker": "0x63dc610d",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc610d returned r0=0x20020000 (0 writes); handler 0x63be0f9d returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16679,
+        "handler": "0x63be0f4d",
+        "checker": "0x63dc610f",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc610f returned r0=0x20020000 (0 writes); handler 0x63be0f4d returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16680,
+        "handler": "0x63be0efd",
+        "checker": "0x63dc6111",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6111 returned r0=0x20020000 (0 writes); handler 0x63be0efd returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16681,
+        "handler": "0x63be0ead",
+        "checker": "0x63dc6113",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6113 returned r0=0x20020000 (0 writes); handler 0x63be0ead returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16682,
+        "handler": "0x63be0e5d",
+        "checker": "0x63dc6115",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6115 returned r0=0x20020000 (0 writes); handler 0x63be0e5d returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16683,
+        "handler": "0x63bdf7ad",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdf7ad (xbuild A6400 0x63bdafa0) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16684,
+        "handler": "0x63be60ed",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode: checker 0x63dc6117 (3 insns, ok); handler 0x63be60ed (xbuild A6400 0x63be1580) (23 insns: push {r4, r5, lr}; sub sp, #0x1c, stop@0x0(Invalid memory fetch (UC_ERR_FETCH_UNMAPPED))), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16685,
+        "handler": "0x63be06e9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be06e9 returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16686,
+        "handler": "0x63be06b1",
+        "checker": "0x63bea4fd",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63bea4fd returned r0=0x645ff774 (0 writes); handler 0x63be06b1 (xbuild A6400 0x63bdb400) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16687,
+        "handler": "0x63be0641",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0641 returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16688,
+        "handler": "0x63be0609",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0609 returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16689,
+        "handler": "0x63bdf7c1",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdf7c1 returned r0=0x1 (4 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16690,
+        "handler": "0x63dc60a5",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63dc60a5 returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16691,
+        "handler": "0x63be0679",
+        "checker": "0x63bea4c9",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63bea4c9 returned r0=0x645ff774 (0 writes); handler 0x63be0679 (xbuild A6400 0x63bdb34c) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16692,
+        "handler": "0x63be05d1",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be05d1 (xbuild A6400 0x63bdb298) returned r0=0x1 (1 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16693,
+        "handler": "0x63be0589",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0589 (xbuild A6400 0x63bdb2d4) returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16694,
+        "handler": "0x63be0541",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0541 (xbuild A6400 0x63bdb25c) returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16695,
+        "handler": "0x63be04f9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be04f9 (xbuild A6400 0x63bdb220) returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16696,
+        "handler": "0x63be04b1",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be04b1 (xbuild A6400 0x63bdb310) returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16697,
+        "handler": "0x63be0469",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0469 (xbuild A6400 0x63bdb1e4) returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16698,
+        "handler": "0x63be0421",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0421 (xbuild A6400 0x63bdb1a8) returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16699,
+        "handler": "0x63be03d9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be03d9 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16700,
+        "handler": "0x63be0391",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0391 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16703,
+        "handler": "0x63be0349",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0349 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16704,
+        "handler": "0x63be0321",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0321 returned r0=0x1 (0 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16705,
+        "handler": "0x63be02f9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be02f9 returned r0=0x1 (0 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16706,
+        "handler": "0x63be02b1",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be02b1 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16707,
+        "handler": "0x63be0269",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0269 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16708,
+        "handler": "0x63be0221",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0221 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16709,
+        "handler": "0x63be01d9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be01d9 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16710,
+        "handler": "0x63be0191",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0191 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16711,
+        "handler": "0x63be0149",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0149 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16712,
+        "handler": "0x63be0101",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0101 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16713,
+        "handler": "0x63be00b9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be00b9 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16714,
+        "handler": "0x63be0079",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be0079 returned r0=0x1 (2 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16715,
+        "handler": "0x63be002d",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63be002d returned r0=0x1 (4 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16716,
+        "handler": "0x63bdffe1",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdffe1 returned r0=0x1 (4 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16717,
+        "handler": "0x63bdff99",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdff99 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16718,
+        "handler": "0x63bdff51",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdff51 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16719,
+        "handler": "0x63bdff09",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdff09 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16720,
+        "handler": "0x63bdfec1",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdfec1 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16721,
+        "handler": "0x63bdfe79",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdfe79 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16722,
+        "handler": "0x63bdfe31",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdfe31 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16723,
+        "handler": "0x63bdfde9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdfde9 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16724,
+        "handler": "0x63bdfd95",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdfd95 returned r0=0x1 (5 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16725,
+        "handler": "0x63bdfd39",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdfd39 returned r0=0x1 (6 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16726,
+        "handler": "0x63bdfcf1",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdfcf1 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16727,
+        "handler": "0x63bdfca9",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdfca9 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16728,
+        "handler": "0x63bdfc5d",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdfc5d returned r0=0x1 (4 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16729,
+        "handler": "0x63bdfc15",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdfc15 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16730,
+        "handler": "0x63bdfbc5",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdfbc5 returned r0=0x1 (4 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16731,
+        "handler": "0x63bdfb6d",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdfb6d returned r0=0x1 (5 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16732,
+        "handler": "0x63bdfb1d",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdfb1d returned r0=0x1 (4 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16733,
+        "handler": "0x63bdfad5",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdfad5 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16734,
+        "handler": "0x63bdfa89",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdfa89 returned r0=0x1 (4 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16735,
+        "handler": "0x63bdfa3d",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdfa3d returned r0=0x1 (4 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16736,
+        "handler": "0x63bdf9f5",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdf9f5 returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      },
+      {
+        "id": 16737,
+        "handler": "0x63bdf9ad",
+        "checker": "0x63dc6117",
+        "flag": 0,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay: checker 0x63dc6117 returned r0=0x20020000 (0 writes); handler 0x63bdf9ad returned r0=0x1 (3 writes), flag=0.",
+        "auto": {
+          "candidate": "9R",
+          "handler_domain": null,
+          "checker_domain": null
+        }
+      }
+    ],
+    "tags": [
+      {
+        "tag": "ADF",
+        "strings": 507,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 488 string(s) across 160 consumer function(s) (4 SPEC_READY; sample: 0x635c7838@0x635c78ec, 0x635c794a@0x635c79a0, 0x635ea548@0x635ea588, 0x635ea5f0@0x635ea744 (`add r0, pc`)).",
+        "auto": {
+          "domain": "1B"
+        }
+      },
+      {
+        "tag": "AdfCmdInputCtrl",
+        "strings": 10,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 10 string(s) across 3 consumer function(s) (0 SPEC_READY; sample: 0x635ea548@0x635ea588, 0x635ea5f0@0x635ea744, 0x635ea7cc@0x635ea800 (`add r0, pc`)).",
+        "auto": {
+          "domain": "1B"
+        }
+      },
+      {
+        "tag": "SDF",
+        "strings": 177,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 177 string(s) across 208 consumer function(s) (4 SPEC_READY; sample: 0x635c93e8@0x635c9424, 0x636c79c0@0x636c7a6c, 0x636c7f82@0x636c7fe4, 0x636c8018@0x636c80cc (`add r0, pc`)).",
+        "auto": {
+          "domain": "1B"
+        }
+      },
+      {
+        "tag": "VDF",
+        "strings": 120,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 120 string(s) across 48 consumer function(s) (0 SPEC_READY; sample: 0x6371f778@0x6371f7bc, 0x6371f834@0x6371f8d4, 0x63720684@0x6372068c, 0x637206f8@0x63720700 (`add r0, pc`)).",
+        "auto": {
+          "domain": "1B"
+        }
+      },
+      {
+        "tag": "VEF",
+        "strings": 132,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 132 string(s) across 59 consumer function(s) (1 SPEC_READY; sample: 0x6375626e@0x63756284, 0x63756b14@0x63756b5c, 0x63756d16@0x63756d5c, 0x63756d80@0x63756da0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "1B"
+        }
+      },
+      {
+        "tag": "VEF-ABT",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 14 consumer function(s) (0 SPEC_READY; sample: 0x637617dc@0x637619dc, 0x637622da@0x63762324, 0x637672ae@0x63767524, 0x6376b280@0x6376b384 (`add r0, pc`)).",
+        "auto": {
+          "domain": "1B"
+        }
+      },
+      {
+        "tag": "VEF-BUG",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63768dc4@0x63768e00 (`add r0, pc`)).",
+        "auto": {
+          "domain": "1B"
+        }
+      },
+      {
+        "tag": "VEF-DFI",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 4 consumer function(s) (0 SPEC_READY; sample: 0x6376c70c@0x6376c75c, 0x6376c8bc@0x6376c900, 0x6376c96c@0x6376c9fc, 0x6376ca7c@0x6376cb10 (`add r0, pc`)).",
+        "auto": {
+          "domain": "1B"
+        }
+      },
+      {
+        "tag": "VEF-NOF",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63767a70@0x63767a94 (`add r0, pc`)).",
+        "auto": {
+          "domain": "1B"
+        }
+      },
+      {
+        "tag": "VEF_DEBUGMON",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6375d71c@0x6375d8e0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "1B"
+        }
+      },
+      {
+        "tag": "adf",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63605bce@0x63605c68 (`add r0, pc`)).",
+        "auto": {
+          "domain": "1B"
+        }
+      }
+    ],
+    "mmio": [],
+    "abi": []
+  },
+  "functions": {
+    "unmapped": 22,
+    "located": 167,
+    "decompiled": 16,
+    "spec_ready": 4,
+    "total": 209
+  },
+  "notes": []
+}
