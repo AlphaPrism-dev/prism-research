@@ -345,10 +345,16 @@ def main(argv: list[str] | None = None) -> int:
             shard_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
         args.out_dir.mkdir(parents=True, exist_ok=True)
-        (args.out_dir / "leaf-dag-functions.jsonl").write_text(
-            "\n".join(json.dumps(r) for r in spec_rows) + "\n",
-            encoding="utf-8",
-        )
+        for old_chunk in args.out_dir.glob("leaf-dag-functions*.jsonl"):
+            old_chunk.unlink()
+        chunk_rows = 10000
+        for idx in range(0, max(1, len(spec_rows)), chunk_rows):
+            part = spec_rows[idx : idx + chunk_rows]
+            part_idx = (idx // chunk_rows) + 1
+            (args.out_dir / f"leaf-dag-functions-{part_idx}.jsonl").write_text(
+                "\n".join(json.dumps(r) for r in part) + ("\n" if part else ""),
+                encoding="utf-8",
+            )
         (args.out_dir / "replayed-functions.jsonl").write_text(
             "\n".join(json.dumps(r) for r in replay_rows) + "\n",
             encoding="utf-8",
