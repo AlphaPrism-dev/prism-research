@@ -23,6 +23,8 @@ from src.a6400.targets.usb_debugger_compat import (
 from tools import camera_debugger as cd
 from tools.camera_transport import push_atomic, remote_sha256, timed_step, verify_live_v2_shim
 from tools.deploy_native_usb_debugger import read_preload_safe, upload_and_verify_debugger
+from tools.research.jiritsu_ram_install import JIRITSU_RAM_TARGETS
+from tools.research.package_mlv2_sd import build_mlv2_sd_package
 from tools.research.reload_mod import IM_PID, REQ as RELOAD_REQ, RESULT as RELOAD_RESULT
 from tools.research.reload_mod import hook_bytes, parse_result, parse_smod_v2
 from tools.setup_usb_debugger import build_onboarding_bundle, detect_msc_camera
@@ -113,6 +115,23 @@ REQ_REMOTE = "/tmp_bt/mlv2.req"
 PRELOAD_REMOTE = "/etc/ld.so.preload"
 SENSER_ABSENT_MARKER = "Senser file control error 130"
 SD_BOOT_HOOK = "/setting/mlv2_sd_boot_hook.so"
+
+
+def _resolve_jiritsu_libjit(root: Path, mlv2_dir: Path, target_id: str) -> Path | None:
+    """Locate a built ``libJit.so`` RAM-launch payload for ``target_id``."""
+    candidates = [
+        mlv2_dir / "libJit.so",
+        mlv2_dir / "companion" / "libJit.so",
+        root / "artifacts" / "tests" / f"mlv2-{target_id}-ram" / "libJit.so",
+    ]
+    if target_id == "ilce_7m3":
+        candidates.append(root / "artifacts" / "tests" / "mlv2-ilce7m3-ram-usb" / "libJit.so")
+    elif target_id == "ilce_7c_203":
+        candidates.append(root / "artifacts" / "tests" / "mlv2-a7c203-ram-usb" / "libJit.so")
+    for cand in candidates:
+        if cand.is_file():
+            return cand
+    return None
 
 
 def _build_per_property_tweak_manager(backend: Any) -> tuple[dict[str, tuple[str, Any]], Any]:
@@ -374,6 +393,44 @@ class LiveCameraTransport:
             f"Senser USB operation failed ({detail}). Set the camera's USB Connection mode to "
             "'Auto' (not permanent Mass Storage), reconnect, and retry."
         ) from failure
+
+    def run_jiritsu_ram_install(
+        self,
+        *,
+        target_id: str,
+        archive_path: Path,
+        libjit_path: Path,
+        output_path: Path,
+        poll_receipt: bool = True,
+    ) -> dict[str, object]:
+        ensure_pmca(root=self.root, data_dir=self.data_dir)
+        configure_libusb_backend()
+        from tools.research import jiritsu_ram_install as jri
+
+        argv = [
+            "--target",
+            target_id,
+            "--archive",
+            str(archive_path),
+            "--libjit",
+            str(libjit_path),
+            "--output",
+            str(output_path),
+            "--run",
+        ]
+        if poll_receipt:
+            argv.append("--poll-receipt")
+        with self._driver_swap():
+            rc = jri.main(argv)
+        receipt: dict[str, object] = {}
+        if output_path.is_file():
+            receipt = json.loads(output_path.read_text(encoding="utf-8"))
+        if rc != 0:
+            err_marker = ((receipt.get("execution") or {}).get("receipt_status") or {}).get("marker")
+            raise RuntimeError(
+                f"Jiritsu RAM install failed for {target_id} (exit={rc}, marker={err_marker or 'unknown'})"
+            )
+        return receipt
 
     def query_tweaks(self, cam: Any) -> list[dict[str, object]]:
         ensure_pmca(root=self.root, data_dir=self.data_dir)
@@ -739,6 +796,24 @@ class CameraService:
                         "to the SD card and install SD-Boot (/setting/mlv2_sd_boot.sh) via Senser."
                     ),
                 }
+            if spec is not None and spec.bootstrap_mode == "jiritsu_ram_only" and spec.target_id in JIRITSU_RAM_TARGETS:
+                return {
+                    "connected": True,
+                    "state": "msc_jiritsu_ram",
+                    "transport": "msc",
+                    "debugger_active": False,
+                    "model_name": model_name,
+                    "model_code": msc_identity.get("model_code", ""),
+                    "firmware_version": firmware_version,
+                    "qualification": spec.qualification,
+                    "bootstrap_mode": spec.bootstrap_mode,
+                    "mlv2_hook_state": "none",
+                    "staged_mods": [],
+                    "detail": (
+                        f"{model_name} detected in Mass Storage mode. 1-Click Install will package a slim "
+                        "MLV2.TAR and RAM-launch Mod Loader v2 over Senser/Jiritsu (volatile; zero flash writes)."
+                    ),
+                }
             if spec is not None and spec.bootstrap_mode != "senser_ff01":
                 return {
                     "connected": True,
@@ -965,9 +1040,12 @@ class CameraService:
         wants_runtime_ops = bool(mods_to_add or mods_to_update or mods_to_remove or enabled_mods)
         hook_state = camera.get("mlv2_hook_state")
         is_sd_boot = camera.get("state") == "msc_sd_boot"
+        is_jiritsu_ram = camera.get("state") == "msc_jiritsu_ram"
         needs_sd_boot_install = bool(is_sd_boot and wants_runtime_ops)
+        needs_jiritsu_ram_install = bool(is_jiritsu_ram and wants_runtime_ops)
         needs_runtime_sync = bool(
             (not is_sd_boot)
+            and (not is_jiritsu_ram)
             and (
                 mods_to_add
                 or mods_to_update
@@ -980,6 +1058,7 @@ class CameraService:
             and camera.get("connected")
             and not camera.get("debugger_active")
             and not is_sd_boot
+            and not is_jiritsu_ram
         )
 
         if (
@@ -1091,6 +1170,42 @@ class CameraService:
                     }
                 )
 
+        jiritsu_libjit_path: Path | None = None
+        if needs_jiritsu_ram_install:
+            if not mlv2_status.get("available"):
+                blocking_errors.append(
+                    str(
+                        mlv2_status.get("error")
+                        or "No verified Mod Loader v2 build (core.bin, mlv2.req, mlv2_guard_arm) available."
+                    )
+                )
+            else:
+                mlv2_target = str(mlv2_status.get("target_id") or "ilce_6400")
+                cat_target = str(catalog.get("target_id") or "ilce_6400")
+                if mlv2_target != cat_target:
+                    blocking_errors.append(
+                        f"Mod Loader v2 build target {mlv2_target!r} does not match catalog target {cat_target!r}."
+                    )
+                jiritsu_libjit_path = _resolve_jiritsu_libjit(
+                    self.root, Path(str(mlv2_status["path"])), cat_target
+                )
+                if jiritsu_libjit_path is None:
+                    blocking_errors.append(
+                        f"Jiritsu RAM launcher libJit.so not found for {cat_target!r}; "
+                        f"build it under {Path(str(mlv2_status['path'])) / 'libJit.so'}."
+                    )
+                else:
+                    confirmation_items.append(
+                        {
+                            "kind": "jiritsu_ram_install",
+                            "title": f"RAM-Only Senser/Jiritsu Launch ({camera.get('model_name') or cat_target})",
+                            "message": (
+                                "Packages a slim MLV2.TAR with the selected mods and uploads into camera RAM "
+                                "(/tmp_bt) over Senser/Jiritsu. Zero persistent flash writes; power-cycle clears it."
+                            ),
+                        }
+                    )
+
         if needs_runtime_sync and not mlv2_status.get("available"):
             blocking_errors.append(
                 str(
@@ -1110,6 +1225,7 @@ class CameraService:
             tweak_changes
             or needs_debugger_bootstrap
             or needs_sd_boot_install
+            or needs_jiritsu_ram_install
             or sd_boot_remove_tar
             or mods_to_add
             or mods_to_update
@@ -1125,6 +1241,8 @@ class CameraService:
             "confirmation_items": confirmation_items,
             "needs_debugger_bootstrap": needs_debugger_bootstrap,
             "needs_sd_boot_install": needs_sd_boot_install,
+            "needs_jiritsu_ram_install": needs_jiritsu_ram_install,
+            "jiritsu_libjit_path": str(jiritsu_libjit_path) if jiritsu_libjit_path is not None else None,
             "sd_boot_drive_root": sd_boot_drive_root,
             "sd_boot_remove_tar": sd_boot_remove_tar,
             "sd_boot_mods": [
@@ -1630,6 +1748,48 @@ class CameraService:
         self.transport.run_senser(_on_senser)
         return {"sd_boot_tar": pkg_receipt, "senser_files": senser_files}
 
+    def _execute_jiritsu_ram_install(
+        self,
+        plan: dict[str, object],
+        mlv2_status: dict[str, object],
+        emit: Callable[[str, str, str], None],
+    ) -> dict[str, object]:
+        target_id = str(plan.get("target_id") or mlv2_status.get("target_id") or "ilce_7m3")
+        build_dir = Path(str(mlv2_status["path"]))
+        libjit_path = Path(str(plan["jiritsu_libjit_path"]))
+        mod_paths = [Path(str(m["path"])) for m in (plan.get("sd_boot_mods") or [])]
+
+        stage_dir = self.data_dir / "staging" / f"jiritsu-{target_id}"
+        stage_dir.mkdir(parents=True, exist_ok=True)
+        emit("jiritsu_package", "running", f"Packaging slim MLV2.TAR for {target_id} ({len(mod_paths)} mod(s))...")
+        pkg = build_mlv2_sd_package(
+            build_dir,
+            target=target_id,
+            card_out=stage_dir / "card",
+            script_out=stage_dir / "companion",
+            mods=mod_paths,
+            slim=True,
+        )
+        tar_path = Path(str(pkg["tar_path"]))
+        emit("jiritsu_package", "done", f"Packaged slim MLV2.TAR ({pkg['tar_bytes']} B).")
+
+        out_receipt = _unique_receipt_path(self.data_dir / "receipts", f"jiritsu-ram-{target_id}")
+        emit("jiritsu_ram", "running", f"Uploading slim MLV2.TAR over Senser/Jiritsu to {target_id} RAM...")
+        exec_receipt = self.transport.run_jiritsu_ram_install(
+            target_id=target_id,
+            archive_path=tar_path,
+            libjit_path=libjit_path,
+            output_path=out_receipt,
+            poll_receipt=True,
+        )
+        emit("jiritsu_ram", "done", "Mod Loader v2 RAM launch completed over Senser/Jiritsu.")
+        return {
+            "target_id": target_id,
+            "package": pkg,
+            "jiritsu_receipt_path": str(out_receipt),
+            "jiritsu_receipt": exec_receipt,
+        }
+
     def execute_install(
         self,
         plan: dict[str, object],
@@ -1746,6 +1906,9 @@ class CameraService:
             receipt["sd_boot"] = self._execute_sd_boot_install(
                 {**plan, "ledger_group": receipt["timestamp"]}, mlv2_status, emit, msc_identity
             )
+
+        if plan.get("needs_jiritsu_ram_install"):
+            receipt["jiritsu_ram"] = self._execute_jiritsu_ram_install(plan, mlv2_status, emit)
 
         if plan.get("needs_runtime_sync"):
             if tweak_changes and not needs_bootstrap and not self._can_reach_debugger():
