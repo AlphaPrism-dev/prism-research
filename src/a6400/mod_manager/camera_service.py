@@ -21,6 +21,7 @@ from src.a6400.targets.usb_debugger_compat import (
     verify_camera_debugger_compatibility,
 )
 from tools import camera_debugger as cd
+from tools.camera_transport import push_atomic, remote_sha256, timed_step, verify_live_v2_shim
 from tools.deploy_native_usb_debugger import read_preload_safe, upload_and_verify_debugger
 from tools.research.reload_mod import IM_PID, REQ as RELOAD_REQ, RESULT as RELOAD_RESULT
 from tools.research.reload_mod import hook_bytes, parse_result, parse_smod_v2
@@ -95,6 +96,15 @@ TARGET_MLV2_LAYOUTS: dict[str, dict[str, Any]] = {
             "set_root": (0x15B688CA, 16),
             "refresh": (0x15B68A20, 16),
             "open_item": (0x15B68FD0, 12),
+        },
+    },
+    "ilce_7rm4a": {
+        "ref_view_base": REF_VIEW_BASE,
+        "ref_testcmd_base": REF_TESTCMD_BASE,
+        "hooks": {
+            "set_root": (REF_VIEW_BASE + 0x6E22E4, 16),
+            "refresh": (REF_VIEW_BASE + 0x6E2728, 16),
+            "open_item": (REF_VIEW_BASE + 0x6E2CEC, 12),
         },
     },
 }
@@ -1340,13 +1350,19 @@ class CameraService:
         guard_bytes = (build_dir / "mlv2_guard_arm").read_bytes()
         entries = verified_mlv2["entry_ints"]
 
+        timings_ms: dict[str, float] = {}
         receipt: dict[str, object] = {
             "mlv2_build": str(build_dir),
             "target_id": target_id,
             "core_sha256": verified_mlv2["core_sha256"],
             "mods_pushed": [],
+            "mods_unchanged": [],
             "mods_reloaded": [],
             "mods_removed": [],
+            "guard_skipped": False,
+            "core_skipped": False,
+            "shim_verified": False,
+            "timings_ms": timings_ms,
         }
 
         with self.transport.debugger_session() as dbg:
@@ -1381,43 +1397,76 @@ class CameraService:
                     "/tmp_bt is not writable on camera (enable Bluetooth / disable Airplane Mode and retry)."
                 )
 
-            emit("mlv2_sync", "running", "Running mlv2_guard check against live firmware hooks...")
-            dbg.push(GUARD_REMOTE, guard_bytes)
-            dbg.push(REQ_REMOTE, req_bytes)
-            self._exec(dbg, f"chmod 700 {GUARD_REMOTE}", check=True)
-            try:
-                check_out = self._exec(dbg, f"{GUARD_REMOTE} check {REQ_REMOTE}; echo GUARD_EXIT=$?")
-                state_line = next((ln for ln in check_out.splitlines() if ln.startswith("STATE ")), "")
-                receipt["guard_check_state"] = state_line
-
-                if "hooks=stock" in state_line:
-                    guard_op = "install"
-                elif "hooks=v1" in state_line:
-                    guard_op = "upgrade"
-                elif "hooks=v2" in state_line and "shim=shim" in state_line:
-                    guard_op = "already"
-                else:
-                    raise RuntimeError(
-                        f"Refusing install: hook state is unrecognized ({state_line or check_out.strip()!r})."
+            expect_v2 = self._expected_v2_branches(entries, testcmd_bias)
+            hooks_match_v2 = all(
+                bytes.fromhex(str(receipt["hooks_before"][k]))[:8] == e
+                for k, e in zip(hook_defs, expect_v2)
+            )
+            with timed_step(timings_ms, "preflight_v2_check"):
+                shim_check = (
+                    verify_live_v2_shim(
+                        dbg, im_pid, req_bytes, testcmd_bias=testcmd_bias, view_bias=view_bias
                     )
+                    if hooks_match_v2
+                    else {"matched": False, "reason": "hooks_not_v2"}
+                )
+                core_sha = _sha256_bytes(core_bytes)
+                remote_core_sha = remote_sha256(dbg, "/tmp_bt/mlv2/core.bin", size=len(core_bytes))
+                core_matches = remote_core_sha == core_sha
+            receipt["shim_verified"] = bool(shim_check.get("matched"))
+            receipt["shim_check"] = shim_check
 
-                emit("mlv2_sync", "running", "Staging Mod Loader v2 core.bin atomically...")
-                dbg.push("/tmp_bt/mlv2/core.bin.tmp", core_bytes)
-                self._exec(dbg, "mv -f /tmp_bt/mlv2/core.bin.tmp /tmp_bt/mlv2/core.bin", check=True)
+            if hooks_match_v2 and shim_check.get("matched") and core_matches:
+                guard_op = "already"
+                receipt["guard_skipped"] = True
+                receipt["core_skipped"] = True
+                receipt["guard_check_state"] = "STATE hooks=v2 shim=shim (verified_live)"
+                receipt["guard_result"] = "already_v2"
+                emit("mlv2_sync", "running", "Mod Loader v2 hooks, shim, and core.bin verified live; skipping guard push.")
+            else:
+                emit("mlv2_sync", "running", "Running mlv2_guard check against live firmware hooks...")
+                with timed_step(timings_ms, "push_guard"):
+                    push_atomic(dbg, GUARD_REMOTE, guard_bytes)
+                    push_atomic(dbg, REQ_REMOTE, req_bytes)
+                self._exec(dbg, f"chmod 700 {GUARD_REMOTE}", check=True)
+                try:
+                    with timed_step(timings_ms, "guard_check"):
+                        check_out = self._exec(dbg, f"{GUARD_REMOTE} check {REQ_REMOTE}; echo GUARD_EXIT=$?")
+                    state_line = next((ln for ln in check_out.splitlines() if ln.startswith("STATE ")), "")
+                    receipt["guard_check_state"] = state_line
 
-                if guard_op != "already":
-                    emit("mlv2_sync", "running", f"Applying Mod Loader v2 hooks ({guard_op})...")
-                    op_out = self._exec(dbg, f"{GUARD_REMOTE} {guard_op} {REQ_REMOTE}; echo GUARD_EXIT=$?")
-                    guard_res = next((ln for ln in op_out.splitlines() if ln.startswith("MLV2_RESULT")), "")
-                    receipt["guard_result"] = guard_res
-                    ok = "GUARD_EXIT=0" in op_out and ("INSTALLED" in op_out or "UPGRADED" in op_out)
-                    if not ok:
-                        raise RuntimeError(f"mlv2_guard {guard_op} failed: {op_out.strip()}")
-                else:
-                    receipt["guard_result"] = "already_v2"
-            finally:
-                # Delete ~678 KiB mlv2_guard + mlv2.req before staging .mod files into /tmp_bt.
-                self._exec(dbg, f"rm -f {GUARD_REMOTE} {REQ_REMOTE}")
+                    if "hooks=stock" in state_line:
+                        guard_op = "install"
+                    elif "hooks=v1" in state_line:
+                        guard_op = "upgrade"
+                    elif "hooks=v2" in state_line and "shim=shim" in state_line:
+                        guard_op = "already"
+                    else:
+                        raise RuntimeError(
+                            f"Refusing install: hook state is unrecognized ({state_line or check_out.strip()!r})."
+                        )
+
+                    if core_matches:
+                        receipt["core_skipped"] = True
+                    else:
+                        emit("mlv2_sync", "running", "Staging Mod Loader v2 core.bin atomically...")
+                        with timed_step(timings_ms, "push_core"):
+                            push_atomic(dbg, "/tmp_bt/mlv2/core.bin", core_bytes)
+
+                    if guard_op != "already":
+                        emit("mlv2_sync", "running", f"Applying Mod Loader v2 hooks ({guard_op})...")
+                        with timed_step(timings_ms, "guard_apply"):
+                            op_out = self._exec(dbg, f"{GUARD_REMOTE} {guard_op} {REQ_REMOTE}; echo GUARD_EXIT=$?")
+                        guard_res = next((ln for ln in op_out.splitlines() if ln.startswith("MLV2_RESULT")), "")
+                        receipt["guard_result"] = guard_res
+                        ok = "GUARD_EXIT=0" in op_out and ("INSTALLED" in op_out or "UPGRADED" in op_out)
+                        if not ok:
+                            raise RuntimeError(f"mlv2_guard {guard_op} failed: {op_out.strip()}")
+                    else:
+                        receipt["guard_result"] = "already_v2"
+                finally:
+                    # Delete ~678 KiB mlv2_guard + mlv2.req before staging .mod files into /tmp_bt.
+                    self._exec(dbg, f"rm -f {GUARD_REMOTE} {REQ_REMOTE}")
 
             # Push newly added mods (and updated mods when loader is not yet active or SMOD v1).
             to_push = list(plan["mods_to_add"])
@@ -1433,12 +1482,15 @@ class CameraService:
             for item in to_push:
                 fname = validate_mod_filename(str(item["filename"]))
                 mod_bytes = Path(str(item["path"])).read_bytes()
-                part = f"/tmp_bt/mods/.{fname}.part"
+                mod_sha = _sha256_bytes(mod_bytes)
                 dst = f"/tmp_bt/mods/{fname}"
-                emit("mlv2_sync", "running", f"Pushing {fname} with read-back verification...")
-                dbg.push(part, mod_bytes)
-                self._exec(dbg, f"mv -f {shlex.quote(part)} {shlex.quote(dst)}", check=True)
-                receipt["mods_pushed"].append({"filename": fname, "sha256": _sha256_bytes(mod_bytes)})
+                if remote_sha256(dbg, dst, size=len(mod_bytes)) == mod_sha:
+                    receipt["mods_unchanged"].append(fname)
+                    continue
+                emit("mlv2_sync", "running", f"Pushing {fname} atomically with hash verification...")
+                with timed_step(timings_ms, f"push_mod:{fname}"):
+                    push_atomic(dbg, dst, mod_bytes)
+                receipt["mods_pushed"].append({"filename": fname, "sha256": mod_sha})
 
             for item in plan["mods_to_remove"]:
                 fname = validate_mod_filename(str(item["filename"]))
@@ -1451,14 +1503,12 @@ class CameraService:
                 fname = validate_mod_filename(str(item["filename"]))
                 mod_bytes = Path(str(item["path"])).read_bytes()
                 smod_info = parse_smod(mod_bytes, filename=fname)
-                part = f"/tmp_bt/mods/.{fname}.part"
                 dst = f"/tmp_bt/mods/{fname}"
                 emit("mlv2_sync", "running", f"Hot-reloading {fname} (open camera MENU now so Mod Loader v2 processes reload)...")
-                dbg.push(part, mod_bytes)
-                self._exec(dbg, f"mv -f {shlex.quote(part)} {shlex.quote(dst)}", check=True)
-                self._exec(dbg, f"rm -f {RELOAD_RESULT}", check=True)
-                dbg.push(RELOAD_REQ + ".part", fname.encode("ascii") + b"\n")
-                self._exec(dbg, f"mv -f {RELOAD_REQ}.part {RELOAD_REQ}", check=True)
+                with timed_step(timings_ms, f"reload_push:{fname}"):
+                    push_atomic(dbg, dst, mod_bytes)
+                    self._exec(dbg, f"rm -f {RELOAD_RESULT}", check=True)
+                    push_atomic(dbg, RELOAD_REQ, fname.encode("ascii") + b"\n")
 
                 deadline = time.monotonic() + 30.0
                 result = None

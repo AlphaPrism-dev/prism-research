@@ -66,12 +66,20 @@ OP_PS = 6  # tools.camera_debugger.OP_PS
 ENOENT = 2
 # Mod Loader v2 writes `ldr.w pc, [pc, #4]; nop; nop; <address>` over a hooked target (SMOD v2 template).
 HOOK_JUMP_PREFIX = bytes.fromhex("dff804f000bf00bf")
-# exec commands the kit may repeat after a dropped link: they only read.
-READONLY_EXEC_PREFIXES = ("cat ", "test -f ", "busybox sha256sum ", "sha256sum ", "busybox tail ", "ls ")
-
-
-class KitError(RuntimeError):
-    """A refusal: the kit stops before doing anything it cannot justify."""
+from tools.camera_transport import (  # noqa: E402
+    READONLY_EXEC_PREFIXES,
+    ResilientDebugger,
+    TransportError as KitError,
+    exec_text as _exec,
+    find_im_pid,
+    probe_transport,
+    read_memory,
+    read_text as _read_text_base,
+    read_uptime as _uptime,
+    remote_sha256,
+    tail,
+    timed_step,
+)
 
 
 # --------------------------------------------------------------------------- mod specification
@@ -280,141 +288,9 @@ def classify_log(line: LogLine | None, spec: ModSpec) -> tuple[str, str]:
 
 # --------------------------------------------------------------------------- camera access helpers
 
-def _exec(dbg: Any, command: str) -> str:
-    return dbg.request(OP_EXEC, command.encode("utf-8"))["payload"].decode("utf-8", "replace")
-
-
 def read_text(dbg: Any, path: str, limit: int = MAX_LOG_BYTES) -> str | None:
-    """Whole small camera file through OP_READ (no shell applets); None when it does not exist.
-
-    The camera's shell has no `tail` link (only `busybox tail`), so logs are never read through `tail`.
-    Files larger than limit keep their newest limit bytes only when the debugger allows an offset read.
-    """
-    try:
-        data, truncated = dbg.read_all(path, limit=limit)
-    except Exception as exc:  # DebuggerError from the real debugger, SimDebuggerError from the simulation
-        if getattr(exc, "status", None) == -ENOENT:
-            return None
-        raise
-    text = data.decode("utf-8", "replace")
-    return text + ("\n[truncated]" if truncated else "")
-
-
-def tail(text: str | None, lines: int) -> list[str]:
-    return (text or "").strip().splitlines()[-lines:]
-
-
-def _uptime(dbg: Any) -> float:
-    text = read_text(dbg, "/proc/uptime", 64) or ""
-    parts = text.split()
-    if not parts:
-        raise KitError("could not read /proc/uptime")
-    return float(parts[0])
-
-
-def find_im_pid(dbg: Any) -> int:
-    listing = dbg.request(OP_PS)["payload"].decode("utf-8", "replace")
-    pids = [int(p[0]) for p in (line.strip().split(None, 1) for line in listing.splitlines())
-            if len(p) == 2 and p[0].isdigit() and p[1].strip() == "im.elf"]
-    if len(pids) != 1:
-        raise KitError(f"expected exactly one im.elf process, found {pids}")
-    return pids[0]
-
-
-def remote_sha256(dbg: Any, path: str, size: int) -> str | None:
-    """SHA-256 of a camera file: `busybox sha256sum` (present on 2.00), else a bounded read-back."""
-    for command in (f"busybox sha256sum {path} 2>/dev/null", f"sha256sum {path} 2>/dev/null"):
-        out = _exec(dbg, command).strip().split()
-        if out and re.fullmatch(r"[0-9a-f]{64}", out[0]):
-            return out[0]
-    data, truncated = dbg.read_all(path, limit=size + 1)
-    if truncated:
-        return None
-    return hashlib.sha256(data).hexdigest()
-
-
-def probe_transport(dbg: Any) -> dict[str, Any]:
-    """Which debugger answers and which operations it serves (tcp_debugd lists them on OP_INFO)."""
-    info = dbg.request(OP_INFO)["payload"].decode("utf-8", "replace")
-    # tcp_debugd: "protocol=2 pid=.. transport=tcp\nops=a,b,c"; a6400_usb_debugd: one key=value per line.
-    fields = dict(token.split("=", 1) for token in info.split() if "=" in token)
-    transport = fields.get("transport", "unknown")
-    ops = fields.get("ops")
-    result = {"transport": transport, "pid": fields.get("pid"),
-              "ops": ops.split(",") if ops else None}
-    if transport == "tcp" and (ops is None or "mem" not in ops.split(",")):
-        raise KitError("the camera's tcp_debugd has no OP_MEM, so the hook and screen sites cannot be read. "
-                       "Start tcp-debugd-build-8 or later (custom_os/launcher/build_tcp_debugd_wsl.sh)")
-    return result
-
-
-class ResilientDebugger:
-    """Debugger proxy that reconnects once and repeats read-only requests after a dropped Wi-Fi link.
-
-    Writes (push, non-allowlisted exec) are never repeated: a repeated write could double-apply.
-    """
-
-    def __init__(self, opener: Callable[[], Any]):
-        self._opener = opener
-        self._cm: Any = None
-        self.dbg: Any = None
-        self.retries = 0
-        self._open()
-
-    def _open(self, attempts: int = 3) -> None:
-        for attempt in range(attempts):
-            try:
-                self._cm = self._opener()
-                self.dbg = self._cm.__enter__()
-                return
-            except OSError:
-                self._cm = None
-                if attempt == attempts - 1:
-                    raise
-                self.retries += 1
-                time.sleep(1.0 + attempt)
-
-    def close(self) -> None:
-        if self._cm is not None:
-            with contextlib.suppress(Exception):
-                self._cm.__exit__(None, None, None)
-            self._cm = None
-
-    def _retry(self, call: Callable[[], Any], retryable: bool) -> Any:
-        try:
-            return call()
-        except OSError:
-            if not retryable:
-                raise
-            self.retries += 1
-            self.close()
-            time.sleep(0.5)
-            self._open()
-            return call()
-
-    def request(self, op: int, payload: bytes = b"", arg0: int = 0, arg1: int = 0) -> dict[str, Any]:
-        retryable = op != OP_EXEC or payload.decode("utf-8", "replace").startswith(READONLY_EXEC_PREFIXES)
-        return self._retry(lambda: self.dbg.request(op, payload, arg0, arg1), retryable)
-
-    def read_all(self, path: str, limit: int = 2 * 1024 * 1024) -> tuple[bytes, bool]:
-        return self._retry(lambda: self.dbg.read_all(path, limit), True)
-
-    def memory(self, pid: int, address: int, size: int) -> bytes:
-        return self._retry(lambda: self.dbg.memory(pid, address, size), True)
-
-    def push(self, path: str, data: bytes) -> dict[str, Any]:
-        return self.dbg.push(path, data)
-
-    def ping(self) -> str:
-        return self._retry(lambda: self.dbg.ping(), True)
-
-
-def read_memory(dbg: Any, pid: int, address: int, size: int, chunk: int = 4000) -> bytes:
-    out = bytearray()
-    while len(out) < size:
-        n = min(chunk, size - len(out))
-        out.extend(dbg.memory(pid, address + len(out), n))
-    return bytes(out)
+    """Whole small camera file through OP_READ (no shell applets); None when it does not exist."""
+    return _read_text_base(dbg, path, limit=limit)
 
 
 # --------------------------------------------------------------------------- reports
