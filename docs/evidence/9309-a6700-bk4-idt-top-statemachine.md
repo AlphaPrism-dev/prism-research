@@ -154,26 +154,12 @@ The brief named `0x002F95F0` as the TMode-set point. `0x2F95F0` is the second ha
 
 ### 3.2 `IdtTopCheckSaVersion` (`0x2F9550`) [O, matches E9301 section 2 instruction for instruction]
 
-The Ghidra decompile now exists in the shared program:
+Behavioral contract of `IdtTopCheckSaVersion(vLo, vHi)` (from Ghidra decompile):
 
-```c
-bool IdtTopCheckSaVersion(uint vLo, uint vHi) {
-  for (i = 0; i < 4; i++) {                      /* table 0xCD0960, stride 0x20 */
-    if (v >= src && v < src + len) {
-      out = v - src + dst;                       /* ldrd dst at +0x08 */
-      if (high word of out != 0) goto null_path; /* beq 0x2F95BE else NULL */
-      p = FUN_005f278c(out);                     /* second gate */
-      goto read;
-    }
-  }
-  FUN_001531a0(vLo, vHi, "idt_top_check_sa_version", 3);
-null_path:
-  p = 0;
-read:
-  _DAT_017af0e0 = *(u32 *)p;                     /* 32-bit read cached */
-  return *(u16 *)p == 0x3d;                      /* the functional requirement */
-}
-```
+- Scans the 4-entry window table at `0x00CD0960` (stride `0x20`) for `src <= v < src + len`.
+- On match: computes `out = v - src + dst` (`ldrd dst` at `+0x08`). If the high word of `out != 0` (`beq 0x2F95BE` fails), falls through to `p = 0`; otherwise calls `p = FUN_005f278c(out)` (second gate).
+- On miss: logs `FUN_001531a0(vLo, vHi, "idt_top_check_sa_version", 3)` and sets `p = 0`.
+- Dereferences `p`: caches `*(u32 *)p` into `_DAT_017af0e0` and returns `(*(u16 *)p == 0x3d)` (the functional requirement).
 
 ### 3.3 `IdtTopLogStateError` (`0x2F95E0`) [O]
 
@@ -188,28 +174,18 @@ It is the `0x2F95E1` entry that fills **8 of the 16** handler-table slots (the i
 
 ### 3.4 `IdtTopSetStateCommand` (`0x2F9634`) [O, decompiled]
 
-```c
-undefined4 IdtTopSetStateCommand(uint command) {
-  if (_DAT_017af0d8 != 1) {                       /* THE MODE GATE */
-    log("[IDT]: IDT : TOP IDT_SA_MODE_NG, state = %d command = %d ", state, command);
-    return 4;
-  }
-  if ((command | 1) == 3)      rc = FUN_00557028(0x60522, 30000);   /* cmd 2,3: async sem */
-  else if ((command | 1) != 1) { log("TOP Invalid Command"); return 3; }
-  else                         rc = FUN_00557028(0x60522, 0);       /* cmd 0,1: sync sem  */
-  if (rc != 0) { log(sync/async sem error); return 1 or 4; }
-  old = _DAT_017af0dc;                            /* state */
-  next = *(int *)(old * 0x10 + 0xD578BC + command * 4);
-  _DAT_017af0e4 = command;                        /* WRITE 1: last command */
-  if (next == -1) { log("TOP Command Warning"); release; return 2; }
-  if (next == -2) { log("TOP Command Error");   release; return 3; }
-  (*(code **)(&PTR_FUN_00854708_1_00d578fc)[old * 4 + command])();  /* entry handler */
-  cb = *(code **)(old * 0x10 + 0x17AF0E8 + command * 4);            /* optional callback */
-  if (cb) cb();
-  _DAT_017af0dc = next;                           /* WRITE 2: state */
-  return release() == 0 ? 0 : (log("TOP Not Sig Sem"), 4);
-}
-```
+Behavioral contract of `IdtTopSetStateCommand(command)` (from Ghidra decompile):
+
+- **Mode gate:** Checks `_DAT_017af0d8 == 1`. If not `1`, logs `"[IDT]: IDT : TOP IDT_SA_MODE_NG, state = %d command = %d "` (with `state = _DAT_017af0dc`, `command`) and returns `4`.
+- **Command validation & semaphore:**
+  - `command == 2` or `3` (`(command | 1) == 3`): acquires async semaphore via `FUN_00557028(0x60522, 30000)`.
+  - `command == 0` or `1` (`(command | 1) == 1`): acquires sync semaphore via `FUN_00557028(0x60522, 0)`.
+  - Any other command logs `"TOP Invalid Command"` and returns `3`.
+  - If semaphore acquire returns non-zero, logs sync/async sem error and returns `1` or `4`.
+- **Transition table & handlers:** Reads `old = _DAT_017af0dc`, looks up `next = *(int *)(old * 0x10 + 0xD578BC + command * 4)`, and writes `_DAT_017af0e4 = command`.
+  - If `next == -1`: logs `"TOP Command Warning"`, releases semaphore, returns `2`.
+  - If `next == -2`: logs `"TOP Command Error"`, releases semaphore, returns `3`.
+  - Otherwise invokes entry handler `(*(code **)(0x00D578FC + old * 0x10 + command * 4))()` (`PTR_FUN_00854708_1_00d578fc`), invokes optional callback `cb = *(code **)(old * 0x10 + 0x17AF0E8 + command * 4)` if non-null, updates `_DAT_017af0dc = next`, releases semaphore, and returns `0` on release success (or logs `"TOP Not Sig Sem"` and returns `4`).
 
 ### 3.5 `IdtTopGetCapAspect`, `IdtTopAdvanceYcRing`, `IdtTopTranslateYcAddress` [O]
 

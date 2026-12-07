@@ -1,6 +1,7 @@
 """Offline checks for the headless packaged QEMU runner (QM-1)."""
 from __future__ import annotations
 
+import inspect
 import os
 from pathlib import Path
 import tempfile
@@ -239,6 +240,12 @@ class ReceiptHelpersTests(unittest.TestCase):
             sess = runner.PackagedSession(
                 root / "out", root / "data", mod=a, extra_mods=[b], attach_sd=False)
             self.assertEqual(sess.extra_mods, [b])
+
+    def test_no_nfc_rfdet_idle_overrides_the_f01_default(self):
+        # build_wbi_env now sets NFC_RFDET_IDLE=1, so the session must write
+        # "0" for --no-nfc-rfdet-idle instead of only adding "1".
+        src = inspect.getsource(runner.PackagedSession.__enter__)
+        self.assertIn('self.env["NFC_RFDET_IDLE"] = "1" if self.nfc_rfdet_idle else "0"', src)
 
     def test_extra_mod_rejects_missing_and_no_loader(self):
         with tempfile.TemporaryDirectory() as tmp:

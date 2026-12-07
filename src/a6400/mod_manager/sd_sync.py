@@ -13,6 +13,7 @@ import subprocess
 import sys
 from typing import Callable
 
+from .catalog import RETIRED_MANAGED_MOD_FILENAMES
 from .smod import validate_mod_filename
 
 DRIVE_REMOVABLE = 2
@@ -313,7 +314,9 @@ def plan_sd_sync(
     """Compute the exact diff required to sync toggled-ON mods to ``<drive>/mods/``."""
     root = Path(drive_root).resolve()
     mods_dir = _resolve_mods_dir(root)
-    managed_lower = {name.lower() for name in managed_filenames}
+    managed_lower = {name.lower() for name in managed_filenames} | {
+        name.lower() for name in RETIRED_MANAGED_MOD_FILENAMES
+    }
 
     desired_by_lower: dict[str, dict[str, object]] = {}
     for mod in desired_mods:

@@ -18,11 +18,12 @@ Related: [mod README](../mods/wifisync/README.md),
 
 ```text
 im.elf (ILCE-6400 2.00)
-├── WiFiSync.mod (SMOD v2, 72,452 B, 315,392 B bss, no hook record, 5 camera profiles)
+├── WiFiSync.mod (SMOD v2, 85,936 B, 323,584 B bss, no hook record, 9 camera profiles)
 │   ├── ConPutWriteStill hook ──► capture counter + timestamp (O(1))
 │   ├── HTTP :8765 ◄── worker thread (SYS_clone, 64 KiB mmap stack)
 │   │     ├── /status /events /manifest /file /ack /preview
-│   │     └── Fsys_Open/Read/Close/Stat (read-only, identity-checked)
+│   │     ├── card catalog: /catalog /cpreview /cfile /cinfo (by DCF folder and name)
+│   │     └── Fsys_Open/Read/Close/Stat/FindFirst/FindNext (read-only, identity-checked)
 │   ├── discovery: DSC0<index>.ARW/JPG probe, Smart Single-Best
 │   └── AP control: WL_REG_ON GPIO ioctl + /tmp_bt/wifisync/ap.sh
 └── bcmdhd + wpa_supplicant (AP mode) + dhcpd  → 192.168.122.1/24
@@ -76,6 +77,51 @@ The hook carries no file name; discovery is driven by the counter plus the
 bounded `Fsys_Stat` probe. `Cb_WriteStill` is a monitor record of entry IDs and
 still-file types, not a path, so the mod does not interpret its layout.
 
+### 3.1 Without the hook: card watcher
+
+`capture_hook=off` in `wifisync.cfg`, or a camera profile whose capture site
+the trampolines cannot replay, runs the card watcher instead
+([README, Card watcher](../mods/wifisync/README.md#card-watcher-no-capture-hook)).
+The hook gave three things; each has a replacement in the core:
+
+| The hook gave | Card watcher |
+| --- | --- |
+| a 300 ms quiet window after the camera's write, then a probe | a new stem is offered once the sizes of its two names have not changed for 0.8 s (2 s for a `.JPG` alone, whose `.ARW` may still come); until then only `Fsys_Stat`, no open |
+| the resync behind the mark after a capture | the same `probe_back` stems every 30 s |
+| a rediscovery of the DCF folder after a capture with no file found (no `folder=`) | a walk of `A:/DCIM` every 30 s; a new folder is followed once nothing of the old one is left to fetch |
+
+Its waits share the scan's 150 ms slice and its probe budget. On one ILCE-6400
+`8.2.5.7` (the universal test build `291add7a`, 2026-12-04) photos arrived about
+10 s after the shot (owner's observation); cost and battery not measured.
+
+### 3.2 Universal mode: the mod finds its addresses itself
+
+The same package also resolves its addresses at ON from the running camera
+([README, Universal mode](../mods/wifisync/README.md#universal-mode)).
+`on_prepare()` reads first and writes nothing until it has decided:
+
+* **Resolver** (`wifisync_resolver.c`): `ConPutWriteStill` and the six Fsys
+  entries by name in the mapped libraries, each checked against a masked
+  signature (Fsys family A or B, never a mix). Bounds-checked reads of
+  `/proc/self/maps` mappings only. `tools/fw_profiles` is the referee: on every
+  cached firmware set the resolver gives its values
+  (`tools/research/wifisync_resolver_check.py`).
+* **Suspend writer**: the `/sys/power/state` writer of `im.elf` by its unique
+  string, the load of it and the GOT words of `open` and `close` (lazy stub, libc
+  or libpthread; any other word, another mod's hook for one, is a refusal).
+* **`resolver=shadow`** (default): the camera profile decides as before; any
+  difference refuses ON with nothing written. **`resolver=decide`**: the
+  resolver's addresses are used, the capture hook through one generic
+  trampoline (`wifisync_trampoline.c`, no library address in the package), the
+  profile is only compared.
+* **Wi-Fi power pin** (`wifisync_pin.c`): read the way Sony reads it, two
+  `Backup_read_4Byte` calls on the menu thread, once per ON, last of the reads,
+  and compared with the profile's.
+* **Trust** (`wifisync_trust.c`): `(body code, build)` against a short validated
+  list. Unknown: a dry run (everything read and logged, nothing written, ON
+  refused), or with `allow_untested=1` the card watcher only (no code patch, no
+  GOT word).
+
 ## 4. Transfer thread and I/O
 
 * One `SYS_clone` thread (`CLONE_VM|FS|FILES|SIGHAND|THREAD|SYSVSEM`) with a
@@ -111,6 +157,57 @@ still-file types, not a path, so the mod does not interpret its layout.
   record.
   The camera timing target (< 80 ms for 24 MB) is **not** measured; only the
   host correctness is proven.
+
+### Card catalog (`/catalog`, `/cpreview`, `/cfile`, `/cinfo`)
+
+The phone needs to see every photo of the card and fetch one by name, which the
+send queue (1,024 records, forgotten at power-off, filled only by the scan)
+cannot give. The catalog is a second, read-only view beside it; the mod README
+has the routes, their JSON and their limits. Design choices:
+
+* **Directory listings only.** A page is built from `Fsys_FindFirst`/`FindNext`
+  walks: name, size, the FAT write date and time and the attribute byte are in
+  the find information block Sony's Fsys fills (`+0x08`, `+0x14`, `+0x16`,
+  `+0x26`; read in the three `libInfraFsys.so` builds the profiles use: the
+  helper `PrFILE_fsfirst` and `PrFILE_fsnext` share copies them from PrFILE's
+  DTA, which PrFILE fills from the directory entry). No file is opened to make
+  a page.
+* **Nothing kept between requests.** Fsys gives entries in directory order, and
+  a walk's state lives in a stack buffer that must not outlive the call (the
+  loader zeroes the mod's state at ON). So each page walks the folders it needs
+  whole and keeps the `limit` smallest names after the cursor in a heap in the
+  streaming buffer (O(n log limit) for n entries, any directory order). A cut
+  walk is never used in part, as for the folder listings.
+* **Bounded like the listings.** 5 ms of sleep after each 50 ms of walking, 6 s
+  for all the walks of one request (`503 busy` when not even one folder could
+  be walked whole), 12,000 entries a walk; the worker's maintenance runs after
+  each request, so the new-capture scan is never more than one page behind.
+* **By-name routes share the queue routes' code.** `/file/<seq>` and
+  `/cfile/<folder>/<name>` stream through one by-path function (Range, size,
+  CRC computed in the same pass), `/preview/<seq>` and `/cpreview` through
+  another (an `.ARW`'s TIFF from byte 0, a `.JPG`'s EXIF APP1 TIFF). A request's
+  name is checked (DCF folder, DCF name, 21 characters, nothing else) before
+  any Fsys call. CRCs computed by `/cfile` streams are kept in 16 slots for
+  `/cinfo`.
+* **A card that cannot be read is not an empty card.** Only Fsys's "no (more)
+  entry" code (2, read statically in `libInfraFsys.so` `8.2.5.7`) ends a
+  catalog walk or says a folder is absent; any other code (drive not mounted,
+  drive state bits, PrFILE errors) cuts it, so the phone gets `503 busy`
+  instead of `200` with no file and `done` true. The queue's listings keep
+  their old rule (any code ends the folder): changing what ON and the folder
+  listings do with a card in that state is a separate decision. `walk_end`
+  logs the code of the first folder end once per ON, for a camera to confirm.
+* **A page stops for a client that left.** Its walks ask the connection every
+  128 entries and between folders, as a stream asks between reads.
+* **A kept CRC follows the file, not its name.** It is stored with the file's
+  size and a change stamp (its creation and write dates and times from
+  `Fsys_Stat`, which hands its buffer to `PrFILE_fstat`), taken before the
+  read and checked again after it; `?crc=1` always reads the file.
+* **No passphrase lock on the catalog (the owner's choice).** With a published
+  passphrase (`weak_passphrase` in `/status`, logged at ON) anyone nearby can
+  join the AP, then list and fetch every photo of the card, as they can fetch
+  and acknowledge the queue's. Nothing is refused; a `psk` of the owner's keeps
+  others off the AP.
 
 ## 5. Smart Single-Best and dedup
 
@@ -162,10 +259,11 @@ hook".
 ## 7. Safety boundaries
 
 * No `/dev/mem`, no bulk physical reads, no flash reads/writes, no SD mount.
-* WL_REG_ON uses `/dev/gpio` ioctl `0xC0104702` on the camera profile's pin (group 9,
-  bit 18 on the ILCE-6400, group 7, bit 5 on the ILCE-7C; mode 9 = high, 17 = low), the
-  same contract as the physically verified
-  `custom_os/launcher/wlan_gpio.c`; the mod does not use the helper binary.
+* WL_REG_ON uses `/dev/gpio` ioctl `0xC0104702` on the pin decided at ON (the camera
+  profile's, compared with the one Sony's backup service gives; group 9, bit 18 on the
+  ILCE-6400; mode 9 = high, 17 = low), the same contract as the physically verified
+  `custom_os/launcher/wlan_gpio.c`; the mod does not use the helper binary. With no
+  pin decided, nothing is driven.
 * Only `/tmp_bt/wifisync/` is written (script, config mirror, log, state,
   leases, pid files, wpa config). The card is read-only via Fsys
   (`A:/mods/wifisync.cfg`, optional `A:/mods/wifisync_ap.sh`).
@@ -178,13 +276,15 @@ hook".
 
 | Suite | Result | Artifact |
 | --- | --- | --- |
-| Core assertions (x86-64) | 384/384 (376 portable + 8 host-only) | `mods/wifisync/test_checks_host.c` output |
-| Unicorn Cortex-A5 Thumb + packaging + every camera profile against its firmware files | 600/600 (the files of the five profiles) | `artifacts/tests/wifisync-unicorn/receipt.json` |
-| Host protocol matrix (TCP, Range, CRC, SHA-256, ack, events, burst, OFF/ON, `/preview`, progress fields, cfg parsing) | 168/168 | `artifacts/tests/wifisync-host-matrix/receipt.json` |
-| Adapter host shim (`wifisync_mod.c` itself, Linux) | 150/150 | `tests/test_wifisync_adapter_shim.py` |
+| Core assertions (x86-64) | 536/536 (528 portable + 8 host-only) | `mods/wifisync/test_checks_host.c` output |
+| Unicorn Cortex-A5 Thumb + packaging + every camera profile against its firmware files | 924/924 (the files of the nine profiles) | `artifacts/tests/wifisync-unicorn/receipt.json` |
+| Host protocol matrix (TCP, Range, CRC, SHA-256, ack, events, burst, OFF/ON, `/preview`, the card catalog and its guards, the card watcher, progress fields, cfg parsing) | 234/234 | `artifacts/tests/wifisync-host-matrix/receipt.json` |
+| Adapter host shim (`wifisync_mod.c` itself, Linux) | 236/236 | `tests/test_wifisync_adapter_shim.py` |
 | Phase 0 contracts (not re-run for this revision: needs the extracted firmware) | 22/22 | `artifacts/analysis/wifisync-contracts/manifest.json` |
 | Script/config guard and `ap.sh` behaviour tests | 52/52 | `tests/test_wifisync_scripts.py` |
 | Contract unittest (needs the extracted firmware; not re-run for this revision) | 6/6 | `tests/test_wifisync_contracts.py` |
+| Resolver against `tools/fw_profiles`, host self-test, Unicorn | self-test 395/395 (ASan, UBSan, fuzzing); 0 differing from tools/fw_profiles on nine sets; Unicorn 507 checks | `tests/test_wifisync_resolver.py`, `artifacts/tests/wifisync-resolver/receipt.json` |
+| Wi-Fi pin (host, Unicorn), trust (host), generic trampoline (host, Unicorn) | pin host 95/95, pin Unicorn 310; trust 125/125; trampoline Unicorn 1,312 | `test_pin_host.c`, `test_wifisync_pin_unicorn.py`, `tests/test_wifisync_trust.py`, `test_wifisync_trampoline.py` |
 ## 9. Open gates (physical session)
 
 1. **5 GHz exposure.** With stock `bcm4339.bin` + `high/` NVRAM, run `wl bands`
@@ -197,6 +297,14 @@ hook".
 4. **Burst.** 15–20 RAW+JPG frames: the trigger cadence must be unchanged.
 5. **Resume.** Cut Wi-Fi mid-ARW; the client must resume with `Range` and match
    the SHA-256.
+6. **Card watcher.** With `capture_hook=off`: what one `Fsys_Stat` costs in a
+   big folder, the worker's CPU, the time from shot to `/manifest` (about 10 s
+   seen once), battery per hour against the hook; one burst.
+7. **Universal mode.** Seen once on an ILCE-6400 `8.2.5.7` (test build
+   `291add7a`): `shadow_same 0`, the hooks placed, the AP up, photos synced; a
+   first ON refused (`on_refused_shadow 4`) while another mod held `im.elf`'s
+   `open` and `close`. Still to see: the same with this package, and
+   `resolver=decide` (never run on a camera).
 
 Do not start Phase 1 without the user's explicit go-ahead: it changes the Wi-Fi
 mode, loads kernel modules and starts the radio.

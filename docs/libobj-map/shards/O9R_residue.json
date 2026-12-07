@@ -26819,9 +26819,9 @@
   ],
   "functions": {
     "total": 58992,
-    "unmapped": 42937,
+    "unmapped": 41393,
     "located": 354,
-    "decompiled": 12971,
+    "decompiled": 14515,
     "spec_ready": 2730,
     "sample_entries": [
       {

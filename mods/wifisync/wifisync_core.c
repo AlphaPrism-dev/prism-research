@@ -178,6 +178,7 @@ int ws_build_path(const ws_config *cfg, uint32_t index, uint8_t ext, char *out) 
 static const char *find_key(const char *from, const char *end, const char *key, uint32_t key_len);
 static void pace_start(ws_server *s);
 static void pace(ws_server *s, uint32_t n);
+static uint32_t count_ready(const ws_server *s);
 
 void ws_crc_init(ws_server *s) {
     uint32_t i, j, c;
@@ -198,10 +199,38 @@ void ws_crc_init(ws_server *s) {
     s->crc_ready = 1;
 }
 
+/* Little-endian GCC/clang (the camera, the hosts): the words of an aligned
+ * buffer are read with one load each, a may_alias type for any buffer. The
+ * mod is built with -mno-unaligned-access, so a word is assembled from four
+ * byte loads otherwise: 5.5 Thumb instructions per byte that way, 3.75 this
+ * way (Cortex-A5, counted in Unicorn; mods/wifisync/bench_transfer.py, which
+ * builds the byte way with WS_CRC_NO_WORDS to compare). */
+#if defined(__GNUC__) && defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__ && \
+    !defined(WS_CRC_NO_WORDS)
+#define WS_CRC_WORDS 1
+typedef uint32_t __attribute__((__may_alias__)) ws_crc_word;
+#endif
+
 uint32_t ws_crc32_update(const ws_server *s, uint32_t crc, const void *buf, uint32_t len) {
     const uint8_t *p = (const uint8_t *)buf;
     const uint32_t *t0 = s->crc_table[0], *t1 = s->crc_table[1];
     const uint32_t *t2 = s->crc_table[2], *t3 = s->crc_table[3];
+#ifdef WS_CRC_WORDS
+    while (len && ((uintptr_t)p & 3u)) {
+        crc = t0[(crc ^ *p++) & 0xFFu] ^ (crc >> 8);
+        len--;
+    }
+    {
+        const ws_crc_word *w = (const ws_crc_word *)(const void *)p;
+        while (len >= 4u) {
+            uint32_t x = crc ^ *w++;
+            crc = t3[x & 0xFFu] ^ t2[(x >> 8) & 0xFFu] ^
+                  t1[(x >> 16) & 0xFFu] ^ t0[x >> 24];
+            len -= 4u;
+        }
+        p = (const uint8_t *)(const void *)w;
+    }
+#endif
     while (len >= 4u) {
         uint32_t x = crc ^ ((uint32_t)p[0] | ((uint32_t)p[1] << 8) |
                             ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24));
@@ -266,6 +295,17 @@ static ws_entry *ws_find_unacked(ws_server *s, uint32_t index, uint8_t ext) {
     return 0;
 }
 
+/* The DCF folder of dcim_dir ("A:/DCIM/100MSDCF" -> "100MSDCF") into
+ * out (WS_FOLDER_LEN bytes, no NUL); zeros when its last part is not one. */
+static void dcim_folder(const ws_server *s, char out[WS_FOLDER_LEN]) {
+    const char *d = s->cfg.dcim_dir, *last = d;
+    uint32_t i;
+    for (i = 0; i < sizeof(s->cfg.dcim_dir) && d[i]; i++)
+        if (d[i] == '/') last = d + i + 1u;
+    ws_memset(out, 0, WS_FOLDER_LEN);
+    if (ws_cat_folder_ok(last)) ws_memcpy(out, last, WS_FOLDER_LEN);
+}
+
 uint32_t ws_queue_push(ws_server *s, uint32_t index, uint8_t ext,
                        const char *name, uint32_t size, uint32_t mtime) {
     uint32_t slot;
@@ -312,6 +352,7 @@ uint32_t ws_queue_push(ws_server *s, uint32_t index, uint8_t ext,
     e->mtime = mtime;
     e->ext = ext;
     e->ready = 1;
+    dcim_folder(s, e->folder);
     e->crc_state = WS_CRC_PENDING;
     {
         uint32_t i = 0;
@@ -660,8 +701,149 @@ static int smart_pick_in(ws_server *s, uint32_t index, uint32_t floor) {
     return ws_find_unacked(s, index, ext) ? PICK_KNOWN : PICK_NO_ROOM;
 }
 
-static int smart_pick(ws_server *s, uint32_t index) {
-    return smart_pick_in(s, index, s->acked_index);
+/* ---- card watcher: settle before offering --------------------------------
+ * With the capture hook, a new photo is probed after a 300 ms quiet window
+ * that follows the camera's own write, and queued at first sight. Without
+ * it nothing says when the camera has finished a file, so a stem is offered
+ * only once the sizes of its two names have not changed for WS_SETTLE_MS
+ * (two scans on the camera). Smart Single-Best sends one file per shot: a
+ * .JPG with no .ARW waits WS_SETTLE_JPG_MS, so an .ARW the camera writes
+ * after its .JPG is still the one sent, and an .ARW name under min_arw holds
+ * its stem (Fsys may show 0 bytes until a file is closed). Until then the
+ * names are only looked up (Fsys_Stat), never opened. */
+#define PICK_SETTLING 4   /* exists, its sizes not settled yet: held in s->settle */
+
+static ws_settle *settle_find(ws_server *s, uint32_t index) {
+    uint32_t i;
+    for (i = 0; i < WS_SETTLE_SLOTS; i++)
+        if (s->settle[i].index == index) return &s->settle[i];   /* index 0: a free slot */
+    return 0;
+}
+
+/* A stem held for WS_SETTLE_GIVEUP_MS with nothing to send: forgotten. */
+static int settle_give_up(ws_server *s, ws_settle *t) {
+    cb_log(s, "settle_gave_up", t->index);
+    t->index = 0;
+    return PICK_KNOWN;
+}
+
+uint32_t ws_watch_settling(const ws_server *s) {
+    uint32_t i, n = 0;
+    for (i = 0; i < WS_SETTLE_SLOTS; i++)
+        if (s->settle[i].index) n++;
+    return n;
+}
+
+/* One stem. Returns PICK_*: PICK_SETTLING while it waits (in s->settle),
+ * PICK_NO_ROOM when s->settle or the ring is full (the caller stops there and
+ * comes back), or -1. `behind`: the look-behind, which holds no file under
+ * its minimum size (a broken one would be held again every round). */
+static int watch_pick(ws_server *s, uint32_t index, uint32_t floor, int behind) {
+    char path[WS_PATH_MAX], name[WS_NAME_MAX];
+    uint32_t arw = 0, jpg = 0, amt = 0, jmt = 0, names = 0, now, size, mtime;
+    uint8_t ext;
+    ws_settle *t;
+    void *h = 0;
+    pace(s, 0);
+    if (!index || ws_build_path(&s->cfg, index, WS_EXT_ARW, path) != 0) return -1;
+    if (fs_stat_(s, path, &arw, &amt) == 0) names |= 1u;
+    if (ws_build_path(&s->cfg, index, WS_EXT_JPG, path) != 0) return -1;
+    if (fs_stat_(s, path, &jpg, &jmt) == 0) names |= 2u;
+    now = cb_now(s);
+    if ((int32_t)(now - s->scan_until) >= 0) s->scan_left = 0;   /* the bound of this part (scan_walk_part) */
+    t = settle_find(s, index);
+    if (!names || index <= floor || ws_delivered_test(s, index)) {
+        if (t) t->index = 0;                    /* deleted, or nothing to send */
+        return names ? PICK_KNOWN : PICK_MISSING;
+    }
+    ext = (names & 1u) ? WS_EXT_ARW : WS_EXT_JPG;
+    size = (ext == WS_EXT_ARW) ? arw : jpg;
+    mtime = (ext == WS_EXT_ARW) ? amt : jmt;
+    if (ws_find_unacked(s, index, ext)) {
+        /* Queued already (a growth since is recorded, as the hook's path does). */
+        if (build_name_with_prefix(s->cfg.prefix, index, ext, name) == 0)
+            (void)ws_queue_push(s, index, ext, name, size, mtime);
+        if (t) t->index = 0;
+        return PICK_KNOWN;
+    }
+    if (ext == WS_EXT_ARW && arw < s->cfg.min_arw && ws_find_unacked(s, index, WS_EXT_JPG)) {
+        /* Its .JPG went alone (the .ARW was late or is broken): it stands; a
+         * complete .ARW is found by a later look-behind. */
+        if (t) t->index = 0;
+        return PICK_KNOWN;
+    }
+    if (!t || t->names != names || t->arw != arw || t->jpg != jpg) {
+        if (!t && behind && size < ws_min_size_for(s, ext)) return PICK_KNOWN;
+        if (!t) t = settle_find(s, 0);
+        if (!t) return PICK_NO_ROOM;
+        t->index = index;
+        t->names = names;
+        t->arw = arw;
+        t->jpg = jpg;
+        t->since = now;
+        t->seen = s->watch_scan;
+        s->watch_grew = s->watch_scan;          /* a stem appeared or grew: the camera is writing */
+        return PICK_SETTLING;
+    }
+    t->seen = s->watch_scan;
+    if ((uint32_t)(now - t->since) < ((names & 1u) ? WS_SETTLE_MS : WS_SETTLE_JPG_MS))
+        return PICK_SETTLING;
+    if (size < ws_min_size_for(s, ext)) {
+        if ((uint32_t)(now - t->since) < WS_SETTLE_GIVEUP_MS) return PICK_SETTLING;
+        if (ext != WS_EXT_ARW || !(names & 2u) || jpg < s->cfg.min_jpg) return settle_give_up(s, t);
+        ext = WS_EXT_JPG;                       /* a broken .ARW: its .JPG is the shot */
+        size = jpg;
+        mtime = jmt;
+    }
+    if (ws_build_path(&s->cfg, index, ext, path) != 0) return -1;
+    if (fs_open_(s, path, &h) != 0) {           /* not readable yet: held, then given up */
+        if ((uint32_t)(now - t->since) < WS_SETTLE_GIVEUP_MS) return PICK_SETTLING;
+        return settle_give_up(s, t);
+    }
+    (void)fs_close_(s, h);
+    if (build_name_with_prefix(s->cfg.prefix, index, ext, name) != 0) return -1;
+    if (ws_queue_push(s, index, ext, name, size, mtime) != 0u) {
+        t->index = 0;
+        s->settled++;
+        cb_log(s, "queued", index);
+        return PICK_QUEUED;
+    }
+    if (ws_find_unacked(s, index, ext)) {
+        t->index = 0;
+        return PICK_KNOWN;
+    }
+    return PICK_NO_ROOM;                        /* a full ring: kept, offered when room appears */
+}
+
+/* With the card watcher, a stem not below the highest one ON's listing found
+ * is a new capture, or may still be being written: it settles first. Below
+ * it the listing says the camera has moved on, as the hook's path assumes. */
+static int pick(ws_server *s, uint32_t index, uint32_t floor) {
+    if (s->watcher && !(s->present_hi && index < s->present_hi)) return watch_pick(s, index, floor, 0);
+    return smart_pick_in(s, index, floor);
+}
+
+/* Each stem of s->settle is read once a scan, lowest first (photos are
+ * queued in shot order), before the window: what the last scan saw is
+ * offered as soon as it has settled. Floor 0: acks of newer photos raise
+ * acked_index past a stem still settling (a lone .JPG waits longer than an
+ * .ARW); the delivered bitmap says which photos the phone has. Returns the
+ * probes made. */
+static uint32_t settle_pass(ws_server *s, uint32_t *added) {
+    uint32_t used = 0;
+    for (;;) {
+        ws_settle *best = 0;
+        uint32_t i;
+        for (i = 0; i < WS_SETTLE_SLOTS; i++) {
+            ws_settle *t = &s->settle[i];
+            if (t->index && t->seen != s->watch_scan && (!best || t->index < best->index)) best = t;
+        }
+        if (!best || !s->scan_left || cb_stop(s)) return used;
+        s->scan_left--;
+        used++;
+        best->seen = s->watch_scan;
+        if (watch_pick(s, best->index, 0, 0) == PICK_QUEUED) (*added)++;
+    }
 }
 
 /* The new-capture window ahead of *mark (watch_index above the listed range
@@ -675,8 +857,9 @@ static int smart_pick(ws_server *s, uint32_t index) {
  * a net. A whole pass cut by the scan's bound goes on from where it stopped
  * at the next scan (after the first stem), so its reach does not shrink
  * with slow lookups. A found
- * photo (queued or known) moves the mark and the window with it; a full
- * ring stops at that stem, the mark never passes it. Returns the probes.
+ * photo (queued, known, or settling in the card watcher's table, which looks
+ * at it again) moves the mark and the window with it; a full ring or table
+ * stops at that stem, the mark never passes it. Returns the probes.
  *
  * The mark only passes a stem that was looked up in the same scan. When the
  * part of a pass that goes on from an earlier scan finds a photo, the stems
@@ -703,13 +886,13 @@ static uint32_t window_scan(ws_server *s, uint32_t *mark, uint32_t floor, uint32
         s->scan_left--;
         used++;
         if (cb_stop(s)) return used;
-        r = smart_pick_in(s, p, floor);
+        r = pick(s, p, floor);
         if (r == PICK_NO_ROOM) return used;
-        if (r == PICK_QUEUED || r == PICK_KNOWN) {
+        if (r == PICK_QUEUED || r == PICK_KNOWN || r == PICK_SETTLING) {
             if (r == PICK_QUEUED) (*added)++;
             for (q = *mark + 1u; resumed && q < resumed; q++) {
                 if (cb_stop(s)) return used;        /* the pass goes on from here again */
-                r = smart_pick_in(s, q, floor);
+                r = pick(s, q, floor);
                 if (r == PICK_QUEUED) (*added)++;
                 if (r == PICK_NO_ROOM) {
                     /* The ring took the photo found first and has no room
@@ -799,6 +982,21 @@ int ws_scan(ws_server *s) {
     s->scan_until = now + WS_SCAN_SLICE_MS;
     if (s->discovering || s->refused_index || s->verify_index) s->scan_until -= WS_SCAN_WALK_MS;
     pace_start(s);
+    /* Card watcher: the stems the last scans saw, before the window. Part of
+     * the window's share of the slice. */
+    if (s->watcher) {
+        s->watch_scan++;
+        used = settle_pass(s, &added);
+        /* Back-off: a stem the last scans saw has grown since (or a new name
+         * of it appeared): the camera is writing, so this scan stops after the
+         * settle pass, as the hook's quiet window leaves the card alone during
+         * a burst. The window finds the next shots once the writing stops. */
+        if (s->watch_grew == s->watch_scan) {
+            s->watch_backoffs++;
+            s->last_scan_ms = now;
+            return (int)added;
+        }
+    }
 
     if (s->discovering) {
         /* Bounded first sweep over [first_index, first_index + discover_span).
@@ -808,7 +1006,7 @@ int ws_scan(ws_server *s) {
          * run like one that is queued now. */
         /* New captures land above the listed range: watched at every
          * tick, so a new shot never waits for the sweep. */
-        if (s->watch_index) used = window_scan(s, &s->watch_index, s->sweep_floor, &added);
+        if (s->watch_index) used += window_scan(s, &s->watch_index, s->sweep_floor, &added);
         scan_walk_part(s, now, budget - used);
         while (s->next_index < s->scan_end && s->scan_left) {
             i = s->next_index;
@@ -822,7 +1020,7 @@ int ws_scan(ws_server *s) {
              * window's photos above the sweep while it runs, and a floor
              * raised past stems not reached yet would skip them for the
              * session (the delivered bitmap names what was acked). */
-            r = smart_pick_in(s, i, s->sweep_floor);
+            r = pick(s, i, s->sweep_floor);
             if (r == PICK_NO_ROOM && s->present_hi) {
                 /* The ring is full and a listing says where the photos
                  * are: the rest of the range is the backfill's (from here,
@@ -835,7 +1033,7 @@ int ws_scan(ws_server *s) {
                 s->miss_run = 0;
                 break;
             }
-            if (r == PICK_QUEUED || r == PICK_KNOWN || r == PICK_NO_ROOM) {
+            if (r == PICK_QUEUED || r == PICK_KNOWN || r == PICK_NO_ROOM || r == PICK_SETTLING) {
                 if (r == PICK_QUEUED) added++;
                 if (r == PICK_NO_ROOM && !s->refused_index) s->refused_index = i;
                 s->window_added = 1;
@@ -872,7 +1070,7 @@ int ws_scan(ws_server *s) {
          * Misses do not move the high-water mark, so the window does not run
          * away while the camera is idle; a delivered photo moves it like a
          * queued one, so the window never stalls on photos already sent. */
-        used = window_scan(s, &s->next_index, s->acked_index, &added);
+        used += window_scan(s, &s->next_index, s->acked_index, &added);
         /* Resync behind the high-water mark around a fresh capture, so a
          * numbering reset or a re-inserted card is still caught. */
         if (added == 0u && s->cfg.probe_back && s->next_index > 1u &&
@@ -880,7 +1078,27 @@ int ws_scan(ws_server *s) {
             uint32_t back = s->next_index - 1u;
             uint32_t floor = (back > s->cfg.probe_back) ? back - s->cfg.probe_back : 1u;
             for (i = floor; i <= back; i++) {
-                if (smart_pick(s, i) == PICK_QUEUED) added++;
+                if (pick(s, i, s->acked_index) == PICK_QUEUED) added++;
+            }
+        }
+        /* Card watcher: no capture to start that resync, so the stems behind
+         * the mark are looked at every behind_every instead (an .ARW that came
+         * after its .JPG was offered alone supersedes it). Within the
+         * window's share, nearest the mark first: a round cut by the scan's
+         * bound drops its oldest stems, and the next round is the next one
+         * (restarting it at every scan kept slow lookups busy for good). */
+        if (s->watcher && s->cfg.probe_back && s->next_index > 1u &&
+            (uint32_t)(now - s->behind_ms) >= s->behind_every) {
+            uint32_t back = s->next_index - 1u;
+            uint32_t lo = (back > s->cfg.probe_back) ? back - s->cfg.probe_back + 1u : 1u;
+            s->behind_ms = now;
+            for (i = back; i >= lo && s->scan_left && !cb_stop(s); i--) {
+                if (settle_find(s, i)) continue;        /* the settle pass reads it */
+                s->scan_left--;
+                used++;
+                r = (s->present_hi && i < s->present_hi) ? smart_pick_in(s, i, s->acked_index)
+                                                         : watch_pick(s, i, s->acked_index, 1);
+                if (r == PICK_QUEUED) added++;
             }
         }
         /* Backfill: photos the full queue refused during the first sweep lie
@@ -904,7 +1122,7 @@ int ws_scan(ws_server *s) {
              * client that acks a newer capture passes it), and the floor
              * would skip the stem for the session; the delivered bitmap
              * still says which photos the phone has. */
-            r = smart_pick_in(s, s->refused_index, 0);
+            r = pick(s, s->refused_index, 0);
             if (r == PICK_NO_ROOM) break;
             if (r == PICK_QUEUED) added++;
             s->refused_index++;
@@ -921,7 +1139,7 @@ int ws_scan(ws_server *s) {
             }
             if (listed_absent(s, i)) {
                 s->scan_left--;
-                r = smart_pick_in(s, i, s->sweep_floor);
+                r = pick(s, i, s->sweep_floor);
                 if (r == PICK_NO_ROOM) break;
                 if (r == PICK_QUEUED) added++;
             }
@@ -930,6 +1148,116 @@ int ws_scan(ws_server *s) {
     }
     s->last_scan_ms = now;
     return (int)added;
+}
+
+/* ---------------------------------------------------------- card watcher */
+
+void ws_watch_start(ws_server *s, uint32_t why) {
+    s->watcher = 1;
+    s->watcher_why = why;
+    s->behind_every = WS_WATCH_BEHIND_MS;
+    s->folder_every = WS_WATCH_FOLDER_MS;
+    s->behind_ms = cb_now(s);
+    cb_log(s, "card_watcher", why);
+}
+
+/* Move to folder_new, which holds photos. No photo of the folder in use is
+ * left to fetch (ws_watch_folder waits for that), so every record of the
+ * ring is let go: none is served, checked or recorded as delivered under the
+ * new folder's name, and seqs go on from the same head. The floors and the
+ * delivered bitmap named the old folder's stems. A listing that fails leaves
+ * the folder in use, without its own listing (ws_folder_plan cleared it):
+ * more lookups, nothing skipped. */
+static int watch_switch(ws_server *s, const ws_dir_ops *ops, uint32_t *files) {
+    ws_dir_ops o = *ops;
+    char old[WS_PATH_MAX];
+    uint32_t i;
+    int plan;
+    o.newest_folder = 0;                        /* this folder, no fallback */
+    ws_memcpy(old, s->cfg.dcim_dir, sizeof(old));
+    ws_memcpy(s->cfg.dcim_dir, s->folder_new, sizeof(s->cfg.dcim_dir));
+    plan = ws_folder_plan(s, &o, files);
+    if (plan != WS_PLAN_FOLDER) {
+        ws_memcpy(s->cfg.dcim_dir, old, sizeof(old));
+        s->present_hi = 0;
+        s->verify_index = 0;
+        if (plan == WS_PLAN_NO_LISTING) {
+            s->listing_abandoned++;
+            return WS_FOLDER_CUT;
+        }
+        return WS_FOLDER_WAITING;               /* no photo in it yet */
+    }
+    for (i = 0; i < WS_QUEUE_CAP; i++) s->q.slot[i].ready = 0;
+    queue_advance(s);
+    s->acked_index = s->acked_hi = 0;
+    ws_delivered_clear(s);
+    ws_memset(s->settle, 0, sizeof(s->settle));
+    s->window_pending = 0;
+    s->window_pos = 0;
+    s->refused_index = 0;
+    if (s->folder_fresh) {
+        s->floor_set = 0;                       /* the first sweep: every photo of it */
+        s->next_index = 0;
+    } else {
+        /* The newest folder already at the first check (ON's own listing was
+         * cut): what it held then is not new, as ON would have decided. */
+        s->acked_index = s->sweep_floor = s->present_hi;
+        s->floor_set = 1;
+        s->next_index = (s->present_hi < 9999u) ? s->present_hi + 1u : 9999u;
+        s->discovering = 0;
+        s->watch_index = 0;
+        s->verify_index = 0;
+    }
+    s->folder_new[0] = 0;
+    s->folder_switches++;
+    cb_log(s, "folder_switch", *files);
+    return WS_FOLDER_SWITCHED;
+}
+
+int ws_watch_folder(ws_server *s, const ws_dir_ops *ops, uint32_t *files) {
+    char dir[WS_PATH_MAX];
+    uint32_t now = cb_now(s);
+    int rc;
+    *files = 0;
+    if (!s->watcher || !ops || !ops->list || !ops->newest_folder || cb_stop(s)) return WS_FOLDER_SAME;
+    if (!s->folder_tries || (uint32_t)(now - s->folder_ms) >= s->folder_every) {
+        uint32_t first = s->folder_base ? 0u : 1u;
+        s->folder_ms = now;
+        s->folder_tries++;
+        rc = ops->newest_folder(ops->ctx, dir, sizeof(dir));
+        if (rc > 0) {
+            s->listing_abandoned++;
+            return WS_FOLDER_CUT;
+        }
+        s->folder_base = 1;                     /* no DCF folder yet counts as the baseline too */
+        if (rc == 0 && !ws_streq(dir, s->folder_seen)) {
+            ws_memcpy(s->folder_seen, dir, sizeof(s->folder_seen));
+            s->folder_seen[sizeof(s->folder_seen) - 1u] = 0;
+            if (ws_streq(dir, s->cfg.dcim_dir)) {
+                s->folder_new[0] = 0;           /* the folder in use (again) */
+            } else {
+                ws_memcpy(s->folder_new, s->folder_seen, sizeof(s->folder_new));
+                s->folder_fresh = first ? 0u : 1u;
+                s->folder_relist_ms = WS_WATCH_RELIST_MS;
+                s->folder_list_ms = now - WS_WATCH_RELIST_MS;
+                cb_log(s, first ? "folder_newest" : "folder_new", 0);
+            }
+        }
+    }
+    if (!s->folder_new[0]) return WS_FOLDER_SAME;
+    /* A queued record is served from the folder in use. */
+    if (count_ready(s)) return WS_FOLDER_WAITING;
+    if (!s->folder_relist_ms) s->folder_relist_ms = WS_WATCH_RELIST_MS;
+    if ((uint32_t)(now - s->folder_list_ms) < s->folder_relist_ms) return WS_FOLDER_WAITING;
+    s->folder_list_ms = now;
+    rc = watch_switch(s, ops, files);
+    /* Still no photo there, or the listing was cut: wait twice as long before
+     * the next one (5 s, 10 s, 20 s, 40 s, then every 60 s), as relist_folder
+     * stops retrying a cut listing. A walk costs the worker its slice. */
+    if (rc != WS_FOLDER_SWITCHED)
+        s->folder_relist_ms = s->folder_relist_ms >= WS_WATCH_RELIST_MAX_MS / 2u ? WS_WATCH_RELIST_MAX_MS
+                                                                               : s->folder_relist_ms * 2u;
+    return rc;
 }
 
 /* --------------------------------------------------------------- CRC step */
@@ -959,16 +1287,15 @@ static int must_stop(ws_server *s, ws_conn *c) {
     return 0;
 }
 
-/* c: the connection the CRC is computed for (its client may leave), or NULL. */
-static int compute_entry_crc(ws_server *s, ws_entry *e, ws_conn *c) {
+/* CRC-32 of the first `size` bytes of `path`, paced. c: the connection the
+ * CRC is computed for (its client may leave), or NULL. */
+static int compute_path_crc(ws_server *s, const char *path, uint32_t size, ws_conn *c, uint32_t *out) {
     uint8_t *io = WS_ONCE(s->io);       /* read once: see cb_now() */
     uint32_t io_cap = WS_ONCE(s->io_cap);
-    char path[WS_PATH_MAX];
     void *h = 0;
     uint32_t crc = 0xFFFFFFFFu;
-    uint32_t left = e->size;
+    uint32_t left = size;
     int n;
-    if (ws_build_path(&s->cfg, e->index, e->ext, path) != 0) return -1;
     if (fs_open_(s, path, &h) != 0) return -2;
     pace_start(s);
     while (left) {
@@ -981,7 +1308,18 @@ static int compute_entry_crc(ws_server *s, ws_entry *e, ws_conn *c) {
         pace(s, (uint32_t)n);
     }
     fs_close_(s, h);
-    e->crc32 = crc ^ 0xFFFFFFFFu;
+    *out = crc ^ 0xFFFFFFFFu;
+    return 0;
+}
+
+static int compute_entry_crc(ws_server *s, ws_entry *e, ws_conn *c) {
+    char path[WS_PATH_MAX];
+    uint32_t crc = 0;
+    int rc;
+    if (ws_build_path(&s->cfg, e->index, e->ext, path) != 0) return -1;
+    rc = compute_path_crc(s, path, e->size, c, &crc);
+    if (rc != 0) return rc;
+    e->crc32 = crc;
     e->crc_state = WS_CRC_KNOWN;
     return 0;
 }
@@ -1044,12 +1382,14 @@ void ws_power_tick(ws_server *s, uint32_t now_ms) {
     if (s->power == WS_POWER_OFF) return;
     /* A capture or any queued file keeps the AP ACTIVE at full TX rate. */
     /* Nor while photos are still being looked for on the card (the first
-     * sweep, the refused backfill). Not the check of a big listing: it is a
-     * net behind everything else, it can take an hour over a folder with
-     * many unused numbers (two lookups for each), and a photo it finds is
-     * queued, which brings the AP back like any other. */
+     * sweep, the refused backfill), or the card watcher waits for a new
+     * photo to settle (as a capture does with the hook). Not the check of a
+     * big listing: it is a net behind everything else, it can take an hour
+     * over a folder with many unused numbers (two lookups for each), and a
+     * photo it finds is queued, which brings the AP back like any other. */
     if ((s->last_capture_ms && (uint32_t)(now_ms - s->last_capture_ms) < 5000u) ||
-        count_ready(s) > 0u || s->discovering || s->refused_index) {
+        count_ready(s) > 0u || s->discovering || s->refused_index ||
+        ws_watch_settling(s)) {
         power_apply(s, WS_POWER_ACTIVE);
         s->last_activity_ms = now_ms;
         return;
@@ -1099,6 +1439,14 @@ static uint64_t pow10_u64(uint32_t k) {
 
 /* Decimal of a 64-bit value by repeated subtraction: the core links no
  * division helper (__aeabi_uldivmod), and pending bytes can pass 4 GiB. */
+static void buf_puts_json(ws_buf *b, const char *s) {
+    while (s && *s) {
+        uint8_t ch = (uint8_t)*s++;
+        if (ch == '"' || ch == '\\') { buf_putc(b, '\\'); buf_putc(b, (char)ch); }
+        else if (ch >= 0x20u && ch != 0x7Fu) buf_putc(b, (char)ch);
+    }
+}
+
 static void buf_putu64(ws_buf *b, uint64_t v) {
     uint32_t k = 0, d;
     uint64_t p;
@@ -1162,6 +1510,22 @@ static uint64_t ready_bytes(const ws_server *s) {
     return n;
 }
 
+/* /status capture_reason: why the card watcher runs instead of the hook. */
+static const char *capture_reason(const ws_server *s) {
+    uint32_t why = s->watcher_why;
+    if (!s->watcher) return "";
+    /* Two short chains, not one of four: GCC turns a chain of equality tests
+     * on small numbers into a TBB jump table, which the packaging forbids. */
+    if (why <= WS_WATCH_NO_SITE) {
+        if (why == WS_WATCH_CFG) return "capture_hook=off";
+        if (why == WS_WATCH_NO_SITE) return "no capture site in the camera profile";
+        return "other";
+    }
+    if (why == WS_WATCH_UNTESTED) return "body not tested, allow_untested=1";
+    if (why == WS_WATCH_NOT_FOUND) return "capture site not found";
+    return "other";
+}
+
 static int send_status(ws_server *s, ws_conn *c) {
     char b[WS_STATUS_MAX];   /* the widest body is checked (status_widest_has_margin) */
     ws_buf o;
@@ -1181,7 +1545,40 @@ static int send_status(ws_server *s, ws_conn *c) {
     buf_puts(w, s->firmware);
     buf_puts(w, "\",\"camera_profile\":\"");   /* additive: camera_profiles/<id>.json in use */
     buf_puts(w, s->profile);
-    buf_puts(w, "\",\"queue_len\":");
+    /* Additive: the body as read at ON, its trust level and the run mode
+     * (wifisync_trust.c); the adapter keeps the strings to [A-Za-z0-9._-]. */
+    buf_puts(w, "\",\"body_code\":");
+    buf_putu(w, s->ident.body_code);
+    buf_puts(w, ",\"body_name\":\"");
+    buf_puts(w, s->ident.body_name);
+    buf_puts(w, "\",\"system_version\":\"");
+    buf_puts(w, s->ident.system_version);
+    buf_puts(w, "\",\"os_build\":\"");
+    buf_puts(w, s->ident.os_build);
+    buf_puts(w, "\",\"trust\":\"");
+    buf_puts(w, s->ident.trust);
+    buf_puts(w, "\",\"mode\":\"");
+    buf_puts(w, s->ident.mode);
+    buf_puts(w, "\",\"mode_reason\":\"");
+    buf_puts(w, s->ident.mode_reason);
+    buf_puts(w, "\",\"allow_untested\":");
+    buf_putu(w, s->ident.allow_untested);
+    /* Additive: the resolver (wifisync_resolver.c) at ON, and the Wi-Fi power
+     * pin in use; the adapter keeps the strings to [a-z0-9_,]. */
+    buf_puts(w, ",\"resolver_mode\":\"");
+    buf_puts(w, s->rsv.mode);
+    buf_puts(w, "\",\"resolver_shadow\":\"");
+    buf_puts(w, s->rsv.shadow);
+    buf_puts(w, "\",\"resolver_differs\":");
+    buf_putu(w, s->rsv.differs);
+    buf_puts(w, ",\"resolver_found\":");
+    buf_putu(w, s->rsv.found);
+    buf_puts(w, ",\"wl_reg_on\":\"");
+    buf_puts(w, s->rsv.pin);
+    buf_puts(w, "\",\"pin_source\":\"");
+    buf_puts(w, s->rsv.pin_source);
+    buf_puts(w, "\"");
+    buf_puts(w, ",\"queue_len\":");
     buf_putu(w, ws_queue_pending(s));
     buf_puts(w, ",\"queue_head\":");
     buf_putu(w, s->q.head);
@@ -1209,6 +1606,15 @@ static int send_status(ws_server *s, ws_conn *c) {
     buf_putu(w, s->present_hi);
     buf_puts(w, ",\"listing_abandoned\":");    /* additive: listings cut short this ON */
     buf_putu(w, s->listing_abandoned);
+    /* Additive: how new photos are found this ON, and why not by the hook. */
+    buf_puts(w, ",\"capture_mode\":\"");
+    buf_puts(w, s->watcher ? "watcher" : "hook");
+    buf_puts(w, "\",\"capture_reason\":\"");
+    buf_puts(w, capture_reason(s));
+    buf_puts(w, "\",\"settling\":");
+    buf_putu(w, ws_watch_settling(s));
+    buf_puts(w, ",\"folder_switches\":");
+    buf_putu(w, s->folder_switches);
     buf_puts(w, ",\"files_served\":");
     buf_putu(w, s->files_served);
     buf_puts(w, ",\"errors\":");
@@ -1231,6 +1637,16 @@ static int send_status(ws_server *s, ws_conn *c) {
     buf_putu(w, s->standby_deep);
     buf_puts(w, ",\"weak_passphrase\":");
     buf_putu(w, s->weak_passphrase);
+    buf_puts(w, ",\"sta_fallback\":");      /* 0, or the failed STA attempt's ap.sh code */
+    buf_putu(w, s->sta_fallback);
+    buf_puts(w, ",\"mode\":\"");
+    buf_puts(w, s->cfg.mode == WS_MODE_STA ? "sta" : "ap");
+    buf_puts(w, "\",\"ssid\":\"");
+    buf_puts_json(w, s->cfg.mode == WS_MODE_STA ? s->cfg.sta_ssid : s->cfg.ssid);
+    buf_puts(w, "\",\"ip\":\"");
+    buf_puts_json(w, s->active_ip[0] ? s->active_ip : (s->cfg.mode == WS_MODE_STA ? "" : "192.168.122.1"));
+    buf_puts(w, "\",\"ble_prov\":");
+    buf_puts(w, s->cfg.ble_prov ? "true" : "false");
     buf_puts(w, ",\"ap_health\":");
     buf_putu(w, s->ap_health);
     buf_puts(w, ",\"last_ap_action\":\"");
@@ -1294,6 +1710,18 @@ static int send_status(ws_server *s, ws_conn *c) {
     buf_putu(w, s->presuspends);
     buf_puts(w, ",\"last_presuspend_rc\":");
     buf_putu(w, s->last_presuspend_rc);
+    /* Additive: the card catalog routes exist (/catalog, /cpreview, /cfile,
+     * /cinfo), and what they served since ON. */
+    buf_puts(w, ",\"catalog\":");
+    buf_putu(w, WS_ONCE(s->cat.list) ? 1u : 0u);
+    buf_puts(w, ",\"catalog_pages\":");
+    buf_putu(w, s->catalog_pages);
+    buf_puts(w, ",\"catalog_cut\":");
+    buf_putu(w, s->catalog_cut);
+    buf_puts(w, ",\"cfiles_served\":");
+    buf_putu(w, s->cfiles_served);
+    buf_puts(w, ",\"cpreviews_served\":");
+    buf_putu(w, s->cpreviews_served);
     buf_puts(w, "}");
     if (w->over) return -1;
     if (send_str(c, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ") != 0)
@@ -1340,6 +1768,16 @@ static int send_manifest(ws_server *s, ws_conn *c, uint32_t since) {
             buf_puts(w, "\"");
             buf_puthex8(w, e->crc32);
             buf_puts(w, "\"");
+        } else {
+            buf_puts(w, "null");
+        }
+        /* Additive, last: the DCF folder the scan found it in, so a client
+         * can name it as the card catalog does (<folder>/<name>). */
+        buf_puts(w, ",\"folder\":");
+        if (e->folder[0]) {
+            buf_putc(w, '"');
+            for (uint32_t k = 0; k < WS_FOLDER_LEN; k++) buf_putc(w, e->folder[k]);
+            buf_putc(w, '"');
         } else {
             buf_puts(w, "null");
         }
@@ -1428,33 +1866,35 @@ static int skip_bytes(ws_server *s, ws_conn *c, void *h, uint32_t count, uint32_
     return 0;
 }
 
-static int serve_file(ws_server *s, ws_conn *c, uint32_t seq,
-                      uint8_t have_range, uint32_t range_start, uint32_t range_end,
-                      uint8_t have_end) {
+/* One file of the card, streamed whole or by Range: /file/<seq> (a queued
+ * photo) and /cfile/<folder>/<name> (any photo of the catalog). */
+typedef struct ws_sfile {
+    const char *path;
+    const char *name;                /* X-File-Name */
+    const char *served;              /* log message once served */
+    uint32_t    size;
+    uint32_t    crc;                 /* in: the whole-file CRC when crc_known; out: when crc_done */
+    uint32_t    id;                  /* log value: the seq, 0 for /cfile */
+    uint8_t     ext;
+    uint8_t     crc_known;
+    uint8_t     crc_done;            /* out: the stream read the whole file, crc holds its CRC */
+} ws_sfile;
+
+static int stream_file(ws_server *s, ws_conn *c, ws_sfile *f, uint32_t *served,
+                       uint8_t have_range, uint32_t range_start, uint32_t range_end,
+                       uint8_t have_end) {
     uint8_t *io = WS_ONCE(s->io);       /* read once: see cb_now() */
     uint32_t io_cap = WS_ONCE(s->io_cap);
-    int32_t idx = ws_queue_find(s, seq);
-    ws_entry *e;
-    char path[WS_PATH_MAX];
     void *h = 0;
     char head[512];
     ws_buf b;
     uint32_t start, end, total;
     int n;
 
-    if (idx < 0) return send_error(c, 404, "Not Found", "{\"error\":\"unknown_seq\"}");
-    e = &s->q.slot[(uint32_t)idx];
-    if (ws_build_path(&s->cfg, e->index, e->ext, path) != 0) {
-        return send_error(c, 500, "Internal Server Error", "{\"error\":\"path\"}");
-    }
-    if (e->crc_state != WS_CRC_KNOWN) {
-        uint32_t sz = 0, mt = 0;
-        if (fs_stat_(s, path, &sz, &mt) == 0 && sz >= ws_min_size_for(s, e->ext)) {
-            e->size = sz;
-            e->mtime = mt;
-        }
-    }
-    total = e->size;
+    f->crc_done = 0;
+    power_apply(s, WS_POWER_ACTIVE);
+    s->last_activity_ms = cb_now(s);
+    total = f->size;
     start = 0;
     end = total;
     /* RFC 7233 2.1: a last-byte-pos below the first-byte-pos makes the range
@@ -1477,18 +1917,19 @@ static int serve_file(ws_server *s, ws_conn *c, uint32_t seq,
         if (have_end && range_end < total - 1u) end = range_end + 1u;
     }
     pace_start(s);
-    if (fs_open_(s, path, &h) != 0) {
+    if (fs_open_(s, f->path, &h) != 0) {
         s->errors++;
-        log_http(s, "serve_open_fail", seq);
+        log_http(s, "serve_open_fail", f->id);
         return send_error(c, 503, "Service Unavailable", "{\"error\":\"open_failed\"}");
     }
     {
         /* CRC not known yet: compute it in this same pass, over the skipped
          * prefix and the streamed bytes, when the stream reaches the end of
          * the file (a whole file or a resume). X-CRC32 then says pending; a
-         * client reads the CRC from /manifest afterwards, and /ack checks it.
-         * A bounded range that stops earlier leaves the CRC pending. */
-        uint8_t stream_crc = (end == total && e->crc_state != WS_CRC_KNOWN) ? 1u : 0u;
+         * client reads the CRC from /manifest (or /cinfo) afterwards, and
+         * /ack checks it. A bounded range that stops earlier leaves the CRC
+         * pending. */
+        uint8_t stream_crc = (end == total && !f->crc_known) ? 1u : 0u;
         uint32_t crc_acc = 0xFFFFFFFFu;
         uint32_t t0 = cb_now(s);
         uint32_t read_ms = 0u, crc_ms = 0u, send_ms = 0u;
@@ -1496,16 +1937,16 @@ static int serve_file(ws_server *s, ws_conn *c, uint32_t seq,
         buf_init(&b, head, sizeof(head));
         buf_puts(&b, have_range ? "HTTP/1.1 206 Partial Content\r\n" : "HTTP/1.1 200 OK\r\n");
         buf_puts(&b, "Content-Type: ");
-        buf_puts(&b, (e->ext == WS_EXT_ARW) ? "image/x-sony-arw" : "image/jpeg");
+        buf_puts(&b, (f->ext == WS_EXT_ARW) ? "image/x-sony-arw" : "image/jpeg");
         buf_puts(&b, "\r\nContent-Length: ");
         buf_putu(&b, end - start);
         buf_puts(&b, "\r\nAccept-Ranges: bytes\r\nX-File-Size: ");
         buf_putu(&b, total);
         buf_puts(&b, "\r\nX-CRC32: ");
-        if (e->crc_state == WS_CRC_KNOWN) buf_puthex8(&b, e->crc32);
+        if (f->crc_known) buf_puthex8(&b, f->crc);
         else buf_puts(&b, "pending");
         buf_puts(&b, "\r\nX-File-Name: ");
-        buf_puts(&b, e->name);
+        buf_puts(&b, f->name);
         buf_puts(&b, "\r\nX-WS-Protocol: 1\r\n");
         if (have_range) {
             buf_puts(&b, "Content-Range: bytes ");
@@ -1527,7 +1968,7 @@ static int serve_file(ws_server *s, ws_conn *c, uint32_t seq,
             s->xfer_skip_ms += now_ms(s) - k0;
             if (rc != 0) {
                 fs_close_(s, h);
-                if (rc == WS_STOPPED) log_http(s, "client_gone", seq);
+                if (rc == WS_STOPPED) log_http(s, "client_gone", f->id);
                 else s->errors++;
                 return -1;
             }
@@ -1540,7 +1981,7 @@ static int serve_file(ws_server *s, ws_conn *c, uint32_t seq,
                 if (must_stop(s, c)) {
                     fs_close_(s, h);
                     s->client_gone++;
-                    log_http(s, "client_gone", seq);
+                    log_http(s, "client_gone", f->id);
                     return -1;
                 }
                 n = fs_read_(s, h, io, want);
@@ -1578,19 +2019,57 @@ static int serve_file(ws_server *s, ws_conn *c, uint32_t seq,
         }
         fs_close_(s, h);
         if (stream_crc) {
-            e->crc32 = crc_acc ^ 0xFFFFFFFFu;
-            e->crc_state = WS_CRC_KNOWN;
-            s->events++;
+            f->crc = crc_acc ^ 0xFFFFFFFFu;
+            f->crc_done = 1;
         }
-        s->files_served++;
+        (*served)++;
         s->last_activity_ms = cb_now(s);
-        log_http(s, "file_served", seq);
+        log_http(s, f->served, f->id);
         log_http(s, "serve_read_ms", read_ms);
         log_http(s, "serve_crc_ms", crc_ms);
         log_http(s, "serve_send_ms", send_ms);
         log_http(s, "serve_ms", (uint32_t)(s->last_activity_ms - t0));
     }
     return 0;
+}
+
+static int serve_file(ws_server *s, ws_conn *c, uint32_t seq,
+                      uint8_t have_range, uint32_t range_start, uint32_t range_end,
+                      uint8_t have_end) {
+    int32_t idx = ws_queue_find(s, seq);
+    ws_entry *e;
+    char path[WS_PATH_MAX];
+    ws_sfile f;
+    int rc;
+
+    if (idx < 0) return send_error(c, 404, "Not Found", "{\"error\":\"unknown_seq\"}");
+    e = &s->q.slot[(uint32_t)idx];
+    if (ws_build_path(&s->cfg, e->index, e->ext, path) != 0) {
+        return send_error(c, 500, "Internal Server Error", "{\"error\":\"path\"}");
+    }
+    if (e->crc_state != WS_CRC_KNOWN) {
+        uint32_t sz = 0, mt = 0;
+        if (fs_stat_(s, path, &sz, &mt) == 0 && sz >= ws_min_size_for(s, e->ext)) {
+            e->size = sz;
+            e->mtime = mt;
+        }
+    }
+    f.path = path;
+    f.name = e->name;
+    f.served = "file_served";
+    f.size = e->size;
+    f.crc = e->crc32;
+    f.id = seq;
+    f.ext = e->ext;
+    f.crc_known = (e->crc_state == WS_CRC_KNOWN) ? 1u : 0u;
+    f.crc_done = 0;
+    rc = stream_file(s, c, &f, &s->files_served, have_range, range_start, range_end, have_end);
+    if (f.crc_done) {
+        e->crc32 = f.crc;
+        e->crc_state = WS_CRC_KNOWN;
+        s->events++;
+    }
+    return rc;
 }
 
 /* ------------------------------------------------------------- preview */
@@ -1731,8 +2210,8 @@ int ws_preview_find(const uint8_t *head, uint32_t head_len, uint32_t file_size,
  * (one such table did, which would have corrupted it at load time). */
 static const char *preview_error_name(int rc) {
     const char *p = "no_preview\0not_tiff\0bad_ifd\0ifd_too_many_entries\0"
-                    "ifd_loop\0preview_out_of_range\0preview_too_large";
-    uint32_t n = (rc < WS_PV_TOO_LARGE || rc > WS_PV_NONE) ? 6u : (uint32_t)(-rc - 1);
+                    "ifd_loop\0preview_out_of_range\0preview_too_large\0not_jpeg";
+    uint32_t n = (rc < WS_PV_NOT_JPEG || rc > WS_PV_NONE) ? 6u : (uint32_t)(-rc - 1);
     while (n--) p += ws_strlen(p) + 1u;
     return p;
 }
@@ -1748,34 +2227,52 @@ static int send_preview_error(ws_conn *c, int rc) {
     return send_error(c, 422, "Unprocessable Entity", body);
 }
 
-/* GET /preview/<seq>: one open, one forward pass (Fsys has no qualified seek):
- * read up to WS_PREVIEW_HEAD bytes, locate the JPEG, skip to it, check its SOI
- * marker, then stream exactly its length. Nothing is sent before the checks
- * pass, so every refusal is a clean JSON error. */
-static int serve_preview(ws_server *s, ws_conn *c, uint32_t seq) {
+/* The TIFF of a JPEG's EXIF APP1 segment. Markers are walked from SOI up to
+ * the image data, inside the head only, 64 segments at most. */
+int ws_jpeg_exif_tiff(const uint8_t *head, uint32_t head_len, uint32_t *tiff_off, uint32_t *tiff_len) {
+    uint32_t p = 2u, k;
+    if (!head || head_len < 4u || head[0] != 0xFFu || head[1] != 0xD8u) return WS_PV_NOT_JPEG;
+    for (k = 0; k < 64u && p + 4u <= head_len; k++) {
+        uint32_t m, len;
+        if (head[p] != 0xFFu) return WS_PV_NONE;
+        m = head[p + 1u];
+        if (m == 0xFFu) { p++; continue; }                  /* fill byte */
+        if (m == 0x01u || (m >= 0xD0u && m <= 0xD7u)) { p += 2u; continue; }   /* no length */
+        if (m == 0xD9u || m == 0xDAu) return WS_PV_NONE;     /* EOI, start of the image data */
+        len = ((uint32_t)head[p + 2u] << 8) | head[p + 3u];
+        if (len < 2u) return WS_PV_NONE;
+        if (m == 0xE1u && len >= 16u && p + 10u <= head_len &&
+            head[p + 4u] == 'E' && head[p + 5u] == 'x' && head[p + 6u] == 'i' && head[p + 7u] == 'f' &&
+            head[p + 8u] == 0u && head[p + 9u] == 0u) {
+            *tiff_off = p + 10u;
+            *tiff_len = len - 8u;
+            return WS_PV_OK;
+        }
+        p += 2u + len;
+    }
+    return WS_PV_NONE;
+}
+
+/* The preview of one photo of the card: /preview/<seq> and /cpreview. One
+ * open, one forward pass (Fsys has no qualified seek): read up to
+ * WS_PREVIEW_HEAD bytes, locate the JPEG (an .ARW's TIFF from byte 0; a
+ * .JPG's EXIF thumbnail, the TIFF of its APP1 segment), skip to it, check its
+ * SOI marker, then stream exactly its length. Nothing is sent before the
+ * checks pass, so every refusal is a clean JSON error. */
+static int preview_stream(ws_server *s, ws_conn *c, const ws_sfile *f, uint32_t *served) {
     uint8_t *io = WS_ONCE(s->io);       /* read once: see cb_now() */
     uint32_t io_cap = WS_ONCE(s->io_cap);
-    int32_t idx = ws_queue_find(s, seq);
-    ws_entry *e;
-    char path[WS_PATH_MAX];
     char head[384];
     ws_buf b;
     void *h = 0;
     ws_preview_loc loc;
-    uint32_t size, st_size = 0, st_mtime = 0, want, got = 0, buffered, left, i;
+    uint32_t size = f->size, want, got = 0, buffered, left, i;
     int n, rc;
 
-    if (idx < 0) return send_error(c, 404, "Not Found", "{\"error\":\"unknown_seq\"}");
-    e = &s->q.slot[(uint32_t)idx];
-    if (e->ext != WS_EXT_ARW) return send_error(c, 404, "Not Found", "{\"error\":\"not_arw\"}");
-    if (ws_build_path(&s->cfg, e->index, e->ext, path) != 0)
-        return send_error(c, 500, "Internal Server Error", "{\"error\":\"path\"}");
-    size = e->size;
-    if (fs_stat_(s, path, &st_size, &st_mtime) == 0) size = st_size;   /* bounds every offset */
     pace_start(s);
-    if (fs_open_(s, path, &h) != 0) {
+    if (fs_open_(s, f->path, &h) != 0) {
         s->errors++;
-        log_http(s, "preview_open_fail", seq);
+        log_http(s, "preview_open_fail", f->id);
         return send_error(c, 503, "Service Unavailable", "{\"error\":\"open_failed\"}");
     }
     want = size;
@@ -1790,7 +2287,18 @@ static int serve_preview(ws_server *s, ws_conn *c, uint32_t seq) {
         }
         got += (uint32_t)n;
     }
-    rc = ws_preview_find(io, got, size, &loc);
+    if (f->ext == WS_EXT_JPG) {
+        uint32_t toff = 0, tlen = 0;
+        rc = ws_jpeg_exif_tiff(io, got, &toff, &tlen);
+        if (rc == WS_PV_OK) {
+            if (toff > size) toff = size;
+            if (tlen > size - toff) tlen = size - toff;          /* the segment ends in the file */
+            rc = ws_preview_find(io + toff, got - toff, tlen, &loc);
+            if (rc == WS_PV_OK) loc.offset += toff;              /* < 64 KiB + 2 MiB: no wrap */
+        }
+    } else {
+        rc = ws_preview_find(io, got, size, &loc);
+    }
     if (rc != WS_PV_OK) {
         fs_close_(s, h);
         log_http(s, "preview_refused", (uint32_t)(-rc));
@@ -1821,7 +2329,7 @@ static int serve_preview(ws_server *s, ws_conn *c, uint32_t seq) {
     buf_puts(&b, "HTTP/1.1 200 OK\r\nContent-Type: image/jpeg\r\nContent-Length: ");
     buf_putu(&b, loc.length);
     buf_puts(&b, "\r\nX-File-Name: ");
-    buf_puts(&b, e->name);
+    buf_puts(&b, f->name);
     buf_puts(&b, "\r\nX-Preview-Offset: ");
     buf_putu(&b, loc.offset);
     buf_puts(&b, "\r\nX-WS-Protocol: 1\r\nConnection: close\r\n\r\n");
@@ -1847,16 +2355,621 @@ static int serve_preview(ws_server *s, ws_conn *c, uint32_t seq) {
     }
     fs_close_(s, h);
     s->bytes_sent += loc.length;
-    s->previews_served++;
+    (*served)++;
     s->last_activity_ms = cb_now(s);
-    log_http(s, "preview_served", seq);
+    log_http(s, f->served, f->id);
     return 0;
 
 read_failed:
     fs_close_(s, h);
     s->errors++;
-    log_http(s, "preview_read_fail", seq);
+    log_http(s, "preview_read_fail", f->id);
     return send_error(c, 503, "Service Unavailable", "{\"error\":\"read_failed\"}");
+}
+
+/* GET /preview/<seq>: the embedded JPEG of a queued .ARW. */
+static int serve_preview(ws_server *s, ws_conn *c, uint32_t seq) {
+    int32_t idx = ws_queue_find(s, seq);
+    ws_entry *e;
+    char path[WS_PATH_MAX];
+    uint32_t st_size = 0, st_mtime = 0;
+    ws_sfile f;
+
+    if (idx < 0) return send_error(c, 404, "Not Found", "{\"error\":\"unknown_seq\"}");
+    e = &s->q.slot[(uint32_t)idx];
+    if (e->ext != WS_EXT_ARW) return send_error(c, 404, "Not Found", "{\"error\":\"not_arw\"}");
+    if (ws_build_path(&s->cfg, e->index, e->ext, path) != 0)
+        return send_error(c, 500, "Internal Server Error", "{\"error\":\"path\"}");
+    f.size = e->size;
+    if (fs_stat_(s, path, &st_size, &st_mtime) == 0) f.size = st_size;   /* bounds every offset */
+    f.path = path;
+    f.name = e->name;
+    f.served = "preview_served";
+    f.crc = 0;
+    f.id = seq;
+    f.ext = WS_EXT_ARW;
+    f.crc_known = 0;
+    f.crc_done = 0;
+    return preview_stream(s, c, &f, &s->previews_served);
+}
+
+/* ------------------------------------------------------------- catalog */
+/* GET /catalog?after=<key>&limit=<n>: the card's photos, a page at a time,
+ * by DCF folder then name, from directory listings only. Each page lists
+ * A:/DCIM, then walks the folders in name order from the one of `after`,
+ * keeping the `limit` smallest names above `after` (a heap: a listing comes
+ * in the card's directory order). Nothing is kept between requests: a page
+ * costs one walk of each folder it reads. The listing work of a request
+ * stops at WS_CAT_BUDGET_MS, at OFF and when the client leaves; a walk cut
+ * part way (also by a file-system error) is never used in part. */
+
+static int cat_char_ok(char ch) {
+    return (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == '_';
+}
+
+static char cat_upper(char ch) {
+    return (ch >= 'a' && ch <= 'z') ? (char)(ch - 'a' + 'A') : ch;
+}
+
+int ws_cat_folder_ok(const char *s) {
+    uint32_t i;
+    if (!s || s[0] < '1' || s[0] > '9') return 0;
+    for (i = 1; i < 3u; i++)
+        if (s[i] < '0' || s[i] > '9') return 0;
+    for (i = 3; i < WS_FOLDER_LEN; i++)
+        if (!cat_char_ok(s[i])) return 0;
+    return s[WS_FOLDER_LEN] == 0;
+}
+
+int ws_cat_name_ok(const char *s) {
+    uint32_t i, v = 0;
+    if (!s) return 0;
+    for (i = 0; i < 4u; i++)
+        if (!cat_char_ok(s[i])) return 0;
+    for (i = 4; i < 8u; i++) {
+        if (s[i] < '0' || s[i] > '9') return 0;
+        v = v * 10u + (uint32_t)(s[i] - '0');
+    }
+    if (!v || s[8] != '.') return 0;
+    if (!((s[9] == 'J' && s[10] == 'P' && s[11] == 'G') || (s[9] == 'A' && s[10] == 'R' && s[11] == 'W')))
+        return 0;
+    return s[12] == 0;
+}
+
+static void put_2digits(char *out, uint32_t v) {
+    out[0] = (char)('0' + (v / 10u) % 10u);
+    out[1] = (char)('0' + v % 10u);
+}
+
+int ws_fat_datetime(uint16_t fat_date, uint16_t fat_time, char out[20]) {
+    uint32_t mo = ((uint32_t)fat_date >> 5) & 15u, da = (uint32_t)fat_date & 31u;
+    uint32_t hh = (uint32_t)fat_time >> 11, mi = ((uint32_t)fat_time >> 5) & 63u;
+    uint32_t se = ((uint32_t)fat_time & 31u) * 2u;
+    if (!fat_date || mo < 1u || mo > 12u || !da || hh > 23u || mi > 59u || se > 59u) return -1;
+    put_4digits(out, 1980u + ((uint32_t)fat_date >> 9));
+    out[4] = '-';
+    put_2digits(out + 5, mo);
+    out[7] = '-';
+    put_2digits(out + 8, da);
+    out[10] = 'T';
+    put_2digits(out + 11, hh);
+    out[13] = ':';
+    put_2digits(out + 14, mi);
+    out[16] = ':';
+    put_2digits(out + 17, se);
+    out[19] = 0;
+    return 0;
+}
+
+/* "<folder>/<name>" (an upper-case copy of exactly 21 characters, both
+ * valid) into key and "A:/DCIM/<folder>/<name>" into path. -1 otherwise:
+ * no other root, no "..", no escape, nothing after the name. */
+static int cat_path(const char *rel, char key[WS_CAT_KEY_MAX], char path[WS_PATH_MAX]) {
+    const char *pre = "A:/DCIM/";
+    uint32_t i;
+    for (i = 0; i < WS_CAT_KEY_MAX - 1u; i++) {
+        if (!rel[i]) return -1;
+        key[i] = cat_upper(rel[i]);
+    }
+    key[i] = 0;
+    if (rel[i] || key[WS_FOLDER_LEN] != '/') return -1;
+    key[WS_FOLDER_LEN] = 0;
+    if (!ws_cat_folder_ok(key) || !ws_cat_name_ok(key + WS_FOLDER_LEN + 1u)) return -1;
+    key[WS_FOLDER_LEN] = '/';
+    for (i = 0; pre[i]; i++) path[i] = pre[i];
+    ws_memcpy(path + i, key, WS_CAT_KEY_MAX);
+    return 0;
+}
+
+static uint8_t cat_ext(const char *name) {
+    return (name[9] == 'A') ? (uint8_t)WS_EXT_ARW : (uint8_t)WS_EXT_JPG;
+}
+
+/* One photo of a page: 24 bytes. */
+typedef struct cat_ent {
+    char     name[WS_NAME_MAX];
+    uint8_t  attr;                   /* WS_CAT_ATTR_UNKNOWN: not given */
+    uint16_t date, time;
+    uint32_t size;
+} cat_ent;
+
+static int ent_cmp(const cat_ent *a, const cat_ent *b) {
+    return ws_memcmp(a->name, b->name, 12u);
+}
+
+static void ent_swap(cat_ent *a, cat_ent *b) {
+    cat_ent t;
+    ws_memcpy(&t, a, sizeof(t));
+    ws_memcpy(a, b, sizeof(t));
+    ws_memcpy(b, &t, sizeof(t));
+}
+
+/* Max-heap on the name: the root is the largest name kept. */
+static void heap_down(cat_ent *h, uint32_t n, uint32_t i) {
+    for (;;) {
+        uint32_t l = 2u * i + 1u, r = l + 1u, m = i;
+        if (l < n && ent_cmp(&h[l], &h[m]) > 0) m = l;
+        if (r < n && ent_cmp(&h[r], &h[m]) > 0) m = r;
+        if (m == i) return;
+        ent_swap(&h[i], &h[m]);
+        i = m;
+    }
+}
+
+static void heap_up(cat_ent *h, uint32_t i) {
+    while (i) {
+        uint32_t p = (i - 1u) >> 1;
+        if (ent_cmp(&h[p], &h[i]) >= 0) return;
+        ent_swap(&h[p], &h[i]);
+        i = p;
+    }
+}
+
+typedef struct cat_walk {
+    ws_server  *s;
+    ws_conn    *c;                   /* the client of the page: a walk stops if it leaves */
+    uint32_t    stopped;             /* a walk stopped because must_stop() said so */
+    cat_ent    *heap;
+    uint32_t    n, cap;
+    uint32_t    more;                /* an entry was left out: the page is full */
+    uint32_t    seen;                /* entries the listings gave */
+    const char *floor;               /* names at or below it are left out (0: none) */
+    char       *folders;             /* WS_FOLDER_LEN bytes each, in order */
+    uint32_t    nfolders, folders_cap;
+    const char *folder_floor;        /* folders below it (at or below: floor_strict) left out */
+    uint32_t    floor_strict;
+} cat_walk;
+
+/* Every WS_CAT_GONE_EVERY entries a walk asks whether the client left (or
+ * OFF came): a poll that does not wait, so a long walk for a phone that
+ * hung up stops within that many entries. 1: stop the walk. */
+static int cat_walk_stop(cat_walk *w) {
+    if ((w->seen & (WS_CAT_GONE_EVERY - 1u)) == 0u && must_stop(w->s, w->c)) w->stopped = 1;
+    return w->stopped ? 1 : 0;
+}
+
+/* A walk of A:/DCIM: the DCF folders at or after the floor, in order. */
+static int cat_each_folder(void *arg, const ws_cat_item *it) {
+    cat_walk *w = (cat_walk *)arg;
+    char f[WS_FOLDER_LEN + 1u];
+    uint32_t i, pos;
+    int cmp;
+    w->seen++;
+    if (cat_walk_stop(w)) return 1;
+    if (!it || !it->name) return 0;
+    for (i = 0; i < WS_FOLDER_LEN; i++) {
+        if (!it->name[i]) return 0;
+        f[i] = cat_upper(it->name[i]);
+    }
+    f[i] = 0;
+    if (it->name[i] || !ws_cat_folder_ok(f)) return 0;
+    if (it->has_meta && !(it->attr & 0x10u)) return 0;         /* a file, not a folder */
+    if (w->folder_floor) {
+        cmp = ws_memcmp(f, w->folder_floor, WS_FOLDER_LEN);
+        if (cmp < 0 || (cmp == 0 && w->floor_strict)) return 0;
+    }
+    pos = w->nfolders;
+    while (pos && ws_memcmp(w->folders + (pos - 1u) * WS_FOLDER_LEN, f, WS_FOLDER_LEN) > 0) pos--;
+    if (pos && !ws_memcmp(w->folders + (pos - 1u) * WS_FOLDER_LEN, f, WS_FOLDER_LEN)) return 0;
+    if (pos >= w->folders_cap) { w->more = 1; return 0; }
+    if (w->nfolders < w->folders_cap) w->nfolders++;
+    else w->more = 1;                                          /* the last one falls off */
+    for (i = w->nfolders - 1u; i > pos; i--)
+        ws_memcpy(w->folders + i * WS_FOLDER_LEN, w->folders + (i - 1u) * WS_FOLDER_LEN, WS_FOLDER_LEN);
+    ws_memcpy(w->folders + pos * WS_FOLDER_LEN, f, WS_FOLDER_LEN);
+    return 0;
+}
+
+/* A walk of one folder: its DCF photos above the floor, the smallest `cap` kept. */
+static int cat_each_file(void *arg, const ws_cat_item *it) {
+    cat_walk *w = (cat_walk *)arg;
+    cat_ent e;
+    uint32_t i;
+    w->seen++;
+    if (cat_walk_stop(w)) return 1;
+    if (!it || !it->name || it->size_hi) return 0;
+    if (it->has_meta && (it->attr & 0x18u)) return 0;          /* a folder or the volume label */
+    for (i = 0; i < 12u; i++) {
+        if (!it->name[i]) return 0;
+        e.name[i] = cat_upper(it->name[i]);
+    }
+    e.name[12] = 0;
+    if (it->name[12] || !ws_cat_name_ok(e.name)) return 0;
+    if (it->size_lo < ws_min_size_for(w->s, cat_ext(e.name))) return 0;   /* still being written */
+    if (w->floor && ws_memcmp(e.name, w->floor, 12u) <= 0) return 0;
+    e.attr = it->has_meta ? it->attr : (uint8_t)WS_CAT_ATTR_UNKNOWN;
+    e.date = it->has_meta ? it->fat_date : 0u;
+    e.time = it->has_meta ? it->fat_time : 0u;
+    e.size = it->size_lo;
+    if (w->n < w->cap) {
+        ws_memcpy(&w->heap[w->n], &e, sizeof(e));
+        heap_up(w->heap, w->n);
+        w->n++;
+        return 0;
+    }
+    w->more = 1;
+    if (!w->cap || ent_cmp(&e, &w->heap[0]) >= 0) return 0;
+    ws_memcpy(&w->heap[0], &e, sizeof(e));
+    heap_down(w->heap, w->n, 0);
+    return 0;
+}
+
+/* Heap to ascending order, in place. */
+static void heap_sort(cat_ent *h, uint32_t n) {
+    while (n > 1u) {
+        ent_swap(&h[0], &h[n - 1u]);
+        n--;
+        heap_down(h, n, 0);
+    }
+}
+
+static int send_json(ws_conn *c, const char *body, uint32_t len) {
+    char head[96];
+    ws_buf b;
+    buf_init(&b, head, sizeof(head));
+    buf_puts(&b, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ");
+    buf_putu(&b, len);
+    buf_puts(&b, "\r\nConnection: close\r\n\r\n");
+    if (b.over || c->send(c->ctx, head, b.len) != 0) return -1;
+    return c->send(c->ctx, body, len);
+}
+
+/* Value of `key` in the query string q ("k=v&k2=v2"), "%2F" read as '/',
+ * into out (cap bytes, NUL included). Its length, -1 when absent, -2 when too
+ * long. */
+static int query_value(const char *q, const char *key, char *out, uint32_t cap) {
+    uint32_t klen = ws_strlen(key);
+    while (q && *q) {
+        uint32_t n = 0;
+        if (ws_strneq(q, key, klen) && q[klen] == '=') {
+            q += klen + 1u;
+            while (*q && *q != '&') {
+                char ch = *q++;
+                if (ch == '%' && q[0] == '2' && (q[1] == 'F' || q[1] == 'f')) { ch = '/'; q += 2; }
+                if (n + 1u >= cap) return -2;
+                out[n++] = ch;
+            }
+            out[n] = 0;
+            return (int)n;
+        }
+        while (*q && *q != '&') q++;
+        if (*q == '&') q++;
+    }
+    return -1;
+}
+
+static void cat_put_str(ws_buf *w, const char *k, const char *v, uint32_t n) {
+    uint32_t i;
+    buf_puts(w, k);
+    buf_putc(w, '"');
+    for (i = 0; i < n && v[i]; i++) buf_putc(w, v[i]);
+    buf_putc(w, '"');
+}
+
+static int serve_catalog(ws_server *s, ws_conn *c, const char *query) {
+    uint8_t *io = WS_ONCE(s->io);       /* read once: see cb_now() */
+    uint32_t io_cap = WS_ONCE(s->io_cap);
+    int (*list)(void *, const char *, uint32_t, int (*)(void *, const ws_cat_item *), void *) =
+        WS_ONCE(s->cat.list);
+    void *lctx = s->cat.ctx;
+    char after[WS_CAT_KEY_MAX], next[WS_CAT_KEY_MAX], val[16], dir[WS_PATH_MAX], d[20];
+    uint32_t limit = WS_CAT_LIMIT_DEFAULT, t0 = cb_now(s), deadline, avail, skip, fcap, hcap;
+    uint32_t count = 0, fi, k, done = 1, cut = 0, walked = 0;
+    uint8_t *base;
+    cat_walk w;
+    ws_buf o;
+    int rc, len;
+
+    /* after: "", "<folder>" (past that whole folder) or "<folder>/<name>". */
+    len = query_value(query, "after", after, sizeof(after));
+    if (len == -2) return send_error(c, 400, "Bad Request", "{\"error\":\"bad_after\"}");
+    if (len < 0) len = 0;
+    after[len] = 0;
+    for (k = 0; after[k]; k++) after[k] = cat_upper(after[k]);
+    if (len) {
+        int ok;
+        if (len != (int)WS_FOLDER_LEN && len != (int)WS_CAT_KEY_MAX - 1)
+            return send_error(c, 400, "Bad Request", "{\"error\":\"bad_after\"}");
+        if (len == (int)WS_CAT_KEY_MAX - 1 && after[WS_FOLDER_LEN] != '/')
+            return send_error(c, 400, "Bad Request", "{\"error\":\"bad_after\"}");
+        after[WS_FOLDER_LEN] = 0;
+        ok = ws_cat_folder_ok(after) &&
+             (len == (int)WS_FOLDER_LEN || ws_cat_name_ok(after + WS_FOLDER_LEN + 1u));
+        if (len != (int)WS_FOLDER_LEN) after[WS_FOLDER_LEN] = '/';
+        if (!ok) return send_error(c, 400, "Bad Request", "{\"error\":\"bad_after\"}");
+    }
+    len = query_value(query, "limit", val, sizeof(val));
+    if (len >= 0) {                                /* digits only, 9 at most */
+        for (k = 0; val[k]; k++)
+            if (val[k] < '0' || val[k] > '9') len = -2;
+        if (len < 1 || len > 9 || ws_parse_u32(val, &limit) != 0) len = -2;
+    }
+    if (len == -2) return send_error(c, 400, "Bad Request", "{\"error\":\"bad_limit\"}");
+    if (!limit) limit = WS_CAT_LIMIT_DEFAULT;
+    if (limit > WS_CAT_LIMIT_MAX) limit = WS_CAT_LIMIT_MAX;
+    if (!list || !io || io_cap < 1024u) return send_error(c, 404, "Not Found", "{\"error\":\"no_catalog\"}");
+
+    /* The streaming buffer is free during a request: the folder names (1/16
+     * of it), the heap (1/4), then the JSON body (the rest). */
+    skip = (uint32_t)((4u - ((uint32_t)(uintptr_t)io & 3u)) & 3u);
+    base = io + skip;
+    avail = io_cap - skip;
+    fcap = (avail >> 4) / WS_FOLDER_LEN;
+    if (fcap > WS_CAT_FOLDERS_MAX) fcap = WS_CAT_FOLDERS_MAX;
+    hcap = (avail >> 2) / (uint32_t)sizeof(cat_ent);
+    if (hcap > limit) hcap = limit;
+    ws_memset(&w, 0, sizeof(w));
+    w.s = s;
+    w.c = c;
+    w.folders = (char *)base;
+    w.folders_cap = fcap;
+    w.heap = (cat_ent *)(void *)(base + ((fcap * WS_FOLDER_LEN + 3u) & ~3u));
+    w.folder_floor = after[0] ? after : 0;
+    w.floor_strict = (after[0] && !after[WS_FOLDER_LEN]) ? 1u : 0u;
+    {
+        char *out = (char *)(w.heap + hcap);
+        buf_init(&o, out, (uint32_t)(base + avail - (uint8_t *)out));
+    }
+    deadline = t0 + WS_CAT_BUDGET_MS;
+
+    rc = list(lctx, "A:/DCIM", deadline, cat_each_folder, &w);
+    if (w.stopped || must_stop(s, c)) {            /* the client left, or OFF: no answer */
+        s->client_gone++;
+        cb_log(s, "catalog_gone", 0);
+        return -1;
+    }
+    if (rc > 0) {                                  /* cut: the deadline or a file-system error */
+        s->catalog_cut++;
+        cb_log(s, "catalog_cut", 0);
+        return send_error(c, 503, "Service Unavailable", "{\"error\":\"busy\"}");
+    }
+    if (rc < 0) w.nfolders = 0;                    /* no A:/DCIM (the file system said so): no photo */
+    if (w.more) done = 0;                          /* folders past the cap: a later page */
+
+    ws_memcpy(next, after, sizeof(next));
+    cat_put_str(&o, "{\"after\":", after, WS_CAT_KEY_MAX);
+    buf_puts(&o, ",\"limit\":");
+    buf_putu(&o, limit);
+    buf_puts(&o, ",\"files\":[");
+    for (fi = 0; fi < w.nfolders; fi++) {
+        const char *fname = w.folders + fi * WS_FOLDER_LEN;
+        uint32_t i;
+        if (count >= limit) { done = 0; break; }
+        if ((int32_t)(cb_now(s) - deadline) >= 0) { cut = 1; break; }
+        for (i = 0; i < 8u; i++) dir[i] = "A:/DCIM/"[i];
+        ws_memcpy(dir + 8, fname, WS_FOLDER_LEN);
+        dir[8u + WS_FOLDER_LEN] = 0;
+        w.n = 0;
+        w.more = 0;
+        w.cap = limit - count;
+        if (w.cap > hcap) w.cap = hcap;
+        w.floor = (after[0] && after[WS_FOLDER_LEN] && !ws_memcmp(fname, after, WS_FOLDER_LEN))
+                  ? after + WS_FOLDER_LEN + 1u : 0;
+        rc = list(lctx, dir, deadline, cat_each_file, &w);
+        if (w.stopped || must_stop(s, c)) {        /* the client left, or OFF: no answer */
+            s->client_gone++;
+            cb_log(s, "catalog_gone", fi);
+            return -1;
+        }
+        if (rc > 0) { cut = 1; break; }            /* nothing of this folder is used */
+        if (rc < 0) continue;                      /* gone since the A:/DCIM walk */
+        heap_sort(w.heap, w.n);
+        for (k = 0; k < w.n; k++) {
+            const cat_ent *e = &w.heap[k];
+            /* the widest entry and the closing fields must still fit */
+            if (o.len + 160u + 120u >= o.cap) { w.more = 1; break; }
+            if (count) buf_putc(&o, ',');
+            cat_put_str(&o, "{\"folder\":", fname, WS_FOLDER_LEN);
+            cat_put_str(&o, ",\"name\":", e->name, 12u);
+            cat_put_str(&o, ",\"ext\":", e->name + 9, 3u);
+            buf_puts(&o, ",\"size\":");
+            buf_putu(&o, e->size);
+            buf_puts(&o, ",\"date\":");
+            if (ws_fat_datetime(e->date, e->time, d) == 0) cat_put_str(&o, "", d, 19u);
+            else buf_puts(&o, "null");
+            buf_puts(&o, ",\"protected\":");
+            buf_puts(&o, e->attr == WS_CAT_ATTR_UNKNOWN ? "null" : (e->attr & 1u) ? "true" : "false");
+            buf_putc(&o, '}');
+            count++;
+            ws_memcpy(next, fname, WS_FOLDER_LEN);
+            next[WS_FOLDER_LEN] = '/';
+            ws_memcpy(next + WS_FOLDER_LEN + 1u, e->name, WS_NAME_MAX);
+        }
+        if (w.more) { done = 0; break; }
+        walked = fi + 1u;
+    }
+    if (cut) {
+        s->catalog_cut++;
+        cb_log(s, "catalog_cut", fi);
+        if (!count && !walked) return send_error(c, 503, "Service Unavailable", "{\"error\":\"busy\"}");
+        done = 0;
+    }
+    if (!done && !count && walked) {
+        /* Nothing listed, but folders were walked whole: go on after the
+         * last of them, so a slow card still moves forward. */
+        ws_memcpy(next, w.folders + (walked - 1u) * WS_FOLDER_LEN, WS_FOLDER_LEN);
+        next[WS_FOLDER_LEN] = 0;
+    }
+    buf_puts(&o, "],\"count\":");
+    buf_putu(&o, count);
+    cat_put_str(&o, ",\"next\":", next, WS_CAT_KEY_MAX);
+    buf_puts(&o, ",\"done\":");
+    buf_puts(&o, done ? "true" : "false");
+    buf_puts(&o, ",\"seen\":");
+    buf_putu(&o, w.seen);
+    buf_puts(&o, ",\"ms\":");
+    buf_putu(&o, cb_now(s) - t0);
+    buf_putc(&o, '}');
+    if (o.over) return send_error(c, 500, "Internal Server Error", "{\"error\":\"page\"}");
+    s->catalog_pages++;
+    s->last_activity_ms = cb_now(s);
+    cb_log(s, "catalog_page", count);
+    return send_json(c, o.p, o.len);
+}
+
+/* A photo of the catalog by path: its size and change stamp (ws_cat_ops.stat,
+ * else the fs ops' stat and its mtime). 0 found. */
+static int cat_stat(ws_server *s, const char *path, uint32_t *size, uint32_t *stamp) {
+    int (*st)(void *, const char *, uint32_t *, uint32_t *) = WS_ONCE(s->cat.stat);
+    *size = 0;
+    *stamp = 0;
+    if (st) return st(s->cat.ctx, path, size, stamp);
+    return fs_stat_(s, path, size, stamp);
+}
+
+/* CRC-32 of the files read to their end by /cfile or /cinfo?crc=1, by key,
+ * size and change stamp: a file written again under the same name, even
+ * with the same size, does not match. */
+static int ccrc_get(const ws_server *s, const char *key, uint32_t size, uint32_t stamp, uint32_t *crc) {
+    uint32_t i;
+    for (i = 0; i < WS_CRC_CACHE; i++) {
+        if (s->ccrc[i].used && s->ccrc[i].size == size && s->ccrc[i].stamp == stamp &&
+            ws_streq(s->ccrc[i].key, key)) {
+            *crc = s->ccrc[i].crc;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void ccrc_put(ws_server *s, const char *key, uint32_t size, uint32_t stamp, uint32_t crc) {
+    uint32_t i, slot = s->ccrc_next & (WS_CRC_CACHE - 1u);
+    for (i = 0; i < WS_CRC_CACHE; i++)
+        if (s->ccrc[i].used && ws_streq(s->ccrc[i].key, key)) slot = i;
+    if (slot == (s->ccrc_next & (WS_CRC_CACHE - 1u))) s->ccrc_next++;
+    ws_memcpy(s->ccrc[slot].key, key, WS_CAT_KEY_MAX);
+    s->ccrc[slot].size = size;
+    s->ccrc[slot].stamp = stamp;
+    s->ccrc[slot].crc = crc;
+    s->ccrc[slot].used = 1;
+}
+
+/* After a read of the whole file: the CRC is kept only if the file has the
+ * size and change stamp it had before that read (it was not being written). */
+static int ccrc_keep(ws_server *s, const char *key, const char *path, uint32_t size, uint32_t stamp,
+                     uint32_t crc) {
+    uint32_t sz2 = 0, st2 = 0;
+    if (cat_stat(s, path, &sz2, &st2) != 0 || sz2 != size || st2 != stamp) {
+        cb_log(s, "ccrc_file_changed", size);
+        return 0;
+    }
+    ccrc_put(s, key, size, stamp, crc);
+    return 1;
+}
+
+/* GET /cfile/<folder>/<name>: the whole file, or a Range of it, with the
+ * headers of /file/<seq>. X-CRC32 is known when an earlier read of the same
+ * file (same size and change stamp) went to its end, else "pending": this
+ * stream computes it when it reaches the end, and /cinfo then gives it. */
+static int serve_cfile(ws_server *s, ws_conn *c, const char *rel, uint8_t have_range,
+                       uint32_t range_start, uint32_t range_end, uint8_t have_end) {
+    char key[WS_CAT_KEY_MAX], path[WS_PATH_MAX];
+    uint32_t sz = 0, stamp = 0;
+    ws_sfile f;
+    int rc;
+    if (cat_path(rel, key, path) != 0) return send_error(c, 400, "Bad Request", "{\"error\":\"bad_path\"}");
+    if (cat_stat(s, path, &sz, &stamp) != 0) return send_error(c, 404, "Not Found", "{\"error\":\"not_found\"}");
+    f.path = path;
+    f.name = key + WS_FOLDER_LEN + 1u;
+    f.served = "cfile_served";
+    f.size = sz;
+    f.crc = 0;
+    f.id = 0;
+    f.ext = cat_ext(f.name);
+    f.crc_known = (uint8_t)ccrc_get(s, key, sz, stamp, &f.crc);
+    f.crc_done = 0;
+    rc = stream_file(s, c, &f, &s->cfiles_served, have_range, range_start, range_end, have_end);
+    if (f.crc_done) (void)ccrc_keep(s, key, path, sz, stamp, f.crc);
+    return rc;
+}
+
+/* GET /cpreview/<folder>/<name>: the embedded JPEG of an .ARW, or the EXIF
+ * thumbnail of a .JPG; the answers of /preview/<seq>. */
+static int serve_cpreview(ws_server *s, ws_conn *c, const char *rel) {
+    char key[WS_CAT_KEY_MAX], path[WS_PATH_MAX];
+    uint32_t sz = 0, stamp = 0;
+    ws_sfile f;
+    if (cat_path(rel, key, path) != 0) return send_error(c, 400, "Bad Request", "{\"error\":\"bad_path\"}");
+    if (cat_stat(s, path, &sz, &stamp) != 0) return send_error(c, 404, "Not Found", "{\"error\":\"not_found\"}");
+    f.path = path;
+    f.name = key + WS_FOLDER_LEN + 1u;
+    f.served = "cpreview_served";
+    f.size = sz;
+    f.crc = 0;
+    f.id = 0;
+    f.ext = cat_ext(f.name);
+    f.crc_known = 0;
+    f.crc_done = 0;
+    return preview_stream(s, c, &f, &s->cpreviews_served);
+}
+
+/* GET /cinfo/<folder>/<name>[?crc=1]: its size now and the CRC-32 of the
+ * last whole read of it (null when none, or when the file changed since);
+ * with crc=1 the file is read now, always (one paced read), and its CRC
+ * answered and kept, unless the file changed during that read (409). */
+static int serve_cinfo(ws_server *s, ws_conn *c, const char *rel) {
+    char key[WS_CAT_KEY_MAX], path[WS_PATH_MAX], rel2[WS_CAT_KEY_MAX + 1u], out[160], v[4];
+    const char *q = rel;
+    uint32_t sz = 0, stamp = 0, crc = 0, i = 0;
+    int have;
+    ws_buf o;
+    while (*q && *q != '?' && i < WS_CAT_KEY_MAX) rel2[i++] = *q++;
+    rel2[i] = 0;
+    if ((*q && *q != '?') || cat_path(rel2, key, path) != 0)
+        return send_error(c, 400, "Bad Request", "{\"error\":\"bad_path\"}");
+    if (cat_stat(s, path, &sz, &stamp) != 0) return send_error(c, 404, "Not Found", "{\"error\":\"not_found\"}");
+    have = ccrc_get(s, key, sz, stamp, &crc);
+    if (*q == '?' && query_value(q + 1, "crc", v, sizeof(v)) == 1 && v[0] == '1') {
+        uint32_t c0 = now_ms(s);
+        int rc = compute_path_crc(s, path, sz, c, &crc);
+        s->xfer_precrc_ms += now_ms(s) - c0;
+        if (rc == WS_STOPPED) return -1;
+        if (rc != 0) {
+            s->errors++;
+            return send_error(c, 503, "Service Unavailable", "{\"error\":\"read_failed\"}");
+        }
+        if (!ccrc_keep(s, key, path, sz, stamp, crc))
+            return send_error(c, 409, "Conflict", "{\"error\":\"file_changed\"}");
+        have = 1;
+    }
+    buf_init(&o, out, sizeof(out));
+    key[WS_FOLDER_LEN] = 0;
+    cat_put_str(&o, "{\"folder\":", key, WS_FOLDER_LEN);
+    cat_put_str(&o, ",\"name\":", key + WS_FOLDER_LEN + 1u, 12u);
+    cat_put_str(&o, ",\"ext\":", key + WS_FOLDER_LEN + 10u, 3u);
+    buf_puts(&o, ",\"size\":");
+    buf_putu(&o, sz);
+    buf_puts(&o, ",\"crc32\":");
+    if (have) {
+        buf_putc(&o, '"');
+        buf_puthex8(&o, crc);
+        buf_putc(&o, '"');
+    } else {
+        buf_puts(&o, "null");
+    }
+    buf_putc(&o, '}');
+    if (o.over) return -1;
+    return send_json(c, out, o.len);
 }
 
 /* 1 when the file on the card no longer has the size the queue holds: it
@@ -2076,9 +3189,14 @@ static void log_req(ws_server *s, const char *target, uint32_t range_start) {
     else if (ws_strneq(target, "/ack/", 5)) { route = "ack"; (void)ws_parse_u32(target + 5, &seq); }
     else if (ws_strneq(target, "/preview/", 9)) { route = "preview"; (void)ws_parse_u32(target + 9, &seq); }
     else if (ws_strneq(target, "/status", 7)) route = "status";
+    else if (ws_strneq(target, "/config", 7)) route = "config";
     else if (ws_strneq(target, "/events", 7)) route = "events";
     else if (ws_strneq(target, "/manifest", 9)) route = "manifest";
     else if (ws_strneq(target, "/log", 4)) route = "log";
+    else if (ws_strneq(target, "/catalog", 8)) route = "catalog";
+    else if (ws_strneq(target, "/cfile/", 7)) route = "cfile";
+    else if (ws_strneq(target, "/cpreview/", 10)) route = "cpreview";
+    else if (ws_strneq(target, "/cinfo/", 7)) route = "cinfo";
     buf_init(&b, m, sizeof(m));
     buf_puts(&b, "req ");
     buf_puts(&b, route);
@@ -2104,6 +3222,171 @@ int ws_http_serve(ws_server *s, ws_conn *c) {
     int rc = http_serve_one(s, c);
     log_req_end(s, rc, cb_now(s) - t0);
     return rc;
+}
+
+/* Extract a JSON string value for key `k1` or `k2` inside [body, body+blen).
+ * Supports simple \" and \\ escapes. Returns 1 if found, 0 otherwise. */
+static int json_get_str(const char *body, uint32_t blen, const char *k1, const char *k2,
+                        char *out, uint32_t cap) {
+    const char *keys[2];
+    int ki;
+    if (!body || !out || cap == 0u) return 0;
+    keys[0] = k1;
+    keys[1] = k2;
+    for (ki = 0; ki < 2; ki++) {
+        const char *k = keys[ki];
+        uint32_t kl, i = 0;
+        if (!k) continue;
+        kl = ws_strlen(k);
+        while (i + kl + 2u < blen) {
+            if (body[i] == '"' && ws_memcmp(body + i + 1u, k, kl) == 0 && body[i + 1u + kl] == '"') {
+                uint32_t j = i + kl + 2u;
+                while (j < blen && (body[j] == ' ' || body[j] == '\t' || body[j] == ':')) j++;
+                if (j < blen && body[j] == '"') {
+                    uint32_t o = 0;
+                    j++;
+                    while (j < blen && body[j] != '"') {
+                        char ch = body[j++];
+                        if (ch == '\\' && j < blen) ch = body[j++];
+                        if (o + 1u < cap) out[o++] = ch;
+                    }
+                    out[o] = 0;
+                    return 1;
+                }
+            }
+            i++;
+        }
+    }
+    return 0;
+}
+
+static int cfg_clean_line_str(const char *s, uint32_t min_len, uint32_t max_len) {
+    uint32_t n = 0;
+    if (!s) return 0;
+    while (s[n]) {
+        uint8_t ch = (uint8_t)s[n];
+        if (ch < 0x20u || ch == 0x7Fu || ch == '"' || ch == '\\') return 0;
+        n++;
+        if (n > max_len) return 0;
+    }
+    return n >= min_len;
+}
+
+int ws_sta_creds_ok(const char *ssid, const char *psk) {
+    if (!cfg_clean_line_str(ssid, 1u, 32u)) return 0;
+    if (psk && psk[0]) {
+        if (!cfg_clean_line_str(psk, 8u, 63u)) return 0;
+    }
+    return 1;
+}
+
+int ws_format_sta_cfg(const ws_config *c, char *out, uint32_t cap) {
+    ws_buf b;
+    if (!c || !out || cap == 0u) return -1;
+    buf_init(&b, out, cap);
+    if (c->mode == WS_MODE_STA) {
+        if (!ws_sta_creds_ok(c->sta_ssid, c->sta_psk)) return -1;
+        buf_puts(&b, "mode=sta\nsta_ssid=");
+        buf_puts(&b, c->sta_ssid);
+        buf_puts(&b, "\nsta_psk=");
+        buf_puts(&b, c->sta_psk);
+        buf_puts(&b, "\n");
+    } else {
+        buf_puts(&b, "mode=ap\n");
+    }
+    if (b.over) return -1;
+    return (int)b.len;
+}
+
+int ws_apply_config_json(ws_server *s, const char *body, uint32_t blen,
+                         char *err_out, uint32_t err_cap) {
+    char mode_s[16], ssid[33], psk[65], cfg_txt[256];
+    int have_mode, have_ssid, have_psk;
+    int saved_sd = 0, cfg_len;
+    int (*save_fn)(void *, const char *, uint32_t) = WS_ONCE(s->plat.save_sta_cfg);
+    int (*apply_fn)(void *, const ws_config *) = WS_ONCE(s->plat.apply_net_cfg);
+    ws_buf eb;
+
+    if (err_out && err_cap) err_out[0] = 0;
+    if (!s || !body) {
+        if (err_out && err_cap) { buf_init(&eb, err_out, err_cap); buf_puts(&eb, "missing_fields"); }
+        return -1;
+    }
+
+    mode_s[0] = 0; ssid[0] = 0; psk[0] = 0;
+    have_mode = json_get_str(body, blen, "mode", "m", mode_s, sizeof(mode_s));
+    have_ssid = json_get_str(body, blen, "ssid", "s", ssid, sizeof(ssid));
+    have_psk  = json_get_str(body, blen, "psk", "p", psk, sizeof(psk));
+
+    if (!have_mode && !have_ssid) {
+        if (err_out && err_cap) { buf_init(&eb, err_out, err_cap); buf_puts(&eb, "missing_fields"); }
+        return -1;
+    }
+
+    if (!have_mode || ws_streq(mode_s, "sta")) {
+        if (!have_ssid) {
+            if (!s->cfg.sta_ssid[0]) {
+                if (err_out && err_cap) { buf_init(&eb, err_out, err_cap); buf_puts(&eb, "missing_ssid"); }
+                return -1;
+            }
+            ws_memcpy(ssid, s->cfg.sta_ssid, sizeof(ssid));
+            if (!have_psk) ws_memcpy(psk, s->cfg.sta_psk, sizeof(psk));
+        }
+        if (!ws_sta_creds_ok(ssid, psk)) {
+            if (err_out && err_cap) { buf_init(&eb, err_out, err_cap); buf_puts(&eb, "bad_credentials"); }
+            return -1;
+        }
+        s->cfg.mode = WS_MODE_STA;
+        ws_memcpy(s->cfg.sta_ssid, ssid, sizeof(s->cfg.sta_ssid));
+        ws_memcpy(s->cfg.sta_psk, psk, sizeof(s->cfg.sta_psk));
+        s->active_ip[0] = 0;
+    } else if (ws_streq(mode_s, "ap")) {
+        s->cfg.mode = WS_MODE_AP;
+        ws_memcpy(s->active_ip, "192.168.122.1", 14u);
+    } else {
+        if (err_out && err_cap) { buf_init(&eb, err_out, err_cap); buf_puts(&eb, "bad_mode"); }
+        return -1;
+    }
+
+    /* STA settings are saved to the card only once the camera has joined
+     * that network (ws_sta_joined()): saved first, a typo in them outlived
+     * every power cycle (the card overlay wins over wifisync.cfg at ON). */
+    s->sta_save_pending = s->cfg.mode == WS_MODE_STA ? 1u : 0u;
+    if (s->cfg.mode != WS_MODE_STA) {
+        cfg_len = ws_format_sta_cfg(&s->cfg, cfg_txt, sizeof(cfg_txt));
+        if (cfg_len > 0 && save_fn && save_fn(s->plat.ctx, cfg_txt, (uint32_t)cfg_len) == 0) saved_sd = 1;
+    }
+    if (apply_fn) (void)apply_fn(s->plat.ctx, &s->cfg);
+    cb_log(s, "cfg_mode", s->cfg.mode);
+    return saved_sd;
+}
+
+static int handle_config(ws_server *s, ws_conn *c, const char *body, uint32_t blen) {
+    char err_code[32], resp[256];
+    int saved_sd;
+    ws_buf rb;
+
+    saved_sd = ws_apply_config_json(s, body, blen, err_code, sizeof(err_code));
+    if (saved_sd < 0) {
+        buf_init(&rb, resp, sizeof(resp));
+        buf_puts(&rb, "{\"error\":\"");
+        buf_puts_json(&rb, err_code[0] ? err_code : "bad_request");
+        buf_puts(&rb, "\"}");
+        return send_error(c, 400, "Bad Request", resp);
+    }
+
+    buf_init(&rb, resp, sizeof(resp));
+    buf_puts(&rb, "{\"ok\":true,\"saved_sd\":");
+    buf_puts(&rb, saved_sd ? "true" : "false");
+    buf_puts(&rb, ",\"save_pending\":");     /* STA: saved once joined */
+    buf_puts(&rb, s->sta_save_pending ? "true" : "false");
+    buf_puts(&rb, ",\"mode\":\"");
+    buf_puts(&rb, s->cfg.mode == WS_MODE_STA ? "sta" : "ap");
+    buf_puts(&rb, "\",\"ssid\":\"");
+    buf_puts_json(&rb, s->cfg.mode == WS_MODE_STA ? s->cfg.sta_ssid : s->cfg.ssid);
+    buf_puts(&rb, "\"}");
+    if (rb.over) return send_error(c, 500, "Internal Server Error", "{\"error\":\"overflow\"}");
+    return send_error(c, 200, "OK", resp);
 }
 
 static int http_serve_one(ws_server *s, ws_conn *c) {
@@ -2211,6 +3494,90 @@ static int http_serve_one(ws_server *s, ws_conn *c) {
             return send_error(c, 400, "Bad Request", "{\"error\":\"seq\"}");
         return serve_preview(s, c, seq);
     }
+    if (ws_streq(target, "/isp/status")) {
+        char json[512];
+        int rc;
+        json[0] = 0;
+        if (!ws_streq(method, "GET"))
+            return send_error(c, 405, "Method Not Allowed", "{\"error\":\"method\"}");
+        if (!s->plat.isp_status)
+            return send_json(c, "{\"supported\":false}", 19);
+        rc = s->plat.isp_status(s->plat.ctx, json, sizeof(json));
+        if (rc < 0)
+            return send_error(c, 500, "Internal Server Error", "{\"error\":\"isp_status\"}");
+        return send_json(c, json, ws_strlen(json));
+    }
+    if (ws_streq(target, "/isp/matrix")) {
+        char body[1024];
+        uint32_t blen = 0;
+        int rc;
+        if (!ws_streq(method, "POST"))
+            return send_error(c, 405, "Method Not Allowed", "{\"error\":\"method\"}");
+        if (!s->cfg.isp_write)
+            return send_error(c, 403, "Forbidden", "{\"error\":\"isp_write_off\"}");
+        if (!s->plat.isp_apply)
+            return send_error(c, 501, "Not Implemented", "{\"error\":\"isp_unsupported\"}");
+        content_length = header_value(req, "Content-Length", 14);
+        if (content_length) {
+            uint32_t want = 0;
+            if (ws_parse_u32(content_length, &want) == 0) {
+                uint32_t take;
+                if (want > sizeof(body) - 1u) want = (uint32_t)(sizeof(body) - 1u);
+                take = (prebody_len < want) ? prebody_len : want;
+                if (take) { ws_memcpy(body, prebody, take); blen = take; }
+                while (blen < want) {
+                    if (must_stop(s, 0) || (uint32_t)(now_ms(s) - t0) >= WS_REQ_DEADLINE_MS) break;
+                    n = c->recv(c->ctx, body + blen, want - blen);
+                    if (n <= 0) break;
+                    blen += (uint32_t)n;
+                }
+            }
+        }
+        body[blen] = 0;
+        rc = s->plat.isp_apply(s->plat.ctx, body, blen);
+        if (rc == -2)
+            return send_error(c, 501, "Not Implemented", "{\"error\":\"isp_unsupported\"}");
+        if (rc != 0)
+            return send_error(c, 400, "Bad Request", "{\"error\":\"isp_apply\"}");
+        return send_json(c, "{\"ok\":true,\"active\":true}", 25);
+    }
+    if (ws_streq(target, "/isp/reset")) {
+        int rc;
+        if (!ws_streq(method, "POST"))
+            return send_error(c, 405, "Method Not Allowed", "{\"error\":\"method\"}");
+        if (!s->cfg.isp_write)
+            return send_error(c, 403, "Forbidden", "{\"error\":\"isp_write_off\"}");
+        if (!s->plat.isp_reset)
+            return send_error(c, 501, "Not Implemented", "{\"error\":\"isp_unsupported\"}");
+        rc = s->plat.isp_reset(s->plat.ctx);
+        if (rc != 0)
+            return send_error(c, 500, "Internal Server Error", "{\"error\":\"isp_reset\"}");
+        return send_json(c, "{\"ok\":true,\"active\":false}", 26);
+    }
+    if (ws_streq(target, "/config")) {
+        char body[256];
+        uint32_t blen = 0;
+        if (!ws_streq(method, "POST"))
+            return send_error(c, 405, "Method Not Allowed", "{\"error\":\"method\"}");
+        content_length = header_value(req, "Content-Length", 14);
+        if (content_length) {
+            uint32_t want = 0;
+            if (ws_parse_u32(content_length, &want) == 0) {
+                uint32_t take;
+                if (want > sizeof(body) - 1u) want = (uint32_t)(sizeof(body) - 1u);
+                take = (prebody_len < want) ? prebody_len : want;
+                if (take) { ws_memcpy(body, prebody, take); blen = take; }
+                while (blen < want) {
+                    if (must_stop(s, 0) || (uint32_t)(now_ms(s) - t0) >= WS_REQ_DEADLINE_MS) break;
+                    n = c->recv(c->ctx, body + blen, want - blen);
+                    if (n <= 0) break;
+                    blen += (uint32_t)n;
+                }
+                body[blen] = 0;
+            }
+        }
+        return handle_config(s, c, body, blen);
+    }
     if (ws_strneq(target, "/ack/", 5)) {
         char body[256];
         uint32_t blen = 0;
@@ -2237,6 +3604,20 @@ static int http_serve_one(ws_server *s, ws_conn *c) {
         }
         return handle_ack(s, c, seq, body, blen);
     }
+    /* The card catalog: read-only, by DCF folder and name (see serve_catalog). */
+    if (ws_strneq(target, "/catalog", 8) && (target[8] == 0 || target[8] == '?')) {
+        if (!ws_streq(method, "GET"))
+            return send_error(c, 405, "Method Not Allowed", "{\"error\":\"method\"}");
+        return serve_catalog(s, c, target[8] ? target + 9 : "");
+    }
+    if (ws_strneq(target, "/cfile/", 7) || ws_strneq(target, "/cpreview/", 10) ||
+        ws_strneq(target, "/cinfo/", 7)) {
+        if (!ws_streq(method, "GET"))
+            return send_error(c, 405, "Method Not Allowed", "{\"error\":\"method\"}");
+        if (target[2] == 'f') return serve_cfile(s, c, target + 7, have_range, range_start, range_end, have_end);
+        if (target[2] == 'p') return serve_cpreview(s, c, target + 10);
+        return serve_cinfo(s, c, target + 7);
+    }
     return send_error(c, 404, "Not Found", "{\"error\":\"no_route\"}");
 #undef WS_FAIL
 }
@@ -2254,7 +3635,9 @@ static void cfg_copy(char *dst, uint32_t cap, const char *v, uint32_t n) {
  * module parameter path, never in anything a shell expands. */
 static int cfg_nvram_ok(const char *v, uint32_t n) {
     uint32_t i;
-    if (n == 0 || n >= sizeof(((ws_config *)0)->nvram) || v[0] == '/') return 0;
+    /* Not "/..." (outside the folder) and not "-...": ap.sh echoes the value,
+     * and "-n" there would print nothing (an empty name). */
+    if (n == 0 || n >= sizeof(((ws_config *)0)->nvram) || v[0] == '/' || v[0] == '-') return 0;
     for (i = 0; i < n; i++) {
         char ch = v[i];
         if (!((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') ||
@@ -2273,6 +3656,17 @@ static int cfg_country_ok(const char *v, uint32_t n) {
         char ch = v[i];
         if (!((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '/'))
             return 0;
+    }
+    return 1;
+}
+
+/* 1 when v[0..n) is `word` (lowercase letters and digits), in any case. */
+static int cfg_is(const char *v, uint32_t n, const char *word) {
+    uint32_t i;
+    if (n != ws_strlen(word)) return 0;
+    for (i = 0; i < n; i++) {
+        char ch = (v[i] >= 'A' && v[i] <= 'Z') ? (char)(v[i] - 'A' + 'a') : v[i];
+        if (ch != word[i]) return 0;
     }
     return 1;
 }
@@ -2357,6 +3751,53 @@ int ws_parse_cfg(ws_config *c, const char *text) {
             }
             else if (ws_streq(key, "allow_2g")) {
                 if (vn == 1 && (v[0] == '0' || v[0] == '1')) c->allow_2g = (uint8_t)(v[0] - '0');
+            }
+            else if (ws_streq(key, "capture_hook")) {
+                /* off (or 0): the card watcher, the capture site is not written;
+                 * on (or 1): the hook where the camera profile allows it (default). */
+                if (cfg_is(v, vn, "off") || cfg_is(v, vn, "0")) c->capture_hook_off = 1;
+                else if (cfg_is(v, vn, "on") || cfg_is(v, vn, "1")) c->capture_hook_off = 0;
+            }
+            else if (ws_streq(key, "resolver")) {
+                /* shadow (default): the camera profile decides; decide: the
+                 * addresses the mod finds in the running camera are used.
+                 * Anything else leaves the value as it was. */
+                if (cfg_is(v, vn, "decide")) c->resolver_decide = 1;
+                else if (cfg_is(v, vn, "shadow")) c->resolver_decide = 0;
+            }
+            else if (ws_streq(key, "pin_read")) {
+                /* off (or 0): no Backup_read_4Byte call at ON; on (or 1): the default. */
+                if (cfg_is(v, vn, "off") || cfg_is(v, vn, "0")) c->pin_read_off = 1;
+                else if (cfg_is(v, vn, "on") || cfg_is(v, vn, "1")) c->pin_read_off = 0;
+            }
+            else if (ws_streq(key, "allow_untested")) {
+                /* Exactly "1" or "0"; anything else ("yes", " 1", "1 # x")
+                 * leaves the value as it was: the dry run by default. */
+                if (vn == 1 && (v[0] == '0' || v[0] == '1')) c->allow_untested = (uint8_t)(v[0] - '0');
+            }
+            else if (ws_streq(key, "mode")) {
+                c->mode = (vn == 3 && v[0] == 's' && v[1] == 't' && v[2] == 'a') ? WS_MODE_STA : WS_MODE_AP;
+            }
+            else if (ws_streq(key, "sta_ssid")) {
+                cfg_copy(c->sta_ssid, sizeof(c->sta_ssid), v, vn);
+            }
+            else if (ws_streq(key, "sta_psk")) {
+                cfg_copy(c->sta_psk, sizeof(c->sta_psk), v, vn);
+            }
+            else if (ws_streq(key, "static_ip")) {
+                cfg_copy(c->static_ip, sizeof(c->static_ip), v, vn);
+            }
+            else if (ws_streq(key, "static_mask")) {
+                cfg_copy(c->static_mask, sizeof(c->static_mask), v, vn);
+            }
+            else if (ws_streq(key, "static_gw")) {
+                cfg_copy(c->static_gw, sizeof(c->static_gw), v, vn);
+            }
+            else if (ws_streq(key, "isp_write")) {
+                if (vn == 1 && (v[0] == '0' || v[0] == '1')) c->isp_write = (uint8_t)(v[0] - '0');
+            }
+            else if (ws_streq(key, "ble_prov")) {
+                if (vn == 1 && (v[0] == '0' || v[0] == '1')) c->ble_prov = (uint8_t)(v[0] - '0');
             }
             else if (ws_streq(key, "camera_id")) {
                 uint32_t x = 0, i;
@@ -2472,9 +3913,37 @@ void ws_ap_watch_reset(ws_server *s) {
     s->ap_next_try_ms = 0;
 }
 
+int ws_sta_fallback(ws_server *s, uint32_t rc) {
+    if (s->cfg.mode != WS_MODE_STA) return 0;
+    if (rc != WS_AP_STA_ASSOC && rc != WS_AP_STA_NO_IP && rc != WS_AP_STA_UNUSABLE &&
+        rc != WS_WAIT_TIMED_OUT) return 0;
+    s->cfg.mode = WS_MODE_AP;
+    s->sta_fallback = rc;
+    s->sta_save_pending = 0;          /* settings that did not join are never saved */
+    ws_memcpy(s->active_ip, "192.168.122.1", 14u);
+    cb_log(s, "sta_fallback_ap", rc);
+    return 1;
+}
+
+int ws_sta_joined(ws_server *s) {
+    char txt[256];
+    int n;
+    int (*save_fn)(void *, const char *, uint32_t) = WS_ONCE(s->plat.save_sta_cfg);
+    if (!s->sta_save_pending || s->cfg.mode != WS_MODE_STA) return 0;
+    s->sta_save_pending = 0;
+    n = ws_format_sta_cfg(&s->cfg, txt, sizeof(txt));
+    if (n <= 0 || !save_fn || save_fn(s->plat.ctx, txt, (uint32_t)n) != 0) {
+        cb_log(s, "sta_save_failed", 0);
+        return -1;
+    }
+    cb_log(s, "sta_saved", (uint32_t)n);
+    return 1;
+}
+
 uint32_t ws_ap_watch(ws_server *s, uint32_t health, uint32_t now_ms, int woke) {
     uint32_t out = 0;
-    int gone = ((health & 13u) != 13u) || (health & 16u);
+    /* STA: operstate down is a lost link wpa_supplicant rejoins, not a lost AP. */
+    int gone = ((health & 13u) != 13u) || ((health & 16u) && s->cfg.mode != WS_MODE_STA);
     if (!gone) {
         ws_ap_watch_reset(s);
         return 0;
@@ -2697,6 +4166,7 @@ void ws_init(ws_server *s, const ws_config *cfg, const ws_fs_ops *fs,
     s->last_activity_ms = s->start_ms;
     s->fw[0] = 0;
     s->weak_passphrase = (uint32_t)ws_psk_is_public(s->cfg.psk);
+    if (s->cfg.mode == WS_MODE_AP) ws_memcpy(s->active_ip, "192.168.122.1", 14u);
     ws_crc_init(s);
 }
 

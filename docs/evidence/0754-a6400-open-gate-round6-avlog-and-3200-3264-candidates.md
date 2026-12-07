@@ -300,11 +300,14 @@ Cheapest legal A1 package, coded stream untouched (`W=3840`, `H_display=2560 = 3
 | 2 | `stsd` height store `0x00870A9A` | `7b 83` (`strh r3,[r7,#0x1a]`) | code cave: `r3 <- 0x0A00` then `strh` | sample-entry height 2160 -> 2560 |
 | 3 | wrapper redirects | `0x00858260` `b.w 0x87072C`; `0x008582AA` `b.w 0x870A74` | retarget into the cave, tail-jump back | entry points for the caves |
 
-Site 1 alone is the minimal "display-only" lie (players that trust `tkhd` show 3:2, strict parsers
-still see 2160 in `stsd`/SPS). Site 2 must be added if the player prefers the sample entry; it also
-makes the file internally inconsistent with the SPS, which is exactly what the ZV-E1 `L4-mp4size`
-patch does. Both are `.text`, so both need `mprotect` + `__clear_cache` (`SMOD v2`), not a `.data`
-poke. No `.data`/`.rodata` size constant exists to patch.
+Site 1 alone changes only `tkhd` display height (players that trust `tkhd` show 3:2, while strict
+parsers still read 2160 from `stsd`/SPS). Site 2 rewrites the `stsd` sample-entry height as well
+(for players that prefer `stsd`), which on an untouched `3840x2160` coded stream disagrees with the
+SPS. (Correction note: an earlier revision of this record inaccurately attributed that SPS mismatch
+to ArcaneLantern's `L4-mp4size` patch, whose container-dimension design originated in their A7 IV
+kit and was later used in `zve1-open-gate-test`.) Both sites are `.text`, so both need `mprotect`
++ `__clear_cache` (`SMOD v2`), not a `.data` poke. No `.data`/`.rodata` size constant exists to
+patch.
 
 ### 2.4 FE geometry: `5064x3376` (exact 3:2) versus `4896x3376` (`A5`)
 
@@ -596,10 +599,16 @@ Ordering and risk:
 
 ## 4. Movie rear-LCD aspect: `640x360` (16:9) versus `640x428` (3:2) (Observed)
 
+> **Correction (E9319).** The converter at `0x2CC9B0` uses the table at
+> `0x785158` through pointer `0xB2B530`. The AF-drag boundary checker at
+> `0x2C1804` reads `0x77D090`. The P1 proposals below alter the AF-drag
+> table. Their effect on the movie rear-LCD layout remains unverified.
+> [E9319 aspect table findings](9319-viewunified2-v2a-panel-aspect.md#aspect-table-and-tag-legs-subagent-reports-spot-verified)
+
 The box is not a constant. `viewUnified2.so` `.rodata` holds a **6 x 9 table of
-`{f64 x, f64 y, f64 w, f64 h}`** at VA/file `0x77D090..0x77D750` (group stride `0x120`, cell stride
-`0x20`), read by `0x2CC9B0` as `base + 0x120*group + 0x20*pattern` with `x` at `+0`, `y` at `+8`,
-`w` at `+0x10`, `h` at `+0x18`.
+`{f64 x, f64 y, f64 w, f64 h}`** starting at VA/file `0x77D090`. The cell address is
+`base + 0x120*group + 0x20*pattern`, with `x` at `+0`, `y` at `+8`, `w` at
+`+0x10`, and `h` at `+0x18`.
 
 ```
 0x77D090  (0.0, 26.0, 640.0, 428.0)   <- stock 3:2 cell
@@ -651,7 +660,7 @@ one-byte test if the pattern cannot be identified. Unknown: which of the f64 tab
 | `ZIMA_SCALER_A` / `ZIMA_SCALER_B` tables must stay consistent | **Ill-posed.** No `ZIMA_SCALER` string exists in the image or in any of the 1,079 extracted files; the Round 5 `A9` label does not name a table in this firmware |
 | `DmmConfig.bin` may be a `3200`/`3264` geometry table | **Refuted.** It is the kernel `dmm.ko` extent/unit rule table with no `w`/`h`/`stride` field, and `av-cam.bin` never names it |
 | `libmpr.so` has no hard-coded `3840`/`2160` on the box-writing path | **Confirmed and sharpened.** No `2160<<16` and no `3840<<16` exist anywhere in `libmpr.so`; `tkhd`/`stsd` are arguments/descriptor fields |
-| the ZV-E1 `L4-mp4size` patch (3 container fields incl. Sony `PROF`) ports | **Partly refuted.** `pasp`, `VPRF`/`PROF` size box and HEVC (`hvc1`) do not exist in this body; only "lie in `tkhd`/`stsd`" ports, and it ports to call-site caves, not 4-bit immediate swaps |
+| ArcaneLantern's `L4-mp4size` container-dimension patch (originating in their A7 IV kit, also used in `zve1-open-gate-test`; 3 container fields incl. Sony `PROF`) ports directly | **Partly refuted for `ILCE-6400`.** `pasp`, `VPRF`/`PROF` size box and HEVC (`hvc1`) do not exist in this body; only `tkhd`/`stsd` height rewrites apply, and they require call-site caves rather than 4-bit immediate swaps |
 | `dv_venc_initialize()` parameter checks can be verified in Unicorn | **Not possible from this image** (0 static references in both builds). Replaced by the `SaFuncDrv` gate (`0x63B0E6F4`) and the logging-only `[IDT]` gates |
 | `A18`/`A19` failed because only one width translator was patched | **Refuted by `E0752`.** `A18` patched both (`0x03761C64` and `0x03762F32`) and was still black; `1620` at `0x03761C64` is the only delta from the working `A14` |
 | `desc_0xAC`/`tbl_0x34` field meanings | **Confirmed** and matched against the campaign's own numbers (`+0x24 = pitch/4`, `+0x70 = pitch+64`, `+0x98 = pitch`, `+0x2C = log2(npipes)`) |

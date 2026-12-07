@@ -67,3 +67,4 @@
   - `qemu-a6400:F01`, `tools/research/qemu_media.py`, `tools/research/qemu_wbi_media_flows.py`, `emulators/qemu-a6400/qemu-overlay/hw/arm/sony_a6400.c`.
 - **Next experiment:**
   - Investigate the upstream 4-core `PREEMPT_RT` TCG SMP Oops (`osal_uipc` `free_cb` / `__migrate_enable`) and the residual `v5 run3` post-shutter no-JPEG path under `-d unimp`.
+  - *Later:* [E0821](0821-ilce-6400-f01-osal-uipc-oops-from-caif-frame-lengths.md) reattributes these Oopses. The `osal_uipc` `free_cb` ones come from the CAIF model's 20 B and 14 B capture frames, which overrun av-cam's receive message in the `osal_uipc` pool; the frames now default to 24 B (`caif-frame-pad`). The `nfc_rsrc_event_` / `__migrate_enable` ones are E9278's NFC RF-detect deadline (`NFC_RFDET_IDLE=1`). Neither is an SMP emulation problem.

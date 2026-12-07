@@ -16,23 +16,11 @@ The DMM subsystem was located and inspected on the live camera via `/proc/udm/`:
 
 ## 2. Thread Deadlock Prevention in `ScalarJpegOpen_candidate` (`0x63a918c0`)
 
-Decompilation of `ScalarJpegOpen_candidate` (`0x63a918c0`) in `oril-jpeg-open-close-e0144`:
-```c
-while (true) {
-    iVar2 = FUN_63a8c7b8(0x276, 0, auStack_8c);
-    *(undefined2 *)(param_1 + 0x78) = local_88;
-    if (iVar2 == 0) break;
-    *(undefined2 *)(param_1 + 0x78) = 0xffff;
-    local_28 = 2000; // 2000 ms sleep
-    func_0x635dd4a8(0x910041, local_40);
-    if (uVar4 == 0x14) {
-        func_0x63c26e94("[SFRA][ERROR] MEMORY SHORTAGE!!! file=%s line=%d", "ScalarInfraSequenceJpeg.cpp", 0x65);
-    } else if (15000 < uVar4) {
-        // break only after 15,000 iterations (> 8 hours!)
-    }
-    uVar4 = uVar4 + 1;
-}
-```
+Behavioral contract of `ScalarJpegOpen_candidate` (`0x63a918c0`) in `oril-jpeg-open-close-e0144`:
+
+- Loops attempting `FUN_63a8c7b8(0x276, 0, stack_buf)` and storing the resulting `u16` handle into `u16[obj + 0x78]`; breaks immediately if the call returns `0`.
+- On failure, resets `u16[obj + 0x78] = 0xffff`, sleeps 2000 ms via `0x635dd4a8(0x910041, ...)`, and increments the retry counter `iter`.
+- At `iter == 0x14` (20), logs `"[SFRA][ERROR] MEMORY SHORTAGE!!! file=%s line=%d"` (`"ScalarInfraSequenceJpeg.cpp"`, line `0x65`) via `0x63c26e94`; only exits on `iter > 15000` (> 8 hours!).
 **Conclusion:** Thanks to Phase 1, sending an unverified `0x8120` (`SET_PATH(OPEN)`) was prevented, saving the `ScalarInfraAsyncMain` thread from an 8-hour stall.
 
 ## 3. Internal ScalarInfra FSM Analysis (`0x01670464`)

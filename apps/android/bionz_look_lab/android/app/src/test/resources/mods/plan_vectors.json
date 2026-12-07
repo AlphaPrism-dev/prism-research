@@ -24,13 +24,15 @@
      "id": "arrivederci",
      "title": "Arrivederci (ARRI Classic Look)",
      "filename": "Arrivederci.mod",
-     "exclusive_group": null,
+     "exclusive_group": "movie_slog3",
      "requires_ack": true,
-     "warning": "Turn Arrivederci OFF in camera MENU -> Mods before power-off (color matrix persists in Backup.bin).",
-     "available": false,
-     "unavailable_reason": "Computer only for now: Arrivederci can leave its colour matrix saved in the camera's settings (Backup.bin), and a phone install must be undone by a restart.",
-     "path": null,
-     "smod": null
+     "warning": "Tone curve only on 8.2.5.7: no colour matrix, nothing is saved at power-off, and a restart returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage.",
+     "available": true,
+     "unavailable_reason": null,
+     "path": "mods/ilce_6400-8.2.5.7/Arrivederci.mod",
+     "smod": {
+      "sha256": "a34256b880d2d798d33e3c2765c665149490764e85bb62ee996091a9d2b0ca13"
+     }
     },
     {
      "id": "rear_lcd_60fps",
@@ -64,7 +66,7 @@
      "filename": "OpenGateSensor.mod",
      "exclusive_group": "open_gate",
      "requires_ack": true,
-     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full.",
+     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full. HD routing is experimental and off by default; a failing setting reboots the camera.",
      "available": true,
      "unavailable_reason": null,
      "path": "mods/ilce_6400-8.2.5.7/OpenGateSensor.mod",
@@ -78,7 +80,7 @@
      "filename": "OpenGate32.mod",
      "exclusive_group": "open_gate",
      "requires_ack": true,
-     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first.",
+     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera.",
      "available": true,
      "unavailable_reason": null,
      "path": "mods/ilce_6400-8.2.5.7/OpenGate32.mod",
@@ -97,8 +99,32 @@
      "unavailable_reason": null,
      "path": "mods/ilce_6400-8.2.5.7/WiFiSync.mod",
      "smod": {
-      "sha256": "3d9e46b30c22ce664116b8aed41f9d51c38523173784fd2b1e06237a6175075d"
+      "sha256": "7802fe52c354b8e84a989a9075ca1dd6eae2ae0f7c88ba5de232fea5e0410258"
      }
+    },
+    {
+     "id": "film_simulations",
+     "title": "Fujifilm Film Simulations (Photo & Movie)",
+     "filename": "FilmSimulations.mod",
+     "exclusive_group": null,
+     "requires_ack": true,
+     "warning": "Starts collapsed as a HUD-safe simulation badge (FS / P8) when toggled ON in MENU -> Mods, and restores stock Photo + Movie tables when turned OFF or on KEY_POWER_OFF (H01). Pairs with FilmPost.mod Follow mode.",
+     "available": false,
+     "unavailable_reason": "FilmSimulations.mod (mods/film_sims/FilmSimulations.mod) keeps its hooks in a per-build table (SMOD v2 flag 64, \"TGT1\") that Mod Loader v2 reads since c05299ab (core.c targets_parse(), 2026-12-01). The Mod Loader v2 core the phone installs (release mlv2-layout-build-5) has no such reader: the mod would switch on with none of its hooks. It is offered once a Mod Loader release reads that table.",
+     "path": null,
+     "smod": null
+    },
+    {
+     "id": "film_post",
+     "title": "Film Post (Grain, Chrome & Clarity)",
+     "filename": "FilmPost.mod",
+     "exclusive_group": null,
+     "requires_ack": true,
+     "warning": "User-toggled ON / OFF in MENU -> Mods; defaults to Follow FilmSim mode (zero-cost bypass when FilmSimulations.mod is on STOCK/Off). Hardware-verified on ILCE-6400 8.2.5.7 across Follow-mode single shots, RAW+JPEG bursts, and fp_off detach (E0822).",
+     "available": false,
+     "unavailable_reason": "FilmPost.mod (mods/film_sims/film_post_mod/FilmPost.mod) keeps its hooks in a per-build table (SMOD v2 flag 64, \"TGT1\") that Mod Loader v2 reads since c05299ab (core.c targets_parse(), 2026-12-01). The Mod Loader v2 core the phone installs (release mlv2-layout-build-5) has no such reader: the mod would switch on with none of its hooks. It is offered once a Mod Loader release reads that table.",
+     "path": null,
+     "smod": null
     }
    ],
    "pmca_tweaks": []
@@ -125,13 +151,15 @@
      "id": "arrivederci",
      "title": "Arrivederci (ARRI Classic Look)",
      "filename": "Arrivederci.mod",
-     "exclusive_group": null,
+     "exclusive_group": "movie_slog3",
      "requires_ack": true,
-     "warning": "Turn Arrivederci OFF in camera MENU -> Mods before power-off (color matrix persists in Backup.bin).",
-     "available": false,
-     "unavailable_reason": "Computer only for now: Arrivederci can leave its colour matrix saved in the camera's settings (Backup.bin), and a phone install must be undone by a restart.",
-     "path": null,
-     "smod": null
+     "warning": "Tone curve only on 8.2.5.7: no colour matrix, nothing is saved at power-off, and a restart returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage.",
+     "available": true,
+     "unavailable_reason": null,
+     "path": "mods/ilce_6400-8.2.5.7/Arrivederci.mod",
+     "smod": {
+      "sha256": "a34256b880d2d798d33e3c2765c665149490764e85bb62ee996091a9d2b0ca13"
+     }
     },
     {
      "id": "rear_lcd_60fps",
@@ -165,7 +193,7 @@
      "filename": "OpenGateSensor.mod",
      "exclusive_group": "open_gate",
      "requires_ack": true,
-     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full.",
+     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full. HD routing is experimental and off by default; a failing setting reboots the camera.",
      "available": true,
      "unavailable_reason": null,
      "path": "mods/ilce_6400-8.2.5.7/OpenGateSensor.mod",
@@ -179,7 +207,7 @@
      "filename": "OpenGate32.mod",
      "exclusive_group": "open_gate",
      "requires_ack": true,
-     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first.",
+     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera.",
      "available": true,
      "unavailable_reason": null,
      "path": "mods/ilce_6400-8.2.5.7/OpenGate32.mod",
@@ -198,8 +226,32 @@
      "unavailable_reason": null,
      "path": "mods/ilce_6400-8.2.5.7/WiFiSync.mod",
      "smod": {
-      "sha256": "3d9e46b30c22ce664116b8aed41f9d51c38523173784fd2b1e06237a6175075d"
+      "sha256": "7802fe52c354b8e84a989a9075ca1dd6eae2ae0f7c88ba5de232fea5e0410258"
      }
+    },
+    {
+     "id": "film_simulations",
+     "title": "Fujifilm Film Simulations (Photo & Movie)",
+     "filename": "FilmSimulations.mod",
+     "exclusive_group": null,
+     "requires_ack": true,
+     "warning": "Starts collapsed as a HUD-safe simulation badge (FS / P8) when toggled ON in MENU -> Mods, and restores stock Photo + Movie tables when turned OFF or on KEY_POWER_OFF (H01). Pairs with FilmPost.mod Follow mode.",
+     "available": false,
+     "unavailable_reason": "FilmSimulations.mod (mods/film_sims/FilmSimulations.mod) keeps its hooks in a per-build table (SMOD v2 flag 64, \"TGT1\") that Mod Loader v2 reads since c05299ab (core.c targets_parse(), 2026-12-01). The Mod Loader v2 core the phone installs (release mlv2-layout-build-5) has no such reader: the mod would switch on with none of its hooks. It is offered once a Mod Loader release reads that table.",
+     "path": null,
+     "smod": null
+    },
+    {
+     "id": "film_post",
+     "title": "Film Post (Grain, Chrome & Clarity)",
+     "filename": "FilmPost.mod",
+     "exclusive_group": null,
+     "requires_ack": true,
+     "warning": "User-toggled ON / OFF in MENU -> Mods; defaults to Follow FilmSim mode (zero-cost bypass when FilmSimulations.mod is on STOCK/Off). Hardware-verified on ILCE-6400 8.2.5.7 across Follow-mode single shots, RAW+JPEG bursts, and fp_off detach (E0822).",
+     "available": false,
+     "unavailable_reason": "FilmPost.mod (mods/film_sims/film_post_mod/FilmPost.mod) keeps its hooks in a per-build table (SMOD v2 flag 64, \"TGT1\") that Mod Loader v2 reads since c05299ab (core.c targets_parse(), 2026-12-01). The Mod Loader v2 core the phone installs (release mlv2-layout-build-5) has no such reader: the mod would switch on with none of its hooks. It is offered once a Mod Loader release reads that table.",
+     "path": null,
+     "smod": null
     },
     {
      "id": "custom:WiFiSyncTest.mod",
@@ -254,13 +306,15 @@
      "id": "arrivederci",
      "title": "Arrivederci (ARRI Classic Look)",
      "filename": "Arrivederci.mod",
-     "exclusive_group": null,
+     "exclusive_group": "movie_slog3",
      "requires_ack": true,
-     "warning": "Turn Arrivederci OFF in camera MENU -> Mods before power-off (color matrix persists in Backup.bin).",
-     "available": false,
-     "unavailable_reason": "Computer only for now: Arrivederci can leave its colour matrix saved in the camera's settings (Backup.bin), and a phone install must be undone by a restart.",
-     "path": null,
-     "smod": null
+     "warning": "Tone curve only on 8.2.5.7: no colour matrix, nothing is saved at power-off, and a restart returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage.",
+     "available": true,
+     "unavailable_reason": null,
+     "path": "mods/ilce_6400-8.2.5.7/Arrivederci.mod",
+     "smod": {
+      "sha256": "a34256b880d2d798d33e3c2765c665149490764e85bb62ee996091a9d2b0ca13"
+     }
     },
     {
      "id": "rear_lcd_60fps",
@@ -294,7 +348,7 @@
      "filename": "OpenGateSensor.mod",
      "exclusive_group": "open_gate",
      "requires_ack": true,
-     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full.",
+     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full. HD routing is experimental and off by default; a failing setting reboots the camera.",
      "available": true,
      "unavailable_reason": null,
      "path": "mods/ilce_6400-8.2.5.7/OpenGateSensor.mod",
@@ -308,7 +362,7 @@
      "filename": "OpenGate32.mod",
      "exclusive_group": "open_gate",
      "requires_ack": true,
-     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first.",
+     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera.",
      "available": true,
      "unavailable_reason": null,
      "path": "mods/ilce_6400-8.2.5.7/OpenGate32.mod",
@@ -327,8 +381,32 @@
      "unavailable_reason": null,
      "path": "mods/ilce_6400-8.2.5.7/WiFiSync.mod",
      "smod": {
-      "sha256": "3d9e46b30c22ce664116b8aed41f9d51c38523173784fd2b1e06237a6175075d"
+      "sha256": "7802fe52c354b8e84a989a9075ca1dd6eae2ae0f7c88ba5de232fea5e0410258"
      }
+    },
+    {
+     "id": "film_simulations",
+     "title": "Fujifilm Film Simulations (Photo & Movie)",
+     "filename": "FilmSimulations.mod",
+     "exclusive_group": null,
+     "requires_ack": true,
+     "warning": "Starts collapsed as a HUD-safe simulation badge (FS / P8) when toggled ON in MENU -> Mods, and restores stock Photo + Movie tables when turned OFF or on KEY_POWER_OFF (H01). Pairs with FilmPost.mod Follow mode.",
+     "available": false,
+     "unavailable_reason": "FilmSimulations.mod (mods/film_sims/FilmSimulations.mod) keeps its hooks in a per-build table (SMOD v2 flag 64, \"TGT1\") that Mod Loader v2 reads since c05299ab (core.c targets_parse(), 2026-12-01). The Mod Loader v2 core the phone installs (release mlv2-layout-build-5) has no such reader: the mod would switch on with none of its hooks. It is offered once a Mod Loader release reads that table.",
+     "path": null,
+     "smod": null
+    },
+    {
+     "id": "film_post",
+     "title": "Film Post (Grain, Chrome & Clarity)",
+     "filename": "FilmPost.mod",
+     "exclusive_group": null,
+     "requires_ack": true,
+     "warning": "User-toggled ON / OFF in MENU -> Mods; defaults to Follow FilmSim mode (zero-cost bypass when FilmSimulations.mod is on STOCK/Off). Hardware-verified on ILCE-6400 8.2.5.7 across Follow-mode single shots, RAW+JPEG bursts, and fp_off detach (E0822).",
+     "available": false,
+     "unavailable_reason": "FilmPost.mod (mods/film_sims/film_post_mod/FilmPost.mod) keeps its hooks in a per-build table (SMOD v2 flag 64, \"TGT1\") that Mod Loader v2 reads since c05299ab (core.c targets_parse(), 2026-12-01). The Mod Loader v2 core the phone installs (release mlv2-layout-build-5) has no such reader: the mod would switch on with none of its hooks. It is offered once a Mod Loader release reads that table.",
+     "path": null,
+     "smod": null
     }
    ],
    "pmca_tweaks": []
@@ -355,7 +433,7 @@
      "id": "arrivederci",
      "title": "Arrivederci (ARRI Classic Look)",
      "filename": "Arrivederci.mod",
-     "exclusive_group": null,
+     "exclusive_group": "movie_slog3",
      "requires_ack": true,
      "warning": "Turn Arrivederci OFF in camera MENU -> Mods before power-off (color matrix persists in Backup.bin).",
      "available": false,
@@ -397,7 +475,7 @@
      "filename": "OpenGateSensor.mod",
      "exclusive_group": "open_gate",
      "requires_ack": true,
-     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full.",
+     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full. HD routing is experimental and off by default; a failing setting reboots the camera.",
      "available": true,
      "unavailable_reason": null,
      "path": "mods/ilce_6400-8.2.6.0/OpenGateSensor.mod",
@@ -411,7 +489,7 @@
      "filename": "OpenGate32.mod",
      "exclusive_group": "open_gate",
      "requires_ack": true,
-     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first.",
+     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera.",
      "available": true,
      "unavailable_reason": null,
      "path": "mods/ilce_6400-8.2.6.0/OpenGate32.mod",
@@ -430,8 +508,32 @@
      "unavailable_reason": null,
      "path": "mods/ilce_6400-8.2.6.0/WiFiSync.mod",
      "smod": {
-      "sha256": "3d9e46b30c22ce664116b8aed41f9d51c38523173784fd2b1e06237a6175075d"
+      "sha256": "7802fe52c354b8e84a989a9075ca1dd6eae2ae0f7c88ba5de232fea5e0410258"
      }
+    },
+    {
+     "id": "film_simulations",
+     "title": "Fujifilm Film Simulations (Photo & Movie)",
+     "filename": "FilmSimulations.mod",
+     "exclusive_group": null,
+     "requires_ack": true,
+     "warning": "Starts collapsed as a HUD-safe simulation badge (FS / P8) when toggled ON in MENU -> Mods, and restores stock Photo + Movie tables when turned OFF or on KEY_POWER_OFF (H01). Pairs with FilmPost.mod Follow mode.",
+     "available": false,
+     "unavailable_reason": "FilmSimulations.mod (mods/film_sims/FilmSimulations.mod) keeps its hooks in a per-build table (SMOD v2 flag 64, \"TGT1\") that Mod Loader v2 reads since c05299ab (core.c targets_parse(), 2026-12-01). The Mod Loader v2 core the phone installs (release mlv2-layout-build-5) has no such reader: the mod would switch on with none of its hooks. It is offered once a Mod Loader release reads that table.",
+     "path": null,
+     "smod": null
+    },
+    {
+     "id": "film_post",
+     "title": "Film Post (Grain, Chrome & Clarity)",
+     "filename": "FilmPost.mod",
+     "exclusive_group": null,
+     "requires_ack": true,
+     "warning": "User-toggled ON / OFF in MENU -> Mods; defaults to Follow FilmSim mode (zero-cost bypass when FilmSimulations.mod is on STOCK/Off). Hardware-verified on ILCE-6400 8.2.5.7 across Follow-mode single shots, RAW+JPEG bursts, and fp_off detach (E0822).",
+     "available": false,
+     "unavailable_reason": "FilmPost.mod (mods/film_sims/film_post_mod/FilmPost.mod) keeps its hooks in a per-build table (SMOD v2 flag 64, \"TGT1\") that Mod Loader v2 reads since c05299ab (core.c targets_parse(), 2026-12-01). The Mod Loader v2 core the phone installs (release mlv2-layout-build-5) has no such reader: the mod would switch on with none of its hooks. It is offered once a Mod Loader release reads that table.",
+     "path": null,
+     "smod": null
     }
    ],
    "pmca_tweaks": []
@@ -456,11 +558,11 @@
      "id": "arrivederci",
      "title": "Arrivederci (ARRI Classic Look)",
      "filename": "Arrivederci.mod",
-     "exclusive_group": null,
+     "exclusive_group": "movie_slog3",
      "requires_ack": true,
      "warning": "Turn Arrivederci OFF in camera MENU -> Mods before power-off (color matrix persists in Backup.bin).",
      "available": false,
-     "unavailable_reason": "Computer only for now: Arrivederci can leave its colour matrix saved in the camera's settings (Backup.bin), and a phone install must be undone by a restart.",
+     "unavailable_reason": "The camera's build was not read, or its fingerprint is not one of the builds the phone has files for: no file made for one build is sent (the phone never guesses).",
      "path": null,
      "smod": null
     },
@@ -494,7 +596,7 @@
      "filename": "OpenGateSensor.mod",
      "exclusive_group": "open_gate",
      "requires_ack": true,
-     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full.",
+     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full. HD routing is experimental and off by default; a failing setting reboots the camera.",
      "available": false,
      "unavailable_reason": "The camera's build was not read, or its fingerprint is not one of the builds the phone has files for: no file made for one build is sent (the phone never guesses).",
      "path": null,
@@ -506,7 +608,7 @@
      "filename": "OpenGate32.mod",
      "exclusive_group": "open_gate",
      "requires_ack": true,
-     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first.",
+     "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera.",
      "available": false,
      "unavailable_reason": "The camera's build was not read, or its fingerprint is not one of the builds the phone has files for: no file made for one build is sent (the phone never guesses).",
      "path": null,
@@ -519,6 +621,30 @@
      "exclusive_group": null,
      "requires_ack": true,
      "warning": "Turn WiFiSync OFF in camera MENU -> Mods before power-off. Without E:\\mods\\wifisync.cfg on the card its Wi-Fi uses a published password: anyone nearby can join and fetch your photos.",
+     "available": false,
+     "unavailable_reason": "The camera's build was not read, or its fingerprint is not one of the builds the phone has files for: no file made for one build is sent (the phone never guesses).",
+     "path": null,
+     "smod": null
+    },
+    {
+     "id": "film_simulations",
+     "title": "Fujifilm Film Simulations (Photo & Movie)",
+     "filename": "FilmSimulations.mod",
+     "exclusive_group": null,
+     "requires_ack": true,
+     "warning": "Starts collapsed as a HUD-safe simulation badge (FS / P8) when toggled ON in MENU -> Mods, and restores stock Photo + Movie tables when turned OFF or on KEY_POWER_OFF (H01). Pairs with FilmPost.mod Follow mode.",
+     "available": false,
+     "unavailable_reason": "The camera's build was not read, or its fingerprint is not one of the builds the phone has files for: no file made for one build is sent (the phone never guesses).",
+     "path": null,
+     "smod": null
+    },
+    {
+     "id": "film_post",
+     "title": "Film Post (Grain, Chrome & Clarity)",
+     "filename": "FilmPost.mod",
+     "exclusive_group": null,
+     "requires_ack": true,
+     "warning": "User-toggled ON / OFF in MENU -> Mods; defaults to Follow FilmSim mode (zero-cost bypass when FilmSimulations.mod is on STOCK/Off). Hardware-verified on ILCE-6400 8.2.5.7 across Follow-mode single shots, RAW+JPEG bursts, and fp_off detach (E0822).",
      "available": false,
      "unavailable_reason": "The camera's build was not read, or its fingerprint is not one of the builds the phone has files for: no file made for one build is sent (the phone never guesses).",
      "path": null,
@@ -591,7 +717,7 @@
      "filename": "OpenGateSensor.mod",
      "exclusive_group": "open_gate",
      "requires_ack": true,
-     "warning": "Emulator-verified. Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container, avoiding E0728 Lost CAMOUT_V). Test first.",
+     "warning": "Emulator-verified. Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container, avoiding E0728 Lost CAMOUT_V). Test first. HD routing is experimental and off by default; a failing setting reboots the camera.",
      "available": true,
      "unavailable_reason": null,
      "path": "mods/ilce_6400a/OpenGateSensor.mod",
@@ -605,7 +731,7 @@
      "filename": "OpenGate32.mod",
      "exclusive_group": "open_gate",
      "requires_ack": true,
-     "warning": "Emulator-verified. Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2) and restores stock on OFF. Verify Sensor Stage first.",
+     "warning": "Emulator-verified. Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2) and restores stock on OFF. Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera.",
      "available": true,
      "unavailable_reason": null,
      "path": "mods/ilce_6400a/OpenGate32.mod",
@@ -624,7 +750,7 @@
      "unavailable_reason": null,
      "path": "mods/ilce_6400a/WiFiSync.mod",
      "smod": {
-      "sha256": "3d9e46b30c22ce664116b8aed41f9d51c38523173784fd2b1e06237a6175075d"
+      "sha256": "7802fe52c354b8e84a989a9075ca1dd6eae2ae0f7c88ba5de232fea5e0410258"
      }
     },
     {
@@ -774,18 +900,22 @@
    },
    "mac_plan": {
     "has_changes": true,
-    "blocking_errors": [
-     "Computer only for now: Arrivederci can leave its colour matrix saved in the camera's settings (Backup.bin), and a phone install must be undone by a restart."
-    ],
+    "blocking_errors": [],
     "warnings": [
-     "Open Gate 3:2 (Sensor Stage): Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full."
+     "Arrivederci (ARRI Classic Look): Tone curve only on 8.2.5.7: no colour matrix, nothing is saved at power-off, and a restart returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage.",
+     "Open Gate 3:2 (Sensor Stage): Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full. HD routing is experimental and off by default; a failing setting reboots the camera."
     ],
     "requires_confirmation": true,
     "confirmation_items": [
      {
       "kind": "mod_warning",
+      "title": "Arrivederci (ARRI Classic Look)",
+      "message": "Tone curve only on 8.2.5.7: no colour matrix, nothing is saved at power-off, and a restart returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage."
+     },
+     {
+      "kind": "mod_warning",
       "title": "Open Gate 3:2 (Sensor Stage)",
-      "message": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full."
+      "message": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full. HD routing is experimental and off by default; a failing setting reboots the camera."
      }
     ],
     "needs_debugger_bootstrap": false,
@@ -797,6 +927,13 @@
       "filename": "MenuTouchFull.mod",
       "path": "mods/ilce_6400-8.2.5.7/MenuTouchFull.mod",
       "sha256": "6abfd294cbd72f36cfda4e6ad4e02ece3754886b145128f823e6593c0b796ad5"
+     },
+     {
+      "id": "arrivederci",
+      "title": "Arrivederci (ARRI Classic Look)",
+      "filename": "Arrivederci.mod",
+      "path": "mods/ilce_6400-8.2.5.7/Arrivederci.mod",
+      "sha256": "a34256b880d2d798d33e3c2765c665149490764e85bb62ee996091a9d2b0ca13"
      },
      {
       "id": "open_gate_sensor",
@@ -891,15 +1028,29 @@
    },
    "mac_plan": {
     "has_changes": true,
-    "blocking_errors": [
-     "Computer only for now: Arrivederci can leave its colour matrix saved in the camera's settings (Backup.bin), and a phone install must be undone by a restart."
+    "blocking_errors": [],
+    "warnings": [
+     "Arrivederci (ARRI Classic Look): Tone curve only on 8.2.5.7: no colour matrix, nothing is saved at power-off, and a restart returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage."
     ],
-    "warnings": [],
-    "requires_confirmation": false,
-    "confirmation_items": [],
+    "requires_confirmation": true,
+    "confirmation_items": [
+     {
+      "kind": "mod_warning",
+      "title": "Arrivederci (ARRI Classic Look)",
+      "message": "Tone curve only on 8.2.5.7: no colour matrix, nothing is saved at power-off, and a restart returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage."
+     }
+    ],
     "needs_debugger_bootstrap": false,
     "needs_runtime_sync": true,
-    "mods_to_add": [],
+    "mods_to_add": [
+     {
+      "id": "arrivederci",
+      "title": "Arrivederci (ARRI Classic Look)",
+      "filename": "Arrivederci.mod",
+      "path": "mods/ilce_6400-8.2.5.7/Arrivederci.mod",
+      "sha256": "a34256b880d2d798d33e3c2765c665149490764e85bb62ee996091a9d2b0ca13"
+     }
+    ],
     "mods_to_update": [],
     "mods_to_keep": [
      {
@@ -996,23 +1147,32 @@
    },
    "mac_plan": {
     "has_changes": true,
-    "blocking_errors": [
-     "Computer only for now: Arrivederci can leave its colour matrix saved in the camera's settings (Backup.bin), and a phone install must be undone by a restart."
+    "blocking_errors": [],
+    "warnings": [
+     "Arrivederci (ARRI Classic Look): Tone curve only on 8.2.5.7: no colour matrix, nothing is saved at power-off, and a restart returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage."
     ],
-    "warnings": [],
-    "requires_confirmation": false,
-    "confirmation_items": [],
+    "requires_confirmation": true,
+    "confirmation_items": [
+     {
+      "kind": "mod_warning",
+      "title": "Arrivederci (ARRI Classic Look)",
+      "message": "Tone curve only on 8.2.5.7: no colour matrix, nothing is saved at power-off, and a restart returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage."
+     }
+    ],
     "needs_debugger_bootstrap": false,
     "needs_runtime_sync": true,
     "mods_to_add": [],
-    "mods_to_update": [],
-    "mods_to_keep": [],
-    "mods_to_remove": [
+    "mods_to_update": [
      {
+      "id": "arrivederci",
+      "title": "Arrivederci (ARRI Classic Look)",
       "filename": "Arrivederci.mod",
-      "remote_path": "/tmp_bt/mods/Arrivederci.mod"
+      "path": "mods/ilce_6400-8.2.5.7/Arrivederci.mod",
+      "sha256": "a34256b880d2d798d33e3c2765c665149490764e85bb62ee996091a9d2b0ca13"
      }
     ],
+    "mods_to_keep": [],
+    "mods_to_remove": [],
     "camera_model": "ILCE-6400",
     "camera_state": "debugger_ready"
    }
@@ -1052,25 +1212,35 @@
    },
    "mac_plan": {
     "has_changes": true,
-    "blocking_errors": [
-     "Computer only for now: Arrivederci can leave its colour matrix saved in the camera's settings (Backup.bin), and a phone install must be undone by a restart."
+    "blocking_errors": [],
+    "warnings": [
+     "Arrivederci (ARRI Classic Look): Tone curve only on 8.2.5.7: no colour matrix, nothing is saved at power-off, and a restart returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage."
     ],
-    "warnings": [],
-    "requires_confirmation": false,
-    "confirmation_items": [],
+    "requires_confirmation": true,
+    "confirmation_items": [
+     {
+      "kind": "mod_warning",
+      "title": "Arrivederci (ARRI Classic Look)",
+      "message": "Tone curve only on 8.2.5.7: no colour matrix, nothing is saved at power-off, and a restart returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage."
+     }
+    ],
     "needs_debugger_bootstrap": false,
     "needs_runtime_sync": true,
     "mods_to_add": [],
-    "mods_to_update": [],
+    "mods_to_update": [
+     {
+      "id": "arrivederci",
+      "title": "Arrivederci (ARRI Classic Look)",
+      "filename": "Arrivederci.mod",
+      "path": "mods/ilce_6400-8.2.5.7/Arrivederci.mod",
+      "sha256": "a34256b880d2d798d33e3c2765c665149490764e85bb62ee996091a9d2b0ca13"
+     }
+    ],
     "mods_to_keep": [],
     "mods_to_remove": [
      {
       "filename": "MenuTouchFull.mod",
       "remote_path": "/tmp_bt/mods/MenuTouchFull.mod"
-     },
-     {
-      "filename": "Arrivederci.mod",
-      "remote_path": "/tmp_bt/mods/Arrivederci.mod"
      }
     ],
     "camera_model": "ILCE-6400",
@@ -1309,20 +1479,20 @@
      "Mutually exclusive mods cannot both be ON: Open Gate 3:2 (Sensor Stage) and Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu)"
     ],
     "warnings": [
-     "Open Gate 3:2 (Sensor Stage): Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full.",
-     "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu): Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first."
+     "Open Gate 3:2 (Sensor Stage): Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full. HD routing is experimental and off by default; a failing setting reboots the camera.",
+     "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu): Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera."
     ],
     "requires_confirmation": true,
     "confirmation_items": [
      {
       "kind": "mod_warning",
       "title": "Open Gate 3:2 (Sensor Stage)",
-      "message": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full."
+      "message": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full. HD routing is experimental and off by default; a failing setting reboots the camera."
      },
      {
       "kind": "mod_warning",
       "title": "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu)",
-      "message": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first."
+      "message": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera."
      }
     ],
     "needs_debugger_bootstrap": false,
@@ -1483,17 +1653,23 @@
    "mac_plan": {
     "has_changes": true,
     "blocking_errors": [
-     "Computer only for now: Arrivederci can leave its colour matrix saved in the camera's settings (Backup.bin), and a phone install must be undone by a restart."
+     "Too many runtime mods enabled (3 > 2)."
     ],
     "warnings": [
-     "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu): Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first."
+     "Arrivederci (ARRI Classic Look): Tone curve only on 8.2.5.7: no colour matrix, nothing is saved at power-off, and a restart returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage.",
+     "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu): Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera."
     ],
     "requires_confirmation": true,
     "confirmation_items": [
      {
       "kind": "mod_warning",
+      "title": "Arrivederci (ARRI Classic Look)",
+      "message": "Tone curve only on 8.2.5.7: no colour matrix, nothing is saved at power-off, and a restart returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage."
+     },
+     {
+      "kind": "mod_warning",
       "title": "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu)",
-      "message": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first."
+      "message": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera."
      }
     ],
     "needs_debugger_bootstrap": false,
@@ -1505,6 +1681,13 @@
       "filename": "MenuTouchFull.mod",
       "path": "mods/ilce_6400-8.2.5.7/MenuTouchFull.mod",
       "sha256": "6abfd294cbd72f36cfda4e6ad4e02ece3754886b145128f823e6593c0b796ad5"
+     },
+     {
+      "id": "arrivederci",
+      "title": "Arrivederci (ARRI Classic Look)",
+      "filename": "Arrivederci.mod",
+      "path": "mods/ilce_6400-8.2.5.7/Arrivederci.mod",
+      "sha256": "a34256b880d2d798d33e3c2765c665149490764e85bb62ee996091a9d2b0ca13"
      },
      {
       "id": "open_gate_32",
@@ -1546,23 +1729,34 @@
    },
    "mac_plan": {
     "has_changes": true,
-    "blocking_errors": [
-     "Computer only for now: Arrivederci can leave its colour matrix saved in the camera's settings (Backup.bin), and a phone install must be undone by a restart."
-    ],
+    "blocking_errors": [],
     "warnings": [
-     "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu): Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first."
+     "Arrivederci (ARRI Classic Look): Tone curve only on 8.2.5.7: no colour matrix, nothing is saved at power-off, and a restart returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage.",
+     "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu): Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera."
     ],
     "requires_confirmation": true,
     "confirmation_items": [
      {
       "kind": "mod_warning",
+      "title": "Arrivederci (ARRI Classic Look)",
+      "message": "Tone curve only on 8.2.5.7: no colour matrix, nothing is saved at power-off, and a restart returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage."
+     },
+     {
+      "kind": "mod_warning",
       "title": "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu)",
-      "message": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first."
+      "message": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera."
      }
     ],
     "needs_debugger_bootstrap": false,
     "needs_runtime_sync": true,
     "mods_to_add": [
+     {
+      "id": "arrivederci",
+      "title": "Arrivederci (ARRI Classic Look)",
+      "filename": "Arrivederci.mod",
+      "path": "mods/ilce_6400-8.2.5.7/Arrivederci.mod",
+      "sha256": "a34256b880d2d798d33e3c2765c665149490764e85bb62ee996091a9d2b0ca13"
+     },
      {
       "id": "open_gate_32",
       "title": "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu)",
@@ -1909,7 +2103,7 @@
    "camera": {
     "connected": true,
     "state": "debugger_ready",
-    "model_name": "ILCE-6100",
+    "model_name": "DSC-RX100M7",
     "firmware_version": "1.00",
     "debugger_active": true,
     "mlv2_hook_state": "unknown",
@@ -1940,7 +2134,7 @@
     "mods_to_update": [],
     "mods_to_keep": [],
     "mods_to_remove": [],
-    "camera_model": "ILCE-6100",
+    "camera_model": "DSC-RX100M7",
     "camera_state": "debugger_ready"
    }
   },
@@ -2211,14 +2405,14 @@
     "has_changes": true,
     "blocking_errors": [],
     "warnings": [
-     "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu): Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first."
+     "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu): Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera."
     ],
     "requires_confirmation": true,
     "confirmation_items": [
      {
       "kind": "mod_warning",
       "title": "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu)",
-      "message": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first."
+      "message": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera."
      }
     ],
     "needs_debugger_bootstrap": false,

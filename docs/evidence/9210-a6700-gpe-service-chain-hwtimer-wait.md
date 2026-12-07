@@ -81,30 +81,14 @@ So the E9209 boundary is refined: `def_inh` already registered the liro trampoli
 | `+0x7c` | `0x1000` | stack size |
 | `+0x88` | `2` | CPU affinity (CPU 2) |
 
-`initSCT` (`FUN_102d71c`, part of `entry_pre`) sweeps the table with `FUN_102f860`:
-
-```c
-puVar1 = &DAT_ffffffc001bcf040;   /* 0xbcf040 */
-lVar2 = 0x4c;                     /* 76 entries */
-do {
-    FUN_102e728(*(u32 *)(puVar1 - 8), puVar1);   /* CRE_TSK(id, entry) */
-    puVar1 += 0x130;
-} while (--lVar2);
-```
+`initSCT` (`FUN_102d71c`, part of `entry_pre`) sweeps the 76-entry (`0x4c`) table at `0xffffffc001bcf040` (`0xbcf040`) with `FUN_102f860` (stride `0x130` words), calling `FUN_102e728(u32[entry - 8], entry)` (`CRE_TSK(id, entry)`) for each entry.
 
 `FUN_102e728` is an API-table thunk: `[0xffffffc001000020] = 0xffffffc0010001a4`, and slot 0
 (`+0x48`) is `0xffffffc0010001ec`, installed by liro `FUN_0010a048` ("tsk_entry") as
 `CRE_TSK`. `CRE_TSK` in liro.ko (`FUN_00104240`) stores the descriptor, creates the kernel
 thread `kliro_3` with the liro trampoline `FUN_00102bb8` on CPU 2, and sets priority 5.
 
-The trampoline is the only consumer of `+0x70`:
-
-```c
-while (entry == task_table[id-1] && ((*(u64 *)(entry + 0x10) >> 4) & 1))
-    schedule();                                  /* stay suspended */
-...
-(**(code **)(entry + 0x70))(*(u64 *)(entry + 0x68));   /* FUN_1073518(0) */
-```
+The trampoline is the only consumer of `+0x70`: while `entry == task_table[id - 1]` and `((u64[entry + 0x10] >> 4) & 1) != 0`, it calls `schedule()` to stay suspended; once resumed, it invokes `(*(code *)(entry + 0x70))(u64[entry + 0x68])` (`FUN_1073518(0)`).
 
 Observations: the guest has `/proc/542/comm = liro-kliro_3`, parked in `set_prio` (the
 trampoline's suspend loop), and 250+ `liro-kliro_*` kernel threads exist. There is no static

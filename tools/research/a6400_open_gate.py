@@ -1,7 +1,9 @@
 """Offline planner and Unicorn verifier for squeezed 3:2 Open Gate on ILCE-6400.
 
-Ports the A7 III anamorphic/squeezed Open Gate design (``og_m3_v2`` / ``m3og_v3``)
-to live ILCE-6400 ``av-cam.bin`` (``dd8f8d0cc74ad4b7...``, ORIL VA base ``0x635C6000``).
+Ports the A7 III anamorphic/squeezed Open Gate design (``og_m3_v2`` / ``m3og_v3``
+from ``ArcaneLantern/a7iii-open-gate-test``, commit
+``1644dac1c30a037f76064b410a96712edda7ed1b``) to live ILCE-6400 ``av-cam.bin``
+(``dd8f8d0cc74ad4b7...``, ORIL VA base ``0x635C6000``).
 
 Strictly offline and non-destructive: builds in-memory patch sets, checks all
 stock baseline bytes against the reference ``av-cam.bin`` image, and verifies

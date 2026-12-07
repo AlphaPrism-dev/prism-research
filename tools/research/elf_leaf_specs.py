@@ -672,6 +672,14 @@ LINKED_INTERNAL_INDEX_SHA256 = {
     "libmpr": "3b6ab2c5f513f105ffcd6646d1127c12d66de515aa6da67fcc0eee896842b12b",
     "libobj": "b1586ba25f0139b490090a76697100fef0493affbae7e215d9b78c2ce0120549",
 }
+#: Ledger of the E2753 tail-branch witness rows (``libmpr_tail_witnesses``); its rows are
+#: counted out of ``unmapped`` after the E2751 rows.
+TAIL_WITNESS_LEDGER = "linked-internal-tail.jsonl"
+#: SHA-256 (LF line ends) of each tracked E2753 ledger, by library.
+TAIL_WITNESS_SHA256 = {
+    "libmpr": "74953cab22b15d2f7f025578039c6be1fff632a545a39d80edd8cf8843ec4c60",
+    "libobj": "1cc0ad94d2a8e888de6e5a84491337a9b9b08f2f9814413cacc855d5c649268c",
+}
 #: Short on purpose: it is repeated on every ledger line (tracked files stay under 2 MiB).
 INTERNAL_METHOD = "E1966 leaf method from the row entry, Unicorn replay of the original bytes"
 #: Code addresses written in repository text: ``0x`` and 1-8 hex digits, a bare
@@ -978,8 +986,30 @@ def linked_internal_rows(map_dir: Path, pins: dict[str, str] | None = None) -> C
     return later
 
 
+def tail_witness_rows(map_dir: Path, pins: dict[str, str] | None = None) -> Counter:
+    """Rows per shard that E2753 counts out of ``unmapped`` (from ``TAIL_WITNESS_LEDGER``).
+
+    Empty when the map has no E2753 ledger. The ledger must hash (LF line ends) to a
+    pinned SHA-256 (``TAIL_WITNESS_SHA256``, or ``pins``); any other file is refused.
+    The shard is the eleventh column of each line.
+    """
+    rows: Counter = Counter()
+    path = Path(map_dir) / TAIL_WITNESS_LEDGER
+    if not path.is_file():
+        return rows
+    raw = path.read_bytes()
+    digest = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+    if digest not in set((TAIL_WITNESS_SHA256 if pins is None else pins).values()):
+        raise SystemExit(f"{path}: SHA-256 {digest} is not a pinned E2753 ledger")
+    for text in raw.decode("utf-8").splitlines():
+        if text.strip():
+            rows[json.loads(text)[10]] += 1
+    return rows
+
+
 def apply_internal(map_dir: Path, database: Path,
-                   linked_pins: dict[str, str] | None = None) -> dict[str, dict]:
+                   linked_pins: dict[str, str] | None = None,
+                   tail_pins: dict[str, str] | None = None) -> dict[str, dict]:
     """Move the function rows of every E2745 internal row ``unmapped -> spec_ready``.
 
     The unnamed rows of a shard are exactly its ``unmapped`` ones (checked when
@@ -999,6 +1029,7 @@ def apply_internal(map_dir: Path, database: Path,
             raise SystemExit(f"{record['va']}: not an unnamed function row of {record['shard']}")
         counts[domain] += 1
     later = linked_internal_rows(map_dir, linked_pins)
+    tail = tail_witness_rows(map_dir, tail_pins)
     report: dict[str, dict] = {}
     for path in sorted((Path(map_dir) / "shards").glob("*.json")):
         shard = json.loads(path.read_text(encoding="utf-8"))
@@ -1010,6 +1041,8 @@ def apply_internal(map_dir: Path, database: Path,
         after_e2751 = target - later[domain]
         if later[domain] and block["unmapped"] == after_e2751:
             moved = 0
+        elif later[domain] and tail[domain] and block["unmapped"] == after_e2751 - tail[domain]:
+            moved = 0           # after E2753 as well
         elif target <= block["unmapped"] <= unnamed[domain]:
             moved = block["unmapped"] - target
         else:

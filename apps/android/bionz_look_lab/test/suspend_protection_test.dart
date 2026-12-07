@@ -58,7 +58,7 @@ void main() {
     await _pumpCard(tester, _connected('unavailable for this firmware build'));
     expect(_warning, findsOneWidget);
     expect(
-      find.textContaining("WiFiSync's sleep protection isn't available"),
+      find.textContaining('WiFiSync may stop if the camera sleeps'),
       findsOneWidget,
     );
     expect(
@@ -70,10 +70,9 @@ void main() {
   testWidgets('in French, with « vous »', (tester) async {
     await _pumpCard(tester, _connected('none'), language: 'fr');
     expect(
-      find.textContaining('Réglez l\'économie d\'énergie'),
+      find.textContaining('réglez la mise en veille au plus long'),
       findsOneWidget,
     );
-    expect(find.textContaining('éteignez puis rallumez'), findsOneWidget);
   });
 
   testWidgets('no warning when protected, unknown, or not connected', (

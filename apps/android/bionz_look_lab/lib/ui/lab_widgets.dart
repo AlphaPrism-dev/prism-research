@@ -187,11 +187,15 @@ class LabChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.outlined = false,
   });
 
   final String label;
   final bool selected;
   final VoidCallback? onTap;
+
+  /// A hairline around it when not selected: on a white sheet.
+  final bool outlined;
 
   @override
   Widget build(BuildContext context) {
@@ -200,7 +204,12 @@ class LabChip extends StatelessWidget {
       selected: selected,
       child: Material(
         color: selected ? LabColors.accent : LabColors.surface,
-        borderRadius: Radii.xsAll,
+        shape: RoundedRectangleBorder(
+          borderRadius: Radii.xsAll,
+          side: outlined && !selected
+              ? const BorderSide(color: LabColors.line)
+              : BorderSide.none,
+        ),
         child: InkWell(
           borderRadius: Radii.xsAll,
           onTap: onTap,
@@ -686,18 +695,21 @@ class SheetOption extends StatelessWidget {
 }
 
 /// Floating sheet as in the mockup: an inset white card with a round close
-/// button under it. Returns what the content pops with.
+/// button under it, [maxWidth] at most, never under the status bar or a
+/// camera cutout. Returns what the content pops with.
 Future<T?> showFloatingSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
+  double maxWidth = Breakpoints.column,
 }) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: Colors.transparent,
     barrierColor: LabColors.scrim,
     elevation: 0,
-    constraints: const BoxConstraints(maxWidth: Breakpoints.column),
+    constraints: BoxConstraints(maxWidth: maxWidth),
     builder: (ctx) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(Space.xs, 0, Space.xs, Space.xs),
@@ -731,6 +743,47 @@ Future<T?> showFloatingSheet<T>(
           ],
         ),
       ),
+    ),
+  );
+}
+
+/// Side sheet for wide windows: a white card along the right edge, the
+/// whole height inside the system bars, sliding in from the right. Its
+/// content brings its own close button. Returns what the content pops with.
+Future<T?> showSideSheet<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  double width = 440,
+}) {
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: context.l10n.close,
+    barrierColor: LabColors.scrim,
+    transitionDuration: Motion.of(context, Motion.base),
+    pageBuilder: (ctx, _, _) => SafeArea(
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Padding(
+          padding: const EdgeInsets.all(Space.xs),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: width),
+            child: Material(
+              color: LabColors.surface,
+              borderRadius: const BorderRadius.all(Radius.circular(14)),
+              clipBehavior: Clip.antiAlias,
+              child: builder(ctx),
+            ),
+          ),
+        ),
+      ),
+    ),
+    transitionBuilder: (ctx, anim, _, child) => SlideTransition(
+      position: Tween<Offset>(
+        begin: const Offset(0.25, 0),
+        end: Offset.zero,
+      ).animate(CurvedAnimation(parent: anim, curve: Motion.curve)),
+      child: FadeTransition(opacity: anim, child: child),
     ),
   );
 }

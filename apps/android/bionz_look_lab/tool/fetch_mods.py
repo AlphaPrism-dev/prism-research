@@ -43,18 +43,24 @@ source, size and SHA-256, or the reason there is none:
   phone on an 8.2.6.0 camera yet.
 - ModsTabLook on build 8.2.5.7: its port (``mods/ilce_6400_8257/ModsTabLook.mod``) is not
   offered until a Mod Loader v2 release looks for its hook there (``MTL_8257_WAITS``).
+- FilmSimulations and FilmPost on both builds: one file each in ``mods/film_sims/``, with
+  their hooks in a per-build "TGT1" table that the core of ``mlv2-layout-build-5`` cannot
+  read; not offered until a Mod Loader v2 release can (``FILM_SIMS_WAITS``).
 - ILCE-6400A 1.01: ``mods/ilce_6400a/*.mod``, as the Mod Manager bundles them. No Mod
   Loader v2 build is published for this body (the Mac needs one built locally), so the
   phone cannot install them yet.
-- Arrivederci, on every target: computer only (``COMPUTER_ONLY``): it can leave its
-  colour matrix saved in Backup.bin, and a phone install must be undone by a restart.
+- Arrivederci on build 8.2.5.7: ``mods/ilce_6400_8257/Arrivederci.mod``, the tone curve only
+  (no colour matrix), so nothing it writes is saved in Backup.bin (its README). On 8.2.6.0
+  and the ILCE-6400A: computer only (``ARRIVEDERCI_COMPUTER_ONLY``): those files can leave
+  their colour matrix saved in Backup.bin, and a phone install must be undone by a restart.
 - WiFiSync, on every target and build: ``mods/wifisync/WiFiSync.mod``, one package with a
   camera profile per body and build (its README), the file the Mod Manager bundles.
 
 Repository files come from ivica00/bionz-x-research at commit ``f958fd4e`` (MIT licensed,
 LICENSE at its root), WiFiSync's at the commit that added it (``WIFISYNC_COMMIT``).
-The binaries are never committed: ``--from DIR``, the local checkout
-or ``--download`` put them under ``android/app/src/main/assets/mods/<target>[-<build>]/``
+The binaries are never committed: ``--from DIR`` (release files), the pinned commit in
+this clone (``git show``, repository files, never the working tree) or ``--download`` put
+them under ``android/app/src/main/assets/mods/<target>[-<build>]/``
 (git-ignored), and every file must match its size and SHA-256 and parse with the Mac's
 own ``smod.py`` at the pinned SMOD version. The phone checks size and SHA-256 again before
 anything is sent to the camera. Mod Loader v2 itself comes from
@@ -64,7 +70,7 @@ anything is sent to the camera. Mod Loader v2 itself comes from
 catalog.py; the app reads it to show what is available for each camera.
 
 Usage:
-    python3 tool/fetch_mods.py --from DIR         # copy DIR/<file>, checkout for repo files
+    python3 tool/fetch_mods.py --from DIR         # copy DIR/<file>, pinned commit for repo files
     python3 tool/fetch_mods.py --download         # release assets and raw files at the pinned commit
     python3 tool/fetch_mods.py --clean            # remove the copied files
     python3 tool/fetch_mods.py --write-manifest   # write assets/mods/phone_mods.json
@@ -170,8 +176,8 @@ def _repo(path: str, commit: str = REPO_COMMIT) -> dict[str, str]:
 
 
 def _pin(filename: str, size: int, sha256: str, smod_version: int, version: str, source: dict[str, str],
-         note: str | None = None):
-    return {
+         note: str | None = None, warning: str | None = None):
+    pin = {
         "filename": filename,
         "size": size,
         "sha256": sha256,
@@ -180,6 +186,11 @@ def _pin(filename: str, size: int, sha256: str, smod_version: int, version: str,
         "source": source,
         "note": note,
     }
+    # Only for a file whose risk differs from the catalog's per-mod warning: it replaces
+    # that warning for this build (phone_mods.json "warning" on the file).
+    if warning is not None:
+        pin["warning"] = warning
+    return pin
 
 
 def _bundled(path: str, size: int, sha256: str, smod_version: int, layout: str, note: str | None = None,
@@ -199,7 +210,12 @@ REAR_LCD_60FPS = ("mods/rear_lcd_60fps/RearLcd60fps.mod", 768,
 SAME_FILE_8257 = (
     f"The same file as for build {BUILD_8260}: its hook (Backup_read, libbackup.so + 0x1204) and the "
     f"three viewUnified2.so functions it calls sit at the same offsets with the same code in {BUILD_8257}. "
-    f"Not run from the phone on an {BUILD_8257} camera yet."
+    f"Ran on one ILCE-6400 {BUILD_8257} (owner's observation reported 2026-12-04; no log collected), "
+    "not run from the phone yet."
+)
+NOTE_8260 = (
+    f"Not run on an {BUILD_8260} camera yet: checked offline in Unicorn against that build's files. "
+    "Not run from the phone yet."
 )
 
 
@@ -277,7 +293,7 @@ PINS: dict[tuple[str, str], dict[str, dict[str, object]]] = {
             "334a3dd491d04a87e5318694ac652fca65dfe7cd2575e7e6886620bc282b1b80", 1, f"captured 2.00 build {BUILD_8260}",
             note=f"SMOD v1, as the Mod Manager bundles it. {NOT_RUN_8260}",
         ),
-        "rear_lcd_60fps": _bundled(*REAR_LCD_60FPS, 2, f"captured 2.00 build {BUILD_8260}", note=NOT_RUN_8260),
+        "rear_lcd_60fps": _bundled(*REAR_LCD_60FPS, 2, f"captured 2.00 build {BUILD_8260}", note=NOTE_8260),
         "mods_tab_look": _pin(
             "ModsTabLook.mod", 2_000, "07a684c6c29e08b4001708b92cc10c4847a05ec8247f60859de5e8b110e05f15", 2,
             f"captured 2.00 build {BUILD_8260}, repository {MTL_COMMIT[:8]}",
@@ -318,20 +334,24 @@ PINS: dict[tuple[str, str], dict[str, dict[str, object]]] = {
 # WiFiSync: one package for every body and build it has a camera profile for, pinned at
 # the commit that added it. Upstream merges pull requests with merge commits (#1034 and
 # #1035 kept their commits), so this one is on the upstream branch once merged.
-WIFISYNC_COMMIT = "0c0248f5ccbd932125f7893d59aef81aa76cf439"
-WIFISYNC = ("mods/wifisync/WiFiSync.mod", 72_452, "3d9e46b30c22ce664116b8aed41f9d51c38523173784fd2b1e06237a6175075d")
+# This is the universal package (#1224): it has the card catalog (/status catalog 1).
+WIFISYNC_COMMIT = "05179687bee5995234b6821acd371b8d57fefa9c"
+WIFISYNC = ("mods/wifisync/WiFiSync.mod", 122_448, "7802fe52c354b8e84a989a9075ca1dd6eae2ae0f7c88ba5de232fea5e0410258")
 WIFISYNC_LAYOUT = "one package, a camera profile per body and build"
 WIFISYNC_NOTES = {
     ("ilce_6400", BUILD_8257): (
-        f"Ran on one ILCE-6400 {BUILD_8257} on 2026-11-30 (owner's observation): Wi-Fi up after ON, "
-        "a RAW+JPG burst arrived in full, the sync resumed after a power-save sleep. "
-        "Switching it OFF was not seen on a camera yet."
+        f"Ran on one ILCE-6400 {BUILD_8257} on 2026-12-05 (owner's observation: default "
+        "resolver=shadow, 80 MHz, loaded from the phone; connected, card previews through the "
+        "catalog, new shots as previews first, one full file on request, then OFF; no /status or "
+        "camera log collected)."
     ),
     ("ilce_6400", BUILD_8260): (
-        f"Not run on an {BUILD_8260} camera yet: its camera profile is checked offline in "
+        f"Not run on an {BUILD_8260} camera: its camera profile is checked offline in "
         "Unicorn against that build's files."
     ),
-    ("ilce_6400a", ""): "Not run on a physical ILCE-6400A yet: ran in the ILCE-6400A 1.01 emulator.",
+    ("ilce_6400a", ""): (
+        "Not run on a physical ILCE-6400A. Not run in the ILCE-6400A emulator either with this file."
+    ),
 }
 for _key, _note in WIFISYNC_NOTES.items():
     PINS[_key]["wifisync"] = _bundled(*WIFISYNC, 2, WIFISYNC_LAYOUT, note=_note, commit=WIFISYNC_COMMIT)
@@ -344,30 +364,75 @@ MTL_8257_WAITS = (
     "offered once a Mod Loader release has the 8.2.5.7 check (core.c mtl_present())."
 )
 
+
+def _per_build_table_waits(path: str) -> str:
+    """Why a mod whose hooks sit in a per-build "TGT1" table is not offered (both builds)."""
+    name = path.rsplit("/", 1)[1]
+    return (
+        f"{name} ({path}) keeps its hooks in a per-build table (SMOD v2 flag 64, \"TGT1\") that Mod "
+        "Loader v2 reads since c05299ab (core.c targets_parse(), 2026-12-01). The Mod Loader v2 core "
+        f"the phone installs (release {RELEASE_TAG}) has no such reader: the mod would switch on "
+        "with none of its hooks. It is offered once a Mod Loader release reads that table."
+    )
+
+
+# FilmSimulations and FilmPost (catalog since #1188): one file for both builds, hooks per build.
+FILM_SIMS_WAITS = {
+    "film_simulations": _per_build_table_waits("mods/film_sims/FilmSimulations.mod"),
+    "film_post": _per_build_table_waits("mods/film_sims/film_post_mod/FilmPost.mod"),
+}
+
 # (target, build) -> catalog id -> why there is no file for that build.
 NOT_PUBLISHED: dict[tuple[str, str], dict[str, str]] = {
-    ("ilce_6400", BUILD_8257): {"mods_tab_look": MTL_8257_WAITS},
-    ("ilce_6400", BUILD_8260): {},
+    ("ilce_6400", BUILD_8257): {"mods_tab_look": MTL_8257_WAITS, **FILM_SIMS_WAITS},
+    ("ilce_6400", BUILD_8260): dict(FILM_SIMS_WAITS),
     ("ilce_6400a", ""): {},
 }
 
-# Catalog id -> why the phone leaves it to the computer, on every target, though files
-# are published (controller ruling of 30/11; the owner can reverse it). Arrivederci (v5,
-# 129,444 bytes in release mlv2-layout-build-5 and in mods/ilce_6400a/) can leave its
-# colour matrix saved in Backup.bin, while a phone install must stay RAM-only and be undone
-# by a restart. No other mod of either catalog writes Backup.bin.
+# Catalog id -> why the phone leaves it to the computer on every target and build, though
+# files are published. Empty since Arrivederci has a phone file for build 8.2.5.7; the
+# per-build refusals are in NOT_PUBLISHED.
+COMPUTER_ONLY: dict[str, str] = {}
+
+# Arrivederci v5 (129,444 bytes in release mlv2-layout-build-5, and its port in
+# mods/ilce_6400a/) can leave its colour matrix saved in Backup.bin, while a phone install
+# must stay RAM-only and be undone by a restart (controller ruling of 30/11): computer only
+# on 8.2.6.0 and on the ILCE-6400A. No other mod of either catalog writes Backup.bin.
 ARRIVEDERCI_V5 = {
     "filename": "Arrivederci.mod",
     "size": 129_444,
     "sha256": "46c41981e7b37231a6cadb0d033f514c5b05a17ecb38c85f68d909d64a0b64b7",
     "source": _release("Arrivederci.mod"),
 }
-COMPUTER_ONLY: dict[str, str] = {
-    "arrivederci": (
-        "Computer only for now: Arrivederci can leave its colour matrix saved in the "
-        "camera's settings (Backup.bin), and a phone install must be undone by a restart."
+ARRIVEDERCI_COMPUTER_ONLY = (
+    "Computer only for now: Arrivederci can leave its colour matrix saved in the "
+    "camera's settings (Backup.bin), and a phone install must be undone by a restart."
+)
+NOT_PUBLISHED[("ilce_6400", BUILD_8260)]["arrivederci"] = ARRIVEDERCI_COMPUTER_ONLY
+NOT_PUBLISHED[("ilce_6400a", "")]["arrivederci"] = ARRIVEDERCI_COMPUTER_ONLY
+
+# Arrivederci for build 8.2.5.7: the tone curve only (EC record 31), no colour matrix, no
+# sabin mounts, no CC tuning or RefAdr write, so a restart undoes it (mods/ilce_6400_8257/).
+# Commit that added the file (branch feat/arrivederci-8257; update it if that branch is rebased).
+# The catalog's Arrivederci warning (catalog.py) is about the colour matrix saved in Backup.bin;
+# it stays for 8.2.6.0 and the ILCE-6400A. This file writes no matrix, so its own warning says so.
+ARRI_8257_WARNING = (
+    f"Tone curve only on {BUILD_8257}: no colour matrix, nothing is saved at power-off, and a restart "
+    "returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage."
+)
+ARRI_8257_COMMIT = "fa9f5cc734aca3a97f1234f50a12d762bca55ff3"
+PINS[("ilce_6400", BUILD_8257)]["arrivederci"] = _pin(
+    "Arrivederci.mod", 1_692, "a34256b880d2d798d33e3c2765c665149490764e85bb62ee996091a9d2b0ca13", 2,
+    f"{BUILD_8257} tone curve only, repository {ARRI_8257_COMMIT[:8]}",
+    _repo("mods/ilce_6400_8257/Arrivederci.mod", ARRI_8257_COMMIT),
+    note=(
+        f"Tone curve only on {BUILD_8257}: no colour matrix, so nothing is saved in Backup.bin and a "
+        "restart undoes it. Built with mods/arri_isp/arrivederci/build_v3_wsl.sh --target "
+        f"ilce_6400_8257, checked offline in Unicorn and in the {BUILD_8257} emulator (ON, OFF, ON). "
+        "Not run on a camera yet."
     ),
-}
+    warning=ARRI_8257_WARNING,
+)
 
 _PACKAGE = "_phone_mods_source"
 
@@ -460,6 +525,7 @@ def build_manifest() -> dict[str, object]:
                         "source": pin["source"],
                         "note": pin["note"],
                         "reason": None,
+                        **({"warning": pin["warning"]} if "warning" in pin else {}),
                     })
                 else:
                     files.append({"build": build, "available": False, "reason": NOT_PUBLISHED[(target_id, build)][spec.id]})
@@ -512,7 +578,9 @@ def catalog_view(manifest: dict[str, object], target_id: str, build: str | None)
         else:
             reason = f and f["reason"]
         out.append({
-            **{k: m[k] for k in ("id", "filename", "title", "exclusive_group", "requires_ack", "warning")},
+            **{k: m[k] for k in ("id", "filename", "title", "exclusive_group", "requires_ack")},
+            # A file's own warning replaces the catalog's for that build.
+            "warning": (f.get("warning") if available else None) or m["warning"],
             "available": available,
             "reason": reason,
             "asset": f["asset"] if available else None,
@@ -540,17 +608,31 @@ def check(target_id: str, build: str, mod_id: str, data: bytes) -> None:
         raise SystemExit(f"{pin['filename']} ({target_id} {build}): SMOD v{info.version}, pinned v{pin['smod_version']}")
 
 
+def _at_commit(commit: str, path: str) -> bytes | None:
+    """The file at the pinned commit from this clone, or None when the clone lacks it (shallow)."""
+    try:
+        return subprocess.run(
+            ["git", "show", f"{commit}:{path}"], cwd=REPO_ROOT, check=True, capture_output=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
 def _read(pin: dict[str, object], source_dir: Path | None, download: bool) -> bytes:
     name = str(pin["filename"])
     src = pin["source"]
     if source_dir is not None and (source_dir / name).is_file() and src["kind"] == "release":
         return (source_dir / name).read_bytes()
-    if src["kind"] == "repository" and (REPO_ROOT / src["path"]).is_file():
-        return (REPO_ROOT / src["path"]).read_bytes()
+    # A repository file is read at its pinned commit, never from the working tree: the
+    # tree can hold a newer build at the same path (mods/wifisync/WiFiSync.mod).
+    if src["kind"] == "repository":
+        data = _at_commit(str(src["commit"]), str(src["path"]))
+        if data is not None:
+            return data
     if download:
         with urllib.request.urlopen(src["url"], timeout=60) as response:
             return response.read()
-    raise SystemExit(f"{name}: not found in {source_dir or 'the checkout'}; use --download or --from DIR")
+    raise SystemExit(f"{name}: not found in {source_dir or 'this clone at its pinned commit'}; use --download or --from DIR")
 
 
 def print_table() -> None:

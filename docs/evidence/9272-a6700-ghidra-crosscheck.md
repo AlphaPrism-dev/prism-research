@@ -131,15 +131,7 @@ the port ids they register, and the "exact TBB-vs-TBH scaling" is no longer an u
 `0x18/0x19/0x0A/0x0B`, `0x1A/0x1B/0x0C/0x0D`, `0x1C/0x1D/0x0E/0x0F`, `0x43..0x48`,
 `0x51/0x52/0x53` through `FUN_00b930a4`; finally `*param_1 = &param_1[6]` (`obj+0x18`).
 
-`force_decompile 0xb4486e` (`FUN_00b4486e`) confirms the AIC field write **[O]**:
-
-```c
-iVar1 = *(int *)(&DAT_010e391c + param_1 * 0xc);      /* port entry base, 12-byte stride */
-if (iVar1 != 0) {
-  *(uint *)(iVar1 + 8) = (param_2 & 0xf) << ((byte)(&DAT_010e3925)[param_1 * 0xc] << 2) | ...
-  _DAT_019bfd8c = *(undefined4 *)(iVar1 + 8);         /* .bss shadow of the last write */
-}
-```
+`force_decompile 0xb4486e` (`FUN_00b4486e`) confirms the AIC field write **[O]**: it looks up `base = u32[0x010e391c + port * 0xc]` (12-byte stride); when `base != 0`, it performs a read-modify-write on `u32[base + 8]` placing `(val & 0xf) << (u8[0x010e3925 + port * 0xc] << 2)`, and mirrors the resulting `u32[base + 8]` value into `.bss` shadow `_DAT_019bfd8c`.
 
 So `entry[0]` is the port base, `entry[9]` the 4-bit field index, and the RMW target is
 always `base + 0x08` (E9264 §4.2's `shift = 4*field`), with a RAM shadow at `0x019BFD8C`.
@@ -269,14 +261,7 @@ measured word is still `+0x818 = 1` from the `ZpdPre` constructor).
 Question (E9260 §9.3): "Its `memset(0xF5808000, 0xFF, 0x7FE0)` and its `*(obj+4)+0xE18`
 store cannot both be satisfied by a 4 KiB window; the object identity of `arg0` is [U]."
 
-`force_decompile 0x786b14` (`FUN_00786B14`) **[O]**:
-
-```c
-FUN_00612924(0xf5808000,0x7fe0,0xff);                 /* memset(0xF5808000, 0xFF, 0x7FE0) */
-*(undefined4 *)(*(int *)(param_1 + 4) + 0xe18) = 1;   /* obj->base + 0xE18 = 1 */
-/* fill loop: iVar4 starts at -0xa7f8000 (= 0xF5808000) and walks forward */
-uVar2 = FUN_00268e3c(uVar1, iVar9 + uVar1*4, iVar4, param_3);
-```
+`force_decompile 0x786b14` (`FUN_00786B14`) **[O]**: calls `FUN_00612924(0xf5808000, 0x7fe0, 0xff)` (`memset(0xF5808000, 0xFF, 0x7FE0)`), writes `u32[u32[obj + 4] + 0xe18] = 1` (`obj->base + 0xE18 = 1`), and runs a fill loop starting at `0xF5808000` (`-0xa7f8000`) calling `FUN_00268e3c(idx, base + idx * 4, cursor, arg3)`,
 
 and `FUN_00268E3C` (`force_decompile 0x268e3c`) carries the **absolute** table bound
 `0xF580FFE1` / `0xF580FFE0` in its own code (`if ((param_3 < (uint *)0xf580ffe1) ...`;
@@ -392,14 +377,7 @@ group census of a later record.
 Question (E9262 §9.5): "It is MMIO for the `0xF341`/`0xF351` groups and a `.bss` pointer
 (`+0x3E0000`) for the `0xF392` group; only the `idx == 0` branch writes."
 
-`force_decompile 0x76de6e` **[O]**:
-
-```c
-*(undefined4 *)(param_1 + 4)  = param_2;      /* own base */
-*(undefined4 *)(param_1 + 0x20)= param_4;     /* idx */
-*(undefined1 *)(param_1 + 0x24)= 1;           /* started  */
-if (param_4 == 0) { *(undefined4 *)(param_3 + 8) = 8; *(undefined4 *)param_3 = 8; }
-```
+`force_decompile 0x76de6e` **[O]**: stores `u32[obj + 4] = own_base`, `u32[obj + 0x20] = idx`, and `u8[obj + 0x24] = 1` (`started`); if `idx == 0`, writes `u32[arg3 + 8] = 8` and `u32[arg3] = 8`.
 
 `get_functions` reports a single caller, `FUN_0077311A`. The decompile shows **six** call
 sites, and the disassembly of the last two settles the bases **[O]**:
@@ -441,14 +419,7 @@ Program `/icdt.ko`, base `0x00100000`, `.text` + `0x100028`: ioctl/sync entry
 
 `force_decompile 0x100f68` (`FUN_00100f68`) **[O]**: validates `p_req`, allocates the
 0x18-byte reply message on qid `0x282078f`, saves the caller's callback/context, sets
-`req+0x18 = FUN_001002b0`, calls
-
-```c
-iVar1 = FUN_00100a78(*param_1, param_1[1], len, type, FUN_001002b0, local_8);
-*(int *)(param_1 + 5) = iVar1;      /* req+0x28 */
-```
-
-so the ioctl entry and the async entry both go through the same core.
+`req+0x18 = FUN_001002b0`, calls `FUN_00100a78(req[0], req[1], len, type, FUN_001002b0, ctx)` and stores the return value in `req[5]` (`req + 0x28`), so the ioctl entry and the async entry both go through the same core.
 
 `force_decompile 0x100a78` (`FUN_00100a78`) **[O]**, in the order E9249 §2.5 lists:
 chip type = bit 15 of each handle (`uVar7 = *param_1 >> 0xf & 1`), equal -> error 2

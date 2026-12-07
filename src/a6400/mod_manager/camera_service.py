@@ -27,6 +27,7 @@ from tools.research.reload_mod import hook_bytes, parse_result, parse_smod_v2
 from tools.setup_usb_debugger import build_onboarding_bundle, detect_msc_camera
 
 from . import driver_broker, sd_sync, usb_driver
+from .catalog import RETIRED_MANAGED_MOD_FILENAMES
 from .ledger import KIND_DEBUGGER, KIND_SD_BOOT, KIND_TWEAK, CameraLedger, b64, unb64
 from .smod import parse_smod, validate_mod_filename
 from .tools_bundle import (
@@ -67,6 +68,33 @@ TARGET_MLV2_LAYOUTS: dict[str, dict[str, Any]] = {
             "set_root": (0x15B92C0C, 16),
             "refresh": (0x15B93038, 16),
             "open_item": (0x15B935FC, 12),
+        },
+    },
+    "ilce_7c": {
+        "ref_view_base": REF_VIEW_BASE,
+        "ref_testcmd_base": REF_TESTCMD_BASE,
+        "hooks": {
+            "set_root": (0x15DE02E0, 16),
+            "refresh": (0x15DE0718, 16),
+            "open_item": (0x15DE0CDC, 12),
+        },
+    },
+    "ilce_7c_203": {
+        "ref_view_base": REF_VIEW_BASE,
+        "ref_testcmd_base": REF_TESTCMD_BASE,
+        "hooks": {
+            "set_root": (0x15DE6BC0, 16),
+            "refresh": (0x15DE6FF8, 16),
+            "open_item": (0x15DE75BC, 12),
+        },
+    },
+    "ilce_7m3": {
+        "ref_view_base": REF_VIEW_BASE,
+        "ref_testcmd_base": REF_TESTCMD_BASE,
+        "hooks": {
+            "set_root": (0x15B688CA, 16),
+            "refresh": (0x15B68A20, 16),
+            "open_item": (0x15B68FD0, 12),
         },
     },
 }
@@ -624,6 +652,9 @@ class CameraService:
             default_model = {
                 "ilce_6400a": "ILCE-6400A",
                 "ilce_6100": "ILCE-6100",
+                "ilce_7c": "ILCE-7C",
+                "ilce_7c_203": "ILCE-7C",
+                "ilce_7m3": "ILCE-7M3",
             }.get(target_id, "ILCE-6400")
             model_name = msc_model or default_model
             model_code = (msc_identity or {}).get("model_code") or ""
@@ -855,7 +886,9 @@ class CameraService:
         staged_by_name = {
             str(item["filename"]).lower(): item for item in camera.get("staged_mods", [])
         }
-        managed_filenames = {str(m["filename"]).lower() for m in catalog_mods.values()}
+        managed_filenames = {str(m["filename"]).lower() for m in catalog_mods.values()} | {
+            name.lower() for name in RETIRED_MANAGED_MOD_FILENAMES
+        }
 
         mods_to_add: list[dict[str, object]] = []
         mods_to_update: list[dict[str, object]] = []

@@ -309,7 +309,7 @@ def cmd_index(args: argparse.Namespace) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     data = Path(args.image).read_bytes()
     started = time.monotonic()
-    index = image.scan_image(data, Path(args.image))
+    index = image.scan_image(data, Path(args.image), base=getattr(args, "base", None))
     elapsed = time.monotonic() - started
     build_database(index, out_dir / "avcam_map.sqlite")
     path = report(index, out_dir)
@@ -362,11 +362,15 @@ def main(argv: list[str] | None = None) -> int:
     index_parser = sub.add_parser("index", help="scan an image and write the SQLite map")
     index_parser.add_argument("image", type=Path)
     index_parser.add_argument("--out", type=Path, default=Path("artifacts/analysis/avcam-map"))
+    index_parser.add_argument("--base", type=lambda s: int(s, 0), default=None,
+                              help="override ORIL load base VA (auto-detected if omitted)")
     index_parser.set_defaults(func=cmd_index)
 
     build_parser = sub.add_parser("build", help="index, then shards and dashboard")
     build_parser.add_argument("image", type=Path)
     build_parser.add_argument("--out", type=Path, default=Path("artifacts/analysis/avcam-map"))
+    build_parser.add_argument("--base", type=lambda s: int(s, 0), default=None,
+                              help="override ORIL load base VA (auto-detected if omitted)")
     build_parser.set_defaults(func=None)
 
     report_parser = sub.add_parser("report", help="print counts from an existing database")

@@ -181,7 +181,8 @@ class CameraIdentity {
 
 /// The WiFiSync package a camera last ran and the build it last read over
 /// USB, kept apart: each tells something the other cannot, and together
-/// they show a package made for another build (after a firmware update).
+/// they show a camera moved to a build WiFiSync has no profile for (after
+/// a firmware update).
 @immutable
 class CameraReadings {
   const CameraReadings({this.wifi, this.usb});
@@ -213,9 +214,11 @@ class CameraReadings {
   }
 
   /// The camera read a build over USB after its WiFiSync last answered,
-  /// and that package was made for another build: it will not switch ON
-  /// any more (the mod checks the build and stays OFF). Null otherwise; a
-  /// WiFiSync that answered after the USB read proves its own build.
+  /// that build differs from the one WiFiSync ran on, and WiFiSync has no
+  /// camera profile for it: WiFiSync will not switch ON any more (it
+  /// refuses ON without a matching profile). Null otherwise: one
+  /// WiFiSync.mod serves every build that has a profile, and a WiFiSync
+  /// that answered after the USB read proves its own build.
   BuildMismatch? get mismatch {
     final w = wifi;
     final u = usb;
@@ -225,14 +228,10 @@ class CameraReadings {
       return null;
     }
     if (u.build == w.build) return null;
-    return BuildMismatch(
-      cameraBuild: u.build,
-      packageBuild: w.build,
-      neededTarget: CameraIdentities.packageForBuild(
-        u.modelCode,
-        u.build,
-      )?.target,
-    );
+    if (CameraIdentities.packageForBuild(u.modelCode, u.build) != null) {
+      return null;
+    }
+    return BuildMismatch(cameraBuild: u.build, packageBuild: w.build);
   }
 
   String encode() => jsonEncode({
@@ -256,23 +255,16 @@ class CameraReadings {
   }
 }
 
-/// A WiFiSync package made for another build than the camera's.
+/// The camera now runs a build WiFiSync has no camera profile for.
 @immutable
 class BuildMismatch {
-  const BuildMismatch({
-    required this.cameraBuild,
-    required this.packageBuild,
-    this.neededTarget,
-  });
+  const BuildMismatch({required this.cameraBuild, required this.packageBuild});
 
   /// The build the camera reads over USB.
   final String cameraBuild;
 
-  /// The build the WiFiSync it last ran was made for.
+  /// The build WiFiSync last ran on (its /status).
   final String packageBuild;
-
-  /// The package for [cameraBuild]; null when none is made for it.
-  final String? neededTarget;
 }
 
 /// The mapping from what a camera reports to its model, firmware and build.

@@ -36,6 +36,23 @@
 #define MLV2_MENU_REFRESH_OFF 0x7fada8u
 #define MLV2_V1_ANCHOR        (MLV2_REF_VIEW_BASE + 0xd9e550u)
 #define MLV2_REF_SHIM_ADDR    0x05662800u
+#elif defined(MLV2_TARGET_A7C_203)
+/* ILCE-7C FW 2.03 (viewUnified2.so 236532d4..., E0828, a7c_layout.py FW203_*): the same body and
+ * reference bases as MLV2_TARGET_A7C, only the viewUnified2.so offsets moved. */
+#define MLV2_REF_VIEW_BASE    0x155e6000u
+#define MLV2_REF_TESTCMD_BASE 0x05660000u
+#define MLV2_SET_TEXT_OFF     0x1821ecu   /* GEN_Label::setTextDirect@plt (Thumb veneer) */
+#define MLV2_SET_MODE_OFF     0x18910cu   /* ux::wgtsys::Widget::setMode@plt (Thumb veneer) */
+/* PAS_MenuListTab relayout(menu, arg): re-lays out the list and calls the hooked refresh
+ * (+0x800ff8); it is open_item hook + 0xcc, as on FW 2.00 (0x7facdc + 0xcc; E0828
+ * FW203_MENU_REFRESH_OFF). */
+#define MLV2_MENU_REFRESH_OFF 0x801688u
+#define MLV2_V1_ANCHOR        (MLV2_REF_VIEW_BASE + 0xd9f98cu)
+#define MLV2_REF_SHIM_ADDR    0x05662800u
+/* Same ILCE-7C body as MLV2_TARGET_A7C: CPUs 2 and 3 are held by the camera core's kernel
+ * threads (exec.coremode=1), so cacheflush stays on CPUs 0-1 (E9318). mlv2_sys.h honours this
+ * define, so the shim and the core pick it up too. */
+#define MLV2_FLUSH_CPU_MASK   0x3u
 #elif defined(MLV2_TARGET_ILCE7M3)
 /* ILCE-7M3 4.04 (viewUnified2.so f561a1e5..., E0807, ilce7m3_layout.py). Reference bases are the
  * ILCE-6400 ones; the guard and the core take the live bases from /proc/<pid>/maps. */
@@ -88,6 +105,19 @@
 /* PAS_MenuListTab refresh(menu): binding 0x861bbc + tab bar, page dots, rows 0x862320 (vtable word 0xc09fd8). */
 #define MLV2_MENU_REFRESH_OFF 0x8629f8u
 #define MLV2_V1_ANCHOR        (MLV2_REF_VIEW_BASE + 0xe4fb10u)   /* end of .bss (0xda7230 + 0xa88e0) */
+#define MLV2_REF_SHIM_ADDR    0x05662800u
+#elif defined(MLV2_TARGET_ILCE7RM4A)
+/* ILCE-7RM4A 1.13, build 39103_07.2026013101 (viewUnified2.so d838dd8d..., E0828, ilce7rm4a_layout.py):
+ * the ILCE-6400 PAS_MenuListTab code; the hooked functions are instruction-identical to the ILCE-6400
+ * 2.00 ones and the PAS_MenuListTab / PAS_BtnPopup members are the ILCE-6400 ones (default block below).
+ * ILCE-6400 reference bases; the guard and the core take the live bases from /proc/<pid>/maps. */
+#define MLV2_REF_VIEW_BASE    0x155e6000u
+#define MLV2_REF_TESTCMD_BASE 0x05660000u
+#define MLV2_SET_TEXT_OFF     0x175e30u   /* GEN_Label::setTextDirect@plt (Thumb veneer) */
+#define MLV2_SET_MODE_OFF     0x17cb0cu   /* ux::wgtsys::Widget::setMode@plt (Thumb veneer) */
+/* PAS_MenuListTab refresh(menu): open_item hook + 0xcc as on the ILCE-6400; calls the row draw 0x6e2728. */
+#define MLV2_MENU_REFRESH_OFF 0x6e2db8u
+#define MLV2_V1_ANCHOR        (MLV2_REF_VIEW_BASE + 0xc3691cu)   /* end of .bss (0xbae308 + 0x88614) */
 #define MLV2_REF_SHIM_ADDR    0x05662800u
 #else
 #define MLV2_REF_VIEW_BASE    0x155e6000u
@@ -166,8 +196,13 @@ typedef struct ShimState {
     uint32_t layout_magic;                 /* MLV2_LAYOUT_MAGIC */
     uint32_t view_bias;                    /* viewUnified2.so */
     uint32_t testcmd_bias;                 /* libtestcmd.so (the shim cave) */
+    /* UI extension ABI 1 (zero in states created by older cores; ShimState is a full 4 KiB page). */
+    uint32_t ui_api_magic;                 /* MLV2_UI_API_MAGIC */
+    void    *ui_api;                       /* MlUiApi * published by core_init */
 } ShimState;
 #define MLV2_LAYOUT_MAGIC     0x3159414cu   /* "LAY1" */
+#define MLV2_UI_API_MAGIC     0x31304955u   /* "UI01" */
+#define MLV2_UI_API_VER       1u
 
 /* ---- SMOD file formats ---- */
 #define SMOD_MAGIC            0x444f4d53u   /* "SMOD" */
@@ -209,7 +244,8 @@ typedef struct __attribute__((packed)) {
 /* flags bit 4: command item instead of an ON/OFF switch. The Mods row shows no ON/OFF value
  * (empty while idle, "Active" while running). Pressing an idle item switches it ON and, when ON
  * succeeded, posts the MENU key so the menu closes to the shooting screen. Pressing a running item
- * switches it OFF and keeps the menu open. Auto-on is ignored for command items. */
+ * switches it OFF and keeps the menu open. When combined with SMOD_V2_FLAG_AUTO_ON, first
+ * appearance switches the mod ON silently by calling on(2) without posting KEY_MENU_EVENT. */
 #define SMOD_V2_FLAG_ACTION   16u
 /* flags bit 5: a nested submenu table follows the code (and RLC1 if SMOD_V2_FLAG_RELOC is set):
  *   SmodSubmenuHeader (12 bytes): u32 "SMNU", u8 item_count, u8 bss_cfg_off, u16 reserved,
@@ -223,6 +259,9 @@ typedef struct __attribute__((packed)) {
 #define SMOD_SUBMENU_MAGIC        0x554e4d53u   /* "SMNU" */
 #define SMOD_SUBMENU_MAX_ITEMS    8u
 #define SMOD_SUBMENU_MAX_OPTS     6u
+#define SMOD_SUBMENU_FLAG_RADIO      1u         /* Flat vertical radio list packed across sub_items chunks */
+#define SMOD_SUBMENU_FLAG_AUTO_CLOSE 2u         /* Post KEY_MENU_EVENT on radio pick (1-tap return to Live View) */
+#define SMOD_SUBMENU_ITEM_TOGGLE     1u         /* Item reserved[0] tag: trailing normal toggle row in a radio list */
 /* flags bit 6: a multi-target descriptor table ("TGT1") follows the code (and RLC1/SMNU if set):
  *   SmodTargetHeader (16 bytes) + target_count x (SmodTargetEntry + hooks + word_patches) + fnv1a_32.
  * Each entry carries (oril_b8, oril_bc), library-relative hooks, and optional 32-bit word patches
@@ -238,7 +277,7 @@ typedef struct __attribute__((packed)) {
 typedef struct __attribute__((packed)) {
     uint32_t magic;
     uint8_t  item_count, bss_cfg_off;
-    uint16_t reserved;
+    uint16_t flags;          /* 0 = standard cycling rows; SMOD_SUBMENU_FLAG_* bits for radio list */
     uint32_t cfg_call_off;
 } SmodSubmenuHeader;
 typedef struct __attribute__((packed)) {
@@ -291,5 +330,39 @@ _Static_assert(sizeof(SmodV1Hook) == 40 && sizeof(SmodV2Hook) == 40, "SMOD hook 
 _Static_assert(sizeof(SmodSubmenuHeader) == 12 && sizeof(SmodSubmenuItem) == 136, "SMNU layout");
 _Static_assert(sizeof(SmodTargetHeader) == 16 && sizeof(SmodTargetEntry) == 12, "TGT1 header size");
 _Static_assert(sizeof(SmodTargetHook) == 64 && sizeof(SmodTargetWord) == 32, "TGT1 record size");
+
+/* ---- UI extension ABI (ModsUI overlay <-> mlv2 core) ---- */
+typedef struct {
+    char     name[32];
+    char     folder[24];
+    char     status_text[20];
+    uint8_t  enabled;
+    uint8_t  invalid;
+    uint8_t  stale;
+    uint8_t  flags;
+    uint8_t  sub_count;
+    uint8_t  is_action;
+    uint8_t  has_off;
+    uint8_t  pad;
+    uint8_t  sub_vals[SMOD_SUBMENU_MAX_ITEMS];
+    SmodSubmenuItem sub_items[SMOD_SUBMENU_MAX_ITEMS];
+} MlUiModInfo;
+
+typedef struct {
+    uint32_t magic;
+    uint32_t version;
+    volatile uint32_t on_mods_tab;      /* 1 while Sony's menu is on tab 7 (Mods) */
+    volatile uint32_t enter_seq;        /* incremented each time tab 7 is entered or refreshed */
+    volatile uint32_t menu_ptr;         /* current PAS_MenuListTab * */
+    volatile uint32_t ui_active;        /* set to 1 by ModsUI while it owns the area below tab bar */
+    volatile uint32_t mod_count;
+    volatile uint32_t folder_count;
+    char     folder_names[4][24];
+    int  (*get_mod)(uint32_t idx, MlUiModInfo *out);
+    int  (*toggle_mod)(uint32_t idx);
+    int  (*set_sub_val)(uint32_t idx, uint32_t sub_idx, uint8_t val);
+    int  (*post_menu_key)(void);
+    void (*force_stock_refresh)(void);
+} MlUiApi;
 
 #endif

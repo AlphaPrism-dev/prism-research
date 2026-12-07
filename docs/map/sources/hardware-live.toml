@@ -6,7 +6,7 @@
 area = "hardware-live"
 title = "Live hardware observations and peripheral contracts"
 scope = """
-Read-only observations of the physical ILCE-6400: GPIO, bus power, HDMI/CEC, touch input, display/OSD, GPES BAR, MISCREG and the /dev/mem safety boundary, lens interface."""
+Read-only observations of the physical ILCE-6400: GPIO, bus power, HDMI/CEC, touch input, display/OSD, GPES BAR, MISCREG and the /dev/mem safety boundary, lens interface, Linux memory headroom with Sony running."""
 evidence_span = "E0068-E0075, E0084, E0297-E0298, E0313-E0314, E0647-E0649"
 reviewed = "2026-11-26"
 records = [
@@ -37,6 +37,8 @@ records = [
   "E2290",
   "E2291",
   "E2172:avcam-live-msc",
+  "external-ram-app-runtime-retail-200/*",
+  "external-smaph-s30-driver-map-retail-200/*",
 ]
 deep_reviewed = [
   "E0068",
@@ -155,6 +157,20 @@ name = "ILCE-6400 boot memory layout"
 aliases = ["mem=1G@0", "memrsv=704M@0x14000000:uc"]
 summary = "Kernel command line and physical memory reservations of the live body, including the reserved first MiB and the DRAM windows."
 
+[[claim]]
+id = "C55"
+entities = ["sys.camera-memory"]
+status = "verified-physical"
+text = "With Sony's UI running on ILCE-6400 8.2.5.7, MemFree was 1,404-6,460 kB at 12 readings and MemFree + Inactive(file) 37,956-53,804 kB. In a RAM app session that ended with an 82 s doomgeneric app, that sum fell from 44,780 kB at the app's start to a session minimum of 35,040 kB and MemFree to 1,112 kB, with no failure. The 8.2.5.7 updater's kernel command line file (/setting/kemco.txt) sets page_alloc.minkb=128 lokb=1024 hikb=1280; this body's live command line was not read."
+evidence = ["doc:external-ram-app-runtime-retail-200/README.md", "E0758"]
+
+[[claim]]
+id = "C56"
+entities = ["sys.camera-memory"]
+status = "inference"
+text = "On 8.2.5.7 with Sony running, MemFree stays small by the kernel's page_alloc thresholds and the inactive file page cache is the reserve: under an app's load MemFree stayed near 1 MB while MemFree + Inactive(file) fell by about 9.7 MB, so the kernel reclaimed page cache. The logs hold no Cached value or reclaim counter."
+evidence = ["doc:external-ram-app-runtime-retail-200/README.md"]
+
 [[entity]]
 id = "proc.osal-uipc"
 kind = "source"
@@ -173,6 +189,13 @@ kind = "tool"
 name = "ro_page v2 (/dev/mem reader with SIGBUS handling)"
 aliases = ["8c9f360b", "catching=True"]
 summary = "Single-page /dev/mem reader that installs SIGBUS/SIGSEGV handlers, so a caught bus error does not reach the exception monitor."
+
+[[entity]]
+id = "lib.dmp-gles-driver"
+kind = "module"
+name = "DMP OpenGL ES 2.0 / EGL driver linked into libObj.so"
+aliases = ["SMAPH-S30 driver", "rm_reg_init", "glProgramBinaryOES", "libDMPGlslc.so", "F3D_CONF_REG_ADDR"]
+summary = "Vendor GLES2/EGL driver for the SMAPH-S30 GPU, statically linked into libObj.so and not exported: API trace wrappers, program-binary loading, the rm request queue and the P3D/PPF register writers."
 
 [[claim]]
 id = "C01"
@@ -560,6 +583,77 @@ text = "Across MSC (22 ro_page v2 reads) and Wi-Fi TCP Live View (28 ro_page v2 
 evidence = ["E2291",
   "E2172:avcam-live-msc", "E2290"]
 
+[[claim]]
+id = "C57"
+entities = ["lib.dmp-gles-driver", "lib.libobj"]
+status = "verified-offline"
+text = "In the 8.2.5.7 libObj.so (60ffd2b0...) the GLES2/EGL driver is linked in and not exported: .dynsym has no gl*/egl* symbol, defined or undefined, and DT_NEEDED names no GL library. Sony's API-trace wrappers (198-record name table at 0x1382D8C, logger 0x73E9F1, 382 trace sites) locate 191 of 196 entry points, each from both the entry and the exit trace, for example glProgramBinaryOES 0x764E51, glDrawArrays 0x76A0D1, eglMakeCurrent 0x7376E1, eglSwapBuffers 0x738601; the 11-entry eglGetProcAddress table at 0x1382CCC agrees 11/11, and the captured 8.2.6.0 file (e88b7e0f...) has the same 191 at -0x70. Unresolved: eglAsyncSwapBuffersDMP, eglDrawFrameModeDMP, eglQueryFrameDMP, eglInvalidateImageDMP, eglSignalSyncKHR."
+evidence = ["doc:external-smaph-s30-driver-map-retail-200/README.md"]
+
+[[claim]]
+id = "C58"
+entities = ["lib.dmp-gles-driver"]
+status = "verified-offline"
+text = "libObj.so holds 17 program binaries in the DMP glProgramBinaryOES container (magic 0xBEAF, format 0x6000), all byte-identical to containers in the ILCE-6000 libObj.so; Sony code calls glProgramBinaryOES from seven sites (0x77E29C passes 0x6000, 0xFE03B8 and 237 bytes). The driver dlopens libDMPGlslc.so for GLSL compilation (loader 0x773A00, same structure as the ILCE-6000 dmp_glslc_initialize). No file system of the public updater (nflasha7, nflasha15 unpacked; nflasha3 searched raw) contains that library, nor does the ILCE-6000 3.21 updater, and E0707 records nflasha16 as all zero on the captured ILCE-6400. Sony code also has a GLSL source path (glCreateShader 0x79785E and 0x79AFD6)."
+evidence = ["doc:external-smaph-s30-driver-map-retail-200/README.md", "E0707"]
+
+[[claim]]
+id = "C59"
+entities = ["lib.dmp-gles-driver"]
+status = "inference"
+text = "Because libDMPGlslc.so is not shipped and the loader returns 0 when dlopen fails, a glCompileShader on the 8.2.5.7 body is not expected to produce a program, so Sony's UI draws with its binary programs and new code must supply binaries too. Not traced end to end through the libObj compile path and not observed on a camera."
+evidence = ["doc:external-smaph-s30-driver-map-retail-200/README.md"]
+
+[[claim]]
+id = "C60"
+entities = ["dev.gpes-bar", "lib.dmp-gles-driver"]
+status = "verified-offline"
+text = "The ILCE-6000 libGLESv2_dmp.so DWARF enum F3D_CONF_REG_ADDR has 293 enumerators: 292 GPU register names (0x000-0x5E4) plus F3D_CONF_REG_ADDR_NUM 0x5E5; the driver writes them as (reg<<16)|0xF000 command pairs (__exe_store_data, and the identical libObj helper 0x77B9B0). The three list closers (ILCE-6000 __req_debugcb, __req_fence, __req_flush_actual; libObj 0x77C7AE, 0x77D86E, 0x77DB28, the only movt #0x1234 in libObj .text) end a list with 0x116 CU_DUMMY_READ_ADDR = physical buffer address>>4, 0x117 CU_DUMMY_READ_START = 1, 0x044 RAS_ITERATOR, 0x010 SYS_FRONT_PORT0 = 0x12345678. Upstream names 0x116/0x117 P3D_REG_SYNC_PA_SHIFT4/P3D_REG_SYNC_ENABLE (src/a6400/execution/dmp_p3d.py lines 31-32) and REG_COLOR_BUFFER_0/REG_COLOR_FORMAT_0 (dmp_rasterizer.py lines 19-20, used to find the colour buffer), while the QEMU model takes the colour buffer from 0x112 (vendor CU_MEM_OFFSET_COLOR); a correction to the vendor names is proposed, not made."
+evidence = ["doc:external-smaph-s30-driver-map-retail-200/README.md", "E0298"]
+
+[[claim]]
+id = "C61"
+entities = ["dev.gpes-bar"]
+status = "inference"
+text = "GPU register N is also visible at BAR 0x1000 + 4*N: sugilite_register_init's identity tables 0x76543210/0xFEDCBA98 at BAR 0x1114/0x1118 land on RAS_REORDER0/RAS_REORDER1, its other writes in 0x1000-0x17FF land on named registers (SYS_INT_MASK, SYS_INT_VAL0 = 0x12345678, RAS_ON, CU_ALPHA_TEST), and the P3D kick writes 0x1804/0x1800 = GLM_CMDL_ADDRESS/GLM_CMDL_LENGTH. Inferred from these coincidences, not from a decoded address map."
+evidence = ["doc:external-smaph-s30-driver-map-retail-200/README.md"]
+
+[[claim]]
+id = "C62"
+entities = ["lib.dmp-gles-driver", "dev.gpes-bar"]
+status = "verified-offline"
+text = "libObj.so uses the ILCE-6000 DWARF layouts of the rm layer: requests are SUGILITE_REQUEST (128 bytes, kind at +4, payload at +0x3C) and the dispatcher 0x72B7A0 routes kinds 1/7/8 to the P3D kick 0x72B5C0, 2 to the PPF programmer 0x72B430, 3 to direct PSC writes, 6 to 0x72D8F0 and 9/10 to 0x72AD10; 0x72B430 writes SUGILITE_PPF_INFO srcAdr, dstAdr, config, width/height, vWidth/vHeight, ppfCmd, dmaSize and ppfData to BAR 0xC00-0xC28, and copies with the CPU (0x72A910) instead when ppfData word 0 or word 1 is below 32 and config bits 1 and 3 are both clear."
+evidence = ["doc:external-smaph-s30-driver-map-retail-200/README.md"]
+
+[[claim]]
+id = "C63"
+entities = ["lib.dmp-gles-driver", "dev.gpes-bar"]
+status = "verified-offline"
+text = "The driver builds CU_ALPHA_TEST (0x104) = enable&1 | code<<4 | round(ref*255)<<8 from context +0x61C/+0x620/+0x624, with GL_NEVER..GL_ALWAYS mapped to the codes dmp_smaph.c p3d_compare decodes. The alpha-function setter (libObj 0x743F21, ILCE-6000 __gl_alpha_func) has no BL, B.W, BLX, aligned-word or relocation reference, and libObj .text has one strb.w and one ldrb.w with offset #0x61C: the context initialiser 0x73B2D2 and the register builder 0x749214."
+evidence = ["doc:external-smaph-s30-driver-map-retail-200/README.md"]
+
+[[claim]]
+id = "C64"
+entities = ["lib.dmp-gles-driver"]
+status = "inference"
+text = "No GLES2 API path in the 8.2.5.7 driver sets the alpha-test enable byte, so the fixed-function alpha test stays off in normal use; enabling it would need a write to the driver context. Not traced through every store form and not observed on a camera."
+evidence = ["doc:external-smaph-s30-driver-map-retail-200/README.md"]
+
+[[claim]]
+id = "C65"
+entities = ["dev.gpes-bar"]
+status = "verified-offline"
+text = "grm_gles.ko 8.2.5.7 (a8d1dbe8...) waits for a GPU job with schedule_timeout(3000) (movw r6,#0xbb8 at .text+0xC10); on expiry it cycles the GPU clock (sugilite_clock_down_internal, sugilite_clock_up_internal) and re-runs sugilite_register_init."
+evidence = ["doc:external-smaph-s30-driver-map-retail-200/README.md"]
+note = "Inference: with the 100.0 Hz Linux tick measured in E1880 on the maintainer's body (8.2.6.0), 3000 jiffies is about 30 s; the tick of the 8.2.5.7 kernel was not measured."
+
+[[claim]]
+id = "C66"
+entities = ["lib.dmp-gles-driver"]
+status = "verified-offline"
+text = "EGL state in libObj.so is per thread (0x732080 -> 0x72F210 -> pthread_self). Three groups of Sony code call EGL: around 0x65D49C (no eglCreateContext), a pbuffer context created at 0x78163C, and the window-surface context of gemini::GraphicsContext3DShaderMusashi (vtable 0x1352718; eglCreateContext at 0x793F18, 0x79409E, 0x79424C; eglSwapBuffers at 0x793848). eglTerminate has exactly three Sony call sites (0x65D4FA, 0x781576, 0x79390A)."
+evidence = ["doc:external-smaph-s30-driver-map-retail-200/README.md"]
+
 [[hazard]]
 id = "H01"
 title = "Reading /dev/stream for OSD capture"
@@ -588,6 +682,13 @@ effect = "A user-mode external abort with no SIGBUS handler reaches the default 
 rule = "Any reader of a GO page must install SIGBUS/SIGSEGV handling (ro_page v2, catching=True) and report the caught fault; imprecise aborts and kernel-mode faults (read() on /dev/mem) cannot be caught and stay forbidden."
 evidence = ["E0647"]
 
+[[hazard]]
+id = "H05"
+title = "A GPU job from new code that never completes"
+effect = "Not observed (offline). grm_gles.ko waits 3000 jiffies for a GPU job (about 30 s at the 100 Hz tick E1880 measured on the 8.2.6.0 body), then cycles the GPU clock and re-runs sugilite_register_init; Sony's UI shares the GPU and is expected to stall for that time."
+rule = "Submit work from new code only through the GL/EGL API, in its own context and thread, with driver-allocated buffers and an existing Sony program binary for the first job; never call /dev/dmpgles2 ioctls directly (the 0xC0048203 wait clears the events it matches, E0530) and never hand the GPU a physical address computed by new code."
+evidence = ["doc:external-smaph-s30-driver-map-retail-200/README.md", "E1880", "E0530:gles-tgid"]
+
 [[frontier]]
 id = "F01"
 title = "Reserved first MiB: what is at 0x000F8000 and what else may be read?"
@@ -608,3 +709,13 @@ evidence = ["E0648", "E0649"]
 next = "Find the receiver or store of the 0xA2AFEC notifications (candidates: libIMDB and the large anonymous im.elf objects), or read MakerNote LensE-mountVersion and lens firmware fields from host-side JPEGs; compare a Sigma body with the TTArtisan first-generation-only set."
 read_in_result = "The bitmap at BL_LENS_DATA+1 names the second-generation IDs, or the MakerNote values predict which command set the body uses."
 
+[[frontier]]
+id = "F03"
+title = "First GPU job from new code on a physical ILCE-6400"
+state = "not-started"
+entities = ["lib.dmp-gles-driver", "dev.gpes-bar"]
+evidence = ["doc:external-smaph-s30-driver-map-retail-200/README.md", "E0313", "E1880"]
+candidate = "Own EGL context made current in its own pthread (eglChooseConfig with a pbuffer, eglCreateContext with client version 2), one draw with Sony's 237-byte program at libObj 0xFE03B8 into a small framebuffer object, glFinish, glReadPixels; RAM-resident test code, no physical address supplied by the test. The draw itself writes GPU registers and memory and can trigger the 3000-jiffy reset."
+verified = "Offline only: entry points, shader supply, request path and timeout are mapped statically; nothing has run on a camera."
+next = "Record the libObj build first (bytes at a known address), then run the single draw with a watchdog that stops after glFinish exceeds a short budget; read /proc/interrupts (dmpgles2) before and after."
+read_in_result = "glFinish returns well under the 3000-jiffy timeout, the dmpgles2 interrupt count rises, the read-back pixels match the program's expected output, Sony's UI keeps redrawing, and no clock-cycle/re-init path runs (no UI freeze); a freeze of about 30 s followed by recovery means the job never completed and the kernel reset the GPU."

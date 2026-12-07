@@ -65,7 +65,7 @@ STRINGS = (("id", 24), ("target", 16), ("build", 8), ("model", 12), ("firmware",
 # The body's radio file (under /usr/share/network/nvram) that ap.sh loads unless wifisync.cfg
 # names one; the ILCE-6400's when a profile does not say.
 DEFAULT_NVRAM = "high/bcm4339_H_14.txt"
-NVRAM_RE = re.compile(r"^(?!/)(?!.*\.\.)[A-Za-z0-9._/-]{1,47}$")
+NVRAM_RE = re.compile(r"^(?![/-])(?!.*\.\.)[A-Za-z0-9._/-]{1,47}$")   # not "/..." nor "-..." (ap.sh echoes it)
 # WL_REG_ON, the Wi-Fi chip's power pin: its /dev/gpio port group and bit, which Sony's
 # initializePort_bcm4339 reads from Backup 0x00F905ED and 0x00F905EE. Every profile states it:
 # no body's pin is assumed for another (the ILCE-7C's is not the ILCE-6400's). null when the
@@ -228,7 +228,7 @@ def validate(p: dict, name: str) -> dict:
     radio = _dict(p.get("radio", {"nvram": DEFAULT_NVRAM}), f"{name} radio", {"nvram"})
     if not isinstance(radio["nvram"], str) or not NVRAM_RE.match(radio["nvram"]):
         raise ProfileError(f"{name} radio.nvram: a relative path under /usr/share/network/nvram, letters, digits, "
-                           "'.', '_', '-', '/', 47 at most, no '..'")
+                           "'.', '_', '-', '/', 47 at most, no '..', not starting with '/' or '-'")
     wl = p["wl_reg_on"]
     if wl is None:
         wl_reg = (WL_REG_UNKNOWN, WL_REG_UNKNOWN)

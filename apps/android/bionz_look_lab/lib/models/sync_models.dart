@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'card_models.dart';
+
 /// Which file of the card a camera file is: its DCF folder and its name
 /// ("102MSDCF/DSC00001.JPG"), or the name alone when the camera does not
 /// say the folder (WiFiSync before the "folder" field). Two folders can
@@ -17,6 +19,7 @@ class SyncConfig {
     this.port = 8765,
     this.autoSuggestWifi = true,
     this.arwInstantPreview = true,
+    this.connectionMode = 'ap',
   });
 
   final String ssid;
@@ -25,8 +28,12 @@ class SyncConfig {
   final int port;
   final bool autoSuggestWifi;
   final bool arwInstantPreview;
+  final String connectionMode;
+
+  bool get isSta => connectionMode == 'sta';
 
   factory SyncConfig.fromMap(Map<dynamic, dynamic> map) {
+    final mode = (map['connectionMode'] as String?) == 'sta' ? 'sta' : 'ap';
     return SyncConfig(
       ssid: (map['ssid'] as String?) ?? 'A6400-5G-SYNC',
       psk: (map['psk'] as String?) ?? 'a6400-wifisync',
@@ -34,6 +41,7 @@ class SyncConfig {
       port: (map['port'] as num?)?.toInt() ?? 8765,
       autoSuggestWifi: (map['autoSuggestWifi'] as bool?) ?? true,
       arwInstantPreview: (map['arwInstantPreview'] as bool?) ?? true,
+      connectionMode: mode,
     );
   }
 
@@ -44,6 +52,7 @@ class SyncConfig {
     int? port,
     bool? autoSuggestWifi,
     bool? arwInstantPreview,
+    String? connectionMode,
   }) {
     return SyncConfig(
       ssid: ssid ?? this.ssid,
@@ -52,6 +61,7 @@ class SyncConfig {
       port: port ?? this.port,
       autoSuggestWifi: autoSuggestWifi ?? this.autoSuggestWifi,
       arwInstantPreview: arwInstantPreview ?? this.arwInstantPreview,
+      connectionMode: connectionMode ?? this.connectionMode,
     );
   }
 
@@ -62,6 +72,7 @@ class SyncConfig {
         'port': port,
         'autoSuggestWifi': autoSuggestWifi,
         'arwInstantPreview': arwInstantPreview,
+        'connectionMode': connectionMode,
       };
 
   /// The camera connection as typed in Settings or in the setup: an empty
@@ -183,6 +194,15 @@ class SyncSnapshot {
     this.recentFiles = const [],
     this.cameraQueue = const [],
     this.live = const LiveSession(),
+    this.catalog,
+    this.downloadsPaused = false,
+    this.cardVersion = 0,
+    this.cardSync = const CardSyncProgress(),
+    this.measuredRate = 0,
+    this.cardFailed = const [],
+    this.movedAtMs,
+    this.cardCheckedAtMs = 0,
+    this.cardGone = 0,
     this.logs = const [],
   });
 
@@ -255,6 +275,61 @@ class SyncSnapshot {
 
   /// Progress of the current sync session.
   final LiveSession live;
+
+  /// The camera serves its card's catalog (WiFiSync "catalog":1): its
+  /// card's previews come, full files on request. false: a WiFiSync without
+  /// one, the same rules through its queue alone (previews of the photos it
+  /// sends, a full file when asked for); null: not known yet.
+  final bool? catalog;
+
+  /// Connected to a camera without a catalog: only the files its queue
+  /// lists can be downloaded ([CardFile.queued]).
+  bool get queueOnly =>
+      serviceRunning && connectionState == 'Connected' && catalog == false;
+
+  /// "Download all files" is paused (photos asked for one by one still come).
+  /// Not [syncPaused], which says why the sync stopped by itself.
+  final bool downloadsPaused;
+
+  /// Moves whenever the phone's record of the card changes: read it again.
+  final int cardVersion;
+
+  /// What the catalog pass is doing.
+  final CardSyncProgress cardSync;
+
+  /// The phone's measured download speed in bytes per second, kept between
+  /// syncs; 0 while unknown.
+  final double measuredRate;
+
+  /// Card files that could not be downloaded in this sync (their names):
+  /// no longer asked for, and the app says so.
+  final List<String> cardFailed;
+
+  /// When the sync last moved something (a byte, a preview, an ack, a page
+  /// of the card), in epoch milliseconds; 0: nothing yet in this run; null:
+  /// not said (an older service).
+  final int? movedAtMs;
+
+  /// When the camera was last looked at again whole (its catalog read
+  /// again, or each file of its queue), in epoch milliseconds; 0: not yet.
+  /// A pull on the gallery waits for it to move.
+  final int cardCheckedAtMs;
+
+  /// Photos that look found no longer on the camera.
+  final int cardGone;
+
+  /// How long after the last move the sync still counts as moving.
+  static const movingWindow = Duration(seconds: 10);
+
+  /// "Syncing" is true at [now]: a file in flight, or something moved in the
+  /// last [movingWindow]. Not said: as before, files waiting count.
+  bool movingAt(DateTime now) {
+    final moved = movedAtMs;
+    if (activeFile.isNotEmpty || moved == null) return true;
+    return moved > 0 &&
+        now.millisecondsSinceEpoch - moved < movingWindow.inMilliseconds;
+  }
+
   final List<String> logs;
 
   /// Camera tiles to show next to [files]: those of the connected camera that
@@ -318,6 +393,23 @@ class SyncSnapshot {
           .where((c) => c.dcfName.isNotEmpty)
           .toList(growable: false),
       live: rawLive is Map ? LiveSession.fromMap(rawLive) : const LiveSession(),
+      catalog: switch ((map['cameraCatalog'] as num?)?.toInt()) {
+        1 => true,
+        0 => false,
+        _ => null,
+      },
+      downloadsPaused: (map['downloadsPaused'] as bool?) ?? false,
+      cardVersion: (map['cardVersion'] as num?)?.toInt() ?? 0,
+      cardSync: map['cardSync'] is Map
+          ? CardSyncProgress.fromMap(map['cardSync'] as Map)
+          : const CardSyncProgress(),
+      measuredRate: (map['measuredRate'] as num?)?.toDouble() ?? 0,
+      movedAtMs: (map['movedAtMs'] as num?)?.toInt(),
+      cardCheckedAtMs: (map['cardCheckedAtMs'] as num?)?.toInt() ?? 0,
+      cardGone: (map['cardGone'] as num?)?.toInt() ?? 0,
+      cardFailed: (map['cardFailed'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toList(growable: false),
       logs: rawLogs.map((e) => e.toString()).toList(growable: false),
     );
   }

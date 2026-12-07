@@ -48,8 +48,7 @@ void main() {
       );
       expect(
         find.text(
-          'Android paused the sync for today: it had run in the background '
-          'for too long. Tap Start to run it again.',
+          'Android paused the sync for today. Tap Start.',
         ),
         findsOneWidget,
       );
@@ -67,9 +66,7 @@ void main() {
     );
     expect(
       find.text(
-        "Android a mis la synchro en pause pour aujourd'hui : elle avait "
-        'tourné trop longtemps en arrière-plan. Touchez Démarrer pour la '
-        'relancer.',
+        'Android a mis la synchro en pause pour aujourd\'hui. Touchez Démarrer.',
       ),
       findsOneWidget,
     );
@@ -80,8 +77,7 @@ void main() {
     await show(tester, const SyncSnapshot(syncPaused: 'noCamera'));
     expect(
       find.text(
-        'No camera for 10 minutes, so the sync stopped to save battery. '
-        'Tap Start when the camera is on.',
+        'No camera for 10 min: sync stopped. Tap Start.',
       ),
       findsOneWidget,
     );
@@ -93,9 +89,7 @@ void main() {
     );
     expect(
       find.text(
-        'Aucun appareil depuis 10 minutes : la synchro s\'est arrêtée '
-        'pour économiser la batterie. Touchez Démarrer quand l\'appareil est '
-        'allumé.',
+        'Aucun appareil depuis 10 min : synchro arrêtée. Touchez Démarrer.',
       ),
       findsOneWidget,
     );
@@ -107,8 +101,7 @@ void main() {
     await show(tester, const SyncSnapshot(syncPaused: 'androidRefused'));
     expect(
       find.text(
-        'Android did not let the sync run in the background. '
-        'Tap Start to run it again.',
+        'Android blocked the background sync. Tap Start.',
       ),
       findsOneWidget,
     );

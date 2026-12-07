@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../ui/lab_widgets.dart';
-import '../ui/tokens.dart';
 import 'camera_catalog.dart';
 import 'camera_identity.dart';
 import 'setup_store.dart';
@@ -20,15 +19,10 @@ String describeIdentity(AppLocalizations l, CameraIdentity id) {
   return id.build.isEmpty ? name : '$name ${l.cameraBuildFact(id.build)}';
 }
 
-/// The camera's WiFiSync was made for another build than the one it reads
-/// now, in words; null when there is no such mismatch.
-String? mismatchWarning(AppLocalizations l, BuildMismatch? m) {
-  if (m == null) return null;
-  final target = m.neededTarget;
-  return target == null
-      ? l.obBuildMismatchNoPackage(m.cameraBuild, m.packageBuild)
-      : l.obBuildMismatch(m.cameraBuild, m.packageBuild, target);
-}
+/// The camera now runs a build WiFiSync is not made for, in words; null
+/// when there is no such mismatch.
+String? mismatchWarning(AppLocalizations l, BuildMismatch? m) =>
+    m == null ? null : l.obBuildMismatch(m.cameraBuild, m.packageBuild);
 
 /// "Detected over Wi-Fi", "Detected over USB".
 String detectionSourceLabel(AppLocalizations l, DetectionSource source) =>
@@ -80,26 +74,17 @@ class CameraIdentityRow extends StatelessWidget {
         ? l.detectedNone
         : '${describeIdentity(l, detected)}\n'
               '${detectionSourceLabel(l, detected.source)}';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return RowGroup(
       children: [
-        RowGroup(
-          children: [
-            SettingRow(
-              title: camera.code,
-              subtitle: subtitle,
-              trailing: TextButton(
-                onPressed: setup == null
-                    ? null
-                    : () => setup.replay(from: SetupStep.camera),
-                child: Text(l.changeCamera),
-              ),
-            ),
-          ],
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(Space.xxs, Space.xs, Space.xxs, 0),
-          child: Text(l.cameraReadNote, style: LabType.caption),
+        SettingRow(
+          title: camera.code,
+          subtitle: subtitle,
+          trailing: TextButton(
+            onPressed: setup == null
+                ? null
+                : () => setup.replay(from: SetupStep.camera),
+            child: Text(l.changeCamera),
+          ),
         ),
       ],
     );

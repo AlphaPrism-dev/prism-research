@@ -527,6 +527,69 @@ int a6400_scalar_set_path(struct a6400_dmm *d, const struct a6400_scalar_path_cf
     return status;
 }
 
+int a6400_scalar_set_path_uvc(struct a6400_dmm *d, int enable,
+                              uint32_t rate_fps, uint32_t width,
+                              uint8_t comp_level, uint32_t max_kb,
+                              uint32_t timeout_ms)
+{
+    uint8_t *p, *payload;
+    void *msg = NULL, *reply = NULL;
+    uint16_t v16;
+    uint32_t v32;
+    int rc, status;
+
+    if (!d || !d->uipc || d->uipc->fd < 0)
+        return -EINVAL;
+    if (enable && !timeout_ms)
+        return -EINVAL;
+
+    a6400_uipc_purge(d->uipc);
+    rc = a6400_uipc_valloc(d->uipc, A6400_UIPC_Q_SCALAR_PATH, &msg, 88);
+    if (rc != 0)
+        return rc;
+
+    p = (uint8_t *)msg;
+    memset(p, 0, 88);
+    fill_dataflow_header(p, d->uipc->reply_qid, 68);
+
+    payload = p + A6400_DATAFLOW_HEADER_SIZE;
+    v16 = 0x2009; memcpy(payload + 0x00, &v16, sizeof v16);
+    v16 = 0x0100; memcpy(payload + 0x02, &v16, sizeof v16);
+    v16 = 0x0044; memcpy(payload + 0x04, &v16, sizeof v16);
+    v16 = 0x0001; memcpy(payload + 0x06, &v16, sizeof v16);
+    v32 = 0;      memcpy(payload + 0x08, &v32, sizeof v32);
+    v16 = 0;      memcpy(payload + 0x0c, &v16, sizeof v16);
+    payload[0x0e] = 0;
+    payload[0x0f] = (uint8_t)A6400_DF_SELECTOR_PATH;
+    v16 = (uint16_t)(rate_fps << 8);
+    memcpy(payload + 0x10, &v16, sizeof v16);
+    payload[0x12] = 1;
+    payload[0x13] = comp_level;
+    v16 = (uint16_t)width;
+    memcpy(payload + 0x14, &v16, sizeof v16);
+    v16 = 0;      memcpy(payload + 0x16, &v16, sizeof v16);
+    v32 = max_kb; memcpy(payload + 0x18, &v32, sizeof v32);
+    payload[0x1c] = 0;
+    payload[0x1d] = 1;
+    payload[0x1e] = 4;
+    payload[0x1f] = 1;
+    payload[0x40] = (uint8_t)(enable ? 1 : 0);
+
+    rc = a6400_uipc_send(d->uipc, A6400_UIPC_Q_SCALAR_PATH, msg);
+    if (rc != 0) {
+        (void)a6400_uipc_free_msg(d->uipc, A6400_UIPC_Q_SCALAR_PATH, msg);
+        return -EIO;
+    }
+    rc = a6400_uipc_recv(d->uipc, d->uipc->reply_qid, &reply, timeout_ms);
+    if (rc != 0 || !reply)
+        return rc != 0 ? rc : -EPROTO;
+
+    memcpy(&status, (const uint8_t *)reply + A6400_DATAFLOW_HEADER_SIZE + 12,
+           sizeof status);
+    (void)a6400_uipc_free_msg(d->uipc, d->uipc->reply_qid, reply);
+    return status;
+}
+
 int a6400_scalar_set_liveview(struct a6400_dmm *d, int enable, uint32_t timeout_ms)
 {
     uint8_t *p, *payload;

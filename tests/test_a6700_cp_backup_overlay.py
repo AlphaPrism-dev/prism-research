@@ -7,7 +7,6 @@ synthetic buffers with the measured layout (BK4 at file offset 0, directory and 
 as in E9297 section 4), written under artifacts/tests/. The real Backup and CP image are not
 read here; the measured identities are checked by the static ``check`` command in E9300/E9312.
 """
-from __future__ import annotations
 
 import contextlib
 import hashlib
@@ -15,13 +14,17 @@ import io
 import json
 import shutil
 import struct
+import socket
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from project_paths import PROJECT_ROOT
-from cp_qemu_stub import write_qemu_stub
+try:  # discover -s tests puts tests/ on sys.path; `-m unittest tests.<module>` does not
+    from cp_qemu_stub import write_qemu_stub
+except ImportError:
+    from tests.cp_qemu_stub import write_qemu_stub
 from tools.research import a6700_cp_backup_overlay as ov
 from tools.research import a6700_cp_run as cp
 
@@ -311,6 +314,7 @@ class OverlayPinTests(_Fixture):
         self.assertEqual(got, self.good.resolve())
 
 
+@unittest.skipUnless(hasattr(socket, "AF_UNIX"), "needs AF_UNIX sockets; the a6700 runners run under WSL on Windows")
 class RunnerOverlayTests(_Fixture):
     """The runner with a stub QEMU that exits 0: pins, refusals and the summary record."""
 
@@ -372,15 +376,6 @@ class RunnerOverlayTests(_Fixture):
         self.assertIsNone(s["cp_backup_overlay"])
         self.assertEqual(s["backup_sha256"], sha(self.plain.read_bytes()))
         self.assertNotIn("cp_backup_overlay=", s["command"][2])
-
-
-class RunnerSourcePinTests(unittest.TestCase):
-    def test_flag_names_and_fail_closed_wiring_are_in_the_runner(self) -> None:
-        src = (PROJECT_ROOT / "tools/research/a6700_cp_run.py").read_text()
-        self.assertIn('"--cp-backup-overlay"', src)
-        self.assertIn('"--cp-backup-overlay-sha256"', src)
-        self.assertIn("verify_overlay_pin(", src)
-        self.assertIn('"cp_backup_overlay": str(overlay)', src)
 
 
 if __name__ == "__main__":

@@ -69,41 +69,13 @@ if (a) the id resolves to a type-8 record, (b) the 64-bit value lies inside a wi
 
 ### 2.1 `FUN_00591f04` — `dmm_module_GetConfigData` (VA `0x00591F04`, 188 B, Thumb)
 
-Ghidra decompile, annotated (loop labels and both return sites made explicit; the
-decompiler emits one `return` at `LAB_00591f74`):
+Behavioral contract (from Ghidra decompile and Thumb disassembly, `LAB_00591f68` / `LAB_00591f74` return paths):
 
-```c
-int FUN_00591f04(int param_1,int param_2)          // param_1 = dst, param_2 = len
-{
-  lVar9 = FUN_00bcceda(s_FW__TDL_o2i_align_rightend___o2i_00fa0164 + 0x1e);
-  uVar3 = (uint)((ulonglong)lVar9 >> 0x20);        // addr high
-  uVar2 = (uint)lVar9;                             // addr low
-  sVar8 = -1;
-  puVar4 = &DAT_00cd0960;
-  while( true ) {
-    uVar7 = *puVar4; uVar6 = puVar4[1];
-    if ((uVar6 < uVar3 || uVar3 - uVar6 < (uint)(uVar7 <= uVar2)) &&
-       (uVar6 = puVar4[7] + uVar6 + CARRY4(puVar4[6],uVar7),
-       uVar3 <= uVar6 && (uint)(puVar4[6] + uVar7 <= uVar2) <= uVar3 - uVar6)) break;
-    puVar4 = puVar4 + 8; uVar5 = uVar5 + 1;
-    if (3 < uVar5) {
-      FUN_001531a0(uVar2,uVar3,s_dmm_module_GetConfigData_00591fc0,3);
-LAB_00591f68:  _DAT_019d8074 = 0;  return (int)sVar8;      // sVar8 = -1
-    }
-  }
-  lVar9 = (lVar9 - *(longlong *)puVar4) + *(longlong *)(puVar4 + 2);
-  if ((int)((ulonglong)lVar9 >> 0x20) != 0) goto LAB_00591f68;
-  _DAT_019d8074 = FUN_005f278c((int)lVar9);
-  iVar1 = _DAT_019d8078;
-  if (_DAT_019d8074 != 0) {
-    if (_DAT_019d8074 == param_1) { _DAT_019d8078 = 0; }
-    else { FUN_00612240(param_1,_DAT_019d8074 + _DAT_019d8078,param_2);
-           _DAT_019d8078 = iVar1 + param_2; }
-    sVar8 = 0;
-  }
-  goto LAB_00591f74;                               // return (int)sVar8
-}
-```
+- **Inputs:** `dst` (`r0`, destination buffer) and `len` (`r1`, byte count).
+- **Resource resolution:** Calls `FUN_00bcceda(0x00FA0182)` (string table base `0x00FA0164 + 0x1e` = `"FW_..."`) to obtain a 64-bit `space:offset` address `(lo, hi)`.
+- **Window lookup (`0x00CD0960`, 4 × 32-byte entries):** Scans entries `0..3` (`{u64 src @ +0x00, u64 dst @ +0x08, u64 len @ +0x18}`) for `src <= addr < src + len`. If none matches, logs via `FUN_001531a0(lo, hi, "dmm_module_GetConfigData" @ 0x00591FC0, 3)`, clears `[0x019D8074] = 0`, and returns `-1`.
+- **Address translation & validation:** Computes `mapped = (addr - src) + dst`. If `(mapped >> 32) != 0`, clears `[0x019D8074] = 0` and returns `-1`. Otherwise calls `FUN_005f278c((u32)mapped)` and stores the result in `[0x019D8074]`.
+- **Copy & cursor update:** If `[0x019D8074] == 0`, returns `-1`. If `[0x019D8074] == dst`, resets cursor `[0x019D8078] = 0`; otherwise copies `len` bytes from `[0x019D8074] + [0x019D8078]` to `dst` via `FUN_00612240` and advances `[0x019D8078] += len`. Returns `0`.
 
 Key instructions [O]:
 
@@ -148,48 +120,22 @@ is a getter returning `0x01A69824` (a separate static buffer, used by `FUN_00592
 
 ### 2.2 `FUN_00bcceda` — type-8 read by id (VA `0x00BCCEDA`, 84 B, Thumb)
 
-Decompile, trimmed to the contract (declarations and the return type as Ghidra prints
-them are omitted):
+Behavioral contract:
 
-```c
-undefined8 FUN_00bcceda(uint param_1)              // param_1 = 24-bit resource id
-{
-  uVar6 = (param_1 & 0xffffff) >> 0x10;            // module = bits 23..16
-  FUN_005e8c74((&DAT_011a6cf0)[uVar6]);            // lock module
-  iVar1 = FUN_00bcd466(param_1);                   // BK4 record (or 0)
-  if ((iVar1 == 0) || (iVar2 = FUN_00bcd4fc(iVar1), iVar2 != 8)) {
-    uVar4 = 0; uVar5 = 0;                          // not a type-8 record -> 0
-  } else {
-    puVar3 = (undefined4 *)FUN_00bcd530(iVar1);    // payload pointer
-    uVar4 = *puVar3; uVar5 = puVar3[1];            // ldrd: lo, hi
-  }
-  FUN_005e8fbc((&DAT_011a6cf0)[uVar6]);            // unlock module
-  return CONCAT44(uVar5,uVar4);                    // (hi<<32)|lo
-}
-```
+- **Input:** `id` (`u32`, 24-bit resource ID); module index is `(id & 0xffffff) >> 16`.
+- **Locking & lookup:** Locks the module via `FUN_005e8c74((&DAT_011a6cf0)[module])`, looks up the BK4 record via `FUN_00bcd466(id)`, and checks `FUN_00bcd4fc(rec) == 8`.
+- **Read & return:** If missing or not type 8, returns `0` (`(u64)0`); otherwise resolves the payload pointer via `FUN_00bcd530(rec)`, loads two 32-bit words (`ldrd`: `lo`, `hi`), unlocks via `FUN_005e8fbc((&DAT_011a6cf0)[module])`, and returns `(hi << 32) | lo`.
 
 `0x00BCCEE8: ubfx r6,r4,#0x10,#8` is the module index; `0x00BCCF08: cmp r0,#8` is the
 type test; `0x00BCCF12: ldrd r4,r5,[r0]` is the 8-byte read [O].
 
 ### 2.3 `FUN_00bcd466` — BK4 directory lookup (VA `0x00BCD466`, 150 B, Thumb)
 
-Decompile, trimmed:
+Behavioral contract:
 
-```c
-int FUN_00bcd466(uint param_1)
-{
-  uVar1 = param_1 >> 0x10;                                     // module
-  if (uVar1 < *(uint *)(_DAT_019ca35c + 0x10)) {               // header count
-    iVar2 = _DAT_019ca360 + uVar1 * 6;                         // dir entry
-    if ((param_1 & 0xffff) < (uint)CONCAT11(*(u8 *)(iVar2+1), *(u8 *)(iVar2))) {
-      iVar2 = _DAT_019ca364 + ((param_1 & 0xffff) + *(int *)(iVar2 + 2)) * 6;
-      if (*(int *)(iVar2 + 2) == -1) iVar2 = 0;                // sentinel
-      return iVar2;
-    }
-  }
-  return 0;
-}
-```
+- **Input:** `id` (`u32`, 24-bit resource ID); `module = id >> 16`, `entry_idx = id & 0xffff`.
+- **Bounds checks:** Verifies `module < u32[[0x019ca35c] + 0x10]` (header directory count), then fetches the 6-byte directory entry `dir = [0x019ca360] + module * 6` and verifies `entry_idx < u16[dir + 0]`.
+- **Record resolution:** Computes `rec = [0x019ca364] + (entry_idx + i32[dir + 2]) * 6`. Returns `0` if `i32[rec + 2] == -1` (sentinel) or if either bounds check fails; otherwise returns `rec`.
 
 * `[0x019CA35C]` = block base; `u32[base+0x10]` = directory entry count [O].
 * `[0x019CA360]` = directory array, 6 bytes per entry: `{u16 count; u32 first_index}`
@@ -202,56 +148,30 @@ int FUN_00bcd466(uint param_1)
 
 ### 2.4 `FUN_00bcd4fc` — record type (VA `0x00BCD4FC`, 52 B, Thumb)
 
-Decompile, trimmed:
+Behavioral contract:
 
-```c
-uint FUN_00bcd4fc(int param_1)          // param_1 = record
-{
-  uVar1 = *(uint *)(param_1 + 2);       // type<<24 | data_offset
-  t = uVar1 >> 0x18;
-  if (t == 0xff || t == 0)              // indirect type
-      t = *(ushort *)(_DAT_019ca35c + (uVar1 & 0xffffff));   // u16 at base+off
-  return t;
-}
-```
+- **Input:** `rec` (pointer to 6-byte BK4 record).
+- **Logic:** Reads `val = u32[rec + 2]` (`(type << 24) | data_offset`) and extracts `t = val >> 24`. If `t == 0` or `t == 0xff` (indirect type), reads `u16[[0x019ca35c] + (val & 0xffffff)]` instead. Returns `t`.
 
 Types seen in the shipped volume: 1 (1-byte), 4 (4-byte, `FUN_00bcce8c`), 8 (8-byte,
 `FUN_00bcceda`), plus 0/0xFF indirection [O]. `GetConfigData` accepts **only 8**.
 
 ### 2.5 `FUN_00bcd530` — record payload pointer (VA `0x00BCD530`, 62 B, Thumb)
 
-Decompile, trimmed:
+Behavioral contract:
 
-```c
-int FUN_00bcd530(int param_1)           // param_1 = record
-{
-  uVar1 = *(uint *)(param_1 + 2);
-  iVar2 = 0; if (uVar1 >> 0x18 == 0) iVar2 = 4;
-             if (uVar1 >> 0x18 == 0xff) iVar2 = 2;
-  return (uVar1 & 0xffffff) + _DAT_019ca35c + iVar2;   // base + offset (+2/+4 if indirect)
-}
-```
+- **Input:** `rec` (pointer to 6-byte BK4 record).
+- **Logic:** Reads `val = u32[rec + 2]` and sets an indirection skip `adj = 4` if `(val >> 24) == 0`, `adj = 2` if `(val >> 24) == 0xff`, or `0` otherwise. Returns `[0x019ca35c] + (val & 0xffffff) + adj`.
 
 For type 8 the payload is exactly `base + data_offset`; `FUN_00bcceda` reads two words
 there.
 
 ### 2.6 `FUN_005f278c` — translated-address check (VA `0x005F278C`, 64 B, **ARM**)
 
-Decompile, trimmed:
+Behavioral contract:
 
-```c
-undefined4 FUN_005f278c(undefined4 param_1)      // param_1 = candidate 32-bit address
-{
-  local_14 = 0;
-  iVar1 = FUN_00605a10(param_1,&local_14);       // page-table walk + attributes
-  uVar2 = 0;
-  if (iVar1 == 0) {
-    if ((local_14 & 4) != 0) param_1 = 0;        // attribute bit 2 vetoes
-    uVar2 = param_1;
-  }
-  return uVar2;
-}
-```
+- **Input:** `va` (candidate 32-bit address).
+- **Logic:** Zero-initializes a stack attribute word `attr = 0` and calls `FUN_00605a10(va, &attr)` (page-table walk + attribute lookup). If `FUN_00605a10` returns non-zero or `(attr & 4) != 0` (attribute bit 2 vetoes), returns `0`; otherwise returns `va`.
 
 ARM disassembly (`0x005F278C..0x005F27CB`) [O]: `push {r4,r5,fp,lr}`, `str r5,[sp,#4]`
 (local=0), `bl 0x605a10`, `cmp r0,#0`, `ldrb r0,[sp,#4]`, `tst r0,#4`,

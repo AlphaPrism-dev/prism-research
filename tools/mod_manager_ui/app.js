@@ -168,7 +168,7 @@
     pill.className = `camera-pill state-${cam.state || "offline"}`;
     if (!cam.connected) {
       titleEl.textContent = state.practice ? "Practice camera" : "No camera";
-      subEl.textContent = state.practice ? "Plugging in..." : "Plug in your camera";
+      subEl.textContent = state.practice ? "Plugging in..." : (cam.detail || "Plug in your camera");
       return;
     }
     if (state.practice) {
@@ -216,11 +216,17 @@
       return;
     }
     const targetId = state.catalog?.target_id;
-    const isCustomTarget = targetId === "ilce_6400a" || targetId === "ilce_6100";
+    const isCustomTarget = targetId !== "ilce_6400";
     const defaultHint = targetId === "ilce_6400a"
       ? "Build Mod Loader v2 with --target ilce_6400a or select your local ILCE-6400A build folder."
       : targetId === "ilce_6100"
       ? "Build Mod Loader v2 with --target ilce_6100 or select your local ILCE-6100 build folder."
+      : targetId === "ilce_7c"
+      ? "Build Mod Loader v2 with --target a7c or select your local ILCE-7C (FW 2.00) build folder."
+      : targetId === "ilce_7c_203"
+      ? "Build Mod Loader v2 with --target a7c_203 or select your local ILCE-7C (FW 2.03) build folder."
+      : targetId === "ilce_7m3"
+      ? "Build Mod Loader v2 with --target ilce_7m3 or select your local ILCE-7M3 (FW 4.04) build folder."
       : missingToolHint("Download the official mlv2-layout-build-5 release or select a local build folder.");
     banner.innerHTML = `
       <div>
@@ -426,7 +432,7 @@
           ? `${tc.mlv2.is_official_release ? `Official ${tc.mlv2.release_tag} (E0633)` : "Local build"} · ${tc.mlv2.path} (${tc.mlv2.reload_capable ? "hot-reload capable" : "standard core"})`
           : tc.mlv2?.error || "Not found.",
       },
-      ...(targetId !== "ilce_6100" ? [{
+      ...(targetId === "ilce_6400" || targetId === "ilce_6400a" ? [{
         title: "Arrivederci v5",
         ok: tc.arrivederci_v5?.ready,
         detail: tc.arrivederci_v5?.ready
@@ -789,7 +795,12 @@
       state.camera = res.camera;
       state.toolchain = res.toolchain;
       renderAll();
-      toast(res.camera.connected ? `Detected ${res.camera.model_name}` : "No camera detected", res.camera.connected ? "ok" : "warn");
+      toast(
+        res.camera.connected
+          ? `Detected ${res.camera.model_name}`
+          : (res.camera.detail || "No camera detected"),
+        res.camera.connected ? "ok" : "warn"
+      );
     } catch (err) {
       toast(err.message, "err");
     } finally {
@@ -1403,7 +1414,16 @@
       return { ready: false, text: cam.detail || "This camera/firmware combination is blocked for automatic install." };
     }
     if (switched && switched.length) {
-      return { ready: false, searching: true, text: "Found the camera in a different USB mode and asked it to switch. If nothing happens in a few seconds, set USB Connection to Auto and replug." };
+      if (switched.some((s) => s.sent)) {
+        return { ready: false, searching: true, text: "Found the camera in a different USB mode and asked it to switch. If nothing happens in a few seconds, set USB Connection to Auto and replug." };
+      }
+      const errEntry = switched.find((s) => s.error);
+      if (errEntry) {
+        return { ready: false, searching: true, text: `Found the camera in a different USB mode, but switching failed (${errEntry.error}). Set USB Connection to Mass Storage or Auto and replug.` };
+      }
+    }
+    if (cam?.detail && !/^No Sony camera detected\./i.test(cam.detail) && !/^Click 'Scan Camera'/i.test(cam.detail)) {
+      return { ready: false, searching: true, text: `Looking for your camera... (${cam.detail})` };
     }
     return { ready: false, searching: true, text: "Looking for your camera... (this keeps checking by itself)" };
   }

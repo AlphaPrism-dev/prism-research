@@ -3105,8 +3105,10 @@
     },
     {
       "symbol": "_ZN9DmmAccess14AllocDmmMemoryEiPt",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "_ZNKSs12find_last_ofEPKcjj",
@@ -3770,8 +3772,10 @@
     },
     {
       "symbol": "date_time_add_seconds",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "dirfd",
@@ -12716,9 +12720,9 @@
   ],
   "functions": {
     "total": 34848,
-    "unmapped": 27603,
+    "unmapped": 27141,
     "located": 148,
-    "decompiled": 6185,
+    "decompiled": 6647,
     "spec_ready": 912,
     "sample_entries": [
       {

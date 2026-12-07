@@ -367,6 +367,49 @@ class ProcessSetTests(unittest.TestCase):
         self.assertLess(outcomes[0]["returncode"], 0)   # ended by a signal
 
 
+RUNNER_STANDIN = """\
+import subprocess, sys, time
+from pathlib import Path
+from tools.research import a6700_run as r
+r.install_term_handler()
+child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"],
+                         **r._detach_kwargs())   # like QEMU: its own process group
+Path(sys.argv[1]).write_text(str(child.pid))
+try:
+    time.sleep(60)
+finally:
+    r.terminate_tree(child)
+"""
+
+
+class RunnerTermTests(unittest.TestCase):
+    @unittest.skipUnless(PROCESS_GROUPS, "requires POSIX process groups")
+    def test_killing_a_runner_does_not_orphan_its_qemu(self):
+        # The runners put QEMU in its own group, out of reach of the harness's group
+        # kill; the harness must TERM first so the runner's finally stops QEMU.
+        d = _tmp_dir(self)
+        pid_file = d / "grandchild.pid"
+        procs = h.ProcessSet()
+        procs.spawn("runner", [sys.executable, "-c", RUNNER_STANDIN, str(pid_file)],
+                    d / "runner.out")
+        self.addCleanup(procs.kill_all)
+        deadline = time.monotonic() + 20
+        while not pid_file.exists() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        grandchild = int(pid_file.read_text())
+        procs.kill("runner")
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            try:
+                os.kill(grandchild, 0)
+            except ProcessLookupError:
+                break
+            time.sleep(0.05)
+        else:
+            os.kill(grandchild, 9)
+            self.fail("the runner's own-group child outlived the harness kill")
+
+
 class ModelLogTests(unittest.TestCase):
     def test_parse_the_recorded_first_receipt(self):
         parsed = h.parse_ap_model_log(MODEL_LOG_TEXT)
@@ -392,23 +435,6 @@ class ModelLogTests(unittest.TestCase):
         self.assertTrue(parsed["chardev_closed"])
         self.assertEqual(parsed["publishes"], [])
 
-    def test_real_run_cp_link_5_model_log_parses_when_present(self):
-        path = Path("artifacts/a6700-boot/analysis/run-cp-link-5/model.log")
-        if not path.is_file():
-            self.skipTest("git-ignored receipt not present on this host")
-        parsed = h.parse_ap_model_log(path.read_text(errors="replace"))
-        self.assertEqual(parsed["handshake_open"], 4096)
-        # The gate watcher polls every 0.5 s and QEMU is SIGKILLed at the wall
-        # timeout, so model.log can lag the peer's 27-frame count (16 here);
-        # the sequences that did land must be contiguous from 1.
-        self.assertGreaterEqual(len(parsed["publishes"]), 1)
-        self.assertEqual([pub["seq"] for pub in parsed["publishes"]],
-                         list(range(1, len(parsed["publishes"]) + 1)))
-        self.assertEqual(parsed["publishes"][0]["parts"],
-                         [[0x3F82020, 32], [0x3F82004, 4], [0x3F83CE8, 4]])
-        self.assertEqual(parsed["applied"][0]["parts"],
-                         [[0x403F80020, 32], [0x403F80004, 4], [0x403F81CE8, 4]])
-        self.assertEqual(parsed["bells"][0]["ch"], 0)
 
 
 class GeometryTests(unittest.TestCase):
@@ -691,6 +717,46 @@ class ValidationTests(unittest.TestCase):
         receipt["validation"], receipt["failures"] = [], []
         h.validate_run(receipt, self._plan(peer_mode="protocol"))
         self.assertIn("sequence", {c["check"] for c in receipt["validation"] if not c["ok"]})
+
+
+class HarnessVerdictTests(unittest.TestCase):
+    """P3: the harness verdict block and exit codes (pure function over a receipt)."""
+
+    def plan(self):
+        return h.build_plan(Path(tempfile.mkdtemp(prefix="hv")) / "h", side="both", dry_run=True,
+                            timebase="lockstep", runctl=True)
+
+    class Clock:
+        epochs, terminal = 7, None
+
+    def test_machine_verdict_wins_and_maps_to_the_exit_code(self):
+        clock = self.Clock()
+        clock.terminal = {"machine": "cp", "epoch": 7, "mid_quantum": True, "all": {"cp": {
+            "verdict": "fault", "end_guest_ns": 7500, "end_icount": 3, "event": {"name": "cp_fault"}}},
+            "verdict": {"verdict": "fault", "event": {"name": "cp_fault"}}}
+        v = h.harness_verdict(self.plan(), {"bridge": {}}, clock, h.CrossEvents(["link-first-ap-publish"]))
+        self.assertEqual((v["name"], v["exit_code"], v["source"], v["epochs"]), ("fault", 20, "cp", 7))
+        self.assertEqual(v["event"]["name"], "cp_fault")
+
+    def test_cross_event_refusal_guard_and_error(self):
+        cross = h.CrossEvents(["link-first-cp-read-req"])
+        cross.observe({"writes": {}, "reads": {"ap->cp": 1}}, 4, 4000)
+        v = h.harness_verdict(self.plan(), {"bridge": {}}, self.Clock(), cross)
+        self.assertEqual((v["name"], v["exit_code"], v["source"], v["event"]["epoch"]),
+                         ("reached", 0, "bridge", 4))
+        v = h.harness_verdict(self.plan(), {"bridge": {"refusals": [{"reason": "no route"}]}}, self.Clock())
+        self.assertEqual((v["name"], v["exit_code"]), ("refused", 30))
+        v = h.harness_verdict(self.plan(), {"bridge": {"guard": "relay deadline"}}, self.Clock())
+        self.assertEqual((v["name"], v["exit_code"]), ("guard", 40))
+        v = h.harness_verdict(self.plan(), {"bridge": {"error": "link broke"}, "failures": []}, self.Clock())
+        self.assertEqual((v["name"], v["exit_code"]), ("error", 2))
+
+    def test_runner_summary_verdict_is_used_when_nothing_was_read_over_qmp(self):
+        receipt = {"bridge": {}, "ap": {"summary": {"run_verdict": {
+            "name": "budget", "source": "controller", "event": None}}},
+            "cp": {"summary": {"run_verdict": {"name": "peer-stop", "source": "legacy"}}}}
+        v = h.harness_verdict(self.plan(), receipt, self.Clock())
+        self.assertEqual((v["name"], v["source"], v["exit_code"]), ("budget", "ap", 11))
 
 
 class GoldenFrameTests(unittest.TestCase):

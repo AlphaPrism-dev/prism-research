@@ -1064,6 +1064,7 @@ class TestHeaderGenerator(unittest.TestCase):
         self.assertIn("radio.nvram", self._bad(lambda p: p.update(radio={"nvram": "../../etc/x"})))
         self.assertIn("radio.nvram", self._bad(lambda p: p.update(radio={"nvram": "/usr/x"})))
         self.assertIn("radio.nvram", self._bad(lambda p: p.update(radio={"nvram": "a b"})))
+        self.assertIn("radio.nvram", self._bad(lambda p: p.update(radio={"nvram": "-n"})))   # ap.sh echoes it
         q = json.loads(PROFILE_8257.read_text(encoding="utf-8"))
         q.pop("radio")
         with tempfile.TemporaryDirectory() as tmp:

@@ -6,18 +6,31 @@
 area = "mods"
 title = "Mod Loader and firmware mods"
 scope = """
-Mod Loader v2 in QEMU and on cameras, command items, nested SMNU submenus, standalone SD auto-boot, the ILCE-6100 Picture Profile unlock and Mod Loader port, mod qualification, candidate 36-exposure film-roll tracking, the external ZV-E10 adapted menu, and the external ILCE-6000 (CXD90014) Mods menu rows (Look, PhotonBin 6MP)."""
+Mod Loader v2 in QEMU and on cameras, command items, nested SMNU submenus, standalone SD auto-boot, the ILCE-6100 Picture Profile unlock and Mod Loader port, mod qualification, candidate 36-exposure film-roll tracking, the external ZV-E10 adapted menu, the external ILCE-6000 (CXD90014) Mods menu rows (Look, PhotonBin 6MP), and the external RAM-only app runtime that runs ARC1 packages from the SD card inside im.elf."""
 evidence_span = "see record index"
-reviewed = "2026-12-01"
+reviewed = "2026-12-02"
 records = [
   "E9245:bm74",
   "E9257:bm74",
   "E0802:bm-blockers",
   "E9283:m4",
-  "E9316",
+  "E9316:m4",
+  "E9317:filmsims",
+  "E0822:filmsims",
+  "E0823:film-sims",
+  "E0831",
+  "E0832",
+  "E0834",
+  "E0835",
+  "E0836",
+  "E0837",
+  "E0838",
+  "E0840",
   "E0575-E0577",
   "E0592",
   "E9101-E9104",
+  "E9106",
+  "E9107",
   "E9203",
   "E0807",
   "E0811",
@@ -38,10 +51,15 @@ records = [
   "external-slog3-ext-retail-200/*",
   "external-wifisync-retail-200/*",
   "external-a6000-mods/*",
+  "external-ram-app-runtime-retail-200/*",
   "E2766",
   "E2768",
   "E2770",
   "E0820:qemu-pc-remote",
+  "E0825:keypad",
+  "E0826:lvq",
+  "E0828:ilce-7rm4a",
+  "E0829:ilce-7rm4a",
 ]
 
 [[entity]]
@@ -50,6 +68,14 @@ kind = "module"
 name = "Mod Loader v2"
 aliases = ["mlv2", "Mods tab"]
 summary = "RAM-only loader with a Mods tab, command items and hot reload, run in QEMU and on physical bodies."
+
+[[entity]]
+id = "mod.movie-film-sims"
+kind = "module"
+name = "MovieFilmSims"
+aliases = ["MovieFilmSims.mod", "movie_film_sims"]
+related = ["mod.loader-v2", "mod.film-sims-live-picker"]
+summary = "Hookless SMOD v2 + SMNU submenu mod delivering 13 Fujifilm & film looks for ILCE-6400 (8.2.5.7) Movie PP8 (S-Log3) and Standard (PP Off)."
 
 [[entity]]
 id = "mod.a6100-picture-profile"
@@ -119,9 +145,9 @@ evidence = ["E9257:bm74", "E9256:cp13", "E9276:bm74", "E9245:bm74"]
 [[entity]]
 id = "mod.remote-keypad"
 kind = "module"
-name = "Remote Keypad (kpguard)"
-aliases = ["kpguard", "remote_keypad", "CtrlCode2InputKey", "0xD2F1"]
-summary = "RAM-only ptrace-guard patch of libInfraRemote.so (ILCE-6400 2.00, 8.2.5.7) adding PC Remote 0x9207 codes 0xD2F1-0xD2FA for MENU, Fn, C1, Enter, Play and the body arrows; emulator only."
+name = "Remote Keypad (kpguard3)"
+aliases = ["kpguard3", "kpguard", "remote_keypad", "CtrlCode2InputKey", "MakeSupportedCodeList", "0xD2F1", "0xD2FC"]
+summary = "RAM-only ptrace-guard text patch of libInfraRemote.so (ILCE-6400 2.00, 8.2.5.7) adding PC Remote 0x9207 codes 0xD2F1-0xD2FD for MENU, Fn, C1, C2, Enter, Play, the body arrows, DISP, the control wheel and the control dial, advertised in 0x9202; v3 (E0825) replaced v2 (E0820); emulator only."
 
 [[claim]]
 id = "C942"
@@ -129,6 +155,27 @@ entities = ["mod.remote-keypad"]
 status = "verified-offline"
 text = "The Remote Keypad guard (mods/remote_keypad, kpguard 7ec47540..., 8,664 B) adds 0x9207 codes 0xD2F1 MENU, 0xD2F2 Fn, 0xD2F3 C1, 0xD2F5 Enter, 0xD2F6 Play and 0xD2F7-0xD2FA body Up/Down/Left/Right to libInfraRemote.so (sha256 5e4685fb...) in RAM: 158 of the 274 bytes of CtrlCode2InputKey (0xb522) rewritten as a table lookup (Unicorn, 65,536 codes x 6 values: only the nine new codes differ, stock returns 0 for them), 9 tbh halfwords (0xb8f6) from the no-op 0xbc76 to the value-1 click handler 0xbbfc, and 9 entries of the heap copy of PhyKeyConfig(0x1A) (slots of indices 0x2F-0x34, never sent, and of 0x13/0x15/0x26). In QEMU sony-a6400 every key acted (menus, Fn panel, C1 dialog, Play refused by the firmware in PC Remote), stock codes behaved as without it, remove and a fresh boot gave stock, and after a VBUS cycle the text stayed patched, the heap copy came back stock and the new keys were inert until install ran again. Nothing is written to Backup, NAND, files or /tmp; power and format are excluded. Never run on a camera."
 evidence = ["E0820:qemu-pc-remote"]
+
+[[claim]]
+id = "C943"
+entities = ["mod.remote-keypad"]
+status = "verified-offline"
+text = "Remote Keypad v3 (mods/remote_keypad, kpguard3 10a63eb0..., 8,660 B) replaces v2 (C942) with a text-only patch of libInfraRemote.so (sha256 5e4685fb...): the 274-byte CtrlCode2InputKey body (0xb522) keeps the stock lookup and, for 0xD2F1-0xD2FD, posts the body-input message {phys, 0, state, 0} (id 0x016A8471) straight to InfraInput queue 0x7A0020, so no remote index, heap table or tbh entry is touched; MakeSupportedCodeList gets 13 more slots (0xd23e) and bl adv_hook instead of blx memcpy (0xd28c), so 0x9202 lists 31 controls instead of 18 from the next connection. Unicorn: the 65,523 other codes x 6 values return what stock returns with no calls, the 13 new codes x 256 values post only the expected messages and keep r4-r11 and sp. In QEMU sony-a6400 one control-wheel notch posts {0x10000016, 0, +-24, 0} then {..., 0, ...}, and 0xD2FC posts byte-identical messages; the wheel and dial moved the menu cursor and page, Fn + wheel set Drive Mode (0x5013 1 -> 2 -> 1), DISP cycled the display, C2 opened White Balance; the keys kept working after a VBUS cycle with no reinstall; stock codes behaved as without it; after remove the text mapping's MD5 equals the library file's. The stock property 0xD232 posts {0x1A000019, value, 1/0, 0} (AF frame not seen, no lens). Keys act only on value 1; power and format are not mapped; nothing is written to the heap, Backup, NAND, files or /tmp. Never run on a camera."
+evidence = ["E0825:keypad"]
+
+[[entity]]
+id = "mod.liveview-quality"
+kind = "module"
+name = "LVQ+ live-view quality (lvqguard)"
+aliases = ["lvqguard", "LVQ+", "liveview_quality", "SET_PATH", "0xFFFFC002"]
+summary = "RAM-only, data-only /dev/mem patch of av-cam's PC Remote live-view JPEG object (ILCE-6400 2.00, 8.2.5.7): ratio 5 -> 6 and quality-index cap 40 -> 80 at 1024x680; emulator only."
+
+[[claim]]
+id = "C944"
+entities = ["mod.liveview-quality"]
+status = "verified-offline"
+text = "In QEMU sony-a6400 (E0818 PC Remote session, packaged ILCE-6400 2.00 inputs, LIVEVIEW_SOURCE=pgm luma charts) the live-view JPEG (GetObject 0xFFFFC002) comes from a SET_PATH (0x2009) request Linux sends through IPC shared memory at PA 0x0883480c; JPEG open (av-cam 0x63A8293C) copies it into a static JPEG object at PA 0x043A6C8C, the selector 0x63A83080 derives the height from the width and the source aspect, and the rate controller 0x63A834A8 steps the quality index (+0x1D4) toward T = w*h*2/ratio, clamped to [5, 40] (max at +0x244). The source is the 1024x684 monitor plane: with width 1280 or 1920 the AIF copy is never issued and no frame comes out. The data-only LVQ+ guard (mods/liveview_quality, lvqguard c69613ec..., 2,656 B) writes two words through /dev/mem after a read-only preflight (ORIL build header, object fields, both words all stock or all LVQ+): ratio 5 -> 6 (+0x2B) and cap 40 -> 80 (+0x244). On the med1.5 chart frames grew from 164,986 B to 192,628-200,500 B with the index settling at 58 and the luma quant sum 825 -> 556 (IJG fit about 90 -> 93); 26/26 frames decoded, and after remove the frames were stock again (19/19). A JPEG open at USB reconnect reloads stock. Stock frames of the detail chart (339,790 B) exceed the 256,000 B encoder extent and wedge the QEMU live view (emulator behaviour). No code is loaded into im.elf and no ptrace is used; nothing is written to NAND, Backup or files. Cache coherence of the /dev/mem write on a real body is untested. Never run on a camera."
+evidence = ["E0826:lvq"]
 
 [[entity]]
 id = "mod.bitrate-boost"
@@ -300,7 +347,8 @@ evidence = ["E0740"]
 [[claim]]
 id = "C18"
 entities = ["mod.open-gate-32", "mod.loader-v2"]
-status = "verified-offline"
+status = "retracted"
+superseded_by = "C9108"
 text = "OpenGate32.mod (9,788 B) and OpenGateSensor.mod (6,672 B) SMOD v2 + SMNU nested-submenu builds for ILCE-6400 (2.00 captured) and ILCE-6400A (1.01) expose three Sensor Gate tiers -- (0) 5.1K True 4K default keeping unbinned IMX284 Mode 16/17 (5064x3376 17.1 MP @ 24p/25p, stock FE <= 3445) & Mode 15 (4140x2760 11.4 MP @ 30p) supersampled into 3240x2160, (1) 6K Reg01 Full flipping col 11 reg 0x0001 0x41 -> 0x40 + dy=+624 (6000x4000) + S-Ele 0x603F -> 0xBF00 crash guard, and (2) Full-FOV 2K Mode 10 (0x44, 1996x1332 1.00x FOV) -- synchronized across ExlHelper, DMM, VPI, ZIMA DVENC, and libmpr.so (MprLibCore::EncOpen .text immediates + .rodata) with live SMNU reconfiguration and byte-exact OFF restoration, verified in real-firmware Unicorn and full-system sony-a6400 QEMU."
 evidence = ["E0741"]
 
@@ -458,14 +506,43 @@ id = "C37"
 entities = ["mod.film-sims-live-picker", "mod.loader-v2"]
 status = "verified-offline"
 text = "FilmSimulations.mod (universal TGT1+LVT1, a6400/a6400_8257, LIVE_PUBLISH_FILM_POST_CFG 1) packs per-recipe [film_post] settings into film_post_cfg[21][4] via bionz-preset/bionz-cli/bionz-app and publishes /tmp_bt/mods/fuji_recipe_state.bin (FRC1, 32 B) for FilmPost.mod Follow mode; verified with Round-4 safety hardening across Unicorn (62/62 LivePicker, 9/9 FilmPost), Ubuntu Linux ptrace (test_mlv2_guard_host.py), and packaged sony-a6400 QEMU Follow-mode IPC (DSC00002.JPG 6000x4000, frs_follow 00000001 cfg=00000002, fp_jpg #0001, 0 faults). No physical camera or hardware /dev/mem run."
-evidence = ["E9316", "E9283:m4"]
+evidence = ["E9316:m4",
+  "E9317:filmsims", "E9283:m4"]
 
 [[claim]]
 id = "C39"
 entities = ["mod.loader-v2"]
 status = "verified-offline"
-text = "Mod Loader v2 has a target zv_e10 for the ZV-E10 2.02 (build 8.2.7.6). tools.fw_profiles resolves 11 of the loader's 13 sites; the two it flags were resolved by hand: the refresh hook is the PAS_MenuListTab row draw at viewUnified2.so +0x862320, whose only caller is the menu refresh +0x8629f8 (8th call, as on the ILCE-7C and 6400A), rebuilt with a 0x74/0x18 frame and the menu in r5, so the guard checks and the trampoline replays the 2.02 bytes; slot 6 of the second tab-rectangle table is +0xa8b2f8, read by the tab layout loop like table 1, with no other reference. Menu and row members are the ILCE-6400 ones. In Unicorn the gcc guard passes 26 checks against the 2.02 libraries (the guards of the six other targets refuse them) and the shim and core pass 51 on the real hook sites, including a WiFiSync package relocated against libmpr.so; the five other targets build byte-identical. Not run on a ZV-E10; no emulator boots 2.02."
+text = "Mod Loader v2 has a target zv_e10 for the ZV-E10 2.02 (build 8.2.7.6). tools.fw_profiles resolves 11 of the loader's 13 sites; the two it flags were resolved by hand: the refresh hook is the PAS_MenuListTab row draw at viewUnified2.so +0x862320, whose only caller is the menu refresh +0x8629f8 (8th call, as on the ILCE-7C and 6400A), rebuilt with a 0x74/0x18 frame and the menu in r5, so the guard checks and the trampoline replays the 2.02 bytes; slot 6 of the second tab-rectangle table is +0xa8b2f8, read by the tab layout loop like table 1, with no other reference. Menu and row members are the ILCE-6400 ones. In Unicorn on the owner's dump the gcc guard passes 26 checks against the 2.02 libraries (the guards of the six other targets refuse them) and the shim and core pass 51 on the real hook sites, including a WiFiSync package relocated against libmpr.so; the five other targets build byte-identical. Not run on a ZV-E10; no emulator boots 2.02."
 evidence = ["E2770"]
+
+[[claim]]
+id = "C40"
+entities = ["mod.film-sims-live-picker", "mod.loader-v2"]
+status = "verified-physical"
+text = "Universal FilmSimulations.mod (TGT1+LVT1, 13 looks, is_picker_event + SYS_sched_yield lock hardening, 45,556 B), universal Follow-mode FilmPost.mod (42,636 B), and mlv2 core.bin with 8.2.5.7 post_menu_key dispatch (g_pEvtMgr +0x1424d70, _Znwj +0x00fd974, Event::Event +0x0840fed, EventManager::push +0x0842599 on oril_b8=0x644d3380) passed physical ILCE-6400 2.00 (8.2.5.7) verification: MENU auto-close, all 13 looks cleanly rendered through the live BIONZ X ISP (DSC04062 Stock vs DSC04063..DSC04075; Acros chroma 3.51->0.35; Fujifilm looks 4.91-7.58 dE00 vs offline bionz-cli simulation against Stock 6.19 dE00, zero artifacts), rapid cycling soak, LCD/EVF banner switching, Playback disarm/re-arm, Mode Dial transitions, KEY_POWER_OFF H01 stock restore, and FilmPost Follow-mode single-shot/RAW+JPEG burst/fp_off detach."
+evidence = ["E0822:filmsims"]
+
+[[claim]]
+id = "C41"
+entities = ["mod.movie-film-sims", "mod.loader-v2"]
+status = "verified-physical"
+text = "Hookless SMOD v2 + 4-row SMNU MovieFilmSims.mod (MVS2, 0 hooks, 0 relocs, 59,476 B, 9dd25059...) ran cleanly on physical ILCE-6400 2.00 (8.2.5.7, oril_id 644d3380) alongside FilmSimulations.mod and MenuTouchFull.mod without Movie-mode unavailable popups; remap_slog3_ec_camera_scale() (srgb_eotf -> bt709_oetf, KNEE=0.18, anchored to hardware-verified Arrivederci GAMMA_ARRI: Acros k16=259, k32=408, k56=761) resolved the PP8 washout, and /tmp_bt/mods/movie_film_sims.log verified live PP8 cycling across all 13 looks (0x00..0x0c) plus clean movie_off restore and movie_on resume (MP4 capture parity and Movie PP Off slot verification remain open)."
+evidence = ["E0823:film-sims"]
+
+[[claim]]
+id = "C51"
+entities = ["mod.loader-v2"]
+status = "verified-offline"
+text = "Mod Loader v2 has a target ilce_7rm4a for the ILCE-7RM4A 1.13 (39103_07.2026013101). Its viewUnified2.so (d838dd8d...) carries the ILCE-6400 menu code: set_root +0x6e22e4, the PAS_MenuListTab row draw +0x6e2728 (frame 0x6c/0x18, menu in r4), openLevel2Popup +0x6e2cec and the menu refresh +0x6e2db8 are instruction-identical to the ILCE-6400 2.00 functions apart from call targets, so members, trampolines and original bytes are the ILCE-6400 ones. In QEMU (sony-a7rm4a, RECIPE=ilce_7rm4a, console install) the guard froze 190 im.elf threads and installed the shim and core; the menu showed a Mods tab with three demo mods, a toggle went ON and OFF, an action closed the menu and then showed Active, and a submenu opened. The SD boot companion works there too: with the preload hook, reader and worker installed once from the console into /setting and /etc/ld.so.preload of a persistent eMMC overlay, a cold boot with a FAT32 card holding a SHA-256-pinned MLV2.TAR installed the loader without a console step (189 threads frozen), the Mods tab appeared, ejecting the card switched the mod OFF and restored the six stock tabs, and reinserting it reactivated the loader; a second cold boot on the same overlay changed the submenu values (mod_on, mod_cfg) with 0 Oops. These cold boots ran with the loader built before and after the batch-39 rebase (core.bin differs; guard, shim, hook and reader byte-identical). The guard for this target leaves im.elf's psm_dig_level_m thread out of the freeze: it runs only in accel.ko, and after any signal retries an interrupted receive with msleep() indefinitely, so a PTRACE_ATTACH SIGSTOP never stops it and the blocking waitpid() hung. The skipped thread must also show 0 user time and be the only one of that name, else the guard refuses (-96) before any ptrace; the final build with this check repeated install and cold boot (si4, sb4). Unicorn: guard 24/24, shim and core 39/39 on the 1.13 libraries; the seven other targets build byte-identical, SD companions included (shim.elf symbol tables differ only in a temporary object name; loadable bytes identical). Not run on an ILCE-7RM4A; no camera-side install path is qualified."
+evidence = ["E0828:ilce-7rm4a"]
+
+[[claim]]
+id = "C9119"
+entities = ["mod.loader-v2", "mod.rear-lcd-60fps", "mod.dcv-soft"]
+status = "verified-offline"
+text = "ModsTabLook, RearLcd60fps and MenuTouchFull build for Mod Loader v2 target ilce_7rm4a (ILCE-7RM4A 1.13) at 39 sites read from the 1.13 libraries (tools/native_camera/mlv2/ilce7rm4a_mods.py verifies each by symbol, PLT stub, RTTI vtable, unique bytes or bl target), with a reference layout from QEMU im.elf maps; DcvSoft is the ILCE-6400 8.2.5.7 package unchanged because the 1.13 /usr/sabin dcv_psf tables are byte-identical. The ModsTabLook lookup moved from libObj.so +0x79d526 to +0x85fbde (same 12 bytes); RearLcd60fps hooks libbackup.so Backup_read +0x1204 and calls setCameraDispResolutionEEFrameRateNoAdapter at viewUnified2.so +0x446ab8, instruction-identical to 8.2.5.7 with the same 13 BK4 keys. In QEMU (sony-a7rm4a, RECIPE=ilce_7rm4a) all four ran in one session with 0 Oops: the MODS tab artwork replaced the star icon, DcvSoft bind-mounted three tables on /usr/sabin, and RearLcd60fps applied ON/OFF live with its hook in place, but no Backup_read of 0x01071489 reached it, so the override itself is unconfirmed. The other targets' 17 loader and mod builds are byte-identical. Not run on an ILCE-7RM4A; SilentShutterUnlock, BitrateBoost, MovieNR and SLog3Ext are not ported."
+evidence = ["E0829:ilce-7rm4a"]
 
 [[frontier]]
 id = "F02"
@@ -474,3 +551,194 @@ state = "open"
 entities = ["mod.wifisync"]
 evidence = ["E2760"]
 next = "The pre-suspend teardown through im.elf's /sys/power/state writer is proposed with the WiFiSync code; a test build synced about 400 photos and resumed after a real sleep on an ILCE-6400 8.2.5.7 (owner observation, no /log captured). Capture /log (presuspends, wakes, last_presuspend_rc) across one supervised sleep, and measure the delay the teardown adds before the suspend write."
+
+[[claim]]
+id = "C9106"
+entities = ["mod.open-gate-32"]
+status = "verified-offline"
+text = "The HD instruction Open Gate rewrites to Mode 10 (0x44) is each movie selector's catch-all fallback: the last instruction after a compare chain, reached by every non-4K call that matches no special case. ILCE-6100 1.00: 24p 0x03909ED0 (movs r0,#7), 25p 0x0390A002 and 30p 0x03D4DB2E (movs r0,#5); ILCE-6400 2.00 captured 30p 0x03D4DAC8, instruction-for-instruction the a6100 tail. A byte patch there cannot be limited to 24p/25p/30p. Which frame rates reach each fallback was not traced; C495 places stock 59.94p on Mode 11, which an earlier session matched to key 0x05 (not re-derived)."
+evidence = ["E9106"]
+
+[[claim]]
+id = "C9107"
+entities = ["mod.open-gate-32"]
+status = "verified-physical"
+text = "HD routed to Mode 10 failed on both bodies tried: on an ILCE-6100 1.00 with an earlier test build, 1080p 59.94 with the mod ON gave wrong colours in live view and in the file (owner observation, no log in the repository); on an ILCE-6400 it tore the live view and the camera became unreachable at record start (E0813)."
+evidence = ["E9106", "E0813:a6400-camera-lab"]
+
+[[claim]]
+id = "C9108"
+entities = ["mod.open-gate-32", "mod.loader-v2"]
+status = "verified-offline"
+text = "OpenGate32.mod / OpenGateSensor.mod after E9106: Movie Scope defaults to 4K Only on every body (Movie Scope gates only the Mode 10 sensor routing: the ExlHelper 3:2 crop patch applies to every movie mode while the mod is ON, HD included; HD options remain, labelled experimental; Mod Loader v2 does not persist submenu values, so no saved index changes meaning); Sony's S-Ele restart (0x603F) is never patched, so a sensor setting that fails reboots the camera; the ILCE-6100 1.00 target is restored and refuses to patch unless /version.txt starts with 38115_ and av-cam.bin header words +0x48/+0xC0/+0xC4 match (the +0xB8/+0xBC words are shared with ILCE-6400 2.00 captured). Synthetic and real-firmware Unicorn; the ILCE-6100 hardware run is C9109; no ILCE-6100 binary is committed. Supersedes C18 (S-Ele NOP and HD-by-default)."
+evidence = ["E9106"]
+
+[[claim]]
+id = "C9109"
+entities = ["mod.open-gate-32"]
+status = "verified-physical"
+text = "On one ILCE-6100 1.00, RAM-only via the Mod Manager, OpenGate32.mod 11291adf (ILCE-6100 build) passed its body check and applied every write. With the default 5.1K + Native 3:2 4K canvas (3240x2160), the camera stopped a 4K 24p recording within a second and saved no file, without restarting; the Anamorphic canvas (stock 3840x2160 encoder) and OFF recorded 4K 24p, and 1080p 59.94 with the mod ON matched OFF. The 3240x2160 canvas is the likely cause (not traced). 6K, Full-FOV and HD routing were not recorded."
+evidence = ["E9106"]
+
+[[claim]]
+id = "C9120"
+entities = ["mod.open-gate-32"]
+status = "verified-offline"
+text = "ILCE-6100 1.00 libmpr.so B3 write set for 4K at 3200x2160 (E9107): two id-map rows (0x96AC34/0x96AC40, 3840 -> 3200), five cmp.w #0xF00 -> #0xC80 immediates in CreateNewMovieResource, AddVideoSampleDes and MakeVideoSampleDesInfo, and one GetAspectRatio branch (0x7BF392) so every h=2160 width writes aspect 1. In Unicorn on the original library, 100 attribute inputs: stock+3840 and B3+3200 run the same instructions except the skipped 0x7BF3AA, the record object, profile and box-writer inputs differ only in the width, the avcC matches a real stock clip except level, every site is asserted executed and each per-site ablation is asserted; the repair path keeps a stock 4K clip byte-identical. Offline only: no camera run; residual risks R1-R26 (encoder, av-cam request, vtable callers, real SPS and attribute values) are listed in E9107. No firmware is committed."
+evidence = ["E9107"]
+
+[[entity]]
+id = "mod.ram-app-runtime"
+kind = "module"
+name = "External RAM-only app runtime (Arcade)"
+aliases = ["Arcade.mod", "Arcade 8.2.5.7", "ARC1 package", "RAM app runtime"]
+related = ["mod.loader-v2", "mod.wifisync", "mod.film-sims-live-picker"]
+summary = "Contributor's SMOD v2 mod (code not published) that runs position-independent ARC1 apps read from the SD card on one worker thread inside im.elf, draws into both OSD planes and gives everything back at exit; run on one ILCE-6400 8.2.5.7."
+
+[[claim]]
+id = "C42"
+entities = ["mod.ram-app-runtime", "mod.loader-v2"]
+status = "verified-physical"
+text = "On one ILCE-6400 8.2.5.7 the external RAM app runtime (builds fec6b5c9 and 75875f68) was switched ON 12 times on 2026-12-03/04 with no refusal. Each ON found OSD A/B as im.elf's own /dev/stream mappings (0x0e393000 and 0x0e879000 every time, three boots), checked MemFree + Inactive(file) against 11,696 kB, mapped a 256 KiB stack region and two 614,400 B buffers, and started one worker with a raw SYS_clone, which inherited SCHED_RR priority 1 and switched to SCHED_OTHER nice 10 on CPU 3 without error. The five Fsys entry points and WidgetSystem::sys_getInstance resolved by hash every time; libObj.so was mapped at 0x05a53000 in all three boots, the base of the live 8.2.5.7 session in the 8.2.5.7 patch notes, not the reference layout's 0x05d18000 that E9248 infers for the camera. The open/close GOT sleep hook went in at the 5 ONs of 2026-12-04 and was refused as busy at the 7 ONs of 2026-12-03 (open word 0x12a01f25, probably WiFiSync e88c78fd, run on the camera that day)."
+evidence = ["doc:external-ram-app-runtime-retail-200/README.md", "E9248:cp8", "doc:notes/ilce6400-fw200-8257-macos-patch-notes.md"]
+
+[[claim]]
+id = "C43"
+entities = ["mod.ram-app-runtime"]
+status = "verified-physical"
+text = "The runtime loaded 14 ARC1 packages from A:/Arcade through Sony's Fsys (read flag only) with 0 refusals and pkg_fails 0. An ARC1 package is a position-independent image with R_ARM_RELATIVE relocations only, loaded with its bss into a fresh RWX mapping, caches flushed on all four CPUs, given a fresh read-write arena and unmapped when it returns. pkg_start to pkg_init took 0.05-0.35 s for 67 KB to 1.8 MB images and 2.36 s for doomgeneric, whose init reads its WAD. Package budgets on 2026-12-04 were 26,472,448-28,344,320 B (available memory minus 16 MiB kept for Sony, the runtime's 1,456 KiB and the resident launcher). 8 packages returned to the launcher, 6 sessions ended by MENU held 800 ms and 6 by the launcher; all 9 logged OFFs wrote off_worker_gone. Fsys found 8.3 upper-case names; a path that is not on the card returned 0x80000041."
+evidence = ["doc:external-ram-app-runtime-retail-200/README.md"]
+
+[[claim]]
+id = "C44"
+entities = ["mod.ram-app-runtime"]
+status = "verified-physical"
+text = "Available memory (MemFree + Inactive(file)) at consecutive ONs of the runtime on 8.2.5.7 changed by +56 kB (Active(file) unchanged, AnonPages +12 kB) and by -64 kB (Active(file) +20 kB, AnonPages +8 kB). Between the first two ONs after a boot it fell by 8,452 kB while Active(file) rose by 7,732 kB and AnonPages by 940 kB (origin unknown). On 2026-12-03, without Active(file) in the log, it fell by 5,516 kB over 7 cycles. Every OFF logged off_worker_gone."
+evidence = ["doc:external-ram-app-runtime-retail-200/README.md"]
+
+[[claim]]
+id = "C45"
+entities = ["mod.ram-app-runtime"]
+status = "verified-physical"
+text = "Copying a whole 640x480 RGBA4444 frame into both OSD planes from inside im.elf cost 22.55 ms per frame with 4-byte stores (build fec6b5c9, 18,058 frames) and 8.95-9.36 ms with 32-byte LDM/STM blocks (build 75875f68; 14.67 ms in one 13 s launcher-only session). The two first sessions of 2026-12-04 ran at 29.9 and 28.3 frames per second against a 33 ms tick; the about 28 frames per second of the doomgeneric app is inferred from a session total."
+evidence = ["doc:external-ram-app-runtime-retail-200/README.md"]
+
+[[claim]]
+id = "C46"
+entities = ["mod.ram-app-runtime", "mod.loader-v2", "mod.film-sims-live-picker"]
+status = "verified-offline"
+text = "On 8.2.5.7 the runtime's input hook is Mod Loader v2's 12-byte jump at libObj.so 0x842598, the E0802 site (dynsym _ZN12EventManager4pushEP5Eventb 0x00842599, size 180; original bytes 2de9f04184b0044602af0846, which also occur at file offset 0x9c0808, so the site is identified by symbol and address). core.c calls a mod's on(1) after writing its hook, calls off before reverting, reverts only while the bytes still hold its own jump, keeps the mod's code mapped after OFF, and refuses a second mod on the same target (tgl_err 2): the runtime cannot be ON together with FilmSimulations or another EventManager::push mod. The sleep hook's words are im.elf GOT 0x14c20 (open) and 0x14cac (close), R_ARM_JUMP_SLOT, file value 0x8e58."
+evidence = ["doc:external-ram-app-runtime-retail-200/README.md", "E0822:filmsims", "E0802:bm-blockers"]
+
+[[claim]]
+id = "C47"
+entities = ["mod.ram-app-runtime"]
+status = "verified-offline"
+text = "The runtime build that ran on 2026-12-04 (75875f68, 29,304 B) has 175 svc sites using 23 system calls: exit, read, write, open, close, unlink, lseek, rename, mkdir, munmap, setpriority, clone, sched_getparam, sched_setscheduler, sched_getscheduler, nanosleep, prctl, mmap2, gettid, sched_setaffinity, sched_getaffinity, clock_gettime and cacheflush. The paths it opens are /proc/self/maps, /proc/meminfo, /proc/self/task/<tid>/comm, files under /tmp_bt/arcade and A:/Arcade/ (through Fsys, read flag); it contains no /dev string. The 2026-12-03 build fec6b5c9 is the same (159 svc sites, a subset of these calls without rename). The runtime's own stores outside its mappings are the OSD pixels and the two im.elf GOT words; Mod Loader writes the 12 hook bytes; its Fsys and WidgetSystem calls change Sony's state like any caller's. Apps were not scanned."
+evidence = ["doc:external-ram-app-runtime-retail-200/README.md"]
+
+[[claim]]
+id = "C48"
+entities = ["mod.ram-app-runtime"]
+status = "inference"
+text = "The hook sites were back after each OFF, though neither was read: the two im.elf GOT words because the next ON installed the sleep hook (suspend_hook 1 needs both words in libc, libpthread or im.elf code), 3 times on 2026-12-04; the 12 EventManager::push bytes because Mod Loader refuses ON (tgl_err 2) unless the target holds its original bytes and a failed revert keeps the mod enabled, and all 9 ONs that followed an OFF in the same boot reached the runtime's on(). Mod Loader's own log (/tmp_bt/mods/mod_loader.log) was not kept. The watchdog, memory-floor, sleep and OFF-during-app exits ran in simulation only."
+evidence = ["doc:external-ram-app-runtime-retail-200/README.md"]
+
+[[claim]]
+id = "C49"
+entities = ["mod.ram-app-runtime"]
+status = "inference"
+text = "An ARC1 app has no sandbox: it is native code in im.elf's address space and can call Sony functions, issue system calls and write any writable im.elf memory. A fault in an app is a fault in im.elf, and with exception.reboot=1 on the kernel command line a camera restart is expected; no app fault happened in the 12 recorded sessions. Swallowed key events are never freed by Sony (about 184 B each, estimated from the allocation path, not measured)."
+evidence = ["doc:external-ram-app-runtime-retail-200/README.md"]
+
+[[claim]]
+id = "C50"
+entities = ["mod.ram-app-runtime"]
+status = "inference"
+text = "The runtime leaks no memory between ONs: every OFF unmapped its mappings (off_worker_gone on camera; the same mapping list after 7 ON/OFF cycles in the contributor's simulation), the next-ON changes in one boot were +56 kB and -64 kB, and the drop after a boot is mostly Sony's file cache becoming active (91 % matched by Active(file)). The 940 kB AnonPages rise after that boot and the +12 kB in another pair are not attributed."
+evidence = ["doc:external-ram-app-runtime-retail-200/README.md"]
+
+[[hazard]]
+id = "H01"
+title = "Two mods on im.elf's open/close GOT words (WiFiSync and the external RAM app runtime)"
+effect = "WiFiSync on main saves another mod's hook found in these GOT words as its original, does not chain to it and writes it back at OFF. With the runtime ON first, the runtime's sleep stop never runs, and if the runtime goes OFF before WiFiSync, im.elf's open and close then run through the runtime's code, which Mod Loader keeps mapped. That order was not run. The runtime refuses busy words: on 2026-12-03 it backed off at 7 ONs, probably with WiFiSync ON first; the universal WiFiSync test build refused ON next to it on 2026-12-04."
+rule = "Never switch WiFiSync and the RAM app runtime ON together. A mod that takes these words must refuse a word that is neither the lazy stub nor an address in libc, libpthread or its own hook (pending PR #1220 makes WiFiSync do this)."
+evidence = ["doc:external-ram-app-runtime-retail-200/README.md"]
+
+[[frontier]]
+id = "F03"
+title = "One RAM app contract across bodies and builds, with more memory per app"
+state = "open"
+entities = ["mod.ram-app-runtime", "mod.loader-v2"]
+evidence = ["doc:external-ram-app-runtime-retail-200/README.md"]
+next = "The runtime ran only on one ILCE-6400 8.2.5.7. Run its built 8.2.6.0 package and an ILCE-6400A target; read the 12 EventManager::push bytes and the two im.elf GOT words before ON and after OFF with read-only debugger reads; exercise the watchdog, memory-floor, sleep and OFF-during-app exits on the camera; measure how much more than the 25-26 MiB arena left by the runtime's 16 MiB reserve an app can use with Sony running (Sony's DMM units or a larger Linux memory were only studied offline); run the pthread_create worker before any GPU (SMAPH-S30) use."
+
+[[entity]]
+id = "mod.menu-touch-full-a7c203"
+kind = "module"
+name = "MenuTouchFull.mod for ILCE-7C FW 2.03"
+aliases = ["mods/ilce_7c_203/MenuTouchFull.mod", "TARGET_A7C_203", "reference_layout_ilce7c_203.txt"]
+summary = "SMOD v2 + RLC1 MenuTouchFull.mod build for ILCE-7C FW 2.03 (8.2.7.6) with all 29 firmware sites verified across libObj.so, viewUnified2.so, and CautionConfig.so; verified offline in Unicorn, not yet run on physical hardware."
+
+[[claim]]
+id = "C9110"
+entities = ["mod.loader-v2", "mod.menu-touch-full-a7c203"]
+status = "verified-offline"
+text = "MLV2_TARGET_A7C_203 passes Unicorn guard verification (including cross-target refusal of a7c FW 2.00 and ilce_6400 guards) and Unicorn shim+core verification against unpacked ILCE-7C FW 2.03 libraries; MenuTouchFull.mod (TARGET_A7C_203, 40 RLC1 relocations across libObj.so, viewUnified2.so, and CautionConfig.so) passes Unicorn hook and .live_touch_cb verification at two bases, and Mod Manager exposes ilce_7c (FW 2.00, FocusBracket.mod) and ilce_7c_203 (FW 2.03, sd_boot_only, MenuTouchFull.mod)."
+evidence = ["E0831"]
+
+[[entity]]
+id = "mod.ilce-7m3-catalog"
+kind = "module"
+name = "ILCE-7M3 FW 4.04 Mod Loader v2 & Mod Manager catalog"
+aliases = ["mods/ilce_7m3/", "TARGET_ILCE7M3", "MLV2_TARGET_ILCE7M3"]
+summary = "macOS -mfpu=vfpv3-d16 zero-NEON builds and Mod Manager integration for ILCE-7M3 FW 4.04 (MenuTouchFull, ModsTabLook, Arrivederci, RearLcd60fps, HelloA7M3)."
+
+[[claim]]
+id = "C9111"
+entities = ["mod.loader-v2", "mod.ilce-7m3-catalog"]
+status = "verified-offline"
+text = "ILCE-7M3 FW 4.04 mlv2 (shim 1364 B, core 18796 B), HelloA7M3.mod (552 B), MenuTouchFull.mod (4072 B, Unicorn ALL MTF v2 CHECKS PASSED), ModsTabLook.mod (1992 B), Arrivederci.mod (1156 B), and RearLcd60fps.mod (948 B) build on macOS with -mfpu=vfpv3-d16 and zero NEON instructions, are wired into CI, and are integrated into Mod Manager (ilce_7m3, jiritsu_ram_only)."
+evidence = ["E0832"]
+
+[[claim]]
+id = "C9112"
+entities = ["mod.loader-v2", "mod.ilce-7m3-catalog"]
+status = "verified-offline"
+text = "ILCE-7C FW 2.03 pa_to_va_va (0x0649F221) is Unicorn-verified; apps/isp-studio passes cargo test --workspace; FilmSimulations.mod (a6400/a6400_8257, a7c_203, a7m3_404 u16 EC), universal FilmPost.mod (5 targets, zero NEON), SLog3Ext.mod, and BitrateBoost.mod pass Unicorn/build checks and are exposed in Mod Manager; ctrl2key3.S shrinks to 264 B (fitting ILCE-7M3 FW 4.04's 268 B CtrlCode2InputKey) and passes verify_c2k3.py."
+evidence = ["E0834"]
+
+[[claim]]
+id = "C9113"
+entities = ["mod.loader-v2", "mod.ilce-7m3-catalog", "mod.menu-touch-full-a7c203"]
+status = "verified-offline"
+text = "Shipped mods/ilce_7c_203/FilmSimulations.mod (photo + movie) and mods/ilce_7m3/FilmSimulations.mod (u16 EC + movie) pass end-to-end Unicorn verification (62/62); ILCE-7C FW 2.03 ModsTabLook.mod (1992 B), Arrivederci.mod (1740 B), and RearLcd60fps.mod (816 B, Unicorn-verified against real FW 2.03 libbackup.so) build on macOS and are wired into CI and Mod Manager (8 built mods); BIONZ Look Lab (bionz-app) supports a7c_203 and a7m3_404 via shared bionz_preset::derive_target_table (32/32); and package_mlv2_sd.py supports ilce_7c, ilce_7c_203, and ilce_7m3 (13/13)."
+evidence = ["E0835"]
+
+[[claim]]
+id = "C9114"
+entities = ["mod.loader-v2", "mod.menu-touch-full-a7c203"]
+status = "verified-offline"
+text = "ModsUI.mod (60 FPS MlUiApi v1 touch card UI) is ported to retail ILCE-6400 8.2.5.7 (libObj.so + 0x8604b4, mods/ilce_6400_8257/ModsUI.mod) and ILCE-7C FW 2.03 (libObj.so + 0x8c2490, OSD 0x22AB2000/0x22B48000, mods/ilce_7c_203/ModsUI.mod), passes Unicorn hook and RLC1 relocation verification across all 3 targets, and is wired into CI and Mod Manager."
+evidence = ["E0836"]
+
+[[claim]]
+id = "C9115"
+entities = ["mod.loader-v2"]
+status = "verified-offline"
+text = "Cine422.mod (4K 10-bit 4:2:0/4:2:2 All-I, 6K-1080p 10-bit, up to 240 Mbps, DCV Soft 50%, Movie NR Off) is ported to retail ILCE-6400 8.2.5.7 (mods/ilce_6400_8257/Cine422.mod, 8160 B), passes Unicorn replay across all modes with bit-exact OFF restore against real 8.2.5.7 av-cam.bin (90d515cf...), and is wired into CI and Mod Manager."
+evidence = ["E0837"]
+
+[[claim]]
+id = "C9116"
+entities = ["mod.loader-v2"]
+status = "verified-offline"
+text = "SilentShutterUnlock.mod (SMOD v2, 2092 B) is ported to retail ILCE-6400 8.2.5.7 (ExcMgr libObj.so + 0x00c70920, strobe gate + 0x00abce76, DefInh::sm_refTbl + 0x000208b8, mods/ilce_6400_8257/SilentShutterUnlock.mod), passes Unicorn replay (24 unlocked / 4 stock-preserved / 461 DefInh bits cleared and restored byte-for-byte against real 8.2.5.7 libSysDef.so), and is wired into CI and Mod Manager."
+evidence = ["E0838"]
+
+[[claim]]
+id = "C9117"
+entities = ["mod.loader-v2", "mod.ilce-7m3-catalog"]
+status = "verified-offline"
+text = "ILCE-7C FW 2.03 cc_buf_idx_pa (0x0454EA77, av-cam.bin 0x63b13fdc stride 0x1280) is verified; mods/ilce_7c_203/FilmSimulations.mod and mods/ilce_7m3/FilmSimulations.mod (93196 B each) are rebuilt with full LVM2 pp_* and cc_out* support and pass Unicorn auto-PP8/STD + cc_out Copy-1/Copy-2 verification (62/62); MovieNR.mod (5184 B, zero NEON) is packaged for ilce_7c_203 and ilce_7m3 and wired into CI and Mod Manager."
+evidence = ["E0840"]

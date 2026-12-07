@@ -68,7 +68,7 @@
           "title": "Menu Touch Full (MTF2)",
           "filename": "MenuTouchFull.mod",
           "summary": "Full touch navigation across Sony's menu tabs, page dots, popups, and swipe paging.",
-          "details": "Adds tab taps, page-dot taps, horizontal swipe paging, 1st-tap row select / 2nd-tap popup open, popup option taps, vertical swipe scrolling, and outside-tap close.",
+          "details": "Adds tab taps, page-dot taps, horizontal swipe paging, 1st-tap row select / 2nd-tap popup open, popup option taps, vertical swipe scrolling, and outside-tap close. User-toggled ON / OFF in MENU -> Mods.",
           "status": "verified",
           "target_note": "ILCE-6400 (FW 2.00)",
           "persistence": "ram_only",
@@ -76,11 +76,11 @@
           "requires_ack": false,
           "warning": null,
           "unavailable_reason": "Missing MenuTouchFull.mod",
-          "default_enabled": true,
+          "default_enabled": false,
           "translations": {
             "fr": {
               "summary": "Navigation tactile complète dans les onglets du menu Sony, les points de page, les fenêtres et le changement de page par balayage.",
-              "details": "Ajoute l'appui sur les onglets, l'appui sur les points de page, le changement de page par balayage horizontal, 1er appui pour choisir une ligne / 2e appui pour ouvrir sa fenêtre, l'appui sur les options des fenêtres, le défilement par balayage vertical et la fermeture par un appui à l'extérieur.",
+              "details": "Ajoute l'appui sur les onglets, l'appui sur les points de page, le changement de page par balayage horizontal, 1er appui pour choisir une ligne / 2e appui pour ouvrir sa fenêtre, l'appui sur les options des fenêtres, le défilement par balayage vertical et la fermeture par un appui à l'extérieur. Vous l'activez ou le désactivez (ON / OFF) dans MENU -> Mods.",
               "target_note": "ILCE-6400 (FW 2.00)",
               "unavailable_reason": "Fichier MenuTouchFull.mod manquant"
             }
@@ -95,7 +95,7 @@
           "status": "usable",
           "target_note": "ILCE-6400 (FW 2.00) · Movie PP S-Log3",
           "persistence": "ram_only",
-          "exclusive_group": null,
+          "exclusive_group": "movie_slog3",
           "requires_ack": true,
           "warning": "Turn Arrivederci OFF in camera MENU -> Mods before power-off (color matrix persists in Backup.bin).",
           "unavailable_reason": "Missing Arrivederci.mod",
@@ -117,7 +117,7 @@
           "summary": "Unlocks 59.94 fps (60 fps) Live-View on the rear LCD while keeping Display Quality = High on EVF.",
           "details": "Hooks Backup_read (libbackup.so+0x1204) to override BK4 0x01071489 (NoAdapter High Rear LCD EE FrameRate) from 30 fps (0x02) to 60 fps (0x01) in RAM without touching Backup.bin, EVF High Quality (1996x800), or LA-EA mount-adapter paths, and applies live on ON/OFF when Rear LCD is active.",
           "status": "usable",
-          "target_note": "ILCE-6400 (FW 2.00) · Unicorn Verified",
+          "target_note": "ILCE-6400 (FW 2.00) · Tried on a real ILCE-6400 (8.2.5.7)",
           "persistence": "ram_only",
           "exclusive_group": null,
           "requires_ack": false,
@@ -161,21 +161,21 @@
           "title": "Open Gate 3:2 (Sensor Stage)",
           "filename": "OpenGateSensor.mod",
           "summary": "3-tier 3:2 sensor gate (5.1K True 4K 5064x3376, 6K Reg01 6000x4000, or Full-FOV 1996x1332) into stock 3840x2160 / 1920x1080.",
-          "details": "SMOD v2 + SMNU submenu sensor stage: defaults to 5.1K True 4K (unbinned Mode 16/17 5064x3376 @ 24p/25p & Mode 15 4140x2760 @ 30p with FE <= 3445), plus experimental 6K Reg01 Full (reg 0x0001=0x40 + 6000x4000 + S-Ele crash guard) and Full-FOV 2K (Mode 10 1996x1332), leaving DMM/VPI/DVENC/libmpr stock.",
+          "details": "SMOD v2 + SMNU submenu sensor stage: defaults to 5.1K True 4K (unbinned Mode 16/17 5064x3376 @ 24p/25p & Mode 15 4140x2760 @ 30p with FE <= 3445), plus experimental 6K Reg01 Full (reg 0x0001=0x40 + 6000x4000) and Full-FOV 2K (Mode 10 1996x1332), leaving DMM/VPI/DVENC/libmpr stock.",
           "status": "experimental",
           "target_note": "ILCE-6400 (FW 2.00) · QEMU/Unicorn Verified",
           "persistence": "ram_only",
           "exclusive_group": "open_gate",
           "requires_ack": true,
-          "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full.",
+          "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full. HD routing is experimental and off by default; a failing setting reboots the camera.",
           "unavailable_reason": "Missing OpenGateSensor.mod",
           "default_enabled": false,
           "translations": {
             "fr": {
               "summary": "Fenêtre capteur 3:2 à trois niveaux (5.1K True 4K 5064x3376, 6K Reg01 6000x4000 ou Full-FOV 1996x1332) dans les formats d'origine 3840x2160 / 1920x1080.",
-              "details": "Étape capteur SMOD v2 avec sous-menu SMNU : 5.1K True 4K par défaut (Mode 16/17 sans binning 5064x3376 en 24p/25p et Mode 15 4140x2760 en 30p avec FE <= 3445), plus 6K Reg01 Full expérimental (reg 0x0001=0x40 + 6000x4000 + protection anti-plantage S-Ele) et Full-FOV 2K (Mode 10 1996x1332), en laissant DMM/VPI/DVENC/libmpr d'origine.",
+              "details": "Étape capteur SMOD v2 avec sous-menu SMNU : 5.1K True 4K par défaut (Mode 16/17 sans binning 5064x3376 en 24p/25p et Mode 15 4140x2760 en 30p avec FE <= 3445), plus 6K Reg01 Full expérimental (reg 0x0001=0x40 + 6000x4000) et Full-FOV 2K (Mode 10 1996x1332), en laissant DMM/VPI/DVENC/libmpr d'origine.",
               "target_note": "ILCE-6400 (FW 2.00) · vérifié sous QEMU/Unicorn",
-              "warning": "Vérifié en émulateur (Unicorn + QEMU sony-a6400 en direct). 5.1K True 4K par défaut (5064x3376 3:2 sans binning dans le conteneur 16:9 d'origine). Testez cette étape avant Full.",
+              "warning": "Vérifié en émulateur (Unicorn + QEMU sony-a6400 en direct). 5.1K True 4K par défaut (5064x3376 3:2 sans binning dans le conteneur 16:9 d'origine). Testez cette étape avant Full. Le routage HD est expérimental et désactivé par défaut ; un réglage qui échoue redémarre l'appareil.",
               "unavailable_reason": "Fichier OpenGateSensor.mod manquant"
             }
           }
@@ -185,21 +185,21 @@
           "title": "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu)",
           "filename": "OpenGate32.mod",
           "summary": "3-tier 3:2 Open Gate Movie recording (5.1K True 4K 5064x3376, 6K Reg01 6000x4000, Full-FOV 2K) -> 3240x2160 / 1620x1080.",
-          "details": "SMOD v2 + 4-row SMNU submenu mod: defaults to 5.1K True 4K (17.1 MP 5064x3376 @ 24p/25p & 11.4 MP 4140x2760 @ 30p supersampled into 3240x2160 with stock FE <= 3445), plus 6K Reg01 Full (reg 0x0001=0x40 + 6000x4000 + S-Ele crash guard) and Full-FOV 2K (Mode 10 1996x1332), synchronized across DMM/VPI/DVENC/libmpr.",
+          "details": "SMOD v2 + 4-row SMNU submenu mod: defaults to 5.1K True 4K (17.1 MP 5064x3376 @ 24p/25p & 11.4 MP 4140x2760 @ 30p supersampled into 3240x2160 with stock FE <= 3445), plus 6K Reg01 Full (reg 0x0001=0x40 + 6000x4000) and Full-FOV 2K (Mode 10 1996x1332), synchronized across DMM/VPI/DVENC/libmpr.",
           "status": "experimental",
           "target_note": "ILCE-6400 (FW 2.00) · QEMU/Unicorn Verified",
           "persistence": "ram_only",
           "exclusive_group": "open_gate",
           "requires_ack": true,
-          "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first.",
+          "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera.",
           "unavailable_reason": "Missing OpenGate32.mod",
           "default_enabled": false,
           "translations": {
             "fr": {
               "summary": "Enregistrement vidéo Open Gate 3:2 à trois niveaux (5.1K True 4K 5064x3376, 6K Reg01 6000x4000, Full-FOV 2K) -> 3240x2160 / 1620x1080.",
-              "details": "Mod SMOD v2 avec sous-menu SMNU de 4 lignes : 5.1K True 4K par défaut (17,1 MP 5064x3376 en 24p/25p et 11,4 MP 4140x2760 en 30p suréchantillonnés en 3240x2160 avec le FE <= 3445 d'origine), plus 6K Reg01 Full (reg 0x0001=0x40 + 6000x4000 + protection anti-plantage S-Ele) et Full-FOV 2K (Mode 10 1996x1332), synchronisés entre DMM/VPI/DVENC/libmpr.",
+              "details": "Mod SMOD v2 avec sous-menu SMNU de 4 lignes : 5.1K True 4K par défaut (17,1 MP 5064x3376 en 24p/25p et 11,4 MP 4140x2760 en 30p suréchantillonnés en 3240x2160 avec le FE <= 3445 d'origine), plus 6K Reg01 Full (reg 0x0001=0x40 + 6000x4000) et Full-FOV 2K (Mode 10 1996x1332), synchronisés entre DMM/VPI/DVENC/libmpr.",
               "target_note": "ILCE-6400 (FW 2.00) · vérifié sous QEMU/Unicorn",
-              "warning": "Vérifié en émulateur (Unicorn + QEMU sony-a6400 en direct). 5.1K True 4K par défaut (5064x3376 -> 3240x2160 3:2). Vérifiez d'abord l'étape capteur (Sensor Stage).",
+              "warning": "Vérifié en émulateur (Unicorn + QEMU sony-a6400 en direct). 5.1K True 4K par défaut (5064x3376 -> 3240x2160 3:2). Vérifiez d'abord l'étape capteur (Sensor Stage). Le routage HD est expérimental et désactivé par défaut ; un réglage qui échoue redémarre l'appareil.",
               "unavailable_reason": "Fichier OpenGate32.mod manquant"
             }
           }
@@ -225,6 +225,54 @@
               "target_note": "ILCE-6400 (FW 2.00) · essayé sur un vrai ILCE-6400 (8.2.5.7)",
               "warning": "Désactivez WiFiSync dans MENU -> Mods de l'appareil avant de l'éteindre. Sans E:\\mods\\wifisync.cfg sur la carte, son Wi-Fi utilise un mot de passe publié : n'importe qui à proximité peut s'y connecter et récupérer vos photos.",
               "unavailable_reason": "Fichier WiFiSync.mod manquant"
+            }
+          }
+        },
+        {
+          "id": "film_simulations",
+          "title": "Fujifilm Film Simulations (Photo & Movie)",
+          "filename": "FilmSimulations.mod",
+          "summary": "Unified 16:9 HUD-safe Live View ribbon & persistent simulation badge for 13 Fujifilm & film looks across Stills (PP Off), Movie Standard (PP Off), and Movie S-Log3 (PP8); simple ON/OFF switch in Mods.",
+          "details": "Universal SMOD v2 Live View ribbon (ILCE-6400 FW 2.00 builds 8.2.5.7 & 8.2.6.0): user-toggled ON / OFF in MENU -> Mods (starts collapsed as a HUD-safe simulation badge with zero ISP writes until you pick a look). Automatically detects PP Off (Stills & Movie Standard), PP8 (Movie S-Log3 / S-Gamut3.Cine with live COLOR_B8 + cc_out double-buffer updates), or Other PP (clean PP BYPASS), keeps independent Stills vs PP8 look memory, gates Still-only [Grain]/[Hal] chips in PP8, and restores both pipelines on OFF or KEY_POWER_OFF (H01). Publishes /tmp_bt/mods/fuji_recipe_state.bin for FilmPost.mod Follow mode.",
+          "status": "verified",
+          "target_note": "ILCE-6400 (FW 2.00, 8.2.5.7) · Photo & Movie (PP Off + S-Log3 PP8)",
+          "persistence": "ram_only",
+          "exclusive_group": null,
+          "requires_ack": true,
+          "warning": "Starts collapsed as a HUD-safe simulation badge (FS / P8) when toggled ON in MENU -> Mods, and restores stock Photo + Movie tables when turned OFF or on KEY_POWER_OFF (H01). Pairs with FilmPost.mod Follow mode.",
+          "unavailable_reason": "Missing FilmSimulations.mod",
+          "default_enabled": false,
+          "translations": {
+            "fr": {
+              "summary": "Bandeau de visée en direct unique en 16:9, qui laisse visibles les informations de prise de vue, et badge permanent du rendu choisi, pour 13 rendus Fujifilm et film en photo (PP Off), en vidéo Standard (PP Off) et en vidéo S-Log3 (PP8) ; un simple interrupteur ON/OFF dans Mods.",
+              "details": "Bandeau de visée en direct SMOD v2 universel (ILCE-6400 FW 2.00, builds 8.2.5.7 et 8.2.6.0) : vous l'activez ou le désactivez (ON / OFF) dans MENU -> Mods (il démarre replié en un petit badge qui laisse visibles les informations de prise de vue, et n'écrit rien dans l'ISP tant que vous n'avez pas choisi de rendu). Il reconnaît tout seul PP Off (photo et vidéo Standard), PP8 (vidéo S-Log3 / S-Gamut3.Cine, avec mise à jour en direct de COLOR_B8 + cc_out en double tampon) ou un autre PP (PP BYPASS propre), garde en mémoire un rendu pour la photo et un autre pour PP8, désactive en PP8 les pastilles [Grain]/[Hal], réservées à la photo, et remet d'origine les deux chaînes de traitement à OFF ou à KEY_POWER_OFF (H01). Publie /tmp_bt/mods/fuji_recipe_state.bin pour le mode Follow de FilmPost.mod.",
+              "target_note": "ILCE-6400 (FW 2.00, 8.2.5.7) · photo et vidéo (PP Off + S-Log3 PP8)",
+              "warning": "Démarre replié en un petit badge (FS / P8) qui laisse visibles les informations de prise de vue quand vous l'activez dans MENU -> Mods, et remet d'origine les tables photo et vidéo quand vous le désactivez ou à KEY_POWER_OFF (H01). Va avec le mode Follow de FilmPost.mod.",
+              "unavailable_reason": "Fichier FilmSimulations.mod manquant"
+            }
+          }
+        },
+        {
+          "id": "film_post",
+          "title": "Film Post (Grain, Chrome & Clarity)",
+          "filename": "FilmPost.mod",
+          "summary": "In-camera JPEG post-processing (film grain, halation, Color Chrome, clarity) with user-toggled ON / OFF in MENU -> Mods, defaulting to Follow FilmSim mode with zero-cost Stock bypass.",
+          "details": "Hooks JPEG encode to apply configurable film grain, halation, color chrome, clarity, and toning. User-toggled ON / OFF in MENU -> Mods; defaults to Follow FilmSim mode reading /tmp_bt/mods/fuji_recipe_state.bin from FilmSimulations.mod, bypassing cleanly when FilmSimulations.mod is on STOCK (OFF) or Grain/Halation are Off. Includes an optional Mods-tab submenu (Follow FilmSim | Manual | Off).",
+          "status": "usable",
+          "target_note": "ILCE-6400 (FW 2.00, 8.2.5.7) · Companion to FilmSimulations.mod",
+          "persistence": "ram_only",
+          "exclusive_group": null,
+          "requires_ack": true,
+          "warning": "User-toggled ON / OFF in MENU -> Mods; defaults to Follow FilmSim mode (zero-cost bypass when FilmSimulations.mod is on STOCK/Off). Hardware-verified on ILCE-6400 8.2.5.7 across Follow-mode single shots, RAW+JPEG bursts, and fp_off detach (E0822).",
+          "unavailable_reason": "Missing FilmPost.mod",
+          "default_enabled": false,
+          "translations": {
+            "fr": {
+              "summary": "Retouche des JPEG dans l'appareil (grain film, halo lumineux, Color Chrome, clarté) que vous activez ou désactivez (ON / OFF) dans MENU -> Mods, en mode Follow FilmSim par défaut ; avec le rendu Stock, rien n'est appliqué et rien n'est ralenti.",
+              "details": "Intercepte l'encodage JPEG pour appliquer un grain film, un halo lumineux, Color Chrome, de la clarté et un virage réglables. Vous l'activez ou le désactivez (ON / OFF) dans MENU -> Mods ; en mode Follow FilmSim par défaut, il lit /tmp_bt/mods/fuji_recipe_state.bin écrit par FilmSimulations.mod et ne touche à rien quand FilmSimulations.mod est sur STOCK (OFF) ou que Grain/Halation sont sur Off. Comprend un sous-menu facultatif dans l'onglet Mods (Follow FilmSim | Manual | Off).",
+              "target_note": "ILCE-6400 (FW 2.00, 8.2.5.7) · va avec FilmSimulations.mod",
+              "warning": "Vous l'activez ou le désactivez (ON / OFF) dans MENU -> Mods ; en mode Follow FilmSim par défaut (rien n'est appliqué ni ralenti quand FilmSimulations.mod est sur STOCK/Off). Vérifié sur un vrai ILCE-6400 8.2.5.7 : vues une par une en mode Follow, rafales RAW+JPEG et retrait par fp_off (E0822).",
+              "unavailable_reason": "Fichier FilmPost.mod manquant"
             }
           }
         }
@@ -299,7 +347,7 @@
           "title": "Menu Touch Full (MTF2)",
           "filename": "MenuTouchFull.mod",
           "summary": "Full touch navigation across Sony's menu tabs, page dots, popups, and swipe paging.",
-          "details": "Relocatable SMOD v2 port for ILCE-6400A (FW 1.01): tab taps, page-dot taps, horizontal swipe paging, 1st-tap row select / 2nd-tap popup open, popup option taps, vertical swipe scrolling, and outside-tap close.",
+          "details": "Relocatable SMOD v2 port for ILCE-6400A (FW 1.01): tab taps, page-dot taps, horizontal swipe paging, 1st-tap row select / 2nd-tap popup open, popup option taps, vertical swipe scrolling, and outside-tap close. User-toggled ON / OFF in MENU -> Mods.",
           "status": "usable",
           "target_note": "ILCE-6400A (FW 1.01) · QEMU/Unicorn Verified",
           "persistence": "ram_only",
@@ -307,7 +355,7 @@
           "requires_ack": false,
           "warning": null,
           "unavailable_reason": "Missing MenuTouchFull.mod",
-          "default_enabled": true,
+          "default_enabled": false,
           "translations": {}
         },
         {
@@ -363,13 +411,13 @@
           "title": "Open Gate 3:2 (Sensor Stage)",
           "filename": "OpenGateSensor.mod",
           "summary": "3-tier 3:2 sensor gate (5.1K True 4K 5064x3376, 6K Reg01 6000x4000, or Full-FOV 1996x1332) into stock 3840x2160 / 1920x1080.",
-          "details": "ILCE-6400A 1.01 SMOD v2 + SMNU sensor stage: defaults to 5.1K True 4K (unbinned Mode 16/17 5064x3376 @ 24p/25p & Mode 15 4140x2760 @ 30p with FE <= 3445), plus experimental 6K Reg01 Full (reg 0x0001=0x40 + 6000x4000 + S-Ele crash guard) and Full-FOV 2K (Mode 10 1996x1332), leaving DMM/VPI/DVENC/libmpr stock.",
+          "details": "ILCE-6400A 1.01 SMOD v2 + SMNU sensor stage: defaults to 5.1K True 4K (unbinned Mode 16/17 5064x3376 @ 24p/25p & Mode 15 4140x2760 @ 30p with FE <= 3445), plus experimental 6K Reg01 Full (reg 0x0001=0x40 + 6000x4000) and Full-FOV 2K (Mode 10 1996x1332), leaving DMM/VPI/DVENC/libmpr stock.",
           "status": "experimental",
           "target_note": "ILCE-6400A (FW 1.01) · Unicorn Verified",
           "persistence": "ram_only",
           "exclusive_group": "open_gate",
           "requires_ack": true,
-          "warning": "Emulator-verified. Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container, avoiding E0728 Lost CAMOUT_V). Test first.",
+          "warning": "Emulator-verified. Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container, avoiding E0728 Lost CAMOUT_V). Test first. HD routing is experimental and off by default; a failing setting reboots the camera.",
           "unavailable_reason": "Missing OpenGateSensor.mod",
           "default_enabled": false,
           "translations": {}
@@ -379,13 +427,13 @@
           "title": "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu)",
           "filename": "OpenGate32.mod",
           "summary": "3-tier 3:2 Open Gate Movie recording (5.1K True 4K 5064x3376, 6K Reg01 6000x4000, Full-FOV 2K) -> 3240x2160 / 1620x1080.",
-          "details": "Full SMOD v2 + 4-row SMNU submenu port for ILCE-6400A 1.01: defaults to 5.1K True 4K (5064x3376 @ 24p/25p & 4140x2760 @ 30p -> 3240x2160), plus 6K Reg01 Full (reg 0x0001=0x40 + 6000x4000 + S-Ele crash guard) and Full-FOV 2K (Mode 10 1996x1332), synchronized across DMM/VPI/DVENC/libmpr.",
+          "details": "Full SMOD v2 + 4-row SMNU submenu port for ILCE-6400A 1.01: defaults to 5.1K True 4K (5064x3376 @ 24p/25p & 4140x2760 @ 30p -> 3240x2160), plus 6K Reg01 Full (reg 0x0001=0x40 + 6000x4000) and Full-FOV 2K (Mode 10 1996x1332), synchronized across DMM/VPI/DVENC/libmpr.",
           "status": "experimental",
           "target_note": "ILCE-6400A (FW 1.01) · Unicorn Verified",
           "persistence": "ram_only",
           "exclusive_group": "open_gate",
           "requires_ack": true,
-          "warning": "Emulator-verified. Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2) and restores stock on OFF. Verify Sensor Stage first.",
+          "warning": "Emulator-verified. Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2) and restores stock on OFF. Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera.",
           "unavailable_reason": "Missing OpenGate32.mod",
           "default_enabled": false,
           "translations": {}

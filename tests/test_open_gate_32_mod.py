@@ -15,9 +15,14 @@ Covers:
 """
 from __future__ import annotations
 
+import atexit
+import functools
 import hashlib
 import os
+import shutil
 import struct
+import subprocess
+import tempfile
 import unittest
 from dataclasses import dataclass
 from pathlib import Path
@@ -35,6 +40,40 @@ from tools.research.a6400_open_gate import (
     FE_OFFSETS_PLUS_QUARTER_DY,
     FE_OFFSET_SCALED,
 )
+
+@functools.lru_cache(maxsize=None)
+def _a6100_mod_dir() -> Path | None:
+    """Build the ILCE-6100 mods into a temp dir; None without an ARM toolchain.
+
+    No ILCE-6100 Open Gate binary is committed until one is tested on hardware.
+    """
+    if shutil.which("arm-linux-gnueabi-gcc") is None or shutil.which("bash") is None:
+        return None
+    out = Path(tempfile.mkdtemp(prefix="og-a6100-"))
+    atexit.register(shutil.rmtree, out, True)
+    subprocess.run(
+        ["bash", str(PROJECT_ROOT / "mods/open_gate/build_wsl.sh"), str(out), "--target", "ilce_6100"],
+        cwd=PROJECT_ROOT, check=True,
+    )
+    return out
+
+
+def _smnu_defaults(mod: bytes) -> Dict[str, int]:
+    """Default option index per SMNU item (layout: tools/research/pack_mod_v2.pack_submenu_table)."""
+    off = mod.rfind(b"SMNU")
+    out = {}
+    for i in range(mod[off + 4]):
+        item = off + 12 + i * 136
+        out[mod[item + 4 : item + 28].rstrip(b"\0").decode("ascii")] = mod[item + 1]
+    return out
+
+
+# av-cam.bin header-page words (file offsets 0x48, 0xC0, 0xC4) that tell ILCE-6100 1.00
+# apart from ILCE-6400 2.00 captured, whose ORIL data VA/size words are identical.
+A6100_HDR_ID_WORDS = ((0x48, 0xFA005A0E), (0xC0, 0x63FA17B4), (0xC4, 0x0049D635))
+A6400_CAPTURED_HDR_ID_WORDS = ((0x48, 0xFA005A12), (0xC0, 0x63FA1734), (0xC4, 0x0049D625))
+A6100_VERSION_TXT = b"38115_03.2021040601\n"
+A6400_VERSION_TXT = b"38111_03.2019052701\n"  # E0521 / E0665
 
 AVCAM_ORIL_BASE = 0x635C6000
 AVCAM_PHYS_BASE = 0x035C6000
@@ -282,6 +321,77 @@ COORDS_6400A = TargetCoords(
     mpr_res_conv_fn_off=0x00870668,
 )
 
+COORDS_6100 = TargetCoords(
+    target_id="ilce_6100",
+    oril_data_va=0x644F1000,
+    oril_data_sz=0x000D0798,
+    pa_sel24_4k=0x03909EA8,
+    pa_sel24_hd=0x03909ED0,
+    pa_sel25_4k=0x03909FAE,
+    pa_sel25_hd=0x0390A002,
+    pa_sel30_4k=0x03D4DB1A,
+    pa_sel30_hd=0x03D4DB2E,
+    pa_exl_main=0x0376E16A,
+    pa_exl_sub=0x03CE2314,
+    pa_buf_bne=0x03CAEB58,
+    pa_t10_ntsc=0x03E2597C,
+    pa_t10_pal=0x03E25B44,
+    pa_rt_t14_m10=0x04201744,
+    pa_reglist_r1_al=0x0454C4A6,
+    pa_reglist_r10_al=0x0454C55A,
+    pa_reglist_r11_al=0x0454C56E,
+    pa_reglist_r12_al=0x0454C582,
+    pa_reglist_r13_al=0x0454C596,
+    pa_fe6_base=0x03E14F14,
+    pa_fe9_base=0x03E15ED4,
+    pa_m16_vact=0x03E254EC,
+    pa_m17_vact=0x03E25538,
+    pa_rcv_base=0x03E197C0,
+    pa_t16_ntsc=0x03E25A0C,
+    pa_t17_ntsc=0x03E25A24,
+    pa_t16_pal=0x03E25BD4,
+    pa_t17_pal=0x03E25BEC,
+    pa_rt_t14_m16=0x04201A14,
+    pa_rt_t14_m17=0x04201A8C,
+    pa_sele_crash=0x039078D4,
+    pa_dmm_0=0x03DF1A1C,
+    pa_dmm_1=0x03DF1AC4,
+    pa_dmm_2=0x03DF1B6C,
+    pa_vpi_0=0x03DF1F40,
+    pa_vpi_1=0x0454388C,
+    pa_vpi_2=0x04570198,
+    venc_4k_pas=(
+        0x03E36A74, 0x03E36AD4, 0x03E36C54, 0x03E36CB8, 0x03E36D1C, 0x03E36D80, 0x03E36DE4,
+        0x03E36E48, 0x03E37AC8, 0x03E37B2C, 0x03E37B90, 0x03E37BF4, 0x03E37C58, 0x03E37CBC,
+    ),
+    venc_hd_pas=(
+        0x03E36B34, 0x03E36B94, 0x03E36EAC, 0x03E36F10, 0x03E36F74, 0x03E36FD8, 0x03E3703C,
+        0x03E370A0, 0x03E37104, 0x03E37168, 0x03E371CC, 0x03E37230, 0x03E37294, 0x03E372F8,
+        0x03E3735C, 0x03E373C0, 0x03E37424, 0x03E37488, 0x03E374EC, 0x03E37550, 0x03E375B4,
+        0x03E37618, 0x03E3767C, 0x03E376E0, 0x03E37744, 0x03E377A8, 0x03E3780C, 0x03E37D20,
+    ),
+    mpr_encopen_hd_off=0x0087025A,
+    mpr_encopen_4k_off=0x00870266,
+    mpr_4k_u32_offs=(0x00A2F114, 0x00A2F124, 0x00A2F134, 0x00A2F144, 0x00A2F154, 0x00A59E78),
+    mpr_4k_u16_offs=(0x007C7FD0, 0x007C9868, 0x008EBC28, 0x00A5A0C4),
+    mpr_hd_u32_offs=(0x00A2F1F4, 0x00A2F214, 0x00A2F234, 0x00A2F244, 0x00A2F254, 0x00A59DDC),
+    mpr_hd_u16_offs=(0x007C9864, 0x008EBC24, 0x00A5A004),
+    va_sel24_fn=0x63909E08,
+    va_sel25_fn=0x63909EDC,
+    va_sel30_fn=0x63D4DAC6,
+    va_imager_singleton_fn=0x6379C108,
+    va_is_supported_fn=0x63CEF5C8,
+    va_drive_key_lookup_fn=0x63CEF84C,
+    va_drive_keys=0x63E25594,
+    va_stripe_chk_fn=0x63764640,
+    va_fe_sel_fn=0x63771BA4,
+    va_fe_rec4=0x63E14494,
+    va_exl_sub_fn=0x63CE230E,
+    va_buf_sel_fn=0x63CAEB4E,
+    va_reglist_apply_fn=0x6379D544,
+    mpr_res_conv_fn_off=0x0087022C,
+)
+
 
 COORDS_6400_8257 = TargetCoords(
     target_id="ilce_6400_8257",
@@ -376,8 +486,11 @@ class SyntheticModHarness:
         mpr_base: int = 0x075CE000,
         include_mpr_in_maps: bool = True,
         rt_init_hv: Tuple[int, int] = (660, 1820),
+        version_txt: bytes = A6100_VERSION_TXT,
     ) -> None:
         self.coords = coords
+        self.version_txt = version_txt
+        self.version_opens = 0
         self.mod_base = mod_base
         self.mpr_base = mpr_base
         self.include_mpr_in_maps = include_mpr_in_maps
@@ -424,6 +537,38 @@ class SyntheticModHarness:
         self._w16(c.pa_exl_main, 0x6F05)
         self._w16(c.pa_exl_sub, 0x6F19)
         self._w16(c.pa_buf_bne, 0xD112)
+        if c.target_id == "ilce_6100":
+            for off, v in A6100_HDR_ID_WORDS:
+                self._w32(AVCAM_PHYS_BASE + off, v)
+            for pa, v in (
+                (0x03909E78, 0x2007), (0x03909E8C, 0x2007),
+                (0x03909F6C, 0x2005), (0x03909F80, 0x2005),
+                (0x03D4DAFE, 0x2005), (0x03D4DB12, 0x2005),
+                (0x0376F41E, 0x2101), (0x03CE28F6, 0x2101),
+            ):
+                self._w16(pa, v)
+            self._w16(0x0454C55C, 0x006A)
+            self._w16(0x0454C584, 0x006C)
+            self._w16(0x0454C598, 0x0004)
+            cc44 = 0x03E14494
+            cc44_3c = (1616, 1192, 0, 0, 1616, 1192, 6, 2, 1600, 1188)
+            cc44_6c = (1632, 1192, 8, 0, 1616, 1192, 14, 2, 1600, 1188)
+            cc44_d0 = (1600, 1188, 400, 297, 0, 0, 400, 297)
+            for base_off in (0x3C, 0x50):
+                for i, v in enumerate(cc44_3c):
+                    self._w16(cc44 + base_off + i * 2, v)
+            for base_off in (0x6C, 0x80, 0x94):
+                for i, v in enumerate(cc44_6c):
+                    self._w16(cc44 + base_off + i * 2, v)
+            for i, v in enumerate(cc44_d0):
+                self._w16(cc44 + 0xD0 + i * 2, v)
+            self._w32(cc44 + 0x290, 0x063704AB)
+            self._w32(cc44 + 0x2F0, 1)
+            for off, v in (
+                (0x208, 1616), (0x20A, 1192), (0x230, 1195), (0x242, 1192), (0x25A, 1616),
+                (0x288, 1196), (0x28C, 1195), (0x2A2, 1188), (0x2B8, 1616), (0x2BA, 1192),
+            ):
+                self._w16(cc44 + off, v)
 
         # Populate stock Mode 10 timings
         for off in (0x00, 0x0C):
@@ -597,8 +742,17 @@ class SyntheticModHarness:
                 ret = 11
             elif path in ("/tmp_bt/mods/open_gate_32.log", "/tmp_bt/mods/open_gate_sensor.log"):
                 ret = 12
+            elif path == "/version.txt":
+                self.version_opens += 1
+                self._version_pos = 0
+                ret = 13
             else:
                 raise AssertionError(f"Unexpected open({path!r})")
+        elif nr == 3 and a[0] == 13:  # read(/version.txt)
+            chunk = self.version_txt[self._version_pos : self._version_pos + a[2]]
+            mu.mem_write(a[1], chunk)
+            self._version_pos += len(chunk)
+            ret = len(chunk)
         elif nr == 3 and a[0] == 11:  # read(/proc/self/maps)
             chunk = self._maps_bytes[self._maps_pos : self._maps_pos + a[2]]
             if chunk:
@@ -642,15 +796,27 @@ class TestOpenGateModPackagingAndSyntheticUnicorn(unittest.TestCase):
         ("ilce_6400", COORDS_6400, PROJECT_ROOT / "mods/open_gate"),
         ("ilce_6400a", COORDS_6400A, PROJECT_ROOT / "mods/ilce_6400a"),
         ("ilce_6400_8257", COORDS_6400_8257, PROJECT_ROOT / "mods/ilce_6400_8257"),
+        ("ilce_6100", COORDS_6100, None),  # built on demand, see _a6100_mod_dir
     )
 
+    def _mod_dirs(self):
+        for target_id, coords, mod_dir in self.MOD_PATHS:
+            mod_dir = mod_dir or _a6100_mod_dir()
+            if mod_dir is None:
+                with self.subTest(target=target_id):
+                    self.skipTest("arm-linux-gnueabi-gcc not available to build the ILCE-6100 mod")
+                continue
+            yield target_id, coords, mod_dir
+
     def test_smod_headers_and_smnu_trailers(self) -> None:
-        for target_id, _coords, mod_dir in self.MOD_PATHS:
+        for target_id, _coords, mod_dir in self._mod_dirs():
             with self.subTest(target=target_id):
                 og32 = (mod_dir / "OpenGate32.mod").read_bytes()
                 info32 = parse_smod(og32, filename="OpenGate32.mod")
                 self.assertEqual((info32.version, info32.name, info32.hook_count), (2, "Open Gate 3:2", 0))
                 self.assertTrue(info32.flags & 0x20)
+                # HD Mode-10 routing is opt-in: Movie Scope defaults to 1 = 4K Only.
+                self.assertEqual(_smnu_defaults(og32)["Movie Scope"], 1)
 
                 corrupt = bytearray(og32)
                 corrupt[-1] ^= 0x5A
@@ -661,17 +827,29 @@ class TestOpenGateModPackagingAndSyntheticUnicorn(unittest.TestCase):
                 infos = parse_smod(ogs, filename="OpenGateSensor.mod")
                 self.assertEqual((infos.version, infos.name, infos.hook_count), (2, "Open Gate Sensor", 0))
                 self.assertTrue(infos.flags & 0x20)
+                self.assertEqual(_smnu_defaults(ogs)["Movie Scope"], 1)
 
     def test_full_smnu_matrix_and_relocatability_at_two_bases(self) -> None:
-        for target_id, coords, mod_dir in self.MOD_PATHS:
+        for target_id, coords, mod_dir in self._mod_dirs():
             mod_bytes = (mod_dir / "OpenGate32.mod").read_bytes()
             for mod_base, mpr_base in ((0x40AB3000, 0x07144000), (0x4CD17000, 0x08310000)):
                 with self.subTest(target=target_id, mod_base=hex(mod_base)):
                     h = SyntheticModHarness(mod_bytes, coords, mod_base=mod_base, mpr_base=mpr_base)
 
-                    # 1. Default cfg = (0: 5.1K True 4K, 0: Native 3:2 4K, 0: 24p, 0: 4K+HD)
-                    h.set_cfg(0, 0, 0, 0)
+                    # 0. Default cfg = (0: 5.1K True 4K, 0: Native 3:2 4K, 0: 24p, 1: 4K Only)
+                    hd_sites = (coords.pa_sel24_hd, coords.pa_sel25_hd, coords.pa_sel30_hd)
+                    hd_stock = [h.r16(pa) for pa in hd_sites]
+                    h.set_cfg(0, 0, 0, 1)
                     h.call_entry(h.on_off, 1)
+                    self.assertEqual(h.read_bss_state()["error_code"], 0)
+                    self.assertEqual(h.r16(coords.pa_sel24_4k), 0x201F)
+                    self.assertEqual(h.r32(coords.pa_dmm_0 + 4 * 24 + 0x00), 3240)
+                    # HD catch-all selector sites stay stock by default (ExlHelper crop is not scoped; see README).
+                    self.assertEqual([h.r16(pa) for pa in hd_sites], hd_stock)
+
+                    # 1. Opt-in cfg = (0: 5.1K True 4K, 0: Native 3:2 4K, 0: 24p, 0: 4K+HD)
+                    h.set_cfg(0, 0, 0, 0)
+                    h.call_entry(h.cfg_off, 2)
                     st = h.read_bss_state()
                     self.assertEqual((st["error_code"], st["active"], st["last_mpr_base"]), (0, 1, mpr_base))
                     # 4K stays on unbinned Mode 16/17/15 (5064x3376 / 4140x2760), FE[6]/FE[9] stay stock <= 3445!
@@ -702,7 +880,7 @@ class TestOpenGateModPackagingAndSyntheticUnicorn(unittest.TestCase):
                     self.assertEqual(h.r16(coords.pa_reglist_r1_al), 0x4041)   # reg 0x0001 col11: 0x41 -> 0x40!
                     self.assertEqual(h.r16(coords.pa_reglist_r10_al), 0x1E8A)  # Y_START = 30
                     self.assertEqual(h.r16(coords.pa_reglist_r12_al), 0xB4DC)  # Y_SIZE = 4020
-                    self.assertEqual(h.r16(coords.pa_sele_crash), 0xBF00)      # S-Ele crash guard armed!
+                    self.assertEqual(h.r16(coords.pa_sele_crash), 0x603F)      # S-Ele restart stays stock
                     self.assertEqual(h.r16(coords.pa_fe6_base + 0x00A), 4016)
                     self.assertEqual(h.r16(coords.pa_fe9_base + 0x20E), 6888)
                     self.assertEqual(h.r32(coords.pa_m16_vact), 4000)
@@ -715,7 +893,7 @@ class TestOpenGateModPackagingAndSyntheticUnicorn(unittest.TestCase):
                     h.call_entry(h.cfg_off, 2)
                     self.assertEqual(h.r16(coords.pa_reglist_r1_al), 0x4141)   # 6K Reg01 reverted cleanly!
                     self.assertEqual(h.r16(coords.pa_fe6_base + 0x00A), 3392)
-                    self.assertEqual(h.r16(coords.pa_sele_crash), 0x603F)
+                    self.assertEqual(h.r16(coords.pa_sele_crash), 0x603F)      # stock on every body, Mode 10 too
                     self.assertEqual(h.r16(coords.pa_sel24_4k), 0x201F)        # 4K restored (HD Only)!
                     self.assertEqual(h.r16(coords.pa_sel24_hd), 0x2044)        # HD stays Open Gate 0x44!
                     self.assertEqual((h.r32(coords.pa_t10_ntsc), h.r32(coords.pa_t10_ntsc + 4)), (660, 1820))
@@ -797,6 +975,49 @@ class TestOpenGateModPackagingAndSyntheticUnicorn(unittest.TestCase):
         h_nomap.call_entry(h_nomap.on_off, 1)
         self.assertEqual(h_nomap.read_bss_state()["error_code"], 4)
         h_nomap.assert_all_stock(self)
+        self.assertEqual(h_nomap.version_opens, 0)  # only the ILCE-6100 build reads /version.txt
+
+    def test_ilce_6100_build_refuses_other_bodies(self) -> None:
+        mod_dir = _a6100_mod_dir()
+        if mod_dir is None:
+            self.skipTest("arm-linux-gnueabi-gcc not available to build the ILCE-6100 mod")
+        for name in ("OpenGate32.mod", "OpenGateSensor.mod"):
+            mod = (mod_dir / name).read_bytes()
+            with self.subTest(mod=name, case="a6400 header words"):
+                # ILCE-6400 2.00 captured shares the ORIL data VA/size words; only these differ.
+                h = SyntheticModHarness(mod, COORDS_6100)
+                for off, v in A6400_CAPTURED_HDR_ID_WORDS:
+                    h._w32(AVCAM_PHYS_BASE + off, v)
+                before = {va: bytes(h.mu.mem_read(va, 0x1000)) for va in h.pgoff_to_va.values()}
+                h.call_entry(h.on_off, 1)
+                self.assertEqual((h.read_bss_state()["error_code"], h.read_bss_state()["active"]), (2, 0))
+                self.assertIn("err=oril_hdr", "".join(h.logs))
+                for va, exp in before.items():
+                    self.assertEqual(bytes(h.mu.mem_read(va, 0x1000)), exp, "refused mod wrote memory")
+            for label, txt in (("a6400 version", A6400_VERSION_TXT), ("empty version", b"")):
+                with self.subTest(mod=name, case=label):
+                    h = SyntheticModHarness(mod, COORDS_6100, version_txt=txt)
+                    h.call_entry(h.on_off, 1)
+                    st = h.read_bss_state()
+                    self.assertEqual((st["error_code"], st["error_idx"], st["active"]), (2, 1, 0))
+                    self.assertIn("err=version", "".join(h.logs))
+                    h.assert_all_stock(self)
+
+    def test_hdr_id_words_match_local_firmware(self) -> None:
+        """Keeps the header-word constants honest against whichever images are staged."""
+        images = (
+            (os.environ.get("A6100_V100_AVCAM"), A6100_HDR_ID_WORDS),
+            (os.environ.get("A6400_CAPTURED_AVCAM"), A6400_CAPTURED_HDR_ID_WORDS),
+        )
+        checked = 0
+        for path, words in images:
+            if path and Path(path).is_file():
+                hdr = Path(path).read_bytes()[:0x100]
+                for off, v in words:
+                    self.assertEqual(struct.unpack_from("<I", hdr, off)[0], v, f"{path} +{off:#x}")
+                checked += 1
+        if not checked:
+            self.skipTest("no ILCE-6100 / ILCE-6400 captured av-cam.bin staged locally")
 
 
 class TestOpenGateRealFirmwareUnicorn(unittest.TestCase):
@@ -895,8 +1116,14 @@ class TestOpenGateRealFirmwareUnicorn(unittest.TestCase):
                     ret = 11
                 elif path.endswith(".log"):
                     ret = 12
+                elif path == "/version.txt":
+                    ret = 13
                 else:
                     raise AssertionError(path)
+            elif nr == 3 and a[0] == 13:
+                ch = A6100_VERSION_TXT[: a[2]]
+                u.mem_write(a[1], ch)
+                ret = len(ch)
             elif nr == 3 and a[0] == 11:
                 ch = maps_data[maps_pos : maps_pos + a[2]]
                 if ch:
@@ -1134,7 +1361,7 @@ class TestOpenGateRealFirmwareUnicorn(unittest.TestCase):
         )
         self.assertEqual(
             struct.unpack("<H", mu.mem_read(coords.pa_sele_crash + AVCAM_VA_TO_PA, 2))[0],
-            0xBF00,
+            0x603F,  # S-Ele recovery restart is never patched
         )
         self.assertEqual(eval_exl_crop(5, 6000, 4000), (6000, 4000))
         for dest_va, orig_b in saved_staging:
@@ -1209,6 +1436,40 @@ class TestOpenGateRealFirmwareUnicorn(unittest.TestCase):
             mpr_bytes=mpr_path.read_bytes(),
             mod_path=PROJECT_ROOT / "mods/ilce_6400a/OpenGate32.mod",
             coords=COORDS_6400A,
+        )
+
+    def test_real_ilce_6100_v100_firmware_e2e(self) -> None:
+        env_avcam = os.environ.get("A6100_V100_AVCAM")
+        env_mpr = os.environ.get("A6100_V100_LIBMPR")
+        av_candidates = tuple(
+            p
+            for p in (
+                Path(env_avcam) if env_avcam else None,
+                PROJECT_ROOT / "artifacts/analysis/a6100/av-cam.bin",
+            )
+            if p is not None
+        )
+        mpr_candidates = tuple(
+            p
+            for p in (
+                Path(env_mpr) if env_mpr else None,
+                PROJECT_ROOT / "artifacts/analysis/a6100/libmpr.so",
+            )
+            if p is not None
+        )
+        av_path = next((p for p in av_candidates if p.is_file()), None)
+        mpr_path = next((p for p in mpr_candidates if p.is_file()), None)
+        if av_path is None:
+            self.skipTest("ILCE-6100 V1.00 av-cam.bin not staged locally")
+        mod_dir = _a6100_mod_dir()
+        if mod_dir is None:
+            self.skipTest("arm-linux-gnueabi-gcc not available to build the ILCE-6100 mod")
+        self._run_real_firmware_e2e(
+            avcam_path=av_path,
+            avcam_sha="58b2118db858f3eb1594ae6cef3f628b7fa3cc6db9173b094565535d48e6ff9e",
+            mpr_bytes=mpr_path.read_bytes() if mpr_path is not None else None,
+            mod_path=mod_dir / "OpenGate32.mod",
+            coords=COORDS_6100,
         )
 
 

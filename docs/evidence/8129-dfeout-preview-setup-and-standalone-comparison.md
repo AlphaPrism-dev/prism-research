@@ -38,3 +38,42 @@ The comparison pins the tracked ZV-E10 source `research/zve10/research/device/zv
 | 282–284 | `0xfc0a9200 = 1`, then `0xfc0a1310 = 1` and `0xfc0a1210 = 1` | Same writer-before-formatter order at 116–118. The writer command differs (3). |
 
 The standalone file has other entry points, including a different full sensor-start experiment. This table is an audit of the dedicated RdcW0 entry and its source-visible register writes. It cannot determine which difference caused a physical stall. Existing stock/standalone observations concern different mode and hardware conditions. Those limits leave the full preview chain, the camera-selected runtime flags and the hardware-necessary subset of differences at DECOMPILED.
+
+## Addendum (2026-12-02): the mode-set header walker and what parameter setup depends on
+
+This addendum adds detail to the parameter-setup stage of the sequences above. It uses
+a cold harness instead of the warm four-binary one: the object graph `0x63780ed4`, the
+resources `0x6377fce8` and the parameter families. The test is
+[`tests/test_dfeout_e8129_mode_set_walker_replay.py`](../../tests/test_dfeout_e8129_mode_set_walker_replay.py)
+(7 tests).
+
+- **Parameter families.** A cold replay needs `0x637898c4`, which the avcam index
+  starts two instructions late at `0x637898c8`. It is the counterpart of the ZV-E10
+  "mode-family initialization" `0x637a6d90`. It fills the per-drive parameter objects
+  `0x641e4120..0x641e4270` that `0x637897c8(drive, ...)` returns, and makes no device
+  access. Without it, the `Ifmt` slot [3] dereferences null.
+- **Who plays the header scripts.** The mode routine `0x6377d57c` builds its config
+  with `0x6377d2e8`: the drive at `+0`, the header from `0x637899bc` at `+4`, and the
+  family at `+8`. It then calls `0x6377ebe0(res, channel, cfg)`. That function stores
+  the drive at `res+8`. Only when the drive differs from the stored one does it copy
+  the config to `res+0x10` and call `vptr[3]` of every unit in the resource mask, in
+  the order of the bit table `0x6452c134` (`E8110`). Each higher-level unit's slot [3]
+  forwards to its Sgc's slot [3], so this is the path to the `E8108` header-script
+  players. For drive 4 / resource 0x39 the order is Ifmt0, ZpdPre, Img0, Ofmt0, Mwrap
+  (0,0). Ifmt0's writes contain the RcvSgc `+0x00` script, then the LnkSgc `+0x08`
+  script. ZpdPre, Img0, Ofmt0 and Mwrap contain `+0x54`, `+0x18`, `+0x24` and `+0x38`.
+- **Repeat calls.** On an acquired channel, a second parameter call with the same
+  public mode makes only the 5 writes that follow the walker. A call that switches the
+  drive replays the scripts: 195 writes for public mode `0x01` after `0x1f`.
+- **Parameter-block dependence.** With the parameter structure filled with `0x11`
+  instead of zero, every address and its order stay the same. Only `0xfc0a13d0`
+  changes value.
+- **Idle-unit table loads.** The `Ifmt0` LUT (`0xfc0b0000`) and the `Img0` tables
+  (`0xfc0b3000`/`5000`/`6000`, `0xfc0a5004`) are loaded only after the unit reads a
+  clear `+0x10` start bit. With an all-ones read fill they are skipped. In the stock
+  order the units are not yet started at this point.
+- **`bof`.** `0xfc0a13dc` is written once, by acquire. Neither parameter setup nor
+  Start writes it.
+
+These replays intercept the liro.ko lock/unlock, the logger and `atexit`, and use
+RAM-backed MMIO.

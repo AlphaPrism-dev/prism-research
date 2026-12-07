@@ -247,6 +247,68 @@ class SyncFolderKeyTest {
         assertEquals("DSC00002 (101).JPG", store.publishName(CAM, unread(4, "DSC00002.JPG", "101MSDCF")))
     }
 
+    /**
+     * A camera without a catalog, back from a restart: its queue names no
+     * folder and has no CRC-32 yet. A photo the phone keeps is known by its
+     * name, size and date, whatever folder its row has (the owner's photos
+     * were offered again before: only a CRC-32 matched then).
+     */
+    @Test
+    fun withoutFolderOrCrcTheNameSizeAndDateFindThePhoto() {
+        store.recordSynced(record("DSC00001.ARW", folder = "100MSDCF", mtime = 1_000L))
+        store.recordSynced(record("DSC00002.ARW", folder = "", mtime = 2_000L))
+
+        assertTrue(store.isSynced(CAM, unread(1, "DSC00001.ARW", "", mtime = 1_000L)))
+        assertTrue(store.isSynced(CAM, unread(2, "DSC00002.ARW", "", mtime = 2_000L)))
+        // Another date, size or camera: another photo (a reset card's DSC00001).
+        assertFalse(store.isSynced(CAM, unread(3, "DSC00001.ARW", "", mtime = 9_000L)))
+        assertFalse(store.isSynced(CAM, unread(3, "DSC00001.ARW", "", size = SIZE + 1, mtime = 1_000L)))
+        assertFalse(store.isSynced("other-camera", unread(3, "DSC00001.ARW", "", mtime = 1_000L)))
+        // A date the camera does not give, or a row saved without one: not enough.
+        assertFalse(store.isSynced(CAM, unread(3, "DSC00001.ARW", "", mtime = 0L)))
+        store.recordSynced(record("DSC00003.ARW", folder = "100MSDCF", mtime = 0L))
+        assertFalse(store.isSynced(CAM, unread(4, "DSC00003.ARW", "", mtime = 3_000L)))
+    }
+
+    /**
+     * The same camera, its watched folder known ("dcim_dir"): its queue's
+     * entries take that folder, and a photo downloaded by name from the card
+     * (no date kept) is found by folder, name and size.
+     */
+    @Test
+    fun theWatchedFolderFindsAPhotoDownloadedFromTheCard() {
+        store.recordSynced(record("DSC00007.ARW", folder = "100MSDCF", mtime = 0L))
+        val listed = withQueueFolder(
+            listOf(unread(1, "DSC00007.ARW", "", mtime = 7_000L)),
+            queueFolderOf("A:/DCIM/100MSDCF", allFolders = false)
+        )
+        assertEquals("100MSDCF", listed.single().folder)
+        assertTrue(store.isSynced(CAM, listed.single()))
+    }
+
+    /**
+     * The owner's camera test of 04/12: photos found on the phone showed "On
+     * phone" with a blank tile, their copy being older than the photos the
+     * app lists. The card's tiles get the name each copy was saved under.
+     */
+    @Test
+    fun aCardFileOnThePhoneGivesTheNameItsCopyWasSavedUnder() {
+        store.recordSynced(record("DSC00001.ARW", folder = "100MSDCF"))
+        store.recordSynced(record("DSC00001.ARW", folder = "101MSDCF").copy(shownName = "DSC00001 (101).ARW"))
+        store.recordSynced(record("DSC00002.ARW", folder = "")) // saved before folders
+        store.recordSynced(record("DSC00003.ARW", folder = "100MSDCF"))
+        val deleted = store.copies().single { it.name == "DSC00003.ARW" }
+        store.setGone(deleted.rowId, true)
+
+        val saved = store.savedNames(CAM)
+        assertEquals("DSC00001.ARW", saved.of("100MSDCF", "DSC00001.ARW", SIZE))
+        assertEquals("DSC00001 (101).ARW", saved.of("101MSDCF", "DSC00001.ARW", SIZE))
+        assertEquals("a copy saved before folders", "DSC00002.ARW", saved.of("100MSDCF", "DSC00002.ARW", SIZE))
+        assertEquals("another size is another photo", null, saved.of("100MSDCF", "DSC00001.ARW", SIZE + 1))
+        assertEquals("deleted from the phone", null, saved.of("100MSDCF", "DSC00003.ARW", SIZE))
+        assertEquals("another camera's", null, store.savedNames("other-camera").of("100MSDCF", "DSC00001.ARW", SIZE))
+    }
+
     @Test
     fun aLegacyRowWithTheSameSizeAndCrcIsAckedWithoutADownload() {
         store.recordSynced(record("DSC00001.JPG", folder = ""))

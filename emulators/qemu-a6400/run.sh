@@ -28,6 +28,16 @@
 #   until guest writes SYSV control).
 # GATE_FORCE_PROBE=1 (declared stimulus cond. PROBE gate-force: one-shot patch
 # of the av-cam step-26 producer cbz at PA 0x03874fd0 to a NOP; not a fix).
+# AVCAM_VTOTAL_BIAS=0x140 (declared stimulus, ILCE-7M3 4.04 only: the run-dir copy of
+#   the verified av-cam gets its four FUN_63b652d0 add.w #0x1000 immediates raised by this
+#   bias (tools.research.avcam_a7m3_vtotal_bias); the source file is never changed; not a fix).
+# AVCAM_MODE_VMAX=19=4064[,22=4064] (declared stimulus, ILCE-7M3 4.04 only: the run-dir copy of
+#   the verified av-cam gets these per-mode sensor VMAX words (0x63e20f58 + n*0x18 + 4) changed
+#   (tools.research.avcam_a7m3_vmax_patch); not with AVCAM_VTOTAL_BIAS; not a fix).
+# AVCAM_WINDOW_PATCH=tall32 (declared stimulus, ILCE-7M3 4.04 only: the run-dir copy of
+#   av-cam.bin gets a taller readout window on one movie mode, see
+#   tools.research.avcam_a7m3_window_patch; not with AVCAM_VTOTAL_BIAS or AVCAM_MODE_VMAX;
+#   the emulated sensor does not check it; not a fix).
 # ENTRY_FORCE_PROBE=1 (declared stimulus cond. PROBE entry-force: while the
 # camera-control state is 240, force the first av-cam entry to r0 = 1; not a fix).
 # LIVEVIEW_SOURCE (opt-in bars, ramp, none, or pgm:PATH, E0591).
@@ -60,8 +70,10 @@
 # ILCE-7RM4A mmc_drv maps only 1217:8750 / 8751 to its PCI-bus slots, E0813; default 0x8520).
 # CAIF_CAPTURE_SYNC=1 (opt-in, ILCE-7RM4A still capture, E0820: recovers lost sub-micro CAIF capture frames --
 #   body re-strobe every 1 ms, SM_REQ re-edge while a header waits, (3,12) EBC 500 us after CAP_DATA, and no
-#   50 ms heartbeat edge while CAIF is busy; (3,0) and (3,12) sent as 24 B, since 20 B / 14 B overrun av-cam's
-#   osal_uipc receive message and corrupt the pool).
+#   50 ms heartbeat edge while CAIF is busy).
+# CAIF_FRAME_PAD=0 (opt-out; default on, E0821: the (3,0) and (3,12) capture frames go out as 24 B, since the
+#   model's 20 B / 14 B overrun av-cam's osal_uipc receive message and corrupt the pool on ILCE-6400 2.00 and
+#   ILCE-7RM4A 1.13; 0 reproduces the overrun).
 # FE_DMAC_POLL=1 (opt-in polled Front-End DMAC at 0xFC01D000, channels 0..5: FE-local copies
 # without IRQ mode complete at once with +0x14 status 5; ILCE-7M3 av-cam 0x637AB50C contract;
 # with STILL_CAPTURE / MOVIE_CODEC_HLE it covers channel 5 only, above the Front-End DMAC model).
@@ -117,6 +129,9 @@
 #   /setting/Backup.bak, whichever backup.ko's own Data_check load rule picks; E0797).
 # SETTING_FILES ("HOST_PATH:NAME ..." added to /setting on the run's disposable overlay only;
 # host paths must not contain spaces). Mod development stages the guard and request this way.
+# RECIPE=ilce_7rm4a (with A6400_PACKAGED_DATA_DIR from qemu_packaged_inputs --body ilce_7rm4a):
+#   defaults for every ILCE-7RM4A option above that boot, card, stills, movie and playback need;
+#   PCIE_SD0 / PCIE_SD1 put a card image in slot 1 / 2. Variables already set are kept.
 # The machine models 4 Cortex-A5 cores by default (E0522); -smp 1 still works.
 set -euo pipefail
 E="$(cd "$(dirname "$0")" && pwd)"
@@ -140,6 +155,189 @@ sha256_check() {
         shasum -a 256 -c -s -
     fi
 }
+
+# RECIPE=ilce_7rm4a: every option the ILCE-7RM4A 1.13 package needs for boot, shooting screen,
+# card, still capture, movie and playback (E0812-E0827). Each one is only a default: a variable
+# that is already set, even to an empty value, is kept.
+recipe_default() {
+    if [ -z "${!1+x}" ]; then
+        printf -v "$1" '%s' "$2"
+        export "${1?}"
+    fi
+}
+RECIPE_ARGS=()
+case "${RECIPE:-}" in
+"") ;;
+ilce_7c)
+    if [ -z "${A6400_PACKAGED_DATA_DIR:-}" ]; then
+        echo 'RECIPE=ilce_7c needs A6400_PACKAGED_DATA_DIR.' >&2
+        exit 1
+    fi
+    RECIPE_MANIFEST="$A6400_PACKAGED_DATA_DIR/manifest.json"
+    if [ -f "$RECIPE_MANIFEST" ]; then
+        RECIPE_BODY=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("body", ""))'             "$RECIPE_MANIFEST" 2>/dev/null)
+        if [ "$RECIPE_BODY" != ilce_7c ] && [ "$RECIPE_BODY" != ilce_7c_203 ]; then
+            echo "RECIPE=ilce_7c: $RECIPE_MANIFEST is not an ilce_7c package (got $RECIPE_BODY)." >&2
+            exit 1
+        fi
+        if [ -z "${SUBMICRO_FRAMES:-}" ] && [ -f "$A6400_PACKAGED_DATA_DIR/submicro-frames-powered.bin" ]; then
+            recipe_default SUBMICRO_FRAMES_SHA "$(python3 -c 'import json,sys
+for o in json.load(open(sys.argv[1])).get("outputs", []):
+    if o.get("path") == "submicro-frames-powered.bin":
+        print(o.get("sha256", ""))' "$RECIPE_MANIFEST")"
+        fi
+    fi
+    recipe_default MACHINE_NAME sony-a7c
+    recipe_default CAMERA_MODEL ilce_7c
+    recipe_default SUBMICRO_PAGE ""
+    recipe_default ULOGIO ""
+    recipe_default SUBMICRO_FRAMES "$A6400_PACKAGED_DATA_DIR/submicro-frames-powered.bin"
+    for v in CRCDC_MODEL PCIE_LINKUP DFE_DDR_READY DFE_DDR_LP PCIE_ROOTPORT              REAR_CONTROLS PCIE_CARD_READER; do
+        recipe_default "$v" 1
+    done
+    # Keep sony-a7c's default PCIe card-reader ID (do NOT override to 0x8750+0x8751).
+    recipe_default IDT_CAM "$A6400_PACKAGED_DATA_DIR/idt_cam.bin"
+    recipe_default LIVEVIEW_SOURCE bars
+    recipe_default EVSEL_LATE_US 500
+    for v in STILL_CAPTURE FE_DMAC_POLL ZMA1_STARTUP ZMA1_JPEG_FILL ZMA1_JPEG_DECODE              CLKRST_MODEL CAIF_CAPTURE_SYNC; do
+        recipe_default "$v" 1
+    done
+    RECIPE_ARGS+=(-global cxd90045-campig.iif1-model=on)
+    for v in MOVIE_CODEC_HLE CODEC_LIMITS PL330_DMA AUDIO_IO NFC_RFDET_IDLE; do
+        recipe_default "$v" 1
+    done
+    recipe_default EMOUNT_LENS fe50f18
+    RECIPE_ARGS+=(-global sd-card.speed-class=10)
+    for slot in 0 1; do
+        img_var="PCIE_SD$slot"
+        img="${!img_var:-}"
+        if [ -z "$img" ]; then
+            RECIPE_ARGS+=(-drive "if=none,id=pcie-sd$slot")
+        else
+            fmt=raw
+            case "$img" in *.qcow2) fmt=qcow2 ;; esac
+            if [ ! -f "$img" ]; then
+                echo "$img_var is not a file: $img" >&2
+                exit 1
+            fi
+            RECIPE_ARGS+=(-drive "if=none,id=pcie-sd$slot,file=$img,format=$fmt")
+        fi
+    done
+    ;;
+ilce_7m3)
+    if [ -z "${A6400_PACKAGED_DATA_DIR:-}" ]; then
+        echo 'RECIPE=ilce_7m3 needs A6400_PACKAGED_DATA_DIR (qemu_packaged_inputs --body ilce_7m3).' >&2
+        exit 1
+    fi
+    RECIPE_MANIFEST="$A6400_PACKAGED_DATA_DIR/manifest.json"
+    if [ -f "$RECIPE_MANIFEST" ]; then
+        RECIPE_BODY=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("body", ""))'             "$RECIPE_MANIFEST" 2>/dev/null)
+        if [ "$RECIPE_BODY" != ilce_7m3 ] && [ "$RECIPE_BODY" != ilce_7m3_404 ]; then
+            echo "RECIPE=ilce_7m3: $RECIPE_MANIFEST is not an ilce_7m3 package (got $RECIPE_BODY)." >&2
+            exit 1
+        fi
+        if [ -z "${SUBMICRO_FRAMES:-}" ] && [ -f "$A6400_PACKAGED_DATA_DIR/submicro-frames-powered.bin" ]; then
+            recipe_default SUBMICRO_FRAMES_SHA "$(python3 -c 'import json,sys
+for o in json.load(open(sys.argv[1])).get("outputs", []):
+    if o.get("path") == "submicro-frames-powered.bin":
+        print(o.get("sha256", ""))' "$RECIPE_MANIFEST")"
+        fi
+    fi
+    recipe_default MACHINE_NAME sony-a7m3
+    recipe_default CAMERA_MODEL ilce_7m3
+    recipe_default SUBMICRO_PAGE ""
+    recipe_default ULOGIO ""
+    recipe_default SUBMICRO_FRAMES "$A6400_PACKAGED_DATA_DIR/submicro-frames-powered.bin"
+    for v in CRCDC_MODEL PCIE_LINKUP DFE_DDR_READY DFE_DDR_LP PCIE_ROOTPORT              REAR_CONTROLS PCIE_CARD_READER FE_DMAC_POLL IMAGER_THERMISTOR              IDT_REG_READBACK CLKRST_MODEL PL330_DMA AUDIO_IO; do
+        recipe_default "$v" 1
+    done
+    recipe_default IDT_CAM "$A6400_PACKAGED_DATA_DIR/idt_cam.bin"
+    recipe_default LIVEVIEW_SOURCE bars
+    recipe_default EVSEL_LATE_US 500
+    recipe_default EMOUNT_LENS none
+    RECIPE_ARGS+=(-global sd-card.speed-class=10)
+    for slot in 0 1; do
+        img_var="PCIE_SD$slot"
+        img="${!img_var:-}"
+        if [ -z "$img" ]; then
+            RECIPE_ARGS+=(-drive "if=none,id=pcie-sd$slot")
+        else
+            fmt=raw
+            case "$img" in *.qcow2) fmt=qcow2 ;; esac
+            if [ ! -f "$img" ]; then
+                echo "$img_var is not a file: $img" >&2
+                exit 1
+            fi
+            RECIPE_ARGS+=(-drive "if=none,id=pcie-sd$slot,file=$img,format=$fmt")
+        fi
+    done
+    ;;
+ilce_7rm4a)
+    if [ -z "${A6400_PACKAGED_DATA_DIR:-}" ]; then
+        echo 'RECIPE=ilce_7rm4a needs A6400_PACKAGED_DATA_DIR (qemu_packaged_inputs --body ilce_7rm4a).' >&2
+        exit 1
+    fi
+    RECIPE_MANIFEST="$A6400_PACKAGED_DATA_DIR/manifest.json"
+    if [ "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("body", ""))' \
+            "$RECIPE_MANIFEST" 2>/dev/null)" != ilce_7rm4a ]; then
+        echo "RECIPE=ilce_7rm4a: $RECIPE_MANIFEST is not an ilce_7rm4a package." >&2
+        exit 1
+    fi
+    # Boot (E0812): the body's sub-micro frames with slot B powered, and the PCIe root port.
+    recipe_default MACHINE_NAME sony-a7rm4a
+    recipe_default SUBMICRO_PAGE ""
+    recipe_default ULOGIO ""
+    recipe_default SUBMICRO_FRAMES "$A6400_PACKAGED_DATA_DIR/submicro-frames-powered.bin"
+    if [ "$SUBMICRO_FRAMES" = "$A6400_PACKAGED_DATA_DIR/submicro-frames-powered.bin" ]; then
+        recipe_default SUBMICRO_FRAMES_SHA "$(python3 -c 'import json,sys
+for o in json.load(open(sys.argv[1]))["outputs"]:
+    if o["path"] == "submicro-frames-powered.bin":
+        print(o["sha256"])' "$RECIPE_MANIFEST")"
+    fi
+    for v in CRCDC_MODEL PCIE_LINKUP DFE_DDR_READY DFE_DDR_LP PCIE_ROOTPORT \
+             REAR_CONTROLS PCIE_CARD_READER; do
+        recipe_default "$v" 1
+    done
+    # Card reader and live view (E0813, E0816).
+    recipe_default PCIE_CARD_READER_DEVICE 0x8750+0x8751
+    recipe_default IDT_CAM "$A6400_PACKAGED_DATA_DIR/idt_cam.bin"
+    recipe_default LIVEVIEW_SOURCE bars
+    recipe_default EVSEL_LATE_US 500
+    # Still capture (E0820).
+    for v in STILL_CAPTURE FE_DMAC_POLL ZMA1_STARTUP ZMA1_JPEG_FILL ZMA1_JPEG_DECODE \
+             CLKRST_MODEL CAIF_CAPTURE_SYNC; do
+        recipe_default "$v" 1
+    done
+    RECIPE_ARGS+=(-global cxd90045-campig.iif1-model=on)
+    # Movie (E0825, E0827) and playback (E0823).
+    for v in MOVIE_CODEC_HLE CODEC_LIMITS PL330_DMA AUDIO_IO NFC_RFDET_IDLE; do
+        recipe_default "$v" 1
+    done
+    recipe_default EMOUNT_LENS fe50f18
+    RECIPE_ARGS+=(-global sd-card.speed-class=10)
+    # Card slots 1 and 2: PCIE_SD0 / PCIE_SD1 = an image (qcow2 by extension, else raw), or
+    # empty for a slot to fill at run time with QMP blockdev-change-medium.
+    for slot in 0 1; do
+        img_var="PCIE_SD$slot"
+        img="${!img_var:-}"
+        if [ -z "$img" ]; then
+            RECIPE_ARGS+=(-drive "if=none,id=pcie-sd$slot")
+        else
+            fmt=raw
+            case "$img" in *.qcow2) fmt=qcow2 ;; esac
+            if [ ! -f "$img" ]; then
+                echo "$img_var is not a file: $img" >&2
+                exit 1
+            fi
+            RECIPE_ARGS+=(-drive "if=none,id=pcie-sd$slot,file=$img,format=$fmt")
+        fi
+    done
+    ;;
+*)
+    echo "Unknown RECIPE=$RECIPE (known: ilce_7rm4a, ilce_7c, ilce_7m3)." >&2
+    exit 1
+    ;;
+esac
 
 if [ "${ZMA1_JPEG_FILL:-0}" = 1 ] && [ "${ZMA1_STARTUP:-0}" != 1 ]; then
     echo "ZMA1_JPEG_FILL=1 requires ZMA1_STARTUP=1" >&2
@@ -270,16 +468,18 @@ if [ -n "${IDT_CAM:-}" ]; then
         elif printf '%s  %s\n' \
             44e0c17bde9477fca8e2b3b6c2b0c93f309491a78134a4ec230dceeecb9c49fa "$AVCAM" \
             8d02896458cd8927d3122d72548852d274c21962f5130faba71361ad10f44905 "$D/nflasha3-Image" \
+            | sha256_check || printf '%s  %s\n' \
+            0c77df5708ce672306a431ec26f4bce41765598b487402fe32eb887f3169c3b9 "$AVCAM" \
+            01d7229106f96142ef28c2096994f1b7b2fb6c93cfb69e6d8629c7426aeee7fe "$D/nflasha3-Image" \
             | sha256_check; then
-            # ILCE-7RM4A 1.13 packaged av-cam + kernel (E0816): its own
-            # sabin/idt_cam.bin differs from the ILCE-6400 one; its av-cam logs
-            # "IDT : Init NG : address = 20152000" without it.
+            # ILCE-7RM4A 1.13 (E0816) and ILCE-7C 2.03 packaged av-cam + kernel share the
+            # 176,528-byte sabin/idt_cam.bin digest.
             AVCAM_OK=1
             IDT_SHA=45ffdff1354dd236111572df69b63e902c3d4603e0a04016706de6b163794778
         fi
     fi
     if [ "$AVCAM_OK" != 1 ]; then
-        echo 'IDT_CAM requires the verified captured or packaged ILCE-6400 / ILCE-6400A / ILCE-7M3 / ILCE-7RM4A kernel and av-cam.' >&2
+        echo 'IDT_CAM requires the verified captured or packaged ILCE-6400 / ILCE-6400A / ILCE-7M3 / ILCE-7RM4A / ILCE-7C kernel and av-cam.' >&2
         exit 1
     fi
     if [ ! -f "$IDT_CAM" ] || [ "$(file_size "$IDT_CAM")" != 176528 ] ||
@@ -329,6 +529,44 @@ else
     tar xOf "$D/setting.tar" ./Backup.bin > "$R/Backup.bin"
 fi
 cp "$AVCAM" "$R/av-cam.bin"
+if [ -n "${AVCAM_VTOTAL_BIAS:-}" ]; then
+    mv -- "$R/av-cam.bin" "$R/av-cam.orig.bin"
+    if ! (cd "$E/../.." && python3 -m tools.research.avcam_a7m3_vtotal_bias \
+        "$R/av-cam.orig.bin" "$R/av-cam.bin" --bias "$AVCAM_VTOTAL_BIAS") > "$R/vtotal-bias.json"; then
+        echo 'AVCAM_VTOTAL_BIAS needs the verified ILCE-7M3 4.04 av-cam.' >&2
+        exit 1
+    fi
+    rm -f -- "$R/av-cam.orig.bin"
+    echo "AVCAM_VTOTAL_BIAS=$AVCAM_VTOTAL_BIAS applied (receipt $R/vtotal-bias.json)" >&2
+fi
+if [ -n "${AVCAM_MODE_VMAX:-}" ]; then
+    if [ -n "${AVCAM_VTOTAL_BIAS:-}" ]; then
+        echo 'AVCAM_MODE_VMAX and AVCAM_VTOTAL_BIAS cannot be combined.' >&2
+        exit 1
+    fi
+    mv -- "$R/av-cam.bin" "$R/av-cam.orig.bin"
+    if ! (cd "$E/../.." && python3 -m tools.research.avcam_a7m3_vmax_patch \
+        "$R/av-cam.orig.bin" "$R/av-cam.bin" --set "$AVCAM_MODE_VMAX") > "$R/mode-vmax.json"; then
+        echo 'AVCAM_MODE_VMAX needs the verified ILCE-7M3 4.04 av-cam.' >&2
+        exit 1
+    fi
+    rm -f -- "$R/av-cam.orig.bin"
+    echo "AVCAM_MODE_VMAX=$AVCAM_MODE_VMAX applied (receipt $R/mode-vmax.json)" >&2
+fi
+if [ -n "${AVCAM_WINDOW_PATCH:-}" ]; then
+    if [ -n "${AVCAM_VTOTAL_BIAS:-}${AVCAM_MODE_VMAX:-}" ]; then
+        echo 'AVCAM_WINDOW_PATCH cannot be combined with AVCAM_VTOTAL_BIAS or AVCAM_MODE_VMAX.' >&2
+        exit 1
+    fi
+    mv -- "$R/av-cam.bin" "$R/av-cam.orig.bin"
+    if ! (cd "$E/../.." && python3 -m tools.research.avcam_a7m3_window_patch \
+        "$R/av-cam.orig.bin" "$R/av-cam.bin" --preset "$AVCAM_WINDOW_PATCH") > "$R/window-patch.json"; then
+        echo 'AVCAM_WINDOW_PATCH needs the verified ILCE-7M3 4.04 av-cam.' >&2
+        exit 1
+    fi
+    rm -f -- "$R/av-cam.orig.bin"
+    echo "AVCAM_WINDOW_PATCH=$AVCAM_WINDOW_PATCH applied (receipt $R/window-patch.json)" >&2
+fi
 BACKUP_PA=$(printf '0x%08X' "$(od -An -tu4 -N4 "$R/Backup.bin" | tr -d ' ')")
 if [ -n "${IDT_CAM:-}" ]; then
     cp -- "$IDT_CAM" "$R/idt_cam.bin"
@@ -599,6 +837,9 @@ fi
 if [ "${CAIF_CAPTURE_SYNC:-0}" = 1 ]; then
     MACHINE="$MACHINE,caif-capture-sync=on"
 fi
+if [ "${CAIF_FRAME_PAD:-1}" = 0 ]; then
+    MACHINE="$MACHINE,caif-frame-pad=off"
+fi
 if [ "${PMIC_RESET:-0}" = 1 ]; then
     MACHINE="$MACHINE,pmic-reset=on"
 fi
@@ -719,4 +960,5 @@ exec ${T[@]+"${T[@]}"} "$Q/build/qemu-system-arm" -M "$MACHINE" -m 1G -nographic
   -device loader,file="$R/Backup.bin",addr="$BACKUP_PA",force-raw=on \
   -device loader,file="$R/av-cam.bin",addr="$AVCAM_PA",force-raw=on \
   ${IDT_BOOT[@]+"${IDT_BOOT[@]}"} ${EVSEL[@]+"${EVSEL[@]}"} ${P2S[@]+"${P2S[@]}"} ${SA[@]+"${SA[@]}"} ${LIVEVIEW_ARGS[@]+"${LIVEVIEW_ARGS[@]}"} ${SD[@]+"${SD[@]}"} \
-  ${LOADVM_ARGS[@]+"${LOADVM_ARGS[@]}"} ${QEMU_EXTRA--icount shift=0,sleep=on}
+  ${RECIPE_ARGS[@]+"${RECIPE_ARGS[@]}"} ${LOADVM_ARGS[@]+"${LOADVM_ARGS[@]}"} \
+  ${QEMU_EXTRA--icount shift=0,sleep=on}

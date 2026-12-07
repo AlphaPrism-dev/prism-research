@@ -287,6 +287,100 @@ class QemuLiveViewPipelineTests(unittest.TestCase):
         self.assertEqual(q(f'readl {ZMA1 + 0x104:#x}'), 1)
         self.assertEqual(q(f'readl {ZMA1 + 0x00c:#x}'), 0)
 
+    @unittest.skipUnless(os.environ.get('A6400_ZMA1_STARTUP_SIDECAR'),
+                         'Set A6400_ZMA1_STARTUP_SIDECAR to sa_zima_startup_zma1.bin')
+    def test_zma1_fill_writes_descriptor_colour(self):
+        # ILCE-7RM4A 1.13 movie thumbnail (E0825): video-range black over a 2D sub-rectangle.
+        program = Path(os.environ['A6400_ZMA1_STARTUP_SIDECAR']).read_bytes()[0x200:]
+        proc, _ = self.start_qtest('sony-a6400', '-global',
+                                   'cxd90014-sa.zma1-startup=on', '-global',
+                                   'cxd90014-sa.zma1-jpeg-fill=on')
+        pending = [b'']
+
+        def q(command):
+            return self.qtest(proc, pending, command)
+
+        program_pa, desc_pa, base = 0x23fea200, 0x15ef8100, 0x3c000000
+        result_pa = desc_pa + 0x400
+        width, height, pitch = 16, 3, 24
+        extent = 2 * pitch * 16
+        dst = base + 2 * 4
+        descriptor = bytearray(0x180)
+        for offset, word in {
+            0x18: width, 0x1c: height, 0x20: pitch, 0x44: dst,
+            0x5c: result_pa, 0x68: 0x10801080,
+            0x110: 1, 0x118: base, 0x120: extent | 1, 0x124: base,
+        }.items():
+            struct.pack_into('<I', descriptor, offset, word)
+
+        q(f'write {program_pa:#x} {len(program):#x} 0x{program.hex()}')
+        for offset, value in ((0, 1), (8, 0x80000000), (0x30, program_pa),
+                              (0x108, 0x80), (4, 1)):
+            q(f'writel {ZMA1 + offset:#x} {value:#x}')
+        q('clock_step 100000')
+        self.assertEqual(q(f'readl {ZMA1 + 0x104:#x}'), 0x80)
+        q(f'writel {ZMA1 + 0x104:#x} 0x80')
+        q(f'writel {ZMA1 + 0x108:#x} 0xff')
+        q(f'writel {ZMA1 + 0x110:#x} 0x01001300')
+        q(f'writel {ZMA1 + 0x114:#x} {desc_pa:#x}')
+        q(f'write {desc_pa:#x} {len(descriptor):#x} 0x{descriptor.hex()}')
+        last_row = dst + 2 * pitch * (height - 1)
+        for pa in (dst - 4, dst + 2 * width, last_row + 2 * width):
+            q(f'writel {pa:#x} 0xa5a5a5a5')
+        q(f'writel {ZMA1 + 0x00c:#x} 1')
+        q('clock_step 100000')
+        self.assertEqual(q(f'readl {result_pa + 4:#x}'), 1)
+        self.assertEqual(q(f'readl {dst:#x}'), 0x10801080)
+        self.assertEqual(q(f'readl {last_row + 2 * width - 4:#x}'), 0x10801080)
+        # Outside the rectangle: left of it, and the pitch padding right of each row.
+        self.assertEqual(q(f'readl {dst - 4:#x}'), 0xa5a5a5a5)
+        self.assertEqual(q(f'readl {dst + 2 * width:#x}'), 0xa5a5a5a5)
+        self.assertEqual(q(f'readl {last_row + 2 * width:#x}'), 0xa5a5a5a5)
+
+    def test_ccnr_writes_liveview_source_luma_to_programmed_plane(self):
+        # Movie-recording layout on ILCE-7RM4A 1.13 (E0825): +0x24/+0x28/+0x2C width, height,
+        # pitch and +0x4A4 the luma plane; a kick of +0x500 bit 0 writes the bars' luma.
+        proc, _ = self.start_qtest('sony-a6400,movie-codec-hle=on,liveview-source=bars')
+        pending = [b'']
+
+        def q(command):
+            return self.qtest(proc, pending, command)
+
+        ccnr = 0xF3850000
+        width, height, pitch = 64, 16, 80
+        for row in range(height):
+            q(f'writel {DRAM_BUF + row * pitch + width:#x} 0xa5a5a5a5')
+        for offset, value in ((0x24, width), (0x28, height), (0x2C, pitch),
+                              (0x4A4, DRAM_BUF), (0x614, 1)):
+            q(f'writel {ccnr + offset:#x} {value:#x}')
+        q(f'writel {ccnr + 0x500:#x} 1')
+        # SMPTE luma: first bar 235, last bar 16 (cxd90045_liveview_sample, BARS).
+        self.assertEqual(q(f'readb {DRAM_BUF:#x}'), 235)
+        self.assertEqual(q(f'readb {DRAM_BUF + width - 1:#x}'), 16)
+        self.assertEqual(q(f'readb {DRAM_BUF + 5 * pitch:#x}'), 235)
+        self.assertEqual(q(f'readl {DRAM_BUF + 5 * pitch + width:#x}'), 0xa5a5a5a5)
+        q('clock_step 200000')
+        self.assertEqual(q(f'readl {ccnr + 0x604:#x}') & 1, 1)
+
+    def test_ccnr_leaves_still_strip_layout_alone(self):
+        # Still capture programs the same engine with pitch 0 and an SRAM output (E0825):
+        # no DRAM write, and the kick still completes.
+        proc, _ = self.start_qtest('sony-a6400,still-capture=on,liveview-source=bars')
+        pending = [b'']
+
+        def q(command):
+            return self.qtest(proc, pending, command)
+
+        ccnr = 0xF3850000
+        q(f'writel {DRAM_BUF:#x} 0xa5a5a5a5')
+        for offset, value in ((0x24, 64), (0x28, 6336), (0x2C, 0),
+                              (0x4A4, DRAM_BUF), (0x614, 1)):
+            q(f'writel {ccnr + offset:#x} {value:#x}')
+        q(f'writel {ccnr + 0x500:#x} 1')
+        q('clock_step 200000')
+        self.assertEqual(q(f'readl {DRAM_BUF:#x}'), 0xa5a5a5a5)
+        self.assertEqual(q(f'readl {ccnr + 0x604:#x}') & 1, 1)
+
     def test_ddrb_status_follows_supported_transition_only(self):
         proc, _ = self.start_qtest('sony-a6400,ddrb-control=on')
         pending = [b'']

@@ -3,7 +3,7 @@
 
 The phone app shows the same mods and PMCA tweaks as the desktop Mod Manager, in the
 Mod Manager's own words. This script runs the Mod Manager's own ``build_catalog()``
-for every supported target and keeps only what the phone shows: names, descriptions,
+for every target the phone serves and keeps only what the phone shows: names, descriptions,
 compatibility, status, warnings, persistence (``ram_only`` or ``permanent_flash``) and
 ``unavailable_reason``, exactly as ``build_catalog()`` sets them. Paths, hashes and
 SMOD headers stay out: they describe files on one computer, and the app never carries
@@ -75,6 +75,11 @@ TWEAK_TEXTS = ("summary", "details")
 
 # The body whose every text must have French (the owner's camera).
 FRENCH_REQUIRED_TARGET = "ilce_6400"
+
+# The Mod Manager targets the phone serves (tool/fetch_mods.py TARGETS). The Mod
+# Manager has more (ILCE-6100 since #1108); one is added here with its phone files
+# and plain words, not as a side effect of the Mod Manager listing it.
+PHONE_TARGETS = ("ilce_6400", "ilce_6400a")
 
 _PACKAGE = "_mods_catalog_source"
 
@@ -340,7 +345,7 @@ def build_app_catalog(french_path: Path = FRENCH) -> dict[str, object]:
     targets = []
     with tempfile.TemporaryDirectory() as tmp:
         empty = Path(tmp)
-        for target_id in catalog.SUPPORTED_CATALOG_TARGETS:
+        for target_id in PHONE_TARGETS:
             built = catalog.build_catalog(
                 root=empty / "root",
                 data_dir=empty / "data",

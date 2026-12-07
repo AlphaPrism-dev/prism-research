@@ -110,6 +110,7 @@ static uint32_t g_wait_bound_ms = 1000u;
 static int g_read_prefix;
 static int g_arm_transport;
 static int g_wifi_stream;
+static int g_uvc_720p;
 static int g_use_liveview_cmd;
 static int g_probe_pins;
 static int g_splice_scalar;
@@ -833,7 +834,7 @@ static int stream_tick(struct daemon_rt *rt, const struct a6400_daemon_config *c
     }
 
     if (g_wifi_stream) {
-        static uint8_t wifi_jpg_buf[262144];
+        static uint8_t wifi_jpg_buf[524288];
         uint32_t frame_len = jr.size_upper_bound;
         uint64_t t_start = (uint64_t)a6400_now_ns();
         uint64_t t_copy = t_start, t_send = t_start;
@@ -1600,6 +1601,7 @@ static void usage(const char *argv0)
         "  --dry-run             discovery/validation only; no destructive step\n"
         "  --arm-transport       REQUIRED for freeze/INIT/REG_BUF/ENABLE/UPDATE/SET_PATH\n"
         "  --wifi-stream         stream 720p30 MJPEG + controls over TCP/HTTP (no USB UVC)\n"
+        "  --uvc-720p            use ZV-E10 set_path_sync (0x01670464, 300 KB) + Wi-Fi stream\n"
         "  --wifi-stream-port N  TCP binary frame port (default 9640, 0=off)\n"
         "  --wifi-http-port N    HTTP MJPEG port (default 8080, 0=off)\n"
         "  --wifi-ctrl-port N    TCP control port (default 9641, 0=off)\n"
@@ -1659,6 +1661,10 @@ static int parse_argv(int argc, char **argv, struct a6400_daemon_config *cfg)
             g_arm_transport = 1;
         } else if (!strcmp(a, "--wifi-stream")) {
             g_wifi_stream = 1;
+        } else if (!strcmp(a, "--uvc-720p")) {
+            g_uvc_720p = 1;
+            g_wifi_stream = 1;
+            g_read_prefix = 1;
         } else if (!strcmp(a, "--use-liveview-cmd")) {
             g_use_liveview_cmd = 1;
         } else if (!strcmp(a, "--probe-pins")) {
@@ -2010,10 +2016,17 @@ static void teardown(struct daemon_rt *rt, const struct a6400_daemon_config *cfg
         struct a6400_scalar_path_cfg stop_cfg;
 
         log_destructive("set_path_stop");
-        memset(&stop_cfg, 0, sizeof stop_cfg);
-        stop_cfg.timeout_ms = 1500;
-        rc = a6400_scalar_set_path(&rt->dmm, &stop_cfg);
-        a6400_logf(&g_log, A6400_LOG_INFO, "set_path_stop status=%d", rc);
+        if (g_uvc_720p) {
+            if (g_use_liveview_cmd)
+                (void)a6400_scalar_set_liveview(&rt->dmm, 0, 1500);
+            rc = a6400_scalar_set_path_uvc(&rt->dmm, 0, 0, 0, 0, 0, 1500);
+            a6400_logf(&g_log, A6400_LOG_INFO, "uvc_720p_set_path_stop status=%d", rc);
+        } else {
+            memset(&stop_cfg, 0, sizeof stop_cfg);
+            stop_cfg.timeout_ms = 1500;
+            rc = a6400_scalar_set_path(&rt->dmm, &stop_cfg);
+            a6400_logf(&g_log, A6400_LOG_INFO, "set_path_stop status=%d", rc);
+        }
         if (g_connect_pin_qid) {
             uint32_t st1 = 0, st2 = 0;
             (void)a6400_df_pin_disconnect(&rt->uipc, g_connect_pin_qid, 0u, 2u, g_connect_pin_no, &st1, 1000);
@@ -2412,9 +2425,9 @@ int a6400_daemon_run(const struct a6400_daemon_config *cfg)
             goto finish;
         }
         rt.wifi_open = 1;
-        rt.meta.slot_size = 262144u;
-        rt.meta.max_frame_payload = 262144u - A6400_UVC_HEADER_SIZE;
-        rt.meta.total_size = 262144u * 2u;
+        rt.meta.slot_size = 524288u;
+        rt.meta.max_frame_payload = 524288u - A6400_UVC_HEADER_SIZE;
+        rt.meta.total_size = 524288u * 2u;
         /* Non-zero, non-wrapping, disjoint from System RAM DMM frames. */
         rt.meta.phys_addr = 0xf0000000u;
         g_stats.slot_size = rt.meta.slot_size;
@@ -2949,7 +2962,27 @@ wifi_after_uvc:
     {
         struct a6400_scalar_path_cfg sc;
 
-        if (g_use_liveview_cmd) {
+        if (g_uvc_720p) {
+            if (g_splice_scalar)
+                (void)apply_scalar_splice(&rt, cfg, "uvc_720p_init");
+            rc = a6400_scalar_set_path_uvc(&rt.dmm, 0, 0u, 0u, 0u, 0u, 3000);
+            a6400_logf(&g_log, A6400_LOG_INFO,
+                       "uvc_720p_set_path_reset status=%d", rc);
+            log_destructive("uvc_720p_set_path_start");
+            rc = a6400_scalar_set_path_uvc(&rt.dmm, 1,
+                                           (uint32_t)cfg->fps,
+                                           (uint32_t)cfg->path_width,
+                                           (uint8_t)cfg->comp_level,
+                                           300u, 5000);
+            a6400_logf(&g_log, A6400_LOG_INFO,
+                       "uvc_720p_set_path_start status=%d rate=%d width=%d comp=%d max_kb=300",
+                       rc, cfg->fps, cfg->path_width, cfg->comp_level);
+            if (rc == 0 && g_use_liveview_cmd) {
+                rc = a6400_scalar_set_liveview(&rt.dmm, 1, 5000);
+                a6400_logf(&g_log, A6400_LOG_INFO,
+                           "uvc_720p_set_liveview_start status=%d", rc);
+            }
+        } else if (g_use_liveview_cmd) {
             rc = a6400_scalar_set_liveview(&rt.dmm, 1, 5000);
             a6400_logf(&g_log, A6400_LOG_INFO, "set_liveview_start status=%d", rc);
         } else if (g_splice_scalar) {

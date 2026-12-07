@@ -1,10 +1,18 @@
 """Runner for the ILCE-6700 co-processor machine (sony-a6700-cp).
 
+Default mode is the in-machine run controller (docs/a6700-cp/RUN_TERMINATION_PLAN.md): the CP runs under
+-icount shift=1,sleep=off (--no-icount opts out), --budget/--idle/--until/--fault-on/--gates end the run on
+a guest event, no HMP sampler, exit code = verdict code (0 reached, 10 idle, 11 budget, 20 fault, 30
+refused, 40 guard, 2 error), summary.json schema v2.  --max-wall is then only the host guard.  The text
+below describes the v1 behaviour, which --legacy restores (also implied by --qmp, --cp-link,
+--timebase-quantum-ns, --dump-klog).
+
 Observer-free: no gdbstub, no monitor.  The machine is fail-closed, so a run ends
 at the first unmapped access (exit 2, UNMAPPED line on stderr), at QEMU's own exit,
 or at the hard wall timeout; only this runner's own process group is killed.
 
-  python -m tools.research.a6700_cp_run <rundir> [--image PATH] [--timeout 20]
+  python -m tools.research.a6700_cp_run <rundir> [--image PATH] [--max-wall 20]
+      [--stop-on-uart REGEX] [--fail-on-uart REGEX]... [--stall-after SECONDS]
       [--mmio-stop on|off] [--cores 1..4] [--loader] [--loader-exec]
       [--pcie-ep-respond] [--preload ADDR=PATH ...] [--dump-klog [--dump-after 40]]
       [--dump-mem ADDR:SIZE:NAME ...]
@@ -127,6 +135,10 @@ W1C never stored, synchronous list executor (kinds 1/9 copy, 6 stops), peer oper
 INTID 403, unmodelled words logged once and answered 0. Default off keeps the
 plain-storage behaviour of E9228 byte-identical.
 
+--cp-ospi-model passes cp-ospi-model=on (E9351): the CONFIG word at 0xF1054000 reads
+bit 31 as idle and stores the other bits; every other offset stays fail-closed (catch-all
+UNMAPPED path). Default off keeps the block unmapped.
+
 --cp-link SOCKET passes cp-link=chl_2 and adds
 -chardev socket,id=chl_2,path=SOCKET,server=on,wait=off,telnet=off: the typed CP<->AP
 link transport (docs/evidence/9254-a6700-cp-link-transport.md). QEMU is the socket
@@ -157,13 +169,61 @@ import time
 from pathlib import Path
 
 from project_paths import PROJECT_ROOT
+from tools.research import a6700_runctl_run as rcr
+from tools.research import a6700_verdict as verdicts
+from tools.research import log_store
 from tools.research.a6700_cp_backup_overlay import verify_overlay_pin
-from tools.research.a6700_run import QBIN
+from tools.research.a6700_run import (QBIN, RTC_BASE_DEFAULT, LineTail, StopRules, _detach_kwargs,
+                                      _MaxWallAction, _regex, rtc_spec, set_rtc_base, default_gate_plugin, install_term_handler,
+                                      parse_pc_gates, pc_gate_plugin_arg, terminate_tree)
+from tools.research.a6700_timebase import ICOUNT_SPEC
+
+GATE_POLL_S = 0.5  # how often the gate rules read the CP UART while a gate is armed
 
 DEFAULT_TOMCO = PROJECT_ROOT / "artifacts" / "a6700-boot" / "cp-fw" / "tomco.txt"
 DEFAULT_BACKUP = Path(os.environ.get(
     "A6700_BACKUP", str(PROJECT_ROOT / "artifacts" / "a6700-boot" / "run" / "fat" / "Backup.bin")))
 DEFAULT_IMAGE = PROJECT_ROOT / "artifacts" / "a6700-boot" / "cp-fw" / "cpapp-b.bin"
+# E9353: an undecoded polled OSPI status read ends the run (cp-ospi-model refusal).
+OSPI_REFUSE = re.compile(r"a6700-cp: OSPI-REFUSE .*")
+# E9428: an adam-stub contract refusal (runctl reason adam-refuse).
+ADAM_REFUSE = re.compile(r"adam-stub: REFUSE .*")
+
+
+def parse_adam_status(text: str) -> list[tuple[int, int | None, int]]:
+    """Validate an adam-stub-status script (E9428): lines ``boot polls value``, ``#`` comments.
+
+    ``boot`` is 1 or 2, ``polls`` a positive count or ``-`` (every later poll), ``value`` a
+    32-bit word. The script is a declared [A] input: the runner refuses a malformed one before
+    QEMU starts, so the machine never reads a half-understood script.
+    """
+    out: list[tuple[int, int | None, int]] = []
+    for n, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if len(parts) != 3:
+            raise SystemExit(f"adam-stub-status line {n}: expected 'boot polls value': {line!r}")
+        try:
+            boot, value = int(parts[0], 0), int(parts[2], 0)
+            polls = None if parts[1] == "-" else int(parts[1], 0)
+        except ValueError:
+            raise SystemExit(f"adam-stub-status line {n}: not a number: {line!r}") from None
+        if boot not in (1, 2):
+            raise SystemExit(f"adam-stub-status line {n}: boot must be 1 or 2")
+        if polls is not None and polls <= 0:
+            raise SystemExit(f"adam-stub-status line {n}: polls must be > 0 or '-'")
+        if not 0 <= value <= 0xFFFFFFFF:
+            raise SystemExit(f"adam-stub-status line {n}: value is not a 32-bit word")
+        if out and out[-1][0] == boot and out[-1][1] is None:
+            raise SystemExit(f"adam-stub-status line {n}: boot {boot} already ends with '-'")
+        out.append((boot, polls, value))
+    if len(out) > 32:
+        raise SystemExit("adam-stub-status: more than 32 lines (machine limit)")
+    if not out:
+        raise SystemExit("adam-stub-status: no entries")
+    return out
 UNMAPPED = re.compile(
     r"a6700-cp: UNMAPPED (read|write) addr=(0x[0-9a-fA-F]+) size=(\d+) "
     r"val=0x[0-9a-fA-F]+ pc=(0x[0-9a-fA-F]+)")
@@ -306,8 +366,30 @@ def build_cmd(image: Path, mmio_stop: str, cores: int = 4,
               camtdl_window: bool = False,
               tdlaif_ports: int = 0,
               camtdl_ports: int = 0,
-              rdcl0_groups: int = 0) -> list[str]:
-    uart = uart or Path("/dev/null")
+              rdcl0_groups: int = 0,
+              mmio_trace: bool = False,
+              ospi_model: bool = False,
+              ospi_flash: Path | None = None,
+              pc_sample: bool = False,
+              link_bell_out: bool = False,
+              link_peer_pull: bool = False,
+              dram_window: bool = False,
+              qemu_args: tuple = (), pc_probe: str = "", pc_window: str = "",
+              icount: str | None = None, qmp: Path | str | None = None,
+              timebase_quantum_ns: int = 0,
+              runctl_opts: str = "",
+              pc_gates: tuple[Path, Path] | None = None,
+              gates_out: Path | None = None,
+              loop_watch: tuple[Path, list[str]] | None = None,
+              loop_watch_out: Path | None = None,
+              log_level: str = "",
+              link_snap: bool = False,
+              snapshot_drive: Path | str | None = None,
+              load_tag: str | None = None,
+              adam_opts: str = "") -> list[str]:
+    uart = uart or Path(os.devnull)
+    if load_tag and not snapshot_drive:
+        raise SystemExit("--load-snapshot needs --snapshot-drive")
     if not 0 <= aif_family <= 9:
         raise SystemExit(f"--cp-aif-family must be 0..9, not {aif_family}")
     if not 0 <= tdlaif_ports <= 3:
@@ -337,19 +419,75 @@ def build_cmd(image: Path, mmio_stop: str, cores: int = 4,
             + (f",cp-tdlaif-ports={tdlaif_ports}" if tdlaif_ports else "")
             + (f",cp-camtdl-ports={camtdl_ports}" if camtdl_ports else "")
             + (f",cp-rdcl0-groups={rdcl0_groups}" if rdcl0_groups else "")
-            + (",cp-dmac-model=on" if dmac_model else ""))
+            + (",cp-dmac-model=on" if dmac_model else "")
+            + (",mmio-trace=on" if mmio_trace else "")
+            # Only when asked: an older QBIN without the log-level property would refuse it.
+            + (f",log-level={log_level}" if log_level else "")
+            + (",cp-ospi-model=on" if ospi_model else "")
+            + (f",cp-ospi-flash=on,cp-ospi-flash-image={ospi_flash}" if ospi_flash else "")
+            + (",cp-pc-sample=on" if pc_sample else "")
+            + (",cp-link-bell-out=on" if link_bell_out else "")
+            + (",cp-link-peer-pull=on" if link_peer_pull else "")
+            + (",cp-dram-window=on" if dram_window else "")
+            + (f",cp-pc-sample-probe={pc_probe}" if pc_probe else "")
+            + (f",cp-pc-sample-window={pc_window}" if pc_window else "")
+            + (f",timebase-quantum-ns={timebase_quantum_ns}" if timebase_quantum_ns else "")
+            + (",cp-link-snap=on" if link_snap else "")
+            + adam_opts
+            + runctl_opts)
     if cp_link:
         opts = append_cp_link(opts, cp_link)
     if preload:
         opts += ",cp-preload=" + ";".join(f"{addr:#x}={path}" for addr, path in preload)
     cmd = [str(QBIN), "-M", opts,
            "-smp", str(cores), "-display", "none", "-serial", f"file:{uart}", "-no-reboot",
+           "-rtc", rtc_spec(),   # E9463: fixed RTC base, never host time
            "-monitor", f"unix:{monitor.name},server,nowait" if monitor else "none",
            *(trace_args(trace_int) if trace_int else [])]
     if cp_link:
         cmd += ["-chardev",
                 f"socket,id=chl_2,path={cp_link},server=on,wait=off,telnet=off"]
+    if icount:
+        # M1: same instruction clock as the AP (a6700_timebase.ICOUNT_SPEC); forces
+        # single-threaded TCG.  Default off: the CP clock then follows host time.
+        cmd += ["-icount", icount]
+    if qmp:
+        cmd += ["-qmp", f"unix:{qmp},server=on,wait=off"]  # M1 harness clock access
+    if pc_gates:
+        # P2: log/stop PC-gate plugin (AArch32 CP code works with abs gates); needs the build's plugin.
+        cmd += ["-plugin", pc_gate_plugin_arg(*pc_gates, gates_out or Path("pc_gates.log"))]
+    if loop_watch:
+        # E9501: opt-in spin detector (a second -plugin; the CP vCPU spin of E9492 is its first target).
+        cmd += ["-plugin", rcr.loop_watch_plugin_arg(loop_watch[0], loop_watch[1],
+                                                     loop_watch_out or Path("loop_watch.log"))]
+    if qemu_args:
+        cmd += list(qemu_args)  # E9362: raw QEMU options, log-only use (e.g. -trace events)
+    if snapshot_drive:
+        # E9413: savevm needs a snapshot-capable block device; if=none keeps it off the guest bus.
+        if "," in str(snapshot_drive):
+            raise SystemExit("--snapshot-drive path must not contain ','")
+        cmd += ["-drive", f"if=none,id=cpsnap,format=qcow2,file={snapshot_drive}"]
+    if load_tag:
+        cmd += ["-loadvm", load_tag, "-S"]  # the harness verifies the pair, then sends cont
     return cmd
+
+
+def poll_gates(rules: StopRules, tail: LineTail, uart: Path, now: float) -> tuple[str, str] | None:
+    """One observer-free gate check: new cp-uart.log lines, then the stall and size rules.
+
+    The size rule (log-cap) also covers stderr.log, where --mmio-trace and --qemu-arg -trace
+    output lands.
+    """
+    before = tail.offset
+    lines = tail.poll()
+    if tail.offset != before:
+        rules.on_uart_growth(now)
+    hit = rules.on_uart_lines(lines)
+    if hit is None:
+        sizes = {p.name: p.stat().st_size for p in (uart, uart.with_name("stderr.log"))
+                 if p.exists()}
+        hit = rules.check(now, sizes)
+    return hit
 
 
 def run(args: argparse.Namespace) -> dict:
@@ -386,6 +524,7 @@ def run(args: argparse.Namespace) -> dict:
     aif_window2 = getattr(args, "cp_aif_window2", False)
     aif_family = getattr(args, "cp_aif_family", 0)
     dmac_model = getattr(args, "cp_dmac_model", False)
+    mmio_trace = getattr(args, "mmio_trace", False)
     cp_link = getattr(args, "cp_link", None)
     f348_window = getattr(args, "cp_f348_window", False)
     zpd_window = getattr(args, "cp_zpd_window", False)
@@ -393,6 +532,36 @@ def run(args: argparse.Namespace) -> dict:
     tdlaif_ports = getattr(args, "cp_tdlaif_ports", 0)
     camtdl_ports = getattr(args, "cp_camtdl_ports", 0)
     rdcl0_groups = getattr(args, "cp_rdcl0_groups", 0)
+    ospi_flash = getattr(args, "cp_ospi_flash", None)
+    ospi_model = getattr(args, "cp_ospi_model", False) or ospi_flash is not None
+    if ospi_flash is not None:
+        # E9356: the flash device needs the controller model and a comma-free path (QEMU option).
+        if not ospi_flash.is_file():
+            raise SystemExit(f"--cp-ospi-flash image not found: {ospi_flash}")
+        if "," in str(ospi_flash):
+            raise SystemExit("--cp-ospi-flash path must not contain ','")
+    # E9428: cp-dma330 / adam-stub / adam-stub-status (all default off)
+    dma330 = getattr(args, "cp_dma330", False)
+    adam_stub = getattr(args, "adam_stub", False)
+    adam_status = getattr(args, "adam_stub_status", None)
+    adam_status_sha = None
+    if adam_stub and (ospi_flash is None or not dma330):
+        raise SystemExit("--adam-stub needs --cp-ospi-flash and --cp-dma330 (E9423 section 5)")
+    if adam_status is not None:
+        if not adam_stub:
+            raise SystemExit("--adam-stub-status needs --adam-stub")
+        adam_status = Path(adam_status).resolve()
+        if "," in str(adam_status) or ";" in str(adam_status):
+            raise SystemExit("--adam-stub-status path must not contain ',' or ';'")
+        data = adam_status.read_bytes()
+        parse_adam_status(data.decode("ascii"))
+        adam_status_sha = hashlib.sha256(data).hexdigest()
+    adam_opts = ((",cp-dma330=on" if dma330 else "") + (",adam-stub=on" if adam_stub else "")
+                 + (f",adam-stub-status={adam_status}" if adam_status else ""))
+    # E9432: opt-in virtual deadline grid that bounds the -icount round-robin slices
+    rr_slice_ns = getattr(args, "rr_slice_ns", 0) or 0
+    if rr_slice_ns:
+        adam_opts += f",cp-rr-slice-ns={rr_slice_ns}"
     cores = args.cores
     if loader_exec:
         loader = True
@@ -406,23 +575,123 @@ def run(args: argparse.Namespace) -> dict:
     if not QBIN.is_file():
         raise SystemExit(f"QEMU binary not found: {QBIN}")
     rundir.mkdir(parents=True)
+    # runctl mode (default, args.legacy False): the machine's run controller ends the run.
+    runctl_mode = not getattr(args, "legacy", True)
+    until = rcr.split_names(getattr(args, "until", None))
+    fault_on = rcr.split_names(getattr(args, "fault_on", None))
+    gates_src = getattr(args, "pc_gates", None)
+    pc_gates, gate_kinds, plugin_sha = None, {}, None
+    if gates_src:
+        plugin = Path(getattr(args, "pc_gate_plugin", None) or default_gate_plugin()).resolve()
+        gate_file = Path(gates_src).resolve()
+        for need in (plugin, gate_file):
+            if not need.is_file():
+                raise SystemExit(f"--gates/--pc-gates needs {need} "
+                                 "(build: emulators/qemu-a6700/build_qemu.sh writes plugins/<build-id>/)")
+        plugin_sha = rcr.sha256_file(plugin)
+        if runctl_mode:
+            effective = rundir / "gates.effective.txt"
+            gate_kinds = rcr.effective_gates(gate_file, effective, until, fault_on)
+            pc_gates = (plugin, effective)
+        else:
+            pc_gates = (plugin, gate_file)
+    elif runctl_mode and fault_on:
+        raise SystemExit("--fault-on names PC gates: it needs --gates FILE")
+    loop_watch = None
+    if getattr(args, "loop_watch", None) is not None:
+        lw_tokens = rcr.parse_loop_watch_spec(args.loop_watch)
+        lw_plugin = Path(getattr(args, "loop_watch_plugin", None)
+                         or rcr.find_gate_plugin(default_gate_plugin().parent.parent, QBIN, "loop_watch")).resolve()
+        if not lw_plugin.is_file():
+            raise SystemExit(f"--loop-watch needs {lw_plugin} "
+                             "(build: emulators/qemu-a6700/build_qemu.sh writes plugins/<build-id>/)")
+        loop_watch = (lw_plugin, lw_tokens)
+    runctl_opts, qmp_path, icount = "", getattr(args, "qmp", None), getattr(args, "icount", None)
+    jsonl = rundir / "runctl.jsonl"
+    stop_on_uart = getattr(args, "stop_on_uart", None)
+    fail_on_uart = tuple(getattr(args, "fail_on_uart", None) or ())
+    if runctl_mode:
+        qmp_path = str(rcr.qmp_socket_path(rundir, qmp_path))
+        if not getattr(args, "no_icount", False):
+            icount = icount or ICOUNT_SPEC  # same instruction clock as the AP; idle/budget need it
+        uart_stop = [rcr.literal_marker(stop_on_uart, "--stop-on-uart")] if stop_on_uart else []
+        uart_fail = [rcr.literal_marker(p, "--fail-on-uart") for p in fail_on_uart]
+        until_all = list(dict.fromkeys(
+            until + [n for n, k in gate_kinds.items() if k == rcr.STOP_TARGET]
+            + (["uart-stop"] if uart_stop else [])))
+        if (icount and loader_exec and not args.idle and not rr_slice_ns
+                and not (getattr(args, "timebase_quantum_ns", 0) or 0)):
+            print("a6700_cp_run: WARNING: -icount with no idle poll, no time-base quantum and no "
+                  "--rr-slice-ns: core 0 can finish both loader releases before cores 1..3 start "
+                  "and they stay in the pen 0xFE0494CC (E9432); pass --rr-slice-ns 1000000",
+                  file=sys.stderr)
+        runctl_opts = rcr.runctl_machine_opts(
+            out=jsonl, budget_s=args.budget, idle_s=args.idle,
+            idle_max_insns=args.idle_max_insns, until=until_all,
+            uart_stop=uart_stop, uart_fail=uart_fail)
+    sample_hmp = bool(args.hmp_sample) and not runctl_mode  # runctl: no HMP sampling (observer)
+    snap_drive = getattr(args, "snapshot_drive", None)
+    load_tag = getattr(args, "load_snapshot", None)
+    if snap_drive:
+        snap_drive = Path(snap_drive).resolve()
+        if load_tag:
+            if not snap_drive.is_file():
+                raise SystemExit(f"--load-snapshot needs {snap_drive} (the pair rung's CP state clone)")
+        else:
+            if snap_drive.exists():
+                raise SystemExit(f"{snap_drive} exists; refusing to reuse a CP snapshot drive")
+            # E9413: an empty qcow2 that only stores the savevm state (no guest data).
+            subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(snap_drive), "1M"],
+                           check=True)
     cmd = build_cmd(image, args.mmio_stop, cores,
-                    rundir / "hmp.sock" if args.dump_klog or args.hmp_sample else None, tomco,
+                    rundir / "hmp.sock" if args.dump_klog or sample_hmp else None, tomco,
                     rundir / "cp-uart.log", rundir / "qemu.log" if args.trace_int else None, backup,
                     loader, preload, loader_exec, pcie_ep_respond, timer_irq,
                     dma_window, aif_window, aif_window2, aif_family, dmac_model,
                     cp_link, f348_window, zpd_window, camtdl_window,
-                    tdlaif_ports, camtdl_ports, rdcl0_groups)
+                    tdlaif_ports, camtdl_ports, rdcl0_groups, mmio_trace,
+                    ospi_model=ospi_model, ospi_flash=ospi_flash,
+                    pc_sample=getattr(args, "cp_pc_sample", False),
+                    link_bell_out=getattr(args, "cp_link_bell_out", False),
+                    link_peer_pull=getattr(args, "cp_link_peer_pull", False),
+                    dram_window=getattr(args, "cp_dram_window", False),
+                    qemu_args=tuple(getattr(args, "qemu_arg", None) or ()),
+                    pc_probe=getattr(args, "cp_pc_sample_probe", "") or "",
+                    pc_window=getattr(args, "cp_pc_sample_window", "") or "",
+                    icount=icount,
+                    qmp=qmp_path,
+                    timebase_quantum_ns=getattr(args, "timebase_quantum_ns", 0) or 0,
+                    runctl_opts=runctl_opts, pc_gates=pc_gates,
+                    log_level=getattr(args, "log_level", "") or "",
+                    gates_out=rundir / "pc_gates.log",
+                    loop_watch=loop_watch, loop_watch_out=rundir / "loop_watch.log",
+                    link_snap=getattr(args, "cp_link_snap", False),
+                    snapshot_drive=snap_drive, load_tag=load_tag, adam_opts=adam_opts)
     pcs: list = []
     lrs: list = []
     verdict = "exited"
     t0 = time.time()
+    # Early-exit gates (shared with a6700_run: the same StopRules, reading cp-uart.log).
+    # The wall cap below stays the backstop; the gates end the run at the event.
+    stall_after = getattr(args, "stall_after", None)
+    rules = StopRules(t0=t0, success=stop_on_uart, fail=fail_on_uart, stall_after=stall_after)
+    uart_tail = LineTail(rundir / "cp-uart.log")
+    gated = True  # the log-cap size rule is always armed; the UART rules only when given
+    outcome = None
     with open(rundir / "stdout.log", "w") as out, open(rundir / "stderr.log", "w") as err:
-        proc = subprocess.Popen(cmd, stdout=out, stderr=err, start_new_session=True,
-                                cwd=rundir)
+        proc = subprocess.Popen(cmd, stdout=out, stderr=err, cwd=rundir, **_detach_kwargs())
         status = None
         dumped = False
         try:
+            if runctl_mode:
+                guard = args.timeout if getattr(args, "max_wall_set", False) else rcr.RUNCTL_GUARD_CP_S
+                if getattr(args, "qmp_external", False):  # P3: the link harness owns QMP
+                    outcome = rcr.wait_external(proc, jsonl, guard, t0, terminate_tree,
+                                                [rundir / "cp-uart.log", rundir / "stderr.log"])
+                else:
+                    outcome = rcr.drive(proc, Path(qmp_path), jsonl, guard, t0, terminate_tree,
+                                        [rundir / "cp-uart.log", rundir / "stderr.log"])
+                verdict, status = outcome.verdict["name"], rcr.summary_fields(outcome)["exit_status"]
             while status is None:
                 el = time.time() - t0
                 if el >= args.timeout:
@@ -431,6 +700,8 @@ def run(args: argparse.Namespace) -> dict:
                 step = args.timeout - el
                 if args.hmp_sample:
                     step = min(step, args.sample_interval)
+                if gated:
+                    step = min(step, GATE_POLL_S)
                 if args.dump_klog and not dumped:
                     step = min(step, max(args.dump_after - el, 0.05))
                 try:
@@ -438,6 +709,11 @@ def run(args: argparse.Namespace) -> dict:
                     break
                 except subprocess.TimeoutExpired:
                     pass
+                if gated:
+                    hit = poll_gates(rules, uart_tail, rundir / "cp-uart.log", time.time())
+                    if hit is not None:
+                        verdict, status = hit
+                        break
                 if args.hmp_sample:
                     try:
                         regs = sample_regs(rundir, cores)
@@ -453,16 +729,32 @@ def run(args: argparse.Namespace) -> dict:
                     dump_klog(rundir, dumps)
                     dumped = True
         finally:
-            if proc.poll() is None:
-                os.killpg(proc.pid, signal.SIGKILL)  # own child's group only
-                proc.wait()
-    stop = parse_stop((rundir / "stderr.log").read_text(errors="replace"))
+            # Own child's tree only (TERM, then KILL; taskkill /T on Windows). Also runs on
+            # Ctrl-C and on SIGTERM (install_term_handler), so a killed runner leaves no QEMU.
+            terminate_tree(proc)
+    if gated and verdict == "exited":
+        # A marker printed just before QEMU exited still counts.
+        late = rules.on_uart_lines(uart_tail.poll())
+        if late is not None:
+            verdict, status = late
+    stderr_text = (rundir / "stderr.log").read_text(errors="replace")
+    stop = parse_stop(stderr_text)
+    refusals = [m.group(0) for m in OSPI_REFUSE.finditer(stderr_text)]
+    if refusals and verdict == "exited":
+        verdict = "ospi-refuse"
+    adam_refusals = [m.group(0) for m in ADAM_REFUSE.finditer(stderr_text)]
+    if adam_refusals and verdict == "exited":
+        verdict = "adam-refuse"
     if verdict == "stalled" and stop is None:
         stop = {"kind": "stalled", "pcs": pcs[-1], "lrs": lrs[-1]}
     summary = {"exit_status": status, "verdict": verdict,
+               "gates": {"stop_on_uart": stop_on_uart.pattern if stop_on_uart else None,
+                         "fail_on_uart": [p.pattern for p in rules.fail],
+                         "stall_after": stall_after, "max_wall": args.timeout,
+                         "uart_log": str(rundir / "cp-uart.log")},
                "stop": stop, "lr_samples": lrs,
                "image_sha256": hashlib.sha256(image.read_bytes()).hexdigest(),
-               "qemu_sha256": hashlib.sha256(QBIN.read_bytes()).hexdigest(),
+               "qemu_sha256": hashlib.sha256(QBIN.read_bytes()).hexdigest(), "rtc": rtc_spec(),
                "cores": cores, "backup": str(backup) if backup else None,
                "backup_sha256": hashlib.sha256(backup.read_bytes()).hexdigest() if backup else None, "qemu_log": str(rundir / "qemu.log") if args.trace_int else None, "uart_log": str(rundir / "cp-uart.log"), "tomco": str(tomco) if tomco else None,
                "tomco_sha256": hashlib.sha256(tomco.read_bytes()).hexdigest() if tomco else None, "dump_klog": args.dump_klog, "pc_samples": pcs, "command": cmd,
@@ -482,6 +774,18 @@ def run(args: argparse.Namespace) -> dict:
                "cp_rdcl0_groups": rdcl0_groups,
                 "cp_backup_overlay": str(overlay) if overlay else None,
                "cp_dmac_model": dmac_model,
+               "cp_ospi_model": ospi_model,
+               "cp_ospi_flash": str(ospi_flash) if ospi_flash else None,
+               "cp_ospi_flash_sha256": (hashlib.sha256(ospi_flash.read_bytes()).hexdigest()
+                                        if ospi_flash else None),
+               "ospi_refuse": refusals[-1] if refusals else None,
+               "cp_dma330": dma330,
+               "cp_rr_slice_ns": rr_slice_ns,
+               "adam_stub": adam_stub,
+               "adam_stub_status": str(adam_status) if adam_status else None,
+               "adam_stub_status_sha256": adam_status_sha,
+               "adam_refuse": adam_refusals[0] if adam_refusals else None,
+               "mmio_trace": mmio_trace,
                "cp_link": cp_link,
                "cp_link_chardev": "chl_2" if cp_link else None,
                "preload": [{"addr": f"{addr:#x}", "path": str(path),
@@ -489,15 +793,88 @@ def run(args: argparse.Namespace) -> dict:
                            for addr, path in preload],
                "dump_mem": [{"name": name, "addr": f"{addr:#x}", "size": size}
                             for name, addr, size in dumps]}
+    summary["icount"] = icount
+    if snap_drive:
+        summary["snapshot_drive"] = {"path": str(snap_drive), "load_tag": load_tag,
+                                     "start": f"snapshot:{load_tag}" if load_tag else "cold"}
+    if pc_gates:
+        summary["pc_gates"] = {"plugin": str(pc_gates[0]), "plugin_sha256": plugin_sha,
+                               "gates_file": str(pc_gates[1]), "gates_source": str(gates_src),
+                               "gates_source_sha256": rcr.sha256_file(Path(gates_src)),
+                               "gates": parse_pc_gates(rundir / "pc_gates.log")}
+    if loop_watch:
+        summary["loop_watch"] = rcr.loop_watch_summary(loop_watch[0], loop_watch[1], rundir / "loop_watch.log")
+    if runctl_mode:
+        summary["mode"] = "runctl"
+        summary["verdict_reason"] = outcome.reason
+        summary["returncode"] = proc.returncode
+        summary["wall_seconds"] = outcome.wall_seconds
+        summary["runctl_config"] = {"budget_s": args.budget, "idle_s": args.idle,
+                                    "idle_max_insns": args.idle_max_insns, "until": until,
+                                    "fault_on": fault_on, "guard_wall_s": guard,
+                                    "ended_by": outcome.ended_by, "qmp_error": outcome.qmp_error,
+                                    "qmp_socket": qmp_path, "runctl_out": str(jsonl),
+                                    "qmp_owner": "harness" if getattr(args, "qmp_external", False)
+                                    else "runner"}
+        summary = verdicts.summary_v2(summary, outcome.verdict, outcome.runctl)
+    else:
+        summary["mode"] = "legacy"
     (rundir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    return summary
+    # QEMU is gone and summary.json/verdict are final: only now compress the large logs.
+    return log_store.finish_run(rundir, summary, getattr(args, "no_compress_logs", False))
+
+
+class _HmpSampleAction(argparse.BooleanOptionalAction):
+    """--hmp-sample/--no-hmp-sample, remembering that the flag was given."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        super().__call__(parser, namespace, values, option_string)
+        namespace.hmp_sample_set = True
+
+
+def resolve_legacy(args: argparse.Namespace, ap: argparse.ArgumentParser) -> bool:
+    """Mode selection: runctl by default, ``--legacy`` for v1 (same rules as a6700_run)."""
+    if args.legacy and args.runctl:
+        ap.error("--legacy and --runctl exclude each other")
+    external = getattr(args, "qmp_external", False) is True
+    if external:
+        # P3: the link harness owns QMP (and the lockstep quantum); runctl mode with
+        # --qmp/--cp-link/--timebase-quantum-ns allowed.
+        if args.legacy:
+            ap.error("--qmp-external is a runctl mode option; it excludes --legacy")
+        if not args.qmp:
+            ap.error("--qmp-external needs --qmp SOCKET (the socket the harness connects to)")
+        args.runctl = True
+    implied = bool(args.qmp or args.cp_link or args.timebase_quantum_ns or args.dump_klog)
+    legacy = args.legacy or (implied and not args.runctl)
+    if not legacy:
+        if args.stall_after is not None:
+            ap.error("--stall-after is a host-time gate: use --legacy (verdict legacy-stall), or "
+                     "--idle/--budget in runctl mode")
+        if getattr(args, "hmp_sample_set", False) and args.hmp_sample:
+            ap.error("--hmp-sample is an observer: use --legacy")
+        if args.dump_klog:
+            ap.error("--dump-klog needs HMP: use --legacy")
+        if args.timebase_quantum_ns and not external:
+            ap.error("--timebase-quantum-ns is harness-driven lockstep: use --qmp-external (harness "
+                     "owns QMP) or --legacy")
+    if getattr(args, "load_snapshot", None):
+        if not external:
+            ap.error("--load-snapshot starts paused (-S): it needs --qmp-external (the harness conts)")
+        if not getattr(args, "snapshot_drive", None):
+            ap.error("--load-snapshot needs --snapshot-drive QCOW2 (the file holding the CP state)")
+    if getattr(args, "cp_link_snap", False) and not args.cp_link:
+        ap.error("--cp-link-snap needs --cp-link")
+    elif not args.legacy:
+        print("a6700_cp_run: --qmp/--cp-link/--timebase/--dump-klog given: v1 (legacy) monitor; "
+              "pass --runctl to force the run controller", file=sys.stderr)
+    return legacy
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("rundir")
     ap.add_argument("--image", default=str(DEFAULT_IMAGE))
-    ap.add_argument("--timeout", type=float, default=20)
     ap.add_argument("--mmio-stop", choices=("on", "off"), default="on")
     ap.add_argument("--tomco", default=str(DEFAULT_TOMCO), help="tomco.txt path or none")
     ap.add_argument("--backup", default=str(DEFAULT_BACKUP), help="Backup.bin path or none")
@@ -602,19 +979,155 @@ def main(argv=None) -> int:
                          "shadow separate from guest DRAM, INTID 403 "
                          "completions, fail-closed unmodelled words); default "
                          "off keeps the plain-storage path")
+    ap.add_argument("--max-wall", "--timeout", dest="timeout", type=float, default=20,
+                    action=_MaxWallAction, metavar="SECONDS",
+                    help="host guard in wall seconds (verdict `guard`, exit 40, never a guest "
+                         f"result). Default: runctl mode {rcr.RUNCTL_GUARD_CP_S:g}, --legacy 20 "
+                         "(the v1 hard cap); --timeout is the old name")
+    ap.add_argument("--legacy", action="store_true",
+                    help="v1 host-time monitor (cp-uart.log tail, --stall-after, HMP stalled "
+                         "sampler, wall cap, exit code 0) instead of the run controller; implied "
+                         "by --qmp, --cp-link, --timebase-quantum-ns and --dump-klog")
+    ap.add_argument("--runctl", action="store_true",
+                    help="force runctl mode even with --qmp/--cp-link (the runner then owns the "
+                         "QMP socket)")
+    ap.add_argument("--qmp-external", action="store_true",
+                    help="P3 runctl mode where the link harness owns QMP (needs --qmp; also allows "
+                         "--timebase-quantum-ns): the runner only launches QEMU, waits for the exit and "
+                         "reads the verdict from runctl.jsonl; implies --runctl")
+    ap.add_argument("--budget", type=float, default=None, metavar="GUEST_S",
+                    help="runctl: guest-time budget since machine start (verdict `budget`, exit 11)")
+    ap.add_argument("--idle", type=float, default=None, metavar="GUEST_S",
+                    help="runctl: idle window in guest seconds (verdict `idle`, exit 10; machine "
+                         "default 5, 0 = off)")
+    ap.add_argument("--idle-max-insns", type=int, default=None, metavar="N",
+                    help="runctl: idle needs fewer than N guest instructions per window (machine "
+                         "default 50000000, 0 = off; tuning value)")
+    ap.add_argument("--until", action="append", default=[], metavar="EVENT[,EVENT]",
+                    help="runctl: target events that end the run as `reached` (exit 0): gate names "
+                         "of --gates (gets stop=target), uart-stop, ...; repeatable")
+    ap.add_argument("--fault-on", action="append", default=[], metavar="GATE[,GATE]",
+                    help="runctl: gate names of --gates that end the run as `fault` (exit 20; "
+                         "gets stop=fault)")
+    ap.add_argument("--loop-watch", dest="loop_watch", nargs="?", const="", default=None, metavar="SPEC",
+                    help="opt-in spin detector plugin (loop_watch.c, E9501): comma separated key=value "
+                         "(w=50M,k=8,cover=80,allow=PC:PC,max=16,action=report|stop,stop_after=1,mem=N; "
+                         "empty = defaults); <rundir>/loop_watch.log and a `loop_watch` block in "
+                         "summary.json; off by default")
+    ap.add_argument("--loop-watch-plugin", dest="loop_watch_plugin", metavar="PATH", type=Path, default=None,
+                    help="plugin library for --loop-watch (default: plugins/<build-id>/ next to QBIN)")
+    ap.add_argument("--gates", "--pc-gates", dest="pc_gates", metavar="FILE", type=Path,
+                    help="PC-gate plugin (pc_gate_trace.c syntax; CP code is AArch32, use abs "
+                         "gates, e.g. `cp_fault_store abs 44c536 stop=fault`): <rundir>/pc_gates.log "
+                         "and a `pc_gates` block with the plugin SHA-256 in summary.json; off by default")
+    ap.add_argument("--pc-gate-plugin", metavar="PATH", type=Path, default=None,
+                    help="plugin library for --gates (default: plugins/<build-id>/ next to QBIN's "
+                         "build, see build_qemu.sh)")
+    ap.add_argument("--no-icount", action="store_true",
+                    help="runctl: do not add the default -icount shift=1,sleep=off (CP clock then "
+                         "follows host time; idle/budget are then host-dependent)")
+    ap.add_argument("--stop-on-uart", type=_regex, metavar="REGEX",
+                    help="success marker: a matching cp-uart.log line ends the run")
+    ap.add_argument("--fail-on-uart", type=_regex, action="append", default=[], metavar="REGEX",
+                    help="fail marker, repeatable: a matching cp-uart.log line ends the run")
+    ap.add_argument("--stall-after", type=float, default=None, metavar="SECONDS",
+                    help="end the run when no new cp-uart.log bytes arrive for SECONDS "
+                         "(off by default). cp-uart.log has been empty in every receipt, so "
+                         "this is a wall gate, not a guest-stall claim")
+    ap.add_argument("--cp-ospi-model", action="store_true",
+                    help="pass cp-ospi-model=on: model the CONFIG word at 0xF1054000 "
+                         "(bit 31 idle reads 1, other offsets fail-closed); default off")
+    ap.add_argument("--cp-link-bell-out", action="store_true",
+                    help="M5c: pass cp-link-bell-out=on (needs --cp-link): every CP P18.3/P18.2 "
+                         "doorbell latch level change sends one BELL frame to the AP; default off")
+    ap.add_argument("--cp-link-peer-pull", action="store_true",
+                    help="M6a (E9422 section 4): pass cp-link-peer-pull=on (needs --cp-link and "
+                         "--dmac-model): a bank-B list whose source equals an AP request slot "
+                         "the AP wrote into the CP ring is served by a READ_REQ in space "
+                         "AP_DRAM; done bit and INTID 403 wait for the READ_RESP; default off")
+    ap.add_argument("--cp-link-snap", action="store_true",
+                    help="E9413: pass cp-link-snap=on (needs --cp-link): the link endpoint is in "
+                         "vmstate and a save is allowed only while the link is quiescent (the link "
+                         "harness owns pair snapshots); default off (cp-link blocks snapshots)")
+    ap.add_argument("--snapshot-drive", metavar="QCOW2", default=None,
+                    help="E9413: add -drive if=none,id=cpsnap,format=qcow2,file=QCOW2, the store for "
+                         "the CP's savevm state (the CP has no disk of its own).  Created empty "
+                         "(qemu-img create, 1 MiB) unless --load-snapshot is given; an existing file "
+                         "without --load-snapshot is refused (no reuse)")
+    ap.add_argument("--load-snapshot", metavar="TAG", default=None,
+                    help="E9413: start with -loadvm TAG -S from --snapshot-drive; needs --qmp-external "
+                         "(the link harness verifies the pair manifest and sends cont)")
+    ap.add_argument("--cp-pc-sample", action="store_true",
+                    help="E9358 log only: pass cp-pc-sample=on (PC, LR, SP and 16 bytes at PC "
+                         "per CPU every 0.5 s guest time); default off")
+    ap.add_argument("--cp-pc-sample-window", default="", metavar="START:END",
+                    help="E9369 log only: guest ns window sampled every 1 ms (needs --cp-pc-sample)")
+    ap.add_argument("--cp-pc-sample-probe", default="", metavar="A;B;...",
+                    help="E9364 log only: semicolon list of guest addresses printed at each "
+                         "--cp-pc-sample tick (needs --cp-pc-sample); default none")
+    ap.add_argument("--qemu-arg", action="append", default=[], metavar="ARG",
+                    help="E9362: raw extra QEMU command-line argument (repeatable); log-only use, "
+                         "e.g. --qemu-arg=-trace --qemu-arg=gic_*; default none")
+    ap.add_argument("--cp-dram-window", action="store_true",
+                    help="E9358 opt-in: pass cp-dram-window=on (back PA [0x10000000, 0x80000000) "
+                         "as RAM, window table row 1); default off")
+    ap.add_argument("--rr-slice-ns", type=int, default=0, metavar="NS",
+                    help="E9432: pass cp-rr-slice-ns=NS, a no-op virtual timer grid that bounds "
+                         "-icount round-robin slices so cores 1..3 start with core 0 (loader pen "
+                         "release); 0 = off (default); the lockstep co-sim quantum is 1000000")
+    ap.add_argument("--cp-dma330", action="store_true",
+                    help="E9428: pass cp-dma330=on (QEMU pl330 pair with the image's INTIDs; "
+                         "replaces cp-dma-window); default off")
+    ap.add_argument("--adam-stub", action="store_true",
+                    help="E9428: pass adam-stub=on (E9423 section 5 contract; needs "
+                         "--cp-ospi-flash and --cp-dma330); default off")
+    ap.add_argument("--adam-stub-status", metavar="PATH", default=None,
+                    help="E9428: declared [A] status script (lines 'boot polls value'); "
+                         "validated before QEMU starts")
+    ap.add_argument("--cp-ospi-flash", type=Path, metavar="IMAGE", default=None,
+                    help="E9356: pass cp-ospi-flash=on with the constructed NOR image "
+                         "(implies --cp-ospi-model): STIG RDSR, PHY-ready; default off")
+    ap.add_argument("--log-level", choices=("full", "summary"), default="",
+                    help="pass log-level=...: summary (the model default) writes the first 64 "
+                         "MMIO-TRACE lines per (op, addr, pc) and a count summary at exit; full "
+                         "writes every line. Not passed unless given (older binaries lack it)")
+    ap.add_argument("--mmio-trace", action="store_true",
+                    help="pass mmio-trace=on: log every catch-all access to stderr as an "
+                         "MMIO-TRACE line (virtual clock ns, op, address, size, value, PC); "
+                         "logging only, results are unchanged (default off)")
     ap.add_argument("--cp-link", metavar="SOCKET",
                     help="typed CP<->AP link peer: adds -chardev "
                          "socket,id=chl_2,path=SOCKET (server, wait=off) and "
                          "cp-link=chl_2; a stale socket at SOCKET is removed, "
                          "any other file is refused (default off)")
+    ap.add_argument("--icount", nargs="?", const="shift=1,sleep=off", default=None,
+                    metavar="SPEC",
+                    help="M1: run the CP under -icount SPEC (bare flag: shift=1,sleep=off, the AP "
+                         "spec); default off = CP clock follows host time")
+    ap.add_argument("--qmp", metavar="SOCKET",
+                    help="M1: add -qmp unix:SOCKET,server=on,wait=off (harness clock access)")
+    ap.add_argument("--timebase-quantum-ns", type=int, default=0, metavar="NS",
+                    help="M1 lockstep: pause the VM at every NS virtual ns until the harness "
+                         "sends cont (needs --icount; default 0 = off)")
     ap.add_argument("--preload", action="append", default=[], metavar="ADDR=PATH",
                     help="load a file into guest RAM before reset (repeatable)")
     ap.add_argument("--trace-int", action="store_true", help="-d int,guest_errors,cpu_reset")
-    ap.add_argument("--hmp-sample", action=argparse.BooleanOptionalAction, default=True,
-                    help="sample core PCs/LRs over HMP; 3 equal samples end the run as stalled")
+    ap.add_argument("--no-compress-logs", action="store_true",
+                    help="keep large logs uncompressed (default: gzip logs >= 8 MiB after the run, "
+                         "verified, SHA-256 in compressed.json; summary.json `compressed_logs`)")
+    ap.add_argument("--hmp-sample", action=_HmpSampleAction, default=True,
+                    help="legacy only: sample core PCs/LRs over HMP; 3 equal samples end the run "
+                         "as stalled (an observer; never on in runctl mode)")
     ap.add_argument("--sample-interval", type=float, default=3)
     ap.add_argument("--dump-after", type=float, default=40)
-    s = run(ap.parse_args(argv))
+    ap.add_argument("--rtc-base", metavar="ISO", default=None,
+                    help=f"guest RTC base date, -rtc base=ISO,clock=vm (default A6700_RTC_BASE or "
+                         f"{RTC_BASE_DEFAULT}, E9463)")
+    args = ap.parse_args(argv)
+    set_rtc_base(args.rtc_base)
+    args.legacy = resolve_legacy(args, ap)
+    install_term_handler()
+    s = run(args)
     stop = s["stop"]
     if stop and "addr" in stop:
         what = f"stop {stop['kind']} addr={stop['addr']} size={stop['size']} pc={stop['pc']}"
@@ -623,7 +1136,9 @@ def main(argv=None) -> int:
     else:
         what = "no UNMAPPED stop"
     print(f"{s['exit_status']}; verdict {s['verdict']}; {what}")
-    return 0
+    if args.legacy:
+        return 0  # v1 behaviour: the exit code never carried the verdict
+    return (s.get("run_verdict") or {"exit_code": 0})["exit_code"]
 
 
 if __name__ == "__main__":

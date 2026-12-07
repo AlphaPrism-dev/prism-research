@@ -68,7 +68,7 @@ Live `ILCE-6400` RAM experiments `A12`–`A19` (all `noreboot on`, fail-closed, 
 - **Scope:** Static disassembly of `firmware/extracted_a6400/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/lib/libmpr.so` around the MP4 writer / `avc1` box builder (`tkhd`, `stsd`, `PROF`, `pasp`), cross-checking the `3840x2160` hits (`0x7d7450`, `0x7d8ce8`, `0x8fb0a8`, `0x97a0ac`, `0x97a0b8`, `0xa6bbfc`) and `AviSeqRec` / `RecStartAvcHdContent`.
 - **Questions to answer:**
   1. **For Path A1 (Squeezed 3:2 in `3840x2160`):** Where does `libmpr.so` write `pasp` or `tkhd` display width/height, and can an `SMOD v2` hook set non-square PAR (`3:2` display aspect) without changing the `3840x2160` coded stream?
-  2. **For Path A2 (Native `3200x2160` / `3264x2160`):** Which exact instructions/fields in `libmpr.so` set `avc1` `stsd` width, `tkhd` width, and Sony `PROF` width (the 32-bit ARM/Thumb counterpart to `zve1-open-gate-test` `L4-mp4size`), and are they `.text` (`SMOD v2` `mprotect` + `__clear_cache`) or `.data`?
+  2. **For Path A2 (Native `3200x2160` / `3264x2160`):** Which exact instructions/fields in `libmpr.so` set `avc1` `stsd` width, `tkhd` width, and Sony `PROF` width (the 32-bit ARM/Thumb counterpart to ArcaneLantern's `L4-mp4size` container-dimension step, originating in their A7 IV kit and also used in `zve1-open-gate-test`), and are they `.text` (`SMOD v2` `mprotect` + `__clear_cache`) or `.data`?
 
 ### Subagent 5 (`movie-lcd-aspect-and-5064-fe`): Movie LCD Aspect & `5064x3376` Exact-3:2 FE Check
 - **Scope:** Trace `viewUnified2.so` / `libObj.so` `_169` Movie-mode layout selection, `CaptureUtilityImageSize()` (`0x638EDE4C`), and `size_rows[16]` / `rcv_desc` horizontal crop (`4896x3376` `A5` vs `5064x3376` `1.500:1`).

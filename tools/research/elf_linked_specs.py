@@ -2218,6 +2218,7 @@ def apply_internal(map_dir: Path, database: Path) -> dict[str, dict]:
         e2745[record["shard"]] += 1
     _index, lines = read_internal_ledger(map_dir)
     check_internal_lines(lines)
+    tail = specs.tail_witness_rows(map_dir)
     graded: dict[str, Counter] = {}
     for line in lines:
         name, domain = table.get(int(line[0], 16), ("?", None))
@@ -2234,7 +2235,7 @@ def apply_internal(map_dir: Path, database: Path) -> dict[str, dict]:
         moved_d, moved_s = graded[domain]["D"], graded[domain]["S"]
         before = unnamed[domain] - e2745[domain]
         after = before - moved_d - moved_s
-        if block["unmapped"] == after:
+        if block["unmapped"] in (after, after - tail[domain]):   # after E2751 (and E2753)
             report[domain] = {"decompiled": 0, "spec_ready": 0}
             continue
         if block["unmapped"] != before:
@@ -2332,8 +2333,9 @@ def _canonical(image: LinkedImage, decoded: dict) -> dict:
 
 
 def check_internal_shards(map_dir: Path, index: dict, lines: list[list]) -> None:
-    """The residue shard counts hold the E2745 and E2751 rows out of ``unmapped``."""
+    """The residue shard counts hold the E2745, E2751 and E2753 rows out of ``unmapped``."""
     e2745 = Counter(record["shard"] for record in specs.internal_rows_of(map_dir))
+    tail = specs.tail_witness_rows(map_dir)
     graded = Counter()
     for part in index["parts"]:
         graded[part["shard"]] += part["rows"]
@@ -2343,7 +2345,7 @@ def check_internal_shards(map_dir: Path, index: dict, lines: list[list]) -> None
         shard = json.loads(path.read_text(encoding="utf-8"))
         domain = shard["domain"]
         if domain in graded:
-            want = index["internal_rows"] - e2745[domain] - graded[domain]
+            want = index["internal_rows"] - e2745[domain] - graded[domain] - tail[domain]
             if shard["functions"]["unmapped"] != want:
                 raise SystemExit(f"{domain}: unmapped {shard['functions']['unmapped']}, "
                                  f"expected {want}")

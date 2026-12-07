@@ -9,11 +9,11 @@ import 'camera_identity.dart' show WifiSyncPackage;
 /// /status reports and the libInfraFsys.so fingerprint it pins.
 const wifiSyncPackages = <WifiSyncPackage>[
   WifiSyncPackage(
-    cameraId: 'a6c5b626',
+    cameraId: 'a6442ad5',
     libFsysFnv4096: 'e1c5b626',
-    target: 'ilce_6400',
-    modelCode: 'ILCE-6400',
-    firmware: '2.00',
+    target: 'ilce_6100',
+    modelCode: 'ILCE-6100',
+    firmware: '',
     build: '8.2.6.0',
   ),
   WifiSyncPackage(
@@ -25,6 +25,14 @@ const wifiSyncPackages = <WifiSyncPackage>[
     build: '8.2.5.7',
   ),
   WifiSyncPackage(
+    cameraId: 'a6c5b626',
+    libFsysFnv4096: 'e1c5b626',
+    target: 'ilce_6400',
+    modelCode: 'ILCE-6400',
+    firmware: '2.00',
+    build: '8.2.6.0',
+  ),
+  WifiSyncPackage(
     cameraId: 'a67af9ef',
     formerCameraIds: ['a6fb59f6'],
     libFsysFnv4096: '70bb59f6',
@@ -34,12 +42,28 @@ const wifiSyncPackages = <WifiSyncPackage>[
     build: '8.2.7.6',
   ),
   WifiSyncPackage(
-    cameraId: 'a6442ad5',
+    cameraId: 'a6442d46',
     libFsysFnv4096: 'e1c5b626',
-    target: 'ilce_6100',
-    modelCode: 'ILCE-6100',
-    firmware: '',
+    target: 'ilce_6600',
+    modelCode: 'ILCE-6600',
+    firmware: '1.10',
     build: '8.2.6.0',
+  ),
+  WifiSyncPackage(
+    cameraId: 'a6c9765c',
+    libFsysFnv4096: '01e02c42',
+    target: 'ilce_7c',
+    modelCode: 'ILCE-7C',
+    firmware: '2.00',
+    build: '8.2.6.0',
+  ),
+  WifiSyncPackage(
+    cameraId: 'a6e50571',
+    libFsysFnv4096: '86badf8e',
+    target: 'ilce_7m3',
+    modelCode: 'ILCE-7M3',
+    firmware: '4.04',
+    build: '8.2.7.6',
   ),
   WifiSyncPackage(
     cameraId: 'a6e7a869',
@@ -48,5 +72,13 @@ const wifiSyncPackages = <WifiSyncPackage>[
     modelCode: 'ILCE-7RM3A',
     firmware: '',
     build: '8.2.6.0',
+  ),
+  WifiSyncPackage(
+    cameraId: 'a6ead6ce',
+    libFsysFnv4096: '6ad1d18a',
+    target: 'zv_e10',
+    modelCode: 'ZV-E10',
+    firmware: '2.02',
+    build: '8.2.7.6',
   ),
 ];

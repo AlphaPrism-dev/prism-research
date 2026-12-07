@@ -1,8 +1,9 @@
 """Read-only start-of-session checks for ILCE-6700 (sony-a6700) QEMU and Ghidra work.
 
-  python -m tools.research.a6700_preflight
+  python -m tools.research.a6700_preflight [--json]
 
-Prints a PASS/WARN/FAIL table and exits 1 if any check FAILs.  Nothing is started, stopped
+Prints a PASS/WARN/FAIL table and exits 1 if any check FAILs.  Host RAM is not checked:
+it is never a reason to skip, shorten or memory-limit a run.  Nothing is started, stopped
 or modified: running QEMU processes are only listed (never killed), ports are tested with a
 local bind (never a connect, because opening a QEMU gdbstub connection pauses that guest),
 and the Ghidra MCP check is a plain socket connect without the MCP protocol.
@@ -15,8 +16,9 @@ Probes that need a gdbstub import :func:`free_gdb_port` instead of hardcoding ``
 """
 from __future__ import annotations
 
+import argparse
 import errno
-import getpass
+import json
 import importlib.util
 import os
 import re
@@ -24,23 +26,27 @@ import shutil
 import socket
 import subprocess
 import sys
-import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterable
 
-from project_paths import PROJECT_ROOT
+from project_paths import PROJECT_ROOT, host_config, host_platform
 from tools.research import a6700_run as run
+from tools.research.ghidra_mcp import (A6700_SERVERS, JAVA_FALLBACK_MIN, ghidra_java_min,
+                                       installed_jdks, instance_info, resolve_java)
+from tools.research.host_check import BOOTSTRAP_HINT, process_listing
 
 GDB_PORTS = range(1234, 1241)
-GHIDRA_TCP_PORT = 8089
 GIB = 1024 ** 3
 DISK_WARN, DISK_FAIL = 20 * GIB, 4 * GIB
-MEM_WARN = 6 * GIB  # one QEMU (-m 4G) plus headroom; the Ghidra server alone is -Xmx4g
 ANALYSIS = run.BOOT / "analysis"
-HANDOFF = (PROJECT_ROOT / "artifacts" / "a6700-boot" / "notes"
-           / "a6700-live-partition-recapture-handoff.md")
+HANDOFF = PROJECT_ROOT / "docs" / "a6700-cp" / "NEXT_SESSION.md"
+MACHINE_SOURCES = tuple(PROJECT_ROOT / "emulators" / "qemu-a6700" / "hw" / "arm" / name
+                        for name in ("sony-a6700.c", "sony-a6700-cp.c"))
 STATUS_ORDER = ("PASS", "WARN", "FAIL")
+ANALYSIS_MODULES = ("unicorn", "capstone", "elftools")
+JAVA_MIN = JAVA_FALLBACK_MIN  # used only if the Ghidra install declares no application.java.min
 
 
 @dataclass
@@ -95,24 +101,6 @@ def parse_qemu_ps(text: str) -> list[dict]:
     return procs
 
 
-def parse_vm_stat(text: str) -> int | None:
-    """Reclaimable bytes (free + inactive + speculative) from macOS ``vm_stat``."""
-    m = re.search(r"page size of (\d+) bytes", text)
-    if not m:
-        return None
-    pages = 0
-    for key in ("Pages free", "Pages inactive", "Pages speculative"):
-        if km := re.search(rf"^{key}:\s+(\d+)\.", text, re.M):
-            pages += int(km.group(1))
-    return pages * int(m.group(1))
-
-
-def parse_meminfo(text: str) -> int | None:
-    """``MemAvailable`` bytes from Linux ``/proc/meminfo``."""
-    m = re.search(r"^MemAvailable:\s+(\d+) kB", text, re.M)
-    return int(m.group(1)) * 1024 if m else None
-
-
 def format_table(checks: list[Check]) -> str:
     """Fixed-width table; multi-line details are indented under their row."""
     width = max([len(c.name) for c in checks] + [5])
@@ -140,10 +128,69 @@ def rel(path: str | Path, root: Path = PROJECT_ROOT) -> str:
         return str(path)
 
 
+def missing_modules(names: Iterable[str] = ANALYSIS_MODULES,
+                    importer: Callable[[str], object] | None = None) -> list[str]:
+    """Names the running interpreter cannot import (a broken native wheel counts as missing)."""
+    load = importer or importlib.import_module
+    missing = []
+    for name in names:
+        try:
+            load(name)
+        except (ImportError, OSError):
+            missing.append(name)
+    return missing
+
+
+def venv_python(venv_dir: Path) -> Path:
+    """Interpreter inside a virtual environment, in this host's layout (Scripts/ on Windows)."""
+    return venv_dir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
+def analysis_python(exists: Callable[[Path], bool] | None = None) -> str:
+    """Interpreter to re-run this check with: the QEMU build venv, else the repo venv, else ''."""
+    test = exists or Path.is_file
+    for candidate in (venv_python(Path.home() / "qemu-a6700-build" / "venv"),
+                      venv_python(PROJECT_ROOT / "venv")):
+        if test(candidate):
+            return str(candidate)
+    return ""
+
+
+def jdk_install_hint(platform: str = "", minimum: int = JAVA_MIN) -> str:
+    """How to obtain a JDK of at least ``minimum`` on this host platform."""
+    platform = platform or host_platform()
+    if platform == "macos":
+        return f"brew install openjdk@{minimum}"
+    if platform == "windows":
+        return f"install a JDK {minimum}+ (Eclipse Temurin or Microsoft OpenJDK) and set JAVA_HOME"
+    return f"install a JDK {minimum}+ (e.g. apt install openjdk-{minimum}-jdk) and set JAVA_HOME"
+
+
+def parse_java_major(text: str) -> int | None:
+    """Feature release from ``java -version`` output: 'version "17.0.21"' -> 17, '1.8.0_292' -> 8."""
+    m = re.search(r'version "(\d+)(?:\.(\d+))?', text)
+    if not m:
+        return None
+    if m.group(1) == "1" and m.group(2):
+        return int(m.group(2))
+    return int(m.group(1))
+
+
+def java_status(ghidra_major: int | None, newer_jdk: str | None, minimum: int = JAVA_MIN) -> str:
+    """WARN for an unknown or too-old Ghidra JDK unless a newer JDK can be used."""
+    if ghidra_major is not None and ghidra_major >= minimum:
+        return "PASS"
+    if ghidra_major is not None and newer_jdk:
+        return "PASS"  # below the minimum but a newer JDK exists; the detail names it
+    return "WARN"
+
+
 # ---- live, read-only probes ------------------------------------------------------------------
 
 def port_is_free(port: int) -> bool:
     """True if loopback, IPv4 wildcard and IPv6 wildcard binds all succeed (no SO_REUSEADDR)."""
+    # 10013/10048 are the Winsock WSAEACCES/WSAEADDRINUSE codes that Windows puts in errno.
+    busy = {errno.EADDRINUSE, errno.EACCES, 10013, 10048}
     for family, host in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET, "0.0.0.0"),
                          (socket.AF_INET6, "::")):
         try:
@@ -153,7 +200,7 @@ def port_is_free(port: int) -> bool:
         try:
             s.bind((host, port))
         except OSError as e:
-            if e.errno in (errno.EADDRINUSE, errno.EACCES):
+            if e.errno in busy:
                 return False
         finally:
             s.close()
@@ -166,10 +213,30 @@ def check_file(name: str, path: Path, fail: bool = True) -> Check:
     return Check(name, "FAIL" if fail else "WARN", f"missing: {rel(path)}")
 
 
+def stale_sources(binary: Path, sources: Iterable[Path] = MACHINE_SOURCES) -> list[Path]:
+    """Machine sources modified after ``binary`` was built (mtime comparison)."""
+    try:
+        built = binary.stat().st_mtime
+    except OSError:
+        return []
+    return [s for s in sources if s.is_file() and s.stat().st_mtime > built]
+
+
+def check_binary_age(binary: Path) -> Check:
+    newer = stale_sources(binary)
+    if not newer:
+        return Check("qemu binary vs sources", "PASS", "built after the machine sources")
+    names = ", ".join(s.name for s in newer)
+    return Check("qemu binary vs sources", "WARN",
+                 f"{names} changed after this binary was built; a run against it is not a\n"
+                 "receipt for the new code: build your own tree (emulators/qemu-a6700/build_qemu.sh\n"
+                 "<src> <private-dir>) and pass QBIN, or confirm with strings <binary> | rg <flag>")
+
+
 def check_inputs() -> list[Check]:
     emmc_src = "A6700_EMMC" if "A6700_EMMC" in os.environ else "default"
     bk_src = "A6700_BACKUP" if "A6700_BACKUP" in os.environ else "default"
-    checks = [check_file("qemu binary", run.QBIN),
+    checks = [check_file("qemu binary", run.QBIN), check_binary_age(run.QBIN),
               check_file(f"eMMC base ({emmc_src})", run.EMMC_BASE),
               check_file(f"Backup.bin ({bk_src})", run.BACKUP)]
     checks += [check_file(f"input {p.name}", p) for p in
@@ -180,11 +247,9 @@ def check_inputs() -> list[Check]:
 
 
 def check_qemu_processes() -> list[Check]:
-    try:
-        text = subprocess.run(["ps", "-axo", "pid=,etime=,command="], capture_output=True,
-                              text=True, check=True).stdout
-    except (OSError, subprocess.CalledProcessError) as e:
-        return [Check("running QEMU", "WARN", f"ps failed: {e}")]
+    text = process_listing()
+    if text is None:
+        return [Check("running QEMU", "WARN", "process listing unavailable on this host")]
     procs = parse_qemu_ps(text)
     if not procs:
         return [Check("running QEMU", "PASS", "none")]
@@ -208,29 +273,42 @@ def check_ports() -> list[Check]:
                   detail + f"; free_gdb_port() -> {free[0]}")]
 
 
-def check_ghidra() -> list[Check]:
-    sock_dir = Path(os.environ.get("TMPDIR", tempfile.gettempdir())) / f"ghidra-mcp-{getpass.getuser()}"
-    lines, reachable = [], False
-    for sock in sorted(sock_dir.glob("*.sock")):
-        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        s.settimeout(1.0)
-        try:
-            s.connect(str(sock))
-            lines.append(f"{sock} connects")
-            reachable = True
-        except OSError as e:
-            lines.append(f"{sock} stale ({e.strerror or e})")
-        finally:
-            s.close()
+def _instance_info_fast(port: int) -> dict | None:
+    """``instance_info`` with a 0.5 s connect probe first.
+
+    A loopback port nobody listens on takes the full 2 s urlopen timeout on Windows. A listening
+    server completes the TCP handshake in the kernel even while busy, so 0.5 s is ample and a closed
+    port is reported in 0.5 s instead of 2 s. The reply itself keeps the normal timeout.
+    """
     try:
-        socket.create_connection(("127.0.0.1", GHIDRA_TCP_PORT), timeout=1.0).close()
-        lines.append(f"tcp 127.0.0.1:{GHIDRA_TCP_PORT} connects")
-        reachable = True
+        socket.create_connection(("127.0.0.1", port), timeout=0.5).close()
     except OSError:
-        lines.append(f"tcp 127.0.0.1:{GHIDRA_TCP_PORT} not listening")
-    if not reachable:
-        lines.append("start: python -m tools.research.ghidra_mcp start (see docs/A6700_SESSION_SETUP.md)")
-    return [Check("Ghidra MCP", "PASS" if reachable else "WARN", "\n".join(lines))]
+        return None
+    return instance_info(port)
+
+
+def check_ghidra(info=None) -> list[Check]:
+    """Each registry server: listening, and serving the project the registry names."""
+    query = info or _instance_info_fast
+    lines, status = [], "PASS"
+    # A closed loopback port can take ~2 s to refuse on Windows, so probe all servers at once;
+    # pool.map keeps the registry order.
+    with ThreadPoolExecutor(max_workers=max(1, len(A6700_SERVERS))) as pool:
+        replies = list(pool.map(lambda srv: query(srv.port), A6700_SERVERS))
+    for srv, data in zip(A6700_SERVERS, replies):
+        served = (data or {}).get("project")
+        if data is None:
+            state = "not listening" if srv.shared else "off (on demand)"
+            status = "WARN" if srv.shared else status
+        elif served != srv.name:
+            state, status = f"serves {served!r}, expected {srv.name!r}", "WARN"
+        else:
+            state = f"{served} (pid {data.get('pid', '?')})"
+        lines.append(f"{srv.port}  {state}")
+    if status != "PASS":
+        lines.append("start: python -m tools.research.ghidra_mcp start --all "
+                     "(docs/A6700_SESSION_SETUP.md section 2)")
+    return [Check("Ghidra MCP servers", status, "\n".join(lines))]
 
 
 def check_resources() -> list[Check]:
@@ -240,20 +318,7 @@ def check_resources() -> list[Check]:
         disk.status = "FAIL"
     elif free < DISK_WARN:
         disk.status = "WARN"
-    avail = None
-    try:
-        if sys.platform == "darwin":
-            avail = parse_vm_stat(subprocess.run(["vm_stat"], capture_output=True, text=True).stdout)
-        elif Path("/proc/meminfo").exists():
-            avail = parse_meminfo(Path("/proc/meminfo").read_text())
-    except OSError:
-        pass
-    if avail is None:
-        mem = Check("memory available", "WARN", "unknown")
-    else:
-        mem = Check("memory available", "PASS" if avail >= MEM_WARN else "WARN",
-                    f"{human(avail)} (QEMU uses -m 4G each)")
-    return [disk, mem]
+    return [disk]
 
 
 def check_python() -> list[Check]:
@@ -262,7 +327,7 @@ def check_python() -> list[Check]:
                          PROJECT_ROOT / "venv" / "Scripts" / "python.exe") if p.exists()]
     exe = Check("python", "PASS" if venvs else "WARN",
                 f"{sys.executable} ({sys.version.split()[0]})"
-                + ("" if venvs else "; no repo .venv/venv on this host; run scripts/bootstrap"))
+                + ("" if venvs else f"; no repo .venv/venv on this host; run {BOOTSTRAP_HINT}"))
     checks = [exe]
     for mod, label, required in (("capstone", "capstone", True), ("usb", "pyusb (optional)", False)):
         found = importlib.util.find_spec(mod) is not None
@@ -271,22 +336,83 @@ def check_python() -> list[Check]:
     return checks
 
 
+def java_major(launcher: str) -> int | None:
+    """Feature release of a Java launcher; ``java -version`` writes to stderr."""
+    try:
+        out = subprocess.run([launcher, "-version"], capture_output=True, text=True,
+                             timeout=30, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return parse_java_major(out.stderr + out.stdout)
+
+
+def check_java() -> Check:
+    path_java = shutil.which("java")
+    path_major = java_major(path_java) if path_java else None
+    config = host_config(PROJECT_ROOT)
+    minimum = ghidra_java_min(config.get("ghidra_home"))
+    launcher = resolve_java(config)
+    ghidra_major = java_major(launcher) if launcher else None
+    newer = None
+    if ghidra_major is None or ghidra_major < minimum:
+        newer = next((path for path in installed_jdks()
+                      if (java_major(path) or 0) >= minimum), None)
+    lines = [f"PATH java: {path_major or 'unknown'} ({path_java or 'not on PATH'})",
+             f"Ghidra JDK: {launcher or 'none found'} (java {ghidra_major or 'unknown'})"]
+    status = java_status(ghidra_major, newer, minimum)
+    if status == "WARN":
+        lines.append(f"Ghidra needs JDK >= {minimum} (application.java.min): "
+                     f"{jdk_install_hint(minimum=minimum)}, or set A6400_GHIDRA_MCP_JAVA")
+    elif ghidra_major is not None and ghidra_major < minimum:
+        lines.append(f"newer installed JDK available: {newer} (set A6400_GHIDRA_MCP_JAVA to use it)")
+    return Check("java", status, "\n".join(lines))
+
+
+def check_analysis_imports() -> list[Check]:
+    name = "python modules (unicorn, capstone, elftools)"
+    missing = missing_modules()
+    if not missing:
+        return [Check(name, "PASS", "importable")]
+    fallback = analysis_python()
+    rerun = f"{fallback} -m tools.research.a6700_preflight" if fallback else BOOTSTRAP_HINT
+    return [Check(name, "WARN", f"not importable by {sys.executable}: {', '.join(missing)}\n"
+                                f"fallback: {rerun}")]
+
+
 def check_reports() -> list[Check]:
     reports = sorted(ANALYSIS.glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)
     if not reports:
         return [Check("analysis reports", "WARN", f"none under {rel(ANALYSIS)} (git-ignored; not cloned)")]
     newest = "\n".join(p.name for p in reports[:5])
     return [Check(f"analysis reports ({len(reports)})", "PASS", f"newest under {rel(ANALYSIS)}:\n{newest}"),
-            check_file("handoff doc", HANDOFF, fail=False)]
+            check_file("frontier (NEXT_SESSION)", HANDOFF, fail=False)]
 
 
 def collect() -> list[Check]:
-    return (check_inputs() + check_qemu_processes() + check_ports() + check_ghidra()
-            + check_resources() + check_python() + check_reports())
+    # The three slow checks only wait on a subprocess or a socket; start them first and join in the
+    # original order so the report is unchanged.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        processes = pool.submit(check_qemu_processes)
+        ghidra = pool.submit(check_ghidra)
+        java = pool.submit(check_java)
+        return (check_inputs() + processes.result() + check_ports() + ghidra.result()
+                + check_resources() + check_python() + check_analysis_imports() + [java.result()]
+                + check_reports())
 
 
 def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="python -m tools.research.a6700_preflight",
+        description="Read-only start-of-session checks for sony-a6700 QEMU and Ghidra work: "
+                    "QEMU binary and its age, boot inputs, running QEMU processes, gdb ports, "
+                    "the Ghidra MCP servers, disk, Python and Java. Starts and stops nothing.")
+    parser.add_argument("--json", action="store_true", help="print the checks as JSON")
+    args = parser.parse_args(argv)
     checks = collect()
+    if args.json:
+        print(json.dumps({"overall": overall(checks),
+                          "checks": [c.__dict__ for c in checks]}, indent=2))
+        return 1 if overall(checks) == "FAIL" else 0
     print(format_table(checks))
     result = overall(checks)
     print(f"\noverall: {result}")

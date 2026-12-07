@@ -16,10 +16,11 @@
 #include "arrivederci_data.h"   /* GAMMA_*[96], COLOR_STOCK/ARRI[9], optional COLOR_LEGACY[9] */
 
 #ifdef TARGET_ILCE6400A
-#define GAMMA_PA     0x03e560c4u
-#define COLOR_PA     0x0444fdc8u
-#define CC_TUNING_PA 0x0444ed96u
-#define REFADR0_PA   0x044b191bu
+#define GAMMA_PA      0x03e560c4u
+#define GAMMA_ELEM_SZ 4
+#define COLOR_PA      0x0444fdc8u
+#define CC_TUNING_PA  0x0444ed96u
+#define REFADR0_PA    0x044b191bu
 #elif defined(TARGET_A6400_8257)
 /* ILCE-6400 retail updater 8.2.5.7 (`av-cam.bin` 90d515cf...): every address below belongs to that
  * image. Movie record 31 S-Log3 EC at 0x03e3c9d8 was read from the packaged image ([0x1500, 0x2100,
@@ -28,26 +29,47 @@
  * proves GAMMA_STOCK against the packaged 8.2.5.7 image (the record-31 stock EC is byte-identical
  * to the 8.2.6.0 one, E9277 correction of the earlier "tables differ" note), but this build still
  * carries no COLOR_PA: the color swap stays compiled out until an on-guest 8.2.5.7 swap is
- * recorded. */
-#define GAMMA_PA     0x03e3c9d8u
-#define CC_TUNING_PA 0x0442d8b8u
-#define REFADR0_PA   0x04490025u
+ * recorded. B8 sits in the color-mode block that Sony's backup saves (E0505), so a B8 write would
+ * bring back the Backup.bin persistence. The /usr/sabin bind mounts are compiled out too
+ * (ARRI_NO_SABIN), and build_v3_wsl.sh --target ilce_6400_8257 embeds no REFADR table, so this
+ * build writes only the EC record-31 curve (and its log line in /tmp_bt). */
+#define GAMMA_PA      0x03e3c9d8u
+#define GAMMA_ELEM_SZ 4
+#define CC_TUNING_PA  0x0442d8b8u
+#define REFADR0_PA    0x04490025u
+#define ARRI_NO_SABIN 1
 #elif defined(TARGET_ZVE10)
-#define GAMMA_PA     0x03ea7a18u
-#define COLOR_PA     0x044b6f96u
-#define COLOR_WB_PA  0x044b6138u
-#define CC_TUNING_PA 0x044b5f5eu
-#define REFADR0_PA   0x0451c6d1u
+#define GAMMA_PA      0x03ea7a18u
+#define GAMMA_ELEM_SZ 4
+#define COLOR_PA      0x044b6f96u
+#define COLOR_WB_PA   0x044b6138u
+#define CC_TUNING_PA  0x044b5f5eu
+#define REFADR0_PA    0x0451c6d1u
+#elif defined(TARGET_ILCE7M3)
+#define GAMMA_PA      0x03e7d90cu
+#define GAMMA_ELEM_SZ 2
+#define ARRI_NO_SABIN 1
+#elif defined(TARGET_A7C_203)
+#define GAMMA_PA      0x03ebf190u
+#define GAMMA_ELEM_SZ 4
+#define ARRI_NO_SABIN 1
 #else
 /* ILCE-6400 captured 8.2.6.0 (`av-cam.bin` dd8f8d0c...): the default build, byte-identical to the
  * one E0555 validated on the camera. Note: BM-1.4 records that the CC_TUNING/REFADR0 words here
  * are the 8.2.5.7 ones (the 8.2.6.0 profile has 0x0444a19e / 0x044acd27). They stay unchanged until
  * a live read confirms which pair the running build uses (BM-7.3); do not substitute them without
  * that receipt. */
-#define GAMMA_PA     0x03e5363cu
-#define COLOR_PA     0x0444b1d4u
-#define CC_TUNING_PA 0x0442d8b8u
-#define REFADR0_PA   0x04490025u
+#define GAMMA_PA      0x03e5363cu
+#define GAMMA_ELEM_SZ 4
+#define COLOR_PA      0x0444b1d4u
+#define CC_TUNING_PA  0x0442d8b8u
+#define REFADR0_PA    0x04490025u
+#endif
+
+#if GAMMA_ELEM_SZ == 2
+typedef uint16_t arri_gamma_t;
+#else
+typedef uint32_t arri_gamma_t;
 #endif
 
 static long sc3(long n, long a, long b, long c) {
@@ -113,6 +135,7 @@ static char swap(uint32_t pa, int sz, int n, const void *from, const void *alt, 
     return code;
 }
 
+#ifndef ARRI_NO_SABIN
 static long sc5(long n, long a, long b, long c, long d, long e) {
     register long r0 __asm__("r0") = a, r1 __asm__("r1") = b, r2 __asm__("r2") = c,
                   r3 __asm__("r3") = d, r4 __asm__("r4") = e;
@@ -142,6 +165,7 @@ static const char *sabin_dst(int i) {
         default: return "/usr/sabin/spica_musashi_mov_4k_y_tap_step2.bin";
     }
 }
+#endif
 
 #ifdef SABIN_EMBEDDED
 static int write_all(long fd, const uint8_t *buf, uint32_t len) {
@@ -155,12 +179,7 @@ static int write_all(long fd, const uint8_t *buf, uint32_t len) {
 }
 
 static int ensure_file(const char *path, const uint8_t *data, uint32_t len) {
-    long fd = sc3(5 /* open */, (long)path, 0 /* O_RDONLY */, 0);
-    if (fd >= 0) {
-        sc3(6 /* close */, fd, 0, 0);
-        return 0;
-    }
-    fd = sc3(5 /* open */, (long)path, 01 | 0100 | 01000 /* O_WRONLY|O_CREAT|O_TRUNC */, 0644);
+    long fd = sc3(5 /* open */, (long)path, 01 | 0100 | 01000 /* O_WRONLY|O_CREAT|O_TRUNC */, 0644);
     if (fd < 0) return -1;
     int rc = 0;
     if (data) {
@@ -181,9 +200,23 @@ static int ensure_file(const char *path, const uint8_t *data, uint32_t len) {
 #endif
 
 static char sync_sabin(int on) {
+#ifdef ARRI_NO_SABIN
+    (void)on;
+    return 'n';
+#else
+    /* (unused helpers gated by #ifndef ARRI_NO_SABIN above) */
 #ifdef SABIN_EMBEDDED
     if (on) {
         sc3(39 /* mkdir */, (long)"/tmp_bt/mods/sabin", 0755, 0);
+#ifdef SABIN_Y_TAP_ZERO
+        if (ensure_file(sabin_src(0), SABIN_DCV_BAYER, sizeof(SABIN_DCV_BAYER)) < 0 ||
+            ensure_file(sabin_src(1), SABIN_DCV_4K, sizeof(SABIN_DCV_4K)) < 0 ||
+            ensure_file(sabin_src(2), 0, 40000u) < 0 ||
+            ensure_file(sabin_src(4), 0, 48000u) < 0 ||
+            ensure_file(sabin_src(5), 0, 48000u) < 0) {
+            return 'e';
+        }
+#else
         if (ensure_file(sabin_src(0), SABIN_DCV_BAYER, sizeof(SABIN_DCV_BAYER)) < 0 ||
             ensure_file(sabin_src(1), SABIN_DCV_4K, sizeof(SABIN_DCV_4K)) < 0 ||
             ensure_file(sabin_src(2), 0, 40000u) < 0 ||
@@ -191,6 +224,7 @@ static char sync_sabin(int on) {
             ensure_file(sabin_src(5), SABIN_Y_TAP_2, sizeof(SABIN_Y_TAP_2)) < 0) {
             return 'e';
         }
+#endif
     }
 #else
     long probe = sc3(5 /* open */, (long)sabin_src(0), 0 /* O_RDONLY */, 0);
@@ -207,22 +241,23 @@ static char sync_sabin(int on) {
         }
     }
     return res;
+#endif
 }
 
 __attribute__((section(".text.arri_life"), used))
 void arri_life(int on) {
 #ifdef GAMMA_HAS_LEGACY
-    const uint32_t *g_legacy = GAMMA_LEGACY;
+    const arri_gamma_t *g_legacy = GAMMA_LEGACY;
 #else
-    const uint32_t *g_legacy = 0;
+    const arri_gamma_t *g_legacy = 0;
 #endif
+    char g = on ? swap(GAMMA_PA, GAMMA_ELEM_SZ, 96, GAMMA_STOCK, g_legacy, GAMMA_ARRI)
+                : swap(GAMMA_PA, GAMMA_ELEM_SZ, 96, GAMMA_ARRI, g_legacy, GAMMA_STOCK);
 #ifdef COLOR_HAS_LEGACY
     const int16_t *legacy = COLOR_LEGACY;
 #else
     const int16_t *legacy = 0;
 #endif
-    char g = on ? swap(GAMMA_PA, 4, 96, GAMMA_STOCK, g_legacy, GAMMA_ARRI)
-                : swap(GAMMA_PA, 4, 96, GAMMA_ARRI, g_legacy, GAMMA_STOCK);
 #ifdef COLOR_PA
     char c = on ? swap(COLOR_PA, 2, 9, COLOR_STOCK, legacy, COLOR_ARRI)
                 : swap(COLOR_PA, 2, 9, COLOR_ARRI, legacy, COLOR_STOCK);
@@ -248,8 +283,13 @@ void arri_life(int on) {
     char s = sync_sabin(on);
 #ifdef REFADR_EMBEDDED
     static const uint16_t cc_bypass = 0xffffu;
-    char l3 = on ? swap(REFADR0_PA, 1, sizeof(REFADR_ARRI), 0, 0, REFADR_ARRI)
-                 : swap(REFADR0_PA, 1, sizeof(REFADR_ARRI), REFADR_ARRI, 0, 0);
+#ifdef REFADR_HAS_LEGACY
+    const uint8_t *r_legacy = REFADR_LEGACY;
+#else
+    const uint8_t *r_legacy = 0;
+#endif
+    char l3 = on ? swap(REFADR0_PA, 1, sizeof(REFADR_ARRI), 0, r_legacy, REFADR_ARRI)
+                 : swap(REFADR0_PA, 1, sizeof(REFADR_ARRI), REFADR_ARRI, r_legacy, 0);
     char lmode = on ? swap(CC_TUNING_PA, 2, 1, &cc_bypass, 0, 0)
                     : swap(CC_TUNING_PA, 2, 1, 0, 0, &cc_bypass);
     if (lmode != 'w' && lmode != 'a') l3 = lmode;

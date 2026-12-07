@@ -45,7 +45,8 @@ class CameraWifiJoinPanel extends StatelessWidget {
       _ => (l.cameraLinkAction, onJoin),
     };
     final (message, color, dot) = switch (state) {
-      CameraLinkState.idle => (l.cameraLinkHelp, LabColors.muted, null),
+      // At rest the button says it all.
+      CameraLinkState.idle => ('', LabColors.muted, null),
       CameraLinkState.joining => (
         l.cameraLinkJoining(ssid),
         LabColors.inkSoft,
@@ -123,31 +124,33 @@ class CameraWifiJoinPanel extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: Space.xs),
-        Semantics(
-          liveRegion: true,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (dot != null) ...[
-                Padding(
-                  padding: const EdgeInsets.only(top: 5),
-                  child: StatusDot(
-                    color: dot,
-                    halo: state == CameraLinkState.connected,
+        if (message.isNotEmpty) ...[
+          const SizedBox(height: Space.xs),
+          Semantics(
+            liveRegion: true,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (dot != null) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(top: 5),
+                    child: StatusDot(
+                      color: dot,
+                      halo: state == CameraLinkState.connected,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Expanded(
+                  child: Text(
+                    message,
+                    style: LabType.caption.copyWith(color: color),
                   ),
                 ),
-                const SizedBox(width: 6),
               ],
-              Expanded(
-                child: Text(
-                  message,
-                  style: LabType.caption.copyWith(color: color),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
         if (pendingFiles > 0 &&
             (state == CameraLinkState.searching ||
                 state == CameraLinkState.lost)) ...[

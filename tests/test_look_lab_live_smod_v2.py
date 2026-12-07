@@ -75,8 +75,8 @@ KEY_LEFT_PRESS, KEY_LEFT_REL = 0x15010092, 0x15010091
 KEY_MENU = 0x15010102
 FOREIGN = 0x15010199
 
-BANNER_TOP_LEFT = (42 * 640 + 120) * 2
-BANNER_RECT_BYTES = (26 * 640) * 2
+BANNER_TOP_LEFT = (222 * 640 + 204) * 2
+BANNER_RECT_BYTES = (44 * 640) * 2
 
 # The live skeleton's layout: where the payload and its name table sit inside the code.
 LIVE_RECORD = json.loads((ROOT / "apps/isp-studio/crates/bionz-preset/assets/film_sim_live_template.json").read_text())
@@ -201,9 +201,9 @@ class LiveMachine:
                 ret = 5
             elif path == "/tmp_bt/mods/film_sim_live.log":
                 ret = 4
-            elif path.startswith("/tmp_bt/mods/fuji_recipe_state.bin"):
-                # M4 IPC: this fixture has no guest file system, so publication fails closed and
-                # FilmPost keeps its manual configuration. No write/rename follows a -1 open.
+            elif path.startswith("/tmp_bt/mods/"):
+                # M4 IPC / owner marker / touch cb: this fixture has no guest file system, so
+                # publication fails closed without touching ISP tables.
                 ret = -1
             else:
                 raise AssertionError(f"unexpected open({path!r})")
@@ -355,7 +355,7 @@ class TestLookLabLiveSmodV2(unittest.TestCase):
             self.assertTrue(info.lifecycle)
             self.assertFalse(info.auto_on)
             self.assertEqual(info.hook_count, 1)
-            self.assertEqual(info.bss_size, 56)
+            self.assertEqual(info.bss_size, 320)
             self.assertEqual(info.code_size + 68 + 40 + 48, len(blob), "header + hook + code + RLC1 table")
             self.assertEqual(len(blob) % 4, 0)
 
@@ -388,7 +388,7 @@ class TestLookLabLiveSmodV2Unicorn(unittest.TestCase):
         self.assertEqual(machine.bss_u32(BSS_ARMED), 1, "armed")
         self.assertEqual(machine.bss_u32(BSS_IDX), 1, "idx = slot 1 (first look)")
         self.assertEqual(machine.tables(), expected_look(addrs, looks[0], True))
-        self.assertEqual(machine.banner(OSD_A)[:2], b"\x2f\xfc", "banner border drawn on OSD_A")
+        self.assertEqual(machine.banner(OSD_A)[:2], b"\xff\xff", "Acros B&W hero card border drawn on OSD_A")
         self.assertIn(b"\xff\xff", machine.banner(OSD_B), "banner text drawn on OSD_B")
         self.assertIn("live_on", "".join(machine.log))
 
@@ -396,17 +396,17 @@ class TestLookLabLiveSmodV2Unicorn(unittest.TestCase):
         self.assertEqual(machine.press(KEY_MENU), PASSTHROUGH_MARK)
         self.assertEqual(machine.bss_u32(BSS_ARMED), 1, "still armed after the closing MENU event")
 
-        # Right/Down step forward, Left/Up step back, and every step writes the look's tables.
+        # Right steps forward, Left steps back, Down/Up jump categories, and every step writes tables.
         self.assertEqual(machine.press(KEY_RIGHT_PRESS), 0)
         self.assertEqual(machine.bss_u32(BSS_IDX), 2)
         self.assertEqual(machine.tables(), expected_look(addrs, looks[1], True))
-        self.assertEqual(machine.press(KEY_DOWN_PRESS), 0)
+        self.assertEqual(machine.press(KEY_RIGHT_PRESS), 0)
         self.assertEqual(machine.bss_u32(BSS_IDX), 3)
         self.assertEqual(machine.tables(), expected_look(addrs, looks[2], True))
         self.assertEqual(machine.press(KEY_LEFT_PRESS), 0)
         self.assertEqual(machine.bss_u32(BSS_IDX), 2)
         self.assertEqual(machine.tables(), expected_look(addrs, looks[1], True))
-        self.assertEqual(machine.press(KEY_UP_PRESS), 0)
+        self.assertEqual(machine.press(KEY_LEFT_PRESS), 0)
         self.assertEqual(machine.bss_u32(BSS_IDX), 1)
 
         # Slot 0 is Stock: the stock tables come back and the CC tuning word is bypassed.
@@ -421,12 +421,12 @@ class TestLookLabLiveSmodV2Unicorn(unittest.TestCase):
         self.assertEqual(machine.press(KEY_RIGHT_REL), 0)
         self.assertEqual(machine.press(KEY_LEFT_REL), 0)
 
-        # ENTER locks the look: not armed, banner cleared, the release swallowed once.
+        # ENTER locks the look: not armed, ribbon hero card cleared (collapsed badge stays), release swallowed once.
         self.assertEqual(machine.press(KEY_ENTER_PRESS), 0)
         self.assertEqual(machine.bss_u32(BSS_ARMED), 0, "locked")
         self.assertEqual(machine.bss_u32(BSS_SWALLOW), 1, "the ENTER release is swallowed next")
-        self.assertEqual(machine.banner(OSD_A), bytes(len(machine.banner(OSD_A))), "OSD_A banner cleared")
-        self.assertEqual(machine.banner(OSD_B), bytes(len(machine.banner(OSD_B))), "OSD_B banner cleared")
+        self.assertEqual(machine.banner(OSD_A)[:2], b"\x00\x00", "OSD_A hero card border cleared")
+        self.assertEqual(machine.banner(OSD_B)[:2], b"\x00\x00", "OSD_B hero card border cleared")
         self.assertEqual(machine.press(KEY_ENTER_REL), 0, "the paired release is swallowed")
         self.assertEqual(machine.bss_u32(BSS_SWALLOW), 0)
 
@@ -461,6 +461,16 @@ class TestLookLabLiveSmodV2Unicorn(unittest.TestCase):
         self.assertEqual(machine.bss_u32(BSS_IDX), 0)
         self.assertEqual(machine.press(KEY_RIGHT_PRESS), 0)
         self.assertEqual(machine.bss_u32(BSS_IDX), 1)
+
+    def test_universal_film_simulations_mod_has_no_auto_on(self):
+        mod_path = ROOT / "mods" / "film_sims" / "FilmSimulations.mod"
+        if not mod_path.is_file():
+            self.skipTest("mods/film_sims/FilmSimulations.mod not present")
+        blob = mod_path.read_bytes()
+        magic, version, flags = struct.unpack_from("<III", blob, 0)
+        self.assertEqual(magic, SMOD_MAGIC)
+        self.assertEqual(version, 2)
+        self.assertEqual(flags, 0x40, "FilmSimulations.mod must have FLAG_TARGETS (0x40) without FLAG_AUTO_ON")
 
 
 if __name__ == "__main__":

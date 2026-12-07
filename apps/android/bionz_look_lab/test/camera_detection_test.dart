@@ -1,7 +1,7 @@
 // The camera the app reads, in the app: over Wi-Fi when WiFiSync answers,
 // over USB when the Mods tab reads it. It names the camera, replaces a
-// wrong choice, picks the WiFiSync package and says when the package was
-// made for another build.
+// wrong choice, says what WiFiSync is made for and when the camera moved to
+// a build WiFiSync has no profile for.
 import 'package:bionz_look_lab/main.dart';
 import 'package:bionz_look_lab/models/mods_models.dart';
 import 'package:bionz_look_lab/models/sync_models.dart';
@@ -238,9 +238,7 @@ void main() {
     expect(find.text('Use the ILCE-6400'), findsNothing);
   });
 
-  testWidgets('the install step names the package of the detected build', (
-    tester,
-  ) async {
+  testWidgets('the install step names the detected build', (tester) async {
     final store = MemorySetupStore(
       SetupState(
         completed: true,
@@ -250,10 +248,7 @@ void main() {
     await _pump(tester, store: store);
     await _openSetupAt(tester, 'install');
     expect(
-      find.text(
-        'Your camera runs build 8.2.5.7: use the WiFiSync package made for it '
-        '(build target ilce_6400_8257).',
-      ),
+      find.text('Your camera runs build 8.2.5.7: WiFiSync is made for it.'),
       findsOneWidget,
     );
   });
@@ -264,13 +259,14 @@ void main() {
     await _pump(tester, store: MemorySetupStore());
     await _openSetupAt(tester, 'install');
     expect(
-      find.textContaining('two builds: 8.2.6.0, and 8.2.5.7'),
+      find.textContaining('firmware 2.00 (8.2.6.0 and 8.2.5.7)'),
       findsOneWidget,
     );
   });
 
-  testWidgets('a package made for another build than the camera reads is '
-      'flagged', (tester) async {
+  testWidgets('another build WiFiSync has a profile for is not flagged', (
+    tester,
+  ) async {
     final store = MemorySetupStore(
       SetupState(
         completed: true,
@@ -287,15 +283,35 @@ void main() {
     );
     await _pump(tester, store: store);
     await _openSetupAt(tester, 'install');
+    // One WiFiSync.mod serves 8.2.6.0 and 8.2.5.7: nothing to reinstall.
+    expect(find.textContaining('will not switch on'), findsNothing);
+    // The build line follows the camera's own build.
+    expect(find.textContaining('runs build 8.2.5.7'), findsOneWidget);
+  });
+
+  testWidgets('a build WiFiSync has no profile for is flagged', (tester) async {
+    final store = MemorySetupStore(
+      SetupState(
+        completed: true,
+        readings: CameraReadings(
+          wifi: _wifi('a6c5b626', 1),
+          usb: CameraIdentities.fromUsb(
+            model: 'ILCE-6400',
+            firmware: '2.00',
+            build: '8.2.9.9',
+            seenAtMs: 2,
+          ),
+        ),
+      ),
+    );
+    await _pump(tester, store: store);
+    await _openSetupAt(tester, 'install');
     expect(
-      find.textContaining(
-        'it will not switch on. Install the package for '
-        'build 8.2.5.7 (target ilce_6400_8257).',
+      find.text(
+        'The camera is on build 8.2.9.9 (WiFiSync: 8.2.6.0): WiFiSync won\'t switch on.',
       ),
       findsOneWidget,
     );
-    // The package line follows the camera's own build.
-    expect(find.textContaining('runs build 8.2.5.7'), findsOneWidget);
   });
 
   testWidgets('Settings names the camera and each camera of the history', (

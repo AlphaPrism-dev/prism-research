@@ -6,7 +6,7 @@ import 'dart:typed_data';
 
 import 'package:bionz_look_lab/main.dart';
 import 'package:bionz_look_lab/models/sync_models.dart';
-import 'package:bionz_look_lab/ui/photo_widgets.dart';
+import 'package:bionz_look_lab/ui/sync_mode_widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -90,9 +90,13 @@ Future<void> _pump(WidgetTester tester, _AsleepBridge bridge) async {
 }
 
 /// The thumbnail each photo tile built so far shows, by its file.
+/// The gallery's saved photos (tiles keyed by their shown name; card and
+/// camera tiles carry a prefix) and the thumbnail each shows.
 Map<String, Uint8List?> _shown(WidgetTester tester) => {
-  for (final t in tester.widgetList<PhotoTile>(find.byType(PhotoTile)))
-    t.file.dcfName: t.bytes,
+  for (final t in tester.widgetList<LibraryTile>(find.byType(LibraryTile)))
+    if (t.key case ValueKey<String>(:final value)
+        when !value.startsWith('camera:') && !value.startsWith('card:'))
+      value: t.bytes,
 };
 
 void main() {

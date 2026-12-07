@@ -72,6 +72,7 @@ Future<void> openModsHelp(BuildContext context, ModsController controller) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       builder: (ctx) => ListenableBuilder(
         listenable: controller,
@@ -205,7 +206,6 @@ class _Page extends StatelessWidget {
     final l = context.l10n;
     return Scaffold(
       body: SafeArea(
-        bottom: false,
         child: ListView(
           padding: const EdgeInsets.only(bottom: Space.xl),
           children: [

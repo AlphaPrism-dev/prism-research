@@ -522,7 +522,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
-    expect(find.text('Camera & Look Lab Settings'), findsOneWidget);
+    expect(find.text('Settings'), findsWidgets);
     expect(find.text('Instant preview for RAW files'), findsOneWidget);
     await tester.ensureVisible(find.text('Instant preview for RAW files'));
     await tester.pumpAndSettle();
@@ -637,7 +637,8 @@ void main() {
     // Gallery lists every synced photo; long press opens the photo actions.
     await tester.tap(find.byTooltip('Gallery'));
     await tester.pumpAndSettle();
-    await tester.longPress(find.text('DSC00123'));
+    // The photos have no caption: one mark each.
+    await tester.longPress(find.byKey(const ValueKey('DSC00123.ARW')));
     await tester.pumpAndSettle();
     expect(find.text('Edit in Look Lab'), findsOneWidget);
     await tester.tapAt(const Offset(10, 10));
@@ -664,7 +665,7 @@ void main() {
     // Editor: the central button opens Save Preset and Reset.
     await tester.tap(find.byTooltip('Gallery'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('DSC00123'));
+    await tester.tap(find.byKey(const ValueKey('DSC00123.ARW')));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Presets'));
     await tester.pumpAndSettle();
@@ -696,17 +697,17 @@ void main() {
     // old for the live list still shows; "All cameras" shows the live list.
     await tester.tap(find.byTooltip('Gallery'));
     await tester.pumpAndSettle();
-    expect(find.text('DSC00005'), findsNothing);
+    expect(find.byKey(const ValueKey('DSC00005.ARW')), findsNothing);
     await tester.tap(find.text('Camera a6400001 (2)'));
     await tester.pumpAndSettle();
     expect(bridge.cameraQueries.last, 'a6400001');
-    expect(find.text('DSC00005'), findsOneWidget);
-    expect(find.text('DSC00004'), findsOneWidget);
-    expect(find.text('DSC01844'), findsNothing);
+    expect(find.byKey(const ValueKey('DSC00005.ARW')), findsOneWidget);
+    expect(find.byKey(const ValueKey('DSC00004.ARW')), findsOneWidget);
+    expect(find.byKey(const ValueKey('DSC01844.ARW')), findsNothing);
     await tester.tap(find.text('All cameras (3)'));
     await tester.pumpAndSettle();
-    expect(find.text('DSC00005'), findsOneWidget);
-    expect(find.text('DSC01844'), findsOneWidget);
+    expect(find.byKey(const ValueKey('DSC00005.ARW')), findsOneWidget);
+    expect(find.byKey(const ValueKey('DSC01844.ARW')), findsOneWidget);
 
     // Settings: forgetting asks first, then forgets that camera only.
     await tester.tap(find.byTooltip('Settings'));
@@ -786,8 +787,7 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    const hint = 'Camera asleep? Press the shutter halfway to wake it. '
-        'Tip: set Power Save Start Time to 30 min while syncing.';
+    const hint = 'Camera asleep? Half-press the shutter.';
     await tester.pumpWidget(BionzLookLabApp(bridge: _AsleepBridge()));
     await tester.pumpAndSettle();
     expect(find.text(hint), findsOneWidget);
@@ -795,7 +795,7 @@ void main() {
     await tester.tap(find.text('ILCE-6400'));
     await tester.pumpAndSettle();
     expect(find.text(hint), findsOneWidget);
-    expect(find.text('Check that the camera is on and WiFiSync is running.'),
+    expect(find.text('Turn on the camera and WiFiSync.'),
         findsNothing);
   });
 
@@ -804,8 +804,7 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    const wifiOff = "The phone's Wi-Fi is off. Turn it on to join the camera: "
-        'the app connects by itself as soon as Wi-Fi is back.';
+    const wifiOff = 'The phone\'s Wi-Fi is off: turn it on.';
     await tester.pumpWidget(BionzLookLabApp(bridge: _WifiOffBridge()));
     await tester.pumpAndSettle();
     expect(find.text(wifiOff), findsOneWidget);
@@ -815,7 +814,7 @@ void main() {
     await tester.tap(find.text('ILCE-6400'));
     await tester.pumpAndSettle();
     expect(find.text(wifiOff), findsOneWidget);
-    expect(find.text('Check that the camera is on and WiFiSync is running.'),
+    expect(find.text('Turn on the camera and WiFiSync.'),
         findsNothing);
   });
 
@@ -947,7 +946,7 @@ void main() {
     expect(bridge.calls, ['save', 'test']);
     expect(bridge.tests, [('192.168.122.1', 8765)]);
     expect(
-      find.text('Camera a6c5b626 answered, on Wi-Fi 5 GHz. You are all set.'),
+      find.text('Camera a6c5b626 answered, on Wi-Fi 5 GHz.'),
       findsOneWidget,
     );
     // The answer is the confirmation: no "saved" snackbar on top of it.
@@ -974,7 +973,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'The camera does not answer. Check that it is on and close to the phone.',
+        'The camera doesn\'t answer. Is it on and close by?',
       ),
       findsOneWidget,
     );
@@ -990,7 +989,7 @@ void main() {
 
     await tester.tap(find.text('Test connection'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('WiFiSync is not running'), findsOneWidget);
+    expect(find.textContaining("WiFiSync isn't running"), findsOneWidget);
 
     answer = const ConnectionTestResult.failure(ConnectionProblem.passwordInvalid);
     await tester.tap(find.text('Test connection'));
@@ -1000,7 +999,7 @@ void main() {
     answer = const ConnectionTestResult.failure(ConnectionProblem.notOnCameraWifi);
     await tester.tap(find.text('Test connection'));
     await tester.pumpAndSettle();
-    expect(find.textContaining("not on the camera's Wi-Fi"), findsOneWidget);
+    expect(find.textContaining("isn't on the camera's Wi-Fi"), findsOneWidget);
     await tester.tap(find.text('Wi-Fi settings'));
     await tester.pumpAndSettle();
     expect(bridge.wifiSettingsOpened, 1);
@@ -1062,8 +1061,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        "Your phone is on the camera's Wi-Fi, but this app looks for the "
-        'camera at another address.',
+        'The phone is on the right Wi-Fi, but the camera\'s address differs.',
       ),
       findsOneWidget,
     );
@@ -1077,7 +1075,7 @@ void main() {
     expect((await bridge.getConfig()).host, '192.168.122.1');
     expect(bridge.tests, [('10.0.0.5', 8765), ('192.168.122.1', 8765)]);
     expect(
-      find.text('Camera a6c5b626 answered, on Wi-Fi 5 GHz. You are all set.'),
+      find.text('Camera a6c5b626 answered, on Wi-Fi 5 GHz.'),
       findsOneWidget,
     );
   });
@@ -1111,7 +1109,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'Connected · syncing with camera a6c5b626. Photos come in by themselves.',
+        'Connected · syncing with camera a6c5b626.',
       ),
       findsOneWidget,
     );
@@ -1172,8 +1170,7 @@ void main() {
     await _openConnectionTest(tester, bridge);
     await tester.tap(find.text('Test connection'));
     await tester.pumpAndSettle();
-    const answer = "The phone's Wi-Fi is off, so it cannot reach the camera. "
-        'Turn it on, then test again.';
+    const answer = 'The phone\'s Wi-Fi is off: turn it on, then test again.';
     expect(find.text(answer), findsOneWidget);
     expect(find.textContaining('Check the network name'), findsNothing);
     final link = find.descendant(

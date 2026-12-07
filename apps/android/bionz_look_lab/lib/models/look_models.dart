@@ -552,6 +552,7 @@ class RawEditorSession {
     required this.histH,
     required this.isLog2,
     required this.isTrueRaw,
+    this.isFloat32 = false,
   });
 
   final Uint8List rgbaBytes;
@@ -562,12 +563,15 @@ class RawEditorSession {
   final int histH;
   final bool isLog2;
   final bool isTrueRaw;
+  final bool isFloat32;
 
   static RawEditorSession? fromMap(Map<dynamic, dynamic> map) {
     final rgba = map['rgba'];
     final w = (map['width'] as num?)?.toInt() ?? 0;
     final h = (map['height'] as num?)?.toInt() ?? 0;
-    if (rgba is! Uint8List || w <= 0 || h <= 0 || rgba.length < w * h * 4) {
+    final isFloat32 = (map['isFloat32'] as bool?) ?? false;
+    final minBytes = isFloat32 ? w * h * 16 : w * h * 4;
+    if (rgba is! Uint8List || w <= 0 || h <= 0 || rgba.length < minBytes) {
       return null;
     }
     final histRaw = map['histRgb'];
@@ -581,6 +585,7 @@ class RawEditorSession {
       histH: (map['histH'] as num?)?.toInt() ?? 0,
       isLog2: (map['isLog2'] as bool?) ?? false,
       isTrueRaw: (map['isTrueRaw'] as bool?) ?? false,
+      isFloat32: isFloat32,
     );
   }
 }
@@ -743,6 +748,110 @@ class FilmStockShaderSpec {
       chromaGain: 0.0,
       grainSize: 1.35,
     ),
+    'polaroid_600': FilmStockShaderSpec(
+      id: 'polaroid_600',
+      isMono: false,
+      matrix: [0.97, 0.05, -0.02, -0.01, 0.99, 0.02, 0.03, 0.06, 0.91],
+      gammaR: 0.96,
+      gammaG: 1.00,
+      gammaB: 1.06,
+      toe: 0.24,
+      shoulder: 0.42,
+      dirOffDiag: [0.18, 0.10, 0.16, 0.14, 0.10, 0.16],
+      chromaGain: 0.92,
+      grainSize: 1.05,
+    ),
+    'polaroid_sx70': FilmStockShaderSpec(
+      id: 'polaroid_sx70',
+      isMono: false,
+      matrix: [0.95, 0.06, -0.01, 0.00, 1.00, 0.00, 0.02, 0.08, 0.90],
+      gammaR: 0.94,
+      gammaG: 0.98,
+      gammaB: 1.08,
+      toe: 0.28,
+      shoulder: 0.46,
+      dirOffDiag: [0.16, 0.10, 0.14, 0.12, 0.08, 0.16],
+      chromaGain: 0.86,
+      grainSize: 1.15,
+    ),
+    'classic_chrome': FilmStockShaderSpec(
+      id: 'classic_chrome',
+      isMono: false,
+      matrix: [0.94, 0.04, 0.02, 0.01, 0.98, 0.01, 0.02, 0.05, 0.93],
+      gammaR: 1.06,
+      gammaG: 1.04,
+      gammaB: 1.02,
+      toe: 0.10,
+      shoulder: 0.28,
+      dirOffDiag: [0.20, 0.10, 0.18, 0.14, 0.08, 0.16],
+      chromaGain: 0.80,
+      grainSize: 0.65,
+    ),
+    'classic_neg': FilmStockShaderSpec(
+      id: 'classic_neg',
+      isMono: false,
+      matrix: [1.02, 0.03, -0.05, -0.02, 1.01, 0.01, 0.03, 0.04, 0.93],
+      gammaR: 1.08,
+      gammaG: 1.03,
+      gammaB: 1.10,
+      toe: 0.12,
+      shoulder: 0.26,
+      dirOffDiag: [0.26, 0.14, 0.22, 0.18, 0.10, 0.20],
+      chromaGain: 1.02,
+      grainSize: 0.90,
+    ),
+    'eterna': FilmStockShaderSpec(
+      id: 'eterna',
+      isMono: false,
+      matrix: [0.95, 0.04, 0.01, 0.01, 0.97, 0.02, 0.02, 0.04, 0.94],
+      gammaR: 0.86,
+      gammaG: 0.88,
+      gammaB: 0.90,
+      toe: 0.22,
+      shoulder: 0.48,
+      dirOffDiag: [0.16, 0.08, 0.14, 0.12, 0.06, 0.14],
+      chromaGain: 0.82,
+      grainSize: 0.72,
+    ),
+    'nostalgic_neg': FilmStockShaderSpec(
+      id: 'nostalgic_neg',
+      isMono: false,
+      matrix: [1.03, 0.03, -0.06, -0.02, 0.98, 0.04, 0.01, 0.04, 0.95],
+      gammaR: 1.02,
+      gammaG: 0.99,
+      gammaB: 0.94,
+      toe: 0.16,
+      shoulder: 0.36,
+      dirOffDiag: [0.24, 0.12, 0.20, 0.16, 0.08, 0.18],
+      chromaGain: 0.98,
+      grainSize: 0.78,
+    ),
+    'reala_ace': FilmStockShaderSpec(
+      id: 'reala_ace',
+      isMono: false,
+      matrix: [1.01, 0.01, -0.02, -0.01, 1.01, 0.00, 0.00, 0.01, 0.99],
+      gammaR: 1.04,
+      gammaG: 1.03,
+      gammaB: 1.04,
+      toe: 0.10,
+      shoulder: 0.30,
+      dirOffDiag: [0.22, 0.10, 0.20, 0.16, 0.08, 0.18],
+      chromaGain: 1.02,
+      grainSize: 0.55,
+    ),
+    'acros': FilmStockShaderSpec(
+      id: 'acros',
+      isMono: true,
+      matrix: [0.30, 0.59, 0.11, 0.30, 0.59, 0.11, 0.30, 0.59, 0.11],
+      gammaR: 1.12,
+      gammaG: 1.12,
+      gammaB: 1.12,
+      toe: 0.10,
+      shoulder: 0.28,
+      dirOffDiag: [0, 0, 0, 0, 0, 0],
+      chromaGain: 0.0,
+      grainSize: 0.65,
+    ),
   };
 
   static FilmStockShaderSpec of(String stockId) =>
@@ -810,6 +919,16 @@ class PrintPaperShaderSpec {
       gainR: 1.03,
       gainG: 1.00,
       gainB: 0.93,
+    ),
+    'instant_cream': PrintPaperShaderSpec(
+      id: 'instant_cream',
+      contrast: 0.98,
+      dMinR: 0.022,
+      dMinG: 0.019,
+      dMinB: 0.012,
+      gainR: 1.02,
+      gainG: 1.00,
+      gainB: 0.94,
     ),
   };
 

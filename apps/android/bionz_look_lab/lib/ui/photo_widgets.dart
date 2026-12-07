@@ -39,10 +39,14 @@ class PhotoThumb extends StatelessWidget {
     super.key,
     required this.bytes,
     this.borderRadius = BorderRadius.zero,
+    this.fit = BoxFit.cover,
   });
 
   final Uint8List? bytes;
   final BorderRadius borderRadius;
+
+  /// Cover by default; scaleDown for a small preview, never blown up.
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +56,7 @@ class PhotoThumb extends StatelessWidget {
           ? const SizedBox.expand()
           : Image.memory(
               bytes!,
-              fit: BoxFit.cover,
+              fit: fit,
               gaplessPlayback: true,
               width: double.infinity,
               height: double.infinity,

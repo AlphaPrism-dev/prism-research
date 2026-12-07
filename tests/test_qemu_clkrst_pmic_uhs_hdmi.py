@@ -712,12 +712,13 @@ class QemuPrerequisitesHardwareTests(unittest.TestCase):
                 self.assertEqual(io.read(0xF303115C), 0x00000022)
                 self.assertEqual(io.read(0xF3030030), 0)
 
-                # P7.15 rising edge enqueues (3,0), (3,2), and (3,10) in order
+                # P7.15 rising edge enqueues (3,0), (3,2), and (3,10) in order.
+                # (3,0) goes out as 24 B: caif-frame-pad is on by default (E0821).
                 io.write(0xF2910704, 1 << 15)
                 io.write(0xF2910744, 1 << 15)
                 io.write(0xF2910748, 1 << 15)
                 for idx, (exp_cat, exp_sub, exp_len) in enumerate((
-                    (3, 0, 0x14),
+                    (3, 0, 0x18),
                     (3, 2, 0x60),
                     (3, 10, 0x0A),
                 )):

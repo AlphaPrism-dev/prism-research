@@ -296,7 +296,7 @@ String? modsWhyNot(
       return l.phoneModsNoLoader(name);
     case WhereKind.unknownBuild:
       return builds.isEmpty
-          ? l.modsWhyNotMade(name)
+          ? l.modsWhyNotOnPhone(name)
           : l.modsWhyUnknownBuild(builds.join(', '));
     case WhereKind.notInBuild:
       return l.modsWhyMissingFile;
@@ -314,7 +314,9 @@ String? modsWhyNot(
           return l.modsWhyOtherBody(o, vowelOf(o), name, vowelOf(name));
         }
       }
-      return l.modsWhyNotMade(name);
+      // No file on any build: phone_mods.json says why (a file can exist on
+      // the computer, as FilmSimulations.mod does), so not "not made".
+      return l.modsWhyNotOnPhone(name);
   }
 }
 
@@ -522,6 +524,7 @@ Future<void> showModSheet(
 ) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
+  useSafeArea: true,
   showDragHandle: true,
   builder: (ctx) => ListenableBuilder(
     listenable: controller,
@@ -549,10 +552,11 @@ class _ModSheet extends StatelessWidget {
     final plainTitle = l.modTitle(mod.id);
     final why = modsWhyNot(l, controller, mod.id, where);
     final only = _onlyBuilds(l, controller, where);
+    final warning = l.modWarningFor(mod.id, where.pin);
     final know = <String>[
-      ?l.modWarning(mod.id),
+      ?warning,
       ?l.modKnow(mod.id),
-      if (l.modWarning(mod.id) == null && l.modKnow(mod.id) == null)
+      if (warning == null && l.modKnow(mod.id) == null)
         ?mod.warningIn(lang),
       if (mod.requiresAck) l.modsAsksFirst,
     ];

@@ -43,7 +43,8 @@ data class EditorSessionData(
     val histW: Int,
     val histH: Int,
     val isLog2: Boolean,
-    val isTrueRaw: Boolean
+    val isTrueRaw: Boolean,
+    val isFloat32: Boolean = false
 )
 
 /**
@@ -99,7 +100,8 @@ object LookLabImageIO {
                     histW = res.histW,
                     histH = res.histH,
                     isLog2 = res.isLog2,
-                    isTrueRaw = res.isTrueRaw
+                    isTrueRaw = res.isTrueRaw,
+                    isFloat32 = res.isFloat32
                 )
             }
         }
@@ -215,7 +217,8 @@ object LookLabImageIO {
             histW = histW,
             histH = histH,
             isLog2 = false,
-            isTrueRaw = isTrueRaw
+            isTrueRaw = isTrueRaw,
+            isFloat32 = false
         )
     }
 
@@ -394,13 +397,40 @@ object LookLabImageIO {
             decodeUriOrArw(context, uri, dcfName, maxDim)?.let { return it }
         }
         if (!allowLivePreview) return null
-        // Still on the camera: its embedded preview, until the full file arrives.
-        return livePreviews(context).get(dcfName)?.let { decodeFileOrArw(it, maxDim) }
+        // Still on the camera: its embedded preview, until the full file arrives
+        // (the queue's, or the card's for a photo opened from the gallery).
+        val preview = livePreviews(context).get(dcfName) ?: cardPreviews(context).find(dcfName)
+        return preview?.let { decodeFileOrArw(it, maxDim) }
     }
 
     /** Previews of photos still on the camera (app cache only, never the gallery). */
     fun livePreviews(context: Context) =
         LivePreviewCache(File(context.applicationContext.cacheDir, "live_previews"))
+
+    @Volatile
+    private var cardCache: CardPreviewCache? = null
+
+    /** Previews of the cameras' cards: kept in the app's files, shown with the camera off. */
+    fun cardPreviews(context: Context): CardPreviewCache {
+        cardCache?.let { return it }
+        synchronized(this) {
+            cardCache?.let { return it }
+            return CardPreviewCache(File(context.applicationContext.filesDir, "card_previews"))
+                .also { cardCache = it }
+        }
+    }
+
+    /** A card file's cached preview, at most [maxDim] on its long side; null when not cached. */
+    fun loadCardPreviewJpeg(context: Context, cameraId: String, folder: String, name: String, maxDim: Int): ByteArray? {
+        val file = cardPreviews(context).fileFor(cameraId, folder, name)
+        if (!file.isFile) return null
+        val bmp = decodeFileOrArw(file, maxDim) ?: return null
+        try {
+            return compressJpeg(bmp, 86)
+        } finally {
+            bmp.recycle()
+        }
+    }
 
     private fun findMediaUriByName(context: Context, dcfName: String): Uri? {
         val collections = listOf(

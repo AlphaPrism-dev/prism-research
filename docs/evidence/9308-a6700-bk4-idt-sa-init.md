@@ -100,40 +100,13 @@ file offset = VA − `0x108000` [O].
 
 ## 3. Decode of `dgi_idt_sa_init` (native Thumb)
 
-Ghidra decompile of the copy (addresses in the decompile are the true VAs; the copy's `func_0x...`
-targets are copy offsets) [O]:
+Behavioral contract of `dgi_idt_sa_init(lo, hi)` (64-bit address; copy helper targets map to true VAs via `+ 0x108000`) [O]:
 
-```c
-void dgi_idt_sa_init(uint param_1, uint param_2)   /* 64-bit address: lo, hi */
-{
-  func_0x00416f4c(0x4f);                 /* VA 0x51EF4C, arg 0x4F; see 3.3 */
-  uRamf3590004 = uRamf3590004 & 0xfffffffe;   /* clear enable */
-  uRamf3590000 = uRamf3590000 | 1;            /* ctrl bit 0 */
-  uRamf3590008 = 0x80000000;                  /* constant */
-  puVar1 = (uint *)0xcd07e0;                  /* SA translation table, 4 x 0x20 */
-  while (true) {
-    uVar4 = *puVar1; uVar3 = puVar1[1];       /* src (u64) */
-    if ((uVar3 < param_2 || param_2 - uVar3 < (uint)(uVar4 <= param_1)) &&
-       (uVar5 = puVar1[7] + uVar3 + (uint)CARRY4(puVar1[6],uVar4),
-        param_2 <= uVar5 && (uint)(puVar1[6] + uVar4 <= param_1) <= param_2 - uVar5)) break;
-    puVar1 = puVar1 + 8; uVar2 = uVar2 + 1;
-    if (3 < uVar2) {                          /* no record matched */
-      iVar6 = 0;
-      func_0x0004b1a0(param_1,param_2,0x16fa1c,0);   /* log "dgi_idt_sa_init" */
-      uVar2 = 0;
-LAB_0016f9f6:
-      iRamf3590030 = iVar6;                        /* translated low word */
-      uRamf3590060 = uVar2 | uRamf3590060 & 0xfffffffc;   /* bits 1:0 */
-      uRamf3590004 = uRamf3590004 | 1;             /* enable */
-      return;
-    }
-  }
-  iVar6 = puVar1[4] + (param_1 - uVar4);      /* dst (+0x10) + (v - src) */
-  uVar2 = puVar1[5] + ((param_2 - uVar3) - (uint)(param_1 < uVar4))
-          + (uint)CARRY4(puVar1[4], param_1 - uVar4) & 3;
-  goto LAB_0016f9f6;
-}
-```
+- **Setup:** Calls `0x51EF4C(0x4F)` (copy offset `0x00416F4C`; see §3.3), clears bit 0 of `0xF3590004` (disable), sets bit 0 of `0xF3590000` (ctrl bit 0), and writes `0x80000000` to `0xF3590008`.
+- **SA translation table scan (`0x00CD07E0`, 4 × 32-byte entries):** Scans entries `0..3` (`{u64 src @ +0x00, u64 dst @ +0x10, u64 len @ +0x18}`) for `src <= addr < src + len`.
+- **On match:** Computes `translated = dst + (addr - src)`, sets `0xF3590030` to the low 32 bits and `0xF3590060[1:0]` to bits `[33:32]` of `translated` (`& 3`).
+- **On miss:** Logs `"dgi_idt_sa_init"` (`0x0016FA1C`) via `0x0004B1A0(lo, hi, 0x16fa1c, 0)` and writes `0` to `0xF3590030` and `0xF3590060[1:0]`.
+- **Completion:** Sets bit 0 of `0xF3590004` (re-enable) and returns.
 
 Selected listing (copy addresses; VA = copy + `0x108000`) [O, `disassemble_function`]:
 
@@ -218,22 +191,11 @@ was not decoded [O for the prefix only].
 
 ## 4. The sibling `dgi_idt_sa_conv_phys64_to_mmu` (VA `0x002778DC`) [O]
 
-Same table, same record shape; no MMIO writes. Native decompile:
+Same table, same record shape; no MMIO writes. Native behavioral contract (`dgi_idt_sa_conv_phys64_to_mmu(lo, hi)`):
 
-```c
-uint dgi_idt_sa_conv_phys64_to_mmu(uint param_1, uint param_2)
-{
-  if (param_1 != 0 || param_2 != 0) {
-    puVar1 = (uint *)0xcd07e0;
-    do {
-      ... if (src <= v < src+len)
-        return (param_1 - src + dst) >> 2 | ((high part) * 0x40000000);
-    } while (++i < 4);
-    log("dgi_idt_sa_conv_phys64_to_mmu", v);   /* string VA 0x277944 */
-  }
-  return 0;
-}
-```
+- If `lo == 0 && hi == 0`, returns `0` immediately.
+- Scans the 4-entry table at `0x00CD07E0` (`src <= v < src + len`); on the first match, returns `((lo - src + dst) >> 2) | (high_part << 30)`.
+- If all 4 entries miss, logs `"dgi_idt_sa_conv_phys64_to_mmu"` (string VA `0x277944`) with `v` and returns `0`.
 
 So it returns an **MMU word index** (`physical >> 2` with the high two bits carried into bits 30-31),
 zero input returns 0, and a no-match logs and returns 0 [O]. It has 33 direct Thumb callers in the

@@ -88,7 +88,7 @@ class Cam:
         if libobj:   # /proc/self/maps names libObj.so; the four MENU-key entries are trapped below
             self.files['/proc/self/maps'] = (f'{OB:08x}-{OB + 0x11F6000:08x} r-xp 00000000 fc:0f 2111       /usr/lib/libObj.so\n'
                                              f'{OB + 0x11FD000:08x}-{OB + 0x12F0000:08x} rw-p 011f5000 fc:0f 2111       /usr/lib/libObj.so\n').encode()
-            for page in sorted({(OB + a) & ~0xFFF for a in (EV_NEW, EV_CTOR, EV_PUSH, EV_MGR)}):
+            for page in sorted({(OB + a) & ~0xFFF for a in (EV_NEW, EV_CTOR, EV_PUSH, EV_MGR, 0x008159fe)}):
                 m.mem_map(page, 0x1000)
             m.mem_write(OB + EV_MGR, struct.pack('<I', 0x3E000100))
             m.mem_map(0x3E000000, 0x1000)

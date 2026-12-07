@@ -49,6 +49,8 @@ records = [
   "E0655",
   "E0818",
   "E0820:qemu-pc-remote",
+  "E0825:keypad",
+  "E0826:lvq",
 ]
 
 [[entity]]

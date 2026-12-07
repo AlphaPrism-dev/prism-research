@@ -1,0 +1,5838 @@
+{
+  "schema_version": 1,
+  "domain": "9R",
+  "title": "Residue: unclassified tags, pages and functions",
+  "phase": 2,
+  "milestone": "none",
+  "summary": "Everything the declared rules did not classify. A large residue is a finding: it means the domain table needs another window or tag pattern, not that the code is unimportant.",
+  "owner": "unassigned",
+  "status": "UNMAPPED",
+  "image": {
+    "sha256": "e1b0f84e8323005a34b43de6dd0083fca712d2c654f0d9716512e0a54631bbe7",
+    "base": "0x635c6000"
+  },
+  "questions": [
+    "Which residue tags are real subsystems that the catalogue missed?",
+    "Which residue MMIO pages form coherent register blocks (same 64 KiB window, same access width)?"
+  ],
+  "deliverable": "Reclassification of residue items into the domains above or a new domain.",
+  "scope": {
+    "commands": 0,
+    "tags": 629,
+    "mmio_pages": 15,
+    "abi": 0,
+    "functions": 56683
+  },
+  "items": {
+    "commands": [],
+    "tags": [
+      {
+        "tag": "ABB",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ACTSENS_R_I",
+        "strings": 2,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "AED",
+        "strings": 3,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "AFMAP",
+        "strings": 2,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "AFNR",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x635f2d3c@0x635f2d4c, 0x635f2d6c@0x635f2d74 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "AFmap",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x637889fe@0x63788a0c, 0x63788a52@0x63788a60 (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "AG",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6360edf4@0x6360eebc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "APL",
+        "strings": 41,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 41 string(s) across 5 consumer function(s) (0 SPEC_READY; sample: 0x63b079a4@0x63b07c2e, 0x63b0f1d4@0x63b0f218, 0x63b0f2dc@0x63b0f320, 0x63b0f498@0x63b0f520 (`add.w r2, r1, #0x2f8`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "APL_ADDR",
+        "strings": 11,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 11 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63776eb0@0x6377714c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "APL_ESR",
+        "strings": 11,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 11 string(s) across 3 consumer function(s) (0 SPEC_READY; sample: 0x637785d0@0x63778644, 0x63778738@0x637787fc, 0x6377883e@0x637788a4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "APL_PARM",
+        "strings": 9,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 9 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63776a44@0x63776b88, 0x63776c18@0x63776e00 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "APL_REF",
+        "strings": 7,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 7 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x637789cc@0x63778a10 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "APL_SIZE",
+        "strings": 13,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 13 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63776eb0@0x63777260 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "APL_TAR",
+        "strings": 5,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 5 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63778c88@0x63778cc4, 0x63778df8@0x63778e4c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "APL_UPDT",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6377839c@0x63778460 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ATTR",
+        "strings": 10,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 10 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63789fe8@0x63789ffc, 0x6378b098@0x6378b0b8 (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "AVC_DEC_TASK",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63a09324@0x63a09348 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Acquire",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x637a32fa@0x637a331c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "AeMeter",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "AeMeterSpotSize",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be70f4@0x63be7128 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Async",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x639970b0@0x639970dc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "BASE",
+        "strings": 5,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 5 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63789840@0x637898c8 (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "BR",
+        "strings": 44,
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 44 string(s) with 44 pointer-table slot(s) (0x646fd8b0, 0x646fd8c0, 0x646fd8d0, 0x646fd8e0), no direct function ref.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "BUF",
+        "strings": 11,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 11 string(s) across 4 consumer function(s) (1 SPEC_READY; sample: 0x63aac378@0x63aac3b8, 0x63aac3e8@0x63aac3f0, 0x63aacb68@0x63aacc34, 0x63aaccf0@0x63aacd20 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Buffering",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x639336dc@0x63933cf8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "C",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CAMSIG",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CANNOT_QUEUE_EVENT",
+        "strings": 10,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 10 string(s) across 9 consumer function(s) (0 SPEC_READY; sample: 0x6368d824@0x6368d864, 0x6368ffd0@0x63690010, 0x63691e70@0x63691eb0, 0x63694618@0x63694658 (`add r2, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CF",
+        "strings": 33,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 33 string(s) across 4 consumer function(s) (0 SPEC_READY; sample: 0x637902f0@0x63790300, 0x63790598@0x637905c8, 0x637905d8@0x63790714, 0x6379073c@0x63790760 (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CHANGE_STATE",
+        "strings": 11,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 11 string(s) across 19 consumer function(s) (0 SPEC_READY; sample: 0x6365549c@0x636554f0, 0x63659268@0x636592bc, 0x6365cb5c@0x6365cbb0, 0x6365fcd0@0x6365fd24 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CMD",
+        "strings": 11,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 11 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63aab994@0x63aabb14 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CODE",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6392cdec@0x6392d43c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CORE0",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CORE1",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x637785d0@0x63778644 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CTRLIF",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63a1e26c@0x63a1e2b4, 0x63a1e2d8@0x63a1e358 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CTRLJPGDEC",
+        "strings": 10,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 10 string(s) across 5 consumer function(s) (0 SPEC_READY; sample: 0x63a1e6b0@0x63a1e6dc, 0x63a1e7ac@0x63a1e7c8, 0x63a1e7da@0x63a1e808, 0x63a1e8bc@0x63a1e8ec (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CTRLJPGENC",
+        "strings": 10,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 10 string(s) across 5 consumer function(s) (0 SPEC_READY; sample: 0x63a1eaa4@0x63a1ead0, 0x63a1eba0@0x63a1ebbc, 0x63a1ebce@0x63a1ebfc, 0x63a1ecb0@0x63a1ece0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CUT",
+        "strings": 13,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 13 string(s) across 12 consumer function(s) (0 SPEC_READY; sample: 0x636b236a@0x636b23ac, 0x636b266e@0x636b26b0, 0x636b2a3a@0x636b2a7c, 0x636b3442@0x636b3484 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CaExtStrobeMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6b4c@0x63be6b80 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CaExtStrobeStatus",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Calc",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63b3a488@0x63b3a5d8 (`add r2, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CdDummyAvCtrlMemoryManager",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63643dc0@0x63643f14 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ColorDepthBlue",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9a44@0x63be9a94 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ColorDepthCyan",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9a44@0x63be9aac (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ColorDepthGreen",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9a44@0x63be9a7c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ColorDepthMagenta",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9a44@0x63be9ac4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ColorDepthRed",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9a44@0x63be9a64 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ColorDepthYellow",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9a44@0x63be9adc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ColorGradingSW",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CompFace",
+        "strings": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 4 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63b14a8c@0x63b14ac8 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Core",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Core2",
+        "strings": 6,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 6 string(s) across 3 consumer function(s) (0 SPEC_READY; sample: 0x6378e7c8@0x6378e7e4, 0x6378e83c@0x6378e878, 0x6378e894@0x6378e8b4 (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "CrePIN",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x636746f8@0x636747a0 (`add r2, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DATA",
+        "strings": 2,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DEBUG",
+        "strings": 8,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 8 string(s) across 5 consumer function(s) (0 SPEC_READY; sample: 0x636cca98@0x636ccab0, 0x637349bc@0x63734a3c, 0x639017b8@0x63901978, 0x63aaa992@0x63aaaa44 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DEC",
+        "strings": 5,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 5 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63a0916e@0x63a091cc, 0x63a09d50@0x63a09de4 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DECSTATE_I",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x639ef4f0@0x639ef538, 0x639ef55e@0x639ef5b8 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DETSA",
+        "strings": 9,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 9 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63788f4c@0x63789018, 0x6378903c@0x63789140 (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DFE",
+        "strings": 12,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 12 string(s) across 7 consumer function(s) (0 SPEC_READY; sample: 0x638e3774@0x638e388c, 0x639076b8@0x639080d8, 0x63909160@0x63909398, 0x63911168@0x639114f4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DFS",
+        "strings": 7,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 7 string(s) across 4 consumer function(s) (1 SPEC_READY; sample: 0x63aa72ea@0x63aa7300, 0x63aa7332@0x63aa738c, 0x63abc11c@0x0, 0x63abc19c@0x0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DISCARDCTRL",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6368fde8@0x6368fe54 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DROLevel",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be65e8@0x63be6604 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DRT",
+        "strings": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 4 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63b25dfc@0x63b25efc (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DRV_CALL_UPM",
+        "strings": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 4 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63aa7250@0x63aa7274, 0x63aa73ee@0x63aa7418 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DST",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DST_BASE",
+        "strings": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 4 string(s) across 3 consumer function(s) (0 SPEC_READY; sample: 0x63a014f8@0x63a015ac, 0x63a0160c@0x63a016d4, 0x63a017d4@0x63a01870 (`add r2, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DST_NORMAL",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63a01e78@0x63a01f8c (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Data",
+        "strings": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 4 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63be5e1c@0x63be5e68, 0x63be5f60@0x63be5fa8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Debug",
+        "strings": 8,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 8 string(s) across 4 consumer function(s) (0 SPEC_READY; sample: 0x63910d84@0x63910db0, 0x63a4a1fc@0x63a4a350, 0x63a4abb8@0x63a4acb0, 0x63a4af18@0x63a4afc4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DepthMap",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63b46e92@0x63b46f70 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DetectPowerOffFactor",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8414@0x63be8430 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DispImageProtector",
+        "strings": 12,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 12 string(s) across 6 consumer function(s) (0 SPEC_READY; sample: 0x63932046@0x6393205c, 0x639320ba@0x639320cc, 0x639321e2@0x639321f8, 0x6393221e@0x63932248 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DrvSgc0Start",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x637a35be@0x637a3630 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "DstId",
+        "strings": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 4 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63be5e1c@0x63be5e68, 0x63be5f60@0x63be5fa8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "EC",
+        "strings": 6,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 6 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63bb0a68@0x63bb0a98 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "EC_00toOF",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6392cdec@0x6392d43c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "EC_30to3F",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6392cdec@0x6392d478 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "EDTSA",
+        "strings": 19,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 19 string(s) across 3 consumer function(s) (0 SPEC_READY; sample: 0x637892e4@0x637892f4, 0x63789320@0x637893cc, 0x63789434@0x63789450 (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ENC",
+        "strings": 5,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 5 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63a0bdfc@0x63a0be50 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ENCSTATE_I",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x639f8b0e@0x639f8b68 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "END",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63ab1938@0x63ab1a2c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ENTRY",
+        "strings": 10,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 10 string(s) across 9 consumer function(s) (0 SPEC_READY; sample: 0x6365532c@0x63655364, 0x636590f8@0x63659130, 0x6365c9e4@0x6365ca1c, 0x6365fb60@0x6365fb98 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ERR",
+        "strings": 181,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 181 string(s) across 78 consumer function(s) (5 SPEC_READY; sample: 0x635ee8c6@0x635ee8e0, 0x635eeeec@0x635eef18, 0x635f007e@0x635f00c4, 0x635f0258@0x635f0264 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ERROR",
+        "strings": 99,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 99 string(s) across 79 consumer function(s) (2 SPEC_READY; sample: 0x636c8018@0x636c80cc, 0x636c82e0@0x636c8328, 0x636c872c@0x636c879c, 0x636c9020@0x636c9208 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "EXEC",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "EXIT",
+        "strings": 10,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 10 string(s) across 9 consumer function(s) (0 SPEC_READY; sample: 0x636552c4@0x63655300, 0x63659090@0x636590cc, 0x6365c97c@0x6365c9b8, 0x6365faf8@0x6365fb34 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "EXL",
+        "strings": 99,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 99 string(s) across 6 consumer function(s) (0 SPEC_READY; sample: 0x637842d8@0x637842e0, 0x63784958@0x6378497c, 0x63784b54@0x63784e48, 0x637857bc@0x63785990 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Err",
+        "strings": 5,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Error",
+        "strings": 31,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 31 string(s) across 17 consumer function(s) (0 SPEC_READY; sample: 0x63744b10@0x63744df8, 0x637763f8@0x63776448, 0x63776574@0x637765ac, 0x63776a44@0x63776a70 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "EvStep",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be72e8@0x63be7304 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ExGammaTableOn",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ExposureBiasStep",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ExtNdMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8b6c@0x63be8b88 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "FUNC",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63aaa2bc@0x63aaa350 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "FallDetectionMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8ab8@0x63be8ad4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ForceCapLevelOn",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9ca8@0x63be9cc4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "GETPIN",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "GET_HW_LOG",
+        "strings": 10,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 10 string(s) across 3 consumer function(s) (0 SPEC_READY; sample: 0x63a0916e@0x63a091cc, 0x63a09d50@0x63a09de4, 0x63a0bdfc@0x63a0be50 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "GetRelKeyGroup",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "HDRLevel",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be661c@0x63be6638 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "HS",
+        "strings": 10,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 10 string(s) across 3 consumer function(s) (0 SPEC_READY; sample: 0x636fd5dc@0x636fd608, 0x638a3bfc@0x638a3c38, 0x638a3d76@0x638a3e64 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "HotshoeLancStrobe",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6b18@0x63be6b34 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "HotshoeStrobe",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6ae4@0x63be6b00 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "HyperGainMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9870@0x63be988c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "IMLCMNSTATE",
+        "strings": 8,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 8 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x639e50c0@0x639e5150, 0x639e6070@0x639e6094 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "IMLDMACAPI",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x639f11ae@0x639f11d4, 0x639f1208@0x639f123c (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "IMME",
+        "strings": 7,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 7 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63789f9c@0x63789fb0, 0x6378b2fc@0x6378b334 (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "INFO",
+        "strings": 11,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 11 string(s) across 4 consumer function(s) (0 SPEC_READY; sample: 0x63aa98a2@0x63aa9948, 0x63aa99b6@0x63aa9a88, 0x63aab8cc@0x63aab8ec, 0x63ab2d4c@0x63ab2dec (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "INIT",
+        "strings": 5,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 5 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63789ed4@0x63789ee4, 0x6378adf0@0x6378af38 (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "INT_ERROR",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 180 consumer function(s) (2 SPEC_READY; sample: 0x635c93e8@0x635c9424, 0x636cdeac@0x636ce1dc, 0x636cf1d8@0x636cf208, 0x636db078@0x636db0a0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "IRO2G",
+        "strings": 11,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 11 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x6378d458@0x6378d468, 0x6378d5ec@0x6378d600 (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ImagerDrive",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "IsoSpeedRate",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "IsoSpeedRateMax",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "IsoSpeedRateMaxAvailable",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "IsoSpeedRateMin",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6c3c@0x63be6c70 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "IsoSpeedRateMinAvailable",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6c3c@0x63be6c9c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "JpegResizeEncodeInfo",
+        "strings": 2,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "JpegSweepInfo",
+        "strings": 2,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "KickFOPD",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63b3f0fe@0x63b3f51c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "KickPrc",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "LC",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x635cebd8@0x635cf094 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "LGA",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x639970b0@0x639970dc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "LIB_VFC",
+        "strings": 9,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 9 string(s) across 3 consumer function(s) (0 SPEC_READY; sample: 0x639fe394@0x639fe3c0, 0x639fe3e6@0x639fe40c, 0x639fe4bc@0x639fe4ec (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "LIF",
+        "strings": 7,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 7 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x638a43d0@0x638a43e8, 0x638a46e0@0x638a4714 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "LongFlashMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be976c@0x63be9788 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "MAGIC",
+        "strings": 7,
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 7 string(s) with 7 pointer-table slot(s) (0x6471c884, 0x6471c890, 0x6471c89c, 0x6471c8a8), no direct function ref.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "MANU",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6392cdec@0x6392d478 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "MC",
+        "strings": 36,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 36 string(s) across 7 consumer function(s) (0 SPEC_READY; sample: 0x63a082cc@0x63a082d4, 0x63a08310@0x63a08328, 0x63a08340@0x63a0836c, 0x63a08390@0x63a083a4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "MCSENS",
+        "strings": 5,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 5 string(s) across 4 consumer function(s) (2 SPEC_READY; sample: 0x6364f8cc@0x6364f8d8, 0x6364f90c@0x6364f918, 0x6364fe62@0x6364fe84, 0x6364feaa@0x6364fec8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "MC_ASSERT",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x639fcd34@0x639fcd60 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "MINNA",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 3 consumer function(s) (0 SPEC_READY; sample: 0x63797468@0x6379747c, 0x63797624@0x63797674, 0x63797688@0x637976d8 (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "MON",
+        "strings": 10,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 10 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63789f50@0x63789f64, 0x6378b51c@0x6378b558 (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "MSGIF",
+        "strings": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 4 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x6364fe62@0x6364fe84, 0x6364feaa@0x6364fec8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Main",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Max9723",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "MovieAutoSlowshutMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be95c4@0x63be95e0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "MultiShotNRLevel",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6c3c@0x63be6cc8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "N",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x638e45ec@0x638e46fc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "NG",
+        "strings": 13,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 13 string(s) across 4 consumer function(s) (0 SPEC_READY; sample: 0x63a1f64e@0x63a1f688, 0x63a1f730@0x63a1f75c, 0x63a212cc@0x63a212ec, 0x63a21364@0x63a213e8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "NLAP",
+        "strings": 5,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 5 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6399e61e@0x6399e6a4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "NORMAL",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "NOTIFY",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "NO_TRANS",
+        "strings": 11,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 11 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x639ef4f0@0x639ef538 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "NotifyStillInfo",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6390dc1c@0x6390dd44 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "OK",
+        "strings": 10,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 10 string(s) across 3 consumer function(s) (0 SPEC_READY; sample: 0x638fa49c@0x638faea4, 0x63a1f64e@0x63a1f6b4, 0x63a21364@0x63a21424 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "OPTION",
+        "strings": 18,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 18 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63aac420@0x63aac4ac (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "OUT",
+        "strings": 11,
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 11 string(s) with 11 pointer-table slot(s) (0x646cb60c, 0x646cb624, 0x646cb63c, 0x646cb654), no direct function ref.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "OVERINF",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63862b00@0x63862c2c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "OVERMOD",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PANELEVF",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x635c7b58@0x635c8610 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PBX",
+        "strings": 5,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PIN",
+        "strings": 7,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 7 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63aba3ea@0x63aba3fc, 0x63aba478@0x63aba494 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PINSEND",
+        "strings": 7,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 7 string(s) across 6 consumer function(s) (0 SPEC_READY; sample: 0x63ab8d70@0x63ab8d7c, 0x63ab949e@0x63ab9670, 0x63ab9752@0x63ab9964, 0x63ab9c8e@0x63ab9eb0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PK",
+        "strings": 3,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_BlackGammaLevel",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_BlackGammaRange",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_BlackLevel",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be79e4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_ColorDepthBlue",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7954 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_ColorDepthCyan",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be796c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_ColorDepthGreen",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be793c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_ColorDepthMagenta",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7984 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_ColorDepthRed",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7924 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_ColorDepthYellow",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be799c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_ColorHue",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be79cc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_ColorMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be787c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_ColorModeLevel",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_ColorSaturation",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be79b4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_GammaType",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7a28 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_KneeMaxPoint",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7a54 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_KneeMode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_KneePoint",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7a80 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_KneeSense",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_KneeSlope",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7a98 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_Mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7c88 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_WBShiftBgain",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_WBShiftCC",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_WBShiftFilterType",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be790c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_WBShiftLB",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_WBShiftRgain",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_color_correct_ch",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7b70 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_color_correct_phase1",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7b90 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_color_correct_phase2",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7c10 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_color_correct_range1",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7ba8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_color_correct_range2",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7c28 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_color_correct_rev_hue1",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7bf0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_color_correct_rev_hue2",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7c70 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_color_correct_rev_saturation1",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7bd8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_color_correct_rev_saturation2",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7c58 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_color_correct_saturation1",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7bc0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_color_correct_saturation2",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7c40 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PP_color_correct_type",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7858@0x63be7b58 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PRC",
+        "strings": 31,
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 31 string(s) with 32 pointer-table slot(s) (0x646cb378, 0x646cb3c0, 0x646cb3fc, 0x646cb408), no direct function ref.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PROC",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63605300@0x6360532c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PROXYPin",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x639563c0@0x63957170 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PanelEvf",
+        "strings": 5,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 5 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x636bf6e4@0x636bf78c, 0x636c0258@0x636c0280 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Panorama",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x639017b8@0x63901978 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PanoramaResize",
+        "strings": 5,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PanoramaResizeEncode",
+        "strings": 10,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PanoramaStitch",
+        "strings": 7,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 7 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x638f7104@0x638f7274 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PanoramaSweepEnd",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x638f7878@0x638f7898 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PanoramaSweepStart",
+        "strings": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 4 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x638f7628@0x638f7650 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PantiltAutocapture",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be76fc@0x63be7718 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PictureEffectGammaForceOFF",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9d4c@0x63be9d80 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Piroshki",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63639774@0x636397d0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PowerStatus",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63bea324@0x63bea340 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "PushAutoIrisMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8c68@0x63be8c84 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "QoS",
+        "strings": 19,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 19 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x639f3344@0x639f3474 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "RG",
+        "strings": 39,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 39 string(s) across 15 consumer function(s) (8 SPEC_READY; sample: 0x637113c0@0x637113d8, 0x6371179c@0x637117b4, 0x63718bbc@0x63718bc4, 0x63718bd4@0x63718bdc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "RGBMatrixSW",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "RSW",
+        "strings": 2,
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) with 1 pointer-table slot(s) (0x6471ca10), no direct function ref.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "S",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SA",
+        "strings": 13,
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 13 string(s) with 13 pointer-table slot(s) (0x6471c914, 0x6471c920, 0x6471c92c, 0x6471c944), no direct function ref.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SAN",
+        "strings": 14,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 14 string(s) across 3 consumer function(s) (0 SPEC_READY; sample: 0x6360ec3c@0x6360ecf0, 0x6360edf4@0x6360eebc, 0x6361055a@0x63610588 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SCALAR_INFRA-ABT",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 9 consumer function(s) (1 SPEC_READY; sample: 0x63ab5d0c@0x63ab5d18, 0x63ab76d8@0x63ab777c, 0x63ab79ac@0x63ab79cc, 0x63ab7a10@0x63ab7c48 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SCALAR_INFRA-BUG",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 7 consumer function(s) (0 SPEC_READY; sample: 0x63ab678e@0x63ab67cc, 0x63ab6860@0x63ab689c, 0x63ab68c0@0x63ab68fc, 0x63ab6920@0x63ab695c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SCALAR_INFRA-DFI",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SCALAR_INFRA-NOF",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63ab5d38@0x63ab5d5c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SCN",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SETPIN",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SET_DIAG_MODE",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63a1dd70@0x63a1dd9c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SFD_IN_A_SAMPLE",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x6366a40c@0x6366a448, 0x6366a466@0x6366a4c0 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SIG_STL",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SMOD",
+        "strings": 21,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 21 string(s) across 5 consumer function(s) (0 SPEC_READY; sample: 0x6379818c@0x6379819c, 0x637981c8@0x637981d8, 0x63798204@0x63798214, 0x637987d4@0x6379882c (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SND",
+        "strings": 6,
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 6 string(s) with 6 pointer-table slot(s) (0x646cbbac, 0x646cbd68, 0x646cbdbc, 0x646cbdf8), no direct function ref.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "STATECAC_I",
+        "strings": 9,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 9 string(s) across 3 consumer function(s) (0 SPEC_READY; sample: 0x636a1cfc@0x636a1d3c, 0x636a1e12@0x636a1e68, 0x636a1ed8@0x636a1f08 (`add r2, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "STATE_DUMMY",
+        "strings": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 4 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63a01c90@0x63a01d8c, 0x63a01db4@0x63a01de4 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "STFLevel",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63bea29c@0x63bea2d0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "STFMode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "STOP",
+        "strings": 5,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 5 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6378b81c@0x6378b82c (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SYNC_MGR",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x636b70e0@0x636b7138 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ScanlessDisabled",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x635cdcc0@0x635cde7c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SetDfmAVIO",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SetParam",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x637a31da@0x637a3278 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SetRswConfigExecGard",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SetZpdPreOutParams",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x637a3688@0x637a36e8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Setter",
+        "strings": 6,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 6 string(s) across 13 consumer function(s) (0 SPEC_READY; sample: 0x6377bc60@0x6377bc76, 0x6377bc88@0x6377bc9e, 0x6377bcb0@0x6377bcc6, 0x6377bcd8@0x6377bcee (`add.w r1, r0, #0x518`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ShotTransitionCheck",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ShotTransitionExec",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ShotTransitionMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8cd0@0x63be8cec (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ShotTransitionStore",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8d04@0x63be8d20 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ShotTransitionTime",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SilentShutterMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be98a4@0x63be98c0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Snd",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6364e9a8@0x6364eab8 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SndMPR",
+        "strings": 2,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "SndPIN",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63663dc8@0x63664104, 0x636799e8@0x63679a48 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Start",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x637a341a@0x637a3440 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "StartZpdPre",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x637a34f6@0x637a351c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "StdExposureShiftAverage",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "StdExposureShiftCenter",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "StdExposureShiftHighlight",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "StdExposureShiftMulti",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "StdExposureShiftSpot",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "StdExposureStep",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "StitchInterrupt",
+        "strings": 9,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 9 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x638fa49c@0x638fab10 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "StrobeControlMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8110@0x63be812c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "StrobeEvStep",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "StrobeMode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "StrobeWirelessMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be670c@0x63be6740 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Sub",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x638e3774@0x638e388c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Sync",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "T4.5",
+        "strings": 1,
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) with 1 pointer-table slot(s) (0x64700748), no direct function ref.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "TCUB",
+        "strings": 74,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 74 string(s) across 17 consumer function(s) (8 SPEC_READY; sample: 0x63710dfc@0x63710e24, 0x637113c0@0x637113d8, 0x6371179c@0x637117b4, 0x63713920@0x63713958 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "THM",
+        "strings": 13,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 13 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x636b6366@0x636b6444, 0x6390646c@0x63906534 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "TIMING120p",
+        "strings": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 4 string(s) across 3 consumer function(s) (0 SPEC_READY; sample: 0x636b3a4a@0x636b3bd4, 0x636b3cb6@0x636b3cf8, 0x636b3d76@0x636b3e38 (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "TIMING240p",
+        "strings": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 4 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x636b4166@0x636b41a8 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "TOP",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63788780@0x63788794, 0x63788edc@0x63788ef0 (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "TSKCORE",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63a1f26c@0x63a1f2a0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "TiTPA6130A2",
+        "strings": 1,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s), all 1 consumer function(s) proven SPEC_READY in Phase 4 (sample: 0x6363b0d4@0x6363b0ec (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Transfer",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x639336dc@0x63933d38 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "TrsSgcStart",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "UpdateSweepCanvas",
+        "strings": 8,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 8 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x638f7bec@0x638f7c80 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "VFX",
+        "strings": 5,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 5 string(s) across 4 consumer function(s) (1 SPEC_READY; sample: 0x63a4a1fc@0x63a4a350, 0x63a4abb8@0x63a4acb0, 0x63a4af18@0x63a4afc4, 0x63aa88a8@0x63aa88f4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "VGA",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63b22b72@0x63b22c40 (`add r2, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Vol",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "WARN",
+        "strings": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 4 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x639e50c0@0x639e5150 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "WARNING",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63aaec5c@0x63aaecc8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "WRAP",
+        "strings": 3,
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) with 3 pointer-table slot(s) (0x6471c9bc, 0x6471c9d4, 0x6471c9f8), no direct function ref.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Warning",
+        "strings": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 4 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x6378f684@0x6378f6f0, 0x6393018c@0x63930678 (`add r1, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "YC",
+        "strings": 5,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 5 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6399e61e@0x6399e6a4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "YuvDecodeWorkInfo",
+        "strings": 2,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ZDL",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63bf7340@0x63bf75ec, 0x63bf75fc@0x63bf7624 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ZNR",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63a186ec@0x63a1870c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ZNR_EE",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63a188ac@0x63a188f8, 0x63a191fc@0x63a1922c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "Zoom",
+        "strings": 2,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "acl_hibiki",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x636311e4@0x63631424 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "af_adjust_mode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "af_adjust_value_service",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "af_adjust_value_user",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "af_area",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6da4@0x63be6dc4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "af_area_alt",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "af_area_point_ctrl",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be98d8@0x63be98f4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "af_drive_speed",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6d70@0x63be6d8c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "af_light",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be72b4@0x63be72d0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "af_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6f0c@0x63be6f40 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "af_priority_iris_drive_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63bea4fc@0x63bea518 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "af_range_limit_drive_near",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be956c@0x63be958c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "af_request",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6f7c@0x63be6f98 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "allocOutputArea",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "anti_blink_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7280@0x63be729c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "app",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6394d2e8@0x6394d340 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "app_af_mode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "area",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "auto_advance_cont",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8178@0x63be8194 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "auto_advance_image_extract",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be82bc@0x63be82d8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "auto_framing_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8aec@0x63be8b08 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "b_StrobeChargeEnable",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "b_StrobePopup",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "bg_focus_level",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be762c@0x63be7648 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "bracket_ev_step",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "bracket_ev_width",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6994@0x63be69c8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "bracket_level",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6994@0x63be69f4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "bracket_mode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "bracket_order",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "brightness",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "burst_count_max",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63be63bc@0x63be6414, 0x63be68d8@0x63be695c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "byte",
+        "strings": 6,
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 4 string(s) with 2 pointer-table slot(s) (0x646cbda4, 0x646cbdb0), no direct function ref.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "c",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x636fb8ce@0x636fb950 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "calcScalingRegion",
+        "strings": 2,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "calcaddr",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "cap",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "cap_crop_type",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "cap_mode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "cap_stop_enable",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "cb",
+        "strings": 11,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 11 string(s), all 1 consumer function(s) proven SPEC_READY in Phase 4 (sample: 0x63a20c70@0x63a20c98 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "change_af_mf_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8324@0x63be8340 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "chroma_aberr_B_level",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "chroma_aberr_R_level",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "chroma_aberr_correction",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8710@0x63be872c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "cinematone_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be76c8@0x63be76e4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "color_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7148@0x63be7164 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "color_shd_B_level",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "color_shd_R_level",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "color_shd_mid_level",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "contrast",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "conv_lens",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6650@0x63be666c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "custom_wb_req_data_ch",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7528@0x63be7544 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "custom_wb_save_ch",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6fb0@0x63be6fcc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "custom_wb_setting_display",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8638@0x63be8654 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "d",
+        "strings": 64,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 64 string(s) across 21 consumer function(s) (0 SPEC_READY; sample: 0x63652f64@0x63653204, 0x63657998@0x63657a18, 0x63657c68@0x63657c9c, 0x636580c0@0x63658118 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "date_rec_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be83e0@0x63be83fc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "dda_jpg_close",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x638f8540@0x638f855c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "dda_jpg_decode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "dda_jpg_fill",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x638f874c@0x638f8778 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "dda_jpg_get_stream_samplingfactor",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "dda_jpg_stream_anlyze",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x638f8570@0x638f85d0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "dda_rc_fill",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x638f881c@0x638f88bc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "dda_rc_resize",
+        "strings": 3,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddas_rc_set_rcct_param",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddl_idt_fopd_rcraw_calc_sgc",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6378c63c@0x6378c660 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddl_jpeg_analyze_stream_info",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63a21010@0x63a210d4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddl_jpeg_close",
+        "strings": 8,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 8 string(s) across 3 consumer function(s) (1 SPEC_READY; sample: 0x63a1f730@0x63a1f75c, 0x63a20c70@0x63a20cb8, 0x63a212cc@0x63a212ec (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddl_jpeg_decode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddl_jpeg_decode_sync",
+        "strings": 2,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s), all 1 consumer function(s) proven SPEC_READY in Phase 4 (sample: 0x63a20c70@0x63a20c98 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddl_jpeg_encode_sync",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddl_jpeg_encode_syncFirst",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63a21664@0x63a216cc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddl_jpeg_estimation",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddl_jpeg_open",
+        "strings": 8,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 8 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63a1f64e@0x63a1f688, 0x63a21364@0x63a213e8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddl_jpeg_sort_close",
+        "strings": 5,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 5 string(s) across 2 consumer function(s) (1 SPEC_READY; sample: 0x63a20c70@0x63a20ca8, 0x63a212cc@0x63a21314 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddl_jpeg_sort_open",
+        "strings": 6,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 6 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63a21364@0x63a21414 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddl_jpeg_tanz_encode",
+        "strings": 2,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddl_jpeg_tanz_ready",
+        "strings": 2,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddl_set_rcraw_params",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6378ceb4@0x6378cf2c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddls_srotate_sa_start_cb",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x638f4ecc@0x638f4ee0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddls_stitch_sa_start_cb",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x638f533c@0x638f5350 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ddls_stitch_set_flg",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "debug",
+        "strings": 13,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 13 string(s) across 13 consumer function(s) (0 SPEC_READY; sample: 0x637217ac@0x637217d0, 0x63726872@0x63726ad8, 0x6372c700@0x6372c774, 0x6372c824@0x6372c85c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "defocus_cont",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8144@0x63be8160 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "dial_spinal",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7590@0x63be75ac (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "disp_resolution",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6a40@0x63be6a5c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "distortion_correction",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8744@0x63be8760 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "distortion_level",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "distortion_mid_level",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "drive_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be63bc@0x63be63d8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "drive_speed",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be68d8@0x63be690c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "dummy",
+        "strings": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 4 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x639f1e78@0x639f2014 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "e_apsc_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9364@0x63be938c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "e_mnt_ext_strobe_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be82f0@0x63be830c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "e_set_img_frame_size",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9400@0x63be9428 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "en_s1_steady_shot_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9f94@0x63be9fb0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "end",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63ab09c8@0x63ab0a08, 0x63ab0a68@0x63ab0aa4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "enter_key_on",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8a84@0x63be8aa0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "exp_comp",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7fb8@0x63be7fd4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "expand_focus_spinal",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8848@0x63be8864 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "expand_focus_time",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be87e0@0x63be87fc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "extVideoLightMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9f60@0x63be9f7c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "extVideoLightStatus",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9f2c@0x63be9f48 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "eye_start_af",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be744c@0x63be7468 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ezoom_mode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ezoom_rate",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6578@0x63be65ac (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ezoom_rate_dec",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "finder_coverage",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x635d6230@0x635d66c0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "focus_area_local_num",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "focus_area_semimulti_num",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "focus_area_semiwide_num",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "focus_area_semiwide_num_ex",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "focus_area_tracking_mode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "focus_cont_drive_dir",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6d3c@0x63be6d58 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "focus_hold_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8358@0x63be8374 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "focus_infinity",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be99dc@0x63be99f8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "focus_macro",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be75f8@0x63be7614 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "focus_speed",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6d08@0x63be6d24 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "focus_zoom_caution_req",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be81ac@0x63be81c8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "fps",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63689fa8@0x6368a194 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "frate_req",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "front_eshutter",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 4 consumer function(s) (0 SPEC_READY; sample: 0x63be847c@0x63be8498, 0x63be8814@0x63be8830, 0x63be89a8@0x63be89c4, 0x63be8be4@0x63be8c40 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "get_sa_info",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63a00d30@0x63a00d9c (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "guard",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "h",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63658d08@0x63658e3c (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "hdr_art_effect_level",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be84b0@0x63be8578 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "history",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63669cb4@0x63669f30 (`add r2, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "hotshoe_ir_light",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7f84@0x63be7fa0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "hotshoe_video_light",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7f50@0x63be7f6c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "housing",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be731c@0x63be7338 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "hsrec_time",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be61c0@0x63be61dc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "i",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "icon",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "id",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63aac378@0x63aac3b8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "illust_effect_level",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be84b0@0x63be85b4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "image_frame_rate",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be90ec@0x63be9114 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "interval_rec_exec_state",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63bea4c8@0x63bea4e4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ir_light",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be70c0@0x63be70dc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "iris_switch",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "is_cap_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be64a4@0x63be64c0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "is_mode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "is_on_movie",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be64d8@0x63be64f4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "is_on_still",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6470@0x63be648c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "is_telecon_on",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be89dc@0x63be8a04 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "is_type",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6544@0x63be6560 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "iscn_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be66d8@0x63be66f4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "isoAutoMinShutSpeedMode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "it",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "job_SB_ConvZpdHiResFrame",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63bba7d0@0x63bbb5fc (`add.w sl, sl, #1`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "judge_start",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6368f910@0x6368fa10 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "kknr_level",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be755c@0x63be7578 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "lock",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "long_exp_nr",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be68a4@0x63be68c0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "lt",
+        "strings": 8,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 8 string(s) across 4 consumer function(s) (0 SPEC_READY; sample: 0x636fb81a@0x636fb898, 0x636fb8ce@0x636fb950, 0x636fb986@0x636fba04, 0x636fba3a@0x636fbab8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "lv_reflect",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8448@0x63be8464 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "manual_lens_correction_sw",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "manual_strobe_level",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8778@0x63be8794 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "max9723_drv",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "max9723_reg",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "mf_assist_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be887c@0x63be8898 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "miniature_focus_area",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be84b0@0x63be858c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "motion_shot_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9ffc@0x63bea018 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "mov_aspect_req",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6120@0x63be616c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "mov_size_req",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6120@0x63be613c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "mov_sizeh_req",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6120@0x63be6180 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "movie_af_drive_speed",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9a10@0x63be9a2c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "movie_af_lock_on_range_level",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be92d0@0x63be92ec (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "movie_af_sensibility",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be929c@0x63be92b8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "movie_color_space",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7384@0x63be73a0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "movrec_mode_req",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8a1c@0x63be8a38 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ms",
+        "strings": 1,
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) with 1 pointer-table slot(s) (0x646cb420), no direct function ref.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "normal",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "nr_level",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6870@0x63be688c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "object_tracking_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be87ac@0x63be87c8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "on_off",
+        "strings": 2,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "optical_preview",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63be8254@0x63be8270, 0x63be8288@0x63be82a4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "osal_snd_msg",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63a21700@0x63a2174c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "osal_try_valloc_msg",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63a21700@0x63a2171c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "output_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8be4@0x63be8c18 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "panoramaSRotateLeftStitchImage",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "parallax_calibration_drive",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "parallax_calibration_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8074@0x63be8090 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "part_color_effect",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be84b0@0x63be853c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "picture_effect",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be84b0@0x63be84d0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "pid",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "port",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "posterization_effect",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be84b0@0x63be8528 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "pre_af",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be99a8@0x63be99c4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "priority_setup",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "priority_setup_af_c",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7fec@0x63be8020 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "procolor_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9ef8@0x63be9f14 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "push_auto_focus_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9940@0x63be995c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "raw_external_output",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ring_focus_direction",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63bea3c0@0x63bea3dc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ring_zoom_direction",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9fc8@0x63be9fe4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "rough_monochrome_effect_grainy_level",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be84b0@0x63be8550 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "s1_key_on",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8a50@0x63be8a6c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "s1aelock",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be949c@0x63be94b8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "s1af",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be80a8@0x63be80c4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sMod",
+        "strings": 2,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sakuhinka",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6368e7a8@0x6368e7d8 (`add r3, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "saturation",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sc_AgcLimit",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7df8@0x63be7e18 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sc_ExposureBias",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be74b4@0x63be74d4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sc_ExposureDrive",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sc_IrisDrive",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6ba0@0x63be6bc0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sc_MShiftDrive",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sc_PShiftDrive",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6760@0x63be6780 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sc_Sharpness_gain",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9e0c@0x63be9e2c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sc_ShutDrive",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sc_StrobeEvShift",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be67e8@0x63be6808 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sc_color_correct_bgain1",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sc_color_correct_bgain2",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sc_color_correct_rgain1",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sc_color_correct_rgain2",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "scanaf",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "scene",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "self_timer",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be643c@0x63be6458 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "set_af_range_limit",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9538@0x63be9554 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "set_avcon_info",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "set_focal_plane_phase_detection",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9504@0x63be9520 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "set_hybrid_af_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be94d0@0x63be94ec (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "shading_correction",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be86dc@0x63be86f8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sharpness",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "shd_level",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "shd_mid_level",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "shutterType",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63bea268@0x63bea284 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "slow_rec_quality",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "smile_shutter_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8974@0x63be8990 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "soft_focus_effect_level",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be84b0@0x63be8564 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "soft_high_key_effect",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be84b0@0x63be85c8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "spotX",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be77f8@0x63be781c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "spotY",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be77f8@0x63be7838 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "spot_size",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6da4@0x63be6e98 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ss_PictureControlEVShiftCont",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9dd0@0x63be9df4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ss_RGBMatrixBB",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9b1c@0x63be9c34 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ss_RGBMatrixBG",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ss_RGBMatrixBR",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9b1c@0x63be9bf8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ss_RGBMatrixGB",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ss_RGBMatrixGG",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9b1c@0x63be9bbc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ss_RGBMatrixGR",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ss_RGBMatrixRB",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9b1c@0x63be9b80 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ss_RGBMatrixRG",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ss_RGBMatrixRR",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9b1c@0x63be9b44 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "start",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63ab0b8a@0x63ab0ba8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "startCalc",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "steadyshot_body_axis",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63bea030@0x63bea064, 0x63bea108@0x63bea13c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "steadyshot_body_axis_movie",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63bea108@0x63bea184 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "steadyshot_body_axis_still",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x639e4bb0@0x639e4cb0, 0x63bea030@0x63bea0ac (`add.w r7, r7, #0x3f000`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "steadyshot_info",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "steadyshot_info_movie",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "steadyshot_info_still",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "stepzoom_ring_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9974@0x63be9990 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "still_af_sensibility",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be990c@0x63be9928 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "still_color_space",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be73b8@0x63be73d4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "still_date_stamp_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7ee8@0x63be7f04 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "still_date_stamp_style",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7f1c@0x63be7f38 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "stl_aspect",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7038@0x63be7054 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "stl_file_format",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "stl_jpg_quality",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7038@0x63be7068 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "stl_mov_select",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6684@0x63be66b8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "stl_raw_format",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7038@0x63be7090 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "stl_size_type",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7038@0x63be707c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "str",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 3 consumer function(s) (0 SPEC_READY; sample: 0x636fb81a@0x636fb898, 0x636fb986@0x636fba04, 0x636fba3a@0x636fbab8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "super_resolution",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be86a8@0x63be86c4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sweep_direction",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "sweep_length",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6fe4@0x63be7018 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "tcub",
+        "strings": 9,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 9 string(s) across 8 consumer function(s) (0 SPEC_READY; sample: 0x6371293c@0x63712984, 0x637129f4@0x63712a3c, 0x63712aac@0x63712af4, 0x63712b64@0x63712bac (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "tele_macro",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7480@0x63be749c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "tgt",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6394d2e8@0x6394d368 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "titpa6130a2_drv",
+        "strings": 2,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s), all 1 consumer function(s) proven SPEC_READY in Phase 4 (sample: 0x6363bf30@0x6363bf44 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "titpa6130a2_reg",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "toy_camera_effect",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be84b0@0x63be84fc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "toy_camera_shd_level",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be84b0@0x63be8514 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "twin_seq",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63961fb6@0x63962ac8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_AgcLimitMode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_AutoBacklightMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7660@0x63be767c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_AutoLockMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7eb4@0x63be7ed0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_CapAESmoothingEnable",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63bea38c@0x63bea3a8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_ExposureBiasSW",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be74b4@0x63be7500 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_FaderStatus",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be75c4@0x63be75e0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_IrisDriveMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7e4c@0x63be7e68 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_ManualExposureMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8940@0x63be895c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_NDMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7694@0x63be76b0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_OUCrankFrameRate",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be838c@0x63be83c0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_OUCrankMode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_PShiftTimeout",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_ShutDriveMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7e80@0x63be7e9c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_VOLPFMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63bea2f0@0x63bea30c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_VignettingPrevention",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63bea358@0x63bea374 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_color_correct_ch",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_color_correct_range1",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8ef0@0x63be8f58 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_color_correct_range2",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8ef0@0x63be8fd0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_color_correct_saturation1",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_color_correct_saturation2",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_color_correct_type",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8ef0@0x63be8f10 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_frame_lock_on",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be8c9c@0x63be8cb8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_iris_dial_backup",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be96c0@0x63be9710 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_iris_dial_enable",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_zoom_drive_asign",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be95f8@0x63be9614 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "uc_zoom_speed_type",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ul_ExGammaTablePointer",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9d4c@0x63be9da8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ul_IsoAutoMinShutSpeedDenom",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ul_ShutLowLimit",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ul_direct_zoom_mag",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ul_zoom_fixed_speed_denom",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "ul_zoom_fixed_speed_num",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "underwater_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9268@0x63be9284 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "updateResultByBeta",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63b3a488@0x63b3a5d8 (`add r2, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "us_ForceCapLevel",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "us_ForceCapLevelID",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "us_IsoAutoMinShutSpeedNumer",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "us_SpotMeterFocusX",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be73ec@0x63be7410 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "us_SpotMeterFocusY",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be73ec@0x63be742c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "us_SpotMeterX",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7798@0x63be77bc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "us_SpotMeterY",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7798@0x63be77d8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "us_color_correct_phase1",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "us_color_correct_phase2",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "us_iris_abs_no",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "us_iris_cont",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "us_iris_dial_no",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be96c0@0x63be96e4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "us_steadyshot_focal_length",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63bea030@0x63bea080, 0x63bea108@0x63bea158 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "us_steadyshot_focal_length_movie",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63bea108@0x63bea1a0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "us_steadyshot_focal_length_still",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63bea030@0x63bea0c8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "usec",
+        "strings": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 3 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x639294fa@0x6392955c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "vd",
+        "strings": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x6394d2e8@0x6394d3cc (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "video_light_level",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7764@0x63be7780 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "video_light_mode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be7730@0x63be774c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "view_angle_type",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9738@0x63be9754 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "volume",
+        "strings": 1,
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) with 1 pointer-table slot(s) (0x6471c878), no direct function ref.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "watercolor_effect_level",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be84b0@0x63be85a0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "wb_adjust_CC",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "wb_adjust_CC_Decimal",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "wb_adjust_LB",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "wb_adjust_LB_Decimal",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6264@0x63be62d0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "wb_color_temp",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6264@0x63be6304 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "wb_daylight_level",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6264@0x63be631c (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "wb_lock",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be90b8@0x63be90d4 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "wb_mode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "wb_shift_LB",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be6364@0x63be6384 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "zm_speed_setting",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9084@0x63be90a0 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "zone",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "zoom_drive",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be61f4@0x63be6228 (`add r0, pc`)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "zoom_speed",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "tag": "zoom_trigger",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "9R"
+        }
+      }
+    ],
+    "mmio": [
+      {
+        "page": "0xf07c2000",
+        "literal_loads": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 1 referencing function(s) (smallest 0x63dd4a38, 33 insns: push {r0, r2, r3, r5, r6, lr}; adds r0, #0x3d; stm r3!, {r1, r2, r4, r5, r7}); literal targets [0xf07c20f1]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "page": "0xf3200000",
+        "literal_loads": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 2 referencing function(s) (smallest 0x6378271a (xbuild A6400 0x6375e3b6), 25 insns: push {r4, lr}; mov r4, r0; beq #0x63782732); literal targets [0xf3200000]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "page": "0xf3a50000",
+        "literal_loads": 10,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 3 referencing function(s) (smallest 0x6377524a (xbuild A6400 0x63751296), 43 insns: push.w {r4, r5, r6, r7, r8, lr}; mov r4, r0; beq #0x6377526e); literal targets [0xf3a50000, 0xf3a50100, 0xf3a50400, 0xf3a50500, 0xf3a50600 (+4 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "page": "0xf3a51000",
+        "literal_loads": 10,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 3 referencing function(s) (smallest 0x6377524a (xbuild A6400 0x63751296), 43 insns: push.w {r4, r5, r6, r7, r8, lr}; mov r4, r0; beq #0x6377526e); literal targets [0xf3a51100, 0xf3a51200, 0xf3a51300, 0xf3a51400, 0xf3a51800 (+5 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "page": "0xf3c30000",
+        "literal_loads": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 1 referencing function(s) (smallest 0x63786e34, 104 insns: push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}; vpush {d8}; mov r4, r0); literal targets [0xf3c30000]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "page": "0xf3e00000",
+        "literal_loads": 2,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 1 referencing function(s) (smallest 0x637af748, 99 insns: push.w {r0, r1, r2, r4, r5, r6, r7, r8, sb, lr}; mov r4, r0; ldr r5, [pc, #0x138]); literal targets [0xf3e00000, 0xf3e00100]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "page": "0xf4001000",
+        "literal_loads": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 1 referencing function(s) (smallest 0x639fc96a, 114 insns: push {r4, r5, r6, r7, lr}; add r3, pc; ldr r4, [pc, #0x60]); literal targets [0xf4001000]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "page": "0xf4004000",
+        "literal_loads": 3,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 2 referencing function(s) (smallest 0x639fc96a, 114 insns: push {r4, r5, r6, r7, lr}; add r3, pc; ldr r4, [pc, #0x60]); literal targets [0xf4004000, 0xf4004100, 0xf4004204]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "page": "0xf4005000",
+        "literal_loads": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 1 referencing function(s) (smallest 0x639fc96a, 114 insns: push {r4, r5, r6, r7, lr}; add r3, pc; ldr r4, [pc, #0x60]); literal targets [0xf4005000]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "page": "0xf4006000",
+        "literal_loads": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 1 referencing function(s) (smallest 0x639fc96a, 114 insns: push {r4, r5, r6, r7, lr}; add r3, pc; ldr r4, [pc, #0x60]); literal targets [0xf4006000]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "page": "0xf500e000",
+        "literal_loads": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 1 referencing function(s) (smallest 0x63a57084 (xbuild A6400 0x63a2db84), 112 insns: push {r4, r5, r6, lr}; add r3, pc; movs r4, #0); literal targets [0xf500e000]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "page": "0xf50a0000",
+        "literal_loads": 16,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 1 referencing function(s) (smallest 0x63aa1c82 (xbuild A6400 0x63a77fa2), 126 insns: push {r4, r5, r6, lr}; add r3, pc; ldrb r3, [r3]); literal targets [0xf50a0080, 0xf50a0084, 0xf50a0088, 0xf50a008c, 0xf50a0128 (+11 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "page": "0xf50b0000",
+        "literal_loads": 16,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 1 referencing function(s) (smallest 0x63aa1c82 (xbuild A6400 0x63a77fa2), 126 insns: push {r4, r5, r6, lr}; add r3, pc; ldrb r3, [r3]); literal targets [0xf50b0080, 0xf50b0084, 0xf50b0088, 0xf50b008c, 0xf50b0128 (+11 more)]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "page": "0xf50c0000",
+        "literal_loads": 16,
+        "state": "SPEC_READY",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; zero-stub Unicorn replay of 0x63aa1c82 (xbuild A6400 0x63a77fa2) returned cleanly with 16 MMIO reads / 0 writes at offsets [+0x80, +0x84, +0x88, +0x8c, +0x128, +0x12c] (literal targets: 0xf50c0080, 0xf50c0084, 0xf50c0088, 0xf50c008c, 0xf50c0128 (+11 more)).",
+        "auto": {
+          "domain": "9R"
+        }
+      },
+      {
+        "page": "0xfb89d000",
+        "literal_loads": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; static Capstone decode across 1 referencing function(s) (smallest 0x63ad4c60 (xbuild A6400 0x63aba260), 111 insns: push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}; sub sp, #0x5c; mov r6, r3); literal targets [0xfb89d15b]. Needs linked .ko/object state for full replay.",
+        "auto": {
+          "domain": "9R"
+        }
+      }
+    ],
+    "abi": []
+  },
+  "functions": {
+    "unmapped": 7549,
+    "located": 22212,
+    "decompiled": 7983,
+    "spec_ready": 18939,
+    "total": 56683
+  },
+  "notes": []
+}

@@ -59,6 +59,10 @@ def layout_bases(layout: str) -> tuple[int, int]:
 
 
 ENTRIES = (0x05662B01, 0x05662B51, 0x05662B61)
+# mlv2.req header: "ML2Q" v2 as tools/native_camera/mlv2/package.py writes it (REQ_MAGIC), the
+# value validate_mlv2_build() checks since #1108.
+REQ_MAGIC = 0x5132484D
+SHIM_6400, SHIM_6400A = 0x05662800, 0x05D76800
 STOCK_HOOKS = {
     "set_root": bytes.fromhex("044600af51b100f5c23303f52b731960"),
     "refresh": bytes.fromhex("2de9f04f9bb006af044607f120004ff0"),
@@ -94,7 +98,7 @@ def maps_text(layout: str = "ilce_6400") -> str:
 
 def make_build() -> dict[str, bytes]:
     core = (b"MLCR" + b"/tmp_bt/mlv2/reload\x00").ljust(1500, b"\xa5")
-    req = struct.pack("<4I3I2I", 0x51324C4D, 2, 0x05662800, 1008, *ENTRIES, 0xE5F08B1F, 2).ljust(100, b"\x11")
+    req = struct.pack("<4I3I2I", REQ_MAGIC, 2, SHIM_6400, 1008, *ENTRIES, 0xE5F08B1F, 2).ljust(100, b"\x11")
     guard = bytes((i * 7) & 0xFF for i in range(2000))
     build_json = json.dumps({
         "core": {"sha256": hashlib.sha256(core).hexdigest()},
@@ -614,7 +618,9 @@ def smod_cases() -> list[dict[str, object]]:
 
 def mlv2_build_cases(tmp: Path) -> list[dict[str, object]]:
     good = make_build()
-    a6400a_req = struct.pack("<4I3I2I", 0x51324C4D, 2, 0x05D76800, 1008, *ENTRIES, 0, 2).ljust(100, b"\x11")
+    # The same shim in the ILCE-6400A cave: its entries move with it (they must lie inside the shim).
+    a6400a_entries = [e - SHIM_6400 + SHIM_6400A for e in ENTRIES]
+    a6400a_req = struct.pack("<4I3I2I", REQ_MAGIC, 2, SHIM_6400A, 1008, *a6400a_entries, 0, 2).ljust(100, b"\x11")
     a6400a = {**good, "mlv2.req": a6400a_req,
               "build.json": json.dumps({"core": {"sha256": hashlib.sha256(good["core.bin"]).hexdigest()},
                                         "request": {"sha256": hashlib.sha256(a6400a_req).hexdigest()}}).encode()}

@@ -193,6 +193,8 @@ extension ModsText on AppLocalizations {
     'open_gate_sensor' => modTitleOpenGateSensor,
     'open_gate_32' => modTitleOpenGate32,
     'wifisync' => modTitleWifiSync,
+    'film_simulations' => modTitleFilmSimulations,
+    'film_post' => modTitleFilmPost,
     'open_gate_5400_test' => modTitleOpenGate5400Test,
     'rcraw_enable_test' => modTitleRcrawEnableTest,
     'rcraw_w2_probe' => modTitleRcrawW2Probe,
@@ -211,6 +213,8 @@ extension ModsText on AppLocalizations {
     'open_gate_sensor' => modPlainOpenGateSensor,
     'open_gate_32' => modPlainOpenGate32,
     'wifisync' => modPlainWifiSync,
+    'film_simulations' => modPlainFilmSimulations,
+    'film_post' => modPlainFilmPost,
     'open_gate_5400_test' => modPlainOpenGate5400Test,
     'rcraw_enable_test' => modPlainRcrawEnableTest,
     'rcraw_w2_probe' => modPlainRcrawW2Probe,
@@ -225,6 +229,8 @@ extension ModsText on AppLocalizations {
     'open_gate_sensor' => modWarnOpenGateSensor,
     'open_gate_32' => modWarnOpenGate32,
     'wifisync' => modWarnWifiSync,
+    'film_simulations' => modWarnFilmSimulations,
+    'film_post' => modWarnFilmPost,
     _ => null,
   };
 
@@ -240,10 +246,22 @@ extension ModsText on AppLocalizations {
     _ => null,
   };
 
+  /// The plain warning for [id], or the one of the phone's file for this
+  /// build when it has its own ([PhoneModPin.warning]: the 8.2.5.7
+  /// Arrivederci changes the tone curve only and saves nothing).
+  String? modWarningFor(String id, PhoneModPin? pin) {
+    final own = pin?.warning;
+    if (own == null) return modWarning(id);
+    return switch (id) {
+      'arrivederci' => modWarnArrivederciCurveOnly,
+      _ => own,
+    };
+  }
+
   /// The short warning a row and the plan show: the plain warning, else
   /// the plain "good to know", else the Mod Manager's own (translated).
-  String? modShortWarning(CatalogMod m) =>
-      modWarning(m.id) ?? modKnow(m.id) ?? m.warningIn(localeName);
+  String? modShortWarning(CatalogMod m, {PhoneModPin? pin}) =>
+      modWarningFor(m.id, pin) ?? modKnow(m.id) ?? m.warningIn(localeName);
 
   /// How well a mod is tested, in human words, from the catalog's status
   /// and [testedInSimulationOnly] (which wins over "Works, less tested").

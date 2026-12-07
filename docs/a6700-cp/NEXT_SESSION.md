@@ -1,86 +1,127 @@
-# ILCE-6700 CP simulator — next-session handoff (post-registration backlog)
+# ILCE-6700 AP/CP co-sim: next-session handoff (2026-12-03, consolidated through E9553)
 
-This is a handoff, not a result. The technical contracts are numbered evidence
-E9230–E9297 (E9297 is the newest record on disk). The run receipts are E9218–E9229
-and the boot lines cited inside E9245–E9297. [`README.md`](README.md) is the
-navigation index.
+**Read first:** [FINDINGS.md](FINDINGS.md) (the always-current hub: platform facts, opt-in table, milestone stop points,
+corrections, tooling rules, ranked open questions, E-ID index) and [INVENTORY.md](INVENTORY.md) (hardware/module table with
+emulator status). This file is only the handoff: where each track stops, what is pending, and the exact next steps.
+Evidence labels: [O] observed, [I] inference, [A] assumption, [U] unknown. [README.md](README.md) indexes the older CP reports.
 
-## Repository state
+Strategy: two-process AP+CP co-sim with the critical path M0..M9 (FINDINGS section (c)). Progress metric: the M0 gate list and
+the scanout draw count, not the ring head.
+
+## Owner rules for the next session
+
+- Swarm agents: the orchestrator assigns slots (no QEMU concurrency limit on the Windows/WSL PC; keep to the assigned slots). Subagents are Sonnet 5.5 at medium effort (Haiku small, Opus hard).
+- **Model assignment for the CP census (owner rule 2026-12-03, E9525/E9526):** Haiku handles register- and function-level census work and its verifiers; page-level contract synthesis (promoting a page to CONTRACT) needs a stronger model: in E9525 the Haiku page workers lost all 13 CONTRACT claims at verification (pages 4/16) and E9526 left page-level synthesis undone. Escalate a page only after two failed verifications (list in E9525 section 4).
+- Never run the full test suite; focused test modules only. No real camera access for now.
+- Make as few emulator runs as possible (owner, 2026-12-02): they cost the most wall time. Answer
+  from existing data first (earlier rundirs: `uart0.log`, runctl and gate logs, CP/AP logs;
+  `artifacts/a6700-boot/analysis/notes/<E-ID>/`; evidence records; Ghidra; `cpmap_query`). When a
+  run is unavoidable, put all gates and plugins into one run, load a snapshot or ladder rung instead
+  of a cold boot, and reuse an existing observer-free control when it already covers the claim.
+  Every record lists the runs it made and why each was needed.
+- Forward from the last working snapshot (owner, 2026-12-02; used by E9551-E9553): no separate verify or control runs;
+  every run is also the run for the next question. Load the latest frontier rung, run forward with
+  all gates needed, and take rolling snapshots during the run (at milestone gate hits or every N G
+  instructions); the last one before the new stall becomes the next rung. Plugin gates
+  (`pc_gate_trace`, `loop_watch` report) are observer-free under E9211 (only gdbstub and
+  single-stepping are not; E9516 measured gated and ungated runs byte-identical), so a gated run is
+  the control. A rung is checked by the next run that loads it (its log up to the blocker must match
+  the run that made it), never by an extra run. Pin each rung's identity (binary, overlays, opt-ins,
+  icount); a change that acts before it invalidates it, and the next needed run rebuilds it.
+  Definition and reuse: docs/A6700_SESSION_SETUP.md, `artifacts/a6700-boot/ladders/`.
+- RAM is not a blocker: never limit or skip QEMU runs over memory.
+- Minimum QEMU runs: static first, one run per question, no routine flag-off controls or second seeds; a rerun needs a
+  one-line reason in its record.
+- Builds: incremental in an existing private tree, then an immutable copy in `~/qemu-a6700-build/bins/<id>-<sha8>/` with its
+  plugins in `artifacts/a6700-boot/plugins/<id>-<sha8>/` (FINDINGS (e)).
+- AP-only runs start from a snapshot ladder (auto start; `--cold REASON` otherwise). Co-sim runs auto-start from a pair rung
+  (E9413) after one cold `--pair-save` run per QEMU build (about 2.3 min; saves about 102 s per later run). Use
+  `--stop-at-epoch` for bounded co-sim runs; `--cold REASON` needs a reason.
+- GIC debug prints are off by default; set `A6700_GICDBG=1` in the run environment to get them (E9427).
+- Long runs start detached with a wall cap above the need (lockstep co-sim with traffic: about 60 s wall per guest second).
+  Stop with SIGTERM (never SIGKILL on a runner), verify with `ps`.
+- Each parallel agent gets a reserved E-ID/claim range; only the consolidation agent writes status, FINDINGS and this file.
+  Every agent that changes a device contract updates its INVENTORY row in the same change.
+
+## Where each track stops (details and sources in FINDINGS (c))
+
+| Track | Stop point | Run of record |
+| --- | --- | --- |
+| M0 AP-only (zero-sync stand-ins, **PROBE**) | **E9444 (`zs11-r1`, binary `bins/g24-05768c7b`, ladder `ap-g24`, opts `g24-opts.txt`): first firmware-rendered OSD content frame, draw #46 = shooting-screen OSD, 86 draws, 81 non-zero snapshots, 25 LDEC jobs.** PNG (git-ignored): `artifacts/a6700-boot/zs11-r1/scanout/surf0-c0045-draw0000000000000046-640x480-rgba4444.png`. Stand-in CP replies, blend byte order [A]: not a fidelity claim. Refused: texture format `0x21`, CME blend fills `0xB01` 1/3; async completion not modelled | E9444 `zs11-r1` |
+| M0 AP-only input and UI (**PROBE**, stand-in CP replies) | **E9445 (`zs12-r1`):** OSD complete: 110 draws, 0 refused, decoded blend/glyphs, double-buffered OSD A/B (0x40F/0x40E), presented frame = NTSC dialog. **E9448-E9450:** AP hardware keys via opt-in `ap-keys` (ADC/GPIO levels, `input.ko`'s own scan); NTSC dialog dismissed, drive-mode menu navigated; opt-ins `cp-osd-bound`, GPE zoom sprite. **E9451/E9452 (`menu3-r1`, binary `g32-77d623be`, ladder `ap-g32`):** front-key service `0x90280132` (AP->CP sync query) with the `cp-front-key` stand-in, hash-pinned key-table overlay (`tools/research/a6700_backup_keys_overlay.py`), GPE texture wrap: main MENU opens, 7 pages navigated, MENU back, PLAY no-card screen; 1,766 draws, 0 refused | E9445, E9448-E9452 |
+| CP key/dial scan (static, E9447) | The CP does not scan UI keys; it pulls only mode dial and drive mode (own PBL ADC) and the EV dial pair via AP queue `0x00410025`; UI keys are AP-side. Producer behind `0x90280132` still [U] | E9447 |
+| **M0 co-sim past `init_hdmi` (E9516-E9553, [A] overlay + opt-in `cp-mtg-recv-tick`)** | **E9551 (`e9551-r2`, binary `bins/mtg-e9551-1853a081`):** ADF mode 2, the parked `0x032F`/`0x0304` frame drains, the CP replies, the AP leaves `init_hdmi` and reaches the first screen request, boot presenter, redraw, `drawFramebuffer` and an OSD present (640x480). **E9552:** the Icdt q=5 refusal is a side effect. **E9553 (OPEN): the AP UI main thread stalls in `scr0039_boot_controller::process_power_on` for type-3 event `0x01000081` (`process_event` hit 3 at plugin icount 569,238,642); `model_future::wait` 0 hits; the last blocking primitive is ungated.** Frontier rung `e9553-e29500` (saved by `bins/mtg-e9552-25e5b486`, about 70 M instructions before the stall [I], not yet loaded) | E9516-E9519, E9550-E9553 |
+| **M0 co-sim past the capidtbl (E9507, E9513, [A] overlay)** | **E9513:** with map-B value `0x8_09000000` as map-A item `0x00FA006C`, capsrv `0xE5` passes `0x5816d2`, the op-1 reply reaches the AP, `mpr::Init` completes (capidtbl/memory/dbg), no CP exception in 60 s; **G2 not reached: AP in cold-boot step `0x323A450` (resolved by E9516: it is `init_hdmi`; see the next row)**. E9507 (stop with the old [A] value): NULL store at `0x5816d2`; `tsk_final` is the shutdown finalizer | E9465, E9507, E9513 |
+| M0 co-sim (real CP, earlier) | G1 only, G2 never, 0 draws. All 55 AP request bodies reach the CP (E9424); **E9446 (M6f-M6i): the real CP answers request A (`+4 = 3`), request B and cmd 4 (`{4, 0}` x2)** after the [A] map-A overlay carries the touch-panel ids, blob `0x01250005` and the LENS_DATA area (`make-mapb --grow-block0`); the LIF server fault was fixed by those Backup items; no CP exception for 40 s; the AP still stops at G1 (G2 0 hits). Earlier: E9437-E9439 (OptionInstall/LIF never started; group-`0x29A` ids; adam-stub REFUSE at epoch 7238 in the Adam-only overlay) | E9437-E9439, E9446 `m6i-r1` |
+| M5 link transport | Closed: pull + defer + bell-out + latch, head 35, 46 pulls, 0 Oops to 40 s | E9412 `m5e-r2` |
+| M4/M8 CP ready (standalone) | **G2..G7 pass, stop at the G8 LoadFile wait** (`/system/adam_app.bin`, `0x62BE40`) with `--cp-dma330 --adam-stub` and the rebuilt Backup (map A, [A]); also under `-icount` with `--rr-slice-ns 1000000` | E9428 `adam-r8`, E9432 `icx-r1` |
+| M1 time base | Lockstep skew 0, 13/15 identical; harness default still `host` | E9393 |
+
+## Built but not yet run (pending receipts)
+
+- **E9470 `cp-jpeg`** (binary `bins/jpeg-5d559c92`): built and qtest-verified, never run by firmware. **E9502/E9503 `cp-gpe=fifo|sync`** and the **E9465 pull split** are run (see FINDINGS (b)).
+- **E9551 `cp-mtg-recv-tick`** (binary `bins/mtg-e9551-1853a081`): run (`e9551-r2`, derived mode); its PROBE property `cp-mtg-recv-period-ns` was never used. Rungs it wrote that carry the model state (`e9551-e36500`, `e9551-e37000`) have been **deleted** (E9553 section 5); the `e9553-*` rungs replace them. **E9552:** log-only refusal line (`bins/mtg-e9552-25e5b486`). **E9517:** AArch32 view patch and rolling pair rungs, run.
+- **E9417 trio** `cp-link-defer-all`, `pciedma-irq-mask`, `pciedma-strict` (binary `bins/pdfix-e565efb7`, plugins
+  `plugins/pdfix-e565efb7/`). Its savevm layout differs from older binaries (older AP snapshots do not load).
+- **E9421 `ldec`** device (`a6700-ldec`, binary `ldec-61e908e6`), unrun; R5 plan steps 8-10 open.
+- **E9427** `A6700_GICDBG` opt-in (binary `bins/gicq-603a7935`, unrun; the first run records the off-state line count).
+- **E9424 pull flags** `cp-link-peer-pull` (CP) and `cp-link-serve-pull` (AP): run in `m6a-r1` (55/55). **E9426 probes**
+  `cp-hdmi-probe-zero`, `cp-adf-probe-0329-zero`, `cp-adf-probe-0327-zero`: run once (PROBE stand-ins).
+  **E9428/E9432** `cp-dma330`, `adam-stub` (+ `-status`, `-rdy-ns`), `cp-rr-slice-ns`: run standalone (`adam-r8`, `icx-r1`).
+- **In flight (the shared C files and the harness are still being edited):** G14 memory card + playback and M6a co-sim to G2 with real CP replies (further Backup items, adam-stub post-LoadFile contract). Landed since E9444 (each run once): `ap-keys`, `cp-osd-bound`, `cp-front-key`, GPE zoom sprite and texture wrap (E9448-E9452); key overlay file `a6700_backup_keys_overlay.py`. A co-sim pair rung must be rebuilt with the final binary (one cold save run).
+- **Landed since E9432 (opt-ins, all run once):** `cp-seq-probe-zero-sync` (E9429-E9440), `pl330-dmaend-flush` (E9441-E9443), `gpe-draw-spc` (E9444), `ldec` (E9443).
+- **QEMU 11.1.4 (E9430, E9431):** verified: AP ladder (after one rebuild; a ladder build can be non-canonical, so confirm each with one cold run), plugin `--until`, CP config E; co-sim pair identical at epoch 6000 with a bounded CP icount +4 at epochs 5052/5053. **11.1.4 is the default `QBIN` since 2026-12-02 (E9460):** `bins/current` -> `bins/det-b69f3fc7` since the E9463 cut-over (was `bins/q11-a-990609c7`); trees `q11.1.4` (G14) and `q11.1.4b` (M6a), incremental only; 10.0.0 trees frozen. The `ap-boot` ladder is rebuilt on it; every co-sim pair rung must be rebuilt (one cold `--pair-save` per binary). Cold runs to G7 vary under host load on this binary, so prefer loaded runs and repeat before a stop claim. **E9463:** fixed by `patch_icount_det.py` (rr-thread warp; `bins/det-b69f3fc7` is now the default: cold == cold == loaded at G7 = 26,920,034,784 ns / 13,149,742,544, re-confirmed by one loaded run on the rebuilt `ap-boot` ladder); the next incremental builds of `q11.1.4`/`q11.1.4b` carry it; snapshot and pair identities now include the `-rtc` base, so rebuild ladders and pair rungs on a patched binary. The `ap-boot` ladder is rebuilt on it; all three rungs are fresh on it (`first-screen-G7b` 27,184,244,574 ns / 13,281,847,439, built once disk space returned).
+- **E9413 landed** (co-sim pair snapshots, M7 done): rung `cosnap1` (epoch 5052) exists but belongs to binary `cosnap-b034b1a4`.
+
+## Exact next steps (ranked, set 2026-12-03 after E9553)
+
+State: with the E9513 [A] map-A value `0x8_09000000` for Backup item `0x00FA006C` and the opt-in `cp-mtg-recv-tick=on` (E9551), the AP leaves `init_hdmi`, reaches the first screen request and presents the OSD. Its UI main thread then stalls inside `scr0039_boot_controller::process_power_on` for type-3 event `0x01000081` (E9552, E9553); the Icdt q=5 refusal is a side effect and not on the critical path. Chain E9516 -> E9553 and the superseded intermediate hypotheses (router drop E9517, Backup item `0x5E028A` E9518, `INT_NO_ZPD_GENERAL` E9519): FINDINGS (c) and (d).
+
+1. **E9553 open boundary (the next run; one combined run, no separate verify):** load rung **`e9553-e29500`** (saved by `bins/mtg-e9552-25e5b486`; about 8.4 GB; about 70 M plugin instructions before the third `process_event` entry [I]; the loading run must show `D1` hit 3 at about 69 M plugin icount after the load, which is the check of that placement). Fallbacks: `e9553-e29250` (earlier), `e9518-e28500` (older; needs the E9551 rebind variables, see below). With the same binary and CP arguments as the saving run no rebind should be needed [I]; if the loader asks, use `A6700_REBIND_QEMU` / `A6700_REBIND_CP_ARGS` as in `artifacts/a6700-boot/analysis/notes/e9552/cosim_from_e9518.sh`. Launcher to copy: `artifacts/a6700-boot/analysis/notes/e9553/cosim.sh` (E9553 section 6: `GATES=1 .../cosim.sh <run> 120 --load-pair e9553-e29500 --stop-at-epoch 30500 --pair-save e9553b ...`). Gate in that run (E9553 section 4):
+   - `process_power_on` entry (ELF `0x28d6aa8`, `regs=x0`, `tkey`), `FUN_01a0b00c`, and the returns of `FUN_0306f680` / `FUN_0306f630`, to learn the branch;
+   - the model_api calls `FUN_02f3a648`, `FUN_02f3b3d8`, `FUN_02f3d9e8`, `FUN_02f3dcb0`, `FUN_02ec9378`, `FUN_01ace098`, `FUN_01ad7488` (last callee);
+   - the libc wait entries (`pthread_cond_wait`, futex wrappers, `sem_wait`, `nanosleep`) by symbol-resolved signature in the libc/libstdc++ mappings, or the kernel futex entry with the PID (gate lines take at most 8 tokens; `max=` on `tkey regs deref deref2` lines is too many: E9553 r1);
+   - bundle the CP research-map probe gates in the same run if they are wanted at all (`artifacts/a6700-boot/gates/cpmap_r5_probe_gates.txt`, not run; PCs only, `regs=` are placeholders);
+   - take rolling rungs (`--pair-save TAG --pair-save-every 250 --pair-keep N`) so the last rung before the next stall is the next frontier.
+   If the last callee is a model_api call that starts a sequence, decode the sequence and the future it waits on (E9420 method). Pass: the thread's last callee and the wait primitive with its address are known.
+2. **Frame/pixels path (only when a run stops `UNMAPPED` on `0xF42A....`):** VPH/VFXMIX model (E9480/E9481, E9510, census E9522/E9523): opt-in, fail closed: first the IRQ/frame core (`+0x00A0/A4/A8` is the verified status core, E9522; the `+0x38` claim of E9510 is refuted), INTIDs `0xC5/0xC6` at the guest-programmed MTG period (the E9551 tick model is the precedent), then AIC plane ports; VFXMIX is a memory-to-memory producer upstream of VPH. Use the 128 strong pages of E9510 plus the census P0 items, not the raw lead scan.
+3. **cp-jpeg into playback (E9464/E9470):** one co-sim playback decode with `cp-jpeg=on` (needs step 1 and a card); expected `tsk_jpeg` code 2 + AIF bit 4. Pixels reach the panel only through step 2.
+4. **Adam G8+ in co-sim:** AP file service answers LoadFile `/system/adam_app.bin` (`0x80BD017A`), then G9..G17 (E9428; needs step 1).
+5. **Icdt q=5 transfer (E9552, not on the critical path):** needs the CP `osdTrans 0x2002` consumer decoded (cpmap area `osdTrans`; contract questions in E9552 section 5) before any CP-DRAM write space or address translation is considered. Static work, Haiku census level.
+6. **Replace the AP-only stand-ins with real CP replies** (`cp-seq-probe-zero-sync`, `cp-front-key`, `cp-front-media`, `cp-udate`, `ap-keys` stay PROBE until then). Per E9485 the five E9446 rows need no CP reply; the front-key producer is a sub-micro "vcom" frame; `0x92F00962` needs Adam event `0x13`. Retail value of item `0x00FA006C` stays [A] (E9513).
+7. **CP census resume list** (`docs/A6700_CP_RESEARCH_MAP.md`, "Resume here"; E9526 section 4): second Haiku pass for ISP/VPH large pages and RES gaps, census denominator rebuild with the 31 gap registers (E9525), the 41-task needs-runtime batch, and the page-level escalation list (needs a stronger model, see the owner rule above).
+8. M1: host-time input of the remaining lockstep divergences (E9393 section 7), then flip the harness default.
+
+Rung state (E9553 section 5): kept `e9553-e29500` (pre-stall [I]) and `e9553-e29250`; `e9518-e28500` kept until a run has loaded `e9553-e29500`; deleted `e9551-e37000` (post-stall) and the other `e9553-*` rungs. Each kept rung is about 8.4 GB (AP overlay plus CP state): check free disk (about 6 GiB minimum for a ladder build) before saving more. `bins/current` still points to `wsl-def-63f23667` (not repointed); the E9551/E9552/E9553 results come from `bins/mtg-e9552-25e5b486` (lineage `aa32v-07a4879c` + `cp-mtg-recv-tick` + the log-only refusal line) with plugins `artifacts/a6700-boot/plugins/mtg-e9551-1853a081/`.
+
+Speed tooling (WSL, all identity-checked against the reference cold G7 = 26,920,034,784 ns / icount 13,149,742,544): keep the eMMC base image on ext4 (`A6700_EMMC`); `loop_watch` (`--loop-watch action=report` to find a spin and its polled addresses, `action=ff,stores=fixpoint,ram=<ranges>` to skip time-only loops, `action=stop` to end a run) and `spin_ff` for the eMMC wait loop (E9491, E9501, E9505); `cp-gpe=sync` removes the CP spin in co-sim (E9502/E9503). Check every new stop with `loop_watch report` before assuming an idle loop is real.
+
+Host notes: **Windows + WSL (current):** Ghidra 12.2 + MCP on Windows; QEMU 11.1.4, plugins and all runners in WSL Debian with runs on ext4; default `bins/current` -> `wsl-def-63f23667` (cold G7 identity in 84.5 s, loaded 11.9 s; ladder `artifacts/a6700-boot/ladders/ap-boot-wsl.toml`, all rungs canonical). `install_machine.sh` applies `patch_rr_rcu_det.py`, `patch_sd_inserted_fast.py`, `patch_plugin_icount_ff.py` by default. **Mac host: rebuild the 11.1 trees and the ladders before switching** (a binary without `patch_rr_rcu_det` can land on the second cold trajectory, E9493/E9498; snapshot and pair identities are per binary).
+
+Co-sim run rules: detached, `--max-wall` at least 3000 s (about 30-42 s wall per guest second on the WSL host, E9492), `--stop-at-epoch` for bounded runs; the binary must carry `cp-link-defer-all`, `pciedma-irq-mask`, `pciedma-strict`, the pull flags and the pull split (check with `strings`); the CP machine adds `cp-gpe=sync` and, for the E9551 frontier, `cp-mtg-recv-tick=on` (the rung `e9553-*` carries its timers, so it loads only with the option on). Co-sim runs from E9516 on use the E9516 configuration (`cp-gpe=sync`, the `-6cB` Backup overlay `a8736fb2...1056`).
+
+## Other open frontiers (unchanged, one line each)
+
+- F12 per-row opt-ins are frozen; `a6700_cosim_rowcheck` identities need `ap-send-trace` (cp-peer only) (E9364, E9365).
+- F28: the last UART line follows `uipc_oom` (message-pool exhaustion [I]); revisit after the co-sim drains messages.
+- F27 paused (SD-slot plan not applied). F26 (DWC3 M2) needs the owner's explicit go-ahead.
+- Map claim C25 / frontier F07 ("pciedma.ko missing") are stale for `pciedma` (built in, R5); marked in the map.
+
+## Repository state at consolidation
 
 | Item | Value |
 | --- | --- |
-| Branch | `feat/a6700-cp-sim-e9245` |
-| Commit | the E9245–E9297 work is committed on `feat/a6700-cp-sim-e9245` as thematic commits (`git log origin/main..HEAD`), rebased onto `origin/main`; it is the PR head |
-| Map | `knowledge_map build` and `check` pass; newest registered record E9297 |
-| Full suite | **green.** The receipted run is `artifacts/a6700-boot/analysis/full-suite-e9297-green.log`: `Ran 4053 tests`, `OK (skipped=431)`. The earlier red run `full-suite-e9297.log` (`FAILED (failures=8, skipped=431)`) is kept as history; its seven generated-doc drift failures were fixed by `render_research_status --write`, and the stale `adfstatus` pin below was corrected. The status count is updated from the last green value (3794) to 4053 |
-| QEMU snapshots | `artifacts/a6700-boot/qemu-snapshots/`. Each receipt pins its binary hash in its own record |
-
-`artifacts/` is git-ignored. The run directories and snapshots on this host are the
-receipts.
-
-## Resolved: stale heartbeat pin
-
-- `tests/test_a6700_cp_dmatx.py:339` (`test_heartbeat_suffix_is_flag_gated`) asserted
-  the heartbeat format ends `imgset, dmatx);`, which predated E9275's `adfstatus`
-  field in `emulators/qemu-a6700/hw/arm/sony-a6700.c:7282`. The pin now reads
-  `imgset, adfstatus, dmatx);`. The green run above includes it.
-
-## Post-PR backlog (ordered)
-
-1. **ST5–ST7 implementation (F24, C108).** Implement the three rows from E9292
-   (`0x0429` ACK-only, `0x0500` ACK-only, `0x0147` ACK + 12-byte status-0 reply) in
-   the `cp-adf-status-reply` gate, with the matchers and tripwires of E9292 section 6.
-   Acceptance is the E9292 section 7 head walk (22 → 25, then the `0x912503D0` row).
-2. **`cp-rdcl0-groups=N` (F23, C107).** Implement the counted family from E9291
-   section 8 (two pages per group, never the AIF page `B+0x1000`). Expected stops are
-   recorded in E9291 section 9; the flag set must include `--cp-camtdl-window`.
-3. **CAM_INIT overlay (F25, C116).** Build the overlay Backup with the type-8 payload
-   for item `0x6C` (candidate `0x5_00000000`, stock file untouched), run the static
-   check, then one overlay run that records the store to `0x80000000`. Open question
-   Q1 (the retail map-A value) needs the unit's own BK4 dump, which is not available.
-4. **CID patch and rm2 binding (F27, C111).** Decode `Backup_read_multi` and the
-   `0xF968` default (E9294 M1c), write the root-`0x20` stand-in record as a documented
-   `[A]` record, then the eMMC CID patch of E9289 section 3 with its acceptance rows.
-5. **W-family roadmap (F23, C101).** Continue the windows W1–W25 of E9280 one page per
-   stop. W12, W18 and W24 need their `+0x810` contract first; W22 needs a census.
-6. **DWC3 M2 (F26, C114) — needs a go-ahead.** The identity stage passes and A-04 fails
-   at `setup_cxd_uphy` (-110). Identifying the PHY poll needs either the Sony
-   disassembly or one diagnostic run with `-d unimp` and a read trace, which changes the
-   observer. Do not start M2 before that call.
-7. **VFX completion (F28, C104–C105) — needs a control run.** E9290's TB trace is
-   inconclusive. A control run with a PC known to execute at boot must show that
-   `-dfilter` emits lines before any reading of the comp handler can be trusted.
-8. **F17 ordering stamp (H20, C113).** The first bank-A publish is observed. Add an
-   ordering stamp to decide whether the send threads run past the CAM_INIT fault, and
-   record AP-side acceptance separately.
-
-## Known limits to keep visible
-
-- E9261–E9289 were registered from their opening, result and correction passages. Only
-  E9259, E9290–E9297 and E9205–E9244 are in `deep_reviewed`. An earlier revision of the
-  map comment claimed full reads for E9245–E9260; that claim is withdrawn.
-- The E9295 WRITE frames show that the link received them. They do not show AP
-  acceptance or ordering (H20).
-- The E9293 bit-5 set and clear writes are not logged, so bit 5 latching is `[U]`.
-- The eMMC CID value and the rm2 root binding are simulator stand-ins `[A]`, not
-  hardware evidence.
-- The VFX completion source has no receipt; the earlier 'blocked on VFX' claim
-  (E9286) is not backed by a run (E9290 section 3.3).
-
-## Reproduce the current CP state
-
-Use a fresh run directory. Exact flags and hashes are in each record: E9295 (the link
-bell run with `--cp-link`), E9291 (the RdcL0 census order), E9297 (the CAM_INIT static
-check). The expected fail-closed stop with the E9281 flag set is `0xF3410158` at PC
-`0x0076CA86` (the RdcL0 group, not an AIF block).
+| Branch | `feat/a6700-tooling-crossplatform` (pushed to the `origin` fork only, never `upstream`); records E9393-E9553 and the research files are committed locally in logical commits (consolidation of 2026-12-03 is the last commit; pushed/opened as pull requests by the orchestrator); shared C files and the harness still being edited by M6a/G14 may be left uncommitted (see the ship report) |
+| Map | `docs/map/sources/qemu-a6700.toml` claims through E9553 (C8858-C8861); superseded claims marked in place (FINDINGS (d)); one claim text with link-like markup broke the link check and was reworded |
+| Full suite | not run this session (owner rule); focused modules per record |
+| Device-local | `.mcp.json.bak-2026-12-01` (untracked backup, leave untracked) |
 
 ## Session hygiene
 
-- One QEMU-owning agent per gdb port; the CP runner uses no gdbstub.
-- Read `docs/A6700_SESSION_SETUP.md` §2.7/§3 before Ghidra or QEMU work, and
-  `docs/A6700_ADDRESS_MAP.md` for address conversions.
-- Ghidra: shared `/cp/cpapp-b.bin` on 8089 (`ARM:LE:32:v7`, base `0x108000`);
-  AArch64 loaders on 8092; the appFw bridge on 8090; the av-cam v2 program has its own
-  read-only bridge.
-- Preserve failed receipts. No camera, USB, SD or host `/dev/mem` access in ordinary
-  simulator work.
+- Run `venv/bin/python -m tools.research.a6700_preflight` first; read `docs/A6700_SESSION_SETUP.md` sections 2.7 and 3 before
+  Ghidra or QEMU work, and `docs/A6700_ADDRESS_MAP.md` for conversions (appFw Ghidra = ELF VA + `0x100000`; CP Ghidra = file
+  offset + `0x108000`).
+- Ghidra (`ghidra_mcp status --all`): 8089 `a6700-headless` (incl. `/cp/cpapp-b.bin`, `/pcie-if.ko`), 8090 `a6700-appfw-full`,
+  8091 `a6700-cp`, 8092 loaders on demand; MCP servers `ghidra`, `ghidra-appfw`, `ghidra-cp`; read-only queries only.
+- Preserve failed receipts. No camera, USB, SD or host `/dev/mem` access in simulator work.
+- Older handoffs (E9336-E9362) were removed from this file; they are in the records and in git history.

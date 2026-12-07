@@ -5,7 +5,11 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
+import android.net.wifi.WifiInfo
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -52,6 +56,10 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Requests and Pause of an earlier version are not carried over.
+        SyncConfig.migrateCardState(this)
+        // A photo deleted in the phone's gallery is "on the camera" again.
+        PhoneCopies.watch(this)
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHOD_CHANNEL)
             .setMethodCallHandler { call, result ->
@@ -137,6 +145,83 @@ class MainActivity : FlutterActivity() {
                 }
                 result.success(true)
             }
+            "getCardFiles" -> {
+                // The connected (or last) camera's card, as the ledger knows it.
+                val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any>()
+                val cameraId = (args["cameraId"] as? String).orEmpty()
+                val appContext = applicationContext
+                thumbExecutor.execute {
+                    val files = try {
+                        val previews = LookLabImageIO.cardPreviews(appContext)
+                        // A camera without a catalog sends only what its queue lists.
+                        val queued = WifiSyncForegroundService.queuedRowKeys(cameraId)
+                        // A file on the phone shows its phone copy (no preview was fetched for it).
+                        val saved = SyncStore.open(appContext) { it.savedNames(cameraId) }
+                        CardLedger.open(appContext) { it.rows(cameraId) }.map { row ->
+                            val phoneName = if (row.downloaded) saved.of(row.folder, row.name, row.sizeBytes) else null
+                            row.toMap(previewCached = previews.has(cameraId, row.folder, row.name)) +
+                                ("queued" to (queued?.contains(row.rowKey) == true)) +
+                                (if (phoneName != null) mapOf("phoneName" to phoneName) else emptyMap())
+                        }
+                    } catch (e: Throwable) {
+                        // The gallery shows no card files: never without a trace.
+                        WifiSyncForegroundService.logLine("Card list unreadable on the phone: $e")
+                        emptyList()
+                    }
+                    mainHandler.post { result.success(files) }
+                }
+            }
+            "requestCardFiles" -> {
+                // A photo's full file ("urgent": first, never paused), or
+                // "Download all files" (Pause holds it, Cancel drops it).
+                val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any>()
+                val cameraId = (args["cameraId"] as? String).orEmpty()
+                val keys = (args["keys"] as? List<*>)?.filterIsInstance<String>().orEmpty()
+                val urgent = (args["urgent"] as? Boolean) ?: true
+                val asked = if (cameraId.isEmpty() || keys.isEmpty()) {
+                    0
+                } else {
+                    CardLedger.open(this) { it.request(cameraId, keys, System.currentTimeMillis(), urgent) }
+                }
+                if (asked > 0) {
+                    WifiSyncForegroundService.refreshCard(this)
+                    startForegroundService(cardChanged(start = true))
+                }
+                result.success(asked)
+            }
+            "cancelCardRequests" -> {
+                val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any>()
+                val cameraId = (args["cameraId"] as? String).orEmpty()
+                val n = if (cameraId.isEmpty()) 0 else CardLedger.open(this) { it.cancelRequests(cameraId) }
+                // Cancel ends the downloads: the next "Download all files" is not paused.
+                SyncConfig.setPaused(this, false)
+                WifiSyncForegroundService.refreshCard(this)
+                startService(cardChanged(start = false))
+                result.success(n)
+            }
+            "setSyncPaused" -> {
+                // Pause: "Download all files" stops after the file in flight; previews still come.
+                val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any>()
+                SyncConfig.setPaused(this, (args["paused"] as? Boolean) ?: false)
+                WifiSyncForegroundService.refreshCard(this)
+                startService(cardChanged(start = false))
+                result.success(SyncConfig.isPaused(this))
+            }
+            "loadCardPreview" -> {
+                val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any>()
+                val cameraId = (args["cameraId"] as? String).orEmpty()
+                val folder = (args["folder"] as? String).orEmpty()
+                val name = (args["name"] as? String).orEmpty()
+                val maxDim = (args["maxDim"] as? Number)?.toInt() ?: 360
+                thumbExecutor.execute {
+                    val bytes = try {
+                        LookLabImageIO.loadCardPreviewJpeg(this@MainActivity, cameraId, folder, name, maxDim)
+                    } catch (_: Throwable) {
+                        null
+                    }
+                    mainHandler.post { result.success(bytes) }
+                }
+            }
             "getCameraLog" -> {
                 val lines = call.argument<Int>("lines") ?: 50
                 val file = File(WifiSyncForegroundService.cameraLogDir(this), CameraLogBook.FILE_NAME)
@@ -170,10 +255,45 @@ class MainActivity : FlutterActivity() {
                     host = (args["host"] as? String) ?: current.host,
                     port = (args["port"] as? Number)?.toInt() ?: current.port,
                     autoSuggestWifi = (args["autoSuggestWifi"] as? Boolean) ?: current.autoSuggestWifi,
-                    arwInstantPreview = (args["arwInstantPreview"] as? Boolean) ?: current.arwInstantPreview
+                    arwInstantPreview = (args["arwInstantPreview"] as? Boolean) ?: current.arwInstantPreview,
+                    connectionMode = (args["connectionMode"] as? String) ?: current.connectionMode
                 )
                 SyncConfig.save(this, updated)
                 result.success(updated.toMap())
+            }
+            "bleScanCameras" -> {
+                if (!ensureBlePermissions()) {
+                    result.error("BLE_PERMISSION", "Bluetooth permission required", null)
+                    return
+                }
+                val appContext = applicationContext
+                connectionTestExecutor.execute {
+                    val cams = BleProvisioner.scanCameras(appContext).map { it.toMap() }
+                    mainHandler.post { result.success(cams) }
+                }
+            }
+            "bleSendWifiCredentials" -> {
+                if (!ensureBlePermissions()) {
+                    result.error("BLE_PERMISSION", "Bluetooth permission required", null)
+                    return
+                }
+                val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any>()
+                val address = (args["address"] as? String).orEmpty()
+                val mode = (args["mode"] as? String) ?: SyncConfig.MODE_STA
+                val ssid = (args["ssid"] as? String).orEmpty()
+                val psk = (args["psk"] as? String).orEmpty()
+                val appContext = applicationContext
+                connectionTestExecutor.execute {
+                    val res = BleProvisioner.sendWifiCredentials(appContext, address, mode, ssid, psk)
+                    mainHandler.post { result.success(res.toMap()) }
+                }
+            }
+            "discoverCameraOnLan" -> {
+                val appContext = applicationContext
+                connectionTestExecutor.execute {
+                    val cams = LanDiscovery.discover(appContext, WifiSyncForegroundService.currentCameraNetwork).map { it.toMap() }
+                    mainHandler.post { result.success(cams) }
+                }
             }
             "getSnapshot" -> {
                 result.success(WifiSyncForegroundService.getSnapshot(this))
@@ -321,7 +441,8 @@ class MainActivity : FlutterActivity() {
                                     "histW" to session.histW,
                                     "histH" to session.histH,
                                     "isLog2" to session.isLog2,
-                                    "isTrueRaw" to session.isTrueRaw
+                                    "isTrueRaw" to session.isTrueRaw,
+                                    "isFloat32" to session.isFloat32
                                 )
                             )
                         }
@@ -421,6 +542,24 @@ class MainActivity : FlutterActivity() {
                     }
                 }
             }
+            "getCurrentWifiInfo" -> {
+                val ssid = currentPhoneWifiSsid()
+                val prefs = getSharedPreferences("wifisync_wifi_creds", Context.MODE_PRIVATE)
+                val psk = if (ssid.isNotEmpty()) (prefs.getString(ssid, "") ?: "") else ""
+                result.success(mapOf("ssid" to ssid, "psk" to psk))
+            }
+            "saveWifiCredential" -> {
+                val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any>()
+                val ssid = ((args["ssid"] as? String) ?: "").trim()
+                val psk = (args["psk"] as? String) ?: ""
+                if (ssid.isNotEmpty()) {
+                    getSharedPreferences("wifisync_wifi_creds", Context.MODE_PRIVATE)
+                        .edit()
+                        .putString(ssid, psk)
+                        .apply()
+                }
+                result.success(null)
+            }
             else -> if (!saveFolder.handle(call, result)) result.notImplemented()
         }
     }
@@ -431,6 +570,48 @@ class MainActivity : FlutterActivity() {
         ) {
             super.onActivityResult(requestCode, resultCode, data)
         }
+    }
+
+    /** Tells the sync the card's work changed (see WifiSyncForegroundService.ACTION_CARD_CHANGED). */
+    private fun cardChanged(start: Boolean) =
+        Intent(this, WifiSyncForegroundService::class.java).apply {
+            action = WifiSyncForegroundService.ACTION_CARD_CHANGED
+            putExtra(WifiSyncForegroundService.EXTRA_START, start)
+        }
+
+    private fun currentPhoneWifiSsid(): String {
+        return try {
+            var raw: String? = null
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+                val net = cm?.activeNetwork
+                val caps = if (net != null) cm.getNetworkCapabilities(net) else null
+                if (caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true) {
+                    raw = (caps.transportInfo as? WifiInfo)?.ssid
+                }
+            }
+            if (raw.isNullOrEmpty() || raw == "<unknown ssid>") {
+                val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+                @Suppress("DEPRECATION")
+                raw = wm?.connectionInfo?.ssid
+            }
+            val cleaned = raw?.trim()?.removePrefix("\"")?.removeSuffix("\"") ?: ""
+            if (cleaned == "<unknown ssid>") "" else cleaned
+        } catch (_: Throwable) {
+            ""
+        }
+    }
+
+    private fun ensureBlePermissions(): Boolean {
+        val needed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+        } else {
+            listOf(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+        val missing = needed.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (missing.isEmpty()) return true
+        requestPermissions(missing.toTypedArray(), 1002)
+        return false
     }
 
     /** The sync's notification needs this from Android 13; asked on start. */
@@ -467,6 +648,12 @@ class MainActivity : FlutterActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         setup.onRequestPermissionsResult(requestCode)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Back from the gallery, where photos may have been deleted.
+        PhoneCopies.checkSoon(this)
     }
 
     override fun onDestroy() {

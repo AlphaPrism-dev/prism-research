@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:bionz_look_lab/l10n/l10n.dart';
+import 'package:bionz_look_lab/models/card_models.dart';
 import 'package:bionz_look_lab/models/sync_models.dart';
 import 'package:bionz_look_lab/ui/camera_status.dart';
 import 'package:bionz_look_lab/ui/mods_labels.dart' show vowelOf;
@@ -86,6 +87,108 @@ void main() {
     expect(fr.powerState('UNKNOWN(7)'), 'UNKNOWN(7)');
   });
 
+  test('with a card catalog, the state says what moves, never the camera '
+      'queue', () {
+    // The owner's test of 01/12: "Connected · receiving 329 photos" (the
+    // camera's queue), when only previews were coming.
+    SyncSnapshot card({
+      String file = '',
+      bool paused = false,
+      CardSyncProgress sync = const CardSyncProgress(),
+    }) => SyncSnapshot(
+      serviceRunning: true,
+      connectionState: 'Connected',
+      catalog: true,
+      queueLen: 329,
+      activeFile: file,
+      downloadsPaused: paused,
+      cardSync: sync,
+    );
+    const asked = CardSyncProgress(filesDone: 62, filesLeft: 29);
+    expect(
+      en.cameraState(card(file: '_DSC0579.ARW', sync: asked)),
+      'Connected · downloading 29 files',
+    );
+    expect(
+      fr.cameraState(card(file: '_DSC0579.ARW', sync: asked)),
+      'Connecté · 29 fichiers arrivent',
+    );
+    // Between two files of the batch: still downloading.
+    expect(
+      en.cameraState(card(sync: asked)),
+      'Connected · downloading 29 files',
+    );
+    expect(
+      en.cameraState(
+        card(sync: const CardSyncProgress(filesLeft: 1, previewsLeft: 4)),
+      ),
+      'Connected · downloading 1 file',
+    );
+    expect(
+      en.cameraState(card(sync: const CardSyncProgress(previewsLeft: 120))),
+      'Connected · getting previews',
+    );
+    expect(
+      fr.cameraState(card(sync: const CardSyncProgress(previewsLeft: 120))),
+      'Connecté · aperçus en cours',
+    );
+    expect(
+      en.cameraState(card(paused: true, sync: asked)),
+      'Connected · downloads paused',
+    );
+    expect(
+      fr.cameraState(card(paused: true, sync: asked)),
+      'Connecté · fichiers en pause',
+    );
+    expect(en.cameraState(card()), 'Connected');
+    expect(
+      fr.cameraState(card(sync: const CardSyncProgress(reading: true))),
+      'Connecté · lecture de la carte',
+    );
+    expect(
+      fr.cardReading(140),
+      'Lecture de la carte de l\'appareil\u00a0: 140 photos trouvées',
+    );
+    expect(
+      fr.cardReading(1),
+      'Lecture de la carte de l\'appareil\u00a0: 1 photo trouvée',
+    );
+    expect(fr.livePreviews(60, 140), 'Chargement des aperçus · 60 sur 140');
+    expect(card().filesWaiting, 0, reason: 'the queue is not what comes');
+    expect(card(sync: asked).filesWaiting, 29);
+  });
+
+  test('without a card catalog, the state says what moves too', () {
+    // The owner's test of 04/12: a WiFiSync without a catalog, 259 photos
+    // in its queue after a restart, only previews coming.
+    SyncSnapshot queue({CardSyncProgress sync = const CardSyncProgress()}) =>
+        SyncSnapshot(
+          serviceRunning: true,
+          connectionState: 'Connected',
+          catalog: false,
+          queueLen: 259,
+          cardSync: sync,
+        );
+    expect(
+      en.cameraState(queue(sync: const CardSyncProgress(previewsLeft: 120))),
+      'Connected · getting previews',
+    );
+    expect(
+      en.cameraState(queue(sync: const CardSyncProgress(filesLeft: 2))),
+      'Connected · downloading 2 files',
+    );
+    expect(en.cameraState(queue()), 'Connected');
+    expect(queue().filesWaiting, 0, reason: 'previews are not files coming');
+    expect(
+      en.cardNoCatalog,
+      'This WiFiSync has no catalog: previews first, full files on request.',
+    );
+    expect(
+      fr.cardNeedsCatalog,
+      'Ces photos demandent la version de WiFiSync avec catalogue.',
+    );
+  });
+
   test('a real failure once the camera is reached is said plainly', () {
     final cases = {
       'write failed: ENOSPC (No space left on device)': (
@@ -151,24 +254,10 @@ void main() {
     String enHint(String camera) => en.emptyHintHome(camera, vowelOf(camera));
     String frHint(String camera) => fr.emptyHintHome(camera, vowelOf(camera));
     // The ILCE-6400's words, as before.
-    expect(
-      enHint('a6400'),
-      'Tap the camera card above to connect to the a6400 5 GHz hotspot.',
-    );
-    expect(
-      frHint('a6400'),
-      "Touchez la carte de l'appareil pour vous connecter au Wi-Fi 5 GHz "
-      "de l'a6400.",
-    );
-    expect(
-      enHint('a6400A'),
-      'Tap the camera card above to connect to the a6400A 5 GHz hotspot.',
-    );
-    expect(
-      frHint('ZV-E10'),
-      "Touchez la carte de l'appareil pour vous connecter au Wi-Fi 5 GHz "
-      'du ZV-E10.',
-    );
+    expect(enHint('a6400'), 'Tap the card to join the a6400 Wi-Fi.');
+    expect(frHint('a6400'), "Touchez la carte pour rejoindre le Wi-Fi de l'a6400.");
+    expect(enHint('a6400A'), 'Tap the card to join the a6400A Wi-Fi.');
+    expect(frHint('ZV-E10'), 'Touchez la carte pour rejoindre le Wi-Fi du ZV-E10.');
   });
 
   test('the language is saved through the app channel', () async {

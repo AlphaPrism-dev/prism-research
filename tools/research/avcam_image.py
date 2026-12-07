@@ -53,11 +53,26 @@ from capstone.arm import (
     ARM_REG_SP,
 )
 
-#: Mapping base used by every body observed so far (E0521, E0644, av_command_table).
+#: Mapping base used by every CXD90045 body observed so far (E0521, E0644, av_command_table).
 ORIL_BASE = 0x635C6000
+CXD90014_BASE = 0x43541000
 ORIL_MAGIC = b"ORIL"
-#: The only container version this tooling understands.
+#: Supported 32-bit ORIL container versions (v3/v4).
 ORIL_VERSION = 4
+SUPPORTED_ORIL_VERSIONS = (3, 4)
+
+
+def detect_oril_base(data: bytes) -> int:
+    """Infer the load base VA of a 32-bit ORIL image from its header vectors."""
+    if len(data) >= 0x10 and data[4:8] == ORIL_MAGIC:
+        vec0 = struct.unpack_from("<I", data, 0x0C)[0]
+        if ORIL_BASE <= vec0 < ORIL_BASE + len(data):
+            return ORIL_BASE
+        if CXD90014_BASE <= vec0 < CXD90014_BASE + len(data):
+            return CXD90014_BASE
+        if (vec0 & 0xFFF) < 0x400 and vec0 >= 0x10000000:
+            return vec0 & ~0xFFF
+    return ORIL_BASE
 #: Header words are read from ``0x0c`` up to this bound; a valid image has far fewer.
 MAX_VECTOR_WORDS = 64
 
@@ -113,7 +128,7 @@ class OrilHeader:
         return self.base + 0x0C
 
 
-def parse_header(data: bytes, base: int = ORIL_BASE) -> OrilHeader:
+def parse_header(data: bytes, base: int | None = None) -> OrilHeader:
     """Read the ``ORIL`` header, refusing anything that does not fit the shape.
 
     The vector table is the run of words from ``+0x0c`` that point inside the
@@ -132,8 +147,10 @@ def parse_header(data: bytes, base: int = ORIL_BASE) -> OrilHeader:
     if data[4:8] != ORIL_MAGIC:
         raise ValueError(f"not an ORIL image: magic at +4 is {data[4:8]!r}")
     version = struct.unpack_from("<I", data, 8)[0]
-    if version != ORIL_VERSION:
+    if version not in SUPPORTED_ORIL_VERSIONS:
         raise ValueError(f"unsupported ORIL version {version}")
+    if base is None:
+        base = detect_oril_base(data)
     branch = struct.unpack_from("<I", data, 0)[0]
     displacement = branch & 0x00FFFFFF
     if displacement & 0x00800000:
@@ -181,6 +198,7 @@ class Region:
     kind: str
     start: int
     end: int
+    base: int = ORIL_BASE
 
     @property
     def size(self) -> int:
@@ -188,11 +206,11 @@ class Region:
 
     @property
     def start_va(self) -> int:
-        return va(self.start)
+        return va(self.start, self.base)
 
     @property
     def end_va(self) -> int:
-        return va(self.end)
+        return va(self.end, self.base)
 
 
 def _block_stats(data: bytes, start_off: int, size: int) -> tuple[int, float, float, float]:
@@ -238,7 +256,7 @@ def _block_stats(data: bytes, start_off: int, size: int) -> tuple[int, float, fl
     return calls, (hits / calls if calls else 0.0), zeros, ascii_
 
 
-def classify_regions(data: bytes, block_size: int = BLOCK_SIZE) -> tuple[Region, ...]:
+def classify_regions(data: bytes, block_size: int = BLOCK_SIZE, base: int = ORIL_BASE) -> tuple[Region, ...]:
     """Classify 64 KiB blocks and merge them into regions.
 
     Thresholds are module constants with the measurement that set them in their
@@ -263,9 +281,9 @@ def classify_regions(data: bytes, block_size: int = BLOCK_SIZE) -> tuple[Region,
         start = index * block_size
         end = min(start + block_size, len(data))
         if regions and regions[-1].kind == kind and regions[-1].end == start:
-            regions[-1] = Region(kind, regions[-1].start, end)
+            regions[-1] = Region(kind, regions[-1].start, end, base)
         else:
-            regions.append(Region(kind, start, end))
+            regions.append(Region(kind, start, end, base))
     return tuple(regions)
 
 
@@ -333,7 +351,7 @@ class ImageIndex:
         return counts
 
 
-def _scan_instructions(data: bytes, regions: tuple[Region, ...], start_offset: int):
+def _scan_instructions(data: bytes, regions: tuple[Region, ...], start_offset: int, base: int = ORIL_BASE):
     md = Cs(CS_ARCH_ARM, CS_MODE_THUMB)
     md.detail = True
     md.skipdata = True
@@ -343,7 +361,7 @@ def _scan_instructions(data: bytes, regions: tuple[Region, ...], start_offset: i
         begin = max(region.start, start_offset)
         if begin >= region.end:
             continue
-        for ins in md.disasm(data[begin:region.end], va(begin)):
+        for ins in md.disasm(data[begin:region.end], va(begin, base)):
             yield ins
 
 
@@ -363,7 +381,7 @@ def _literal_value(data: bytes, ins, base: int, size: int) -> int | None:
     return None
 
 
-def extract_strings(data: bytes, regions: tuple[Region, ...]) -> tuple[StringRec, ...]:
+def extract_strings(data: bytes, regions: tuple[Region, ...], base: int = ORIL_BASE) -> tuple[StringRec, ...]:
     """Index NUL-terminated printable runs in every non-code region.
 
     Code is excluded because a 6-byte printable run inside instructions is not
@@ -385,16 +403,16 @@ def extract_strings(data: bytes, regions: tuple[Region, ...]) -> tuple[StringRec
             if len(run) >= MIN_STRING and all(0x20 <= b < 0x7F for b in run):
                 text = run.decode("ascii")
                 tags = tuple(m.group(1) for m in TAG_RE.finditer(text))
-                records.append(StringRec(va(region.start + pos), text, tags))
+                records.append(StringRec(va(region.start + pos, base), text, tags))
             pos = end + 1
     return tuple(records)
 
 
-def scan_image(data: bytes, path: Path = Path("av-cam.bin")) -> ImageIndex:
+def scan_image(data: bytes, path: Path = Path("av-cam.bin"), base: int | None = None) -> ImageIndex:
     """Scan a flat image. Pure function of the bytes; no network, no device."""
-    header = parse_header(data)
-    regions = classify_regions(data)
-    strings = extract_strings(data, regions)
+    header = parse_header(data, base=base)
+    regions = classify_regions(data, base=header.base)
+    strings = extract_strings(data, regions, base=header.base)
     string_starts = [rec.va for rec in strings]
 
     command_offset = 0
@@ -403,9 +421,13 @@ def scan_image(data: bytes, path: Path = Path("av-cam.bin")) -> ImageIndex:
         from tools.research.av_command_table import find_table
     except ImportError:  # imported with tools/research on sys.path
         from av_command_table import find_table
-    table = find_table(data)
-    command_offset = table.offset
-    commands = tuple((c.command_id, c.handler, c.flag, c.checker) for c in table.records)
+    try:
+        table = find_table(data)
+        command_offset = table.offset
+        commands = tuple((c.command_id, c.handler, c.flag, c.checker) for c in table.records)
+    except Exception:
+        command_offset = 0
+        commands = ()
 
     sweep_start = header.stub_end if header.stub_end > 0 else header.header_end
     code_regions = tuple(r for r in regions if r.kind == "code")
@@ -419,7 +441,7 @@ def scan_image(data: bytes, path: Path = Path("av-cam.bin")) -> ImageIndex:
 
     raw_calls: list[tuple[int, int, str]] = []
     raw_literals: list[tuple[int, int]] = []
-    for ins in _scan_instructions(data, regions, sweep_start):
+    for ins in _scan_instructions(data, regions, sweep_start, base=header.base):
         if ins.id == 0:  # skipdata placeholder
             continue
         if ARM_GRP_CALL in ins.groups:

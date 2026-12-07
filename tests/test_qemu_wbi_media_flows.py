@@ -101,6 +101,7 @@ class QemuWbiMediaFlowUnitTests(unittest.TestCase):
             ):
                 self.assertIn(key, env)
             self.assertEqual(env['HDMI_PLUGGED'], '0')
+            self.assertEqual(env['NFC_RFDET_IDLE'], '1')
             self.assertEqual(env['EMOUNT_LENS'], 'none')
             self.assertEqual(env['A6400_QEMU_DATA_DIR'], str(captured_dir.resolve()))
             self.assertNotIn('A6400_PACKAGED_DATA_DIR', env)

@@ -27,20 +27,35 @@ def arr(n):
     return [int(v, 0) for v in re.search(rf"{n}\[\d+\] = \{{([^}}]*)\}}", hdr).group(1).split(",")]
 
 
-g_stock, g_arri = (struct.pack("<96I", *arr(n)) for n in ("GAMMA_STOCK", "GAMMA_ARRI"))
-g_old = struct.pack("<96I", *arr("GAMMA_LEGACY")) if "GAMMA_LEGACY" in hdr else g_arri
+IS_A6400A = b"\xc4\x60\xe5\x03" in code
+IS_A7M3 = "static const uint16_t GAMMA_STOCK" in hdr
+# The ILCE-6400 8.2.5.7 build is curve only: no B8, no sabin, no REFADR (build_v3_wsl.sh --target
+# ilce_6400_8257), the only u32-gamma build whose data header embeds neither table. A wrong guess
+# fails loudly: the harness maps only the pages listed below.
+IS_A6400_8257 = not (IS_A6400A or IS_A7M3) and "REFADR_EMBEDDED" not in hdr and "SABIN_EMBEDDED" not in hdr
+gamma_fmt = "<96H" if IS_A7M3 else "<96I"
+gamma_bytes = 192 if IS_A7M3 else 384
+g_stock, g_arri = (struct.pack(gamma_fmt, *arr(n)) for n in ("GAMMA_STOCK", "GAMMA_ARRI"))
+g_old = struct.pack(gamma_fmt, *arr("GAMMA_LEGACY")) if "GAMMA_LEGACY" in hdr else g_arri
 c_stock, c_arri, c_old = (struct.pack("<9h", *arr(n)) for n in ("COLOR_STOCK", "COLOR_ARRI", "COLOR_LEGACY"))
 ref_embedded = "REFADR_EMBEDDED" in hdr
 r_stock = b"\x00" * 1215
 r_arri = bytes(arr("REFADR_ARRI")) if ref_embedded else r_stock
 cc_stock, cc_arri = b"\xff\xff", b"\x00\x00"
-IS_A6400A = b"\xc4\x60\xe5\x03" in code
 GPAGE, CPAGE, CCPAGE, REFPAGE, STOP, BASE = 0x30000000, 0x30100000, 0x30200000, 0x30300000, 0x31000000, 0x40ab3000
 if IS_A6400A:
     GAMMA_PA, COLOR_PA, CC_TUNING_PA, REFADR0_PA = 0x03E560C4, 0x0444FDC8, 0x0444ED96, 0x044B191B
+elif IS_A7M3:
+    GAMMA_PA, COLOR_PA, CC_TUNING_PA, REFADR0_PA = 0x03E7D90C, 0x0444B1D4, 0x0442D8B8, 0x04490025
+elif IS_A6400_8257:
+    # COLOR_PA is the 8.2.5.7 B8 (E9246); the build must never map it, nor the CC/REFADR pages.
+    GAMMA_PA, COLOR_PA, CC_TUNING_PA, REFADR0_PA = 0x03E3C9D8, 0x0442E8F8, 0x0442D8B8, 0x04490025
 else:
     GAMMA_PA, COLOR_PA, CC_TUNING_PA, REFADR0_PA = 0x03E5363C, 0x0444B1D4, 0x0442D8B8, 0x04490025
 GOFF, COFF, CCOFF, REFOFF = GAMMA_PA & 0xFFF, COLOR_PA & 0xFFF, CC_TUNING_PA & 0xFFF, REFADR0_PA & 0xFFF
+
+
+mapped = []
 
 
 def run(on, grec, centry, sabin_present=False, refentry=None, ccentry=None):
@@ -60,6 +75,7 @@ def run(on, grec, centry, sabin_present=False, refentry=None, ccentry=None):
     m.mem_map(0x20000000, 0x10000)
     m.mem_map(STOP, 0x1000)
     log, mounts, umounts, files, open_fds = [], [], [], {}, {}
+    mapped.clear()
     next_fd = [10]
 
     def intr(mu, n, _):
@@ -82,6 +98,7 @@ def run(on, grec, centry, sabin_present=False, refentry=None, ccentry=None):
                 ret = {"/dev/mem": 3, "/tmp_bt/mods/arrivederci.log": 4}[path]
         elif nr == 192:
             assert a[1:5] == [4096, 3, 1, 3]
+            mapped.append(a[5])
             ret = {GAMMA_PA >> 12: GPAGE, COLOR_PA >> 12: CPAGE,
                    CC_TUNING_PA >> 12: CCPAGE, REFADR0_PA >> 12: REFPAGE}[a[5]]
         elif nr == 4:
@@ -111,11 +128,11 @@ def run(on, grec, centry, sabin_present=False, refentry=None, ccentry=None):
     m.emu_start((BASE + (on_off & ~1)) | 1, STOP, count=2000000)
     gp, cp = bytes(m.mem_read(GPAGE, 0x1000)), bytes(m.mem_read(CPAGE, 0x1000))
     ccp, rfp = bytes(m.mem_read(CCPAGE, 0x1000)), bytes(m.mem_read(REFPAGE, 0x1000))
-    assert gp[:GOFF] == b"\x5a" * GOFF and gp[GOFF + 384:] == b"\x5a" * (0x1000 - GOFF - 384)
+    assert gp[:GOFF] == b"\x5a" * GOFF and gp[GOFF + gamma_bytes:] == b"\x5a" * (0x1000 - GOFF - gamma_bytes)
     assert cp[:COFF] == b"\x5a" * COFF and cp[COFF + 18:] == b"\x5a" * (0x1000 - COFF - 18)
     assert ccp[:CCOFF] == b"\x5a" * CCOFF and ccp[CCOFF + 2:] == b"\x5a" * (0x1000 - CCOFF - 2)
     assert rfp[:REFOFF] == b"\x5a" * REFOFF and rfp[REFOFF + 1215:] == b"\x5a" * (0x1000 - REFOFF - 1215)
-    return gp[GOFF:GOFF + 384], cp[COFF:COFF + 18], "".join(log).strip(), mounts, umounts, files
+    return gp[GOFF:GOFF + gamma_bytes], cp[COFF:COFF + 18], "".join(log).strip(), mounts, umounts, files
 
 
 def case(label, on, grec, centry, want_g, want_c, want_log, sabin_present=False, want_m=0, want_u=0,
@@ -136,6 +153,44 @@ on_sabin_m = 6 if embedded else 0
 on_log_sabin = "m" if embedded else "n"
 l3_w = "w" if ref_embedded else "n"
 l3_a = "a" if ref_embedded else "n"
+if IS_A7M3:
+    case("ON from stock", 1, g_stock, c_stock, g_arri, c_stock,
+         "arrivederci on=1 gamma=u color=n sabin=n lut3d=n" if False else "arrivederci on=1 gamma=w color=u sabin=n lut3d=n")
+    case("OFF from ARRI", 0, g_arri, c_stock, g_stock, c_stock,
+         "arrivederci on=0 gamma=w color=u sabin=n lut3d=n")
+    case("ON over legacy gamma", 1, g_old, c_stock, g_arri, c_stock,
+         "arrivederci on=1 gamma=l color=u sabin=n lut3d=n")
+    case("OFF from legacy gamma", 0, g_old, c_stock, g_stock, c_stock,
+         "arrivederci on=0 gamma=l color=u sabin=n lut3d=n")
+    case("repeated ON", 1, g_arri, c_stock, g_arri, c_stock,
+         "arrivederci on=1 gamma=a color=u sabin=n lut3d=n")
+    case("OFF leaves foreign gamma", 0, g_arri[:-2] + b"\0\0", c_stock, g_arri[:-2] + b"\0\0", c_stock,
+         "arrivederci on=0 gamma=x color=u sabin=n lut3d=n")
+    print("ALL ARRIVEDERCI ILCE-7M3 CHECKS PASSED (base %#x)" % BASE)
+    sys.exit(0)
+if IS_A6400_8257:
+    for label, on, grec, want_g, code_ in (
+            ("ON from stock", 1, g_stock, g_arri, "w"),
+            ("OFF from ARRI", 0, g_arri, g_stock, "w"),
+            ("ON over legacy gamma", 1, g_old, g_arri, "l"),
+            ("OFF from legacy gamma", 0, g_old, g_stock, "l"),
+            ("repeated ON", 1, g_arri, g_arri, "a"),
+            ("repeated OFF", 0, g_stock, g_stock, "a"),
+            ("ON leaves foreign gamma", 1, g_stock[:-4] + b"\0\0\0\0", g_stock[:-4] + b"\0\0\0\0", "x"),
+            ("OFF leaves foreign gamma", 0, g_arri[:-4] + b"\0\0\0\0", g_arri[:-4] + b"\0\0\0\0", "x")):
+        # Matrix, CC tuning and REFADR pages hold ARRI-looking data: the build must leave them alone.
+        case(label, on, grec, c_arri if on else c_stock, want_g, c_arri if on else c_stock,
+             f"arrivederci on={on} gamma={code_} color=u sabin=n lut3d=n",
+             refentry=r_stock, ccentry=cc_stock)
+        assert mapped == [GAMMA_PA >> 12], (label, [hex(x) for x in mapped])
+    # ON, OFF, ON on one page, as a phone user would toggle it.
+    page = g_stock
+    for on, want in ((1, g_arri), (0, g_stock), (1, g_arri)):
+        page, _, line, mounts, umounts, _ = run(on, page, c_stock)
+        assert page == want and (mounts, umounts) == ([], []) and mapped == [GAMMA_PA >> 12], line
+    print("  ok: ON, OFF, ON sequence")
+    print("ALL ARRIVEDERCI ILCE-6400 8.2.5.7 (curve only) CHECKS PASSED (base %#x)" % BASE)
+    sys.exit(0)
 written = case("ON from stock", 1, g_stock, c_stock, g_arri, c_arri,
                f"arrivederci on=1 gamma=w color=w sabin={on_log_sabin} lut3d={l3_w}", want_m=on_sabin_m)
 if embedded:
@@ -164,4 +219,12 @@ case("OFF with sabin staged", 0, g_arri, c_arri, g_stock, c_stock,
 case("OFF leaves foreign gamma", 0, g_arri[:-4] + b"\0\0\0\0", c_arri, g_arri[:-4] + b"\0\0\0\0", c_stock,
      f"arrivederci on=0 gamma=x color=w sabin={'u' if embedded else 'n'} lut3d={l3_w}",
      want_u=6 if embedded else 0)
-print("ALL ARRIVEDERCI v5 CHECKS PASSED (base %#x)" % BASE)
+if "REFADR_HAS_LEGACY" in hdr:
+    r_old = bytes(arr("REFADR_LEGACY"))
+    case("ON over legacy v5 lut3d", 1, g_old, c_old, g_arri, c_arri,
+         f"arrivederci on=1 gamma=l color=l sabin={on_log_sabin} lut3d=l", want_m=on_sabin_m,
+         refentry=r_old, ccentry=cc_arri)
+    case("OFF from legacy v5 lut3d", 0, g_old, c_old, g_stock, c_stock,
+         f"arrivederci on=0 gamma=l color=l sabin={'u' if embedded else 'n'} lut3d=l",
+         want_u=6 if embedded else 0, refentry=r_old, ccentry=cc_arri)
+print("ALL ARRIVEDERCI v6 CHECKS PASSED (base %#x)" % BASE)

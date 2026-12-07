@@ -14,6 +14,7 @@ import '../ui/lab_widgets.dart';
 import '../ui/mods_labels.dart' show vowelOf;
 import '../ui/motion.dart';
 import '../ui/photo_widgets.dart';
+import '../ui/sync_mode_widgets.dart';
 import '../ui/sync_widgets.dart';
 import '../ui/tokens.dart';
 
@@ -42,7 +43,11 @@ class HomeTab extends StatelessWidget {
     this.onCameraItemTap,
     this.onCameraItemLongPress,
     this.onConnectCamera,
+    this.downloads,
   });
+
+  /// Pause / Resume and Cancel of "Download all files" (null: no buttons).
+  final DownloadControls? downloads;
 
   final SyncSnapshot snapshot;
 
@@ -129,10 +134,7 @@ class HomeTab extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _StateHeadline(snapshot: snapshot),
-                  ConnectCameraHint(
-                    snapshot: snapshot,
-                    onTap: onConnectCamera,
-                  ),
+                  ConnectCameraHint(snapshot: snapshot, onTap: onConnectCamera),
                   const SizedBox(height: Space.sm),
                   ..._autoApply(l, wrap: true),
                   const SizedBox(height: Space.md),
@@ -225,7 +227,11 @@ class HomeTab extends StatelessWidget {
         Text(l.thisCameraOnly(otherCameras), style: LabType.caption),
       ],
       const SizedBox(height: Space.sm),
-      SyncActivity(snapshot: snapshot, onStartService: onStartService),
+      SyncActivity(
+        snapshot: snapshot,
+        onStartService: onStartService,
+        downloads: downloads,
+      ),
       const SizedBox(height: Space.sm),
       if (files.isEmpty && cameraItems.isEmpty)
         Builder(

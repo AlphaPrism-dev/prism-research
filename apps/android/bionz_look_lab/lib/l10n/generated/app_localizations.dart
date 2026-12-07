@@ -251,7 +251,7 @@ abstract class AppLocalizations {
   /// No description provided for @thisCameraOnly.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{This camera only. Photos from another camera are in Gallery.} other{This camera only. Photos from {count} other cameras are in Gallery.}}'**
+  /// **'{count, plural, one{This camera only · 1 other in Gallery} other{This camera only · {count} others in Gallery}}'**
   String thisCameraOnly(int count);
 
   /// No description provided for @emptyTitle.
@@ -263,13 +263,13 @@ abstract class AppLocalizations {
   /// No description provided for @emptyHintHome.
   ///
   /// In en, this message translates to:
-  /// **'Tap the camera card above to connect to the {camera} 5 GHz hotspot.{vowel, select, other{}}'**
+  /// **'Tap the card to join the {camera} Wi-Fi.{vowel, select, other{}}'**
   String emptyHintHome(String camera, String vowel);
 
   /// No description provided for @emptyHintGallery.
   ///
   /// In en, this message translates to:
-  /// **'Photos appear here as soon as they arrive from the camera.'**
+  /// **'Your photos arrive here.'**
   String get emptyHintGallery;
 
   /// No description provided for @cardTapToStart.
@@ -299,19 +299,19 @@ abstract class AppLocalizations {
   /// Android's daily limit for the sync service (6 hours in 24 in the background) stopped the sync; with the app open, it may run again.
   ///
   /// In en, this message translates to:
-  /// **'Android paused the sync for today: it had run in the background for too long. Tap Start to run it again.'**
+  /// **'Android paused the sync for today. Tap Start.'**
   String get syncPausedAndroidLimit;
 
   /// No description provided for @syncPausedAndroidRefused.
   ///
   /// In en, this message translates to:
-  /// **'Android did not let the sync run in the background. Tap Start to run it again.'**
+  /// **'Android blocked the background sync. Tap Start.'**
   String get syncPausedAndroidRefused;
 
   /// No description provided for @syncPausedNoCamera.
   ///
   /// In en, this message translates to:
-  /// **'No camera for 10 minutes, so the sync stopped to save battery. Tap Start when the camera is on.'**
+  /// **'No camera for 10 min: sync stopped. Tap Start.'**
   String get syncPausedNoCamera;
 
   /// No description provided for @syncFilesWaiting.
@@ -323,19 +323,19 @@ abstract class AppLocalizations {
   /// No description provided for @syncUpToDate.
   ///
   /// In en, this message translates to:
-  /// **'Up to date. New shots appear here within seconds.'**
+  /// **'Up to date.'**
   String get syncUpToDate;
 
   /// No description provided for @syncWaitingWifi.
   ///
   /// In en, this message translates to:
-  /// **'Looking for {ssid}. Check that the camera is on and WiFiSync is running.'**
+  /// **'Looking for {ssid}: turn on the camera and WiFiSync.'**
   String syncWaitingWifi(String ssid);
 
   /// No description provided for @syncRawJpegNote.
   ///
   /// In en, this message translates to:
-  /// **'A RAW+JPEG shot is two files on the card. The camera sends the best one, the RAW.'**
+  /// **'RAW+JPEG: the camera sends the RAW only.'**
   String get syncRawJpegNote;
 
   /// No description provided for @syncReceiving.
@@ -383,7 +383,7 @@ abstract class AppLocalizations {
   /// No description provided for @looksSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{stocks} film stocks · {papers} print papers · tap a card to auto-apply it'**
+  /// **'{stocks} film stocks · {papers} papers · tap to auto-apply'**
   String looksSubtitle(int stocks, int papers);
 
   /// No description provided for @tagCustom.
@@ -407,7 +407,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoApplyOffCaption.
   ///
   /// In en, this message translates to:
-  /// **'Auto-apply is off: photos arrive as they left the camera.'**
+  /// **'Auto-apply is off: photos arrive as they are.'**
   String get autoApplyOffCaption;
 
   /// No description provided for @autoApplyCaption.
@@ -437,8 +437,176 @@ abstract class AppLocalizations {
   /// No description provided for @recentEditsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Nothing exported yet. Open a photo, pick a look, then Export.'**
+  /// **'Nothing exported yet.'**
   String get recentEditsEmpty;
+
+  /// No description provided for @looksModeLiveIsp.
+  ///
+  /// In en, this message translates to:
+  /// **'Live ISP'**
+  String get looksModeLiveIsp;
+
+  /// No description provided for @looksModeMonitor.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor'**
+  String get looksModeMonitor;
+
+  /// No description provided for @looksModeFilmSim.
+  ///
+  /// In en, this message translates to:
+  /// **'Film Sim'**
+  String get looksModeFilmSim;
+
+  /// No description provided for @ispCameraFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera ISP'**
+  String get ispCameraFallback;
+
+  /// No description provided for @ispStockLook.
+  ///
+  /// In en, this message translates to:
+  /// **'RAW / Stock'**
+  String get ispStockLook;
+
+  /// No description provided for @ispStandby.
+  ///
+  /// In en, this message translates to:
+  /// **'Standby'**
+  String get ispStandby;
+
+  /// No description provided for @ispStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'ISP ready'**
+  String get ispStatusReady;
+
+  /// No description provided for @ispStatusUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'ISP unsupported on this body'**
+  String get ispStatusUnsupported;
+
+  /// No description provided for @ispStatusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline ({endpoint})'**
+  String ispStatusOffline(String endpoint);
+
+  /// No description provided for @ispStatusUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Live ISP updated'**
+  String get ispStatusUpdated;
+
+  /// No description provided for @ispStatusHttp.
+  ///
+  /// In en, this message translates to:
+  /// **'ISP HTTP {code}'**
+  String ispStatusHttp(int code);
+
+  /// No description provided for @ispStatusRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock ISP restored'**
+  String get ispStatusRestored;
+
+  /// No description provided for @ispNoteApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied live to camera ISP'**
+  String get ispNoteApplied;
+
+  /// No description provided for @ispNoteHttp.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera ISP returned HTTP {code}'**
+  String ispNoteHttp(int code);
+
+  /// No description provided for @ispNoteUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera not reachable at {endpoint}'**
+  String ispNoteUnreachable(String endpoint);
+
+  /// No description provided for @ispNoteRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera ISP restored to stock'**
+  String get ispNoteRestored;
+
+  /// No description provided for @ispNoteResetOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'ISP sliders reset (camera offline)'**
+  String get ispNoteResetOffline;
+
+  /// No description provided for @ispSyncTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync ISP status'**
+  String get ispSyncTooltip;
+
+  /// No description provided for @ispBadgeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'ISP ON'**
+  String get ispBadgeOn;
+
+  /// No description provided for @ispBadgeReady.
+  ///
+  /// In en, this message translates to:
+  /// **'READY'**
+  String get ispBadgeReady;
+
+  /// No description provided for @ispBadgeLive.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get ispBadgeLive;
+
+  /// No description provided for @ispBadgeIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'IDLE'**
+  String get ispBadgeIdle;
+
+  /// No description provided for @ispReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset ISP'**
+  String get ispReset;
+
+  /// No description provided for @ispBlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live ISP Color Matrix & Tone'**
+  String get ispBlockTitle;
+
+  /// No description provided for @ispBlockHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes, live, the colors the camera itself gives its photos. Only on some cameras, after a setting on the card.'**
+  String get ispBlockHelp;
+
+  /// No description provided for @ispRealtime.
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time Q10'**
+  String get ispRealtime;
+
+  /// No description provided for @ispWarmth.
+  ///
+  /// In en, this message translates to:
+  /// **'Warmth'**
+  String get ispWarmth;
+
+  /// No description provided for @ispApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to Camera ISP'**
+  String get ispApply;
 
   /// No description provided for @actionsLabel.
   ///
@@ -515,7 +683,7 @@ abstract class AppLocalizations {
   /// No description provided for @batteryNotice.
   ///
   /// In en, this message translates to:
-  /// **'Allow Unrestricted battery usage for locked-screen transfers.'**
+  /// **'Allow unrestricted battery use.'**
   String get batteryNotice;
 
   /// No description provided for @transferLogs.
@@ -566,10 +734,34 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{Connected · receiving {count} photo} other{Connected · receiving {count} photos}}'**
   String cameraStateReceiving(int count);
 
+  /// No description provided for @cameraStateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Connected · downloading 1 file} other{Connected · downloading {count} files}}'**
+  String cameraStateDownloading(int count);
+
+  /// No description provided for @cameraStatePreviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected · getting previews'**
+  String get cameraStatePreviews;
+
+  /// No description provided for @cameraStateDownloadsPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected · downloads paused'**
+  String get cameraStateDownloadsPaused;
+
+  /// No description provided for @cameraStateReadingCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected · reading the card'**
+  String get cameraStateReadingCard;
+
   /// No description provided for @searchingHint.
   ///
   /// In en, this message translates to:
-  /// **'Check that the camera is on and WiFiSync is running.'**
+  /// **'Turn on the camera and WiFiSync.'**
   String get searchingHint;
 
   /// No description provided for @factWaiting.
@@ -667,12 +859,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get settingsTitle;
-
-  /// No description provided for @settingsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Camera & Look Lab Settings'**
-  String get settingsSubtitle;
 
   /// No description provided for @groupConnection.
   ///
@@ -818,12 +1004,6 @@ abstract class AppLocalizations {
   /// **'Looking for your '**
   String get headWaitingLead;
 
-  /// No description provided for @connectionHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The camera creates its own Wi-Fi network. Enter the name and password it shows.'**
-  String get connectionHelp;
-
   /// No description provided for @fieldWifiName.
   ///
   /// In en, this message translates to:
@@ -857,7 +1037,7 @@ abstract class AppLocalizations {
   /// No description provided for @suggestNetworkDetail.
   ///
   /// In en, this message translates to:
-  /// **'While sync runs, and again when the camera comes back. The rest of the phone keeps mobile data for the internet.'**
+  /// **'While syncing. The internet stays on mobile data.'**
   String get suggestNetworkDetail;
 
   /// No description provided for @advanced.
@@ -869,7 +1049,7 @@ abstract class AppLocalizations {
   /// No description provided for @advancedHelp.
   ///
   /// In en, this message translates to:
-  /// **'Only change this if your camera uses another address. The default is 192.168.122.1, port 8765.'**
+  /// **'Default: 192.168.122.1, port 8765.'**
   String get advancedHelp;
 
   /// No description provided for @fieldCameraAddress.
@@ -923,31 +1103,31 @@ abstract class AppLocalizations {
   /// No description provided for @testOkBand.
   ///
   /// In en, this message translates to:
-  /// **'Camera {id} answered, on Wi-Fi {band}. You are all set.'**
+  /// **'Camera {id} answered, on Wi-Fi {band}.'**
   String testOkBand(String id, String band);
 
   /// No description provided for @testNotOnCameraWifi.
   ///
   /// In en, this message translates to:
-  /// **'Your phone is not on the camera\'s Wi-Fi. Check the network name and password, then join it in Android\'s Wi-Fi settings.'**
+  /// **'The phone isn\'t on the camera\'s Wi-Fi. Join it in Wi-Fi settings.'**
   String get testNotOnCameraWifi;
 
   /// No description provided for @testPasswordInvalid.
   ///
   /// In en, this message translates to:
-  /// **'This password can\'t work: a Wi-Fi password has 8 to 63 characters, without accented letters.'**
+  /// **'This password can\'t work: 8 to 63 characters, no accents.'**
   String get testPasswordInvalid;
 
   /// No description provided for @testNoAnswer.
   ///
   /// In en, this message translates to:
-  /// **'The camera does not answer. Check that it is on and close to the phone.'**
+  /// **'The camera doesn\'t answer. Is it on and close by?'**
   String get testNoAnswer;
 
   /// No description provided for @testWifiSyncOff.
   ///
   /// In en, this message translates to:
-  /// **'The camera\'s Wi-Fi is on, but WiFiSync is not running. Open WiFiSync on the camera.'**
+  /// **'The camera\'s Wi-Fi is on, but WiFiSync isn\'t running.'**
   String get testWifiSyncOff;
 
   /// No description provided for @testUnknown.
@@ -965,7 +1145,7 @@ abstract class AppLocalizations {
   /// No description provided for @testOkSyncing.
   ///
   /// In en, this message translates to:
-  /// **'Connected · syncing with camera {id}. Photos come in by themselves.'**
+  /// **'Connected · syncing with camera {id}.'**
   String testOkSyncing(String id);
 
   /// No description provided for @testOkSyncOff.
@@ -977,25 +1157,25 @@ abstract class AppLocalizations {
   /// No description provided for @testBusy.
   ///
   /// In en, this message translates to:
-  /// **'The camera is there but busy sending photos. Try again in a moment.'**
+  /// **'The camera is busy sending photos. Try again in a moment.'**
   String get testBusy;
 
   /// No description provided for @testCameraError.
   ///
   /// In en, this message translates to:
-  /// **'The camera answered with an error. Turn WiFiSync off and on again on the camera.'**
+  /// **'The camera answered with an error. Turn WiFiSync off and on.'**
   String get testCameraError;
 
   /// No description provided for @testNotOnCameraWifiJoin.
   ///
   /// In en, this message translates to:
-  /// **'Your phone is not on the camera\'s Wi-Fi yet. Check the network name and password, then connect from here.'**
+  /// **'The phone isn\'t on the camera\'s Wi-Fi yet: connect from here.'**
   String get testNotOnCameraWifiJoin;
 
   /// No description provided for @testPhoneWifiOff.
   ///
   /// In en, this message translates to:
-  /// **'The phone\'s Wi-Fi is off, so it cannot reach the camera. Turn it on, then test again.'**
+  /// **'The phone\'s Wi-Fi is off: turn it on, then test again.'**
   String get testPhoneWifiOff;
 
   /// No description provided for @addressCustomNotice.
@@ -1019,7 +1199,7 @@ abstract class AppLocalizations {
   /// No description provided for @testWrongAddressHint.
   ///
   /// In en, this message translates to:
-  /// **'Your phone is on the camera\'s Wi-Fi, but this app looks for the camera at another address.'**
+  /// **'The phone is on the right Wi-Fi, but the camera\'s address differs.'**
   String get testWrongAddressHint;
 
   /// No description provided for @instantPreview.
@@ -1031,7 +1211,7 @@ abstract class AppLocalizations {
   /// No description provided for @instantPreviewDetail.
   ///
   /// In en, this message translates to:
-  /// **'Shows the photo as soon as you take it, using the camera\'s quick preview, while the full 14-bit RAW finishes downloading.'**
+  /// **'Shows the photo as soon as you shoot, before the RAW is in.'**
   String get instantPreviewDetail;
 
   /// No description provided for @historyEmpty.
@@ -1043,7 +1223,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyEmptyDetail.
   ///
   /// In en, this message translates to:
-  /// **'Photos appear here per camera once they sync.'**
+  /// **'Photos appear here, camera by camera.'**
   String get historyEmptyDetail;
 
   /// No description provided for @historyCamera.
@@ -1079,13 +1259,13 @@ abstract class AppLocalizations {
   /// No description provided for @clearAllHistoryDetail.
   ///
   /// In en, this message translates to:
-  /// **'Forget every photo the app lists, for every camera.'**
+  /// **'For every camera.'**
   String get clearAllHistoryDetail;
 
   /// No description provided for @historyNote.
   ///
   /// In en, this message translates to:
-  /// **'Forgetting only hides photos from this app\'s lists. The files stay in your phone\'s gallery, and the app still knows it received them, so it does not download them again. To delete files, use your Gallery app.'**
+  /// **'Forgetting deletes no file from the phone.'**
   String get historyNote;
 
   /// No description provided for @forgetTitle.
@@ -1097,7 +1277,7 @@ abstract class AppLocalizations {
   /// No description provided for @forgetBody.
   ///
   /// In en, this message translates to:
-  /// **'{photos} from camera {id} leave this app\'s list. The files stay in your phone\'s gallery.'**
+  /// **'{photos} from camera {id} leave the list. The files stay on the phone.'**
   String forgetBody(String photos, String id);
 
   /// No description provided for @forgotten.
@@ -1115,7 +1295,7 @@ abstract class AppLocalizations {
   /// No description provided for @clearBody.
   ///
   /// In en, this message translates to:
-  /// **'All {photos} leave this app\'s list, for every camera. The files stay in your phone\'s gallery.'**
+  /// **'All {photos} leave the list. The files stay on the phone.'**
   String clearBody(String photos);
 
   /// No description provided for @clearAction.
@@ -1139,13 +1319,13 @@ abstract class AppLocalizations {
   /// No description provided for @batteryOn.
   ///
   /// In en, this message translates to:
-  /// **'On: Android lets transfers continue in the background.'**
+  /// **'On.'**
   String get batteryOn;
 
   /// No description provided for @batteryOff.
   ///
   /// In en, this message translates to:
-  /// **'Android may pause transfers to save battery. Tap Configure and allow unrestricted battery use.'**
+  /// **'Android may pause transfers. Tap Configure and choose Unrestricted.'**
   String get batteryOff;
 
   /// No description provided for @storageNow.
@@ -1157,19 +1337,19 @@ abstract class AppLocalizations {
   /// No description provided for @storageGalleryDetail.
   ///
   /// In en, this message translates to:
-  /// **'Your phone\'s gallery, as the BionzLookLab album. RAW files are kept exactly as the camera made them; photos you give a look are saved as extra JPEGs next to them.'**
+  /// **'BionzLookLab album. RAW untouched; looks saved as JPEG next to them.'**
   String get storageGalleryDetail;
 
   /// No description provided for @storageFolderDetail.
   ///
   /// In en, this message translates to:
-  /// **'The folder you chose, also visible in Files. RAW files are kept exactly as the camera made them; photos you give a look are saved as JPEGs in {gallery}.'**
+  /// **'Also in Files. RAW untouched; looks saved as JPEG in {gallery}.'**
   String storageFolderDetail(String gallery);
 
   /// The chosen folder was removed, its permission revoked, or a save failed.
   ///
   /// In en, this message translates to:
-  /// **'Folder not available, photos go to {gallery}. Choose it again, or another folder.'**
+  /// **'Folder not available: photos go to {gallery}.'**
   String storageUnavailable(String gallery);
 
   /// No description provided for @storageChoose.
@@ -1451,7 +1631,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetsSheetBody.
   ///
   /// In en, this message translates to:
-  /// **'Keep these settings as your own look, or start again from a neutral scan.'**
+  /// **'Keep these settings as a look, or start again from a neutral scan.'**
   String get presetsSheetBody;
 
   /// No description provided for @presetsSheetDivider.
@@ -1571,8 +1751,14 @@ abstract class AppLocalizations {
   /// No description provided for @livePaused.
   ///
   /// In en, this message translates to:
-  /// **'Paused: waiting for the camera Wi-Fi'**
+  /// **'Waiting for the camera'**
   String get livePaused;
+
+  /// No description provided for @liveHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get liveHeld;
 
   /// No description provided for @liveCount.
   ///
@@ -1604,12 +1790,6 @@ abstract class AppLocalizations {
   /// **'On the camera · {count}'**
   String liveOnCamera(int count);
 
-  /// No description provided for @liveOnPhone.
-  ///
-  /// In en, this message translates to:
-  /// **'On the phone · {count}'**
-  String liveOnPhone(int count);
-
   /// No description provided for @liveTileOnCamera.
   ///
   /// In en, this message translates to:
@@ -1625,7 +1805,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveLaneNew.
   ///
   /// In en, this message translates to:
-  /// **'New photos: {count} arriving'**
+  /// **'New shots: {count} arriving'**
   String liveLaneNew(int count);
 
   /// No description provided for @liveLaneAsked.
@@ -1637,7 +1817,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveLaneOlder.
   ///
   /// In en, this message translates to:
-  /// **'Older photos: {done} of {total} · {size} left'**
+  /// **'Older photos: {done} of {total} downloaded · {size} still to download'**
   String liveLaneOlder(int done, int total, String size);
 
   /// No description provided for @liveTileNext.
@@ -1673,7 +1853,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveInOrder.
   ///
   /// In en, this message translates to:
-  /// **'{name} arrives in its turn: this camera sends photos in order.'**
+  /// **'{name} comes in its turn: the camera sends in order.'**
   String liveInOrder(String name);
 
   /// No description provided for @cameraLogTitle.
@@ -1691,7 +1871,7 @@ abstract class AppLocalizations {
   /// No description provided for @cameraLogNote.
   ///
   /// In en, this message translates to:
-  /// **'The camera\'s own messages, kept on this phone: the camera forgets them when it restarts.'**
+  /// **'The camera\'s messages, kept on the phone.'**
   String get cameraLogNote;
 
   /// No description provided for @cameraLogEmpty.
@@ -1703,7 +1883,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveStillOnCamera.
   ///
   /// In en, this message translates to:
-  /// **'{name} is still on the camera. You can open it as soon as it arrives.'**
+  /// **'{name} is still on the camera.'**
   String liveStillOnCamera(String name);
 
   /// No description provided for @etaUnderMinute.
@@ -1757,7 +1937,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportNeedsFullPhoto.
   ///
   /// In en, this message translates to:
-  /// **'Full photo not received yet. You can export it as soon as it arrives.'**
+  /// **'The full photo hasn\'t arrived yet.'**
   String get exportNeedsFullPhoto;
 
   /// No description provided for @cameraLinkAction.
@@ -1772,34 +1952,28 @@ abstract class AppLocalizations {
   /// **'Connecting…'**
   String get cameraLinkConnecting;
 
-  /// No description provided for @cameraLinkHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The app asks Android for the camera\'s network and uses it for photos only; the rest of the phone keeps mobile data.'**
-  String get cameraLinkHelp;
-
   /// No description provided for @cameraLinkJoining.
   ///
   /// In en, this message translates to:
-  /// **'Asking Android for {ssid}. The first time, Android asks you to confirm in its own window.'**
+  /// **'Asking Android for {ssid}… Confirm in its window.'**
   String cameraLinkJoining(String ssid);
 
   /// No description provided for @cameraLinkConnected.
   ///
   /// In en, this message translates to:
-  /// **'Connected to {ssid}, for photos only. The internet stays on mobile data.'**
+  /// **'Connected to {ssid} (photos only).'**
   String cameraLinkConnected(String ssid);
 
   /// No description provided for @cameraLinkSearching.
   ///
   /// In en, this message translates to:
-  /// **'Looking for your camera… The phone rejoins {ssid} by itself when the camera is back.'**
+  /// **'Looking for your camera… The phone rejoins {ssid} when it is back.'**
   String cameraLinkSearching(String ssid);
 
   /// No description provided for @cameraLinkWifiOff.
   ///
   /// In en, this message translates to:
-  /// **'The phone\'s Wi-Fi is off. Turn it on to join the camera: the app connects by itself as soon as Wi-Fi is back.'**
+  /// **'The phone\'s Wi-Fi is off: turn it on.'**
   String get cameraLinkWifiOff;
 
   /// No description provided for @cameraLinkTurnOnWifi.
@@ -1811,49 +1985,49 @@ abstract class AppLocalizations {
   /// No description provided for @cameraLinkNotFound.
   ///
   /// In en, this message translates to:
-  /// **'{ssid} was not found. Is the camera on, with WiFiSync switched on in MENU → Mods?'**
+  /// **'{ssid} not found. Turn on the camera and WiFiSync (MENU → Mods).'**
   String cameraLinkNotFound(String ssid);
 
   /// No description provided for @cameraLinkNotJoined.
   ///
   /// In en, this message translates to:
-  /// **'The phone did not join {ssid}. Android does not say why. Most often, Android\'s window was closed, the password is not the one in wifisync.cfg, or the camera went to sleep or out of reach. Tap Connect to try again.'**
+  /// **'The phone didn\'t join {ssid}. Check the password and the distance, then tap Connect.'**
   String cameraLinkNotJoined(String ssid);
 
   /// No description provided for @cameraLinkRefused.
   ///
   /// In en, this message translates to:
-  /// **'Android said no to {ssid} twice in a row, within seconds. Most often, its window came back and was closed. Tap Connect, then choose {ssid} in Android\'s window. If it happens again, check the password in wifisync.cfg.'**
+  /// **'Android refused {ssid}. Tap Connect and choose {ssid} in its window.'**
   String cameraLinkRefused(String ssid);
 
   /// No description provided for @cameraLinkTimeout.
   ///
   /// In en, this message translates to:
-  /// **'No answer from {ssid} in time. Move closer to the camera, then tap Connect again.'**
+  /// **'No answer from {ssid}. Move closer, then tap Connect.'**
   String cameraLinkTimeout(String ssid);
 
   /// No description provided for @cameraLinkBadPassword.
   ///
   /// In en, this message translates to:
-  /// **'This password can\'t work: a Wi-Fi password has 8 to 63 characters, without accented letters.'**
+  /// **'This password can\'t work: 8 to 63 characters, no accents.'**
   String get cameraLinkBadPassword;
 
   /// No description provided for @cameraLinkNeedsPermission.
   ///
   /// In en, this message translates to:
-  /// **'Android needs the Nearby Wi-Fi devices permission for this (Location on Android 12 and lower). Allow it in the app\'s settings, then tap Connect again.'**
+  /// **'Allow “Nearby devices” (or Location) for the app, then tap Connect.'**
   String get cameraLinkNeedsPermission;
 
   /// No description provided for @cameraLinkLost.
   ///
   /// In en, this message translates to:
-  /// **'The camera\'s Wi-Fi went away. Tap Connect when the camera is back.'**
+  /// **'The camera\'s Wi-Fi went away. Tap Connect when it is back.'**
   String get cameraLinkLost;
 
   /// No description provided for @cameraLinkAsleepHint.
   ///
   /// In en, this message translates to:
-  /// **'Camera asleep? Press the shutter halfway to wake it. Tip: set Power Save Start Time to 30 min while syncing.'**
+  /// **'Camera asleep? Half-press the shutter.'**
   String get cameraLinkAsleepHint;
 
   /// No description provided for @cameraLinkError.
@@ -1865,7 +2039,7 @@ abstract class AppLocalizations {
   /// No description provided for @cameraLinkSavedTip.
   ///
   /// In en, this message translates to:
-  /// **'Did you join the camera network by hand before? Forget it in Android\'s Wi-Fi settings: Android may reuse that saved network, and may have marked it as having no internet.'**
+  /// **'Saved the camera network by hand? Forget it in Wi-Fi settings.'**
   String get cameraLinkSavedTip;
 
   /// No description provided for @groupSetup.
@@ -1883,7 +2057,7 @@ abstract class AppLocalizations {
   /// No description provided for @obReplayDetail.
   ///
   /// In en, this message translates to:
-  /// **'Camera: {model}. Language, Wi-Fi, permissions and film look, step by step.'**
+  /// **'Camera: {model}.'**
   String obReplayDetail(String model);
 
   /// No description provided for @obReplayAction.
@@ -1937,7 +2111,7 @@ abstract class AppLocalizations {
   /// No description provided for @obWelcomeBody.
   ///
   /// In en, this message translates to:
-  /// **'No account, no internet: the camera makes its own Wi-Fi and your phone joins it directly.'**
+  /// **'No account, no internet: the phone joins the camera\'s Wi-Fi.'**
   String get obWelcomeBody;
 
   /// No description provided for @obWelcomeStart.
@@ -1955,7 +2129,7 @@ abstract class AppLocalizations {
   /// No description provided for @obLanguageBody.
   ///
   /// In en, this message translates to:
-  /// **'Choose the app\'s language. You can change it later in Settings.'**
+  /// **'You can change it later in Settings.'**
   String get obLanguageBody;
 
   /// No description provided for @obLanguageSystemDetail.
@@ -1973,7 +2147,7 @@ abstract class AppLocalizations {
   /// No description provided for @obCameraBody.
   ///
   /// In en, this message translates to:
-  /// **'Photos come from WiFiSync, a mod that runs on the camera. So far it is built for {count, plural, =1{one camera} =2{two cameras} other{{count} cameras}}.'**
+  /// **'Photos come through WiFiSync, a camera mod ({count, plural, =1{1 camera} other{{count} cameras}} so far).'**
   String obCameraBody(int count);
 
   /// No description provided for @obGroupSupported.
@@ -1991,7 +2165,7 @@ abstract class AppLocalizations {
   /// No description provided for @obCameraFirmware.
   ///
   /// In en, this message translates to:
-  /// **'Firmware {firmware}, both builds ({first} and {second}). Each build has its own WiFiSync package.'**
+  /// **'Firmware {firmware}, both builds ({first} and {second}).'**
   String obCameraFirmware(String firmware, String first, String second);
 
   /// No description provided for @obCameraFirmwareOne.
@@ -2003,19 +2177,19 @@ abstract class AppLocalizations {
   /// No description provided for @obCameraEarly.
   ///
   /// In en, this message translates to:
-  /// **'WiFiSync has run on an ILCE-6400 at firmware 2.00, build 8.2.5.7, including a sync that resumed after the camera\'s power-save sleep. Build 8.2.6.0 is checked offline only so far. For the ILCE-6400A (firmware 1.01, build 8.2.7.6), WiFiSync is tested in an emulator only so far.'**
+  /// **'WiFiSync has run on an ILCE-6400 (build 8.2.5.7). Other builds are tested off-camera only.'**
   String get obCameraEarly;
 
   /// No description provided for @obNotYetDetail.
   ///
   /// In en, this message translates to:
-  /// **'These cameras are in the project\'s camera list, but neither WiFiSync nor the Mod Manager\'s mods are built for them yet.'**
+  /// **'No WiFiSync or mods for these cameras yet.'**
   String get obNotYetDetail;
 
   /// No description provided for @obCameraUnsupportedNote.
   ///
   /// In en, this message translates to:
-  /// **'The {model} can\'t send photos to the app yet. You can still finish the setup: the next step shows what works.'**
+  /// **'The {model} can\'t send photos yet. You can still finish the setup.'**
   String obCameraUnsupportedNote(String model);
 
   /// No description provided for @obInstallTitle.
@@ -2027,8 +2201,14 @@ abstract class AppLocalizations {
   /// No description provided for @obInstallBody.
   ///
   /// In en, this message translates to:
-  /// **'From the phone: in the Mods tab, add WiFiSync under “Your own .mod files”. It goes away when you turn the camera off (a restart removes it), so add it again next time. Or install it from a computer.'**
-  String get obInstallBody;
+  /// **'Mods tab: tick “{mod}”, then Install. Again after each camera power-off.'**
+  String obInstallBody(String mod);
+
+  /// No description provided for @obInstallBodyComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'On your {model}, mods install from a computer (Mod Manager).'**
+  String obInstallBodyComputer(String model);
 
   /// No description provided for @obInstall1Title.
   ///
@@ -2039,7 +2219,7 @@ abstract class AppLocalizations {
   /// No description provided for @obInstall1Detail.
   ///
   /// In en, this message translates to:
-  /// **'With the Mod Manager on a computer, the camera connected by USB in Mass Storage mode.'**
+  /// **'Mod Manager on a computer, camera on USB (Mass Storage).'**
   String get obInstall1Detail;
 
   /// No description provided for @obInstall2Title.
@@ -2051,7 +2231,7 @@ abstract class AppLocalizations {
   /// No description provided for @obInstall2Detail.
   ///
   /// In en, this message translates to:
-  /// **'Copy WiFiSync.mod and wifisync.cfg to the card\'s mods folder. The .cfg file holds the camera Wi-Fi name and password.'**
+  /// **'Copy WiFiSync.mod and wifisync.cfg (Wi-Fi name and password) to the card\'s mods folder.'**
   String get obInstall2Detail;
 
   /// No description provided for @obInstall3Title.
@@ -2063,13 +2243,13 @@ abstract class AppLocalizations {
   /// No description provided for @obInstall3Detail.
   ///
   /// In en, this message translates to:
-  /// **'On the camera: MENU → Mods → WiFiSync, then press the centre button. The first start takes a few seconds.'**
+  /// **'On the camera: MENU → Mods → WiFiSync, then the centre button.'**
   String get obInstall3Detail;
 
   /// No description provided for @obInstallNote.
   ///
   /// In en, this message translates to:
-  /// **'WiFiSync lives in the camera\'s memory: switching the camera off unloads it. Turn WiFiSync off before you power the camera down.'**
+  /// **'Turn WiFiSync off before powering the camera down.'**
   String get obInstallNote;
 
   /// No description provided for @obInstallGuide.
@@ -2093,7 +2273,7 @@ abstract class AppLocalizations {
   /// No description provided for @obWifiBody.
   ///
   /// In en, this message translates to:
-  /// **'When WiFiSync is on, the camera creates its own Wi-Fi network and your phone joins it. No internet needed.'**
+  /// **'With WiFiSync on, the camera makes its own Wi-Fi and the phone joins it.'**
   String get obWifiBody;
 
   /// No description provided for @obWifiCfgHint.
@@ -2123,7 +2303,7 @@ abstract class AppLocalizations {
   /// No description provided for @obPermsBody.
   ///
   /// In en, this message translates to:
-  /// **'Android asks for each one. Allow what you like; each line says what changes if you don\'t.'**
+  /// **'Allow what you like: each line says what changes.'**
   String get obPermsBody;
 
   /// No description provided for @obPermNotifTitle.
@@ -2141,7 +2321,7 @@ abstract class AppLocalizations {
   /// No description provided for @obPermNotifSkip.
   ///
   /// In en, this message translates to:
-  /// **'Without it, sync still runs, but its status won\'t show in your notifications.'**
+  /// **'Without it, sync status won\'t show in notifications.'**
   String get obPermNotifSkip;
 
   /// No description provided for @obPermNearbyTitle.
@@ -2153,7 +2333,7 @@ abstract class AppLocalizations {
   /// No description provided for @obPermNearbyReason.
   ///
   /// In en, this message translates to:
-  /// **'Lets the app work with the camera\'s Wi-Fi network. Never used to locate you.'**
+  /// **'To use the camera\'s Wi-Fi. Never to locate you.'**
   String get obPermNearbyReason;
 
   /// No description provided for @obPermLocationTitle.
@@ -2165,13 +2345,13 @@ abstract class AppLocalizations {
   /// No description provided for @obPermLocationReason.
   ///
   /// In en, this message translates to:
-  /// **'On this Android version, Wi-Fi access comes under location. The app doesn\'t use your location.'**
+  /// **'Here, Wi-Fi access comes under location. The app doesn\'t locate you.'**
   String get obPermLocationReason;
 
   /// No description provided for @obPermWifiSkip.
   ///
   /// In en, this message translates to:
-  /// **'Without it, the app may not join the camera Wi-Fi by itself; joining it in Android settings still works.'**
+  /// **'Without it, join the camera\'s Wi-Fi from Android settings.'**
   String get obPermWifiSkip;
 
   /// No description provided for @obPermBatteryTitle.
@@ -2237,7 +2417,7 @@ abstract class AppLocalizations {
   /// No description provided for @obLookBody.
   ///
   /// In en, this message translates to:
-  /// **'Pick a look to apply to every photo as it arrives, or none. The original is always kept as it left the camera.'**
+  /// **'A look applied to each photo as it arrives, or none. The original stays untouched.'**
   String get obLookBody;
 
   /// No description provided for @obDoneTitle.
@@ -2249,13 +2429,13 @@ abstract class AppLocalizations {
   /// No description provided for @obDoneBody.
   ///
   /// In en, this message translates to:
-  /// **'Switch WiFiSync on in the camera, then start syncing. New shots appear on Home within seconds.'**
+  /// **'Switch WiFiSync on in the camera, then start syncing.'**
   String get obDoneBody;
 
   /// No description provided for @obDoneBodyUnsupported.
   ///
   /// In en, this message translates to:
-  /// **'WiFiSync doesn\'t run on the {model} yet, so no photos will arrive. Everything else is ready.'**
+  /// **'WiFiSync doesn\'t run on the {model} yet: no photos will arrive.'**
   String obDoneBodyUnsupported(String model);
 
   /// No description provided for @obSumLanguage.
@@ -2339,7 +2519,7 @@ abstract class AppLocalizations {
   /// No description provided for @obDoneBodyWifiLater.
   ///
   /// In en, this message translates to:
-  /// **'When the camera is on with WiFiSync, connect it from Home or Settings › Camera connection.'**
+  /// **'Connect the camera from Home once it is on.'**
   String get obDoneBodyWifiLater;
 
   /// No description provided for @connectCameraHint.
@@ -2351,13 +2531,13 @@ abstract class AppLocalizations {
   /// No description provided for @liveUnreadable.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 photo could not be read from the camera: the others keep coming, and it is asked for again later.} other{{count} photos could not be read from the camera: the others keep coming, and they are asked for again later.}}'**
+  /// **'{count, plural, =1{1 photo can\'t be read for now: asked for again later.} other{{count} photos can\'t be read for now: asked for again later.}}'**
   String liveUnreadable(int count);
 
   /// No description provided for @syncSuspendUnprotected.
   ///
   /// In en, this message translates to:
-  /// **'WiFiSync\'s sleep protection isn\'t available for this camera\'s internal build: if the camera goes to sleep, WiFiSync may stop. Set the camera\'s power save to the longest time, or turn the camera off and on after it sleeps.'**
+  /// **'WiFiSync may stop if the camera sleeps: set its power save to the longest time.'**
   String get syncSuspendUnprotected;
 
   /// No description provided for @obGroupModsOnly.
@@ -2369,7 +2549,7 @@ abstract class AppLocalizations {
   /// No description provided for @obModsOnlyDetail.
   ///
   /// In en, this message translates to:
-  /// **'WiFiSync is not built for this camera yet, but the Mod Manager on a computer has mods for it.'**
+  /// **'No WiFiSync yet, but mods from a computer.'**
   String get obModsOnlyDetail;
 
   /// No description provided for @obCameraModsFirmware.
@@ -2405,35 +2585,25 @@ abstract class AppLocalizations {
   /// No description provided for @obBuildMismatch.
   ///
   /// In en, this message translates to:
-  /// **'Over USB the camera reads build {cameraBuild}, but the WiFiSync it last ran was made for build {packageBuild}: it will not switch on. Install the package for build {cameraBuild} (target {target}).'**
-  String obBuildMismatch(
-    String cameraBuild,
-    String packageBuild,
-    String target,
-  );
-
-  /// No description provided for @obBuildMismatchNoPackage.
-  ///
-  /// In en, this message translates to:
-  /// **'Over USB the camera reads build {cameraBuild}, but the WiFiSync it last ran was made for build {packageBuild}: it will not switch on. No WiFiSync package is made for build {cameraBuild} yet.'**
-  String obBuildMismatchNoPackage(String cameraBuild, String packageBuild);
+  /// **'The camera is on build {cameraBuild} (WiFiSync: {packageBuild}): WiFiSync won\'t switch on.'**
+  String obBuildMismatch(String cameraBuild, String packageBuild);
 
   /// No description provided for @obInstallPackage.
   ///
   /// In en, this message translates to:
-  /// **'Your camera runs build {build}: use the WiFiSync package made for it (build target {target}).'**
-  String obInstallPackage(String build, String target);
+  /// **'Your camera runs build {build}: WiFiSync is made for it.'**
+  String obInstallPackage(String build);
 
   /// No description provided for @obInstallPackageAny.
   ///
   /// In en, this message translates to:
-  /// **'Firmware {firmware} comes in two builds: {first}, and {second}, the one Sony\'s public updater installs. Each has its own WiFiSync package: take the one for your camera\'s build.'**
+  /// **'WiFiSync is made for firmware {firmware} ({first} and {second}). Check it in the camera\'s menu.'**
   String obInstallPackageAny(String firmware, String first, String second);
 
   /// No description provided for @obInstallPackageOne.
   ///
   /// In en, this message translates to:
-  /// **'On this camera, WiFiSync is made for firmware {firmware} (build {build}). Check the firmware version in the camera\'s menu.'**
+  /// **'WiFiSync is made for firmware {firmware} ({build}). Check it in the camera\'s menu.'**
   String obInstallPackageOne(String firmware, String build);
 
   /// No description provided for @obCompatTitle.
@@ -2445,7 +2615,7 @@ abstract class AppLocalizations {
   /// No description provided for @obCompatBody.
   ///
   /// In en, this message translates to:
-  /// **'WiFiSync, the mod that sends photos to the app, is built only for these cameras so far: {cameras}.'**
+  /// **'WiFiSync is built only for: {cameras}.'**
   String obCompatBody(String cameras);
 
   /// No description provided for @obCompatCamera.
@@ -2463,7 +2633,7 @@ abstract class AppLocalizations {
   /// No description provided for @obCompatPhotosNo.
   ///
   /// In en, this message translates to:
-  /// **'Not yet: WiFiSync is not built for the {model}, so no photos arrive in the app.'**
+  /// **'Not yet: no WiFiSync for the {model}.'**
   String obCompatPhotosNo(String model);
 
   /// No description provided for @obCompatModsTitle.
@@ -2475,7 +2645,7 @@ abstract class AppLocalizations {
   /// No description provided for @obCompatModsYes.
   ///
   /// In en, this message translates to:
-  /// **'Yes, from a computer: the Mod Manager has mods for the {model} at firmware {firmware}.'**
+  /// **'Yes, from a computer: Mod Manager mods for the {model} ({firmware}).'**
   String obCompatModsYes(String model, String firmware);
 
   /// No description provided for @obCompatModsNo.
@@ -2493,7 +2663,7 @@ abstract class AppLocalizations {
   /// No description provided for @obCompatLooksYes.
   ///
   /// In en, this message translates to:
-  /// **'Yes: choose a look now; it applies to photos once a camera sends some.'**
+  /// **'Yes: choose a look now.'**
   String get obCompatLooksYes;
 
   /// No description provided for @obCompatOtherTitle.
@@ -2547,7 +2717,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceNoWifiSyncBody.
   ///
   /// In en, this message translates to:
-  /// **'No photos can arrive from this camera for now. If you have another camera, change it here; a camera that runs WiFiSync is recognised when it connects.'**
+  /// **'No photos can come from this camera yet. You can pick another one here.'**
   String get deviceNoWifiSyncBody;
 
   /// No description provided for @changeCamera.
@@ -2591,12 +2761,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your camera'**
   String get groupCamera;
-
-  /// No description provided for @cameraReadNote.
-  ///
-  /// In en, this message translates to:
-  /// **'The app reads the model and version from the camera: over Wi-Fi when WiFiSync answers, over USB when the Mods tab reads it.'**
-  String get cameraReadNote;
 
   /// No description provided for @kvModel.
   ///
@@ -2655,7 +2819,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncNowNotConnected.
   ///
   /// In en, this message translates to:
-  /// **'The camera is not connected yet. The app keeps looking for it.'**
+  /// **'The camera isn\'t connected yet.'**
   String get syncNowNotConnected;
 
   /// No description provided for @modsTitle.
@@ -2685,7 +2849,7 @@ abstract class AppLocalizations {
   /// No description provided for @modsChooseIntro.
   ///
   /// In en, this message translates to:
-  /// **'The mods shown follow the camera and version chosen here. When a camera is plugged in and checked, the phone chooses it for you.'**
+  /// **'Mods follow the camera chosen here. A checked camera is chosen by itself.'**
   String get modsChooseIntro;
 
   /// No description provided for @modsChooseVersion.
@@ -2697,7 +2861,7 @@ abstract class AppLocalizations {
   /// No description provided for @modsChooseSameMenu.
   ///
   /// In en, this message translates to:
-  /// **'Both versions show firmware {firmware} in the camera menu. To know yours, plug the camera in and check it.'**
+  /// **'Both show firmware {firmware}. Plug the camera in to know yours.'**
   String modsChooseSameMenu(String firmware);
 
   /// No description provided for @modsChooseOthers.
@@ -2727,7 +2891,7 @@ abstract class AppLocalizations {
   /// No description provided for @modsAvailableNote.
   ///
   /// In en, this message translates to:
-  /// **'They go away when you switch the camera off. You put them back in one tap.'**
+  /// **'They go away when the camera turns off.'**
   String get modsAvailableNote;
 
   /// No description provided for @modsNotYetTitle.
@@ -2751,7 +2915,7 @@ abstract class AppLocalizations {
   /// No description provided for @modsOnlyBuilds.
   ///
   /// In en, this message translates to:
-  /// **'For version {builds} only. The phone checks your camera\'s version before sending it.'**
+  /// **'For version {builds} only.'**
   String modsOnlyBuilds(String builds);
 
   /// No description provided for @modsWhyOtherBuild.
@@ -2780,13 +2944,13 @@ abstract class AppLocalizations {
   /// No description provided for @modsWhyKeepsSetting.
   ///
   /// In en, this message translates to:
-  /// **'Keeps a setting in the camera after it is switched off: not offered on the phone yet.'**
+  /// **'Keeps a setting after power-off: not on the phone yet.'**
   String get modsWhyKeepsSetting;
 
   /// No description provided for @modsWhyUnknownBuild.
   ///
   /// In en, this message translates to:
-  /// **'Made for version {builds}: the phone didn\'t recognize your camera\'s version.'**
+  /// **'Made for version {builds}: your camera\'s version wasn\'t recognized.'**
   String modsWhyUnknownBuild(String builds);
 
   /// No description provided for @modsWhyMissingFile.
@@ -2864,7 +3028,7 @@ abstract class AppLocalizations {
   /// No description provided for @modsSafeBody.
   ///
   /// In en, this message translates to:
-  /// **'Mods go away when you turn the camera off: it is back to normal. Anything that stays in the camera asks you first and can be undone.'**
+  /// **'Mods go away at power-off. Anything that stays asks you first and can be undone.'**
   String get modsSafeBody;
 
   /// No description provided for @modsChecking.
@@ -2900,7 +3064,7 @@ abstract class AppLocalizations {
   /// No description provided for @modsNextOffline.
   ///
   /// In en, this message translates to:
-  /// **'Charge the camera battery to at least half.\nOn the camera: MENU → Setup → USB Connection → Mass Storage.\nOn the camera: turn Airplane Mode off.\nTurn the camera on, plug a USB-C OTG adapter into the phone, then the camera\'s cable into it.'**
+  /// **'Camera battery at least half.\nOn the camera: MENU → Setup → USB Connection → Mass Storage.\nAirplane Mode off.\nPlug the camera, switched on, into the phone with a USB-C OTG adapter.'**
   String get modsNextOffline;
 
   /// No description provided for @modsStateAttached.
@@ -2912,7 +3076,7 @@ abstract class AppLocalizations {
   /// No description provided for @modsStateAttachedHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap Check the camera. The phone only reads it: nothing is written.'**
+  /// **'Tap Check the camera. Read only.'**
   String get modsStateAttachedHint;
 
   /// No description provided for @modsUsbNextAttached.
@@ -2930,19 +3094,19 @@ abstract class AppLocalizations {
   /// No description provided for @modsStateFoundHint.
   ///
   /// In en, this message translates to:
-  /// **'It is done once, with the Mod Manager on a computer. After that, mods install from this phone.'**
+  /// **'Done once, with the Mod Manager on a computer.'**
   String get modsStateFoundHint;
 
   /// No description provided for @modsNextFound.
   ///
   /// In en, this message translates to:
-  /// **'On a computer, open the Mod Manager and follow “Guided Setup” up to “Install on my camera”.\nThe computer asks you to restart the camera once. Follow what it says.\nThen plug the camera back into the phone and tap Check the camera.'**
+  /// **'On a computer: Mod Manager → “Guided Setup” → “Install on my camera”.\nRestart the camera when the computer asks.\nPlug the camera back into the phone and tap Check the camera.'**
   String get modsNextFound;
 
   /// No description provided for @modsUsbNoAnswerNext.
   ///
   /// In en, this message translates to:
-  /// **'Already did the computer setup on this camera? Turn the camera\'s Airplane Mode off, restart the camera, then check it again.'**
+  /// **'Already set up on a computer? Turn Airplane Mode off, restart the camera, check again.'**
   String get modsUsbNoAnswerNext;
 
   /// No description provided for @modsStateHelper.
@@ -2954,13 +3118,13 @@ abstract class AppLocalizations {
   /// No description provided for @modsStateHelperHint.
   ///
   /// In en, this message translates to:
-  /// **'Tick mods below, then Install. The mod loader goes on with them.'**
+  /// **'Tick mods, then Install.'**
   String get modsStateHelperHint;
 
   /// No description provided for @modsNextHelper.
   ///
   /// In en, this message translates to:
-  /// **'Tick the mods you want below, then tap Install.\nThey stay on the camera until you turn it off.'**
+  /// **'Tick the mods you want, then Install.'**
   String get modsNextHelper;
 
   /// No description provided for @modsStateReady.
@@ -2996,7 +3160,7 @@ abstract class AppLocalizations {
   /// No description provided for @modsNextReady.
   ///
   /// In en, this message translates to:
-  /// **'On the camera, press MENU and open the Mods tab to switch features on or off.\nMods go away when the camera turns off. Install them again next time.'**
+  /// **'On the camera: MENU → Mods to switch a mod on. Install again after each power-off.'**
   String get modsNextReady;
 
   /// No description provided for @modsStateBlocked.
@@ -3014,7 +3178,7 @@ abstract class AppLocalizations {
   /// No description provided for @modsNextBlocked.
   ///
   /// In en, this message translates to:
-  /// **'Mods cannot be installed on this camera and firmware for now.\nNothing was changed on the camera.'**
+  /// **'No mods for this camera and firmware yet. Nothing was changed.'**
   String get modsNextBlocked;
 
   /// No description provided for @modsStateUnsupported.
@@ -3032,7 +3196,7 @@ abstract class AppLocalizations {
   /// No description provided for @modsNextUnsupported.
   ///
   /// In en, this message translates to:
-  /// **'Nothing was changed on the camera.\nTo help add this model: on a computer, the Mod Manager can export a read-only diagnostics file (“Tools & Setup”, “Export Onboarding Bundle”).'**
+  /// **'Nothing was changed. To help: Mod Manager → “Export Onboarding Bundle”.'**
   String get modsNextUnsupported;
 
   /// No description provided for @modsStateUnavailable.
@@ -3050,7 +3214,7 @@ abstract class AppLocalizations {
   /// No description provided for @modsNextUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Close and reopen the app, then plug the camera in again.\nIf it keeps happening, install mods with the Mod Manager on a computer.'**
+  /// **'Reopen the app and plug the camera in again, or use the Mod Manager.'**
   String get modsNextUnavailable;
 
   /// No description provided for @modsComputerTitle.
@@ -3062,7 +3226,7 @@ abstract class AppLocalizations {
   /// No description provided for @modsComputerBody.
   ///
   /// In en, this message translates to:
-  /// **'The first time, a small USB helper is put on the camera so mods can load. For now this is done from a computer, with the Mod Manager (“Guided Setup”, then “Install on my camera”). “Restore camera to stock” on the computer removes it again.'**
+  /// **'The first time, a USB helper is put on the camera from a computer (Mod Manager, “Guided Setup”). “Restore camera to stock” removes it.'**
   String get modsComputerBody;
 
   /// No description provided for @modsComputerDone.
@@ -3092,7 +3256,7 @@ abstract class AppLocalizations {
   /// No description provided for @usbDone.
   ///
   /// In en, this message translates to:
-  /// **'Check done. You can unplug the camera, or install mods.'**
+  /// **'Check done.'**
   String get usbDone;
 
   /// No description provided for @modsNothingWritten.
@@ -3110,7 +3274,7 @@ abstract class AppLocalizations {
   /// No description provided for @usbSafetyFormat.
   ///
   /// In en, this message translates to:
-  /// **'Android may offer to “set up” or format the camera\'s card (“Sony USB drive not supported”). Never accept: it would erase your photos. Close that notification.'**
+  /// **'If Android offers to “set up” or format the card, refuse: it would erase your photos.'**
   String get usbSafetyFormat;
 
   /// No description provided for @usbSafetyFormatShort.
@@ -3122,19 +3286,19 @@ abstract class AppLocalizations {
   /// No description provided for @usbSafetyAdapter.
   ///
   /// In en, this message translates to:
-  /// **'You need a USB-C OTG adapter on the phone, then the camera\'s USB cable. A plain USB-C to micro-USB cable doesn\'t work.'**
+  /// **'A USB-C OTG adapter on the phone, then the camera\'s cable.'**
   String get usbSafetyAdapter;
 
   /// No description provided for @usbSafetyThisDevice.
   ///
   /// In en, this message translates to:
-  /// **'If Android shows a USB notification, “USB controlled by” must be “This device” (the phone).'**
+  /// **'“USB controlled by”: choose “This device”.'**
   String get usbSafetyThisDevice;
 
   /// No description provided for @usbSafetyUnplug.
   ///
   /// In en, this message translates to:
-  /// **'Don\'t unplug while the phone checks or installs. Unplug once it says Done.'**
+  /// **'Don\'t unplug before Done.'**
   String get usbSafetyUnplug;
 
   /// No description provided for @modsStage.
@@ -3146,7 +3310,7 @@ abstract class AppLocalizations {
   /// No description provided for @modsTroubleNote.
   ///
   /// In en, this message translates to:
-  /// **'To ask for help or report a bug: what the phone read, and its log.'**
+  /// **'What the phone read, and its log.'**
   String get modsTroubleNote;
 
   /// No description provided for @modsFactCamera.
@@ -3392,7 +3556,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneModsNoLoader.
   ///
   /// In en, this message translates to:
-  /// **'The phone can\'t install mods on your {model} yet. For now, use a computer.'**
+  /// **'The phone can\'t install mods on your {model} yet: use a computer.'**
   String phoneModsNoLoader(String model);
 
   /// No description provided for @modsDevGroup.
@@ -3440,7 +3604,7 @@ abstract class AppLocalizations {
   /// No description provided for @modsDetailPowerOff.
   ///
   /// In en, this message translates to:
-  /// **'When you turn the camera off, the mod is erased and the camera is back to normal.'**
+  /// **'Erased when you turn the camera off.'**
   String get modsDetailPowerOff;
 
   /// No description provided for @modsDetailTick.
@@ -3458,7 +3622,7 @@ abstract class AppLocalizations {
   /// No description provided for @modsDetailRemove.
   ///
   /// In en, this message translates to:
-  /// **'To remove it sooner: switch it off in MENU → Mods, untick it here and tap Install. Or simply turn the camera off.'**
+  /// **'To remove it: untick it and tap Install, or turn the camera off.'**
   String get modsDetailRemove;
 
   /// No description provided for @modsCatalogText.
@@ -3566,7 +3730,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneModsRefusedName.
   ///
   /// In en, this message translates to:
-  /// **'The file name must end in .mod and use only letters, numbers, dots, dashes and underscores.'**
+  /// **'A .mod name with letters, numbers, dots, dashes and underscores only.'**
   String get phoneModsRefusedName;
 
   /// No description provided for @phoneModsRefusedReserved.
@@ -3584,7 +3748,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneModsRefusedComputerOnly.
   ///
   /// In en, this message translates to:
-  /// **'Arrivederci is installed from a computer only: it can leave a color change saved in the camera.'**
+  /// **'Arrivederci installs from a computer only: it can leave a color change.'**
   String get phoneModsRefusedComputerOnly;
 
   /// No description provided for @phoneModsRefusedRead.
@@ -3644,7 +3808,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneModsIdentityUnconfirmed.
   ///
   /// In en, this message translates to:
-  /// **'The phone could not confirm this camera is the {model} with firmware {firmware}, so it won\'t write anything. Unplug the camera, plug it back in, and check it again.'**
+  /// **'Could not confirm the {model} at firmware {firmware}: nothing will be written. Replug and check again.'**
   String phoneModsIdentityUnconfirmed(String model, String firmware);
 
   /// No description provided for @phoneModsPlanTitle.
@@ -3692,7 +3856,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneModsRemoveExplain.
   ///
   /// In en, this message translates to:
-  /// **'They are on the camera but not ticked. Tick them to keep them. If one is switched on in MENU → Mods, switch it off first, or the phone stops before writing anything.'**
+  /// **'On the camera but not ticked: tick them to keep them. Switch any active mod off first.'**
   String get phoneModsRemoveExplain;
 
   /// No description provided for @phoneModsKnowTitle.
@@ -3704,13 +3868,13 @@ abstract class AppLocalizations {
   /// No description provided for @phoneModsWhat.
   ///
   /// In en, this message translates to:
-  /// **'What happens: the phone puts the mod loader, then each ticked mod, into the camera\'s working memory. About a minute, more for big mods.'**
+  /// **'The loader and the ticked mods go into the camera\'s working memory. About a minute.'**
   String get phoneModsWhat;
 
   /// No description provided for @installWhere.
   ///
   /// In en, this message translates to:
-  /// **'Where: only in the camera\'s working memory. Nothing on the memory card, nothing in the camera\'s saved settings.'**
+  /// **'Working memory only: nothing on the card, nothing saved.'**
   String get installWhere;
 
   /// No description provided for @installWhereTech.
@@ -3722,13 +3886,13 @@ abstract class AppLocalizations {
   /// No description provided for @phoneModsUndo.
   ///
   /// In en, this message translates to:
-  /// **'To undo: turn the camera off. Everything copied is erased; there is nothing to restore, unless a warning below says otherwise.'**
+  /// **'To undo: turn the camera off, unless a warning below says otherwise.'**
   String get phoneModsUndo;
 
   /// No description provided for @phoneModsCheckedShort.
   ///
   /// In en, this message translates to:
-  /// **'The phone checks every file and the camera before writing, and stops if anything doesn\'t match.'**
+  /// **'The phone checks everything before writing and stops at any mismatch.'**
   String get phoneModsCheckedShort;
 
   /// No description provided for @phoneModsCheckedTitle.
@@ -3746,7 +3910,7 @@ abstract class AppLocalizations {
   /// No description provided for @installRules.
   ///
   /// In en, this message translates to:
-  /// **'Battery above half. Don\'t unplug the camera, and keep this screen open until it says Done.'**
+  /// **'Battery above half. Don\'t unplug before Done.'**
   String get installRules;
 
   /// No description provided for @phoneModsWarnings.
@@ -3830,7 +3994,7 @@ abstract class AppLocalizations {
   /// No description provided for @installDoNotUnplug.
   ///
   /// In en, this message translates to:
-  /// **'Do not unplug the camera. Keep this screen open.'**
+  /// **'Don\'t unplug the camera.'**
   String get installDoNotUnplug;
 
   /// No description provided for @installDoneTitle.
@@ -3842,7 +4006,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneModsDoneBody.
   ///
   /// In en, this message translates to:
-  /// **'On the camera: MENU → Mods, then switch each mod on. They go away when you turn the camera off.'**
+  /// **'On the camera: MENU → Mods, switch each mod on.'**
   String get phoneModsDoneBody;
 
   /// No description provided for @phoneModsOutcome.
@@ -3860,7 +4024,7 @@ abstract class AppLocalizations {
   /// No description provided for @installReceiptSaved.
   ///
   /// In en, this message translates to:
-  /// **'An install report is kept on the phone. To send it to a computer: How it works, Technical details, Share install reports.'**
+  /// **'Install report kept on the phone (How it works › Technical details).'**
   String get installReceiptSaved;
 
   /// No description provided for @phoneModsBlockedTitle.
@@ -3890,7 +4054,7 @@ abstract class AppLocalizations {
   /// No description provided for @installFailedRam.
   ///
   /// In en, this message translates to:
-  /// **'Nothing permanent was changed. Some files were copied into the camera\'s working memory: turn the camera off and on to erase them.'**
+  /// **'Nothing permanent. Turn the camera off and on to erase what was copied.'**
   String get installFailedRam;
 
   /// No description provided for @installStoppedAt.
@@ -3938,37 +4102,37 @@ abstract class AppLocalizations {
   /// No description provided for @modsErrCardMounted.
   ///
   /// In en, this message translates to:
-  /// **'Android has opened the camera\'s card. Eject it first: pull down the notifications, tap the USB drive, then Eject (or Settings, Storage). Never tap “set it up”: it would format the card. Then check the camera again. Nothing was sent to the camera.'**
+  /// **'Android opened the camera\'s card: eject it (notifications → USB drive → Eject), then check again. Never tap “set it up”. Nothing was sent.'**
   String get modsErrCardMounted;
 
   /// No description provided for @modsErrNoPermission.
   ///
   /// In en, this message translates to:
-  /// **'USB access is not allowed. Check the camera again and choose OK when Android asks. Nothing was written.'**
+  /// **'USB access refused: check again and choose OK. Nothing was written.'**
   String get modsErrNoPermission;
 
   /// No description provided for @modsErrOpenFailed.
   ///
   /// In en, this message translates to:
-  /// **'The phone could not open the camera\'s USB port. Unplug it, wait 5 seconds, plug it back in. Nothing was written.'**
+  /// **'USB port unavailable: unplug, wait 5 s, plug back in. Nothing was written.'**
   String get modsErrOpenFailed;
 
   /// No description provided for @modsErrUsbNothing.
   ///
   /// In en, this message translates to:
-  /// **'The USB connection dropped. Unplug the camera, plug it back in, then try again. Nothing was written.'**
+  /// **'USB connection lost: plug back in, then try again. Nothing was written.'**
   String get modsErrUsbNothing;
 
   /// No description provided for @modsErrUsbWrote.
   ///
   /// In en, this message translates to:
-  /// **'The USB connection dropped during the install. Turn the camera off and on: what was copied is erased.'**
+  /// **'USB connection lost during the install: turn the camera off and on to erase what was copied.'**
   String get modsErrUsbWrote;
 
   /// No description provided for @modsErrUnplugged.
   ///
   /// In en, this message translates to:
-  /// **'{wrote, select, yes{The camera was unplugged during the install. Turn it off and on: what was copied is erased.} other{The camera was unplugged during the install. Turn it off and on. Nothing was written.}}'**
+  /// **'{wrote, select, yes{Camera unplugged during the install: turn it off and on to erase what was copied.} other{Camera unplugged during the install. Nothing was written.}}'**
   String modsErrUnplugged(String wrote);
 
   /// No description provided for @modsErrCameraChanged.
@@ -3992,19 +4156,19 @@ abstract class AppLocalizations {
   /// No description provided for @modsErrNoRoom.
   ///
   /// In en, this message translates to:
-  /// **'Not enough room in the camera\'s working memory for this install. Turn the camera off and on (that empties it), then check it again. Nothing was written.'**
+  /// **'Not enough camera memory: turn it off and on, then check again. Nothing was written.'**
   String get modsErrNoRoom;
 
   /// No description provided for @modsErrMemoryFull.
   ///
   /// In en, this message translates to:
-  /// **'The camera\'s working memory is full. Nothing was copied. Turn the camera off and on (that empties it), then check it again.'**
+  /// **'Camera memory full: turn it off and on, then check again. Nothing was copied.'**
   String get modsErrMemoryFull;
 
   /// No description provided for @modsErrNotRam.
   ///
   /// In en, this message translates to:
-  /// **'The phone stopped: on this camera, a restart would not erase what it copies, and a phone install must always be undone by a restart. {wrote, select, yes{No file was copied.} other{Nothing was written.}} Turn the camera off and on, then check it again.'**
+  /// **'Here a restart wouldn\'t erase the install, so the phone stopped. {wrote, select, yes{No file was copied.} other{Nothing was written.}} Turn the camera off and on.'**
   String modsErrNotRam(String wrote);
 
   /// No description provided for @modsErrAirplane.
@@ -4016,25 +4180,25 @@ abstract class AppLocalizations {
   /// No description provided for @modsErrModOnBefore.
   ///
   /// In en, this message translates to:
-  /// **'This install would remove {names} from the camera, but a mod is still switched on. On the camera: MENU → Mods, switch every mod off, or turn the camera off and on; then check it again. Nothing was written.'**
+  /// **'To remove {names}, switch every mod off first (MENU → Mods) or restart the camera, then check again. Nothing was written.'**
   String modsErrModOnBefore(String names);
 
   /// No description provided for @modsErrModOnMid.
   ///
   /// In en, this message translates to:
-  /// **'A mod was switched on during the install, so {names} was not removed and the install stopped. What was copied is only in working memory. On the camera: MENU → Mods, switch every mod off, or turn the camera off and on; then check it again.'**
+  /// **'A mod was switched on during the install: {names} was not removed. Switch every mod off or restart the camera, then check again.'**
   String modsErrModOnMid(String names);
 
   /// No description provided for @modsErrUnknownState.
   ///
   /// In en, this message translates to:
-  /// **'The camera is in a state the installer doesn\'t recognize, so it stopped. Turn the camera off and on, then try again.'**
+  /// **'Unknown camera state: turn it off and on, then try again.'**
   String get modsErrUnknownState;
 
   /// No description provided for @modsErrFileCheck.
   ///
   /// In en, this message translates to:
-  /// **'A mod file failed its check, so it was not sent. Reinstall the app.'**
+  /// **'A mod file failed its check: reinstall the app.'**
   String get modsErrFileCheck;
 
   /// No description provided for @modsErrReload.
@@ -4064,7 +4228,7 @@ abstract class AppLocalizations {
   /// No description provided for @modsErrNoCamera.
   ///
   /// In en, this message translates to:
-  /// **'No camera found in Mass Storage mode. Check the cable, the adapter, and that the camera is on.'**
+  /// **'No camera in Mass Storage mode: check the cable, the adapter and that it is on.'**
   String get modsErrNoCamera;
 
   /// No description provided for @modsErrUnsupported.
@@ -4184,7 +4348,7 @@ abstract class AppLocalizations {
   /// No description provided for @modPlainMenuTouchFull.
   ///
   /// In en, this message translates to:
-  /// **'Use the touchscreen in the camera menus: tap tabs and options, swipe to scroll.'**
+  /// **'The touchscreen in the camera menus.'**
   String get modPlainMenuTouchFull;
 
   /// No description provided for @modTitleArrivederci.
@@ -4202,8 +4366,14 @@ abstract class AppLocalizations {
   /// No description provided for @modWarnArrivederci.
   ///
   /// In en, this message translates to:
-  /// **'For video with the S-Log3 picture profile. Switch it off in MENU → Mods before you power off the camera, or its colors stay saved in the camera.'**
+  /// **'For S-Log3 video. Switch it off before power-off, or its colors stay saved.'**
   String get modWarnArrivederci;
+
+  /// No description provided for @modWarnArrivederciCurveOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'For S-Log3 video. On this camera version it changes the tone curve only: no colour change, nothing saved at power-off, a restart returns to stock. Switch it off before filming normal footage.'**
+  String get modWarnArrivederciCurveOnly;
 
   /// No description provided for @modTitleRearLcd60fps.
   ///
@@ -4214,7 +4384,7 @@ abstract class AppLocalizations {
   /// No description provided for @modPlainRearLcd60fps.
   ///
   /// In en, this message translates to:
-  /// **'Live view on the rear screen at 60 frames per second instead of 30. The viewfinder keeps its quality.'**
+  /// **'The rear screen at 60 fps instead of 30.'**
   String get modPlainRearLcd60fps;
 
   /// No description provided for @modTitleModsTabLook.
@@ -4244,13 +4414,13 @@ abstract class AppLocalizations {
   /// No description provided for @modPlainOpenGateSensor.
   ///
   /// In en, this message translates to:
-  /// **'Films with the whole 3:2 sensor, saved in the usual 16:9 video file. Try this step first.'**
+  /// **'Video from the whole 3:2 sensor, in a 16:9 file. Try this first.'**
   String get modPlainOpenGateSensor;
 
   /// No description provided for @modWarnOpenGateSensor.
   ///
   /// In en, this message translates to:
-  /// **'Only tried in simulation so far. Try this step before the full version. Only one Open Gate mod at a time.'**
+  /// **'Only tried in simulation. One Open Gate mod at a time.'**
   String get modWarnOpenGateSensor;
 
   /// No description provided for @modTitleOpenGate32.
@@ -4268,7 +4438,7 @@ abstract class AppLocalizations {
   /// No description provided for @modWarnOpenGate32.
   ///
   /// In en, this message translates to:
-  /// **'Only tried in simulation so far. Check step 1 first. Only one Open Gate mod at a time.'**
+  /// **'Only tried in simulation. Try step 1 first. One Open Gate mod at a time.'**
   String get modWarnOpenGate32;
 
   /// No description provided for @modTitleWifiSync.
@@ -4280,13 +4450,13 @@ abstract class AppLocalizations {
   /// No description provided for @modPlainWifiSync.
   ///
   /// In en, this message translates to:
-  /// **'Sends your photos to the phone over Wi-Fi. The camera makes its own Wi-Fi network and the phone picks up new photos in the background.'**
+  /// **'Sends your photos to the phone over the camera\'s Wi-Fi.'**
   String get modPlainWifiSync;
 
   /// No description provided for @modWarnWifiSync.
   ///
   /// In en, this message translates to:
-  /// **'Switch it off in MENU → Mods before you power off the camera. Put your own Wi-Fi password in wifisync.cfg on the memory card: without it, anyone nearby who knows the default password can take your photos.'**
+  /// **'Switch it off before power-off. Change the password in wifisync.cfg: the default one is public.'**
   String get modWarnWifiSync;
 
   /// No description provided for @modTitleOpenGate5400Test.
@@ -4352,7 +4522,7 @@ abstract class AppLocalizations {
   /// No description provided for @modPlainPhotonBin6mp.
   ///
   /// In en, this message translates to:
-  /// **'Combines neighboring pixels into a 6 MP RAW file for low light, with settings in its own menu.'**
+  /// **'Bins pixels into a 6 MP RAW for low light.'**
   String get modPlainPhotonBin6mp;
 
   /// No description provided for @modKnowPhotonBin6mp.
@@ -4378,6 +4548,558 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Diagnostic only.'**
   String get modKnowUsbStreamingTest;
+
+  /// No description provided for @modTitleFilmSimulations.
+  ///
+  /// In en, this message translates to:
+  /// **'Fujifilm film looks'**
+  String get modTitleFilmSimulations;
+
+  /// No description provided for @modPlainFilmSimulations.
+  ///
+  /// In en, this message translates to:
+  /// **'13 Fujifilm and film looks for your photos and videos, picked from a strip over the live view.'**
+  String get modPlainFilmSimulations;
+
+  /// No description provided for @modWarnFilmSimulations.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts as a small badge when you switch it on in MENU → Mods: pick a look to apply it. Switching it off puts the camera\'s own colors back.'**
+  String get modWarnFilmSimulations;
+
+  /// No description provided for @modTitleFilmPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Film grain and glow on JPEGs'**
+  String get modTitleFilmPost;
+
+  /// No description provided for @modPlainFilmPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds film grain, a glow around bright areas, Color Chrome and clarity to your JPEG photos, following the look picked in Fujifilm film looks.'**
+  String get modPlainFilmPost;
+
+  /// No description provided for @modWarnFilmPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes with Fujifilm film looks: with no look picked there, your JPEGs stay as they are. Switch it on or off in MENU → Mods.'**
+  String get modWarnFilmPost;
+
+  /// No description provided for @cardTileOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, on the phone'**
+  String cardTileOnPhone(String name);
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterNotOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on phone'**
+  String get filterNotOnPhone;
+
+  /// No description provided for @filterRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'RAW'**
+  String get filterRaw;
+
+  /// No description provided for @filterJpeg.
+  ///
+  /// In en, this message translates to:
+  /// **'JPEG'**
+  String get filterJpeg;
+
+  /// No description provided for @filterProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected'**
+  String get filterProtected;
+
+  /// No description provided for @cardNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No photo here.'**
+  String get cardNoMatch;
+
+  /// No description provided for @downloadAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Download all'**
+  String get downloadAll;
+
+  /// No description provided for @cardEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get cardEdit;
+
+  /// No description provided for @cardSizeEta.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} · {eta}'**
+  String cardSizeEta(String size, String eta);
+
+  /// No description provided for @cardAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Download asked for.'**
+  String get cardAsked;
+
+  /// No description provided for @cardCameraOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn your camera back on to download it.'**
+  String get cardCameraOff;
+
+  /// No description provided for @cardQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Downloading 1 file.} other{Downloading {count} files.}}'**
+  String cardQueued(int count);
+
+  /// No description provided for @cardQueuedCameraOff.
+  ///
+  /// In en, this message translates to:
+  /// **'It will download when your camera is back on.'**
+  String get cardQueuedCameraOff;
+
+  /// No description provided for @cardSmallPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Small preview only: download it to see it full size.'**
+  String get cardSmallPreview;
+
+  /// No description provided for @batchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Download 1 photo?} other{Download {count} photos?}}'**
+  String batchTitle(int count);
+
+  /// No description provided for @batchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} in all, {eta}.'**
+  String batchBody(String size, String eta);
+
+  /// No description provided for @batchBodyNoSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} in all.'**
+  String batchBodyNoSpeed(String size);
+
+  /// No description provided for @batchNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can pause or cancel at any time.'**
+  String get batchNote;
+
+  /// No description provided for @batchPairs.
+  ///
+  /// In en, this message translates to:
+  /// **'For photos shot in RAW+JPEG'**
+  String get batchPairs;
+
+  /// No description provided for @pickBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get pickBoth;
+
+  /// No description provided for @batchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get batchAction;
+
+  /// No description provided for @dlTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading files: {done} of {total}'**
+  String dlTitle(int done, int total);
+
+  /// No description provided for @dlPausedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: {done} of {total} files'**
+  String dlPausedTitle(int done, int total);
+
+  /// No description provided for @dlPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get dlPause;
+
+  /// No description provided for @dlResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get dlResume;
+
+  /// No description provided for @dlCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get dlCancel;
+
+  /// No description provided for @dlCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped. The files that came stay on the phone.'**
+  String get dlCancelled;
+
+  /// No description provided for @previewsComing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Getting previews from the camera: 1 left} other{Getting previews from the camera: {count} left}}'**
+  String previewsComing(int count);
+
+  /// No description provided for @cardReading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Reading the card in your camera…} =1{Reading the card in your camera: 1 photo found} other{Reading the card in your camera: {count} photos found}}'**
+  String cardReading(int count);
+
+  /// No description provided for @cardNoCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'This WiFiSync has no catalog: previews first, full files on request.'**
+  String get cardNoCatalog;
+
+  /// No description provided for @cardNeedsCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'These photos need the WiFiSync version with a catalog.'**
+  String get cardNeedsCatalog;
+
+  /// No description provided for @cardGoneFromCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo is no longer on the camera.} other{{count} photos are no longer on the camera.}}'**
+  String cardGoneFromCamera(int count);
+
+  /// No description provided for @editorFetchingFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the full photo… The export follows.'**
+  String get editorFetchingFull;
+
+  /// No description provided for @dlPausedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Full files wait. Previews still arrive.'**
+  String get dlPausedNote;
+
+  /// No description provided for @syncStepFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong with the camera: the app tries again.{error, select, other{}}'**
+  String syncStepFailed(String error);
+
+  /// No description provided for @cardFailedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t arrive: {names}. Try again from Downloads, in Gallery.'**
+  String cardFailedLine(String names);
+
+  /// No description provided for @editorPausedFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads are paused: resume them to export.'**
+  String get editorPausedFull;
+
+  /// No description provided for @galleryDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get galleryDownloads;
+
+  /// No description provided for @galleryDownloadsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Downloads, 1 file left} other{Downloads, {count} files left}}'**
+  String galleryDownloadsLeft(int count);
+
+  /// No description provided for @galleryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{1 photo} other{{total} photos}} · {onPhone} on the phone'**
+  String galleryCount(int total, int onPhone);
+
+  /// No description provided for @galleryCountPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No photo on the phone yet} =1{1 photo on the phone} other{{count} photos on the phone}}'**
+  String galleryCountPhone(int count);
+
+  /// No description provided for @galleryConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to {camera} · {state}{vowel, select, other{}}'**
+  String galleryConnected(String camera, String vowel, String state);
+
+  /// No description provided for @galleryStateUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'previews up to date'**
+  String get galleryStateUpToDate;
+
+  /// No description provided for @galleryStatePreviews.
+  ///
+  /// In en, this message translates to:
+  /// **'previews coming'**
+  String get galleryStatePreviews;
+
+  /// No description provided for @galleryStateReading.
+  ///
+  /// In en, this message translates to:
+  /// **'reading the card'**
+  String get galleryStateReading;
+
+  /// No description provided for @galleryStateArriving.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file arriving} other{{count} files arriving}}'**
+  String galleryStateArriving(int count);
+
+  /// No description provided for @galleryStatePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'downloads paused'**
+  String get galleryStatePaused;
+
+  /// No description provided for @gallerySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} not on the phone yet'**
+  String gallerySummary(int count);
+
+  /// No description provided for @galleryProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading: {done} of {total}'**
+  String galleryProgress(int done, int total);
+
+  /// No description provided for @galleryProgressPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: {done} of {total}'**
+  String galleryProgressPaused(int done, int total);
+
+  /// No description provided for @gallerySeeList.
+  ///
+  /// In en, this message translates to:
+  /// **'See the list'**
+  String get gallerySeeList;
+
+  /// No description provided for @galleryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file didn\'t arrive} other{{count} files didn\'t arrive}}'**
+  String galleryFailed(int count);
+
+  /// No description provided for @legendPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview · on camera'**
+  String get legendPreview;
+
+  /// No description provided for @legendPreviewShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get legendPreviewShort;
+
+  /// No description provided for @legendWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get legendWaiting;
+
+  /// No description provided for @legendOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'On phone'**
+  String get legendOnPhone;
+
+  /// No description provided for @markUpNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get markUpNext;
+
+  /// No description provided for @dayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dayToday;
+
+  /// No description provided for @dayYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get dayYesterday;
+
+  /// No description provided for @dayUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get dayUnknown;
+
+  /// No description provided for @dayHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} · {count}'**
+  String dayHeader(String day, int count);
+
+  /// No description provided for @tileWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, waiting'**
+  String tileWaiting(String name);
+
+  /// No description provided for @tileUpNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, up next'**
+  String tileUpNext(String name);
+
+  /// No description provided for @tileDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, downloading, {percent} %'**
+  String tileDownloading(String name, int percent);
+
+  /// No description provided for @tileFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, didn\'t arrive'**
+  String tileFailed(String name);
+
+  /// No description provided for @dlCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String dlCount(int done, int total);
+
+  /// No description provided for @dlCountPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused · {done} of {total}'**
+  String dlCountPaused(int done, int total);
+
+  /// No description provided for @dlCancelAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel all'**
+  String get dlCancelAll;
+
+  /// No description provided for @dlFinishFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'The file in progress finishes first.'**
+  String get dlFinishFirst;
+
+  /// No description provided for @dlInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading · {count}'**
+  String dlInProgress(int count);
+
+  /// No description provided for @dlWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting · {count}'**
+  String dlWaiting(int count);
+
+  /// No description provided for @dlWaitingMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{And 1 more} other{And {count} more}}'**
+  String dlWaitingMore(int count);
+
+  /// No description provided for @dlFinishingThenPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishes, then pauses'**
+  String get dlFinishingThenPause;
+
+  /// No description provided for @dlFailedWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera couldn\'t send it'**
+  String get dlFailedWhy;
+
+  /// No description provided for @dlRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get dlRetry;
+
+  /// No description provided for @dlEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in progress. New photos arrive as previews.'**
+  String get dlEmpty;
+
+  /// No description provided for @dlKindSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} · {size}'**
+  String dlKindSize(String kind, String size);
+
+  /// No description provided for @sheetPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get sheetPreview;
+
+  /// No description provided for @sheetOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'On phone'**
+  String get sheetOnPhone;
+
+  /// No description provided for @sheetStillOnCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'The full file is still on the camera.'**
+  String get sheetStillOnCamera;
+
+  /// No description provided for @sheetFullOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'The full file is on the phone.'**
+  String get sheetFullOnPhone;
+
+  /// No description provided for @sheetFileToDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'File to download'**
+  String get sheetFileToDownload;
+
+  /// No description provided for @sheetPickBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both · {size}'**
+  String sheetPickBoth(String size);
+
+  /// No description provided for @sheetGoesFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes before the waiting files.'**
+  String get sheetGoesFirst;
+
+  /// No description provided for @sheetEtaGoesFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'{eta}. Goes before the waiting files.'**
+  String sheetEtaGoesFirst(String eta);
 }
 
 class _AppLocalizationsDelegate

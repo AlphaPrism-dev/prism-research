@@ -362,7 +362,7 @@
       "label": "Smoother rear screen",
       "summary": "60 fps live view on the rear screen.",
       "bodies": "a6400",
-      "state": "emulator",
+      "state": "testing",
       "proof": "mods/rear_lcd_60fps/README.md"
     }
   ],

@@ -18,6 +18,7 @@ records = [
   "E0110",
   "E0477-E0490",
   "E0570",
+  "E9106",
   "E0645",
   "E0646",
   "0678-ilce-7rm4a-usb-pids-are-bk4-preset-units.md",
@@ -307,3 +308,10 @@ entities = ["platform.ilce7rm4a"]
 status = "verified-offline"
 text = "ILCE-7RM4A 1.13 ships its own sabin/idt_cam.bin (45ffdff1, 176,528 B), not the ILCE-6400 / ILCE-7M3 file (d21e2c0b); in QEMU, with it and two front-end models, the stock firmware writes its folder tree to cards in both PCIe SD slots."
 evidence = ["E0816"]
+
+[[claim]]
+id = "C9106"
+entities = ["platform.bodies"]
+status = "verified-offline"
+text = "The ILCE-6100 target profile is re-sourced from the ILCE-6100 Ver.1.00 dump (E0707): firmware 1.00, vermagic 3.0.27_nl-rt106+ SMP preempt mod_unload ARMv7 (Sony CE Linux 8.2.6.0), and seven USB gadget-core symbols decoded from its vmlinux.bin 3cbbac35 (usb_gadgetcore_ioctl 0x602B8844). It previously used E0482's ILCE-6100A 1.01 updater values (0x602BC864, 12 PID pairs, crypterName CXD90045), which describe a different model (E9102); the PID set and soc_verified are now unknown for this body."
+evidence = ["E9106", "E0707", "E9102"]

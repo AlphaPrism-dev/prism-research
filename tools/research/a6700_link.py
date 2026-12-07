@@ -207,6 +207,10 @@ class Space(enum.IntEnum):
     accepted for an inbound write); ``CP_POOL`` (2) is the CP payload pool
     ``0x6_0000_0000 + q*0x40_0000`` (A6700_CP_LINK_AP 2, [O] for the constants
     and the AP-side routing, [I] for a CP-side model that does not exist yet).
+    ``AP_DRAM`` (3) is a CP ``READ_REQ`` of an AP request body in AP DRAM
+    (E9422 section 4, opt-in ``cp-link-peer-pull`` / ``cp-link-serve-pull``):
+    the PA is the 64-bit payload address the AP itself published in a CP ring
+    request slot, and the AP answers only that exact ``(pa, len)``.
 
     The values are the wire's, not ``Side``'s: ``Side.AP`` is 1 and
     ``Side.CP`` is 2, while the CP *page* space is 0.
@@ -215,6 +219,7 @@ class Space(enum.IntEnum):
     CP_RING = 0
     AP = 1
     CP_POOL = 2
+    AP_DRAM = 3
 
 
 #: A ring page's space: the CP page is CP_RING, the AP mirror is AP.
@@ -1547,6 +1552,49 @@ class Peer:
         """Send our HELLO, then wait for the peer's."""
         self.send_hello()
         return self.recv_hello()
+
+    # -- pair snapshots (E9413) -------------------------------------------
+
+    def export_state(self) -> dict:
+        """Sequence and handshake state of an OPEN peer, for a co-sim pair snapshot.
+
+        Refused for a peer that is not open or that holds ring-model state (the bridge peers
+        never do: they relay WRITE frames, they do not publish ring entries).
+        """
+        if self.state is not PeerState.OPEN:
+            raise LinkError(f"{self.name}: only an open peer can be exported (state {self.state.value})")
+        if any(state.slots or state.head or state.tail for state in self._rings.values()):
+            raise LinkError(f"{self.name}: ring-model state is not part of a pair snapshot")
+        return {
+            "role": self.role.name,
+            "max_payload": self.max_payload,
+            "remote_role": self.remote_role.name if self.remote_role is not None else None,
+            "remote_max_payload": self.remote_max_payload,
+            "send_next": self._send_next,
+            "recv_next": self._recv_next,
+            "door_level": {str(ch): level for ch, level in sorted(self._door_level.items())},
+        }
+
+    def restore_state(self, state: dict) -> None:
+        """Open a fresh peer on a reconnected stream with an exported state (no HELLO).
+
+        The other end is a machine loaded from the same pair snapshot; its endpoint kept the
+        matching sequence numbers.  Refused unless this peer is fresh and the roles match.
+        """
+        if self.state is not PeerState.CONNECTING or self._send_next or self._recv_next:
+            raise LinkError(f"{self.name}: restore needs a fresh peer")
+        if state.get("role") != self.role.name:
+            raise LinkError(f"{self.name}: snapshot role {state.get('role')!r} is not {self.role.name}")
+        remote = state.get("remote_role")
+        self.remote_role = Role[remote] if remote is not None else None
+        self.remote_max_payload = state.get("remote_max_payload")
+        self._send_next = _check_uint(int(state["send_next"]), 32, "send_next")
+        self._recv_next = _check_uint(int(state["recv_next"]), 32, "recv_next")
+        self._door_level = {int(ch): level for ch, level in (state.get("door_level") or {}).items()}
+        for ch in (0, 1):
+            self._door_level.setdefault(ch, None)
+        self._hello_sent = self._hello_received = True
+        self.state = PeerState.OPEN
 
     # -- sends -------------------------------------------------------------
 

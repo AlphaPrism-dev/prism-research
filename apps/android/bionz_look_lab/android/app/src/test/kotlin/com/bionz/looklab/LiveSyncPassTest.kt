@@ -610,7 +610,8 @@ class LiveSyncPassTest {
         ).run()
         assertEquals(
             listOf(
-                "preview 2", "full 2", "ack 2", "preview 4", "full 4", "ack 4",
+                // The owner's rule (04/12): a new shot's preview before any full file.
+                "preview 2", "preview 4", "full 2", "ack 2", "full 4", "ack 4",
                 "preview 3", "preview 1", "full 1", "ack 1", "full 3", "ack 3"
             ),
             io.calls

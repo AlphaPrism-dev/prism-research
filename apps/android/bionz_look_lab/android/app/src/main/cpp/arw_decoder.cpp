@@ -443,6 +443,8 @@ void box_resize_rgb(const float* src, int sw, int sh, std::vector<float>& dst, i
 inline void reconstruct_clipped_rgb(float& r, float& g, float& b,
                                     float r_norm, float g_norm, float b_norm,
                                     float wb_r, float wb_b) {
+    (void)wb_r;
+    (void)wb_b;
     const float clip = 0.965f;
     bool cr = r_norm >= clip;
     bool cg = g_norm >= clip;
@@ -454,19 +456,56 @@ inline void reconstruct_clipped_rgb(float& r, float& g, float& b,
         return;
     }
     if (cg && !cr && !cb) {
-        float lum_est = std::max(g, 0.5f * (r / wb_r + b / wb_b) * 1.0f);
-        g = std::max(g, std::min(lum_est, std::max(r, b)));
+        // G clipped first; R and B still hold true highlight headroom in WB space.
+        float lum_est = 0.5f * (r + b);
+        float t = std::clamp((g_norm - clip) / (1.0f - clip), 0.0f, 1.0f);
+        g = g + (std::max(g, lum_est) - g) * t;
+        return;
     }
-    // Smooth desaturation above white ceiling when G saturates before R/B channels
-    float max_c = std::max(r, std::max(g, b));
+    if (cg && !cr && cb) {
+        // Only R has unclipped headroom (typically +1.3 stops on ILCE-6400).
+        float target = std::max(r, std::max(g, b));
+        float t = std::clamp((g_norm - clip) / (1.0f - clip), 0.0f, 1.0f);
+        g = g + (target - g) * t;
+        b = b + (target - b) * t;
+        return;
+    }
+    if (cg && cr && !cb) {
+        // Only B has unclipped headroom.
+        float target = std::max(b, std::max(r, g));
+        float t = std::clamp((g_norm - clip) / (1.0f - clip), 0.0f, 1.0f);
+        g = g + (target - g) * t;
+        r = r + (target - r) * t;
+        return;
+    }
+    if (!cg && cr && !cb && r < g) {
+        float t = std::clamp((r_norm - clip) / (1.0f - clip), 0.0f, 1.0f);
+        r = r + (g - r) * t;
+    }
+    if (!cg && !cr && cb && b < g) {
+        float t = std::clamp((b_norm - clip) / (1.0f - clip), 0.0f, 1.0f);
+        b = b + (g - b) * t;
+    }
+}
+
+// Smooth, hue-preserving gamut floor: pulls negative out-of-sRGB-gamut matrix
+// channels toward luminance instead of hard-clipping each channel at 0.0.
+inline void soft_gamut_floor(float& r, float& g, float& b) {
+    float lum = 0.2126f * r + 0.7152f * g + 0.0722f * b;
+    if (lum <= 0.0f) {
+        r = g = b = 0.0f;
+        return;
+    }
     float min_c = std::min(r, std::min(g, b));
-    if (cg && max_c > 1.0f) {
-        float blend = std::min(1.0f, (g_norm - clip) / (1.0f - clip + 0.02f));
-        float target = std::max(g, 0.5f * (max_c + min_c));
-        r = r * (1.0f - blend) + target * blend;
-        g = g * (1.0f - blend) + target * blend;
-        b = b * (1.0f - blend) + target * blend;
+    if (min_c < 0.0f) {
+        float s = lum / (lum - min_c * 1.15f);
+        r = lum + (r - lum) * s;
+        g = lum + (g - lum) * s;
+        b = lum + (b - lum) * s;
     }
+    r = std::max(0.0f, r);
+    g = std::max(0.0f, g);
+    b = std::max(0.0f, b);
 }
 
 // Light false-colour clean-up on sharp edges, before any look is applied:
@@ -693,9 +732,10 @@ bool decode_arw_to_linear(const uint8_t* buf, size_t len, int max_dim, bool supe
                 float bwv = b_norm * wb_b;
                 reconstruct_clipped_rgb(rwv, gwv, bwv, r_norm, g_norm, b_norm, wb_r, wb_b);
 
-                float sr = std::max(0.0f, mat[0][0] * rwv + mat[0][1] * gwv + mat[0][2] * bwv);
-                float sg = std::max(0.0f, mat[1][0] * rwv + mat[1][1] * gwv + mat[1][2] * bwv);
-                float sb = std::max(0.0f, mat[2][0] * rwv + mat[2][1] * gwv + mat[2][2] * bwv);
+                float sr = mat[0][0] * rwv + mat[0][1] * gwv + mat[0][2] * bwv;
+                float sg = mat[1][0] * rwv + mat[1][1] * gwv + mat[1][2] * bwv;
+                float sb = mat[2][0] * rwv + mat[2][1] * gwv + mat[2][2] * bwv;
+                soft_gamut_floor(sr, sg, sb);
 
                 dst[hx * 3 + 0] = sr;
                 dst[hx * 3 + 1] = sg;
@@ -762,9 +802,10 @@ bool decode_arw_to_linear(const uint8_t* buf, size_t len, int max_dim, bool supe
                 float bwv = b_norm * wb_b;
                 reconstruct_clipped_rgb(rwv, gwv, bwv, r_norm, g_norm, b_norm, wb_r, wb_b);
 
-                float sr = std::max(0.0f, mat[0][0] * rwv + mat[0][1] * gwv + mat[0][2] * bwv);
-                float sg = std::max(0.0f, mat[1][0] * rwv + mat[1][1] * gwv + mat[1][2] * bwv);
-                float sb = std::max(0.0f, mat[2][0] * rwv + mat[2][1] * gwv + mat[2][2] * bwv);
+                float sr = mat[0][0] * rwv + mat[0][1] * gwv + mat[0][2] * bwv;
+                float sg = mat[1][0] * rwv + mat[1][1] * gwv + mat[1][2] * bwv;
+                float sb = mat[2][0] * rwv + mat[2][1] * gwv + mat[2][2] * bwv;
+                soft_gamut_floor(sr, sg, sb);
 
                 dst[x * 3 + 0] = sr;
                 dst[x * 3 + 1] = sg;
@@ -849,12 +890,12 @@ Java_com_bionz_looklab_NativeRawDecoder_nativeDecodeArwProxy(
     }
 
     const size_t px_count = static_cast<size_t>(lin.width) * lin.height;
-    std::vector<uint8_t> rgba(px_count * 4);
+    std::vector<float> rgba_f32(px_count * 4);
     for (size_t i = 0; i < px_count; ++i) {
-        rgba[i * 4 + 0] = encode_log2_u8(lin.rgb[i * 3 + 0]);
-        rgba[i * 4 + 1] = encode_log2_u8(lin.rgb[i * 3 + 1]);
-        rgba[i * 4 + 2] = encode_log2_u8(lin.rgb[i * 3 + 2]);
-        rgba[i * 4 + 3] = 255;
+        rgba_f32[i * 4 + 0] = std::max(0.0f, lin.rgb[i * 3 + 0]);
+        rgba_f32[i * 4 + 1] = std::max(0.0f, lin.rgb[i * 3 + 1]);
+        rgba_f32[i * 4 + 2] = std::max(0.0f, lin.rgb[i * 3 + 2]);
+        rgba_f32[i * 4 + 3] = 1.0f;
     }
 
     int hist_w = (lin.width >= lin.height) ? 160 : 106;
@@ -892,9 +933,10 @@ Java_com_bionz_looklab_NativeRawDecoder_nativeDecodeArwProxy(
         env->DeleteLocalRef(jv);
     };
 
-    jbyteArray jrgba = env->NewByteArray(static_cast<jsize>(rgba.size()));
-    env->SetByteArrayRegion(jrgba, 0, static_cast<jsize>(rgba.size()),
-                            reinterpret_cast<const jbyte*>(rgba.data()));
+    const jsize rgba_bytes = static_cast<jsize>(rgba_f32.size() * sizeof(float));
+    jbyteArray jrgba = env->NewByteArray(rgba_bytes);
+    env->SetByteArrayRegion(jrgba, 0, rgba_bytes,
+                            reinterpret_cast<const jbyte*>(rgba_f32.data()));
     jstring k_rgba = env->NewStringUTF("rgba");
     env->CallObjectMethod(result, map_put, k_rgba, jrgba);
     env->DeleteLocalRef(k_rgba);
@@ -914,8 +956,9 @@ Java_com_bionz_looklab_NativeRawDecoder_nativeDecodeArwProxy(
     put_int("histH", hist_h);
     put_bool("isLog2", true);
     put_bool("isTrueRaw", true);
+    put_bool("isFloat32", true);
 
-    LOGI("Decoded ARW proxy %dx%d (Log2 14-stop linear)", lin.width, lin.height);
+    LOGI("Decoded ARW proxy %dx%d (Float32 14-bit linear)", lin.width, lin.height);
     return result;
 }
 

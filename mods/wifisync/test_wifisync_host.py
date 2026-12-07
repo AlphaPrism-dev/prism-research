@@ -29,10 +29,12 @@ Run from the repository root:
 """
 from __future__ import annotations
 
+import calendar
 import hashlib
 import http.client
 import json
 import os
+import signal
 import socket
 import struct
 import subprocess
@@ -342,6 +344,9 @@ def main() -> int:
         run_big_folder(server_exe, ("--list-max", "1024", "--list-shuffle", "7"), "shuffled")
         run_cfg(server_exe)
         run_cfg_values(server_exe)
+        run_catalog(server_exe)
+        run_catalog_guards(server_exe)
+        run_watcher(server_exe)
         run_adapter_shim()
         _write_receipt(tmp, port, proc, state)
         failures = [c for c in CHECKS if not c["pass"]]
@@ -455,6 +460,16 @@ def _sync_until(srv: HostServer, client: WifiSyncClient, want: int, timeout: flo
             break
         time.sleep(0.2)
     return n
+
+
+def run_watcher(server_exe: Path) -> None:
+    """The card watcher scenarios (capture_hook=off), defined further down."""
+    run_watcher_burst(server_exe)
+    run_watcher_growing(server_exe)
+    run_watcher_new_folder(server_exe)
+    run_watcher_off_on(server_exe)
+    run_watcher_suspend(server_exe)
+    run_watcher_big_folder(server_exe)
 
 
 def run_big_folder(server_exe: Path, list_args: tuple[str, ...], tag: str) -> None:
@@ -752,6 +767,21 @@ CFG_CASES = {
     "last_line_unterminated": (b"# c\nchannel=48", 0, ["channel=48"]),
     "only_comments": (b"# a\n# b\n", 0, ["ssid=A6400-5G-SYNC", "channel=36"]),
     "empty": (b"", 0, ["ssid=A6400-5G-SYNC"]),
+    "capture_hook_off": (b"# watcher\r\ncapture_hook=off\r\n", 0, ["capture_hook=off"]),
+    "capture_hook_bad": (b"capture_hook=maybe\n", 0, ["capture_hook=on"]),
+    # allow_untested: only "1" or "0" alone on its line; a comment or garbage
+    # leaves the default (0: a dry run on a body and build not listed).
+    "allow_untested_on": (b"# untested body\r\n\r\nallow_untested=1\r\n", 0, ["allow_untested=1"]),
+    "allow_untested_commented": (b"# allow_untested=1\n#allow_untested=1\nchannel=40\n", 0,
+                                 ["allow_untested=0", "channel=40"]),
+    # resolver: shadow (default) or decide; anything else leaves shadow.
+    "resolver_decide": (b"# universal\r\nresolver=decide\r\n", 0, ["resolver=decide"]),
+    "pin_read_off": (b"pin_read=off\r\n", 0, ["pin_read=off"]),
+    "pin_read_garbage": (b"pin_read=never\n", 0, ["pin_read=on"]),
+    "resolver_garbage": (b"resolver=yes\nresolver= decide\nresolver=decide # on\n", 0, ["resolver=shadow"]),
+    "allow_untested_garbage": (b"allow_untested=yes\nallow_untested= 1\nallow_untested=1 # on\n"
+                               b"allow_untested=2\nALLOW_UNTESTED=1\nallow_untested =1\n", 0,
+                               ["allow_untested=0"]),
 }
 
 
@@ -776,9 +806,15 @@ def run_cfg_values(server_exe: Path) -> None:
         out = _print_cfg(server_exe, f)
         check(f"cfg_case_{name}", out.startswith(f"folder={folder} ") and
               all(piece in out + " " for piece in pieces), repr(out))
+    # The mod reads WS_CFG_MAX - 1 bytes of the card's file: the shipped one must fit whole,
+    # with room for an owner's own lines.
+    shipped = (MOD / "wifisync.cfg").stat().st_size
+    check("cfg_shipped_fits_what_the_mod_reads", shipped <= 2047 - 256, f"{shipped} bytes")
     out = _print_cfg(server_exe, MOD / "wifisync.cfg")
     for piece in ("folder=1 ", "dcim_dir=A:/DCIM/100MSDCF ", "ssid=A6400-5G-SYNC ", "psk=change-this-passphrase ",
-                  "channel=36 ", "width=80 ", "idle_sec=45 ", "standby=0 ", "min_jpg=1024 ", "min_arw=100000 "):
+                  "channel=36 ", "width=80 ", "idle_sec=45 ", "standby=0 ", "min_jpg=1024 ", "min_arw=100000 ",
+                  "capture_hook=on ", "allow_untested=0 ", "resolver=shadow ",
+                  "pin_read=on ", "ble_prov=0 "):
         check(f"cfg_shipped_{piece.strip().split('=')[0]}", piece in out + " ", repr(out))
 
 
@@ -851,6 +887,317 @@ def run_growing(server_exe: Path) -> None:
         finally:
             proc.terminate()
             proc.wait(timeout=5)
+
+
+# --- card watcher (capture_hook=off) ------------------------------------------
+#
+# Without the capture hook the scan alone finds new photos, and a file is
+# offered only once its size has settled. The host server runs the camera's
+# cadence here (--scan-ms 1000: one scan a second). The writer below writes
+# each file in chunks with pauses, as the camera does, and the poller lists
+# /manifest every 0.1 s: a size it ever saw that is not the file's final size
+# is a file offered while it was still being written.
+
+def _photo_bytes(index: int, ext: str, size: int, salt: int = 0) -> bytes:
+    return bytes(((index * 131 + i * 31 + 7 + salt) & 0xFF) for i in range(size))
+
+
+def _write_slowly(path: Path, data: bytes, chunks: int, pause: float) -> None:
+    """Write `data` in `chunks` pieces with `pause` s between them (a file being written)."""
+    step = (len(data) + chunks - 1) // chunks
+    with open(path, "wb") as fh:
+        for k in range(chunks):
+            fh.write(data[k * step:(k + 1) * step])
+            fh.flush()
+            if k + 1 < chunks:
+                time.sleep(pause)
+
+
+class _Poller(threading.Thread):
+    """Lists /manifest every 0.1 s and keeps every (name, size) it saw."""
+
+    def __init__(self, port: int) -> None:
+        super().__init__(daemon=True)
+        self.port, self.seen, self.stop_flag = port, {}, threading.Event()
+
+    def run(self) -> None:
+        while not self.stop_flag.is_set():
+            try:
+                for f in json.loads(_get(self.port, "/manifest?since=0")[2]).get("files", []):
+                    self.seen.setdefault(f["name"], set()).add(f["size"])
+            except (OSError, ValueError):
+                pass
+            time.sleep(0.1)
+
+    def stop(self) -> dict[str, set]:
+        self.stop_flag.set()
+        self.join(timeout=5)
+        return self.seen
+
+
+def _phone(srv: HostServer, client: WifiSyncClient, acked: dict[str, int], offered_again: list[str]) -> None:
+    """One pass of a phone: fetch and acknowledge every file listed, in order.
+    A name listed again after its own ack (and its photo unchanged) is a photo
+    sent twice."""
+    client.port = srv.port
+    for f in client.manifest_all(0)["files"]:
+        if f["name"] in acked:
+            offered_again.append(f["name"])
+            continue
+        info = client.download(f["seq_id"], client.out_dir / f["name"])
+        client.ack(f["seq_id"], info["size"], info["crc32"])
+        acked[f["name"]] = info["size"]
+
+
+def _watch_cfg(tmp: Path) -> Path:
+    cfg = tmp / "watcher.cfg"
+    cfg.write_bytes(b"# the card watcher\ncapture_hook=off\n")
+    return cfg
+
+
+def run_watcher_burst(server_exe: Path) -> None:
+    """20 shots while the phone is connected: JPG only, ARW only, and RAW+JPG
+    with the .JPG first and the .ARW written after it (at once, or 1.2 s
+    later). Each file is written in four chunks over about 0.3 s. No file is
+    ever listed at a size other than its final one, no .JPG of a RAW+JPG
+    shot is ever listed, and the phone ends with each shot once, bit-identical."""
+    tmp = Path(tempfile.mkdtemp(prefix="wifisync-watch-burst-"))
+    card, out = tmp / "card", tmp / "out"
+    card.mkdir()
+    for i in (1, 2):
+        make_photo(card, i, "JPG", 4000 + i)
+    srv = HostServer(server_exe, card, OUT / "server-watch-burst.log", "--camera-cfg", "--scan-ms", "1000",
+                     "--cfg", str(_watch_cfg(tmp)))
+    try:
+        srv.start()
+        st = srv.json("/status")
+        check("watch_status_mode", st.get("capture_mode") == "watcher" and
+              st.get("capture_reason") == "capture_hook=off", repr({k: st.get(k) for k in
+                                                                    ("capture_mode", "capture_reason")}))
+        log = _get(srv.port, "/log")[2].decode()
+        check("watch_log_line_at_on", " card_watcher 1\n" in log, log[-400:])
+        srv.settled_manifest()
+        poller = _Poller(srv.port)
+        poller.start()
+        final: dict[str, bytes] = {}
+        raw_stems = set()
+        for k in range(20):
+            idx = 3 + k
+            mode = k % 4                                      # 0 JPG, 1 ARW, 2 RAW+JPG, 3 RAW+JPG late ARW
+            if mode in (0, 2, 3):
+                data = _photo_bytes(idx, "JPG", 6000 + k)
+                _write_slowly(card / f"DSC0{idx:04d}.JPG", data, 4, 0.1)
+                if mode == 0:
+                    final[f"DSC0{idx:04d}.JPG"] = data
+            if mode == 3:
+                time.sleep(1.2)                               # more than a scan between the two files
+            if mode in (1, 2, 3):
+                data = _photo_bytes(idx, "ARW", 150000 + k * 1000)
+                _write_slowly(card / f"DSC0{idx:04d}.ARW", data, 4, 0.1)
+                final[f"DSC0{idx:04d}.ARW"] = data
+                if mode != 1:
+                    raw_stems.add(idx)
+        got = wait_until(lambda: set(final) <= set(srv.names()) or None, timeout=20)
+        time.sleep(0.5)
+        seen = poller.stop()
+        check("watch_burst_all_offered", bool(got), repr(sorted(set(final) - set(srv.names()))))
+        partial = {n: sorted(s) for n, s in seen.items() if n in final and s != {len(final[n])}}
+        check("watch_burst_never_listed_partial", not partial, repr(partial))
+        jpgs = sorted(n for n in seen if n.endswith(".JPG") and int(n[4:8]) in raw_stems)
+        check("watch_burst_no_jpg_of_raw_jpg", not jpgs, repr(jpgs))
+        client = WifiSyncClient("127.0.0.1", srv.port, out, tmp / "client.json", timeout=10.0)
+        acked: dict[str, int] = {}
+        again: list[str] = []
+        _phone(srv, client, acked, again)
+        same = all((out / n).read_bytes() == d for n, d in final.items())
+        check("watch_burst_each_once_identical", same and not again and set(final) <= set(acked),
+              repr((again, sorted(set(final) - set(acked)))))
+    finally:
+        srv.close()
+
+
+def run_watcher_growing(server_exe: Path) -> None:
+    """A .JPG written over 3 s (ten chunks): not listed until whole, then
+    listed once with its final size, about 2 to 3.5 s after its last byte."""
+    tmp = Path(tempfile.mkdtemp(prefix="wifisync-watch-grow-"))
+    card = tmp / "card"
+    card.mkdir()
+    make_photo(card, 1, "JPG", 5000)
+    srv = HostServer(server_exe, card, OUT / "server-watch-grow.log", "--camera-cfg", "--scan-ms", "1000",
+                     "--cfg", str(_watch_cfg(tmp)))
+    try:
+        srv.start()
+        srv.settled_manifest()
+        poller = _Poller(srv.port)
+        poller.start()
+        data = _photo_bytes(2, "JPG", 50000)
+        _write_slowly(card / "DSC00002.JPG", data, 10, 0.33)
+        done = time.time()
+        listed = wait_until(lambda: "DSC00002.JPG" in srv.names() or None, timeout=10)
+        took = time.time() - done
+        time.sleep(0.5)                                        # the poller lists it too
+        seen = poller.stop()
+        check("watch_growing_listed_whole", bool(listed) and seen.get("DSC00002.JPG") == {len(data)},
+              repr(seen.get("DSC00002.JPG")))
+        check("watch_growing_latency", 1.5 <= took <= 4.0, f"{took:.2f} s")
+    finally:
+        srv.close()
+
+
+def run_watcher_new_folder(server_exe: Path) -> None:
+    """No folder= (the default mode), a DCIM tree: 100MSDCF holds 5 photos at
+    ON (not sent: only newer photos are). Two shots there are sent; the phone
+    fetches them. The camera then opens 101MSDCF and goes on numbering there:
+    the card watcher follows it at its next folder check and sends those."""
+    tmp = Path(tempfile.mkdtemp(prefix="wifisync-watch-folder-"))
+    dcim, out, state = tmp / "DCIM", tmp / "out", tmp / "state"
+    (dcim / "100MSDCF").mkdir(parents=True)
+    state.mkdir()
+    for i in range(1, 6):
+        make_photo(dcim / "100MSDCF", i, "JPG", 3000 + i)
+    srv = HostServer(server_exe, dcim, OUT / "server-watch-folder.log", "--dcim", str(dcim), "--scan-ms", "1000",
+                     "--watch-every", "3000", "--state-dir", str(state), "--cfg", str(_watch_cfg(tmp)))
+    try:
+        srv.start()
+        client = WifiSyncClient("127.0.0.1", srv.port, out, tmp / "client.json", timeout=10.0)
+        acked: dict[str, int] = {}
+        again: list[str] = []
+        old = {i: _photo_bytes(i, "JPG", 7000 + i) for i in (6, 7)}
+        for i, d in old.items():
+            _write_slowly(dcim / "100MSDCF" / f"DSC0{i:04d}.JPG", d, 3, 0.1)
+        check("watch_folder_old_folder_sent",
+              bool(wait_until(lambda: {"DSC00006.JPG", "DSC00007.JPG"} <= set(srv.names()) or None, timeout=15)),
+              repr(srv.names()))
+        _phone(srv, client, acked, again)
+        (dcim / "101MSDCF").mkdir()
+        new = {i: _photo_bytes(i, "JPG", 8000 + i, salt=1) for i in (8, 9)}
+        for i, d in new.items():
+            _write_slowly(dcim / "101MSDCF" / f"DSC0{i:04d}.JPG", d, 3, 0.1)
+        check("watch_folder_new_folder_followed",
+              bool(wait_until(lambda: {"DSC00008.JPG", "DSC00009.JPG"} <= set(srv.names()) or None, timeout=20)),
+              repr(srv.names()))
+        st = srv.json("/status")
+        check("watch_folder_status", st.get("dcim_dir") == "A:/DCIM/101MSDCF" and st.get("folder_switches") == 1,
+              repr({k: st.get(k) for k in ("dcim_dir", "folder_switches")}))
+        _phone(srv, client, acked, again)
+        check("watch_folder_files_from_their_folder",
+              all((out / f"DSC0{i:04d}.JPG").read_bytes() == d for i, d in {**old, **new}.items()) and not again
+              and not {f"DSC0{i:04d}.JPG" for i in range(1, 6)} & set(acked), repr((again, sorted(acked))))
+    finally:
+        srv.close()
+
+
+def run_watcher_off_on(server_exe: Path) -> None:
+    """folder= mode: a 10-shot burst (each file written over 0.3 s) with OFF
+    and ON in the middle of it. Every shot reaches the phone once; none is
+    listed again after its own ack."""
+    tmp = Path(tempfile.mkdtemp(prefix="wifisync-watch-offon-"))
+    card, out, state = tmp / "card", tmp / "out", tmp / "state"
+    card.mkdir()
+    state.mkdir()
+    for i in (1, 2, 3):
+        make_photo(card, i, "JPG", 3000 + i)
+    srv = HostServer(server_exe, card, OUT / "server-watch-offon.log", "--camera-cfg", "--scan-ms", "1000",
+                     "--state-dir", str(state), "--cfg", str(_watch_cfg(tmp)))
+    client = WifiSyncClient("127.0.0.1", 0, out, tmp / "client.json", timeout=10.0)
+    acked: dict[str, int] = {}
+    again: list[str] = []
+    final = {f"DSC0{i:04d}.JPG": (card / f"DSC0{i:04d}.JPG").read_bytes() for i in (1, 2, 3)}
+
+    def shoot() -> None:
+        for i in range(4, 14):
+            data = _photo_bytes(i, "JPG", 6000 + i)
+            _write_slowly(card / f"DSC0{i:04d}.JPG", data, 3, 0.1)
+            final[f"DSC0{i:04d}.JPG"] = data
+            time.sleep(0.3)
+
+    try:
+        srv.start()
+        srv.settled_manifest()
+        _phone(srv, client, acked, again)
+        writer = threading.Thread(target=shoot)
+        writer.start()
+        time.sleep(2.0)
+        _phone(srv, client, acked, again)
+        srv.stop()                                             # OFF, shots still being written
+        time.sleep(1.0)
+        srv.start()                                            # ON
+        writer.join(timeout=30)
+        end = time.time() + 30
+        while time.time() < end and set(final) - set(acked):
+            try:
+                _phone(srv, client, acked, again)
+            except (OSError, WifiSyncError):
+                pass
+            time.sleep(0.5)
+        time.sleep(3.0)
+        _phone(srv, client, acked, again)                      # nothing more may come
+        check("watch_off_on_every_shot_once",
+              set(final) == set(acked) and not again and all((out / n).read_bytes() == d for n, d in final.items()),
+              repr((sorted(set(final) - set(acked)), again)))
+    finally:
+        srv.close()
+
+
+def run_watcher_suspend(server_exe: Path) -> None:
+    """A camera suspend (SIGUSR1 .. SIGUSR2 to the host server, whose
+    maintenance then does nothing and whose requests stop, as the mod's do
+    while should_stop) right after a shot was first seen: not queued while
+    the camera sleeps, queued once after the wake."""
+    tmp = Path(tempfile.mkdtemp(prefix="wifisync-watch-susp-"))
+    card = tmp / "card"
+    card.mkdir()
+    make_photo(card, 1, "JPG", 5000)
+    log_path = OUT / "server-watch-susp.log"
+    log_path.unlink(missing_ok=True)
+    srv = HostServer(server_exe, card, log_path, "--camera-cfg", "--scan-ms", "1000",
+                     "--cfg", str(_watch_cfg(tmp)))
+    try:
+        srv.start()
+        srv.settled_manifest()
+        make_photo(card, 2, "ARW", 200000)
+        seen = wait_until(lambda: srv.json("/status").get("settling") == 1, timeout=3, interval=0.05)
+        srv.proc.send_signal(signal.SIGUSR1)                   # within the second before the next scan
+        time.sleep(4.0)
+        srv.proc.send_signal(signal.SIGUSR2)
+        woke = wait_until(lambda: "DSC00002.ARW" in srv.names() or None, timeout=10)
+        srv.stop()
+        lines = [ln.strip() for ln in log_path.read_text().splitlines()]
+        asleep, after = lines.index("wifisync: host_suspend 1"), lines.index("wifisync: host_suspend 0")
+        queued = [i for i, ln in enumerate(lines) if ln == "wifisync: queued 2"]
+        check("watch_suspend_seen_before_sleep", bool(seen))
+        check("watch_suspend_not_queued_asleep", queued and all(i > after for i in queued) and asleep < after,
+              repr((asleep, after, queued)))
+        check("watch_suspend_queued_once_after_wake", bool(woke) and len(queued) == 1, repr(queued))
+    finally:
+        srv.close()
+
+
+def run_watcher_big_folder(server_exe: Path) -> None:
+    """The big-folder case with the card watcher: 3,000 photos listed through a
+    1,024-entry listing, a phone fetching in order, five new shots during the
+    session, OFF/ON in the middle: every photo offered, the new shots too."""
+    tmp = Path(tempfile.mkdtemp(prefix="wifisync-watch-big-"))
+    card, state, out = tmp / "card", tmp / "state", tmp / "out"
+    card.mkdir()
+    state.mkdir()
+    for i in range(1, 3001):
+        (card / f"DSC0{i:04d}.JPG").write_bytes(bytes([i & 0xFF]) * 1200 + i.to_bytes(4, "little"))
+    srv = HostServer(server_exe, card, OUT / "server-watch-big.log", "--camera-cfg", "--state-dir", str(state),
+                     "--list-max", "1024", "--cfg", str(_watch_cfg(tmp)))
+    try:
+        srv.start()
+        client = WifiSyncClient("127.0.0.1", srv.port, out, tmp / "client.json", timeout=10.0)
+        for i in range(3001, 3006):
+            _write_slowly(card / f"DSC0{i:04d}.JPG", _photo_bytes(i, "JPG", 3000), 3, 0.1)
+        got = _sync_until(srv, client, 1500, 120.0)
+        check("watch_big_first_half", got >= 1500, str(got))
+        srv.stop()                                             # OFF
+        srv.start()                                            # ON
+        got = _sync_until(srv, client, 3005, 180.0)
+        check("watch_big_every_photo_and_new_shots", got == 3005, f"{got} of 3005")
+    finally:
+        srv.close()
 
 
 def run_adapter_shim() -> None:
@@ -957,6 +1304,309 @@ def run_preview(server_exe: Path) -> None:
         check("preview_file_route_intact", status == 200 and body == valid.read_bytes())
     finally:
         srv.close()
+
+
+def exif_jpeg(thumb_len: int, body_len: int) -> tuple[bytes, int, bytes]:
+    """A JPEG with an EXIF APP1 segment whose IFD1 holds a thumbnail, like a
+    camera JPEG (DCF puts a 160x120 thumbnail there). Returns the file, the
+    thumbnail's file offset and the thumbnail."""
+    thumb = fake_jpeg(thumb_len)
+    tiff = bytearray(b"II*\x00" + struct.pack("<I", 8))
+    tiff += struct.pack("<H", 1) + struct.pack("<HHII", 0x0110, 2, 4, 0) + struct.pack("<I", 26)   # IFD0 -> IFD1
+    tiff += struct.pack("<H", 2) + struct.pack("<HHII", 0x0201, 4, 1, 64) + struct.pack("<HHII", 0x0202, 4, 1, thumb_len)
+    tiff += struct.pack("<I", 0)
+    tiff += bytes(64 - len(tiff)) + thumb
+    app1 = b"Exif\x00\x00" + bytes(tiff)
+    head = b"\xff\xd8" + b"\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
+    head += b"\xff\xe1" + struct.pack(">H", len(app1) + 2) + app1
+    thumb_off = len(head) - len(thumb)
+    data = head + b"\xff\xda\x00\x02" + bytes((i * 11 + 3) & 0xFF for i in range(body_len)) + b"\xff\xd9"
+    return data, thumb_off, thumb
+
+
+def _catalog_all(port: int, limit: int, after: str = "") -> tuple[list[tuple[str, str]], int, list[dict], str]:
+    """Every page from `after` to the end: the keys in order, the pages, the entries, the last next."""
+    keys: list[tuple[str, str]] = []
+    entries: list[dict] = []
+    pages = 0
+    for _ in range(400):
+        status, _, body = _get(port, f"/catalog?after={after}&limit={limit}")
+        if status != 200:
+            raise AssertionError(f"/catalog after={after} -> {status} {body[:120]!r}")
+        page = json.loads(body)
+        pages += 1
+        for f in page["files"]:
+            keys.append((f["folder"], f["name"]))
+            entries.append(f)
+        after = page["next"]
+        if page["done"]:
+            break
+    return keys, pages, entries, after
+
+
+def run_catalog(server_exe: Path) -> None:
+    """The card catalog over TCP on a directory tree: pages of a 3,000-photo
+    folder in a stable order, a folder appearing, names refused, /cfile with
+    Range and CRC, previews by name, the queue routes untouched."""
+    tmp = Path(tempfile.mkdtemp(prefix="wifisync-catalog-"))
+    card = tmp / "card"
+    big = card / "DCIM" / "100MSDCF"
+    big.mkdir(parents=True)
+    (card / "DCIM" / "101MSDCF").mkdir()
+    (card / "MODS").mkdir()
+    (card / "MODS" / "WIFISYNC.CFG").write_text("psk=secret-of-the-owner\n")
+    expected: set[tuple[str, str]] = set()
+    for i in range(1, 2001):                         # 2,000 .JPG
+        (big / f"DSC0{i:04d}.JPG").write_bytes(bytes((i * 7 + k) & 0xFF for k in range(1100)))
+        expected.add(("100MSDCF", f"DSC0{i:04d}.JPG"))
+    for i in range(2, 2002, 2):                      # 1,000 .ARW, sparse
+        with open(big / f"DSC0{i:04d}.ARW", "wb") as fh:
+            fh.write(b"II*\x00\x08\x00\x00\x00")
+            fh.truncate(100_001 + i)
+        expected.add(("100MSDCF", f"DSC0{i:04d}.ARW"))
+    # Entries no catalog lists: a short name, a long one, a .MP4, a folder, a
+    # file still being written, a non-DCF folder with a photo in it.
+    for name in ("DSC0001.JPG", "DSC000001.JPG", "DSC09990.MP4", "NOTES.TXT"):
+        (big / name).write_bytes(b"x" * 5000)
+    (big / "DSC09991.JPG").write_bytes(b"x" * 100)
+    (big / "SUB").mkdir()
+    (card / "DCIM" / "MISC").mkdir()
+    (card / "DCIM" / "MISC" / "DSC00001.JPG").write_bytes(b"x" * 5000)
+    small = card / "DCIM" / "101MSDCF"
+    jpg, thumb_off, thumb = exif_jpeg(600, 40_000)
+    (small / "DSC00001.JPG").write_bytes(jpg)
+    arw = make_arw(small, 2, 300_000, [(8, (5000, 3000), 0)], [(5000, 3000)])
+    (small / "DSC00003.JPG").write_bytes(fake_jpeg(5000))           # no EXIF
+    ro = small / "DSC00004.JPG"
+    ro.write_bytes(bytes(range(256)) * 20)
+    os.chmod(ro, 0o444)
+    stamp = calendar.timegm((2026, 11, 30, 10, 34, 56, 0, 0, 0))
+    os.utime(ro, (stamp, stamp))
+    expected |= {("101MSDCF", "DSC00001.JPG"), ("101MSDCF", "DSC00002.ARW"),
+                 ("101MSDCF", "DSC00003.JPG"), ("101MSDCF", "DSC00004.JPG")}
+    log = open(tmp / "server.log", "a", encoding="utf-8")
+    port = free_port()
+    proc = subprocess.Popen([str(server_exe), "--card", str(card), "--port", str(port), "--duration", "180"],
+                            stdout=log, stderr=subprocess.STDOUT)
+    try:
+        check("catalog_server_up", bool(wait_until(lambda: _probe(port), timeout=10)))
+        st0 = json.loads(_get(port, "/status")[2])
+        check("catalog_status_flag", st0.get("catalog") == 1, repr({k: st0.get(k) for k in ("catalog",)}))
+
+        keys, pages, entries, last = _catalog_all(port, 500)
+        check("catalog_every_photo_once", set(keys) == expected and len(keys) == len(expected),
+              f"{len(keys)} listed, {len(expected)} expected, extra {sorted(set(keys) - expected)[:3]}, "
+              f"missing {sorted(expected - set(keys))[:3]}")
+        check("catalog_folder_then_name_order", keys == sorted(keys))
+        check("catalog_pages_of_500", pages == (len(expected) + 499) // 500, str(pages))
+        again, _, _, _ = _catalog_all(port, 137)
+        check("catalog_stable_across_page_sizes", again == keys)
+        by_key = {(e["folder"], e["name"]): e for e in entries}
+        e_ro = by_key[("101MSDCF", "DSC00004.JPG")]
+        check("catalog_entry_fields", e_ro == {"folder": "101MSDCF", "name": "DSC00004.JPG", "ext": "JPG",
+                                               "size": 5120, "date": "2026-11-30T10:34:56", "protected": True},
+              repr(e_ro))
+        e_arw = by_key[("100MSDCF", "DSC02000.ARW")]
+        check("catalog_arw_entry", e_arw["ext"] == "ARW" and e_arw["size"] == 102_001 and
+              e_arw["protected"] is False and isinstance(e_arw["date"], str), repr(e_arw))
+        status, _, body = _get(port, "/catalog?limit=500")
+        page = json.loads(body)
+        check("catalog_page_time_3000_entries", status == 200 and page["ms"] < 6000 and page["seen"] >= 3000,
+              f"{page['ms']} ms, seen {page['seen']}")
+        status, _, body = _get(port, f"/catalog?after={last}")
+        page = json.loads(body)
+        check("catalog_after_past_end", status == 200 and page["files"] == [] and page["done"] is True and
+              page["next"] == last, repr(page))
+        status, _, body = _get(port, "/catalog?after=100MSDCF&limit=10")
+        check("catalog_after_whole_folder", json.loads(body)["files"][0]["folder"] == "101MSDCF")
+
+        # A folder appears behind the cursor's folder: the rest of the sweep lists it.
+        status, _, body = _get(port, "/catalog?limit=500")
+        cursor = json.loads(body)["next"]
+        newf = card / "DCIM" / "102MSDCF"
+        newf.mkdir()
+        for i in range(1, 6):
+            (newf / f"DSC0{i:04d}.JPG").write_bytes(b"\xff\xd8" + b"y" * 3000)
+        rest, _, _, _ = _catalog_all(port, 500, cursor)
+        check("catalog_new_folder_listed", rest[-5:] == [("102MSDCF", f"DSC0{i:04d}.JPG") for i in range(1, 6)] and
+              keys[:500] + rest == sorted(set(keys) | {("102MSDCF", f"DSC0{i:04d}.JPG") for i in range(1, 6)}),
+              repr(rest[-6:]))
+
+        # Names: only A:/DCIM/<DCF folder>/<DCF name>; nothing else is reached.
+        bad = ["/cfile/../MODS/WIFISYNC.CFG", "/cfile/100MSDCF/../../MODS/WIFISYNC.CFG",
+               "/cfile/..%2F..%2FMODS%2FWIFISYNC.CFG", "/cfile/%2e%2e/%2e%2e/MODS/WIFISYNC.CFG",
+               "/cfile/MODS/WIFISYNC.CFG", "/cfile/100MSDCF/DSC00001LONGNAME.JPG",
+               "/cfile/100MSDCF/DSC00001.JPG.", "/cfile/100MSDCF/DSC00001.JPG/../x",
+               "/cfile/A:/MODS/WIFISYNC.CFG", "/cfile//etc/passwd", "/cfile/100MSDCF/NOTES.TXT",
+               "/cfile/MISC0000/DSC00001.JPG", "/cpreview/../MODS/WIFISYNC.CFG",
+               "/cinfo/100MSDCF/DSC0001.JPG", "/cfile/100MSDCF/DSC%200001.JPG", "/cfile/100MSDCF\\DSC00001.JPG"]
+        answers = []
+        for path in bad:
+            st, _, b = _get(port, path)
+            answers.append((path, st, b))
+        refused = all(st == 400 and b"bad_path" in b for _, st, b in answers)
+        check("catalog_names_refused", refused, repr([(p, s) for p, s, _ in answers if s != 400]))
+        check("catalog_secret_never_served", all(b"secret-of-the-owner" not in b for _, _, b in answers))
+        st, _, b = _get(port, "/cfile/MISC0000/DSC00001.JPG")
+        check("catalog_non_dcf_folder_refused", st == 400)
+
+        # /cfile: whole file, CRC pending then /cinfo; Range resume and bounds.
+        src = (big / "DSC00010.JPG").read_bytes()
+        st, hdr, body = _get(port, "/cfile/100MSDCF/DSC00010.JPG")
+        check("cfile_whole", st == 200 and body == src and hdr.get("x-file-size") == str(len(src)) and
+              hdr.get("x-crc32") == "pending" and hdr.get("accept-ranges") == "bytes", repr(hdr))
+        info = json.loads(_get(port, "/cinfo/100MSDCF/DSC00010.JPG")[2])
+        crc = format(zlib.crc32(src) & 0xFFFFFFFF, "08x")
+        check("cinfo_crc_of_stream", info == {"folder": "100MSDCF", "name": "DSC00010.JPG", "ext": "JPG",
+                                              "size": len(src), "crc32": crc}, repr(info))
+        st, hdr, body = _get_range(port, "/cfile/100MSDCF/DSC00010.JPG", "bytes=600-")
+        check("cfile_range_resume", st == 206 and body == src[600:] and hdr.get("x-crc32") == crc and
+              hdr.get("content-range") == f"bytes 600-{len(src) - 1}/{len(src)}", repr(hdr))
+        st, hdr, body = _get_range(port, "/cfile/101MSDCF/DSC00002.ARW", "bytes=1000-")
+        whole = arw.read_bytes()
+        info = json.loads(_get(port, "/cinfo/101MSDCF/DSC00002.ARW")[2])
+        check("cfile_resume_one_pass_crc", st == 206 and body == whole[1000:] and hdr.get("x-crc32") == "pending" and
+              info["crc32"] == format(zlib.crc32(whole) & 0xFFFFFFFF, "08x"), repr(info))
+        st, hdr, body = _get_range(port, "/cfile/100MSDCF/DSC00011.JPG", "bytes=10-19")
+        check("cfile_bounded_range", st == 206 and body == (big / "DSC00011.JPG").read_bytes()[10:20])
+        info = json.loads(_get(port, "/cinfo/100MSDCF/DSC00011.JPG")[2])
+        check("cinfo_null_until_read", info["crc32"] is None, repr(info))
+        info = json.loads(_get(port, "/cinfo/100MSDCF/DSC00011.JPG?crc=1")[2])
+        check("cinfo_crc_on_demand", info["crc32"] == crc32_file(big / "DSC00011.JPG"), repr(info))
+        st, hdr, _ = _get_range(port, "/cfile/100MSDCF/DSC00011.JPG", "bytes=1100-")
+        check("cfile_range_416", st == 416 and hdr.get("content-range") == "bytes */1100", str(st))
+        st, _, b = _get(port, "/cfile/100MSDCF/DSC09999.JPG")
+        check("cfile_absent_404", st == 404 and b"not_found" in b)
+        st, _, body = _get(port, "/cfile/101msdcf/dsc00004.jpg")
+        check("cfile_case_folded", st == 200 and body == ro.read_bytes())
+
+        # Previews by name.
+        st, hdr, body = _get(port, "/cpreview/101MSDCF/DSC00002.ARW")
+        check("cpreview_arw", st == 200 and body == whole[5000:8000] and hdr.get("x-preview-offset") == "5000",
+              f"{st} {hdr.get('x-preview-offset')}")
+        st, hdr, body = _get(port, "/cpreview/101MSDCF/DSC00001.JPG")
+        check("cpreview_jpg_exif_thumbnail", st == 200 and body == thumb and
+              hdr.get("x-preview-offset") == str(thumb_off) and hdr.get("content-type") == "image/jpeg",
+              f"{st} {hdr.get('x-preview-offset')} {len(body)}")
+        st, _, body = _get(port, "/cpreview/101MSDCF/DSC00003.JPG")
+        check("cpreview_jpg_without_exif_404", st == 404 and b"no_preview" in body, f"{st} {body!r}")
+
+        # The queue routes are as they were.
+        st1 = json.loads(_get(port, "/status")[2])
+        m = json.loads(_get(port, "/manifest?since=0")[2])
+        check("catalog_leaves_queue", st1["ack"] == 0 and m["files"] and "seq_id" in m["files"][0] and
+              st1["catalog_pages"] > 0 and st1["cfiles_served"] >= 4 and st1["cpreviews_served"] == 2,
+              repr({k: st1[k] for k in ("ack", "catalog_pages", "cfiles_served", "cpreviews_served")}))
+        # Each /manifest entry names its DCF folder (additive, last): with
+        # its name it reaches the same photo through /cfile.
+        e0 = m["files"][0]
+        st_f, _, by_seq = _get(port, f"/file/{e0['seq_id']}")
+        st_c, _, by_name = _get(port, f"/cfile/{e0.get('folder')}/{e0['name']}")
+        check("manifest_folder_names_the_photo", all(f.get("folder") == "100MSDCF" for f in m["files"]) and
+              list(e0)[-1] == "folder" and st_f == 200 and st_c == 200 and by_seq == by_name,
+              f"{e0} {st_f} {st_c}")
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+        log.close()
+
+
+def _get_range(port: int, path: str, rng: str) -> tuple[int, dict, bytes]:
+    c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+    c.request("GET", path, headers={"Range": rng})
+    r = c.getresponse()
+    body = r.read()
+    headers = {k.lower(): v for k, v in r.getheaders()}
+    c.close()
+    return r.status, headers, body
+
+
+def run_catalog_guards(server_exe: Path) -> None:
+    """The catalog's guards over TCP: a folder that cannot be read is a 503,
+    never an empty card or the end of the catalog; a file written again with
+    the same name and size does not keep its old CRC."""
+    tmp = Path(tempfile.mkdtemp(prefix="wifisync-catguard-"))
+    card = tmp / "card"
+    f100 = card / "DCIM" / "100MSDCF"
+    f101 = card / "DCIM" / "101MSDCF"
+    f100.mkdir(parents=True)
+    f101.mkdir()
+    for i in range(1, 4):
+        (f100 / f"DSC0{i:04d}.JPG").write_bytes(bytes((i * 5 + k) & 0xFF for k in range(2000)))
+        (f101 / f"DSC0{i:04d}.JPG").write_bytes(bytes((i * 9 + k) & 0xFF for k in range(2000)))
+    log = open(tmp / "server.log", "a", encoding="utf-8")
+    own = tmp / "own.cfg"
+    own.write_bytes(b"psk=a-passphrase-of-our-own\n")
+    procs: list[subprocess.Popen] = []
+
+    def start(cfg: Path) -> int:
+        port = free_port()
+        procs.append(subprocess.Popen([str(server_exe), "--card", str(card), "--port", str(port), "--duration", "60",
+                                       "--cfg", str(cfg)], stdout=log, stderr=subprocess.STDOUT))
+        if not wait_until(lambda: _probe(port), timeout=10):
+            raise AssertionError("host server did not start")
+        return port
+
+    try:
+        # The owner's choice: the sample (published) passphrase does not lock the catalog.
+        weak = tmp / "weak.cfg"
+        weak.write_bytes((MOD / "wifisync.cfg").read_bytes())
+        port = start(weak)
+        st = json.loads(_get(port, "/status")[2])
+        status, _, body = _get(port, "/catalog")
+        check("catalog_served_with_published_passphrase", st.get("weak_passphrase") == 1 and status == 200 and
+              json.loads(body)["count"] == 6, f"{status} {body[:120]!r}")
+        port = start(own)
+
+        # A folder the card cannot read: a cut, never an empty folder or card.
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            print("SKIP catalog_unreadable_folder_503 (root reads a folder without permission)")
+        else:
+            os.chmod(f101, 0)
+            try:
+                status, _, body = _get(port, "/catalog")
+                page = json.loads(body)
+                cut = _get(port, "/catalog?after=100MSDCF")
+                check("catalog_unreadable_folder_503", status == 200 and page["count"] == 3 and page["done"] is False and
+                      page["next"] == "100MSDCF/DSC00003.JPG" and cut[0] == 503 and cut[2] == b'{"error":"busy"}',
+                      f"{page} {cut[0]} {cut[2]!r}")
+                os.chmod(card / "DCIM", 0)
+                try:
+                    cut = _get(port, "/catalog")
+                finally:
+                    os.chmod(card / "DCIM", 0o755)
+                check("catalog_unreadable_dcim_503", cut[0] == 503 and cut[2] == b'{"error":"busy"}', repr(cut[:1]))
+            finally:
+                os.chmod(f101, 0o755)
+            status, _, body = _get(port, "/catalog?after=100MSDCF")
+            check("catalog_readable_again", status == 200 and json.loads(body)["done"] is True, f"{status}")
+
+        # A file written again under the same name and size: no stale CRC.
+        target = f100 / "DSC00002.JPG"
+        old = target.read_bytes()
+        _get(port, "/cfile/100MSDCF/DSC00002.JPG")
+        info = json.loads(_get(port, "/cinfo/100MSDCF/DSC00002.JPG")[2])
+        check("ccrc_kept_after_stream", info["crc32"] == format(zlib.crc32(old), "08x"), repr(info))
+        new = bytes((b ^ 0x5A) for b in old)
+        target.write_bytes(new)
+        st_, hdr, body = _get(port, "/cfile/100MSDCF/DSC00002.JPG")
+        info = json.loads(_get(port, "/cinfo/100MSDCF/DSC00002.JPG")[2])
+        check("ccrc_rewritten_same_size_not_stale", st_ == 200 and body == new and hdr.get("x-crc32") == "pending" and
+              info["crc32"] == format(zlib.crc32(new), "08x"), f"{hdr.get('x-crc32')} {info}")
+        target.write_bytes(old)
+        info = json.loads(_get(port, "/cinfo/100MSDCF/DSC00002.JPG?crc=1")[2])
+        check("cinfo_crc1_reads_again", info["crc32"] == format(zlib.crc32(old), "08x"), repr(info))
+    finally:
+        for proc in procs:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+        log.close()
 
 
 def _probe(port: int) -> bool:

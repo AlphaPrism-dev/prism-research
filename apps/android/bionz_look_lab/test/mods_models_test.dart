@@ -15,7 +15,9 @@ void main() {
     expect(a6400.firmware, '2.00');
     expect(a6400.maxActiveMods, 12);
     expect(a6400.mods.first.id, firstPhoneModId);
-    expect(a6400.mods.first.recommended, isTrue);
+    // The Mac recommends nothing since #1188 (MenuTouchFull default_enabled
+    // is False in catalog.py).
+    expect(a6400.mods.first.recommended, isFalse);
     expect(a6400.tweaks.map((t) => t.id), [
       'recLimit',
       'recLimit4k',

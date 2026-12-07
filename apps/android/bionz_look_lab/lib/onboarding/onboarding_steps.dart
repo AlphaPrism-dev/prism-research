@@ -197,20 +197,18 @@ class CameraStep extends StatelessWidget {
             ),
             child: Text(l.obCameraEarly, style: LabType.caption),
           ),
-          // A group shows only when a body is in it: today every body with
-          // mods also has WiFiSync, so "Mods only" stays hidden.
+          // Only when a body is in it: today every body with mods also has
+          // WiFiSync.
           if (modsOnly.isNotEmpty) ...[
             const SizedBox(height: Space.lg),
             _GroupTitle(l.obGroupModsOnly),
             RowGroup(children: [for (final m in modsOnly) row(m)]),
             caption(l.obModsOnlyDetail),
           ],
-          if (notYet.isNotEmpty) ...[
-            const SizedBox(height: Space.lg),
-            _GroupTitle(l.obGroupNotYet),
-            RowGroup(children: [for (final m in notYet) row(m)]),
-            caption(l.obNotYetDetail),
-          ],
+          const SizedBox(height: Space.lg),
+          _GroupTitle(l.obGroupNotYet),
+          RowGroup(children: [for (final m in notYet) row(m)]),
+          caption(l.obNotYetDetail),
           if (!selected.supported) ...[
             const SizedBox(height: Space.md),
             NoteBox(
@@ -290,10 +288,10 @@ class InstallStep extends StatelessWidget {
   final CameraModel camera;
   final VoidCallback onOpenGuide;
 
-  /// The camera the app last read; its build names the package.
+  /// The camera the app last read: the note names its build.
   final CameraIdentity? detected;
 
-  /// The camera's WiFiSync was made for another build than it reads now.
+  /// The camera now reads a build WiFiSync has no profile for.
   final BuildMismatch? mismatch;
 
   @override
@@ -307,7 +305,10 @@ class InstallStep extends StatelessWidget {
     return StepLayout(
       eyebrow: eyebrow,
       title: Text(l.obInstallTitle),
-      body: l.obInstallBody,
+      // The phone installs WiFiSync only where it has a Mod Loader.
+      body: camera.wifiSyncOnPhone
+          ? l.obInstallBody(l.modTitleWifiSync)
+          : l.obInstallBodyComputer(camera.code),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -350,17 +351,14 @@ class InstallStep extends StatelessWidget {
     );
   }
 
-  /// Which WiFiSync package: the one made for the build the app read, or
-  /// the builds this body's WiFiSync is made for (the ILCE-6400's two
-  /// builds of 2.00 and how to tell them apart; the ILCE-6400A's one).
+  /// What WiFiSync is made for on this camera: the build the app read,
+  /// when WiFiSync has a profile for it, or the body's firmware and builds.
   String _packageNote(AppLocalizations l) {
     final read = detected;
     final package = read == null || read.model?.id != camera.id
         ? null
         : CameraIdentities.packageForBuild(read.modelCode, read.build);
-    if (package != null) {
-      return l.obInstallPackage(package.build, package.target);
-    }
+    if (package != null) return l.obInstallPackage(package.build);
     final firmware = camera.wifiSyncFirmware ?? '';
     final builds = camera.wifiSyncBuilds;
     return builds.length == 2

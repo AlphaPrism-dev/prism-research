@@ -97,26 +97,51 @@ extension CameraPhaseOf on SyncSnapshot {
   bool get cameraMayBeAsleep =>
       serviceRunning &&
       (cameraLink == 'searching' || cameraLink == 'lost') &&
-      (queueLen > 0 || live.active);
+      (filesWaiting > 0 || live.active);
+
+  /// Full files still to come to the phone: the files asked for, with or
+  /// without a card catalog. The camera's queue also lists photos that only
+  /// send their preview, so its length is not what comes. Until the camera
+  /// has said whether it has a catalog, its queue.
+  int get filesWaiting => catalog != null ? cardSync.filesLeft : queueLen;
 
   /// The phone's own Wi-Fi is off: the camera link waits for it and asks
   /// Android nothing (CameraLink.kt). Said instead of the usual hints.
   bool get phoneWifiOff => serviceRunning && cameraLink == 'wifiOff';
 
   /// Photos still to come from the camera while receiving.
-  int get photosToReceive => queueLen > 0 ? queueLen : 1;
+  int get photosToReceive => filesWaiting > 0 ? filesWaiting : 1;
 }
 
 extension CameraStatusText on AppLocalizations {
   /// "Connected · receiving 3 photos", "Looking for your camera…",
-  /// "Phone storage is full".
+  /// "Phone storage is full". Once the camera has said whether it has a
+  /// card catalog, what really moves: files asked for, the previews, or
+  /// nothing.
   String cameraState(SyncSnapshot s) => switch (s.phase) {
     CameraPhase.off => cameraStateOff,
     CameraPhase.searching => stateWaiting,
+    CameraPhase.connected ||
+    CameraPhase.receiving when s.catalog != null => _cardState(s),
     CameraPhase.connected => stateConnected,
     CameraPhase.receiving => cameraStateReceiving(s.photosToReceive),
     CameraPhase.failing => troubleTitle(s.trouble!),
   };
+
+  /// Connected to a camera, with or without a card catalog: never the
+  /// camera's queue length, which counts photos that only send their
+  /// preview.
+  String _cardState(SyncSnapshot s) {
+    final c = s.cardSync;
+    final downloading = c.downloading && !s.downloadsPaused;
+    if (s.activeFile.isNotEmpty || downloading) {
+      return cameraStateDownloading(s.photosToReceive);
+    }
+    if (c.reading) return cameraStateReadingCard;
+    if (c.previewsLeft > 0) return cameraStatePreviews;
+    if (c.downloading) return cameraStateDownloadsPaused;
+    return stateConnected;
+  }
 
   String troubleTitle(SyncTrouble t) => switch (t) {
     SyncTrouble.storageFull => troubleStorageFull,

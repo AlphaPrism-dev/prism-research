@@ -69,6 +69,7 @@ uniform sampler2D uTexture;
 // halation glow at three thresholds, and the local mean colour for Structure.
 uniform sampler2D uGlow;
 uniform sampler2D uMean;
+uniform sampler2D uToneBase;
 
 out vec4 fragColor;
 
@@ -80,6 +81,9 @@ vec3 decodeLog2(vec3 c) {
 vec3 decodeSample(vec2 uv) {
   vec2 clampedUv = clamp(uv, vec2(0.0005), vec2(0.9995));
   vec3 c = texture(uTexture, clampedUv).rgb;
+  if (uIsLog2 > 1.5) {
+    return max(c, vec3(0.0));
+  }
   if (uIsLog2 > 0.5) {
     return decodeLog2(c);
   }
@@ -108,6 +112,28 @@ float applyPrintPaper(float v, float contrast, float gain, float dMin) {
   float x = v > 0.0001 ? pivot * pow(max(v / pivot, 0.00001), c) : 0.0;
   float soft = (x / (x + 0.85)) * 1.85;
   return clamp(soft * gain + dMin, 0.0, 1.25);
+}
+
+vec3 softGamutCompress(vec3 c) {
+  float L = clamp(lumaRec709(c), 0.0, 1.0);
+  float minC = min(c.r, min(c.g, c.b));
+  if (minC < 0.0) {
+    float s = L / max(L - minC * 1.15, 0.00001);
+    c = vec3(L) + (c - vec3(L)) * s;
+  }
+  float maxC = max(c.r, max(c.g, c.b));
+  if (maxC > 0.88) {
+    float over = maxC - 0.88;
+    float targetMax = 0.88 + 0.12 * (1.0 - exp(-over / 0.25));
+    float d = maxC - L;
+    if (d > 0.00001 && targetMax < maxC) {
+      float s = max(0.0, (targetMax - L) / d);
+      c = vec3(L) + (c - vec3(L)) * s;
+    } else if (maxC > 1.0) {
+      c *= (targetMax / maxC);
+    }
+  }
+  return clamp(c, vec3(0.0), vec3(1.0));
 }
 
 vec3 linearToSrgb(vec3 lin) {
@@ -143,12 +169,14 @@ void main() {
     return;
   }
 
-  // Stage 1: EV exposure + linear WB warmth/tint in scene-referred linear space
+  // Stage 1: EV exposure + luma-normalized WB warmth/tint in scene-referred linear space
   float evGain = exp2(uExposure);
-  float wbR = evGain * clamp(1.0 + uWarmth * 0.28 + uTint * 0.08, 0.45, 2.2);
-  float wbG = evGain * clamp(1.0 - abs(uWarmth) * 0.03 - uTint * 0.16, 0.45, 2.2);
-  float wbB = evGain * clamp(1.0 - uWarmth * 0.28 + uTint * 0.08, 0.45, 2.2);
-  vec3 wbVec = vec3(wbR, wbG, wbB);
+  vec3 wbBase = vec3(
+    clamp(1.0 + uWarmth * 0.28 + uTint * 0.08, 0.45, 2.2),
+    clamp(1.0 - abs(uWarmth) * 0.03 - uTint * 0.16, 0.45, 2.2),
+    clamp(1.0 - uWarmth * 0.28 + uTint * 0.08, 0.45, 2.2)
+  );
+  vec3 wbVec = evGain * wbBase / max(lumaRec709(wbBase), 0.0001);
 
   vec3 lin = baseLin * wbVec;
 
@@ -206,17 +234,27 @@ void main() {
     }
   }
 
-  // True highlight recovery in linear light BEFORE H&D compression when highlights/whites are pulled down
-  if (uIsLog2 > 0.5 && (uHighlights < -0.01 || uWhites < -0.01)) {
-    float rawLum = lumaRec709(lin);
-    if (rawLum > 0.70) {
-      float pull = clamp((-uHighlights * 0.55 - uWhites * 0.40), 0.0, 0.95);
-      float knee = 0.70 + (rawLum - 0.70) / (1.0 + pull * 2.4 * max(rawLum - 0.70, 0.0));
-      lin *= (knee / rawLum);
-    }
+  // Scene-referred edge-aware Highlights & Shadows in log2 luminance space
+  // (LightCraft-style: shifts follow guided tone_base so fine edges keep local contrast).
+  if (abs(uHighlights) > 0.002 || abs(uShadows) > 0.002) {
+    float wbLuma = max(lumaRec709(wbVec), 0.0001);
+    float baseLogL = texture(uToneBase, clamp(uv, vec2(0.0005), vec2(0.9995))).r + log2(wbLuma);
+    float hiW = smoothstep(-2.0, 0.6, baseLogL);
+    float shW = (1.0 - smoothstep(-6.5, -1.8, baseLogL)) * smoothstep(-11.0, -8.5, baseLogL);
+    float hiEv = uHighlights * (uHighlights < 0.0 ? 2.2 : 1.1) * hiW;
+    float shEv = uShadows * (uShadows > 0.0 ? 2.2 : 1.4) * shW;
+    lin *= exp2(hiEv + shEv);
   }
 
-  // Stage 3 & 4: Spectral matrix + H&D curve + DIR couplers + Print paper
+  // Scene-linear Whites & Blacks
+  if (abs(uWhites) > 0.002 || abs(uBlacks) > 0.002) {
+    float logL2 = log2(max(lumaRec709(lin), 0.00001));
+    float whW = smoothstep(-1.0, 1.2, logL2);
+    float blW = 1.0 - smoothstep(-8.5, -3.5, logL2);
+    lin *= exp2(uWhites * 1.15 * whW + uBlacks * 1.50 * blW);
+  }
+
+  // Stage 3 & 4: Spectral matrix + H&D curve + DIR couplers + Print paper (or Neutral Develop)
   float paperC = uPaperContrast * (1.0 + uContrast * 0.45);
   if (uBypassEmulsion < 0.5) {
     float sr = max(0.0, uM0 * lin.r + uM1 * lin.g + uM2 * lin.b);
@@ -241,23 +279,14 @@ void main() {
     lin.g = applyPrintPaper(dg, paperC, uGainG, uDMinG);
     lin.b = applyPrintPaper(db, paperC, uGainB, uDMinB);
   } else {
-    float neutC = 1.0 + uContrast * 0.45;
-    lin.r = applyPrintPaper(clamp(lin.r, 0.0, 1.35), neutC, 1.0, 0.0);
-    lin.g = applyPrintPaper(clamp(lin.g, 0.0, 1.35), neutC, 1.0, 0.0);
-    lin.b = applyPrintPaper(clamp(lin.b, 0.0, 1.35), neutC, 1.0, 0.0);
-  }
-
-  // Stage 5: Highlights / Shadows / Whites / Blacks tone shaping
-  float lum = clamp(lumaRec709(lin), 0.0, 1.5);
-  if (lum > 0.0005 && (abs(uHighlights) > 0.005 || abs(uShadows) > 0.005 || abs(uWhites) > 0.005 || abs(uBlacks) > 0.005)) {
-    float t = clamp(lum, 0.0, 1.0);
-    float omt = 1.0 - t;
-    float shMask = omt * omt;
-    float hiMask = t * t;
-    float blMask = shMask * shMask;
-    float whMask = hiMask * t;
-    float targetLum = max(0.0, lum + uShadows * 0.24 * shMask + uHighlights * 0.22 * hiMask + uBlacks * 0.16 * blMask + uWhites * 0.20 * whMask);
-    lin *= clamp(targetLum / lum, 0.28, 2.8);
+    float cSlope = 1.0 + uContrast * 0.55;
+    if (abs(cSlope - 1.0) > 0.002) {
+      float logL3 = log2(max(lumaRec709(lin), 0.00001));
+      lin *= exp2((logL3 - (-2.473931)) * (cSlope - 1.0));
+    }
+    float L = max(lumaRec709(lin), 0.00001);
+    float Lt = L <= 0.50 ? L : (0.50 + 0.50 * (1.0 - exp(-(L - 0.50) / 0.50)));
+    lin = lin * (Lt / L);
   }
 
   // Stage 6: Saturation + Skin-protected Vibrance + Fade lift
@@ -279,7 +308,7 @@ void main() {
     lin = lin * comp + vec3(fadeLift * (1.0 + uDMinR * 4.0), fadeLift * (1.0 + uDMinG * 4.0), fadeLift * (1.0 + uDMinB * 4.0));
   }
 
-  lin = clamp(lin, vec3(0.0), vec3(1.0));
+  lin = softGamutCompress(lin);
 
   // Stage 7: Silver-halide grain & Vignette
   float grainStr = uGrain * max(0.35, uGrainSize) * 0.055;
@@ -306,5 +335,9 @@ void main() {
     lin *= att;
   }
 
-  fragColor = vec4(linearToSrgb(lin), 1.0);
+  vec3 srgb = linearToSrgb(lin);
+  float d1 = hash21(FlutterFragCoord().xy);
+  float d2 = hash21(FlutterFragCoord().xy + vec2(17.3, 41.9));
+  srgb = clamp(srgb + (d1 - d2) * (0.75 / 255.0), vec3(0.0), vec3(1.0));
+  fragColor = vec4(srgb, 1.0);
 }

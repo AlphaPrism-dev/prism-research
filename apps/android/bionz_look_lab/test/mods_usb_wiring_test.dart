@@ -281,14 +281,14 @@ void main() {
       expect(find.text('Plug in your camera'), findsOneWidget);
       expect(
         find.text(
-          "Turn the camera on, plug a USB-C OTG adapter into the phone, then "
-          "the camera's cable into it.",
+          'Plug the camera, switched on, into the phone with a USB-C OTG '
+          'adapter.',
         ),
         findsOneWidget,
       );
       expect(find.byKey(const ValueKey('usbSafetyNotice')), findsOneWidget);
       expect(
-        find.textContaining('Never accept: it would erase your photos.'),
+        find.textContaining('refuse: it would erase your photos.'),
         findsOneWidget,
       );
       expect(find.textContaining('Check done.'), findsNothing);
@@ -316,7 +316,7 @@ void main() {
       expect(find.text('A6400 is ready: choose your mods'), findsOneWidget);
       expect(find.text('On the camera now: Touch menus'), findsOneWidget);
       expect(
-        find.text('Check done. You can unplug the camera, or install mods.'),
+        find.text('Check done.'),
         findsOneWidget,
       );
       await _openDetails(tester);
@@ -450,17 +450,14 @@ void main() {
       await _openCard(tester);
       expect(
         find.text(
-          "Préparation sur ordinateur déjà faite sur cet appareil\u00a0? "
-          "Désactivez le mode avion de l'appareil, redémarrez-le, puis "
-          'vérifiez-le à nouveau.',
+          'Déjà préparé sur ordinateur ? Coupez le mode avion, redémarrez l\'appareil, vérifiez à nouveau.',
         ),
         findsOneWidget,
       );
       expect(find.textContaining('vos photos seraient effacées'), findsWidgets);
       expect(
         find.text(
-          "Vérification terminée. Vous pouvez débrancher l'appareil, ou "
-          'installer des mods.',
+          'Vérification terminée.',
         ),
         findsOneWidget,
       );

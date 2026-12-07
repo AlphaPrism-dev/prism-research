@@ -211,6 +211,28 @@ class CallSiteTests(unittest.TestCase):
         self.assertEqual(identity["model_name"], "ILCE-6400")
         self.assertEqual(identity["model_code"], "0032850340")
 
+    def test_request_msc_switch_uses_driver_fallback_on_win32(self) -> None:
+        fake = FakePmca()
+        switched: list[str] = []
+
+        class FakeMtp:
+            def __init__(self, handle):
+                self.handle = handle
+
+            def switchToMsc(self):
+                switched.append(str(self.handle))
+
+        fake.sony.SonyMtpExtCmdDevice = FakeMtp
+        dev = types.SimpleNamespace(idVendor=0x054C, idProduct=0x0CAA)
+        with fake.patch(), kext_installed(False, platform="win32"), \
+                mock.patch.object(camera_debugger, "_ensure_pmca_path"), \
+                mock.patch.object(camera_debugger, "sony_ptp_devices", side_effect=lambda drv: [(dev, drv)] if drv == "driver:native" else []):
+            attempts = camera_debugger.request_msc_switch()
+        self.assertEqual(len(attempts), 1)
+        self.assertTrue(attempts[0]["sent"])
+        self.assertEqual(switched, ["driver:native"])
+        self.assertEqual(fake.events, [("enter", "native"), ("exit", "native")])
+
 
 if __name__ == "__main__":
     unittest.main()

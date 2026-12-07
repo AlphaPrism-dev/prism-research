@@ -47,8 +47,9 @@
 #define A6400_UIPC_DYNID_ACQUIRE_PARAM 729u
 
 /* Named OSAL queues (message destinations). */
-#define A6400_UIPC_Q_SCALAR   0x0167046au   /* Scalar DataflowInfra receiver */
-#define A6400_UIPC_Q_DMM      0x0061003cu   /* DMM service queue */
+#define A6400_UIPC_Q_SCALAR      0x0167046au /* Scalar DataflowInfra receiver */
+#define A6400_UIPC_Q_SCALAR_PATH 0x01670464u /* ZV-E10 VideoEsManager::set_path_sync receiver */
+#define A6400_UIPC_Q_DMM         0x0061003cu /* DMM service queue */
 
 /* A message is allocated from the shared pool; the four bytes immediately
  * before the payload carry the reply queue id (see feeder:336,360,384). */
@@ -156,6 +157,13 @@ struct a6400_jpeg_result {
 
 /* Sends the SET_PATH request and returns the original status int (0 = ok). */
 int a6400_scalar_set_path(struct a6400_dmm *d, const struct a6400_scalar_path_cfg *cfg);
+
+/* Sends the ZV-E10 VideoEsManager::set_path_sync request (0x2009/0x0100/0x0044/0x0001)
+ * to 0x01670464 and returns the original status int (0 = ok). */
+int a6400_scalar_set_path_uvc(struct a6400_dmm *d, int enable,
+                              uint32_t rate_fps, uint32_t width,
+                              uint8_t comp_level, uint32_t max_kb,
+                              uint32_t timeout_ms);
 
 /* Sends the FuncCmdLiveViewMsg (0x51, liveViewOnOff) request and returns status (0 = ok). */
 int a6400_scalar_set_liveview(struct a6400_dmm *d, int enable, uint32_t timeout_ms);

@@ -61,22 +61,24 @@ Bypassing `libObj.so` `ExcMgr` alone keeps the active settings working when enab
 ## 3. Potential Mods & Feasibility Backlog
 
 ### Tier 1 — Implemented & Hardware-Verified (`SilentShutterUnlock.mod`)
-- **Scope:** Bypass `ExcMgr` mutual-exclusion checks between Silent Shutter (`0x9983`, `0xa013`) and **Picture Profile**, **Picture Effect**, **Auto HDR / DRO**, **Multi Frame NR**, and **Exposure / Shoot Mode (`0x95c8`, `0x95bd`, `0x963f`, `0x9813`, `0x9b7f`, `0xc00d`, `0xc0f1`)**, plus reversibly clear the `425` verified `DefInh::sm_refTbl` grey-out bits (restored byte-for-byte on `OFF`).
-- **Feasibility:** **Verified.** All five are post-readout ISP/UI software gates in `libObj.so` / `libSysDef.so` / `viewUnified2.so`; `av-cam.bin` accepts Silent Shooting with these modes active.
-- **Implementation:** [mods/silent_shutter_unlock/](../../mods/silent_shutter_unlock/README.md) (RAM-only `SMOD v2`, relocatable via `RLC1`, SHA-256 `951e7417197bcd609fdd7515e1eb8fb14e23f5d5919c4e974d150be8bc540d0e`).
-- **Physical hardware verification (`ILCE-6400` `2.00` captured layout, RAM-only):** Verified live via Mod Loader v2 — Picture Profile (+ sub-items, main menu & C1), Picture Effect, Auto HDR / DRO, and Multi Frame NR are all un-greyed and controllable while Silent Shooting is ON, and Silent Shooting can be enabled and shot in Auto mode.
+- **Scope:** Bypass `ExcMgr` mutual-exclusion checks between Silent Shutter (`0x9983`, `0xa013`) and **Picture Profile**, **Picture Effect**, **Auto HDR / DRO**, **Multi Frame NR**, **Exposure / Shoot Mode (`0x95c8`, `0x95bd`, `0x963f`, `0x9813`, `0x9b7f`, `0xc00d`, `0xc0f1`)**, and **Flash / Strobe** (`0x956e..0x9571`, `0x95f7..0x95fc`, `0x95ff..0x9604`, `0x96f0..0x96f2`, `0x972a`, `0x972c..0x972f`, `0x978f..0x9791`, `0x9925..0x9927`, `0x9f62..0x9f64`), plus reversibly clear `461` verified `DefInh::sm_refTbl` grey-out bits (restored byte-for-byte on `OFF`) and patch the non-`ExcMgr` strobe-OFF gate at `libObj.so +0xabcdf6` (`0xd003 -> 0xe00a`).
+- **Feasibility:** **Verified.** All six are software gates in `libObj.so` / `libSysDef.so` / `viewUnified2.so`; `av-cam.bin` accepts Silent Shooting with these modes active.
+- **Implementation:** [mods/silent_shutter_unlock/](../../mods/silent_shutter_unlock/README.md) (RAM-only `SMOD v2`, relocatable via `RLC1`, `2312` B, SHA-256 `511b154fb7ba558efc8e47fea1a45f3652bdca814fb25f82cd5a3dce416cbc5d`).
+- **Physical hardware verification (`ILCE-6400` `2.00` captured layout, RAM-only):** Verified live via Mod Loader v2 — Picture Profile (+ sub-items, main menu & C1), Picture Effect, Auto HDR / DRO, Multi Frame NR, Auto mode, and built-in Flash (uniform full-frame sync up to `1/20 s`, limited by ~30–35 ms `IMX284` rolling readout) all work while Silent Shooting is ON.
 
-### Tier 2 — Candidate: Faster Electronic Shutter Speeds (> 1/4000 s)
-- **Goal:** Extend electronic shutter ceiling from 1/4000 s to 1/8000 s or 1/16000 s.
-- **Feasibility:** **Moderate–High.** Electronic integration time is controlled by `IMX284` shutter registers rather than mechanical curtain travel. Requires locating the shutter-speed clamp tables in `viewUnified2.so`, `libObj.so`, and `av-cam.bin` (`IMX284` exposure writer) and confirming sensor register acceptance without banding/clipping regressions.
+### Tier 2 — Candidates
+1. **Var. Shutter (Fine Electronic Shutter Speed for LED Banding)** *(To-Do)*
+   - **Goal:** Provide sub-1/3-EV fine shutter-speed adjustment (e.g., via an `SMNU` submenu) to match non-standard LED PWM flicker periods so each sensor row integrates an exact integer number of flicker cycles, eliminating banding at full 24 MP.
+   - **Feasibility:** **Moderate–High.** `av-cam.bin` represents `Tv` in 1/256 EV APEX steps (~27 µs at 1/100 s) and `IMX284` integrates by line count (~8 µs/line). Requires checking whether `SET_MANUAL_EXPOSURE_DRIVE` carries 16-bit `Tv` from `libObj.so` (pure `libObj.so` hook) or needs an `av-cam.bin` offset, and ensuring Live View and 24 MP Still use the same integration time. Physical limit: shutter speed must remain at or slower than one LED cycle (`<=` flicker frequency).
+2. **Faster Electronic Shutter Speeds (> 1/4000 s)**
+   - **Goal:** Extend electronic shutter ceiling from 1/4000 s to 1/8000 s or 1/16000 s.
+   - **Feasibility:** **Moderate–High.** Electronic integration time is controlled by `IMX284` shutter registers rather than mechanical curtain travel. Requires locating the shutter-speed clamp tables in `viewUnified2.so`, `libObj.so`, and `av-cam.bin` (`IMX284` exposure writer) and confirming sensor register acceptance without banding/clipping regressions.
 
 ### Tier 3 — Candidates: Deep Sensor / Sequencer Mods
 1. **14-bit Single-Shot RAW in Silent Mode**
    - **Feasibility:** **Low–Moderate.** Sony selects a 12-bit `IMX284` readout mode for Silent Shooting to reduce rolling shutter. Unlocking 14-bit requires switching the silent-capture `reglist` / FE / `CAMOUT` configuration in `av-cam.bin` to the 14-bit readout mode while preserving `Lost CAMOUT_V` / `S-Ele Refresh` frame-commit consistency (see [imaging-pipeline.md](../map/imaging-pipeline.md)). Trade-off: slower sensor readout (more rolling shutter).
 2. **Silent BULB Mode**
    - **Feasibility:** **Low–Moderate.** Requires removing the BULB exclusion and ensuring `av-cam.bin` sequencer holds electronic integration open without triggering `S-Ele Refresh` frame watchdog timeouts.
-3. **Silent Flash Sync Unlock**
-   - **Feasibility:** **Software Low–Moderate / Practically Limited.** Bypassing the flash exclusion (`0x956f`, `0x9f62`) and strobe trigger block in `av-cam.bin` may allow firing a flash electronically, **but physical sensor rolling readout (~30–35 ms) limits full-frame flash sync to ~1/15–1/25 s or slower**; faster shutter speeds will produce partially illuminated dark bands.
 
 ### Not Feasible / Counterproductive
 - **Long Exposure NR in Silent Mode:** Requires closing the mechanical shutter for an equal-duration dark frame, which contradicts silent operation.

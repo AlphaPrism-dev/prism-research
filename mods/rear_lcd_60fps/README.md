@@ -24,6 +24,9 @@ wsl.exe --exec bash mods/rear_lcd_60fps/build_v2_wsl.sh artifacts/tests/rlcd60-i
 
 # Build ILCE-6400A (1.01)
 wsl.exe --exec bash mods/rear_lcd_60fps/build_v2_wsl.sh artifacts/tests/rlcd60-ilce6400a --target ilce_6400a
+
+# Build ILCE-7RM4A (1.13, E0829; emulator only, override not yet seen firing)
+wsl.exe --exec bash mods/rear_lcd_60fps/build_v2_wsl.sh artifacts/tests/rlcd60-ilce7rm4a --target ilce_7rm4a
 ```
 
 ```powershell
@@ -56,7 +59,7 @@ python -m tools.research.check_mod_across_builds mods/rear_lcd_60fps/RearLcd60fp
   --other 8.2.5.7 <dir with the 8.2.5.7 libbackup.so and viewUnified2.so>
 ```
 
-Not run on an `8.2.5.7` camera yet. If a camera's bytes differed anyway, Mod Loader v2 refuses the hook before patching (`tgl_err 2`, the mod shows ERR).
+Tried once on a real `ILCE-6400` `8.2.5.7` camera (owner's observation, reported 2026-12-04; no log collected, so not "Verified on camera" under [STATUS_LABELS](../../docs/STATUS_LABELS.md)). Not run on an `8.2.6.0` camera yet. If a camera's bytes differed anyway, Mod Loader v2 refuses the hook before patching (`tgl_err 2`, the mod shows ERR).
 
 ---
 
@@ -64,4 +67,5 @@ Not run on an `8.2.5.7` camera yet. If a camera's bytes differed anyway, Mod Loa
 
 - **`ILCE-6400` (`2.00`, builds `8.2.5.7` and `8.2.6.0`):** Stage [`RearLcd60fps.mod`](RearLcd60fps.mod) into `mods/` on your SD card or `/tmp_bt/mods/` under Mod Loader v2, or enable **Rear LCD 60fps (High Quality)** in the BIONZ X Mod Manager GUI.
 - **`ILCE-6400A` (`1.01`):** Use [`mods/ilce_6400a/RearLcd60fps.mod`](../ilce_6400a/RearLcd60fps.mod).
+- **`ILCE-7RM4A` (`1.13`):** Build with `--target ilce_7rm4a` ([`mods/ilce_7rm4a/`](../ilce_7rm4a/README.md)). In QEMU the hook and the live apply work, but no `Backup_read` of `0x01071489` happened, so the override itself is unconfirmed ([E0829](../../docs/evidence/0829-ilce-7rm4a-ilce-6400-mods-port-in-qemu.md)).
 - Open `MENU → Mods` (tab 7) and toggle **`Rear LCD 60fps`** **`ON`** or **`OFF`**. Diagnostic state transitions log to `/tmp_bt/mods/rear_lcd_60fps.log`.

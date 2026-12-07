@@ -216,6 +216,50 @@ class TestDynamicEvalLayer1And2(unittest.TestCase):
         rel_m = de._relative_q10_matrix(sim_m, stock_m)
         self.assertEqual(rel_m.reshape(-1).tolist(), [971, 65, -12, -18, 1005, 37, -14, 54, 984])
 
+    def test_parse_mod_pp8_acros_is_monochrome_and_sg3c_matches_arrivederci(self) -> None:
+        m_sg3c_to_709, _ = de._sg3c_matrices()
+        stock_b8 = np.array([[1181, -188, 31], [51, 1024, -51], [118, -356, 1263]], dtype=np.float64) / 1024.0
+        arr_b8 = np.round((m_sg3c_to_709 @ stock_b8) * 1024.0).astype(int).tolist()
+        self.assertEqual(arr_b8, [[1884, -828, -32], [-167, 1571, -380], [84, -634, 1575]])
+
+        if not de.LIVE_MOD_DEFAULT.is_file():
+            self.skipTest("FilmSimulations.mod not present")
+        parsed = de.parse_film_simulations_mod_pp8(de.LIVE_MOD_DEFAULT, de.LIVE_TEMPLATE_JSON)
+        acros = next(s for s in parsed["slots"] if s["name"] == "Acros")
+        self.assertFalse(acros["lut_enabled"], "Acros PP8 must disable RefAdr for zero chroma")
+        self.assertEqual(acros["b8"][0].tolist(), acros["b8"][1].tolist())
+        self.assertEqual(acros["b8"][0].tolist(), acros["b8"][2].tolist())
+
+        banks = de.build_probe_banks()
+        cc_lin = banks["exposure_sweep"][0]["colorchecker"]
+        rgb_ac = de.eval_movie_pp8_hw(
+            cc_lin,
+            acros["b8"],
+            acros["ec"],
+            acros["refadr"],
+            parsed["b8_stock"],
+            parsed["slog3_ec_stock"],
+            acros["lut_enabled"],
+        )
+        lab_ac = vol.display_rgb_to_lab(rgb_ac)
+        max_chroma = float(np.max(np.hypot(lab_ac[:, 1], lab_ac[:, 2])))
+        self.assertLess(max_chroma, 0.05, f"Acros PP8 chroma {max_chroma} != 0")
+
+        velvia = next(s for s in parsed["slots"] if s["name"] == "Velvia")
+        self.assertTrue(velvia["lut_enabled"])
+        rgb_ve = de.eval_movie_pp8_hw(
+            cc_lin,
+            velvia["b8"],
+            velvia["ec"],
+            velvia["refadr"],
+            parsed["b8_stock"],
+            parsed["slog3_ec_stock"],
+            velvia["lut_enabled"],
+        )
+        lab_ve = vol.display_rgb_to_lab(rgb_ve)
+        mean_chroma_ve = float(np.mean(np.hypot(lab_ve[:, 1], lab_ve[:, 2])))
+        self.assertGreater(mean_chroma_ve, 35.0, f"Velvia PP8 chroma {mean_chroma_ve} too low (gamut bug)")
+
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

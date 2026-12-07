@@ -35,7 +35,8 @@ void main() {
     final bridge = JoinBridge();
     await _openSettings(tester, bridge);
     expect(find.text('Join the camera Wi-Fi automatically'), findsOneWidget);
-    expect(find.textContaining('uses it for photos only'), findsOneWidget);
+    // At rest the button says it all: no explanation under it.
+    expect(find.textContaining('photos only'), findsNothing);
 
     await tester.ensureVisible(find.text(_action));
     await tester.tap(find.text(_action));
@@ -65,17 +66,17 @@ void main() {
     await tester.pumpAndSettle();
 
     final expected = <CameraLinkState, String>{
-      CameraLinkState.joining: 'Android asks you to confirm',
-      CameraLinkState.connected: 'The internet stays on mobile data',
+      CameraLinkState.joining: 'Confirm in its window',
+      CameraLinkState.connected: '(photos only)',
       CameraLinkState.searching: 'Looking for your camera',
       CameraLinkState.wifiOff: "The phone's Wi-Fi is off",
-      CameraLinkState.notFound: 'with WiFiSync switched on',
-      CameraLinkState.notJoined: 'Android does not say why',
-      CameraLinkState.refused: 'twice in a row',
-      CameraLinkState.timeout: 'Move closer to the camera',
+      CameraLinkState.notFound: 'Turn on the camera and WiFiSync',
+      CameraLinkState.notJoined: 'Check the password and the distance',
+      CameraLinkState.refused: 'Tap Connect and choose',
+      CameraLinkState.timeout: 'Move closer',
       CameraLinkState.badPassword: '8 to 63 characters',
-      CameraLinkState.needsPermission: 'Nearby Wi-Fi devices',
-      CameraLinkState.lost: 'Tap Connect when the camera is back',
+      CameraLinkState.needsPermission: 'Nearby devices',
+      CameraLinkState.lost: 'Tap Connect when it is back',
       CameraLinkState.error: 'boom',
     };
     for (final MapEntry(key: state, value: text) in expected.entries) {
@@ -89,7 +90,7 @@ void main() {
       // Where a saved copy of the network may be in the way, say how to
       // clear it.
       expect(
-        _inPanel(find.textContaining('Forget it in Android')),
+        _inPanel(find.textContaining('Forget it in Wi-Fi settings')),
         state.mayBeSavedNetwork ? findsOneWidget : findsNothing,
         reason: state.name,
       );
@@ -118,8 +119,7 @@ void main() {
     expect(
       _inPanel(
         find.text(
-          "The phone's Wi-Fi is off. Turn it on to join the camera: the app "
-          'connects by itself as soon as Wi-Fi is back.',
+          'The phone\'s Wi-Fi is off: turn it on.',
         ),
       ),
       findsOneWidget,
@@ -163,17 +163,17 @@ void main() {
         );
 
     await pump(CameraLinkState.notJoined, 'en');
-    for (final cause in [
-      "Android's window was closed",
-      'the password is not the one in wifisync.cfg',
-      'the camera went to sleep or out of reach',
-    ]) {
-      expect(find.textContaining(cause), findsOneWidget, reason: cause);
-    }
+    expect(
+      find.textContaining('Check the password and the distance'),
+      findsOneWidget,
+    );
     await pump(CameraLinkState.refused, 'en');
-    expect(find.textContaining('its window came back'), findsOneWidget);
+    expect(find.textContaining('in its window'), findsOneWidget);
     await pump(CameraLinkState.notJoined, 'fr');
-    expect(find.textContaining('Android ne dit pas pourquoi'), findsOneWidget);
+    expect(
+      find.textContaining('Vérifiez le mot de passe et la distance'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a bridge without the call shows no button', (tester) async {
@@ -213,7 +213,7 @@ void main() {
       );
     }
 
-    const hint = 'Press the shutter halfway to wake it';
+    const hint = 'Half-press the shutter';
     await pump(CameraLinkState.searching, 3);
     expect(find.textContaining(hint), findsOneWidget);
     await pump(CameraLinkState.searching, 0);

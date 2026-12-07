@@ -93,9 +93,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'This camera only. Photos from $count other cameras are in Gallery.',
-      one: 'This camera only. Photos from another camera are in Gallery.',
+      other: 'This camera only · $count others in Gallery',
+      one: 'This camera only · 1 other in Gallery',
     );
     return '$_temp0';
   }
@@ -106,12 +105,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String emptyHintHome(String camera, String vowel) {
     String _temp0 = intl.Intl.selectLogic(vowel, {'other': ''});
-    return 'Tap the camera card above to connect to the $camera 5 GHz hotspot.$_temp0';
+    return 'Tap the card to join the $camera Wi-Fi.$_temp0';
   }
 
   @override
-  String get emptyHintGallery =>
-      'Photos appear here as soon as they arrive from the camera.';
+  String get emptyHintGallery => 'Your photos arrive here.';
 
   @override
   String get cardTapToStart => 'Tap to start background sync';
@@ -127,15 +125,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncPausedAndroidLimit =>
-      'Android paused the sync for today: it had run in the background for too long. Tap Start to run it again.';
+      'Android paused the sync for today. Tap Start.';
 
   @override
   String get syncPausedAndroidRefused =>
-      'Android did not let the sync run in the background. Tap Start to run it again.';
+      'Android blocked the background sync. Tap Start.';
 
   @override
   String get syncPausedNoCamera =>
-      'No camera for 10 minutes, so the sync stopped to save battery. Tap Start when the camera is on.';
+      'No camera for 10 min: sync stopped. Tap Start.';
 
   @override
   String syncFilesWaiting(int count) {
@@ -149,17 +147,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get syncUpToDate =>
-      'Up to date. New shots appear here within seconds.';
+  String get syncUpToDate => 'Up to date.';
 
   @override
   String syncWaitingWifi(String ssid) {
-    return 'Looking for $ssid. Check that the camera is on and WiFiSync is running.';
+    return 'Looking for $ssid: turn on the camera and WiFiSync.';
   }
 
   @override
-  String get syncRawJpegNote =>
-      'A RAW+JPEG shot is two files on the card. The camera sends the best one, the RAW.';
+  String get syncRawJpegNote => 'RAW+JPEG: the camera sends the RAW only.';
 
   @override
   String syncReceiving(String file) {
@@ -194,7 +190,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String looksSubtitle(int stocks, int papers) {
-    return '$stocks film stocks · $papers print papers · tap a card to auto-apply it';
+    return '$stocks film stocks · $papers papers · tap to auto-apply';
   }
 
   @override
@@ -208,7 +204,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoApplyOffCaption =>
-      'Auto-apply is off: photos arrive as they left the camera.';
+      'Auto-apply is off: photos arrive as they are.';
 
   @override
   String autoApplyCaption(
@@ -228,8 +224,100 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recentEditsSubtitle => 'Photos you exported with a look';
 
   @override
-  String get recentEditsEmpty =>
-      'Nothing exported yet. Open a photo, pick a look, then Export.';
+  String get recentEditsEmpty => 'Nothing exported yet.';
+
+  @override
+  String get looksModeLiveIsp => 'Live ISP';
+
+  @override
+  String get looksModeMonitor => 'Monitor';
+
+  @override
+  String get looksModeFilmSim => 'Film Sim';
+
+  @override
+  String get ispCameraFallback => 'Camera ISP';
+
+  @override
+  String get ispStockLook => 'RAW / Stock';
+
+  @override
+  String get ispStandby => 'Standby';
+
+  @override
+  String get ispStatusReady => 'ISP ready';
+
+  @override
+  String get ispStatusUnsupported => 'ISP unsupported on this body';
+
+  @override
+  String ispStatusOffline(String endpoint) {
+    return 'Offline ($endpoint)';
+  }
+
+  @override
+  String get ispStatusUpdated => 'Live ISP updated';
+
+  @override
+  String ispStatusHttp(int code) {
+    return 'ISP HTTP $code';
+  }
+
+  @override
+  String get ispStatusRestored => 'Stock ISP restored';
+
+  @override
+  String get ispNoteApplied => 'Applied live to camera ISP';
+
+  @override
+  String ispNoteHttp(int code) {
+    return 'Camera ISP returned HTTP $code';
+  }
+
+  @override
+  String ispNoteUnreachable(String endpoint) {
+    return 'Camera not reachable at $endpoint';
+  }
+
+  @override
+  String get ispNoteRestored => 'Camera ISP restored to stock';
+
+  @override
+  String get ispNoteResetOffline => 'ISP sliders reset (camera offline)';
+
+  @override
+  String get ispSyncTooltip => 'Sync ISP status';
+
+  @override
+  String get ispBadgeOn => 'ISP ON';
+
+  @override
+  String get ispBadgeReady => 'READY';
+
+  @override
+  String get ispBadgeLive => 'LIVE';
+
+  @override
+  String get ispBadgeIdle => 'IDLE';
+
+  @override
+  String get ispReset => 'Reset ISP';
+
+  @override
+  String get ispBlockTitle => 'Live ISP Color Matrix & Tone';
+
+  @override
+  String get ispBlockHelp =>
+      'Changes, live, the colors the camera itself gives its photos. Only on some cameras, after a setting on the card.';
+
+  @override
+  String get ispRealtime => 'Real-time Q10';
+
+  @override
+  String get ispWarmth => 'Warmth';
+
+  @override
+  String get ispApply => 'Apply to Camera ISP';
 
   @override
   String get actionsLabel => 'Actions';
@@ -276,8 +364,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get batteryNotice =>
-      'Allow Unrestricted battery usage for locked-screen transfers.';
+  String get batteryNotice => 'Allow unrestricted battery use.';
 
   @override
   String get transferLogs => 'Transfer Logs';
@@ -320,8 +407,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchingHint =>
-      'Check that the camera is on and WiFiSync is running.';
+  String cameraStateDownloading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Connected · downloading $count files',
+      one: 'Connected · downloading 1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cameraStatePreviews => 'Connected · getting previews';
+
+  @override
+  String get cameraStateDownloadsPaused => 'Connected · downloads paused';
+
+  @override
+  String get cameraStateReadingCard => 'Connected · reading the card';
+
+  @override
+  String get searchingHint => 'Turn on the camera and WiFiSync.';
 
   @override
   String get factWaiting => 'Waiting on the camera';
@@ -374,9 +480,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTitle => 'Settings';
-
-  @override
-  String get settingsSubtitle => 'Camera & Look Lab Settings';
 
   @override
   String get groupConnection => 'Camera connection';
@@ -456,10 +559,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get headWaitingLead => 'Looking for your ';
 
   @override
-  String get connectionHelp =>
-      'The camera creates its own Wi-Fi network. Enter the name and password it shows.';
-
-  @override
   String get fieldWifiName => 'Camera Wi-Fi name';
 
   @override
@@ -476,14 +575,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suggestNetworkDetail =>
-      'While sync runs, and again when the camera comes back. The rest of the phone keeps mobile data for the internet.';
+      'While syncing. The internet stays on mobile data.';
 
   @override
   String get advanced => 'Advanced';
 
   @override
-  String get advancedHelp =>
-      'Only change this if your camera uses another address. The default is 192.168.122.1, port 8765.';
+  String get advancedHelp => 'Default: 192.168.122.1, port 8765.';
 
   @override
   String get fieldCameraAddress => 'Camera address';
@@ -513,24 +611,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String testOkBand(String id, String band) {
-    return 'Camera $id answered, on Wi-Fi $band. You are all set.';
+    return 'Camera $id answered, on Wi-Fi $band.';
   }
 
   @override
   String get testNotOnCameraWifi =>
-      'Your phone is not on the camera\'s Wi-Fi. Check the network name and password, then join it in Android\'s Wi-Fi settings.';
+      'The phone isn\'t on the camera\'s Wi-Fi. Join it in Wi-Fi settings.';
 
   @override
   String get testPasswordInvalid =>
-      'This password can\'t work: a Wi-Fi password has 8 to 63 characters, without accented letters.';
+      'This password can\'t work: 8 to 63 characters, no accents.';
 
   @override
   String get testNoAnswer =>
-      'The camera does not answer. Check that it is on and close to the phone.';
+      'The camera doesn\'t answer. Is it on and close by?';
 
   @override
   String get testWifiSyncOff =>
-      'The camera\'s Wi-Fi is on, but WiFiSync is not running. Open WiFiSync on the camera.';
+      'The camera\'s Wi-Fi is on, but WiFiSync isn\'t running.';
 
   @override
   String get testUnknown => 'The test could not finish. Try again in a moment.';
@@ -540,7 +638,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String testOkSyncing(String id) {
-    return 'Connected · syncing with camera $id. Photos come in by themselves.';
+    return 'Connected · syncing with camera $id.';
   }
 
   @override
@@ -548,19 +646,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testBusy =>
-      'The camera is there but busy sending photos. Try again in a moment.';
+      'The camera is busy sending photos. Try again in a moment.';
 
   @override
   String get testCameraError =>
-      'The camera answered with an error. Turn WiFiSync off and on again on the camera.';
+      'The camera answered with an error. Turn WiFiSync off and on.';
 
   @override
   String get testNotOnCameraWifiJoin =>
-      'Your phone is not on the camera\'s Wi-Fi yet. Check the network name and password, then connect from here.';
+      'The phone isn\'t on the camera\'s Wi-Fi yet: connect from here.';
 
   @override
   String get testPhoneWifiOff =>
-      'The phone\'s Wi-Fi is off, so it cannot reach the camera. Turn it on, then test again.';
+      'The phone\'s Wi-Fi is off: turn it on, then test again.';
 
   @override
   String get addressCustomNotice =>
@@ -574,21 +672,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testWrongAddressHint =>
-      'Your phone is on the camera\'s Wi-Fi, but this app looks for the camera at another address.';
+      'The phone is on the right Wi-Fi, but the camera\'s address differs.';
 
   @override
   String get instantPreview => 'Instant preview for RAW files';
 
   @override
   String get instantPreviewDetail =>
-      'Shows the photo as soon as you take it, using the camera\'s quick preview, while the full 14-bit RAW finishes downloading.';
+      'Shows the photo as soon as you shoot, before the RAW is in.';
 
   @override
   String get historyEmpty => 'No photos yet';
 
   @override
-  String get historyEmptyDetail =>
-      'Photos appear here per camera once they sync.';
+  String get historyEmptyDetail => 'Photos appear here, camera by camera.';
 
   @override
   String historyCamera(String id) {
@@ -612,19 +709,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearAllHistory => 'Clear all history';
 
   @override
-  String get clearAllHistoryDetail =>
-      'Forget every photo the app lists, for every camera.';
+  String get clearAllHistoryDetail => 'For every camera.';
 
   @override
-  String get historyNote =>
-      'Forgetting only hides photos from this app\'s lists. The files stay in your phone\'s gallery, and the app still knows it received them, so it does not download them again. To delete files, use your Gallery app.';
+  String get historyNote => 'Forgetting deletes no file from the phone.';
 
   @override
   String get forgetTitle => 'Forget photos from this camera?';
 
   @override
   String forgetBody(String photos, String id) {
-    return '$photos from camera $id leave this app\'s list. The files stay in your phone\'s gallery.';
+    return '$photos from camera $id leave the list. The files stay on the phone.';
   }
 
   @override
@@ -637,7 +732,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String clearBody(String photos) {
-    return 'All $photos leave this app\'s list, for every camera. The files stay in your phone\'s gallery.';
+    return 'All $photos leave the list. The files stay on the phone.';
   }
 
   @override
@@ -650,28 +745,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get batteryTitle => 'Keep syncing with the screen off';
 
   @override
-  String get batteryOn =>
-      'On: Android lets transfers continue in the background.';
+  String get batteryOn => 'On.';
 
   @override
   String get batteryOff =>
-      'Android may pause transfers to save battery. Tap Configure and allow unrestricted battery use.';
+      'Android may pause transfers. Tap Configure and choose Unrestricted.';
 
   @override
   String get storageNow => 'Photos are saved in';
 
   @override
   String get storageGalleryDetail =>
-      'Your phone\'s gallery, as the BionzLookLab album. RAW files are kept exactly as the camera made them; photos you give a look are saved as extra JPEGs next to them.';
+      'BionzLookLab album. RAW untouched; looks saved as JPEG next to them.';
 
   @override
   String storageFolderDetail(String gallery) {
-    return 'The folder you chose, also visible in Files. RAW files are kept exactly as the camera made them; photos you give a look are saved as JPEGs in $gallery.';
+    return 'Also in Files. RAW untouched; looks saved as JPEG in $gallery.';
   }
 
   @override
   String storageUnavailable(String gallery) {
-    return 'Folder not available, photos go to $gallery. Choose it again, or another folder.';
+    return 'Folder not available: photos go to $gallery.';
   }
 
   @override
@@ -817,7 +911,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get presetsSheetBody =>
-      'Keep these settings as your own look, or start again from a neutral scan.';
+      'Keep these settings as a look, or start again from a neutral scan.';
 
   @override
   String get presetsSheetDivider => 'This look';
@@ -891,7 +985,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveSyncing => 'Syncing from the camera';
 
   @override
-  String get livePaused => 'Paused: waiting for the camera Wi-Fi';
+  String get livePaused => 'Waiting for the camera';
+
+  @override
+  String get liveHeld => 'Paused';
 
   @override
   String liveCount(int done, int total) {
@@ -919,11 +1016,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String liveOnPhone(int count) {
-    return 'On the phone · $count';
-  }
-
-  @override
   String liveTileOnCamera(String name) {
     return '$name, on the camera';
   }
@@ -935,7 +1027,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String liveLaneNew(int count) {
-    return 'New photos: $count arriving';
+    return 'New shots: $count arriving';
   }
 
   @override
@@ -953,7 +1045,7 @@ class AppLocalizationsEn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String totalString = totalNumberFormat.format(total);
 
-    return 'Older photos: $doneString of $totalString · $size left';
+    return 'Older photos: $doneString of $totalString downloaded · $size still to download';
   }
 
   @override
@@ -977,7 +1069,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String liveInOrder(String name) {
-    return '$name arrives in its turn: this camera sends photos in order.';
+    return '$name comes in its turn: the camera sends in order.';
   }
 
   @override
@@ -987,15 +1079,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cameraLogShare => 'Share log';
 
   @override
-  String get cameraLogNote =>
-      'The camera\'s own messages, kept on this phone: the camera forgets them when it restarts.';
+  String get cameraLogNote => 'The camera\'s messages, kept on the phone.';
 
   @override
   String get cameraLogEmpty => 'Nothing from the camera yet.';
 
   @override
   String liveStillOnCamera(String name) {
-    return '$name is still on the camera. You can open it as soon as it arrives.';
+    return '$name is still on the camera.';
   }
 
   @override
@@ -1037,8 +1128,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get exportNeedsFullPhoto =>
-      'Full photo not received yet. You can export it as soon as it arrives.';
+  String get exportNeedsFullPhoto => 'The full photo hasn\'t arrived yet.';
 
   @override
   String get cameraLinkAction => 'Connect to the camera\'s Wi-Fi';
@@ -1047,66 +1137,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cameraLinkConnecting => 'Connecting…';
 
   @override
-  String get cameraLinkHelp =>
-      'The app asks Android for the camera\'s network and uses it for photos only; the rest of the phone keeps mobile data.';
-
-  @override
   String cameraLinkJoining(String ssid) {
-    return 'Asking Android for $ssid. The first time, Android asks you to confirm in its own window.';
+    return 'Asking Android for $ssid… Confirm in its window.';
   }
 
   @override
   String cameraLinkConnected(String ssid) {
-    return 'Connected to $ssid, for photos only. The internet stays on mobile data.';
+    return 'Connected to $ssid (photos only).';
   }
 
   @override
   String cameraLinkSearching(String ssid) {
-    return 'Looking for your camera… The phone rejoins $ssid by itself when the camera is back.';
+    return 'Looking for your camera… The phone rejoins $ssid when it is back.';
   }
 
   @override
-  String get cameraLinkWifiOff =>
-      'The phone\'s Wi-Fi is off. Turn it on to join the camera: the app connects by itself as soon as Wi-Fi is back.';
+  String get cameraLinkWifiOff => 'The phone\'s Wi-Fi is off: turn it on.';
 
   @override
   String get cameraLinkTurnOnWifi => 'Turn on Wi-Fi';
 
   @override
   String cameraLinkNotFound(String ssid) {
-    return '$ssid was not found. Is the camera on, with WiFiSync switched on in MENU → Mods?';
+    return '$ssid not found. Turn on the camera and WiFiSync (MENU → Mods).';
   }
 
   @override
   String cameraLinkNotJoined(String ssid) {
-    return 'The phone did not join $ssid. Android does not say why. Most often, Android\'s window was closed, the password is not the one in wifisync.cfg, or the camera went to sleep or out of reach. Tap Connect to try again.';
+    return 'The phone didn\'t join $ssid. Check the password and the distance, then tap Connect.';
   }
 
   @override
   String cameraLinkRefused(String ssid) {
-    return 'Android said no to $ssid twice in a row, within seconds. Most often, its window came back and was closed. Tap Connect, then choose $ssid in Android\'s window. If it happens again, check the password in wifisync.cfg.';
+    return 'Android refused $ssid. Tap Connect and choose $ssid in its window.';
   }
 
   @override
   String cameraLinkTimeout(String ssid) {
-    return 'No answer from $ssid in time. Move closer to the camera, then tap Connect again.';
+    return 'No answer from $ssid. Move closer, then tap Connect.';
   }
 
   @override
   String get cameraLinkBadPassword =>
-      'This password can\'t work: a Wi-Fi password has 8 to 63 characters, without accented letters.';
+      'This password can\'t work: 8 to 63 characters, no accents.';
 
   @override
   String get cameraLinkNeedsPermission =>
-      'Android needs the Nearby Wi-Fi devices permission for this (Location on Android 12 and lower). Allow it in the app\'s settings, then tap Connect again.';
+      'Allow “Nearby devices” (or Location) for the app, then tap Connect.';
 
   @override
   String get cameraLinkLost =>
-      'The camera\'s Wi-Fi went away. Tap Connect when the camera is back.';
+      'The camera\'s Wi-Fi went away. Tap Connect when it is back.';
 
   @override
-  String get cameraLinkAsleepHint =>
-      'Camera asleep? Press the shutter halfway to wake it. Tip: set Power Save Start Time to 30 min while syncing.';
+  String get cameraLinkAsleepHint => 'Camera asleep? Half-press the shutter.';
 
   @override
   String cameraLinkError(String error) {
@@ -1115,7 +1199,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cameraLinkSavedTip =>
-      'Did you join the camera network by hand before? Forget it in Android\'s Wi-Fi settings: Android may reuse that saved network, and may have marked it as having no internet.';
+      'Saved the camera network by hand? Forget it in Wi-Fi settings.';
 
   @override
   String get groupSetup => 'Setup';
@@ -1125,7 +1209,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String obReplayDetail(String model) {
-    return 'Camera: $model. Language, Wi-Fi, permissions and film look, step by step.';
+    return 'Camera: $model.';
   }
 
   @override
@@ -1157,7 +1241,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get obWelcomeBody =>
-      'No account, no internet: the camera makes its own Wi-Fi and your phone joins it directly.';
+      'No account, no internet: the phone joins the camera\'s Wi-Fi.';
 
   @override
   String get obWelcomeStart => 'Set up';
@@ -1166,8 +1250,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get obLanguageTitle => 'Language';
 
   @override
-  String get obLanguageBody =>
-      'Choose the app\'s language. You can change it later in Settings.';
+  String get obLanguageBody => 'You can change it later in Settings.';
 
   @override
   String obLanguageSystemDetail(String name) {
@@ -1183,10 +1266,9 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count cameras',
-      two: 'two cameras',
-      one: 'one camera',
+      one: '1 camera',
     );
-    return 'Photos come from WiFiSync, a mod that runs on the camera. So far it is built for $_temp0.';
+    return 'Photos come through WiFiSync, a camera mod ($_temp0 so far).';
   }
 
   @override
@@ -1197,7 +1279,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String obCameraFirmware(String firmware, String first, String second) {
-    return 'Firmware $firmware, both builds ($first and $second). Each build has its own WiFiSync package.';
+    return 'Firmware $firmware, both builds ($first and $second).';
   }
 
   @override
@@ -1207,48 +1289,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get obCameraEarly =>
-      'WiFiSync has run on an ILCE-6400 at firmware 2.00, build 8.2.5.7, including a sync that resumed after the camera\'s power-save sleep. Build 8.2.6.0 is checked offline only so far. For the ILCE-6400A (firmware 1.01, build 8.2.7.6), WiFiSync is tested in an emulator only so far.';
+      'WiFiSync has run on an ILCE-6400 (build 8.2.5.7). Other builds are tested off-camera only.';
 
   @override
-  String get obNotYetDetail =>
-      'These cameras are in the project\'s camera list, but neither WiFiSync nor the Mod Manager\'s mods are built for them yet.';
+  String get obNotYetDetail => 'No WiFiSync or mods for these cameras yet.';
 
   @override
   String obCameraUnsupportedNote(String model) {
-    return 'The $model can\'t send photos to the app yet. You can still finish the setup: the next step shows what works.';
+    return 'The $model can\'t send photos yet. You can still finish the setup.';
   }
 
   @override
   String get obInstallTitle => 'Put WiFiSync on the camera';
 
   @override
-  String get obInstallBody =>
-      'From the phone: in the Mods tab, add WiFiSync under “Your own .mod files”. It goes away when you turn the camera off (a restart removes it), so add it again next time. Or install it from a computer.';
+  String obInstallBody(String mod) {
+    return 'Mods tab: tick “$mod”, then Install. Again after each camera power-off.';
+  }
+
+  @override
+  String obInstallBodyComputer(String model) {
+    return 'On your $model, mods install from a computer (Mod Manager).';
+  }
 
   @override
   String get obInstall1Title => 'Install the Mod Loader';
 
   @override
   String get obInstall1Detail =>
-      'With the Mod Manager on a computer, the camera connected by USB in Mass Storage mode.';
+      'Mod Manager on a computer, camera on USB (Mass Storage).';
 
   @override
   String get obInstall2Title => 'Add WiFiSync to the card';
 
   @override
   String get obInstall2Detail =>
-      'Copy WiFiSync.mod and wifisync.cfg to the card\'s mods folder. The .cfg file holds the camera Wi-Fi name and password.';
+      'Copy WiFiSync.mod and wifisync.cfg (Wi-Fi name and password) to the card\'s mods folder.';
 
   @override
   String get obInstall3Title => 'Switch it on';
 
   @override
   String get obInstall3Detail =>
-      'On the camera: MENU → Mods → WiFiSync, then press the centre button. The first start takes a few seconds.';
+      'On the camera: MENU → Mods → WiFiSync, then the centre button.';
 
   @override
   String get obInstallNote =>
-      'WiFiSync lives in the camera\'s memory: switching the camera off unloads it. Turn WiFiSync off before you power the camera down.';
+      'Turn WiFiSync off before powering the camera down.';
 
   @override
   String get obInstallGuide => 'Open the install guide';
@@ -1263,7 +1350,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get obWifiBody =>
-      'When WiFiSync is on, the camera creates its own Wi-Fi network and your phone joins it. No internet needed.';
+      'With WiFiSync on, the camera makes its own Wi-Fi and the phone joins it.';
 
   @override
   String get obWifiCfgHint =>
@@ -1280,8 +1367,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get obPermsTitle => 'Permissions';
 
   @override
-  String get obPermsBody =>
-      'Android asks for each one. Allow what you like; each line says what changes if you don\'t.';
+  String get obPermsBody => 'Allow what you like: each line says what changes.';
 
   @override
   String get obPermNotifTitle => 'Notifications';
@@ -1292,25 +1378,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get obPermNotifSkip =>
-      'Without it, sync still runs, but its status won\'t show in your notifications.';
+      'Without it, sync status won\'t show in notifications.';
 
   @override
   String get obPermNearbyTitle => 'Nearby Wi-Fi devices';
 
   @override
   String get obPermNearbyReason =>
-      'Lets the app work with the camera\'s Wi-Fi network. Never used to locate you.';
+      'To use the camera\'s Wi-Fi. Never to locate you.';
 
   @override
   String get obPermLocationTitle => 'Location';
 
   @override
   String get obPermLocationReason =>
-      'On this Android version, Wi-Fi access comes under location. The app doesn\'t use your location.';
+      'Here, Wi-Fi access comes under location. The app doesn\'t locate you.';
 
   @override
   String get obPermWifiSkip =>
-      'Without it, the app may not join the camera Wi-Fi by itself; joining it in Android settings still works.';
+      'Without it, join the camera\'s Wi-Fi from Android settings.';
 
   @override
   String get obPermBatteryTitle => 'Unrestricted battery';
@@ -1346,18 +1432,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get obLookBody =>
-      'Pick a look to apply to every photo as it arrives, or none. The original is always kept as it left the camera.';
+      'A look applied to each photo as it arrives, or none. The original stays untouched.';
 
   @override
   String get obDoneTitle => 'Ready';
 
   @override
   String get obDoneBody =>
-      'Switch WiFiSync on in the camera, then start syncing. New shots appear on Home within seconds.';
+      'Switch WiFiSync on in the camera, then start syncing.';
 
   @override
   String obDoneBodyUnsupported(String model) {
-    return 'WiFiSync doesn\'t run on the $model yet, so no photos will arrive. Everything else is ready.';
+    return 'WiFiSync doesn\'t run on the $model yet: no photos will arrive.';
   }
 
   @override
@@ -1403,7 +1489,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get obDoneBodyWifiLater =>
-      'When the camera is on with WiFiSync, connect it from Home or Settings › Camera connection.';
+      'Connect the camera from Home once it is on.';
 
   @override
   String get connectCameraHint => 'Connect your camera';
@@ -1413,23 +1499,21 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count photos could not be read from the camera: the others keep coming, and they are asked for again later.',
-      one: '1 photo could not be read from the camera: the others keep coming, and it is asked for again later.',
+      other: '$count photos can\'t be read for now: asked for again later.',
+      one: '1 photo can\'t be read for now: asked for again later.',
     );
     return '$_temp0';
   }
 
   @override
   String get syncSuspendUnprotected =>
-      'WiFiSync\'s sleep protection isn\'t available for this camera\'s internal build: if the camera goes to sleep, WiFiSync may stop. Set the camera\'s power save to the longest time, or turn the camera off and on after it sleeps.';
+      'WiFiSync may stop if the camera sleeps: set its power save to the longest time.';
 
   @override
   String get obGroupModsOnly => 'Mods only, from a computer';
 
   @override
-  String get obModsOnlyDetail =>
-      'WiFiSync is not built for this camera yet, but the Mod Manager on a computer has mods for it.';
+  String get obModsOnlyDetail => 'No WiFiSync yet, but mods from a computer.';
 
   @override
   String obCameraModsFirmware(String firmware) {
@@ -1457,32 +1541,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String obBuildMismatch(
-    String cameraBuild,
-    String packageBuild,
-    String target,
-  ) {
-    return 'Over USB the camera reads build $cameraBuild, but the WiFiSync it last ran was made for build $packageBuild: it will not switch on. Install the package for build $cameraBuild (target $target).';
+  String obBuildMismatch(String cameraBuild, String packageBuild) {
+    return 'The camera is on build $cameraBuild (WiFiSync: $packageBuild): WiFiSync won\'t switch on.';
   }
 
   @override
-  String obBuildMismatchNoPackage(String cameraBuild, String packageBuild) {
-    return 'Over USB the camera reads build $cameraBuild, but the WiFiSync it last ran was made for build $packageBuild: it will not switch on. No WiFiSync package is made for build $cameraBuild yet.';
-  }
-
-  @override
-  String obInstallPackage(String build, String target) {
-    return 'Your camera runs build $build: use the WiFiSync package made for it (build target $target).';
+  String obInstallPackage(String build) {
+    return 'Your camera runs build $build: WiFiSync is made for it.';
   }
 
   @override
   String obInstallPackageAny(String firmware, String first, String second) {
-    return 'Firmware $firmware comes in two builds: $first, and $second, the one Sony\'s public updater installs. Each has its own WiFiSync package: take the one for your camera\'s build.';
+    return 'WiFiSync is made for firmware $firmware ($first and $second). Check it in the camera\'s menu.';
   }
 
   @override
   String obInstallPackageOne(String firmware, String build) {
-    return 'On this camera, WiFiSync is made for firmware $firmware (build $build). Check the firmware version in the camera\'s menu.';
+    return 'WiFiSync is made for firmware $firmware ($build). Check it in the camera\'s menu.';
   }
 
   @override
@@ -1492,7 +1567,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String obCompatBody(String cameras) {
-    return 'WiFiSync, the mod that sends photos to the app, is built only for these cameras so far: $cameras.';
+    return 'WiFiSync is built only for: $cameras.';
   }
 
   @override
@@ -1505,7 +1580,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String obCompatPhotosNo(String model) {
-    return 'Not yet: WiFiSync is not built for the $model, so no photos arrive in the app.';
+    return 'Not yet: no WiFiSync for the $model.';
   }
 
   @override
@@ -1513,7 +1588,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String obCompatModsYes(String model, String firmware) {
-    return 'Yes, from a computer: the Mod Manager has mods for the $model at firmware $firmware.';
+    return 'Yes, from a computer: Mod Manager mods for the $model ($firmware).';
   }
 
   @override
@@ -1525,8 +1600,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get obCompatLooksTitle => 'Film looks';
 
   @override
-  String get obCompatLooksYes =>
-      'Yes: choose a look now; it applies to photos once a camera sends some.';
+  String get obCompatLooksYes => 'Yes: choose a look now.';
 
   @override
   String get obCompatOtherTitle => 'A camera with WiFiSync';
@@ -1563,7 +1637,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceNoWifiSyncBody =>
-      'No photos can arrive from this camera for now. If you have another camera, change it here; a camera that runs WiFiSync is recognised when it connects.';
+      'No photos can come from this camera yet. You can pick another one here.';
 
   @override
   String get changeCamera => 'Change camera';
@@ -1587,10 +1661,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupCamera => 'Your camera';
-
-  @override
-  String get cameraReadNote =>
-      'The app reads the model and version from the camera: over Wi-Fi when WiFiSync answers, over USB when the Mods tab reads it.';
 
   @override
   String get kvModel => 'Model';
@@ -1630,8 +1700,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get syncNowNotConnected =>
-      'The camera is not connected yet. The app keeps looking for it.';
+  String get syncNowNotConnected => 'The camera isn\'t connected yet.';
 
   @override
   String get modsTitle => 'Mods';
@@ -1647,7 +1716,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modsChooseIntro =>
-      'The mods shown follow the camera and version chosen here. When a camera is plugged in and checked, the phone chooses it for you.';
+      'Mods follow the camera chosen here. A checked camera is chosen by itself.';
 
   @override
   String modsChooseVersion(String version) {
@@ -1656,7 +1725,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String modsChooseSameMenu(String firmware) {
-    return 'Both versions show firmware $firmware in the camera menu. To know yours, plug the camera in and check it.';
+    return 'Both show firmware $firmware. Plug the camera in to know yours.';
   }
 
   @override
@@ -1674,8 +1743,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get modsAvailableNote =>
-      'They go away when you switch the camera off. You put them back in one tap.';
+  String get modsAvailableNote => 'They go away when the camera turns off.';
 
   @override
   String modsNotYetTitle(String model) {
@@ -1692,7 +1760,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String modsOnlyBuilds(String builds) {
-    return 'For version $builds only. The phone checks your camera\'s version before sending it.';
+    return 'For version $builds only.';
   }
 
   @override
@@ -1719,11 +1787,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modsWhyKeepsSetting =>
-      'Keeps a setting in the camera after it is switched off: not offered on the phone yet.';
+      'Keeps a setting after power-off: not on the phone yet.';
 
   @override
   String modsWhyUnknownBuild(String builds) {
-    return 'Made for version $builds: the phone didn\'t recognize your camera\'s version.';
+    return 'Made for version $builds: your camera\'s version wasn\'t recognized.';
   }
 
   @override
@@ -1785,7 +1853,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modsSafeBody =>
-      'Mods go away when you turn the camera off: it is back to normal. Anything that stays in the camera asks you first and can be undone.';
+      'Mods go away at power-off. Anything that stays asks you first and can be undone.';
 
   @override
   String get modsChecking => 'Checking the camera…';
@@ -1805,14 +1873,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modsNextOffline =>
-      'Charge the camera battery to at least half.\nOn the camera: MENU → Setup → USB Connection → Mass Storage.\nOn the camera: turn Airplane Mode off.\nTurn the camera on, plug a USB-C OTG adapter into the phone, then the camera\'s cable into it.';
+      'Camera battery at least half.\nOn the camera: MENU → Setup → USB Connection → Mass Storage.\nAirplane Mode off.\nPlug the camera, switched on, into the phone with a USB-C OTG adapter.';
 
   @override
   String get modsStateAttached => 'Camera plugged in';
 
   @override
-  String get modsStateAttachedHint =>
-      'Tap Check the camera. The phone only reads it: nothing is written.';
+  String get modsStateAttachedHint => 'Tap Check the camera. Read only.';
 
   @override
   String get modsUsbNextAttached =>
@@ -1825,15 +1892,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modsStateFoundHint =>
-      'It is done once, with the Mod Manager on a computer. After that, mods install from this phone.';
+      'Done once, with the Mod Manager on a computer.';
 
   @override
   String get modsNextFound =>
-      'On a computer, open the Mod Manager and follow “Guided Setup” up to “Install on my camera”.\nThe computer asks you to restart the camera once. Follow what it says.\nThen plug the camera back into the phone and tap Check the camera.';
+      'On a computer: Mod Manager → “Guided Setup” → “Install on my camera”.\nRestart the camera when the computer asks.\nPlug the camera back into the phone and tap Check the camera.';
 
   @override
   String get modsUsbNoAnswerNext =>
-      'Already did the computer setup on this camera? Turn the camera\'s Airplane Mode off, restart the camera, then check it again.';
+      'Already set up on a computer? Turn Airplane Mode off, restart the camera, check again.';
 
   @override
   String modsStateHelper(String model) {
@@ -1841,12 +1908,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get modsStateHelperHint =>
-      'Tick mods below, then Install. The mod loader goes on with them.';
+  String get modsStateHelperHint => 'Tick mods, then Install.';
 
   @override
-  String get modsNextHelper =>
-      'Tick the mods you want below, then tap Install.\nThey stay on the camera until you turn it off.';
+  String get modsNextHelper => 'Tick the mods you want, then Install.';
 
   @override
   String modsStateReady(String model) {
@@ -1870,7 +1935,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modsNextReady =>
-      'On the camera, press MENU and open the Mods tab to switch features on or off.\nMods go away when the camera turns off. Install them again next time.';
+      'On the camera: MENU → Mods to switch a mod on. Install again after each power-off.';
 
   @override
   String modsStateBlocked(String model) {
@@ -1883,7 +1948,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modsNextBlocked =>
-      'Mods cannot be installed on this camera and firmware for now.\nNothing was changed on the camera.';
+      'No mods for this camera and firmware yet. Nothing was changed.';
 
   @override
   String modsStateUnsupported(String model) {
@@ -1895,7 +1960,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modsNextUnsupported =>
-      'Nothing was changed on the camera.\nTo help add this model: on a computer, the Mod Manager can export a read-only diagnostics file (“Tools & Setup”, “Export Onboarding Bundle”).';
+      'Nothing was changed. To help: Mod Manager → “Export Onboarding Bundle”.';
 
   @override
   String get modsStateUnavailable => 'The phone could not use its USB port';
@@ -1906,14 +1971,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modsNextUnavailable =>
-      'Close and reopen the app, then plug the camera in again.\nIf it keeps happening, install mods with the Mod Manager on a computer.';
+      'Reopen the app and plug the camera in again, or use the Mod Manager.';
 
   @override
   String get modsComputerTitle => 'One-time setup, on a computer';
 
   @override
   String get modsComputerBody =>
-      'The first time, a small USB helper is put on the camera so mods can load. For now this is done from a computer, with the Mod Manager (“Guided Setup”, then “Install on my camera”). “Restore camera to stock” on the computer removes it again.';
+      'The first time, a USB helper is put on the camera from a computer (Mod Manager, “Guided Setup”). “Restore camera to stock” removes it.';
 
   @override
   String get modsComputerDone => 'Already done on this camera.';
@@ -1928,8 +1993,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usbReading => 'Checking the camera. Don\'t unplug it.';
 
   @override
-  String get usbDone =>
-      'Check done. You can unplug the camera, or install mods.';
+  String get usbDone => 'Check done.';
 
   @override
   String get modsNothingWritten =>
@@ -1940,7 +2004,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usbSafetyFormat =>
-      'Android may offer to “set up” or format the camera\'s card (“Sony USB drive not supported”). Never accept: it would erase your photos. Close that notification.';
+      'If Android offers to “set up” or format the card, refuse: it would erase your photos.';
 
   @override
   String get usbSafetyFormatShort =>
@@ -1948,15 +2012,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usbSafetyAdapter =>
-      'You need a USB-C OTG adapter on the phone, then the camera\'s USB cable. A plain USB-C to micro-USB cable doesn\'t work.';
+      'A USB-C OTG adapter on the phone, then the camera\'s cable.';
 
   @override
   String get usbSafetyThisDevice =>
-      'If Android shows a USB notification, “USB controlled by” must be “This device” (the phone).';
+      '“USB controlled by”: choose “This device”.';
 
   @override
-  String get usbSafetyUnplug =>
-      'Don\'t unplug while the phone checks or installs. Unplug once it says Done.';
+  String get usbSafetyUnplug => 'Don\'t unplug before Done.';
 
   @override
   String modsStage(String stage) {
@@ -1980,8 +2043,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get modsTroubleNote =>
-      'To ask for help or report a bug: what the phone read, and its log.';
+  String get modsTroubleNote => 'What the phone read, and its log.';
 
   @override
   String get modsFactCamera => 'Camera';
@@ -2122,7 +2184,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String phoneModsNoLoader(String model) {
-    return 'The phone can\'t install mods on your $model yet. For now, use a computer.';
+    return 'The phone can\'t install mods on your $model yet: use a computer.';
   }
 
   @override
@@ -2149,8 +2211,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get modsDetailTested => 'How well it is tested';
 
   @override
-  String get modsDetailPowerOff =>
-      'When you turn the camera off, the mod is erased and the camera is back to normal.';
+  String get modsDetailPowerOff => 'Erased when you turn the camera off.';
 
   @override
   String get modsDetailTick => 'Tick this mod';
@@ -2160,7 +2221,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modsDetailRemove =>
-      'To remove it sooner: switch it off in MENU → Mods, untick it here and tap Install. Or simply turn the camera off.';
+      'To remove it: untick it and tap Install, or turn the camera off.';
 
   @override
   String get modsCatalogText => 'Details from the computer Mod Manager';
@@ -2223,7 +2284,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneModsRefusedName =>
-      'The file name must end in .mod and use only letters, numbers, dots, dashes and underscores.';
+      'A .mod name with letters, numbers, dots, dashes and underscores only.';
 
   @override
   String get phoneModsRefusedReserved =>
@@ -2235,7 +2296,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneModsRefusedComputerOnly =>
-      'Arrivederci is installed from a computer only: it can leave a color change saved in the camera.';
+      'Arrivederci installs from a computer only: it can leave a color change.';
 
   @override
   String get phoneModsRefusedRead =>
@@ -2273,7 +2334,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String phoneModsIdentityUnconfirmed(String model, String firmware) {
-    return 'The phone could not confirm this camera is the $model with firmware $firmware, so it won\'t write anything. Unplug the camera, plug it back in, and check it again.';
+    return 'Could not confirm the $model at firmware $firmware: nothing will be written. Replug and check again.';
   }
 
   @override
@@ -2308,18 +2369,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneModsRemoveExplain =>
-      'They are on the camera but not ticked. Tick them to keep them. If one is switched on in MENU → Mods, switch it off first, or the phone stops before writing anything.';
+      'On the camera but not ticked: tick them to keep them. Switch any active mod off first.';
 
   @override
   String get phoneModsKnowTitle => 'Good to know';
 
   @override
   String get phoneModsWhat =>
-      'What happens: the phone puts the mod loader, then each ticked mod, into the camera\'s working memory. About a minute, more for big mods.';
+      'The loader and the ticked mods go into the camera\'s working memory. About a minute.';
 
   @override
   String get installWhere =>
-      'Where: only in the camera\'s working memory. Nothing on the memory card, nothing in the camera\'s saved settings.';
+      'Working memory only: nothing on the card, nothing saved.';
 
   @override
   String get installWhereTech =>
@@ -2327,11 +2388,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneModsUndo =>
-      'To undo: turn the camera off. Everything copied is erased; there is nothing to restore, unless a warning below says otherwise.';
+      'To undo: turn the camera off, unless a warning below says otherwise.';
 
   @override
   String get phoneModsCheckedShort =>
-      'The phone checks every file and the camera before writing, and stops if anything doesn\'t match.';
+      'The phone checks everything before writing and stops at any mismatch.';
 
   @override
   String get phoneModsCheckedTitle => 'What the phone checks';
@@ -2341,8 +2402,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Checked before writing: the fingerprints (SHA-256) of Mod Loader and of each catalog mod, each custom file again with the Mod Manager\'s checks, the camera model and its software layout. The installer then checks the camera program\'s exact bytes and stops if anything differs.';
 
   @override
-  String get installRules =>
-      'Battery above half. Don\'t unplug the camera, and keep this screen open until it says Done.';
+  String get installRules => 'Battery above half. Don\'t unplug before Done.';
 
   @override
   String get phoneModsWarnings => 'Read before you continue';
@@ -2416,15 +2476,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get modsLoaderName => 'Mod loader';
 
   @override
-  String get installDoNotUnplug =>
-      'Do not unplug the camera. Keep this screen open.';
+  String get installDoNotUnplug => 'Don\'t unplug the camera.';
 
   @override
   String get installDoneTitle => 'Mods installed';
 
   @override
   String get phoneModsDoneBody =>
-      'On the camera: MENU → Mods, then switch each mod on. They go away when you turn the camera off.';
+      'On the camera: MENU → Mods, switch each mod on.';
 
   @override
   String phoneModsOutcome(String outcome) {
@@ -2446,7 +2505,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get installReceiptSaved =>
-      'An install report is kept on the phone. To send it to a computer: How it works, Technical details, Share install reports.';
+      'Install report kept on the phone (How it works › Technical details).';
 
   @override
   String get phoneModsBlockedTitle => 'Can\'t install right now';
@@ -2463,7 +2522,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get installFailedRam =>
-      'Nothing permanent was changed. Some files were copied into the camera\'s working memory: turn the camera off and on to erase them.';
+      'Nothing permanent. Turn the camera off and on to erase what was copied.';
 
   @override
   String installStoppedAt(String step) {
@@ -2495,29 +2554,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modsErrCardMounted =>
-      'Android has opened the camera\'s card. Eject it first: pull down the notifications, tap the USB drive, then Eject (or Settings, Storage). Never tap “set it up”: it would format the card. Then check the camera again. Nothing was sent to the camera.';
+      'Android opened the camera\'s card: eject it (notifications → USB drive → Eject), then check again. Never tap “set it up”. Nothing was sent.';
 
   @override
   String get modsErrNoPermission =>
-      'USB access is not allowed. Check the camera again and choose OK when Android asks. Nothing was written.';
+      'USB access refused: check again and choose OK. Nothing was written.';
 
   @override
   String get modsErrOpenFailed =>
-      'The phone could not open the camera\'s USB port. Unplug it, wait 5 seconds, plug it back in. Nothing was written.';
+      'USB port unavailable: unplug, wait 5 s, plug back in. Nothing was written.';
 
   @override
   String get modsErrUsbNothing =>
-      'The USB connection dropped. Unplug the camera, plug it back in, then try again. Nothing was written.';
+      'USB connection lost: plug back in, then try again. Nothing was written.';
 
   @override
   String get modsErrUsbWrote =>
-      'The USB connection dropped during the install. Turn the camera off and on: what was copied is erased.';
+      'USB connection lost during the install: turn the camera off and on to erase what was copied.';
 
   @override
   String modsErrUnplugged(String wrote) {
     String _temp0 = intl.Intl.selectLogic(wrote, {
-      'yes': 'The camera was unplugged during the install. Turn it off and on: what was copied is erased.',
-      'other': 'The camera was unplugged during the install. Turn it off and on. Nothing was written.',
+      'yes': 'Camera unplugged during the install: turn it off and on to erase what was copied.',
+      'other': 'Camera unplugged during the install. Nothing was written.',
     });
     return '$_temp0';
   }
@@ -2537,11 +2596,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modsErrNoRoom =>
-      'Not enough room in the camera\'s working memory for this install. Turn the camera off and on (that empties it), then check it again. Nothing was written.';
+      'Not enough camera memory: turn it off and on, then check again. Nothing was written.';
 
   @override
   String get modsErrMemoryFull =>
-      'The camera\'s working memory is full. Nothing was copied. Turn the camera off and on (that empties it), then check it again.';
+      'Camera memory full: turn it off and on, then check again. Nothing was copied.';
 
   @override
   String modsErrNotRam(String wrote) {
@@ -2549,7 +2608,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'yes': 'No file was copied.',
       'other': 'Nothing was written.',
     });
-    return 'The phone stopped: on this camera, a restart would not erase what it copies, and a phone install must always be undone by a restart. $_temp0 Turn the camera off and on, then check it again.';
+    return 'Here a restart wouldn\'t erase the install, so the phone stopped. $_temp0 Turn the camera off and on.';
   }
 
   @override
@@ -2558,21 +2617,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String modsErrModOnBefore(String names) {
-    return 'This install would remove $names from the camera, but a mod is still switched on. On the camera: MENU → Mods, switch every mod off, or turn the camera off and on; then check it again. Nothing was written.';
+    return 'To remove $names, switch every mod off first (MENU → Mods) or restart the camera, then check again. Nothing was written.';
   }
 
   @override
   String modsErrModOnMid(String names) {
-    return 'A mod was switched on during the install, so $names was not removed and the install stopped. What was copied is only in working memory. On the camera: MENU → Mods, switch every mod off, or turn the camera off and on; then check it again.';
+    return 'A mod was switched on during the install: $names was not removed. Switch every mod off or restart the camera, then check again.';
   }
 
   @override
   String get modsErrUnknownState =>
-      'The camera is in a state the installer doesn\'t recognize, so it stopped. Turn the camera off and on, then try again.';
+      'Unknown camera state: turn it off and on, then try again.';
 
   @override
   String get modsErrFileCheck =>
-      'A mod file failed its check, so it was not sent. Reinstall the app.';
+      'A mod file failed its check: reinstall the app.';
 
   @override
   String get modsErrReload =>
@@ -2593,7 +2652,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modsErrNoCamera =>
-      'No camera found in Mass Storage mode. Check the cable, the adapter, and that the camera is on.';
+      'No camera in Mass Storage mode: check the cable, the adapter and that it is on.';
 
   @override
   String get modsErrUnsupported =>
@@ -2659,8 +2718,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get modTitleMenuTouchFull => 'Touch menus';
 
   @override
-  String get modPlainMenuTouchFull =>
-      'Use the touchscreen in the camera menus: tap tabs and options, swipe to scroll.';
+  String get modPlainMenuTouchFull => 'The touchscreen in the camera menus.';
 
   @override
   String get modTitleArrivederci => 'ARRI look for S-Log3 video';
@@ -2671,14 +2729,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modWarnArrivederci =>
-      'For video with the S-Log3 picture profile. Switch it off in MENU → Mods before you power off the camera, or its colors stay saved in the camera.';
+      'For S-Log3 video. Switch it off before power-off, or its colors stay saved.';
+
+  @override
+  String get modWarnArrivederciCurveOnly =>
+      'For S-Log3 video. On this camera version it changes the tone curve only: no colour change, nothing saved at power-off, a restart returns to stock. Switch it off before filming normal footage.';
 
   @override
   String get modTitleRearLcd60fps => 'Smoother rear screen';
 
   @override
-  String get modPlainRearLcd60fps =>
-      'Live view on the rear screen at 60 frames per second instead of 30. The viewfinder keeps its quality.';
+  String get modPlainRearLcd60fps => 'The rear screen at 60 fps instead of 30.';
 
   @override
   String get modTitleModsTabLook => 'Mods tab icon';
@@ -2695,11 +2756,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modPlainOpenGateSensor =>
-      'Films with the whole 3:2 sensor, saved in the usual 16:9 video file. Try this step first.';
+      'Video from the whole 3:2 sensor, in a 16:9 file. Try this first.';
 
   @override
   String get modWarnOpenGateSensor =>
-      'Only tried in simulation so far. Try this step before the full version. Only one Open Gate mod at a time.';
+      'Only tried in simulation. One Open Gate mod at a time.';
 
   @override
   String get modTitleOpenGate32 => 'Open Gate video, 3:2';
@@ -2710,18 +2771,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modWarnOpenGate32 =>
-      'Only tried in simulation so far. Check step 1 first. Only one Open Gate mod at a time.';
+      'Only tried in simulation. Try step 1 first. One Open Gate mod at a time.';
 
   @override
   String get modTitleWifiSync => 'Photos to your phone over Wi-Fi';
 
   @override
   String get modPlainWifiSync =>
-      'Sends your photos to the phone over Wi-Fi. The camera makes its own Wi-Fi network and the phone picks up new photos in the background.';
+      'Sends your photos to the phone over the camera\'s Wi-Fi.';
 
   @override
   String get modWarnWifiSync =>
-      'Switch it off in MENU → Mods before you power off the camera. Put your own Wi-Fi password in wifisync.cfg on the memory card: without it, anyone nearby who knows the default password can take your photos.';
+      'Switch it off before power-off. Change the password in wifisync.cfg: the default one is public.';
 
   @override
   String get modTitleOpenGate5400Test => 'Open Gate 5400 test (diagnostic)';
@@ -2759,7 +2820,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modPlainPhotonBin6mp =>
-      'Combines neighboring pixels into a 6 MP RAW file for low light, with settings in its own menu.';
+      'Bins pixels into a 6 MP RAW for low light.';
 
   @override
   String get modKnowPhotonBin6mp => 'Experimental, only tried in simulation.';
@@ -2773,4 +2834,429 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modKnowUsbStreamingTest => 'Diagnostic only.';
+
+  @override
+  String get modTitleFilmSimulations => 'Fujifilm film looks';
+
+  @override
+  String get modPlainFilmSimulations =>
+      '13 Fujifilm and film looks for your photos and videos, picked from a strip over the live view.';
+
+  @override
+  String get modWarnFilmSimulations =>
+      'Starts as a small badge when you switch it on in MENU → Mods: pick a look to apply it. Switching it off puts the camera\'s own colors back.';
+
+  @override
+  String get modTitleFilmPost => 'Film grain and glow on JPEGs';
+
+  @override
+  String get modPlainFilmPost =>
+      'Adds film grain, a glow around bright areas, Color Chrome and clarity to your JPEG photos, following the look picked in Fujifilm film looks.';
+
+  @override
+  String get modWarnFilmPost =>
+      'Goes with Fujifilm film looks: with no look picked there, your JPEGs stay as they are. Switch it on or off in MENU → Mods.';
+
+  @override
+  String cardTileOnPhone(String name) {
+    return '$name, on the phone';
+  }
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterNotOnPhone => 'Not on phone';
+
+  @override
+  String get filterRaw => 'RAW';
+
+  @override
+  String get filterJpeg => 'JPEG';
+
+  @override
+  String get filterProtected => 'Protected';
+
+  @override
+  String get cardNoMatch => 'No photo here.';
+
+  @override
+  String get downloadAll => 'Download all';
+
+  @override
+  String get cardEdit => 'Edit';
+
+  @override
+  String cardSizeEta(String size, String eta) {
+    return '$size · $eta';
+  }
+
+  @override
+  String get cardAsked => 'Download asked for.';
+
+  @override
+  String get cardCameraOff => 'Turn your camera back on to download it.';
+
+  @override
+  String cardQueued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Downloading $count files.',
+      one: 'Downloading 1 file.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cardQueuedCameraOff =>
+      'It will download when your camera is back on.';
+
+  @override
+  String get cardSmallPreview =>
+      'Small preview only: download it to see it full size.';
+
+  @override
+  String batchTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Download $count photos?',
+      one: 'Download 1 photo?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String batchBody(String size, String eta) {
+    return '$size in all, $eta.';
+  }
+
+  @override
+  String batchBodyNoSpeed(String size) {
+    return '$size in all.';
+  }
+
+  @override
+  String get batchNote => 'You can pause or cancel at any time.';
+
+  @override
+  String get batchPairs => 'For photos shot in RAW+JPEG';
+
+  @override
+  String get pickBoth => 'Both';
+
+  @override
+  String get batchAction => 'Download';
+
+  @override
+  String dlTitle(int done, int total) {
+    return 'Downloading files: $done of $total';
+  }
+
+  @override
+  String dlPausedTitle(int done, int total) {
+    return 'Paused: $done of $total files';
+  }
+
+  @override
+  String get dlPause => 'Pause';
+
+  @override
+  String get dlResume => 'Resume';
+
+  @override
+  String get dlCancel => 'Cancel';
+
+  @override
+  String get dlCancelled => 'Stopped. The files that came stay on the phone.';
+
+  @override
+  String previewsComing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Getting previews from the camera: $count left',
+      one: 'Getting previews from the camera: 1 left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cardReading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Reading the card in your camera: $count photos found',
+      one: 'Reading the card in your camera: 1 photo found',
+      zero: 'Reading the card in your camera…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cardNoCatalog =>
+      'This WiFiSync has no catalog: previews first, full files on request.';
+
+  @override
+  String get cardNeedsCatalog =>
+      'These photos need the WiFiSync version with a catalog.';
+
+  @override
+  String cardGoneFromCamera(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos are no longer on the camera.',
+      one: '1 photo is no longer on the camera.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editorFetchingFull =>
+      'Getting the full photo… The export follows.';
+
+  @override
+  String get dlPausedNote => 'Full files wait. Previews still arrive.';
+
+  @override
+  String syncStepFailed(String error) {
+    String _temp0 = intl.Intl.selectLogic(error, {'other': ''});
+    return 'Something went wrong with the camera: the app tries again.$_temp0';
+  }
+
+  @override
+  String cardFailedLine(String names) {
+    return 'Didn\'t arrive: $names. Try again from Downloads, in Gallery.';
+  }
+
+  @override
+  String get editorPausedFull => 'Downloads are paused: resume them to export.';
+
+  @override
+  String get galleryDownloads => 'Downloads';
+
+  @override
+  String galleryDownloadsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Downloads, $count files left',
+      one: 'Downloads, 1 file left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String galleryCount(int total, int onPhone) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total photos',
+      one: '1 photo',
+    );
+    return '$_temp0 · $onPhone on the phone';
+  }
+
+  @override
+  String galleryCountPhone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos on the phone',
+      one: '1 photo on the phone',
+      zero: 'No photo on the phone yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String galleryConnected(String camera, String vowel, String state) {
+    String _temp0 = intl.Intl.selectLogic(vowel, {'other': ''});
+    return 'Connected to $camera · $state$_temp0';
+  }
+
+  @override
+  String get galleryStateUpToDate => 'previews up to date';
+
+  @override
+  String get galleryStatePreviews => 'previews coming';
+
+  @override
+  String get galleryStateReading => 'reading the card';
+
+  @override
+  String galleryStateArriving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files arriving',
+      one: '1 file arriving',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get galleryStatePaused => 'downloads paused';
+
+  @override
+  String gallerySummary(int count) {
+    return '$count not on the phone yet';
+  }
+
+  @override
+  String galleryProgress(int done, int total) {
+    return 'Downloading: $done of $total';
+  }
+
+  @override
+  String galleryProgressPaused(int done, int total) {
+    return 'Paused: $done of $total';
+  }
+
+  @override
+  String get gallerySeeList => 'See the list';
+
+  @override
+  String galleryFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files didn\'t arrive',
+      one: '1 file didn\'t arrive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get legendPreview => 'Preview · on camera';
+
+  @override
+  String get legendPreviewShort => 'Preview';
+
+  @override
+  String get legendWaiting => 'Waiting';
+
+  @override
+  String get legendOnPhone => 'On phone';
+
+  @override
+  String get markUpNext => 'Up next';
+
+  @override
+  String get dayToday => 'Today';
+
+  @override
+  String get dayYesterday => 'Yesterday';
+
+  @override
+  String get dayUnknown => 'No date';
+
+  @override
+  String dayHeader(String day, int count) {
+    return '$day · $count';
+  }
+
+  @override
+  String tileWaiting(String name) {
+    return '$name, waiting';
+  }
+
+  @override
+  String tileUpNext(String name) {
+    return '$name, up next';
+  }
+
+  @override
+  String tileDownloading(String name, int percent) {
+    return '$name, downloading, $percent %';
+  }
+
+  @override
+  String tileFailed(String name) {
+    return '$name, didn\'t arrive';
+  }
+
+  @override
+  String dlCount(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String dlCountPaused(int done, int total) {
+    return 'Paused · $done of $total';
+  }
+
+  @override
+  String get dlCancelAll => 'Cancel all';
+
+  @override
+  String get dlFinishFirst => 'The file in progress finishes first.';
+
+  @override
+  String dlInProgress(int count) {
+    return 'Downloading · $count';
+  }
+
+  @override
+  String dlWaiting(int count) {
+    return 'Waiting · $count';
+  }
+
+  @override
+  String dlWaitingMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'And $count more',
+      one: 'And 1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dlFinishingThenPause => 'Finishes, then pauses';
+
+  @override
+  String get dlFailedWhy => 'The camera couldn\'t send it';
+
+  @override
+  String get dlRetry => 'Try again';
+
+  @override
+  String get dlEmpty => 'Nothing in progress. New photos arrive as previews.';
+
+  @override
+  String dlKindSize(String kind, String size) {
+    return '$kind · $size';
+  }
+
+  @override
+  String get sheetPreview => 'Preview';
+
+  @override
+  String get sheetOnPhone => 'On phone';
+
+  @override
+  String get sheetStillOnCamera => 'The full file is still on the camera.';
+
+  @override
+  String get sheetFullOnPhone => 'The full file is on the phone.';
+
+  @override
+  String get sheetFileToDownload => 'File to download';
+
+  @override
+  String sheetPickBoth(String size) {
+    return 'Both · $size';
+  }
+
+  @override
+  String get sheetGoesFirst => 'Goes before the waiting files.';
+
+  @override
+  String sheetEtaGoesFirst(String eta) {
+    return '$eta. Goes before the waiting files.';
+  }
 }

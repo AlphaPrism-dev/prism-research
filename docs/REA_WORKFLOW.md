@@ -1,5 +1,7 @@
 # REA research reference
 
+> **Historical document: REA is no longer used (dropped 2026-12-01).** Use the Ghidra MCP servers (`python -m tools.research.ghidra_mcp status --all`), the strmaps and `tools.research.symbol_index` instead. See [A6700_SESSION_SETUP.md](A6700_SESSION_SETUP.md).
+
 ## REA-assisted firmware research
 
 Use REA with Ghidra through WSL as the preferred analysis tool for substantial ARM/Thumb function, dispatcher, call-chain and data-layout investigation. Start from the current unsupported boundary and a concrete question. Reuse hash-matched retained evidence when it already answers the question; use `tools.research.symbol_index` (Tier-1 SQLite symbol/callgraph/IPC index + Tier-2 persistent WSL2 Headless Ghidra RPC daemon) or targeted ELF parsing for fast lookups and single-function decompilation; see [TCG_TRACE_WORKFLOW.md](TCG_TRACE_WORKFLOW.md). REA assists research; it is not part of the guest execution backend.
@@ -207,6 +209,36 @@ node runtime/node_modules/rea-agents/scripts/rea.mjs doctor --provider ghidra --
 The scoped doctor must report `healthy: true` and no failed `scope_checks`. Missing optional providers or agent skills can still make `environment_healthy` false; they are not prerequisites for this workflow. No REA setup or global agent registration is required.
 
 Confirm that this is the distribution selected by `wsl.exe --list --verbose`: the Windows launcher uses WSL's default distribution. Do not silently change another working default. Finally, run the bounded example below with a locally supplied, inventoried target and a new report directory, without `--reuse-evidence`, to verify actual decompilation and unchanged input hashes. Ghidra's GUI can be started through WSLg using `"$GHIDRA_INSTALL_DIR/ghidraRun"` from the configured Linux shell.
+
+### macOS host (Homebrew, checked 2026-12-01)
+
+The WSL REA stack above is not installed here: `~/a6400-rea-tools` and the Linux
+`~/.local/bin/rea` launcher are absent. `tools/toolchain.json` holds Linux paths. On macOS:
+
+- Ghidra and Java: use Homebrew Ghidra 12.2 with `openjdk@25` (system Java 17 is too old),
+  and call `analyzeHeadless` by its full path. Paths are in
+  [A6700_SESSION_SETUP.md](A6700_SESSION_SETUP.md) section 2.8.
+- `tools.research.rea_wsl_batch` runs natively on POSIX, but it needs
+  `A6400_REA_TOOLS_ROOT` (an absolute REA tools root) or `A6400_REA_LAUNCHER` (an absolute
+  launcher). Neither is configured or has been run on this host.
+- `tools.research.symbol_index` defaults to `/home/administrator/a6400-ghidra-index` on POSIX.
+  Set `A6400_SYMBOL_INDEX_DIR` before use.
+- No gdb is installed; use `tools/research/gdb_rsp.py` for gdbstub work.
+
+### Linux host (native, no WSL)
+
+- The WSL layout above (`/home/administrator/...` paths, `tools/toolchain.json`) runs as-is on
+  a native Linux account with the same layout; `wsl.exe` is not needed there.
+- Set `A6400_REA_TOOLS_ROOT` and `A6400_SYMBOL_INDEX_DIR` as on macOS when the tree lives
+  elsewhere. Use a full JDK 21 with `JAVA_HOME` for the REA 6.7.0 stack, as above.
+- Ghidra needs `ps` for `host_check`; no gdb is assumed, so use `tools/research/gdb_rsp.py`.
+
+### Windows host (native, PowerShell)
+
+- The qualified REA route is WSL (see the sections above). A native Windows REA/Ghidra trial
+  rejected the recorded ARM ELF, so do not assume native parity for `rea_wsl_batch`.
+- Use `scripts\bootstrap.ps1`, set `GHIDRA_HOME` (no default on Windows), and check the Java
+  and Ghidra resolution with `python -m tools.research.ghidra_mcp env`.
 
 ### Query and evidence workflow
 

@@ -1285,6 +1285,492 @@ mod tests {
         let black = evaluate_recipe(&[0.0, 0.0, 0.0], &recipe);
         assert!(black[0] <= 0.02 && black[2] <= 0.02, "sepia black anchor: {black:?}");
     }
+
+    #[test]
+    fn sg3c_to_709_times_stock_b8_matches_arrivederci() {
+        let stock_b8 = [1181, -188, 31, 51, 1024, -51, 118, -356, 1263];
+        let mut prod = [0i16; 9];
+        for r in 0..3 {
+            for c in 0..3 {
+                let mut acc = 0.0;
+                for k in 0..3 {
+                    acc += SGAMUT3CINE_TO_REC709[r][k] * (stock_b8[k * 3 + c] as f64);
+                }
+                prod[r * 3 + c] = acc.round() as i16;
+            }
+        }
+        assert_eq!(prod, [1884, -828, -32, -167, 1571, -380, 84, -634, 1575]);
+    }
+
+    #[test]
+    fn fit_pp8_hardware_acros_is_strictly_monochrome_without_lut() {
+        let recipe = Recipe {
+            name: "Acros".into(),
+            shadow_toe: -0.05,
+            mid_contrast: 1.08,
+            crossover: 0.28,
+            highlight_rolloff: 0.25,
+            shoulder: 0.20,
+            monochrome: true,
+            bw_weights: [0.28, 0.62, 0.10],
+            sepia: false,
+            ..Recipe::default_for_test()
+        };
+        let stock_b8 = bionz_preset::stock_a6400_8257::STOCK_B8;
+        let stock_ec = bionz_preset::stock_a6400_8257::RECORD31_EC_SLOG3;
+        let fit = fit_pp8_hardware(&recipe, &stock_b8, &stock_ec);
+        assert!(!fit.lut_enabled);
+        assert!(fit.refadr_delta.iter().all(|&v| v == 0));
+        assert_eq!(&fit.b8[0..3], &fit.b8[3..6]);
+        assert_eq!(&fit.b8[0..3], &fit.b8[6..9]);
+        assert_eq!(fit.b8[0] as i32 + fit.b8[1] as i32 + fit.b8[2] as i32, 1024);
+        for k in 1..96 {
+            assert!(fit.ec[k] >= fit.ec[k - 1]);
+        }
+    }
+
+    #[test]
+    fn fit_pp8_hardware_color_recipe_has_low_rail_count_and_row_sums() {
+        let recipe = Recipe {
+            name: "Classic Chrome".into(),
+            shadow_toe: -0.233,
+            mid_contrast: 1.191,
+            crossover: 0.273,
+            highlight_rolloff: 0.345,
+            shoulder: 0.145,
+            white_ceiling: 0.9762,
+            saturation: 0.8705,
+            red_amber: 0.055,
+            green_olive: 0.0745,
+            blue_cyan: 0.1845,
+            highlight_desat: 0.412,
+            ..Recipe::default_for_test()
+        };
+        let stock_b8 = bionz_preset::stock_a6400_8257::STOCK_B8;
+        let stock_ec = bionz_preset::stock_a6400_8257::RECORD31_EC_SLOG3;
+        let fit = fit_pp8_hardware(&recipe, &stock_b8, &stock_ec);
+        assert!(fit.lut_enabled);
+        assert!(fit.rail_nodes < 15, "too many rail nodes: {}", fit.rail_nodes);
+        for r in 0..3 {
+            let sum = fit.b8[r * 3] as i32 + fit.b8[r * 3 + 1] as i32 + fit.b8[r * 3 + 2] as i32;
+            assert_eq!(sum, 1024, "row {r} sum {sum} != 1024");
+        }
+        for k in 1..96 {
+            assert!(fit.ec[k] >= fit.ec[k - 1]);
+        }
+    }
+}
+
+/// SMPTE RP 177 D65 `S-Gamut3.Cine -> Rec.709` linear primary conversion.
+pub const SGAMUT3CINE_TO_REC709: [[f64; 3]; 3] = [
+    [1.6269474097290801, -0.5401385388696353, -0.0868088708594452],
+    [-0.17851552711487662, 1.4179409274640795, -0.23942540034920257],
+    [-0.04443611500929753, -0.1959199661720156, 1.240356081181313],
+];
+
+const CC_LIN_24: [[f64; 3]; 24] = [
+    [0.17144110, 0.08437621, 0.05780543],
+    [0.53947949, 0.30498731, 0.22322796],
+    [0.12213877, 0.19461783, 0.33716362],
+    [0.09530747, 0.14995979, 0.05612849],
+    [0.23455058, 0.21586050, 0.43965717],
+    [0.13563333, 0.50888132, 0.40197778],
+    [0.67244316, 0.20863687, 0.02518686],
+    [0.08021982, 0.10461648, 0.38132601],
+    [0.53327640, 0.10224173, 0.12477182],
+    [0.11193243, 0.04518620, 0.14995979],
+    [0.33716362, 0.50288646, 0.05126946],
+    [0.74540421, 0.36625260, 0.02732089],
+    [0.03954624, 0.04666509, 0.30498731],
+    [0.06124605, 0.29613827, 0.06662594],
+    [0.42869050, 0.03688945, 0.04518620],
+    [0.79910274, 0.57112483, 0.01370208],
+    [0.49693300, 0.09305896, 0.30054379],
+    [0.00242822, 0.23455058, 0.35640014],
+    [0.89626935, 0.89626935, 0.88792312],
+    [0.57758044, 0.57758044, 0.57758044],
+    [0.35153260, 0.35153260, 0.35153260],
+    [0.19461783, 0.19461783, 0.19120168],
+    [0.09084171, 0.09084171, 0.09084171],
+    [0.03433981, 0.03433981, 0.03433981],
+];
+
+/// Fitted hardware-order `PP8` (`S-Log3` / `S-Gamut3.Cine`) tables (`Linear -> B8 -> EC -> RefAdr`).
+#[derive(Clone, Debug)]
+pub struct Pp8HardwareFit {
+    pub b8: [i16; 9],
+    pub ec: [u32; 96],
+    pub refadr_delta: Vec<i8>,
+    pub lut_enabled: bool,
+    pub rail_nodes: usize,
+}
+
+fn base_filmic_channel(lin: f64) -> f64 {
+    let x = lin.max(0.0);
+    if x <= 0.18 {
+        let u = (x / 2.2690).clamp(0.0, 1.0);
+        let span = (bionz_core::STILL_STANDARD_FC.len() - 1) as f64;
+        let pos = u * span;
+        let i0 = (pos.floor() as usize).min(bionz_core::STILL_STANDARD_FC.len() - 2);
+        let frac = pos - i0 as f64;
+        let a = bionz_core::STILL_STANDARD_FC[i0] as f64 / 1023.0;
+        let b = bionz_core::STILL_STANDARD_FC[i0 + 1] as f64 / 1023.0;
+        a * (1.0 - frac) + b * frac
+    } else {
+        let u = x - 0.18;
+        0.4578 + (0.985 - 0.4578) * (u / (u + 0.34))
+    }
+}
+
+fn eval_recipe_linear_709(lin: &[f64], recipe: &Recipe) -> Vec<f64> {
+    let base: Vec<f64> = lin.iter().map(|&v| base_filmic_channel(v)).collect();
+    evaluate_recipe(&base, recipe)
+        .into_iter()
+        .map(|v| v.clamp(0.0, 1.0))
+        .collect()
+}
+
+fn interp_clamped(x: f64, xs: &[f64], ys: &[f64]) -> f64 {
+    let n = xs.len();
+    if x <= xs[0] {
+        return ys[0];
+    }
+    if x >= xs[n - 1] {
+        return ys[n - 1];
+    }
+    let mut lo = 0usize;
+    let mut hi = n - 1;
+    while hi - lo > 1 {
+        let mid = (lo + hi) / 2;
+        if xs[mid] <= x {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    let dx = xs[hi] - xs[lo];
+    if dx.abs() <= 1e-12 {
+        ys[lo]
+    } else {
+        let t = (x - xs[lo]) / dx;
+        ys[lo] * (1.0 - t) + ys[hi] * t
+    }
+}
+
+/// Solve `A x = b` for symmetric positive-definite `A` (row-major `n x n`) via Cholesky.
+fn solve_spd(n: usize, a: &[f64], b: &[f64]) -> Vec<f64> {
+    let mut l = vec![0.0; n * n];
+    for i in 0..n {
+        for j in 0..=i {
+            let mut sum = a[i * n + j];
+            for k in 0..j {
+                sum -= l[i * n + k] * l[j * n + k];
+            }
+            if i == j {
+                l[i * n + j] = sum.max(1e-12).sqrt();
+            } else {
+                l[i * n + j] = sum / l[j * n + j];
+            }
+        }
+    }
+    let mut y = vec![0.0; n];
+    for i in 0..n {
+        let mut sum = b[i];
+        for k in 0..i {
+            sum -= l[i * n + k] * y[k];
+        }
+        y[i] = sum / l[i * n + i];
+    }
+    let mut x = vec![0.0; n];
+    for i in (0..n).rev() {
+        let mut sum = y[i];
+        for k in (i + 1)..n {
+            sum -= l[k * n + i] * x[k];
+        }
+        x[i] = sum / l[i * n + i];
+    }
+    x
+}
+
+/// Fit `B8` (`3x3` Q10), `Record-31 EC` (`96 u32`), and `RefAdr` (`5x9x9` YCbCr residual) in Sony's
+/// exact hardware `PP8` order (`Linear Rec.709 -> S-Gamut3.Cine -> B8 -> Record-31 EC -> RefAdr`).
+pub fn fit_pp8_hardware(
+    recipe: &Recipe,
+    stock_b8: &[i16; 9],
+    stock_slog3_ec: &[u32; 96],
+) -> Pp8HardwareFit {
+    let is_mono = recipe.monochrome && !recipe.sepia;
+    let mut stock_x = [0.0f64; 88];
+    for k in 0..88 {
+        let code_norm = (stock_slog3_ec[k] >> 6) as f64 / 1023.0;
+        stock_x[k] = slog3_decode(code_norm).max(0.0);
+    }
+
+    // Stage 1: Record-31 EC on Sony's 88 active linear reflectance knots.
+    let mut neut_in = Vec::with_capacity(88 * 3);
+    for &x in &stock_x {
+        neut_in.extend([x, x, x]);
+    }
+    let neut_tgt = eval_recipe_linear_709(&neut_in, recipe);
+    let mut ec = [0u32; 96];
+    let mut ec_norm = [0.0f64; 88];
+    let mut prev = 0i32;
+    for k in 0..88 {
+        let avg = (neut_tgt[k * 3] + neut_tgt[k * 3 + 1] + neut_tgt[k * 3 + 2]) / 3.0;
+        let mut code = (avg * 1023.0).round() as i32;
+        code = code.clamp(prev, 1023);
+        prev = code;
+        ec[k] = (code as u32) << 6;
+        ec_norm[k] = code as f64 / 1023.0;
+    }
+    for k in 88..96 {
+        ec[k] = ec[87];
+    }
+
+    // Stage 2: Fit linear-before-EC look matrix M_look (row-sum-1) via Gauss-Newton in display space.
+    let g1 = [0.015, 0.04, 0.10, 0.22, 0.45, 0.90, 1.80];
+    let mut pts = Vec::with_capacity((343 + 72) * 3);
+    for &r in &g1 {
+        for &g in &g1 {
+            for &b in &g1 {
+                pts.extend([r, g, b]);
+            }
+        }
+    }
+    for &scale in &[0.5, 1.0, 2.0] {
+        for px in &CC_LIN_24 {
+            pts.extend([px[0] * scale, px[1] * scale, px[2] * scale]);
+        }
+    }
+    let tgt = eval_recipe_linear_709(&pts, recipe);
+    let n_pts = pts.len() / 3;
+    let eps = 1e-4;
+
+    let mut m_look = [[0.0f64; 3]; 3];
+    if is_mono {
+        let mut p = [0.28f64, 0.62];
+        for _ in 0..15 {
+            let w = [p[0], p[1], 1.0 - p[0] - p[1]];
+            let mut jtj = [[1e-3, 0.0], [0.0, 1e-3]];
+            let mut jtr = [0.0, 0.0];
+            for i in 0..n_pts {
+                let (r, g, b) = (pts[i * 3], pts[i * 3 + 1], pts[i * 3 + 2]);
+                let y_lin = r * w[0] + g * w[1] + b * w[2];
+                let pred = interp_clamped(y_lin.max(0.0), &stock_x, &ec_norm);
+                let t_y = (tgt[i * 3] + tgt[i * 3 + 1] + tgt[i * 3 + 2]) / 3.0;
+                let err = t_y - pred;
+                let d0 = (interp_clamped((y_lin + eps * (r - b)).max(0.0), &stock_x, &ec_norm) - pred) / eps;
+                let d1 = (interp_clamped((y_lin + eps * (g - b)).max(0.0), &stock_x, &ec_norm) - pred) / eps;
+                jtj[0][0] += d0 * d0;
+                jtj[0][1] += d0 * d1;
+                jtj[1][0] += d0 * d1;
+                jtj[1][1] += d1 * d1;
+                jtr[0] += d0 * err;
+                jtr[1] += d1 * err;
+            }
+            if let Some(step) = solve2(jtj, jtr) {
+                p[0] += step[0];
+                p[1] += step[1];
+            }
+        }
+        let w = [p[0], p[1], 1.0 - p[0] - p[1]];
+        m_look = [w, w, w];
+    } else {
+        for ch in 0..3 {
+            let mut p = [if ch == 0 { 1.0 } else { 0.0 }, if ch == 1 { 1.0 } else { 0.0 }];
+            for _ in 0..12 {
+                let w = [p[0], p[1], 1.0 - p[0] - p[1]];
+                let mut jtj = [[1e-3, 0.0], [0.0, 1e-3]];
+                let mut jtr = [0.0, 0.0];
+                for i in 0..n_pts {
+                    let (r, g, b) = (pts[i * 3], pts[i * 3 + 1], pts[i * 3 + 2]);
+                    let y_lin = r * w[0] + g * w[1] + b * w[2];
+                    let pred = interp_clamped(y_lin.max(0.0), &stock_x, &ec_norm);
+                    let err = tgt[i * 3 + ch] - pred;
+                    let d0 = (interp_clamped((y_lin + eps * (r - b)).max(0.0), &stock_x, &ec_norm) - pred) / eps;
+                    let d1 = (interp_clamped((y_lin + eps * (g - b)).max(0.0), &stock_x, &ec_norm) - pred) / eps;
+                    jtj[0][0] += d0 * d0;
+                    jtj[0][1] += d0 * d1;
+                    jtj[1][0] += d0 * d1;
+                    jtj[1][1] += d1 * d1;
+                    jtr[0] += d0 * err;
+                    jtr[1] += d1 * err;
+                }
+                if let Some(step) = solve2(jtj, jtr) {
+                    p[0] += step[0];
+                    p[1] += step[1];
+                }
+            }
+            m_look[ch] = [p[0], p[1], 1.0 - p[0] - p[1]];
+        }
+    }
+
+    // Compose B8 = M_look @ M_SG3C_TO_709 @ STOCK_B8 in Q10.
+    let mut sb8 = [[0.0f64; 3]; 3];
+    for r in 0..3 {
+        for c in 0..3 {
+            sb8[r][c] = stock_b8[r * 3 + c] as f64 / 1024.0;
+        }
+    }
+    let mut m_tmp = [[0.0f64; 3]; 3];
+    for r in 0..3 {
+        for c in 0..3 {
+            m_tmp[r][c] = SGAMUT3CINE_TO_REC709[r][0] * sb8[0][c]
+                + SGAMUT3CINE_TO_REC709[r][1] * sb8[1][c]
+                + SGAMUT3CINE_TO_REC709[r][2] * sb8[2][c];
+        }
+    }
+    let mut b8 = [0i16; 9];
+    for r in 0..3 {
+        for c in 0..3 {
+            let v = m_look[r][0] * m_tmp[0][c]
+                + m_look[r][1] * m_tmp[1][c]
+                + m_look[r][2] * m_tmp[2][c];
+            b8[r * 3 + c] = (v * 1024.0).round().clamp(-32768.0, 32767.0) as i16;
+        }
+    }
+    if is_mono {
+        let mut row = [b8[3], b8[4], b8[5]];
+        let diff = row[0] as i32 + row[1] as i32 + row[2] as i32 - 1024;
+        row[1] = (row[1] as i32 - diff).clamp(-32768, 32767) as i16;
+        b8 = [row[0], row[1], row[2], row[0], row[1], row[2], row[0], row[1], row[2]];
+        return Pp8HardwareFit {
+            b8,
+            ec,
+            refadr_delta: vec![0i8; 405 * 3],
+            lut_enabled: false,
+            rail_nodes: 0,
+        };
+    }
+    for r in 0..3 {
+        let sum = b8[r * 3] as i32 + b8[r * 3 + 1] as i32 + b8[r * 3 + 2] as i32;
+        b8[r * 3 + r] = (b8[r * 3 + r] as i32 - (sum - 1024)).clamp(-32768, 32767) as i16;
+    }
+
+    // Stage 3: Fit 5x9x9 YCbCr RefAdr residual after (B8 -> Record-31 EC).
+    let g2 = [0.004, 0.015, 0.04, 0.09, 0.18, 0.35, 0.65, 1.10, 2.00, 3.80];
+    let mut pts2 = Vec::with_capacity((1000 + 120) * 3);
+    for &r in &g2 {
+        for &g in &g2 {
+            for &b in &g2 {
+                pts2.extend([r, g, b]);
+            }
+        }
+    }
+    for &scale in &[0.25, 0.5, 1.0, 2.0, 4.0] {
+        for px in &CC_LIN_24 {
+            pts2.extend([px[0] * scale, px[1] * scale, px[2] * scale]);
+        }
+    }
+    let tgt2 = eval_recipe_linear_709(&pts2, recipe);
+    let sb8_inv = invert3(sb8);
+    let n2 = pts2.len() / 3;
+    let mut rgb_ec2 = Vec::with_capacity(n2 * 3);
+    for i in 0..n2 {
+        let sg = mat_vec(TO_SGAMUT3CINE, [pts2[i * 3], pts2[i * 3 + 1], pts2[i * 3 + 2]]);
+        let cam = mat_vec(sb8_inv, sg);
+        for r in 0..3 {
+            let post = (cam[0] * (b8[r * 3] as f64 / 1024.0)
+                + cam[1] * (b8[r * 3 + 1] as f64 / 1024.0)
+                + cam[2] * (b8[r * 3 + 2] as f64 / 1024.0))
+                .max(0.0);
+            rgb_ec2.push(interp_clamped(post, &stock_x, &ec_norm).clamp(0.0, 1.0));
+        }
+    }
+
+    let profile = Profile::a6400();
+    let ycc_in = bionz_core::rgb_to_ycc(&rgb_ec2, &profile);
+    let ycc_tgt = bionz_core::rgb_to_ycc(&tgt2, &profile);
+    let (blend, indices) = blend_matrix(&ycc_in, &profile);
+
+    let nodes = profile.n_nodes(); // 405
+    let mut a = vec![0.0f64; nodes * nodes];
+    let mut rhs = [vec![0.0f64; nodes], vec![0.0f64; nodes], vec![0.0f64; nodes]];
+    for s in 0..n2 {
+        for k1 in 0..8 {
+            let u = indices[s * 8 + k1];
+            let w1 = blend[s * 8 + k1];
+            for c in 0..3 {
+                rhs[c][u] += w1 * (ycc_tgt[s * 3 + c] - ycc_in[s * 3 + c]);
+            }
+            for k2 in 0..8 {
+                let v = indices[s * 8 + k2];
+                a[u * nodes + v] += w1 * blend[s * 8 + k2];
+            }
+        }
+    }
+    // Graph Laplacian + small ridge regularization on 5x9x9 grid.
+    for y in 0..5usize {
+        for cb in 0..9usize {
+            for cr in 0..9usize {
+                let u = (y * 9 + cb) * 9 + cr;
+                a[u * nodes + u] += 0.02;
+                for (dy, dcb, dcr) in [(1i32, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)] {
+                    let ny = y as i32 + dy;
+                    let ncb = cb as i32 + dcb;
+                    let ncr = cr as i32 + dcr;
+                    if (0..5).contains(&ny) && (0..9).contains(&ncb) && (0..9).contains(&ncr) {
+                        let v = (ny as usize * 9 + ncb as usize) * 9 + ncr as usize;
+                        a[u * nodes + u] += 0.15;
+                        a[u * nodes + v] -= 0.15;
+                    }
+                }
+            }
+        }
+    }
+    let sol_y = solve_spd(nodes, &a, &rhs[0]);
+    let sol_cb = solve_spd(nodes, &a, &rhs[1]);
+    let sol_cr = solve_spd(nodes, &a, &rhs[2]);
+
+    let mut delta = vec![0i8; nodes * 3];
+    let mut rail_nodes = 0usize;
+    for node in 0..nodes {
+        let dy = sol_y[node].round().clamp(-64.0, 63.0) as i8;
+        let dcb = sol_cb[node].round().clamp(-64.0, 63.0) as i8;
+        let dcr = sol_cr[node].round().clamp(-64.0, 63.0) as i8;
+        delta[node * 3] = dy;
+        delta[node * 3 + 1] = dcb;
+        delta[node * 3 + 2] = dcr;
+        if dy == -64 || dy == 63 || dcb == -64 || dcb == 63 || dcr == -64 || dcr == 63 {
+            rail_nodes += 1;
+        }
+    }
+
+    Pp8HardwareFit {
+        b8,
+        ec,
+        refadr_delta: delta,
+        lut_enabled: true,
+        rail_nodes,
+    }
+}
+
+/// Derive a `PP8` (`S-Log3` / `S-Gamut3.Cine`) `CompiledTables` for `target` from `look`,
+/// fitting `B8`, `Record-31 EC`, and `RefAdr` directly in Sony's hardware order when
+/// `look.recipe_toml` parses as a `Recipe`. Falls back to `movie_variant_for` + `bake_camera_b8`
+/// if `recipe_toml` is absent or invalid.
+pub fn prepare_pp8_movie_table(
+    look: &bionz_preset::Bzlook,
+    target: &str,
+) -> bionz_preset::Result<bionz_preset::CompiledTables> {
+    let mut mt = bionz_preset::movie_variant_for(target, look)?;
+    bionz_preset::bake_camera_b8(target, &mut mt)?;
+    if let Ok(recipe) = toml::from_str::<Recipe>(&look.recipe_toml) {
+        if let (Some(sb8_vec), 96) = (mt.stock_base_matrix.as_deref(), mt.stock_ec.len()) {
+            if sb8_vec.len() == 9 {
+                let mut stock_b8 = [0i16; 9];
+                stock_b8.copy_from_slice(sb8_vec);
+                let mut stock_ec = [0u32; 96];
+                stock_ec.copy_from_slice(&mt.stock_ec);
+                let fit = fit_pp8_hardware(&recipe, &stock_b8, &stock_ec);
+                mt.base_matrix = Some(fit.b8.to_vec());
+                mt.ec = fit.ec.to_vec();
+                mt.refadr = bionz_preset::pack_refadr(&fit.refadr_delta);
+                mt.flags |= bionz_preset::FLAG_PP8_HW_DIRECT;
+            }
+        }
+    }
+    Ok(mt)
 }
 
 #[cfg(test)]

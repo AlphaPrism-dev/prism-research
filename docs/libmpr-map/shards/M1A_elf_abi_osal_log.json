@@ -38,11 +38,13 @@
     },
     {
       "id": "plt-rel-plt-abi",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "description": ".rel.plt / .plt lazy-binding stubs and external symbol resolution",
       "evidence": [
-        "E2746"
-      ]
+        "E2746",
+        "E2752:M1A:process-scope"
+      ],
+      "notes": "SPEC_READY with E2752: im.elf loads libmpr.so only as a DT_NEEDED entry of libObj.so, opened by dlopen with mode 0x101 (RTLD_LAZY | RTLD_GLOBAL). Every .rel.plt slot is attributed in that process scope (283 of 571 bound; 288 name symbols that no ET_DYN file of nflasha15/nflasha7 defines, 1 of them weak) and replayed through the updater loader's _dl_fixup. Not established: what _dl_lookup_symbol_x does when a strong undefined name is called at run time (the lookup is supplied, not replayed), and objects that other RTLD_GLOBAL dlopen calls add to the global scope before libObj.so. (E2752)"
     }
   ],
   "exports": [
@@ -1631,13 +1633,17 @@
     },
     {
       "symbol": "_ZN9DmmAccess15DmmCloseAndFreeEt",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "_ZN9DmmAccess18DmmAllocateAndOpenEj",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "ff4_l_vuplay_free_iseg",
@@ -1745,73 +1751,101 @@
     },
     {
       "symbol": "osal_create_waitable_thread",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "osal_dynamic_id",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "osal_exit_thread",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "osal_free_msg",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "osal_rcv_msg_tmo",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "osal_reg_msg_queue_cb",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "osal_set_cpu",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "osal_snd_msg",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "osal_snd_sync_direct",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "osal_snd_sync_msg",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "osal_thread_id",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "osal_unreg_msg_queue_cb",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "osal_valloc_msg_wait",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "osal_wait_thread_exit",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "LOCATED",
+      "evidence": [
+        "E2752"
+      ]
     },
     {
       "symbol": "printf",

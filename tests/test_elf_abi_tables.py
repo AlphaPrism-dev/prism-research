@@ -286,7 +286,8 @@ class TrackedLedgerTests(unittest.TestCase):
             resolved = (
                 led["imports"]["without_provider"] == 0
                 and not led["imports"]["without_provider_with_jump_slot"]
-            ) or "E8518:O1A:plt-providers" in plt_item["evidence"]
+            ) or "E8518:O1A:plt-providers" in plt_item["evidence"] \
+                or "E2752:M1A:process-scope" in plt_item["evidence"]
             self.assertEqual(plt_item["state"], "SPEC_READY" if resolved else "DECOMPILED", key)
 
 

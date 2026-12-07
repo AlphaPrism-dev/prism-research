@@ -315,8 +315,8 @@ class PackagedSession:
             # snapshots"), so a boot-only snapshot run boots without the card.
             self.env.pop("SD_IMAGE", None)
             self.env.pop("SD_SHA256", None)
-        if self.nfc_rfdet_idle:
-            self.env["NFC_RFDET_IDLE"] = "1"
+        # build_wbi_env sets NFC_RFDET_IDLE=1; --no-nfc-rfdet-idle must turn it off again.
+        self.env["NFC_RFDET_IDLE"] = "1" if self.nfc_rfdet_idle else "0"
         if self.norandmaps:
             self.env["EXTRA"] = "norandmaps"
         if self.snapshot_overlay is not None:

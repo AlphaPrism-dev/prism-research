@@ -178,6 +178,8 @@ def build_wbi_env(
         DFS_CONTROL='1',
         PERIPHERALS='1',
         CLKRST_MODEL='1',
+        # nfc.ko otherwise sees a reader field and BUGs at nfc_event.c:319 at ~34 s (E9278, E0821).
+        NFC_RFDET_IDLE='1',
         HDMI_PLUGGED='0',
         AUDIO_IO='1',
         P2S_CH1='1',

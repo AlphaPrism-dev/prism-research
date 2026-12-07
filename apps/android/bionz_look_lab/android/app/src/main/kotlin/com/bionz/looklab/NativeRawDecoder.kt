@@ -10,7 +10,8 @@ data class NativeRawProxyResult(
     val histW: Int,
     val histH: Int,
     val isLog2: Boolean,
-    val isTrueRaw: Boolean
+    val isTrueRaw: Boolean,
+    val isFloat32: Boolean = false
 )
 
 data class NativeRawLinearResult(
@@ -83,7 +84,9 @@ object NativeRawDecoder {
         val rgba = map["rgba"] as? ByteArray ?: return null
         val w = (map["width"] as? Number)?.toInt() ?: 0
         val h = (map["height"] as? Number)?.toInt() ?: 0
-        if (w <= 0 || h <= 0 || rgba.size < w * h * 4) return null
+        val isFloat32 = (map["isFloat32"] as? Boolean) ?: false
+        val minBytes = if (isFloat32) w * h * 16 else w * h * 4
+        if (w <= 0 || h <= 0 || rgba.size < minBytes) return null
         val histRgb = map["histRgb"] as? ByteArray ?: ByteArray(0)
         val histW = (map["histW"] as? Number)?.toInt() ?: 0
         val histH = (map["histH"] as? Number)?.toInt() ?: 0
@@ -97,7 +100,8 @@ object NativeRawDecoder {
             histW = histW,
             histH = histH,
             isLog2 = isLog2,
-            isTrueRaw = isTrueRaw
+            isTrueRaw = isTrueRaw,
+            isFloat32 = isFloat32
         )
     }
 

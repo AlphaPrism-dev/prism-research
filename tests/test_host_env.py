@@ -20,6 +20,7 @@ from project_paths import (
     host_state_dir,
     repo_python,
 )
+from tools.research import a6700_run
 from tools.research.a6700_env import build_checks, overall
 from tools.research.ghidra_mcp import build_command, classpath, resolve_project
 from tools.research.host_check import port_is_free, sync_safe, write_config
@@ -133,18 +134,23 @@ class GhidraMcpTests(unittest.TestCase):
 
 
 class McpConfigTests(unittest.TestCase):
-    def test_macos_serves_ghidra_through_the_http_bridge(self):
+    def test_macos_pins_one_bridge_per_shared_a6700_server(self):
+        # Each bridge must be pinned to its own port and project: an unpinned bridge
+        # follows socket discovery to whichever local instance it finds first.
         servers = servers_for("macos", bridge="/opt/bin/bridge")
-        self.assertEqual(list(servers), ["ghidra"])
-        self.assertEqual(servers["ghidra"]["command"], "/opt/bin/bridge")
-        self.assertIn("GHIDRA_MCP_URL", servers["ghidra"]["env"])
-
-    def test_windows_exposes_the_workspace_servers_via_wsl(self):
-        servers = servers_for("windows", distro="REA-Ubuntu-24.04")
-        self.assertEqual(set(servers), {"pyghidra", "ghidra", "reverify"})
+        urls = {name: s["env"]["GHIDRA_MCP_URL"] for name, s in servers.items()}
+        self.assertEqual(len(set(urls.values())), len(servers))
+        self.assertEqual(urls["ghidra"], "http://127.0.0.1:8089")
         for server in servers.values():
-            self.assertIn("wsl.exe", server["command"])
-            self.assertIn("tools.research.mcp_workspace", server["args"])
+            self.assertEqual(server["command"], "/opt/bin/bridge")
+            self.assertEqual(server["env"]["GHIDRA_MCP_PIN_URL"], "1")
+            self.assertTrue(server["env"]["GHIDRA_MCP_PROJECT"])
+
+    def test_every_platform_gets_the_same_three_pinned_bridges(self):
+        reference = servers_for("macos", bridge="/opt/bin/bridge")
+        self.assertEqual(set(reference), {"ghidra", "ghidra-appfw", "ghidra-cp"})
+        for platform in ("windows", "wsl", "linux"):
+            self.assertEqual(servers_for(platform, bridge="/opt/bin/bridge"), reference)
 
     def test_write_configs_emits_each_harness_with_its_own_key(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -160,9 +166,9 @@ class McpConfigTests(unittest.TestCase):
             self.assertNotIn("mcpServers", vscode)
 
     def test_codex_toml_renders_the_server_table(self):
-        rendered = codex_toml(servers_for("windows", distro="REA-Ubuntu-24.04"))
+        rendered = codex_toml(servers_for("windows", bridge="/opt/bin/bridge"))
         self.assertIn("[mcp_servers.ghidra]", rendered)
-        self.assertIn("tools.research.mcp_workspace", rendered)
+        self.assertIn("[mcp_servers.ghidra-cp.env]", rendered)
 
 
 class A6700ReadinessTests(unittest.TestCase):
@@ -172,7 +178,7 @@ class A6700ReadinessTests(unittest.TestCase):
         names = {check["name"] for check in checks}
         self.assertIn("qemu binary (QBIN)", names)
         self.assertIn("ghidra-mcp jar", names)
-        self.assertIn("input emmc-full.img", names)
+        self.assertIn(f"input {a6700_run.EMMC_BASE.name}", names)  # the name follows A6700_EMMC
         self.assertTrue(all(check["status"] in {"PASS", "WARN", "FAIL"} for check in checks))
         self.assertIn(overall(checks), {"PASS", "WARN", "FAIL"})
 

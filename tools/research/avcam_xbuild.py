@@ -460,9 +460,19 @@ class Translator:
         return Translation(va, None, "no-anchor")
 
 
-def build(out_dir: Path = OUT_DIR, use_commands: bool = True) -> dict:
-    old = Build.load(OLD_IMAGE, OLD_DB, OLD_SHA256)
-    new = Build.load(NEW_IMAGE, NEW_DB, NEW_SHA256)
+def build(
+    out_dir: Path = OUT_DIR,
+    use_commands: bool = True,
+    *,
+    old_image: Path = OLD_IMAGE,
+    old_db: Path = OLD_DB,
+    old_sha256: str | None = OLD_SHA256,
+    new_image: Path = NEW_IMAGE,
+    new_db: Path = NEW_DB,
+    new_sha256: str | None = NEW_SHA256,
+) -> dict:
+    old = Build.load(old_image, old_db, old_sha256)
+    new = Build.load(new_image, new_db, new_sha256)
     old.fingerprint_all()
     new.fingerprint_all()
     matcher = Matcher(old, new)
@@ -470,8 +480,8 @@ def build(out_dir: Path = OUT_DIR, use_commands: bool = True) -> dict:
     anchors = matcher.data_anchors()
     exact = sum(1 for a, b in matcher.pairs.items() if old.fp[a].strict == new.fp[b].strict)
     report = {
-        "old": {"sha256": OLD_SHA256, "functions": len(old.functions)},
-        "new": {"sha256": NEW_SHA256, "functions": len(new.functions)},
+        "old": {"sha256": hashlib.sha256(old.image).hexdigest(), "functions": len(old.functions)},
+        "new": {"sha256": hashlib.sha256(new.image).hexdigest(), "functions": len(new.functions)},
         "pairs": len(matcher.pairs),
         "pairs_strict_equal": exact,
         "by_method": dict(Counter(matcher.method.values())),
@@ -499,15 +509,25 @@ def invert(mapping: dict[int, int]) -> dict[int, int]:
     return {b: a for a, b in mapping.items() if counts[b] == 1}
 
 
-def load_translator(out_dir: Path = OUT_DIR, reverse: bool = False) -> Translator:
+def load_translator(
+    out_dir: Path = OUT_DIR,
+    reverse: bool = False,
+    *,
+    old_image: Path = OLD_IMAGE,
+    old_db: Path = OLD_DB,
+    old_sha256: str | None = OLD_SHA256,
+    new_image: Path = NEW_IMAGE,
+    new_db: Path = NEW_DB,
+    new_sha256: str | None = NEW_SHA256,
+) -> Translator:
     """Old -> new (map build to camera build), or with ``reverse`` new -> old.
 
     The reverse direction uses the same pairs and anchors. Function pairs are one-to-one
     already. An anchor whose camera address two map addresses share is dropped, so the reverse
     stays fail-closed as well.
     """
-    old = Build.load(OLD_IMAGE, OLD_DB, OLD_SHA256)
-    new = Build.load(NEW_IMAGE, NEW_DB, NEW_SHA256)
+    old = Build.load(old_image, old_db, old_sha256)
+    new = Build.load(new_image, new_db, new_sha256)
     pairs, anchors = {}, {}
     for line in (out_dir / "function_pairs.tsv").read_text(encoding="utf-8").splitlines()[1:]:
         a, b, *_ = line.split("\t")
@@ -520,11 +540,37 @@ def load_translator(out_dir: Path = OUT_DIR, reverse: bool = False) -> Translato
     return Translator(old, new, pairs, anchors)
 
 
-def validate(out_dir: Path = OUT_DIR) -> dict:
+def validate(
+    out_dir: Path = OUT_DIR,
+    *,
+    old_image: Path = OLD_IMAGE,
+    old_db: Path = OLD_DB,
+    old_sha256: str | None = OLD_SHA256,
+    new_image: Path = NEW_IMAGE,
+    new_db: Path = NEW_DB,
+    new_sha256: str | None = NEW_SHA256,
+) -> dict:
     """Rebuild without the command table and check every command handler pair against it."""
     held = out_dir / "holdout"
-    report = build(held, use_commands=False)
-    translator = load_translator(held)
+    report = build(
+        held,
+        use_commands=False,
+        old_image=old_image,
+        old_db=old_db,
+        old_sha256=old_sha256,
+        new_image=new_image,
+        new_db=new_db,
+        new_sha256=new_sha256,
+    )
+    translator = load_translator(
+        held,
+        old_image=old_image,
+        old_db=old_db,
+        old_sha256=old_sha256,
+        new_image=new_image,
+        new_db=new_db,
+        new_sha256=new_sha256,
+    )
     agree = disagree = missing = 0
     wrong = []
     for cid, a in translator.old.commands.items():
@@ -544,21 +590,38 @@ def validate(out_dir: Path = OUT_DIR) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--old-image", type=Path, default=OLD_IMAGE)
+    common.add_argument("--old-db", type=Path, default=OLD_DB)
+    common.add_argument("--old-sha256", default=OLD_SHA256)
+    common.add_argument("--new-image", type=Path, default=NEW_IMAGE)
+    common.add_argument("--new-db", type=Path, default=NEW_DB)
+    common.add_argument("--new-sha256", default=NEW_SHA256)
+    common.add_argument("--out", type=Path, default=OUT_DIR)
+
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("build")
-    sub.add_parser("validate")
-    tr = sub.add_parser("translate")
+    sub.add_parser("build", parents=[common])
+    sub.add_parser("validate", parents=[common])
+    tr = sub.add_parser("translate", parents=[common])
     tr.add_argument("--reverse", action="store_true",
                     help="translate camera-build (dd8f8d0c) addresses back to the map build (90d515cf)")
     tr.add_argument("addresses", nargs="+")
     args = parser.parse_args(argv)
+    kwargs = dict(
+        old_image=args.old_image,
+        old_db=args.old_db,
+        old_sha256=args.old_sha256 or None,
+        new_image=args.new_image,
+        new_db=args.new_db,
+        new_sha256=args.new_sha256 or None,
+    )
     if args.cmd == "build":
-        print(json.dumps(build(), indent=2))
+        print(json.dumps(build(args.out, **kwargs), indent=2))
     elif args.cmd == "validate":
-        print(json.dumps(validate(), indent=2))
+        print(json.dumps(validate(args.out, **kwargs), indent=2))
     else:
-        translator = load_translator(reverse=args.reverse)
+        translator = load_translator(args.out, reverse=args.reverse, **kwargs)
         bad = 0
         for text in args.addresses:
             t = translator.translate(int(text, 0))

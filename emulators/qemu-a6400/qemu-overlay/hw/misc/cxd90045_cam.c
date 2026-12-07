@@ -21,11 +21,13 @@
 
 #include "qemu/osdep.h"
 #include "hw/misc/cxd90045_cam.h"
+#include "hw/misc/cxd90045_jpeg.h"
 #include "hw/core/sysbus.h"
 #include "hw/core/irq.h"
 #include "hw/core/qdev-properties.h"
 #include "migration/vmstate.h"
 #include "qapi/error.h"
+#include "qapi/visitor.h"
 #include "qemu/ctype.h"
 #include "qemu/log.h"
 #include "qemu/module.h"
@@ -233,12 +235,16 @@ struct Cxd90045CamPigState {
     int64_t sg_end_ns;
     bool ydet_dirty;
     uint32_t frames;
+    uint32_t sgc1_hmax;
+    uint32_t sgc1_vmax;
+    uint64_t sgc1_frame_ns;
 
     /* properties */
     bool is_sg;
     bool still_capture;
     bool iif1_model;
     uint32_t mmio_size;
+    uint64_t sg_clock_hz;
     const Cxd90045LiveViewSource *lv_src;
 };
 
@@ -290,6 +296,23 @@ static void campig_refresh_ydet(Cxd90045CamPigState *s)
     }
 }
 
+static void sgc1_update_timing_cache(Cxd90045CamPigState *s)
+{
+    uint32_t vh = s->regs[0x220 >> 2];
+
+    if (!s->is_sg || !vh) {
+        s->sgc1_hmax = 0;
+        s->sgc1_vmax = 0;
+        s->sgc1_frame_ns = 0;
+        return;
+    }
+    s->sgc1_hmax = (vh & 0x3fffu) + 1u;
+    s->sgc1_vmax = ((vh >> 16) & 0x3fffu) + 1u;
+    uint64_t clk = s->sg_clock_hz ? s->sg_clock_hz : SGC1_CLOCK_HZ;
+    s->sgc1_frame_ns = DIV_ROUND_UP((uint64_t)s->sgc1_vmax * s->sgc1_hmax *
+                                    NANOSECONDS_PER_SECOND, clk);
+}
+
 static void sgc1_start_frame(Cxd90045CamPigState *s, int64_t now)
 {
     uint32_t vh = s->regs[0x220 >> 2];
@@ -297,6 +320,7 @@ static void sgc1_start_frame(Cxd90045CamPigState *s, int64_t now)
     uint64_t hclks = (vh & 0x3fff) + 1;
     uint64_t cmp = s->regs[0x224 >> 2] & 0x3fff;
 
+    sgc1_update_timing_cache(s);
     if (!vh) {
         s->regs[0x210 >> 2] &= ~1u;
         s->regs[0x218 >> 2] = 0x3fff3fffu;
@@ -304,13 +328,14 @@ static void sgc1_start_frame(Cxd90045CamPigState *s, int64_t now)
     }
 
     s->regs[0x218 >> 2] = 0x00800080u;
+    uint64_t clk = s->sg_clock_hz ? s->sg_clock_hz : SGC1_CLOCK_HZ;
     s->sg_end_ns = now + DIV_ROUND_UP(lines * hclks * NANOSECONDS_PER_SECOND,
-                                      SGC1_CLOCK_HZ);
+                                      clk);
     s->sg_cmp = cmp < lines;
     if (s->sg_cmp) {
         timer_mod(s->timer, now +
                   DIV_ROUND_UP(cmp * hclks * NANOSECONDS_PER_SECOND,
-                               SGC1_CLOCK_HZ));
+                               clk));
     } else {
         timer_mod(s->timer, s->sg_end_ns);
     }
@@ -372,9 +397,9 @@ static void sgc2_start_frame(Cxd90045CamPigState *s, int64_t now)
     }
 
     s->regs[0x318 >> 2] = 0x00800080u;
+    uint64_t clk = s->sg_clock_hz ? s->sg_clock_hz : SGC1_CLOCK_HZ;
     timer_mod(s->sgc2_timer, now +
-              DIV_ROUND_UP(lines * hclks * NANOSECONDS_PER_SECOND,
-                           SGC1_CLOCK_HZ));
+              DIV_ROUND_UP(lines * hclks * NANOSECONDS_PER_SECOND, clk));
 }
 
 static void sgc2_tick(void *opaque)
@@ -404,8 +429,9 @@ static void sgc3_start_frame(Cxd90045CamPigState *s, int64_t now)
     if (vh) {
         uint64_t lines = ((vh >> 16) & 0x3fff) + 1;
         uint64_t hclks = (vh & 0x3fff) + 1;
+        uint64_t clk = s->sg_clock_hz ? s->sg_clock_hz : SGC1_CLOCK_HZ;
         int64_t calc = DIV_ROUND_UP(lines * hclks * NANOSECONDS_PER_SECOND,
-                                    SGC1_CLOCK_HZ);
+                                    clk);
         dur_ns = MIN(calc, 5 * SCALE_MS);
     }
 
@@ -506,16 +532,16 @@ static void campig_input_frame(void *opaque, int n, int level)
 }
 
 /* IIF1 one-shot raster time from a +0x220-style VH word, capped like SGC3. */
-static int64_t iif1_raster_ns(uint32_t vh)
+static int64_t iif1_raster_ns(uint32_t vh, uint64_t sg_clock_hz)
 {
     int64_t dur_ns = 5 * SCALE_MS;
+    uint64_t clk = sg_clock_hz ? sg_clock_hz : SGC1_CLOCK_HZ;
 
     if (vh) {
         uint64_t lines = ((vh >> 16) & 0x3fff) + 1;
         uint64_t hclks = (vh & 0x3fff) + 1;
         dur_ns = MIN((int64_t)DIV_ROUND_UP(lines * hclks *
-                                           NANOSECONDS_PER_SECOND,
-                                           SGC1_CLOCK_HZ),
+                                           NANOSECONDS_PER_SECOND, clk),
                      5 * SCALE_MS);
     }
     return dur_ns;
@@ -617,7 +643,8 @@ static void campig_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
                 s->regs[(w + 8) >> 2] = 0x00800080u;
                 timer_mod(s->iif1_timer[g],
                           qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) +
-                          iif1_raster_ns(s->regs[(w + 0x10) >> 2]));
+                          iif1_raster_ns(s->regs[(w + 0x10) >> 2],
+                                         s->sg_clock_hz));
             } else if (!(v & 1u)) {
                 timer_del(s->iif1_timer[g]);
                 s->regs[(w + 8) >> 2] = 0x3fff3fffu;
@@ -704,6 +731,12 @@ static void campig_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
                                   0x00800080u : 0x3fff3fffu;
         } else {
             s->regs[w >> 2] = v;
+        }
+        break;
+    case 0x220:
+        s->regs[w >> 2] = v;
+        if (s->is_sg) {
+            sgc1_update_timing_cache(s);
         }
         break;
     case 0x300:
@@ -818,6 +851,24 @@ static void campig_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
         if (!s->is_sg && w >= 0x15800 && w <= 0x15854) {
             s->ydet_dirty = true;
         }
+        if (!s->is_sg && w == 0x11210) {
+            uint32_t in_h = (s->regs[0x11204 >> 2] >> 16) & 0xFFFFu;
+            uint32_t out_h = (s->regs[0x1120C >> 2] >> 16) & 0xFFFFu;
+            uint32_t v_step_q12 = (v >> 16) & 0xFFFFu;
+            if (in_h > 0 && out_h > 0 && in_h > out_h) {
+                uint32_t expected_q12 =
+                    (uint32_t)(((uint64_t)in_h * 4096u) / out_h);
+                if (v_step_q12 == 0 || v_step_q12 <= 0x1000u ||
+                    (v_step_q12 + 128u < expected_q12)) {
+                    qemu_log_mask(LOG_GUEST_ERROR | LOG_UNIMP,
+                                  "cxd90045.campig: vertical geometry/"
+                                  "wrap-around mismatch: in_h=%u out_h=%u "
+                                  "v_step_q12=0x%04x (%u) expected~=%u\n",
+                                  in_h, out_h, v_step_q12, v_step_q12,
+                                  expected_q12);
+                }
+            }
+        }
         break;
     }
 }
@@ -850,6 +901,9 @@ static void campig_reset(DeviceState *dev)
     s->sg_hold = false;
     s->ydet_dirty = true;
     s->frames = 0;
+    s->sgc1_hmax = 0;
+    s->sgc1_vmax = 0;
+    s->sgc1_frame_ns = 0;
     if (s->is_sg) {
         s->regs[0x218 >> 2] = 0x3fff3fffu;
         s->regs[0x318 >> 2] = 0x3fff3fffu;
@@ -921,6 +975,8 @@ static const Property campig_props[] = {
     DEFINE_PROP_BOOL("still-capture", Cxd90045CamPigState, still_capture, false),
     DEFINE_PROP_BOOL("iif1-model", Cxd90045CamPigState, iif1_model, false),
     DEFINE_PROP_UINT32("mmio-size", Cxd90045CamPigState, mmio_size, 0x20000),
+    DEFINE_PROP_UINT64("sg-clock-hz", Cxd90045CamPigState, sg_clock_hz,
+                       SGC1_CLOCK_HZ),
 };
 
 static bool campig_still_needed(void *opaque)
@@ -959,10 +1015,44 @@ static const VMStateDescription vmstate_cxd90045_campig_iif1 = {
     }
 };
 
+static bool campig_sgc_extra_needed(void *opaque)
+{
+    Cxd90045CamPigState *s = opaque;
+    if (s->still_capture) {
+        return false;
+    }
+    return timer_pending(s->sgc2_timer) ||
+           timer_pending(s->sgc3_timer) ||
+           timer_pending(s->sub_sgc_timer);
+}
+
+static const VMStateDescription vmstate_cxd90045_campig_sgc_extra = {
+    .name = "cxd90045-campig/sgc-extra",
+    .version_id = 1,
+    .minimum_version_id = 1,
+    .needed = campig_sgc_extra_needed,
+    .fields = (const VMStateField[]) {
+        VMSTATE_TIMER_PTR(sgc2_timer, Cxd90045CamPigState),
+        VMSTATE_TIMER_PTR(sgc3_timer, Cxd90045CamPigState),
+        VMSTATE_TIMER_PTR(sub_sgc_timer, Cxd90045CamPigState),
+        VMSTATE_END_OF_LIST()
+    }
+};
+
+static int campig_post_load(void *opaque, int version_id)
+{
+    Cxd90045CamPigState *s = opaque;
+
+    (void)version_id;
+    sgc1_update_timing_cache(s);
+    return 0;
+}
+
 static const VMStateDescription vmstate_cxd90045_campig = {
     .name = "cxd90045-campig",
     .version_id = 1,
     .minimum_version_id = 1,
+    .post_load = campig_post_load,
     .fields = (const VMStateField[]) {
         VMSTATE_UINT32_ARRAY(regs, Cxd90045CamPigState, CAMPIG_MAX_WORDS),
         VMSTATE_UINT32(st48, Cxd90045CamPigState),
@@ -980,9 +1070,26 @@ static const VMStateDescription vmstate_cxd90045_campig = {
     .subsections = (const VMStateDescription * const []) {
         &vmstate_cxd90045_campig_still,
         &vmstate_cxd90045_campig_iif1,
+        &vmstate_cxd90045_campig_sgc_extra,
         NULL
     }
 };
+
+static void campig_get_timing_int(Object *obj, Visitor *v, const char *name,
+                                  void *opaque, Error **errp)
+{
+    Cxd90045CamPigState *s = CXD90045_CAMPIG(obj);
+    int64_t val = 0;
+
+    if (strcmp(name, "sgc1-hmax") == 0) {
+        val = s->sgc1_hmax;
+    } else if (strcmp(name, "sgc1-vmax") == 0) {
+        val = s->sgc1_vmax;
+    } else if (strcmp(name, "sgc1-frame-ns") == 0) {
+        val = (int64_t)s->sgc1_frame_ns;
+    }
+    visit_type_int64(v, name, &val, errp);
+}
 
 static void campig_class_init(ObjectClass *klass, const void *data)
 {
@@ -993,6 +1100,12 @@ static void campig_class_init(ObjectClass *klass, const void *data)
     dc->vmsd = &vmstate_cxd90045_campig;
     device_class_set_legacy_reset(dc, campig_reset);
     device_class_set_props(dc, campig_props);
+    object_class_property_add(klass, "sgc1-hmax", "int",
+                              campig_get_timing_int, NULL, NULL, NULL);
+    object_class_property_add(klass, "sgc1-vmax", "int",
+                              campig_get_timing_int, NULL, NULL, NULL);
+    object_class_property_add(klass, "sgc1-frame-ns", "int",
+                              campig_get_timing_int, NULL, NULL, NULL);
 }
 
 static const TypeInfo campig_info = {
@@ -1014,6 +1127,7 @@ OBJECT_DECLARE_SIMPLE_TYPE(Cxd90045AifState, CXD90045_AIF)
 #define AIF_VFX1_DONE_NS     (20ULL * SCALE_US) /* VFX1 drain stage. */
 #define AIF_VFX_SRAM_DONE_NS (20ULL * SCALE_US) /* VFX-F380/F390 SRAM drain stage. */
 #define AIF_CH_BIT(ch)   (1u << (4 * (ch)))
+#define AIF_CRAW_FRAMES  4
 
 struct Cxd90045AifState {
     SysBusDevice parent_obj;
@@ -1026,6 +1140,14 @@ struct Cxd90045AifState {
     uint32_t armed;
     uint32_t pending;
     uint32_t writes_logged;
+    /*
+     * Still cRAW2 frames seen by the FE AIF: 1 MiB-aligned buffer base,
+     * row pitch (= RAW width in bytes, 1 B/px) and rows.
+     */
+    uint32_t craw_base[AIF_CRAW_FRAMES];
+    uint32_t craw_w[AIF_CRAW_FRAMES];
+    uint32_t craw_h[AIF_CRAW_FRAMES];
+    uint32_t craw_next;
 
     /* properties */
     uint32_t nch;
@@ -1255,8 +1377,165 @@ static void aif_copy_dram_to_dram(Cxd90045AifState *s, unsigned src_ch,
     }
 }
 
+/*
+ * Still capture through the FE AIF (E0822).  On ILCE-6400 2.00 and
+ * ILCE-7RM4A 1.13 the RAW frame the firmware stores as the ARW strip is a
+ * cRAW2 buffer (1 byte per pixel, row pitch = RAW width, 1 MiB-aligned
+ * base): ILCE-6400 6048 x 4024 at 0x96000000, ILCE-7RM4A 9600 x 6376 at
+ * 0x8EC00000.  The firmware arms several FE AIF channels on the same buffer
+ * (the whole frame or half of it, vertical stripes, every m-th row).  Every
+ * still channel that starts inside a recorded frame is filled from the same
+ * image, byte by byte by address (frame offset F: row F / width, column
+ * F % width), so the buffer holds eight cRAW2 colour bars whatever channels
+ * run and in whatever order.
+ *
+ * Before any channel of a frame event is filled, the frame of each 1 MiB-
+ * aligned buffer is (re)defined by the channels of the event that can define
+ * one (pitch a multiple of 32 within 2048..16384 bytes, 1000..8192 lines of
+ * at least 2048 bytes, each inside one pitch): the one with the most lines,
+ * then the smallest pitch.  That is the whole frame (or a half of it) rather
+ * than a channel that reads every m-th row.  A new frame drops older ones
+ * that overlap it; otherwise a recorded frame stays until its buffer is
+ * redefined or its slot is reused.
+ */
+static int aif_craw2_frame_at(Cxd90045AifState *s, uint32_t fb)
+{
+    for (unsigned i = 0; i < AIF_CRAW_FRAMES; i++) {
+        if (s->craw_w[i] && s->craw_base[i] == fb) {
+            return (int)i;
+        }
+    }
+    return -1;
+}
+
+static int aif_craw2_frame_containing(Cxd90045AifState *s, uint32_t base)
+{
+    for (unsigned i = 0; i < AIF_CRAW_FRAMES; i++) {
+        uint64_t size = (uint64_t)s->craw_w[i] * s->craw_h[i];
+
+        if (s->craw_w[i] && base >= s->craw_base[i] &&
+            (uint64_t)base < (uint64_t)s->craw_base[i] + size) {
+            return (int)i;
+        }
+    }
+    return -1;
+}
+
+static bool aif_craw2_can_define(uint32_t base, uint32_t lb, uint32_t skip,
+                                 uint32_t lines)
+{
+    uint64_t pitch = (uint64_t)lb + skip;
+
+    return !(pitch & 31u) && pitch >= 2048 && pitch <= 16384 &&
+           lines >= 1000 && lines <= 8192 && lb >= 2048 &&
+           (base & 0xFFFFFu) + (uint64_t)lb <= pitch;
+}
+
+static void aif_craw2_define_frames(Cxd90045AifState *s, uint32_t mask)
+{
+    for (unsigned ch = 0; ch < s->nch; ch++) {
+        hwaddr cb = 0x200 + 0x80 * ch;
+        uint32_t base = s->regs[(cb + 0x20) >> 2];
+        uint32_t lb = s->regs[(cb + 0x24) >> 2];
+        uint32_t skip = s->regs[(cb + 0x28) >> 2];
+        uint32_t lines = (s->regs[(cb + 0x2C) >> 2] & 0x3fffu) + 1u;
+        uint32_t fb = base & ~0xFFFFFu;
+        bool best = true;
+
+        if (!(mask & AIF_CH_BIT(ch)) || (s->regs[cb >> 2] & 0x800u) ||
+            base < 0x04800000u || !aif_craw2_can_define(base, lb, skip, lines)) {
+            continue;
+        }
+        /* Is another definer of this event on the same buffer better? */
+        for (unsigned o = 0; o < s->nch && best; o++) {
+            hwaddr ob = 0x200 + 0x80 * o;
+            uint32_t obase = s->regs[(ob + 0x20) >> 2];
+            uint32_t olb = s->regs[(ob + 0x24) >> 2];
+            uint32_t oskip = s->regs[(ob + 0x28) >> 2];
+            uint32_t olines = (s->regs[(ob + 0x2C) >> 2] & 0x3fffu) + 1u;
+
+            if (o == ch || !(mask & AIF_CH_BIT(o)) ||
+                (s->regs[ob >> 2] & 0x800u) || (obase & ~0xFFFFFu) != fb ||
+                !aif_craw2_can_define(obase, olb, oskip, olines)) {
+                continue;
+            }
+            if (olines > lines ||
+                (olines == lines && (uint64_t)olb + oskip < (uint64_t)lb + skip) ||
+                (olines == lines && (uint64_t)olb + oskip == (uint64_t)lb + skip &&
+                 o < ch)) {
+                best = false;
+            }
+        }
+        if (!best) {
+            continue;
+        }
+        int f = aif_craw2_frame_at(s, fb);
+        if (f < 0) {
+            f = (int)(s->craw_next++ % AIF_CRAW_FRAMES);
+        }
+        s->craw_base[f] = fb;
+        s->craw_w[f] = lb + skip;
+        s->craw_h[f] = lines;
+        /* Drop older frames that overlap this one. */
+        uint64_t end = (uint64_t)fb + (uint64_t)s->craw_w[f] * lines;
+        for (unsigned i = 0; i < AIF_CRAW_FRAMES; i++) {
+            uint64_t ib = s->craw_base[i];
+
+            if (i != (unsigned)f && s->craw_w[i] && ib < end &&
+                ib + (uint64_t)s->craw_w[i] * s->craw_h[i] > fb) {
+                s->craw_w[i] = 0;
+                s->craw_h[i] = 0;
+                s->craw_base[i] = 0;
+            }
+        }
+    }
+}
+
+static bool aif_fill_craw2_still(Cxd90045AifState *s, uint32_t base,
+                                 uint32_t lb, uint32_t skip, uint32_t lines)
+{
+    uint64_t pitch = (uint64_t)lb + skip;
+    int f = aif_craw2_frame_containing(s, base);
+
+    if (f < 0 || lb == 0 || lines == 0) {
+        return false;
+    }
+
+    uint32_t w = s->craw_w[f];
+    uint64_t frame_end = (uint64_t)w * s->craw_h[f];
+    uint64_t off = base - s->craw_base[f];
+    if (!aif_dram_range_ok(base, pitch * (lines - 1) + lb)) {
+        return false;
+    }
+    g_autofree uint8_t *rows = g_malloc(2 * (size_t)w);
+    cxd90045_craw2_encode_bars_row(rows, w, w, 0);
+    cxd90045_craw2_encode_bars_row(rows + w, w, w, 1);
+    g_autofree uint8_t *line = g_malloc(MIN((uint64_t)lb, frame_end - off));
+    for (uint32_t y = 0; y < lines; y++) {
+        uint64_t f0 = off + (uint64_t)y * pitch;
+        uint32_t n = 0;
+
+        while (n < lb && f0 + n < frame_end) {
+            uint64_t fo = f0 + n;
+            uint32_t col = (uint32_t)(fo % w);
+            uint32_t seg = MIN(lb - n, w - col);
+            seg = (uint32_t)MIN((uint64_t)seg, frame_end - fo);
+            memcpy(line + n, rows + ((fo / w) & 1) * w + col, seg);
+            n += seg;
+        }
+        if (n == 0) {
+            break;
+        }
+        address_space_write(&address_space_memory,
+                            (hwaddr)base + (uint64_t)y * pitch,
+                            MEMTXATTRS_UNSPECIFIED, line, n);
+    }
+    return true;
+}
+
 static void aif_fill_bayer_if_still(Cxd90045AifState *s, uint32_t mask)
 {
+    aif_craw2_define_frames(s, mask);
     for (unsigned ch = 0; ch < s->nch; ch++) {
         if (!(mask & AIF_CH_BIT(ch))) {
             continue;
@@ -1268,6 +1547,10 @@ static void aif_fill_bayer_if_still(Cxd90045AifState *s, uint32_t mask)
         uint32_t skip = s->regs[(cb + 0x28) >> 2];
         uint32_t lines = (s->regs[(cb + 0x2C) >> 2] & 0x3fffu) + 1u;
         uint64_t pitch = (uint64_t)lb + skip;
+        if (!(ctrl & 0x800u) && base >= 0x04800000u &&
+            aif_fill_craw2_still(s, base, lb, skip, lines)) {
+            continue;
+        }
         if ((ctrl & 0x800u) || base < 0x04800000u || lb < 2048 || lb > 16384 ||
             lines < 512 || lines > 6000 ||
             !aif_dram_range_ok(base, pitch * (lines - 1) + lb)) {
@@ -1743,6 +2026,10 @@ static void aif_reset(DeviceState *dev)
     s->armed = 0;
     s->pending = 0;
     s->writes_logged = 0;
+    memset(s->craw_base, 0, sizeof(s->craw_base));
+    memset(s->craw_w, 0, sizeof(s->craw_w));
+    memset(s->craw_h, 0, sizeof(s->craw_h));
+    s->craw_next = 0;
     aif_update_irq(s);
 }
 
@@ -1808,7 +2095,7 @@ static const Property aif_props[] = {
 
 static const VMStateDescription vmstate_cxd90045_aif = {
     .name = "cxd90045-aif",
-    .version_id = 1,
+    .version_id = 2,
     .minimum_version_id = 1,
     .fields = (const VMStateField[]) {
         VMSTATE_UINT32_ARRAY(regs, Cxd90045AifState, AIF_MAX_MMIO_SZ / 4),
@@ -1817,6 +2104,10 @@ static const VMStateDescription vmstate_cxd90045_aif = {
         VMSTATE_UINT32(pending, Cxd90045AifState),
         VMSTATE_UINT32(writes_logged, Cxd90045AifState),
         VMSTATE_TIMER_PTR(done_timer, Cxd90045AifState),
+        VMSTATE_UINT32_ARRAY_V(craw_base, Cxd90045AifState, AIF_CRAW_FRAMES, 2),
+        VMSTATE_UINT32_ARRAY_V(craw_w, Cxd90045AifState, AIF_CRAW_FRAMES, 2),
+        VMSTATE_UINT32_ARRAY_V(craw_h, Cxd90045AifState, AIF_CRAW_FRAMES, 2),
+        VMSTATE_UINT32_V(craw_next, Cxd90045AifState, 2),
         VMSTATE_END_OF_LIST()
     }
 };
@@ -2037,12 +2328,76 @@ struct Cxd90045CcnrState {
     uint32_t irq_st;
     uint32_t irq_en;
     uint64_t mmio_base;
+
+    /* Test-image output (liveview-source), see ccnr_fill_output() */
+    const Cxd90045LiveViewSource *lv_src;
+    uint8_t *lv_cache;
+    uint32_t lv_cache_w, lv_cache_h;
+    uint32_t kicks_logged;
 };
 
 static bool ccnr_is_idle_poll_reg(hwaddr w)
 {
     return w == 0x0700 || w == 0x07C8 || w == 0x07CC || w == 0x07D0 ||
            w == 0x07D4 || w == 0x07E8 || w == 0x07EC;
+}
+
+/*
+ * Output written by a kick, as av-cam programs it while a movie records on ILCE-7RM4A 1.13
+ * (QMP register dump, E0825): +0x24 width, +0x28 height, +0x2C pitch (1920, 1080, 1920) and
+ * +0x4A4 the luma plane, cycling over the frames the panel shows (VPH ch51) and, presumably,
+ * the encoder reads.  The engine's input (SRAM strips at +0x418/+0x428) and the two frames
+ * that alternate at +0x420/+0x42C/+0x450 (probably the NR reference) are not modelled.  With a
+ * liveview-source the kick writes the test image's luma into that plane, the way the AIF model
+ * fills the live-view buffer; without one the engine still writes nothing.  Still capture
+ * kicks the same engine with pitch 0 and an SRAM output (0xFF020020); the checks below leave
+ * that layout alone.
+ */
+#define CCNR_OUT_W     0x0024u
+#define CCNR_OUT_H     0x0028u
+#define CCNR_OUT_PITCH 0x002Cu
+#define CCNR_OUT_Y     0x04A4u
+
+static void ccnr_fill_output(Cxd90045CcnrState *s)
+{
+    uint32_t w = s->regs[CCNR_OUT_W >> 2], h = s->regs[CCNR_OUT_H >> 2];
+    uint32_t pitch = s->regs[CCNR_OUT_PITCH >> 2], base = s->regs[CCNR_OUT_Y >> 2];
+
+    if (s->kicks_logged < 16) {
+        s->kicks_logged++;
+        fprintf(stderr, "[CCNR] 0x%08" HWADDR_PRIx " kick out w=%u h=%u pitch=%u y=0x%08x\n",
+                s->mmio_base, w, h, pitch, base);
+    }
+    if (!s->lv_src || s->lv_src->kind == CXD90045_LV_NONE ||
+        w < 16 || w > 4096 || h < 16 || h > 4096 || pitch < w || pitch > 16384 ||
+        base < 0x04800000u || (uint64_t)base + (uint64_t)pitch * (h - 1) + w > 0x40000000ULL) {
+        return;
+    }
+    if (!s->lv_cache || s->lv_cache_w != w || s->lv_cache_h != h) {
+        g_free(s->lv_cache);
+        s->lv_cache = g_malloc((size_t)w * h);
+        for (uint32_t y = 0; y < h; y++) {
+            for (uint32_t x = 0; x < w; x++) {
+                s->lv_cache[(size_t)y * w + x] = cxd90045_liveview_sample(s->lv_src, x, y, w, h);
+            }
+        }
+        s->lv_cache_w = w;
+        s->lv_cache_h = h;
+    }
+    if (pitch == w) {
+        address_space_write(&address_space_memory, base, MEMTXATTRS_UNSPECIFIED,
+                            s->lv_cache, (size_t)w * h);
+    } else {
+        for (uint32_t y = 0; y < h; y++) {
+            address_space_write(&address_space_memory, (hwaddr)base + (uint64_t)y * pitch,
+                                MEMTXATTRS_UNSPECIFIED, s->lv_cache + (size_t)y * w, w);
+        }
+    }
+}
+
+void cxd90045_ccnr_set_source(DeviceState *dev, const Cxd90045LiveViewSource *src)
+{
+    CXD90045_CCNR(dev)->lv_src = src;
 }
 
 static void ccnr_update_irq(Cxd90045CcnrState *s)
@@ -2118,6 +2473,7 @@ static void ccnr_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
                       "cxd90045.ccnr[0x%08" HWADDR_PRIx
                       "]: kick val=0x%08x en=0x%08x\n",
                       s->mmio_base, v, s->irq_en);
+        ccnr_fill_output(s);
         timer_mod(s->done_timer,
                   qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 200 * SCALE_US);
     }
@@ -2159,6 +2515,8 @@ static void ccnr_unrealize(DeviceState *dev)
     Cxd90045CcnrState *s = CXD90045_CCNR(dev);
 
     timer_free(s->done_timer);
+    g_free(s->lv_cache);
+    s->lv_cache = NULL;
 }
 
 static const Property ccnr_props[] = {

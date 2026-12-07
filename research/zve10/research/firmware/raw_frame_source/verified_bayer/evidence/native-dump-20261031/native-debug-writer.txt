@@ -1,147 +1,16 @@
-63908820: push      {r3, r4, r5, r6, r7, lr}
-63908822: mov       r6, r0
-63908824: mov       r5, r1
-63908826: mov       r4, r2
-63908828: mov       r7, r3
-6390882a: bl        #0x6390878c
-6390882e: cbz       r0, #0x63908868
-63908830: ldr       r0, [pc, #0x38] ; [6390886c]=0067b64e
-63908832: orr.w     r6, r6, r7, lsl #8
-63908836: mov       r1, r6
-63908838: mov       r2, r5
-6390883a: add       r0, pc
-6390883c: mov       r3, r4
-6390883e: bl        #0x6396f8c4
-63908842: mov       r1, r5
-63908844: mov       r0, r6
-63908846: mov       r2, r4
-63908848: movs      r3, #0
-6390884a: bl        #0x6396f33c
-6390884e: mov       r1, r0
-63908850: cbz       r0, #0x63908866
-63908852: ldr       r0, [pc, #0x1c] ; [63908870]=0067b67c
-63908854: movw      r3, #0x343
-63908858: ldr       r2, [pc, #0x18] ; [63908874]=00689205
-6390885a: add       r0, pc
-6390885c: add       r2, pc
-6390885e: bl        #0x6396f8c4
-63908862: movs      r0, #0
-63908864: pop       {r3, r4, r5, r6, r7, pc}
-63908866: movs      r0, #1
-63908868: pop       {r3, r4, r5, r6, r7, pc}
-6390886a: nop       
+# Factual metadata summary (raw disassembly stripped per repository policy)
+[disassembly stripped] 0x63908820..0x6390886a (32 instructions)
+  direct_calls: 0x6390878c, 0x6396f33c, 0x6396f8c4
+  annotated_refs: [6390886c]=0067b64e | [63908870]=0067b67c | [63908874]=00689205
 6390886c: .byte     0x4e, 0xb6
-6390886e: lsls      r7, r4, #1
+[disassembly stripped] 0x6390886e..0x6390886e (1 instructions)
 63908870: .byte     0x7c, 0xb6
-63908872: lsls      r7, r4, #1
-63908874: str       r2, [sp, #0x14]
-63908876: lsls      r0, r5, #1
-63908878: push      {r3, lr}
-6390887a: bl        #0x63d893f4
-6390887e: cbz       r0, #0x6390889a
-63908880: ldr       r3, [pc, #0x18] ; [6390889c]=00b9be9a
-63908882: movw      r1, #0xffff
-63908886: add       r3, pc
-63908888: ldrh      r2, [r3]
-6390888a: cmp       r2, r1
-6390888c: uxtb      r0, r2
-6390888e: beq       #0x63908896
-63908890: adds      r2, #1
-63908892: strh      r2, [r3]
-63908894: pop       {r3, pc}
-63908896: movs      r2, #0
-63908898: strh      r2, [r3]
-6390889a: pop       {r3, pc}
-6390889c: bkpt      #0x9a
-6390889e: lsls      r1, r7, #2
-639088a0: push      {r4, r5, r6, lr}
-639088a2: sub       sp, #0x70
-639088a4: mov       r6, r0
-639088a6: mov       r4, r1
-639088a8: mov       r5, r2
-639088aa: bl        #0x63d893f4
-639088ae: cbz       r0, #0x639088f6
-639088b0: movw      r3, #0xffff
-639088b4: cmp       r4, r3
-639088b6: bne       #0x639088c8
-639088b8: ldr       r0, [pc, #0x40] ; [639088fc]=0067b64d
-639088ba: mov       r2, r4
-639088bc: ldr       r1, [pc, #0x40] ; [63908900]=006891cd
-639088be: add       r0, pc
-639088c0: add       r1, pc
-639088c2: bl        #0x6396f8c4
-639088c6: b         #0x639088f6
-639088c8: movs      r1, #0
-639088ca: mov       r0, r4
-639088cc: mov.w     r2, #-1
-639088d0: mov       r3, sp
-639088d2: bl        #0x63d8a42a
-639088d6: mov       r1, r0
-639088d8: cbz       r0, #0x639088e4
-639088da: ldr       r0, [pc, #0x28] ; [63908904]=0067b650
-639088dc: add       r0, pc
-639088de: bl        #0x6396f8c4
-639088e2: b         #0x639088f6
-639088e4: mov       r0, r6
-639088e6: ldr       r1, [sp, #0x10]
-639088e8: ldr       r2, [sp, #0x14]
-639088ea: mov       r3, r5
-639088ec: bl        #0x63908820
-639088f0: mov       r0, r4
-639088f2: bl        #0x63d8a480
-639088f6: add       sp, #0x70
-639088f8: pop       {r4, r5, r6, pc}
-639088fa: nop       
+[disassembly stripped] 0x63908872..0x639088fa (59 instructions)
+  direct_calls: 0x63908820, 0x6396f8c4, 0x63d893f4, 0x63d8a42a, 0x63d8a480
+  annotated_refs: [6390889c]=00b9be9a | [639088fc]=0067b64d | [63908900]=006891cd | [63908904]=0067b650
 639088fc: .byte     0x4d, 0xb6
-639088fe: lsls      r7, r4, #1
-63908900: str       r1, [sp, #0x334]
-63908902: lsls      r0, r5, #1
+[disassembly stripped] 0x639088fe..0x63908902 (3 instructions)
 63908904: setend    le
-63908906: lsls      r7, r4, #1
-63908908: push.w    {r4, r5, r6, r7, r8, lr}
-6390890c: sub       sp, #0x70
-6390890e: mov       r7, r0
-63908910: mov       r4, r1
-63908912: mov       r6, r2
-63908914: mov       r5, r3
-63908916: ldrb.w    r8, [sp, #0x88]
-6390891a: bl        #0x63d893f4
-6390891e: cbz       r0, #0x63908968
-63908920: movw      r3, #0xffff
-63908924: cmp       r4, r3
-63908926: bne       #0x63908938
-63908928: ldr       r0, [pc, #0x44] ; [63908970]=0067b5dd
-6390892a: mov       r2, r4
-6390892c: ldr       r1, [pc, #0x44] ; [63908974]=006890f8
-6390892e: add       r0, pc
-63908930: add       r1, pc
-63908932: bl        #0x6396f8c4
-63908936: b         #0x63908968
-63908938: movs      r1, #0
-6390893a: mov       r0, r4
-6390893c: mov.w     r2, #-1
-63908940: mov       r3, sp
-63908942: bl        #0x63d8a42a
-63908946: mov       r1, r0
-63908948: cbz       r0, #0x63908954
-6390894a: ldr       r0, [pc, #0x2c] ; [63908978]=0067b5e0
-6390894c: add       r0, pc
-6390894e: bl        #0x6396f8c4
-63908952: b         #0x63908968
-63908954: ldr       r1, [sp, #0x10]
-63908956: mov       r0, r7
-63908958: mov       r2, r5
-6390895a: mov       r3, r8
-6390895c: adds      r1, r6, r1
-6390895e: bl        #0x63908820
-63908962: mov       r0, r4
-63908964: bl        #0x63d8a480
-63908968: add       sp, #0x70
-6390896a: pop.w     {r4, r5, r6, r7, r8, pc}
-6390896e: nop       
-63908970: push      {r0, r2, r3, r4, r6, r7, lr}
-63908972: lsls      r7, r4, #1
-63908974: str       r0, [sp, #0x3e0]
-63908976: lsls      r0, r5, #1
-63908978: push      {r5, r6, r7, lr}
-6390897a: lsls      r7, r4, #1
+[disassembly stripped] 0x63908906..0x6390897a (48 instructions)
+  direct_calls: 0x63908820, 0x6396f8c4, 0x63d893f4, 0x63d8a42a, 0x63d8a480
+  annotated_refs: [63908970]=0067b5dd | [63908974]=006890f8 | [63908978]=0067b5e0

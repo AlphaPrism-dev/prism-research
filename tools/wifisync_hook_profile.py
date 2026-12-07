@@ -1569,6 +1569,9 @@ def pinned_prologues(src: str | None = None) -> dict[str, bytes]:
 def wifi_files(usr: Path) -> dict:
     """The /usr files wifisync_ap.sh needs, looked up in an extracted /usr tree."""
     text = AP_SCRIPT.read_text(encoding="utf-8")
+    # $KMOD and $NVRAM stand for the folders the script sets at its top.
+    for var, folder in re.findall(r"^(KMOD|NVRAM)=(/usr/\S+)$", text, re.M):
+        text = re.sub(rf"^{var}=.*$", "", text, flags=re.M).replace(f"${var}/", folder + "/")
     rel = sorted({m for m in re.findall(r"/usr/([A-Za-z0-9_./-]+)", text) if not m.endswith("/")})
     rel.append(NVRAM_DEFAULT)
     out = {}

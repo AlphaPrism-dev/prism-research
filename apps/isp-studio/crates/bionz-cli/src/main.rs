@@ -51,6 +51,16 @@ enum Command {
         /// Comma-separated targets for a universal TGT1/LVT1 `.mod` (e.g. a6400,a6400_8257).
         #[arg(long)]
         targets: Option<String>,
+        /// Output `.mod` path.
+        #[arg(short, long)]
+        output: PathBuf,
+    },
+    /// Write a S-Log3 Movie Live Picker `MovieFilmSims.mod` from a folder of `.bzlook` presets.
+    MovieMod {
+        /// Folder holding the `.bzlook` presets (sorted by file name).
+        presets: PathBuf,
+        #[arg(long, default_value = "a6400_8257")]
+        target: String,
         #[arg(short, long)]
         output: PathBuf,
     },
@@ -437,29 +447,7 @@ fn resolve_live_table_for_target(
     look: &bionz_preset::Bzlook,
     target: &str,
 ) -> Result<bionz_preset::CompiledTables, String> {
-    if let Some((_, table)) = look.compiled.iter().find(|(k, _)| k == target) {
-        return Ok(table.clone());
-    }
-    if target == "a6400_8257" {
-        if let Some((_, base)) = look.compiled.iter().find(|(k, _)| k == "a6400") {
-            let mut derived = base.clone();
-            let matches_stock = derived.stock_ec.as_slice() == bionz_preset::stock_a6400_8257::EC_REC28_V1.as_slice()
-                && derived.stock_fc.as_slice() == bionz_preset::stock_a6400_8257::FC_TBL0.as_slice()
-                && derived.stock_a0.as_slice() == bionz_preset::stock_a6400_8257::STOCK_A0.as_slice()
-                && derived.stock_a1.as_slice() == bionz_preset::stock_a6400_8257::STOCK_A1.as_slice()
-                && derived.stock_b2.as_slice() == bionz_preset::stock_a6400_8257::STOCK_B2.as_slice();
-            if !matches_stock {
-                return Err("a6400 stock tables do not match a6400_8257".to_string());
-            }
-            let profile = bionz_preset::known_target("a6400_8257")
-                .ok_or_else(|| "unknown target a6400_8257".to_string())?;
-            derived.avcam_sha256 = profile
-                .avcam_sha256_bytes()
-                .ok_or_else(|| "missing avcam_sha256 for a6400_8257".to_string())?;
-            return Ok(derived);
-        }
-    }
-    Err(format!("no {target} table"))
+    bionz_preset::derive_target_table(look, target).map_err(|e| e.to_string())
 }
 
 fn main() -> anyhow::Result<()> {
@@ -547,6 +535,12 @@ fn main() -> anyhow::Result<()> {
             let mut skipped = Vec::new();
             let mut per_target: Vec<(String, Vec<(String, bionz_preset::CompiledTables)>)> = Vec::with_capacity(target_list.len());
             let mut primary_cfgs: Vec<[u8; 4]> = Vec::new();
+            let mut movie_looks: Vec<(String, bionz_preset::CompiledTables)> = Vec::new();
+            let movie_target = target_list
+                .iter()
+                .find(|t| matches!(t.as_str(), "a6400_8257" | "a7c_203" | "a7m3_404"))
+                .cloned();
+            let mut movie_ok = movie_target.is_some();
             for tgt in &target_list {
                 let is_primary = tgt == &target_list[0];
                 let mut looks = Vec::new();
@@ -586,6 +580,13 @@ fn main() -> anyhow::Result<()> {
                     }
                     if is_primary {
                         primary_cfgs.push(bionz_preset::film_post_cfg_for_recipe(&look.recipe_toml));
+                        if let Some(ref mtgt) = movie_target.as_ref().filter(|_| movie_ok) {
+                            if let Ok(mt) = bionz_fit::prepare_pp8_movie_table(look, mtgt) {
+                                movie_looks.push((look.meta.name.clone(), mt));
+                            } else {
+                                movie_ok = false;
+                            }
+                        }
                     }
                     looks.push((look.meta.name.clone(), table));
                 }
@@ -601,14 +602,19 @@ fn main() -> anyhow::Result<()> {
                 }
                 per_target.push((tgt.clone(), looks));
             }
+            let movie_slice = if movie_ok && movie_looks.len() == per_target[0].1.len() {
+                Some(movie_looks.as_slice())
+            } else {
+                None
+            };
             let blob = if targets.is_some() {
                 let u: Vec<bionz_preset::UniversalTargetLooks<'_>> = per_target
                     .iter()
                     .map(|(tgt, looks)| bionz_preset::UniversalTargetLooks { target: tgt, looks: looks.clone() })
                     .collect();
-                bionz_preset::emit_universal_live_smod_v2_with_cfgs(&u, Some(&primary_cfgs))?
+                bionz_preset::emit_universal_live_smod_v2_with_movie(&u, Some(&primary_cfgs), movie_slice)?
             } else {
-                bionz_preset::emit_live_smod_v2_with_cfgs(&target_list[0], &per_target[0].1, Some(&primary_cfgs))?
+                bionz_preset::emit_live_smod_v2_with_movie(&target_list[0], &per_target[0].1, Some(&primary_cfgs), movie_slice)?
             };
             ensure_parent_dir(&output)?;
             std::fs::write(&output, &blob)?;
@@ -618,7 +624,65 @@ fn main() -> anyhow::Result<()> {
                 "targets": target_list,
                 "output": output.display().to_string(),
                 "bytes": blob.len(),
+                "movie_pp8_embedded": movie_slice.is_some(),
                 "looks": per_target[0].1.iter().map(|(name, _)| name.clone()).collect::<Vec<_>>(),
+                "skipped": skipped,
+                "sha256": bionz_compare::file_sha256(&output).unwrap_or_default(),
+            });
+            println!("{}", serde_json::to_string_pretty(&info)?);
+        }
+        Command::MovieMod { presets, target, output } => {
+            anyhow::ensure!(presets.is_dir(), "{} is not a folder", presets.display());
+            let mut paths: Vec<PathBuf> = std::fs::read_dir(&presets)?
+                .flatten()
+                .map(|e| e.path())
+                .filter(|p| p.extension().is_some_and(|x| x.eq_ignore_ascii_case("bzlook")))
+                .collect();
+            paths.sort();
+            anyhow::ensure!(!paths.is_empty(), "no .bzlook presets in {}", presets.display());
+            let mut looks = Vec::new();
+            let mut skipped = Vec::new();
+            for path in &paths {
+                let look = load_bzlook(path)?;
+                if !look.spatial.is_empty() {
+                    skipped.push(format!("{} (spatial tables)", look.meta.name));
+                    continue;
+                }
+                let std_table = match resolve_live_table_for_target(&look, &target) {
+                    Ok(t) => t,
+                    Err(e) => {
+                        skipped.push(format!("{} ({e})", look.meta.name));
+                        continue;
+                    }
+                };
+                let slog3_table = match bionz_fit::prepare_pp8_movie_table(&look, &target) {
+                    Ok(t) => t,
+                    Err(e) => {
+                        skipped.push(format!("{} ({e})", look.meta.name));
+                        continue;
+                    }
+                };
+                if looks.len() >= 16 {
+                    skipped.push(format!("{} (the movie submenu carries at most 16 looks)", look.meta.name));
+                    continue;
+                }
+                looks.push((look.meta.name, std_table, slog3_table));
+            }
+            anyhow::ensure!(
+                !looks.is_empty(),
+                "no look in {} can go into MovieFilmSims for {target}: {}",
+                presets.display(),
+                skipped.join(", ")
+            );
+            let blob = bionz_preset::emit_movie_live_smod_v2(&target, &looks)?;
+            ensure_parent_dir(&output)?;
+            std::fs::write(&output, &blob)?;
+            let info = serde_json::json!({
+                "kind": "movie-live",
+                "target": target,
+                "output": output.display().to_string(),
+                "bytes": blob.len(),
+                "looks": looks.iter().map(|(name, _, _)| name.clone()).collect::<Vec<_>>(),
                 "skipped": skipped,
                 "sha256": bionz_compare::file_sha256(&output).unwrap_or_default(),
             });
@@ -1744,6 +1808,19 @@ mod tests {
         }
         let err = resolve_live_table_for_target(&bad_look, "a6400_8257").unwrap_err();
         assert!(err.contains("do not match a6400_8257"), "{err}");
+
+        let path_acros = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../../mods/film_sims/presets/classic-chrome.bzlook");
+        let look = load_bzlook(&path_acros).unwrap();
+        for tgt in ["a7c_203", "a7m3_404"] {
+            let derived = resolve_live_table_for_target(&look, tgt).unwrap();
+            assert_eq!(derived.stock_a0, bionz_preset::stock_a7m3_404::STOCK_A0);
+            assert_eq!(
+                derived.avcam_sha256,
+                bionz_preset::known_target(tgt).unwrap().avcam_sha256_bytes().unwrap()
+            );
+            assert!(derived.ec.iter().all(|&v| v <= 0xFFFF));
+        }
     }
 
     #[test]

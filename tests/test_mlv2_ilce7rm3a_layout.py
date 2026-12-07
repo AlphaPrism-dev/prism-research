@@ -144,7 +144,7 @@ class TestIlce7rm3aWiring(unittest.TestCase):
         self.assertIn('"ilce_7rm3a"', (MLV2 / 'package.py').read_text(encoding='utf-8'))
         build = (MLV2 / 'build_wsl.sh').read_text(encoding='utf-8')
         self.assertIn('target_defs=(-DMLV2_TARGET_ILCE7RM3A=1 -mfpu=vfpv3-d16)', build)
-        self.assertIn('if [[ "$TARGET" == "ilce_7m3" || "$TARGET" == "ilce_7rm3a" ]]; then', build)
+        self.assertIn('if [[ "$TARGET" == "ilce_7m3" || "$TARGET" == "ilce_7rm3a" || "$TARGET" == "ilce_7rm4a" ]]; then', build)
         ci = (ROOT / '.github/workflows/ci.yml').read_text(encoding='utf-8')
         self.assertIn('MLV2_TARGET=ilce_7rm3a bash tools/native_camera/mlv2/build_wsl.sh', ci)
 

@@ -516,6 +516,25 @@ def fixup_replay(image: Path, ld: Path, tree: Path, providers_path: Path) -> dic
                          "info": sym["type"], "name": sym["name"], "found": False,
                          "error": not weak})
 
+    receipt = replay_plan(library, loader, plan)
+    receipt["constructed_state"] = receipt["constructed_state"].replace("library at", "libObj at", 1)
+    return receipt
+
+
+def replay_plan(library: Elf, loader: Elf, plan: list[dict]) -> dict:
+    """Run the pinned loader's original ``_dl_fixup`` once per ``.rel.plt`` slot.
+
+    ``plan[n]`` is the lookup result supplied at ``_dl_lookup_symbol_x`` for slot ``n``
+    (``kind``, ``base``, ``value``, ``info``, ``name``, ``found``). The caller has already
+    checked the loader's SHA-256. Shared by E8518 (libObj.so) and E2752 (libmpr.so).
+    """
+    import capstone
+    from unicorn import Uc, UcError, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_CODE
+    from unicorn.arm_const import (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3,
+                                   UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_PC)
+
+    if len(plan) != len(library.rel_plt):
+        raise SystemExit(f"plan has {len(plan)} rows for {len(library.rel_plt)} .rel.plt slots")
     forecast = [(p["base"] + p["value"]) & 0xFFFFFFFF if p["found"] else 0 for p in plan]
 
     # Fingerprint the loader before running it.
@@ -604,6 +623,8 @@ def fixup_replay(image: Path, ld: Path, tree: Path, providers_path: Path) -> dic
     failures: list[int] = []
     wrong_version: list[int] = []
     kinds = {"self": 0, "closure": 0, "global": 0, "weak-null": 0, "strong-null": 0}
+    for p in plan:
+        kinds.setdefault(p["kind"], 0)
     for n, p in enumerate(plan):
         state.update(lookup=None, lookups=0, name=None, version_ptr=0, mrc=0, plan=p)
         sym_index = library.rel_plt[n][1]
@@ -639,7 +660,7 @@ def fixup_replay(image: Path, ld: Path, tree: Path, providers_path: Path) -> dic
         "mrc_skipped": state["mrc"] and "mrc at 0x0000a758 reads TPIDRURO; Unicorn 2.1.4 cannot "
                                        "execute it, so the replay writes the constructed thread pointer "
                                        "0x50000000 and continues at 0x0000a75c",
-        "constructed_state": "libObj at 0x40000000 (file PT_LOADs), ld-2.11.2.so at 0x20000000, "
+        "constructed_state": "library at 0x40000000 (file PT_LOADs), ld-2.11.2.so at 0x20000000, "
                              "link_map at 0x30000000 with l_addr and l_info[DT_STRTAB/SYMTAB/JMPREL/"
                              "VERSYM] pointing at constructed Elf32_Dyn entries of the library's values, "
                              "l_versions at +0x2000 (hash 1 for indices >=1), stack 0x31000000, "

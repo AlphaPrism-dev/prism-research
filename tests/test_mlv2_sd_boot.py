@@ -449,6 +449,295 @@ echo "CARD_READ_ALL_PASS"
         finally:
             shutil.rmtree(fixture_dir, ignore_errors=True)
 
+    def test_card_read_mods_dir_fat32_and_exfat(self):
+        if os.name != "nt" and not sys.platform.startswith("linux"):
+            self.skipTest(f"card_read.c needs Linux headers (sys/sysmacros.h); {sys.platform} is not Linux")
+
+        def _make_exfat_with_mods(
+            tar_bytes: bytes,
+            mods_files: list[tuple[str, bytes, bool]],
+            *,
+            include_mods_dir: bool = True,
+            off_marker: bool = False,
+        ) -> bytes:
+            sector = 512
+            spc = 8  # 4096 B/cluster
+            clu_size = sector * spc
+            total_clusters = 256
+            fat_off = 32
+            fat_len = 4
+            heap_off = 64
+            img = bytearray((heap_off + total_clusters * spc) * sector)
+
+            img[0:3] = b"\xeb\x76\x90"
+            img[3:11] = b"EXFAT   "
+            struct.pack_into("<Q", img, 72, heap_off + total_clusters * spc)
+            struct.pack_into("<I", img, 80, fat_off)
+            struct.pack_into("<I", img, 84, fat_len)
+            struct.pack_into("<I", img, 88, heap_off)
+            struct.pack_into("<I", img, 92, total_clusters)
+            struct.pack_into("<I", img, 96, 2)
+            img[108] = 9
+            img[109] = 3
+            img[110] = 1
+            struct.pack_into("<H", img, 510, 0xAA55)
+
+            def set_fat(clu: int, val: int) -> None:
+                struct.pack_into("<I", img, fat_off * sector + clu * 4, val)
+
+            def clu_off(clu: int) -> int:
+                return (heap_off + (clu - 2) * spc) * sector
+
+            def write_exfat_entry(d_off: int, name: str, first_clu: int, size: int, is_dir: bool, no_chain: bool) -> int:
+                n_u16 = name.encode("utf-16le")
+                chunks = (len(name) + 14) // 15
+                e85 = bytearray(32)
+                e85[0] = 0x85
+                e85[1] = 1 + chunks
+                struct.pack_into("<H", e85, 4, 0x10 if is_dir else 0x20)
+                img[d_off : d_off + 32] = e85
+                d_off += 32
+
+                ec0 = bytearray(32)
+                ec0[0] = 0xC0
+                ec0[1] = 0x03 if no_chain else 0x01
+                ec0[3] = len(name)
+                struct.pack_into("<Q", ec0, 8, size)
+                struct.pack_into("<I", ec0, 20, first_clu)
+                struct.pack_into("<Q", ec0, 24, size)
+                img[d_off : d_off + 32] = ec0
+                d_off += 32
+
+                for ci in range(chunks):
+                    ec1 = bytearray(32)
+                    ec1[0] = 0xC1
+                    part = n_u16[ci * 30 : (ci + 1) * 30]
+                    ec1[2 : 2 + len(part)] = part
+                    img[d_off : d_off + 32] = ec1
+                    d_off += 32
+                return d_off
+
+            set_fat(0, 0xFFFFFFF8)
+            set_fat(1, 0xFFFFFFFF)
+            set_fat(2, 0xFFFFFFFF)
+            root_off = clu_off(2)
+            next_clu = 3
+
+            # MLV2.TAR
+            img[clu_off(next_clu) : clu_off(next_clu) + len(tar_bytes)] = tar_bytes
+            root_off = write_exfat_entry(root_off, "MLV2.TAR", next_clu, len(tar_bytes), False, True)
+            next_clu += max(1, (len(tar_bytes) + clu_size - 1) // clu_size)
+
+            if off_marker:
+                root_off = write_exfat_entry(root_off, "MLV2.OFF", next_clu, 0, False, True)
+                next_clu += 1
+
+            if include_mods_dir:
+                mods_dir_clu = next_clu
+                set_fat(mods_dir_clu, 0xFFFFFFFF)
+                next_clu += 1
+                sub_off = clu_off(mods_dir_clu)
+                for fname, fdata, frag in mods_files:
+                    if frag:
+                        # Fragment across non-contiguous clusters
+                        needed = max(1, (len(fdata) + clu_size - 1) // clu_size)
+                        chain = [next_clu + i * 2 for i in range(needed)]
+                        for i, c in enumerate(chain):
+                            chunk = fdata[i * clu_size : (i + 1) * clu_size]
+                            img[clu_off(c) : clu_off(c) + len(chunk)] = chunk
+                            set_fat(c, chain[i + 1] if i + 1 < len(chain) else 0xFFFFFFFF)
+                        sub_off = write_exfat_entry(sub_off, fname, chain[0], len(fdata), False, False)
+                        next_clu = chain[-1] + 2
+                    else:
+                        needed = max(1, (len(fdata) + clu_size - 1) // clu_size)
+                        fclu = next_clu
+                        img[clu_off(fclu) : clu_off(fclu) + len(fdata)] = fdata
+                        sub_off = write_exfat_entry(sub_off, fname, fclu, len(fdata), False, True)
+                        next_clu += needed
+                write_exfat_entry(root_off, "mods", mods_dir_clu, clu_size, True, True)
+            return bytes(img)
+
+        def _make_fat32_with_mods(tar_bytes: bytes, mods_files: list[tuple[str, bytes]]) -> bytes:
+            sector = 512
+            spc = 2  # 1024 B/cluster
+            clu_size = sector * spc
+            rsvd = 32
+            nfats = 2
+            fatsz32 = 32
+            total_sectors = 16384
+            data_lba = rsvd + nfats * fatsz32
+            img = bytearray(total_sectors * sector)
+
+            img[0:3] = b"\xeb\x58\x90"
+            img[3:11] = b"MSDOS5.0"
+            struct.pack_into("<H", img, 11, sector)
+            img[13] = spc
+            struct.pack_into("<H", img, 14, rsvd)
+            img[16] = nfats
+            struct.pack_into("<H", img, 17, 0)
+            struct.pack_into("<H", img, 19, 0)
+            img[21] = 0xF8
+            struct.pack_into("<H", img, 22, 0)
+            struct.pack_into("<I", img, 32, total_sectors)
+            struct.pack_into("<I", img, 36, fatsz32)
+            struct.pack_into("<I", img, 44, 2)
+            struct.pack_into("<H", img, 510, 0xAA55)
+
+            def set_fat(clu: int, val: int) -> None:
+                for f_idx in range(nfats):
+                    struct.pack_into("<I", img, (rsvd + f_idx * fatsz32) * sector + clu * 4, val)
+
+            def clu_off(clu: int) -> int:
+                return (data_lba + (clu - 2) * spc) * sector
+
+            def write_fat32_entry(d_off: int, idx: int, name: str, first_clu: int, size: int, is_dir: bool) -> int:
+                if is_dir:
+                    short11 = name.upper().ljust(8, " ").encode("ascii") + b"   "
+                    need_lfn = False
+                else:
+                    stem, _, ext = name.partition(".")
+                    short11 = f"MOD{idx:03d}~1".encode("ascii") + ext[:3].upper().ljust(3, " ").encode("ascii")
+                    need_lfn = True
+                chk = 0
+                for b in short11:
+                    chk = (((chk & 1) << 7) + (chk >> 1) + b) & 0xFF
+                if need_lfn:
+                    padded = name.encode("utf-16le") + b"\x00\x00"
+                    while len(padded) % 26 != 0:
+                        padded += b"\xff\xff"
+                    n_lfn = len(padded) // 26
+                    offsets = [1, 3, 5, 7, 9, 14, 16, 18, 20, 22, 24, 28, 30]
+                    for order in range(n_lfn, 0, -1):
+                        lfn = bytearray(32)
+                        lfn[0] = order | (0x40 if order == n_lfn else 0)
+                        lfn[11] = 0x0F
+                        lfn[13] = chk
+                        seg = padded[(order - 1) * 26 : order * 26]
+                        for ci in range(13):
+                            lfn[offsets[ci] : offsets[ci] + 2] = seg[ci * 2 : ci * 2 + 2]
+                        img[d_off : d_off + 32] = lfn
+                        d_off += 32
+                sfn = bytearray(32)
+                sfn[0:11] = short11
+                sfn[11] = 0x10 if is_dir else 0x20
+                struct.pack_into("<H", sfn, 20, (first_clu >> 16) & 0xFFFF)
+                struct.pack_into("<H", sfn, 26, first_clu & 0xFFFF)
+                struct.pack_into("<I", sfn, 28, 0 if is_dir else size)
+                img[d_off : d_off + 32] = sfn
+                return d_off + 32
+
+            set_fat(0, 0x0FFFFFF8)
+            set_fat(1, 0x0FFFFFFF)
+            set_fat(2, 0x0FFFFFFF)
+            next_clu = 3
+
+            def alloc_file(data: bytes) -> int:
+                nonlocal next_clu
+                needed = max(1, (len(data) + clu_size - 1) // clu_size)
+                first = next_clu
+                for i in range(needed):
+                    c = first + i
+                    chunk = data[i * clu_size : (i + 1) * clu_size]
+                    img[clu_off(c) : clu_off(c) + len(chunk)] = chunk
+                    set_fat(c, (c + 1) if i + 1 < needed else 0x0FFFFFFF)
+                next_clu += needed
+                return first
+
+            tar_clu = alloc_file(tar_bytes)
+            mods_clu = next_clu
+            set_fat(mods_clu, 0x0FFFFFFF)
+            next_clu += 1
+
+            root_off = clu_off(2)
+            root_off = write_fat32_entry(root_off, 0, "MLV2.TAR", tar_clu, len(tar_bytes), False)
+            write_fat32_entry(root_off, 1, "mods", mods_clu, 0, True)
+
+            sub_off = clu_off(mods_clu)
+            for idx, (fname, fdata) in enumerate(mods_files):
+                fclu = alloc_file(fdata)
+                sub_off = write_fat32_entry(sub_off, idx + 2, fname, fclu, len(fdata), False)
+            return bytes(img)
+
+        tar_payload = b"TAR_CORE_ONLY"
+        cine_bytes = b"SMOD_CINE422_" + bytes(range(256)) * 28
+        silent_bytes = b"SMOD_SILENT_V6_" + b"\xab" * 2300
+        rle_bytes = b"RLE_ICON_" + b"\x55" * 120
+        oversize_bytes = b"Z" * (512 * 1024 + 1)
+
+        exfat_mods = _make_exfat_with_mods(
+            tar_payload,
+            [
+                ("Cine422.mod", cine_bytes, True),
+                ("SilentShutterUnlock.mod", silent_bytes, False),
+                ("ModsTabIcon.rle", rle_bytes, False),
+                ("README.txt", b"ignore me", False),
+                (".hidden.mod", b"ignore dot", False),
+                ("TooBig.mod", oversize_bytes, False),
+            ],
+        )
+        exfat_nomods = _make_exfat_with_mods(tar_payload, [], include_mods_dir=False)
+        exfat_off = _make_exfat_with_mods(tar_payload, [("Cine422.mod", cine_bytes, False)], off_marker=True)
+        fat32_mods = _make_fat32_with_mods(
+            tar_payload,
+            [
+                ("Cine422.mod", cine_bytes),
+                ("SilentShutterUnlock.mod", silent_bytes),
+                ("README.txt", b"ignore me"),
+                (".hidden.mod", b"ignore dot"),
+            ],
+        )
+
+        fixture_dir = PROJECT_ROOT / "artifacts" / "tests" / f"card-read-mods-{os.getpid()}"
+        shutil.rmtree(fixture_dir, ignore_errors=True)
+        fixture_dir.mkdir(parents=True)
+        try:
+            (fixture_dir / "cine.bin").write_bytes(cine_bytes)
+            (fixture_dir / "silent.bin").write_bytes(silent_bytes)
+            (fixture_dir / "icon.bin").write_bytes(rle_bytes)
+            (fixture_dir / "exfat_mods.img").write_bytes(exfat_mods)
+            (fixture_dir / "exfat_nomods.img").write_bytes(exfat_nomods)
+            (fixture_dir / "exfat_off.img").write_bytes(exfat_off)
+            (fixture_dir / "fat32_mods.img").write_bytes(fat32_mods)
+
+            rel_fix = fixture_dir.relative_to(PROJECT_ROOT).as_posix()
+            out = self._run_linux_script(
+                f"""set -eu
+gcc -DMLV2_HOST_TEST -O2 -Wall -Wextra -Werror tools/native_camera/mlv2/card_read.c -o "{rel_fix}/card_read_host"
+
+mkdir -p "{rel_fix}/mods_exfat"
+printf 'OLD_SILENT_V5' > "{rel_fix}/mods_exfat/SilentShutterUnlock.mod"
+MLV2_CARD_READ_IMAGE="{rel_fix}/exfat_mods.img" MLV2_CARD_READ_MODS_DIR="{rel_fix}/mods_exfat" "{rel_fix}/card_read_host" --mods
+cmp -s "{rel_fix}/cine.bin" "{rel_fix}/mods_exfat/Cine422.mod"
+cmp -s "{rel_fix}/silent.bin" "{rel_fix}/mods_exfat/SilentShutterUnlock.mod"
+cmp -s "{rel_fix}/icon.bin" "{rel_fix}/mods_exfat/ModsTabIcon.rle"
+[ ! -e "{rel_fix}/mods_exfat/README.txt" ]
+[ ! -e "{rel_fix}/mods_exfat/.hidden.mod" ]
+[ ! -e "{rel_fix}/mods_exfat/TooBig.mod" ]
+
+mkdir -p "{rel_fix}/mods_fat32"
+printf 'OLD_SILENT_V5' > "{rel_fix}/mods_fat32/SilentShutterUnlock.mod"
+MLV2_CARD_READ_IMAGE="{rel_fix}/fat32_mods.img" MLV2_CARD_READ_MODS_DIR="{rel_fix}/mods_fat32" "{rel_fix}/card_read_host" --mods
+cmp -s "{rel_fix}/cine.bin" "{rel_fix}/mods_fat32/Cine422.mod"
+cmp -s "{rel_fix}/silent.bin" "{rel_fix}/mods_fat32/SilentShutterUnlock.mod"
+[ ! -e "{rel_fix}/mods_fat32/README.txt" ]
+[ ! -e "{rel_fix}/mods_fat32/.hidden.mod" ]
+
+mkdir -p "{rel_fix}/mods_none"
+printf 'KEEP_ME' > "{rel_fix}/mods_none/Existing.mod"
+MLV2_CARD_READ_IMAGE="{rel_fix}/exfat_nomods.img" MLV2_CARD_READ_MODS_DIR="{rel_fix}/mods_none" "{rel_fix}/card_read_host" --mods
+[ "$(cat "{rel_fix}/mods_none/Existing.mod")" = "KEEP_ME" ]
+
+if MLV2_CARD_READ_IMAGE="{rel_fix}/exfat_off.img" MLV2_CARD_READ_MODS_DIR="{rel_fix}/mods_none" "{rel_fix}/card_read_host" --mods; then
+    echo "Expected rejection for MLV2.OFF" >&2
+    exit 1
+fi
+echo "CARD_READ_MODS_PASS"
+"""
+            )
+            self.assertIn("CARD_READ_MODS_PASS", out)
+        finally:
+            shutil.rmtree(fixture_dir, ignore_errors=True)
+
     def test_worker_install_and_uninstall_scripts_preserve_and_restore_preload(self):
         fixture_dir = PROJECT_ROOT / "artifacts" / "tests" / f"sdboot-sh-{os.getpid()}"
         shutil.rmtree(fixture_dir, ignore_errors=True)

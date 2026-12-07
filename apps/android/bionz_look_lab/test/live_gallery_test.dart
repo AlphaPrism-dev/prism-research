@@ -495,10 +495,32 @@ void main() {
       await tester.tap(find.byTooltip('Gallery'));
       await tester.pumpAndSettle();
 
+      // One library: the camera's files on top, one mark each, the
+      // phone's photos by day below.
       expect(find.text('ON THE CAMERA · 4'), findsOneWidget);
-      expect(find.text('ON THE PHONE · 12'), findsOneWidget);
-      expect(find.byType(CameraTile), findsNWidgets(4));
-      expect(find.text('DSC01848'), findsOneWidget);
+      expect(find.text('12 photos on the phone'), findsOneWidget);
+      for (final name in [
+        'DSC01851.ARW',
+        'DSC01850.ARW',
+        'DSC01849.ARW',
+        'DSC01848.JPG',
+      ]) {
+        expect(find.byKey(ValueKey('camera:$name')), findsOneWidget);
+      }
+      expect(find.byKey(const ValueKey('DSC01844.ARW')), findsOneWidget);
+      // The session is the card's progress; the file arriving shows its share.
+      expect(find.text('Downloading: 12 of 16'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('camera:DSC01851.ARW')),
+          matching: find.text('62%'),
+        ),
+        findsOneWidget,
+      );
+      // No technical line, no uppercase tags on the photos.
+      expect(find.textContaining('DCIM/BionzLookLab'), findsNothing);
+      expect(find.text('PREVIEW'), findsNothing);
+      expect(find.text('JPG'), findsNothing);
     });
 
     testWidgets('the full file replaces its preview tile, never both', (
@@ -540,7 +562,7 @@ void main() {
       await tester.pump();
       expect(
         find.text(
-          'DSC01848 is still on the camera. You can open it as soon as it arrives.',
+          'DSC01848 is still on the camera.',
         ),
         findsOneWidget,
       );
@@ -567,7 +589,7 @@ void main() {
       await tester.pump();
       expect(
         find.text(
-          'Full photo not received yet. You can export it as soon as it arrives.',
+          'The full photo hasn\'t arrived yet.',
         ),
         findsOneWidget,
       );
@@ -738,10 +760,13 @@ void main() {
 
     testWidgets('the bar names both lanes in plain words', (tester) async {
       await _pump(tester, twoLanes(asked: true));
-      expect(find.text('New photos: 2 arriving'), findsOneWidget);
+      expect(find.text('New shots: 2 arriving'), findsOneWidget);
       expect(find.text('Asked for: 1 arriving'), findsOneWidget);
+      // The owner's test of 04/12: "0 of 179 · 4.2 GB left" read as a riddle.
       expect(
-        find.text('Older photos: 2,431 of 3,080 · 6.8 GB left'),
+        find.text(
+          'Older photos: 2,431 of 3,080 downloaded · 6.8 GB still to download',
+        ),
         findsOneWidget,
       );
       // Each lane line carries its count: no overall one, no seq numbers.
@@ -751,21 +776,22 @@ void main() {
 
     testWidgets('one lane: the usual count and time left', (tester) async {
       await _pump(tester, _midSession());
-      expect(find.textContaining('New photos'), findsNothing);
+      expect(find.textContaining('New shots'), findsNothing);
       expect(find.textContaining('Older photos'), findsNothing);
       expect(find.text('12 of 16'), findsOneWidget);
     });
 
     testWidgets('the bar in French', (tester) async {
       await _pump(tester, twoLanes(), language: 'fr');
-      expect(find.text('Nouvelles photos : 2 en route'), findsOneWidget);
+      expect(find.text('Nouvelles prises de vue : 2 en route'), findsOneWidget);
       final older = tester
           .widget<Text>(find.textContaining('Photos plus anciennes'))
           .data!;
       // French groups thousands with a narrow space.
       expect(
         older.replaceAll(RegExp('[   ]'), ' '),
-        'Photos plus anciennes : 2 431 sur 3 080 · 6,8 Go restants',
+        'Photos plus anciennes : 2 431 sur 3 080 téléchargées · '
+        'encore 6,8 Go à télécharger',
       );
     });
 
@@ -835,7 +861,7 @@ void main() {
       expect(bridge.asked, isEmpty);
       expect(
         find.text(
-          'DSC01847 arrives in its turn: this camera sends photos in order.',
+          'DSC01847 comes in its turn: the camera sends in order.',
         ),
         findsOneWidget,
       );
@@ -904,9 +930,7 @@ void main() {
       final spot = tester.getTopLeft(camera);
 
       bridge.ctrl.add(
-        stage(
-          _item(1851, state: CameraItemState.receiving, received: 0.4),
-        ),
+        stage(_item(1851, state: CameraItemState.receiving, received: 0.4)),
       );
       await tester.pumpAndSettle();
       expect(camera, findsOneWidget);
@@ -1074,8 +1098,7 @@ void main() {
       );
       expect(
         find.text(
-          '1 photo could not be read from the camera: the others keep '
-          'coming, and it is asked for again later.',
+          "1 photo can't be read for now: asked for again later.",
         ),
         findsOneWidget,
       );
@@ -1083,7 +1106,10 @@ void main() {
 
     test('in French too', () {
       final fr = lookupAppLocalizations(const Locale('fr'));
-      expect(fr.liveUnreadable(2), startsWith("2 photos n'ont pas pu être lues"));
+      expect(
+        fr.liveUnreadable(2),
+        startsWith('2 photos illisibles'),
+      );
     });
   });
 }

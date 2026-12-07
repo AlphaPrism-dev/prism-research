@@ -303,8 +303,7 @@ void main() {
     expect(find.text('Chosen folder'), findsOneWidget);
     expect(
       find.text(
-        'Folder not available, photos go to DCIM › BionzLookLab. '
-        'Choose it again, or another folder.',
+        'Folder not available: photos go to DCIM › BionzLookLab.',
       ),
       findsOneWidget,
     );
@@ -384,8 +383,7 @@ void main() {
     expect(find.text('Revenir à la galerie'), findsOneWidget);
     expect(
       find.text(
-        'Dossier indisponible, les photos vont dans DCIM › BionzLookLab. '
-        'Choisissez-le de nouveau, ou un autre dossier.',
+        'Dossier indisponible : les photos vont dans DCIM › BionzLookLab.',
       ),
       findsOneWidget,
     );

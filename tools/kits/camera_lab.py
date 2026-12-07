@@ -179,7 +179,7 @@ class CameraLabClient:
         return parse_clip_stat(out)
 
     def pull_slice(self, name: str, offset: int, length: int, subdir: str = "PRIVATE/M4ROOT/CLIP") -> bytes:
-        chunk_max = 1048576  # 1 MiB chunks fit safely inside 4 MiB /tmp_bt tmpfs
+        chunk_max = 262144  # 256 KiB chunks fit safely inside ~1 MiB /tmp_bt tmpfs
         if length <= chunk_max:
             cmd = (
                 f"{REMOTE_SD_READ} dump {name} {offset} {length} {subdir} > {REMOTE_SLICE} "

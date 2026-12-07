@@ -17,6 +17,7 @@ gpu = ["dep:bionz-gpu", "bionz-raw/gpu"]
 anyhow.workspace = true
 bionz-compare = { path = "../bionz-compare" }
 bionz-core = { path = "../bionz-core" }
+bionz-fit = { path = "../bionz-fit" }
 bionz-gpu = { path = "../bionz-gpu", optional = true }
 bionz-preset = { path = "../bionz-preset" }
 bionz-target = { path = "../bionz-target" }

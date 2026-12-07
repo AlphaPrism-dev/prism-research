@@ -62,6 +62,13 @@ class SyncStore(context: Context) :
                 db.execSQL("ALTER TABLE synced_files ADD COLUMN mtime INTEGER NOT NULL DEFAULT 0")
             }
         }
+        if (oldVersion < 6) {
+            // Version 6: the saved file is no longer on the phone (deleted in
+            // the gallery, or in its trash); see PhoneCopies.
+            if (!hasColumn(db, "gone")) {
+                db.execSQL("ALTER TABLE synced_files ADD COLUMN gone INTEGER NOT NULL DEFAULT 0")
+            }
+        }
     }
 
     /** A table created during this upgrade (version 3) already has the newest columns. */
@@ -85,6 +92,7 @@ class SyncStore(context: Context) :
                 hidden INTEGER NOT NULL DEFAULT 0,
                 shown_name TEXT NOT NULL DEFAULT '',
                 mtime INTEGER NOT NULL DEFAULT 0,
+                gone INTEGER NOT NULL DEFAULT 0,
                 PRIMARY KEY (camera_id, dcf_name, folder)
             )
             """.trimIndent()
@@ -111,22 +119,38 @@ class SyncStore(context: Context) :
      * sides know them (the camera lists a card without CRC-32 at first, so
      * the CRC alone would download the whole card again); the row then takes
      * that folder ([adoptLegacyRow]), so it never counts for a second folder.
+     *
+     * An entry of unknown folder whose CRC-32 the camera does not know yet
+     * (it lists its queue again without CRC-32 after a restart) counts with
+     * a row of the same name and size and the same date, both known: the
+     * size alone does not tell two photos apart (Sony's compressed RAWs of
+     * one body all have the same size).
+     *
+     * [includeGone]: a photo deleted from the phone since (PhoneCopies) still
+     * counts, so the camera's queue never sends it again on its own; false
+     * where the card decides and a tap may fetch it again.
      */
     @Synchronized
-    fun isSynced(cameraId: String, entry: ManifestEntry): Boolean {
+    fun isSynced(cameraId: String, entry: ManifestEntry, includeGone: Boolean = true): Boolean {
         if (entry.sizeBytes <= 0L) return false
         val crc = entry.crc32Hex.lowercase(Locale.US)
         val crcKnown = KNOWN_CRC.matches(crc)
+        val onPhone = if (includeGone) "" else "AND gone = 0"
         if (entry.folder.isNotEmpty()) {
-            if (sameFolderRowMatches(cameraId, entry, if (crcKnown) crc else null)) return true
-            if (adoptLegacyRow(cameraId, entry, if (crcKnown) crc else null)) return true
+            if (sameFolderRowMatches(cameraId, entry, if (crcKnown) crc else null, onPhone)) return true
+            if (adoptLegacyRow(cameraId, entry, if (crcKnown) crc else null, onPhone)) return true
+        } else if (!crcKnown && entry.mtime != 0L) {
+            return hasRow(
+                "camera_id = ? AND dcf_name = ? AND size_bytes = ? AND mtime = ? $onPhone",
+                arrayOf(cameraId, entry.name, entry.sizeBytes.toString(), entry.mtime.toString())
+            )
         }
         if (!crcKnown) return false
         // A camera that sends no folder (back to such a build included) cannot
         // tell folders apart: a row of any folder with these bytes counts.
         val rowFolder = if (entry.folder.isEmpty()) "" else "AND folder = ''"
         return hasRow(
-            "camera_id = ? AND dcf_name = ? $rowFolder AND size_bytes = ? AND crc32 = ?",
+            "camera_id = ? AND dcf_name = ? $rowFolder AND size_bytes = ? AND crc32 = ? $onPhone",
             arrayOf(cameraId, entry.name, entry.sizeBytes.toString(), crc)
         )
     }
@@ -136,11 +160,11 @@ class SyncStore(context: Context) :
      * tell (same name and size; same CRC-32 and date where both know them),
      * takes [entry]'s folder and date. True when one did.
      */
-    private fun adoptLegacyRow(cameraId: String, entry: ManifestEntry, knownCrc: String?): Boolean {
+    private fun adoptLegacyRow(cameraId: String, entry: ManifestEntry, knownCrc: String?, onPhone: String): Boolean {
         var rowId = -1L
         readableDatabase.rawQuery(
             "SELECT rowid, crc32, mtime FROM synced_files " +
-                "WHERE camera_id = ? AND dcf_name = ? AND folder = '' AND size_bytes = ?",
+                "WHERE camera_id = ? AND dcf_name = ? AND folder = '' AND size_bytes = ? $onPhone",
             arrayOf(cameraId, entry.name, entry.sizeBytes.toString())
         ).use { cursor ->
             while (cursor.moveToNext()) {
@@ -162,10 +186,10 @@ class SyncStore(context: Context) :
     }
 
     /** The row of [entry]'s folder and name holds the same file, as far as both sides can tell. */
-    private fun sameFolderRowMatches(cameraId: String, entry: ManifestEntry, knownCrc: String?): Boolean {
+    private fun sameFolderRowMatches(cameraId: String, entry: ManifestEntry, knownCrc: String?, onPhone: String): Boolean {
         readableDatabase.rawQuery(
             "SELECT crc32, mtime FROM synced_files " +
-                "WHERE camera_id = ? AND dcf_name = ? AND folder = ? AND size_bytes = ? LIMIT 1",
+                "WHERE camera_id = ? AND dcf_name = ? AND folder = ? AND size_bytes = ? $onPhone LIMIT 1",
             arrayOf(cameraId, entry.name, entry.folder, entry.sizeBytes.toString())
         ).use { cursor ->
             if (!cursor.moveToFirst()) return false
@@ -285,7 +309,7 @@ class SyncStore(context: Context) :
 
     @Synchronized
     fun totalCount(): Int {
-        readableDatabase.rawQuery("SELECT COUNT(*) FROM synced_files WHERE hidden = 0", null).use { cursor ->
+        readableDatabase.rawQuery("SELECT COUNT(*) FROM synced_files WHERE hidden = 0 AND gone = 0", null).use { cursor ->
             return if (cursor.moveToFirst()) cursor.getInt(0) else 0
         }
     }
@@ -300,7 +324,7 @@ class SyncStore(context: Context) :
             """
             SELECT camera_id, dcf_name, seq_id, size_bytes, crc32, local_path, synced_at_ms, folder, shown_name
             FROM synced_files
-            WHERE hidden = 0 $byCamera
+            WHERE hidden = 0 AND gone = 0 $byCamera
             ORDER BY synced_at_ms DESC
             LIMIT ?
             """.trimIndent(),
@@ -333,7 +357,7 @@ class SyncStore(context: Context) :
             """
             SELECT camera_id, COUNT(*), MAX(synced_at_ms)
             FROM synced_files
-            WHERE hidden = 0
+            WHERE hidden = 0 AND gone = 0
             GROUP BY camera_id
             ORDER BY MAX(synced_at_ms) DESC
             """.trimIndent(),
@@ -350,6 +374,72 @@ class SyncStore(context: Context) :
             }
         }
         return out
+    }
+
+    /**
+     * The names [cameraId]'s photos were saved under on the phone, for the
+     * card's tiles and editor: a card file marked "on the phone" shows its
+     * phone copy, wherever it sits in the history. Copies deleted from the
+     * phone are left out; hidden ones stay (the file is still there).
+     */
+    @Synchronized
+    fun savedNames(cameraId: String): SavedNames {
+        val byFile = HashMap<String, String>()
+        readableDatabase.rawQuery(
+            "SELECT folder, dcf_name, size_bytes, shown_name FROM synced_files " +
+                "WHERE camera_id = ? AND gone = 0 ORDER BY synced_at_ms",
+            arrayOf(cameraId)
+        ).use { c ->
+            while (c.moveToNext()) {
+                // The newest copy of a file wins.
+                byFile[CardLedger.rowKey(c.getString(0), c.getString(1), c.getLong(2))] =
+                    c.getString(3).ifEmpty { c.getString(1) }
+            }
+        }
+        return SavedNames(byFile)
+    }
+
+    /** See [savedNames]. */
+    class SavedNames(private val byFile: Map<String, String>) {
+        /**
+         * The saved name of the card file [folder]/[name] of [sizeBytes]
+         * bytes; a copy saved before folders ("") stands for that name and
+         * size in any folder. null when the phone has none.
+         */
+        fun of(folder: String, name: String, sizeBytes: Long): String? =
+            byFile[CardLedger.rowKey(folder, name, sizeBytes)] ?: byFile[CardLedger.rowKey("", name, sizeBytes)]
+    }
+
+    /** Every saved photo with where it went, for PhoneCopies (hidden ones too: the card's mark needs them). */
+    @Synchronized
+    fun copies(): List<PhoneCopies.Copy> {
+        val out = ArrayList<PhoneCopies.Copy>()
+        readableDatabase.rawQuery(
+            "SELECT rowid, camera_id, folder, dcf_name, size_bytes, local_path, gone FROM synced_files",
+            null
+        ).use { c ->
+            while (c.moveToNext()) {
+                out.add(
+                    PhoneCopies.Copy(
+                        rowId = c.getLong(0),
+                        cameraId = c.getString(1),
+                        folder = c.getString(2),
+                        name = c.getString(3),
+                        sizeBytes = c.getLong(4),
+                        location = c.getString(5),
+                        gone = c.getInt(6) != 0
+                    )
+                )
+            }
+        }
+        return out
+    }
+
+    /** Marks a saved photo as no longer on the phone ([gone]) or back on it. */
+    @Synchronized
+    fun setGone(rowId: Long, gone: Boolean) {
+        val cv = ContentValues().apply { put("gone", if (gone) 1 else 0) }
+        writableDatabase.update("synced_files", cv, "rowid = ?", arrayOf(rowId.toString()))
     }
 
     /**
@@ -385,7 +475,7 @@ class SyncStore(context: Context) :
         }
 
         private const val DB_NAME = "bionz_wifisync.db"
-        private const val DB_VERSION = 5
+        private const val DB_VERSION = 6
         private const val COLUMNS =
             "camera_id, folder, dcf_name, seq_id, size_bytes, crc32, local_path, synced_at_ms, hidden"
         private val KNOWN_CRC = Regex("[0-9a-f]{8}")

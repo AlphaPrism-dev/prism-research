@@ -197,8 +197,8 @@ class SetupController extends ChangeNotifier {
   /// Both readings, Wi-Fi and USB.
   CameraReadings get readings => _readings;
 
-  /// The camera's WiFiSync package was made for another build than the one
-  /// it now reads (see [CameraReadings.mismatch]).
+  /// The camera now reads a build WiFiSync has no profile for (see
+  /// [CameraReadings.mismatch]).
   BuildMismatch? get buildMismatch => _readings.mismatch;
 
   /// The step a replayed setup opens on (null: the first one).

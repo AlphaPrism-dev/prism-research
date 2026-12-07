@@ -213,10 +213,18 @@ def _cases() -> list[tuple[str, str, bytes, str, int]]:
 
 
 def mac_verdict(filename: str, data: bytes) -> dict[str, object]:
-    """The Mac's "+ Add Custom .mod": import_custom_mod_bytes() into a scratch folder."""
+    """The Mac's "+ Add Custom .mod": import_custom_mod_bytes() into a scratch folder.
+
+    Since #1108 a built-in mod's file name is refused only while the Mod Manager has that
+    mod's own file (otherwise the import takes its place). The phone always has its own
+    pinned files, so the Mac looks for them in this repository (``root``), never in a
+    bundle (``bundle_dir``: an empty folder).
+    """
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            entry = catalog.import_custom_mod_bytes(filename, data, Path(tmp))
+            entry = catalog.import_custom_mod_bytes(
+                filename, data, Path(tmp), root=REPO_ROOT, bundle_dir=Path(tmp) / "bundle"
+            )
         except smod.SmodError as exc:
             return {"ok": False, "error": str(exc)}
     return {
@@ -353,7 +361,8 @@ def _plan_cases() -> list[tuple[str, dict, str, dict, dict]]:
         ("not_connected", sel("menu_touch_full"), cat, camera(connected=False, state="offline", debugger_active=False), MLV2),
         ("other_model", sel("menu_touch_full"), cat, camera(model_name="ILCE-6400A", firmware_version="1.01"), MLV2),
         ("unqualified_model", sel("menu_touch_full"), cat, camera(model_name="ZV-E10", firmware_version="2.00"), MLV2),
-        ("unknown_model", sel("menu_touch_full"), cat, camera(model_name="ILCE-6100", firmware_version="1.00"), MLV2),
+        # A body no debugger target lists (the ILCE-6100 has one on the Mac since #1108).
+        ("unknown_model", sel("menu_touch_full"), cat, camera(model_name="DSC-RX100M7", firmware_version="1.00"), MLV2),
         ("blocked_state", sel("menu_touch_full"), cat, camera(state="msc_blocked", detail="Blocked for test."), MLV2),
         ("unsupported_state", sel("menu_touch_full"), cat, camera(state="msc_unsupported", model_name="ILCE-6100"), MLV2),
         ("no_loader_files", sel("menu_touch_full"), cat, camera(), {"available": False, "target_id": None, "error": None}),

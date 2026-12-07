@@ -75,12 +75,37 @@
           "id": "arrivederci",
           "filename": "Arrivederci.mod",
           "title": "Arrivederci (ARRI Classic Look)",
-          "exclusive_group": null,
+          "exclusive_group": "movie_slog3",
           "requires_ack": true,
           "warning": "Turn Arrivederci OFF in camera MENU -> Mods before power-off (color matrix persists in Backup.bin).",
-          "computer_only": true,
-          "reason": "Computer only for now: Arrivederci can leave its colour matrix saved in the camera's settings (Backup.bin), and a phone install must be undone by a restart.",
-          "files": []
+          "computer_only": false,
+          "reason": null,
+          "files": [
+            {
+              "build": "8.2.5.7",
+              "available": true,
+              "asset": "ilce_6400-8.2.5.7/Arrivederci.mod",
+              "size": 1692,
+              "sha256": "a34256b880d2d798d33e3c2765c665149490764e85bb62ee996091a9d2b0ca13",
+              "smod_version": 2,
+              "version": "8.2.5.7 tone curve only, repository fa9f5cc7",
+              "source": {
+                "kind": "repository",
+                "repository": "ivica00/bionz-x-research",
+                "commit": "fa9f5cc734aca3a97f1234f50a12d762bca55ff3",
+                "path": "mods/ilce_6400_8257/Arrivederci.mod",
+                "url": "https://raw.githubusercontent.com/ivica00/bionz-x-research/fa9f5cc734aca3a97f1234f50a12d762bca55ff3/mods/ilce_6400_8257/Arrivederci.mod"
+              },
+              "note": "Tone curve only on 8.2.5.7: no colour matrix, so nothing is saved in Backup.bin and a restart undoes it. Built with mods/arri_isp/arrivederci/build_v3_wsl.sh --target ilce_6400_8257, checked offline in Unicorn and in the 8.2.5.7 emulator (ON, OFF, ON). Not run on a camera yet.",
+              "reason": null,
+              "warning": "Tone curve only on 8.2.5.7: no colour matrix, nothing is saved at power-off, and a restart returns to stock. Turn Arrivederci OFF in camera MENU -> Mods before recording normal footage."
+            },
+            {
+              "build": "8.2.6.0",
+              "available": false,
+              "reason": "Computer only for now: Arrivederci can leave its colour matrix saved in the camera's settings (Backup.bin), and a phone install must be undone by a restart."
+            }
+          ]
         },
         {
           "id": "rear_lcd_60fps",
@@ -107,7 +132,7 @@
                 "path": "mods/rear_lcd_60fps/RearLcd60fps.mod",
                 "url": "https://raw.githubusercontent.com/ivica00/bionz-x-research/f958fd4ea2e209de7961766b2bf3f1b6cbf07c28/mods/rear_lcd_60fps/RearLcd60fps.mod"
               },
-              "note": "The same file as for build 8.2.6.0: its hook (Backup_read, libbackup.so + 0x1204) and the three viewUnified2.so functions it calls sit at the same offsets with the same code in 8.2.5.7. Not run from the phone on an 8.2.5.7 camera yet.",
+              "note": "The same file as for build 8.2.6.0: its hook (Backup_read, libbackup.so + 0x1204) and the three viewUnified2.so functions it calls sit at the same offsets with the same code in 8.2.5.7. Ran on one ILCE-6400 8.2.5.7 (owner's observation reported 2026-12-04; no log collected), not run from the phone yet.",
               "reason": null
             },
             {
@@ -125,7 +150,7 @@
                 "path": "mods/rear_lcd_60fps/RearLcd60fps.mod",
                 "url": "https://raw.githubusercontent.com/ivica00/bionz-x-research/f958fd4ea2e209de7961766b2bf3f1b6cbf07c28/mods/rear_lcd_60fps/RearLcd60fps.mod"
               },
-              "note": "Not run from the phone on an 8.2.6.0 camera yet.",
+              "note": "Not run on an 8.2.6.0 camera yet: checked offline in Unicorn against that build's files. Not run from the phone yet.",
               "reason": null
             }
           ]
@@ -171,7 +196,7 @@
           "title": "Open Gate 3:2 (Sensor Stage)",
           "exclusive_group": "open_gate",
           "requires_ack": true,
-          "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full.",
+          "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container). Test this stage before Full. HD routing is experimental and off by default; a failing setting reboots the camera.",
           "computer_only": false,
           "reason": null,
           "files": [
@@ -219,7 +244,7 @@
           "title": "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu)",
           "exclusive_group": "open_gate",
           "requires_ack": true,
-          "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first.",
+          "warning": "Emulator-verified (Unicorn + live sony-a6400 QEMU). Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2). Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera.",
           "computer_only": false,
           "reason": null,
           "files": [
@@ -275,37 +300,81 @@
               "build": "8.2.5.7",
               "available": true,
               "asset": "ilce_6400-8.2.5.7/WiFiSync.mod",
-              "size": 72452,
-              "sha256": "3d9e46b30c22ce664116b8aed41f9d51c38523173784fd2b1e06237a6175075d",
+              "size": 122448,
+              "sha256": "7802fe52c354b8e84a989a9075ca1dd6eae2ae0f7c88ba5de232fea5e0410258",
               "smod_version": 2,
-              "version": "one package, a camera profile per body and build, repository 0c0248f5 (the file the Mod Manager bundles)",
+              "version": "one package, a camera profile per body and build, repository 05179687 (the file the Mod Manager bundles)",
               "source": {
                 "kind": "repository",
                 "repository": "ivica00/bionz-x-research",
-                "commit": "0c0248f5ccbd932125f7893d59aef81aa76cf439",
+                "commit": "05179687bee5995234b6821acd371b8d57fefa9c",
                 "path": "mods/wifisync/WiFiSync.mod",
-                "url": "https://raw.githubusercontent.com/ivica00/bionz-x-research/0c0248f5ccbd932125f7893d59aef81aa76cf439/mods/wifisync/WiFiSync.mod"
+                "url": "https://raw.githubusercontent.com/ivica00/bionz-x-research/05179687bee5995234b6821acd371b8d57fefa9c/mods/wifisync/WiFiSync.mod"
               },
-              "note": "Ran on one ILCE-6400 8.2.5.7 on 2026-11-30 (owner's observation): Wi-Fi up after ON, a RAW+JPG burst arrived in full, the sync resumed after a power-save sleep. Switching it OFF was not seen on a camera yet.",
+              "note": "Ran on one ILCE-6400 8.2.5.7 on 2026-12-05 (owner's observation: default resolver=shadow, 80 MHz, loaded from the phone; connected, card previews through the catalog, new shots as previews first, one full file on request, then OFF; no /status or camera log collected).",
               "reason": null
             },
             {
               "build": "8.2.6.0",
               "available": true,
               "asset": "ilce_6400-8.2.6.0/WiFiSync.mod",
-              "size": 72452,
-              "sha256": "3d9e46b30c22ce664116b8aed41f9d51c38523173784fd2b1e06237a6175075d",
+              "size": 122448,
+              "sha256": "7802fe52c354b8e84a989a9075ca1dd6eae2ae0f7c88ba5de232fea5e0410258",
               "smod_version": 2,
-              "version": "one package, a camera profile per body and build, repository 0c0248f5 (the file the Mod Manager bundles)",
+              "version": "one package, a camera profile per body and build, repository 05179687 (the file the Mod Manager bundles)",
               "source": {
                 "kind": "repository",
                 "repository": "ivica00/bionz-x-research",
-                "commit": "0c0248f5ccbd932125f7893d59aef81aa76cf439",
+                "commit": "05179687bee5995234b6821acd371b8d57fefa9c",
                 "path": "mods/wifisync/WiFiSync.mod",
-                "url": "https://raw.githubusercontent.com/ivica00/bionz-x-research/0c0248f5ccbd932125f7893d59aef81aa76cf439/mods/wifisync/WiFiSync.mod"
+                "url": "https://raw.githubusercontent.com/ivica00/bionz-x-research/05179687bee5995234b6821acd371b8d57fefa9c/mods/wifisync/WiFiSync.mod"
               },
-              "note": "Not run on an 8.2.6.0 camera yet: its camera profile is checked offline in Unicorn against that build's files.",
+              "note": "Not run on an 8.2.6.0 camera: its camera profile is checked offline in Unicorn against that build's files.",
               "reason": null
+            }
+          ]
+        },
+        {
+          "id": "film_simulations",
+          "filename": "FilmSimulations.mod",
+          "title": "Fujifilm Film Simulations (Photo & Movie)",
+          "exclusive_group": null,
+          "requires_ack": true,
+          "warning": "Starts collapsed as a HUD-safe simulation badge (FS / P8) when toggled ON in MENU -> Mods, and restores stock Photo + Movie tables when turned OFF or on KEY_POWER_OFF (H01). Pairs with FilmPost.mod Follow mode.",
+          "computer_only": false,
+          "reason": null,
+          "files": [
+            {
+              "build": "8.2.5.7",
+              "available": false,
+              "reason": "FilmSimulations.mod (mods/film_sims/FilmSimulations.mod) keeps its hooks in a per-build table (SMOD v2 flag 64, \"TGT1\") that Mod Loader v2 reads since c05299ab (core.c targets_parse(), 2026-12-01). The Mod Loader v2 core the phone installs (release mlv2-layout-build-5) has no such reader: the mod would switch on with none of its hooks. It is offered once a Mod Loader release reads that table."
+            },
+            {
+              "build": "8.2.6.0",
+              "available": false,
+              "reason": "FilmSimulations.mod (mods/film_sims/FilmSimulations.mod) keeps its hooks in a per-build table (SMOD v2 flag 64, \"TGT1\") that Mod Loader v2 reads since c05299ab (core.c targets_parse(), 2026-12-01). The Mod Loader v2 core the phone installs (release mlv2-layout-build-5) has no such reader: the mod would switch on with none of its hooks. It is offered once a Mod Loader release reads that table."
+            }
+          ]
+        },
+        {
+          "id": "film_post",
+          "filename": "FilmPost.mod",
+          "title": "Film Post (Grain, Chrome & Clarity)",
+          "exclusive_group": null,
+          "requires_ack": true,
+          "warning": "User-toggled ON / OFF in MENU -> Mods; defaults to Follow FilmSim mode (zero-cost bypass when FilmSimulations.mod is on STOCK/Off). Hardware-verified on ILCE-6400 8.2.5.7 across Follow-mode single shots, RAW+JPEG bursts, and fp_off detach (E0822).",
+          "computer_only": false,
+          "reason": null,
+          "files": [
+            {
+              "build": "8.2.5.7",
+              "available": false,
+              "reason": "FilmPost.mod (mods/film_sims/film_post_mod/FilmPost.mod) keeps its hooks in a per-build table (SMOD v2 flag 64, \"TGT1\") that Mod Loader v2 reads since c05299ab (core.c targets_parse(), 2026-12-01). The Mod Loader v2 core the phone installs (release mlv2-layout-build-5) has no such reader: the mod would switch on with none of its hooks. It is offered once a Mod Loader release reads that table."
+            },
+            {
+              "build": "8.2.6.0",
+              "available": false,
+              "reason": "FilmPost.mod (mods/film_sims/film_post_mod/FilmPost.mod) keeps its hooks in a per-build table (SMOD v2 flag 64, \"TGT1\") that Mod Loader v2 reads since c05299ab (core.c targets_parse(), 2026-12-01). The Mod Loader v2 core the phone installs (release mlv2-layout-build-5) has no such reader: the mod would switch on with none of its hooks. It is offered once a Mod Loader release reads that table."
             }
           ]
         }
@@ -359,9 +428,15 @@
           "exclusive_group": null,
           "requires_ack": true,
           "warning": "Turn Arrivederci OFF in camera MENU -> Mods before power-off (color matrix persists in Backup.bin).",
-          "computer_only": true,
-          "reason": "Computer only for now: Arrivederci can leave its colour matrix saved in the camera's settings (Backup.bin), and a phone install must be undone by a restart.",
-          "files": []
+          "computer_only": false,
+          "reason": null,
+          "files": [
+            {
+              "build": "",
+              "available": false,
+              "reason": "Computer only for now: Arrivederci can leave its colour matrix saved in the camera's settings (Backup.bin), and a phone install must be undone by a restart."
+            }
+          ]
         },
         {
           "id": "mods_tab_look",
@@ -429,7 +504,7 @@
           "title": "Open Gate 3:2 (Sensor Stage)",
           "exclusive_group": "open_gate",
           "requires_ack": true,
-          "warning": "Emulator-verified. Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container, avoiding E0728 Lost CAMOUT_V). Test first.",
+          "warning": "Emulator-verified. Defaults to 5.1K True 4K (5064x3376 unbinned 3:2 in stock 16:9 container, avoiding E0728 Lost CAMOUT_V). Test first. HD routing is experimental and off by default; a failing setting reboots the camera.",
           "computer_only": false,
           "reason": null,
           "files": [
@@ -459,7 +534,7 @@
           "title": "Open Gate 3:2 (5.1K / 6K / Full-FOV -> 3240x2160 + Submenu)",
           "exclusive_group": "open_gate",
           "requires_ack": true,
-          "warning": "Emulator-verified. Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2) and restores stock on OFF. Verify Sensor Stage first.",
+          "warning": "Emulator-verified. Defaults to 5.1K True 4K (5064x3376 -> 3240x2160 3:2) and restores stock on OFF. Verify Sensor Stage first. HD routing is experimental and off by default; a failing setting reboots the camera.",
           "computer_only": false,
           "reason": null,
           "files": [
@@ -497,18 +572,18 @@
               "build": "",
               "available": true,
               "asset": "ilce_6400a/WiFiSync.mod",
-              "size": 72452,
-              "sha256": "3d9e46b30c22ce664116b8aed41f9d51c38523173784fd2b1e06237a6175075d",
+              "size": 122448,
+              "sha256": "7802fe52c354b8e84a989a9075ca1dd6eae2ae0f7c88ba5de232fea5e0410258",
               "smod_version": 2,
-              "version": "one package, a camera profile per body and build, repository 0c0248f5 (the file the Mod Manager bundles)",
+              "version": "one package, a camera profile per body and build, repository 05179687 (the file the Mod Manager bundles)",
               "source": {
                 "kind": "repository",
                 "repository": "ivica00/bionz-x-research",
-                "commit": "0c0248f5ccbd932125f7893d59aef81aa76cf439",
+                "commit": "05179687bee5995234b6821acd371b8d57fefa9c",
                 "path": "mods/wifisync/WiFiSync.mod",
-                "url": "https://raw.githubusercontent.com/ivica00/bionz-x-research/0c0248f5ccbd932125f7893d59aef81aa76cf439/mods/wifisync/WiFiSync.mod"
+                "url": "https://raw.githubusercontent.com/ivica00/bionz-x-research/05179687bee5995234b6821acd371b8d57fefa9c/mods/wifisync/WiFiSync.mod"
               },
-              "note": "Not run on a physical ILCE-6400A yet: ran in the ILCE-6400A 1.01 emulator.",
+              "note": "Not run on a physical ILCE-6400A. Not run in the ILCE-6400A emulator either with this file.",
               "reason": null
             }
           ]

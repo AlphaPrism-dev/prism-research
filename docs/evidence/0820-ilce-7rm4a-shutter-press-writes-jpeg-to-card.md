@@ -293,6 +293,9 @@ Notes on the table:
   The `osal_uipc` Oopses E0789 attributes to SMP include `__k_is_user_cb` ← `free_cb` and
   `Oops - bad syscall`, both seen here before the fix. Whether they have the same cause was not
   tested: the frame-length change applies only with `caif-capture-sync=on`.
+  *Later:* [E0821](0821-ilce-6400-f01-osal-uipc-oops-from-caif-frame-lengths.md) tested it.
+  The ILCE-6400 has the same receive code and the same overrun, and the padding is now the
+  separate `caif-frame-pad` option, on by default.
 
 ## 6. Limits and open items
 
@@ -310,4 +313,5 @@ Notes on the table:
 Trace the type-B wait in av-cam's sub-micro receive path (IRQ 129 handler and its SM_REQ read) to
 replace the SM_REQ re-edge with the real handshake, and test a second press (`DSC00002.JPG`) and
 RAW+JPEG. Run the ILCE-6400 F01 capture with `caif-capture-sync=on` to see whether the E0789
-`osal_uipc` Oopses go away.
+`osal_uipc` Oopses go away (done in
+[E0821](0821-ilce-6400-f01-osal-uipc-oops-from-caif-frame-lengths.md): they do).

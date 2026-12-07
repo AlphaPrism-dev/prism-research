@@ -10,6 +10,9 @@ pub struct TargetFile {
     pub key: String,
     pub label: String,
     pub addresses_known: bool,
+    #[serde(default)]
+    pub ec_is_u16: bool,
+    #[serde(default)]
     pub avcam_sha256: String,
     #[serde(default)]
     pub ec_gamma_pa: u32,
@@ -40,6 +43,27 @@ pub struct TargetFile {
     /// Address the hook trampoline resumes at inside `EventManager::push` (Thumb bit included).
     #[serde(default)]
     pub event_push_resume_va: u32,
+    /// `libObj.so` `dmpNative::InternalCmdUpdate::set_data` VA (pre-flip render-thread hook).
+    #[serde(default)]
+    pub render_end_va: u32,
+    #[serde(default)]
+    pub render_end_orig_bytes: Option<String>,
+    #[serde(default)]
+    pub render_end_resume_va: u32,
+    /// `libObj.so` Sugilite PPF display-transfer submit VA and PA->VA helper (Thumb).
+    #[serde(default)]
+    pub ppf_submit_va: u32,
+    #[serde(default)]
+    pub ppf_submit_orig_bytes: Option<String>,
+    #[serde(default)]
+    pub ppf_submit_resume_va: u32,
+    #[serde(default)]
+    pub pa_to_va_va: u32,
+    /// `libObj.so` `pViewManager` and `IdGenerator::Get(const char*)` VAs for Live View vs Menu/Playback detection.
+    #[serde(default)]
+    pub view_mgr_va: u32,
+    #[serde(default)]
+    pub id_gen_get_va: u32,
     /// `libmpr.so` `MprIf::WriteStill` / `EncodeStill` VAs and 12-byte prologues.
     #[serde(default)]
     pub write_still_va: u32,
@@ -85,6 +109,17 @@ pub struct TargetFile {
     pub set_movie_color_space_pa: Option<u32>,
     #[serde(default)]
     pub set_still_color_space_pa: Option<u32>,
+    /// Static `cc_out` double-buffer PAs (`av-cam.bin` `0x63ace0e8`/`0x63ae7662`/`0x63d948e6`).
+    #[serde(default)]
+    pub cc_out0_idx_pa: u32,
+    #[serde(default)]
+    pub cc_out0_copy2_pa: u32,
+    #[serde(default)]
+    pub cc_out1_idx_pa: u32,
+    #[serde(default)]
+    pub cc_out1_copy2_pa: u32,
+    #[serde(default)]
+    pub cc_buf_idx_pa: u32,
 }
 
 impl TargetFile {
@@ -122,6 +157,9 @@ pub fn bundled() -> Vec<TargetFile> {
         include_str!("../profiles/a6400_8257.toml"),
         include_str!("../profiles/a6100.toml"),
         include_str!("../profiles/ilce_6400a.toml"),
+        include_str!("../profiles/a7c_203.toml"),
+        include_str!("../profiles/a7c.toml"),
+        include_str!("../profiles/a7m3_404.toml"),
     ];
     texts.into_iter().map(|text| toml::from_str(text).expect("target profile")).collect()
 }
@@ -186,6 +224,11 @@ mod tests {
         assert_eq!(t.osd_b_pa, 0x23B1_6000);
         // The CC output record is a runtime pointer (E9256) and stays 0, not borrowed from 8.2.6.0.
         assert_eq!(t.cc_out_pa, 0, "unknown addresses stay 0, not borrowed from 8.2.6.0");
+        assert_eq!(t.cc_out0_idx_pa, 0x043A_E994);
+        assert_eq!(t.cc_out0_copy2_pa, 0x043A_EF3E);
+        assert_eq!(t.cc_out1_idx_pa, 0x043A_FB84);
+        assert_eq!(t.cc_out1_copy2_pa, 0x043B_012E);
+        assert_eq!(t.cc_buf_idx_pa, 0x0449_97D9);
         assert_eq!(t.event_push_orig_bytes.as_deref(), Some("2de9f04184b0044602af0846"));
         assert_eq!(t.event_push_resume_va, 0x0655_A5A5);
     }
@@ -205,5 +248,46 @@ mod tests {
                    Some([0x2d, 0xe9, 0xf0, 0x41, 0x84, 0xb0, 0x04, 0x46, 0x02, 0xaf, 0x08, 0x46]));
         assert_eq!(prologue_bytes(None), None);
         assert_eq!(prologue_bytes(Some("0c08")), None);
+    }
+
+    #[test]
+    fn a7c_203_is_verified_and_a7c_is_fail_closed() {
+        let t = get("a7c_203").unwrap();
+        assert!(t.addresses_known);
+        assert!(t.avcam_sha256_bytes().is_some());
+        assert_eq!(t.ec_gamma_pa, 0x03EC_0E84);
+        assert_eq!(t.fc_gamma_pa, 0x03EF_F90A);
+        assert_eq!(t.color_a0_pa, 0x044D_ECDE);
+        assert_eq!(t.color_b8_pa, 0x044D_FC6E);
+        assert_eq!(t.record31_ec_pa, 0x03EB_F190);
+        assert_eq!(t.movie_cc_dispatch_va, 0x63DF_D1D8);
+        assert_eq!(t.pa_to_va_va, 0x0649_F221);
+        assert_eq!(t.pp_mode_pa, Some(0x044B_62E8));
+        assert_eq!(t.pp_color_mode_pa, Some(0x044B_62EC));
+        assert_eq!(t.pp_gamma_type_pa, Some(0x044B_630D));
+        assert_eq!(t.cc_out0_idx_pa, 0x0445_7EA0);
+        assert_eq!(t.cc_out0_copy2_pa, 0x0445_84A2);
+        assert_eq!(t.cc_out1_idx_pa, 0x0445_9120);
+        assert_eq!(t.cc_out1_copy2_pa, 0x0445_9722);
+        assert_eq!(t.cc_buf_idx_pa, 0x0454_EA77);
+
+        let stub = get("a7c").unwrap();
+        assert!(!stub.addresses_known);
+        assert_eq!(stub.avcam_sha256_bytes(), None);
+    }
+
+    #[test]
+    fn a7m3_404_is_verified_with_u16_ec() {
+        let t = get("a7m3_404").unwrap();
+        assert!(t.addresses_known);
+        assert!(t.ec_is_u16);
+        assert!(!get("a7c_203").unwrap().ec_is_u16);
+        assert!(t.avcam_sha256_bytes().is_some());
+        assert_eq!(t.ec_gamma_pa, 0x03E7_F7E2);
+        assert_eq!(t.fc_gamma_pa, 0x03E8_0C28);
+        assert_eq!(t.color_a0_pa, 0x0462_73C6);
+        assert_eq!(t.color_b8_pa, 0x0462_8356);
+        assert_eq!(t.record31_ec_pa, 0x03E7_D90C);
+        assert_eq!(t.movie_cc_dispatch_va, 0x63D9_348A);
     }
 }

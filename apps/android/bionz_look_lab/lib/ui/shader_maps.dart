@@ -16,12 +16,14 @@ class ShaderMaps {
   const ShaderMaps({
     required this.glow,
     required this.mean,
+    required this.toneBase,
     required this.width,
     required this.height,
   });
 
   final Uint8List glow;
   final Uint8List mean;
+  final Uint8List toneBase;
   final int width;
   final int height;
 
@@ -45,19 +47,31 @@ class ShaderMaps {
     int width,
     int height, {
     required bool isLog2,
-  }) => Isolate.run(() => build(rgba, width, height, isLog2: isLog2));
+    bool isFloat32 = false,
+  }) => Isolate.run(
+    () => build(rgba, width, height, isLog2: isLog2, isFloat32: isFloat32),
+  );
 
-  /// [rgba] is the editor texture: Log2 for a RAW ([isLog2]), sRGB otherwise.
+  /// [rgba] is the editor texture: Float32 linear ([isFloat32]), Log2 for a
+  /// RAW ([isLog2]), or sRGB otherwise.
   static ShaderMaps build(
     Uint8List rgba,
     int width,
     int height, {
     required bool isLog2,
+    bool isFloat32 = false,
   }) {
-    final toLinear = Float64List(256);
-    for (var i = 0; i < 256; i++) {
-      final c = i / 255.0;
-      toLinear[i] = isLog2 ? _log2Decode(c) : _srgbDecode(c);
+    final Float32List? floats = isFloat32
+        ? (rgba.offsetInBytes % 4 == 0
+            ? Float32List.sublistView(rgba)
+            : Uint8List.fromList(rgba).buffer.asFloat32List())
+        : null;
+    final toLinear = isFloat32 ? null : Float64List(256);
+    if (toLinear != null) {
+      for (var i = 0; i < 256; i++) {
+        final c = i / 255.0;
+        toLinear[i] = isLog2 ? _log2Decode(c) : _srgbDecode(c);
+      }
     }
     final gw = (width + cell - 1) ~/ cell;
     final gh = (height + cell - 1) ~/ cell;
@@ -73,9 +87,18 @@ class ShaderMaps {
       final rowCell = (y ~/ cell) * gw;
       var i = y * width * 4;
       for (var x = 0; x < width; x++, i += 4) {
-        final r = toLinear[rgba[i]];
-        final g = toLinear[rgba[i + 1]];
-        final b = toLinear[rgba[i + 2]];
+        final double r;
+        final double g;
+        final double b;
+        if (floats != null) {
+          r = floats[i].clamp(0.0, 16.0);
+          g = floats[i + 1].clamp(0.0, 16.0);
+          b = floats[i + 2].clamp(0.0, 16.0);
+        } else {
+          r = toLinear![rgba[i]];
+          g = toLinear[rgba[i + 1]];
+          b = toLinear[rgba[i + 2]];
+        }
         final c = rowCell + x ~/ cell;
         final l = 0.35 * r + 0.55 * g + 0.10 * b;
         high[c] += softKnee(l - tauHigh);
@@ -92,6 +115,17 @@ class ShaderMaps {
         plane[c] /= math.max(1, count[c]);
       }
     }
+    final logL = Float64List(n);
+    for (var c = 0; c < n; c++) {
+      final lum = 0.2126 * meanR[c] + 0.7152 * meanG[c] + 0.0722 * meanB[c];
+      logL[c] = math.log(math.max(lum, 1e-5)) / math.ln2;
+    }
+    final guided = _guidedFilterLogL(logL, gw, gh, radius: 12, eps: 0.25);
+    final toneBaseF32 = Float32List(n * 4);
+    for (var c = 0, j = 0; c < n; c++, j += 4) {
+      toneBaseF32[j] = guided[c];
+      toneBaseF32[j + 3] = 1.0;
+    }
     for (final plane in [high, mid, low]) {
       for (var pass = 0; pass < 2; pass++) {
         _blur(plane, gw, gh, const [1 / 16, 4 / 16, 6 / 16, 4 / 16, 1 / 16]);
@@ -103,9 +137,72 @@ class ShaderMaps {
     return ShaderMaps(
       glow: _pack(high, mid, low),
       mean: _pack(meanR, meanG, meanB),
+      toneBase: Uint8List.view(toneBaseF32.buffer),
       width: gw,
       height: gh,
     );
+  }
+
+  static Float64List _boxFilter(Float64List src, int w, int h, int r) {
+    final tmp = Float64List(w * h);
+    final dst = Float64List(w * h);
+    final invW = 1.0 / (2 * r + 1);
+    for (var y = 0; y < h; y++) {
+      final row = y * w;
+      var sum = 0.0;
+      for (var k = -r; k <= r; k++) {
+        sum += src[row + k.clamp(0, w - 1)];
+      }
+      tmp[row] = sum * invW;
+      for (var x = 1; x < w; x++) {
+        sum += src[row + (x + r).clamp(0, w - 1)] -
+            src[row + (x - r - 1).clamp(0, w - 1)];
+        tmp[row + x] = sum * invW;
+      }
+    }
+    for (var x = 0; x < w; x++) {
+      var sum = 0.0;
+      for (var k = -r; k <= r; k++) {
+        sum += tmp[k.clamp(0, h - 1) * w + x];
+      }
+      dst[x] = sum * invW;
+      for (var y = 1; y < h; y++) {
+        sum += tmp[(y + r).clamp(0, h - 1) * w + x] -
+            tmp[(y - r - 1).clamp(0, h - 1) * w + x];
+        dst[y * w + x] = sum * invW;
+      }
+    }
+    return dst;
+  }
+
+  static Float64List _guidedFilterLogL(
+    Float64List logL,
+    int w,
+    int h, {
+    required int radius,
+    required double eps,
+  }) {
+    final n = logL.length;
+    final logL2 = Float64List(n);
+    for (var i = 0; i < n; i++) {
+      logL2[i] = logL[i] * logL[i];
+    }
+    final meanI = _boxFilter(logL, w, h, radius);
+    final meanII = _boxFilter(logL2, w, h, radius);
+    final a = Float64List(n);
+    final b = Float64List(n);
+    for (var i = 0; i < n; i++) {
+      final varI = math.max(0.0, meanII[i] - meanI[i] * meanI[i]);
+      a[i] = varI / (varI + eps);
+      b[i] = meanI[i] - a[i] * meanI[i];
+    }
+    final meanA = _boxFilter(a, w, h, radius);
+    final meanB = _boxFilter(b, w, h, radius);
+    final q = Float64List(n);
+    for (var i = 0; i < n; i++) {
+      q[i] = meanA[i] * logL[i] + meanB[i];
+    }
+    return q;
   }
 
   /// `max(0, d)` with its corner rounded over [-knee, knee].

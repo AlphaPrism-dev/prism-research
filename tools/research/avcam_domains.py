@@ -359,8 +359,25 @@ def assign_tag(tag: str) -> str:
     return best[1] if best else "9R"
 
 
-def assign_mmio(page: int) -> str:
+#: CXD90014 (ILCE-6000 / a5000 / FS5) MMIO window overrides where peripheral bases differ.
+CXD90014_MMIO_RANGES: dict[str, tuple[tuple[int, int], ...]] = {
+    "1A": ((0xF0000000, 0xF00FFFFF), (0xF2000000, 0xF2A3FFFF)),
+    "1B": ((0xFE000000, 0xFEFFFFFF),),
+    "1C": ((0xF0100000, 0xF01FFFFF),),
+    "2B": ((0xFC000000, 0xFC0FFFFF),),
+    "2C": ((0xF3000000, 0xF30FFFFF),),
+    "2D": ((0xF3100000, 0xF31FFFFF),),
+    "2E": ((0xF3400000, 0xF34FFFFF),),
+}
+
+
+def assign_mmio(page: int, soc: str = "CXD90045") -> str:
     """Domain id for a 4 KiB MMIO page, by the first declared range that contains it."""
+    if soc == "CXD90014":
+        for domain_id, ranges in CXD90014_MMIO_RANGES.items():
+            for low, high in ranges:
+                if low <= page <= high:
+                    return domain_id
     for domain in DOMAINS:
         for low, high in domain.mmio_ranges:
             if low <= page <= high:

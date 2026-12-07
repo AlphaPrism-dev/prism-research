@@ -40,12 +40,28 @@ domain shards (`V1A`–`V1C`, `V2A`–`V2F`, `V9R`) at `UNMAPPED` (`0.00 %` star
 
 ### Open Gate / LCD Aspect Priority (`V2A` & `V2B`)
 
-Per [E0754](evidence/0754-a6400-open-gate-round6-avlog-and-3200-3264-candidates.md) (§4), rear-LCD
-aspect handling in `viewUnified2.so` is enum-driven rather than ratio-computed:
+Rear-LCD aspect handling in `viewUnified2.so` uses enum values.
+`CmnPanelCommonPattern::getPanelDisplayPattern()` (`0x2BF8EC`) selects a
+pattern from settings. `isPanelAspect16_9` (`0x2FB768`) tests whether the
+target aspect enum is 2 or 4. The movie REC layout family is `_169`-only.
+[E0754](evidence/0754-a6400-open-gate-round6-avlog-and-3200-3264-candidates.md#4-movie-rear-lcd-aspect-640x360-169-versus-640x428-32-observed)
+· [E9319](evidence/9319-viewunified2-v2a-panel-aspect.md)
 
-- `0x77D090..0x77D750` (`.rodata`): 6×9 `{f64 x, f64 y, f64 w, f64 h}` table (stock 3:2 `(0, 26, 640, 428)` vs 16:9 `(0, 60, 640, 360)`), read by `0x2CC9B0`.
-- `0x7C35B4` (`.rodata`): integer table copy; runtime binding between the `f64` table, `0x7C35B4`, and `.uxc` resources (`image_cmn_169.uxc` / `image_EVF.uxc`) remains open.
-- `CmnPanelCommonPattern::getPanelDisplayPattern()` (`0x2BF8EC`) and `isPanelAspect16_9` (`0x2FB768`) drive pattern selection, while the movie REC layout family is `_169`-only.
+- The AF-drag boundary checker at `0x2C1804` reads the 6×9 `{f64 x, f64 y,
+  f64 w, f64 h}` table at `0x77D090`. It includes the stock 3:2 rectangle
+  `(0, 26, 640, 428)` and the 16:9 rectangle `(0, 60, 640, 360)`.
+- `CmnViewFocus::doConvertCoordOsdtoYuv` at `0x2CC9B0` uses the parallel
+  table at `0x785158`. The `CmnViewFocus` constructor installs the table
+  through GOT slot `0x94D814` into the pointer at `0xB2B530`.
+- The widget-geometry functions read integer rectangles at `0x7C35B4`.
+  The runtime binding to `.uxc` resources remains open.
+
+The V2B factory binds eight Movie REC `_169` layout IDs. Two of those
+IDs appear in `viewmovierecpatch.uxc` for the left and right Fn layouts.
+The `MovieRecView` widget-update path uses `isPanelAspect16_9()` for
+widget positioning. Which layout the camera selects under each panel
+setting remains open. The `ACT_HLG` tag has four static logging consumers.
+[E9377](evidence/9377-viewunified2-v2b-movie-rec-and-hlg.md)
 
 ## 3. Domain Shards (`V1A`–`V9R`)
 

@@ -63,15 +63,31 @@ case "$TARGET" in
         TARGET_CFLAGS=(-DTARGET_A6400_8257=1 -DTARGET_A6400_8257_QEMU=1)
         MOD_NAME="FilmPost_ilce6400_8257_qemu"
         ;;
+    ilce_7c_203)
+        # ILCE-7C Ver.2.03 libmpr.so (1ea528de..., ref base 0x07144000).
+        HOOK_SPEC="0x079e99f4:b0b582b000af044608467960:fp_hook_write_still"
+        HOOK_ENC_SPEC="0x079e9974:b0b50c46054600af03c9a269:fp_hook_encode_still"
+        TARGET_CFLAGS=(-DTARGET_ILCE7C_203=1)
+        MOD_NAME="FilmPost_ilce7c_203"
+        ;;
+    ilce_7m3|ilce_7m3_404)
+        # ILCE-7M3 Ver.4.04 libmpr.so (16b0260a..., ref base 0x075EF000).
+        HOOK_SPEC="0x07e4dd3a:b0b582b000af044608463a60:fp_hook_write_still"
+        HOOK_ENC_SPEC="0x07e4dcbc:b0b50c46054600af03c9a269:fp_hook_encode_still"
+        RELOC_LAYOUT="$REPO_ROOT/tools/native_camera/mlv2/reference_layout_ilce7m3.txt"
+        TARGET_CFLAGS=(-DTARGET_ILCE7M3_404=1 -mfpu=vfpv3-d16)
+        MOD_NAME="FilmPost_ilce7m3_404"
+        ;;
     universal)
-        TARGET_CFLAGS=(-DTARGET_UNIVERSAL=1)
+        # TARGET_UNIVERSAL patches fp_orig_ws_w2 per target (0x60794608 for ilce_7c_203, 0x603a4608 otherwise).
+        TARGET_CFLAGS=(-DTARGET_UNIVERSAL=1 -DFP_RUNTIME_MODE=1 -mfpu=vfpv3-d16)
         MOD_NAME="FilmPost"
         ;;
     *)
-        echo "Unsupported target '$TARGET' (expected ilce_6400, ilce_6400_8257, ilce_6400_8257_qemu, or universal)" >&2
+        echo "Unsupported target '$TARGET' (expected ilce_6400, ilce_6400_8257, ilce_6400_8257_qemu, ilce_7c_203, ilce_7m3_404, or universal)" >&2
         exit 2 ;;
 esac
-RELOC_LAYOUT="$REPO_ROOT/tools/native_camera/mlv2/reference_layout_ilce6400.txt"
+RELOC_LAYOUT="${RELOC_LAYOUT:-$REPO_ROOT/tools/native_camera/mlv2/reference_layout_ilce6400.txt}"
 
 if [[ "$FOLLOW_FILMSIM" -eq 1 ]]; then
     # Follow FilmSim is a qualification build until the picker payload carries a per-recipe cfg;
@@ -79,6 +95,11 @@ if [[ "$FOLLOW_FILMSIM" -eq 1 ]]; then
     # default {4,0,0,0} record silently (see film_post_mod.c).
     TARGET_CFLAGS+=(-DFP_FOLLOW_FILMSIM=1 -DFP_FOLLOW_ACK_STOCK_PRODUCER=1)
     MOD_NAME="${MOD_NAME}_follow"
+    MODE_DEFAULT=0
+elif [[ "$TARGET" == "universal" ]]; then
+    MODE_DEFAULT=0
+else
+    MODE_DEFAULT=1
 fi
 
 if [[ -n "$OUT_DIR_ARG" ]]; then
@@ -162,7 +183,8 @@ if [[ "$TARGET" == "universal" ]]; then
       ],
       "word_patches": [
         {"symbol": "fp_resume_write_still", "lib": "libmpr.so", "value": "0x0088CA27"},
-        {"symbol": "fp_resume_encode_still", "lib": "libmpr.so", "value": "0x0088C9A9"}
+        {"symbol": "fp_resume_encode_still", "lib": "libmpr.so", "value": "0x0088C9A9"},
+        {"symbol": "fp_orig_ws_w2", "lib": "", "value": "0x603a4608"}
       ]
     },
     {
@@ -175,7 +197,8 @@ if [[ "$TARGET" == "universal" ]]; then
       ],
       "word_patches": [
         {"symbol": "fp_resume_write_still", "lib": "libmpr.so", "value": "0x0089BEA7"},
-        {"symbol": "fp_resume_encode_still", "lib": "libmpr.so", "value": "0x0089BE29"}
+        {"symbol": "fp_resume_encode_still", "lib": "libmpr.so", "value": "0x0089BE29"},
+        {"symbol": "fp_orig_ws_w2", "lib": "", "value": "0x603a4608"}
       ]
     },
     {
@@ -188,7 +211,36 @@ if [[ "$TARGET" == "universal" ]]; then
       ],
       "word_patches": [
         {"symbol": "fp_resume_write_still", "lib": "libmpr.so", "value": "0x00871BF3"},
-        {"symbol": "fp_resume_encode_still", "lib": "libmpr.so", "value": "0x00871B75"}
+        {"symbol": "fp_resume_encode_still", "lib": "libmpr.so", "value": "0x00871B75"},
+        {"symbol": "fp_orig_ws_w2", "lib": "", "value": "0x603a4608"}
+      ]
+    },
+    {
+      "name": "ilce_7m3_404",
+      "oril_b8": "0x64696C80",
+      "oril_bc": "0x000BCC34",
+      "hooks": [
+        {"lib": "libmpr.so", "offset": "0x0085ED3A", "orig_hex": "b0b582b000af044608463a60", "handler_sym": "fp_hook_write_still"},
+        {"lib": "libmpr.so", "offset": "0x0085ECBC", "orig_hex": "b0b50c46054600af03c9a269", "handler_sym": "fp_hook_encode_still"}
+      ],
+      "word_patches": [
+        {"symbol": "fp_resume_write_still", "lib": "libmpr.so", "value": "0x0085ED47"},
+        {"symbol": "fp_resume_encode_still", "lib": "libmpr.so", "value": "0x0085ECC9"},
+        {"symbol": "fp_orig_ws_w2", "lib": "", "value": "0x603a4608"}
+      ]
+    },
+    {
+      "name": "ilce_7c_203",
+      "oril_b8": "0x64588400",
+      "oril_bc": "0x000CA5C4",
+      "hooks": [
+        {"lib": "libmpr.so", "offset": "0x008A59F4", "orig_hex": "b0b582b000af044608467960", "handler_sym": "fp_hook_write_still"},
+        {"lib": "libmpr.so", "offset": "0x008A5974", "orig_hex": "b0b50c46054600af03c9a269", "handler_sym": "fp_hook_encode_still"}
+      ],
+      "word_patches": [
+        {"symbol": "fp_resume_write_still", "lib": "libmpr.so", "value": "0x008A5A01"},
+        {"symbol": "fp_resume_encode_still", "lib": "libmpr.so", "value": "0x008A5981"},
+        {"symbol": "fp_orig_ws_w2", "lib": "", "value": "0x60794608"}
       ]
     }
   ]
@@ -206,6 +258,7 @@ EOF
         --submenu-item "Halation Mix:0:100%|75%|50%|125%" \
         --submenu-item "Film Grain:0:35mm ISO 250|35mm ISO 500|16mm ISO 250|8mm ISO 500|Off" \
         --submenu-item "JPEG Quality:0:High (92)|Very High (96)|Medium (85)|Diag: Probe Only|Diag: No Write" \
+        --submenu-item "Mode:${MODE_DEFAULT}:Follow FilmSim|Manual|Off (Bypass)" \
         ${PACK_EXTRA[@]+"${PACK_EXTRA[@]}"} \
         --out "$OUT/$MOD_NAME.mod"
 else
@@ -223,6 +276,7 @@ else
         --submenu-item "Halation Mix:0:100%|75%|50%|125%" \
         --submenu-item "Film Grain:0:35mm ISO 250|35mm ISO 500|16mm ISO 250|8mm ISO 500|Off" \
         --submenu-item "JPEG Quality:0:High (92)|Very High (96)|Medium (85)|Diag: Probe Only|Diag: No Write" \
+        --submenu-item "Mode:${MODE_DEFAULT}:Follow FilmSim|Manual|Off (Bypass)" \
         ${PACK_EXTRA[@]+"${PACK_EXTRA[@]}"} \
         --out "$OUT/$MOD_NAME.mod"
 fi

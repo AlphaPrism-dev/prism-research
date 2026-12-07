@@ -52,7 +52,7 @@ body:
     id: steps
     attributes:
       label: What each step printed
-      description: Paste the console output, or list each step with DONE / NOTHING TO DO / FAILED and its message.
+      description: Paste the console output, or list each step with its printed verdict/status (for example READY / NOT READY / APPLIED / STOCK / MIXED) and message.
       render: text
     validations:
       required: true

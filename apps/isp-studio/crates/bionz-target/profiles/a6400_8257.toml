@@ -52,6 +52,26 @@ event_push_va = 0x0655A598
 event_push_orig_bytes = "2de9f04184b0044602af0846"
 event_push_resume_va = 0x0655A5A5
 
+# libObj.so dmpNative post-GPU OSD update entry (calls UpdateStatusMonitor::draw_rects then
+# InternalCmdUpdate::set_data; runs after every completed Sugilite PPF detile in Stills & Video).
+# File offset 0x70AB9A under E0261 base 0x05D18000 -> VA 0x06422B9A, resume at +12 (0x06422BA7).
+render_end_va = 0x06422B9A
+render_end_orig_bytes = "2de9f04700f1080800af0446"
+render_end_resume_va = 0x06422BA7
+
+# libObj.so Sugilite PPF display-transfer submit (+0x72B430) & PA->VA helper (+0x730150, Thumb).
+# Hooking ppf_submit lets us composite our overlay into the offscreen PICA200 8x8 Morton-tiled
+# GPU colorbuffer BEFORE hardware PPF detiles it into the single-buffered Video OSD plane.
+ppf_submit_va = 0x06443430
+ppf_submit_orig_bytes = "2de9f04184b0054604af036b"
+ppf_submit_resume_va = 0x0644343D
+pa_to_va_va = 0x06448151
+
+# libObj.so ViewManager pointer (+0x01424EAC) and IdGenerator::Get (+0x00402DB5, Thumb)
+# for exact Live View vs Menu/Playback/Fn screen detection (ref base 0x05D18000).
+view_mgr_va = 0x0713CEAC
+id_gen_get_va = 0x0611ADB5
+
 # BM-5.1: live shooting-mode / Picture Profile words, as recorded in the BM blockers todo for
 # 8.2.5.7 (E0802). PP_Mode and PP_ColorMode are u32, PP_GammaType is u8, the SET_* words are u32.
 # In the read-back boot all six read 0 (no Picture Profile selected), which is consistent with an
@@ -92,3 +112,13 @@ osd_b_pa = 0x23B16000
 # Still unset on 8.2.5.7: cc_out_pa only (the 8.2.6.0 lead 0x043CC384 and the -0x1C8DC candidate
 # both read zero, and cc_out is a runtime pointer that this stills-only boot does not populate —
 # E9246; the movie emission resolves it from movie_cc_dispatch_va instead).
+#
+# Static cc_out double-buffer PAs (av-cam.bin 0x63ace0e8 / 0x63ae7662 / 0x63d948e6, E9256, E0505):
+# active buffer alternates between buf 0 (0x043AE684) and buf 1 (0x043AF874, stride 0x11F0) via
+# cc_buf_idx_pa. When the color-mode index byte at cc_out{0,1}_idx_pa == 23 (S-Gamut3.Cine),
+# Copy 1 sits at idx_pa + 0x50 and Copy 2 sits at cc_out{0,1}_copy2_pa.
+cc_out0_idx_pa = 0x043AE994
+cc_out0_copy2_pa = 0x043AEF3E
+cc_out1_idx_pa = 0x043AFB84
+cc_out1_copy2_pa = 0x043B012E
+cc_buf_idx_pa = 0x044997D9

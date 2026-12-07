@@ -44,7 +44,7 @@ static int set_nonblock(int fd)
 static void set_nodelay(int fd)
 {
     int one = 1;
-    int sndbuf = 65536;
+    int sndbuf = 524288;
     int tos = IPTOS_LOWDELAY | 0x80; /* WMM Video/Interactive AC_VI priority */
     (void)setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof one);
     (void)setsockopt(fd, SOL_SOCKET, SO_SNDBUF, &sndbuf, sizeof sndbuf);
@@ -358,16 +358,21 @@ int a6400_wifi_server_send_frame(struct a6400_wifi_server *srv,
         return -EINVAL;
 
     if (srv->stream_client_fd >= 0) {
-        static uint8_t tx_coalesce[262144 + sizeof(struct a6400_wifi_frame_hdr)];
+        static uint8_t tx_coalesce[524288 + sizeof(struct a6400_wifi_frame_hdr)];
         struct a6400_wifi_frame_hdr hdr;
         int rc;
 #ifdef __linux__
         int unsent = 0;
+        uint32_t max_unsent = jpeg_len * 2u;
+        if (max_unsent < 131072u)
+            max_unsent = 131072u;
+        if (max_unsent > 393216u)
+            max_unsent = 393216u;
         if (jpeg_len > 4096u &&
             ioctl(srv->stream_client_fd, SIOCOUTQ, &unsent) == 0 &&
-            unsent > 16384) {
-            /* Depth-1 latency guard: never queue a new frame behind an unsent
-             * frame still sitting in the Wi-Fi kernel TX queue. */
+            (uint32_t)unsent > max_unsent) {
+            /* Depth-1 latency guard: allow up to one 720p frame in flight
+             * without dropping, while preventing multi-frame queue buildup. */
             srv->stream_dropped++;
             goto send_http;
         }
@@ -379,7 +384,7 @@ int a6400_wifi_server_send_frame(struct a6400_wifi_server *srv,
         hdr.flags = flags;
         hdr.capture_ns = (uint64_t)capture_ns;
 
-        if (jpeg_len <= 262144u) {
+        if (jpeg_len <= 524288u) {
             memcpy(tx_coalesce, &hdr, sizeof hdr);
             memcpy(tx_coalesce + sizeof hdr, jpeg, jpeg_len);
             rc = send_all_bounded(srv->stream_client_fd, tx_coalesce,
@@ -416,10 +421,26 @@ send_http:
 #endif
     if (srv->http_client_fd >= 0 && srv->http_headers_sent) {
         char part_hdr[128];
-        int hlen = snprintf(part_hdr, sizeof part_hdr,
-                            "--a640frame\r\nContent-Type: image/jpeg\r\nContent-Length: %u\r\n\r\n",
-                            (unsigned)jpeg_len);
-        int rc = send_all_bounded(srv->http_client_fd, part_hdr, (size_t)hlen, 1);
+        int hlen;
+        int rc;
+#ifdef __linux__
+        int unsent_http = 0;
+        uint32_t max_unsent_http = jpeg_len * 2u;
+        if (max_unsent_http < 131072u)
+            max_unsent_http = 131072u;
+        if (max_unsent_http > 393216u)
+            max_unsent_http = 393216u;
+        if (jpeg_len > 4096u &&
+            ioctl(srv->http_client_fd, SIOCOUTQ, &unsent_http) == 0 &&
+            (uint32_t)unsent_http > max_unsent_http) {
+            srv->http_dropped++;
+            return 0;
+        }
+#endif
+        hlen = snprintf(part_hdr, sizeof part_hdr,
+                        "--a640frame\r\nContent-Type: image/jpeg\r\nContent-Length: %u\r\n\r\n",
+                        (unsigned)jpeg_len);
+        rc = send_all_bounded(srv->http_client_fd, part_hdr, (size_t)hlen, 1);
         if (rc == -EAGAIN) {
             srv->http_dropped++;
         } else if (rc != 0) {

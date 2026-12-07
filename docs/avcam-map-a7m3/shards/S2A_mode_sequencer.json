@@ -1,0 +1,268 @@
+{
+  "schema_version": 1,
+  "domain": "2A",
+  "title": "Mode sequencer, camera state machine and diagnostics",
+  "phase": 2,
+  "milestone": "M3",
+  "summary": "The stepping state machine observed at steps 12/26/32/42, the state cache, diagnostic commands and VD_Sequence frame sequencing.",
+  "owner": "unassigned",
+  "status": "UNMAPPED",
+  "image": {
+    "sha256": "e1b0f84e8323005a34b43de6dd0083fca712d2c654f0d9716512e0a54631bbe7",
+    "base": "0x635c6000"
+  },
+  "questions": [
+    "What are the numbered sequencer steps, their guards and their timeouts, and which step does a healthy boot stop at?",
+    "What does the state cache hold, who writes it, and which reader gates step 32/42?",
+    "Which diagnostic commands ([CDIAG], [DBGCMD]) change state machine behaviour, and which are safe to replay?",
+    "How does VD_Sequence relate to VPH frames and the Ydet wait?"
+  ],
+  "deliverable": "State-machine table: states, transitions, guards, timeouts and the minimal sequence to reach live view. Blocks M3.",
+  "scope": {
+    "commands": 0,
+    "tags": 25,
+    "mmio_pages": 0,
+    "abi": 0,
+    "functions": 27
+  },
+  "items": {
+    "commands": [],
+    "tags": [
+      {
+        "tag": "CDIAG",
+        "strings": 37,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 37 string(s) across 23 consumer function(s) (0 SPEC_READY; sample: 0x63a1d728@0x63a1d73c, 0x63a1d78c@0x63a1d794, 0x63a1d7e8@0x63a1d7f0, 0x63a1d840@0x63a1d854 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "DBGCMD",
+        "strings": 89,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 89 string(s) across 28 consumer function(s) (0 SPEC_READY; sample: 0x636111ac@0x636111f0, 0x63611228@0x6361126c, 0x636112b8@0x636112c0, 0x636118e0@0x636118e8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "PMV",
+        "strings": 16,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 16 string(s) across 3 consumer function(s) (0 SPEC_READY; sample: 0x6378ded4@0x6378dee4, 0x6378df10@0x6378dfd8, 0x6378e034@0x6378e054 (`add r1, pc`)).",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "RE",
+        "strings": 30,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 30 string(s) across 10 consumer function(s) (0 SPEC_READY; sample: 0x6372568c@0x63725848, 0x63760dd6@0x63760e40, 0x6376118c@0x637611e4, 0x637613cc@0x6376143c (`add r0, pc`)).",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "RECPin",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x639563c0@0x63957150 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "RESTART",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "RecLevel",
+        "strings": 1,
+        "state": "LOCATED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) with 1 pointer-table slot(s) (0x6471c878), no direct function ref.",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "RedEyeReductionMode",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be683c@0x63be6858 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "RefocusPoint_X",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9304@0x63be9328 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "RefocusPoint_Y",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x63be9304@0x63be9344 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "Release",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x637a333a@0x637a3350 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "SEQID",
+        "strings": 4,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 4 string(s) across 2 consumer function(s) (0 SPEC_READY; sample: 0x63be5e1c@0x63be5e68, 0x63be5f60@0x63be5fa8 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "STATECACHE",
+        "strings": 31,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 31 string(s) across 22 consumer function(s) (0 SPEC_READY; sample: 0x6369dc5c@0x6369dd30, 0x6369dde8@0x6369de80, 0x6369df28@0x6369df88, 0x6369e060@0x6369e098 (`add r2, pc`)).",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "rev_af_mode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "seqClippingDecCallback",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "seqSRotateCallBack",
+        "strings": 1,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x638f950c@0x638f9528 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "seqStitchCallBack",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "seq_bigImageClippingDecode",
+        "strings": 4,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "seq_bigImageEncode",
+        "strings": 6,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "seq_bigImageResizeEncode",
+        "strings": 4,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "seq_brcEncode",
+        "strings": 8,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 8 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x638f9150@0x638f9294 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "seq_makePanoramaMakerNoteData",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "seq_panoramaClippingDecode",
+        "strings": 1,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "seq_panoramaParallelStitch",
+        "strings": 12,
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 12 string(s) across 1 consumer function(s) (0 SPEC_READY; sample: 0x638fa49c@0x638fa560 (`add r0, pc`)).",
+        "auto": {
+          "domain": "2A"
+        }
+      },
+      {
+        "tag": "seq_panoramaResize",
+        "strings": 2,
+        "state": "UNMAPPED",
+        "notes": "",
+        "auto": {
+          "domain": "2A"
+        }
+      }
+    ],
+    "mmio": [],
+    "abi": []
+  },
+  "functions": {
+    "unmapped": 1,
+    "located": 24,
+    "decompiled": 2,
+    "spec_ready": 0,
+    "total": 27
+  },
+  "notes": []
+}

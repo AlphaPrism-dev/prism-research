@@ -99,6 +99,7 @@ Future<void> showModsCameraChoice(BuildContext context, ModsController c) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       builder: (ctx) => ListenableBuilder(
         listenable: c,

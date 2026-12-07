@@ -37,6 +37,21 @@ enum LabGlyph {
 
   /// A document with a plus: add a file (custom .mod).
   filePlus,
+
+  /// The full file is on the phone (gallery mark).
+  check,
+
+  /// Waiting its turn (gallery mark, downloads list).
+  clock,
+
+  pause,
+  play,
+
+  /// Something did not work (a file that did not arrive).
+  alert,
+
+  /// "See the list".
+  chevronRight,
 }
 
 class LabIcon extends StatelessWidget {
@@ -429,6 +444,46 @@ class _GlyphPainter extends CustomPainter {
         );
         line(12, 11, 12, 17);
         line(9, 14, 15, 14);
+      case LabGlyph.check:
+        canvas.drawPath(
+          Path()
+            ..moveTo(5, 12.5)
+            ..lineTo(9.5, 17)
+            ..lineTo(19, 7.5),
+          stroke,
+        );
+      case LabGlyph.clock:
+        circle(12, 12, 8);
+        canvas.drawPath(
+          Path()
+            ..moveTo(12, 7.5)
+            ..lineTo(12, 12)
+            ..lineTo(15, 14),
+          stroke,
+        );
+      case LabGlyph.pause:
+        line(9, 6, 9, 18);
+        line(15, 6, 15, 18);
+      case LabGlyph.play:
+        canvas.drawPath(
+          Path()
+            ..moveTo(8, 5.5)
+            ..lineTo(8, 18.5)
+            ..lineTo(18.5, 12)
+            ..close(),
+          stroke,
+        );
+      case LabGlyph.alert:
+        line(12, 6.5, 12, 14);
+        circle(12, 17.6, 1.2, filled: true);
+      case LabGlyph.chevronRight:
+        canvas.drawPath(
+          Path()
+            ..moveTo(9.5, 5.5)
+            ..lineTo(16, 12)
+            ..lineTo(9.5, 18.5),
+          stroke,
+        );
     }
     canvas.restore();
   }

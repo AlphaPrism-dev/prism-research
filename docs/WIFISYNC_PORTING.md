@@ -163,6 +163,15 @@ build is worth recording in the profile's `also_seen_on`.
 
 If neither way shows a full match, continue with step 2.
 
+**On the camera, with the package as it is.** A body and build without a camera profile
+are no longer refused outright: ON reads the body, the build and what the resolver finds
+by name, logs it and writes nothing (a dry run; [README, Untested bodies](../mods/wifisync/README.md#untested-bodies)).
+That `wifisync.log` tells whether the six Fsys entries, `ConPutWriteStill`, the suspend
+writer, the Wi-Fi power pin and a radio file were found (`resolved <bits>`); send it back
+with the body's name and menu firmware version. `allow_untested=1` in `wifisync.cfg` starts
+such a body with the card watcher only (no code patch, no GOT word). A camera profile, and
+a row in the validated list after a supervised session, are still how a body gets the hooks.
+
 ### Step 2: get your files, read-only
 
 You need `im.elf` (in `/usr/bin`) and the two libraries `libmpr.so` and `libInfraFsys.so`

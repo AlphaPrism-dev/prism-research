@@ -1,3 +1,13 @@
+#ifdef TARGET_ILCE6400_8257
+#define SILENT_RESUME_VA   0x0698892d
+#define SILENT_INH_TBL_VA  0x056918b8
+#define SILENT_STROBE_VA   0x067d4e76
+#else
+#define SILENT_RESUME_VA   0x069888ad
+#define SILENT_INH_TBL_VA  0x056918b8
+#define SILENT_STROBE_VA   0x067d4df6
+#endif
+
 .syntax unified
 .thumb
 .section .text
@@ -12,7 +22,7 @@ silent_orig_check:
     movw r0, #0xc0b6
     add r7, sp, #0
     ldr.w pc, [pc, #0]
-    .word 0x069888ad
+    .word SILENT_RESUME_VA
 
 .balign 4
 .global silent_get_inh_ref_tbl
@@ -23,6 +33,17 @@ silent_get_inh_ref_tbl:
     bx lr
 .align 2
 .Linh_ref_tbl:
-    .word 0x056918b8
+    .word SILENT_INH_TBL_VA
+
+.balign 4
+.global silent_get_strobe_gate
+.hidden silent_get_strobe_gate
+.thumb_func
+silent_get_strobe_gate:
+    ldr r0, .Lstrobe_gate
+    bx lr
+.align 2
+.Lstrobe_gate:
+    .word SILENT_STROBE_VA
 
 .section .note.GNU-stack,"",%progbits

@@ -128,20 +128,7 @@ confirms it (section 8, Q2).
 
 ## 3. The second gate: `FUN_005F278C` and the walk (Ghidra decompile) [O]
 
-`FUN_005F278C` (ARM, defined, Ghidra decompile):
-
-```c
-undefined4 FUN_005f278c(undefined4 param_1) {
-  local_14 = 0;
-  iVar1 = FUN_00605a10(param_1, &local_14);
-  uVar2 = 0;
-  if (iVar1 == 0) {
-    if ((local_14 & 4) != 0) param_1 = 0;
-    uVar2 = param_1;
-  }
-  return uVar2;
-}
-```
+`FUN_005F278C` (ARM, defined, Ghidra behavioral contract): zero-initializes a stack attribute word `attr = 0` and calls `FUN_00605a10(addr, &attr)`; if `FUN_00605a10` returns `0` and `(attr & 4) == 0`, returns `addr`, otherwise returns `0`.
 
 So `FUN_005F278C(x)` returns `x` when the walk returns 0 **and** output bit 2 is clear, otherwise 0.
 The walk `FUN_00605A10` (Ghidra decompile, 7 callers, all in the `FUN_005F278C` family; reads a two-level descriptor

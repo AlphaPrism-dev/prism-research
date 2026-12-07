@@ -187,6 +187,123 @@ object SpektraFilmEngine {
             gammaR = 1.08f, gammaG = 1.08f, gammaB = 1.08f, toe = 0.14f, shoulder = 0.30f,
             dirMatrix = floatArrayOf(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f),
             chromaGain = 0.0f, grainSize = 1.35f
+        ),
+        EmulsionSpec(
+            info = FilmStockInfo("polaroid_600", "Polaroid 600", "Creamy instant film, teal shadows", 22, 36, 42),
+            matrix = floatArrayOf(
+                0.97f, 0.05f, -0.02f,
+                -0.01f, 0.99f, 0.02f,
+                0.03f, 0.06f, 0.91f
+            ),
+            gammaR = 0.96f, gammaG = 1.00f, gammaB = 1.06f, toe = 0.24f, shoulder = 0.42f,
+            dirMatrix = floatArrayOf(
+                0.00f, 0.18f, 0.10f,
+                0.16f, 0.00f, 0.14f,
+                0.10f, 0.16f, 0.00f
+            ),
+            chromaGain = 0.92f, grainSize = 1.05f
+        ),
+        EmulsionSpec(
+            info = FilmStockInfo("polaroid_sx70", "Polaroid SX-70", "Vintage instant, dreamy warm-cool fade", 28, 42, 38),
+            matrix = floatArrayOf(
+                0.95f, 0.06f, -0.01f,
+                0.00f, 1.00f, 0.00f,
+                0.02f, 0.08f, 0.90f
+            ),
+            gammaR = 0.94f, gammaG = 0.98f, gammaB = 1.08f, toe = 0.28f, shoulder = 0.46f,
+            dirMatrix = floatArrayOf(
+                0.00f, 0.16f, 0.10f,
+                0.14f, 0.00f, 0.12f,
+                0.08f, 0.16f, 0.00f
+            ),
+            chromaGain = 0.86f, grainSize = 1.15f
+        ),
+        EmulsionSpec(
+            info = FilmStockInfo("classic_chrome", "Classic Chrome", "Muted documentary color, deep shadows", 10, 18, 48),
+            matrix = floatArrayOf(
+                0.94f, 0.04f, 0.02f,
+                0.01f, 0.98f, 0.01f,
+                0.02f, 0.05f, 0.93f
+            ),
+            gammaR = 1.06f, gammaG = 1.04f, gammaB = 1.02f, toe = 0.10f, shoulder = 0.28f,
+            dirMatrix = floatArrayOf(
+                0.00f, 0.20f, 0.10f,
+                0.18f, 0.00f, 0.14f,
+                0.08f, 0.16f, 0.00f
+            ),
+            chromaGain = 0.80f, grainSize = 0.65f
+        ),
+        EmulsionSpec(
+            info = FilmStockInfo("classic_neg", "Classic Neg", "Punchy Superia contrast, cyan shadows", 16, 28, 58),
+            matrix = floatArrayOf(
+                1.02f, 0.03f, -0.05f,
+                -0.02f, 1.01f, 0.01f,
+                0.03f, 0.04f, 0.93f
+            ),
+            gammaR = 1.08f, gammaG = 1.03f, gammaB = 1.10f, toe = 0.12f, shoulder = 0.26f,
+            dirMatrix = floatArrayOf(
+                0.00f, 0.26f, 0.14f,
+                0.22f, 0.00f, 0.18f,
+                0.10f, 0.20f, 0.00f
+            ),
+            chromaGain = 1.02f, grainSize = 0.90f
+        ),
+        EmulsionSpec(
+            info = FilmStockInfo("eterna", "Eterna Cinema", "Soft cinema curve, restrained chroma", 14, 16, 36),
+            matrix = floatArrayOf(
+                0.95f, 0.04f, 0.01f,
+                0.01f, 0.97f, 0.02f,
+                0.02f, 0.04f, 0.94f
+            ),
+            gammaR = 0.86f, gammaG = 0.88f, gammaB = 0.90f, toe = 0.22f, shoulder = 0.48f,
+            dirMatrix = floatArrayOf(
+                0.00f, 0.16f, 0.08f,
+                0.14f, 0.00f, 0.12f,
+                0.06f, 0.14f, 0.00f
+            ),
+            chromaGain = 0.82f, grainSize = 0.72f
+        ),
+        EmulsionSpec(
+            info = FilmStockInfo("nostalgic_neg", "Nostalgic Neg", "Amber highlights, rich editorial shadows", 20, 24, 54),
+            matrix = floatArrayOf(
+                1.03f, 0.03f, -0.06f,
+                -0.02f, 0.98f, 0.04f,
+                0.01f, 0.04f, 0.95f
+            ),
+            gammaR = 1.02f, gammaG = 0.99f, gammaB = 0.94f, toe = 0.16f, shoulder = 0.36f,
+            dirMatrix = floatArrayOf(
+                0.00f, 0.24f, 0.12f,
+                0.20f, 0.00f, 0.16f,
+                0.08f, 0.18f, 0.00f
+            ),
+            chromaGain = 0.98f, grainSize = 0.78f
+        ),
+        EmulsionSpec(
+            info = FilmStockInfo("reala_ace", "Reala Ace", "True-to-life color, crisp clean contrast", 10, 14, 52),
+            matrix = floatArrayOf(
+                1.01f, 0.01f, -0.02f,
+                -0.01f, 1.01f, 0.00f,
+                0.00f, 0.01f, 0.99f
+            ),
+            gammaR = 1.04f, gammaG = 1.03f, gammaB = 1.04f, toe = 0.10f, shoulder = 0.30f,
+            dirMatrix = floatArrayOf(
+                0.00f, 0.22f, 0.10f,
+                0.20f, 0.00f, 0.16f,
+                0.08f, 0.18f, 0.00f
+            ),
+            chromaGain = 1.02f, grainSize = 0.55f
+        ),
+        EmulsionSpec(
+            info = FilmStockInfo("acros", "Acros 100", "Ultra-fine B&W, rich blacks & crisp detail", 8, 22, 0),
+            isMonochrome = true,
+            matrix = floatArrayOf(
+                0.30f, 0.59f, 0.11f,
+                0.30f, 0.59f, 0.11f,
+                0.30f, 0.59f, 0.11f
+            ),
+            gammaR = 1.12f, gammaG = 1.12f, gammaB = 1.12f, toe = 0.10f, shoulder = 0.28f,
+            dirMatrix = floatArrayOf(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f),
+            chromaGain = 0.0f, grainSize = 0.65f
         )
     )
 
@@ -210,6 +327,11 @@ object SpektraFilmEngine {
             info = PrintPaperInfo("warm_silver", "Warm Silver Gelatin", "Rich silver blacks & ivory highlights"),
             contrast = 1.12f, dMinR = 0.014f, dMinG = 0.011f, dMinB = 0.004f,
             gainR = 1.03f, gainG = 1.00f, gainB = 0.93f
+        ),
+        PaperSpec(
+            info = PrintPaperInfo("instant_cream", "Instant Cream", "Creamy vintage Polaroid print base"),
+            contrast = 0.98f, dMinR = 0.022f, dMinG = 0.019f, dMinB = 0.012f,
+            gainR = 1.02f, gainG = 1.00f, gainB = 0.94f
         )
     )
 
@@ -275,34 +397,72 @@ object SpektraFilmEngine {
         val evGain = 2.0f.pow(preset.exposure * 2.0f / 100.0f)
         val warmthF = preset.warmth / 100.0f
         val tintF = preset.tint / 100.0f
-        val wbR = evGain * (1.0f + warmthF * 0.28f + tintF * 0.08f).coerceIn(0.45f, 2.2f)
-        val wbG = evGain * (1.0f - abs(warmthF) * 0.03f - tintF * 0.16f).coerceIn(0.45f, 2.2f)
-        val wbB = evGain * (1.0f - warmthF * 0.28f + tintF * 0.08f).coerceIn(0.45f, 2.2f)
+        val wbBaseR = (1.0f + warmthF * 0.28f + tintF * 0.08f).coerceIn(0.45f, 2.2f)
+        val wbBaseG = (1.0f - abs(warmthF) * 0.03f - tintF * 0.16f).coerceIn(0.45f, 2.2f)
+        val wbBaseB = (1.0f - warmthF * 0.28f + tintF * 0.08f).coerceIn(0.45f, 2.2f)
+        val wbLuma = max(0.2126f * wbBaseR + 0.7152f * wbBaseG + 0.0722f * wbBaseB, 0.0001f)
+        val wbScale = evGain / wbLuma
+        val wbR = wbBaseR * wbScale
+        val wbG = wbBaseG * wbScale
+        val wbB = wbBaseB * wbScale
 
         val hiShift = preset.highlights / 100.0f
         val shShift = preset.shadows / 100.0f
         val whShift = preset.whites / 100.0f
         val blShift = preset.blacks / 100.0f
+        val invLn2 = 1.44269504f
 
         for (i in 0 until n) {
-            var r = max(0f, linR[i] * wbR)
-            var g = max(0f, linG[i] * wbG)
-            var b = max(0f, linB[i] * wbB)
-            if (fromTrueRaw && (hiShift < -0.01f || whShift < -0.01f)) {
-                val rawLum = 0.2126f * r + 0.7152f * g + 0.0722f * b
-                if (rawLum > 0.70f) {
-                    val pull = (-hiShift * 0.55f - whShift * 0.40f).coerceIn(0.0f, 0.95f)
-                    val over = rawLum - 0.70f
-                    val knee = 0.70f + over / (1.0f + pull * 2.4f * over)
-                    val kScale = knee / rawLum
-                    r *= kScale
-                    g *= kScale
-                    b *= kScale
+            linR[i] = max(0f, linR[i] * wbR)
+            linG[i] = max(0f, linG[i] * wbG)
+            linB[i] = max(0f, linB[i] * wbB)
+        }
+
+        // Edge-aware Highlights & Shadows in log2 luminance space
+        if ((abs(hiShift) > 0.002f || abs(shShift) > 0.002f) && w >= 8 && h >= 8) {
+            val (baseLogL, sw, shGrid) = computeGuidedLogLumaBase(linR, linG, linB, w, h)
+            for (y in 0 until h) {
+                val fy = (y / 4.0f).coerceIn(0f, (shGrid - 1).toFloat())
+                val y0 = fy.toInt()
+                val y1 = min(shGrid - 1, y0 + 1)
+                val wy = fy - y0
+                val row = y * w
+                for (x in 0 until w) {
+                    val fx = (x / 4.0f).coerceIn(0f, (sw - 1).toFloat())
+                    val x0 = fx.toInt()
+                    val x1 = min(sw - 1, x0 + 1)
+                    val wx = fx - x0
+                    val b00 = baseLogL[y0 * sw + x0]
+                    val b10 = baseLogL[y0 * sw + x1]
+                    val b01 = baseLogL[y1 * sw + x0]
+                    val b11 = baseLogL[y1 * sw + x1]
+                    val bLog = (b00 * (1f - wx) + b10 * wx) * (1f - wy) +
+                               (b01 * (1f - wx) + b11 * wx) * wy
+                    val hiW = smoothstep(-2.0f, 0.6f, bLog)
+                    val shW = (1.0f - smoothstep(-6.5f, -1.8f, bLog)) * smoothstep(-11.0f, -8.5f, bLog)
+                    val hiEv = hiShift * (if (hiShift < 0f) 2.2f else 1.1f) * hiW
+                    val shEv = shShift * (if (shShift > 0f) 2.2f else 1.4f) * shW
+                    val ks = 2.0f.pow(hiEv + shEv)
+                    val idx = row + x
+                    linR[idx] *= ks
+                    linG[idx] *= ks
+                    linB[idx] *= ks
                 }
             }
-            linR[i] = r
-            linG[i] = g
-            linB[i] = b
+        }
+
+        // Scene-linear Whites & Blacks
+        if (abs(whShift) > 0.002f || abs(blShift) > 0.002f) {
+            for (i in 0 until n) {
+                val lum = max(0.2126f * linR[i] + 0.7152f * linG[i] + 0.0722f * linB[i], 1e-5f)
+                val logL2 = ln(lum) * invLn2
+                val whW = smoothstep(-1.0f, 1.2f, logL2)
+                val blW = 1.0f - smoothstep(-8.5f, -3.5f, logL2)
+                val ks = 2.0f.pow(whShift * 1.15f * whW + blShift * 1.50f * blW)
+                linR[i] *= ks
+                linG[i] *= ks
+                linB[i] *= ks
+            }
         }
 
         // Stage 2: Red-layer optical halation (quarter-resolution scatter + red bleed)
@@ -355,32 +515,21 @@ object SpektraFilmEngine {
                 g = applyPrintPaper(dg, paperContrast, paper.gainG, paper.dMinG)
                 b = applyPrintPaper(db, paperContrast, paper.gainB, paper.dMinB)
             } else {
-                r = applyPrintPaper(r.coerceIn(0f, 1.35f), 1.0f + preset.contrast * 0.45f / 100.0f, 1f, 0f)
-                g = applyPrintPaper(g.coerceIn(0f, 1.35f), 1.0f + preset.contrast * 0.45f / 100.0f, 1f, 0f)
-                b = applyPrintPaper(b.coerceIn(0f, 1.35f), 1.0f + preset.contrast * 0.45f / 100.0f, 1f, 0f)
-            }
-
-            // Highlights / Shadows / Whites / Blacks tone shaping in linear light
-            val lum = (0.2126f * r + 0.7152f * g + 0.0722f * b).coerceIn(0f, 1.5f)
-            if (lum > 0.0005f && (abs(hiShift) > 0.005f || abs(shShift) > 0.005f ||
-                    abs(whShift) > 0.005f || abs(blShift) > 0.005f)
-            ) {
-                val t = lum.coerceIn(0f, 1f)
-                val omt = 1f - t
-                val shMask = omt * omt
-                val hiMask = t * t
-                val blMask = shMask * shMask
-                val whMask = hiMask * t
-                val targetLum = (lum +
-                    shShift * 0.24f * shMask +
-                    hiShift * 0.22f * hiMask +
-                    blShift * 0.16f * blMask +
-                    whShift * 0.20f * whMask
-                ).coerceAtLeast(0f)
-                val scale = (targetLum / lum).coerceIn(0.28f, 2.8f)
-                r *= scale
-                g *= scale
-                b *= scale
+                val cSlope = 1.0f + (preset.contrast / 100.0f) * 0.55f
+                if (abs(cSlope - 1.0f) > 0.002f) {
+                    val lumC = max(0.2126f * r + 0.7152f * g + 0.0722f * b, 1e-5f)
+                    val logL3 = ln(lumC) * invLn2
+                    val cs = 2.0f.pow((logL3 - (-2.473931f)) * (cSlope - 1.0f))
+                    r *= cs
+                    g *= cs
+                    b *= cs
+                }
+                val luma = max(0.2126f * r + 0.7152f * g + 0.0722f * b, 1e-5f)
+                val lt = if (luma <= 0.50f) luma else (0.50f + 0.50f * (1.0f - exp(-(luma - 0.50f) / 0.50f)))
+                val ms = lt / luma
+                r *= ms
+                g *= ms
+                b *= ms
             }
 
             // Fade black-point lift + Saturation + Skin-protected Vibrance
@@ -407,6 +556,29 @@ object SpektraFilmEngine {
                 b = b * comp + fadeLift * (1f + paper.dMinB * 4f)
             }
 
+            val lOut = (0.2126f * r + 0.7152f * g + 0.0722f * b).coerceIn(0f, 1f)
+            val minC = min(r, min(g, b))
+            if (minC < 0f) {
+                val s = lOut / max(lOut - minC * 1.15f, 1e-5f)
+                r = lOut + (r - lOut) * s
+                g = lOut + (g - lOut) * s
+                b = lOut + (b - lOut) * s
+            }
+            val maxCOut = max(r, max(g, b))
+            if (maxCOut > 0.88f) {
+                val over = maxCOut - 0.88f
+                val targetMax = 0.88f + 0.12f * (1f - exp(-over / 0.25f))
+                val d = maxCOut - lOut
+                if (d > 1e-5f && targetMax < maxCOut) {
+                    val s = max(0f, (targetMax - lOut) / d)
+                    r = lOut + (r - lOut) * s
+                    g = lOut + (g - lOut) * s
+                    b = lOut + (b - lOut) * s
+                } else if (maxCOut > 1f) {
+                    val sc = targetMax / maxCOut
+                    r *= sc; g *= sc; b *= sc
+                }
+            }
             linR[i] = r.coerceIn(0f, 1f)
             linG[i] = g.coerceIn(0f, 1f)
             linB[i] = b.coerceIn(0f, 1f)
@@ -470,9 +642,15 @@ object SpektraFilmEngine {
                     b *= att
                 }
 
-                val ir = linearToSrgbLut[(r.coerceIn(0f, 1f) * OETF_SIZE).toInt()]
-                val ig = linearToSrgbLut[(g.coerceIn(0f, 1f) * OETF_SIZE).toInt()]
-                val ib = linearToSrgbLut[(b.coerceIn(0f, 1f) * OETF_SIZE).toInt()]
+                rng = rng xor (rng shl 13)
+                rng = rng xor (rng shr 17)
+                rng = rng xor (rng shl 5)
+                val d1 = ((rng and 0xFFFFu).toInt() / 65535.0f)
+                val d2 = (((rng shr 16) and 0xFFFFu).toInt() / 65535.0f)
+                val ditherLin = (d1 - d2) * 0.0011f
+                val ir = linearToSrgbLut[((r + ditherLin * (0.25f + r)).coerceIn(0f, 1f) * OETF_SIZE).toInt()]
+                val ig = linearToSrgbLut[((g + ditherLin * (0.25f + g)).coerceIn(0f, 1f) * OETF_SIZE).toInt()]
+                val ib = linearToSrgbLut[((b + ditherLin * (0.25f + b)).coerceIn(0f, 1f) * OETF_SIZE).toInt()]
                 pixels[idx] = (0xFF shl 24) or (ir shl 16) or (ig shl 8) or ib
                 idx++
             }
@@ -566,6 +744,93 @@ object SpektraFilmEngine {
         }
         val soft = x / (x + 0.85f) * 1.85f
         return (soft * gain + dMin).coerceIn(0f, 1.25f)
+    }
+
+    private fun smoothstep(edge0: Float, edge1: Float, x: Float): Float {
+        val t = ((x - edge0) / (edge1 - edge0)).coerceIn(0f, 1f)
+        return t * t * (3f - 2f * t)
+    }
+
+    private fun boxFilter(src: FloatArray, w: Int, h: Int, r: Int): FloatArray {
+        val tmp = FloatArray(w * h)
+        val dst = FloatArray(w * h)
+        val invW = 1.0f / (2 * r + 1)
+        for (y in 0 until h) {
+            val row = y * w
+            var sum = 0f
+            for (k in -r..r) {
+                sum += src[row + k.coerceIn(0, w - 1)]
+            }
+            tmp[row] = sum * invW
+            for (x in 1 until w) {
+                sum += src[row + (x + r).coerceIn(0, w - 1)] -
+                       src[row + (x - r - 1).coerceIn(0, w - 1)]
+                tmp[row + x] = sum * invW
+            }
+        }
+        for (x in 0 until w) {
+            var sum = 0f
+            for (k in -r..r) {
+                sum += tmp[k.coerceIn(0, h - 1) * w + x]
+            }
+            dst[x] = sum * invW
+            for (y in 1 until h) {
+                sum += tmp[(y + r).coerceIn(0, h - 1) * w + x] -
+                       tmp[(y - r - 1).coerceIn(0, h - 1) * w + x]
+                dst[y * w + x] = sum * invW
+            }
+        }
+        return dst
+    }
+
+    private fun computeGuidedLogLumaBase(
+        linR: FloatArray,
+        linG: FloatArray,
+        linB: FloatArray,
+        w: Int,
+        h: Int
+    ): Triple<FloatArray, Int, Int> {
+        val sw = max(4, (w + 3) / 4)
+        val sh = max(4, (h + 3) / 4)
+        val n = sw * sh
+        val logL = FloatArray(n)
+        val invLn2 = 1.44269504f
+        for (sy in 0 until sh) {
+            val yStart = sy * 4
+            val yEnd = min(h, yStart + 4)
+            for (sx in 0 until sw) {
+                val xStart = sx * 4
+                val xEnd = min(w, xStart + 4)
+                var sum = 0f
+                var cnt = 0
+                for (yy in yStart until yEnd) {
+                    val row = yy * w
+                    for (xx in xStart until xEnd) {
+                        val idx = row + xx
+                        sum += 0.2126f * linR[idx] + 0.7152f * linG[idx] + 0.0722f * linB[idx]
+                        cnt++
+                    }
+                }
+                val meanL = if (cnt > 0) sum / cnt else 0f
+                logL[sy * sw + sx] = ln(max(meanL, 1e-5f)) * invLn2
+            }
+        }
+        val logL2 = FloatArray(n) { i -> logL[i] * logL[i] }
+        val r = 12
+        val eps = 0.25f
+        val meanI = boxFilter(logL, sw, sh, r)
+        val meanII = boxFilter(logL2, sw, sh, r)
+        val a = FloatArray(n)
+        val b = FloatArray(n)
+        for (i in 0 until n) {
+            val varI = max(0f, meanII[i] - meanI[i] * meanI[i])
+            a[i] = varI / (varI + eps)
+            b[i] = meanI[i] - a[i] * meanI[i]
+        }
+        val meanA = boxFilter(a, sw, sh, r)
+        val meanB = boxFilter(b, sw, sh, r)
+        val q = FloatArray(n) { i -> meanA[i] * logL[i] + meanB[i] }
+        return Triple(q, sw, sh)
     }
 
     private fun applyHalation(

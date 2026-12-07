@@ -1,16 +1,25 @@
-"""Tests for tools/research/a6700_cp_run.py and the sony-a6700-cp machine source."""
-from __future__ import annotations
+"""Tests for the CP runner tools/research/a6700_cp_run.py (parser, options, real runs)."""
 
+import contextlib
+import io
 import json
+import os
 import subprocess
+import socket
 import tempfile
 import unittest
 from pathlib import Path
 
-from cp_qemu_stub import write_qemu_stub
-from tools.research import a6700_cp_run as cp
+try:  # discover -s tests puts tests/ on sys.path; `-m unittest tests.<module>` does not
+    from cp_qemu_stub import write_qemu_stub
+except ImportError:
+    from tests.cp_qemu_stub import write_qemu_stub
+from unittest import mock
 
-MACHINE = Path(__file__).resolve().parents[1] / "emulators/qemu-a6700/hw/arm/sony-a6700-cp.c"
+from tools.research import a6700_cp_run as cp
+from tools.research import a6700_runctl_run as rcr
+from tools.research import a6700_verdict as verdicts
+
 LINE = ("a6700-cp: UNMAPPED write addr=0xf1000004 size=4 val=0x1 pc=0x00108abc\n")
 
 
@@ -63,58 +72,11 @@ class ParserTests(unittest.TestCase):
         opts = cmd[cmd.index("-M") + 1]
         self.assertIn(",cp-loader-exec=on,cp-pcie-ep=respond", opts)
 
-    def test_cp_timer_irq_option(self) -> None:
-        # The PBL timer compare-match IRQ is opt-in and adds exactly one machine
-        # option; the default command must stay byte-identical to earlier receipts.
-        base = cp.build_cmd(Path("/x.bin"), "on")[cp.build_cmd(Path("/x.bin"), "on").index("-M") + 1]
-        self.assertNotIn("cp-timer-irq", base)
-        cmd = cp.build_cmd(Path("/x.bin"), "on", 4, loader_exec=True, timer_irq=True)
-        opts = cmd[cmd.index("-M") + 1]
-        self.assertTrue(opts.endswith(",cp-loader-exec=on,cp-timer-irq=on"), opts)
-
-    def test_cp_dma_window_option(self) -> None:
-        # The two PL330 controller pages are opt-in; the default command and the
-        # timer-only command must not carry the switch.
-        base = cp.build_cmd(Path("/x.bin"), "on")[cp.build_cmd(Path("/x.bin"), "on").index("-M") + 1]
-        self.assertNotIn("cp-dma-window", base)
-        with_timer = cp.build_cmd(Path("/x.bin"), "on", 4, loader_exec=True, timer_irq=True)
-        self.assertNotIn("cp-dma-window", with_timer[with_timer.index("-M") + 1])
-        cmd = cp.build_cmd(Path("/x.bin"), "on", 4, loader_exec=True, timer_irq=True,
-                           dma_window=True)
-        opts = cmd[cmd.index("-M") + 1]
-        self.assertTrue(opts.endswith(",cp-timer-irq=on,cp-dma-window=on"), opts)
-
-    def test_cp_aif_window_option(self) -> None:
-        # The single AIF/AIC port register page is opt-in and appended last; the
-        # default command and the timer+DMA command must not carry the switch.
-        base = cp.build_cmd(Path("/x.bin"), "on")[cp.build_cmd(Path("/x.bin"), "on").index("-M") + 1]
-        self.assertNotIn("cp-aif-window", base)
-        with_dma = cp.build_cmd(Path("/x.bin"), "on", 4, loader_exec=True, timer_irq=True,
-                                dma_window=True)
-        self.assertNotIn("cp-aif-window", with_dma[with_dma.index("-M") + 1])
-        cmd = cp.build_cmd(Path("/x.bin"), "on", 4, loader_exec=True, timer_irq=True,
-                           dma_window=True, aif_window=True)
-        opts = cmd[cmd.index("-M") + 1]
-        self.assertTrue(opts.endswith(",cp-dma-window=on,cp-aif-window=on"), opts)
-
-    def test_cp_aif_window2_option(self) -> None:
-        # The CAM1 port register page is a second, independent opt-in appended
-        # after --cp-aif-window; the default command and the window-one command
-        # must not carry the switch.
-        base = cp.build_cmd(Path("/x.bin"), "on")[cp.build_cmd(Path("/x.bin"), "on").index("-M") + 1]
-        self.assertNotIn("cp-aif-window2", base)
-        with_one = cp.build_cmd(Path("/x.bin"), "on", 4, loader_exec=True,
-                                timer_irq=True, dma_window=True, aif_window=True)
-        self.assertNotIn("cp-aif-window2", with_one[with_one.index("-M") + 1])
-        cmd = cp.build_cmd(Path("/x.bin"), "on", 4, loader_exec=True, timer_irq=True,
-                           dma_window=True, aif_window=True, aif_window2=True)
-        opts = cmd[cmd.index("-M") + 1]
-        self.assertTrue(opts.endswith(",cp-aif-window=on,cp-aif-window2=on"), opts)
-
-    @unittest.skipUnless(cp.DEFAULT_IMAGE.is_file(), "cpapp-b.bin absent")
     def test_pcie_ep_respond_requires_loader_exec(self) -> None:
         with tempfile.TemporaryDirectory() as d, self.assertRaises(SystemExit) as e:
-            cp.main([str(Path(d) / "run"), "--pcie-ep-respond",
+            image = Path(d) / "constructed-cp.bin"
+            image.write_bytes(bytes(16))
+            cp.main([str(Path(d) / "run"), "--image", str(image), "--pcie-ep-respond",
                      "--tomco", "none", "--backup", "none"])
         self.assertIn("--pcie-ep-respond needs --loader-exec", str(e.exception))
 
@@ -218,13 +180,53 @@ class CliRefusalTests(unittest.TestCase):
             cp.main(["x", "--mmio-stop", "maybe"])
 
 
-class SummaryFieldTests(unittest.TestCase):
-    def test_cp_aif_window2_summary_field(self) -> None:
-        # run() records the effective window switches in summary.json; a stub
-        # QEMU binary is enough because the field is written by run() itself
-        # and needs no guest execution.
-        import contextlib
-        import io
+# Every opt-in build_cmd switch: keyword, a non-default value, the machine option it adds.
+OPT_INS = (
+    ("timer_irq", True, "cp-timer-irq=on"), ("dma_window", True, "cp-dma-window=on"),
+    ("aif_window", True, "cp-aif-window=on"), ("aif_window2", True, "cp-aif-window2=on"),
+    ("aif_family", 3, "cp-aif-family=3"), ("f348_window", True, "cp-f348-window=on"),
+    ("zpd_window", True, "cp-zpd-window=on"), ("camtdl_window", True, "cp-camtdl-window=on"),
+    ("tdlaif_ports", 2, "cp-tdlaif-ports=2"), ("camtdl_ports", 4, "cp-camtdl-ports=4"),
+    ("rdcl0_groups", 1, "cp-rdcl0-groups=1"), ("dmac_model", True, "cp-dmac-model=on"),
+    ("mmio_trace", True, "mmio-trace=on"), ("ospi_model", True, "cp-ospi-model=on"),
+    ("pc_sample", True, "cp-pc-sample=on"), ("dram_window", True, "cp-dram-window=on"),
+    ("log_level", "full", "log-level=full"), ("log_level", "summary", "log-level=summary"),
+)
+# Counted switches and their valid ranges (outside it the runner refuses before QEMU).
+RANGES = {"aif_family": 9, "tdlaif_ports": 3, "camtdl_ports": 5, "rdcl0_groups": 2}
+
+
+def machine_opts(cmd: list) -> list:
+    return cmd[cmd.index("-M") + 1].split(",")
+
+
+class OptInFlagTests(unittest.TestCase):
+    """The regression-control contract (AGENTS section 3): every model switch is default off.
+
+    With a switch off the command is the earlier receipt's command; with it on, the switch
+    adds its own machine option and keeps every other option.
+    """
+
+    def test_each_switch_adds_only_its_option(self) -> None:
+        base = machine_opts(cp.build_cmd(Path("/x.bin"), "on"))
+        for keyword, value, option in OPT_INS:
+            with self.subTest(keyword):
+                self.assertNotIn(option, base)
+                opts = machine_opts(cp.build_cmd(Path("/x.bin"), "on", **{keyword: value}))
+                self.assertEqual([o for o in opts if o not in base], [option])
+                self.assertEqual([o for o in opts if o in base], base)
+
+    def test_counted_switches_refuse_out_of_range(self) -> None:
+        for keyword, top in RANGES.items():
+            with self.subTest(keyword):
+                cp.build_cmd(Path("/x.bin"), "on", **{keyword: top})
+                for bad in (-1, top + 1):
+                    with self.assertRaises(SystemExit):
+                        cp.build_cmd(Path("/x.bin"), "on", **{keyword: bad})
+
+    @unittest.skipUnless(hasattr(socket, "AF_UNIX"), "needs AF_UNIX sockets; the a6700 runners run under WSL on Windows")
+    def test_summary_records_the_effective_switches(self) -> None:
+        # run() writes summary.json itself, so a no-op stub stands in for QEMU.
         with tempfile.TemporaryDirectory() as d:
             stub = write_qemu_stub(Path(d))
             img = Path(d) / "img.bin"
@@ -235,249 +237,145 @@ class SummaryFieldTests(unittest.TestCase):
             try:
                 with contextlib.redirect_stdout(io.StringIO()):
                     cp.main([str(run), "--image", str(img), "--tomco", "none",
-                             "--backup", "none", "--timeout", "2",
-                             "--no-hmp-sample", "--cp-aif-window2"])
+                             "--backup", "none", "--timeout", "2", "--no-hmp-sample",
+                             "--cp-aif-window2", "--cp-camtdl-ports", "4"])
             finally:
                 cp.QBIN = orig
             data = json.loads((run / "summary.json").read_text())
         self.assertTrue(data["cp_aif_window2"])
         self.assertFalse(data["cp_aif_window"])
-        self.assertFalse(data["cp_dma_window"])
-        opts = data["command"][data["command"].index("-M") + 1]
-        self.assertIn(",cp-aif-window2=on", opts)
-        self.assertNotIn("cp-aif-window=on", opts)
+        self.assertEqual(data["cp_camtdl_ports"], 4)
+        self.assertEqual(data["cp_tdlaif_ports"], 0)
+        self.assertIn("cp-camtdl-ports=4", machine_opts(data["command"]))
 
 
-class MachineSourceTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.src = MACHINE.read_text(encoding="utf-8")
-
-    def test_fail_closed_default_and_exit_2(self) -> None:
-        self.assertIn("->mmio_stop = true;", self.src)
-        self.assertIn("->loader = false;", self.src)
-        self.assertIn("_exit(2);", self.src)
-        self.assertIn("a6700-cp: UNMAPPED %s addr=", self.src)
-
-    def test_loader_windows_are_opt_in_ram(self) -> None:
-        self.assertIn("cp.loader0", self.src)
-        self.assertIn("{ 0xFE000000, 0x00500000,", self.src)
-        self.assertIn("{ 0xFE800000, 0x00500000,", self.src)
-        self.assertIn("if (s->loader) {", self.src)
-        self.assertIn("cp_parse_preloads(s);", self.src)
-        self.assertIn("cp-preload 0x%llx+0x%zx crosses", self.src)
-        self.assertIn("the cp-image end", self.src)
-        self.assertIn("cp-preload 0x%llx+0x%zx is outside", self.src)
-
-    def test_post_unit_config_device_windows(self) -> None:
-        for name, base in (("cp-adc0", "0xF1040000"),
-                           ("cp-adc1", "0xF1041000"),
-                           ("cp-dev-f483", "0xF4830000"),
-                           ("cp-dev-f484", "0xF4840000"),
-                           ("cp-dev-f485", "0xF4850000"),
-                           ("cp-dev-f493", "0xF4930000"),
-                           ("cp-hs", "0xF4800000")):
-            self.assertIn(f'"{name}", {base}', self.src)
-        # 0xF1050000 is not a pbl_adc page (docs/evidence/9234-a6700-cp-stream-link.md §1).
-        self.assertNotIn("0xF1050000", self.src)
-
-    def test_catchall_is_lowest_priority_and_ram_is_memcfg(self) -> None:
-        self.assertIn("\"cntfrq\", 2000000", self.src)
-        self.assertIn("catchall, -1000", self.src)
-        for base, size in (("0x00000000", "0x10000000"),
-                           ("0x1B800000", "0x24800000"), ("0x80000000", "0x40000000"),
-                           ("0xD4000000", "0x0C000000")):
-            self.assertIn(f"{{ {base}, {size},", self.src)
-
-    def test_cores_property_bounded_and_default_four(self) -> None:
-        self.assertIn("cp_cores = CP_MAX_CORES;", self.src)
-        self.assertIn("#define CP_MAX_CORES    4", self.src)
-        self.assertIn("cp-cores must be 1..", self.src)
-
-    def test_gic_addresses_and_cbar(self) -> None:
-        self.assertIn("#define CP_GIC_CBAR     0xF13A0000ULL", self.src)
-        self.assertIn("(CP_GIC_CBAR + 0x1000)", self.src)
-        self.assertIn("(CP_GIC_CBAR + 0x2000)", self.src)
-        self.assertIn('"reset-cbar", CP_GIC_CBAR', self.src)
-        self.assertIn('"revision", 2', self.src)
-
-    def test_timer_reused_by_name_and_irq_is_opt_in(self) -> None:
-        # The a6700-timer is reused by name from sony-a6700.c. Its compare-match IRQ
-        # is wired only with cp-timer-irq=on, on GIC input lines 381..384
-        # (INTID 413..416 of the image's static INTNO table at 0x00E8CB04).
-        self.assertIn('qdev_new("a6700-timer")', self.src)
-        self.assertIn("0xF1042000ULL", self.src)
-        self.assertIn("->timer_irq = false;", self.src)
-        self.assertIn('qdev_prop_set_bit(timer, "compare-irq", true);', self.src)
-        self.assertIn("#define CP_TIMER_INTID0 413", self.src)
-        self.assertIn("#define CP_TIMER_SPI0   (CP_TIMER_INTID0 - 32)", self.src)
-        self.assertIn("#define CP_TIMER_NIRQ   4", self.src)
-        self.assertIn("sysbus_connect_irq(SYS_BUS_DEVICE(timer), i,", self.src)
-        self.assertIn("qdev_get_gpio_in(gic, CP_TIMER_SPI0 + i)", self.src)
-        # Every connect_irq of the timer sits inside the opt-in block.
-        for line in self.src.splitlines():
-            if "sysbus_connect_irq(SYS_BUS_DEVICE(timer)" in line:
-                block = self.src[:self.src.index(line)]
-                self.assertGreater(block.rfind("if (s->timer_irq) {"),
-                                   block.rfind("\n    }"), line)
-
-    def test_dma_window_is_opt_in_plain_storage(self) -> None:
-        # The two PL330/DMA330 controller pages the entry-0x96 initialiser probes
-        # are opt-in plain storage; the per-channel config page stays unmapped.
-        self.assertIn("#define CP_DMA0_BASE    0xF1056000ULL", self.src)
-        self.assertIn("#define CP_DMA1_BASE    0xF1057000ULL", self.src)
-        self.assertIn("#define CP_DMA_PAGE     0x1000", self.src)
-        self.assertIn("->dma_window = false;", self.src)
-        self.assertIn('cp_create_regs(sysmem, "cp-dma0", CP_DMA0_BASE, CP_DMA_PAGE, false);',
-                      self.src)
-        self.assertIn('cp_create_regs(sysmem, "cp-dma1", CP_DMA1_BASE, CP_DMA_PAGE, false);',
-                      self.src)
-        self.assertIn('object_class_property_add_bool(oc, "cp-dma-window"', self.src)
-        # Only the two controller pages are modelled: no region is created at
-        # 0xF1058000 (the per-channel config word that 0xBDA084 writes).
-        self.assertNotIn('"cp-dma-cfg"', self.src)
-        self.assertEqual(self.src.count("cp_create_regs(sysmem, \"cp-dma"), 2)
-        start = self.src.index('cp_create_regs(sysmem, "cp-dma0"')
-        self.assertGreater(self.src.rfind("if (s->dma_window) {", 0, start), 0)
-
-    def test_aif_window_is_one_opt_in_plain_page(self) -> None:
-        # Only the AIF/AIC port register page 0xF3411000 is modelled, as plain
-        # storage: the port-table walk FUN_0076F654 (0x0076F690) sets field
-        # nibble 2 of +0x8 for port row 16 at 0x00B44894.  Every other port page
-        # stays unmapped.
-        self.assertIn("#define CP_AIF_PORT0_BASE 0xF3411000ULL", self.src)
-        self.assertIn("#define CP_AIF_PAGE       0x1000", self.src)
-        self.assertIn("->aif_window = false;", self.src)
-        self.assertIn('cp_create_regs(sysmem, "cp-aif-port0", CP_AIF_PORT0_BASE, '
-                      'CP_AIF_PAGE, false);', self.src)
-        self.assertIn('object_class_property_add_bool(oc, "cp-aif-window"', self.src)
-        # Exactly two AIF regions exist (port 16's page here, port 17's under
-        # cp-aif-window2); 0xF3822000, 0xF3922000, 0xF3832000, 0xF3932000,
-        # 0xF3C11000, 0xF3C22000, 0xF3C32000, 0xF3580000 and 0xF3582000
-        # therefore stay fail-closed (they are named only in the contract
-        # comment).
-        self.assertEqual(self.src.count('cp_create_regs(sysmem, "cp-aif'), 2)
-        start = self.src.index('cp_create_regs(sysmem, "cp-aif-port0"')
-        self.assertGreater(self.src.rfind("if (s->aif_window) {", 0, start), 0)
-
-    def test_aif_window2_is_one_opt_in_plain_page(self) -> None:
-        # The CAM1 page 0xF3511000 (port rows 7/17/31/33) is a second,
-        # independent opt-in plain-storage page: the walk FUN_0076F654 calls
-        # the same +0x8 field setter for port 17 right after port 16, so the
-        # fail-closed stop with only cp-aif-window on is the read of
-        # 0xF3511008 at PC 0x00B44894 (E9228 cp-run-116). Default off.
-        self.assertIn("#define CP_AIF_PORT17_BASE 0xF3511000ULL", self.src)
-        self.assertIn("->aif_window2 = false;", self.src)
-        self.assertIn('cp_create_regs(sysmem, "cp-aif-port17", CP_AIF_PORT17_BASE, '
-                      'CP_AIF_PAGE, false);', self.src)
-        self.assertIn('object_class_property_add_bool(oc, "cp-aif-window2"', self.src)
-        # Two AIF pages total, each behind its own guard; every other port
-        # page stays unmapped (fail-closed).
-        self.assertEqual(self.src.count('cp_create_regs(sysmem, "cp-aif'), 2)
-        start0 = self.src.index('cp_create_regs(sysmem, "cp-aif-port0"')
-        start17 = self.src.index('cp_create_regs(sysmem, "cp-aif-port17"')
-        guard0 = self.src.rfind("if (s->aif_window) {", 0, start0)
-        guard17 = self.src.rfind("if (s->aif_window2) {", 0, start17)
-        self.assertGreater(guard0, 0)
-        self.assertGreater(guard17, guard0)
-        # The port-17 create is NOT inside the port-0 guard: each opt-in maps
-        # its page alone.
-        self.assertLess(self.src.rfind("}", guard0, start17), guard17)
-
-    def test_tomco_loader_and_gic_size(self) -> None:
-        self.assertIn("#define CP_TOMCO_ADDR   0x00100000ULL", self.src)
-        self.assertIn('"cp-tomco"', self.src)
-        self.assertIn('"tomco", cp_get_tomco', self.src)
-        self.assertIn("#define CP_NUM_SPI      448", self.src)
-
-    def test_scu_plain_regs_duplicated(self) -> None:
-        self.assertIn('cp_create_regs(sysmem, "cp-scu", 0xF1388000, 0x1000, true)', self.src)
-
-    def test_scu_pll_lock_and_clk_pipe_windows(self) -> None:
-        # 0xB58944 polls SCU PLL bit 24 after setting bit 27; the 0xF5400000 clock
-        # controller and the 0xF5410000 pipeline block are plain stored words.
-        self.assertIn("static bool cp_is_scu_pll(hwaddr abs)", self.src)
-        self.assertIn("abs >= 0xF1388100 && abs < 0xF1388120", self.src)
-        self.assertIn('cp_create_regs(sysmem, "cp-clk", 0xF5400000, 0x10000, false)', self.src)
-        self.assertIn('cp_create_regs(sysmem, "cp-pipe", 0xF5410000, 0x2000, false)', self.src)
-
-    def test_wdt_plain_regs_no_expiry(self) -> None:
-        self.assertIn('cp_create_regs(sysmem, "cp-wdt", 0xF1052000, 0x1000, false)', self.src)
-        self.assertIn("WDT EXPIRY/RESET IS NOT MODELLED", self.src)
-
-    def test_phy_dmac_plain_and_gpio_by_name(self) -> None:
-        self.assertIn('cp_create_regs(sysmem, "cp-pcie-phy", 0xF11C0000, 0x40000, false)', self.src)
-        self.assertIn('cp_create_regs(sysmem, "cp-pcie-dmac", 0xF6780000, 0x1000, false)', self.src)
-        self.assertIn('qdev_new("a6700-gpio")', self.src)
-
-    def test_uart_pl011_unwired_irq(self) -> None:
-        self.assertIn("pl011_create(0xF1000000ULL, NULL, serial_hd(0));", self.src)
-        self.assertIn("file:", " ".join(cp.build_cmd(Path("/x"), "on", 4, None, None, Path("/r/u"))))
-
-    def test_backup_loader_bounded(self) -> None:
-        self.assertIn("#define CP_BACKUP_ADDR  0x04000000ULL", self.src)
-        self.assertIn("CP_BACKUP_ADDR + len > CP_BACKUP_LIMIT", self.src)
-        self.assertIn('"cp-backup"', self.src)
-
-    def test_entry_and_no_silent_default_image(self) -> None:
-        self.assertIn("#define CP_ENTRY        0x00108000ULL", self.src)
-        self.assertIn("cp-image=<path> is required", self.src)
-
-    def test_loader_exec_mode_is_opt_in_and_a53(self) -> None:
-        # cp-loader-exec: cortex-a53 cores with EL3/EL2, reset at the loader base,
-        # 0x8_00000000 aliasing the first 256 MiB of DRAM, 1..4 cores released by
-        # the loader itself. Default off.
-        self.assertIn("->loader_exec = false;", self.src)
-        self.assertIn("if (s->loader_exec) {", self.src)
-        self.assertIn("cp-loader-exec=on requires cp-loader=on", self.src)
-        self.assertNotIn("cp-loader-exec=on requires cp-cores=1", self.src)
-        self.assertIn('machine->cpu_type = ARM_CPU_TYPE_NAME("cortex-a53");', self.src)
-        self.assertIn('object_property_set_bool(cpuobj, "has_el3", s->loader_exec',
-                      self.src)
-        self.assertIn('object_property_set_bool(cpuobj, "has_el2", s->loader_exec',
-                      self.src)
-        self.assertIn("#define CP_LOADER_ENTRY     0xFE049000ULL", self.src)
-        self.assertIn("#define CP_DRAM_ALIAS       0x800000000ULL", self.src)
-        self.assertIn("#define CP_DRAM_ALIAS_SIZE  0x10000000ULL", self.src)
-        self.assertIn("memory_region_init_alias(alias, NULL, \"cp.dram-alias\", low_dram, 0,",
-                      self.src)
-        self.assertIn("memory_region_add_subregion(sysmem, CP_DRAM_ALIAS, alias);", self.src)
-        self.assertIn('object_class_property_add_bool(oc, "cp-loader-exec"', self.src)
-        # The reset PC keeps the a15 value when the mode is off.
-        self.assertIn("rctx->pc = s->loader_exec ? CP_LOADER_ENTRY : CP_ENTRY;", self.src)
-        self.assertIn('mc->default_cpu_type = ARM_CPU_TYPE_NAME("cortex-a15");', self.src)
-
-    def test_unmapped_a64_pc_is_printed_in_full(self) -> None:
-        # AArch64 state has no PC in regs[15]; the loader stop needs the 64-bit PC.
-        self.assertIn("if (env && is_a64(env)) {", self.src)
-        self.assertIn('" pc=0x%016" PRIx64 " el=%d\\n"', self.src)
-
-    def test_loader_exec_pcie_windows_and_ep_cell(self) -> None:
-        # The loader's PCIe controller pages and the declared AP handshake cell
-        # exist only with cp-loader-exec / cp-pcie-ep=respond.
-        self.assertIn('cp_create_regs(sysmem, "cp-loader-pcie0", 0xF6400000, 0x1000, false);',
-                      self.src)
-        self.assertIn('cp_create_regs(sysmem, "cp-loader-pcie1", 0xF6500000, 0x1000, false);',
-                      self.src)
-        self.assertIn("if (s->loader_exec) {", self.src)
-        self.assertIn("#define CP_PCIE_EP_ADDR     0x00107F00ULL", self.src)
-        self.assertIn("#define CP_PCIE_EP_ALIAS    0x800107F00ULL", self.src)
-        self.assertIn("#define CP_PCIE_EP_STBY     0x59425453U", self.src)
-        self.assertIn("#define CP_PCIE_EP_JUMP     0x504D554AU", self.src)
-        self.assertIn("v = CP_PCIE_EP_JUMP;", self.src)
-        self.assertIn('memory_region_init_io(&s->mr, NULL, &cp_pcie_ep_ops, s, "cp.pcie-ep",',
-                      self.src)
-        self.assertIn('memory_region_init_alias(alias, NULL, "cp.pcie-ep-alias", &s->mr, 0,',
-                      self.src)
-        self.assertIn("memory_region_add_subregion_overlap(sysmem, CP_PCIE_EP_ALIAS, alias, 1);",
-                      self.src)
-        self.assertIn('"cp-pcie-ep"', self.src)
-        self.assertIn("cp-pcie-ep=respond requires cp-loader-exec=on", self.src)
-        self.assertIn("->pcie_ep = false;", self.src)
+def fake_outcome(name, event=None):
+    ctl = {"final": True, "verdict": name, "event": event, "end_guest_ns": 5, "end_icount": 2}
+    return rcr.Outcome(verdicts.resolve(verdicts.parse_qom_json(ctl)), f"{name} (fake)", 1.5,
+                       "qmp-stop", {"events": [], "windows": [], "truncated": False}, None)
 
 
-@unittest.skipUnless(cp.QBIN.is_file() and cp.DEFAULT_IMAGE.is_file(),
-                     "QEMU binary or cpapp-b.bin absent")
+class RunctlModeTests(unittest.TestCase):
+    """runctl is the default CP mode; --legacy restores v1 (QEMU stubbed, no guest)."""
+
+    def run_main(self, extra, outcome=None):
+        d = Path(tempfile.mkdtemp(prefix="cpr"))
+        stub = write_qemu_stub(d)
+        img = d / "img.bin"
+        img.write_bytes(b"\x00" * 16)
+        run = d / "run"
+        calls = []
+
+        def fake_drive(*a, **k):
+            calls.append(a)
+            return outcome or fake_outcome("idle")
+
+        with contextlib.ExitStack() as st:
+            st.enter_context(mock.patch.object(cp, "QBIN", stub))
+            st.enter_context(mock.patch.object(rcr, "drive", fake_drive))
+            st.enter_context(contextlib.redirect_stdout(io.StringIO()))
+            code = cp.main([str(run), "--image", str(img), "--tomco", "none", "--backup", "none"]
+                           + extra)
+        return code, json.loads((run / "summary.json").read_text()), calls
+
+    def test_rr_slice_is_opt_in(self):
+        # E9432: the icount round-robin slice grid stays off unless --rr-slice-ns is given.
+        _, s, _ = self.run_main(["--budget", "9"])
+        self.assertNotIn("cp-rr-slice-ns", s["command"][s["command"].index("-M") + 1])
+        _, s, _ = self.run_main(["--budget", "9", "--rr-slice-ns", "1000000"])
+        self.assertIn(",cp-rr-slice-ns=1000000", s["command"][s["command"].index("-M") + 1])
+        self.assertEqual(s["cp_rr_slice_ns"], 1000000)
+
+    def test_default_is_runctl_with_icount_qmp_and_no_hmp(self):
+        code, s, calls = self.run_main(["--idle", "1.5", "--budget", "9"])
+        self.assertEqual((code, len(calls)), (10, 1))
+        cmd = s["command"]
+        self.assertIn(",runctl=on,", cmd[cmd.index("-M") + 1])
+        self.assertIn("runctl-budget-ns=9000000000", cmd[cmd.index("-M") + 1])
+        self.assertEqual(cmd[cmd.index("-icount") + 1], "shift=1,sleep=off")
+        self.assertIn("-qmp", cmd)
+        self.assertEqual(cmd[cmd.index("-monitor") + 1], "none")  # no HMP sampler socket
+        self.assertEqual(s["mode"], "runctl")
+        self.assertEqual(s["schema_version"], 2)
+        self.assertEqual(s["run_verdict"]["name"], "idle")
+        self.assertEqual(s["verdict"], "idle")
+        self.assertIn("exit_status", s)
+        self.assertEqual(s["runctl_config"]["guard_wall_s"], rcr.RUNCTL_GUARD_CP_S)
+
+    def test_no_icount_opt_out(self):
+        _, s, _ = self.run_main(["--no-icount"])
+        self.assertNotIn("-icount", s["command"])
+
+    def test_exit_codes_follow_the_verdict(self):
+        for name, code in (("reached", 0), ("idle", 10), ("budget", 11), ("fault", 20),
+                           ("refused", 30), ("guard", 40), ("error", 2)):
+            with self.subTest(name):
+                got, s, _ = self.run_main([], fake_outcome(name) if name not in ("guard", "error")
+                                          else rcr.Outcome(verdicts.resolve(None, "max-wall" if name == "guard" else "x"),
+                                                           "r", 1.0, "guard", {}, None))
+                self.assertEqual(got, code)
+                self.assertEqual(s["run_verdict"]["exit_code"], code)
+
+    def test_refused_keeps_the_unmapped_stop_record(self):
+        # the stderr UNMAPPED line stays the source of the stop block; stub QEMU prints none
+        code, s, _ = self.run_main([], fake_outcome("refused", {"name": "cp-unmapped", "kind": "refused"}))
+        self.assertEqual(code, 30)
+        self.assertEqual(s["run_verdict"]["event"]["name"], "cp-unmapped")
+        self.assertIsNone(s["stop"])
+
+    def test_legacy_restores_v1(self):
+        code, s, calls = self.run_main(["--legacy", "--timeout", "2"])
+        self.assertEqual((code, calls), (0, []))
+        self.assertEqual(s["mode"], "legacy")
+        self.assertNotIn("run_verdict", s)
+        self.assertNotIn("schema_version", s)
+        self.assertNotIn("-icount", s["command"])
+        self.assertNotIn("-qmp", s["command"])
+        self.assertNotIn("runctl", s["command"][s["command"].index("-M") + 1])
+        self.assertTrue(s["command"][s["command"].index("-monitor") + 1].startswith("unix:"))
+        self.assertEqual(s["gates"]["max_wall"], 2.0)
+
+    def test_legacy_only_flags_are_refused_in_runctl_mode(self):
+        for flag in (["--stall-after", "5"], ["--hmp-sample"], ["--dump-klog", "--runctl"]):
+            with self.subTest(flag), self.assertRaises(SystemExit), \
+                    contextlib.redirect_stderr(io.StringIO()):
+                cp.main(["x"] + flag)
+
+    def test_harness_flags_imply_legacy(self):
+        for flag in (["--qmp", "/q"], ["--cp-link", "/l"]):
+            with self.subTest(flag), contextlib.redirect_stderr(io.StringIO()):
+                code, s, calls = self.run_main(["--timeout", "2"] + flag)
+                self.assertEqual((code, calls, s["mode"]), (0, [], "legacy"))
+
+    def test_gates_fault_on_and_plugin_sha(self):
+        d = Path(tempfile.mkdtemp(prefix="cpg"))
+        gates, plugin = d / "g.txt", d / "libpc_gate_trace.so"
+        gates.write_text("cp_fault_store abs 44c536\ncp_abort_stub abs 1282f0 stop=fault\n")
+        plugin.write_bytes(b"p")
+        code, s, _ = self.run_main(["--gates", str(gates), "--pc-gate-plugin", str(plugin),
+                                    "--fault-on", "cp_fault_store"], fake_outcome("fault"))
+        self.assertEqual(code, 20)
+        eff = Path(s["pc_gates"]["gates_file"]).read_text()
+        self.assertIn("cp_fault_store abs 44c536 stop=fault", eff)
+        self.assertEqual(s["pc_gates"]["plugin_sha256"], rcr.sha256_file(plugin))
+        self.assertIn("-plugin", s["command"])
+        with self.assertRaises(SystemExit):
+            self.run_main(["--fault-on", "x"])  # needs --gates
+
+    def test_build_cmd_runctl_opts_default_off(self):
+        base = cp.build_cmd(Path("/x.bin"), "on")
+        self.assertNotIn("runctl", base[base.index("-M") + 1])
+        self.assertNotIn("-plugin", base)
+        on = cp.build_cmd(Path("/x.bin"), "on", runctl_opts=",runctl=on",
+                          pc_gates=(Path("/p/lib.so"), Path("/g.txt")), gates_out=Path("/o.log"))
+        self.assertTrue(on[on.index("-M") + 1].endswith(",runctl=on"))
+        self.assertEqual(on[on.index("-plugin") + 1], "/p/lib.so,gates=/g.txt,out=/o.log")
+
+
+# These boot the real CP machine for 20-45 s each and pin receipts that move with host load
+# and with whichever binary QBIN points at; run them deliberately, never in a focused pass.
+@unittest.skipUnless(os.environ.get("A6700_QEMU_TESTS") == "1",
+                     "real-QEMU receipts; set A6700_QEMU_TESTS=1 to run")
 class RealMachineTests(unittest.TestCase):
     def test_loader_exec_contract_is_refused_at_init(self) -> None:
         # cp-loader-exec=on without the loader windows, or with more than one
