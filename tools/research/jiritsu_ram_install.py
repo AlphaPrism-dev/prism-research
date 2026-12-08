@@ -319,8 +319,9 @@ def _get_file2(senser, remote_path: str, *, cmd_mask: int = 0) -> bytes:
     if cmd_mask == 0 and remote_path.startswith("/"):
         return _jiritsu_cmd(senser, JIRITSU_GET_FILE, b"\x01\x00\x00/.." + remote_path.encode("ascii") + b"\x00", cmd_mask=0)
     _jiritsu_cmd(senser, JIRITSU_SET_FILE_PATH, b"\x00" + remote_path.encode("ascii") + b"\x00", cmd_mask=cmd_mask)
-    # E0525: GET_FILE2 (0x4011) requires 3-byte arg 01 FF 00 (1-byte 00 triggers 0x10000201 parameter-error)
-    return _jiritsu_cmd(senser, JIRITSU_GET_FILE2, b"\x01\xff\x00", cmd_mask=cmd_mask)
+    # E0525: GET_FILE2 (0x4011) requires 3-byte selector prefix (mode, 0xFF, 0x00):
+    # mode 0 = /tmp/jiritsu (matches SET_FILE2 so ../../tmp_bt/mlv2/receipt resolves); mode 1 = /mnt -> 0x10000101.
+    return _jiritsu_cmd(senser, JIRITSU_GET_FILE2, b"\x00\xff\x00", cmd_mask=cmd_mask)
 
 
 def _run_stage1_enter_service(spec: JiritsuRamTarget, timings: dict[str, float]) -> None:

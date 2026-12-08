@@ -139,7 +139,7 @@ class JiritsuRamInstallTests(unittest.TestCase):
                 calls,
                 [
                     (JIRITSU_SET_FILE_PATH | 0x4000, b"\x00../../tmp_bt/mlv2/receipt\x00", 0x4000),
-                    (JIRITSU_GET_FILE2 | 0x4000, b"\x01\xff\x00", 0x4000),
+                    (JIRITSU_GET_FILE2 | 0x4000, b"\x00\xff\x00", 0x4000),
                 ],
             )
             calls.clear()
