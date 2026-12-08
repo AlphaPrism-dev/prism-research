@@ -7002,7 +7002,9 @@
         "C7055",
         "C7056",
         "C7057",
-        "C7058"
+        "C7058",
+        "C7059",
+        "C7060"
       ],
       "inactive_claims": [
         "R06",
@@ -40814,6 +40816,13 @@
         "id": "C7056",
         "file": "7056-avcam-s2a-7bin-tags-closure.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C7059",
+        "file": "7056-avcam-s2a-7bin-tags-closure.md",
+        "status": "verified-offline"
       }
     ],
     "E7057": [
@@ -40838,6 +40847,38 @@
         "kind": "claim",
         "id": "C7058",
         "file": "7058-avcam-linked-v14-blx-vfp-and-litpool-audit.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C7060",
+        "file": "7058-avcam-linked-v14-blx-vfp-and-litpool-audit.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E7059": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C7059",
+        "file": "7059-avcam-nsx-opd-cdiag-error-10bin-tags-closure.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C7060",
+        "file": "7059-avcam-nsx-opd-cdiag-error-10bin-tags-closure.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E7060": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C7060",
+        "file": "7060-avcam-linked-scale-engine-v15-upgrades.md",
         "status": "verified-offline"
       }
     ],
@@ -60389,6 +60430,12 @@
       "qemu-a6400"
     ],
     "7058-avcam-linked-v14-blx-vfp-and-litpool-audit.md": [
+      "qemu-a6400"
+    ],
+    "7059-avcam-nsx-opd-cdiag-error-10bin-tags-closure.md": [
+      "qemu-a6400"
+    ],
+    "7060-avcam-linked-scale-engine-v15-upgrades.md": [
       "qemu-a6400"
     ],
     "8100-dfeout-o2b-outsgc-mwrap-object-base-census.md": [
