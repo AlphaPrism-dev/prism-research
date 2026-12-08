@@ -11,6 +11,7 @@ evidence_span = "see record index"
 reviewed = "2026-12-06"
 note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded from records: the backlog's Active upstream PRs line (docs/mass_research_backlog.md:43) names it, but no E2756 record file exists under docs/evidence in this checkout, so there is nothing to read or cite."
 records = [
+  "E2895",
   "E2884",
   "E2885",
   "E2886",
@@ -623,3 +624,10 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "MprMonCtrl::CnvResolution, CnvAspectRatio and CnvVideoBitDepth compare the unsigned selector in r1 against 12, 3 and 2 respectively. In range, they return a word from the method-specific table indexed at four-byte stride. Above the bound each loads a fixed fallback word."
 evidence = ["E2890"]
+
+[[claim]]
+id = "MPR54"
+entities = ["libmpr.m2b"]
+status = "verified-offline"
+text = "Updater 0x851890 forwards the track handle, caller record and output pointer through 0x8582A0 into 0x870A74 with r0-r2 unchanged for a non-null handle. A separate caller of the same visual descriptor builder, 0x858970, requires the PNG FourCC (0x504E4720). It rejects avc1 with status 6 before staging dimensions. On the PNG path the input height comes from +0x0C. On the 0x870A74 path it comes from +0x0A. Both use input+8 for width."
+evidence = ["E2895"]

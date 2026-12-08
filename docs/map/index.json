@@ -4495,7 +4495,8 @@
         "MPR26",
         "MPR30",
         "MPR32",
-        "MPR50"
+        "MPR50",
+        "MPR54"
       ],
       "inactive_claims": []
     },
@@ -37336,6 +37337,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2895": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR54",
+        "file": "2895-visual-descriptor-input-layouts.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3000": [
       {
         "area": "qemu-a6400",
@@ -59853,6 +59863,9 @@
       "libmpr"
     ],
     "2891-avc1-ifo-field-direction.md": [
+      "libmpr"
+    ],
+    "2895-visual-descriptor-input-layouts.md": [
       "libmpr"
     ],
     "3000-avcam-dma-coherency-abi-closure.md": [
