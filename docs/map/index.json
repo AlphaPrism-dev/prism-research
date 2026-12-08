@@ -59771,6 +59771,9 @@
     "2774-idtdmm-d1b-idt-register-two-sided-replay.md": [
       "dmm-idt"
     ],
+    "2775-idtdmm-d1c-idt-init-vs-dfe-denali-replay.md": [
+      "dmm-idt"
+    ],
     "2810-avcam-2e-audioip-9e64-span-and-page-coverage.md": [
       "qemu-a6400"
     ],
