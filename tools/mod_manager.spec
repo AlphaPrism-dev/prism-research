@@ -19,6 +19,13 @@ INCLUDE_DBG = os.environ.get("BIONZX_INCLUDE_DEBUGGER_BIN", "0") == "1"
 WEBVIEW2_DIR = Path(os.environ["BIONZX_WEBVIEW2_DIR"]).resolve() if os.environ.get("BIONZX_WEBVIEW2_DIR") else None
 WEBVIEW2_VERSION_FILE = os.environ.get("BIONZX_WEBVIEW2_VERSION_FILE") or None
 ONEFILE = os.environ.get("BIONZX_ONEFILE", "0") == "1"
+# App icon (installer/icons/make_icons.py): .ico for the Windows exe, .icns for the macOS .app.
+ICON_DIR = ROOT / "installer" / "icons"
+WIN_ICON = ICON_DIR / "bionzx-mod-manager.ico"
+MAC_ICON = ICON_DIR / "bionzx-mod-manager.icns"
+APP_VERSION = "0.0.0"
+if os.environ.get("BIONZX_APP_VERSION_FILE"):
+    APP_VERSION = Path(os.environ["BIONZX_APP_VERSION_FILE"]).read_text(encoding="utf-8").strip() or APP_VERSION
 
 datas = [
     (str(ROOT / "tools" / "mod_manager_ui"), "tools/mod_manager_ui"),
@@ -96,6 +103,23 @@ hiddenimports.append("config")
 if sys.platform == "win32":
     hiddenimports += collect_submodules("comtypes", filter=_not_test_or_gui)
     hiddenimports += ["win32file", "win32api", "win32con", "pywintypes"]
+elif sys.platform.startswith("linux"):
+    # pywebview's Qt backend (pywebview[qt]) imports its binding through qtpy at run time;
+    # name the WebEngine modules so PyInstaller's PyQt6 hooks bundle QtWebEngineProcess and
+    # its resources even when the static analysis misses the qtpy indirection.
+    import importlib.util as _ilu
+
+    if _ilu.find_spec("qtpy") is not None and _ilu.find_spec("PyQt6") is not None:
+        hiddenimports += [
+            "qtpy",
+            "PyQt6.QtCore",
+            "PyQt6.QtGui",
+            "PyQt6.QtWidgets",
+            "PyQt6.QtNetwork",
+            "PyQt6.QtWebChannel",
+            "PyQt6.QtWebEngineCore",
+            "PyQt6.QtWebEngineWidgets",
+        ]
 
 pathex = [str(ROOT)]
 if PMCA_DIR and (PMCA_DIR / "pmca").is_dir() and (PMCA_DIR / "config.py").is_file():
@@ -200,6 +224,8 @@ a.binaries = [entry for entry in a.binaries if _keep(entry[0])]
 a.datas = [entry for entry in a.datas if _keep(entry[0])]
 pyz = PYZ(a.pure)
 
+EXE_ICON = str(WIN_ICON) if sys.platform == "win32" and WIN_ICON.is_file() else None
+
 if ONEFILE:
     exe = EXE(
         pyz,
@@ -214,6 +240,7 @@ if ONEFILE:
         upx=False,
         console=False,
         version=VERSION_FILE,
+        icon=EXE_ICON,
     )
 else:
     exe = EXE(
@@ -228,6 +255,7 @@ else:
         upx=False,
         console=False,
         version=VERSION_FILE,
+        icon=EXE_ICON,
     )
     coll = COLLECT(
         exe,
@@ -237,3 +265,26 @@ else:
         upx=False,
         name="BionzX-Mod-Manager",
     )
+    if sys.platform == "darwin":
+        # dist/BIONZ X Mod Manager.app next to the plain onedir folder; installer/macos/package_dmg.sh
+        # turns it into a DMG. User data stays in ~/Library/Application Support/BionzXModManager
+        # (tools_bundle.user_data_dir), never inside the bundle.
+        app = BUNDLE(
+            coll,
+            name="BIONZ X Mod Manager.app",
+            icon=str(MAC_ICON) if MAC_ICON.is_file() else None,
+            bundle_identifier="io.github.ivica00.bionzx.modmanager",
+            version=APP_VERSION,
+            info_plist={
+                "CFBundleName": "BIONZ X Mod Manager",
+                "CFBundleDisplayName": "BIONZ X Mod Manager",
+                "CFBundleShortVersionString": APP_VERSION,
+                "CFBundleVersion": APP_VERSION,
+                "LSApplicationCategoryType": "public.app-category.photography",
+                "LSMinimumSystemVersion": "11.0",
+                "NSHighResolutionCapable": True,
+                "NSRemovableVolumesUsageDescription": (
+                    "The Mod Manager reads and writes mods on the camera's SD card."
+                ),
+            },
+        )

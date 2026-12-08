@@ -3,10 +3,12 @@
 #
 # macOS/Linux counterpart of build_mod_manager_exe.ps1: provisions an isolated .venv-packager
 # environment, caches Sony-PMCA-RE, bundles libusb-1.0 + shipped .mod binaries (plus optional MLv2
-# and debugger binaries), and builds dist/BionzX-Mod-Manager/ via PyInstaller.
+# and debugger binaries), and builds dist/BionzX-Mod-Manager/ via PyInstaller. On macOS the spec
+# also writes "dist/BIONZ X Mod Manager.app".
 #
 # Usage: scripts/build_mod_manager_exe.sh [--onefile] [--mlv2-dir DIR] [--include-debugger-binaries]
 #                                        [--skip-pmca-download] [--skip-release-download]
+#                                        [--version X.Y.Z]
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/_common.sh"
 
@@ -15,6 +17,7 @@ MLV2_DIR=""
 INCLUDE_DBG=0
 SKIP_PMCA=0
 SKIP_RELEASE=0
+VERSION=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --onefile) ONEFILE=1; shift ;;
@@ -22,10 +25,14 @@ while [ $# -gt 0 ]; do
         --include-debugger-binaries) INCLUDE_DBG=1; shift ;;
         --skip-pmca-download) SKIP_PMCA=1; shift ;;
         --skip-release-download) SKIP_RELEASE=1; shift ;;
-        -h | --help) sed -n '2,9p' "$0"; exit 0 ;;
+        --version) VERSION="${2:?--version needs a value}"; shift 2 ;;
+        -h | --help) sed -n '2,11p' "$0"; exit 0 ;;
         *) die "unknown argument: $1" ;;
     esac
 done
+if [ -n "$VERSION" ] && ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+    die "--version must look like 1.2.3, got '$VERSION'"
+fi
 
 OS=$(host_os)
 cd "$REPO_ROOT"
@@ -64,6 +71,23 @@ else
     ARRIVEDERCI_PATH=$("$PACKAGER_PY" -c "from src.a6400.mod_manager.tools_bundle import find_arrivederci_v5; p = find_arrivederci_v5(); print(p or '')")
 fi
 
+if [ "$INCLUDE_DBG" = 1 ]; then
+    # Same step as build_mod_manager_exe.ps1: fetch the pinned USB debugger payloads (SHA-256
+    # checked) so first-time camera setup works offline. The last line is the result; earlier
+    # lines are download progress.
+    DBG_OK=$("$PACKAGER_PY" -c "from src.a6400.targets.usb_debugger_compat import get_debugger_target; from tools.setup_usb_debugger import ensure_payload_binaries; ensure_payload_binaries(get_debugger_target('ilce_6400')); print('ok')" | tail -n 1) || DBG_OK=""
+    [ "$DBG_OK" = ok ] ||
+        die "USB debugger payloads are missing or fail their pinned SHA-256; refusing a build that needs a download at runtime."
+fi
+
+if [ -n "$VERSION" ]; then
+    # Plain version string read by the app's update check (src/a6400/mod_manager/updates.py) and
+    # by the spec for the macOS Info.plist.
+    mkdir -p "$REPO_ROOT/build/mod-manager"
+    printf '%s' "$VERSION" >"$REPO_ROOT/build/mod-manager/app_version.txt"
+    export BIONZX_APP_VERSION_FILE="$REPO_ROOT/build/mod-manager/app_version.txt"
+fi
+
 export BIONZX_REPO_ROOT="$REPO_ROOT"
 export BIONZX_PMCA_DIR="$PMCA_PATH"
 export BIONZX_MLV2_DIR="$MLV2_DIR"
@@ -81,6 +105,9 @@ echo "[4/4] Building standalone executable via PyInstaller..."
 echo
 if [ "$ONEFILE" = 1 ]; then
     echo "Done! Standalone executable: $REPO_ROOT/dist/BionzX-Mod-Manager"
+elif [ "$OS" = macos ]; then
+    echo "Done! App bundle: $REPO_ROOT/dist/BIONZ X Mod Manager.app"
+    echo "      (plain folder: $REPO_ROOT/dist/BionzX-Mod-Manager/BionzX-Mod-Manager)"
 else
     echo "Done! Standalone bundle: $REPO_ROOT/dist/BionzX-Mod-Manager/BionzX-Mod-Manager"
 fi
