@@ -762,8 +762,8 @@ class CameraService:
                 "model_code": model_code,
                 "firmware_version": firmware_version,
                 "caution_md5": caution_md5,
-                "qualification": spec.qualification if spec else "verified",
-                "bootstrap_mode": spec.bootstrap_mode if spec else "senser_ff01",
+                "qualification": spec.qualification if spec else "unknown",
+                "bootstrap_mode": spec.bootstrap_mode if spec else "unknown",
                 "mlv2_hook_state": hook_state,
                 "staged_mods": dbg_details["staged_mods"],
                 "uptime": dbg_details["uptime"],
@@ -1516,8 +1516,8 @@ class CameraService:
                 )
 
             expect_v2 = self._expected_v2_branches(entries, testcmd_bias)
-            hooks_match_v2 = all(
-                bytes.fromhex(str(receipt["hooks_before"][k]))[:8] == e
+            hooks_match_v2 = len(expect_v2) == len(hook_defs) and all(
+                k in receipt["hooks_before"] and bytes.fromhex(str(receipt["hooks_before"][k]))[:8] == e
                 for k, e in zip(hook_defs, expect_v2)
             )
             with timed_step(timings_ms, "preflight_v2_check"):

@@ -27,12 +27,33 @@ from typing import Any, Callable, Iterator
 
 from tools.camera_debugger import (
     DebuggerError,
+    OP_DMESG,
     OP_EXEC,
     OP_INFO,
+    OP_MEM,
+    OP_PING,
     OP_PS,
+    OP_READ,
+    OP_RING_DUMP,
+    OP_RING_INFO,
+    OP_THREADS,
+    OP_USB_STATE,
     ProtocolError,
     _validate_camera_path,
 )
+
+_READONLY_OPS = frozenset({
+    OP_INFO,
+    OP_READ,
+    OP_MEM,
+    OP_PS,
+    OP_THREADS,
+    OP_USB_STATE,
+    OP_DMESG,
+    OP_RING_DUMP,
+    OP_RING_INFO,
+    OP_PING,
+})
 
 ENOENT = errno.ENOENT
 MAX_LOG_BYTES = 262144
@@ -63,20 +84,27 @@ def exec_text(dbg: Any, command: str) -> str:
     return dbg.request(OP_EXEC, command.encode("utf-8"))["payload"].decode("utf-8", "replace")
 
 
-def read_text(dbg: Any, path: str, limit: int = MAX_LOG_BYTES) -> str | None:
-    """Read a small camera file through ``OP_READ``; return ``None`` on ``ENOENT``."""
+def read_text_checked(dbg: Any, path: str, limit: int = MAX_LOG_BYTES) -> tuple[str | None, bool]:
+    """Read a small camera file through ``OP_READ``; return ``(text, truncated)`` or ``(None, False)`` on ``ENOENT``."""
     try:
         data, truncated = dbg.read_all(path, limit=limit)
     except Exception as exc:
         if getattr(exc, "status", None) == -ENOENT:
-            return None
+            return None, False
         raise
-    text = data.decode("utf-8", "replace")
-    return text + ("\n[truncated]" if truncated else "")
+    return data.decode("utf-8", "replace"), bool(truncated)
+
+
+def read_text(dbg: Any, path: str, limit: int = MAX_LOG_BYTES) -> str | None:
+    """Read a small camera file through ``OP_READ``; return ``None`` on ``ENOENT``."""
+    text, _ = read_text_checked(dbg, path, limit=limit)
+    return text
 
 
 def tail(text: str | None, lines: int) -> list[str]:
     """Return the last ``lines`` non-empty lines of ``text``."""
+    if lines <= 0:
+        return []
     return (text or "").strip().splitlines()[-lines:]
 
 
@@ -172,16 +200,28 @@ class ResilientDebugger:
 
     def _open(self, attempts: int = 3) -> None:
         for attempt in range(attempts):
+            cm = None
             try:
-                self._cm = self._opener()
-                self.dbg = self._cm.__enter__()
+                cm = self._opener()
+                dbg = cm.__enter__()
+                self._cm = cm
+                self.dbg = dbg
                 return
             except OSError:
+                if cm is not None:
+                    with contextlib.suppress(Exception):
+                        cm.__exit__(None, None, None)
                 self._cm = None
                 if attempt == attempts - 1:
                     raise
                 self.retries += 1
                 time.sleep(1.0 + attempt)
+            except BaseException:
+                if cm is not None:
+                    with contextlib.suppress(Exception):
+                        cm.__exit__(None, None, None)
+                self._cm = None
+                raise
 
     def close(self) -> None:
         if self._cm is not None:
@@ -202,7 +242,7 @@ class ResilientDebugger:
             return call()
 
     def request(self, op: int, payload: bytes = b"", arg0: int = 0, arg1: int = 0) -> dict[str, Any]:
-        retryable = op != OP_EXEC or _is_readonly_exec(payload.decode("utf-8", "replace"))
+        retryable = (op in _READONLY_OPS) or (op == OP_EXEC and _is_readonly_exec(payload.decode("utf-8", "replace")))
         return self._retry(lambda: self.dbg.request(op, payload, arg0, arg1), retryable)
 
     def read_all(self, path: str, limit: int = 2 * 1024 * 1024) -> tuple[bytes, bool]:

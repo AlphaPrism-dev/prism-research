@@ -335,11 +335,21 @@ def _run_stage1_enter_service(spec: JiritsuRamTarget, timings: dict[str, float])
         found = [hex(p) for p in sorted(pids)]
         raise RuntimeError(f"Expected {spec.model_name} MSC PID {spec.msc_pid:#06x} (found {found})")
     ms_dev = pids[spec.msc_pid]
-    _claim_if0(stack, ms_dev)
-    ms_auth = stack["SonySenserAuthDevice"](stack["GenericUsbDriver"](stack["UsbBackend"](ms_dev)))
-    ms_auth.start()
-    ms_auth.authenticate()
-    stack["usb_util"].dispose_resources(ms_dev)
+    ms_auth = None
+    auth_started = False
+    try:
+        _claim_if0(stack, ms_dev)
+        ms_auth = stack["SonySenserAuthDevice"](stack["GenericUsbDriver"](stack["UsbBackend"](ms_dev)))
+        ms_auth.start()
+        auth_started = True
+        ms_auth.authenticate()
+    finally:
+        if ms_auth is not None and auth_started:
+            try:
+                ms_auth.stop()
+            except Exception:
+                pass
+        stack["usb_util"].dispose_resources(ms_dev)
     for _ in range(60):
         time.sleep(0.5)
         if spec.service_pid in _scan_sony_pids(stack):
@@ -369,21 +379,24 @@ def _run_stage2_upload(
     if spec.service_pid not in pids:
         raise RuntimeError(f"Service device {spec.service_pid:#06x} not found in stage 2")
     svc_dev = pids[spec.service_pid]
-    _claim_if0(stack, svc_dev)
-    t_auth = time.monotonic()
-    svc_auth = stack["SonySenserAuthDevice"](stack["GenericUsbDriver"](stack["UsbBackend"](svc_dev)))
-    svc_auth.start()
-    svc_auth.authenticate()
-    time.sleep(0.5)
-    timings["service_auth_s"] = round(time.monotonic() - t_auth, 3)
-    senser = stack["SonySenserDevice"](svc_auth.driver)
-
+    svc_auth = None
+    auth_started = False
+    senser = None
     mounted = False
     libjit_uploaded = False
     receipt_text: str | None = None
     receipt_status: dict[str, Any] | None = None
     get_file2_error: str | None = None
     try:
+        _claim_if0(stack, svc_dev)
+        t_auth = time.monotonic()
+        svc_auth = stack["SonySenserAuthDevice"](stack["GenericUsbDriver"](stack["UsbBackend"](svc_dev)))
+        svc_auth.start()
+        auth_started = True
+        svc_auth.authenticate()
+        time.sleep(0.5)
+        timings["service_auth_s"] = round(time.monotonic() - t_auth, 3)
+        senser = stack["SonySenserDevice"](svc_auth.driver)
         _jiritsu_cmd(senser, JIRITSU_MOUNT, b"\x00\x00", cmd_mask=spec.cmd_mask)
         mounted = True
 
@@ -450,7 +463,8 @@ def _run_stage2_upload(
             except Exception:
                 pass
         try:
-            svc_auth.stop()
+            if svc_auth is not None and auth_started:
+                svc_auth.stop()
         finally:
             stack["usb_util"].dispose_resources(svc_dev)
 
@@ -501,21 +515,23 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(plan, indent=2))
         return 0
 
+    from tools.camera_debugger import host_lock
     t_all = time.monotonic()
     timings: dict[str, float] = {}
-    _run_stage1_enter_service(spec, timings)
-    cmd = [
-        sys.executable, "-m", "tools.research.jiritsu_ram_install",
-        "--target", spec.target_id,
-        "--archive", str(a.archive),
-        "--libjit", str(a.libjit),
-        "--_stage2",
-    ]
-    if a.chunk_bytes is not None:
-        cmd.extend(["--chunk-bytes", str(a.chunk_bytes)])
-    if a.poll_receipt:
-        cmd.append("--poll-receipt")
-    child = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=None, text=True, check=False)
+    with host_lock():
+        _run_stage1_enter_service(spec, timings)
+        cmd = [
+            sys.executable, "-m", "tools.research.jiritsu_ram_install",
+            "--target", spec.target_id,
+            "--archive", str(a.archive),
+            "--libjit", str(a.libjit),
+            "--_stage2",
+        ]
+        if a.chunk_bytes is not None:
+            cmd.extend(["--chunk-bytes", str(a.chunk_bytes)])
+        if a.poll_receipt:
+            cmd.append("--poll-receipt")
+        child = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=None, text=True, check=False)
     if child.returncode != 0:
         detail = (child.stdout or "").strip() or "see stderr above"
         raise RuntimeError(f"stage2 failed (rc={child.returncode}): {detail}")
@@ -526,7 +542,8 @@ def main(argv: list[str] | None = None) -> int:
         a.output.parent.mkdir(parents=True, exist_ok=True)
         a.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2))
-    if (stage2.get("receipt_status") or {}).get("state") == "error":
+    state = (stage2.get("receipt_status") or {}).get("state")
+    if state == "error" or (a.poll_receipt and (stage2.get("get_file2_error") or state != "ok")):
         return 2
     return 0
 

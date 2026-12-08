@@ -146,7 +146,7 @@ def install_over_debugger(
 
     hook_defs = TARGET_MLV2_LAYOUTS[resolved_target]["hooks"]
     expect = [b"\xdf\xf8\x00\xf0" + struct.pack("<I", (e + testcmd_bias) & 0xFFFFFFFF) for e in entries]
-    hooks_match_v2 = all(bytes.fromhex(R["hooks_before"][k])[:8] == e for k, e in zip(hook_defs, expect))
+    hooks_match_v2 = len(expect) == len(hook_defs) and all(k in R["hooks_before"] and bytes.fromhex(R["hooks_before"][k])[:8] == e for k, e in zip(hook_defs, expect))
 
     with timed_step(timings_ms, "preflight_v2_check"):
         shim_check = (
