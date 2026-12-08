@@ -2195,6 +2195,22 @@ static void render_all_targets(volatile struct live_state *s, int mode) {
         }
         if (!dup) render_ribbon_to(va, s, mode);
     }
+    uint32_t ppf_pa = ext->ppf_painted_pa;
+    uint32_t pa_to_va_fn = live_pa_to_va_slot;
+    if (ppf_pa != 0u && pa_to_va_fn >= 0x00100000u && (pa_to_va_fn & 1u) != 0u) {
+        uint32_t ppf_va = ((uint32_t (*)(uint32_t))(uintptr_t)pa_to_va_fn)(ppf_pa);
+        if (ppf_va >= 0x00100000u && (ppf_va & 3u) == 0u &&
+            ppf_va != s->osd_a && ppf_va != s->osd_b) {
+            int dup = 0;
+            for (uint32_t j = 0u; j < LIVE_MAX_DYN_OSD; j++) {
+                if (ext->dyn_osd_va[j] == ppf_va) {
+                    dup = 1;
+                    break;
+                }
+            }
+            if (!dup) render_ribbon_to(ppf_va, s, mode);
+        }
+    }
     __asm__ volatile("dsb" ::: "memory");
     s->osd_dirty = 0u;
 }
