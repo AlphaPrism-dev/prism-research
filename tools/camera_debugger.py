@@ -352,20 +352,20 @@ def connect(transport='auto', host=None, port=4640, socket_path=None):
             exchange.close()
         return
     if transport in ('auto', 'winusb'):
-        try:
-            from src.a6400.winusb_transport import open_winusb_exchange, TransportUnavailable
-            exchange, details = open_winusb_exchange()
-        except TransportUnavailable as exc:
-            if transport == 'winusb':
-                raise
-            transport = 'extcmd'
-        else:
-            with host_lock():
+        with host_lock():
+            try:
+                from src.a6400.winusb_transport import open_winusb_exchange, TransportUnavailable
+                exchange, details = open_winusb_exchange()
+            except TransportUnavailable:
+                if transport == 'winusb':
+                    raise
+            else:
                 try:
                     yield Debugger(exchange, transport_name='winusb')
                 finally:
                     exchange.close()
-            return
+                return
+        transport = 'extcmd'
     with connect_device() as (debugger, _device):
         yield debugger
 

@@ -417,7 +417,14 @@ def _run_stage2_upload(
         t_chunks = time.monotonic()
         for idx, ch in enumerate(chunks):
             try:
-                _set_file2(senser, ch["remote_path"], ch["data"], cmd_mask=spec.cmd_mask, slice_writes=True)
+                for attempt in range(2):
+                    try:
+                        _set_file2(senser, ch["remote_path"], ch["data"], cmd_mask=spec.cmd_mask, slice_writes=True)
+                        break
+                    except Exception:
+                        if attempt == 1:
+                            raise
+                        time.sleep(0.2)
                 time.sleep(0.03)
                 if idx == 0 or (idx + 1) % 5 == 0 or idx + 1 == len(chunks):
                     print(f"[stage2] uploaded {ch['name']} ({idx + 1}/{len(chunks)})", file=sys.stderr, flush=True)
@@ -531,7 +538,7 @@ def main(argv: list[str] | None = None) -> int:
             cmd.extend(["--chunk-bytes", str(a.chunk_bytes)])
         if a.poll_receipt:
             cmd.append("--poll-receipt")
-        child = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=None, text=True, check=False)
+        child = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=None, text=True, check=False, timeout=240)
     if child.returncode != 0:
         detail = (child.stdout or "").strip() or "see stderr above"
         raise RuntimeError(f"stage2 failed (rc={child.returncode}): {detail}")

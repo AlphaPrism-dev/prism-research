@@ -22,6 +22,7 @@ import posixpath
 import re
 import shlex
 import struct
+import threading
 import time
 from typing import Any, Callable, Iterator
 
@@ -198,6 +199,7 @@ class ResilientDebugger:
         self._cm: Any = None
         self.dbg: Any = None
         self.retries = 0
+        self._lock = threading.RLock()
         self._open()
 
     def _open(self, attempts: int = 3) -> None:
@@ -226,22 +228,24 @@ class ResilientDebugger:
                 raise
 
     def close(self) -> None:
-        if self._cm is not None:
-            with contextlib.suppress(Exception):
-                self._cm.__exit__(None, None, None)
-            self._cm = None
+        with self._lock:
+            if self._cm is not None:
+                with contextlib.suppress(Exception):
+                    self._cm.__exit__(None, None, None)
+                self._cm = None
 
     def _retry(self, call: Callable[[], Any], retryable: bool) -> Any:
-        try:
-            return call()
-        except OSError:
-            if not retryable:
-                raise
-            self.retries += 1
-            self.close()
-            time.sleep(0.5)
-            self._open()
-            return call()
+        with self._lock:
+            try:
+                return call()
+            except OSError:
+                if not retryable:
+                    raise
+                self.retries += 1
+                self.close()
+                time.sleep(0.5)
+                self._open()
+                return call()
 
     def request(self, op: int, payload: bytes = b"", arg0: int = 0, arg1: int = 0) -> dict[str, Any]:
         retryable = (op in _READONLY_OPS) or (op == OP_EXEC and _is_readonly_exec(payload.decode("utf-8", "replace")))
@@ -254,7 +258,8 @@ class ResilientDebugger:
         return self._retry(lambda: self.dbg.memory(pid, address, size), True)
 
     def push(self, path: str, data: bytes) -> dict[str, Any]:
-        return self.dbg.push(path, data)
+        with self._lock:
+            return self.dbg.push(path, data)
 
     def ping(self) -> str:
         return self._retry(lambda: self.dbg.ping(), True)

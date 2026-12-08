@@ -12,6 +12,8 @@ import shlex
 import struct
 import sys
 import threading
+
+_DNU_ROOT_LOCK = threading.Lock()
 import time
 from typing import Any, Callable, Iterator
 
@@ -1377,14 +1379,15 @@ class CameraService:
                 old_root = None
                 import tools.deploy_native_usb_debugger as dnu
 
-                old_root = dnu.ROOT
-                dnu.ROOT = payload_root
                 ledger = CameraLedger(self.data_dir, identity)
                 ledger.ensure_snapshot(preload=previous_preload, preload_existed=preload_existed)
-                try:
-                    upload_and_verify_debugger(cam, spec, previous_preload, dest, manifest)
-                finally:
-                    dnu.ROOT = old_root
+                with _DNU_ROOT_LOCK:
+                    old_root = dnu.ROOT
+                    dnu.ROOT = payload_root
+                    try:
+                        upload_and_verify_debugger(cam, spec, previous_preload, dest, manifest)
+                    finally:
+                        dnu.ROOT = old_root
                 after_path = dest / "ld.so.preload.after"
                 ledger.append(
                     KIND_DEBUGGER,
