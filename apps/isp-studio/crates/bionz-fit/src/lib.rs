@@ -1327,6 +1327,9 @@ mod tests {
         for k in 1..96 {
             assert!(fit.ec[k] >= fit.ec[k - 1]);
         }
+        // Shadow toe at knot 1 (x ~ 0.0055) must not be crushed below 45/1023 (was 15/1023).
+        let k1 = fit.ec[1] >> 6;
+        assert!(k1 >= 45, "PP8 shadow toe crushed at knot 1: {k1}/1023");
     }
 
     #[test]
@@ -1407,18 +1410,18 @@ pub struct Pp8HardwareFit {
 
 fn base_filmic_channel(lin: f64) -> f64 {
     let x = lin.max(0.0);
+    // Use the exact sRGB OETF below 18% gray so dark shadows (x < 0.024) are not crushed
+    // by linear interpolation across STILL_STANDARD_FC's coarse first bin [0..0.0239],
+    // meeting the filmic highlight shoulder continuously at x = 0.18 (y = 0.4614).
     if x <= 0.18 {
-        let u = (x / 2.2690).clamp(0.0, 1.0);
-        let span = (bionz_core::STILL_STANDARD_FC.len() - 1) as f64;
-        let pos = u * span;
-        let i0 = (pos.floor() as usize).min(bionz_core::STILL_STANDARD_FC.len() - 2);
-        let frac = pos - i0 as f64;
-        let a = bionz_core::STILL_STANDARD_FC[i0] as f64 / 1023.0;
-        let b = bionz_core::STILL_STANDARD_FC[i0 + 1] as f64 / 1023.0;
-        a * (1.0 - frac) + b * frac
+        if x <= 0.0031308 {
+            12.92 * x
+        } else {
+            1.055 * x.powf(1.0 / 2.4) - 0.055
+        }
     } else {
         let u = x - 0.18;
-        0.4578 + (0.985 - 0.4578) * (u / (u + 0.34))
+        0.4614 + (0.985 - 0.4614) * (u / (u + 0.34))
     }
 }
 
