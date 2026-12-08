@@ -14,6 +14,11 @@ Backup lookup and the kernel address conversion behind the IDT check.
 D1C has one item. The Phase-0 slice rule asks for 3-10 items, but this shard
 cannot provide them: it is scope-open with one seeded item.
 
+> **Correction (E2776, 2026-12-08).** The conversion this record calls "pa_to_va" (`0x635dd834`, ORIL `+0x304`) is
+> `arch_phys_to_noncache` `0x6011f130`. The observed result (`0x20152000` → `0x80152000`) and the D1C contract are
+> unchanged; it holds because the VM runs with the `kemco.txt` memory limits. See
+> [E2776](2776-idtdmm-d1a-idt-load-pa-backup-and-noncache-window.md).
+
 ## Inputs
 
 All from the ILCE-6400 2.00 updater. The six linked binaries and `DmmConfig.bin`

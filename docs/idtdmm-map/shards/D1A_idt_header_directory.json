@@ -15,7 +15,7 @@
   "items": [
     {
       "id": "idt-load-pa",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "load_address",
       "address": "0x20152000",
       "evidence": [
@@ -23,10 +23,11 @@
         "E0871",
         "E0872",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2776"
       ],
       "goal": "Confirm the load address and mapping window of idt_cam.bin in the a6400 recipe.",
-      "note": "E0795 pins PA 0x20152000; E0871 decodes 0x63b41356..0x63b4138c (calling validator 0x63b41270 on [r4]=0x20152000 and logging '[IDT]: IDT : Init NG : address = %x' 0x63f774df / 0x63f86c06 on -1). E0872 corrects 0x63b41270 (IDT TOP state-machine table lookup 0x63e3bfa0[state*4+cmd], not IDT validator) and traces 0x63b4114c (0x635dd754(0xfa0074)) -> 0x63b41158 (0x635dd834 pa_to_va) -> 0x63b41184 IDT_Init. E0886 strict-bar recalibration: static ARM disassembly complete; replayable runtime contract open."
+      "note": "E0795 pins PA 0x20152000; E0871 decodes 0x63b41356..0x63b4138c (calling validator 0x63b41270 on [r4]=0x20152000 and logging '[IDT]: IDT : Init NG : address = %x' 0x63f774df / 0x63f86c06 on -1). E0872 corrects 0x63b41270 (IDT TOP state-machine table lookup 0x63e3bfa0[state*4+cmd], not IDT validator) and traces 0x63b4114c (0x635dd754(0xfa0074)) -> 0x63b41158 (0x635dd834 pa_to_va) -> 0x63b41184 IDT_Init. E0886 strict-bar recalibration: static ARM disassembly complete; replayable runtime contract open. E2776 replays the path on the ILCE-6400 2.00 7-binary VM: Backup item 0x00fa0074 (ORIL +0x2e0, backup.ko) reads CX62600_UC2.bin word 0xb4dc0 = 0x20152000 (patching it moves the address; the copies at 0xb4ddc/0xb4df8 are not read); the +0x304 thunk 0x635dd834 is arch_phys_to_noncache 0x6011f130 (not pa_to_va), which accepts the PA only because the kemco.txt memrsv=704M@0x14000000:uc reserve lowers lim0 to 0x14000000. The whole 0x2b190-byte image (PA 0x20152000..0x2017d18f) is uncached (cachetype 0x12) at VA PA+0x60000000; with the vmlinux.bin limits the conversion returns 0."
     },
     {
       "id": "idt-header-words",
@@ -65,8 +66,8 @@
     "total": 3,
     "unmapped": 0,
     "located": 1,
-    "decompiled": 2,
-    "spec_ready": 0,
+    "decompiled": 1,
+    "spec_ready": 1,
     "items": 3
   }
 }
