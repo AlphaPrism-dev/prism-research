@@ -831,5 +831,24 @@ class TestFilmSimAutoEval(unittest.TestCase):
         self.assertTrue(c_a7m3.default_mod.as_posix().endswith("mods/ilce_7m3/FilmSimulations.mod"))
 
 
+
+
+    def test_a6400_pc_remote_switch_shell_cmd(self):
+        from tools.research.a6400_pc_remote_switch import build_switch_shell_cmd
+
+        cmd_a2 = build_switch_shell_cmd(mode="a2", delay_s=2)
+        self.assertIn("install-a2", cmd_a2)
+        self.assertIn("usb_pc_remote_discon", cmd_a2)
+        self.assertIn("usb_pc_remote_reconn", cmd_a2)
+        self.assertIn("restore-ev", cmd_a2)
+        self.assertTrue(cmd_a2.endswith("&"))
+
+        cmd_a1 = build_switch_shell_cmd(mode="a1")
+        self.assertIn("install-a1", cmd_a1)
+        self.assertNotIn("usb_pc_remote_discon", cmd_a1)
+        with self.assertRaises(ValueError):
+            build_switch_shell_cmd(mode="bad")
+
+
 if __name__ == "__main__":
     unittest.main()
