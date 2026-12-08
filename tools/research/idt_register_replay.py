@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Replay the IDT buffer-address register path on the av-cam and dmm.ko sides (D1B, E2774).
 
+Superseded for the D1B contract: ``tests/test_idtdmm_d1b_seven_binary_register.py``
+replays the same path on the accepted 7-binary VM, where the real utimer.ko
+answers dmm.ko's timer request. This tool is kept as the record of the first
+attempt (E2774, "History"), in which dmm.ko ran alone and stopped there.
+
 Both sides run as original code in Unicorn:
 
 * ``av-cam.bin`` runs in the linked harness of

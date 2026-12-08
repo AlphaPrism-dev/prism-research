@@ -1,111 +1,146 @@
-# E2774 - IDT buffer-address register: av-cam and dmm.ko replay, stopped at dmm.ko's timer request (D1B)
+# E2774 - IDT buffer-address register: av-cam, dmm.ko and utimer.ko replay on the 7-binary VM (D1B)
 
 2026-12-08. Offline Unicorn replay for shard `D1B` of
 [docs/IDTDMM_RESEARCH_MAP.md](../IDTDMM_RESEARCH_MAP.md). No camera, USB,
 service mode, QEMU or network access. Under the
 [E0886](0886-tier1-strict-bar-grade-recalibration.md) strict bar, `SPEC_READY`
-needs a replayable contract. This record shows how far original code replays
-**without supplied replies**, where it stops, and what changes only if a timer
-reply is supplied. No D1B state changes.
+needs a replayable contract. This record replays the write/read contract of the
+IDT buffer-address register `0xF30317C4` with original code on both sides of
+the request, including the timer service that stopped the first attempt.
+`rcraw-idt-register` becomes `SPEC_READY`; the other two D1B items stay
+`DECOMPILED`.
 
 ## Inputs
 
-| Item | Value |
+All from the ILCE-6400 2.00 updater (`0700_part_image/dev/...`, `0800_appli/...`).
+
+| Item | SHA-256 |
 | --- | --- |
-| `av-cam.bin` | ILCE-6400 2.00, `0700_part_image/dev/nflasha3_unpacked/av-cam.bin`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e` |
-| `dmm.ko` | `0700_part_image/dev/nflasha15_unpacked/kmod/dmm.ko`, SHA-256 `c5cb62579f4719bed9248b8e3dabe4d95c6fa57481e07908f10b68098e54a74f` |
-| `DmmConfig.bin` | `0800_appli/setting/DmmConfig.bin`, SHA-256 `3e68b4f482ba24fceea1b572c8e2c5ee132f3fdd93ade64e634df47448bd3abd` |
-| av-cam harness | `tools/research/avcam_linked_specs.LinkedHarness`, unchanged; it checks its own identities for `osal_uipc.ko`, `liro.ko`, `backup.ko` and `CX62600_UC2.bin` |
-| dmm.ko harness | `tools/research/dmm_config_trace.DmmConfigProbe` (cold-module slice), with `dmm_unit_ctrl_Init` run first |
-| Tool | `tools/research/idt_register_replay.py` (new) |
-| Tests | `tests/test_idt_register_replay.py`: 6 rule tests that always run, plus 5 firmware tests that skip without the extracted updater. All passed here with the updater supplied. |
+| `nflasha3_unpacked/av-cam.bin` | `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e` |
+| `nflasha3_unpacked/vmlinux.bin` | `12eeec829407595e28265f7d0db3b88c56f63a9f0fdd725c9c53c66a49643707` |
+| `nflasha15_unpacked/kmod/osal_uipc.ko` | `3743275bc964a2804b80cde4f589f60876b795fbeeccd3cbf2c18a0da2dc8567` |
+| `nflasha15_unpacked/kmod/liro.ko` | `72cb5700d34ecac6f8a9475f05268e55c94bf972183884bdb0e6d95edc40d9f7` |
+| `nflasha15_unpacked/kmod/backup.ko` | `63c69e991a8da77e301a7090c8ba6e4dcced43921e88415e3591cf0e96dbb2c6` |
+| `nflasha15_unpacked/kmod/utimer.ko` | `10bf86d6b707dfaf5bc36b11cad2030d7f8e0fcc6603cddc4061c3b3dde29436` |
+| `nflasha15_unpacked/kmod/dmm.ko` | `c5cb62579f4719bed9248b8e3dabe4d95c6fa57481e07908f10b68098e54a74f` |
+| `0800_appli/setting/DmmConfig.bin` | `3e68b4f482ba24fceea1b572c8e2c5ee132f3fdd93ade64e634df47448bd3abd` |
 
-## Commands and results
+## Tool
 
-| Mode | Command | Result | Receipt SHA-256 (two runs, identical) |
+- **Harness:** `TestAvcamS2dSevenBinaryTagsAndContracts._build_seven_binary_vm()` in `tests/test_avcam_s2d_seven_binary_tags_and_contracts.py`, used unchanged. It is the same VM that the av-cam S2A/S2B/S9R closure tests already reuse.
+  - It links `vmlinux.bin`, `osal_uipc.ko`, `liro.ko`, `backup.ko`, `utimer.ko` and `dmm.ko` with `av-cam.bin`.
+  - It runs each module's own init: `k_uipc_init`, `Data_init`, `utimer_init`, `dmm_module_InitModule` and the av-cam constructors.
+  - It fills the ORIL service table from `liro.ko`'s `.rel.init.data`, so slot 176 (table offset `0x2C0`) is the real `dmm_direct_call`.
+- **Test:** `tests/test_idtdmm_d1b_seven_binary_register.py` (new). It wraps the harness's `_load_ko` only to read the import-name table, hooks the register page `0xF3030000`-`0xF3031FFF`, and records the imports the harness serves.
+
+## Command and results
+
+```powershell
+.\venv\Scripts\python.exe -m unittest tests.test_idtdmm_d1b_seven_binary_register -v
+```
+
+Result: 10 tests, OK, in about 1.2 s. Run twice, both OK with the same
+assertions. The test skips without Unicorn or the extracted updater.
+
+Each replay runs this sequence on a freshly built VM, with the guard `0x643D1A48` cleared first:
+1. The writer `0x63b3aa14`.
+2. The writer again.
+3. The reader `0x63b37f3c(out)`.
+4. The sibling `0x63b3bc9c`.
+
+The sequence is replayed three times, once per clock behaviour (see Assumptions).
+
+| Step | Return | Register page accesses | Slot stubs |
 | --- | --- | --- | --- |
-| default | `python -m tools.research.idt_register_replay --tar-root <firmware.tar_unpacked> --out artifacts/analysis/idtdmm-map/idt_register_replay.default.json` | `ok=True checks=11/11`, no behaviour supplied | `1de43cb47ae608e7cb6ad92d86189b09125f3a0b99fbb2a6086c3b973de86aa8` |
-| conditional | same, plus `--conditional-timer` | `ok=True checks=16/16`, timer used twice | `7791f850905365f6bf75a42ab87819576cb89daa35fe65a072ff1ac3841da8c6` |
+| writer, first call | 1 | `W 0xF30317C4 = 0x16796000` | none |
+| writer, second call | 1 | none | none |
+| reader | - | `R 0xF30317C4 = 0x16796000`; `out[0] = 0x16796000` | none |
+| sibling | - | `W 0xF303159C = 0x17AE3000` | none |
 
-Receipts are under `artifacts/` and are not committed.
+After the first call, the copy at `0x643D17D8` is `0x16796000` and the guard is 1.
 
-## 1. Static facts used (read in the code)
+## What ran as original code
 
-- **`0x63b3aa14` (IDT setup, one-time, guard `0x643D1A48`).** It calls the AllocNew wrapper `0x63940be4` with unit `0x20600` (literal), flags 1 and a descriptor at `0x643D16CC`. On success it writes `[desc+8]` (the granted physical base) to `0xF30317C4`, keeps a copy at `0x643D17D8` and returns the guard count.
-- **`0x63b37f3c` (read-back).** It reads `0xF30317C4` into `out[0]` and copies two halfwords of the structure returned by `0x63b3bc90` (`0x6443E112`, zero in the image) into `out+4`/`+6`.
-- **`0x63b3bc9c` (sibling).** The same pattern with unit `0x346` and register `0xF303159C`.
-- **ORIL service slot 176** (table offset `0x2C0`) is `liro.ko`'s `.init.data` reference to `dmm.ko`'s `dmm_direct_call`. The linked harness does not link `dmm.ko`, so in the harness the slot is a `return 0` stub.
-- **`dmm_direct_call(B)`** calls `dmm_ctrl_SyncMsg([B], B+4, [B+0x74])`. `dmm_ctrl_SyncMsg` performs these steps:
-  1. Copies `min(len, 0x18)` bytes from `B+4` to its message at `+0x0C`.
-  2. Zeroes `B+4..`.
-  3. Calls `sync_msg_hdlr[opcode](M, R, R+0x10)`.
-  4. Copies the reply back with the length from `.text+0x5420`, and returns 0.
+- **av-cam** builds the AllocUnitNew request: unit `0x00020600`, class `0x55`, flags 1. It calls slot 176 and checks the reply: opcode `0x8001` at `B+4`, status at `B+6`, class at `B+0xA`. On success it writes the granted base to the register.
+- **dmm.ko**: `dmm_direct_call` → `dmm_ctrl_SyncMsg` → `dmm_ctrl_AllocUnitNewHdlr`. The allocator grants unit `0x20600` at `0x16796000` (size `0x25800`) and unit `0x346` at `0x17AE3000`. These are the same values as the cold-slice allocator below, and the first is the value E0796 saw written to `+0x17C4` on ILCE-7M3 in QEMU.
+- **Timer path:** `dmm_timer_GetSyscnt` sends request `0x20` to queue `0x910042` five times per AllocUnitNew. Each send goes through the real `osal_snd_sync_direct` in `osal_uipc.ko` to the real `utimer.ko` handler.
 
-The tool reproduces exactly this hand-off. The layout is not assumed: av-cam
-itself checks the reply opcode `0x8001` at `B+4`, the status at `B+6` and the
-class `0x55` at `B+0xA`.
+## Assumptions (served by the harness, not by firmware)
 
-## 2. Default mode (no supplied replies)
+The test asserts this exact list for each call. The writer's counts are given; the sibling's are the same except `memset` 7.
 
-The `dmm.ko` side services only `__memzero`, `memset` and unsigned division (the `DmmConfigProbe` rules); every other import stops the run.
-
-- **Allocator core** (`dmm_unit_ctrl_Alloc` and `dmm_unit_ctrl_Open`, each returning normally, run in a fresh instance in this order):
-
-  | Unit | Handle | Extent (base, size) | Cross-check |
-  | --- | --- | --- | --- |
-  | `0x20600` | `0x403` | `0x16796000`, `0x25800` | the value DMM12/E0796 saw written to `+0x17C4` (ILCE-7M3, QEMU) |
-  | `0x346` | `0x404` | `0x17AE3000`, `0x25800` | |
-  | `0x296` (VPH ch51) | `0x405` | `0x14E90000`, `0x10A400` | equals the live `/proc/udm/dmm_units` row in E0870 |
-  | `0x280` | `0x406` | `0x202E0000`, `0x2000000` | equals the live row in E0870 |
-
-- **Writer `0x63b3aa14`.** It reaches slot 176 with request `00000500 0100 0000 00060200 ... 5500 0100`: AllocUnitNew, unit `0x00020600`, class `0x55`, flags 1. The original `dmm_ctrl_AllocUnitNewHdlr`, given that message, **does not return**. Call chain at the stop: `dmm_ctrl_AllocUnitNewHdlr` → `dmm_unit_ctrl_SetUnitAccInfo` → `dmm_timer_GetSyscnt` → import `osal_snd_sync_direct(queue 0x910042, request 0x20)` (status `unsupported_kernel_import`). At that point the reply buffer already holds `0x8001`, status 0, handle `0x0403`, class `0x55`, one extent `0x16796000` + `0x25800`. This is an observation of a handler that did not finish, not a delivered reply. No reply goes to av-cam, so av-cam stops at slot 176 and **writes nothing** to the register page.
-- **Reader `0x63b37f3c`** (from the harness's boot state). It returns normally and makes exactly one page access, a read of `0xF30317C4` (`0x0` here). That value is stored in `out[0]`.
-- **Sibling `0x63b3bc9c`.** It reaches slot 176 with an AllocUnitNew request for unit `0x346` and stops the same way.
-
-## 3. Conditional mode (`--conditional-timer`, opt-in)
-
-These are supplied behaviours, listed in the tool's `ASSUMPTIONS`; any other import still stops the run.
-- **Timer:** `dmm_timer_GetSyscnt` gets the counts 1, 2, … in the reply layout it reads (status `+0x14`, count `+0x18`). In `dmm.ko` the count is stored as a log timestamp, a lock time and a unit access time.
-- **ULOGIO:** a zero-filled 64 KiB buffer is installed as the ULOGIO buffer.
-- **Copy and locks:** `memcpy` is a byte copy, and spin lock and unlock are no-ops. Neither was used on this path.
-
-With those behaviours the handler returns, the reply is copied back as
-`dmm_ctrl_SyncMsg` does, and the chain completes. Everything below is
-**conditional** on the supplied timer count:
-- **Writer:** it writes `0x16796000` to `0xF30317C4` exactly once, sets its copy to `0x16796000` and returns 1. A second call makes no request and no page access.
-- **Reader:** it reads `0xF30317C4` = `0x16796000` back into `out[0]`.
-- **Sibling:** it writes `0x17AE3000` to `0xF303159C`.
-
-## 4. Failures and assumptions
-
-- **Unsupplied timer service.** Answering the timer request as "service absent" (an error return) is not a way out: `dmm_timer_GetSyscnt` then logs through `dmm_log_Put`, which reads the timer again, and the recursion ends in a stack fault (observed during development).
-- **Missing ULOGIO buffer.** Without a supplied ULOGIO buffer, `dmm_unit_ctrl_SetUnitAccInfo` faults on `NULL+0x828`. That point lies after the timer stop, so the default run never reaches it.
-- **No module setup.** Running `dmm.ko`'s full controller init (`dmm_ctrl_Init`) needs OSAL message queues (`osal_valloc_msg_wait`) and is not attempted.
-- **Supplied values are not evidence.** The timer count and the ULOGIO buffer are supplied values. No state change rests on them.
-
-## 5. Shard effect (`D1B` only)
-
-All three items stay `DECOMPILED`; E2774 is added to each with the reason.
-
-| Item | State | Why not `SPEC_READY` |
+| Import | Calls | Harness behaviour |
 | --- | --- | --- |
-| `rcraw-idt-register` | `DECOMPILED` | The write/read contract completes only with a supplied timer reply. Without it the `dmm.ko` handler stops at `osal_snd_sync_direct` (queue `0x910042`) and av-cam writes nothing. |
-| `rcraw-page` | `DECOMPILED` | Only `+0x17C4` and `+0x159C` are reached, and their writes depend on the same timer reply. The page `0xF3030000`-`0xF3031FFF` has about 150 literal references to dozens of registers. |
-| `vph-ch51-buffers` | `DECOMPILED` | The buffer layout replays without supplied behaviour (unit `0x296` at `0x14E90000` + `0x10A400`, matching live QEMU), but the YUV layer geometry is not derived. |
+| `__memzero`, `memset`, `memcpy` | 9, 8, 6 | byte semantics of the C library functions |
+| `_raw_spin_lock`, `_raw_spin_unlock` | 2, 2 | no-ops (the VM is single-threaded) |
+| `hwtimer_read_clock_cpu` | 5 | the hardware clock read inside `utimer.ko`; the harness returns 0 |
 
-D1B stays at 60.00%, and the overall maturity is unchanged.
+The clock is a hardware value, so it is treated as a **declared input**. The
+test replays the sequence with three clock behaviours: the harness's 0, a fixed
+`0x0123456789ABCDEF`, and a counter that advances by 1000 on each read.
 
-## 6. Delivery ledger
+The clock value does reach `dmm.ko`: with the fixed clock, its low word appears
+4 times in `dmm.ko`'s memory (its timestamps), and 0 times with the harness's
+0. Returns, register accesses, the copy, the guard and `out[0]` are identical
+in all three. So the contract does not depend on the clock.
+
+The harness also forces three kernel addresses (`0x603C44B8`, `0x60257EFC`,
+`0x60256B78`) to return 0. None of them is reached on this path (checked with
+code hooks while developing the test).
+
+## Contract (`rcraw-idt-register`, `SPEC_READY`)
+
+1. The first call of `0x63b3aa14` allocates unit `0x20600` through `dmm.ko`.
+2. It writes the granted physical base, `0x16796000` here, to `0xF30317C4` exactly once.
+3. It keeps a copy at `0x643D17D8`, sets the guard to 1, and returns 1.
+4. Later calls return 1 without any request or register access.
+5. `0x63b37f3c` reads `0xF30317C4` back into `out[0]`.
+6. The sibling `0x63b3bc9c` follows the same pattern for unit `0x346` and register `0xF303159C`.
+
+## History: the first attempt (cold-module slice)
+
+The first version of this record used `tools/research/idt_register_replay.py`. That tool ran av-cam in `avcam_linked_specs.LinkedHarness`, where slot 176 is a `return 0` stub, and ran `dmm.ko` alone in the cold slice of `dmm_config_trace.DmmConfigProbe`. The tool and its tests stay in the tree.
+
+- **Default mode, no supplied replies.** Receipt `1de43cb4…`, 11/11 checks, two identical runs.
+  - The allocator core grants:
+
+    | Unit | Base | Size | Cross-check |
+    | --- | --- | --- | --- |
+    | `0x20600` | `0x16796000` | `0x25800` | |
+    | `0x346` | `0x17AE3000` | `0x25800` | |
+    | `0x296` | `0x14E90000` | `0x10A400` | equal to the live QEMU row in E0870 |
+    | `0x280` | `0x202E0000` | `0x2000000` | equal to the live QEMU row in E0870 |
+
+  - `dmm_ctrl_AllocUnitNewHdlr` stopped at `osal_snd_sync_direct` (queue `0x910042`, request `0x20`), because no timer service was linked. av-cam therefore wrote nothing.
+- **`--conditional-timer` mode.** Receipt `7791f850…`, 16/16 checks. The timer reply was a value I supplied, so its register results were conditional and changed no state.
+
+The 7-binary VM removes that stop by running the real `utimer.ko`. That is why the state changes now and did not change before.
+
+## Failures
+
+- **Second-attempt clock reply.** The first 7-binary run looked complete, but it hid that the clock read is answered with the harness's silent 0. That was found by listing every served import, and led to the three-clock replay above.
+- **IDT image not loaded.** The VM does not load `idt_cam.bin`, so this record makes no claim about the image contents (that is D1C).
+
+## Shard effect (`D1B` only)
+
+| Item | State | Reason |
+| --- | --- | --- |
+| `rcraw-idt-register` | `DECOMPILED` → `SPEC_READY` | The contract above replays with original code on all sides; the only hardware input, the clock, is declared and shown not to matter. |
+| `rcraw-page` | `DECOMPILED` | Only `+0x17C4` and `+0x159C` are replayed. The page has about 150 literal references to dozens of registers, so the page rule stays open. |
+| `vph-ch51-buffers` | `DECOMPILED` | Unit `0x296` is placed at `0x14E90000` + `0x10A400`, which matches live QEMU. The YUV layer geometry is not derived. |
+
+D1B goes from 60.00% to 73.33%. The overall maturity goes from 59.31% to 59.38%
+(624 items: 82 LOCATED, 480 DECOMPILED, 62 SPEC_READY).
+
+## Delivery ledger
 
 `docs/map/coverage.toml` row `U-10` (map area `dmm-idt`, backlog phrase:
 `ERR_DMM 0xe0b00` live-view/capture errors on sony-a7m3) stays **partial**. Its
-gap, sony-a7m3 capture-path verification (frontier F02), is unchanged by this
-record.
+gap, sony-a7m3 capture-path verification (frontier F02), is unchanged: this is
+an ILCE-6400 offline replay, not a capture-path observation on the a7m3.
 
 ## Next boundary
 
-The `dmm.ko` reply path needs the timer service on queue `0x910042`. The next
-step is to locate and replay the original handler of that queue (in the kernel
-or another module), so `dmm_timer_GetSyscnt` gets a real reply, or else to
-observe the register write at runtime. The other page registers and the
-channel-51 geometry need their own replays.
+- **`rcraw-page`:** replay the other page registers, starting with the 9 `0xF3030000` base sites of E0871.
+- **`vph-ch51-buffers`:** derive the channel-51 YUV geometry from its consumers.
+- **D1C:** load `idt_cam.bin` where `arch_phys_to_noncache` maps it, then replay the IDT check `0x63b41158`.
