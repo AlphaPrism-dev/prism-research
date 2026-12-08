@@ -28,6 +28,30 @@
 #define CAVE_CAP            384u
 _Static_assert(sizeof(usb_stub_bytes) <= CAVE_CAP && (sizeof(usb_stub_bytes) % 4u) == 0u, "usb_stub_bytes fits CAVE_CAP and is word-aligned");
 
+#ifdef USB_PC_REMOTE_TARGET_ILCE7M3
+#define VIEW_ACTION_OPEN_USB    0x1c4660u
+#define VIEW_START_REMOTE_USB   0u
+#define VIEW_BKUP_READ_PLT      0x159c50u
+#define VIEW_BKUP_READ_GOT      0x8e42e4u
+#define LIBOBJ_BKUP_READ_GOT    0x126b9b0u
+#define LIBOBJ_EV_PUSH          0x863f88u
+#define USBCTRL_GET_INSTANCE    0x11984u
+#define USBCTRL_SEND_JACK       0x12b40u
+
+static const unsigned char orig_action_open_usb[12] = {
+    0x90, 0xb5, 0x83, 0xb0, 0x00, 0xaf, 0x04, 0x46, 0x38, 0x46, 0x00, 0x23
+};
+static const unsigned char orig_bkup_read_plt[16] = {
+    0x78, 0x47, 0xc0, 0x46, 0x07, 0xc6, 0x8f, 0xe2,
+    0x8a, 0xca, 0x8c, 0xe2, 0x88, 0xf6, 0xbc, 0xe5
+};
+static const unsigned char orig_ev_push[16] = {
+    0x2d, 0xe9, 0xf0, 0x41, 0x84, 0xb0, 0x04, 0x46,
+    0x02, 0xaf, 0x08, 0x46, 0x0d, 0x46, 0x16, 0x46
+};
+static const unsigned char orig_usbctrl_get_inst[8] = { 0x13, 0x48, 0x98, 0xb5, 0x78, 0x44, 0x00, 0xaf };
+static const unsigned char orig_usbctrl_send_jack[8] = { 0x2d, 0xe9, 0xf0, 0x41, 0x82, 0xb0, 0x00, 0xaf };
+#else
 #define VIEW_ACTION_OPEN_USB    0x3ece80u
 #define VIEW_START_REMOTE_USB   0x474ac0u
 #define VIEW_BKUP_READ_PLT      0x183490u
@@ -53,6 +77,7 @@ static const unsigned char orig_ev_push[16] = {
 };
 static const unsigned char orig_usbctrl_get_inst[8] = { 0x13, 0x48, 0x98, 0xb5, 0x78, 0x44, 0x00, 0xaf };
 static const unsigned char orig_usbctrl_send_jack[8] = { 0x2d, 0xe9, 0xf0, 0x43, 0x83, 0xb0, 0x00, 0xaf };
+#endif
 
 #define MAX_TIDS 256
 struct user_regs_s { uint32_t uregs[18]; };
@@ -137,7 +162,7 @@ static int maps_ok(void) {
     return mapped(testcmd_base + CAVE_OFF, CAVE_CAP, "/libtestcmd.so", "x") &&
            mapped(view_base + VIEW_BKUP_READ_PLT, 16u, "/viewUnified2.so", "x") &&
            mapped(view_base + VIEW_ACTION_OPEN_USB, 12u, "/viewUnified2.so", "x") &&
-           mapped(view_base + VIEW_START_REMOTE_USB, 12u, "/viewUnified2.so", "x") &&
+           (!VIEW_START_REMOTE_USB || mapped(view_base + VIEW_START_REMOTE_USB, 12u, "/viewUnified2.so", "x")) &&
            mapped(view_base + VIEW_BKUP_READ_GOT, 4u, "/viewUnified2.so", "rw") &&
            mapped(libobj_base + LIBOBJ_BKUP_READ_GOT, 4u, "/libObj.so", "rw") &&
            mapped(libobj_base + LIBOBJ_EV_PUSH, 16u, "/libObj.so", "x") &&
@@ -269,7 +294,7 @@ int main(int argc, char **argv) {
     unsigned char cur_aou[12], cur_sru[12], cur_plt[16], cur_ev[16], cur_ug[8], cur_us[8], cur_cave[CAVE_CAP];
     uint32_t cur_got = 0, cur_libobj_got = 0;
     if (readmem(fd, view_base + VIEW_ACTION_OPEN_USB, cur_aou, 12) ||
-        readmem(fd, view_base + VIEW_START_REMOTE_USB, cur_sru, 12) ||
+        (VIEW_START_REMOTE_USB && readmem(fd, view_base + VIEW_START_REMOTE_USB, cur_sru, 12)) ||
         readmem(fd, view_base + VIEW_BKUP_READ_PLT, cur_plt, 16) ||
         readmem(fd, got_va, &cur_got, 4) ||
         readmem(fd, libobj_got_va, &cur_libobj_got, 4) ||
@@ -281,8 +306,16 @@ int main(int argc, char **argv) {
         goto done;
     }
 
+    int sru_bad = 0;
+#ifdef orig_start_remote_usb
+    sru_bad = memcmp(cur_sru, orig_start_remote_usb, 12) != 0;
+#elif !defined(USB_PC_REMOTE_TARGET_ILCE7M3)
+    sru_bad = memcmp(cur_sru, orig_start_remote_usb, 12) != 0;
+#else
+    (void)cur_sru;
+#endif
     if (memcmp(cur_aou, orig_action_open_usb, 12) ||
-        memcmp(cur_sru, orig_start_remote_usb, 12) ||
+        sru_bad ||
         memcmp(cur_plt, orig_bkup_read_plt, 16) ||
         memcmp(cur_ug, orig_usbctrl_get_inst, 8) ||
         memcmp(cur_us, orig_usbctrl_send_jack, 8)) {
@@ -350,7 +383,7 @@ int main(int argc, char **argv) {
         unsigned char patched[sizeof(usb_stub_bytes)];
         memcpy(patched, usb_stub_bytes, sizeof(usb_stub_bytes));
         uint32_t orig_bkup = !a1_view ? cur_got : cur_libobj_got;
-        uint32_t start_usb = view_base + VIEW_START_REMOTE_USB + 1u;
+        uint32_t start_usb = VIEW_START_REMOTE_USB ? (view_base + VIEW_START_REMOTE_USB + 1u) : 0u;
         uint32_t ev_cont = ev_va + 0x10u + 1u;
         uint32_t ug = usb_base + USBCTRL_GET_INSTANCE + 1u;
         uint32_t us = usb_base + USBCTRL_SEND_JACK + 1u;

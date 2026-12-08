@@ -199,5 +199,24 @@ class UsbPcRemoteStubUnicornTests(unittest.TestCase):
         self.assertEqual(struct.unpack("<I", uc.mem_read(DATA_BASE + 0x100, 4))[0], 0)
 
 
+    def test_a2_ilce7m3_null_start_remote_usb_two_step_discon_then_reconn(self):
+        uc, stub = self._make_uc()
+        # Zero hdr_start_remote_usb (+0x04), matching ilce_7m3 where ActionOpenUSB reads 0x0107001F directly
+        uc.mem_write(CAVE_BASE + 0x04, b"\x00\x00\x00\x00")
+        ev_entry = CAVE_BASE + (struct.unpack_from("<I", stub, 0x18)[0] & ~1)
+        fs = {"/tmp_bt/mlv2/usb_pc_remote_discon": True}
+        rc1, _ = self._run_thumb(uc, ev_entry, [0x1111, 0x2222, 1], fs)
+        self.assertEqual(rc1, 0x42)
+        self.assertEqual(struct.unpack("<III", uc.mem_read(DATA_BASE + 0x104, 12)), (0xCAFE0000, 1, 0))
+        fs["/tmp_bt/mlv2/usb_pc_remote_go"] = True
+        rc2, _ = self._run_thumb(uc, ev_entry, [0x3333, 0x4444, 0], fs)
+        self.assertEqual(rc2, 0x42)
+        self.assertEqual(struct.unpack("<I", uc.mem_read(DATA_BASE + 0x100, 4))[0], 0)
+        fs["/tmp_bt/mlv2/usb_pc_remote_reconn"] = True
+        rc3, _ = self._run_thumb(uc, ev_entry, [0x5555, 0x6666, 0], fs)
+        self.assertEqual(rc3, 0x42)
+        self.assertEqual(struct.unpack("<III", uc.mem_read(DATA_BASE + 0x104, 12)), (0xCAFE0000, 1, 1))
+
+
 if __name__ == "__main__":
     unittest.main()

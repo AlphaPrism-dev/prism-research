@@ -93,6 +93,7 @@ _STAGE_DIRS = {
 
 _USB_SWITCH_BINS = {
     "a7c_203": ROOT / "artifacts/tests/usb_pc_remote_a7c_203/usb_pc_remote_arm",
+    "ilce_7m3": ROOT / "artifacts/tests/usb_pc_remote_ilce_7m3/usb_pc_remote_arm",
 }
 
 
