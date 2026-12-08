@@ -424,8 +424,9 @@ static void log_line(const char *tag, uint32_t v) {
     }
     buf[n++] = '\n';
     volatile struct live_state *s = LIVE_STATE;
-    if (s->log_count >= 4096u) return;
-    s->log_count++;
+    uint16_t lc = __atomic_load_n(&s->log_count, __ATOMIC_RELAXED);
+    if (lc >= 4096u) return;
+    __atomic_store_n(&s->log_count, (uint16_t)(lc + 1u), __ATOMIC_RELAXED);
     int fd = (int)sc3(5, (long)LP->log_path, 0x441, 0644);
     if (fd >= 0) {
         sc3(4, fd, (long)buf, n);
@@ -633,6 +634,16 @@ static void find_osd_maps(volatile struct live_state *s) {
         ext->dyn_osd_need_map = 0u;
         return;
     }
+    uint32_t dyn_cand[LIVE_MAX_DYN_OSD] = { 0u, 0u, 0u, 0u };
+    uint32_t pa_to_va_fn = live_pa_to_va_slot;
+    if (any_dyn && pa_to_va_fn >= 0x00100000u && (pa_to_va_fn & 1u) != 0u) {
+        for (uint32_t k = 0u; k < LIVE_MAX_DYN_OSD; k++) {
+            if (dyn[k] != 0u) {
+                uint32_t va = ((uint32_t (*)(uint32_t))(uintptr_t)pa_to_va_fn)(dyn[k]);
+                if (va >= 0x00100000u && (va & 3u) == 0u) dyn_cand[k] = va;
+            }
+        }
+    }
     int fd = (int)sc3(5, (long)"/proc/self/maps", 0, 0);
     if (fd < 0) return;
     char rbuf[512];
@@ -668,7 +679,12 @@ static void find_osd_maps(volatile struct live_state *s) {
             if (osd_a_pa != 0u && pgoff == osd_a_pa) new_a = lo;
             if (osd_b_pa != 0u && pgoff == osd_b_pa) new_b = lo;
             for (uint32_t k = 0u; k < LIVE_MAX_DYN_OSD; k++) {
-                if (dyn[k] != 0u && pgoff == dyn[k]) new_d[k] = lo;
+                if (dyn[k] == 0u) continue;
+                if (pgoff == dyn[k]) {
+                    new_d[k] = lo;
+                } else if (new_d[k] == 0u && dyn_cand[k] >= lo && dyn_cand[k] <= hi - min_osd_bytes) {
+                    new_d[k] = dyn_cand[k];
+                }
             }
         }
     }
@@ -1168,12 +1184,13 @@ static uint16_t parse_u16_dec_at(const char *buf, int len, int *pos, uint16_t fa
 }
 
 
-static int ml_clone_test(void (*fn)(void), uint32_t stack_top) {
+static int ml_clone_test(void (*fn)(void), uint32_t stack_top, volatile uint8_t *running_flag) {
     register int r0 __asm__("r0") = 0x00050F00; /* CLONE_VM|FS|FILES|SIGHAND|THREAD|SYSVSEM */
     register int r1 __asm__("r1") = (int)stack_top;
     register int r2 __asm__("r2") = 0;
     register int r3 __asm__("r3") = 0;
     register int r4 __asm__("r4") = (int)fn;
+    register int r5 __asm__("r5") = (int)running_flag;
     register int r7 __asm__("r7") = 120; /* SYS_clone */
     __asm__ volatile(
         "svc #0\n\t"
@@ -1181,12 +1198,14 @@ static int ml_clone_test(void (*fn)(void), uint32_t stack_top) {
         "bne 1f\n\t"
         "mov r0, r4\n\t"
         "blx r0\n\t"
-        "mov r7, #1\n\t"
-        "mov r0, #0\n\t"
+        "dmb\n\t"
+        "movs r0, #0\n\t"
+        "strb r0, [r5]\n\t"
+        "movs r7, #1\n\t"
         "svc #0\n\t"
         "1:\n\t"
         : "+r"(r0)
-        : "r"(r1), "r"(r2), "r"(r3), "r"(r4), "r"(r7)
+        : "r"(r1), "r"(r2), "r"(r3), "r"(r4), "r"(r5), "r"(r7)
         : "memory", "lr", "cc");
     return r0;
 }
@@ -1215,21 +1234,20 @@ static void test_worker_fn(void) {
         live_unlock(s);
         if (!keep) break;
     }
-    __atomic_store_n(&s->worker_running, 0u, __ATOMIC_RELEASE);
 }
 
 static void spawn_test_worker(volatile struct live_state *s) {
     if (__atomic_load_n(&s->worker_running, __ATOMIC_ACQUIRE) != 0u) return;
     uint32_t stk = s->test_stack_va;
     if (stk == 0u) {
-        /* 4 KiB anonymous RW stack; MAP_PRIVATE|MAP_ANONYMOUS = 0x22 */
+        /* 4 KiB anonymous RW stack; MAP_PRIVATE|MAP_ANONYMOUS = 0x22 (kept once for safe reuse) */
         long m = sc6(192, 0, 4096, 3, 0x22, -1, 0);
         if (m < 0 && m > -4096) return;
         stk = (uint32_t)m;
         s->test_stack_va = stk;
     }
     __atomic_store_n(&s->worker_running, 1u, __ATOMIC_RELEASE);
-    if (ml_clone_test(test_worker_fn, stk + 4088u) < 0) {
+    if (ml_clone_test(test_worker_fn, stk + 4088u, &s->worker_running) < 0) {
         __atomic_store_n(&s->worker_running, 0u, __ATOMIC_RELEASE);
     }
 }
@@ -1687,6 +1705,7 @@ struct osd_canvas {
 };
 
 static inline void osd_put_px(const struct osd_canvas *cv, uint32_t x, uint32_t y, uint16_t col) {
+    if (x >= OSD_W || y >= OSD_H) return;
     if (!cv->tiled) {
         cv->fb16[y * OSD_W + x] = col;
         return;
@@ -1711,6 +1730,9 @@ static inline void osd_put_px(const struct osd_canvas *cv, uint32_t x, uint32_t 
 
 static void osd_clear_rect(const struct osd_canvas *cv, uint32_t x0, uint32_t y0,
                            uint32_t w, uint32_t h) {
+    if (x0 >= OSD_W || y0 >= OSD_H) return;
+    if (w > OSD_W - x0) w = OSD_W - x0;
+    if (h > OSD_H - y0) h = OSD_H - y0;
     if (w == 0u || h == 0u) return;
     if (!cv->tiled && (x0 & 1u) == 0u && (w & 1u) == 0u) {
         for (uint32_t y = y0; y < y0 + h; y++) {
@@ -2432,6 +2454,7 @@ void live_render_hook(void *cmd, const void *records, int count) {
                         }
                     }
                     if (ext->ppf_painted_pa == pa) {
+                        ext->ppf_painted_pa = 0u;
                         continue;
                     }
                     if (target_va) {
@@ -2951,10 +2974,7 @@ __attribute__((section(".text.arri_life"), used)) void live_life(int on) {
                 }
                 live_lock(s);
             }
-            if (__atomic_load_n(&s->worker_running, __ATOMIC_ACQUIRE) == 0u && s->test_stack_va != 0u) {
-                sc3(91, (long)s->test_stack_va, 4096, 0);
-                s->test_stack_va = 0u;
-            }
+
             clear_banner(s);
             publish_touch_cb(0);
             restore_all_stock(s);
@@ -3067,19 +3087,24 @@ uint32_t live_touch_dispatch(uint32_t kind, int32_t px, int32_t py, int32_t rx, 
     if (__atomic_load_n(&s->magic, __ATOMIC_ACQUIRE) != LIVE_MAGIC) return 0u;
     if (!is_live_view_active(s, 0)) return 0u;
 
+    if (px < 0 || py < 0 || rx < 0 || ry < 0 ||
+        px > 2048 || py > 2048 || rx > 2048 || ry > 2048) {
+        return 0u;
+    }
     volatile struct live_ext *ext = live_ext_ptr(s);
     int32_t badge_hit_x = (s->idx == 0u && ext->intro_frames < LIVE_INTRO_FRAMES && s->active_pipe != LIVE_PIPE_OTHER_PP) ? 140 : 84;
     if (kind == 0u) {
         if (s->armed == LIVE_ARMED) {
             return (px >= 64 && px <= 572 && py >= 184 && py <= 290) ? 1u : 0u;
         }
-        if (px >= 0 && px <= badge_hit_x && py >= 426 && py <= 479) return 1u;
+        if (s->remote_ctrl != 0u || TEST_ACTIVE(ext) != 0u) return 0u;
         if (py >= 420 && py <= 479) return 1u;
         return 0u;
     }
 
     live_lock(s);
-    if (__atomic_load_n(&s->magic, __ATOMIC_ACQUIRE) != LIVE_MAGIC || !is_live_view_active(s, 0)) {
+    if (__atomic_load_n(&s->magic, __ATOMIC_ACQUIRE) != LIVE_MAGIC || !is_live_view_active(s, 0) ||
+        s->remote_ctrl != 0u || TEST_ACTIVE(ext) != 0u) {
         if (s->armed == LIVE_ARMED) {
             s->armed = 0u;
             clear_banner(s);

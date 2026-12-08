@@ -48,7 +48,7 @@ python3 -m tools.research.pack_mod_v2 --elf "$OUT/live.elf" --name "Film Simulat
   --on live_life --bss 320 --action \
   --hook "${HOOK_ADDR}:${HOOK_ORIG}:live_event_push" \
   --reloc-layout tools/native_camera/mlv2/reference_layout_ilce6400.txt \
-  --data-symbol live_payload --data-symbol live_font \
+  --data-symbol live_payload --data-symbol live_font --data-symbol glyph_punct --data-symbol b6_stock_a7c $(awk '/p10\./{print "--data-symbol " $NF}' "$OUT/live.sym") \
   --out "$OUT/FilmSimulations.mod" > "$OUT/pack.json"
 python3 -c "import json,sys; d=json.load(open('$OUT/pack.json')); sys.exit(0 if d.get('reloc_words') is not None else 1)" \
   || { echo "the live template must carry a relocation table" >&2; exit 1; }
@@ -104,6 +104,8 @@ const unsigned live_payload_offsets[] = {
     offsetof(struct live_payload, b8),
     offsetof(struct live_payload, slog3_refadr),
     offsetof(struct live_payload, slog3_lut_enabled),
+    offsetof(struct live_payload, ec_is_u16),
+    offsetof(struct live_payload, tgt_ec_is_u16),
 };
 EOF
 "$CC" "${FLAGS[@]}" -c "$OUT/payload_offsets.c" -o "$OUT/payload_offsets.o"
