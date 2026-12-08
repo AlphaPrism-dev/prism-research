@@ -40,6 +40,7 @@ from pmca.usb.sony import SonySenserAuthDevice, SonySenserDevice  # noqa: E402
 
 STAGE_DIR = ROOT / "artifacts/tests/a7c_203_stage_a_filmsim"
 DEFAULT_MOD = ROOT / "mods/ilce_7c_203/FilmSimulations.mod"
+USB_SWITCH_BIN = ROOT / "artifacts/tests/usb_pc_remote_a7c_203/usb_pc_remote_arm"
 CHUNK_SZ = 48 * 1024
 
 
@@ -319,6 +320,10 @@ def main() -> None:
     ap.add_argument("--no-gzip", dest="gzip", action="store_false", help="Disable gzip compression for MLV2.TAR and hot-pushed .mod payloads")
     ap.add_argument("--enable-wifi", nargs="?", const="49152", default=None, help="Enable opt-in Wi-Fi push listener on camera (default port 49152) during USB session")
     ap.add_argument("--wifi", default=None, help="Hot-push --push-mod over Wi-Fi TCP (<ip[:port]>) without leaving PC Remote")
+    ap.add_argument("--pc-remote-a1", action="store_true", help="Stage 1 (A1): install RAM-only Bkup_Read GOT override for PC Remote (replug USB to switch)")
+    ap.add_argument("--auto-pc-remote", action="store_true", help="Stage 2 (A2): install A1 + trigger CmnViewNetworkUtil::startRemoteUSB() after Senser closes")
+    ap.add_argument("--usb-switch-delay", type=int, default=3, help="Seconds to wait after Senser closes before firing A2 startRemoteUSB() (default: 3)")
+    ap.add_argument("--no-wait-pc-remote", action="store_true", help="Do not wait for 054C:0D2B enumeration after --auto-pc-remote")
     args = ap.parse_args()
 
     if args.wifi is not None:
@@ -484,9 +489,29 @@ def main() -> None:
             args.pull_log.write_bytes(raw_l)
             print(f"[{time.monotonic()-t0:.1f}s] Pulled film_sim_live.log ({len(raw_l)} B) -> {args.pull_log}")
 
+        if args.pc_remote_a1 or args.auto_pc_remote:
+            if not USB_SWITCH_BIN.exists():
+                raise RuntimeError(f"Missing {USB_SWITCH_BIN}; run mods/usb_pc_remote/build_wsl.sh first")
+            sw_mode = "a2" if args.auto_pc_remote else "a1"
+            sw_delay = max(0, min(15, int(args.usb_switch_delay)))
+            sw_bytes = USB_SWITCH_BIN.read_bytes()
+            sess.j_write("/tmp/jiritsu/../../tmp_bt/mlv2/usb_pc_remote_bin", sw_bytes)
+            sess.j_write("/tmp/jiritsu/../../tmp_bt/mlv2/usb_switch_req", f"{sw_mode} {sw_delay}\n".encode("ascii"))
+            print(f"[{time.monotonic()-t0:.1f}s] Queued RAM-only PC Remote ({sw_mode}, delay={sw_delay}s)")
+
         print(f"[{time.monotonic()-t0:.1f}s] DONE!")
     finally:
         sess.close()
+
+    if args.auto_pc_remote and not args.no_wait_pc_remote:
+        print("Waiting for 054C:0D2B (PC Remote) enumeration...")
+        deadline = time.monotonic() + 20.0
+        while time.monotonic() < deadline:
+            if usb.core.find(idVendor=0x054C, idProduct=0x0D2B) is not None:
+                print("PC Remote (054C:0D2B) enumerated!")
+                return
+            time.sleep(0.35)
+        print("Warning: 054C:0D2B did not enumerate within 20s; check /tmp_bt/mlv2/usb_switch.log or replug USB.")
 
 
 if __name__ == "__main__":

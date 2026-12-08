@@ -240,7 +240,8 @@ install_mod_payload() {
 
 wifi_pid=""
 start_wifi_listener() {
-    wport=$("$bb" cat "$stage/wifi_enable" 2>/dev/null | "$bb" tr -dc '0-9')
+    wport=$("$bb" cat "$stage/wifi_enable" 2>/dev/null)
+    case "$wport" in ''|*[!0-9]*) wport=49152 ;; esac
     [ -n "$wport" ] || wport=49152
     (
         while [ -f "$stage/wifi_enable" ]; do
@@ -259,6 +260,39 @@ start_wifi_listener() {
     wifi_pid=$!
 }
 
+run_usb_switch() {
+    spec=$1
+    set -- $spec
+    mode=${1:-}
+    delay=${2:-3}
+    case "$mode" in
+        a1|a2) ;;
+        *) echo "USB_SWITCH_ERR bad_mode" > "$stage/usb_switch.log"; return 1 ;;
+    esac
+    case "$delay" in ''|*[!0-9]*) delay=3 ;; esac
+    [ "$delay" -le 15 ] || delay=15
+    [ -x "$stage/usb_pc_remote_bin" ] || "$bb" chmod 700 "$stage/usb_pc_remote_bin" 2>/dev/null || true
+    if [ ! -x "$stage/usb_pc_remote_bin" ]; then
+        echo "USB_SWITCH_ERR missing_bin" > "$stage/usb_switch.log"
+        return 1
+    fi
+    [ "$delay" -gt 0 ] && "$bb" sleep "$delay"
+    if "$stage/usb_pc_remote_bin" "install-$mode" > "$stage/usb_switch.log" 2>&1; then
+        : > "$stage/usb_pc_remote"
+        if [ "$mode" = "a2" ]; then
+            : > "$stage/usb_pc_remote_discon"
+            "$bb" sleep 2
+            : > "$stage/usb_pc_remote_go"
+            "$bb" sleep 1
+            : > "$stage/usb_pc_remote_reconn"
+            "$bb" sleep 1
+            "$stage/usb_pc_remote_bin" restore-ev >> "$stage/usb_switch.log" 2>&1 || true
+        fi
+        return 0
+    fi
+    return 1
+}
+
 set +e
 while :; do
     if [ -z "$wifi_pid" ] && [ -f "$stage/wifi_enable" ]; then
@@ -269,6 +303,11 @@ while :; do
         "$bb" rm -f "$stage/push_go"
         install_mod_payload "$target" chunks || true
         "$bb" rm -f "$stage"/u[0-9][0-9][0-9]
+    fi
+    if [ -f "$stage/usb_switch_req" ]; then
+        sw_spec=$("$bb" cat "$stage/usb_switch_req" 2>/dev/null)
+        "$bb" rm -f "$stage/usb_switch_req"
+        run_usb_switch "$sw_spec" &
     fi
     "$bb" sleep 1
 done
