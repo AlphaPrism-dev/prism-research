@@ -537,7 +537,7 @@ def collect_v2_diagnostics(
                 raw_ring = b""
                 meta = {"raw": str(cap)}
             bin_path.write_bytes(raw_ring)
-            json_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+            json_path.write_text(json.dumps(meta, indent=2, default=lambda o: o.hex() if isinstance(o, (bytes, bytearray)) else str(o)) + "\n", encoding="utf-8")
             out["ring_dumped"] = {"bin": str(bin_path), "json": str(json_path), "bytes": len(raw_ring)}
         except Exception as exc:
             out["ring_dump_error"] = str(exc)
