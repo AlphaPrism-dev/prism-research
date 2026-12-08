@@ -59777,6 +59777,9 @@
     "2776-idtdmm-d1a-idt-load-pa-backup-and-noncache-window.md": [
       "dmm-idt"
     ],
+    "2777-idtdmm-d1a-idt-block-handoff-whole-image.md": [
+      "dmm-idt"
+    ],
     "2810-avcam-2e-audioip-9e64-span-and-page-coverage.md": [
       "qemu-a6400"
     ],
