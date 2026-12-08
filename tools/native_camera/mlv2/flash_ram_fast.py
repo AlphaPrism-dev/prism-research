@@ -94,6 +94,7 @@ _STAGE_DIRS = {
 _USB_SWITCH_BINS = {
     "a7c_203": ROOT / "artifacts/tests/usb_pc_remote_a7c_203/usb_pc_remote_arm",
     "ilce_7m3": ROOT / "artifacts/tests/usb_pc_remote_ilce_7m3/usb_pc_remote_arm",
+    "ilce_6400": ROOT / "artifacts/tests/usb_pc_remote_a6400/usb_pc_remote_arm",
 }
 
 
@@ -425,6 +426,13 @@ def wifi_push_mod(
     with socket.create_connection((host, port), timeout=timeout_s) as sock:
         sock.sendall((mod_name + "\n").encode("ascii") + payload)
         sock.shutdown(socket.SHUT_WR)
+        reply = b""
+        try:
+            reply = sock.recv(256)
+        except OSError:
+            pass
+    if reply.startswith(b"PUSH_ERR"):
+        raise RuntimeError(f"Wi-Fi push rejected by camera: {reply.decode('utf-8', 'replace').strip()}")
     dt = time.monotonic() - t0
     print(f"[{dt:.2f}s] Wi-Fi pushed {mod_name} ({len(payload)} B) -> {host}:{port}")
     return mod_name, len(payload), dt
@@ -499,7 +507,13 @@ def main(default_target: str = "a7c_203") -> None:
         print("HOT-RELOAD QUEUED via Wi-Fi! Nudge MENU on the camera to activate.")
         return
 
+    from tools.camera_debugger import host_lock
     t0 = time.monotonic()
+    with host_lock():
+        _run_flash_session(args, cfg, msc_pid, pc_remote_pid, stage_dir, default_mod, usb_switch_bin, t0)
+
+
+def _run_flash_session(args, cfg, msc_pid, pc_remote_pid, stage_dir, default_mod, usb_switch_bin, t0):
     sess = SenserSession(msc_pid=msc_pid)
     try:
         st0, raw0 = sess.j_read("/tmp/jiritsu/../../tmp_bt/mlv2/receipt")

@@ -2616,18 +2616,22 @@ def main(argv: list[str] | None = None) -> int:
             from tools.research.ptp_cli import _close_ptp, _open_ptp
             c0, s0 = _reopen_ptp_no_close(None, device_index=args.device_index, device_id=args.device_id, backend=args.backend, target=args.target)
             sb0 = [c0, s0, lambda c: _reopen_ptp_no_close(c, device_index=args.device_index, device_id=args.device_id, backend=args.backend, target=args.target)]
-            dial = classify_exposure_dial(sb0[1].properties.get(SONY_PROP_EXPOSURE_MODE, {}).get("current"))
-            if shared_profile:
-                apply_camera_profile(sb0[0], sb0[1], shared_profile, session_box=sb0)
-            if args.auto_expose:
-                ae_prof = auto_expose_liveview(sb0[0], sb0[1], min_iso=800)
-                for k, v in ae_prof.items():
-                    shared_profile.setdefault(k, v)
-            if args.sync_exposure:
-                snap = snapshot_camera_profile(sb0[1])
-                for k, v in snap.items():
-                    shared_profile.setdefault(k, v)
-                print(f"[suite] Synced cross-mode profile: {shared_profile}", flush=True)
+            try:
+                dial = classify_exposure_dial(sb0[1].properties.get(SONY_PROP_EXPOSURE_MODE, {}).get("current"))
+                if shared_profile:
+                    apply_camera_profile(sb0[0], sb0[1], shared_profile, session_box=sb0)
+                if args.auto_expose:
+                    ae_prof = auto_expose_liveview(sb0[0], sb0[1], min_iso=800)
+                    for k, v in ae_prof.items():
+                        shared_profile.setdefault(k, v)
+                if args.sync_exposure:
+                    snap = snapshot_camera_profile(sb0[1])
+                    for k, v in snap.items():
+                        shared_profile.setdefault(k, v)
+                    print(f"[suite] Synced cross-mode profile: {shared_profile}", flush=True)
+            finally:
+                if sb0[0] is not None:
+                    _close_ptp(sb0[0])
         else:
             dial = None
         if args.all_modes:

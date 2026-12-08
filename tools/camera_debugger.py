@@ -354,11 +354,11 @@ def connect(transport='auto', host=None, port=4640, socket_path=None):
                 raise
             transport = 'extcmd'
         else:
-            with host_lock():
-                try:
+            try:
+                with host_lock():
                     yield Debugger(exchange, transport_name='winusb')
-                finally:
-                    exchange.close()
+            finally:
+                exchange.close()
             return
     with connect_device() as (debugger, _device):
         yield debugger

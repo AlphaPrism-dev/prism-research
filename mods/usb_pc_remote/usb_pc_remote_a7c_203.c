@@ -51,6 +51,29 @@ static const unsigned char orig_ev_push[16] = {
 };
 static const unsigned char orig_usbctrl_get_inst[8] = { 0x13, 0x48, 0x98, 0xb5, 0x78, 0x44, 0x00, 0xaf };
 static const unsigned char orig_usbctrl_send_jack[8] = { 0x2d, 0xe9, 0xf0, 0x41, 0x82, 0xb0, 0x00, 0xaf };
+#elif defined(USB_PC_REMOTE_TARGET_A6400)
+#define VIEW_ACTION_OPEN_USB    0x1b7facu
+#define VIEW_START_REMOTE_USB   0u
+#define VIEW_BKUP_READ_PLT      0x150780u
+#define VIEW_BKUP_READ_GOT      0x945104u
+#define LIBOBJ_BKUP_READ_GOT    0x136ae9cu
+#define LIBOBJ_EV_PUSH          0x842598u
+#define USBCTRL_GET_INSTANCE    0x11968u
+#define USBCTRL_SEND_JACK       0x12b24u
+
+static const unsigned char orig_action_open_usb[12] = {
+    0x90, 0xb5, 0x85, 0xb0, 0x00, 0xaf, 0x04, 0x46, 0x38, 0x1d, 0x00, 0x23
+};
+static const unsigned char orig_bkup_read_plt[16] = {
+    0x78, 0x47, 0xc0, 0x46, 0x07, 0xc6, 0x8f, 0xe2,
+    0xf4, 0xca, 0x8c, 0xe2, 0x78, 0xf9, 0xbc, 0xe5
+};
+static const unsigned char orig_ev_push[16] = {
+    0x2d, 0xe9, 0xf0, 0x41, 0x84, 0xb0, 0x04, 0x46,
+    0x02, 0xaf, 0x08, 0x46, 0x0d, 0x46, 0x16, 0x46
+};
+static const unsigned char orig_usbctrl_get_inst[8] = { 0x13, 0x48, 0x98, 0xb5, 0x78, 0x44, 0x00, 0xaf };
+static const unsigned char orig_usbctrl_send_jack[8] = { 0x2d, 0xe9, 0xf0, 0x41, 0x82, 0xb0, 0x00, 0xaf };
 #else
 #define VIEW_ACTION_OPEN_USB    0x3ece80u
 #define VIEW_START_REMOTE_USB   0x474ac0u
@@ -309,7 +332,7 @@ int main(int argc, char **argv) {
     int sru_bad = 0;
 #ifdef orig_start_remote_usb
     sru_bad = memcmp(cur_sru, orig_start_remote_usb, 12) != 0;
-#elif !defined(USB_PC_REMOTE_TARGET_ILCE7M3)
+#elif !defined(USB_PC_REMOTE_TARGET_ILCE7M3) && !defined(USB_PC_REMOTE_TARGET_A6400)
     sru_bad = memcmp(cur_sru, orig_start_remote_usb, 12) != 0;
 #else
     (void)cur_sru;

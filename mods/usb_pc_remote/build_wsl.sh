@@ -12,9 +12,12 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 if [[ "$TARGET" == "a7m3" || "$TARGET" == "a7m3_404" ]]; then TARGET="ilce_7m3"; fi
+if [[ "$TARGET" == "ilce_6400" || "$TARGET" == "a6400_8257" ]]; then TARGET="a6400"; fi
 if [[ -z "$OUT" ]]; then
     if [[ "$TARGET" == "ilce_7m3" ]]; then
         OUT=artifacts/tests/usb_pc_remote_ilce_7m3
+    elif [[ "$TARGET" == "a6400" ]]; then
+        OUT=artifacts/tests/usb_pc_remote_a6400
     else
         OUT=artifacts/tests/usb_pc_remote_a7c_203
     fi
@@ -26,6 +29,9 @@ TARGET_DEFS=()
 FPU_FLAGS=()
 if [[ "$TARGET" == "ilce_7m3" ]]; then
     TARGET_DEFS=(-DUSB_PC_REMOTE_TARGET_ILCE7M3=1)
+    FPU_FLAGS=(-mfpu=vfpv3-d16)
+elif [[ "$TARGET" == "a6400" ]]; then
+    TARGET_DEFS=(-DUSB_PC_REMOTE_TARGET_A6400=1)
     FPU_FLAGS=(-mfpu=vfpv3-d16)
 fi
 

@@ -262,21 +262,62 @@ static volatile struct live_state *live_state_ptr(void) {
 }
 #define LIVE_STATE (live_state_ptr())
 
+static uint32_t live_tid(void) {
+    register long r7 __asm__("r7") = 224; /* ARM EABI SYS_gettid */
+    register long r0 __asm__("r0");
+    __asm__ volatile("svc #0" : "=r"(r0) : "r"(r7) : "memory");
+    return ((uint32_t)r0) & 0x00FFFFFFu;
+}
+
 static void live_lock(volatile struct live_state *s) {
-    while (__atomic_exchange_n(&s->lock, 1u, __ATOMIC_ACQ_REL) != 0u) {
-        /* Yield CPU (ARM EABI SYS_sched_yield = 158) to prevent RT priority-inversion livelock
-         * when a higher-priority event thread contends while /dev/mem or OSD writes run. */
+    uint32_t me = live_tid();
+    if (!me) me = 1u;
+    for (;;) {
+        uint32_t cur = __atomic_load_n(&s->lock, __ATOMIC_RELAXED);
+        if ((cur >> 8) == me) {
+            if ((cur & 0xFFu) < 0xFFu) {
+                __atomic_store_n(&s->lock, cur + 1u, __ATOMIC_RELAXED);
+            }
+            return;
+        }
+        if (cur == 0u) {
+            uint32_t expected = 0u;
+            if (__atomic_compare_exchange_n(&s->lock, &expected, (me << 8) | 1u, 0,
+                                            __ATOMIC_ACQ_REL, __ATOMIC_RELAXED)) {
+                return;
+            }
+        }
+        /* Yield CPU (ARM EABI SYS_sched_yield = 158) to prevent RT priority-inversion livelock. */
         register long r7 __asm__("r7") = 158;
         __asm__ volatile("svc #0" : : "r"(r7) : "r0", "memory");
     }
 }
 
 static int live_trylock(volatile struct live_state *s) {
-    return __atomic_exchange_n(&s->lock, 1u, __ATOMIC_ACQ_REL) == 0u;
+    uint32_t me = live_tid();
+    if (!me) me = 1u;
+    uint32_t cur = __atomic_load_n(&s->lock, __ATOMIC_RELAXED);
+    if ((cur >> 8) == me) {
+        if ((cur & 0xFFu) < 0xFFu) {
+            __atomic_store_n(&s->lock, cur + 1u, __ATOMIC_RELAXED);
+            return 1;
+        }
+        return 0;
+    }
+    if (cur != 0u) return 0;
+    uint32_t expected = 0u;
+    return __atomic_compare_exchange_n(&s->lock, &expected, (me << 8) | 1u, 0,
+                                       __ATOMIC_ACQ_REL, __ATOMIC_RELAXED);
 }
 
 static void live_unlock(volatile struct live_state *s) {
-    __atomic_store_n(&s->lock, 0u, __ATOMIC_RELEASE);
+    uint32_t cur = __atomic_load_n(&s->lock, __ATOMIC_RELAXED);
+    uint32_t depth = cur & 0xFFu;
+    if (depth > 1u) {
+        __atomic_store_n(&s->lock, cur - 1u, __ATOMIC_RELEASE);
+    } else {
+        __atomic_store_n(&s->lock, 0u, __ATOMIC_RELEASE);
+    }
 }
 
 enum live_nav_key {
@@ -543,6 +584,8 @@ static void init_view_ids(volatile struct live_state *s) {
     add_view_id(fn, ext->live_view_ids, &ext->n_live_views, LIVE_MAX_VIEW_IDS, "view/PANORAMA_STL");
     add_view_id(fn, ext->live_view_ids, &ext->n_live_views, LIVE_MAX_VIEW_IDS, "view/CONT_PRIORITY_EXP_MODE");
     add_view_id(fn, ext->live_view_ids, &ext->n_live_views, LIVE_MAX_VIEW_IDS, "view/IRSHOOTING");
+    add_view_id(fn, ext->live_view_ids, &ext->n_live_views, LIVE_MAX_VIEW_IDS, "view/REMOTE_CAMERA_CONTROL");
+    add_view_id(fn, ext->live_view_ids, &ext->n_live_views, LIVE_MAX_VIEW_IDS, "view/REMOTE_CAMERA_CONTROL_MULTI");
 
     add_view_id(fn, ext->block_view_ids, &ext->n_block_views, LIVE_MAX_BLOCK_IDS, "view/GLOBAL_MENU");
     add_view_id(fn, ext->block_view_ids, &ext->n_block_views, LIVE_MAX_BLOCK_IDS, "view/SETTINGMENUX");
@@ -596,6 +639,7 @@ static int query_live_view_state(volatile struct live_state *s) {
             }
         }
     }
+    if (s->remote_ctrl != 0u && last_nonnull_idx >= 0) return 1;
     return (last_live_idx >= 0 && last_live_idx == last_nonnull_idx) ? 1 : 0;
 }
 
@@ -2285,6 +2329,9 @@ uint32_t live_ppf_hook(void *job) {
         ofmt != 4u || (ifmt != 4u && ifmt != 0u)) {
         return live_original_ppf_submit(job);
     }
+    if (!live_trylock(s)) {
+        return live_original_ppf_submit(job);
+    }
     volatile struct live_ext *ext = live_ext_ptr(s);
     uint32_t pa_a = active_osd_a_pa(s);
     uint32_t pa_b = active_osd_b_pa(s);
@@ -2299,6 +2346,7 @@ uint32_t live_ppf_hook(void *job) {
         }
     }
     if (!is_stills && !is_dyn) {
+        live_unlock(s);
         return live_original_ppf_submit(job);
     }
     int lv = query_live_view_state(s);
@@ -2308,14 +2356,15 @@ uint32_t live_ppf_hook(void *job) {
     uint32_t n_presets = LP->n_presets;
     if (!allow || n_presets < 2u || n_presets > (uint32_t)LIVE_MAX_SLOTS || s->idx >= n_presets) {
         ext->tiled_drawn_mask = 0u;
+        live_unlock(s);
         return live_original_ppf_submit(job);
     }
-    if (armed == 0u && !s->menu_hidden && lv == 1 && live_trylock(s)) {
+    if (armed == 0u && !s->menu_hidden && lv == 1) {
         tick_test_mode(s);
-        live_unlock(s);
     }
     uint32_t src_va = ((uint32_t (*)(uint32_t))(uintptr_t)pa_to_va_fn)(src_pa);
     if (src_va < 0x00100000u || (src_va & 3u) != 0u) {
+        live_unlock(s);
         return live_original_ppf_submit(job);
     }
     struct osd_canvas cv = {
@@ -2367,6 +2416,7 @@ uint32_t live_ppf_hook(void *job) {
         ext->ppf_logged_mask |= lbit;
         log_line("ppf_hit", dst_pa);
     }
+    live_unlock(s);
     return live_original_ppf_submit(job);
 }
 
@@ -2395,7 +2445,7 @@ void live_render_hook(void *cmd, const void *records, int count) {
         }
         /* Paint BEFORE live_original_render_end so our overlay + dsb are committed in RAM
          * before Sony submits the buffer to osd_pin / VPH display scanout. */
-        if (n_pas > 0) {
+        if (n_pas > 0 && live_trylock(s)) {
             int lv = query_live_view_state(s);
             uint32_t armed = s->armed;
             int allow = (armed != LIVE_DISARMED_BY_PLAYBACK) &&
@@ -2479,6 +2529,7 @@ void live_render_hook(void *cmd, const void *records, int count) {
                     __asm__ volatile("dsb" ::: "memory");
                 }
             }
+            live_unlock(s);
         }
     }
     live_original_render_end(cmd, records, count);
