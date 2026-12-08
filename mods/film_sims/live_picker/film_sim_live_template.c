@@ -542,8 +542,6 @@ static void init_view_ids(volatile struct live_state *s) {
     add_view_id(fn, ext->live_view_ids, &ext->n_live_views, LIVE_MAX_VIEW_IDS, "view/PANORAMA_STL");
     add_view_id(fn, ext->live_view_ids, &ext->n_live_views, LIVE_MAX_VIEW_IDS, "view/CONT_PRIORITY_EXP_MODE");
     add_view_id(fn, ext->live_view_ids, &ext->n_live_views, LIVE_MAX_VIEW_IDS, "view/IRSHOOTING");
-    add_view_id(fn, ext->live_view_ids, &ext->n_live_views, LIVE_MAX_VIEW_IDS, "view/REMOTE_CAMERA_CONTROL");
-    add_view_id(fn, ext->live_view_ids, &ext->n_live_views, LIVE_MAX_VIEW_IDS, "view/REMOTE_CAMERA_CONTROL_MULTI");
 
     add_view_id(fn, ext->block_view_ids, &ext->n_block_views, LIVE_MAX_BLOCK_IDS, "view/GLOBAL_MENU");
     add_view_id(fn, ext->block_view_ids, &ext->n_block_views, LIVE_MAX_BLOCK_IDS, "view/SETTINGMENUX");
