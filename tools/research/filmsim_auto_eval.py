@@ -2007,10 +2007,21 @@ def run_lockstep_capture(
         if not pf["ok"]:
             raise RuntimeError("Pre-flight check failed: " + "; ".join(pf["errors"]))
         if target_pp is not None:
-            prev_pp = set_picture_profile(client, settings, target_pp)
+            if SONY_PROP_PICTURE_PROFILE in props:
+                prev_pp = set_picture_profile(client, settings, target_pp)
+            elif target_pp != 0:
+                raise RuntimeError("Picture Profile property (0xD23F) not advertised in 0x9209")
+            else:
+                print("[pp] 0xD23F not advertised in 0x9209; continuing in current PP Off state", flush=True)
             print(f"[pp] Picture Profile: {prev_pp} -> {target_pp}", flush=True)
 
-        schemes = ["focus-awbl", "focus-step", "arrows", "fel-awbl"] if trigger == "auto" else [trigger]
+        if trigger == "auto":
+            if target.lower() in ("a6400", "ilce_6400", "a6400_8257"):
+                schemes = ["arrows", "focus-awbl", "focus-step", "fel-awbl"]
+            else:
+                schemes = ["focus-awbl", "focus-step", "arrows", "fel-awbl"]
+        else:
+            schemes = [trigger]
         t_start = time.monotonic()
         manifest_frames: list[dict[str, Any]] = []
 
@@ -2672,7 +2683,11 @@ def main(argv: list[str] | None = None) -> int:
                 if not switched:
                     raise RuntimeError(f"Timed out waiting {args.dial_timeout_s:.0f}s for Movie dial position (0x500E)")
 
-        for sub_mode, pp_val in (("movie-ppoff", 0), ("movie-pp8", 8)):
+        has_pp_ptp = SONY_PROP_PICTURE_PROFILE in (getattr(s0, "properties", {}) or {})
+        suite_modes = (("movie-ppoff", 0), ("movie-pp8", 8)) if has_pp_ptp else (("movie-ppoff", None),)
+        if not has_pp_ptp:
+            print("[suite] 0xD23F not advertised over PTP on this body; running movie-ppoff only.", flush=True)
+        for sub_mode, pp_val in suite_modes:
             sub_dir = base_dir / sub_mode.replace("-", "_")
             print(f"\n=== Suite: {sub_mode} (PP={pp_val}) ===", flush=True)
             mpath = run_lockstep_capture(
@@ -2684,6 +2699,7 @@ def main(argv: list[str] | None = None) -> int:
                 auto_lock=args.auto_lock,
                 target_profile=shared_profile or None,
                 target_pp=pp_val,
+                target=args.target,
                 backend=args.backend,
                 device_index=args.device_index,
                 device_id=args.device_id,
