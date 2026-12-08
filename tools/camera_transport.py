@@ -97,8 +97,10 @@ def read_text_checked(dbg: Any, path: str, limit: int = MAX_LOG_BYTES) -> tuple[
 
 def read_text(dbg: Any, path: str, limit: int = MAX_LOG_BYTES) -> str | None:
     """Read a small camera file through ``OP_READ``; return ``None`` on ``ENOENT``."""
-    text, _ = read_text_checked(dbg, path, limit=limit)
-    return text
+    text, truncated = read_text_checked(dbg, path, limit=limit)
+    if text is None:
+        return None
+    return text + ("\n[truncated]" if truncated else "")
 
 
 def tail(text: str | None, lines: int) -> list[str]:

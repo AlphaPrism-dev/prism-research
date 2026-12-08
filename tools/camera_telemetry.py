@@ -728,7 +728,7 @@ def watch_camera(
                     continue
                 curr = [ln for ln in txt.splitlines() if ln.strip()]
                 delta = _new_tail_lines(seen_logs.get(lf, []), curr)
-                seen_logs[lf] = curr[-200:]
+                seen_logs[lf] = curr
                 if delta:
                     ev["deltas"][Path(lf).name] = delta
                     for ln in delta:
@@ -748,7 +748,7 @@ def watch_camera(
                     dm_txt = dm_raw.decode("utf-8", "replace") if isinstance(dm_raw, (bytes, bytearray)) else str(dm_raw)
                     dm_lines = [ln for ln in dm_txt.splitlines() if ln.strip()]
                     dm_delta = _new_tail_lines(last_dmesg, dm_lines)
-                    last_dmesg = dm_lines[-200:]
+                    last_dmesg = dm_lines
                     if dm_delta:
                         ev["deltas"]["dmesg"] = dm_delta
                         for ln in dm_delta[-10:]:
