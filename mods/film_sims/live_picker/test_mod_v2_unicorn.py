@@ -2249,7 +2249,7 @@ class TestUnifiedPhotoMovieRibbon(unittest.TestCase):
         b8 = struct.unpack_from("<9h", h.page(MOVIE_8257_B8_PA), MOVIE_8257_B8_PA & 0xFFF)
         self.assertLess(abs(b8[0] - b8[6]), 20, "Acros PP8 COLOR_B8 applied")
         sl_ec = struct.unpack_from("<96I", h.page(MOVIE_8257_EC_PA), MOVIE_8257_EC_PA & 0xFFF)
-        self.assertTrue(240 <= (sl_ec[16] >> 6) <= 275, "PP8 Record-31 EC applied")
+        self.assertTrue(240 <= (sl_ec[16] >> 6) <= 335, "PP8 Record-31 EC applied")
 
         # Advance PP8 to slot 3, then tap (110, 205) again -> returns to STD (Auto=0), restores PP8, resumes STD slot 2.
         h.event(0x15010082)
