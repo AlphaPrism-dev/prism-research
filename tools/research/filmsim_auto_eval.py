@@ -822,12 +822,17 @@ def _run_bionz_batch_wsl(
         "export WGPU_BACKEND=vulkan VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json; "
         f"xargs -P {max(1, int(max_workers))} -d '\\n' -I {{}} bash -c '{{}}'"
     )
-    proc = subprocess.run(
-        ["wsl", "-d", wsl_distro, "--", "bash", "-lc", bash_cmd],
-        input=payload.encode("utf-8"),
-        capture_output=True,
-        timeout=120,
-    )
+    workers = max(1, int(max_workers))
+    batch_timeout = max(120, 45 * ((len(cmds) + workers - 1) // workers))
+    try:
+        proc = subprocess.run(
+            ["wsl", "-d", wsl_distro, "--", "bash", "-lc", bash_cmd],
+            input=payload.encode("utf-8"),
+            capture_output=True,
+            timeout=batch_timeout,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"bionz-cli batch timed out after {batch_timeout}s ({len(cmds)} commands)") from exc
     if proc.returncode != 0:
         err = proc.stderr.decode("utf-8", errors="replace").strip()
         out = proc.stdout.decode("utf-8", errors="replace").strip()
@@ -2181,9 +2186,6 @@ def run_lockstep_capture(
                 )
                 client, settings = session_box[0], session_box[1]
 
-        if bg_renderer is not None and parity_out is not None:
-            parity_out.update(bg_renderer.wait())
-
         manifest = {
             "mode": mode,
             "protocol": "pc_remote_lockstep",
@@ -2196,6 +2198,8 @@ def run_lockstep_capture(
         }
         mpath = out_dir / "capture_manifest.json"
         mpath.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        if bg_renderer is not None and parity_out is not None:
+            parity_out.update(bg_renderer.wait())
         return mpath
     finally:
         if armed_scheme is not None:
