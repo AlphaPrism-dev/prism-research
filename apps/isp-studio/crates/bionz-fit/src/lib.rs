@@ -1327,9 +1327,11 @@ mod tests {
         for k in 1..96 {
             assert!(fit.ec[k] >= fit.ec[k - 1]);
         }
-        // Shadow toe at knot 1 (x ~ 0.0055) must not be crushed below 45/1023 (was 15/1023).
+        // Video-range black floor (64/1023) + sRGB shadow toe at knot 1 (>= 100/1023).
+        let k0 = fit.ec[0] >> 6;
         let k1 = fit.ec[1] >> 6;
-        assert!(k1 >= 45, "PP8 shadow toe crushed at knot 1: {k1}/1023");
+        assert!(k0 >= 64, "PP8 black floor below video black 64: {k0}/1023");
+        assert!(k1 >= 100, "PP8 shadow toe crushed at knot 1: {k1}/1023");
     }
 
     #[test]
@@ -1517,14 +1519,16 @@ pub fn fit_pp8_hardware(
     let neut_tgt = eval_recipe_linear_709(&neut_in, recipe);
     let mut ec = [0u32; 96];
     let mut ec_norm = [0.0f64; 88];
-    let mut prev = 0i32;
+    // Sony PP8 Record-31 EC outputs 10-bit BT.709 limited video range (64..940, i.e. 16..235 in 8-bit).
+    // Mapping 0.0 -> 0 clipped the bottom 64 codes to black, dropping dark PP8 scenes by ~7-8 L*.
+    let mut prev = 64i32;
     for k in 0..88 {
-        let avg = (neut_tgt[k * 3] + neut_tgt[k * 3 + 1] + neut_tgt[k * 3 + 2]) / 3.0;
-        let mut code = (avg * 1023.0).round() as i32;
-        code = code.clamp(prev, 1023);
+        let avg = ((neut_tgt[k * 3] + neut_tgt[k * 3 + 1] + neut_tgt[k * 3 + 2]) / 3.0).clamp(0.0, 1.0);
+        let mut code = (64.0 + avg * 876.0).round() as i32;
+        code = code.clamp(prev, 940);
         prev = code;
         ec[k] = (code as u32) << 6;
-        ec_norm[k] = code as f64 / 1023.0;
+        ec_norm[k] = (code - 64) as f64 / 876.0;
     }
     for k in 88..96 {
         ec[k] = ec[87];
