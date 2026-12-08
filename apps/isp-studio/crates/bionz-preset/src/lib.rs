@@ -1028,7 +1028,7 @@ pub fn emit_film_sim_data(name: &str, target: &str, table: &CompiledTables) -> R
 pub fn bake_camera_b8(target: &str, table: &mut CompiledTables) -> Result<()> {
     let stock: Option<[i16; 9]> = match target {
         "a6400_8257" => Some(crate::stock_a6400_8257::STOCK_B8),
-        "a7c_203" => Some(crate::stock_a7c_203::STOCK_B8),
+        "a7c_203" => Some(crate::stock_a7c_203::STOCK_B6_SG3C),
         "a7m3_404" => Some(crate::stock_a7m3_404::STOCK_B8),
         _ => None,
     };
