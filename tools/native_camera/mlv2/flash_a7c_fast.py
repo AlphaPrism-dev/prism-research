@@ -242,10 +242,10 @@ def parse_launcher_pid(receipt: str) -> str | None:
     return m.group(1) if m else None
 
 
-def load_progress() -> dict:
-    if PROGRESS_FILE.exists():
+def load_progress(progress_file: Path = PROGRESS_FILE) -> dict:
+    if progress_file.exists():
         try:
-            return json.loads(PROGRESS_FILE.read_text(encoding="utf-8"))
+            return json.loads(progress_file.read_text(encoding="utf-8"))
         except Exception:
             pass
     return {}
@@ -413,6 +413,7 @@ def main() -> None:
                 if "A7M3_RAM_USB_TIMEOUT" in receipt:
                     sess.j_delete("/tmp/jiritsu/../../tmp_bt/mlv2/receipt")
                     sess.j_delete("/tmp/jiritsu/../../tmp_bt/mlv2/usb_ready")
+                lj_ok = False
                 for lj_try in range(4):
                     try:
                         sess.j_set_path("/tmp/jiritsu/libJit.so")
@@ -421,6 +422,7 @@ def main() -> None:
                             sess.j_delete("/tmp/jiritsu/libJit.so")
                         except Exception:
                             pass
+                        lj_ok = True
                         break
                     except Exception as e:
                         print(f"   [libJit.so try {lj_try+1} err: {e}; reconnecting & checking receipt...]")
@@ -428,7 +430,10 @@ def main() -> None:
                         st_chk, raw_chk = sess.j_read("/tmp/jiritsu/../../tmp_bt/mlv2/receipt")
                         if st_chk == 0 and b"A7M3_RAM_USB_WAIT" in raw_chk:
                             print("   [libJit.so already triggered!]")
+                            lj_ok = True
                             break
+                if not lj_ok:
+                    raise RuntimeError("Phase 1 libJit.so upload failed after 4 attempts")
                 time.sleep(0.3)
                 st, raw = -1, b""
                 for _ in range(45):
@@ -443,7 +448,7 @@ def main() -> None:
                 print(f"[{time.monotonic()-t0:.1f}s] Phase 1: worker already waiting (A7M3_RAM_USB_WAIT)...")
 
             pid = parse_launcher_pid(receipt) or "unknown"
-            prog = load_progress()
+            prog = load_progress(progress_file)
             done_set = set(prog.get("done", [])) if (prog.get("pid") == pid and prog.get("sha") == tar_sha) else set()
             n_chunks = (len(tar_bytes) + CHUNK_SZ - 1) // CHUNK_SZ
             # Never trust remembered progress: read each chunk back and compare before skipping it.
@@ -529,6 +534,10 @@ def main() -> None:
             sw_mode = "a2" if args.auto_pc_remote else "a1"
             sw_delay = max(0, min(15, int(args.usb_switch_delay)))
             sw_bytes = usb_switch_bin.read_bytes()
+            try:
+                sess.j_delete("/tmp/jiritsu/../../tmp_bt/mlv2/usb_pc_remote_bin")
+            except Exception:
+                pass
             sess.j_write("/tmp/jiritsu/../../tmp_bt/mlv2/usb_pc_remote_bin", sw_bytes)
             sess.j_write("/tmp/jiritsu/../../tmp_bt/mlv2/usb_switch_req", f"{sw_mode} {sw_delay}\n".encode("ascii"))
             print(f"[{time.monotonic()-t0:.1f}s] Queued RAM-only PC Remote ({sw_mode}, delay={sw_delay}s)")

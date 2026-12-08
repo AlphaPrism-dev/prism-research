@@ -26,6 +26,7 @@
 
 #define CAVE_OFF            0x2d00u
 #define CAVE_CAP            384u
+_Static_assert(sizeof(usb_stub_bytes) <= CAVE_CAP && (sizeof(usb_stub_bytes) % 4u) == 0u, "usb_stub_bytes fits CAVE_CAP and is word-aligned");
 
 #define VIEW_ACTION_OPEN_USB    0x3ece80u
 #define VIEW_START_REMOTE_USB   0x474ac0u
@@ -201,6 +202,7 @@ static int freeze(void) {
 }
 
 static int poke(uint32_t addr, const unsigned char *data, size_t n) {
+    if ((n & 3u) != 0u) return -1;
     for (size_t i = 0; i < n; i += 4) {
         uint32_t w = 0;
         memcpy(&w, data + i, n - i >= 4 ? 4 : n - i);
@@ -344,7 +346,7 @@ int main(int argc, char **argv) {
         goto done;
     }
 
-    if (cave_zero) {
+    if (cave_zero || (!a1_view && !a1_obj && !a2_active)) {
         unsigned char patched[sizeof(usb_stub_bytes)];
         memcpy(patched, usb_stub_bytes, sizeof(usb_stub_bytes));
         uint32_t orig_bkup = !a1_view ? cur_got : cur_libobj_got;

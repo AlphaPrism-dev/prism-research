@@ -69,6 +69,7 @@ cleanup() {
     if [ "$guard_started" -eq 1 ]; then
         : > "$stage/sd-disabled"
     else
+        echo "A7M3_RAM_VERIFY_FAILED cleanup"
         if [ "$owns_mods" -eq 1 ]; then
             "$bb" rm -f "$mods"/*.mod
             "$bb" rmdir "$mods" 2>/dev/null || true
@@ -280,6 +281,9 @@ run_usb_switch() {
     esac
     case "$delay" in ''|*[!0-9]*) delay=1 ;; esac
     [ "$delay" -le 15 ] || delay=15
+    if [ -f "$stage/usb_pc_remote_bin.new" ]; then
+        "$bb" mv -f "$stage/usb_pc_remote_bin.new" "$stage/usb_pc_remote_bin" 2>/dev/null || true
+    fi
     [ -x "$stage/usb_pc_remote_bin" ] || "$bb" chmod 700 "$stage/usb_pc_remote_bin" 2>/dev/null || true
     if [ ! -x "$stage/usb_pc_remote_bin" ]; then
         echo "USB_SWITCH_ERR missing_bin" > "$stage/usb_switch.log"
@@ -308,7 +312,7 @@ run_usb_switch() {
 
 set +e
 while :; do
-    if [ -z "$wifi_pid" ] && [ -f "$stage/wifi_enable" ]; then
+    if [ -f "$stage/wifi_enable" ] && { [ -z "$wifi_pid" ] || ! kill -0 "$wifi_pid" 2>/dev/null; }; then
         start_wifi_listener
     fi
     if [ -f "$stage/push_go" ]; then

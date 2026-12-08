@@ -19,14 +19,14 @@ hdr_ev_push_off:        .word (ev_push_wrapper - _start) + 1    /* +0x18 */
 /* int bkup_read_wrapper(int key, void *out) */
 .thumb_func
 bkup_read_wrapper:
-    ldr     r2, lit_key_usb_conn    /* 0x0107001F */
-    cmp     r0, r2
+    ldr     ip, lit_key_usb_conn    /* 0x0107001F */
+    cmp     r0, ip
     beq     1f
-    ldr     r2, lit_key_pc_func     /* 0x01071C92 */
-    cmp     r0, r2
+    ldr     ip, lit_key_pc_func     /* 0x01071C92 */
+    cmp     r0, ip
     beq     1f
-    adds    r2, r2, #1              /* 0x01071C93 */
-    cmp     r0, r2
+    add     ip, ip, #1              /* 0x01071C93 */
+    cmp     r0, ip
     beq     1f
 0:
     ldr     ip, hdr_orig_bkup_read
@@ -82,6 +82,7 @@ ev_push_wrapper:
     ldr     r3, hdr_usbctrl_send_jack
     cbz     r3, 4f
     blx     r3
+    b       6f
 4:
     /* Step 2: start PC Remote over USB (after viewUsbMassStorage has closed) */
     adr     r0, str_pc_remote_go
@@ -92,6 +93,7 @@ ev_push_wrapper:
     ldr     r3, hdr_start_remote_usb
     cbz     r3, 5f
     blx     r3
+    b       6f
 5:
     /* Step 3: synthetic USB reconnect (enumerates 054C:0D2B PC Remote hands-off) */
     adr     r0, str_pc_remote_reconn

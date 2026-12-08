@@ -139,10 +139,11 @@ class UsbPcRemoteStubUnicornTests(unittest.TestCase):
             self.assertEqual(uc.mem_read(out_ptr, 1)[0], expected)
             self.assertEqual(sc, [(33, "/tmp_bt/mlv2/usb_pc_remote")])
 
-        # Unrelated key must bypass syscall and call original Bkup_Read
+        # Unrelated key must bypass syscall, preserve r2/r3, and call original Bkup_Read
         uc.mem_write(out_ptr, b"\xFF")
-        rc, sc = self._run_thumb(uc, bkup_entry, [0x01070001, out_ptr], fs)
+        rc, sc = self._run_thumb(uc, bkup_entry, [0x01070001, out_ptr, 0x12345678, 0x9ABCDEF0], fs)
         self.assertEqual(rc, 0x77)
+        self.assertEqual(uc.reg_read(UC_ARM_REG_R2), 0x12345678)
         self.assertEqual(uc.mem_read(out_ptr, 1)[0], 0x5A)
         self.assertEqual(sc, [])
 
@@ -180,6 +181,22 @@ class UsbPcRemoteStubUnicornTests(unittest.TestCase):
         rc, sc = self._run_thumb(uc, bkup_entry, [0x0107001F, 0], {"/tmp_bt/mlv2/usb_pc_remote": True})
         self.assertEqual(rc, 0xFFFFFFFF)
         self.assertEqual(sc, [(33, "/tmp_bt/mlv2/usb_pc_remote")])
+
+
+    def test_a2_ev_push_executes_at_most_one_step_per_call(self):
+        uc, stub = self._make_uc()
+        ev_entry = CAVE_BASE + (struct.unpack_from("<I", stub, 0x18)[0] & ~1)
+        fs = {
+            "/tmp_bt/mlv2/usb_pc_remote_discon": True,
+            "/tmp_bt/mlv2/usb_pc_remote_go": True,
+            "/tmp_bt/mlv2/usb_pc_remote_reconn": True,
+        }
+        rc, _ = self._run_thumb(uc, ev_entry, [0x1111, 0x2222, 1], fs)
+        self.assertEqual(rc, 0x42)
+        self.assertNotIn("/tmp_bt/mlv2/usb_pc_remote_discon", fs)
+        self.assertIn("/tmp_bt/mlv2/usb_pc_remote_go", fs)
+        self.assertIn("/tmp_bt/mlv2/usb_pc_remote_reconn", fs)
+        self.assertEqual(struct.unpack("<I", uc.mem_read(DATA_BASE + 0x100, 4))[0], 0)
 
 
 if __name__ == "__main__":
