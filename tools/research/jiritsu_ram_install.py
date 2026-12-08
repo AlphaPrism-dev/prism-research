@@ -538,7 +538,20 @@ def main(argv: list[str] | None = None) -> int:
             cmd.extend(["--chunk-bytes", str(a.chunk_bytes)])
         if a.poll_receipt:
             cmd.append("--poll-receipt")
-        child = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=None, text=True, check=False, timeout=240)
+        try:
+            child = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=None, text=True, check=False, timeout=360)
+        except subprocess.TimeoutExpired as exc:
+            stage2_to = {
+                "target_id": spec.target_id,
+                "timings_s": {**timings, "wall_total_s": round(time.monotonic() - t_all, 3)},
+                "receipt_status": {"state": "timeout", "error": f"stage2 subprocess timed out after {exc.timeout}s"},
+            }
+            result = {"preflight": plan, "execution": stage2_to}
+            if a.output:
+                a.output.parent.mkdir(parents=True, exist_ok=True)
+                a.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+            print(json.dumps(result, indent=2))
+            return 2
     if child.returncode != 0:
         detail = (child.stdout or "").strip() or "see stderr above"
         raise RuntimeError(f"stage2 failed (rc={child.returncode}): {detail}")

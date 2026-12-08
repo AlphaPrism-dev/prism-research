@@ -259,6 +259,8 @@ class ResilientDebugger:
 
     def push(self, path: str, data: bytes) -> dict[str, Any]:
         with self._lock:
+            if self._cm is None:
+                self._open()
             return self.dbg.push(path, data)
 
     def ping(self) -> str:

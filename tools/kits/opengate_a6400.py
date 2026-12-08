@@ -73,6 +73,7 @@ from tools.camera_transport import (  # noqa: E402
     exec_text as _exec,
     find_im_pid,
     probe_transport,
+    push_atomic,
     read_memory,
     read_text as _read_text_base,
     read_uptime as _uptime,
@@ -946,7 +947,13 @@ class SimulatedCamera:
             out = f"{self.uptime:.2f} 10.00\n"
         elif command.startswith(("busybox sha256sum ", "sha256sum ")):
             path = words[2] if words[0] == "busybox" else words[1]
-            out = f"{self.lib_hashes.get(path, '0' * 64)}  {path}\n"
+            if path in self.lib_hashes:
+                digest = self.lib_hashes[path]
+            elif path in self.files:
+                digest = hashlib.sha256(self.files[path]).hexdigest()
+            else:
+                digest = "0" * 64
+            out = f"{digest}  {path}\n"
         elif command.startswith("test -f ") and "&& echo YES" in command:
             out = "YES\n" if words[2] in self.files else ""
         elif command.startswith("test -f ") and "|| echo GONE" in command:
