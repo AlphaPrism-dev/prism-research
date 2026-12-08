@@ -4495,7 +4495,8 @@
         "MPR26",
         "MPR30",
         "MPR32",
-        "MPR50"
+        "MPR50",
+        "MPR53"
       ],
       "inactive_claims": []
     },
@@ -37336,6 +37337,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2894": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C424",
+        "file": "2894-visual-entry-descriptor-producer.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR53",
+        "file": "2894-visual-entry-descriptor-producer.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3000": [
       {
         "area": "qemu-a6400",
@@ -59853,6 +59870,9 @@
       "libmpr"
     ],
     "2891-avc1-ifo-field-direction.md": [
+      "libmpr"
+    ],
+    "2894-visual-entry-descriptor-producer.md": [
       "libmpr"
     ],
     "3000-avcam-dma-coherency-abi-closure.md": [
