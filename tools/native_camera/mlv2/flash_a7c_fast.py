@@ -107,6 +107,8 @@ class SenserSession:
                     time.sleep(0.25)
                 if dev is None:
                     raise RuntimeError("NO_0336")
+                if not already_0336:
+                    time.sleep(0.6)
                 self.dev = dev
                 drv = GenericUsbDriver(UsbBackend(dev))
                 self.auth = SonySenserAuthDevice(drv)
@@ -117,10 +119,17 @@ class SenserSession:
                         return
                     except Exception:
                         self.clear_pipes()
-                self.auth.start()
-                self.auth.authenticate()
-                self.jiritsu(0x02, b"\x00\x00")
-                return
+                for auth_try in range(3):
+                    try:
+                        self.auth.start()
+                        self.auth.authenticate()
+                        self.jiritsu(0x02, b"\x00\x00")
+                        return
+                    except Exception:
+                        if auth_try == 2:
+                            raise
+                        self.clear_pipes()
+                        time.sleep(0.4)
             except Exception as e:
                 if attempt == 2:
                     raise
@@ -156,7 +165,7 @@ class SenserSession:
     def reconnect(self) -> None:
         print("   [reconnecting 054C:0336...]")
         self.close()
-        time.sleep(2.0)
+        time.sleep(0.8)
         self.connect()
 
     def jiritsu(self, cmd: int, body: bytes, check: bool = True) -> tuple[int, bytes]:
@@ -297,9 +306,12 @@ def push_mod_via_watcher(sess: SenserSession, mod_path: Path, t0: float, *, auto
         sess.j_write(f"/tmp/jiritsu/../../tmp_bt/mlv2/u{idx:03d}", chunk)
         print(f"   mod chunk u{idx:03d} ({len(chunk)} B)")
     sess.j_write("/tmp/jiritsu/../../tmp_bt/mlv2/push_go", mod_name.encode("ascii"))
+    time.sleep(1.5)
     for _ in range(20):
-        time.sleep(0.5)
         st, raw = sess.j_read("/tmp/jiritsu/../../tmp_bt/mlv2/push_res")
+        if not (st == 0 and raw):
+            time.sleep(0.5)
+            continue
         if st == 0 and raw:
             res = raw.decode(errors="replace").strip()
             print(f"[{time.monotonic()-t0:.1f}s] Watcher result: {res}")
@@ -322,7 +334,7 @@ def main() -> None:
     ap.add_argument("--wifi", default=None, help="Hot-push --push-mod over Wi-Fi TCP (<ip[:port]>) without leaving PC Remote")
     ap.add_argument("--pc-remote-a1", action="store_true", help="Stage 1 (A1): install RAM-only Bkup_Read GOT override for PC Remote (replug USB to switch)")
     ap.add_argument("--auto-pc-remote", action="store_true", help="Stage 2 (A2): install A1 + trigger CmnViewNetworkUtil::startRemoteUSB() after Senser closes")
-    ap.add_argument("--usb-switch-delay", type=int, default=3, help="Seconds to wait after Senser closes before firing A2 startRemoteUSB() (default: 3)")
+    ap.add_argument("--usb-switch-delay", type=int, default=1, help="Seconds to wait after Senser closes before firing A2 startRemoteUSB() (default: 1)")
     ap.add_argument("--no-wait-pc-remote", action="store_true", help="Do not wait for 054C:0D2B enumeration after --auto-pc-remote")
     args = ap.parse_args()
 
@@ -438,8 +450,8 @@ def main() -> None:
                 print(f"   chunk p{idx:03d}/{n_chunks-1:03d} ({len(chunk)} B)")
 
             sess.j_write("/tmp/jiritsu/../../tmp_bt/mlv2/usb_ready", b"gz\n" if args.gzip else b"1\n")
-            print(f"[{time.monotonic()-t0:.1f}s] Base TAR uploaded; polling receipt for guard install...")
-            time.sleep(0.8)
+            print(f"[{time.monotonic()-t0:.1f}s] Base TAR uploaded; waiting for guard install...")
+            time.sleep(1.2)
             receipt = ""
             term_markers = (
                 "A7M3_RAM_WATCH_READY",
