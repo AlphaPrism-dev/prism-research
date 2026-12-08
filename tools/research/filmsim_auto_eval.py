@@ -826,6 +826,7 @@ def _run_bionz_batch_wsl(
         ["wsl", "-d", wsl_distro, "--", "bash", "-lc", bash_cmd],
         input=payload.encode("utf-8"),
         capture_output=True,
+        timeout=120,
     )
     if proc.returncode != 0:
         err = proc.stderr.decode("utf-8", errors="replace").strip()
@@ -963,8 +964,8 @@ class BackgroundParityRenderer:
     def wait(self, timeout_s: float = 180.0) -> dict[int, tuple[Path, Path, str]]:
         if self._thread is not None:
             self._thread.join(timeout=timeout_s)
-            if self._thread.is_alive() and self._error is None:
-                self._error = TimeoutError(f"Background parity render timed out after {timeout_s:.0f}s")
+            if self._thread.is_alive():
+                raise TimeoutError(f"Background parity render still running after {timeout_s:.0f}s")
         if self._error is not None:
             print(f"[parity-bg WARNING] Background render fell back to foreground: {self._error}", flush=True)
             return {}

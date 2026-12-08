@@ -426,13 +426,6 @@ def wifi_push_mod(
     with socket.create_connection((host, port), timeout=timeout_s) as sock:
         sock.sendall((mod_name + "\n").encode("ascii") + payload)
         sock.shutdown(socket.SHUT_WR)
-        reply = b""
-        try:
-            reply = sock.recv(256)
-        except OSError:
-            pass
-    if reply.startswith(b"PUSH_ERR"):
-        raise RuntimeError(f"Wi-Fi push rejected by camera: {reply.decode('utf-8', 'replace').strip()}")
     dt = time.monotonic() - t0
     print(f"[{dt:.2f}s] Wi-Fi pushed {mod_name} ({len(payload)} B) -> {host}:{port}")
     return mod_name, len(payload), dt
