@@ -18,6 +18,7 @@ import json
 from pathlib import Path
 import struct
 import sys
+import threading
 import time
 import os
 import errno
@@ -92,13 +93,15 @@ class Debugger:
         self.exchange = exchange
         self.sequence = 0
         self.transport_name = transport_name
+        self._lock = threading.Lock()
 
     def request(self, op, payload=b'', arg0=0, arg1=0):
-        self.sequence = (self.sequence + 1) & 0xffffffff
-        result = decode(self.exchange(encode(op,self.sequence,payload,arg0,arg1)),op,self.sequence)
-        if result['status'] < 0:
-            raise DebuggerError(result['status'], result['payload'])
-        return result
+        with self._lock:
+            self.sequence = (self.sequence + 1) & 0xffffffff
+            result = decode(self.exchange(encode(op,self.sequence,payload,arg0,arg1)),op,self.sequence)
+            if result['status'] < 0:
+                raise DebuggerError(result['status'], result['payload'])
+            return result
 
     def read(self, path, offset=0, size=MAX_DATA):
         encoded = _validate_camera_path(path)

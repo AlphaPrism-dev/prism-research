@@ -460,8 +460,10 @@ def _read_ptp_object_chunked(drv: Any, handle: int, *, chunk_bytes: int = 262144
     ep = ep_in[0] if isinstance(ep_in, (dict, list, tuple)) else ep_in
     drv._writeInitialCommand(PTP_OC_GET_OBJECT, [handle])
     first = b""
-    while first == b"":
+    for _ in range(32):
         first = backend.read(ep, getattr(drv, "MAX_PKG_LEN", 512), timeout=timeout_ms)
+        if first:
+            break
     if len(first) < 12:
         raise RuntimeError(f"Short PTP Data header ({len(first)} B)")
     total_size, ptype, _code, _tx = struct.unpack("<IHHI", first[:12])
@@ -473,7 +475,7 @@ def _read_ptp_object_chunked(drv: Any, handle: int, *, chunk_bytes: int = 262144
         want = min(chunk_bytes, total_size - got)
         part = backend.read(ep, want, timeout=timeout_ms)
         if not part:
-            break
+            raise RuntimeError(f"Truncated PTP object read ({got}/{total_size} B)")
         chunks.append(part)
         got += len(part)
     raw = b"".join(chunks)
@@ -782,7 +784,7 @@ def _run_bionz_cli(args: list[str], *, wsl_distro: str = "Ubuntu-24.04") -> None
         ]
     else:
         cmd = [str(ROOT / "apps/isp-studio/target/release/bionz-cli"), *args]
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
     if proc.returncode != 0:
         raise RuntimeError(f"bionz-cli failed ({proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}")
 
@@ -958,9 +960,11 @@ class BackgroundParityRenderer:
         except Exception as exc:
             self._error = exc
 
-    def wait(self) -> dict[int, tuple[Path, Path, str]]:
+    def wait(self, timeout_s: float = 180.0) -> dict[int, tuple[Path, Path, str]]:
         if self._thread is not None:
-            self._thread.join()
+            self._thread.join(timeout=timeout_s)
+            if self._thread.is_alive() and self._error is None:
+                self._error = TimeoutError(f"Background parity render timed out after {timeout_s:.0f}s")
         if self._error is not None:
             print(f"[parity-bg WARNING] Background render fell back to foreground: {self._error}", flush=True)
             return {}

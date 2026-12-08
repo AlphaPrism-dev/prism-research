@@ -465,9 +465,8 @@ static void log_line(const char *tag, uint32_t v) {
     }
     buf[n++] = '\n';
     volatile struct live_state *s = LIVE_STATE;
-    uint16_t lc = __atomic_load_n(&s->log_count, __ATOMIC_RELAXED);
-    if (lc >= 4096u) return;
-    __atomic_store_n(&s->log_count, (uint16_t)(lc + 1u), __ATOMIC_RELAXED);
+    if (__atomic_load_n(&s->log_count, __ATOMIC_RELAXED) >= 4096u) return;
+    if (__atomic_fetch_add(&s->log_count, 1u, __ATOMIC_RELAXED) >= 4096u) return;
     int fd = (int)sc3(5, (long)LP->log_path, 0x441, 0644);
     if (fd >= 0) {
         sc3(4, fd, (long)buf, n);
@@ -1545,6 +1544,7 @@ static void apply_preset(uint32_t idx) {
             }
         }
         update_status(s, 0u);
+        publish_state(s, 0u);
         return;
     }
 
@@ -1557,6 +1557,7 @@ static void apply_preset(uint32_t idx) {
         }
         if (!s->peek_stock) s->pp8_idx = (uint8_t)idx;
         update_status(s, idx);
+        publish_state(s, idx);
         if (idx == 0u && !s->dirty_pp8 && !s->dirty_std) {
             return;
         }
@@ -3090,7 +3091,7 @@ __attribute__((section(".text.arri_life"), used)) void live_life(int on) {
         __atomic_store_n(&s->magic, 0u, __ATOMIC_RELEASE);
         s->armed = 0u;
         s->active_pipe = np;
-        s->menu_hidden = (lv == 1) ? 0u : 1u;
+        s->menu_hidden = (lv == 0) ? 1u : 0u;
         s->osd_dirty = 0u;
         s->render_hook_seen = 0u;
         s->idx = 0u;
