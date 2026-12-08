@@ -1,5 +1,5 @@
 #!/bin/sh
-# ILCE-7M3 4.04 USB-to-RAM one-shot launcher for Mod Loader v2.
+# ILCE-7C FW 2.03 (a7c_203) USB-to-RAM one-shot launcher for Mod Loader v2.
 #
 # Same volatile RAM-only contract as ram_launch_ilce7m3.sh, but receives MLV2.TAR
 # chunks (p000..pNNN + usb_ready) directly in /tmp_bt/mlv2 over Jiritsu SET_FILE2
@@ -198,12 +198,17 @@ install_mod_payload() {
             ;;
         *.mod.gz)
             out_name=${target%.gz}
+            gz_ok=0
             if [ "$src_mode" = "chunks" ]; then
-                "$bb" cat "$stage"/u[0-9][0-9][0-9] | "$bb" gunzip -c > "$mods/.$out_name.part" 2>/dev/null
+                if "$bb" cat "$stage"/u[0-9][0-9][0-9] | "$bb" gunzip -c > "$mods/.$out_name.part" 2>/dev/null; then
+                    gz_ok=1
+                fi
             else
-                "$bb" gunzip -c < "$src_file" > "$mods/.$out_name.part" 2>/dev/null
+                if "$bb" gunzip -c < "$src_file" > "$mods/.$out_name.part" 2>/dev/null; then
+                    gz_ok=1
+                fi
             fi
-            if [ -s "$mods/.$out_name.part" ]; then
+            if [ "$gz_ok" -eq 1 ] && [ -s "$mods/.$out_name.part" ]; then
                 "$bb" mv -f "$mods/.$out_name.part" "$mods/$out_name"
                 printf '%s\n' "$out_name" > "$stage/reload.tmp"
                 "$bb" mv -f "$stage/reload.tmp" "$stage/reload"
@@ -261,22 +266,28 @@ start_wifi_listener() {
 }
 
 run_usb_switch() {
+    if ! "$bb" mkdir "$stage/usb_switch.lock" 2>/dev/null; then
+        echo "USB_SWITCH_ERR busy" >> "$stage/usb_switch.log"
+        return 1
+    fi
     spec=$1
     set -- $spec
     mode=${1:-}
-    delay=${2:-3}
+    delay=${2:-1}
     case "$mode" in
         a1|a2) ;;
-        *) echo "USB_SWITCH_ERR bad_mode" > "$stage/usb_switch.log"; return 1 ;;
+        *) echo "USB_SWITCH_ERR bad_mode" > "$stage/usb_switch.log"; "$bb" rmdir "$stage/usb_switch.lock" 2>/dev/null || true; return 1 ;;
     esac
-    case "$delay" in ''|*[!0-9]*) delay=3 ;; esac
+    case "$delay" in ''|*[!0-9]*) delay=1 ;; esac
     [ "$delay" -le 15 ] || delay=15
     [ -x "$stage/usb_pc_remote_bin" ] || "$bb" chmod 700 "$stage/usb_pc_remote_bin" 2>/dev/null || true
     if [ ! -x "$stage/usb_pc_remote_bin" ]; then
         echo "USB_SWITCH_ERR missing_bin" > "$stage/usb_switch.log"
+        "$bb" rmdir "$stage/usb_switch.lock" 2>/dev/null || true
         return 1
     fi
     [ "$delay" -gt 0 ] && "$bb" sleep "$delay"
+    sw_rc=1
     if "$stage/usb_pc_remote_bin" "install-$mode" > "$stage/usb_switch.log" 2>&1; then
         : > "$stage/usb_pc_remote"
         if [ "$mode" = "a2" ]; then
@@ -286,11 +297,13 @@ run_usb_switch() {
             "$bb" sleep 1
             : > "$stage/usb_pc_remote_reconn"
             "$bb" sleep 1
+            "$bb" rm -f "$stage/usb_pc_remote_discon" "$stage/usb_pc_remote_go" "$stage/usb_pc_remote_reconn"
             "$stage/usb_pc_remote_bin" restore-ev >> "$stage/usb_switch.log" 2>&1 || true
         fi
-        return 0
+        sw_rc=0
     fi
-    return 1
+    "$bb" rmdir "$stage/usb_switch.lock" 2>/dev/null || true
+    return "$sw_rc"
 }
 
 set +e

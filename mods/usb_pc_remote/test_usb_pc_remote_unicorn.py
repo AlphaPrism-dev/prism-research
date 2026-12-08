@@ -26,9 +26,9 @@ DATA_BASE = 0x09100000
 SENTINEL_LR = 0x000FE000  # Thumb+ARM safe stop
 
 
+@unittest.skipUnless(STUB_BIN.exists(), f"Missing {STUB_BIN}; run build_wsl.sh first")
 class UsbPcRemoteStubUnicornTests(unittest.TestCase):
     def _make_uc(self):
-        self.assertTrue(STUB_BIN.exists(), f"Missing {STUB_BIN}; run build_wsl.sh first")
         stub = bytearray(STUB_BIN.read_bytes())
 
         uc = Uc(UC_ARCH_ARM, UC_MODE_ARM)
@@ -92,12 +92,28 @@ class UsbPcRemoteStubUnicornTests(unittest.TestCase):
             else:
                 u.reg_write(UC_ARM_REG_R0, -38 & 0xFFFFFFFF)
 
-        from unicorn import UC_HOOK_INTR
+        from unicorn import UC_HOOK_CODE, UC_HOOK_INTR
+        callee_entries = {
+            VIEW_BASE + 0x1000,
+            VIEW_BASE + 0x2000,
+            LIBOBJ_BASE + 0x1010,
+            LIBOBJ_BASE + 0x2000,
+            LIBOBJ_BASE + 0x2100,
+        }
+        misaligned = []
+
+        def hook_code(u, address, size, _):
+            if address in callee_entries and (u.reg_read(UC_ARM_REG_SP) & 7) != 0:
+                misaligned.append((hex(address), hex(u.reg_read(UC_ARM_REG_SP))))
+
         h = uc.hook_add(UC_HOOK_INTR, hook_intr)
+        hc = uc.hook_add(UC_HOOK_CODE, hook_code)
         try:
             uc.emu_start(fn_va | 1, SENTINEL_LR, timeout=1_000_000, count=5000)
         finally:
+            uc.hook_del(hc)
             uc.hook_del(h)
+        self.assertEqual(misaligned, [], f"AAPCS 8-byte SP alignment violated at {misaligned}")
         return uc.reg_read(UC_ARM_REG_R0), syscalls
 
     def test_a1_bkup_read_passthrough_when_unarmed(self):
@@ -156,6 +172,14 @@ class UsbPcRemoteStubUnicornTests(unittest.TestCase):
         self.assertEqual(struct.unpack("<III", uc.mem_read(DATA_BASE + 0x104, 12)), (0xCAFE0000, 1, 1))
         self.assertEqual(struct.unpack("<I", uc.mem_read(DATA_BASE + 0x100, 4))[0], 1)
         self.assertNotIn("/tmp_bt/mlv2/usb_pc_remote_reconn", fs)
+
+
+    def test_a1_bkup_read_null_out_returns_error(self):
+        uc, stub = self._make_uc()
+        bkup_entry = CAVE_BASE + (struct.unpack_from("<I", stub, 0x14)[0] & ~1)
+        rc, sc = self._run_thumb(uc, bkup_entry, [0x0107001F, 0], {"/tmp_bt/mlv2/usb_pc_remote": True})
+        self.assertEqual(rc, 0xFFFFFFFF)
+        self.assertEqual(sc, [(33, "/tmp_bt/mlv2/usb_pc_remote")])
 
 
 if __name__ == "__main__":

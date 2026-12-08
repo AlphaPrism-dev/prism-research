@@ -158,6 +158,11 @@ class SenserSession:
                 self.auth.stop()
             except Exception:
                 pass
+        if self.dev is not None:
+            try:
+                usb.util.dispose_resources(self.dev)
+            except Exception:
+                pass
         self.dev = None
         self.sdev = None
         self.auth = None
@@ -246,8 +251,9 @@ def load_progress() -> dict:
     return {}
 
 
-def save_progress(data: dict) -> None:
-    PROGRESS_FILE.write_text(json.dumps(data), encoding="utf-8")
+def save_progress(data: dict, progress_file: Path = PROGRESS_FILE) -> None:
+    progress_file.parent.mkdir(parents=True, exist_ok=True)
+    progress_file.write_text(json.dumps(data), encoding="utf-8")
 
 
 def prepare_mod_payload(mod_path: Path, *, auto_on: bool = True, use_gzip: bool = True) -> tuple[str, bytes]:
@@ -305,6 +311,14 @@ def push_mod_via_watcher(sess: SenserSession, mod_path: Path, t0: float, *, auto
         chunk = mod_bytes[off : off + CHUNK_SZ]
         sess.j_write(f"/tmp/jiritsu/../../tmp_bt/mlv2/u{idx:03d}", chunk)
         print(f"   mod chunk u{idx:03d} ({len(chunk)} B)")
+    extra_idx = n_chunks
+    while extra_idx < n_chunks + 16:
+        try:
+            if sess.j_delete(f"/tmp/jiritsu/../../tmp_bt/mlv2/u{extra_idx:03d}") != 0:
+                break
+        except Exception:
+            break
+        extra_idx += 1
     sess.j_write("/tmp/jiritsu/../../tmp_bt/mlv2/push_go", mod_name.encode("ascii"))
     time.sleep(1.5)
     for _ in range(20):
@@ -336,7 +350,12 @@ def main() -> None:
     ap.add_argument("--auto-pc-remote", action="store_true", help="Stage 2 (A2): install A1 + trigger CmnViewNetworkUtil::startRemoteUSB() after Senser closes")
     ap.add_argument("--usb-switch-delay", type=int, default=1, help="Seconds to wait after Senser closes before firing A2 startRemoteUSB() (default: 1)")
     ap.add_argument("--no-wait-pc-remote", action="store_true", help="Do not wait for 054C:0D2B enumeration after --auto-pc-remote")
+    ap.add_argument("--stage-dir", type=Path, default=STAGE_DIR, help="Staging directory holding libJit.so and MLV2.TAR")
+    ap.add_argument("--usb-switch-bin", type=Path, default=USB_SWITCH_BIN, help="Path to usb_pc_remote_arm helper binary")
     args = ap.parse_args()
+    stage_dir = args.stage_dir
+    progress_file = stage_dir / "flash_progress.json"
+    usb_switch_bin = args.usb_switch_bin
 
     if args.wifi is not None:
         if args.push_mod is None:
@@ -384,8 +403,8 @@ def main() -> None:
             return
 
         if "A7M3_RAM_INSTALLED" not in receipt:
-            libjit = (STAGE_DIR / "libJit.so").read_bytes()
-            raw_tar = (STAGE_DIR / "MLV2.TAR").read_bytes()
+            libjit = (stage_dir / "libJit.so").read_bytes()
+            raw_tar = (stage_dir / "MLV2.TAR").read_bytes()
             tar_bytes = gzip.compress(raw_tar, compresslevel=6) if args.gzip else raw_tar
             tar_sha = hashlib.sha256(tar_bytes).hexdigest()
 
@@ -398,7 +417,10 @@ def main() -> None:
                     try:
                         sess.j_set_path("/tmp/jiritsu/libJit.so")
                         sess.jiritsu(0x10, b"\x00\xff\x00" + libjit)
-                        sess.j_delete("/tmp/jiritsu/libJit.so")
+                        try:
+                            sess.j_delete("/tmp/jiritsu/libJit.so")
+                        except Exception:
+                            pass
                         break
                     except Exception as e:
                         print(f"   [libJit.so try {lj_try+1} err: {e}; reconnecting & checking receipt...]")
@@ -446,7 +468,7 @@ def main() -> None:
                 chunk = tar_bytes[off : off + CHUNK_SZ]
                 sess.j_write(f"/tmp/jiritsu/../../tmp_bt/mlv2/p{idx:03d}", chunk)
                 done_set.add(idx)
-                save_progress({"pid": pid, "sha": tar_sha, "done": sorted(done_set)})
+                save_progress({"pid": pid, "sha": tar_sha, "done": sorted(done_set)}, progress_file)
                 print(f"   chunk p{idx:03d}/{n_chunks-1:03d} ({len(chunk)} B)")
 
             sess.j_write("/tmp/jiritsu/../../tmp_bt/mlv2/usb_ready", b"gz\n" if args.gzip else b"1\n")
@@ -472,7 +494,7 @@ def main() -> None:
             print(receipt)
             if "A7M3_RAM_INSTALLED" not in receipt:
                 raise RuntimeError(f"guard install not finished:\n{receipt}")
-            save_progress({})
+            save_progress({}, progress_file)
 
         if not args.no_default_mod and DEFAULT_MOD.exists():
             if "A7M3_RAM_WATCH_READY" in receipt:
@@ -502,11 +524,11 @@ def main() -> None:
             print(f"[{time.monotonic()-t0:.1f}s] Pulled film_sim_live.log ({len(raw_l)} B) -> {args.pull_log}")
 
         if args.pc_remote_a1 or args.auto_pc_remote:
-            if not USB_SWITCH_BIN.exists():
-                raise RuntimeError(f"Missing {USB_SWITCH_BIN}; run mods/usb_pc_remote/build_wsl.sh first")
+            if not usb_switch_bin.exists():
+                raise RuntimeError(f"Missing {usb_switch_bin}; run mods/usb_pc_remote/build_wsl.sh first")
             sw_mode = "a2" if args.auto_pc_remote else "a1"
             sw_delay = max(0, min(15, int(args.usb_switch_delay)))
-            sw_bytes = USB_SWITCH_BIN.read_bytes()
+            sw_bytes = usb_switch_bin.read_bytes()
             sess.j_write("/tmp/jiritsu/../../tmp_bt/mlv2/usb_pc_remote_bin", sw_bytes)
             sess.j_write("/tmp/jiritsu/../../tmp_bt/mlv2/usb_switch_req", f"{sw_mode} {sw_delay}\n".encode("ascii"))
             print(f"[{time.monotonic()-t0:.1f}s] Queued RAM-only PC Remote ({sw_mode}, delay={sw_delay}s)")
@@ -523,7 +545,7 @@ def main() -> None:
                 print("PC Remote (054C:0D2B) enumerated!")
                 return
             time.sleep(0.35)
-        print("Warning: 054C:0D2B did not enumerate within 20s; check /tmp_bt/mlv2/usb_switch.log or replug USB.")
+        raise RuntimeError("054C:0D2B did not enumerate within 20s; check /tmp_bt/mlv2/usb_switch.log or replug USB.")
 
 
 if __name__ == "__main__":

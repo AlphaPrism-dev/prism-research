@@ -52,14 +52,19 @@ bkup_read_wrapper:
     moveq   r3, #1                  /* 0x01071C92 -> 1 (PC Remote Func = On) */
     movne   r3, #0                  /* 0x01071C93 -> 0 (Method = USB) */
 3:
+    cbz     r1, 9f
     strb    r3, [r1]
     movs    r0, #0
+    bx      lr
+9:
+    movs    r0, #1
+    rsbs    r0, r0, #0
     bx      lr
 
 /* int ev_push_wrapper(void *mgr, void *ev, int flag) */
 .thumb_func
 ev_push_wrapper:
-    push    {r4, r7, lr}
+    push    {r4, r5, r7, lr}
     bl      call_orig_ev_push
     mov     r4, r0
     /* Step 1: synthetic USB disconnect (closes viewUsbMassStorage cleanly) */
@@ -85,6 +90,7 @@ ev_push_wrapper:
     cmp     r0, #0
     bne     5f
     ldr     r3, hdr_start_remote_usb
+    cbz     r3, 5f
     blx     r3
 5:
     /* Step 3: synthetic USB reconnect (enumerates 054C:0D2B PC Remote hands-off) */
@@ -104,7 +110,7 @@ ev_push_wrapper:
     blx     r3
 6:
     mov     r0, r4
-    pop     {r4, r7, pc}
+    pop     {r4, r5, r7, pc}
 
 .thumb_func
 call_orig_ev_push:

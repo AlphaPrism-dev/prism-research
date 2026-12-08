@@ -1,6 +1,6 @@
 /* RAM-only USB PC Remote auto-switch installer/verifier for ILCE-7C FW 2.03 (a7c_203).
  *
- * Installs the 184-byte PIC Thumb-2 stub (usb_pc_remote_stub.S) into im.elf's unused
+ * Installs the PIC Thumb-2 stub (usb_pc_remote_stub.S) into im.elf's unused
  * libtestcmd.so+0x2d00 RX cave via ptrace:
  *   - install-a1: hooks viewUnified2.so GOT[0xb84de8] (BackupManager::Bkup_Read)
  *                 only (0x01071C92 -> 1, 0x01071C93 -> 0 when /tmp_bt/mlv2/usb_pc_remote exists).
@@ -54,7 +54,6 @@ static const unsigned char orig_usbctrl_get_inst[8] = { 0x13, 0x48, 0x98, 0xb5, 
 static const unsigned char orig_usbctrl_send_jack[8] = { 0x2d, 0xe9, 0xf0, 0x43, 0x83, 0xb0, 0x00, 0xaf };
 
 #define MAX_TIDS 256
-#define MAX_PCS  256
 struct user_regs_s { uint32_t uregs[18]; };
 
 static char proc_dir[64];
@@ -173,6 +172,7 @@ static int stop_tid(int tid) {
 
 static void resume_tids(int count) {
     for (int i = count - 1; i >= 0; i--) ptrace(PTRACE_DETACH, tids[i], 0, 0);
+    ntids = 0;
 }
 
 static int freeze(void) {
@@ -265,11 +265,12 @@ int main(int argc, char **argv) {
     if (op && (rc = freeze())) { close(fd); printf("USB_SWITCH_RESULT=%d freeze\n", rc); return 1; }
 
     unsigned char cur_aou[12], cur_sru[12], cur_plt[16], cur_ev[16], cur_ug[8], cur_us[8], cur_cave[CAVE_CAP];
-    uint32_t cur_got = 0;
+    uint32_t cur_got = 0, cur_libobj_got = 0;
     if (readmem(fd, view_base + VIEW_ACTION_OPEN_USB, cur_aou, 12) ||
         readmem(fd, view_base + VIEW_START_REMOTE_USB, cur_sru, 12) ||
         readmem(fd, view_base + VIEW_BKUP_READ_PLT, cur_plt, 16) ||
         readmem(fd, got_va, &cur_got, 4) ||
+        readmem(fd, libobj_got_va, &cur_libobj_got, 4) ||
         readmem(fd, ev_va, cur_ev, 16) ||
         readmem(fd, usb_base + USBCTRL_GET_INSTANCE, cur_ug, 8) ||
         readmem(fd, usb_base + USBCTRL_SEND_JACK, cur_us, 8) ||
@@ -283,7 +284,7 @@ int main(int argc, char **argv) {
         memcmp(cur_plt, orig_bkup_read_plt, 16) ||
         memcmp(cur_ug, orig_usbctrl_get_inst, 8) ||
         memcmp(cur_us, orig_usbctrl_send_jack, 8)) {
-        printf("USB_SWITCH_RESULT=-14 viewUnified2 bytes mismatch\n");
+        printf("USB_SWITCH_RESULT=-14 target bytes mismatch\n");
         rc = -14;
         goto done;
     }
@@ -296,7 +297,14 @@ int main(int argc, char **argv) {
     unsigned char ev_br[16];
     make_ev_push_branch(ev_wrap_va, ev_br);
 
-    int a1_active = (cur_got == bkup_wrap_va);
+    int a1_view = (cur_got == bkup_wrap_va);
+    int a1_obj = (cur_libobj_got == bkup_wrap_va);
+    if (!a1_view && !a1_obj && cur_got != cur_libobj_got) {
+        printf("USB_SWITCH_RESULT=-14 got mismatch view=%08x obj=%08x\n", cur_got, cur_libobj_got);
+        rc = -14;
+        goto done;
+    }
+    int a1_active = (a1_view && a1_obj);
     int a2_active = (!memcmp(cur_ev, ev_br, 16));
     int ev_stock = (!memcmp(cur_ev, orig_ev_push, 16));
     unsigned char zeros[sizeof(usb_stub_bytes)];
@@ -313,10 +321,12 @@ int main(int argc, char **argv) {
 
     if (op == 3 || op == 4) {
         if ((rc = pcs_clear())) goto done;
-        if (op == 3 && a1_active) {
+        if (op == 3 && (a1_view || a1_obj)) {
             uint32_t orig_bkup = 0;
             memcpy(&orig_bkup, cur_cave, 4);
-            if (!orig_bkup || poke(got_va, (unsigned char *)&orig_bkup, 4) || poke(libobj_got_va, (unsigned char *)&orig_bkup, 4)) { rc = -19; goto done; }
+            if (!orig_bkup ||
+                (a1_view && poke(got_va, (unsigned char *)&orig_bkup, 4)) ||
+                (a1_obj && poke(libobj_got_va, (unsigned char *)&orig_bkup, 4))) { rc = -19; goto done; }
             changed = 1;
         }
         if (a2_active) {
@@ -337,7 +347,7 @@ int main(int argc, char **argv) {
     if (cave_zero) {
         unsigned char patched[sizeof(usb_stub_bytes)];
         memcpy(patched, usb_stub_bytes, sizeof(usb_stub_bytes));
-        uint32_t orig_bkup = cur_got;
+        uint32_t orig_bkup = !a1_view ? cur_got : cur_libobj_got;
         uint32_t start_usb = view_base + VIEW_START_REMOTE_USB + 1u;
         uint32_t ev_cont = ev_va + 0x10u + 1u;
         uint32_t ug = usb_base + USBCTRL_GET_INSTANCE + 1u;
@@ -351,7 +361,8 @@ int main(int argc, char **argv) {
     }
 
     if (!a1_active) {
-        if (poke(got_va, (unsigned char *)&bkup_wrap_va, 4) || poke(libobj_got_va, (unsigned char *)&bkup_wrap_va, 4)) { rc = -15; goto done; }
+        if ((!a1_view && poke(got_va, (unsigned char *)&bkup_wrap_va, 4)) ||
+            (!a1_obj && poke(libobj_got_va, (unsigned char *)&bkup_wrap_va, 4))) { rc = -15; goto done; }
         changed = 1;
     }
     if (op == 2 && !a2_active) {
