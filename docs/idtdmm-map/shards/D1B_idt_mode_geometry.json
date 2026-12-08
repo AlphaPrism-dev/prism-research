@@ -21,10 +21,11 @@
         "E0796",
         "E0871",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2774"
       ],
       "goal": "Model the RCRAW/IDT page rule and its readable registers.",
-      "note": "E0871 locates 9 0xF3030000 literal sites in both ILCE-6400 (0x63778e20..9278) and ILCE-7M3 (0x6379d6a0..dc04); page rule must allow read-back (E0796). E0886 strict-bar recalibration: static ARM disassembly complete; replayable runtime contract open."
+      "note": "E0871 locates 9 0xF3030000 literal sites in both ILCE-6400 (0x63778e20..9278) and ILCE-7M3 (0x6379d6a0..dc04); page rule must allow read-back (E0796). E0886 strict-bar recalibration: static ARM disassembly complete; replayable runtime contract open. E2774: 0x63b3bc9c requests unit 0x346 at slot 176 (granted 0x17AE3000 by the original allocator core) and, conditionally on a supplied timer count, writes it to 0xF303159C. The page 0xF3030000-0xF3031FFF has about 150 literal references to dozens of registers; none is replayed without supplied replies."
     },
     {
       "id": "rcraw-idt-register",
@@ -35,10 +36,11 @@
         "E0796",
         "E0871",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2774"
       ],
       "goal": "Define the write/read contract of the IDT buffer-address register.",
-      "note": "E0871 decodes 5 0xF30317C4 sites on both ILCE-6400 and ILCE-7M3, including str r0,[r3] write (0x63b3aa3e / 0x63b52d46) and ldr r3,[r3] read-back (0x63b37f46). E0886 strict-bar recalibration: static ARM disassembly complete; replayable runtime contract open."
+      "note": "E0871 decodes 5 0xF30317C4 sites on both ILCE-6400 and ILCE-7M3, including str r0,[r3] write (0x63b3aa3e / 0x63b52d46) and ldr r3,[r3] read-back (0x63b37f46). E0886 strict-bar recalibration: static ARM disassembly complete; replayable runtime contract open. E2774 (tools/research/idt_register_replay.py): av-cam 0x63b3aa14 sends AllocUnitNew for unit 0x20600 through ORIL slot 176 (liro.ko's dmm_direct_call, dmm.ko); the original dmm.ko dmm_ctrl_AllocUnitNewHdlr, given that request with no supplied replies, stops inside dmm_unit_ctrl_SetUnitAccInfo at dmm_timer_GetSyscnt's osal_snd_sync_direct to queue 0x910042 (request 0x20), so av-cam receives no reply and writes nothing. The original allocator core (dmm_unit_ctrl_Alloc/Open) grants unit 0x20600 at 0x16796000 + 0x25800; 0x63b37f3c reads 0xF30317C4 once into out[0]. Only with a supplied timer count (opt-in, conditional) does the chain complete: 0x16796000 written to 0xF30317C4 once and read back. Kept DECOMPILED: the timer reply is not from the real service."
     },
     {
       "id": "vph-ch51-buffers",
@@ -55,10 +57,11 @@
         "E0870",
         "E0871",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2774"
       ],
       "goal": "Derive the YUV layer geometry and buffer layout behind VPH channel 51.",
-      "note": "Extents 0038/0039 under root 0005, 0x12C000 each (E0796); live QEMU /proc/udm/dmm_units confirms h=0x0479 unit 0x296 at PA 0x14e90000 (0x10a400 B, 01b2 < 0038 < 0005) (E0870). E0886 strict-bar recalibration: static ARM disassembly complete; replayable runtime contract open."
+      "note": "Extents 0038/0039 under root 0005, 0x12C000 each (E0796); live QEMU /proc/udm/dmm_units confirms h=0x0479 unit 0x296 at PA 0x14e90000 (0x10a400 B, 01b2 < 0038 < 0005) (E0870). E0886 strict-bar recalibration: static ARM disassembly complete; replayable runtime contract open. E2774: the original dmm.ko dmm_unit_ctrl_Alloc/Open in Unicorn (no supplied behaviour) places unit 0x296 at 0x14E90000 + 0x10A400 (handle 0x405), equal to the live QEMU row of E0870. The YUV layer geometry is still not derived."
     }
   ],
   "summary": {
