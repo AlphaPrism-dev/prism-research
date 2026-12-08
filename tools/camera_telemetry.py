@@ -7,6 +7,7 @@ All camera operations here are strictly read-only; no camera files, memory, or m
 from __future__ import annotations
 
 import contextlib
+from collections import deque
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -675,7 +676,7 @@ def watch_camera(
     last_reload: str | None = None
     last_dmesg: list[str] = []
     dmesg_unsupported = False
-    events: list[dict[str, Any]] = []
+    events_buf: Any = deque(maxlen=1000) if count is None else []
     iteration = 0
 
     if log_path is not None:
@@ -727,7 +728,7 @@ def watch_camera(
                     continue
                 curr = [ln for ln in txt.splitlines() if ln.strip()]
                 delta = _new_tail_lines(seen_logs.get(lf, []), curr)
-                seen_logs[lf] = curr
+                seen_logs[lf] = curr[-200:]
                 if delta:
                     ev["deltas"][Path(lf).name] = delta
                     for ln in delta:
@@ -747,7 +748,7 @@ def watch_camera(
                     dm_txt = dm_raw.decode("utf-8", "replace") if isinstance(dm_raw, (bytes, bytearray)) else str(dm_raw)
                     dm_lines = [ln for ln in dm_txt.splitlines() if ln.strip()]
                     dm_delta = _new_tail_lines(last_dmesg, dm_lines)
-                    last_dmesg = dm_lines
+                    last_dmesg = dm_lines[-200:]
                     if dm_delta:
                         ev["deltas"]["dmesg"] = dm_delta
                         for ln in dm_delta[-10:]:
@@ -761,7 +762,7 @@ def watch_camera(
                 f"avail={mem['avail_kib']}k im_pid={im_pid} threads={im_status['threads']} "
                 f"tracer={im_status['tracer_pid']}"
             )
-            events.append(ev)
+            events_buf.append(ev)
             if log_fp is not None:
                 log_fp.write(json.dumps(ev) + "\n")
                 log_fp.flush()
@@ -771,7 +772,7 @@ def watch_camera(
     finally:
         if log_fp is not None:
             log_fp.close()
-    return events
+    return list(events_buf)
 
 
 def build_preflight_report(

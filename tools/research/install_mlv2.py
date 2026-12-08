@@ -161,12 +161,14 @@ def install_over_debugger(
 
     ex("mkdir -p /tmp_bt/mlv2 /tmp_bt/mods")
 
-    if not check_only and hooks_match_v2 and shim_check.get("matched") and core_matches:
+    if hooks_match_v2 and shim_check.get("matched") and core_matches:
         op = "already"
         R["guard_skipped"] = True
         R["core_skipped"] = True
         R["state"] = "STATE hooks=v2 shim=shim (verified_live)"
         R["installed"] = True
+        if check_only:
+            R["stopped"] = "check only"
     else:
         with timed_step(timings_ms, "push_guard"):
             R["steps"].append({"push": "guard", **push_atomic(dbg, GUARD, guard)})
