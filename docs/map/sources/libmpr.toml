@@ -11,6 +11,7 @@ evidence_span = "see record index"
 reviewed = "2026-12-06"
 note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded from records: the backlog's Active upstream PRs line (docs/mass_research_backlog.md:43) names it, but no E2756 record file exists under docs/evidence in this checkout, so there is nothing to read or cite."
 records = [
+  "E2892",
   "E2884",
   "E2885",
   "E2886",
@@ -623,3 +624,10 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "MprMonCtrl::CnvResolution, CnvAspectRatio and CnvVideoBitDepth compare the unsigned selector in r1 against 12, 3 and 2 respectively. In range, they return a word from the method-specific table indexed at four-byte stride. Above the bound each loads a fixed fallback word."
 evidence = ["E2890"]
+
+[[claim]]
+id = "MPR51"
+entities = ["libmpr.m2b"]
+status = "verified-offline"
+text = "In the updater, 0x86F1EC serializes a 70-byte visual sample-entry body. The descriptor halfwords at +0x10/+0x12 are written big-endian at entry offsets +0x20/+0x22 after the 16-byte common header. Four hook-free replays of both routines produced 86 output bytes each. The 1620 by 1080 input produced 06540438 at the dimension fields."
+evidence = ["E2892"]

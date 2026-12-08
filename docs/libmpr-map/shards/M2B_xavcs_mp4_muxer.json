@@ -12,6 +12,7 @@
       "state": "DECOMPILED",
       "description": "MP4 tkhd/stsd/avc1 width/height and sample-entry writer contract",
       "evidence": [
+        "E2892",
         "E2891",
         "E0795:M2B:writer-chain",
         "E9568",

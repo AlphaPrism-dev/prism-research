@@ -4495,7 +4495,8 @@
         "MPR26",
         "MPR30",
         "MPR32",
-        "MPR50"
+        "MPR50",
+        "MPR51"
       ],
       "inactive_claims": []
     },
@@ -37336,6 +37337,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2892": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR51",
+        "file": "2892-visual-sample-entry-dimensions.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3000": [
       {
         "area": "qemu-a6400",
@@ -59853,6 +59863,9 @@
       "libmpr"
     ],
     "2891-avc1-ifo-field-direction.md": [
+      "libmpr"
+    ],
+    "2892-visual-sample-entry-dimensions.md": [
       "libmpr"
     ],
     "3000-avcam-dma-coherency-abi-closure.md": [
