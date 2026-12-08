@@ -154,9 +154,9 @@ python3 tools/native_camera/mlv2/package.py "$OUT" --target "$TARGET"
 "$CC" -static -O2 -Wall -Wextra -Werror -march=armv7-a -mfloat-abi=softfp \
     "${target_defs[@]}" "$D/mlv2_guard.c" -o "$OUT/mlv2_guard_arm"
 
-# Optional compact dynamic guard for a7c_203 (~14 KiB vs 525 KiB static) when a compatible
-# BIONZ X libc-2.11.2.so is available locally (fail-closed if absent).
-if [[ "${CI_SKIP_SYSROOT:-0}" != "1" && "$TARGET" == "a7c_203" ]]; then
+# Optional compact dynamic guard (~14 KiB vs 525 KiB static) across CXD90045 targets when a
+# compatible BIONZ X libc-2.11.2.so is available locally (fail-closed if absent).
+if [[ "${CI_SKIP_SYSROOT:-0}" != "1" ]]; then
     COMPACT_LIBC="${MLV2_COMPACT_LIBC:-}"
     if [[ -z "$COMPACT_LIBC" ]]; then
         for cand in \

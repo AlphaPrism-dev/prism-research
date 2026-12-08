@@ -802,5 +802,34 @@ class TestFilmSimAutoEval(unittest.TestCase):
         self.assertTrue(any(w == (0x9205, 0x5005, 2) for w in drv.writes))
 
 
+    def test_multi_body_pid_and_flash_config_resolution(self) -> None:
+        from tools.research.ptp_liveview_client import SonyLibusbPTPLiveView, resolve_pc_remote_pid
+        from tools.native_camera.mlv2.flash_ram_fast import resolve_flash_config
+
+        self.assertEqual(resolve_pc_remote_pid("a7c_203"), 0x0D2B)
+        self.assertEqual(resolve_pc_remote_pid("a6400"), 0x0CAA)
+        self.assertEqual(resolve_pc_remote_pid("ilce_7rm4a"), 0x0D9F)
+        self.assertIsNone(resolve_pc_remote_pid("ilce_7m3"))
+
+        self.assertIsNone(SonyLibusbPTPLiveView().pid)
+        self.assertEqual(SonyLibusbPTPLiveView(target="a6400").pid, 0x0CAA)
+        self.assertEqual(SonyLibusbPTPLiveView(pid=0x0D9F).pid, 0x0D9F)
+
+        c_a7c = resolve_flash_config("a7c_203")
+        self.assertEqual(c_a7c.msc_pid, 0x0D29)
+        self.assertEqual(c_a7c.pc_remote_pid, 0x0D2B)
+        self.assertTrue(c_a7c.default_mod.as_posix().endswith("mods/ilce_7c_203/FilmSimulations.mod"))
+
+        c_a6400 = resolve_flash_config("a6400")
+        self.assertEqual(c_a6400.msc_pid, 0x0CA8)
+        self.assertEqual(c_a6400.pc_remote_pid, 0x0CAA)
+        self.assertTrue(c_a6400.default_mod.as_posix().endswith("mods/film_sims/FilmSimulations.mod"))
+
+        c_a7m3 = resolve_flash_config("ilce_7m3")
+        self.assertEqual(c_a7m3.msc_pid, 0x0C02)
+        self.assertIsNone(c_a7m3.pc_remote_pid)
+        self.assertTrue(c_a7m3.default_mod.as_posix().endswith("mods/ilce_7m3/FilmSimulations.mod"))
+
+
 if __name__ == "__main__":
     unittest.main()

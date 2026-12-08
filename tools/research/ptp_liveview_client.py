@@ -441,6 +441,72 @@ def _usb_clear_endpoints(udev, drv, ep_intr=None):
             pass
 
 
+KNOWN_PC_REMOTE_PIDS = (0x0D2B, 0x0CAA, 0x0D9F)
+
+_TARGET_ALIASES = {
+    "a6400": "ilce_6400",
+    "a6400_8257": "ilce_6400",
+    "a6400a": "ilce_6400a",
+    "a6100": "ilce_6100",
+    "a7c": "ilce_7c",
+    "a7c_203": "ilce_7c",
+    "ilce_7c_203": "ilce_7c",
+    "a7m3": "ilce_7m3",
+    "a7m3_404": "ilce_7m3",
+    "a7iii": "ilce_7m3",
+    "a7rm4a": "ilce_7rm4a",
+    "zve10": "zv_e10",
+    "zv-e10": "zv_e10",
+}
+
+
+def resolve_pc_remote_pid(target: Optional[str] = None) -> Optional[int]:
+    """Resolve a body's observed PC Remote USB PID from src/a6400/targets/."""
+    if not target:
+        return None
+    norm = _TARGET_ALIASES.get(target.lower(), target.lower())
+    try:
+        from src.a6400.targets import get_profile
+        prof = get_profile(norm)
+        entry = prof.usb.pids.get("pc_remote")
+        return entry.value if entry is not None else None
+    except Exception:
+        return None
+
+
+def _find_libusb_pc_remote_devices(usb_core, vid: int, pid: Optional[int]):
+    if pid is not None:
+        return list(usb_core.find(find_all=True, idVendor=vid, idProduct=pid) or [])
+    all_sony = list(usb_core.find(find_all=True, idVendor=vid) or [])
+    matched = [d for d in all_sony if getattr(d, "idProduct", None) in KNOWN_PC_REMOTE_PIDS]
+    if matched:
+        return matched
+    # Fallback: any Sony Still-Image / PTP class (bInterfaceClass == 6)
+    ptp_devs = []
+    for d in all_sony:
+        try:
+            for cfg in d:
+                for intf in cfg:
+                    if getattr(intf, "bInterfaceClass", None) == 6:
+                        ptp_devs.append(d)
+                        raise StopIteration
+        except StopIteration:
+            pass
+        except Exception:
+            pass
+    return ptp_devs
+
+
+def _detach_linux_kernel_driver(dev) -> None:
+    if not sys.platform.startswith("linux"):
+        return
+    try:
+        if dev.is_kernel_driver_active(0):
+            dev.detach_kernel_driver(0)
+    except Exception:
+        pass
+
+
 class SonyLibusbPTPLiveView:
     """Sony PC Remote PTP client over libusb/libusbK (`MtpDriver`).
 
@@ -449,9 +515,9 @@ class SonyLibusbPTPLiveView:
     than Windows WPD.
     """
 
-    def __init__(self, vid: int = 0x054C, pid: int = 0x0D2B):
+    def __init__(self, vid: int = 0x054C, pid: Optional[int] = None, target: Optional[str] = None):
         self.vid = vid
-        self.pid = pid
+        self.pid = pid if pid is not None else resolve_pc_remote_pid(target)
         self.udev = None
         self.drv = None
         self.last_response = None
@@ -467,14 +533,17 @@ class SonyLibusbPTPLiveView:
         from pmca.usb.driver.generic import MtpDriver
         from pmca.usb.driver.generic.libusb import UsbBackend
 
-        devices = list(usb.core.find(find_all=True, idVendor=self.vid, idProduct=self.pid) or [])
+        devices = _find_libusb_pc_remote_devices(usb.core, self.vid, self.pid)
         if not devices:
+            pid_desc = f"{self.pid:04x}" if self.pid is not None else "auto"
             raise RuntimeError(
-                f"No Sony camera found on libusb for {self.vid:04x}:{self.pid:04x}"
+                f"No Sony PC Remote camera found on libusb for {self.vid:04x}:{pid_desc}"
             )
         if not 0 <= device_index < len(devices):
             raise IndexError(f"device index {device_index} outside 0..{len(devices) - 1}")
         self.udev = devices[device_index]
+        self.pid = getattr(self.udev, "idProduct", self.pid)
+        _detach_linux_kernel_driver(self.udev)
         self.ep_intr = None
         try:
             cfg = self.udev.get_active_configuration()
@@ -525,9 +594,10 @@ class SonyLibusbPTPLiveView:
                 except Exception:
                     pass
                 time.sleep(0.3)
-                found_t1 = list(usb.core.find(find_all=True, idVendor=self.vid, idProduct=self.pid) or [])
+                found_t1 = _find_libusb_pc_remote_devices(usb.core, self.vid, self.pid)
                 if device_index < len(found_t1):
                     self.udev = found_t1[device_index]
+                    _detach_linux_kernel_driver(self.udev)
                     self.drv = MtpDriver(UsbBackend(self.udev))
                 if not preserve_objects:
                     try:

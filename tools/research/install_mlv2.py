@@ -32,6 +32,7 @@ def main():
     ap.add_argument("--build", required=True, type=Path)
     ap.add_argument("--mod", action="append", type=Path, default=[])
     ap.add_argument("--check-only", action="store_true")
+    ap.add_argument("--auto-on", action="store_true", help="Set SMOD_V2_FLAG_AUTO_ON (0x08) on staged .mod files")
     a = ap.parse_args()
     info = json.loads((a.build / "build.json").read_text())
     core, req, guard = ((a.build / n).read_bytes() for n in ("core.bin", "mlv2.req", "mlv2_guard_arm"))
@@ -74,7 +75,11 @@ def main():
                 R["steps"].append({"push": "core", **d.push("/tmp_bt/mlv2/core.bin.tmp", core)})
                 ex(d, "mv -f /tmp_bt/mlv2/core.bin.tmp /tmp_bt/mlv2/core.bin")
                 for m in a.mod:
-                    data = m.read_bytes()
+                    raw_m = bytearray(m.read_bytes())
+                    if a.auto_on and len(raw_m) >= 12 and raw_m[:4] == b"SMOD":
+                        fl = struct.unpack_from("<I", raw_m, 8)[0]
+                        struct.pack_into("<I", raw_m, 8, fl | 0x08)
+                    data = bytes(raw_m)
                     dst = f"/tmp_bt/mods/{m.name}"
                     R["steps"].append({"push": m.name, **d.push(dst + ".tmp", data)})
                     ex(d, f"mv -f {dst}.tmp {dst}")

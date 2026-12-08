@@ -331,23 +331,57 @@ def preflight_camera_check(
     }
 
 
-def wait_for_pc_remote_pnp(*, timeout_s: float = 30.0, post_attach_settle_s: float = 5.0) -> bool:
-    """Wait passively via Windows PnP for Sony PC Remote (054C:0D2B) without touching libusb."""
-    if sys.platform != "win32" or timeout_s <= 0:
+def wait_for_pc_remote_pnp(
+    *,
+    timeout_s: float = 30.0,
+    post_attach_settle_s: float = 5.0,
+    pid: int | None = None,
+    target: str | None = None,
+) -> bool:
+    """Wait passively via OS USB enumeration (Windows PnP / macOS ioreg / Linux sysfs) for Sony PC Remote."""
+    if timeout_s <= 0:
         return True
+    from tools.research.ptp_liveview_client import KNOWN_PC_REMOTE_PIDS, resolve_pc_remote_pid
+
+    resolved = pid if pid is not None else resolve_pc_remote_pid(target)
+    pids = (resolved,) if resolved is not None else KNOWN_PC_REMOTE_PIDS
+    pid_hexes = tuple(f"{x:04X}" for x in pids)
 
     def _is_ok() -> bool:
-        cmd = [
-            "powershell",
-            "-NoProfile",
-            "-Command",
-            "Get-PnpDevice | Where-Object { $_.InstanceId -match 'VID_054C&PID_0D2B' -and $_.Status -eq 'OK' } | Select-Object -First 1 -ExpandProperty Status",
-        ]
-        try:
-            out = subprocess.check_output(cmd, stderr=subprocess.DEVNULL, timeout=5).decode(errors="ignore").strip()
-            return out == "OK"
-        except Exception:
+        if sys.platform == "win32":
+            pat = "|".join(f"VID_054C&PID_{h}" for h in pid_hexes)
+            cmd = [
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                f"Get-PnpDevice | Where-Object {{ $_.InstanceId -match '{pat}' -and $_.Status -eq 'OK' }} | Select-Object -First 1 -ExpandProperty Status",
+            ]
+            try:
+                out = subprocess.check_output(cmd, stderr=subprocess.DEVNULL, timeout=5).decode(errors="ignore").strip()
+                return out == "OK"
+            except Exception:
+                return False
+        if sys.platform == "darwin":
+            try:
+                out = subprocess.check_output(["ioreg", "-p", "IOUSB", "-l", "-w", "0"], stderr=subprocess.DEVNULL, timeout=5).decode(errors="ignore")
+                if '"idVendor" = 1356' not in out:
+                    return False
+                return any(f'"idProduct" = {x}' in out for x in pids)
+            except Exception:
+                return False
+        if sys.platform.startswith("linux"):
+            sys_usb = Path("/sys/bus/usb/devices")
+            if sys_usb.is_dir():
+                for dev_dir in sys_usb.iterdir():
+                    try:
+                        vid_s = (dev_dir / "idVendor").read_text().strip().lower()
+                        pid_s = (dev_dir / "idProduct").read_text().strip().upper()
+                        if vid_s == "054c" and pid_s in pid_hexes:
+                            return True
+                    except Exception:
+                        pass
             return False
+        return True
 
     if _is_ok():
         return True
@@ -463,6 +497,8 @@ def _reopen_ptp_no_close(
     device_index: int = 0,
     device_id: str | None = None,
     backend: str = "libusb",
+    pid: int | None = None,
+    target: str | None = None,
 ) -> tuple[Any, Any]:
     """Reset stalled PTP USB pipes via class request 0x66 WITHOUT CloseSession (preserves 0xFFFFC001)."""
     if old_client is not None and getattr(old_client, "udev", None) is not None:
@@ -498,13 +534,18 @@ def _reopen_ptp_no_close(
                 device_id=device_id,
                 backend=backend,
                 preserve_objects=preserve,
+                target=target,
+                pid=pid,
             )
         except Exception:
             if attempt == 4:
                 raise
             try:
                 import usb.core, usb.util
-                d = usb.core.find(idVendor=0x054C, idProduct=0x0D2B)
+                from tools.research.ptp_liveview_client import _find_libusb_pc_remote_devices, resolve_pc_remote_pid
+                eff_pid = pid if pid is not None else getattr(old_client, "pid", None) or resolve_pc_remote_pid(target)
+                found_devs = _find_libusb_pc_remote_devices(usb.core, 0x054C, eff_pid)
+                d = found_devs[device_index] if 0 <= device_index < len(found_devs) else None
                 if d is not None:
                     try:
                         usb.util.claim_interface(d, 0)
@@ -746,6 +787,24 @@ def _run_bionz_cli(args: list[str], *, wsl_distro: str = "Ubuntu-24.04") -> None
         raise RuntimeError(f"bionz-cli failed ({proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}")
 
 
+def _run_bionz_batch(
+    cmds: list[list[str]],
+    *,
+    wsl_distro: str = "Ubuntu-24.04",
+    max_workers: int = 4,
+) -> None:
+    if not cmds:
+        return
+    if _native_bionz_cli() is not None or sys.platform != "win32":
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=max(1, int(max_workers))) as pool:
+            futs = [pool.submit(_run_bionz_cli, c, wsl_distro=wsl_distro) for c in cmds]
+            for fut in futs:
+                fut.result()
+        return
+    _run_bionz_batch_wsl(cmds, wsl_distro=wsl_distro, max_workers=max_workers)
+
+
 def _run_bionz_batch_wsl(
     cmds: list[list[str]],
     *,
@@ -885,7 +944,7 @@ class BackgroundParityRenderer:
                     batch.append((slot, emu_png, r_args))
 
             if use_wsl and len(batch) > 1:
-                _run_bionz_batch_wsl([b[2] for b in batch], wsl_distro=self.wsl_distro, max_workers=self.max_workers)
+                _run_bionz_batch([b[2] for b in batch], wsl_distro=self.wsl_distro, max_workers=self.max_workers)
             elif self.cli_runner is None and len(batch) > 1:
                 with ThreadPoolExecutor(max_workers=self.max_workers) as pool:
                     list(pool.map(runner, [b[2] for b in batch]))
@@ -1003,7 +1062,7 @@ def run_bionz_parity(
                 raise
         rem = to_render[1:]
         if use_wsl and len(rem) > 1:
-            _run_bionz_batch_wsl([j["render_args"] for j in rem], wsl_distro=wsl_distro, max_workers=workers)
+            _run_bionz_batch([j["render_args"] for j in rem], wsl_distro=wsl_distro, max_workers=workers)
         elif cli_runner is None and len(rem) > 1:
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 list(pool.map(runner, [j["render_args"] for j in rem]))
@@ -1033,7 +1092,7 @@ def run_bionz_parity(
         cmp_cmds = [_prepare_cmp(j) for j in jobs]
 
     if use_wsl and len(cmp_cmds) > 1:
-        _run_bionz_batch_wsl(cmp_cmds, wsl_distro=wsl_distro, max_workers=workers)
+        _run_bionz_batch(cmp_cmds, wsl_distro=wsl_distro, max_workers=workers)
     elif cli_runner is None and len(cmp_cmds) > 1:
         with ThreadPoolExecutor(max_workers=workers) as pool:
             list(pool.map(runner, cmp_cmds))
@@ -1869,10 +1928,10 @@ def run_lockstep_capture(
     out_dir.mkdir(parents=True, exist_ok=True)
     owns_client = client_override is None
     if owns_client:
-        if wait_pnp_s > 0 and not wait_for_pc_remote_pnp(timeout_s=wait_pnp_s):
-            raise RuntimeError("Sony PC Remote (054C:0D2B) did not reach Status=OK in Windows PnP.")
+        if wait_pnp_s > 0 and not wait_for_pc_remote_pnp(timeout_s=wait_pnp_s, target=target):
+            raise RuntimeError(f"Sony PC Remote ({target}) did not reach Status=OK in USB enumeration.")
         from tools.research.ptp_cli import _close_ptp, collect_status
-        client, settings = _reopen_ptp_no_close(None, device_index=device_index, device_id=device_id, backend=backend)
+        client, settings = _reopen_ptp_no_close(None, device_index=device_index, device_id=device_id, backend=backend, target=target)
     else:
         client = client_override
         settings = settings_override
@@ -1899,7 +1958,7 @@ def run_lockstep_capture(
                 print(f"[auto-mode] Resolved mode -> {mode}", flush=True)
             if target_profile:
                 sb_sync = (
-                    [client, settings, lambda c: _reopen_ptp_no_close(c, device_index=device_index, device_id=device_id, backend=backend)]
+                    [client, settings, lambda c: _reopen_ptp_no_close(c, device_index=device_index, device_id=device_id, backend=backend, target=target)]
                     if owns_client else None
                 )
                 sync_state = apply_camera_profile(client, settings, target_profile, session_box=sb_sync)
@@ -1921,7 +1980,7 @@ def run_lockstep_capture(
                     if not owns_client:
                         raise
                     client, settings = _reopen_ptp_no_close(
-                        client, device_index=device_index, device_id=device_id, backend=backend
+                        client, device_index=device_index, device_id=device_id, backend=backend, target=target
                     )
                     al_state = auto_lock_camera_controls(client, settings, lock_wb=eff_lock_wb)
                 for w in al_state.get("warnings", []):
@@ -1983,7 +2042,7 @@ def run_lockstep_capture(
             return PTP_CTRL_UP, PTP_CTRL_RIGHT, False
 
         session_box = (
-            [client, settings, lambda c: _reopen_ptp_no_close(c, device_index=device_index, device_id=device_id, backend=backend)]
+            [client, settings, lambda c: _reopen_ptp_no_close(c, device_index=device_index, device_id=device_id, backend=backend, target=target)]
             if owns_client
             else [client, settings]
         )
@@ -2542,8 +2601,8 @@ def main(argv: list[str] | None = None) -> int:
         shared_profile: dict[str, int] = _cli_profile(args)
         if args.sync_exposure or args.auto_expose or args.all_modes:
             from tools.research.ptp_cli import _close_ptp, _open_ptp
-            c0, s0 = _reopen_ptp_no_close(None, device_index=args.device_index, device_id=args.device_id, backend=args.backend)
-            sb0 = [c0, s0, lambda c: _reopen_ptp_no_close(c, device_index=args.device_index, device_id=args.device_id, backend=args.backend)]
+            c0, s0 = _reopen_ptp_no_close(None, device_index=args.device_index, device_id=args.device_id, backend=args.backend, target=args.target)
+            sb0 = [c0, s0, lambda c: _reopen_ptp_no_close(c, device_index=args.device_index, device_id=args.device_id, backend=args.backend, target=args.target)]
             dial = classify_exposure_dial(sb0[1].properties.get(SONY_PROP_EXPOSURE_MODE, {}).get("current"))
             if shared_profile:
                 apply_camera_profile(sb0[0], sb0[1], shared_profile, session_box=sb0)

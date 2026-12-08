@@ -46,9 +46,11 @@ def _connect_ptp_client(
     device_id: str | None = None,
     backend: str = "auto",
     preserve_objects: bool = False,
+    target: str | None = None,
+    pid: int | None = None,
 ) -> SonyWpdPTPLiveView | SonyLibusbPTPLiveView:
     if backend == "libusb":
-        client = SonyLibusbPTPLiveView()
+        client = SonyLibusbPTPLiveView(pid=pid, target=target)
         with contextlib.redirect_stdout(sys.stderr):
             client.connect(device_index=device_index, device_id=device_id, preserve_objects=preserve_objects)
         return client
@@ -63,7 +65,7 @@ def _connect_ptp_client(
             client.connect(device_index=device_index, device_id=device_id)
         return client
     except Exception:
-        client = SonyLibusbPTPLiveView()
+        client = SonyLibusbPTPLiveView(pid=pid, target=target)
         with contextlib.redirect_stdout(sys.stderr):
             client.connect(device_index=device_index, device_id=device_id, preserve_objects=preserve_objects)
         return client
@@ -90,12 +92,16 @@ def _open_ptp(
     device_id: str | None = None,
     backend: str = "auto",
     preserve_objects: bool = False,
+    target: str | None = None,
+    pid: int | None = None,
 ) -> tuple[SonyWpdPTPLiveView | SonyLibusbPTPLiveView, SonySettings]:
     client = _connect_ptp_client(
         device_index=device_index,
         device_id=device_id,
         backend=backend,
         preserve_objects=preserve_objects,
+        target=target,
+        pid=pid,
     )
     for attempt in range(2):
         try:
@@ -121,6 +127,8 @@ def _open_ptp(
                 device_id=device_id,
                 backend=backend,
                 preserve_objects=preserve_objects,
+                target=target,
+                pid=pid,
             )
     raise RuntimeError("unreachable")
 
