@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two.
 - **Evidence span:** see record index; last reviewed 2026-12-06.
-- **Deep review:** 24 of 35 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 24 of 36 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -84,6 +84,7 @@ Current knowledge:
 - **MPR47** `OFFLINE` AviMMgrIf::CreateAppStructure, CheckAppStructureExist and GetLastTimeCode call 0x7728DC, 0x772700 and 0x76F1A4 respectively with the object at this+0x2C. Each forwards the resulting r0 in r2 to 0x785664 and returns that helper's result. ([E2888](../evidence/2888-avimmgrif-structure-timecode-results.md))
 - **MPR48** `OFFLINE` The AVCHD and M2PS UpdateParams functions clear the byte at this+0x18 and call 0x33F554 with this+0x18, the incoming character pointer, and 12. Both store 1 at this+0x25 when the incoming TV system equals 1, and 0 otherwise. ([E2889](../evidence/2889-ifo-tv-system-fields.md))
 - **MPR49** `OFFLINE` MprMonCtrl::CnvResolution, CnvAspectRatio and CnvVideoBitDepth compare the unsigned selector in r1 against 12, 3 and 2 respectively. In range, they return a word from the method-specific table indexed at four-byte stride. Above the bound each loads a fixed fallback word. ([E2890](../evidence/2890-mprmon-display-enum-bounds.md))
+- **MPR56** `OFFLINE` MprCnv::ConvertPubToMprPlayContentMeta clears eight destination bytes, copies the source presence byte at offset 0, and converts the flag word at +4 only when that byte is nonzero. For separate source and destination records, individual flags pass through mask 0x000FFFBF. Bit 22 is additionally preserved only when every bit in 0x004FFC00 is set. Thus bit 22 alone produces zero, and 0xFFFFFFFF produces 0x004FFFBF. ([E2897](../evidence/2897-playback-metadata-flags.md))
 
 Do not rely on:
 
@@ -380,7 +381,7 @@ Current knowledge:
 - **MPR29** `OFFLINE` In QEMU sony-a6400 with CODEC_LIMITS=1, XAVC S recording writes C0001.MP4 (12,586,585 B, 90 frames, tkhd 1920x1080, avc1 1920x1080) whose video stream bitrate (49,996,805 bps) matches the IMOLA ENC_START target_bps (50,000,000 bps, ratio 0.999936, size_follows_bitrate=true). ILCE-7C 2.03 libmpr.so (1ea528de...) matches M2D GetPictureSize (0x008a45a0), CnvRecQualityMBtoMPR (0x008dfa98), and EncOpen Gates 1-6 (Gate 6 at 0x00375fb0 selecting 0x1610/0x210/0x1520). ([E0865](../evidence/0865-libmpr-tkhd-clip-close-writer-enc-start-trace-and-a7c-m2d.md))
 - **MPR31** `OFFLINE` 5th-body ZV-E10 2.03 libmpr.so (e68436d1...) matches MprLibCore::GetPictureSize (0x008a4678, 15-entry tbb), MprLibCore::EncOpen (0x008a4930, Gates 1-6 with Gate 6 at 0x008a3f6c covering the 20 resolution/rate cases), and mxfIfo_CommonSequence::CnvRecQualityMBtoMPR (0x008dfb70). ([E0867](../evidence/0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md))
 
-## Record index (35 files)
+## Record index (36 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -417,6 +418,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2889](../evidence/2889-ifo-tv-system-fields.md) | 2026-12-08 | Map IFO TV-system fields and AVCHD character-code selection |  |  |
 | [E2890](../evidence/2890-mprmon-display-enum-bounds.md) | 2026-12-08 | Map monitor lookup bounds for resolution, aspect and depth |  |  |
 | [E2891](../evidence/2891-avc1-ifo-field-direction.md) | 2026-12-08 | Distinguish the avc1 classifier from sample-entry serialization |  |  |
+| [E2897](../evidence/2897-playback-metadata-flags.md) | 2026-12-08 | Verify edit-type and playback metadata conversion |  |  |
 | [E9568](../evidence/9568-libmpr-mp4-box-writer-chain.md) | 2026-12-06 | libmpr.so mp4lib box-writer chain, fourcc literals and relocation negatives | yes |  |
 | [E9569](../evidence/9569-libmpr-m2ps-resolution-numbering.md) | 2026-12-06 | libmpr.so M2C resolution category mapping and M2PS numbering mode | yes |  |
 | [E9570](../evidence/9570-libmpr-encoder-picture-size-quality-encopen.md) | 2026-12-06 | libmpr.so M2D picture-size table, quality conversion table and EncOpen gates | yes |  |

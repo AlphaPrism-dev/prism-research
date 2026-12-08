@@ -4404,7 +4404,8 @@
         "MPR46",
         "MPR47",
         "MPR48",
-        "MPR49"
+        "MPR49",
+        "MPR56"
       ],
       "inactive_claims": [
         "MPR36",
@@ -37336,6 +37337,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2897": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR56",
+        "file": "2897-playback-metadata-flags.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3000": [
       {
         "area": "qemu-a6400",
@@ -59853,6 +59863,9 @@
       "libmpr"
     ],
     "2891-avc1-ifo-field-direction.md": [
+      "libmpr"
+    ],
+    "2897-playback-metadata-flags.md": [
       "libmpr"
     ],
     "3000-avcam-dma-coherency-abi-closure.md": [
