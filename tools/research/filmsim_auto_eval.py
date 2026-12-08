@@ -2013,11 +2013,11 @@ def run_lockstep_capture(
         if target_pp is not None:
             if SONY_PROP_PICTURE_PROFILE in props:
                 prev_pp = set_picture_profile(client, settings, target_pp)
+                print(f"[pp] Picture Profile: {prev_pp} -> {target_pp}", flush=True)
             elif target_pp != 0:
                 raise RuntimeError("Picture Profile property (0xD23F) not advertised in 0x9209")
             else:
                 print("[pp] 0xD23F not advertised in 0x9209; continuing in current PP Off state", flush=True)
-            print(f"[pp] Picture Profile: {prev_pp} -> {target_pp}", flush=True)
 
         if trigger == "auto":
             if target.lower() in ("a6400", "ilce_6400", "a6400_8257"):
@@ -2616,6 +2616,7 @@ def main(argv: list[str] | None = None) -> int:
         base_dir = args.out_dir or (ROOT / "artifacts" / "tests" / f"filmsim_suite_{stamp}")
         all_ok = True
         shared_profile: dict[str, int] = _cli_profile(args)
+        s0 = None
         if args.sync_exposure or args.auto_expose or args.all_modes:
             from tools.research.ptp_cli import _close_ptp, _open_ptp
             c0, s0 = _reopen_ptp_no_close(None, device_index=args.device_index, device_id=args.device_id, backend=args.backend, target=args.target)
@@ -2661,6 +2662,7 @@ def main(argv: list[str] | None = None) -> int:
                     device_index=args.device_index,
                     device_id=args.device_id,
                     wait_pnp_s=args.wait_pnp_s,
+                    target=args.target,
                 )
                 man_s = json.loads(mpath_s.read_text(encoding="utf-8"))
                 rep_s = score_capture_set(_discover_slot_files(stills_dir), mode="stills")
@@ -2691,7 +2693,7 @@ def main(argv: list[str] | None = None) -> int:
                 if not switched:
                     raise RuntimeError(f"Timed out waiting {args.dial_timeout_s:.0f}s for Movie dial position (0x500E)")
 
-        has_pp_ptp = SONY_PROP_PICTURE_PROFILE in (getattr(s0, "properties", {}) or {})
+        has_pp_ptp = (SONY_PROP_PICTURE_PROFILE in (getattr(s0, "properties", {}) or {})) if s0 is not None else (not args.target.lower().startswith("a6400"))
         suite_modes = (("movie-ppoff", 0), ("movie-pp8", 8)) if has_pp_ptp else (("movie-ppoff", None),)
         if not has_pp_ptp:
             print("[suite] 0xD23F not advertised over PTP on this body; running movie-ppoff only.", flush=True)

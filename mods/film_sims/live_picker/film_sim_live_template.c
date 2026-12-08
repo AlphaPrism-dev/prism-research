@@ -262,62 +262,21 @@ static volatile struct live_state *live_state_ptr(void) {
 }
 #define LIVE_STATE (live_state_ptr())
 
-static uint32_t live_tid(void) {
-    register long r7 __asm__("r7") = 224; /* ARM EABI SYS_gettid */
-    register long r0 __asm__("r0");
-    __asm__ volatile("svc #0" : "=r"(r0) : "r"(r7) : "memory");
-    return ((uint32_t)r0) & 0x00FFFFFFu;
-}
-
 static void live_lock(volatile struct live_state *s) {
-    uint32_t me = live_tid();
-    if (!me) me = 1u;
-    for (;;) {
-        uint32_t cur = __atomic_load_n(&s->lock, __ATOMIC_RELAXED);
-        if ((cur >> 8) == me) {
-            if ((cur & 0xFFu) < 0xFFu) {
-                __atomic_store_n(&s->lock, cur + 1u, __ATOMIC_RELAXED);
-            }
-            return;
-        }
-        if (cur == 0u) {
-            uint32_t expected = 0u;
-            if (__atomic_compare_exchange_n(&s->lock, &expected, (me << 8) | 1u, 0,
-                                            __ATOMIC_ACQ_REL, __ATOMIC_RELAXED)) {
-                return;
-            }
-        }
-        /* Yield CPU (ARM EABI SYS_sched_yield = 158) to prevent RT priority-inversion livelock. */
+    while (__atomic_exchange_n(&s->lock, 1u, __ATOMIC_ACQ_REL) != 0u) {
+        /* Yield CPU (ARM EABI SYS_sched_yield = 158) to prevent RT priority-inversion livelock
+         * when a higher-priority event thread contends while /dev/mem or OSD writes run. */
         register long r7 __asm__("r7") = 158;
         __asm__ volatile("svc #0" : : "r"(r7) : "r0", "memory");
     }
 }
 
 static int live_trylock(volatile struct live_state *s) {
-    uint32_t me = live_tid();
-    if (!me) me = 1u;
-    uint32_t cur = __atomic_load_n(&s->lock, __ATOMIC_RELAXED);
-    if ((cur >> 8) == me) {
-        if ((cur & 0xFFu) < 0xFFu) {
-            __atomic_store_n(&s->lock, cur + 1u, __ATOMIC_RELAXED);
-            return 1;
-        }
-        return 0;
-    }
-    if (cur != 0u) return 0;
-    uint32_t expected = 0u;
-    return __atomic_compare_exchange_n(&s->lock, &expected, (me << 8) | 1u, 0,
-                                       __ATOMIC_ACQ_REL, __ATOMIC_RELAXED);
+    return __atomic_exchange_n(&s->lock, 1u, __ATOMIC_ACQ_REL) == 0u;
 }
 
 static void live_unlock(volatile struct live_state *s) {
-    uint32_t cur = __atomic_load_n(&s->lock, __ATOMIC_RELAXED);
-    uint32_t depth = cur & 0xFFu;
-    if (depth > 1u) {
-        __atomic_store_n(&s->lock, cur - 1u, __ATOMIC_RELEASE);
-    } else {
-        __atomic_store_n(&s->lock, 0u, __ATOMIC_RELEASE);
-    }
+    __atomic_store_n(&s->lock, 0u, __ATOMIC_RELEASE);
 }
 
 enum live_nav_key {
@@ -3091,7 +3050,7 @@ __attribute__((section(".text.arri_life"), used)) void live_life(int on) {
         __atomic_store_n(&s->magic, 0u, __ATOMIC_RELEASE);
         s->armed = 0u;
         s->active_pipe = np;
-        s->menu_hidden = (lv == 0) ? 1u : 0u;
+        s->menu_hidden = (lv == 1) ? 0u : 1u;
         s->osd_dirty = 0u;
         s->render_hook_seen = 0u;
         s->idx = 0u;
