@@ -634,16 +634,9 @@ static void find_osd_maps(volatile struct live_state *s) {
         ext->dyn_osd_need_map = 0u;
         return;
     }
-    uint32_t dyn_cand[LIVE_MAX_DYN_OSD] = { 0u, 0u, 0u, 0u };
-    uint32_t pa_to_va_fn = live_pa_to_va_slot;
-    if (any_dyn && pa_to_va_fn >= 0x00100000u && (pa_to_va_fn & 1u) != 0u) {
-        for (uint32_t k = 0u; k < LIVE_MAX_DYN_OSD; k++) {
-            if (dyn[k] != 0u) {
-                uint32_t va = ((uint32_t (*)(uint32_t))(uintptr_t)pa_to_va_fn)(dyn[k]);
-                if (va >= 0x00100000u && (va & 3u) == 0u) dyn_cand[k] = va;
-            }
-        }
-    }
+    /* Never call dmp_allocator_convert_into_logical (live_pa_to_va_slot) on cached dyn_osd_pa:
+     * Sony's dmp_allocator.c:388 asserts (e == MA_ErrNone) and aborts im.elf if a cached Video
+     * OSD PA was freed during a mode/USB transition. Resolve via /proc/self/maps pgoff only. */
     int fd = (int)sc3(5, (long)"/proc/self/maps", 0, 0);
     if (fd < 0) return;
     char rbuf[512];
@@ -679,12 +672,7 @@ static void find_osd_maps(volatile struct live_state *s) {
             if (osd_a_pa != 0u && pgoff == osd_a_pa) new_a = lo;
             if (osd_b_pa != 0u && pgoff == osd_b_pa) new_b = lo;
             for (uint32_t k = 0u; k < LIVE_MAX_DYN_OSD; k++) {
-                if (dyn[k] == 0u) continue;
-                if (pgoff == dyn[k]) {
-                    new_d[k] = lo;
-                } else if (new_d[k] == 0u && dyn_cand[k] >= lo && dyn_cand[k] <= hi - min_osd_bytes) {
-                    new_d[k] = dyn_cand[k];
-                }
+                if (dyn[k] != 0u && pgoff == dyn[k]) new_d[k] = lo;
             }
         }
     }
@@ -2222,22 +2210,7 @@ static void render_all_targets(volatile struct live_state *s, int mode) {
         }
         if (!dup) render_ribbon_to(va, s, mode);
     }
-    uint32_t ppf_pa = ext->ppf_painted_pa;
-    uint32_t pa_to_va_fn = live_pa_to_va_slot;
-    if (ppf_pa != 0u && pa_to_va_fn >= 0x00100000u && (pa_to_va_fn & 1u) != 0u) {
-        uint32_t ppf_va = ((uint32_t (*)(uint32_t))(uintptr_t)pa_to_va_fn)(ppf_pa);
-        if (ppf_va >= 0x00100000u && (ppf_va & 3u) == 0u &&
-            ppf_va != s->osd_a && ppf_va != s->osd_b) {
-            int dup = 0;
-            for (uint32_t j = 0u; j < LIVE_MAX_DYN_OSD; j++) {
-                if (ext->dyn_osd_va[j] == ppf_va) {
-                    dup = 1;
-                    break;
-                }
-            }
-            if (!dup) render_ribbon_to(ppf_va, s, mode);
-        }
-    }
+    /* Do not call live_pa_to_va_slot on cached ext->ppf_painted_pa (asserts MA_ErrNone if freed). */
     __asm__ volatile("dsb" ::: "memory");
     s->osd_dirty = 0u;
 }
