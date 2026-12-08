@@ -68,12 +68,16 @@ PTP_OC_GET_OBJECT = 0x1009
 PTP_OC_GET_PARTIAL_OBJECT = 0x101B
 SONY_HANDLE_STILL = 0xFFFFC001
 SONY_PROP_COMPRESSION = 0x5004      # UINT8/UINT16 CompressionSetting (0x13=RAW+JPEG, 2/3/4=JPEG)
-SONY_PROP_WB = 0x5005               # UINT16 WhiteBalance (2=Auto, 4=Daylight)
+SONY_PROP_WB = 0x5005               # UINT16 WhiteBalance (2=Auto, 4=Daylight, 0x8012=ColorTemp)
+SONY_PROP_FNUMBER = 0x5007          # UINT16 F-Number * 100 (e.g. 400 = f/4.0)
 SONY_PROP_FOCUS_MODE = 0x500A       # UINT16 FocusMode (1=MF)
 SONY_PROP_EXPOSURE_MODE = 0x500E    # UINT16 ExposureProgramMode (1..7/0x8000..0x804F=Stills, 0x8050..=Movie)
+SONY_PROP_SHUTTER = 0xD20D          # UINT32 ShutterSpeed ((num << 16) | den, e.g. 0x00010032 = 1/50 s)
+SONY_PROP_COLOR_TEMP = 0xD20F       # UINT16 ColorTemp in Kelvin (enabled when WB=0x8012)
 SONY_PROP_OBJECT_IN_MEMORY = 0xD215
 SONY_PROP_ISO = 0xD21E              # UINT32 ISO (0xFFFFFF=Auto)
 SONY_PROP_PICTURE_PROFILE = 0xD23F  # UINT8: 0 = PP Off, 1..10 = PP1..PP10
+SONY_WB_COLOR_TEMP = 0x8012
 
 DEFAULT_SETTLE_S_BY_MODE: dict[str, float] = {
     "stills": 0.45,
@@ -1252,6 +1256,9 @@ def auto_lock_camera_controls(
                 state["applied"]["wb"] = target_wb
                 print(f"[auto-lock] White Balance: Auto (2) -> {target_wb}", flush=True)
             else:
+                # Record original WB anyway so restore_camera_controls() still restores Auto WB (2)
+                # if the camera accepted 0x9205 asynchronously after readback timed out.
+                state["originals"]["wb"] = 2
                 state["warnings"].append(f"Auto-lock WB -> {target_wb} did not confirm on readback")
 
     # 3. FocusMode (0x500A) -> MF (1)
@@ -1311,13 +1318,397 @@ def restore_camera_controls(
                             settings.refresh()
                         if getattr(settings, "properties", {}).get(SONY_PROP_ISO, {}).get("current") != before_r:
                             break
-            elif hasattr(settings, "apply"):
+            elif hasattr(settings, "apply") and (getattr(settings, "properties", {}).get(SONY_PROP_ISO, {}).get("values")):
                 settings.apply("iso", int(orig["iso"]))
-            else:
+            elif getattr(settings, "properties", {}).get(SONY_PROP_ISO, {}).get("values"):
                 _set_prop_with_readback(client, settings, SONY_PROP_ISO, int(orig["iso"]), timeout_s=2.0, allow_step=True)
+            else:
+                _step_prop_to_target(
+                    client, settings, SONY_PROP_ISO, int(orig["iso"]),
+                    key_fn=lambda v: 0.0 if v == 0xFFFFFF else float(v), max_steps=32,
+                )
         except Exception as exc:
             warnings.append(f"Restore ISO failed: {exc}")
+    if "color_temp" in orig:
+        try:
+            _set_prop_with_readback(client, settings, SONY_PROP_COLOR_TEMP, int(orig["color_temp"]), timeout_s=1.5)
+        except Exception as exc:
+            warnings.append(f"Restore ColorTemp failed: {exc}")
+    if "shutter" in orig:
+        try:
+            _step_prop_to_target(
+                client, settings, SONY_PROP_SHUTTER, int(orig["shutter"]),
+                key_fn=shutter_to_seconds, max_steps=32,
+            )
+        except Exception as exc:
+            warnings.append(f"Restore Shutter failed: {exc}")
+    if "fnumber" in orig:
+        try:
+            _step_prop_to_target(
+                client, settings, SONY_PROP_FNUMBER, int(orig["fnumber"]),
+                key_fn=float, max_steps=32,
+            )
+        except Exception as exc:
+            warnings.append(f"Restore F-Number failed: {exc}")
     return warnings
+
+
+def shutter_to_seconds(raw: int) -> float:
+    """Decode Sony PTP 0xD20D shutter speed ((num << 16) | den) to seconds."""
+    num = (int(raw) >> 16) & 0xFFFF
+    den = int(raw) & 0xFFFF
+    if den == 0:
+        return float(num)
+    return float(num) / float(den)
+
+
+def parse_shutter_spec(spec: str) -> int:
+    """Parse shutter spec ('1/50', '0.5', '2', '0x10032') into Sony 0xD20D UINT32."""
+    s = spec.strip().lower().rstrip("s").strip()
+    if s.startswith("0x"):
+        return int(s, 16)
+    if "/" in s:
+        a, b = s.split("/", 1)
+        num, den = int(a.strip()), int(b.strip())
+        if num <= 0 or den <= 0:
+            raise ValueError(f"Invalid shutter fraction: {spec!r}")
+        return ((num & 0xFFFF) << 16) | (den & 0xFFFF)
+    val = float(s)
+    if val <= 0:
+        raise ValueError(f"Shutter speed must be positive: {spec!r}")
+    if val >= 1.0:
+        num = int(round(val * 10))
+        if num % 10 == 0:
+            return ((num // 10) << 16) | 1
+        return (num << 16) | 10
+    den = max(1, int(round(1.0 / val)))
+    return (1 << 16) | (den & 0xFFFF)
+
+
+def parse_fnumber_spec(spec: str) -> int:
+    """Parse aperture spec ('4.0', 'f/2.8', 'F1.8') into Sony 0x5007 UINT16 (f * 100)."""
+    s = spec.strip().lower()
+    if s.startswith("f/"):
+        s = s[2:]
+    elif s.startswith("f"):
+        s = s[1:]
+    val = float(s.strip())
+    if val <= 0 or val > 64.0:
+        raise ValueError(f"Invalid F-number: {spec!r}")
+    return int(round(val * 100.0))
+
+
+def parse_wb_spec(spec: str) -> tuple[int, int | None]:
+    """Parse WB spec ('auto', 'daylight', 'cloudy', '5500K', '0x8012') -> (wb_code, kelvin)."""
+    s = spec.strip().lower()
+    named = {
+        "auto": 2,
+        "awb": 2,
+        "daylight": 4,
+        "fluorescent": 3,
+        "cloudy": 6,
+        "incandescent": 0x8010,
+        "tungsten": 0x8010,
+        "shade": 0x8011,
+        "flash": 7,
+    }
+    if s in named:
+        return named[s], None
+    if s.endswith("k") and s[:-1].isdigit():
+        kelvin = int(s[:-1])
+        if not (2500 <= kelvin <= 9900):
+            raise ValueError(f"Color temperature out of range (2500K..9900K): {spec!r}")
+        return SONY_WB_COLOR_TEMP, kelvin
+    code = int(s, 0)
+    return code, None
+
+
+def snapshot_camera_profile(settings: Any) -> dict[str, int]:
+    """Snapshot current writable exposure/WB/focus properties from SonySettings."""
+    out: dict[str, int] = {}
+    if settings is None:
+        return out
+    if not getattr(settings, "properties", None) and hasattr(settings, "refresh"):
+        settings.refresh()
+    props = getattr(settings, "properties", {}) or {}
+    iso_v = props.get(SONY_PROP_ISO, {}).get("current")
+    if isinstance(iso_v, int) and iso_v > 0 and iso_v != 0xFFFFFF:
+        out["iso"] = iso_v
+    fn_v = props.get(SONY_PROP_FNUMBER, {}).get("current")
+    if isinstance(fn_v, int) and fn_v > 0:
+        out["fnumber"] = fn_v
+    sh_v = props.get(SONY_PROP_SHUTTER, {}).get("current")
+    if isinstance(sh_v, int) and sh_v > 0:
+        out["shutter"] = sh_v
+    wb_v = props.get(SONY_PROP_WB, {}).get("current")
+    if isinstance(wb_v, int):
+        out["wb"] = wb_v
+        if wb_v == SONY_WB_COLOR_TEMP:
+            ct_v = props.get(SONY_PROP_COLOR_TEMP, {}).get("current")
+            if isinstance(ct_v, int) and 2500 <= ct_v <= 9900:
+                out["color_temp"] = ct_v
+    fm_v = props.get(SONY_PROP_FOCUS_MODE, {}).get("current")
+    if isinstance(fm_v, int):
+        out["focus_mode"] = fm_v
+    return out
+
+
+def _step_prop_once(client: Any, settings: Any, code: int, step_dir: int, *, wait_s: float = 0.8) -> int | None:
+    before = getattr(settings, "properties", {}).get(code, {}).get("current")
+    try:
+        rc = client.drv.sendWriteCommand(0x9207, [code], struct.pack("<b", step_dir))
+    except Exception:
+        return before
+    if rc != 0x2001:
+        return before
+    dl = time.monotonic() + wait_s
+    while time.monotonic() < dl:
+        if hasattr(settings, "refresh"):
+            settings.refresh()
+        cur = getattr(settings, "properties", {}).get(code, {}).get("current")
+        if cur is not None and cur != before:
+            return int(cur)
+        time.sleep(0.08)
+    cur = getattr(settings, "properties", {}).get(code, {}).get("current")
+    return int(cur) if isinstance(cur, int) else before
+
+
+def _step_prop_to_target(
+    client: Any,
+    settings: Any,
+    code: int,
+    target_val: int,
+    *,
+    key_fn: Any = float,
+    max_steps: int = 32,
+) -> tuple[int | None, int]:
+    """Step a Sony 0x9207 property toward target_val (self-calibrating direction, form=0 safe)."""
+    if settings is None:
+        return None, 0
+    if hasattr(settings, "refresh"):
+        settings.refresh()
+    desc = (getattr(settings, "properties", {}) or {}).get(code)
+    if not desc or desc.get("enabled") != 1:
+        return desc.get("current") if desc else None, 0
+    cur = desc.get("current")
+    if not isinstance(cur, int) or cur == target_val:
+        return cur, 0
+
+    tgt_k = float(key_fn(target_val))
+    cur_k = float(key_fn(cur))
+    best_dist = abs(cur_k - tgt_k)
+    if best_dist < 1e-6:
+        return cur, 0
+
+    # Probe +1 first to learn whether +1 moves toward or away from target_val.
+    net_steps = 0
+    nxt = _step_prop_once(client, settings, code, 1)
+    if nxt is not None and nxt != cur:
+        net_steps += 1
+        nxt_dist = abs(float(key_fn(nxt)) - tgt_k)
+        if nxt == target_val or nxt_dist < 1e-6:
+            return nxt, net_steps
+        step_dir = 1 if nxt_dist < best_dist else -1
+        cur = nxt
+        best_dist = min(best_dist, nxt_dist)
+    else:
+        step_dir = -1
+
+    for _ in range(max_steps):
+        nxt = _step_prop_once(client, settings, code, step_dir)
+        if nxt is None or nxt == cur:
+            break
+        net_steps += step_dir
+        nxt_dist = abs(float(key_fn(nxt)) - tgt_k)
+        if nxt == target_val or nxt_dist < 1e-6:
+            return nxt, net_steps
+        if nxt_dist > best_dist and abs(net_steps) > 1:
+            # Overshot by one step: step back once to stay on the closest supported value.
+            back = _step_prop_once(client, settings, code, -step_dir)
+            if back is not None and back != nxt:
+                net_steps -= step_dir
+                cur = back
+            break
+        cur = nxt
+        best_dist = nxt_dist
+    return cur, net_steps
+
+
+def apply_camera_profile(
+    client: Any,
+    settings: Any,
+    profile: dict[str, int],
+    *,
+    timeout_s: float = 2.0,
+) -> dict[str, Any]:
+    """Apply explicit exposure/WB/focus profile over USB, saving originals for restore."""
+    state: dict[str, Any] = {"originals": {}, "applied": {}, "warnings": []}
+    if not profile or settings is None:
+        return state
+    if hasattr(settings, "refresh"):
+        settings.refresh()
+    props = getattr(settings, "properties", {}) or {}
+
+    if "iso" in profile and profile["iso"] is not None:
+        iso_desc = props.get(SONY_PROP_ISO)
+        want_iso = int(profile["iso"])
+        if iso_desc and iso_desc.get("enabled") == 1 and iso_desc.get("current") != want_iso:
+            orig_iso = int(iso_desc["current"])
+            final_iso, _ = _step_prop_to_target(
+                client, settings, SONY_PROP_ISO, want_iso,
+                key_fn=lambda v: 0.0 if v == 0xFFFFFF else float(v), max_steps=32,
+            )
+            if final_iso is not None and final_iso != orig_iso:
+                state["originals"]["iso"] = orig_iso
+                state["applied"]["iso"] = final_iso
+                print(f"[sync] ISO: {orig_iso} -> {final_iso} (target {want_iso})", flush=True)
+            else:
+                state["warnings"].append(f"Sync ISO -> {want_iso} stayed at {orig_iso}")
+
+    if "fnumber" in profile and profile["fnumber"] is not None:
+        fn_desc = (getattr(settings, "properties", {}) or {}).get(SONY_PROP_FNUMBER)
+        want_fn = int(profile["fnumber"])
+        if fn_desc and fn_desc.get("enabled") == 1 and fn_desc.get("current") != want_fn:
+            orig_fn = int(fn_desc["current"])
+            final_fn, _ = _step_prop_to_target(
+                client, settings, SONY_PROP_FNUMBER, want_fn, key_fn=float, max_steps=32,
+            )
+            if final_fn is not None and final_fn != orig_fn:
+                state["originals"]["fnumber"] = orig_fn
+                state["applied"]["fnumber"] = final_fn
+                print(f"[sync] F-Number: f/{orig_fn/100:.1f} -> f/{final_fn/100:.1f}", flush=True)
+            else:
+                state["warnings"].append(f"Sync F-Number -> f/{want_fn/100:.1f} stayed at f/{orig_fn/100:.1f}")
+
+    if "shutter" in profile and profile["shutter"] is not None:
+        sh_desc = (getattr(settings, "properties", {}) or {}).get(SONY_PROP_SHUTTER)
+        want_sh = int(profile["shutter"])
+        if sh_desc and sh_desc.get("enabled") == 1 and sh_desc.get("current") != want_sh:
+            orig_sh = int(sh_desc["current"])
+            final_sh, _ = _step_prop_to_target(
+                client, settings, SONY_PROP_SHUTTER, want_sh,
+                key_fn=shutter_to_seconds, max_steps=32,
+            )
+            if final_sh is not None and final_sh != orig_sh:
+                state["originals"]["shutter"] = orig_sh
+                state["applied"]["shutter"] = final_sh
+                print(
+                    f"[sync] Shutter: {shutter_to_seconds(orig_sh):.4g}s -> {shutter_to_seconds(final_sh):.4g}s",
+                    flush=True,
+                )
+            else:
+                state["warnings"].append(f"Sync Shutter -> 0x{want_sh:x} stayed at 0x{orig_sh:x}")
+
+    if "wb" in profile and profile["wb"] is not None:
+        wb_desc = (getattr(settings, "properties", {}) or {}).get(SONY_PROP_WB)
+        want_wb = int(profile["wb"])
+        if wb_desc and wb_desc.get("enabled") == 1 and wb_desc.get("current") != want_wb:
+            orig_wb = int(wb_desc["current"])
+            ok = _set_prop_with_readback(client, settings, SONY_PROP_WB, want_wb, timeout_s=timeout_s)
+            state["originals"]["wb"] = orig_wb
+            if ok:
+                state["applied"]["wb"] = want_wb
+                print(f"[sync] White Balance: {orig_wb} -> {want_wb}", flush=True)
+            else:
+                state["warnings"].append(f"Sync WB -> {want_wb} did not confirm on readback")
+
+    if "color_temp" in profile and profile["color_temp"] is not None:
+        if hasattr(settings, "refresh"):
+            settings.refresh()
+        ct_desc = (getattr(settings, "properties", {}) or {}).get(SONY_PROP_COLOR_TEMP)
+        want_ct = int(profile["color_temp"])
+        if ct_desc and ct_desc.get("enabled") == 1 and ct_desc.get("current") != want_ct:
+            orig_ct = int(ct_desc["current"])
+            if _set_prop_with_readback(client, settings, SONY_PROP_COLOR_TEMP, want_ct, timeout_s=timeout_s):
+                state["originals"]["color_temp"] = orig_ct
+                state["applied"]["color_temp"] = want_ct
+                print(f"[sync] ColorTemp: {orig_ct}K -> {want_ct}K", flush=True)
+            else:
+                state["warnings"].append(f"Sync ColorTemp -> {want_ct}K did not confirm on readback")
+
+    if "focus_mode" in profile and profile["focus_mode"] is not None:
+        fm_desc = (getattr(settings, "properties", {}) or {}).get(SONY_PROP_FOCUS_MODE)
+        want_fm = int(profile["focus_mode"])
+        if fm_desc and fm_desc.get("enabled") == 1 and fm_desc.get("current") != want_fm:
+            orig_fm = int(fm_desc["current"])
+            if _set_prop_with_readback(client, settings, SONY_PROP_FOCUS_MODE, want_fm, timeout_s=0.6, allow_step=True):
+                state["originals"]["focus_mode"] = orig_fm
+                state["applied"]["focus_mode"] = want_fm
+                print(f"[sync] FocusMode: 0x{orig_fm:x} -> 0x{want_fm:x}", flush=True)
+            else:
+                state["warnings"].append(f"Sync FocusMode -> 0x{want_fm:x} stayed at 0x{orig_fm:x}")
+
+    return state
+
+
+def auto_expose_liveview(
+    client: Any,
+    settings: Any,
+    *,
+    target_luma: float = 42.0,
+    luma_tol: float = 8.0,
+    min_iso: int = 800,
+    max_steps: int = 16,
+    settle_s: float = 0.35,
+) -> dict[str, int]:
+    """Adjust Shutter (and ISO >= min_iso if needed) over USB until Stock live-view L* is in range."""
+    if settings is not None and hasattr(settings, "refresh"):
+        settings.refresh()
+    props = getattr(settings, "properties", {}) or {}
+    cur_iso = props.get(SONY_PROP_ISO, {}).get("current")
+    if isinstance(cur_iso, int) and (cur_iso == 0xFFFFFF or cur_iso < min_iso):
+        _step_prop_to_target(
+            client, settings, SONY_PROP_ISO, min_iso,
+            key_fn=lambda v: 0.0 if v == 0xFFFFFF else float(v), max_steps=16,
+        )
+        if settle_s > 0:
+            time.sleep(settle_s)
+
+    _, _, _, jpg = _grab_live_frame(client)
+    luma, _ = _quick_jpeg_stats(jpg)
+    if abs(luma - target_luma) <= luma_tol:
+        print(f"[auto-expose] L*={luma:.1f} already within {target_luma:.0f}±{luma_tol:.0f}", flush=True)
+        return snapshot_camera_profile(settings)
+
+    # Probe shutter direction: step +1 once and see whether L* moves toward target_luma.
+    want_brighter = luma < target_luma
+    prev_sh = getattr(settings, "properties", {}).get(SONY_PROP_SHUTTER, {}).get("current")
+    nxt_sh = _step_prop_once(client, settings, SONY_PROP_SHUTTER, 1)
+    if settle_s > 0:
+        time.sleep(settle_s)
+    _, _, _, jpg2 = _grab_live_frame(client)
+    luma2, _ = _quick_jpeg_stats(jpg2)
+    if nxt_sh != prev_sh:
+        brighter_dir = 1 if (luma2 > luma) else -1
+        step_dir = brighter_dir if want_brighter else -brighter_dir
+        luma = luma2
+    else:
+        step_dir = -1
+
+    for _ in range(max_steps):
+        if abs(luma - target_luma) <= luma_tol:
+            break
+        want_brighter = luma < target_luma
+        before_sh = getattr(settings, "properties", {}).get(SONY_PROP_SHUTTER, {}).get("current")
+        after_sh = _step_prop_once(client, settings, SONY_PROP_SHUTTER, step_dir)
+        if after_sh == before_sh:
+            # Shutter hit its limit; fall back to stepping ISO.
+            before_iso = getattr(settings, "properties", {}).get(SONY_PROP_ISO, {}).get("current")
+            after_iso = _step_prop_once(client, settings, SONY_PROP_ISO, 1 if want_brighter else -1)
+            if after_iso == before_iso:
+                break
+        if settle_s > 0:
+            time.sleep(settle_s)
+        _, _, _, jpg_n = _grab_live_frame(client)
+        luma_n, _ = _quick_jpeg_stats(jpg_n)
+        if (want_brighter and luma_n > target_luma + luma_tol) or (not want_brighter and luma_n < target_luma - luma_tol):
+            step_dir = -step_dir
+        luma = luma_n
+
+    prof = snapshot_camera_profile(settings)
+    sh_s = f"{shutter_to_seconds(prof['shutter']):.4g}s" if "shutter" in prof else "?"
+    print(f"[auto-expose] Converged L*={luma:.1f} -> ISO={prof.get('iso')} Shutter={sh_s} F={prof.get('fnumber')}", flush=True)
+    return prof
 
 
 def set_compression_jpeg_only(
@@ -1394,6 +1785,8 @@ def run_lockstep_capture(
     allow_auto_iso: bool = False,
     auto_lock: bool = True,
     lock_wb: bool | None = None,
+    target_profile: dict[str, int] | None = None,
+    auto_expose: bool = False,
     wake_s1: bool = True,
     switch_jpeg_after_slot0: bool = True,
     capture_stills: bool = False,
@@ -1441,19 +1834,37 @@ def run_lockstep_capture(
                 else:
                     mode = "stills"
                 print(f"[auto-mode] Resolved mode -> {mode}", flush=True)
+            if target_profile:
+                sync_state = apply_camera_profile(client, settings, target_profile)
+                for w in sync_state.get("warnings", []):
+                    print(f"[sync WARNING] {w}", flush=True)
+                lock_state = sync_state
+                props = getattr(settings, "properties", {}) or {}
+            if auto_expose:
+                auto_expose_liveview(client, settings, min_iso=800)
+                props = getattr(settings, "properties", {}) or {}
             if auto_lock:
-                eff_lock_wb = (mode != "movie-pp8") if lock_wb is None else bool(lock_wb)
+                wb_already_synced = bool(target_profile and "wb" in target_profile)
+                eff_lock_wb = False if wb_already_synced else ((mode != "movie-pp8") if lock_wb is None else bool(lock_wb))
                 try:
-                    lock_state = auto_lock_camera_controls(client, settings, lock_wb=eff_lock_wb)
+                    al_state = auto_lock_camera_controls(client, settings, lock_wb=eff_lock_wb)
                 except Exception:
                     if not owns_client:
                         raise
                     client, settings = _reopen_ptp_no_close(
                         client, device_index=device_index, device_id=device_id, backend=backend
                     )
-                    lock_state = auto_lock_camera_controls(client, settings, lock_wb=eff_lock_wb)
-                for w in lock_state.get("warnings", []):
+                    al_state = auto_lock_camera_controls(client, settings, lock_wb=eff_lock_wb)
+                for w in al_state.get("warnings", []):
                     print(f"[auto-lock WARNING] {w}", flush=True)
+                if lock_state is None:
+                    lock_state = al_state
+                else:
+                    for k, v in al_state.get("originals", {}).items():
+                        lock_state["originals"].setdefault(k, v)
+                    lock_state["applied"].update(al_state.get("applied", {}))
+                    if "iso_steps" in al_state and "iso_steps" not in lock_state:
+                        lock_state["iso_steps"] = al_state["iso_steps"]
                 props = getattr(settings, "properties", {}) or {}
             if collect_status is not None:
                 status = collect_status(settings)
@@ -1895,6 +2306,11 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--allow-auto-iso", action="store_true")
     p_run.add_argument("--auto-lock", dest="auto_lock", action="store_true", default=True, help="Auto-lock and restore ISO/WB/FocusMode (default: on)")
     p_run.add_argument("--no-auto-lock", dest="auto_lock", action="store_false", help="Disable automatic ISO/WB/FocusMode lock and restore")
+    p_run.add_argument("--iso", type=int, default=None, help="Explicit ISO to set over USB (e.g. 800)")
+    p_run.add_argument("--shutter", type=str, default=None, help="Explicit shutter speed to set over USB (e.g. 1/50, 0.5)")
+    p_run.add_argument("--fnumber", type=str, default=None, help="Explicit aperture to set over USB (e.g. 4.0, f/2.8)")
+    p_run.add_argument("--wb", type=str, default=None, help="Explicit White Balance over USB (auto, daylight, cloudy, 5500K, or code)")
+    p_run.add_argument("--auto-expose", action="store_true", help="Auto-step shutter/ISO on Stock live view until L* is ~42±8")
     p_run.add_argument("--no-wake-s1", action="store_true", help="Skip S1 pre-nudge before arming")
     p_run.add_argument("--keep-raw-all-slots", action="store_true", help="Keep RAW+JPEG on non-stock sentinel slots instead of switching 0x5004 to JPEG-only")
     p_run.add_argument("--capture-stills", action="store_true", help="Also fire S1+S2 and pull full-res .ARW/.JPG (default: sentinel slots 0,1,3,12)")
@@ -1915,6 +2331,13 @@ def main(argv: list[str] | None = None) -> int:
     p_suite.add_argument("--allow-auto-iso", action="store_true")
     p_suite.add_argument("--auto-lock", dest="auto_lock", action="store_true", default=True)
     p_suite.add_argument("--no-auto-lock", dest="auto_lock", action="store_false")
+    p_suite.add_argument("--sync-exposure", dest="sync_exposure", action="store_true", default=True, help="Sync identical ISO/Shutter/F-Number/WB across all suite modes (default: on)")
+    p_suite.add_argument("--no-sync-exposure", dest="sync_exposure", action="store_false", help="Do not sync exposure/WB across suite modes")
+    p_suite.add_argument("--iso", type=int, default=None, help="Explicit ISO to enforce across suite modes (e.g. 800)")
+    p_suite.add_argument("--shutter", type=str, default=None, help="Explicit shutter speed across suite modes (e.g. 1/50)")
+    p_suite.add_argument("--fnumber", type=str, default=None, help="Explicit aperture across suite modes (e.g. 4.0)")
+    p_suite.add_argument("--wb", type=str, default=None, help="Explicit White Balance across suite modes (auto, daylight, 5500K)")
+    p_suite.add_argument("--auto-expose", action="store_true", help="Auto-step shutter/ISO once on Stock live view and lock across all suite modes")
     p_suite.add_argument("--all-modes", action="store_true", help="Run Stills parity first (if on Stills), wait passively for dial turn to Movie, then run PP Off + PP8")
     p_suite.add_argument("--dial-timeout-s", type=float, default=120.0, help="Seconds to wait for physical Stills -> Movie dial turn with --all-modes")
     p_suite.add_argument("--capture-stills", action="store_true")
@@ -1956,9 +2379,26 @@ def main(argv: list[str] | None = None) -> int:
     p_ka.add_argument("--device-id", type=str, default=None)
 
     args = ap.parse_args(argv)
+
+    def _cli_profile(ns: argparse.Namespace) -> dict[str, int]:
+        prof: dict[str, int] = {}
+        if getattr(ns, "iso", None) is not None:
+            prof["iso"] = int(ns.iso)
+        if getattr(ns, "fnumber", None):
+            prof["fnumber"] = parse_fnumber_spec(ns.fnumber)
+        if getattr(ns, "shutter", None):
+            prof["shutter"] = parse_shutter_spec(ns.shutter)
+        if getattr(ns, "wb", None):
+            wb_code, kelvin = parse_wb_spec(ns.wb)
+            prof["wb"] = wb_code
+            if kelvin is not None:
+                prof["color_temp"] = kelvin
+        return prof
+
     if args.cmd == "run":
         out_dir = args.out_dir or _default_run_dir(args.mode)
         pre_rendered: dict[int, tuple[Path, Path, str]] = {}
+        cli_prof = _cli_profile(args)
         mpath = run_lockstep_capture(
             out_dir,
             mode=args.mode,
@@ -1966,6 +2406,8 @@ def main(argv: list[str] | None = None) -> int:
             trigger=args.trigger,
             allow_auto_iso=args.allow_auto_iso,
             auto_lock=args.auto_lock,
+            target_profile=cli_prof or None,
+            auto_expose=args.auto_expose,
             wake_s1=not args.no_wake_s1,
             switch_jpeg_after_slot0=not args.keep_raw_all_slots,
             capture_stills=args.capture_stills,
@@ -2028,16 +2470,32 @@ def main(argv: list[str] | None = None) -> int:
         stamp = _dt.datetime.now().strftime("%Y%m%d_%H%M%S")
         base_dir = args.out_dir or (ROOT / "artifacts" / "tests" / f"filmsim_suite_{stamp}")
         all_ok = True
-        if args.all_modes:
+        shared_profile: dict[str, int] = _cli_profile(args)
+        if args.sync_exposure or args.auto_expose or args.all_modes:
             from tools.research.ptp_cli import _close_ptp, _open_ptp
             c0, s0 = _open_ptp(device_index=args.device_index, device_id=args.device_id, backend=args.backend)
             try:
                 dial = classify_exposure_dial(s0.properties.get(SONY_PROP_EXPOSURE_MODE, {}).get("current"))
+                if shared_profile:
+                    apply_camera_profile(c0, s0, shared_profile)
+                if args.auto_expose:
+                    ae_prof = auto_expose_liveview(c0, s0, min_iso=800)
+                    for k, v in ae_prof.items():
+                        shared_profile.setdefault(k, v)
+                if args.sync_exposure:
+                    snap = snapshot_camera_profile(s0)
+                    for k, v in snap.items():
+                        shared_profile.setdefault(k, v)
+                    print(f"[suite] Synced cross-mode profile: {shared_profile}", flush=True)
             finally:
                 _close_ptp(c0)
+        else:
+            dial = None
+        if args.all_modes:
+            from tools.research.ptp_cli import _close_ptp, _open_ptp
             if dial == "stills":
                 stills_dir = base_dir / "stills"
-                print("\n=== Suite: stills ===", flush=True)
+                print("\n=== Suite: stills (PP=0) ===", flush=True)
                 pre_s: dict[int, tuple[Path, Path, str]] = {}
                 mpath_s = run_lockstep_capture(
                     stills_dir,
@@ -2046,6 +2504,8 @@ def main(argv: list[str] | None = None) -> int:
                     trigger=args.trigger,
                     allow_auto_iso=args.allow_auto_iso,
                     auto_lock=args.auto_lock,
+                    target_profile=shared_profile or None,
+                    target_pp=0,
                     capture_stills=args.capture_stills,
                     still_slots=parse_still_slots(args.still_slots) if args.capture_stills else None,
                     parity_bg_target=(args.target if (args.parity and args.capture_stills) else None),
@@ -2094,6 +2554,7 @@ def main(argv: list[str] | None = None) -> int:
                 trigger=args.trigger,
                 allow_auto_iso=args.allow_auto_iso,
                 auto_lock=args.auto_lock,
+                target_profile=shared_profile or None,
                 target_pp=pp_val,
                 backend=args.backend,
                 device_index=args.device_index,

@@ -674,5 +674,133 @@ class TestFilmSimAutoEval(unittest.TestCase):
         self.assertEqual(flags & 0x08, 0x08)
 
 
+    def test_parse_exposure_and_wb_specs(self) -> None:
+        from tools.research.filmsim_auto_eval import (
+            SONY_WB_COLOR_TEMP,
+            parse_fnumber_spec,
+            parse_shutter_spec,
+            parse_wb_spec,
+            shutter_to_seconds,
+        )
+        sh = parse_shutter_spec("1/50")
+        self.assertEqual(sh, (1 << 16) | 50)
+        self.assertAlmostEqual(shutter_to_seconds(sh), 0.02, places=6)
+        self.assertEqual(parse_shutter_spec("2s"), (2 << 16) | 1)
+        self.assertEqual(parse_fnumber_spec("f/4.0"), 400)
+        self.assertEqual(parse_fnumber_spec("1.8"), 180)
+        self.assertEqual(parse_wb_spec("auto"), (2, None))
+        self.assertEqual(parse_wb_spec("daylight"), (4, None))
+        self.assertEqual(parse_wb_spec("4500K"), (SONY_WB_COLOR_TEMP, 4500))
+
+    def test_apply_camera_profile_and_restore_stepped_and_direct(self) -> None:
+        from tools.research.filmsim_auto_eval import (
+            SONY_PROP_COLOR_TEMP,
+            SONY_PROP_FNUMBER,
+            SONY_PROP_ISO,
+            SONY_PROP_SHUTTER,
+            SONY_PROP_WB,
+            SONY_WB_COLOR_TEMP,
+            apply_camera_profile,
+        )
+        isos = [100, 200, 400, 800, 1600]
+        fns = [180, 280, 400, 560]
+        shs = [(1 << 16) | 250, (1 << 16) | 125, (1 << 16) | 60, (1 << 16) | 50, (1 << 16) | 30]
+
+        class _SyncSettings:
+            def __init__(self):
+                self.properties = {
+                    SONY_PROP_ISO: {"current": 400, "enabled": 1, "access": 0, "datatype": 6, "values": []},
+                    SONY_PROP_FNUMBER: {"current": 180, "enabled": 1, "access": 0, "datatype": 4, "values": []},
+                    SONY_PROP_SHUTTER: {"current": (1 << 16) | 250, "enabled": 1, "access": 0, "datatype": 6, "values": []},
+                    SONY_PROP_WB: {"current": 2, "enabled": 1, "access": 1, "datatype": 4, "values": [2, 4, SONY_WB_COLOR_TEMP]},
+                    SONY_PROP_COLOR_TEMP: {"current": 5500, "enabled": 0, "access": 1, "datatype": 4, "values": []},
+                }
+            def refresh(self):
+                self.properties[SONY_PROP_COLOR_TEMP]["enabled"] = (
+                    1 if self.properties[SONY_PROP_WB]["current"] == SONY_WB_COLOR_TEMP else 0
+                )
+
+        class _SyncDrv:
+            def __init__(self, st):
+                self.st = st
+            def sendWriteCommand(self, op, params, payload):
+                code = params[0]
+                if op == 0x9207:
+                    step = struct.unpack("<b", payload)[0]
+                    seq = {SONY_PROP_ISO: isos, SONY_PROP_FNUMBER: fns, SONY_PROP_SHUTTER: shs}.get(code)
+                    if seq is None:
+                        return 0x2005
+                    idx = seq.index(self.st.properties[code]["current"])
+                    nxt = max(0, min(len(seq) - 1, idx + step))
+                    self.st.properties[code]["current"] = seq[nxt]
+                    return 0x2001
+                if op == 0x9205:
+                    val = struct.unpack("<H", payload)[0]
+                    self.st.properties[code]["current"] = val
+                    return 0x2001
+                return 0x2005
+
+        class _C:
+            def __init__(self, drv):
+                self.drv = drv
+
+        st = _SyncSettings()
+        c = _C(_SyncDrv(st))
+        prof = {
+            "iso": 800,
+            "fnumber": 400,
+            "shutter": (1 << 16) | 50,
+            "wb": SONY_WB_COLOR_TEMP,
+            "color_temp": 4200,
+        }
+        sync = apply_camera_profile(c, st, prof, timeout_s=0.5)
+        self.assertEqual(sync["applied"], prof)
+        self.assertEqual(st.properties[SONY_PROP_ISO]["current"], 800)
+        self.assertEqual(st.properties[SONY_PROP_FNUMBER]["current"], 400)
+        self.assertEqual(st.properties[SONY_PROP_SHUTTER]["current"], (1 << 16) | 50)
+        self.assertEqual(st.properties[SONY_PROP_WB]["current"], SONY_WB_COLOR_TEMP)
+        self.assertEqual(st.properties[SONY_PROP_COLOR_TEMP]["current"], 4200)
+
+        warns = restore_camera_controls(c, st, sync)
+        self.assertEqual(warns, [])
+        self.assertEqual(st.properties[SONY_PROP_ISO]["current"], 400)
+        self.assertEqual(st.properties[SONY_PROP_FNUMBER]["current"], 180)
+        self.assertEqual(st.properties[SONY_PROP_SHUTTER]["current"], (1 << 16) | 250)
+        self.assertEqual(st.properties[SONY_PROP_WB]["current"], 2)
+
+    def test_auto_lock_wb_timeout_still_records_original_for_restore(self) -> None:
+        class _SlowWbSettings:
+            def __init__(self):
+                self.properties = {
+                    0xD21E: {"current": 800, "enabled": 1, "access": 0, "datatype": 6, "values": []},
+                    0x5005: {"current": 2, "enabled": 1, "access": 1, "datatype": 4, "values": [2, 4]},
+                    0x500A: {"current": 1, "enabled": 1, "access": 1, "datatype": 4, "values": [1, 2]},
+                }
+            def refresh(self):
+                pass
+
+        class _SlowWbDrv:
+            def __init__(self):
+                self.writes = []
+            def sendWriteCommand(self, op, params, payload):
+                self.writes.append((op, params[0], struct.unpack("<H", payload)[0]))
+                return 0x2001  # accepted, but readback stays stale during timeout
+
+        class _C:
+            def __init__(self, drv):
+                self.drv = drv
+
+        st = _SlowWbSettings()
+        drv = _SlowWbDrv()
+        c = _C(drv)
+        lock = auto_lock_camera_controls(c, st, lock_wb=True)
+        self.assertEqual(lock["originals"].get("wb"), 2)
+        self.assertTrue(any("WB -> 4" in w for w in lock["warnings"]))
+        # Simulate WB=4 taking effect late, then verify restore_camera_controls sends WB -> 2
+        st.properties[0x5005]["current"] = 4
+        restore_camera_controls(c, st, lock)
+        self.assertTrue(any(w == (0x9205, 0x5005, 2) for w in drv.writes))
+
+
 if __name__ == "__main__":
     unittest.main()
