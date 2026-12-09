@@ -684,8 +684,11 @@ def _run_flash_session(args, cfg, msc_pid, pc_remote_pid, stage_dir, default_mod
             except Exception:
                 pass
             sess.j_write("/tmp/jiritsu/../../tmp_bt/mlv2/usb_pc_remote_bin", sw_bytes)
-            sess.j_write("/tmp/jiritsu/../../tmp_bt/mlv2/usb_switch_req", f"{sw_mode} {sw_delay}\n".encode("ascii"))
-            print(f"[{time.monotonic()-t0:.1f}s] Queued RAM-only PC Remote ({sw_mode}, delay={sw_delay}s)")
+            eff_delay = max(2, sw_delay) if sw_mode == "a2" else sw_delay
+            sess.j_write("/tmp/jiritsu/../../tmp_bt/mlv2/usb_switch_req", f"{sw_mode} {eff_delay}\n".encode("ascii"))
+            print(f"[{time.monotonic()-t0:.1f}s] Queued RAM-only PC Remote ({sw_mode}, delay={eff_delay}s); pre-arming before Senser exit...")
+            if sw_mode == "a2":
+                time.sleep(1.8)
 
         print(f"[{time.monotonic()-t0:.1f}s] DONE!")
     finally:

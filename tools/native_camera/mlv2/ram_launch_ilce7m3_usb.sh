@@ -298,18 +298,19 @@ run_usb_switch() {
         "$bb" rmdir "$stage/usb_switch.lock" 2>/dev/null || true
         return 1
     fi
-    [ "$delay" -gt 0 ] && "$bb" sleep "$delay"
     sw_rc=1
     if "$stage/usb_pc_remote_bin" "install-$mode" > "$stage/usb_switch.log" 2>&1; then
         : > "$stage/usb_pc_remote"
         if [ "$mode" = "a2" ]; then
+            [ "$delay" -gt 0 ] && "$bb" sleep "$delay"
             : > "$stage/usb_pc_remote_discon"
             "$bb" sleep 2
             : > "$stage/usb_pc_remote_go"
             "$bb" sleep 1
+            : > "$stage/auto_boot"
             : > "$stage/usb_pc_remote_reconn"
-            "$bb" sleep 1
-            "$bb" rm -f "$stage/usb_pc_remote_discon" "$stage/usb_pc_remote_go" "$stage/usb_pc_remote_reconn"
+            "$bb" sleep 3
+            "$bb" rm -f "$stage/usb_pc_remote_discon" "$stage/usb_pc_remote_go" "$stage/usb_pc_remote_reconn" "$stage/auto_boot"
             "$stage/usb_pc_remote_bin" restore-ev >> "$stage/usb_switch.log" 2>&1 || true
         fi
         sw_rc=0
