@@ -4439,7 +4439,8 @@
         "MPR57",
         "MPR58",
         "MPR59",
-        "MPR60"
+        "MPR60",
+        "MPR63"
       ],
       "inactive_claims": [
         "MPR36",
@@ -37855,6 +37856,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2903": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR63",
+        "file": "2903-avchd-m2ps-date-gps-handoffs.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3000": [
       {
         "area": "qemu-a6400",
@@ -61587,6 +61597,9 @@
       "libmpr"
     ],
     "2901-highlight-status-and-dubbing-errors.md": [
+      "libmpr"
+    ],
+    "2903-avchd-m2ps-date-gps-handoffs.md": [
       "libmpr"
     ],
     "3000-avcam-dma-coherency-abi-closure.md": [
