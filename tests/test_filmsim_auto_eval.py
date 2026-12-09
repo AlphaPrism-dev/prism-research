@@ -8,36 +8,39 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import numpy as np
-from PIL import Image
-
-from tools.research.filmsim_auto_eval import (
-    BackgroundParityRenderer,
-    LOOK_SLOTS,
-    PTP_CTRL_AWBL,
-    PTP_CTRL_DOWN,
-    PTP_CTRL_FEL,
-    PTP_CTRL_RIGHT,
-    PTP_CTRL_FOCUS_FAR,
-    PTP_CTRL_FOCUS_NEAR,
-    PTP_CTRL_S1,
-    PTP_CTRL_UP,
-    auto_lock_camera_controls,
-    capture_still_objects,
-    classify_exposure_dial,
-    default_settle_s,
-    parse_still_slots,
-    preflight_camera_check,
-    restore_camera_controls,
-    restore_compression_setting,
-    run_bionz_parity,
-    run_keepalive,
-    set_compression_jpeg_only,
-    set_picture_profile,
-    render_markdown_report,
-    run_lockstep_capture,
-    score_capture_set,
-)
+try:
+    import numpy as np
+    from PIL import Image
+    from tools.research.filmsim_auto_eval import (
+        BackgroundParityRenderer,
+        LOOK_SLOTS,
+        PTP_CTRL_AWBL,
+        PTP_CTRL_DOWN,
+        PTP_CTRL_FEL,
+        PTP_CTRL_RIGHT,
+        PTP_CTRL_FOCUS_FAR,
+        PTP_CTRL_FOCUS_NEAR,
+        PTP_CTRL_S1,
+        PTP_CTRL_UP,
+        auto_lock_camera_controls,
+        capture_still_objects,
+        classify_exposure_dial,
+        default_settle_s,
+        parse_still_slots,
+        preflight_camera_check,
+        restore_camera_controls,
+        restore_compression_setting,
+        run_bionz_parity,
+        run_keepalive,
+        set_compression_jpeg_only,
+        set_picture_profile,
+        render_markdown_report,
+        run_lockstep_capture,
+        score_capture_set,
+    )
+except ImportError:
+    np = None  # type: ignore[assignment]
+    Image = None  # type: ignore[assignment]
 
 
 def _jpeg_bytes(rgb: tuple[int, int, int]) -> bytes:
@@ -135,6 +138,7 @@ class _FakeSettings:
         pass
 
 
+@unittest.skipIf(np is None, "numpy/Pillow not installed")
 class TestFilmSimAutoEval(unittest.TestCase):
     def _build_synthetic_set(self, tmp: Path, *, acros_rgb=(128, 128, 128), restore_rgb=(120, 140, 110), velvia_rgb=(220, 60, 50), cc_rgb=(150, 120, 110)) -> dict[int, Path]:
         slots = {

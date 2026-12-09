@@ -9,23 +9,7 @@ import threading
 import unittest
 from pathlib import Path
 
-import numpy as np
-
 from tools.research.a6400_pc_remote_switch import build_wifi_listener_cmd
-from tools.research.calib_closed_loop import (
-    BIONZ_CC_BANK_SIZE,
-    BIONZ_CC_CH_COEF8,
-    BIONZ_CC_CH_GAMMA96,
-    BIONZ_CC_CH_MATRIX,
-    BankParams,
-    LccWifiClient,
-    SyntheticBionzOracle,
-    build_monotonic_ec,
-    clamp_bank_params,
-    pack_bionz_cc_bank,
-    run_closed_loop_calibration,
-    write_receipt,
-)
 from tools.research.calib_probe_mod import (
     DEFAULT_BASE_MODS,
     DEFAULT_TEMPLATE_JSON,
@@ -36,17 +20,37 @@ from tools.research.calib_probe_mod import (
     make_mat3x3_sweep,
     pack_probe_mod,
 )
-from tools.research.calib_target import (
-    COLORCHECKER_24_SRGB,
-    build_monitor_preset,
-    check_repeatability,
-    ciede2000,
-    extract_patches,
-    generate_patch_grid_image,
-    srgb_to_lab,
-)
+
+try:
+    import numpy as np
+    from tools.research.calib_closed_loop import (
+        BIONZ_CC_BANK_SIZE,
+        BIONZ_CC_CH_COEF8,
+        BIONZ_CC_CH_GAMMA96,
+        BIONZ_CC_CH_MATRIX,
+        BankParams,
+        LccWifiClient,
+        SyntheticBionzOracle,
+        build_monotonic_ec,
+        clamp_bank_params,
+        pack_bionz_cc_bank,
+        run_closed_loop_calibration,
+        write_receipt,
+    )
+    from tools.research.calib_target import (
+        COLORCHECKER_24_SRGB,
+        build_monitor_preset,
+        check_repeatability,
+        ciede2000,
+        extract_patches,
+        generate_patch_grid_image,
+        srgb_to_lab,
+    )
+except ImportError:
+    np = None  # type: ignore[assignment]
 
 
+@unittest.skipIf(np is None, "numpy/Pillow not installed")
 class TestCalibTarget(unittest.TestCase):
     def test_ciede2000_sharma2005_reference_vectors(self) -> None:
         """Verify CIEDE2000 against published Sharma, Wu & Dalal (2005) Table 1 pairs."""
@@ -132,6 +136,7 @@ class TestCalibProbeMod(unittest.TestCase):
             self.assertTrue(out_mat.is_file())
 
 
+@unittest.skipIf(np is None, "numpy/Pillow not installed")
 class TestCalibClosedLoop(unittest.TestCase):
     def test_bank_abi_size_and_fail_closed_clamping(self) -> None:
         bank = pack_bionz_cc_bank(BankParams(), generation=7)
