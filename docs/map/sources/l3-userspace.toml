@@ -119,6 +119,7 @@ records = [
   "E8586",
   "E8587",
   "E8588",
+  "E8589",
 ]
 deep_reviewed = [
   "E0015-E0020",
@@ -1430,3 +1431,10 @@ entities = ["lib.libobj"]
 status = "verified-offline"
 text = "Shard O9R (`docs/libobj-map/shards/O9R_residue.json`) advances six `ObjPlayer` `MonCmd` playback and direct-edit `[TAG]` entries (`ParamId` 0x01060e97, `pbSpeed` 0x01060ecf, `handle` 0x010610c0, `itemNo` 0x010610c0 [3 occurrences], `rootHandle` 0x010610eb, `value` 0x0106114d) `UNMAPPED -> DECOMPILED` (E8588) via static Thumb-2 disassembly of their six `.data.rel.ro` subcommand handlers (`0x009783d8` SetPbConfig, `0x009781cc` ChangePbSpeed, `0x00977964` CheckCapablePb, `0x009778a4` SsCapablePb, `0x009791e4` DirectEdit, `0x00978e98` GetDirectEdit) in updater 2.00 `libObj.so` (`60ffd2b0...`). Each resolves `ObjPlayer` via `MWF::ObjIf::GetInstance` and dispatches `MWF::ObjMsg` commands under `0x3600` (`0x1008`, `0x1004`, `0x1046`, `0x1042`/`0x1044`, `0x104c`/`0x1050`, `0x1052`). No function count moves and nothing is `SPEC_READY` (no Unicorn replay)."
 evidence = ["E8588"]
+
+[[claim]]
+id = "C8594"
+entities = ["lib.libobj"]
+status = "verified-offline"
+text = "Shard O9R (`docs/libobj-map/shards/O9R_residue.json`) advances seven `ObjConverter` `OCNV` `MonCmd` `[TAG]` entries (`0-3` 0x01077082, `0-A` 0x01077061, `1-8` 0x01076fea, `GPS` 0x01076f8f [2 occurrences], `Rotate` 0x01076f8f [2 occurrences], `RotateImageSize` 0x01076f8f, `RotateSize` 0x01077007) `UNMAPPED -> DECOMPILED` (E8589) via static Thumb-2 disassembly of the `0x0135b578..0x0135b5cb` `.data.rel.ro` subcommand table registered by `ObjConverter_RegisterCommand` (`0x009b6abc` -> `0x009bd83c`) in updater 2.00 `libObj.so` (`60ffd2b0...`). Handlers `SndCnvInfo` (`0x009bcd4c`), `SndDel` (`0x009bcfd0`), `SndReqDel` (`0x009bc94c`), `SndNotify` (`0x009bc5b8`), and `SndCmd` (`0x009bc4bc`) resolve the active `ObjConverter` instance (`[0x01373110 + 4*[0x013701a8]]`) and dispatch `MWF::ObjMsg` commands under `0x200c` (`0x1000..0x1004`, `0x2000..0x2008`) and `0x3a48` (`0x10000002`, `0x10000003`, `0x10000009`, `0x1000000d`, `0x20000002`, `0`). No function count moves and nothing is `SPEC_READY` (no Unicorn replay)."
+evidence = ["E8589"]
