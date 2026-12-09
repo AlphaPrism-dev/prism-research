@@ -11,6 +11,7 @@ evidence_span = "see record index"
 reviewed = "2026-12-06"
 note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded from records: the backlog's Active upstream PRs line (docs/mass_research_backlog.md:43) names it, but no E2756 record file exists under docs/evidence in this checkout, so there is nothing to read or cite."
 records = [
+  "E2912",
   "E2902",
   "E2903",
   "E2892",
@@ -728,3 +729,10 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "The AVCHD and M2PS GPS getters pass a 24-byte stack copy of the entry ID and forward both caller output pointers. AVCHD reads the backend object at this+0x3C and calls 0x68300C. M2PS reads it at this+0x44 and calls 0x6ED0D0. Their folder-date getters likewise use different backends but the same conditional nine-byte copy into the date output."
 evidence = ["E2903"]
+
+[[claim]]
+id = "MPR72"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "AviMMgrIf forwards RunConvertMp4AutoDividedGrpToCondition to the AviMMgr instance at this+0x2c. On the path after the manager guard succeeds, AviMMgr submits request 0x23000088 to 0x782806 with a 128-byte payload. Bytes 0..83 carry the by-value ContentCondition, bytes 84..107 the by-value EntryId, and offsets 108, 112 and 116 the next three unsigned-long arguments. Offset 120 carries the MPR::EntryId pointer and offset 124 the final unsigned long. The first 12 bytes originate in r1..r3; the rest originate on the incoming stack."
+evidence = ["E2912"]

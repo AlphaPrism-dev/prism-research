@@ -4445,7 +4445,8 @@
         "MPR59",
         "MPR60",
         "MPR62",
-        "MPR63"
+        "MPR63",
+        "MPR72"
       ],
       "inactive_claims": [
         "MPR36",
@@ -37879,6 +37880,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2912": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR72",
+        "file": "2912-mp4-auto-divided-group-request.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3000": [
       {
         "area": "qemu-a6400",
@@ -61662,6 +61672,9 @@
       "libmpr"
     ],
     "2903-avchd-m2ps-date-gps-handoffs.md": [
+      "libmpr"
+    ],
+    "2912-mp4-auto-divided-group-request.md": [
       "libmpr"
     ],
     "3000-avcam-dma-coherency-abi-closure.md": [
