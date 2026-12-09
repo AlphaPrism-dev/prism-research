@@ -1606,7 +1606,7 @@
     },
     {
       "id": "dmm-unit-0x50504",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x50504",
       "extents": [
@@ -1617,10 +1617,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2781"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x50504 (extent id(s) 0xeb).",
-      "note": "Config E0870: 0xeb->0x264->0x263->0x44c->... (R0=1,R5=1,nRules=8). E0876 consumer: av-cam.bin@0x638b6f92 switch(unit_type). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xeb->0x264->0x263->0x44c->... (R0=1,R5=1,nRules=8). E0876 consumer: av-cam.bin@0x638b6f92 switch(unit_type). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2781 replay: owner 0x63bb5a78 selects it as unit-table index 9 (table 0x63e419fc in writable data; whole-image scan with tools/research/avcam_table_writers.py finds no store into it); count 1, flag 0, rule 5; av-cam AllocNew 0x63940284 -> original dmm.ko grants one extent of 0xc00000 B (handle 0x403 on the VM's post-build state). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x50505",
@@ -4353,7 +4354,7 @@
     },
     {
       "id": "dmm-unit-0x210",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x210",
       "extents": [
@@ -4364,14 +4365,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2781"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x210 (extent id(s) 0x28c).",
-      "note": "Config E0870: 0x28c->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0876 table: av-cam.bin@0x63e41a00 (unit_type array 0x63e419fc..0x63e41a24). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x28c->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0876 table: av-cam.bin@0x63e41a00 (unit_type array 0x63e419fc..0x63e41a24). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2781 replay: owner 0x63bb5a78 selects it as unit-table index 1 (table 0x63e419fc in writable data; whole-image scan with tools/research/avcam_table_writers.py finds no store into it); count 1, flag 0, rule 5; av-cam AllocNew 0x63940284 -> original dmm.ko grants one extent of 0x1000000 B (handle 0x403 on the VM's post-build state). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x211",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x211",
       "extents": [
@@ -4382,14 +4384,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2781"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x211 (extent id(s) 0x28d).",
-      "note": "Config E0870: 0x28d->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0876 table: av-cam.bin@0x63e41a04 (unit_type array 0x63e419fc..0x63e41a24). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x28d->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0876 table: av-cam.bin@0x63e41a04 (unit_type array 0x63e419fc..0x63e41a24). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2781 replay: owner 0x63bb5a78 selects it as unit-table index 2 (table 0x63e419fc in writable data; whole-image scan with tools/research/avcam_table_writers.py finds no store into it); count 1, flag 0, rule 5; av-cam AllocNew 0x63940284 -> original dmm.ko grants one extent of 0x800000 B (handle 0x403 on the VM's post-build state). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x212",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x212",
       "extents": [
@@ -4400,14 +4403,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2781"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x212 (extent id(s) 0x28e).",
-      "note": "Config E0870: 0x28e->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0876 table: av-cam.bin@0x63e41a08 (unit_type array 0x63e419fc..0x63e41a24). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x28e->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0876 table: av-cam.bin@0x63e41a08 (unit_type array 0x63e419fc..0x63e41a24). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2781 replay: owner 0x63bb5a78 selects it as unit-table index 3 (table 0x63e419fc in writable data; whole-image scan with tools/research/avcam_table_writers.py finds no store into it); count 1, flag 0, rule 5; av-cam AllocNew 0x63940284 -> original dmm.ko grants one extent of 0x400000 B (handle 0x403 on the VM's post-build state). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x213",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x213",
       "extents": [
@@ -4418,14 +4422,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2781"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x213 (extent id(s) 0x28f).",
-      "note": "Config E0870: 0x28f->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0876 table: av-cam.bin@0x63e41a0c (unit_type array 0x63e419fc..0x63e41a24). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x28f->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0876 table: av-cam.bin@0x63e41a0c (unit_type array 0x63e419fc..0x63e41a24). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2781 replay: owner 0x63bb5a78 selects it as unit-table index 4 (table 0x63e419fc in writable data; whole-image scan with tools/research/avcam_table_writers.py finds no store into it); count 1, flag 0, rule 5; av-cam AllocNew 0x63940284 -> original dmm.ko grants one extent of 0x200000 B (handle 0x403 on the VM's post-build state). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x214",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x214",
       "extents": [
@@ -4436,14 +4441,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2781"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x214 (extent id(s) 0x290).",
-      "note": "Config E0870: 0x290->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0876 table: av-cam.bin@0x63e41a10 (unit_type array 0x63e419fc..0x63e41a24). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x290->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0876 table: av-cam.bin@0x63e41a10 (unit_type array 0x63e419fc..0x63e41a24). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2781 replay: owner 0x63bb5a78 selects it as unit-table index 5 (table 0x63e419fc in writable data; whole-image scan with tools/research/avcam_table_writers.py finds no store into it); count 1, flag 0, rule 5; av-cam AllocNew 0x63940284 -> original dmm.ko grants one extent of 0x100000 B (handle 0x403 on the VM's post-build state). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x215",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x215",
       "extents": [
@@ -4454,14 +4460,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2781"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x215 (extent id(s) 0x291).",
-      "note": "Config E0870: 0x291->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0876 table: av-cam.bin@0x63e41a14 (unit_type array 0x63e419fc..0x63e41a24). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x291->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0876 table: av-cam.bin@0x63e41a14 (unit_type array 0x63e419fc..0x63e41a24). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2781 replay: owner 0x63bb5a78 selects it as unit-table index 6 (table 0x63e419fc in writable data; whole-image scan with tools/research/avcam_table_writers.py finds no store into it); count 1, flag 0, rule 5; av-cam AllocNew 0x63940284 -> original dmm.ko grants one extent of 0x80000 B (handle 0x403 on the VM's post-build state). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x216",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x216",
       "extents": [
@@ -4472,10 +4479,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2781"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x216 (extent id(s) 0x292).",
-      "note": "Config E0870: 0x292->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0876 table: av-cam.bin@0x63e41a18 (unit_type array 0x63e419fc..0x63e41a24). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x292->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0876 table: av-cam.bin@0x63e41a18 (unit_type array 0x63e419fc..0x63e41a24). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2781 replay: owner 0x63bb5a78 selects it as unit-table index 7 (table 0x63e419fc in writable data; whole-image scan with tools/research/avcam_table_writers.py finds no store into it); count 1, flag 0, rule 5; av-cam AllocNew 0x63940284 -> original dmm.ko grants one extent of 0x40000 B (handle 0x403 on the VM's post-build state). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x217",
@@ -5303,7 +5311,7 @@
     },
     {
       "id": "dmm-unit-0x276",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x276",
       "extents": [
@@ -5314,10 +5322,11 @@
         "E0847",
         "E0870",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2781"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x276 (extent id(s) 0x333).",
-      "note": "Extent 0x333; rule 5 allocation verified over QUEUE_DMM 0x0061003c (E0148). E0847 closes the chains: ILCE-6400 0x333[row 0x1e] -> 0x32f[row 0x1c] -> 0x41d[row 0xc] -> 0x4ec[row 0], ZV-E10 0x333[row 0x20] -> 0x32f[row 0x1e] -> 0x41d[row 0xd] -> 0x4ec[row 0], both under all 64 rules; ZV-1 yields no chain because the extent is inside the 0x22/0x2AD/0x2B2 config cycle. E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Extent 0x333; rule 5 allocation verified over QUEUE_DMM 0x0061003c (E0148). E0847 closes the chains: ILCE-6400 0x333[row 0x1e] -> 0x32f[row 0x1c] -> 0x41d[row 0xc] -> 0x4ec[row 0], ZV-E10 0x333[row 0x20] -> 0x32f[row 0x1e] -> 0x41d[row 0xd] -> 0x4ec[row 0], both under all 64 rules; ZV-1 yields no chain because the extent is inside the 0x22/0x2AD/0x2B2 config cycle. E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2781 replay: owner 0x6383e8f2 selects it for mode byte [r7,#0x83] == 1; count 1, flag 0, rule 5; av-cam AllocNew 0x63940284 -> original dmm.ko grants one extent of 0x200000 B (handle 0x403 on the VM's post-build state). Equals the physical E0148 allocation (PA 0x14300000, 2 MiB). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x277",
@@ -5979,7 +5988,7 @@
     },
     {
       "id": "dmm-unit-0x2af",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2af",
       "extents": [
@@ -5990,10 +5999,11 @@
         "E0870",
         "E0872",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2781"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2af (extent id(s) 0x3ba).",
-      "note": "Config E0870: 0x3ba->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0872 consumer: libObj.so@0x9bc230 _ZN9DmmAccess11DmmAllocateEj (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x3ba->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0872 consumer: libObj.so@0x9bc230 _ZN9DmmAccess11DmmAllocateEj (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2781 replay: owner 0x6383e8f2 selects it for mode byte [r7,#0x83] == 0; count 1, flag 0, rule 5; av-cam AllocNew 0x63940284 -> original dmm.ko grants one extent of 0x1800000 B (handle 0x403 on the VM's post-build state). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x2b0",
@@ -10361,8 +10371,8 @@
     "total": 592,
     "unmapped": 0,
     "located": 81,
-    "decompiled": 458,
-    "spec_ready": 53,
+    "decompiled": 448,
+    "spec_ready": 63,
     "items": 592
   }
 }
