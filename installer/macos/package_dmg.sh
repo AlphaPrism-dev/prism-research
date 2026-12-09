@@ -3,7 +3,9 @@
 #
 #   installer/macos/package_dmg.sh --app mod-manager --version 0.1.0
 #       Uses "dist/BIONZ X Mod Manager.app" (scripts/build_mod_manager_exe.sh writes it) and writes
-#       dist/BionzX-Mod-Manager-macos-<x64|arm64>.dmg for the build host's architecture.
+#       dist/BionzX-Mod-Manager-macos-<arch>.dmg: universal after build_mod_manager_exe.sh
+#       --universal2, else x64 or arm64 (the build host's CPU).
+#   A universal app is refused if any Mach-O file in it lacks the x86_64 or the arm64 slice.
 #   installer/macos/package_dmg.sh --app look-lab --version 0.1.0 --binary PATH [--binary PATH]
 #       Builds "BIONZ Look Lab.app" around bionz-look-lab. Two binaries (x86_64 + arm64) are
 #       merged with lipo into one universal binary. Writes dist/BIONZ-Look-Lab-macos-<arch>.dmg
@@ -122,6 +124,21 @@ export are written to the folder you choose (for example <SD card>/mods)."
 esac
 codesign --verify --deep --strict --verbose=1 "$BUNDLE"
 echo "Architectures: $(lipo -archs "$EXE")"
+if [ "$ARCH" = universal ]; then
+    # One single-slice library would crash the app on the other kind of Mac only.
+    checked=0
+    thin=0
+    while IFS= read -r -d '' file; do
+        archs=$(lipo -archs "$file" 2>/dev/null) || continue # not a Mach-O file
+        checked=$((checked + 1))
+        if [[ " $archs " != *" x86_64 "* || " $archs " != *" arm64 "* ]]; then
+            echo "missing a slice (has: $archs): ${file#"$BUNDLE"/}" >&2
+            thin=$((thin + 1))
+        fi
+    done < <(find "$BUNDLE" -type f -print0)
+    [ "$thin" = 0 ] || die "$thin of $checked Mach-O files in $TITLE.app lack the x86_64 or the arm64 slice"
+    echo "All $checked Mach-O files have x86_64 and arm64 slices"
+fi
 
 STAGE="$WORK/dmg"
 rm -rf "$STAGE"

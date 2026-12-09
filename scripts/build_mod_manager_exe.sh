@@ -8,7 +8,11 @@
 #
 # Usage: scripts/build_mod_manager_exe.sh [--onefile] [--mlv2-dir DIR] [--include-debugger-binaries]
 #                                        [--skip-pmca-download] [--skip-release-download]
-#                                        [--version X.Y.Z]
+#                                        [--version X.Y.Z] [--universal2]
+#
+# --universal2 (macOS): one app for Intel and Apple silicon, built on either kind of Mac. The venv
+# then uses a universal2 Python (installer/macos/universal_python.sh) and universal2 wheels
+# (installer/macos/universal2_wheels.py).
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/_common.sh"
 
@@ -18,6 +22,7 @@ INCLUDE_DBG=0
 SKIP_PMCA=0
 SKIP_RELEASE=0
 VERSION=""
+UNIVERSAL2=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --onefile) ONEFILE=1; shift ;;
@@ -26,7 +31,8 @@ while [ $# -gt 0 ]; do
         --skip-pmca-download) SKIP_PMCA=1; shift ;;
         --skip-release-download) SKIP_RELEASE=1; shift ;;
         --version) VERSION="${2:?--version needs a value}"; shift 2 ;;
-        -h | --help) sed -n '2,11p' "$0"; exit 0 ;;
+        --universal2) UNIVERSAL2=1; shift ;;
+        -h | --help) sed -n '2,15p' "$0"; exit 0 ;;
         *) die "unknown argument: $1" ;;
     esac
 done
@@ -36,10 +42,28 @@ fi
 
 OS=$(host_os)
 cd "$REPO_ROOT"
+[ "$UNIVERSAL2" = 0 ] || [ "$OS" = macos ] || die "--universal2 is for macOS only"
+
+# py_is_universal2 PYTHON: true when the interpreter binary has an x86_64 and an arm64 slice.
+py_is_universal2() {
+    local exe archs
+    exe=$("$1" -c 'import os, sys; print(os.path.realpath(sys.executable))') || return 1
+    archs=" $(lipo -archs "$exe" 2>/dev/null) " || return 1
+    case "$archs" in *" x86_64 "*) ;; *) return 1 ;; esac
+    case "$archs" in *" arm64 "*) return 0 ;; *) return 1 ;; esac
+}
 
 PACKAGER_PY="$REPO_ROOT/.venv-packager/bin/python"
+if [ "$UNIVERSAL2" = 1 ] && [ -x "$PACKAGER_PY" ] && ! py_is_universal2 "$PACKAGER_PY"; then
+    echo "Removing .venv-packager: it was made from a single-CPU Python"
+    rm -rf "$REPO_ROOT/.venv-packager"
+fi
 if [ ! -x "$PACKAGER_PY" ]; then
-    BASE_PY=$(find_python .venv venv) || die "Python 3.11+ was not found. Install Python and retry."
+    if [ "$UNIVERSAL2" = 1 ]; then
+        BASE_PY="$(bash "$REPO_ROOT/installer/macos/universal_python.sh")/python3"
+    else
+        BASE_PY=$(find_python .venv venv) || die "Python 3.11+ was not found. Install Python and retry."
+    fi
     echo "[1/4] Creating isolated .venv-packager environment..."
     "$BASE_PY" -m venv "$REPO_ROOT/.venv-packager"
 fi
@@ -50,6 +74,11 @@ echo "[2/4] Installing GUI & PyInstaller dependencies..."
 if [ "$OS" = linux ]; then
     # pywebview has no bundled GUI backend on Linux; the Qt extra makes the bundle self-contained.
     "$PACKAGER_PY" -m pip install "pywebview[qt]>=5.3,<7" --quiet
+fi
+if [ "$UNIVERSAL2" = 1 ]; then
+    # PyInstaller refuses a universal2 build if any collected Mach-O file has only one CPU slice.
+    "$PACKAGER_PY" "$REPO_ROOT/installer/macos/universal2_wheels.py" ||
+        die "the venv still has single-CPU native modules (listed above)"
 fi
 
 echo "[3/4] Preparing bundled Sony-PMCA-RE, official MLv2, and Arrivederci v5..."
@@ -94,6 +123,11 @@ export BIONZX_MLV2_DIR="$MLV2_DIR"
 export BIONZX_ARRIVEDERCI_PATH="$ARRIVEDERCI_PATH"
 export BIONZX_INCLUDE_DEBUGGER_BIN="$INCLUDE_DBG"
 export BIONZX_ONEFILE="$ONEFILE"
+if [ "$UNIVERSAL2" = 1 ]; then
+    export BIONZX_TARGET_ARCH=universal2
+else
+    unset BIONZX_TARGET_ARCH
+fi
 
 echo "[4/4] Building standalone executable via PyInstaller..."
 "$PACKAGER_PY" -m PyInstaller --noconfirm --clean \
@@ -106,7 +140,7 @@ echo
 if [ "$ONEFILE" = 1 ]; then
     echo "Done! Standalone executable: $REPO_ROOT/dist/BionzX-Mod-Manager"
 elif [ "$OS" = macos ]; then
-    echo "Done! App bundle: $REPO_ROOT/dist/BIONZ X Mod Manager.app"
+    echo "Done! App bundle ($(lipo -archs "$REPO_ROOT/dist/BIONZ X Mod Manager.app/Contents/MacOS/BionzX-Mod-Manager")): $REPO_ROOT/dist/BIONZ X Mod Manager.app"
     echo "      (plain folder: $REPO_ROOT/dist/BionzX-Mod-Manager/BionzX-Mod-Manager)"
 else
     echo "Done! Standalone bundle: $REPO_ROOT/dist/BionzX-Mod-Manager/BionzX-Mod-Manager"

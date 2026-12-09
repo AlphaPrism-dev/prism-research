@@ -5,7 +5,7 @@ by the existing scripts in [`scripts/`](../scripts); the files here wrap the res
 
 | App | Linux | macOS | Windows | Android |
 | :--- | :--- | :--- | :--- | :--- |
-| BIONZ X Mod Manager | `BionzX-Mod-Manager-linux-x86_64.AppImage`, `bionzx-mod-manager_<ver>_amd64.deb` | `BionzX-Mod-Manager-macos-x64.dmg`, `-arm64.dmg` | `BionzX-Mod-Manager-Setup.exe`, `BionzX-Mod-Manager-win64-portable.zip` | |
+| BIONZ X Mod Manager | `BionzX-Mod-Manager-linux-x86_64.AppImage`, `bionzx-mod-manager_<ver>_amd64.deb` | `BionzX-Mod-Manager-macos-universal.dmg` | `BionzX-Mod-Manager-Setup.exe`, `BionzX-Mod-Manager-win64-portable.zip` | |
 | BIONZ Look Lab | `BIONZ-Look-Lab-linux-x86_64.AppImage`, `bionz-look-lab_<ver>_amd64.deb` | `BIONZ-Look-Lab-macos-universal.dmg` | `BIONZ-Look-Lab-Setup.exe`, `BIONZ-Look-Lab-win64-portable.zip` | `BIONZ-Look-Lab-Android-arm64.apk` |
 
 ## Files
@@ -16,9 +16,11 @@ by the existing scripts in [`scripts/`](../scripts); the files here wrap the res
 | [`linux/bionzx-mod-manager.sh`](linux/bionzx-mod-manager.sh) | Mod Manager launcher: AppImage `AppRun` and `/usr/bin/bionzx-mod-manager` |
 | [`linux/60-bionzx-sony-camera.rules`](linux/60-bionzx-sony-camera.rules) | udev rule: the signed-in user may open Sony (`054c`) USB devices; installed by the Mod Manager .deb |
 | [`linux/*.desktop`](linux) | Menu entries (the Mod Manager one has a "practice mode" action) |
-| [`macos/package_dmg.sh`](macos/package_dmg.sh) | DMG with the `.app` (Mod Manager: PyInstaller's bundle; Look Lab: built here, universal when given two binaries) |
+| [`macos/package_dmg.sh`](macos/package_dmg.sh) | DMG with the `.app` (Mod Manager: PyInstaller's bundle; Look Lab: built here, universal when given two binaries). Refuses a universal app with a single-slice Mach-O file |
+| [`macos/universal_python.sh`](macos/universal_python.sh) | Universal2 CPython for the universal Mod Manager: the x86_64 and arm64 python-build-standalone builds merged with `lipo` (no sudo), cached |
+| [`macos/universal2_wheels.py`](macos/universal2_wheels.py) | Makes the packaging venv universal2: the universal2 wheel where a project publishes one, else the x86_64 and arm64 wheels fused with `lipo` |
 | [`icons/`](icons) | PNG/ICO/ICNS icons; `make_icons.py` regenerates them |
-| [`version.sh`](version.sh) | Versions: Mod Manager from the newest `mod-manager-v*` tag, Look Lab from `apps/isp-studio/Cargo.toml` |
+| [`package_versions.sh`](package_versions.sh) | Versions: Mod Manager from the newest `mod-manager-v*` tag, Look Lab from `apps/isp-studio/Cargo.toml` |
 | [`publish_release.py`](publish_release.py) | Creates one Forgejo/Gitea pre-release with every package (CI) |
 | [`../installer/BIONZ-Look-Lab.iss`](../installer/BIONZ-Look-Lab.iss) | Look Lab Windows installer (per-user, no admin) |
 | [`../.forgejo/workflows/package.yml`](../.forgejo/workflows/package.yml) | Builds and tests everything on Forgejo runners |
@@ -35,12 +37,16 @@ bash scripts/build_mod_manager_exe.sh --include-debugger-binaries --version "$MO
 bash installer/linux/package_linux.sh --app mod-manager --version "$MOD_MANAGER_VERSION" --deb-version "$MOD_MANAGER_DEB_VERSION"
 ```
 
-**Mod Manager, macOS** (native build per CPU: run it on an Intel Mac for x64, on Apple silicon for arm64):
+**Mod Manager, macOS** (one universal app for Intel and Apple silicon, built on either kind of Mac;
+no sudo, the universal2 Python lands in `~/Library/Caches/bionz-universal-python`):
 
 ```bash
-bash scripts/build_mod_manager_exe.sh --include-debugger-binaries --version 0.1.0
-bash installer/macos/package_dmg.sh --app mod-manager --version 0.1.0
+bash scripts/build_mod_manager_exe.sh --include-debugger-binaries --universal2 --version 0.1.0
+bash installer/macos/package_dmg.sh --app mod-manager --version 0.1.0   # BionzX-Mod-Manager-macos-universal.dmg
 ```
+
+Without `--universal2` the build uses the first `python3` on PATH and makes an app for this Mac's
+CPU only (`-macos-x64.dmg` or `-macos-arm64.dmg`).
 
 **Mod Manager, Windows**: as in upstream's `release-mod-manager.yml`: `installer\build_wdi_simple.ps1`,
 `scripts\build_mod_manager_exe.ps1 -WdiSimpleDir build\libwdi\out -Version 0.1.0`, then
@@ -67,15 +73,16 @@ bash installer/macos/package_dmg.sh --app look-lab --version 0.1.0 \
 
 ## CI (Forgejo)
 
-`.forgejo/workflows/package.yml` runs on `workflow_dispatch` (input `publish`, default on) or on a
-`packages-v*` tag. Because `.forgejo/workflows/` exists, Forgejo ignores `.github/workflows/` on this
+`.forgejo/workflows/package.yml` runs on `workflow_dispatch` or on a `packages-v*` tag. Inputs of a
+manual run: `publish` (default on) and `apple_silicon_test` (default off: also self-test the
+universal Mod Manager on the Apple silicon Mac, which must be awake; publish does not wait for it). Because `.forgejo/workflows/` exists, Forgejo ignores `.github/workflows/` on this
 branch, so upstream's GitHub-only workflows (Pages, Discord status, the long test suites) do not
 run on the local runners.
 
 | Job | Runner label | Tests run on the package |
 | :--- | :--- | :--- |
 | Mod Manager Linux | `ubuntu-22.04` | `--self-test` of the bundle, `--smoke-ui` under Xvfb, AppImage self-test, `apt install` of the .deb + self-test |
-| Mod Manager macOS | `macos-15-intel`, `macos-15` | `--self-test`, `--smoke-ui`, self-test from the mounted DMG |
+| Mod Manager macOS | `macos-15-intel` (builds both slices); `macos-15` only with `apple_silicon_test` | `--self-test`, `--smoke-ui`, every Mach-O file universal, self-test from the mounted DMG; on `macos-15` the same from the DMG on arm64 |
 | Mod Manager Windows | `windows-2022` | upstream's dependency audit, size gate, `--self-test`, `--smoke-ui` |
 | Look Lab Linux | `ubuntu-22.04` | `verify_look_lab_export.sh`, export from the AppImage and from the installed .deb |
 | Look Lab macOS | `macos-15-intel` (builds both slices) | `verify_look_lab_export.sh`, export from the app in the DMG |

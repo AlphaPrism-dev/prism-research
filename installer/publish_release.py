@@ -23,8 +23,7 @@ from pathlib import Path
 
 DESCRIPTIONS = {
     "BionzX-Mod-Manager-linux-x86_64.AppImage": "Mod Manager, Linux x86_64 AppImage (chmod +x, run)",
-    "BionzX-Mod-Manager-macos-x64.dmg": "Mod Manager, macOS Intel",
-    "BionzX-Mod-Manager-macos-arm64.dmg": "Mod Manager, macOS Apple silicon",
+    "BionzX-Mod-Manager-macos-universal.dmg": "Mod Manager, macOS universal (Intel + Apple silicon)",
     "BionzX-Mod-Manager-Setup.exe": "Mod Manager, Windows x64 installer (admin; sets up the camera USB driver)",
     "BionzX-Mod-Manager-win64-portable.zip": "Mod Manager, Windows x64 portable",
     "BIONZ-Look-Lab-linux-x86_64.AppImage": "Look Lab, Linux x86_64 AppImage",

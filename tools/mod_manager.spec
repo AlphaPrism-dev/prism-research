@@ -23,6 +23,9 @@ ONEFILE = os.environ.get("BIONZX_ONEFILE", "0") == "1"
 ICON_DIR = ROOT / "installer" / "icons"
 WIN_ICON = ICON_DIR / "bionzx-mod-manager.ico"
 MAC_ICON = ICON_DIR / "bionzx-mod-manager.icns"
+# macOS only: "universal2" builds one app for Intel and Apple silicon (scripts/build_mod_manager_exe.sh
+# --universal2 sets it); unset means the CPU of the Python that runs PyInstaller.
+TARGET_ARCH = (os.environ.get("BIONZX_TARGET_ARCH") or None) if sys.platform == "darwin" else None
 APP_VERSION = "0.0.0"
 if os.environ.get("BIONZX_APP_VERSION_FILE"):
     APP_VERSION = Path(os.environ["BIONZX_APP_VERSION_FILE"]).read_text(encoding="utf-8").strip() or APP_VERSION
@@ -221,6 +224,19 @@ def _keep(dest: str) -> bool:
 
 
 a.binaries = [entry for entry in a.binaries if _keep(entry[0])]
+if sys.platform == "darwin":
+    # pyinstaller-hooks-contrib's usb hook bundles whichever libusb ctypes finds on the build Mac
+    # (on the Intel CI Mac: Homebrew's, x86_64 only, which a universal2 app must not ship). Put
+    # libusb_package's own copy under that name instead, so pyusb loads the same pinned libusb first
+    # on every Mac (tools_bundle.install_pyusb_libusb_backend falls back to that file anyway).
+    import libusb_package as _libusb_package
+
+    _pinned_libusb = Path(_libusb_package.__file__).resolve().parent / "libusb-1.0.dylib"
+    if _pinned_libusb.is_file():
+        a.binaries = [
+            (dest, str(_pinned_libusb), kind) if "/" not in dest and dest.startswith("libusb-1.0") else (dest, src, kind)
+            for dest, src, kind in a.binaries
+        ]
 a.datas = [entry for entry in a.datas if _keep(entry[0])]
 pyz = PYZ(a.pure)
 
@@ -241,6 +257,7 @@ if ONEFILE:
         console=False,
         version=VERSION_FILE,
         icon=EXE_ICON,
+        target_arch=TARGET_ARCH,
     )
 else:
     exe = EXE(
@@ -256,6 +273,7 @@ else:
         console=False,
         version=VERSION_FILE,
         icon=EXE_ICON,
+        target_arch=TARGET_ARCH,
     )
     coll = COLLECT(
         exe,
