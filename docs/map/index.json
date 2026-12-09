@@ -130,8 +130,8 @@
     "qemu-a7c": {
       "title": "QEMU sony-a7c machine",
       "doc": "docs/map/qemu-a7c.md",
-      "reviewed": "2026-12-07",
-      "evidence_span": "E0828-E0839, E9317-E9318"
+      "reviewed": "2026-12-09",
+      "evidence_span": "E0828-E0839, E0888-E0892, E9317-E9318"
     },
     "spica": {
       "title": "SPICA and CCNR blocks at 0xF3810000 and 0xF3850000",
@@ -5243,7 +5243,7 @@
         "C9116",
         "C9117",
         "C9132",
-        "C9133",
+        "C_A7C_LOADER_203",
         "C9134",
         "C9135",
         "C9137",
@@ -5251,6 +5251,7 @@
       ],
       "inactive_claims": [
         "C18",
+        "C9133",
         "C9136"
       ]
     },
@@ -8587,6 +8588,11 @@
         "C4",
         "C6",
         "C7",
+        "C_A7C_0888",
+        "C_A7C_0889",
+        "C_A7C_0890",
+        "C_A7C_0891",
+        "C_A7C_0892",
         "QA701",
         "QA702",
         "QA703"
@@ -22028,12 +22034,6 @@
         "id": "C6",
         "file": "0828-ilce-7c-203-sony-a7c-bringup-and-phase3-boundaries.md",
         "status": "verified-offline"
-      },
-      {
-        "area": "qemu-a7c",
-        "kind": "frontier",
-        "id": "F2",
-        "file": "0828-ilce-7c-203-sony-a7c-bringup-and-phase3-boundaries.md"
       }
     ],
     "E0829": [
@@ -22122,6 +22122,12 @@
         "id": "C9112",
         "file": "0834-a7c-203-and-a7m3-404-pa-to-va-universal-mods-and-ctrl2key-shrink.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a7c",
+        "kind": "frontier",
+        "id": "F2",
+        "file": "0834-a7c-203-and-a7m3-404-pa-to-va-universal-mods-and-ctrl2key-shrink.md"
       }
     ],
     "E0835": [
@@ -22176,6 +22182,12 @@
         "id": "C9117",
         "file": "0840-a7c-203-a7m3-404-lvm2-filmsim-and-movienr-packages.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a7c",
+        "kind": "frontier",
+        "id": "F2",
+        "file": "0840-a7c-203-a7m3-404-lvm2-filmsim-and-movienr-packages.md"
       }
     ],
     "E0841": [
@@ -22191,7 +22203,27 @@
         "kind": "claim",
         "id": "C9133",
         "file": "0841-a7c-203-cine422-silent-wifisync-and-qemu-e2e.md",
+        "status": "refuted"
+      },
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C_A7C_LOADER_203",
+        "file": "0841-a7c-203-cine422-silent-wifisync-and-qemu-e2e.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a7c",
+        "kind": "claim",
+        "id": "C_A7C_0888",
+        "file": "0841-a7c-203-cine422-silent-wifisync-and-qemu-e2e.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a7c",
+        "kind": "frontier",
+        "id": "F2",
+        "file": "0841-a7c-203-cine422-silent-wifisync-and-qemu-e2e.md"
       }
     ],
     "E0842": [
@@ -23401,6 +23433,88 @@
         "id": "VCD41",
         "file": "0887-vcdcodec-mips32-unicorn-replay-ledger-and-sabin-subimage-decode.md",
         "status": "verified-offline"
+      }
+    ],
+    "E0888": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C_A7C_LOADER_203",
+        "file": "0888-ilce-7c-203-shutter-key-identity.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a7c",
+        "kind": "claim",
+        "id": "C_A7C_0888",
+        "file": "0888-ilce-7c-203-shutter-key-identity.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a7c",
+        "kind": "frontier",
+        "id": "F2",
+        "file": "0888-ilce-7c-203-shutter-key-identity.md"
+      }
+    ],
+    "E0889": [
+      {
+        "area": "qemu-a7c",
+        "kind": "claim",
+        "id": "C_A7C_0889",
+        "file": "0889-ilce-7c-203-fn-shutter-and-capture-admission.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a7c",
+        "kind": "frontier",
+        "id": "F2",
+        "file": "0889-ilce-7c-203-fn-shutter-and-capture-admission.md"
+      }
+    ],
+    "E0890": [
+      {
+        "area": "qemu-a7c",
+        "kind": "claim",
+        "id": "C_A7C_0890",
+        "file": "0890-ilce-7c-203-self-timer-request-and-card.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a7c",
+        "kind": "frontier",
+        "id": "F2",
+        "file": "0890-ilce-7c-203-self-timer-request-and-card.md"
+      }
+    ],
+    "E0891": [
+      {
+        "area": "qemu-a7c",
+        "kind": "claim",
+        "id": "C_A7C_0891",
+        "file": "0891-ilce-7c-203-self-timer-receiver-and-pending-event.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a7c",
+        "kind": "frontier",
+        "id": "F2",
+        "file": "0891-ilce-7c-203-self-timer-receiver-and-pending-event.md"
+      }
+    ],
+    "E0892": [
+      {
+        "area": "qemu-a7c",
+        "kind": "claim",
+        "id": "C_A7C_0892",
+        "file": "0892-ilce-7c-203-self-timer-and-media-output.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a7c",
+        "kind": "frontier",
+        "id": "F2",
+        "file": "0892-ilce-7c-203-self-timer-and-media-output.md"
       }
     ],
     "E1777": [
@@ -56469,6 +56583,21 @@
     ],
     "0887-vcdcodec-mips32-unicorn-replay-ledger-and-sabin-subimage-decode.md": [
       "vcdcodec"
+    ],
+    "0888-ilce-7c-203-shutter-key-identity.md": [
+      "qemu-a7c"
+    ],
+    "0889-ilce-7c-203-fn-shutter-and-capture-admission.md": [
+      "qemu-a7c"
+    ],
+    "0890-ilce-7c-203-self-timer-request-and-card.md": [
+      "qemu-a7c"
+    ],
+    "0891-ilce-7c-203-self-timer-receiver-and-pending-event.md": [
+      "qemu-a7c"
+    ],
+    "0892-ilce-7c-203-self-timer-and-media-output.md": [
+      "qemu-a7c"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
       "qemu-a6400"

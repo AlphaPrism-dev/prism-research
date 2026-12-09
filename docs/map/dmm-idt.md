@@ -22,7 +22,7 @@ The evidence records are authoritative; follow the links before acting on a clai
 ### <a id="f02"></a>F02 - Root-cause ERR_DMM 0xe0b00 on sony-a7m3 and sony-a7c
 
 - **State:** `in-progress`
-- **Next:** E0864 identifies sds_face_mem (0x639574e4 / 0x6396fef0 -> AllocNew wrapper 0x6396b78c / 0x639874a4, rule=5) as the per-frame 0xE0B00 consumer and observes healthy live-view allocation on sony-a7m3 (with IDT_REG_READBACK=1) and sony-a7c (0 LOGB ERR_DMM 0xe0b00 lines). Remaining: decrypted ILCE-7C 2.03 DmmConfig.bin/dmm.ko comparison and post-capture sony-a7c checks once qemu-a7c:F2 is unblocked.
+- **Next:** E0864 identifies sds_face_mem (0x639574e4 / 0x6396fef0 -> AllocNew wrapper 0x6396b78c / 0x639874a4, rule=5) as the per-frame 0xE0B00 consumer and observes healthy live-view allocation on sony-a7m3 (with IDT_REG_READBACK=1) and sony-a7c (0 LOGB ERR_DMM 0xe0b00 lines). Remaining: decrypted ILCE-7C 2.03 DmmConfig.bin/dmm.ko comparison and capture-specific 0xE0B00 allocation and error measurements on the E0892 shooting path.
 - **Read in the result:** Consumer and causal chain closed for sony-a7m3; sony-a7c shooting screen verified free of ERR_DMM 0xe0b00.
 - **Evidence:** [E0795](../evidence/0795-ilce-7m3-live-view-prerequisites-dfe-lp-idt-thermistor.md), [E0796](../evidence/0796-ilce-7m3-live-view-idt-register-readback.md), [E0847](../evidence/0847-per-body-dmm-matrix-and-av-cam-allocnew-consumer-negative.md), [E0864](../evidence/0864-dmm-a7m3-a7c-0xe0b00-consumer-chain-and-live-pool-trace.md)
 
