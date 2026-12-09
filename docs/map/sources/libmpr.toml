@@ -14,6 +14,7 @@ records = [
   "E2892",
   "E2893",
   "E2894",
+  "E2895",
   "E2884",
   "E2885",
   "E2886",
@@ -647,3 +648,8 @@ entities = ["libmpr.m2b"]
 status = "verified-offline"
 text = "Updater 0x870A74 copies caller halfwords +8/+0xA into its temporary record at +0x18/+0x1A. It passes that record to 0x870A34 with mode 5. The nested builder 0x870940 copies the pair to visual descriptor +0x10/+0x12, the width and height consumed by 0x86F1EC. These copies qualify the earlier characterization of 0x870A74 as only a compressor-name writer."
 evidence = ["E2894"]
+id = "MPR54"
+entities = ["libmpr.m2b"]
+status = "verified-offline"
+text = "Updater 0x851890 forwards the track handle, caller record and output pointer through 0x8582A0 into 0x870A74 with r0-r2 unchanged for a non-null handle. A separate caller of the same visual descriptor builder, 0x858970, requires the PNG FourCC (0x504E4720). It rejects avc1 with status 6 before staging dimensions. On the PNG path the input height comes from +0x0C. On the 0x870A74 path it comes from +0x0A. Both use input+8 for width."
+evidence = ["E2895"]
