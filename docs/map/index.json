@@ -9521,7 +9521,8 @@
       "anchor": "uxcscn.md#uxcscn-libobj-parser",
       "active_claims": [
         "UXC02",
-        "UXC06"
+        "UXC06",
+        "UXC07"
       ],
       "inactive_claims": []
     },
@@ -9573,7 +9574,8 @@
       "anchor": "uxcscn.md#uxcscn-scene-records",
       "active_claims": [
         "UXC05",
-        "UXC06"
+        "UXC06",
+        "UXC07"
       ],
       "inactive_claims": []
     },
@@ -53000,6 +53002,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9573": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC07",
+        "file": "9573-uxcscn-three-shard-mode0-lookup.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -61991,6 +62002,9 @@
       "libmpr"
     ],
     "9572-uxcscn-movie-scene-record-locations.md": [
+      "uxcscn"
+    ],
+    "9573-uxcscn-three-shard-mode0-lookup.md": [
       "uxcscn"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
