@@ -2790,6 +2790,110 @@ class TestShippedFullFrameFilmSimulations(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<9h", h.page(0x04628356), 0x04628356 & 0xFFF), stock_b8)
 
 
+    def test_lcc1_install_publish_other_pp_bypass_and_neg_cache(self):
+        """M1+M2+M3 regression test: LCC1 install/readback/publish, OTHER_PP bypass, and refusal negative-cache."""
+        mod_path = ROOT / "mods/ilce_7c_203/FilmSimulations.mod"
+        self.assertTrue(mod_path.is_file(), f"missing {mod_path}")
+
+        def setup_a7c(corrupt_fill: bool):
+            h, code, payload, fields = self._load_mod(mod_path)
+            h.oril = (0x64588400, 0x000CA5C4)
+            struct.pack_into("<II", h.page(ORIL_PA), 0xB8, 0x64588400, 0x000CA5C4)
+            for pa in (
+                0x03EC0E84, 0x03EFF90A, 0x044DECDE, 0x044DECF0, 0x044DFC02,
+                0x044DEC38, 0x04544F9A, 0x03EBF190, 0x044DFC6E, 0x044DEC2E,
+                0x044B62E8, 0x04457EA0, 0x04459120, 0x0454EA77,
+            ):
+                h.page(pa)
+                h.page(pa + 0x1000)
+
+            def write_pa(pa: int, data: bytes) -> None:
+                pg = pa >> 12
+                off = pa & 0xFFF
+                h.page(pa)[off : off + len(data)] = data
+                if pg in h.mapped:
+                    h.m.mem_write(h.mapped[pg] + off, data)
+
+            # Read packed LCC1 descriptor for a7c_203 (target 0)
+            shm_pa, code_pa, vt_a_pa, vt_b_pa, ec_dir_va, orig_cap0, orig_live0, orig_ec0 = struct.unpack_from(
+                "<8I", code, payload + fields["liro_cc_targets"]
+            )
+            self.assertEqual(shm_pa, 0x04780000)
+
+            # Map 64 KiB guard + 32 KiB window + 64 KiB guard filled with 0xAAAAAAAA
+            fill_page = b"\xaa\xaa\xaa\xaa" * 1024
+            for pg_pa in range(shm_pa - 0x10000, code_pa + 0x4000 + 0x10000, 0x1000):
+                h.pages[pg_pa >> 12] = bytearray(fill_page)
+            if corrupt_fill:
+                write_pa(shm_pa + 0x100, struct.pack("<I", 0xDEADBEEF))
+
+            # Seed stock VTable A, VTable B, and EC_DIR
+            write_pa(vt_a_pa, struct.pack("<I", orig_cap0))
+            write_pa(vt_b_pa + 8, struct.pack("<I", orig_live0))
+            write_pa(ec_dir_va - 0x60000000, struct.pack("<I", orig_ec0))
+
+            stock_a0 = (1141, -205, 88, -52, 1229, -154, 70, -225, 1179)
+            write_pa(0x044B62E8, struct.pack("<I", 0))  # PP Off (STD)
+            write_pa(0x044DECDE, struct.pack("<9h", *stock_a0))
+            write_pa(0x044DEC38, struct.pack("<H", 0xFFFF))
+            write_pa(0x044DEC2E, bytes([0x02]))
+            write_pa(0x0454EA77, bytes([1]))
+            for idx_pa, cp2_pa in ((0x04457EA0, 0x044584A2), (0x04459120, 0x04459722)):
+                write_pa(idx_pa, bytes([0x00]))
+                write_pa(idx_pa + 0x50, struct.pack("<9h", *stock_a0))
+                write_pa(cp2_pa, struct.pack("<9h", *stock_a0))
+
+            def call_touch(kind: int, x: int, y: int, sx: int, sy: int) -> int:
+                raw_cb = h.files["/tmp_bt/mods/.live_touch_cb"]
+                _magic, cb = struct.unpack("<II", raw_cb[:8])
+                A = h.A
+                sp = STACK + 0xF000
+                h.m.mem_write(sp - 4, struct.pack("<i", sy))
+                for reg, val in zip((A.UC_ARM_REG_R0, A.UC_ARM_REG_R1, A.UC_ARM_REG_R2, A.UC_ARM_REG_R3),
+                                    (kind, x, y, sx)):
+                    h.m.reg_write(reg, val)
+                h.m.reg_write(A.UC_ARM_REG_SP, sp - 4)
+                h.m.reg_write(A.UC_ARM_REG_LR, STOP | 1)
+                h.m.emu_start(cb | 1, STOP, count=2500000)
+                return h.m.reg_read(A.UC_ARM_REG_R0)
+
+            return h, write_pa, call_touch, shm_pa, vt_a_pa, vt_b_pa
+
+        # Case 1 (M1 + M2): clean install -> ACTIVE publish -> OTHER_PP switch must set BYPASS
+        h, write_pa, call_touch, shm_pa, vt_a_pa, vt_b_pa = setup_a7c(corrupt_fill=False)
+        h.live_life(1)
+        h.event(KEY_MENU_EVENT)
+        self.assertEqual(call_touch(0, 40, 454, 40, 454), 1)
+        self.assertEqual(call_touch(1, 40, 454, 40, 454), 1)
+        self.assertEqual(call_touch(1, 400, 244, 300, 244), 1)  # Acros (slot 1)
+        self.assertIn("lcc_installed ", "".join(h.log))
+        magic, ver, mode = struct.unpack_from("<III", h.page(shm_pa), 0)
+        self.assertEqual(magic, 0x42434353)  # "BCCS"
+        self.assertEqual(mode, 1)            # BIONZ_CC_MODE_ACTIVE
+
+        # Switch to OTHER_PP (pp_mode=1, pp_gamma=3 != S-Log3 12) and nudge via touch -> must BYPASS LCC1
+        write_pa(0x044B62E8, struct.pack("<I", 1))
+        write_pa(0x044B62EC, struct.pack("<I", 3))
+        write_pa(0x044B630D, bytes([3]))
+        call_touch(1, 400, 244, 300, 244)
+        _, _, mode_after_opp = struct.unpack_from("<III", h.page(shm_pa), 0)
+        self.assertEqual(mode_after_opp, 0, "M1: switching to OTHER_PP must set LCC1 to BYPASS")
+
+        # Case 2 (M3): non-fill tail RAM refuses once (lcc_err 8) and negative-caches on subsequent switches
+        h2, _, call_touch2, _, _, _ = setup_a7c(corrupt_fill=True)
+        h2.live_life(1)
+        h2.event(KEY_MENU_EVENT)
+        call_touch2(0, 40, 454, 40, 454)
+        call_touch2(1, 40, 454, 40, 454)
+        call_touch2(1, 400, 244, 300, 244)  # slot 1 -> fails fill scan (-8) and caches failure
+        err_cnt_1 = "".join(h2.log).count("lcc_err 00000008")
+        self.assertEqual(err_cnt_1, 1)
+        mmaps_before = len(h2.mmaps)
+        call_touch2(1, 400, 244, 300, 244)  # slot 2 -> must NOT re-scan 160 KiB window or log lcc_err again
+        err_cnt_2 = "".join(h2.log).count("lcc_err 00000008")
+        self.assertEqual(err_cnt_2, 1)
+        self.assertLess(len(h2.mmaps) - mmaps_before, 40, "M3: negative-cache must skip 160 KiB re-scan")
+
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         TestLivePicker.assets = Path(sys.argv[1])
