@@ -95,4 +95,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E8534](../evidence/8534-libobj-o1b-widgetlayouter-open.md) | 2026-12-01 | libObj.so O1B `WidgetLayouter::open*`/`switch*` layout-request wrappers | yes | odd = Thumb) equal the shard sizes exactly, so the shard was not corrected. |
 | [E8536](../evidence/8536-libobj-o1b-widgetlayouter-register.md) | 2026-12-01 | libObj.so shard O1B: WidgetLayouter registration, the layout/animation converter paths | yes |  |
 | [E9572](../evidence/9572-uxcscn-movie-scene-record-locations.md) |  | Movie UI scene record locations in three X2C containers | yes |  |
-| [E9573](../evidence/9573-uxcscn-three-shard-mode0-lookup.md) |  | X1A wrapper control flow and X2B/X2C scene lookup replay | yes |  |
+| [E9573](../evidence/9573-uxcscn-three-shard-mode0-lookup.md) | 2026-12-09 | X1A wrapper control flow and X2B/X2C scene lookup replay | yes |  |
