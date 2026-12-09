@@ -154,5 +154,25 @@ class LiroCcHookUnicornTests(unittest.TestCase):
         self.assertEqual(counters[5], 3)  # stock_restores == 3
 
 
+    def test_live_thunk_0_end_to_end_dispatch(self):
+        uc, syms = self._setup_uc()
+        # Patch hdr_shm_vma (+0x0c) with SHM_BASE
+        uc.mem_write(CODE_BASE + 0x0C, struct.pack("<I", SHM_BASE))
+        # Put a tiny orig_live_fn[0] stub at 0x0486F000: movw r0, #0x1234; bx lr
+        orig_fn = 0x0486F000
+        uc.mem_write(orig_fn, bytes([0x41, 0xF2, 0x34, 0x20, 0x70, 0x47]))
+        uc.mem_write(SHM_BASE + OFF_ORIG_LIVE, struct.pack("<I", orig_fn | 1))
+
+        # Populate bank 0 with coef8 + matrix replace
+        uc.mem_write(SHM_BASE + OFF_BANKS + BANK_OFF_GEN, struct.pack("<3I", 1, 0x03, 0x00))
+        uc.mem_write(SHM_BASE + OFF_BANKS + BANK_OFF_LIVE_MAT, struct.pack("<9h", 900, 0, 0, 0, 1024, 0, 0, 0, 1100))
+        uc.mem_write(SHM_BASE + OFF_BANKS + BANK_OFF_LIVE_COEF8, struct.pack("<8h", 50, 60, 70, 80, -50, -60, -70, -80))
+
+        self._call(uc, syms["live_thunk_0"], 0xDEADBEEF, PARAM2_BASE)
+        self.assertEqual(uc.reg_read(UC_ARM_REG_R0), 0x1234)
+        self.assertEqual(struct.unpack("<9h", uc.mem_read(COORD_BASE + 0x50, 18)), (900, 0, 0, 0, 1024, 0, 0, 0, 1100))
+        self.assertEqual(struct.unpack("<8h", uc.mem_read(COORD_BASE + 0x36, 16)), (50, 60, 70, 80, -50, -60, -70, -80))
+
+
 if __name__ == "__main__":
     unittest.main()
