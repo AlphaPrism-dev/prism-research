@@ -56531,8 +56531,14 @@
     "0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md": [
       "libmpr"
     ],
+    "0868-ilce-7m3-404-cine422-address-audit-and-arrivederci-scope.md": [
+      "qemu-a6400"
+    ],
     "0868-vcdcodec-c1c-mailbox-c2a-limits-and-c2b-vbb-decode.md": [
       "vcdcodec"
+    ],
+    "0869-ilce-7m3-404-color-mods-movie-osd-picture-profile-preset-key.md": [
+      "qemu-a6400"
     ],
     "0869-spica-p2a-dual-stripe-p2b-ycpin-callers-and-p1c-tap-copy-decode.md": [
       "spica"
@@ -56540,11 +56546,23 @@
     "0870-dmm-592-unit-census-a7m3-parse-and-live-proc-udm-units.md": [
       "dmm-idt"
     ],
+    "0870-ilce-7m3-404-film-sims-3d-movie-colour-path.md": [
+      "qemu-a6400"
+    ],
     "0871-dmm-avcam-allocnew-wrapper-census-and-d1a-d1b-idt-decode.md": [
       "dmm-idt"
     ],
+    "0871-ilce-7m3-404-video-unlock-mods.md": [
+      "qemu-a6400"
+    ],
     "0872-dmm-d1a-idt-consumer-d2a-parsers-and-userspace-unit-census.md": [
       "dmm-idt"
+    ],
+    "0872-ilce-7m3-android-loader-ui-redesign.md": [
+      "qemu-a6400"
+    ],
+    "0873-ilce-7m3-404-arrivederci-full-colour-matrix.md": [
+      "qemu-a6400"
     ],
     "0873-vcdcodec-boot-mailbox-vui-and-sabin-container-decode.md": [
       "vcdcodec"
