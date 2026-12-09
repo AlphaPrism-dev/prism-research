@@ -7732,7 +7732,7 @@ static void sony_a6400_submicro_xfer(void *opaque, int ch, uint32_t mode,
             sony_a6400_submicro_mem_reply(k, out + off);
         } else {
             size_t slot_off = sony_a6400_submicro_slot_offset(
-                buf[off], off == 0 ? 0 : 256);
+                buf[off], k < 2 ? k * 128 : (off == 0 ? 0 : 256));
             memcpy(out + off, sony_a6400_sm_frames + slot_off, 128);
             if (out[off] == 0x20) {
                 sony_a6400_patch_slot_a(out + off);
