@@ -1619,13 +1619,9 @@ static void lcc_publish_slot(int fd, const volatile struct live_liro_cc_target_d
         bank.photo_mat3x3[i] = mat[i];
         bank.live_mat3x3[i] = mat[i];
     }
-    int has_c8 = 0;
-    for (uint32_t i = 0u; i < 8u; i++) {
-        bank.photo_coef8[i] = coef8[i];
-        bank.live_coef8[i] = coef8[i];
-        if (coef8[i] != 0) has_c8 = 1;
-    }
-    if (has_c8) bank.ch_mask |= BIONZ_CC_CH_COEF8;
+    /* Leave coord_out+0x36 coef8 untouched until live stock coef8 encoding/scale
+     * is calibrated; small RefAdr-derived values near 0 desaturated ETERNA/ProNeg on a7c. */
+    (void)coef8;
     if (ec_y && ec_u16) {
         static const uint16_t k_exps[9] = { 3u, 2u, 3u, 3u, 3u, 3u, 4u, 4u, 4u };
         for (uint32_t i = 0u; i < 96u; i++) {
