@@ -1,5 +1,7 @@
 # E9573 — X1A wrapper control flow and X2B/X2C scene lookup replay
 
+Date: 2026-12-09
+
 ## Inputs and scope
 
 Use the unpacked ILCE-6400 2.00 updater 00016147 identified in E9572. The
