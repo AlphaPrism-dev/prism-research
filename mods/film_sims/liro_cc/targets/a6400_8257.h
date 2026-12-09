@@ -5,10 +5,10 @@
 
 /* Verified ILCE-6400 Ver.2.00 (a6400_8257, av-cam.bin 90d515cf...) CC VTable & EC_DIR addresses.
  * Uniquely resolved by fail-closed structural scan (1 hit each).
- * SHM_PA / CODE_PA stay 0 (fail-closed) until tail RAM is hardware-surveyed via ro_page v2.
+ * SHM_PA=0x04700000 / CODE_PA=0x04704000 verified 0xAAAAAAAA fill on live ILCE-6400 (0x046C0000..0x04780000).
  */
-#define A6400_8257_SHM_PA           0x00000000u
-#define A6400_8257_CODE_PA          0x00000000u
+#define A6400_8257_SHM_PA           0x04700000u
+#define A6400_8257_CODE_PA          0x04704000u
 #define A6400_8257_CC_VTABLE_A_PA   0x04560A68u
 #define A6400_8257_CC_VTABLE_B_PA   0x04560A88u
 #define A6400_8257_EC_DIR_VA        0x64564EC8u

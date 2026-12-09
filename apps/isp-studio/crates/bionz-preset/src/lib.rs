@@ -2468,8 +2468,8 @@ pub fn known_liro_cc(key: &str) -> Option<LiroCcAddrs> {
         }),
         "a6400_8257" => Some(LiroCcAddrs {
             key: "a6400_8257",
-            shm_pa: 0,
-            code_pa: 0,
+            shm_pa: 0x0470_0000,
+            code_pa: 0x0470_4000,
             vtable_a_pa: 0x0456_0A68,
             vtable_b_pa: 0x0456_0A88,
             ec_dir_va: 0x6456_4EC8,
@@ -2501,7 +2501,7 @@ mod liro_cc_tests {
         let a7m3 = known_liro_cc("a7m3_404").expect("a7m3_404");
         assert!(a7m3.ready_for_install());
         let a6400 = known_liro_cc("a6400_8257").expect("a6400_8257");
-        assert!(!a6400.ready_for_install());
+        assert!(a6400.ready_for_install());
         assert_eq!(a6400.vtable_a_pa, 0x0456_0A68);
         let a7c = known_liro_cc("a7c_203").expect("a7c_203");
         assert!(!a7c.ready_for_install());
