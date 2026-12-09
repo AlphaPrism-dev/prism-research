@@ -11,6 +11,7 @@ evidence_span = "see record index"
 reviewed = "2026-12-06"
 note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded from records: the backlog's Active upstream PRs line (docs/mass_research_backlog.md:43) names it, but no E2756 record file exists under docs/evidence in this checkout, so there is nothing to read or cite."
 records = [
+  "E2905",
   "E2902",
   "E2903",
   "E2892",
@@ -728,3 +729,10 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "The AVCHD and M2PS GPS getters pass a 24-byte stack copy of the entry ID and forward both caller output pointers. AVCHD reads the backend object at this+0x3C and calls 0x68300C. M2PS reads it at this+0x44 and calls 0x6ED0D0. Their folder-date getters likewise use different backends but the same conditional nine-byte copy into the date output."
 evidence = ["E2903"]
+
+[[claim]]
+id = "MPR65"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "AviMMgrIf loads its planning-metadata receiver from this+0x2c. SetPlanningMeta, GetPlanningMeta and GetPlanningMetaFileInfoList select byte offsets 0x294, 0x290 and 0x28c in that receiver's vtable. All three preserve incoming r1 through r3 for the indirect call. GetPlanningMeta also forwards the caller's first stack word (the final unsigned-long argument) to the new stack top. After dispatch each wrapper passes the callee result in r2 to 0x785664 with r0=2 and r1=0x3a9, 0x3a8 or 0x3a7 respectively."
+evidence = ["E2905"]
