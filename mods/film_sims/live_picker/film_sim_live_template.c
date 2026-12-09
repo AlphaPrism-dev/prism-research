@@ -1168,7 +1168,7 @@ static void check_register_drift(volatile struct live_state *s) {
             uint32_t due = mono_ms() + 2000u;
             ext->verify_due_ms = due ? due : 1u;
         }
-    } else if (VERIFY_RETRIES(ext) < 3u) {
+    } else if (VERIFY_RETRIES(ext) == 0u) {
         uint8_t next_retry = (uint8_t)(VERIFY_RETRIES(ext) + 1u);
         log_line("drift_fix", tag);
         apply_preset(idx);
