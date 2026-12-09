@@ -110,11 +110,32 @@ def load_candidates_json(path: str | Path) -> list[ProbeCandidate]:
     return out
 
 
+def fnv1a_32(data: bytes | bytearray) -> int:
+    h = 0x811C9DC5
+    for b in data:
+        h = ((h ^ b) * 0x01000193) & 0xFFFFFFFF
+    return h
+
+
+def find_smod_code_slice(buf: bytes | bytearray) -> tuple[int, int]:
+    """Verify SMOD v2 header and return (code_off, code_len) matching header code_fnv1a_32."""
+    if len(buf) < 64 or buf[:4] != b"SMOD":
+        raise ValueError("Not a valid SMOD v2 binary (missing SMOD magic)")
+    hdr_sz = struct.unpack_from("<I", buf, 8)[0]
+    code_len, want_fnv = struct.unpack_from("<II", buf, 44)
+    for off in range(hdr_sz, min(len(buf) - code_len + 1, hdr_sz + 128), 4):
+        if fnv1a_32(buf[off : off + code_len]) == want_fnv:
+            return off, code_len
+    raise ValueError(f"Could not locate SMOD v2 code slice matching header FNV 0x{want_fnv:08X}")
+
+
 def pack_probe_mod(
     base_mod_path: str | Path,
     candidates: Sequence[ProbeCandidate],
     out_mod_path: str | Path,
     template_json_path: str | Path = DEFAULT_TEMPLATE_JSON,
+    *,
+    allow_multibank: bool = False,
 ) -> dict:
     """Clone base_mod_path and overwrite slots 1..N with the provided probe candidates."""
     if not (1 <= len(candidates) <= LIVE_MAX_LOOKS):
@@ -124,10 +145,17 @@ def pack_probe_mod(
     fields: dict[str, int] = meta["payload"]["fields"]
     buf = bytearray(Path(base_mod_path).read_bytes())
 
+    code_off, code_len = find_smod_code_slice(buf)
     magic_bytes = struct.pack("<I", LVL1_MAGIC)
     payload_off = buf.find(magic_bytes)
     if payload_off < 0:
         raise ValueError(f"LVL1 magic 0x{LVL1_MAGIC:08X} not found in {base_mod_path}")
+    n_banks = struct.unpack_from("<I", buf, payload_off + fields["n_banks"])[0]
+    if n_banks > 1 and not allow_multibank:
+        raise ValueError(
+            f"Base mod {base_mod_path} has n_banks={n_banks} (multi-bank universal). "
+            "Use a single-target base mod (e.g. a7c_203 / a7m3_404) or pass allow_multibank=True."
+        )
 
     n_looks = len(candidates)
     n_presets = 1 + n_looks
@@ -190,6 +218,11 @@ def pack_probe_mod(
             buf[lut_idx_off + slot] = 0xFF
             buf[slog3_lut_off + idx] = 0
 
+    # Recompute SMOD v2 header code_fnv1a_32 (offset 48) so mlv2 core.c accepts the mutated mod.
+    new_fnv = fnv1a_32(buf[code_off : code_off + code_len])
+    struct.pack_into("<I", buf, 48, new_fnv)
+    assert fnv1a_32(buf[code_off : code_off + code_len]) == struct.unpack_from("<I", buf, 48)[0]
+
     out_path = Path(out_mod_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_bytes(buf)
@@ -198,6 +231,7 @@ def pack_probe_mod(
         "out_mod": str(out_path),
         "bytes": len(buf),
         "payload_offset": payload_off,
+        "code_fnv1a_32": f"0x{new_fnv:08x}",
         "n_presets": n_presets,
         "candidates": [c.name for c in candidates],
     }

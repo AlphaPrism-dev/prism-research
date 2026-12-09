@@ -269,7 +269,7 @@ start_wifi_listener() {
             } < "$stage/wifi_rx"
             case "$wtarget" in
                 LCC_BANK)
-                    "$bb" mv -f "$stage/wifi_body" "$stage/lcc_bank.bin" 2>/dev/null || true
+                    "$bb" head -c 4096 "$stage/wifi_body" > "$stage/lcc_bank.bin" 2>/dev/null || true
                     [ -x "$stage/liro_cc_ctl" ] && "$stage/liro_cc_ctl" write-bank "$stage/lcc_bank.bin" > "$stage/lcc_last_reply" 2>&1 || true
                     ;;
                 LCC_BYPASS)

@@ -30,6 +30,8 @@ from tools.research.calib_probe_mod import (
     DEFAULT_BASE_MODS,
     DEFAULT_TEMPLATE_JSON,
     LVL1_MAGIC,
+    find_smod_code_slice,
+    fnv1a_32,
     make_coef8_sweep,
     make_mat3x3_sweep,
     pack_probe_mod,
@@ -46,6 +48,19 @@ from tools.research.calib_target import (
 
 
 class TestCalibTarget(unittest.TestCase):
+    def test_ciede2000_sharma2005_reference_vectors(self) -> None:
+        """Verify CIEDE2000 against published Sharma, Wu & Dalal (2005) Table 1 pairs."""
+        # (Lab1, Lab2, expected_dE00) from Sharma et al. 2005 Table 1 (pairs 1, 2, 17, 19, 25)
+        vectors = [
+            ((50.0000, 2.6772, -79.7751), (50.0000, 0.0000, -82.7485), 2.0425),
+            ((50.0000, 3.1571, -77.2803), (50.0000, 0.0000, -82.7485), 2.8615),
+            ((50.0000, 2.4900, -0.0010), (50.0000, -2.4900, 0.0009), 7.1792),
+            ((50.0000, -0.0010, 2.4900), (50.0000, 0.0009, -2.4900), 4.8045),
+            ((60.2574, -34.0099, 36.2677), (60.4626, -34.1751, 39.4387), 1.2644),
+        ]
+        for lab1, lab2, expected in vectors:
+            got = float(ciede2000(np.array(lab1), np.array(lab2)))
+            self.assertAlmostEqual(got, expected, places=4)
     def test_monitor_grid_and_extraction_roundtrip(self) -> None:
         patches, rows, cols, names = build_monitor_preset("colorchecker24")
         img, meta = generate_patch_grid_image(patches, rows, cols, width=960, height=640, names=names)
@@ -92,6 +107,18 @@ class TestCalibProbeMod(unittest.TestCase):
             self.assertEqual((n_presets, n_looks), (21, 20))
             c8_slot0 = struct.unpack_from("<8h", raw, off + fields["liro_coef8"])
             self.assertEqual(c8_slot0, (128, 0, 0, 0, 0, 0, 0, 0))
+            # Verify SMOD v2 loader FNV-1a checksum was recomputed and matches mutated code
+            code_off, code_len = find_smod_code_slice(raw)
+            hdr_fnv = struct.unpack_from("<I", raw, 48)[0]
+            self.assertEqual(fnv1a_32(raw[code_off : code_off + code_len]), hdr_fnv)
+            base_fnv = struct.unpack_from("<I", base_mod.read_bytes(), 48)[0]
+            self.assertNotEqual(hdr_fnv, base_fnv)
+
+            # Multi-bank universal base must fail closed unless allow_multibank=True
+            univ_mod = DEFAULT_BASE_MODS["universal"]
+            if univ_mod.is_file():
+                with self.assertRaises(ValueError):
+                    pack_probe_mod(univ_mod, cands, Path(td) / "should_fail.mod")
 
             out_mat = Path(td) / "probe_mat.mod"
             m_cands = make_mat3x3_sweep(delta=64)
@@ -120,6 +147,8 @@ class TestCalibClosedLoop(unittest.TestCase):
         )
         self.assertEqual(sum(clamped.mat3x3[0:3]), 1024)
         self.assertTrue(all(clamped.ec_y[i] <= clamped.ec_y[i + 1] for i in range(95)))
+        with self.assertRaises(ValueError):
+            clamp_bank_params(BankParams(ec_exps=(3, 2, 3)))
 
     def test_offline_synthetic_convergence_under_0_5_de2000(self) -> None:
         oracle = SyntheticBionzOracle()

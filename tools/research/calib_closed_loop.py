@@ -92,13 +92,15 @@ def clamp_bank_params(params: BankParams, *, enforce_neutral_row_sum: bool = Tru
             raise ValueError("lut3d_hw must have 405 entries")
         lut_out = tuple(max(0, min(0xFFFFFFFF, int(v))) for v in params.lut3d_hw)
 
+    if len(params.ec_exps) != 9:
+        raise ValueError(f"ec_exps must have 9 entries, got {len(params.ec_exps)}")
     return BankParams(
         ch_mask=int(params.ch_mask) & 0xF,
         flags=int(params.flags) & 0x3,
         mat3x3=tuple(mat),
         coef8=tuple(coef8),
         ec_y=ec_y_out,
-        ec_exps=tuple(max(0, min(15, int(e))) for e in params.ec_exps[:9]),
+        ec_exps=tuple(max(0, min(15, int(e))) for e in params.ec_exps),
         ec_bit_depth=max(0, min(16, int(params.ec_bit_depth))),
         lut_blend_y=max(0, min(255, int(params.lut_blend_y))),
         lut_blend_c=max(0, min(255, int(params.lut_blend_c))),

@@ -220,6 +220,8 @@ static int do_read_telemetry(int fd) {
     return 0;
 }
 
+/* Single-publisher invariant: keep FilmSimulations.mod at Stock/Off during Phase 2
+ * write-bank streaming so im.elf and liro_cc_ctl never race on the inactive SHM bank. */
 static int do_write_bank(int fd, const char *path) {
     FILE *fp = fopen(path, "rb");
     if (!fp) { printf("BANK_OPEN_FAIL\n"); return -1; }
