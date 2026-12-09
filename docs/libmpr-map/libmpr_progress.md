@@ -8,7 +8,7 @@
 | Metric | Weight | Maturity | Denominator |
 | --- | ---: | ---: | ---: |
 | ELF ABI & Init | 15% | 76.67 % | 12 |
-| Exported C++ API | 20% | 67.27 % | 3,020 |
+| Exported C++ API | 20% | 67.30 % | 3,020 |
 | `[TAG]` Subsystems | 15% | 25.21 % | 998 |
 | `.ARM.exidx` Functions | 30% | 41.49 % | 37,576 |
 | External `UND` Imports | 20% | 57.31 % | 586 |
@@ -25,5 +25,5 @@
 | M2C AVCHD, M2PS & MPEG-2 recording | 2 | 36 | 36 | 1 | 4 | 0 | 65.45 % |
 | M2D MprLib, MprLibCore & encoder parameters | 2 | 45 | 45 | 11 | 27 | 1 | 64.15 % |
 | M2E IFO metadata, METAMGR, chapters & XML | 2 | 170 | 170 | 5 | 4 | 1 | 66.00 % |
-| M2F Playback, MON, dubbing & HDMI output | 2 | 167 | 169 | 0 | 3 | 0 | 68.89 % |
+| M2F Playback, MON, dubbing & HDMI output | 2 | 167 | 169 | 0 | 3 | 0 | 69.13 % |
 | M9R Residue: unclassified tags, exports, imports & functions | 2 | 34,848 | 280 | 327 | 934 | 0 | 39.48 % |
