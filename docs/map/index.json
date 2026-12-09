@@ -1829,7 +1829,8 @@
         "C8568",
         "C8569",
         "C8571",
-        "C8589"
+        "C8589",
+        "C9630"
       ],
       "inactive_claims": [
         "R01",
@@ -54643,6 +54644,15 @@
         "file": "9620-a6700-0x0119-request-parks-in-the-devpanel-pool-release-needs-a-second-message-on-0x90590819.md"
       }
     ],
+    "E9630": [
+      {
+        "area": "l3-userspace",
+        "kind": "claim",
+        "id": "C9630",
+        "file": "9630-libobj-o2a-media-models.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -63866,6 +63876,9 @@
     ],
     "9620-a6700-0x0119-request-parks-in-the-devpanel-pool-release-needs-a-second-message-on-0x90590819.md": [
       "qemu-a6700"
+    ],
+    "9630-libobj-o2a-media-models.md": [
+      "l3-userspace"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"
