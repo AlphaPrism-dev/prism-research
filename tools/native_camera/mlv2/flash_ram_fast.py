@@ -42,7 +42,7 @@ from pmca.usb.driver.generic import GenericUsbDriver, MscBbbDriver  # noqa: E402
 from pmca.usb.driver.generic.libusb import UsbBackend  # noqa: E402
 from pmca.usb.sony import SonySenserAuthDevice, SonySenserDevice  # noqa: E402
 
-CHUNK_SZ = 48 * 1024
+CHUNK_SZ = 32 * 1024
 
 
 @dataclass(frozen=True)
@@ -308,7 +308,7 @@ class SenserSession:
         self.connect()
 
     def jiritsu(self, cmd: int, body: bytes, check: bool = True) -> tuple[int, bytes]:
-        time.sleep(0.03)
+        time.sleep(0.05)
         res, data = self.sdev.sendSenserPacket(0x40, struct.pack("<HH", 0x1001, cmd) + body)
         data = bytes(data)
         if res != 0 or len(data) < 4:
@@ -339,9 +339,10 @@ class SenserSession:
                         pass
                     time.sleep(1.5)
                     continue
-                if attempt == 0:
-                    print(f"   [same-session retry for {name}: {e}]")
+                if attempt < 2:
+                    print(f"   [same-session retry {attempt+1} for {name}: {e}]")
                     self.clear_pipes()
+                    time.sleep(0.3 if attempt == 0 else 0.8)
                 else:
                     print(f"   [write retry {attempt} for {name}: {e}]")
                     self.reconnect()
@@ -351,15 +352,16 @@ class SenserSession:
                     pass
 
     def j_read(self, target_path: str) -> tuple[int, bytes]:
-        for attempt in range(4):
+        for attempt in range(5):
             try:
                 self.j_set_path(target_path)
                 return self.jiritsu(0x11, b"\x00\xff\x00", check=False)
             except Exception as e:
-                if attempt == 3:
+                if attempt == 4:
                     raise
-                if attempt == 0:
+                if attempt < 2:
                     self.clear_pipes()
+                    time.sleep(0.3 if attempt == 0 else 0.8)
                 else:
                     print(f"   [read retry {attempt}: {e}]")
                     self.reconnect()
@@ -621,7 +623,7 @@ def _run_flash_session(args, cfg, msc_pid, pc_remote_pid, stage_dir, default_mod
 
             sess.j_write("/tmp/jiritsu/../../tmp_bt/mlv2/usb_ready", b"gz\n" if args.gzip else b"1\n")
             print(f"[{time.monotonic()-t0:.1f}s] Base TAR uploaded; waiting for guard install...")
-            time.sleep(2.5)
+            time.sleep(4.5)
             receipt = ""
             term_markers = (
                 "A7M3_RAM_WATCH_READY",
