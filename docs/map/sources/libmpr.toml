@@ -17,6 +17,7 @@ records = [
   "E2895",
   "E2896",
   "E2897",
+  "E2898",
   "E2884",
   "E2885",
   "E2886",
@@ -665,3 +666,8 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "MprCnv::ConvertPubToMprPlayContentMeta clears eight destination bytes, copies the source presence byte at offset 0, and converts the flag word at +4 only when that byte is nonzero. For separate source and destination records, individual flags pass through mask 0x000FFFBF. Bit 22 is additionally preserved only when every bit in 0x004FFC00 is set. Thus bit 22 alone produces zero, and 0xFFFFFFFF produces 0x004FFFBF."
 evidence = ["E2897"]
+id = "MPR57"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "PreRecStart tests a byte at this+0x18 before dispatch. With 0 the caller record survived byte-for-byte. With 1 or 255, exactly eight bytes in the 24-byte fixture changed: parameter+8 received the word from this+0x1C, +0x10/+0x11 received 1 and 0, and +0x12 received the halfword from this+0x20. The destination pointer and underlying object were identical at dispatch in all three cases."
+evidence = ["E2898"]
