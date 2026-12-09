@@ -1792,3 +1792,76 @@ impl Recipe {
         }
     }
 }
+
+/// Fit 8-sector hardware chroma correction (`coef8[8]`, Q10 delta in [-512, 512])
+/// from source YCbCr samples (post-matrix, pre-LUT) to target YCbCr samples.
+pub fn fit_coef8(src_ycc: &[bionz_core::YccI], tgt_ycc: &[bionz_core::YccI]) -> [i16; 8] {
+    let mut num = [0.0f64; 8];
+    let mut den = [0.0f64; 8];
+    for (s, t) in src_ycc.iter().zip(tgt_ycc.iter()) {
+        let scb = s.cb as f64;
+        let scr = s.cr as f64;
+        let r2 = scb * scb + scr * scr;
+        if r2 < 16.0 {
+            continue;
+        }
+        let angle = scr.atan2(scb).rem_euclid(std::f64::consts::TAU);
+        let sector_f = angle * 8.0 / std::f64::consts::TAU;
+        let s0 = (sector_f.floor() as usize) % 8;
+        let s1 = (s0 + 1) % 8;
+        let frac = sector_f - sector_f.floor();
+        let dot = scb * (t.cb as f64) + scr * (t.cr as f64);
+        let ratio_delta = (dot / r2) - 1.0;
+        let w0 = (1.0 - frac) * r2;
+        let w1 = frac * r2;
+        num[s0] += w0 * ratio_delta;
+        den[s0] += w0;
+        num[s1] += w1 * ratio_delta;
+        den[s1] += w1;
+    }
+    let mut out = [0i16; 8];
+    for i in 0..8 {
+        if den[i] > 1.0 {
+            let q10 = (num[i] / den[i] * 1024.0).round() as i32;
+            out[i] = q10.clamp(-512, 512) as i16;
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod coef8_tests {
+    use super::fit_coef8;
+    use bionz_core::{integer_pipeline, IntegerParams, RgbI, YccI};
+
+    #[test]
+    fn coef8_reduces_sector_chroma_error() {
+        let mut src = Vec::new();
+        let mut tgt = Vec::new();
+        for deg in (0..360).step_by(5) {
+            let rad = (deg as f64).to_radians();
+            let cb = (rad.cos() * 60.0).round() as i32;
+            let cr = (rad.sin() * 60.0).round() as i32;
+            let boost = if deg < 90 { 1.25 } else if deg < 180 { 0.80 } else { 1.0 };
+            src.push(YccI { y: 128, cb, cr });
+            tgt.push(YccI {
+                y: 128,
+                cb: ((cb as f64) * boost).round() as i32,
+                cr: ((cr as f64) * boost).round() as i32,
+            });
+        }
+        let c8 = fit_coef8(&src, &tgt);
+        assert!(c8[0] > 100 && c8[1] > 200, "expected +chroma in Q1, got {c8:?}");
+        assert!(c8[3] < -150, "expected -chroma in Q2, got {c8:?}");
+
+        // Verify IntegerParams::coef8 actually shifts pipeline output when enabled
+        let mut p_base = IntegerParams::default();
+        p_base.bypass[11] = true; // bypass 3D LUT to isolate coef8
+        let mut p_c8 = p_base.clone();
+        p_c8.coef8 = c8;
+        let px = [RgbI { r: 3000, g: 1200, b: 800 }];
+        let out_base = integer_pipeline(&px, 1, &p_base);
+        let out_c8 = integer_pipeline(&px, 1, &p_c8);
+        assert_ne!(out_base[0].ycc, out_c8[0].ycc);
+    }
+}
