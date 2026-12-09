@@ -129,6 +129,52 @@
   python -m unittest tests.test_cc_vtable_scanner -q                      # 3/3 PASS
   ```
 
+
+### 4.5 Remote Control, Auto-Enable, Color Profile, Exposure & WB Mechanics
+
+#### A. Remotely Auto-Enabling Mods Without Touching `MENU`
+1. **`SMOD v2` `AUTO_ON` Flag (Byte Offset `8`):** Setting `AUTO_ON` in the `.mod` header (`flags` at offset `8`, not `12`) tells `mlv2` (`core.bin`) to enable the mod automatically during `rescan(c)` without waiting for a user toggle in `MENU -> Mods`.
+2. **RAM-Only USB Switch (`usb_pc_remote_stub.S`, Option A2):**
+   - `bkup_read_wrapper` intercepts `Backup.bin` reads in RAM so `im.elf` switches to `PC Remote` mode without writing `/setting/Backup.*` flash.
+   - `ev_push_wrapper` runs on Sony's UI event thread, triggers `reconn` (`SDIOConnect` USB re-enumeration), falls directly through into `auto_boot` (`e2ad35b78`), restores `EventManager::push`'s original 16-byte stock prologue (`mprotect` + `ldmia`/`stmia` + `cacheflush` from `.align 2` `orig_ev_push_bytes`), and calls `ml_before_set_root(0, 0)` (`testcmd_base + 0x2960` on all three bodies).
+   - `core_before_set_root(0, 0)` executes `rescan(c)` and activates every `AUTO_ON` mod (`FilmSimulations.mod`), which then hooks the freshly restored `EventManager::push` cleanly.
+
+#### B. Remote Device Control via Stock Sony PTP (`0x9209` / `0x9205` / `0x9207`)
+All live camera inspection and control runs through `tools/research/sony_ptp_controls.py` and `tools/research/filmsim_auto_eval.py`:
+- **Read all properties & capabilities:** `0x9209` (`GetAllDevicePropData`) returns each property's `current` value, `enabled` (writable) flag, `datatype`, and supported `values[]` enum. Every write is followed by a `0x9209` readback loop (fail-closed if the camera rejects or ignores a change due to dial/lens constraints).
+- **Write strategy (`_set_prop_with_readback`):**
+  1. First try direct set via **`0x9205` (`SetControlDeviceA`)** with the property's exact wire datatype.
+  2. If the body advertises `form=0` (empty `values[]`, e.g., `ILCE-7C` ISO `0xD21E`) or ignores `0x9205`, fall back to signed ±1 stepping via **`0x9207` (`SetControlDeviceB`, `<b` payload `+1`/`-1`)**, polling `0x9209` after each step until `current` reaches the target.
+- **Snapshot & Clean Restore (`auto_lock_camera_controls` / `restore_camera_controls`):** Before any sweep, the runner snapshots the original values of ISO, White Balance, Color Temp, Shutter, Aperture, Focus Mode, and Picture Profile, and restores them at exit (including stepping back the exact `iso_steps` count on `form=0` bodies).
+
+#### C. Color Profile, Exposure, White Balance, Focus & Capture Codes
+
+| Control | PTP Property / Code | Opcode & Encoding | How `filmsim_auto_eval.py` Uses It |
+| :--- | :--- | :--- | :--- |
+| **Picture Profile (Color Profile)** | `0xD23F` (`SONY_PROP_PICTURE_PROFILE`) | `0x9205`, `UINT8` (`0` = PP Off, `1..10` = PP1..PP10) | Switches touchlessly between `0` (`movie-ppoff`) and `8` (`movie-pp8` / S-Log3), polls `0x9209` until confirmed, then sleeps `0.8 s` for ISP pipeline reconfiguration; restores `prev_pp` on exit. |
+| **ISO** | `0xD21E` (`SONY_PROP_ISO`) | `0x9205` `UINT32` (`0xFFFFFF` = Auto) or `0x9207` `±1` step | If `current == 0xFFFFFF`, auto-locks to `--iso` (default `400` or `800`). On `form=0` bodies (`a7c_203`), steps via `0x9207` and records `iso_steps` to restore `Auto` cleanly. |
+| **White Balance & Kelvin** | `0x5005` (`WhiteBalance`), `0xD20F` (`ColorTemp`) | `0x9205`, `UINT16` (`2`=Auto, `4`=Daylight, `0x8012`=ColorTemp; `0xD20F`=Kelvin e.g. `5500`) | If `0x5005 == 2` (Auto WB), locks to Daylight (`4`) or explicit `--wb` (`5500K` sets `0x5005=0x8012` then `0xD20F=5500`), saving original WB (`2`) even on readback timeout so `restore_camera_controls` always restores Auto WB. |
+| **Shutter Speed** | `0xD20D` (`ShutterSpeed`) | `0x9205` `UINT32` `(num << 16) | den` (e.g. `1/50` = `0x00010032`) or `0x9207` `±1` step | Locked via `--shutter` (e.g. `1/50`) and restored via `_step_prop_to_target` after the sweep. |
+| **Aperture (F-Number)** | `0x5007` (`FNumber`) | `0x9205` `UINT16` (`f * 100`, e.g. `400` = `f/4.0`) or `0x9207` `±1` step | Locked via `--fnumber` and restored on exit. |
+| **Exposure Bias (EV)** | `0x5010` (`ExposureBiasCompensation`) | `0x9205` / `0x9207`, `INT16` (`EV * 1000` millistops) | Read/checked via `sony_ptp_controls.py`. |
+| **Mode Dial Detection** | `0x500E` (`ExposureProgramMode`) | Read-only via `0x9209` (`1..7` / `0x8000..0x804F` = Stills; `0x8050..0x805F` = Movie) | Pre-flight guard rejects `--mode stills` vs `--mode movie-*` dial mismatches before sweeping. |
+| **Focus Mode** | `0x500A` (`FocusMode`) | `0x9205` / `0x9207`, `UINT16` (`1` = MF) | Auto-switches to MF (`1`) before sweeping so AF hunting never alters framing or stalls shutter release; restores original AF mode on exit. |
+| **Live View Frame** | Object `0xFFFFC002` | `GetObject` (`0x1009`) | Captures clean ISP-rendered Live View JPEG per look (`1024x680` on `a6400`). |
+| **Still Shutter & Full-Res Capture** | `0xD2C1` (S1), `0xD2C2` (S2), `0xD215` (`ObjectInMemory`), `0xFFFFC001` | `0x9207` (`<H` press=`2`, release=`1`), then `GetObjectInfo` + chunked `GetPartialObject` (`0xFFFFC001`) | Fires half-press S1 + full-press S2, waits for `0xD215` `0x8001` object-ready, and pulls the full-resolution JPEG/ARW in chunks (with retry on `0x2009`). |
+| **Movie Record Toggle** | `0xD2C8` (`MovieRec`) | `0x9207`, `<H` press=`2`, release=`1` | Fails closed if `0xD2C8` is not advertised/enabled in the current dial mode. |
+
+#### D. Remote Look-Cycling Commands (`FilmSimulations.mod` PC Remote Lockstep)
+All look-stepping commands use 2-byte `0x9207` (`SetControlDeviceB`) payloads (`E0820` payload safety) and are intercepted in `FilmSimulations.mod`'s `EventManager::push` hook:
+- **`focus-awbl` trigger (`ILCE-6400`, `ILCE-7C` — popup-free):**
+  - `0xD2D7` (`KEY_REMOTE_STEP_FOCUS_NEAR`, press `2` / release `1`) -> arm / knock / reset to Stock (`slot 00`).
+  - `0xD2D8` (`KEY_REMOTE_STEP_FOCUS_FAR`) or `0xD2D9` (`KEY_REMOTE_AWBL`, press `2` / release `1`) -> step next look (`+1`).
+  - `0xD2C9` (`KEY_REMOTE_FEL`, press `2` / release `1`) -> alternate knock / Stock reset.
+- **`arrows` trigger (`ILCE-7M3` default via `--trigger auto`):**
+  - `0xD2CD` (`KEY_REMOTE_UP`, `val=1`) -> arm / knock / reset to Stock (`slot 00`).
+  - `0xD2D0` (`KEY_REMOTE_RIGHT`, `val=1`) -> step next look (`+1`).
+  - `0xD2CF` (`KEY_REMOTE_LEFT`, `val=1`) -> step previous look (`-1`).
+  - `0xD2CE` (`KEY_REMOTE_DOWN`, `val=1`) -> disarm + Stock restore (`BYPASS`).
+
 ---
 
 ## 5. Pitfalls & Fixes Quick Reference
