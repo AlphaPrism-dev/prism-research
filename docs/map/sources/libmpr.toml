@@ -16,6 +16,7 @@ records = [
   "E2894",
   "E2895",
   "E2896",
+  "E2897",
   "E2884",
   "E2885",
   "E2886",
@@ -659,3 +660,8 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "At MprLibCore::EncStart, input+4 selects width and height, stored as halfwords at packet+0x14/+0x16. Width is repeated at +0x1C. Input+0x10 independently selects the aspect byte at packet+0x1B. Replaying resolution selectors 2 and 3 with aspect selector 2 gave aspect byte zero and preserved 1920x1080 or 3840x2160 respectively at the call to 0x35F034."
 evidence = ["E2896"]
+id = "MPR56"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "MprCnv::ConvertPubToMprPlayContentMeta clears eight destination bytes, copies the source presence byte at offset 0, and converts the flag word at +4 only when that byte is nonzero. For separate source and destination records, individual flags pass through mask 0x000FFFBF. Bit 22 is additionally preserved only when every bit in 0x004FFC00 is set. Thus bit 22 alone produces zero, and 0xFFFFFFFF produces 0x004FFFBF."
+evidence = ["E2897"]
