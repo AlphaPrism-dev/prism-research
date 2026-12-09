@@ -1,12 +1,12 @@
 {
   "schema": "bionz-live-picker-template/1",
   "source": "mods/film_sims/live_picker/film_sim_live_template.c",
-  "source_sha256": "9f1c50baa4dd05ffb039481cda95dd618356d9da21c8615dcc0b00a3c0b79225",
+  "source_sha256": "1fe3c00c3d9e23906e1dda54321673dbf6fd85cc649f223b3a827dd73d775588",
   "compiler": "arm-linux-gnueabi-gcc (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0",
   "flags": "-mthumb -mcpu=cortex-a5 -mfpu=vfpv3-d16 -mfloat-abi=softfp -Os -ffreestanding -fno-builtin -nostdlib -nostartfiles -fno-stack-protector -fomit-frame-pointer -fno-tree-loop-distribute-patterns -Wall -Wextra -Werror -fpie -fvisibility=hidden -Imods/film_sims/live_picker",
   "hook": "0x0655a528",
-  "mod_bytes": 101784,
-  "mod_sha256": "ca31cb00f79fd659fdb32c06f4ee6fec839030656d6afc20487ff18b4b6a7ef8",
+  "mod_bytes": 102064,
+  "mod_sha256": "3a8fa9404716ba131890de1ca55085b9ae85cc7fac3de2c815379c0823d2aff3",
   "name": "Film Simulations",
   "smod_flags": 20,
   "hook_count": 1,
@@ -15,25 +15,25 @@
   "off_off": "0x0",
   "mod_toggle_offset": "0x1c41",
   "code_offset": 108,
-  "code_len": 101628,
-  "code_fnv1a_32": "0xdc3275a4",
+  "code_len": 101908,
+  "code_fnv1a_32": "0x8ed570d5",
   "reloc": {
     "libs": 1,
     "words": 1,
     "bytes": 48
   },
   "event_push_offset": "0xa25",
-  "resume_event_push_offset": "0x5c94",
+  "resume_event_push_offset": "0x5d94",
   "render_hook_offset": "0x7a5",
-  "resume_render_end_offset": "0x5ca8",
+  "resume_render_end_offset": "0x5da8",
   "ppf_submit_hook_offset": "0x485",
-  "resume_ppf_submit_offset": "0x5cbc",
-  "pa_to_va_offset": "0x5cc8",
-  "p_view_mgr_offset": "0x5cc0",
-  "id_gen_get_offset": "0x5cc4",
+  "resume_ppf_submit_offset": "0x5dbc",
+  "pa_to_va_offset": "0x5dc8",
+  "p_view_mgr_offset": "0x5dc0",
+  "id_gen_get_offset": "0x5dc4",
   "payload": {
     "magic": "0x4c564c31",
-    "offset": 28380,
+    "offset": 28660,
     "size": 73248,
     "fields": {
       "magic": 0,
@@ -81,7 +81,10 @@
       "slog3_refadr": 48072,
       "slog3_lut_enabled": 72372,
       "ec_is_u16": 72392,
-      "tgt_ec_is_u16": 72393
+      "tgt_ec_is_u16": 72393,
+      "liro_cc_magic": 72412,
+      "liro_cc_targets": 72416,
+      "liro_coef8": 72928
     }
   }
 }

@@ -1603,7 +1603,8 @@ static void lcc_publish_slot(int fd, const volatile struct live_liro_cc_target_d
                              const volatile int16_t *mat, const volatile int16_t *coef8,
                              const volatile uint32_t *ec_y, int ec_u16,
                              const volatile uint8_t *refadr_lut) {
-    if (lcc_ensure_installed(fd, lc) != 0) return;
+    int lcc_rc = lcc_ensure_installed(fd, lc);
+    if (lcc_rc != 0) { log_line("lcc_err", (uint32_t)(-lcc_rc)); return; }
     uint32_t cur_bank = 0u, cur_gen = 0u;
     lcc_phys_rw(fd, lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, active_bank), &cur_bank, 4u, 0);
     lcc_phys_rw(fd, lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, generation), &cur_gen, 4u, 0);
@@ -1720,7 +1721,9 @@ static void apply_preset(uint32_t idx) {
         if (fd < 0) return;
         restore_std_tables(fd, s);
         write_owner_marker('M');
+        const volatile struct live_liro_cc_target_desc *lc = active_liro_cc_target(s);
         if (idx == 0u) {
+            if (lc) lcc_set_bypass(fd, lc);
             if (s->movie_cc_stock_valid) {
                 write_movie_lutmode(fd, mt->movie_cc_pa, s->movie_cc_stock_b0, s->movie_cc_stock_b2);
             }
@@ -1730,8 +1733,11 @@ static void apply_preset(uint32_t idx) {
             s->dirty_pp8 = 0u;
         } else {
             uint32_t p = idx - 1u;
+            static const int16_t zero_coef8[8] = {0, 0, 0, 0, 0, 0, 0, 0};
             write_ec_table(fd, mt->record31_ec_pa, active_ec_is_u16(s), LP->slog3_ec[p]);
             write_b8_and_live_cc(fd, mt, LP->b8[p]);
+            const volatile uint8_t *slog3_lut = LP->slog3_lut_enabled[p] ? LP->slog3_refadr[p] : 0;
+            if (lc) lcc_publish_slot(fd, lc, LP->b8[p], zero_coef8, LP->slog3_ec[p], active_ec_is_u16(s), slog3_lut);
             if (LP->slog3_lut_enabled[p]) {
                 write_table(fd, ref_pa, 1215, 1, LP->slog3_refadr[p]);
                 write_movie_lutmode_active(fd, s, mt->movie_cc_pa);

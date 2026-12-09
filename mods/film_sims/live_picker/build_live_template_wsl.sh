@@ -101,6 +101,9 @@ const unsigned live_payload_offsets[] = {
     offsetof(struct live_payload, slog3_lut_enabled),
     offsetof(struct live_payload, ec_is_u16),
     offsetof(struct live_payload, tgt_ec_is_u16),
+    offsetof(struct live_payload, liro_cc_magic),
+    offsetof(struct live_payload, liro_cc_targets),
+    offsetof(struct live_payload, liro_coef8),
 };
 EOF
 arm-linux-gnueabi-gcc $FLAGS -c "$OUT/payload_offsets.c" -o "$OUT/payload_offsets.o"

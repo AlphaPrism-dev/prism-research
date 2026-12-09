@@ -427,6 +427,41 @@ def _send_ctrl_b(client: Any, code: int, value: int) -> None:
             time.sleep(0.15)
 
 
+def _refresh_settings_safe(client: Any, settings: Any, *, retries: int = 3) -> None:
+    """Drain Interrupt-IN events and call settings.refresh() with clear_halt retry on libusb pipe stalls."""
+    if settings is None or not hasattr(settings, "refresh"):
+        return
+    for attempt in range(retries):
+        if client is not None and hasattr(client, "drain_events"):
+            try:
+                client.drain_events()
+            except Exception:
+                pass
+        try:
+            settings.refresh()
+            return
+        except Exception:
+            if attempt == retries - 1:
+                raise
+            udev = getattr(client, "udev", None)
+            drv = getattr(client, "drv", None)
+            if udev is not None and drv is not None:
+                eps = []
+                for attr in ("epIn", "epOut"):
+                    val = getattr(drv, attr, None)
+                    if isinstance(val, dict):
+                        eps.extend(val.values())
+                    elif val is not None:
+                        eps.extend(val)
+                for ep in eps:
+                    addr = getattr(ep, "bEndpointAddress", ep)
+                    try:
+                        udev.clear_halt(addr)
+                    except Exception:
+                        pass
+            time.sleep(0.20)
+
+
 def _pulse_ctrl(client: Any, code: int, *, two_phase: bool, pause_s: float = 0.04) -> None:
     if two_phase:
         _send_ctrl_b(client, code, 2)
@@ -1150,8 +1185,7 @@ def set_picture_profile(
 
     Returns the previous Picture Profile value so callers can restore it cleanly.
     """
-    if settings is not None and hasattr(settings, "refresh"):
-        settings.refresh()
+    _refresh_settings_safe(client, settings)
     props = getattr(settings, "properties", {}) or {}
     desc = props.get(SONY_PROP_PICTURE_PROFILE)
     if desc is None:
@@ -1659,8 +1693,7 @@ def apply_camera_profile(
     def _cur_cs() -> tuple[Any, Any]:
         return (session_box[0], session_box[1]) if session_box else (client, settings)
     c, st = _cur_cs()
-    if hasattr(st, "refresh"):
-        st.refresh()
+    _refresh_settings_safe(c, st)
     props = getattr(st, "properties", {}) or {}
 
     if "iso" in profile and profile["iso"] is not None:
@@ -1771,8 +1804,7 @@ def auto_expose_liveview(
     settle_s: float = 0.35,
 ) -> dict[str, int]:
     """Adjust Shutter (and ISO >= min_iso if needed) over USB until Stock live-view L* is in range."""
-    if settings is not None and hasattr(settings, "refresh"):
-        settings.refresh()
+    _refresh_settings_safe(client, settings)
     props = getattr(settings, "properties", {}) or {}
     cur_iso = props.get(SONY_PROP_ISO, {}).get("current")
     if isinstance(cur_iso, int) and (cur_iso == 0xFFFFFF or cur_iso < min_iso):
@@ -2144,7 +2176,7 @@ def run_lockstep_capture(
             acros_lab = _quick_jpeg_lab(acros_frame[3])
             acros_c = float(np.sqrt(acros_lab[..., 1] ** 2 + acros_lab[..., 2] ** 2).mean())
             de = _mean_de76(acros_lab, stock_lab)
-            engaged = (acros_c <= 2.5 and stock_c > acros_c + 1.0) or (acros_c < stock_c * 0.45) or (de >= 2.0)
+            engaged = (acros_c <= 2.5 and stock_c > acros_c + 1.0) or (acros_c < stock_c * 0.55) or (stock_c < 2.0 and de >= 2.5)
             return stock_frame, acros_frame, engaged
 
         active_scheme: str | None = None

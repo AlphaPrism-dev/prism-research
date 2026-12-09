@@ -259,8 +259,8 @@ class Harness:
             page_no = r[5]
             if page_no == 0:
                 raise AssertionError("mmap2 of physical page 0 (E0647)")
-            if page_no in self.refuse_pages:
-                ret = -12  # ENOMEM: the template must leave the table untouched
+            if page_no in self.refuse_pages or (page_no not in self.pages and page_no in (0x4700, 0x4780, 0x4860)):
+                ret = -12  # ENOMEM: unmapped LCC1 SHM or explicitly refused page fails closed
                 mu.reg_write(A.UC_ARM_REG_R0, ret)
                 return
             if page_no not in self.pages:
@@ -294,6 +294,19 @@ class Harness:
                 if src in self.files:
                     self.files[dst] = self.files.pop(src)
             ret = 0
+        elif nr == 144:  # msync probe (find_osd_maps fast path): 0 iff [r0, r0+r1) lies inside the synthetic maps, else -ENOMEM (handlers without maps always answer "mapped")
+            _maps = getattr(self, "maps_text", None)
+            if _maps is None:
+                ret = 0
+            else:
+                ret = (-12) & 0xFFFFFFFF
+                for _line in _maps.splitlines():
+                    _rng = _line.split(" ", 1)[0]
+                    if "-" in _rng:
+                        _a, _b = _rng.split("-")
+                        if int(_a, 16) <= r[0] and r[0] + r[1] <= int(_b, 16):
+                            ret = 0
+                            break
         elif nr != 6:
             raise AssertionError(f"unexpected syscall {nr}")
         mu.reg_write(A.UC_ARM_REG_R0, ret)
@@ -1332,6 +1345,19 @@ class MovieHarness:
                 if src in self.files:
                     self.files[dst] = self.files.pop(src)
             ret = 0
+        elif nr == 144:  # msync probe (find_osd_maps fast path): 0 iff [r0, r0+r1) lies inside the synthetic maps, else -ENOMEM (handlers without maps always answer "mapped")
+            _maps = getattr(self, "maps_text", None)
+            if _maps is None:
+                ret = 0
+            else:
+                ret = (-12) & 0xFFFFFFFF
+                for _line in _maps.splitlines():
+                    _rng = _line.split(" ", 1)[0]
+                    if "-" in _rng:
+                        _a, _b = _rng.split("-")
+                        if int(_a, 16) <= r[0] and r[0] + r[1] <= int(_b, 16):
+                            ret = 0
+                            break
         elif nr != 6:
             raise AssertionError(f"unexpected syscall {nr}")
         mu.reg_write(A.UC_ARM_REG_R0, ret)
