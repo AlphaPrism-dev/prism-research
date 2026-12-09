@@ -721,6 +721,10 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "The a6400 monitor has 32 distinct display-pointer entries for video quality (selectors 0..31), five for video color format (0..4), and four for still aspect (0..3). Each table contains distinct pointers and excludes the shared out-of-range pointer 0xAD01C4. The unsigned comparison in each method sends larger selectors to that fallback."
 evidence = ["E2902"]
+
+[[claim]]
 id = "MPR63"
+entities = ["libmpr.so"]
+status = "verified-offline"
 text = "The AVCHD and M2PS GPS getters pass a 24-byte stack copy of the entry ID and forward both caller output pointers. AVCHD reads the backend object at this+0x3C and calls 0x68300C. M2PS reads it at this+0x44 and calls 0x6ED0D0. Their folder-date getters likewise use different backends but the same conditional nine-byte copy into the date output."
 evidence = ["E2903"]
