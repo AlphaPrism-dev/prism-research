@@ -2558,10 +2558,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2783"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x12e (extent id(s) 0x16c).",
-      "note": "Config E0870: 0x16c->0x45b->0x45a (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x635cd550 -> 0x638e7830 in 0x635cd450 (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x16c->0x45b->0x45a (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x635cd550 -> 0x638e7830 in 0x635cd450 (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2783: dmm.ko does not allocate 0x12e on the 0x45b tail. Its run-time extent 0x16c is a leaf under root 0x2f (base 0x1a000000, offset 0x1295000, 0x300000 B); the config chain 0x16c->0x45b->0x45a above is the header reading of the same id. Still DECOMPILED: its request goes through 0x638e7830 -> 0x63d3681a, not AllocNew, and its arguments are not checked in code."
     },
     {
       "id": "dmm-unit-0x130",
@@ -7602,10 +7603,11 @@
         "E0870",
         "E0883",
         "E0886",
-        "E2782"
+        "E2782",
+        "E2783"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x320 (extent id(s) 0x459).",
-      "note": "Config E0870: 0x459->0x45b->0x45a (R0=1,R5=1,nRules=64). E0883 consumer: av-cam.bin 0x638b6174 -> 0x63d368e8 (r1, hop 2). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2782: on the same 0x45b->0x45a tail, the replay grants 0x320 at PA 0 (0x2ef9200 B) but 0x12e at 0x1b295000 (0x300000 B), so a root with no base does not explain the PA 0 grants; kept DECOMPILED."
+      "note": "Config E0870: 0x459->0x45b->0x45a (R0=1,R5=1,nRules=64). E0883 consumer: av-cam.bin 0x638b6174 -> 0x63d368e8 (r1, hop 2). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2782: on the same 0x45b->0x45a tail, the replay grants 0x320 at PA 0 (0x2ef9200 B) but 0x12e at 0x1b295000 (0x300000 B), so a root with no base does not explain the PA 0 grants; kept DECOMPILED. E2783: the PA 0 is explained: dmm.ko's run-time records put extent 0x459 under 0x45b under root 0x45a, which DmmConfig.bin configures at base 0x00000000 (512 MiB, attribute 0x00020000). Still DECOMPILED: its av-cam request goes through 0x63d368e8, not AllocNew, and its arguments are not checked in code."
     },
     {
       "id": "dmm-unit-0x321",
@@ -7663,7 +7665,7 @@
     },
     {
       "id": "dmm-unit-0x324",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x324",
       "extents": [
@@ -7676,10 +7678,11 @@
         "E0878",
         "E0886",
         "E2780",
-        "E2782"
+        "E2782",
+        "E2783"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x324 (extent id(s) 0x461).",
-      "note": "Config E0870: 0x461->0x45b->0x45a (R0=1,R5=1,nRules=64). E0871 av-cam AllocNew callers: 0x638a6bb2(direct). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2780: path args fixed (count 1, flag 0 via cmp r0/bne, rule 5) but the 7-binary VM replay grants 0x1800000 B at PA 0x0, which is not explained (likely an extent on 0x461->0x45b->0x45a without a base in the VM); kept DECOMPILED. E2782: on the same 0x45b->0x45a tail, the replay grants 0x320 at PA 0 (0x2ef9200 B) but 0x12e at 0x1b295000 (0x300000 B), so a root with no base does not explain the PA 0 grants; kept DECOMPILED."
+      "note": "Config E0870: 0x461->0x45b->0x45a (R0=1,R5=1,nRules=64). E0871 av-cam AllocNew callers: 0x638a6bb2(direct). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2780: path args fixed (count 1, flag 0 via cmp r0/bne, rule 5) but the 7-binary VM replay grants 0x1800000 B at PA 0x0, which is not explained (likely an extent on 0x461->0x45b->0x45a without a base in the VM); kept DECOMPILED. E2782: on the same 0x45b->0x45a tail, the replay grants 0x320 at PA 0 (0x2ef9200 B) but 0x12e at 0x1b295000 (0x300000 B), so a root with no base does not explain the PA 0 grants; kept DECOMPILED. E2783: dmm.ko's run-time records after the replay put extent 0x461 under 0x45b under root 0x45a, all with base 0 and offset 0. DmmConfig.bin configures root 0x45a with base 0x00000000, size 0x20000000 and attribute 0x00020000 (the only root with that attribute, and the only one at base 0), so PA 0 is the configured base, not a missing input. Path tested in owner 0x638a6b18: r5 = result of bl 0x63d1ff94, proven 0 by cmp r0,#0; bne; count 1, flag 0, rule 5; av-cam AllocNew 0x63940284 -> original dmm.ko grants one extent of 0x1800000 B (handle 0x403 on the VM's post-build state). Meaning of attribute 0x00020000 not decoded. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x325",
@@ -10379,8 +10382,8 @@
     "total": 592,
     "unmapped": 0,
     "located": 81,
-    "decompiled": 442,
-    "spec_ready": 69,
+    "decompiled": 441,
+    "spec_ready": 70,
     "items": 592
   }
 }

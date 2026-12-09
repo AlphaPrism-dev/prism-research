@@ -75,6 +75,7 @@ records = [
   "E2781:dmm-post-capture",
   "E2781:idtdmm",
   "E2782",
+  "E2783",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -608,6 +609,13 @@ entities = ["dmm.err-dmm", "dmm.unit", "dmm.pool"]
 status = "verified-offline"
 text = "On ILCE-7M3 4.04 with native Slot 2, the opt-in I2C completion model, HDMI/CEC and sub-micro memory, two shutter-to-power-down traces pair every 0xE0B00 allocation: 1542/1542 and 1914/1914. Both produced a new 6000x4000 JPEG on the closed card and named snapshot. Both final releases preceded dmm_pre_suspend."
 evidence = ["E2781:idtdmm"]
+
+[[claim]]
+id = "DMM2783"
+entities = ["dmm.config", "dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "On the ILCE-6400 2.00 7-binary VM, the original dmm.ko root table has 25 rows of (base, parent, id, size, attribute). Root 0x45a is configured at base 0x00000000, 512 MiB, attribute 0x00020000; it is the only root at base 0 or with that attribute. After av-cam AllocNew replays, dmm.ko's own extent records place units 0x324 (extent 0x461) and 0x320 (0x459) under 0x45b under root 0x45a with base 0 and offset 0, which is why both are granted at PA 0. Unit 0x12e's extent 0x16c is allocated as a leaf under root 0x2f (0x1A000000 + 0x1295000, 0x300000 B), not on the 0x45b tail. The meaning of attribute 0x00020000 is not decoded."
+evidence = ["E2783"]
 
 # --------------------------------------------------------------- frontier
 
