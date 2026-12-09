@@ -1642,19 +1642,10 @@ static void lcc_publish_slot(int fd, const volatile struct live_liro_cc_target_d
         bank.ec_sub1.bit_depth = 7u; bank.ec_sub1.flag1 = 0u; bank.ec_sub1.flag2 = 1u;
         bank.ch_mask |= BIONZ_CC_CH_GAMMA96;
     }
-    if (refadr_lut) {
-        for (uint32_t i = 0u; i < 405u; i++) {
-            uint32_t dy  = (uint32_t)refadr_lut[i * 3u + 0u] & 0x7fu;
-            uint32_t dcb = (uint32_t)refadr_lut[i * 3u + 1u] & 0x7fu;
-            uint32_t dcr = (uint32_t)refadr_lut[i * 3u + 2u] & 0x7fu;
-            bank.lut3d_hw[i] = dy | (dcb << 7) | (dcr << 14);
-        }
-        bank.lut_blend_y = 0x20u;
-        bank.lut_blend_c = 0x20u;
-        bank.lut_mode_flag = 1u;
-        bank.ch_mask |= BIONZ_CC_CH_LUT3D;
-        bank.flags |= BIONZ_CC_FLAG_FORCE_LUT;
-    }
+    /* Leave coord_out->lut_ptr to Sony's Create3DLUT (driven by write_refadr) until
+     * hardware 405x32 Create3DLUT word packing is verified; raw RefAdr int8 deltas
+     * packed as 7-bit unsigned scrambled LUT chroma on live a7c_203. */
+    (void)refadr_lut;
     uint32_t bpa = lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, banks) + next_bank * (uint32_t)sizeof(bank);
     lcc_phys_rw(fd, bpa, &bank, sizeof(bank), 1);
     uint32_t ctrl[3] = { BIONZ_CC_MODE_ACTIVE, next_bank, next_gen };
