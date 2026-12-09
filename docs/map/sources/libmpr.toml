@@ -12,6 +12,7 @@ reviewed = "2026-12-06"
 note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded from records: the backlog's Active upstream PRs line (docs/mass_research_backlog.md:43) names it, but no E2756 record file exists under docs/evidence in this checkout, so there is nothing to read or cite."
 records = [
   "E2892",
+  "E2893",
   "E2884",
   "E2885",
   "E2886",
@@ -635,3 +636,8 @@ text = "In ILCE-6400 2.00 libmpr.so (40a86215...), six M2B tags map to verified 
 evidence = ["E9572"]
 text = "In the updater, 0x86F1EC serializes a 70-byte visual sample-entry body. The descriptor halfwords at +0x10/+0x12 are written big-endian at entry offsets +0x20/+0x22 after the 16-byte common header. Four hook-free replays of both routines produced 86 output bytes each. The 1620 by 1080 input produced 06540438 at the dimension fields."
 evidence = ["E2892"]
+id = "MPR52"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "The two mxfIfo_CommonSequence frame-rate converters interpret the same numeric inputs differently. For selector 3 the system-control converter at 0x8B7498 stores rate code 4 and flag 1, while the non-real-time metadata converter at 0x8B7D70 stores rate code 0 and flag 0. System-control selector 0x47 maps to (1,0), while the same input in the second converter maps to (255,0)."
+evidence = ["E2893"]
