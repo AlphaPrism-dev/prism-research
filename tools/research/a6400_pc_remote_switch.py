@@ -35,8 +35,8 @@ def build_switch_shell_cmd(mode: str = "a2", delay_s: int = 1) -> str:
         f"if {stage}/usb_pc_remote_bin install-a2 > {stage}/usb_switch.log 2>&1; then "
         f": > {stage}/usb_pc_remote; "
         f": > {stage}/usb_pc_remote_discon; sleep 2; "
-        f": > {stage}/usb_pc_remote_reconn; sleep 1; "
-        f"rm -f {stage}/usb_pc_remote_discon {stage}/usb_pc_remote_reconn; "
+        f": > {stage}/auto_boot; : > {stage}/usb_pc_remote_reconn; sleep 3; "
+        f"rm -f {stage}/usb_pc_remote_discon {stage}/usb_pc_remote_reconn {stage}/auto_boot; "
         f"{stage}/usb_pc_remote_bin restore-ev >> {stage}/usb_switch.log 2>&1 || true; "
         f"fi"
     )

@@ -488,6 +488,7 @@ def main(default_target: str = "a7c_203") -> None:
 
     cfg = resolve_flash_config(args.target)
     msc_pid = int(args.msc_pid, 0) if args.msc_pid else cfg.msc_pid
+    pc_remote_pid = cfg.pc_remote_pid
     stage_dir = args.stage_dir or cfg.stage_dir
     progress_file = stage_dir / "flash_progress.json"
     usb_switch_bin = args.usb_switch_bin or cfg.usb_switch_bin
