@@ -1600,7 +1600,9 @@ static void lcc_set_bypass(int fd, const volatile struct live_liro_cc_target_des
 }
 
 static void lcc_publish_slot(int fd, const volatile struct live_liro_cc_target_desc *lc,
-                             const volatile int16_t *mat, const volatile int16_t *coef8) {
+                             const volatile int16_t *mat, const volatile int16_t *coef8,
+                             const volatile uint32_t *ec_y, int ec_u16,
+                             const volatile uint8_t *refadr_lut) {
     if (lcc_ensure_installed(fd, lc) != 0) return;
     uint32_t cur_bank = 0u, cur_gen = 0u;
     lcc_phys_rw(fd, lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, active_bank), &cur_bank, 4u, 0);
@@ -1623,6 +1625,35 @@ static void lcc_publish_slot(int fd, const volatile struct live_liro_cc_target_d
         if (coef8[i] != 0) has_c8 = 1;
     }
     if (has_c8) bank.ch_mask |= BIONZ_CC_CH_COEF8;
+    if (ec_y && ec_u16) {
+        static const uint16_t k_exps[9] = { 3u, 2u, 3u, 3u, 3u, 3u, 4u, 4u, 4u };
+        for (uint32_t i = 0u; i < 96u; i++) {
+            uint32_t v = ec_y[i];
+            uint16_t u = (uint16_t)(v > 65535u ? 65535u : v);
+            bank.ec_sub0.y[i] = u;
+            bank.ec_sub1.y[i] = u;
+        }
+        for (uint32_t i = 0u; i < 9u; i++) {
+            bank.ec_sub0.exps[i] = k_exps[i];
+            bank.ec_sub1.exps[i] = k_exps[i];
+        }
+        bank.ec_sub0.bit_depth = 7u; bank.ec_sub0.flag1 = 1u; bank.ec_sub0.flag2 = 1u;
+        bank.ec_sub1.bit_depth = 7u; bank.ec_sub1.flag1 = 0u; bank.ec_sub1.flag2 = 1u;
+        bank.ch_mask |= BIONZ_CC_CH_GAMMA96;
+    }
+    if (refadr_lut) {
+        for (uint32_t i = 0u; i < 405u; i++) {
+            uint32_t dy  = (uint32_t)refadr_lut[i * 3u + 0u] & 0x7fu;
+            uint32_t dcb = (uint32_t)refadr_lut[i * 3u + 1u] & 0x7fu;
+            uint32_t dcr = (uint32_t)refadr_lut[i * 3u + 2u] & 0x7fu;
+            bank.lut3d_hw[i] = dy | (dcb << 7) | (dcr << 14);
+        }
+        bank.lut_blend_y = 0x20u;
+        bank.lut_blend_c = 0x20u;
+        bank.lut_mode_flag = 1u;
+        bank.ch_mask |= BIONZ_CC_CH_LUT3D;
+        bank.flags |= BIONZ_CC_FLAG_FORCE_LUT;
+    }
     uint32_t bpa = lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, banks) + next_bank * (uint32_t)sizeof(bank);
     lcc_phys_rw(fd, bpa, &bank, sizeof(bank), 1);
     uint32_t ctrl[3] = { BIONZ_CC_MODE_ACTIVE, next_bank, next_gen };
@@ -1754,10 +1785,10 @@ static void apply_preset(uint32_t idx) {
         write_table(fd, a1_pa, 9, 2, a1_sim);
         write_table(fd, b2_pa, 9, 2, b2_sim);
         write_std_live_cc(fd, mt, a0_pa, a0_sim, a1_sim, b2_sim);
-        if (lc) lcc_publish_slot(fd, lc, a0_sim, LP->liro_coef8[p]);
         int8_t li = LP->lut_idx[idx];
         int refadr_on = (li >= 0 && (uint32_t)li < (uint32_t)LIVE_MAX_LOOKS) ? 1 : 0;
         const volatile uint8_t *lut_ptr = refadr_on ? (eb ? eb->refadr[li] : LP->refadr[li]) : 0;
+        if (lc) lcc_publish_slot(fd, lc, a0_sim, LP->liro_coef8[p], eb ? eb->ec[p] : LP->ec[p], active_ec_is_u16(s), lut_ptr);
         write_refadr(fd, ref_pa, cc_pa, refadr_on, lut_ptr, cc_off);
         if (mt && pa_in_range(mt->movie_cc_pa)) {
             if (refadr_on) {
