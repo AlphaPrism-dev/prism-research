@@ -1195,7 +1195,34 @@ def set_picture_profile(
         return prev_pp
     if desc.get("enabled") != 1:
         raise RuntimeError(f"Picture Profile (0xD23F) is not writable in current mode (enabled={desc.get('enabled')})")
-    rc = client.drv.sendWriteCommand(0x9205, [SONY_PROP_PICTURE_PROFILE], struct.pack("<B", target_pp & 0xFF))
+    if hasattr(client, "drain_events"):
+        try:
+            client.drain_events()
+        except Exception:
+            pass
+    rc = -1
+    for _pp_att in range(3):
+        try:
+            rc = client.drv.sendWriteCommand(0x9205, [SONY_PROP_PICTURE_PROFILE], struct.pack("<B", target_pp & 0xFF))
+            break
+        except Exception:
+            if _pp_att == 2:
+                raise
+            udev = getattr(client, "udev", None)
+            drv = getattr(client, "drv", None)
+            if udev is not None and drv is not None:
+                for attr in ("epIn", "epOut"):
+                    val = getattr(drv, attr, None)
+                    for ep in (val.values() if isinstance(val, dict) else (val or ())):
+                        try:
+                            udev.clear_halt(getattr(ep, "bEndpointAddress", ep))
+                        except Exception:
+                            pass
+            time.sleep(0.25)
+            _refresh_settings_safe(client, settings)
+            if getattr(settings, "properties", {}).get(SONY_PROP_PICTURE_PROFILE, {}).get("current") == target_pp:
+                time.sleep(0.5)
+                return prev_pp
     if rc != 0x2001:
         raise RuntimeError(f"Camera rejected 0x9205 Picture Profile={target_pp}: rc=0x{rc:04x}")
     deadline = time.monotonic() + timeout_s
