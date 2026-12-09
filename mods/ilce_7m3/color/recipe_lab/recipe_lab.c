@@ -86,6 +86,8 @@ struct rl_state {
     uint32_t mode_evt;    /* first 0x11012xxx (dial position) event seen since on(); a different one = dial turned */
     uint32_t evt_n;       /* armed-event trace: distinct IDs logged since on() */
     uint32_t evt_seen[128]; /* armed-event trace: those IDs (each logged once, max EVT_TRACE_MAX) */
+    uint32_t osd_lock;    /* spinlock over osd_a/osd_b + banner draws (keeper vs event/life threads);
+                           * last field so every offset above stays valid */
 };
 
 _Static_assert(sizeof(struct rl_state) <= 576, "rl_state must fit --bss 576 (build script)");
@@ -94,8 +96,10 @@ extern uint8_t __smod_bss[] __attribute__((visibility("hidden")));
 
 extern uint32_t rl_original_event_push(void *mgr, void *ev, uint32_t notify)
     __attribute__((visibility("hidden")));
-/* clone(CLONE_VM|FS|FILES|SIGHAND|THREAD|SYSVSEM) running entry() on stack_top (trampoline .S). */
-extern long rl_spawn_thread(void (*entry)(void), uint32_t stack_top)
+/* clone(CLONE_VM|FS|FILES|SIGHAND|THREAD|SYSVSEM) running entry(stack_base) on stack_top
+ * (trampoline .S). The base travels through clone so the thread never re-reads state that a
+ * successor may already have replaced. */
+extern long rl_spawn_thread(void (*entry)(uint32_t), uint32_t stack_top, uint32_t stack_base)
     __attribute__((visibility("hidden")));
 
 /* ---------------- Freestanding Linux ARM syscalls ---------------- */
@@ -115,11 +119,23 @@ static long sc6(long n, long a, long b, long c, long d, long e, long f) {
     return r0;
 }
 
+/* The append log is capped by real file size (WiFiSync pattern): the keeper's
+ * per-second "sec" lines would otherwise grow the shared tmpfs without bound
+ * (there is no in-BSS counter to rely on: MLv2 zeroes BSS at every ON). */
+#define LOG_MAX_BYTES 65536l
 static void log_raw(const char *buf, int n) {
     int fd = (int)sc3(5, (long)"/tmp_bt/mods/recipe_lab.log", 0x441, 0644);
     if (fd >= 0) {
-        sc3(4, fd, (long)buf, n);
-        sc3(6, fd, 0, 0);
+        if (sc3(19 /* lseek */, fd, 0, 2 /* SEEK_END */) >= LOG_MAX_BYTES) {
+            static const char note[] = "[log] truncated at 64 KiB\n";
+            sc3(6, fd, 0, 0);
+            fd = (int)sc3(5, (long)"/tmp_bt/mods/recipe_lab.log", 0x241 /* O_WRONLY|O_CREAT|O_TRUNC */, 0644);
+            if (fd >= 0) sc3(4, fd, (long)note, (int)sizeof(note) - 1);
+        }
+        if (fd >= 0) {
+            sc3(4, fd, (long)buf, n);
+            sc3(6, fd, 0, 0);
+        }
     }
 }
 
@@ -155,7 +171,29 @@ static uint32_t parse_hex(const char *p, int *len) {
     return v;
 }
 
-static void find_osd_maps(volatile struct rl_state *s) {
+/* OSD lock (thread-contention audit 2026-12-08): the keeper thread and the event/life threads
+ * share osd_a/osd_b with no synchronisation — the keeper's banner_intact check, a concurrent
+ * find_osd_maps address update, and a concurrent draw could interleave (TOCTOU on the plane
+ * addresses, torn/concurrent banners; mitigated by the msync guard, not eliminated). Every
+ * find_osd_maps/draw_banner/clear_banner/unmap_own_osd entry point now takes this lock, and the
+ * keeper holds it across its check+redraw sequence, so the check and the draw see one stable
+ * address pair. Same binary-spinlock shape as FilmSimulations' live_lock (yield on contention).
+ * Residual window: Sony itself unmapping a plane between the per-plane msync probe in
+ * paint_banner and the pixel writes cannot be excluded from inside im.elf — the probe keeps
+ * that window to the draw itself. Lock is BSS-resident (zeroed at ON); a previous keeper that
+ * somehow outlived OFF+ON across the zeroing is the pre-existing best-effort keeper_wait case. */
+static void osd_lock_acquire(volatile struct rl_state *s) {
+    while (__atomic_exchange_n(&s->osd_lock, 1u, __ATOMIC_ACQ_REL) != 0u) {
+        register long r7 __asm__("r7") = 158; /* SYS_sched_yield */
+        __asm__ volatile("svc #0" : : "r"(r7) : "r0", "memory");
+    }
+}
+
+static void osd_lock_release(volatile struct rl_state *s) {
+    __atomic_store_n(&s->osd_lock, 0u, __ATOMIC_RELEASE);
+}
+
+static void find_osd_maps_locked(volatile struct rl_state *s) {
     /* Re-find the camera's OSD maps on every call: switching to movie and back can unmap/move them,
      * and a cached address then points at nothing (crash on OFF after a movie round trip, 2026-12-07).
      * Our own /dev/mem maps stay valid and are kept. */
@@ -215,6 +253,27 @@ static void find_osd_maps(volatile struct rl_state *s) {
     }
 }
 
+static void find_osd_maps(volatile struct rl_state *s) {
+    osd_lock_acquire(s);
+    find_osd_maps_locked(s);
+    osd_lock_release(s);
+}
+
+/* Release our own /dev/mem OSD maps (bits in s->osd_mapped). Called from the OFF
+ * handler while the state is still intact: MLv2 zeroes BSS at the next ON, which
+ * would lose the bases and orphan ~1.2 MB of VA per toggle. Camera-found maps
+ * (bit clear) are never unmapped. */
+static void unmap_own_osd(volatile struct rl_state *s) {
+    /* Under the lock: the keeper check and the munmaps are atomic vs a keeper draw. A keeper
+     * that outlived keeper_wait is not holding the lock while it sleeps, so this cannot wedge;
+     * if it is still flagged running we keep the maps (it may draw into them). */
+    osd_lock_acquire(s);
+    if (s->keeper) { osd_lock_release(s); return; }
+    if (s->osd_mapped & 1u) { sc3(91 /* munmap */, (long)s->osd_a, (long)OSD_BYTES, 0); s->osd_a = 0u; s->osd_mapped &= ~1u; }
+    if (s->osd_mapped & 2u) { sc3(91 /* munmap */, (long)s->osd_b, (long)OSD_BYTES, 0); s->osd_b = 0u; s->osd_mapped &= ~2u; }
+    osd_lock_release(s);
+}
+
 /* ---------------- Native A7 III 4.04 Recipe Applier ---------------- */
 
 static void *make_param_int(const volatile struct vu_api_table *api, int32_t val) {
@@ -234,7 +293,14 @@ static void *make_param_list(const volatile struct vu_api_table *api) {
 }
 
 /* Returns the requestModelExecute results (diagnostics, E0867): bits 0-7 Picture Effect, 8-15 Creative
- * Style, 16-23 White Balance (0xff = not sent). */
+ * Style, 16-23 White Balance (0xff = not sent).
+ *
+ * Ownership: the ParamList and its ParamInts are transferred to Sony by
+ * requestModelExecute (CmnViewModelIfWrapper wraps the list into an Event via
+ * setParamList and the event system destroys it; the vu_api table exposes no
+ * deleter). Do NOT free them here: that would double-free once the event is
+ * processed. (Memory-leak audit 2026-12-08: suspected leak, resolved as
+ * ownership transfer, not a leak.) */
 static uint32_t apply_recipe(uint32_t idx) {
     uint32_t rc = 0x00ffffffu;
     if (idx >= RL_NUM_RECIPES) return rc;
@@ -339,9 +405,10 @@ static int append_uint(char *buf, int n, uint32_t v) {
     return n;
 }
 
-static void draw_banner(volatile struct rl_state *s) {
-    if (s->idx >= RL_NUM_RECIPES) return;
-    const RecipeEntry *r = &RL_RECIPES[s->idx];
+static void draw_banner_locked(volatile struct rl_state *s) { /* osd_lock held; idx snapshotted once */
+    uint32_t idx = s->idx;
+    if (idx >= RL_NUM_RECIPES) return;
+    const RecipeEntry *r = &RL_RECIPES[idx];
     const char *grp = RL_GROUP_NAMES[r->group];
     char cap[48];
     int n = 0;
@@ -352,18 +419,30 @@ static void draw_banner(volatile struct rl_state *s) {
         cap[n++] = (c >= 'a' && c <= 'z') ? (char)(c - 32) : c;
     }
     cap[n++] = ' '; cap[n++] = '\x04'; cap[n++] = ' ';
-    n = append_uint(cap, n, s->idx + 1u);
+    n = append_uint(cap, n, idx + 1u);
     cap[n++] = ' '; cap[n++] = '/'; cap[n++] = ' ';
     n = append_uint(cap, n, RL_NUM_RECIPES);
     cap[n] = '\0';
-    a7_banner_t b = { cap, r->name, s->idx + 1u, RL_NUM_RECIPES, A7B_ORANGE };
+    a7_banner_t b = { cap, r->name, idx + 1u, RL_NUM_RECIPES, A7B_ORANGE };
     paint_banner(s->osd_a, &b);
     paint_banner(s->osd_b, &b);
 }
 
-static void clear_banner(volatile struct rl_state *s) {
+static void clear_banner_locked(volatile struct rl_state *s) {
     paint_banner(s->osd_a, 0);
     paint_banner(s->osd_b, 0);
+}
+
+static void draw_banner(volatile struct rl_state *s) {
+    osd_lock_acquire(s);
+    draw_banner_locked(s);
+    osd_lock_release(s);
+}
+
+static void clear_banner(volatile struct rl_state *s) {
+    osd_lock_acquire(s);
+    clear_banner_locked(s);
+    osd_lock_release(s);
 }
 
 /* Video diagnostics (E0867, read-only): logs every device mapping of this process ("map " + the
@@ -436,41 +515,91 @@ static int keeper_should_run(volatile struct rl_state *s) {
     return s->magic == RL_MAGIC && s->armed;
 }
 
-static void rl_keeper(void) {
+/* Exit this thread after unmapping its own stack. The munmap and exit syscalls
+ * run in one asm block: any C call after the munmap would push a frame onto the
+ * just-unmapped stack. Never returns. */
+__attribute__((noreturn)) static void thread_unstack_exit(uint32_t stack_base, uint32_t stack_len) {
+    register uint32_t b __asm__("r2") = stack_base;
+    register uint32_t l __asm__("r3") = stack_len;
+    __asm__ volatile(
+        "mov r0, r2\n\t"
+        "mov r1, r3\n\t"
+        "mov r7, #91\n\t" /* munmap */
+        "svc #0\n\t"
+        "mov r7, #1\n\t"  /* exit */
+        "mov r0, #0\n\t"
+        "svc #0\n\t"
+        : : "r"(b), "r"(l) : "memory");
+    for (;;) { __asm__ volatile("" ::: "memory"); }
+}
+
+static void rl_keeper(uint32_t my_stack) { /* own stack base, passed by rl_spawn_thread */
     volatile struct rl_state *s = RL_STATE;
     uint32_t all[2] = {0xffffffffu, 0xffffffffu};
     sc6(175, 0 /* SIG_BLOCK */, (long)all, 0, 8, 0, 0); /* process signals never land on this thread */
     for (;;) {
         while (keeper_should_run(s)) {
+            /* Check + redraw under the OSD lock: the event/life threads cannot move osd_a/osd_b
+             * (find_osd_maps) or paint a concurrent banner between the intact probe and the draw. */
+            osd_lock_acquire(s);
             if (!banner_intact(s->osd_a) || !banner_intact(s->osd_b)) {
-                draw_banner(s);
-                if (!keeper_should_run(s)) clear_banner(s); /* disarmed while drawing */
+                draw_banner_locked(s);
+                if (!keeper_should_run(s)) clear_banner_locked(s); /* disarmed while drawing */
             }
+            osd_lock_release(s);
             long ts[2] = {0, KEEPER_POLL_NS};
             sc3(162, (long)ts, 0, 0);
             if (keeper_should_run(s)) {
-                ++s->idle;
-                if (s->idle % 20u == 0u) log_line("sec", s->idle / 20u);   /* trace timing marker, ~1 s */
-                if (s->idle >= AUTOLOCK_TICKS) auto_lock(s, "autolock_idle", s->idx);
+                /* Atomic increment: the event thread resets idle on d-pad presses; a plain
+                 * read-modify-write here could still lose that reset, never corrupt it. */
+                uint32_t idle = __atomic_add_fetch(&s->idle, 1u, __ATOMIC_ACQ_REL);
+                if (idle % 20u == 0u) log_line("sec", idle / 20u);   /* trace timing marker, ~1 s */
+                if (idle >= AUTOLOCK_TICKS) auto_lock(s, "autolock_idle", s->idx);
             }
         }
         s->keeper = 0u;
         __sync_synchronize();
-        /* Re-armed between the loop test and the store above: keep running unless a new keeper took over. */
-        if (!keeper_should_run(s) || !__sync_bool_compare_and_swap(&s->keeper, 0u, 1u)) break;
+        if (!keeper_should_run(s)) {
+            /* Nobody re-armed: release our own stack as the last act (MLv2 zeroes BSS at the next
+             * ON, so the cached base would be lost and the 64 KiB mapping orphaned every cycle).
+             * Handoff: keeper_start() wins keeper 0->1 BEFORE it reads kstack, so clearing kstack
+             * here makes a late starter allocate a fresh stack. If a starter already won, the
+             * second check sees keeper!=0 and must not unmap the stack its thread runs on. */
+            __sync_synchronize();
+            if (!s->keeper) {
+                s->kstack = 0u;
+                __sync_synchronize();
+                /* my_stack==0 never happens on the camera (clone passes the base); it is the
+                 * direct-entry harness, where returning hands control back to the test. */
+                if (!s->keeper && my_stack) thread_unstack_exit(my_stack, KEEPER_STACK);
+            }
+            return; /* trampoline exits only this thread, without touching the stack */
+        }
+        /* A successor won keeper 0->1 after the store above; it owns the mapping now. */
+        if (!__sync_bool_compare_and_swap(&s->keeper, 0u, 1u)) return;
     }
 }
 
 static void keeper_start(volatile struct rl_state *s) {
     if (!s->osd_a && !s->osd_b) return;
-    if (!s->kstack) {
-        long m = sc6(192, 0, (long)KEEPER_STACK, 3 /* RW */, 0x22 /* PRIVATE|ANON */, -1, 0);
-        if (m < 0 && m > -4096) { log_line("keeper_nomem", (uint32_t)(-m)); return; }
-        s->kstack = (uint32_t)m;
-    }
+    /* Win the keeper flag before reading kstack: that ordering is the atomic handoff an exiting
+     * keeper relies on (it sees keeper!=0 and leaves the stack alone). See rl_keeper. */
     if (!__sync_bool_compare_and_swap(&s->keeper, 0u, 1u)) return; /* already running */
-    long tid = rl_spawn_thread(rl_keeper, (s->kstack + KEEPER_STACK - 16u) & ~7u);
-    if (tid < 0) { s->keeper = 0u; log_line("keeper_err", (uint32_t)(-tid)); return; }
+    uint32_t ks = s->kstack;
+    if (!ks) {
+        long m = sc6(192, 0, (long)KEEPER_STACK, 3 /* RW */, 0x22 /* PRIVATE|ANON */, -1, 0);
+        if (m < 0 && m > -4096) { s->keeper = 0u; log_line("keeper_nomem", (uint32_t)(-m)); return; }
+        ks = (uint32_t)m;
+        s->kstack = ks;
+    }
+    long tid = rl_spawn_thread(rl_keeper, (ks + KEEPER_STACK - 16u) & ~7u, ks);
+    if (tid < 0) {
+        s->keeper = 0u;
+        sc3(91 /* munmap */, (long)ks, (long)KEEPER_STACK, 0);
+        if (s->kstack == ks) s->kstack = 0u;
+        log_line("keeper_err", (uint32_t)(-tid));
+        return;
+    }
     log_line("keeper_on", (uint32_t)tid);
 }
 
@@ -607,6 +736,7 @@ void rl_life(int on) {
             find_osd_maps(s);
             clear_banner(s);
         }
+        unmap_own_osd(s); /* keeper is stopped; release our fallback maps before BSS zeroing loses them */
         /* Back to the camera's factory look on OFF (user choice 2026-12-08): recipe 0 "FACTORY (ST)" =
          * Standard 0/0/0, Auto WB, Picture Effect Off, DRO Auto. The chosen recipe idx is kept for the next ON. */
         apply_recipe(0u);

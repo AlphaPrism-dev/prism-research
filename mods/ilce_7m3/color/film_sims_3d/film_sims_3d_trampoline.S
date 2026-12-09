@@ -62,17 +62,21 @@ fs3d_trampoline_end:
     bx lr
     .balign 4
 
-/* fs3d_spawn_thread(entry, stack_top): raw clone() for the banner keeper thread.
+/* fs3d_spawn_thread(entry, stack_top, stack_base): raw clone() for the banner keeper thread.
  * flags 0x50f00 = CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM (no TLS/tid
  * pointers: r2-r4 are ignored without SETTLS/SETTID flags). The child starts with the parent's
- * registers except r0 = 0 and sp = stack_top, calls entry() and exits only that thread. */
+ * registers except r0 = 0 and sp = stack_top, calls entry(stack_base) and exits only that thread.
+ * stack_base is passed through clone (r6) so the thread owns its mapping without re-reading state
+ * that a successor keeper may already have replaced. */
 .balign 4
 .global fs3d_spawn_thread
 .hidden fs3d_spawn_thread
 .thumb_func
 fs3d_spawn_thread:
-    push {r4, r7, lr}
+    push {r4, r5, r6, r7, lr}
     mov r4, r0
+    mov r5, r1
+    mov r6, r2
     movw r0, #0x0f00
     movt r0, #0x0005
     movs r2, #0
@@ -81,11 +85,12 @@ fs3d_spawn_thread:
     svc #0
     cmp r0, #0
     bne 1f
+    mov r0, r6
     blx r4
     movs r0, #0
     movs r7, #1
     svc #0
-1:  pop {r4, r7, pc}
+1:  pop {r4, r5, r6, r7, pc}
     .balign 4
 
 .section .note.GNU-stack,"",%progbits
