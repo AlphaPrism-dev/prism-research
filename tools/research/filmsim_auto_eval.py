@@ -2026,7 +2026,7 @@ def run_lockstep_capture(
                 print("[pp] 0xD23F not advertised in 0x9209; continuing in current PP Off state", flush=True)
 
         if trigger == "auto":
-            if target.lower() in ("a6400", "ilce_6400", "a6400_8257"):
+            if target.lower() in ("a6400", "ilce_6400", "a6400_8257", "a7m3", "ilce_7m3", "a7m3_404"):
                 schemes = ["arrows", "focus-awbl", "focus-step", "fel-awbl"]
             else:
                 schemes = ["focus-awbl", "focus-step", "arrows", "fel-awbl"]
