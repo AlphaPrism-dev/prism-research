@@ -11,6 +11,7 @@ evidence_span = "see record index"
 reviewed = "2026-12-06"
 note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded from records: the backlog's Active upstream PRs line (docs/mass_research_backlog.md:43) names it, but no E2756 record file exists under docs/evidence in this checkout, so there is nothing to read or cite."
 records = [
+  "E2908",
   "E2902",
   "E2903",
   "E2892",
@@ -728,3 +729,10 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "The AVCHD and M2PS GPS getters pass a 24-byte stack copy of the entry ID and forward both caller output pointers. AVCHD reads the backend object at this+0x3C and calls 0x68300C. M2PS reads it at this+0x44 and calls 0x6ED0D0. Their folder-date getters likewise use different backends but the same conditional nine-byte copy into the date output."
 evidence = ["E2903"]
+
+[[claim]]
+id = "MPR68"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "FeaCore accepts unsigned recording selectors 0..4 for color format, 0..2 for video bit depth and 0..31 for quality. Each eight-byte input record contains a target index followed by its selector. For target i, the respective four-byte destinations relative to the core object are 0x16fc + i*0x108, 0x16f8 + i*0x108 and 0x165c + i*0x108."
+evidence = ["E2908"]
