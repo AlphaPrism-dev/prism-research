@@ -93,7 +93,45 @@
 
 ---
 
-## 4. Pitfalls & Fixes Quick Reference
+## 4. Automated Test Flow Setup & Operational Learnings (`flash_ram_fast` + `usb_pc_remote` + `filmsim_auto_eval`)
+
+### 4.1 Single-Cable Lockstep Architecture
+- **Why PTP Live View (`GetObject 0xFFFFC002`) beats UVC / OSD scraping:** Sony's `640x480` RGBA4444 OSD plane (`VPH ch53`) is completely separate from the clean Live View / UVC video stream (`VPH ch51`), and UVC `USB Streaming` is Movie-dial only. Using stock `PC Remote` PTP (`ptp_liveview_client.py` + `filmsim_auto_eval.py`) works in **both Stills and Movie** modes over a single USB cable with deterministic host-driven lockstep (`trigger look -> settle 0.45 s -> capture JPEG -> compute Lab/chroma/dE76`).
+- **Windows WPD vs. `libusb` backends:**
+  - `ILCE-6400` (`054C:0C37`) and `ILCE-7M3` (`054C:0C34`) work cleanly with `--backend wpd` on stock Windows drivers (no Zadig/WinUSB driver swap needed).
+  - `ILCE-7C` (`054C:0D2A` / `054C:0D2B`) runs cleanly with `--backend libusb`.
+  - Every body has its own PC Remote PID (`0C37`, `0D2A`/`0D2B`, `0C34`), which must be registered in both `tools/research/ptp_liveview_client.py` and `tools/research/flash_ram_fast.py`.
+
+### 4.2 Zero-Touch Flash -> PC Remote Handoff
+- **RAM-only USB mode switch (Option A2):** Rather than modifying persistent USB settings in `/setting/Backup.*`, `usb_pc_remote_stub.S` intercepts `Backup.bin` reads in RAM (`bkup_read_wrapper`) to present PC Remote mode to `im.elf` and triggers a clean USB reconnect. Power-cycling returns the camera to stock Mass Storage mode with zero flash wear.
+- **Slim `MLV2.TAR` + `2.5 s` guard settle:**
+  - Pack only `guard + mlv2.req + core.bin` plus the single `.mod` under test (~100 KiB) so Senser flashing completes in seconds and never hits the `ILCE-7C` 93 KiB `SET_FILE2` packet limit.
+  - Waiting `2.5 s` after `guard` injection (`4c1eda00f`) avoids racing the camera's internal guard init, eliminating extra Senser USB reconnects and stuck "media" screens.
+- **Silent `auto_boot` + Hook Handoff:**
+  - `auto_boot` runs on the UI event thread (`ev_push_wrapper`), falls through directly after `reconn` (`e2ad35b78`), self-restores `EventManager::push`'s 16-byte stock prologue (`mprotect` + `ldmia`/`stmia` + `cacheflush`), and calls `ml_before_set_root(0, 0)` (`rescan` + `AUTO_ON`).
+  - Because `EventManager::push` is restored before `FilmSimulations.mod` loads, the mod's own `EventManager::push` hook installs cleanly without colliding with Option A2.
+
+### 4.3 Per-Body Lockstep Triggers & Live Calibration Banner
+- **Trigger protocol differs by body:**
+  - `ILCE-6400` and `ILCE-7C` use `focus-awbl` PTP control codes to drive `rc_arm` / `rc_step` / `rc_prev`.
+  - `ILCE-7M3` uses `arrows` (PTP directional key events); `filmsim_auto_eval.py` now maps `--trigger auto` -> `arrows` automatically for `a7m3`/`ilce_7m3`/`a7m3_404` (`57e0779c2`).
+- **Two subtle bugs that broke hands-off runs until fixed:**
+  1. **Hidden-menu drop (`5e23d1220`):** Under silent `auto_boot`, `s->menu_hidden` starts at `1`. Gating `is_remote_ctrl_event(id)` on `!s->menu_hidden` silently ignored `rc_arm`. Unblocking `is_remote_ctrl_event` and clearing `s->menu_hidden = 0u` inside `rc_arm` fixed hands-off arming.
+  2. **Invisible first-run banner (`4a18e1352`):** If `osd_a`/`osd_b` were not yet mapped at `rc_arm`, the `"CALIBRATION TEST RUNNING / LOOK X/13"` banner stayed blank for the entire sweep. Retrying `find_osd_maps(s)` inside `rc_step`/`rc_prev` guarantees first-try banner visibility.
+
+### 4.4 Exposure Hygiene & Invariant Interpretation
+- **Lock manual exposure & WB for strict `6/6` passes:** Using `--allow-auto-iso` is useful for fast smoke tests, but Auto-ISO can drift `L*` by `~2.0` between `Stock` (slot 00) and `Stock_Restore` (slot 14), tripping `stock_restore <= 2.2 dE76` even when chroma restores cleanly (`5.01 -> 5.17` on `a7m3`). For formal verification, lock manual exposure (`--iso`, `--shutter`, `--fnumber`, `--wb`).
+- **Reference-free invariants catch pipeline regressions reliably:** Aim the camera at any moderately colorful static scene (so Stock chroma is `>= 4–5`) and verify all 5 color-science checks: `acros_neutrality <= 2.0`, `velvia > classic_chrome`, `velvia > eterna`, `warm_gt_cool_rb` (`Gold 200 > Vision3 800T`), and `all_looks_distinct_from_stock >= 1.5 dE76`.
+- **Mandatory offline pre-gates before touching hardware:**
+  ```powershell
+  python -m unittest mods.film_sims.live_picker.test_mod_v2_unicorn -q   # 51/51 PASS
+  python -m unittest mods.film_sims.liro_cc.test_liro_cc_unicorn -q       # 2/2 PASS
+  python -m unittest tests.test_cc_vtable_scanner -q                      # 3/3 PASS
+  ```
+
+---
+
+## 5. Pitfalls & Fixes Quick Reference
 
 | Symptom | Root Cause | Fix (Commit) |
 | :--- | :--- | :--- |
@@ -108,7 +146,7 @@
 
 ---
 
-## 5. Remaining Open Items
+## 6. Remaining Open Items
 
 1. **Zero-touch `LCC1` sweep receipts on `ILCE-7C` and `ILCE-6400`:** Both bodies have verified `liro_cc_ctl` `0.00` monochrome and rebuilt `5e23d1220` `.mod` files; run one final zero-touch `filmsim_auto_eval` sweep on each to archive matching post-`5e23d1220` reports.
 2. **Custom `exps[9]` knot optimizer & `bionz-cli preset-eval`:** Extend `bionz-fit` to jointly optimize `exps[9]` alongside `coef8[8]` and benchmark before/after ΔE2000 on `.ARW` captures.
