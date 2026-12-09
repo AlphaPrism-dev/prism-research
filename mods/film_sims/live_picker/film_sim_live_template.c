@@ -2782,6 +2782,7 @@ static int handle_remote_ctrl_event(volatile struct live_state *s, uint32_t id) 
             s->peek_stock = 0u;
             s->idx = (s->idx + 1u >= LP->n_presets) ? 0u : (s->idx + 1u);
             apply_preset(s->idx);
+            if (!s->osd_a && !s->osd_b) find_osd_maps(s);
             draw_corner_badge(s);
             log_line("rc_step", s->idx);
         }
@@ -2795,6 +2796,7 @@ static int handle_remote_ctrl_event(volatile struct live_state *s, uint32_t id) 
             s->peek_stock = 0u;
             s->idx = (s->idx == 0u) ? (LP->n_presets - 1u) : (s->idx - 1u);
             apply_preset(s->idx);
+            if (!s->osd_a && !s->osd_b) find_osd_maps(s);
             draw_corner_badge(s);
             log_line("rc_prev", s->idx);
         }
