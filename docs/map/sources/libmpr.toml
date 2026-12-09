@@ -20,6 +20,7 @@ records = [
   "E2898",
   "E2899",
   "E2900",
+  "E2901",
   "E2884",
   "E2885",
   "E2886",
@@ -683,3 +684,8 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "Both mxfIfo_CommonSequence clip-status converters preserve numeric selectors 0 through 3 in either direction. Every other tested selector produced zero, so an unsupported selector and status 0 are indistinguishable at the output. The protect-info converter writes 1 for source zero and 0 for every tested nonzero input."
 evidence = ["E2900"]
+id = "MPR60"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "DirectEngCnv maps MPR highlight statuses 0,1,2,3 to AVI playlist statuses 1,2,3,0. The reverse mapping is 3,0,1,2. Both return zero on those inputs. Above 3, each returns 0x88000009 and leaves the output word untouched. DubbingBase uses a separate error conversion with a 79-word table at 0x9B8CF0 and fallback 0x24000002."
+evidence = ["E2901"]
