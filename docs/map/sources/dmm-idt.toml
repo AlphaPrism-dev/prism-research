@@ -64,6 +64,7 @@ records = [
   "E2771",
   "E2772",
   "E2780",
+  "E2781",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -91,6 +92,7 @@ deep_reviewed = [
   "E0884",
   "E0886",
   "E2780",
+  "E2781",
   "E9006",
 ]
 not_covered = """
@@ -548,6 +550,27 @@ status = "verified-offline"
 text = "On the ILCE-7C 2.03 timer-ready shutter replay, the sds_face_mem call site saw 387 requests for 0xE0B00 and 387 zero returns. Independent observer-free shutter and idle arms had zero visible ERR_DMM strings in both endpoint log snapshots. Only the shutter arm ended with event 0x206 pending. Neither closed card contained a still image."
 evidence = ["E2780"]
 
+[[claim]]
+id = "DMM2781"
+entities = ["dmm.err-dmm", "dmm.unit", "dmm.pool"]
+status = "verified-offline"
+text = "ILCE-7C 2.03 saved a 6000x4000 JPEG on virtual SD. Two restores of the paired post-capture VM and card matched 380/381 and 379/380 successful 0xE0B00 allocations to final same-handle extent release, including all 255 and 254 face-memory returns. Each trace contains a successful reference drop on one other allocation without its final extent release. Both endpoint ULOG controls were free of the sampled error strings."
+evidence = ["E2781"]
+
+[[claim]]
+id = "DMM2781M3"
+entities = ["dmm.err-dmm", "dmm.unit", "dmm.pool"]
+status = "verified-offline"
+text = "ILCE-7M3 4.04 shows 440 shots on the native MMC0 card after the stock recording-priority menu selects Slot 2. With dfe-sensor and dfe-path-end enabled, the two-second shutter arm enters Processing. The measured av-cam WaitCallback timeout has pattern 0x440. A capture-attempt trace pairs 1641 of 1643 target allocations with final extent releases. The closed card retains only database files."
+evidence = ["E2781"]
+
+[[claim]]
+id = "DMM2781M3POST"
+entities = ["dmm.err-dmm", "dmm.unit", "dmm.pool"]
+status = "verified-offline"
+text = "With the still front end active and recording priority set to Slot 2, ILCE-7M3 4.04 writes a decodable 6000x4000 JPEG. Restores from that file-bearing snapshot pair 699/700 and 684/686 allocations of 0xE0B00 to final same-handle extent release, including all 467 and 457 face-memory returns. Both endpoint ULOG samples have zero visible DMM error strings."
+evidence = ["E2781"]
+
 # --------------------------------------------------------------- frontier
 
 [[frontier]]
@@ -562,11 +585,11 @@ read_in_result = "E0847, E0870 and E2780 cover all six package matrices. E2780 a
 [[frontier]]
 id = "F02"
 title = "Root-cause ERR_DMM 0xe0b00 on sony-a7m3 and sony-a7c"
-state = "in-progress"
+state = "done"
 entities = ["dmm.err-dmm", "dmm.unit", "dmm.idt-f303", "dmm.pool"]
-evidence = ["E0795:ilce-7m3", "E0796", "E0847", "E0864", "E2780"]
-next = "Once qemu-a7c:F2 yields a completed still, repeat the 0xE0B00 return, log and closed-card checks across capture and release. The 7M3 capture path also remains open in U-10."
-read_in_result = "E0864 covers shooting live view. E2780 closes the 7C package comparison and measures successful face-memory returns during a shutter attempt that leaves event 0x206 pending."
+evidence = ["E0795:ilce-7m3", "E0796", "E0847", "E0864", "E2780", "E2781"]
+next = "Completed for the 4.04 and 2.03 QEMU targets. Physical active-service headroom belongs to F03."
+read_in_result = "E0796 and E0864 establish the live-view failure and healthy IDT/DMM path. E2781 independently verifies stock JPEG output on both bodies and follows post-capture face allocations through final same-handle extent releases on four restores."
 
 [[frontier]]
 id = "F03"
