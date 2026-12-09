@@ -4404,7 +4404,8 @@
         "MPR46",
         "MPR47",
         "MPR48",
-        "MPR49"
+        "MPR49",
+        "MPR59"
       ],
       "inactive_claims": [
         "MPR36",
@@ -37336,6 +37337,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2900": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR59",
+        "file": "2900-ifo-clip-status-protect-info.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3000": [
       {
         "area": "qemu-a6400",
@@ -59853,6 +59863,9 @@
       "libmpr"
     ],
     "2891-avc1-ifo-field-direction.md": [
+      "libmpr"
+    ],
+    "2900-ifo-clip-status-protect-info.md": [
       "libmpr"
     ],
     "3000-avcam-dma-coherency-abi-closure.md": [
