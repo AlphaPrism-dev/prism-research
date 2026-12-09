@@ -119,6 +119,7 @@ records = [
   "E8586",
   "E8587",
   "E8588",
+  "E8589",
 ]
 deep_reviewed = [
   "E0015-E0020",
@@ -1430,3 +1431,10 @@ entities = ["lib.libobj"]
 status = "verified-offline"
 text = "Shard O9R (`docs/libobj-map/shards/O9R_residue.json`) advances six `ObjPlayer` `MonCmd` playback and direct-edit `[TAG]` entries (`ParamId` 0x01060e97, `pbSpeed` 0x01060ecf, `handle` 0x010610c0, `itemNo` 0x010610c0 [3 occurrences], `rootHandle` 0x010610eb, `value` 0x0106114d) `UNMAPPED -> DECOMPILED` (E8588) via static Thumb-2 disassembly of their six `.data.rel.ro` subcommand handlers (`0x009783d8` SetPbConfig, `0x009781cc` ChangePbSpeed, `0x00977964` CheckCapablePb, `0x009778a4` SsCapablePb, `0x009791e4` DirectEdit, `0x00978e98` GetDirectEdit) in updater 2.00 `libObj.so` (`60ffd2b0...`). Each resolves `ObjPlayer` via `MWF::ObjIf::GetInstance` and dispatches `MWF::ObjMsg` commands under `0x3600` (`0x1008`, `0x1004`, `0x1046`, `0x1042`/`0x1044`, `0x104c`/`0x1050`, `0x1052`). No function count moves and nothing is `SPEC_READY` (no Unicorn replay)."
 evidence = ["E8588"]
+
+[[claim]]
+id = "C8594"
+entities = ["lib.libobj"]
+status = "verified-offline"
+text = "Shard O9R (`docs/libobj-map/shards/O9R_residue.json`) advances nine `GetStillRemain` `MonCmd` parameter `[TAG]` entries (`CropType`, `DimensionType`, `DualRecSize`, `FileFormat`, `JpgQuqlity`, `MovieAspect`, `PanoramaDirection`, `PanoramaSize`, `PbCapSize`) `UNMAPPED -> DECOMPILED` (E8589) via static Thumb-2 disassembly of their `.data.rel.ro` subcommand table (`0x01355c60..0x01355c9c`) and the `ObjCntMgr` (`RTTI 9ObjCntMgr`, vtable `0x01356010`) `MWF::ObjMsg(0x3700, 0x1031)` receiver (`0x0087b4f0` -> `0x0087c33a..0x0087c530` & `0x0087e894..0x0087e8b6`) in updater 2.00 `libObj.so` (`60ffd2b0...`). The receiver unpacks the 8 `uint32` parameters (`0x1067`, `0x105c`, `0x1084`, `0x105d`, `0x106d`, `0x106e`, mode-specific size/dir, mode-specific aspect/size) into a 32-byte struct, validates/logs via vtable `+0x8c` (`0x008b39ac`), and copies it to `[subobj+0xb8..+0xd8)` via `0x008b4970` before posting event `0x10` via `0x008b482c`. No function count moves and nothing is `SPEC_READY` (no Unicorn replay)."
+evidence = ["E8589"]
