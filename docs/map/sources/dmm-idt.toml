@@ -72,6 +72,7 @@ records = [
   "E2779",
   "E2780",
   "E2781",
+  "E2782",
   "E9006",
   "external-a6000-emulator/*",
 ]
