@@ -119,6 +119,11 @@ class TestCalibProbeMod(unittest.TestCase):
             if univ_mod.is_file():
                 with self.assertRaises(ValueError):
                     pack_probe_mod(univ_mod, cands, Path(td) / "should_fail.mod")
+                ok_univ = Path(td) / "univ_ok.mod"
+                pack_probe_mod(univ_mod, cands, ok_univ, allow_multibank=True)
+                u_raw = ok_univ.read_bytes()
+                u_off, u_len = find_smod_code_slice(u_raw)
+                self.assertEqual(fnv1a_32(u_raw[u_off : u_off + u_len]), struct.unpack_from("<I", u_raw, 48)[0])
 
             out_mat = Path(td) / "probe_mat.mod"
             m_cands = make_mat3x3_sweep(delta=64)

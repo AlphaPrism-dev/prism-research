@@ -119,14 +119,13 @@ def fnv1a_32(data: bytes | bytearray) -> int:
 
 def find_smod_code_slice(buf: bytes | bytearray) -> tuple[int, int]:
     """Verify SMOD v2 header and return (code_off, code_len) matching header code_fnv1a_32."""
-    if len(buf) < 64 or buf[:4] != b"SMOD":
+    if len(buf) < 68 or buf[:4] != b"SMOD":
         raise ValueError("Not a valid SMOD v2 binary (missing SMOD magic)")
-    hdr_sz = struct.unpack_from("<I", buf, 8)[0]
     code_len, want_fnv = struct.unpack_from("<II", buf, 44)
-    for off in range(hdr_sz, min(len(buf) - code_len + 1, hdr_sz + 128), 4):
-        if fnv1a_32(buf[off : off + code_len]) == want_fnv:
-            return off, code_len
-    raise ValueError(f"Could not locate SMOD v2 code slice matching header FNV 0x{want_fnv:08X}")
+    code_off = 68  # 64 B SMOD v2 header + 4 B hook_count
+    if code_off + code_len <= len(buf) and fnv1a_32(buf[code_off : code_off + code_len]) == want_fnv:
+        return code_off, code_len
+    raise ValueError(f"SMOD v2 code slice at offset {code_off} (len {code_len}) does not match header FNV 0x{want_fnv:08X}")
 
 
 def pack_probe_mod(
@@ -245,6 +244,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--delta", type=int, default=128, help="Perturbation magnitude for sweep modes")
     ap.add_argument("--candidates-json", default="", help="JSON file for --mode from-json")
     ap.add_argument("-o", "--out", required=True, help="Output probe .mod path")
+    ap.add_argument("--allow-multibank", action="store_true", help="Allow cloning a multi-bank universal base .mod")
     ap.add_argument("--wifi", default="", help="Optional camera Wi-Fi IP to hot-push via flash_ram_fast.py")
     args = ap.parse_args(argv)
 
@@ -258,7 +258,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             ap.error("--candidates-json is required for --mode from-json")
         cands = load_candidates_json(args.candidates_json)
 
-    info = pack_probe_mod(base_mod, cands, args.out)
+    info = pack_probe_mod(base_mod, cands, args.out, allow_multibank=args.allow_multibank)
     print(json.dumps(info, indent=2))
 
     if args.wifi:
