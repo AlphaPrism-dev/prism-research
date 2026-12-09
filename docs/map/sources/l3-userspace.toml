@@ -73,6 +73,7 @@ records = [
   "E8530",
   "E8532",
   "E8569",
+  "E8571",
   "E8533",
   "E8534",
   "E8535",
@@ -1426,6 +1427,13 @@ entities = ["lib.viewunified2"]
 status = "verified-offline"
 text = "Shard V2C (`docs/viewunified2-map/shards/V2C_still_drive_wb_iso.json`) reads eight viewUnified2.so still/drive/WB/ISO exports in full from the updater 2.00 image (`1e2867b6...`, 11,530,552 B, load base 0) and moves them `UNMAPPED -> DECOMPILED` (E9560): `CmnViewIsoDataMgr::isMfNR` 0x002c65b4 (18 B), `CmnViewStillAFSlectionStateMgr::setStateAFSelection` 0x003f50c8 (14 B), `setStateNormal` 0x003f50d6 (14 B), `isStateAFSelection` 0x003f5118 (20 B), `CmnViewBigModelUtil::isSimultaneousStillOn` 0x00419540 (40 B), `CmnViewIsoUtil::isAutoAct` 0x00438f40 (22 B), `CmnForUseMultipleViewStatus::getStillShootingStatus` 0x00411c4c (24 B) and `setViewIntervalShoot` 0x004120fc (24 B), 176 B total; all eight are Thumb (`dynsym` `st_value` odd) and decode exactly to their `dynsym` size. The shard function block moves `unmapped 57 -> 49`, `decompiled 0 -> 8`; V2C maturity 0.00 -> 7.87 % and overall 6.74 -> 6.79 %. No tag, ABI item, import or function outside V2C moves, and nothing is `SPEC_READY`: no original byte was executed."
 evidence = ["E9560:viewunified2"]
+
+[[claim]]
+id = "C8572"
+entities = ["lib.libobj"]
+status = "verified-offline"
+text = "Shard O2A (`docs/libobj-map/shards/O2A_model_camera_media.json`) decodes eight `LOCATED` exports from the updater 2.00 `libObj.so` (`60ffd2b0...`, load base 0) and promotes them `LOCATED -> DECOMPILED` (E8571): `_ZN22CameraProfileServiceIf8activateEbh` 0x003ca8ac (12 B -> 0x003e32c8 -> 0x003e30b4/0x003e30e8, `dlopen` `libInfraCameraProfile.so` + `MWF::EventWrapper::SendAndRecv` cmd 0x100c/0x1001 to 0x015b043c), `_ZN22CameraProfileServiceIf12get_listInfoEhPNS_8ListInfoE` 0x003ca8e8 (12 B -> 0x003e3420, `MWF::EventWrapper::SendAndRecv` cmd 0x1004, copies 18-byte `ListInfo`), and six `Model*ToInstance` factories (`ModelExternalInputToInstance` 0x00550a2c new 0x90 V 0x013458f0, `ModelFirmupExtDvdToInstance` 0x00551b78 new 0x90 V 0x01345968, `ModelFocusToInstance` 0x00553050 new 0x2c0 V 0x013459d0, `ModelFocusRevisionToInstance` 0x00554144 new 0xb0 V 0x01345ac8, `ModelFormatToInstance` 0x00556990 new 0xdc V 0x01345bb0, `ModelFtpConnectToInstance` 0x0055a4ac new 0x1e8 V 0x01345c18). O2A `functions` moves `located 120 -> 112`, `decompiled 64 -> 72`. Nothing is `SPEC_READY`."
+evidence = ["E8571"]
 
 [[claim]]
 id = "C8589"
