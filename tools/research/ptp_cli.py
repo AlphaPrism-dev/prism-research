@@ -136,11 +136,14 @@ def _open_ptp(
 def _close_ptp(client: SonyWpdPTPLiveView | SonyLibusbPTPLiveView | None) -> None:
     if client is None:
         return
+    is_libusb = getattr(client, "udev", None) is not None
     if hasattr(client, "close"):
         try:
             client.close()
         except Exception:
             pass
+    if is_libusb:
+        time.sleep(0.8)
 
 
 def main(argv: list[str] | None = None) -> int:
