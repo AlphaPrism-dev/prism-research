@@ -549,7 +549,7 @@ title = "Root-cause ERR_DMM 0xe0b00 on sony-a7m3 and sony-a7c"
 state = "in-progress"
 entities = ["dmm.err-dmm", "dmm.unit", "dmm.idt-f303", "dmm.pool"]
 evidence = ["E0795:ilce-7m3", "E0796", "E0847", "E0864"]
-next = "E0864 identifies sds_face_mem (0x639574e4 / 0x6396fef0 -> AllocNew wrapper 0x6396b78c / 0x639874a4, rule=5) as the per-frame 0xE0B00 consumer and observes healthy live-view allocation on sony-a7m3 (with IDT_REG_READBACK=1) and sony-a7c (0 LOGB ERR_DMM 0xe0b00 lines). Remaining: decrypted ILCE-7C 2.03 DmmConfig.bin/dmm.ko comparison and post-capture sony-a7c checks once qemu-a7c:F2 is unblocked."
+next = "E0864 identifies sds_face_mem (0x639574e4 / 0x6396fef0 -> AllocNew wrapper 0x6396b78c / 0x639874a4, rule=5) as the per-frame 0xE0B00 consumer and observes healthy live-view allocation on sony-a7m3 (with IDT_REG_READBACK=1) and sony-a7c (0 LOGB ERR_DMM 0xe0b00 lines). Remaining: decrypted ILCE-7C 2.03 DmmConfig.bin/dmm.ko comparison and capture-specific 0xE0B00 allocation and error measurements on the E0892 shooting path."
 read_in_result = "Consumer and causal chain closed for sony-a7m3; sony-a7c shooting screen verified free of ERR_DMM 0xe0b00."
 
 [[frontier]]

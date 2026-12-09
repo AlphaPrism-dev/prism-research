@@ -137,7 +137,7 @@ verdict = "partial"
 evidence = ["E0864"]
 claims = ["DMM24", "DMM26"]
 frontiers = ["F02"]
-gap = "E0864 observes sony-a7c shooting live view ([VPH] ch51, 164 AllocNew(0xE0B00) hits, 0 ERR_DMM 0xe0b00 LOGB lines); decrypted FW 2.03 DmmConfig.bin and capture-path verification (qemu-a7c:F2) remain open (F02)."
+gap = "E0864 observes sony-a7c shooting live view ([VPH] ch51, 164 AllocNew(0xE0B00) hits, 0 ERR_DMM 0xe0b00 LOGB lines); E0892 verifies RAW, JPEG and movie files on the closed SD. A matching decrypted FW 2.03 DmmConfig.bin and capture-specific 0xE0B00 allocation/error measurements remain open (F02)."
 
 [[outcome]]
 id = "U-12"
