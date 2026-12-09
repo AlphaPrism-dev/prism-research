@@ -1,8 +1,27 @@
 #!/bin/bash
-# Build ILCE-7C FW 2.03 (a7c_203) RAM-only USB PC Remote auto-switch helper on macOS (llvm@22).
+# Build RAM-only USB PC Remote auto-switch helper (A1 + A2) on macOS (llvm@22) for a7c_203, ilce_7m3, or a6400.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-OUT=${1:-artifacts/tests/usb_pc_remote_a7c_203}
+TARGET=a7c_203
+OUT=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --target) TARGET="$2"; shift 2 ;;
+        --target=*) TARGET="${1#*=}"; shift ;;
+        *) OUT="$1"; shift ;;
+    esac
+done
+if [[ "$TARGET" == "a7m3" || "$TARGET" == "a7m3_404" ]]; then TARGET="ilce_7m3"; fi
+if [[ "$TARGET" == "ilce_6400" || "$TARGET" == "a6400_8257" ]]; then TARGET="a6400"; fi
+if [[ -z "$OUT" ]]; then
+    if [[ "$TARGET" == "ilce_7m3" ]]; then
+        OUT=artifacts/tests/usb_pc_remote_ilce_7m3
+    elif [[ "$TARGET" == "a6400" ]]; then
+        OUT=artifacts/tests/usb_pc_remote_a6400
+    else
+        OUT=artifacts/tests/usb_pc_remote_a7c_203
+    fi
+fi
 mkdir -p "$OUT"
 D=mods/usb_pc_remote
 
@@ -11,12 +30,21 @@ LLD=/opt/homebrew/opt/lld@22/bin
 CC="$LLVM/clang"
 LD="$LLD/ld.lld"
 OBJCOPY="$LLVM/llvm-objcopy"
+OBJDUMP="$LLVM/llvm-objdump"
 
-for tool in "$CC" "$LD" "$OBJCOPY"; do
+for tool in "$CC" "$LD" "$OBJCOPY" "$OBJDUMP"; do
     [ -x "$tool" ] || { echo "$tool not found (brew install llvm@22 lld@22)" >&2; exit 1; }
 done
 
-"$CC" --target=thumbv7-linux-gnueabi -mthumb -mcpu=cortex-a5 -nostdlib \
+TARGET_DEFS=()
+FPU_FLAGS=(-mfpu=vfpv3-d16)
+if [[ "$TARGET" == "ilce_7m3" ]]; then
+    TARGET_DEFS=(-DUSB_PC_REMOTE_TARGET_ILCE7M3=1)
+elif [[ "$TARGET" == "a6400" ]]; then
+    TARGET_DEFS=(-DUSB_PC_REMOTE_TARGET_A6400=1)
+fi
+
+"$CC" --target=thumbv7-linux-gnueabi -mthumb -mcpu=cortex-a5 "${FPU_FLAGS[@]}" -nostdlib \
     -Wl,-Ttext=0 -Wl,--build-id=none -fuse-ld="$LD" "$D/usb_pc_remote_stub.S" -o "$OUT/usb_stub.elf"
 "$OBJCOPY" -O binary "$OUT/usb_stub.elf" "$OUT/usb_stub.bin"
 
@@ -43,8 +71,8 @@ if [[ -z "$COMPACT_LIBC" ]]; then
 fi
 
 if [[ -n "$COMPACT_LIBC" && -f "$COMPACT_LIBC" ]]; then
-    "$CC" --target=armv7a-linux-gnueabi -std=gnu11 -O2 -Wall -Wextra -Werror -march=armv7-a -mfloat-abi=softfp \
-        -nostdlib -fno-stack-protector \
+    "$CC" --target=armv7a-linux-gnueabi -std=gnu11 -O2 -Wall -Wextra -Werror -march=armv7-a -mfloat-abi=softfp "${FPU_FLAGS[@]}" \
+        "${TARGET_DEFS[@]}" -nostdlib -fno-stack-protector \
         -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -U_TIME_BITS -D_TIME_BITS=32 \
         -U_FILE_OFFSET_BITS -D_FILE_OFFSET_BITS=32 \
         -I"$OUT" -fuse-ld="$LD" \
@@ -56,5 +84,15 @@ if [[ -n "$COMPACT_LIBC" && -f "$COMPACT_LIBC" ]]; then
 else
     echo "MLV2_COMPACT_LIBC not found; set MLV2_COMPACT_LIBC to libc-2.11.2.so for macOS cross-link" >&2
     exit 1
+fi
+
+if [[ "$TARGET" == "ilce_7m3" ]]; then
+    for f in "$OUT/usb_stub.elf" "$OUT/usb_pc_remote_arm"; do
+        dis=$("$OBJDUMP" -d --no-show-raw-insn "$f")
+        if grep -E $'\t(vld[1-4]|vst[1-4]|vdup|vmov\.i|vorr|veor|vadd\.i)|[[:space:],{]q[0-9]+|[[:space:],{]d(1[6-9]|2[0-9]|3[01])\b' <<< "$dis"; then
+            echo "NEON instruction in $f" >&2
+            exit 1
+        fi
+    done
 fi
 ls -la "$OUT/usb_stub.bin" "$OUT/usb_pc_remote_arm"

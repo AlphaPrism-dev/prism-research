@@ -28,7 +28,7 @@ command -v python3 >/dev/null || { echo "python3 not found" >&2; exit 1; }
 rm -rf "$OUT"
 mkdir -p "$OUT" "$ASSETS"
 
-FLAGS=(--target=thumbv7-linux-gnueabi -mthumb -mcpu=cortex-a5 -mfloat-abi=softfp -mfpu=vfpv4-d16
+FLAGS=(--target=thumbv7-linux-gnueabi -mthumb -mcpu=cortex-a5 -mfloat-abi=softfp -mfpu=vfpv3-d16
        -mno-movt -Os -ffreestanding -fno-builtin -nostdlib -fno-stack-protector
        -fomit-frame-pointer -Wall -Wextra -Werror -fpie -fvisibility=hidden "-I$LP")
 

@@ -623,7 +623,7 @@ def _run_flash_session(args, cfg, msc_pid, pc_remote_pid, stage_dir, default_mod
 
             sess.j_write("/tmp/jiritsu/../../tmp_bt/mlv2/usb_ready", b"gz\n" if args.gzip else b"1\n")
             print(f"[{time.monotonic()-t0:.1f}s] Base TAR uploaded; waiting for guard install...")
-            time.sleep(4.5)
+            time.sleep(6.5)
             receipt = ""
             term_markers = (
                 "A7M3_RAM_WATCH_READY",

@@ -10,7 +10,7 @@
 
 | Property | `ILCE-6400` (`a6400_8257`, FW 2.00) | `ILCE-7C` (`a7c_203`, FW 2.03) | `ILCE-7M3` (`a7m3_404`, FW 4.04) |
 | :--- | :--- | :--- | :--- |
-| **USB PC Remote PID** | `054C:0C37` (WPD) | `054C:0D2A` (`libusb` / WPD) | `054C:0C34` (WPD) |
+| **USB PC Remote PID** | `054C:0CAA` (WPD) | `054C:0D2A` (`libusb` / WPD) | `054C:0C34` (WPD) |
 | **Fast RAM Flash Tool** | `install_mlv2` + `a6400_pc_remote_switch` | `flash_ram_fast --target a7c_203 --auto-pc-remote` | `flash_ram_fast --target ilce_7m3 --auto-pc-remote` |
 | **`ml_before_set_root` offset** | `testcmd_base + 0x2960` | `testcmd_base + 0x2960` | `testcmd_base + 0x2960` |
 | **PC Remote Eval Trigger** | `auto` (`focus-awbl`) | `auto` (`focus-awbl`) | `auto` -> `arrows` (`57e0779c2`) |
@@ -99,7 +99,7 @@
 ### 4.1 Single-Cable Lockstep Architecture
 - **Why PTP Live View (`GetObject 0xFFFFC002`) beats UVC / OSD scraping:** Sony's `640x480` RGBA4444 OSD plane (`VPH ch53`) is completely separate from the clean Live View / UVC video stream (`VPH ch51`), and UVC `USB Streaming` is Movie-dial only. Using stock `PC Remote` PTP (`ptp_liveview_client.py` + `filmsim_auto_eval.py`) works in **both Stills and Movie** modes over a single USB cable with deterministic host-driven lockstep (`trigger look -> settle 0.45 s -> capture JPEG -> compute Lab/chroma/dE76`).
 - **Windows WPD vs. `libusb` backends:**
-  - `ILCE-6400` (`054C:0C37`) and `ILCE-7M3` (`054C:0C34`) work cleanly with `--backend wpd` on stock Windows drivers (no Zadig/WinUSB driver swap needed).
+  - `ILCE-6400` (`054C:0CAA`) and `ILCE-7M3` (`054C:0C34`) work cleanly with `--backend wpd` on stock Windows drivers (no Zadig/WinUSB driver swap needed).
   - `ILCE-7C` (`054C:0D2A` / `054C:0D2B`) runs cleanly with `--backend libusb`.
   - Every body has its own PC Remote PID (`0C37`, `0D2A`/`0D2B`, `0C34`), which must be registered in both `tools/research/ptp_liveview_client.py` and `tools/research/flash_ram_fast.py`.
 

@@ -18,6 +18,7 @@ import json
 from pathlib import Path
 import struct
 import sys
+import types
 import threading
 import time
 import os
@@ -381,6 +382,8 @@ def pin_pmca(path):
 
 def _ensure_pmca_path():
     """Ensure ``pmca`` is importable from a pinned, bundled, repo, or cached checkout."""
+    if "pmca.apk" not in sys.modules:
+        sys.modules["pmca.apk"] = types.ModuleType("pmca.apk")
     if _PINNED_PMCA is not None:
         return _PINNED_PMCA
     candidates = []
