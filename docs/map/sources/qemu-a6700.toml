@@ -251,7 +251,7 @@ records = [
   # E9567 (co-sim, six gated runs): the E9553 stall is sequence_boot queued behind a queue-0 sequence whose worker waits forever for a CP reply (claims C9130-C9131; C9131 corrected by E9572).
   "E9567",
   # E9572 (co-sim, forward run to epoch 40000): queue-0 worker run #11 returns and sequence_boot::run starts at icount 1,718 M; the E9567 no-reply reading was a window artifact (claims C9139-C9140).
-  "E9572",
+  "E9572:a6700",
   # E9575 (co-sim): run_i passes R0 to R5 at about 106 M instructions per CP round trip, then blocks in the connect_infra_pin receive; the reply is on channel 1 and is not pulled (claims C9141-C9142).
   "E9575",
   # E9579 (failed receipt, no guest ran): rung load refused for AP machine options not covered by the rebind; fixed in commit 7aa93240e (claim C9147).
@@ -4618,14 +4618,14 @@ id = "C9139"
 entities = ["qemu.a6700-cp-machine", "qemu.a6700-appfw"]
 status = "open"
 text = "E9572 [O]: forward run from e9553-e29500 with the E9560 gates to epoch 40000: queue-0 worker run 11 (TPIDR 0x7f5524d8d0) starts at icount 979,425,568 and returns at 1,079,173,323; sequence_boot::run (Ghidra 0x03330fd8) is hit once at 1,718,493,395 and run_i (Ghidra 0x0332dfa4) once at 1,718,493,411; the promise set (FUN_03237150) has 0 hits; EXIT total 5,282,187,261. Icounts count from the rung load. The queue-0 sequence is not the blocker in this rung."
-evidence = ["E9572", "E9567"]
+evidence = ["E9572:a6700", "E9567"]
 
 [[claim]]
 id = "C9140"
 entities = ["qemu.a6700-cp-link"]
 status = "open"
 text = "E9572 [O] with the E9567 logs: the AP pulls a 12-byte CP payload for request 104 (DONE 104, E9572 model log line 1205) after the CP wrote it; E9567 G6 (stop 31500) ended before that pull and E9567 G3 (stop 32500) shows the pull as READ_REQ id 82 at line 451 followed by request 105. The E9567 statement that the CP never answers request 104 is therefore a window artifact."
-evidence = ["E9572", "E9567"]
+evidence = ["E9572:a6700", "E9567"]
 
 [[claim]]
 id = "C9141"
