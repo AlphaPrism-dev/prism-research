@@ -1228,8 +1228,7 @@ def set_picture_profile(
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
         time.sleep(0.25)
-        if settings is not None and hasattr(settings, "refresh"):
-            settings.refresh()
+        _refresh_settings_safe(client, settings)
         cur = getattr(settings, "properties", {}).get(SONY_PROP_PICTURE_PROFILE, {}).get("current")
         if cur == target_pp:
             time.sleep(0.5)  # let Sony ISP pipeline reconfigure S-Log3 / STD
