@@ -15,6 +15,7 @@ records = [
   "E2893",
   "E2894",
   "E2895",
+  "E2896",
   "E2884",
   "E2885",
   "E2886",
@@ -653,3 +654,8 @@ entities = ["libmpr.m2b"]
 status = "verified-offline"
 text = "Updater 0x851890 forwards the track handle, caller record and output pointer through 0x8582A0 into 0x870A74 with r0-r2 unchanged for a non-null handle. A separate caller of the same visual descriptor builder, 0x858970, requires the PNG FourCC (0x504E4720). It rejects avc1 with status 6 before staging dimensions. On the PNG path the input height comes from +0x0C. On the 0x870A74 path it comes from +0x0A. Both use input+8 for width."
 evidence = ["E2895"]
+id = "MPR55"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "At MprLibCore::EncStart, input+4 selects width and height, stored as halfwords at packet+0x14/+0x16. Width is repeated at +0x1C. Input+0x10 independently selects the aspect byte at packet+0x1B. Replaying resolution selectors 2 and 3 with aspect selector 2 gave aspect byte zero and preserved 1920x1080 or 3840x2160 respectively at the call to 0x35F034."
+evidence = ["E2896"]
