@@ -1040,7 +1040,11 @@
         "DMM33",
         "DMM2781",
         "DMM2781M3",
-        "DMM2781M3POST"
+        "DMM2781M3POST",
+        "DMM2781VDF",
+        "DMM2781COLD7C",
+        "DMM2781SYNC7M3",
+        "DMM2781FULL7M3"
       ],
       "inactive_claims": []
     },
@@ -1118,7 +1122,11 @@
         "DMM2780B",
         "DMM2781",
         "DMM2781M3",
-        "DMM2781M3POST"
+        "DMM2781M3POST",
+        "DMM2781VDF",
+        "DMM2781COLD7C",
+        "DMM2781SYNC7M3",
+        "DMM2781FULL7M3"
       ],
       "inactive_claims": [
         "DMM40",
@@ -1237,7 +1245,10 @@
         "DMM2780B",
         "DMM2781",
         "DMM2781M3",
-        "DMM2781M3POST"
+        "DMM2781M3POST",
+        "DMM2781COLD7C",
+        "DMM2781SYNC7M3",
+        "DMM2781FULL7M3"
       ],
       "inactive_claims": []
     },
@@ -37130,6 +37141,34 @@
         "area": "dmm-idt",
         "kind": "claim",
         "id": "DMM2781M3POST",
+        "file": "2781-dmm-post-capture-handle-release.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2781VDF",
+        "file": "2781-dmm-post-capture-handle-release.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2781COLD7C",
+        "file": "2781-dmm-post-capture-handle-release.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2781SYNC7M3",
+        "file": "2781-dmm-post-capture-handle-release.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2781FULL7M3",
         "file": "2781-dmm-post-capture-handle-release.md",
         "status": "verified-offline"
       },

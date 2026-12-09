@@ -1,6 +1,6 @@
 # E2781 · DMM handle release after ILCE-7C and ILCE-7M3 still capture
 
-2026-12-09. Both targets recorded a JPEG. Across the four original post-capture traces, five of 2,147 successful target allocations lacked an observed final release. ILCE-7M3 4.04 saved a 6000 × 4000 JPEG and two restores paired 699 and 684 target allocations to their final extent releases. On QEMU `sony-a7c`, stock ILCE-7C 2.03 saved a new JPEG. After the file was already present on the saved SD, two independent restores traced 380 and 379 allocations of unit `0xE0B00` through release of the same handle and its extent. All 255 and 254 observed `sds_face_mem` returns, respectively, belong to those complete lifetimes. These are post-capture frame-processing buffers. The experiment does not identify the JPEG encoder's storage.
+2026-12-09. Both stock QEMU targets recorded a new 6000 × 4000 Sony JPEG and released every successful `0xE0B00` allocation observed from before S1 through power-down. ILCE-7C 2.03 paired **1,433/1,433**. ILCE-7M3 4.04 independently paired **1,542/1,542** and **1,914/1,914**. All three traces end with zero outstanding measured handles. The [complete workload table](../idtdmm-map/f02-complete-shutter-releases.tsv) also includes the 7C post-JPEG replays (115/115 and 164/164). The buffers serve post-capture frame processing. Their successful release qualifies these QEMU configurations for F02 and ledger outcomes U-10 and U-11. The original shorter traces and their outstanding handles are preserved below.
 
 The [paired-handle table](../idtdmm-map/f02-post-capture-releases.tsv) lists all 2,142 matched lifetimes. Columns after the handle are one-based lines in the corresponding original JSONL. A blank face-return column denotes another caller. Table SHA-256 `f9be33094397cdf230e439881de7d3f604dc5ef9adeddbe69ec543cbc7eb0afb`.
 
@@ -164,4 +164,88 @@ Other controls also failed the complete-release criterion. After a playback requ
 | Extended idle JSONL / ULOG | `5142f0d50e680ed3d9dd0b47e251f61921699739e711430c13d35e7d94f01fec` / `652efc05f5a2a6abac8cf73bbfcb0f1519bc59f89d831ef91b3aa767a22e84d5` |
 | Playback–shooting–power JSONL | `a9f1e256dc117396a7de09174bb391019b7ccfe94e591cc351e06c17517a6901` |
 
-Across the four **original** allocation cohorts, matching the 7M3 continuations gives **2,145/2,147**. The 7C work remains open pending an observed final release by the remaining holder across a verified firmware transition.
+Across the four **original** allocation cohorts, matching the 7M3 continuations gives **2,145/2,147**. At these original endpoints the two 7C handles remained outstanding. The later cold-boot experiment below establishes a fully observed replacement run.
+
+## Tracing the remaining 7C reference and the power-off handshake
+
+Two new restores of the same JPEG-bearing state reached a final Free of `0x18ed`. In one restore, opt into both sub-micro memory and lens-power emulation. In another, use the stock board and press S1 followed by S2. The full-run result was 381/382 in each. The last outstanding handle changed to `0x18f7` and `0x18f2`, respectively. Neither run continues either original 7C trace.
+
+The non-face SDS caller invoked the allocation wrapper at `0x63936de2`. A captured `dmm_unit_ctrl_Share` stack included the return from the VDF pin sender's memory-share call at `0x6374ff3c`. In the S1/S2 trace, allocation line 13448 and share message 13460 identify the same handle. The first Free (message 13480) dropped one reference. At lines 13773–13778 the record was cleared, and FreeExtent, Free and its caller all returned zero. The final request at 13779 carried sender tag `0x0059000e`, also present in the share message. Message numbers are observations within this trace.
+
+### Sub-micro A/C replies at power-off
+
+From the earlier S-arm's paired `at-idle` overlays, restore the 7C recipe with `SUBMICRO_MEM=1 SUBMICRO_LENS_POWER=1 DFS_CONTROL=1` and the same input identities, UART and instruction clock as above. Use private copies for all runs. Trace the stock 7C receive check at `0x63ab3bbc` (eight bytes at each of r4 and r4+128), accepted memory replies at `0x63ab3320`, round count at `0x63ab332c`, completion at `0x63ab3268` and send at `0x63ab31e0`. The opt-in RAM model uses synthetic zero-initialized regions.
+
+- The original emulator returned two slot-A idle frames for two separate 128-byte `0x41` transfers before a memory answer was due. The stock receive code rejected this `20/20` pair and discarded the first `40/40` data pair to clear its pending flag. It accepted the final 16 bytes alone. Neither completion nor send occurred.
+- Change the idle-frame fallback to use the memory model's existing A/C position for these transfers. The resulting `20/60` idle pair let the firmware accept the first two 120-byte chunks and the 16-byte tail. Two memory reads reached both completion and send. CamMain request `0x300e` advanced from step 29, waiting for module 13, to step 33 of 34 with all reported module states matching their targets. Packed and split transfers are covered by the native SIO qtest.
+- Before the correction, a guest process-memory traversal found one outstanding `inact_all` component out of 77, ID `0x0102` (CameraBackground), with UPM state `0x12` in the corresponding control. After the correction, the original 7C UPM handled `0x00920144`, sent `0x00920147`, handled `0x0092014a`, and sent `0x0092014b` to `0x00920169`. Both sends returned zero. UPM reached `0x21`. The next userspace callback walk entered 21 suspend callbacks and returned from the first 20. The remaining callback was `CEC_sus` in `libObj.so`. It sent a 12-byte request to `0x009c015b` and waited for a response on `0x009ce009`. The stock driver reported the CEC POWER_ON request still executing. Both HDMI sink settings reproduced this wait on copies of the existing snapshot.
+- A separate fresh run from `post-still` under the changed board paired **910/912** including **608/608** face results. Handle `0x18ed` was allocated at 11649 and fully released at 11792–11797. For `0x19e5` (17716), FreeExtent returned zero but Free and the caller returned 3 at 18316–18321. For `0x9808` (29309), the share at 29320 was followed by a reference drop at 29335. The previous buffer `0x1bfe` completed at 29359–29364, after the replacement had already been shared. At the endpoint the replacement had no observed final Free. Counting an intermediate procfs sample as the endpoint would misidentify the last holder.
+- The two changed-board continuations from the S/P parked states released only another unit, `0x3f0` (handle `0x0451`). The `0x18ed` record remained active. Separately issuing a diagnostic warm suspend on a private VM reached kernel process freezing. Neither a VM reset nor entering the kernel's suspend path meets the handle-release criterion.
+
+| Local receipt | SHA-256 |
+| --- | --- |
+| Original / corrected A/C trace | `79cc64a07abaf01a281609892ec0e41f09b00a626cd677e40ce33f6169668d0a` / `3394c12fd194d2d36d600b17e9e68c19b501e68fa4cbe5c1e0e275b202623a95` |
+| Corrected QEMU / CamMain state | `b666511e71a61929aee649811a7067cbd7df6b794df04da787cc88e91ddea6ae` / `f061f9d7d5f21eb961564fb77f081518611f6f647a588e8641f3dc98a0bc4010` |
+| S1/S2 / two opt-ins, original board | `7a97c6fa0514daea809c50a3c9e726f3aebbf12b106fa1db3f3db986a8e86099` / `5b53264e49800d7b4a0de0fe30f850eb9b206628cf77cbf745cfe2503a660d1d` |
+| Corrected board, fresh / UPM | `6bd70e9e41791aef9f80b6252b88bb52fce4dea401224ebc9d64f3d21ddb3a0b` / `352254892c066dd7379d25d793ef079a6c88115e6a1caaf3a4cbdfe596ceec8f` |
+
+The A/C correction addresses the modeled link exchange. At this stage a complete post-capture release was still open.
+
+### 7C cold-boot controls and complete shutter trace
+
+The old snapshot had booted without the HDMI/CEC device and its CEC POWER_ON request was still pending when restored. Start the same ILCE-7C 2.03 package with the corrected board, `RECIPE=ilce_7c DFS_CONTROL=1 HDMI_CEC=1 HDMI_LWAITSTAT=1 HDMI_PLUGGED=0 SUBMICRO_MEM=1 SUBMICRO_LENS_POWER=1 EXTRA=norandmaps` and the recipe's original still-capture/codec settings. From boot, the stock CEC driver completed POWER_ON and reported `LINE_CONTROL_RECV` with no pending request. This uses the existing modeled PHY wait bit, zero-filled sub-micro memory and synthetic sensor bars.
+
+On the shooting screen, select the two-second single self-timer in Drive Mode, verify the label in the stock UI and save the paired `cold-ready` state (74.643 guest seconds). On the observer-free arm, replace the card with a private overlay of the empty FAT image, acknowledge the media prompt and hold S1, then S2, as in the capture procedure above. Sync in the guest and save `cold-still` (112.838 seconds). The independently exported head and snapshot both yielded a 799,297-byte JPEG with Sony ILCE-7C EXIF, 6000 × 4000, SHA-256 `0d28579e3c65482eec3fce155f4e4b20edb13f577ea5c013e76a84af6950fedb`.
+
+For the single uninterrupted shutter trace, restore `cold-ready`, use another empty SD overlay, eject, wait 14 seconds, insert, wait 37 seconds, press Return and wait 12 seconds. Stop the monitor to record the pre-shutter line count and continue. Hold S1 for eight seconds before adding S2 for ten seconds, release S2 and release S1 two seconds later. Wait 48 seconds, run guest sync and record the second trace boundary. Continue, wait six seconds, operate the power lever (qcode `power`), wait 65 seconds and stop to record the final line count before quitting. All times between inputs are host seconds with instruction counting enabled. The empty backing had no directory entries. The closed card contained one new `DCIM/100MSDCF/DSC00001.JPG` (799,297 bytes, SHA-256 `2a9a01a5f819375c2cb9e88b82cf3a2ddca10f7110685c5ac113e7b3576c26ca`), with both the 6000 × 4000 main image and the 1616 × 1080 companion decoded.
+
+| Uninterrupted shutter trial | Trace line | Successful allocations | Final releases of these handles |
+| --- | ---: | ---: | ---: |
+| Just before S1 | 13,348 | 411 | 410 |
+| After recording and sync | 43,785 | 1,300 | 1,299 |
+| After power lever and final stop | 55,282 (EOF) | **1,433** | **1,433** |
+
+All 1,049 face returns were included. The final handle `0x1699` was allocated at 51794, then matched, cleared and freed at 55084–55089. Message 55090 contained command 4, handle `0x1699`, sender `0x0059000e` and sequence `0xee6e`; reply 55091 returned success. An already-live handle (`0x8c8e`) also completed at 131–136 and was excluded from the denominator.
+
+| Independent power-lever replay | Successful final / allocated | Face | Last handle, allocation → Free | SHA-256 of entire JSONL |
+| --- | ---: | ---: | --- | --- |
+| From `cold-ready`, through actual JPEG | 1,433 / 1,433 | 1,049 | `0x1699`, 51794 → 55084–55089 | `6323a73890d2f7ac7c6d7a655098b70c63688e06b36b44f5ebf4d6969178199a` |
+| From `cold-still`, lever after 6 s | 115 / 115 | 82 | `0x16e7`, 6645 → 9871–9876 | `10439309120c5e3cb1ed50e42c5ff4311255706a6886645ac2b415b8c1bb28f2` |
+| From `cold-still`, lever after 9 s | 164 / 164 | 115 | `0x172a`, 8132 → 11358–11363 | `daf5b7ce007a6eb5f75248b2dd85a2ffb1b98ab990e0930451508f9d458aef33` |
+
+The two post-still arms observed the outstanding handle's final Free **before** their respective `dmm_pre_suspend` probes (9989 and 11476), the dispatch of `0x0092014f`, and the subsequent kernel restart. A reset was never counted as a release. The separate idle control at its bounded endpoint still retained live buffers. The complete cohorts above are new experiments and do not change the earlier runs' recorded endpoints.
+
+
+### 7M3 uninterrupted shutter and file-sync cohorts
+
+Restore the original paired `slot2-ready` state in two new private VMs using the corrected board and the same still front end, native Slot 2 and two-second timer. Add the HDMI/CEC and sub-micro options listed for 7C above. Start tracing before S1. Wait two host seconds, hold S1 for eight seconds before pressing S2, release S2 ten seconds later and S1 after two further seconds. After 95 seconds, sync inside the guest, stop, record the JSONL line count and save the paired `m3-post` state. Continue. The first arm used the power lever. The second also sent qcodes `p` and `menu` before operating the lever. Each closed card and its independently reopened snapshot contained the same new 6000 × 4000 Sony ILCE-7M3 JPEG. The source ready card contained only database files.
+
+| Trial | JPEG SHA-256 (both FAT exports) | Sync line | Acquired through sync → successful final release | Last receipt line | Entire trace, final / allocated |
+| --- | --- | ---: | ---: | ---: | ---: |
+| goodlever | `5c137bdef85c4a952c0e9295cd73601f69ed1e887ab8887ccd42976cb4b157c7` | 19,027 | **1,863 / 1,863** (1,263 face) | 19,071 | 1,892 / 1,893 |
+| goodplay | `cda50b8228be1aaca9fba73c3810d2b7ae0cb4798219d5c6191c893ba9c9a883` | 18,556 | **1,818 / 1,818** (1,237 face) | 18,577 | 1,845 / 1,847 |
+
+The [7M3 file-sync cohort table](../idtdmm-map/f02-7m3-shutter-sync.tsv) covers every target-unit allocation from observer start through the guest sync boundary. The collector kept running while each of those handles reached its final successful Free. Both through-sync cohorts include handles observed before S1. The capture tests continued after sync. The first arm allocated `0x10be` at 20719 and ended with it outstanding. The second allocated `0x8ccb` at 18990, cleared the record and returned 0 from FreeExtent, but Free and its caller returned 3. Its last live handle, `0x107a`, was allocated at 20370. Both whole-trace totals include these later allocations. JSONL SHA-256, respectively, `5a4089edcd723ce5434bcd7ade3a84a8c802b7fddc8aba6939697fb07d4933bc` and `507367997600ac39a9b8961491812d8175aba35140cdeaa72a4be745064eedc3`.
+
+The [probe configurations](../idtdmm-map/f02-shutter-probes.json) preserve the ordered TCG `probe` and `deref` arguments and the event cap for the 7C shutter, 7C post-shot and 7M3 shutter runs. Join each configuration's `options` with commas and append `out=<new JSONL path>,max_events=<max_events>` to the v7 TCG plugin arguments. Row references are one-based and apply only to that trial.
+
+
+### 7M3 I²C shutdown and complete shutter trials
+
+On the CEC-enabled 7M3 control with the original I²C model, UPM dispatched the IM suspend callback walk. The first callback, `dig_level_sus` in `libdig_level.so`, submitted a 20-byte stop message (command 2, queue `0x00a3035b`) and waited for its worker at offset `0xffa`. The worker's guest stack contained queue `0x00a30281` and return offsets `0x1ef1` and `0x4c83` in the same library. The package's `accel.ko` receives on the accelerometer path and its I²C request uses `0x00520250`. Guest page-cache reclaim on a separate copy still stopped at the first callback. On another copy of the same `m3-post` state, enabling the board's existing `TOUCHSCREEN=1` also enabled I²C transfer completion, missing-slave NACK and the controller interrupts. All 35 callbacks returned and all 78 target allocations reached final release. This switch also instantiates the touchscreen. The test does not isolate an individual I²C transaction as the sole cause.
+
+For the full workload, cold boot the CEC/sub-micro configuration with `TOUCHSCREEN=1`, from private eMMC and native Slot 2 card images exported from `slot2-ready`. Complete setup, choose Slot 2 (440 stills available), select the stock two-second self-timer and save both disks as `touch-ready` at 80.144 guest seconds. Its independently exported FAT contained the media databases and no DCIM directory. Restore it twice with the [7M3 shutdown probe configuration](../idtdmm-map/f02-shutter-probes.json). For the first run wait two host seconds, hold S1 for eight seconds before adding S2 for ten seconds, release S2 and release S1 two seconds later. For the second use six, twelve, sixteen and three seconds respectively. For both runs wait 95 seconds, sync, record the trace boundary and save `m3-post`. Resume the VM, operate the power lever for one second, wait 65 seconds, stop and close. Reopen the named SD snapshot and the closed head separately. On each arm the same 6000 × 4000 ILCE-7M3 JPEG and 1616 × 1080 companion decoded from both exports.
+
+| Trial | Before S1, final / allocated | After sync, final / allocated | At EOF, final / allocated | Face returns | Final handle, allocation → Free | Pre-suspend line |
+| --- | ---: | ---: | ---: | ---: | --- | ---: |
+| touchsingle | 11 / 13 | 1,509 / 1,510 | **1,542 / 1,542** | 1,055 | `0x914a`, 17226 → 18562–18567 | 18596 |
+| touchlong | 69 / 71 | 1,881 / 1,882 | **1,914 / 1,914** | 1,313 | `0x160c`, 20921 → 22257–22262 | 22291 |
+
+All 35 IM callbacks returned in both trials. Both final releases precede the driver's pre-suspend call and the later `0x0092014f` dispatch. The strict verifier checked each original allocation's generation, 11-bit index, record type, cleared state field and all three return values. The [per-handle table](../idtdmm-map/f02-complete-shutter-releases.tsv) includes all 5,168 pairs from the three 7C and two 7M3 runs.
+
+| Trial | Entire JSONL SHA-256 (line count) | Closed and reopened JPEG SHA-256 |
+| --- | --- | --- |
+| touchsingle | `8e4932de19ee65f0ac809c1b0218a1deadab64a095eeb7c4c0181014b45ce491` (18,646) | `16a78a78be41b86fcf61f78466faf627c9668c056efd49d6c7a9399f4f7996e3` |
+| touchlong | `39fa594e8f6babce66c53c79e910739b271c4f28187824327c0e7c6dd25017b9` (22,341) | `48520d37fc88b9cb91daf7ab05ca3046f679b5cc3978ba781fc28696a1b04bf2` |
+
+A separate double-shutter control (`touchretry`) paired 1,803/1,803 allocations including 1,214 face returns. Its sync snapshot contained no DCIM. Only the closed head contained the two decoded JPEGs. It is excluded from the two snapshot-confirmed 7M3 trials above. The evidence covers synthetic bars on these two QEMU firmware versions. Physical-device behavior and active-service pool sizing remain separate questions.

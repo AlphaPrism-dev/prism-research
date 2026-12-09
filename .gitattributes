@@ -14,3 +14,5 @@ emulators/qemu-a6400/qemu-overlay/** -text
 # These evidence tables have published byte-level SHA-256 digests.
 docs/idtdmm-map/f01-unit-comparison.tsv text eol=lf
 docs/idtdmm-map/f02-post-capture-releases.tsv text eol=lf
+docs/idtdmm-map/f02-complete-shutter-releases.tsv text eol=lf
+docs/idtdmm-map/f02-7m3-shutter-sync.tsv text eol=lf
