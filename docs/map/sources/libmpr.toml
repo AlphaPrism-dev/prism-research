@@ -19,6 +19,7 @@ records = [
   "E2897",
   "E2898",
   "E2899",
+  "E2900",
   "E2884",
   "E2885",
   "E2886",
@@ -677,3 +678,8 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "Before resolving a file handle at 0x881030, MprFileIfCore::Read clears four bytes of output count, GetFileSize clears eight bytes, and Fstat clears 56 bytes. A zero-length read still takes this path with valid pointers. A missing handle, required output, or read buffer returns 5 before any output clear."
 evidence = ["E2899"]
+id = "MPR59"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Both mxfIfo_CommonSequence clip-status converters preserve numeric selectors 0 through 3 in either direction. Every other tested selector produced zero, so an unsupported selector and status 0 are indistinguishable at the output. The protect-info converter writes 1 for source zero and 0 for every tested nonzero input."
+evidence = ["E2900"]
