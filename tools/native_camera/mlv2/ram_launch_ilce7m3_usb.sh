@@ -267,7 +267,25 @@ start_wifi_listener() {
                 wtarget=${wtarget%$(printf '\r')}
                 "$bb" cat > "$stage/wifi_body"
             } < "$stage/wifi_rx"
-            install_mod_payload "$wtarget" file "$stage/wifi_body" >/dev/null 2>&1 || true
+            case "$wtarget" in
+                LCC_BANK)
+                    "$bb" mv -f "$stage/wifi_body" "$stage/lcc_bank.bin" 2>/dev/null || true
+                    [ -x "$stage/liro_cc_ctl" ] && "$stage/liro_cc_ctl" write-bank "$stage/lcc_bank.bin" > "$stage/lcc_last_reply" 2>&1 || true
+                    ;;
+                LCC_BYPASS)
+                    [ -x "$stage/liro_cc_ctl" ] && "$stage/liro_cc_ctl" bypass > "$stage/lcc_last_reply" 2>&1 || true
+                    ;;
+                LCC_STAT*)
+                    [ -x "$stage/liro_cc_ctl" ] && "$stage/liro_cc_ctl" read-telemetry > "$stage/lcc_last_reply" 2>&1 || true
+                    set -- $wtarget
+                    if [ -n "${2:-}" ] && [ -n "${3:-}" ]; then
+                        "$bb" nc "$2" "$3" < "$stage/lcc_last_reply" >/dev/null 2>&1 || true
+                    fi
+                    ;;
+                *)
+                    install_mod_payload "$wtarget" file "$stage/wifi_body" >/dev/null 2>&1 || true
+                    ;;
+            esac
             "$bb" rm -f "$stage/wifi_rx" "$stage/wifi_body"
         done
     ) &

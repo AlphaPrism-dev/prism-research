@@ -176,22 +176,100 @@ static int do_acros(int fd) {
 }
 
 static int do_bypass(int fd) {
+    uint32_t magic = 0u;
+    if (phys_rw(fd, TGT_SHM_PA, &magic, 4u, 0) != 0 || magic != BIONZ_CC_SHM_MAGIC) {
+        printf("MAGIC_FAIL 0x%08x\n", magic);
+        return -1;
+    }
     uint32_t mode = BIONZ_CC_MODE_BYPASS;
-    phys_rw(fd, TGT_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, mode), &mode, 4u, 1);
+    if (phys_rw(fd, TGT_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, mode), &mode, 4u, 1) != 0) {
+        printf("BYPASS_FAIL\n");
+        return -2;
+    }
     printf("BYPASS_SET\n");
     return 0;
 }
 
+static int do_read_telemetry(int fd) {
+    uint32_t hdr[5], cnt[8];
+    bionz_cc_stock_slot_t slots[BIONZ_CC_STOCK_SLOTS];
+    if (phys_rw(fd, TGT_SHM_PA, hdr, sizeof(hdr), 0) != 0) return -1;
+    if (hdr[0] != BIONZ_CC_SHM_MAGIC) {
+        printf("{\"error\":\"magic_mismatch\",\"magic\":\"0x%08x\"}\n", hdr[0]);
+        return -2;
+    }
+    if (phys_rw(fd, TGT_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, ec_dir_redirected), cnt, sizeof(cnt), 0) != 0) return -3;
+    if (phys_rw(fd, TGT_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, stock_slots), slots, sizeof(slots), 0) != 0) return -4;
+
+    printf("{\"target\":\"%s\",\"shm_pa\":\"0x%08x\",\"proto_ver\":%u,\"mode\":%u,\"active_bank\":%u,\"generation\":%u,",
+           TGT_NAME, TGT_SHM_PA, hdr[1], hdr[2], hdr[3], hdr[4]);
+    printf("\"counters\":{\"ec_dir_redirected\":%u,\"cap_hits\":%u,\"live_hits\":%u,\"bypass_hits\":%u,\"stock_captures\":%u,\"stock_restores\":%u,\"mat_mul_hits\":%u,\"null_guard_hits\":%u},\"stock_slots\":[",
+           cnt[0], cnt[1], cnt[2], cnt[3], cnt[4], cnt[5], cnt[6], cnt[7]);
+    for (uint32_t s = 0u; s < BIONZ_CC_STOCK_SLOTS; s++) {
+        if (s > 0u) printf(",");
+        printf("{\"idx\":%u,\"coord_va\":\"0x%08x\",\"valid\":%u,\"dirty\":%u,\"restore_left\":%u,\"lut_en\":%u,\"lut_blend_y\":%u,\"lut_blend_c\":%u,\"lut_mode_flag\":%u,\"lut_bypass_hi\":%u,\"lut_ptr\":\"0x%08x\",\"coef8\":[",
+               s, slots[s].coord_va, slots[s].valid, slots[s].dirty, slots[s].restore_left,
+               slots[s].lut_en, slots[s].lut_blend_y, slots[s].lut_blend_c, slots[s].lut_mode_flag,
+               slots[s].lut_bypass_hi, slots[s].lut_ptr);
+        for (int i = 0; i < 8; i++) printf("%s%d", i ? "," : "", (int)slots[s].coef8[i]);
+        printf("],\"mat\":[");
+        for (int i = 0; i < 9; i++) printf("%s%d", i ? "," : "", (int)slots[s].mat[i]);
+        printf("]}");
+    }
+    printf("]}\n");
+    return 0;
+}
+
+static int do_write_bank(int fd, const char *path) {
+    FILE *fp = fopen(path, "rb");
+    if (!fp) { printf("BANK_OPEN_FAIL\n"); return -1; }
+    bionz_cc_bank_t bank;
+    size_t n = fread(&bank, 1u, sizeof(bank), fp);
+    int extra = fgetc(fp);
+    fclose(fp);
+    if (n != sizeof(bank) || extra != EOF) {
+        printf("BANK_SIZE_FAIL got=%u want=%u\n", (unsigned)n, (unsigned)sizeof(bank));
+        return -2;
+    }
+    uint32_t hdr[5];
+    if (phys_rw(fd, TGT_SHM_PA, hdr, sizeof(hdr), 0) != 0 || hdr[0] != BIONZ_CC_SHM_MAGIC) {
+        printf("MAGIC_FAIL 0x%08x\n", hdr[0]);
+        return -3;
+    }
+    uint32_t next_bank = (hdr[3] ^ 1u) & 1u;
+    uint32_t next_gen = hdr[4] + 1u;
+    if (next_gen == 0u) next_gen = 1u;
+    bank.generation = next_gen;
+    uint32_t bpa = TGT_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, banks) + next_bank * (uint32_t)sizeof(bank);
+    if (phys_rw(fd, bpa, &bank, sizeof(bank), 1) != 0) {
+        printf("BANK_WRITE_FAIL\n");
+        return -4;
+    }
+    uint32_t ctrl[3] = { BIONZ_CC_MODE_ACTIVE, next_bank, next_gen };
+    if (phys_rw(fd, TGT_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, mode), ctrl, sizeof(ctrl), 1) != 0) {
+        printf("CTRL_WRITE_FAIL\n");
+        return -5;
+    }
+    printf("BANK_ACTIVE bank=%u gen=%u\n", next_bank, next_gen);
+    return 0;
+}
+
 int main(int argc, char **argv) {
-    if (argc != 2) { printf("usage: liro_cc_ctl install|status|acros|bypass\n"); return 2; }
-    int fd = open("/dev/mem", O_RDWR | O_SYNC);
+    if (argc < 2 || argc > 3) {
+        printf("usage: liro_cc_ctl install|status|read-telemetry|acros|bypass|write-bank <file>\n");
+        return 2;
+    }
+    int is_ro = (!strcmp(argv[1], "status") || !strcmp(argv[1], "read-telemetry"));
+    int fd = open("/dev/mem", (is_ro ? O_RDONLY : O_RDWR) | O_SYNC);
     if (fd < 0) { printf("OPEN_MEM_FAIL\n"); return 1; }
     int rc = 2;
-    if (!strcmp(argv[1], "install")) rc = do_install(fd);
-    else if (!strcmp(argv[1], "status")) rc = do_status(fd);
-    else if (!strcmp(argv[1], "acros")) rc = do_acros(fd);
-    else if (!strcmp(argv[1], "bypass")) rc = do_bypass(fd);
-    else if (!strcmp(argv[1], "install-a1")) { rc = do_install(fd); if (rc == 0) rc = do_acros(fd); }
+    if (argc == 2 && !strcmp(argv[1], "install")) rc = do_install(fd);
+    else if (argc == 2 && !strcmp(argv[1], "status")) rc = do_status(fd);
+    else if (argc == 2 && !strcmp(argv[1], "read-telemetry")) rc = do_read_telemetry(fd);
+    else if (argc == 2 && !strcmp(argv[1], "acros")) rc = do_acros(fd);
+    else if (argc == 2 && !strcmp(argv[1], "bypass")) rc = do_bypass(fd);
+    else if (argc == 2 && !strcmp(argv[1], "install-a1")) { rc = do_install(fd); if (rc == 0) rc = do_acros(fd); }
+    else if (argc == 3 && !strcmp(argv[1], "write-bank")) rc = do_write_bank(fd, argv[2]);
     close(fd);
     return rc;
 }

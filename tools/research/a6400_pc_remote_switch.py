@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 DEFAULT_BIN = ROOT / "artifacts/tests/usb_pc_remote_a6400/usb_pc_remote_arm"
+DEFAULT_LIRO_CTL = ROOT / "artifacts/tests/liro_cc/liro_cc_ctl_a6400"
 
 
 def build_switch_shell_cmd(mode: str = "a2", delay_s: int = 1) -> str:
@@ -43,6 +44,30 @@ def build_switch_shell_cmd(mode: str = "a2", delay_s: int = 1) -> str:
     return f"mkdir -p {stage} && ({inner}) </dev/null >/dev/null 2>&1 &"
 
 
+def build_wifi_listener_cmd(port: int = 49152) -> str:
+    """Build a detached BusyBox nc listener command for LCC_BANK / LCC_BYPASS / LCC_STAT."""
+    stage = "/tmp_bt/mlv2"
+    wport = max(1024, min(65535, int(port)))
+    loop = (
+        f"echo {wport} > {stage}/wifi_enable; "
+        f"while [ -f {stage}/wifi_enable ]; do "
+        f"rm -f {stage}/wifi_rx {stage}/wifi_body; "
+        f"nc -l -p {wport} > {stage}/wifi_rx 2>/dev/null || {{ sleep 1; continue; }}; "
+        f"[ -s {stage}/wifi_rx ] || continue; "
+        f"{{ IFS= read -r wtarget || wtarget=''; cat > {stage}/wifi_body; }} < {stage}/wifi_rx; "
+        f"wtarget=$(printf '%s' \"$wtarget\" | tr -d '\\r'); "
+        f"case \"$wtarget\" in "
+        f"LCC_BANK) mv -f {stage}/wifi_body {stage}/lcc_bank.bin; "
+        f"[ -x {stage}/liro_cc_ctl ] && {stage}/liro_cc_ctl write-bank {stage}/lcc_bank.bin > {stage}/lcc_last_reply 2>&1 || true ;; "
+        f"LCC_BYPASS) [ -x {stage}/liro_cc_ctl ] && {stage}/liro_cc_ctl bypass > {stage}/lcc_last_reply 2>&1 || true ;; "
+        f"LCC_STAT*) [ -x {stage}/liro_cc_ctl ] && {stage}/liro_cc_ctl read-telemetry > {stage}/lcc_last_reply 2>&1 || true; "
+        f"set -- $wtarget; [ -n \"${{2:-}}\" ] && [ -n \"${{3:-}}\" ] && nc \"$2\" \"$3\" < {stage}/lcc_last_reply >/dev/null 2>&1 || true ;; "
+        f"esac; "
+        f"done"
+    )
+    return f"mkdir -p {stage} && ({loop}) </dev/null >/dev/null 2>&1 &"
+
+
 def trigger_a6400_pc_remote(
     bin_path: Path = DEFAULT_BIN,
     *,
@@ -50,6 +75,9 @@ def trigger_a6400_pc_remote(
     delay_s: int = 1,
     wait_s: float = 20.0,
     no_wait: bool = False,
+    enable_wifi: bool = False,
+    wifi_port: int = 49152,
+    liro_ctl_path: Path = DEFAULT_LIRO_CTL,
 ) -> bool:
     """Stage usb_pc_remote_arm on ILCE-6400 via camera_debugger and trigger PC Remote switch."""
     if not bin_path.is_file():
@@ -76,6 +104,12 @@ def trigger_a6400_pc_remote(
                 "EventManager::push is already hooked (ev=other, e.g. FilmSimulations is ON). "
                 "Run install-a2 before enabling FilmSimulations, or use --mode a1."
             )
+        if enable_wifi:
+            if liro_ctl_path.is_file():
+                dbg.push("/tmp_bt/mlv2/liro_cc_ctl", liro_ctl_path.read_bytes())
+                dbg.request(OP_EXEC, b"chmod 700 /tmp_bt/mlv2/liro_cc_ctl")
+            dbg.request(OP_EXEC, build_wifi_listener_cmd(port=wifi_port).encode("ascii"))
+            print(f"Started ILCE-6400 detached Wi-Fi LCC1 listener on TCP :{wifi_port}.", flush=True)
         cmd = build_switch_shell_cmd(mode=mode, delay_s=delay_s)
         dbg.request(OP_EXEC, cmd.encode("ascii"))
     print(f"Triggered ILCE-6400 Option {mode.upper()} PC Remote switch (delay={delay_s}s).", flush=True)
@@ -97,6 +131,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--delay", type=int, default=1, help="Seconds before firing disconnect (default 1)")
     ap.add_argument("--wait-s", type=float, default=20.0, help="Seconds to wait for 054C:0CAA enumeration")
     ap.add_argument("--no-wait", action="store_true", help="Return immediately after launching switch")
+    ap.add_argument("--enable-wifi", action="store_true", help="Stage liro_cc_ctl and start detached TCP listener")
+    ap.add_argument("--wifi-port", type=int, default=49152, help="TCP port for Wi-Fi LCC1 listener (default 49152)")
+    ap.add_argument("--liro-cc-ctl", type=Path, default=DEFAULT_LIRO_CTL, help="Path to liro_cc_ctl_a6400 binary")
     args = ap.parse_args(argv)
     trigger_a6400_pc_remote(
         args.bin,
@@ -104,6 +141,9 @@ def main(argv: list[str] | None = None) -> int:
         delay_s=args.delay,
         wait_s=args.wait_s,
         no_wait=args.no_wait,
+        enable_wifi=args.enable_wifi,
+        wifi_port=args.wifi_port,
+        liro_ctl_path=args.liro_cc_ctl,
     )
     return 0
 
