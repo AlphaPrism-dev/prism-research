@@ -61954,6 +61954,9 @@
     "notes/2026-11-21-l3-osd-progress.md": [
       "l3-userspace"
     ],
+    "notes/2026-12-08-multibody-liro-cc-and-zerotouch-learnings.md": [
+      "platform-multidevice"
+    ],
     "notes/README.md": [
       "platform-multidevice"
     ],

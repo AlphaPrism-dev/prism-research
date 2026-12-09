@@ -1,0 +1,116 @@
+# Multi-Body 4-Stage LIRO CC & Zero-Touch Calibration Learnings (`ILCE-6400`, `ILCE-7C`, `ILCE-7M3`)
+
+**Date:** 2026-12-08  
+**Branch / Commit:** `feat/a7c-filmsim-auto-eval` (`5e23d1220`)  
+**Scope:** Engineering learnings, verified memory/USB contracts, failure modes, and exact reproducible workflows from implementing the clean-room MIT 4-stage LIRO CC pipeline (`LCC1`) and 100% zero-touch automated `FilmSimulations.mod` calibration across `ILCE-6400` (`a6400_8257`), `ILCE-7C` (`a7c_203`), and `ILCE-7M3` (`a7m3_404`).
+
+---
+
+## 1. Cross-Body Comparison Table
+
+| Property | `ILCE-6400` (`a6400_8257`, FW 2.00) | `ILCE-7C` (`a7c_203`, FW 2.03) | `ILCE-7M3` (`a7m3_404`, FW 4.04) |
+| :--- | :--- | :--- | :--- |
+| **USB PC Remote PID** | `054C:0C37` (WPD) | `054C:0D2A` (`libusb` / WPD) | `054C:0C34` (WPD) |
+| **Fast RAM Flash Tool** | `install_mlv2` + `a6400_pc_remote_switch` | `flash_ram_fast --target a7c_203 --auto-pc-remote` | `flash_ram_fast --target ilce_7m3 --auto-pc-remote` |
+| **`ml_before_set_root` offset** | `testcmd_base + 0x2960` | `testcmd_base + 0x2960` | `testcmd_base + 0x2960` |
+| **PC Remote Eval Trigger** | `auto` (`focus-awbl`) | `auto` (`focus-awbl`) | `auto` -> `arrows` (`57e0779c2`) |
+| **`CC_Cap` VTable A (PA)** | `0x04560A68` | `0x0461B64C` | `0x04725618` |
+| **`CC_MonLV` VTable B (PA)** | `0x04560A88` | `0x0461B66C` | `0x04725638` |
+| **`EC_DIR` (VA)** | `0x64564EC8` | `0x64620A10` | `0x647293A0` |
+| **EC Record Format** | `u32[96]` + `exps` | `u32[96]` + `exps` | `u16[109]` (`ec_u16 = 1`) |
+| **Free LIRO Tail RAM (SHM / CODE PA)** | `0x04700000` / `0x04704000` | `0x04780000` / `0x04784000` | `0x04860000` / `0x04864000` |
+| **Tail RAM Verification** | Live `ro_page` v2 (`0xAAAAAAAA`, `0x046C0000..0x04780000`) | `liro_dump_a.bin` (`0x04660000..0x048C0000`) | Verified (`a7m3_404` descriptor) |
+| **Shipped `.mod` Artifact** | `mods/film_sims/FilmSimulations.mod` (universal, `178,076 B`) | `mods/ilce_7c_203/FilmSimulations.mod` (single-target, `102,112 B`) | `mods/ilce_7m3/FilmSimulations.mod` (single-target, `102,112 B`) |
+| **Live Hardware Receipts** | `liro_cc_ctl` `0.00` Acros + 100% zero-touch `1m29s` (`5/5` color PASS) | `liro_cc_ctl_a7c` `0.00` Acros (`a7c_acros_live.jpg`) | 100% zero-touch `53s` `LCC1` sweep (`5/5` color PASS, `Acros C=0.264`) |
+
+---
+
+## 2. Architecture & Universal Learnings
+
+### 2.1 Clean-Room MIT 4-Stage LIRO CC Hook (`LCC1`)
+- **Structural VTable Signature (`tools/research/cc_vtable_scanner.py`):** Across all three `CXD90045` `av-cam.bin` builds, `CC_MonLV` VTable B has a unique fail-closed signature: `w[4]==w[5]==w[7]==w[21]`, `w[8]==w[9]`, `w[3]==w[19]`, `w[10]==w[18]`, with `CC_Cap` VTable A located exactly `-0x20` bytes before VTable B. The scanner returns exactly 1 unique hit per firmware image (`3/3` unit tests PASS).
+- **Syscall-Free Thumb-2 Trampoline (`mods/film_sims/liro_cc/`):** `av-cam.bin` executes in RTOS context with no Linux `svc #0` syscalls. The entire hook (`bionz_cc_hook.c` + `bionz_cc_trampoline.S`) compiles to `1,300 B` of pure Thumb-2 code communicating with `im.elf` exclusively via a 16 KiB ping-pong shared-memory block (`bionz_cc_shm.h`).
+- **Four Active Hardware Channels:**
+  1. **3x3 Color Matrix (`mat3x3`)** with `MATRIX_MUL` support and per-`coord_out` pre-call stock restore to prevent `M^N` compounding when firmware reuses `coord_out` without rewriting it.
+  2. **8-Axis Chroma Vector (`coef8[8]`)** fitted via closed-form 8-sector Q10 solver (`fit_coef8` in `bionz-fit`, `fit_coef8_from_refadr` in `bionz-preset`).
+  3. **96-Knot `EC` Gamma (`EC_DIR` redirect)** supporting both `u16[109]` (`a7m3_404`) and `u32[96]` (`a6400_8257`, `a7c_203`) via `ec_sub0`/`ec_sub1`.
+  4. **Direct `coord_out` 5x9x9 Hardware 3D LUT (`lut3d_hw[405]`)** bypassing `RefAdr[0]`/`Create3DLUT` packing gates.
+- **Clean Restore (`BYPASS`):** Switching a look OFF triggers a 3-frame counted stock restore in the hook so stale look matrices/LUTs never linger in `coord_out`.
+- **Single-Target vs. Universal `.mod` Packing:** `mods/film_sims/FilmSimulations.mod` is packed with `--targets a6400,a6400_8257,a7c_203,a7m3_404` (universal), while `mods/ilce_7c_203/FilmSimulations.mod` and `mods/ilce_7m3/FilmSimulations.mod` must be packed with single-target `--targets a7c_203` / `--targets a7m3_404` to stay compact (~102 KiB) and satisfy `TestShippedFullFrameFilmSimulations` (`51/51` Unicorn PASS).
+
+### 2.2 Zero-Touch Option A2 PC Remote Switch + Silent `auto_boot`
+- **Do not run `auto_boot` inside `bkup_read_wrapper`:** Calling `ml_before_set_root` during the `Backup.bin` read hook blocks `SDIOConnect(3)` and hangs USB enumeration. `auto_boot` must run on the Sony UI event thread inside `ev_push_wrapper` (`tools/native_camera/usb_pc_remote_stub.S`).
+- **Deterministic `reconn` -> `auto_boot` Fallthrough (`e2ad35b78`):** Previously, `b 6f` after `reconn` returned early and waited for a *second* UI event within 3 seconds before running `auto_boot`, making auto-enable non-deterministic on quiet cameras (especially `ILCE-7M3`). Removing `b 6f` lets `reconn` fall directly into `auto_boot` on the first event, every time.
+- **Self-Restoring `EventManager::push` Prologue:** Because Option A2 temporarily hooks `EventManager::push`, `FilmSimulations.mod` would skip hooking `EventManager::push` if the A2 trampoline were still present. `ev_push_wrapper` therefore self-restores the original 16-byte stock prologue (`mprotect` + `ldmia`/`stmia` + `cacheflush`) immediately before calling `ml_before_set_root(0, 0)`.
+- **ARM/Thumb Alignment Pitfall (`SIGBUS`):** Using `.thumb_func` on the saved-prologue label sets bit 0 (odd address `0x121`), causing `ldmia.w` to raise `SIGBUS`. Always place `orig_ev_push_bytes:` under `.align 2` *without* `.thumb_func`.
+- **No Synthetic Stack `Event` Structs (`ca5d0ca1e`):** Trying to synthesize a fake `KEY_MENU` `Event` on the stack crashes `im.elf` because Sony's `Event` class expects a valid vtable and heap allocation. Calling `ml_before_set_root(0, 0)` directly (`rescan(c)` + `AUTO_ON`) avoids synthetic UI events altogether.
+
+### 2.3 Reliable First-Try Calibration Banner & PC Remote Arming
+- **Unblock PC Remote Events When `menu_hidden == 1` (`5e23d1220`):** When `FilmSimulations.mod` starts via silent `auto_boot` (no physical `MENU` button press), `s->menu_hidden` starts at `1`. Previously, `if (is_remote_ctrl_event(id) && !s->menu_hidden)` silently dropped `rc_arm` on `ILCE-7M3`. Removing `&& !s->menu_hidden` on `is_remote_ctrl_event(id)` and clearing `s->menu_hidden = 0u` inside `rc_arm` fixes auto-armed PC Remote sweeps across all bodies.
+- **Retry `find_osd_maps(s)` on `rc_step` / `rc_prev` (`4a18e1352`):** If `osd_a`/`osd_b` was not yet mapped when `rc_arm` fired, the `"CALIBRATION TEST RUNNING / LOOK X/13"` banner stayed invisible for the entire first run. Adding `if (!s->osd_a && !s->osd_b) find_osd_maps(s);` inside `rc_step` and `rc_prev` guarantees the banner appears and updates on the first try.
+- **`SMOD v2` `flags` Header Offset:** In the `SMOD v2` binary header, `flags` (including `AUTO_ON`) lives at byte offset `8`, not `12` (offset `12` is the ASCII mod name).
+
+---
+
+## 3. Per-Body Notes & Verified Commands
+
+### 3.1 `ILCE-6400` (`a6400_8257`, FW 2.00)
+- **What we learned:**
+  - Live `ro_page` v2 reads (`AGENTS.md` compliant, bounded single-page `O_RDONLY | O_SYNC` with `SIGBUS` guard) confirmed `0xAAAAAAAA` free LIRO tail RAM across `0x046C0000..0x04780000`, placing `SHM = 0x04700000` and `CODE = 0x04704000` with safe guard margins on both sides.
+  - Standalone `liro_cc_ctl_a6400` achieved exact `0.00` monochrome (`|R-G|=0.00`, `|G-B|=0.00`, `|R-B|=0.00`, `artifacts/tests/liro_cc/a6400_acros_live.jpg`).
+  - Full zero-touch flow (`install_mlv2` -> `a6400_pc_remote_switch` -> `filmsim_auto_eval`) completes in **1m29s** with 0 camera touches and `5/5` color invariants PASS (`artifacts/tests/a6400_suite_zerotouch_final5/movie_ppoff/report.md`).
+- **Standard zero-touch command sequence:**
+  ```powershell
+  # 1. Stage FilmSimulations.mod (AUTO_ON) and install mlv2 + switch to PC Remote
+  python -m tools.research.a6400_pc_remote_switch
+  # 2. Run automated 13-look evaluation sweep
+  python -m tools.research.filmsim_auto_eval suite --target a6400 --iso 800 --shutter 1/50 --fnumber 4.0 --wb 5500K --backend wpd
+  ```
+
+### 3.2 `ILCE-7C` (`a7c_203`, FW 2.03)
+- **What we learned:**
+  - `liro_dump_a.bin` confirmed free LIRO tail RAM across `0x04660000..0x048C0000`, placing `SHM = 0x04780000` and `CODE = 0x04784000`.
+  - Standalone `liro_cc_ctl_a7c` achieved exact `0.00` monochrome live (`artifacts/tests/liro_cc/a7c_acros_live.jpg`).
+  - `SET_FILE2` rejects single packets `>= 93 KiB` (`0x1000001c`); `flash_ram_fast` uses a slim `MLV2.TAR` (`guard + mlv2.req + core.bin` + single mod) and rebuilt `libJit.so` (`32,072 B`) with `MLV2_AUTO_BOOT_OFF = 0x2960u` and deterministic `reconn -> auto_boot` fallthrough.
+- **Standard zero-touch command sequence:**
+  ```powershell
+  python -m tools.research.flash_ram_fast --target a7c_203 --mod mods/ilce_7c_203/FilmSimulations.mod --auto-pc-remote
+  python -m tools.research.filmsim_auto_eval suite --target a7c_203 --backend libusb
+  ```
+
+### 3.3 `ILCE-7M3` (`a7m3_404`, FW 4.04)
+- **What we learned:**
+  - **PC Remote PID is `054C:0C34`** (added to `ptp_liveview_client.py` and `flash_ram_fast.py`).
+  - **Trigger protocol:** `ILCE-7M3` requires `--trigger arrows` (not `focus-awbl`); `filmsim_auto_eval.py` now defaults `--trigger auto` to `arrows` for `a7m3`/`ilce_7m3`/`a7m3_404` (`57e0779c2`).
+  - **Avoiding extra Senser reboots during flashing (`4c1eda00f`):** Polling immediately after injecting `guard` caused a premature Senser USB reconnect and stuck media-screen delays. Waiting `2.5 s` in `flash_ram_fast.py` after guard install eliminates the extra reboot cycle.
+  - **EC Record Format:** `a7m3_404` uses `u16[109]` EC records (`ec_u16 = 1`), unlike `a6400_8257`/`a7c_203` (`u32[96]`).
+  - **100% Zero-Touch Live Receipt (`artifacts/tests/a7m3_stills_lcc1_zerotouch4/report.md`):** End-to-end flash + PC Remote switch + silent `auto_boot` + 13-look `LCC1` sweep completed in **53 seconds** with 0 camera touches and `5/5` color-science invariants PASS (`acros_neutrality = 0.264 <= 2.0`, `velvia = 6.234 > classic_chrome = 3.840`, `velvia > eterna = 3.906`, `warm/cool R/B = 1.1032 > 1.0124`, `all_looks_distinct = 3.022 >= 1.5 dE76`). Note: lock ISO manually (or disable Auto-ISO) when checking `stock_restore <= 2.2 dE76`, as Auto-ISO shifted `L*` by `+2.0` (`35.86 -> 37.87`) even though chroma restored cleanly (`5.01 -> 5.17`).
+- **Standard zero-touch command sequence:**
+  ```powershell
+  python -m tools.research.flash_ram_fast --target ilce_7m3 --mod mods/ilce_7m3/FilmSimulations.mod --auto-pc-remote
+  python -m tools.research.filmsim_auto_eval run --mode stills --target a7m3 --backend wpd --out-dir artifacts/tests/a7m3_stills_lcc1
+  ```
+
+---
+
+## 4. Pitfalls & Fixes Quick Reference
+
+| Symptom | Root Cause | Fix (Commit) |
+| :--- | :--- | :--- |
+| Camera hangs on USB Connecting screen during `auto_boot` | Calling `ml_before_set_root` inside `bkup_read_wrapper` blocked `SDIOConnect(3)` | Move `auto_boot` to `ev_push_wrapper` (UI event thread) (`1d739df7d`) |
+| `SIGBUS` when restoring `EventManager::push` prologue | `.thumb_func` set bit 0 on `adr` target (`0x121`), faulting `ldmia.w` | Use non-`.thumb_func` `.align 2` label `orig_ev_push_bytes:` (`1d739df7d`) |
+| `FilmSimulations.mod` not active after PC Remote switch | `b 6f` after `reconn` needed a 2nd UI event within 3 s | Remove `b 6f` so `reconn` falls through directly into `auto_boot` (`e2ad35b78`) |
+| PC Remote `rc_arm` ignored after silent `auto_boot` on `a7m3` | `s->menu_hidden == 1` blocked `is_remote_ctrl_event(id)` | Drop `&& !s->menu_hidden` on `is_remote_ctrl_event` and clear `s->menu_hidden = 0u` in `rc_arm` (`5e23d1220`) |
+| Calibration banner missing on first sweep | `osd_a`/`osd_b` were `NULL` at `rc_arm` and never retried | Retry `find_osd_maps(s)` in `rc_step`/`rc_prev` (`4a18e1352`) |
+| Extra Senser reboots / stuck media screen while flashing | Immediate reconnect poll raced `guard` installation | Sleep `2.5 s` after guard install in `flash_ram_fast.py` (`4c1eda00f`) |
+| `AUTO_ON` flag ignored in patched `.mod` | Patched offset `12` (ASCII name) instead of offset `8` (`flags`) | Patch `SMOD v2` `flags` at byte offset `8` |
+| `TestShippedFullFrameFilmSimulations` fails on repacked `.mod` | Universal `--targets` packed into `mods/ilce_7c_203/` or `mods/ilce_7m3/` | Pack single-target `.mod` for `ilce_7c_203` (`a7c_203`) and `ilce_7m3` (`a7m3_404`); universal for `mods/film_sims/` (`f702561e3`) |
+
+---
+
+## 5. Remaining Open Items
+
+1. **Zero-touch `LCC1` sweep receipts on `ILCE-7C` and `ILCE-6400`:** Both bodies have verified `liro_cc_ctl` `0.00` monochrome and rebuilt `5e23d1220` `.mod` files; run one final zero-touch `filmsim_auto_eval` sweep on each to archive matching post-`5e23d1220` reports.
+2. **Custom `exps[9]` knot optimizer & `bionz-cli preset-eval`:** Extend `bionz-fit` to jointly optimize `exps[9]` alongside `coef8[8]` and benchmark before/after ΔE2000 on `.ARW` captures.
+3. **`a7m3_404` Movie CC entry:** Map the Movie CC dispatch on `a7m3_404` so Movie mode also routes through `LCC1` (closing `E0867`'s movie gap).
+4. **Phase 4 scaling:** Run `tools/research/cc_vtable_scanner.py` across remaining `CXD90045` bodies (`zv-e10`, `a6100`, `a6600`, `a7rm3a`, `a7rm4a`, `rx100m7`).
