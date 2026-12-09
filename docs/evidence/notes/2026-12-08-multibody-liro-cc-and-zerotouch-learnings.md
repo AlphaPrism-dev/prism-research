@@ -1,7 +1,7 @@
 # Multi-Body 4-Stage LIRO CC & Zero-Touch Calibration Learnings (`ILCE-6400`, `ILCE-7C`, `ILCE-7M3`)
 
 **Date:** 2026-12-08  
-**Branch / Commit:** `feat/a7c-filmsim-auto-eval` (`5e23d1220`)  
+**Branch / Commit:** `feat/a7c-filmsim-auto-eval` (`30dd74c3a`)  
 **Scope:** Engineering learnings, verified memory/USB contracts, failure modes, and exact reproducible workflows from implementing the clean-room MIT 4-stage LIRO CC pipeline (`LCC1`) and 100% zero-touch automated `FilmSimulations.mod` calibration across `ILCE-6400` (`a6400_8257`), `ILCE-7C` (`a7c_203`), and `ILCE-7M3` (`a7m3_404`).
 
 ---
@@ -21,7 +21,7 @@
 | **Free LIRO Tail RAM (SHM / CODE PA)** | `0x04700000` / `0x04704000` | `0x04780000` / `0x04784000` | `0x04860000` / `0x04864000` |
 | **Tail RAM Verification** | Live `ro_page` v2 (`0xAAAAAAAA`, `0x046C0000..0x04780000`) | `liro_dump_a.bin` (`0x04660000..0x048C0000`) | Verified (`a7m3_404` descriptor) |
 | **Shipped `.mod` Artifact** | `mods/film_sims/FilmSimulations.mod` (universal, `178,076 B`) | `mods/ilce_7c_203/FilmSimulations.mod` (single-target, `102,112 B`) | `mods/ilce_7m3/FilmSimulations.mod` (single-target, `102,112 B`) |
-| **Live Hardware Receipts** | `liro_cc_ctl` `0.00` Acros + 100% zero-touch `1m29s` (`5/5` color PASS) | `liro_cc_ctl_a7c` `0.00` Acros (`a7c_acros_live.jpg`) | 100% zero-touch `53s` `LCC1` sweep (`5/5` color PASS, `Acros C=0.264`) |
+| **Live Hardware Receipts** | `liro_cc_ctl` `0.00` Acros + 100% zero-touch `1m29s` (`5/5` color PASS) | True-`LCC1` Movie suite (`PP Off` `stock_restore=1.78`, `PP8` `5/5` color PASS, **`Acros C=0.000`**) + GUI `PC Remote -> Off` verified (`75fd88abf`) | 100% zero-touch `53s` sweep (`5/5` color PASS, `Acros C=0.264`; ready for true-`LCC1` retest) |
 
 ---
 
@@ -189,13 +189,19 @@ All look-stepping commands use 2-byte `0x9207` (`SetControlDeviceB`) payloads (`
 | Extra Senser reboots / stuck media screen while flashing | Immediate reconnect poll raced `guard` installation | Sleep `2.5 s` after guard install in `flash_ram_fast.py` (`4c1eda00f`) |
 | `AUTO_ON` flag ignored in patched `.mod` | Patched offset `12` (ASCII name) instead of offset `8` (`flags`) | Patch `SMOD v2` `flags` at byte offset `8` |
 | `TestShippedFullFrameFilmSimulations` fails on repacked `.mod` | Universal `--targets` packed into `mods/ilce_7c_203/` or `mods/ilce_7m3/` | Pack single-target `.mod` for `ilce_7c_203` (`a7c_203`) and `ilce_7m3` (`a7m3_404`); universal for `mods/film_sims/` (`f702561e3`) |
-| Cannot turn PC Remote Off / switch USB Connection in camera GUI after `--auto-pc-remote` | `bkup_read_wrapper` kept overriding `0x0107001F`/`0x01071C92`/`0x01071C93` forever while `/tmp_bt/mlv2/usb_pc_remote` existed | Hook `BackupManager::Bkup_Write` GOT in `viewUnified2.so` + `libObj.so`; `bkup_write_wrapper` unlinks `/tmp_bt/mlv2/usb_pc_remote` on writes to those 3 keys (`usb_pc_remote_stub.S`) |
+| Cannot turn PC Remote Off / switch USB Connection in camera GUI after `--auto-pc-remote` | `bkup_read_wrapper` kept overriding `0x0107001F`/`0x01071C92`/`0x01071C93` forever while `/tmp_bt/mlv2/usb_pc_remote` existed | Hook `BackupManager::Bkup_Write` GOT in `viewUnified2.so` + `libObj.so` (verifying shared 8-byte `libObj` prologue to avoid lazy-PLT mismatch); `bkup_write_wrapper` unlinks `/tmp_bt/mlv2/usb_pc_remote` (`75fd88abf`, live-verified on `a7c_203`) |
+| `LCC1` silently omitted from all repacked `.mod` files (`lcc_installed` never logged) | `build_live_template_*.sh` & `emit_live_template_assets.py` did not export `liro_cc_magic`/`liro_cc_targets`/`liro_coef8` into `film_sim_live_template.json` | Export all 3 fields in template build scripts, rebuild skeleton + `bionz-cli`, and log `lcc_err` on install refusal (`3987fe20e`) |
+| `Movie PP8` (`S-Log3`) applied `EC` gamma but left chroma stock on `a7c_203` | `LIVE_PIPE_PP8` did not call `lcc_publish_slot` / `lcc_set_bypass` | Wire `lcc_publish_slot(LP->b8[p])` + `lcc_set_bypass` into `LIVE_PIPE_PP8` (`3987fe20e`; live `Acros C = 0.000`, `5/5` color PASS) |
+| `LCC1` `lut3d_hw` / `coef8` scrambled chroma (`ETERNA`/`Pro Neg` desaturated in `PP Off`) | Raw signed `RefAdr` `int8` deltas packed as 7-bit unsigned into `lut3d_hw`, and small `RefAdr`-derived `coef8` near `0` overwrote Sony stock `coef8` | Keep `coord_out->lut_ptr` driven by Sony `Create3DLUT` (`write_refadr`) and stock `coef8` untouched until exact HW word packing & stock `coef8` scale are calibrated (`dc667fb73`, `9cf30fea3`) |
+| `libusb` `[Errno 32] Pipe error` between `suite` legs & during `set_picture_profile` | Back-to-back `CloseSession -> OpenSession` without settle, and bare `settings.refresh()` / `0x9205` without `drain_events` + `clear_halt` retry | Add `0.8 s` `libusb` post-close settle in `ptp_cli._close_ptp` (`7f62e2438`) and `_refresh_settings_safe` + `set_picture_profile` retry (`3987fe20e`, `686f19768`, `30dd74c3a`) |
+| Extra Mass Storage flashes / "Check the connected device" during Senser flash | `48 KiB` chunk stalls + `2.5 s` guard wait triggered eager `auth.stop()` reconnects, and `sess.close()` bounced through MSC before A2 armed | Use `32 KiB` chunks + `50 ms` pacing + `4.5 s` guard wait + 2x same-session `clear_pipes()` (`bd9b6feda`), and pre-arm `install-a2` + `usb_pc_remote` before `sess.close()` (`a96372cf7`) |
 
 ---
 
 ## 6. Remaining Open Items
 
-1. **Zero-touch `LCC1` sweep receipts on `ILCE-7C` and `ILCE-6400`:** Both bodies have verified `liro_cc_ctl` `0.00` monochrome and rebuilt `5e23d1220` `.mod` files; run one final zero-touch `filmsim_auto_eval` sweep on each to archive matching post-`5e23d1220` reports.
+1. **True-`LCC1` (`9cf30fea3`) sweep receipts on `ILCE-7M3` and `ILCE-6400`:** `ILCE-7C` is now live-verified (`artifacts/tests/a7c_suite_lcc1_6of6/` — `PP Off` `stock_restore=1.78`, `PP8` `Acros C=0.000`, `5/5` color PASS); run the matching `9cf30fea3` true-`LCC1` + `a96372cf7` streamlined flash verification on `ILCE-7M3` and `ILCE-6400`.
+2. **Calibrate `coord_out` `Create3DLUT` word packing & stock `coef8` scale:** Dump live stock `coord_out+0x36` (`coef8[8]`) and `Create3DLUT` output (`405 x u32`) before re-enabling `BIONZ_CC_CH_COEF8` and `BIONZ_CC_CH_LUT3D` in `lcc_publish_slot`.
 2. **Custom `exps[9]` knot optimizer & `bionz-cli preset-eval`:** Extend `bionz-fit` to jointly optimize `exps[9]` alongside `coef8[8]` and benchmark before/after ΔE2000 on `.ARW` captures.
 3. **`a7m3_404` Movie CC entry:** Map the Movie CC dispatch on `a7m3_404` so Movie mode also routes through `LCC1` (closing `E0867`'s movie gap).
 4. **Phase 4 scaling:** Run `tools/research/cc_vtable_scanner.py` across remaining `CXD90045` bodies (`zv-e10`, `a6100`, `a6600`, `a7rm3a`, `a7rm4a`, `rx100m7`).
