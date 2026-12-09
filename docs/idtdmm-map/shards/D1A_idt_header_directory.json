@@ -15,17 +15,18 @@
   "items": [
     {
       "id": "idt-load-pa",
-      "state": "SPEC_READY",
+      "state": "DECOMPILED",
       "kind": "load_address",
       "address": "0x20152000",
       "evidence": [
         "E0795:ilce-7m3",
         "E0871",
         "E0872",
-        "E0878"
+        "E0878",
+        "E0886"
       ],
       "goal": "Confirm the load address and mapping window of idt_cam.bin in the a6400 recipe.",
-      "note": "E0795 pins PA 0x20152000; E0871 decodes 0x63b41356..0x63b4138c (calling validator 0x63b41270 on [r4]=0x20152000 and logging '[IDT]: IDT : Init NG : address = %x' 0x63f774df / 0x63f86c06 on -1). E0872 corrects 0x63b41270 (IDT TOP state-machine table lookup 0x63e3bfa0[state*4+cmd], not IDT validator) and traces 0x63b4114c (0x635dd754(0xfa0074)) -> 0x63b41158 (0x635dd834 pa_to_va) -> 0x63b41184 IDT_Init."
+      "note": "E0795 pins PA 0x20152000; E0871 decodes 0x63b41356..0x63b4138c (calling validator 0x63b41270 on [r4]=0x20152000 and logging '[IDT]: IDT : Init NG : address = %x' 0x63f774df / 0x63f86c06 on -1). E0872 corrects 0x63b41270 (IDT TOP state-machine table lookup 0x63e3bfa0[state*4+cmd], not IDT validator) and traces 0x63b4114c (0x635dd754(0xfa0074)) -> 0x63b41158 (0x635dd834 pa_to_va) -> 0x63b41184 IDT_Init. E0886 strict-bar recalibration: static ARM disassembly complete; replayable runtime contract open."
     },
     {
       "id": "idt-header-words",
@@ -64,7 +65,8 @@
     "total": 3,
     "unmapped": 0,
     "located": 1,
-    "decompiled": 1,
-    "spec_ready": 1
+    "decompiled": 2,
+    "spec_ready": 0,
+    "items": 3
   }
 }
