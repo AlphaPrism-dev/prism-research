@@ -11,6 +11,7 @@ evidence_span = "see record index"
 reviewed = "2026-12-06"
 note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded from records: the backlog's Active upstream PRs line (docs/mass_research_backlog.md:43) names it, but no E2756 record file exists under docs/evidence in this checkout, so there is nothing to read or cite."
 records = [
+  "E2910",
   "E2902",
   "E2903",
   "E2892",
@@ -728,3 +729,10 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "The AVCHD and M2PS GPS getters pass a 24-byte stack copy of the entry ID and forward both caller output pointers. AVCHD reads the backend object at this+0x3C and calls 0x68300C. M2PS reads it at this+0x44 and calls 0x6ED0D0. Their folder-date getters likewise use different backends but the same conditional nine-byte copy into the date output."
 evidence = ["E2903"]
+
+[[claim]]
+id = "MPR70"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "The AVCHD and M2PS IFO accessors copy the same 16-byte input extent to the outgoing stack in GetContentExtentCount and GetContentExtent. Count clears a four-byte output and forwards its pointer at stack +16. GetContentExtent clears a 16-byte output; at stack +16, +20, +24 and +28 it passes the first unsigned-long argument, the caller's char pointer, the output extent pointer and output extent +8. The second unsigned-long argument does not appear in this outgoing stack layout."
+evidence = ["E2910"]
