@@ -1801,7 +1801,8 @@
         "C8546",
         "C8568",
         "C8569",
-        "C8571"
+        "C8571",
+        "C8589"
       ],
       "inactive_claims": [
         "R01",
@@ -43004,6 +43005,15 @@
         "status": "verified-offline"
       }
     ],
+    "E8588": [
+      {
+        "area": "l3-userspace",
+        "kind": "claim",
+        "id": "C8589",
+        "file": "8588-libobj-o9r-objplayer-moncmd-tags.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9001": [
       {
         "area": "l3-userspace",
@@ -61034,6 +61044,9 @@
       "l3-userspace"
     ],
     "8587-libobj-scrollbar-lines.md": [
+      "l3-userspace"
+    ],
+    "8588-libobj-o9r-objplayer-moncmd-tags.md": [
       "l3-userspace"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
