@@ -25,7 +25,7 @@
 #include "usb_pc_remote_stub.h"
 
 #define CAVE_OFF            0x2d00u
-#define CAVE_CAP            512u
+#define CAVE_CAP            384u
 _Static_assert(sizeof(usb_stub_bytes) <= CAVE_CAP && (sizeof(usb_stub_bytes) % 4u) == 0u, "usb_stub_bytes fits CAVE_CAP and is word-aligned");
 
 #ifdef USB_PC_REMOTE_TARGET_ILCE7M3
@@ -37,7 +37,6 @@ _Static_assert(sizeof(usb_stub_bytes) <= CAVE_CAP && (sizeof(usb_stub_bytes) % 4
 #define LIBOBJ_EV_PUSH          0x863f88u
 #define USBCTRL_GET_INSTANCE    0x11984u
 #define USBCTRL_SEND_JACK       0x12b40u
-#define MENU_KEY_ID             0x150100f2u
 
 static const unsigned char orig_action_open_usb[12] = {
     0x90, 0xb5, 0x83, 0xb0, 0x00, 0xaf, 0x04, 0x46, 0x38, 0x46, 0x00, 0x23
@@ -61,7 +60,6 @@ static const unsigned char orig_usbctrl_send_jack[8] = { 0x2d, 0xe9, 0xf0, 0x41,
 #define LIBOBJ_EV_PUSH          0x842598u
 #define USBCTRL_GET_INSTANCE    0x11968u
 #define USBCTRL_SEND_JACK       0x12b24u
-#define MENU_KEY_ID             0x15010102u
 
 static const unsigned char orig_action_open_usb[12] = {
     0x90, 0xb5, 0x85, 0xb0, 0x00, 0xaf, 0x04, 0x46, 0x38, 0x1d, 0x00, 0x23
@@ -85,7 +83,6 @@ static const unsigned char orig_usbctrl_send_jack[8] = { 0x2d, 0xe9, 0xf0, 0x41,
 #define LIBOBJ_EV_PUSH          0x8a1894u
 #define USBCTRL_GET_INSTANCE    0x11c20u
 #define USBCTRL_SEND_JACK       0x12f08u
-#define MENU_KEY_ID             0x15010112u
 
 static const unsigned char orig_action_open_usb[12] = {
     0xf0, 0xb5, 0x83, 0xb0, 0x00, 0xaf, 0x04, 0x46, 0x9b, 0xf5, 0x6a, 0xed
@@ -417,9 +414,7 @@ int main(int argc, char **argv) {
         memcpy(patched + 0x04, &start_usb, 4);
         memcpy(patched + 0x08, &ev_cont, 4);
         memcpy(patched + 0x0c, &ug, 4);
-        uint32_t mk = MENU_KEY_ID;
         memcpy(patched + 0x10, &us, 4);
-        memcpy(patched + 0x1c, &mk, 4);
         if (poke(cave_va, patched, sizeof(patched))) { rc = -15; goto done; }
     }
 

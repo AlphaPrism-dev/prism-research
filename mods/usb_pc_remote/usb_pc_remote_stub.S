@@ -15,7 +15,6 @@ hdr_usbctrl_get_inst:   .word 0   /* +0x0c: usb_base + 0x11c21 (UsbControl::GetI
 hdr_usbctrl_send_jack:  .word 0   /* +0x10: usb_base + 0x12f09 (UsbControl::sendJackStatusToInput) */
 hdr_bkup_read_off:      .word (bkup_read_wrapper - _start) + 1  /* +0x14 */
 hdr_ev_push_off:        .word (ev_push_wrapper - _start) + 1    /* +0x18 */
-hdr_menu_key_id:        .word 0   /* +0x1c: target KEY_MENU_EVENT */
 
 /* int bkup_read_wrapper(int key, void *out) */
 .thumb_func
@@ -66,7 +65,6 @@ bkup_read_wrapper:
 .thumb_func
 ev_push_wrapper:
     push    {r4, r5, r7, lr}
-    mov     r5, r0
     bl      call_orig_ev_push
     mov     r4, r0
     /* Step 1: synthetic USB disconnect (closes viewUsbMassStorage cleanly) */
@@ -102,7 +100,7 @@ ev_push_wrapper:
     movs    r7, #10                 /* __NR_unlink */
     svc     #0
     cmp     r0, #0
-    bne     7f
+    bne     6f
     ldr     r3, hdr_usbctrl_get_inst
     cbz     r3, 6f
     blx     r3
@@ -112,26 +110,6 @@ ev_push_wrapper:
     ldr     r3, hdr_usbctrl_send_jack
     cbz     r3, 6f
     blx     r3
-    b       6f
-7:
-    /* Step 4: synthetic KEY_MENU press (triggers mlv2 AUTO_ON hands-free) */
-    adr     r0, str_pc_remote_menu
-    movs    r7, #10                 /* __NR_unlink */
-    svc     #0
-    cmp     r0, #0
-    bne     6f
-    ldr     r3, hdr_menu_key_id
-    cbz     r3, 6f
-    sub     sp, #16
-    movs    r2, #0
-    str     r2, [sp, #0]
-    str     r3, [sp, #4]
-    str     r2, [sp, #8]
-    str     r2, [sp, #12]
-    mov     r0, r5
-    mov     r1, sp
-    bl      call_orig_ev_push
-    add     sp, #16
 6:
     mov     r0, r4
     pop     {r4, r5, r7, pc}
@@ -164,7 +142,4 @@ str_pc_remote_go:
 .align 2
 str_pc_remote_reconn:
     .asciz  "/tmp_bt/mlv2/usb_pc_remote_reconn"
-.align 2
-str_pc_remote_menu:
-    .asciz  "/tmp_bt/mlv2/usb_pc_remote_menu"
 .align 2

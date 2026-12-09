@@ -36,9 +36,7 @@ def build_switch_shell_cmd(mode: str = "a2", delay_s: int = 1) -> str:
         f": > {stage}/usb_pc_remote; "
         f": > {stage}/usb_pc_remote_discon; sleep 2; "
         f": > {stage}/usb_pc_remote_reconn; sleep 1; "
-        f": > {stage}/usb_pc_remote_menu; "
-        f"i=0; while [ -f {stage}/usb_pc_remote_menu ] && [ $i -lt 50 ]; do i=$((i+1)); done; "
-        f"rm -f {stage}/usb_pc_remote_discon {stage}/usb_pc_remote_reconn {stage}/usb_pc_remote_menu; "
+        f"rm -f {stage}/usb_pc_remote_discon {stage}/usb_pc_remote_reconn; "
         f"{stage}/usb_pc_remote_bin restore-ev >> {stage}/usb_switch.log 2>&1 || true; "
         f"fi"
     )
