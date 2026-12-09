@@ -141,7 +141,7 @@ PROGRESS_FILE = STAGE_DIR / "flash_progress.json"
 DEFAULT_MOD = DEFAULT_CFG.default_mod
 USB_SWITCH_BIN = DEFAULT_CFG.usb_switch_bin or (ROOT / "artifacts/tests/usb_pc_remote_a7c_203/usb_pc_remote_arm")
 KNOWN_MSC_PIDS = (0x0D29, 0x0C02, 0x0CA8, 0x0F0F, 0x0D9D)
-KNOWN_PC_REMOTE_PIDS = (0x0D2B, 0x0CAA, 0x0D9F)
+KNOWN_PC_REMOTE_PIDS = (0x0D2B, 0x0CAA, 0x0D9F, 0x0C34)
 
 
 def _detach_linux_driver(dev) -> None:
