@@ -13,6 +13,7 @@ note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded f
 records = [
   "E2892",
   "E2893",
+  "E2894",
   "E2884",
   "E2885",
   "E2886",
@@ -641,3 +642,8 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "The two mxfIfo_CommonSequence frame-rate converters interpret the same numeric inputs differently. For selector 3 the system-control converter at 0x8B7498 stores rate code 4 and flag 1, while the non-real-time metadata converter at 0x8B7D70 stores rate code 0 and flag 0. System-control selector 0x47 maps to (1,0), while the same input in the second converter maps to (255,0)."
 evidence = ["E2893"]
+id = "MPR53"
+entities = ["libmpr.m2b"]
+status = "verified-offline"
+text = "Updater 0x870A74 copies caller halfwords +8/+0xA into its temporary record at +0x18/+0x1A. It passes that record to 0x870A34 with mode 5. The nested builder 0x870940 copies the pair to visual descriptor +0x10/+0x12, the width and height consumed by 0x86F1EC. These copies qualify the earlier characterization of 0x870A74 as only a compressor-name writer."
+evidence = ["E2894"]
