@@ -1,7 +1,7 @@
 # Multi-Body 4-Stage LIRO CC & Zero-Touch Calibration Learnings (`ILCE-6400`, `ILCE-7C`, `ILCE-7M3`)
 
 **Date:** 2026-12-08  
-**Branch / Commit:** `feat/a7c-filmsim-auto-eval` (`30dd74c3a`)  
+**Branch / Commit:** `feat/a7c-filmsim-auto-eval` (`69cbf6918`)  
 **Scope:** Engineering learnings, verified memory/USB contracts, failure modes, and exact reproducible workflows from implementing the clean-room MIT 4-stage LIRO CC pipeline (`LCC1`) and 100% zero-touch automated `FilmSimulations.mod` calibration across `ILCE-6400` (`a6400_8257`), `ILCE-7C` (`a7c_203`), and `ILCE-7M3` (`a7m3_404`).
 
 ---
@@ -21,7 +21,7 @@
 | **Free LIRO Tail RAM (SHM / CODE PA)** | `0x04700000` / `0x04704000` | `0x04780000` / `0x04784000` | `0x04860000` / `0x04864000` |
 | **Tail RAM Verification** | Live `ro_page` v2 (`0xAAAAAAAA`, `0x046C0000..0x04780000`) | `liro_dump_a.bin` (`0x04660000..0x048C0000`) | Verified (`a7m3_404` descriptor) |
 | **Shipped `.mod` Artifact** | `mods/film_sims/FilmSimulations.mod` (universal, `178,076 B`) | `mods/ilce_7c_203/FilmSimulations.mod` (single-target, `102,112 B`) | `mods/ilce_7m3/FilmSimulations.mod` (single-target, `102,112 B`) |
-| **Live Hardware Receipts** | `liro_cc_ctl` `0.00` Acros + 100% zero-touch `1m29s` (`5/5` color PASS) | True-`LCC1` Movie suite (`PP Off` `stock_restore=1.78`, `PP8` `5/5` color PASS, **`Acros C=0.000`**) + GUI `PC Remote -> Off` verified (`75fd88abf`) | 100% zero-touch `53s` sweep (`5/5` color PASS, `Acros C=0.264`; ready for true-`LCC1` retest) |
+| **Live Hardware Receipts** | True-`LCC1` 100% zero-touch `1m21s` **`PASS (6/6)`** (**`Acros C=0.000`**, `stock_restore=1.823`) | True-`LCC1` Movie suite (`PP Off` `stock_restore=1.78`, `PP8` `5/5` color PASS, **`Acros C=0.000`**) + GUI `PC Remote -> Off` verified (`75fd88abf`) | True-`LCC1` 100% zero-touch `<10s` sweep (`5/5` color PASS, **`Acros C=0.120`**, `u16[109]` `EC_DIR`) |
 
 ---
 
@@ -62,6 +62,7 @@
 - **Standard zero-touch command sequence:**
   ```powershell
   # 1. Stage FilmSimulations.mod (AUTO_ON) and install mlv2 + switch to PC Remote
+  # (Use mlv2_guard_arm install via camera_debugger with pmca.apk stub, then:)
   python -m tools.research.a6400_pc_remote_switch
   # 2. Run automated 13-look evaluation sweep
   python -m tools.research.filmsim_auto_eval suite --target a6400 --iso 800 --shutter 1/50 --fnumber 4.0 --wb 5500K --backend wpd
@@ -200,7 +201,7 @@ All look-stepping commands use 2-byte `0x9207` (`SetControlDeviceB`) payloads (`
 
 ## 6. Remaining Open Items
 
-1. **True-`LCC1` (`9cf30fea3`) sweep receipts on `ILCE-7M3` and `ILCE-6400`:** `ILCE-7C` is now live-verified (`artifacts/tests/a7c_suite_lcc1_6of6/` — `PP Off` `stock_restore=1.78`, `PP8` `Acros C=0.000`, `5/5` color PASS); run the matching `9cf30fea3` true-`LCC1` + `a96372cf7` streamlined flash verification on `ILCE-7M3` and `ILCE-6400`.
+1. **All 3 primary bodies live-verified on true-`LCC1` (`9cf30fea3`):** `ILCE-6400` **`PASS (6/6)`** (`Acros C=0.000`, `stock_restore=1.823`, `artifacts/tests/a6400_suite_true_lcc1_1/`), `ILCE-7C` Movie `PP Off` + `PP8` (`Acros C=0.000`, `5/5` color PASS, `artifacts/tests/a7c_suite_lcc1_6of6/`), and `ILCE-7M3` Stills (`Acros C=0.120`, `5/5` color PASS, `<10s` sweep, `artifacts/tests/a7m3_stills_true_lcc1_2/`).
 2. **Calibrate `coord_out` `Create3DLUT` word packing & stock `coef8` scale:** Dump live stock `coord_out+0x36` (`coef8[8]`) and `Create3DLUT` output (`405 x u32`) before re-enabling `BIONZ_CC_CH_COEF8` and `BIONZ_CC_CH_LUT3D` in `lcc_publish_slot`.
 2. **Custom `exps[9]` knot optimizer & `bionz-cli preset-eval`:** Extend `bionz-fit` to jointly optimize `exps[9]` alongside `coef8[8]` and benchmark before/after ΔE2000 on `.ARW` captures.
 3. **`a7m3_404` Movie CC entry:** Map the Movie CC dispatch on `a7m3_404` so Movie mode also routes through `LCC1` (closing `E0867`'s movie gap).
