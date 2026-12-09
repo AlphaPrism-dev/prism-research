@@ -441,7 +441,7 @@ def _usb_clear_endpoints(udev, drv, ep_intr=None):
             pass
 
 
-KNOWN_PC_REMOTE_PIDS = (0x0D2B, 0x0CAA, 0x0D9F)
+KNOWN_PC_REMOTE_PIDS = (0x0D2B, 0x0CAA, 0x0C34, 0x0D9F)
 
 _TARGET_ALIASES = {
     "a6400": "ilce_6400",
