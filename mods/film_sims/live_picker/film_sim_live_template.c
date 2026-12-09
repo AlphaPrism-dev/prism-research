@@ -21,6 +21,8 @@
  */
 #include <stdint.h>
 #include "film_sim_live_payload.h"
+#include "../liro_cc/bionz_cc_install.h"
+#include "../liro_cc/bionz_cc_blob.h"
 
 /* Freestanding helpers needed by GCC 13 (-Os / libgcc _dvmd_lnx.o). */
 void *memset(void *dst, int c, unsigned int n) {
@@ -610,6 +612,12 @@ static int is_live_view_active(volatile struct live_state *s, int check_menu_fla
     return 1;
 }
 
+/* msync(MS_ASYNC) probe: returns 0 only when the page is mapped (the Recipe Lab osd_ok pattern,
+ * 144 = SYS_msync on ARM EABI). Used by the find_osd_maps fast path below. */
+static int osd_map_alive(uint32_t addr) {
+    return addr != 0u && sc3(144, (long)(addr & ~0xfffu), 4096, 1 /* MS_ASYNC */) == 0;
+}
+
 /* The OSD framebuffers are found by their mapping base (for example 0x23a80000), which the
  * target profile carries, plus any dynamic 640x480 RGBA4444 PA observed in render_hook.
  * Scan into locals and commit at the end so concurrent live_render_hook never observes a
@@ -633,6 +641,32 @@ static void find_osd_maps(volatile struct live_state *s) {
         for (uint32_t k = 0u; k < LIVE_MAX_DYN_OSD; k++) ext->dyn_osd_va[k] = 0u;
         ext->dyn_osd_need_map = 0u;
         return;
+    }
+    /* Fast path (thread-contention audit 2026-12-08): every caller holds live_lock, and the full
+     * scan below used to run on *every* draw (render_all_targets) during armed navigation —
+     * the dominant part of the lock hold that stalls MenuTouchFull's input thread behind a
+     * preset switch. If the cached VA presence exactly matches the expected plane set (static
+     * PAs from the target + dynamic PAs observed by the render hook) and every cached VA still
+     * probes mapped, the cache is current and the scan is skipped. Sony unmapping a plane fails
+     * the probe and falls through to the scan; the render hook sets dyn_osd_need_map on every
+     * PA change it observes, which also forces the scan. Residual window (unchanged from the
+     * always-scan behaviour): a plane remapped to a new PA at the *same* VA between this probe
+     * and the draw that follows — the scan commits locals the same way, so the window is the
+     * same shape, just entered via the probe instead of the scan. */
+    if (!ext->dyn_osd_need_map) {
+        int cached = ((osd_a_pa == 0u) == (s->osd_a == 0u)) && ((osd_b_pa == 0u) == (s->osd_b == 0u));
+        for (uint32_t k = 0u; cached && k < LIVE_MAX_DYN_OSD; k++) {
+            if ((dyn[k] == 0u) != (ext->dyn_osd_va[k] == 0u)) cached = 0;
+        }
+        if (cached) {
+            int ok = 1;
+            if (s->osd_a && !osd_map_alive(s->osd_a)) ok = 0;
+            if (s->osd_b && !osd_map_alive(s->osd_b)) ok = 0;
+            for (uint32_t k = 0u; ok && k < LIVE_MAX_DYN_OSD; k++) {
+                if (ext->dyn_osd_va[k] && !osd_map_alive(ext->dyn_osd_va[k])) ok = 0;
+            }
+            if (ok) return;
+        }
     }
     /* Never call dmp_allocator_convert_into_logical (live_pa_to_va_slot) on cached dyn_osd_pa:
      * Sony's dmp_allocator.c:388 asserts (e == MA_ErrNone) and aborts im.elf if a cached Video
@@ -1459,6 +1493,142 @@ static void restore_pp8_tables(int fd, volatile struct live_state *s) {
     s->dirty_pp8 = 0u;
 }
 
+
+/* ---------------- Optional LCC1 4-Stage LIRO CC Backend ---------------- */
+static const volatile struct live_liro_cc_target_desc *active_liro_cc_target(
+    const volatile struct live_state *s) {
+    if (LP->liro_cc_magic != LIVE_LIRO_CC_MAGIC) return 0;
+    uint32_t ti = s->target_idx;
+    if (ti >= LIVE_MAX_TARGETS) return 0;
+    const volatile struct live_liro_cc_target_desc *lc = &LP->liro_cc_targets[ti];
+    if (!lc->shm_pa || !lc->code_pa || !lc->vtable_a_pa || !lc->vtable_b_pa) return 0;
+    return lc;
+}
+
+static int lcc_phys_rw(int fd, uint32_t pa, void *buf, uint32_t len, int is_write) {
+    uint8_t *p = (uint8_t *)buf;
+    uint32_t done = 0u;
+    while (done < len) {
+        uint32_t cur = pa + done;
+        uint32_t page = cur & ~0xfffu;
+        uint32_t off = cur - page;
+        uint32_t chunk = 4096u - off;
+        if (chunk > len - done) chunk = len - done;
+        long m = sc6(192, 0, 4096, is_write ? 3 : 1, 1, fd, (long)(page >> 12));
+        if (m < 0 && m > -4096) return -1;
+        volatile uint8_t *v = (volatile uint8_t *)(uintptr_t)(m + (long)off);
+        for (uint32_t i = 0u; i < chunk; i++) {
+            if (is_write) v[i] = p[done + i];
+            else p[done + i] = v[i];
+        }
+        sc3(91, m, 4096, 0);
+        done += chunk;
+    }
+    return 0;
+}
+
+static int lcc_ensure_installed(int fd, const volatile struct live_liro_cc_target_desc *lc) {
+    uint32_t magic = 0u;
+    if (lcc_phys_rw(fd, lc->shm_pa, &magic, 4u, 0) != 0) return -1;
+    uint32_t vt_a[8], vt_b[24], ec_dir[72];
+    if (lcc_phys_rw(fd, lc->vtable_a_pa, vt_a, sizeof(vt_a), 0) != 0) return -2;
+    if (lcc_phys_rw(fd, lc->vtable_b_pa, vt_b, sizeof(vt_b), 0) != 0) return -3;
+    uint32_t code_vma = 0x60000000u + lc->code_pa;
+    uint32_t cap0 = code_vma + BIONZ_CC_CAP_THUNK0_OFF + 1u;
+    uint32_t live0 = code_vma + BIONZ_CC_LIVE_THUNK0_OFF + 1u;
+    if (magic == BIONZ_CC_SHM_MAGIC && vt_a[0] == cap0 && vt_b[2] == live0) return 0;
+    if (vt_a[0] != lc->orig_cap0 || vt_b[2] != lc->orig_live0) return -4;
+    if (lcc_phys_rw(fd, lc->ec_dir_va - 0x60000000u, ec_dir, sizeof(ec_dir), 0) != 0) return -5;
+    if (ec_dir[0] != lc->orig_ec0) return -6;
+    /* Verify free 32 KiB window + 64 KiB guards hold boot fill */
+    uint32_t buf[64];
+    for (uint32_t pa = lc->shm_pa - BIONZ_CC_GUARD_BYTES;
+         pa < lc->code_pa + 0x4000u + BIONZ_CC_GUARD_BYTES; pa += sizeof(buf)) {
+        if (lcc_phys_rw(fd, pa, buf, sizeof(buf), 0) != 0) return -7;
+        for (uint32_t i = 0u; i < 64u; i++) {
+            if (!bionz_cc_word_is_fill(buf[i])) return -8;
+        }
+    }
+    memset(buf, 0, sizeof(buf));
+    for (uint32_t off = 0u; off < 0x4000u; off += sizeof(buf)) {
+        if (lcc_phys_rw(fd, lc->shm_pa + off, buf, sizeof(buf), 1) != 0) return -9;
+    }
+    uint8_t blob[BIONZ_CC_BLOB_SIZE];
+    for (uint32_t i = 0u; i < BIONZ_CC_BLOB_SIZE; i++) blob[i] = BIONZ_CC_BLOB[i];
+    uint32_t shm_vma = 0x60000000u + lc->shm_pa;
+    for (uint32_t i = 0u; i < 4u; i++) {
+        blob[8u + i] = (uint8_t)((code_vma >> (i * 8u)) & 0xffu);
+        blob[12u + i] = (uint8_t)((shm_vma >> (i * 8u)) & 0xffu);
+    }
+    if (lcc_phys_rw(fd, lc->code_pa, blob, sizeof(blob), 1) != 0) return -10;
+    bionz_cc_desc_t desc;
+    memset(&desc, 0, sizeof(desc));
+    desc.coord_out_ptr_off = 0x64u; desc.off_lut_en = 0x0Cu; desc.off_lut_blend_y = 0x0Du;
+    desc.off_lut_blend_c = 0x0Eu; desc.off_lut_mode_flag = 0x0Fu; desc.off_lut_bypass_hi = 0x10u;
+    desc.off_lut_ptr = 0x14u; desc.off_lut_write_flag = 0x18u; desc.off_coef8 = 0x36u;
+    desc.off_mat3x3 = 0x50u; desc.ec_dir_cnt = 72u; desc.ec_dir_va = lc->ec_dir_va;
+    uint32_t orig_cap[7] = { vt_a[0], vt_a[1], vt_a[2], vt_a[3], vt_a[5], vt_a[6], vt_a[7] };
+    uint32_t orig_live[11] = { vt_b[2], vt_b[3], vt_b[4], vt_b[6], vt_b[8], vt_b[10], vt_b[11], vt_b[16], vt_b[17], vt_b[22], vt_b[1] };
+    lcc_phys_rw(fd, lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, desc), &desc, sizeof(desc), 1);
+    lcc_phys_rw(fd, lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, orig_cap_fn), orig_cap, sizeof(orig_cap), 1);
+    lcc_phys_rw(fd, lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, orig_live_fn), orig_live, sizeof(orig_live), 1);
+    lcc_phys_rw(fd, lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, orig_ec_dir), ec_dir, sizeof(ec_dir), 1);
+    uint32_t hdr[5] = { BIONZ_CC_SHM_MAGIC, BIONZ_CC_PROTO_VER, BIONZ_CC_MODE_BYPASS, 0u, 0u };
+    lcc_phys_rw(fd, lc->shm_pa, hdr, sizeof(hdr), 1);
+    /* Readback verify before patching VTables */
+    uint8_t back[BIONZ_CC_BLOB_SIZE];
+    if (lcc_phys_rw(fd, lc->code_pa, back, sizeof(back), 0) != 0) return -11;
+    for (uint32_t i = 0u; i < BIONZ_CC_BLOB_SIZE; i++) if (back[i] != blob[i]) return -12;
+    vt_a[0] = cap0; vt_a[1] = cap0 + 8u; vt_a[2] = cap0 + 16u; vt_a[3] = cap0 + 24u;
+    vt_a[5] = cap0 + 32u; vt_a[6] = cap0 + 40u; vt_a[7] = cap0 + 48u;
+    vt_b[1] = live0 + 80u; vt_b[2] = live0; vt_b[3] = live0 + 8u; vt_b[4] = live0 + 16u;
+    vt_b[5] = live0 + 16u; vt_b[6] = live0 + 24u; vt_b[7] = live0 + 16u; vt_b[8] = live0 + 32u;
+    vt_b[9] = live0 + 32u; vt_b[10] = live0 + 40u; vt_b[11] = live0 + 48u; vt_b[16] = live0 + 56u;
+    vt_b[17] = live0 + 64u; vt_b[18] = live0 + 40u; vt_b[19] = live0 + 8u; vt_b[21] = live0 + 16u;
+    vt_b[22] = live0 + 72u;
+    if (lcc_phys_rw(fd, lc->vtable_a_pa, vt_a, sizeof(vt_a), 1) != 0) return -13;
+    if (lcc_phys_rw(fd, lc->vtable_b_pa, vt_b, sizeof(vt_b), 1) != 0) return -14;
+    log_line("lcc_installed", lc->shm_pa);
+    return 0;
+}
+
+static void lcc_set_bypass(int fd, const volatile struct live_liro_cc_target_desc *lc) {
+    uint32_t magic = 0u;
+    if (lcc_phys_rw(fd, lc->shm_pa, &magic, 4u, 0) != 0 || magic != BIONZ_CC_SHM_MAGIC) return;
+    uint32_t mode = BIONZ_CC_MODE_BYPASS;
+    lcc_phys_rw(fd, lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, mode), &mode, 4u, 1);
+}
+
+static void lcc_publish_slot(int fd, const volatile struct live_liro_cc_target_desc *lc,
+                             const volatile int16_t *mat, const volatile int16_t *coef8) {
+    if (lcc_ensure_installed(fd, lc) != 0) return;
+    uint32_t cur_bank = 0u, cur_gen = 0u;
+    lcc_phys_rw(fd, lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, active_bank), &cur_bank, 4u, 0);
+    lcc_phys_rw(fd, lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, generation), &cur_gen, 4u, 0);
+    uint32_t next_bank = (cur_bank ^ 1u) & 1u;
+    uint32_t next_gen = cur_gen + 1u;
+    if (!next_gen) next_gen = 1u;
+    bionz_cc_bank_t bank;
+    memset(&bank, 0, sizeof(bank));
+    bank.generation = next_gen;
+    bank.ch_mask = BIONZ_CC_CH_MATRIX;
+    for (uint32_t i = 0u; i < 9u; i++) {
+        bank.photo_mat3x3[i] = mat[i];
+        bank.live_mat3x3[i] = mat[i];
+    }
+    int has_c8 = 0;
+    for (uint32_t i = 0u; i < 8u; i++) {
+        bank.photo_coef8[i] = coef8[i];
+        bank.live_coef8[i] = coef8[i];
+        if (coef8[i] != 0) has_c8 = 1;
+    }
+    if (has_c8) bank.ch_mask |= BIONZ_CC_CH_COEF8;
+    uint32_t bpa = lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, banks) + next_bank * (uint32_t)sizeof(bank);
+    lcc_phys_rw(fd, bpa, &bank, sizeof(bank), 1);
+    uint32_t ctrl[3] = { BIONZ_CC_MODE_ACTIVE, next_bank, next_gen };
+    lcc_phys_rw(fd, lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, mode), ctrl, sizeof(ctrl), 1);
+}
+
 static void restore_all_stock(volatile struct live_state *s) {
     if (LP->n_presets < 2u || LP->n_presets > (uint32_t)LIVE_MAX_SLOTS) return;
     const volatile struct live_target_desc *tgt = active_target(s);
@@ -1470,6 +1640,8 @@ static void restore_all_stock(volatile struct live_state *s) {
     update_status(s, 0u);
     publish_state(s, 0u);
     s->dirty_std = 1u; /* force clean Standard table + RefAdr[0] restore on Stock / Power Off */
+    const volatile struct live_liro_cc_target_desc *lc = active_liro_cc_target(s);
+    if (lc) lcc_set_bypass(fd, lc);
     restore_std_tables(fd, s);
     restore_pp8_tables(fd, s);
     sc3(6, fd, 0, 0);
@@ -1567,7 +1739,9 @@ static void apply_preset(uint32_t idx) {
     uint32_t b2_pa = tgt ? tgt->color_b2_pa : LP->color_b2_pa;
     uint32_t cc_pa = tgt ? tgt->cc_tuning_pa : LP->cc_tuning_pa;
     const volatile struct live_movie_target_desc *mt = active_movie_target(s);
+    const volatile struct live_liro_cc_target_desc *lc = active_liro_cc_target(s);
     if (idx == 0u) {
+        if (lc) lcc_set_bypass(fd, lc);
         write_std_stock_tables(fd, s);
     } else {
         uint32_t p = idx - 1u;
@@ -1580,6 +1754,7 @@ static void apply_preset(uint32_t idx) {
         write_table(fd, a1_pa, 9, 2, a1_sim);
         write_table(fd, b2_pa, 9, 2, b2_sim);
         write_std_live_cc(fd, mt, a0_pa, a0_sim, a1_sim, b2_sim);
+        if (lc) lcc_publish_slot(fd, lc, a0_sim, LP->liro_coef8[p]);
         int8_t li = LP->lut_idx[idx];
         int refadr_on = (li >= 0 && (uint32_t)li < (uint32_t)LIVE_MAX_LOOKS) ? 1 : 0;
         const volatile uint8_t *lut_ptr = refadr_on ? (eb ? eb->refadr[li] : LP->refadr[li]) : 0;
