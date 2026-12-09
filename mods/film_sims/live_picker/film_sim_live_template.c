@@ -1127,11 +1127,18 @@ static void check_register_drift(volatile struct live_state *s) {
 
     uint32_t tag = ((uint32_t)s->active_pipe << 8) | (idx & 0xffu);
     if (!drift) {
-        log_line("drift_ok", tag);
-    } else if (VERIFY_RETRIES(ext) == 0u) {
+        if (VERIFY_RETRIES(ext) == 0u) {
+            log_line("drift_ok", tag);
+        }
+        if (idx != 0u) {
+            uint32_t due = mono_ms() + 2000u;
+            ext->verify_due_ms = due ? due : 1u;
+        }
+    } else if (VERIFY_RETRIES(ext) < 3u) {
+        uint8_t next_retry = (uint8_t)(VERIFY_RETRIES(ext) + 1u);
         log_line("drift_fix", tag);
         apply_preset(idx);
-        SET_VERIFY_RETRIES(ext, 1u);
+        SET_VERIFY_RETRIES(ext, next_retry);
     } else {
         log_line("drift_fail", tag);
     }
