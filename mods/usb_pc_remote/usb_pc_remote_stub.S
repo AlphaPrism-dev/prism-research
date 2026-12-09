@@ -111,7 +111,6 @@ ev_push_wrapper:
     ldr     r3, hdr_usbctrl_send_jack
     cbz     r3, 6f
     blx     r3
-    b       6f
 7:
     /* Step 4: optional silent mlv2 auto_boot (runs on UI event thread).
      * Restore EventManager::push to stock 16-byte prologue first so
