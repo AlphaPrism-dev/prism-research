@@ -221,10 +221,10 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-09",
     latest=EvidenceRef(
-        evidence_id="E9620",
-        path="docs/evidence/9620-a6700-0x0119-request-parks-in-the-devpanel-pool-release-needs-a-second-message-on-0x90590819.md",
+        evidence_id="E9630",
+        path="docs/evidence/9630-libobj-o2a-media-models.md",
         date="2026-12-09",
-        title="uxcscn X1A wrapper control flow and X2B/X2C scene lookup replay",
+        title="libObj.so O2A media models: ModelMediaExtStorage, ModelMediaFinalize, ModelMediaIptc, and ModelMediaPmbp",
         demonstrated=(
             "Tier 1 execution across four tracks (E0862-E0885, plus E9566-E9572): vcdcodec 7/7 anchors, 12/12 questions, 58/58 SABIN (BK4 0x00bd), 9,693/11,764 fns + 1,499/1,937 strings SPEC_READY (90.20%, E0862, E0868, E0873, E0877, E0879, E0881); "
             "spica 65/67 SPEC_READY across P1A/P1B/P1C/P2A/P2B/P9R, live QEMU IRQ 74/75, 3-body YC_PIN (97.76%, F02 done, E0863, E0869, E0874, E0880); "
