@@ -47,7 +47,7 @@ records = [
   "E9569",
   "E9570",
   "E9571",
-  "E9572",
+  "E9572:libmpr",
   "E0848",
   "E0854",
   "E0855",
@@ -74,7 +74,7 @@ deep_reviewed = [
   "E9569",
   "E9570",
   "E9571",
-  "E9572",
+  "E9572:libmpr",
   "E0848",
   "E0854",
   "E0855",
@@ -641,49 +641,72 @@ id = "MPR51"
 entities = ["libmpr.m2b"]
 status = "verified-offline"
 text = "In ILCE-6400 2.00 libmpr.so (40a86215...), six M2B tags map to verified Thumb-2 functions: MP4FILELIB (0x00b15c29) is the snprintf/vsnprintf logger at 0x007ce60c (9 callers in 0x007cb000..0x007e7000); mp4FileLib_LocalCache (0x00b1b049, 0x00b1b085) maps to cache allocator 0x007e5bf0 and reallocator 0x007e5ca0 using descriptor fields +0x20 (size), +0x24 (ptr), and +0x3c (aux), returning 0x018000ff on alloc failure; MP4AVC (0x009dbda0) and MP4MPEG4 (0x009dbda9) are cases 3 and 4 of the [r5+0x504] CodecType tbb switch in 0x003e92c4 (vtables 0x009dba10, 0x009e0e18, 0x009e5640); MP4 maps to 0x0048e3dc, 0x005e162c, and 0x005e2c54; MP4M maps to 0x005911e4."
-evidence = ["E9572"]
+evidence = ["E9572:libmpr"]
+
+[[claim]]
+id = "MPR61"
+entities = ["libmpr.m2b"]
+status = "verified-offline"
 text = "In the updater, 0x86F1EC serializes a 70-byte visual sample-entry body. The descriptor halfwords at +0x10/+0x12 are written big-endian at entry offsets +0x20/+0x22 after the 16-byte common header. Four hook-free replays of both routines produced 86 output bytes each. The 1620 by 1080 input produced 06540438 at the dimension fields."
 evidence = ["E2892"]
+
+[[claim]]
 id = "MPR52"
 entities = ["libmpr.so"]
 status = "verified-offline"
 text = "The two mxfIfo_CommonSequence frame-rate converters interpret the same numeric inputs differently. For selector 3 the system-control converter at 0x8B7498 stores rate code 4 and flag 1, while the non-real-time metadata converter at 0x8B7D70 stores rate code 0 and flag 0. System-control selector 0x47 maps to (1,0), while the same input in the second converter maps to (255,0)."
 evidence = ["E2893"]
+
+[[claim]]
 id = "MPR53"
 entities = ["libmpr.m2b"]
 status = "verified-offline"
 text = "Updater 0x870A74 copies caller halfwords +8/+0xA into its temporary record at +0x18/+0x1A. It passes that record to 0x870A34 with mode 5. The nested builder 0x870940 copies the pair to visual descriptor +0x10/+0x12, the width and height consumed by 0x86F1EC. These copies qualify the earlier characterization of 0x870A74 as only a compressor-name writer."
 evidence = ["E2894"]
+
+[[claim]]
 id = "MPR54"
 entities = ["libmpr.m2b"]
 status = "verified-offline"
 text = "Updater 0x851890 forwards the track handle, caller record and output pointer through 0x8582A0 into 0x870A74 with r0-r2 unchanged for a non-null handle. A separate caller of the same visual descriptor builder, 0x858970, requires the PNG FourCC (0x504E4720). It rejects avc1 with status 6 before staging dimensions. On the PNG path the input height comes from +0x0C. On the 0x870A74 path it comes from +0x0A. Both use input+8 for width."
 evidence = ["E2895"]
+
+[[claim]]
 id = "MPR55"
 entities = ["libmpr.so"]
 status = "verified-offline"
 text = "At MprLibCore::EncStart, input+4 selects width and height, stored as halfwords at packet+0x14/+0x16. Width is repeated at +0x1C. Input+0x10 independently selects the aspect byte at packet+0x1B. Replaying resolution selectors 2 and 3 with aspect selector 2 gave aspect byte zero and preserved 1920x1080 or 3840x2160 respectively at the call to 0x35F034."
 evidence = ["E2896"]
+
+[[claim]]
 id = "MPR56"
 entities = ["libmpr.so"]
 status = "verified-offline"
 text = "MprCnv::ConvertPubToMprPlayContentMeta clears eight destination bytes, copies the source presence byte at offset 0, and converts the flag word at +4 only when that byte is nonzero. For separate source and destination records, individual flags pass through mask 0x000FFFBF. Bit 22 is additionally preserved only when every bit in 0x004FFC00 is set. Thus bit 22 alone produces zero, and 0xFFFFFFFF produces 0x004FFFBF."
 evidence = ["E2897"]
+
+[[claim]]
 id = "MPR57"
 entities = ["libmpr.so"]
 status = "verified-offline"
 text = "PreRecStart tests a byte at this+0x18 before dispatch. With 0 the caller record survived byte-for-byte. With 1 or 255, exactly eight bytes in the 24-byte fixture changed: parameter+8 received the word from this+0x1C, +0x10/+0x11 received 1 and 0, and +0x12 received the halfword from this+0x20. The destination pointer and underlying object were identical at dispatch in all three cases."
 evidence = ["E2898"]
+
+[[claim]]
 id = "MPR58"
 entities = ["libmpr.so"]
 status = "verified-offline"
 text = "Before resolving a file handle at 0x881030, MprFileIfCore::Read clears four bytes of output count, GetFileSize clears eight bytes, and Fstat clears 56 bytes. A zero-length read still takes this path with valid pointers. A missing handle, required output, or read buffer returns 5 before any output clear."
 evidence = ["E2899"]
+
+[[claim]]
 id = "MPR59"
 entities = ["libmpr.so"]
 status = "verified-offline"
 text = "Both mxfIfo_CommonSequence clip-status converters preserve numeric selectors 0 through 3 in either direction. Every other tested selector produced zero, so an unsupported selector and status 0 are indistinguishable at the output. The protect-info converter writes 1 for source zero and 0 for every tested nonzero input."
 evidence = ["E2900"]
+
+[[claim]]
 id = "MPR60"
 entities = ["libmpr.so"]
 status = "verified-offline"

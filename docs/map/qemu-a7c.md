@@ -153,7 +153,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0889](../evidence/0889-ilce-7c-203-fn-shutter-and-capture-admission.md) | 2026-12-09 | ILCE-7C 2.03 Fn menu, shutter delivery and still-capture admission | yes |  |
 | [E0890](../evidence/0890-ilce-7c-203-self-timer-request-and-card.md) | 2026-12-09 | ILCE-7C 2.03 two-second self-timer request and closed SD | yes |  |
 | [E0891](../evidence/0891-ilce-7c-203-self-timer-receiver-and-pending-event.md) | 2026-12-09 | ILCE-7C 2.03 self-timer receiver and pending capture-control event | yes |  |
-| [E0892](../evidence/0892-ilce-7c-203-self-timer-and-media-output.md) | 2026-12-09 | ILCE-7C 2.03 two-second RAW + JPEG and XAVC S movie on virtual SD | yes |  |
+| [E0892](../evidence/0892-ilce-7c-203-self-timer-and-media-output.md) | 2026-12-09 | ILCE-7C 2.03 two-second RAW + JPEG and XAVC S movie on virtual SD | yes | On the corrected build (SHA-256 `3e29d04972fde1cc15fe96d9547fba750104dfe4476d0f67bb4239de9c84ff3d`), restore the paired one-photo snapshot in a fresh process. Leave the card inserted, start and stop recording with the mo… |
 | [E9317](../evidence/9317-ilce-7c-camcore-sequence-errors-and-s-ele-refresh-assert.md) | 2026-12-02 | ILCE-7C QEMU: why live view ended in the S-Ele Refresh assert, and four model fixes | yes |  |
 | [E9318](../evidence/9318-ilce-7c-mod-loader-core-load-cpu-pin-and-menu-relayout.md) | 2026-12-01 | ILCE-7C Mod Loader v2: core load hangs the UI on CPU 2, and submenus need the list relayout | yes |  |
 | [ilce-7c-fw200-serviceshell-telemetry.md](../evidence/notes/ilce-7c-fw200-serviceshell-telemetry.md) | 2026-12-05 | ILCE-7C (FW 2.00) Read-Only `serviceshell` Telemetry | yes |  |

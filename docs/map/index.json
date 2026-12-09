@@ -40,7 +40,7 @@
     "dmm-idt": {
       "title": "DMM pools and the IDT_CAM/DMM coupling (Discord #dmm-ko + #idtdmm)",
       "doc": "docs/map/dmm-idt.md",
-      "reviewed": "2026-12-07",
+      "reviewed": "2026-12-09",
       "evidence_span": "see record index"
     },
     "firmware-dumps": {
@@ -963,7 +963,8 @@
         "DMM37",
         "DMM38",
         "DMM39",
-        "DMM44"
+        "DMM44",
+        "DMM2780A"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1001,7 +1002,8 @@
         "DMM31",
         "DMM37",
         "DMM39",
-        "DMM44"
+        "DMM44",
+        "DMM2780A"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1035,7 +1037,14 @@
         "DMM30",
         "DMM31",
         "DMM32",
-        "DMM33"
+        "DMM33",
+        "DMM2781",
+        "DMM2781M3",
+        "DMM2781M3POST",
+        "DMM2781VDF",
+        "DMM2781COLD7C",
+        "DMM2781SYNC7M3",
+        "DMM2781FULL7M3"
       ],
       "inactive_claims": []
     },
@@ -1060,7 +1069,9 @@
         "DMM27",
         "DMM30",
         "DMM33",
-        "DMM37"
+        "DMM37",
+        "DMM2780A",
+        "DMM2780B"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1106,7 +1117,16 @@
         "DMM34",
         "DMM38",
         "DMM39",
-        "DMM44"
+        "DMM44",
+        "DMM2780A",
+        "DMM2780B",
+        "DMM2781",
+        "DMM2781M3",
+        "DMM2781M3POST",
+        "DMM2781VDF",
+        "DMM2781COLD7C",
+        "DMM2781SYNC7M3",
+        "DMM2781FULL7M3"
       ],
       "inactive_claims": [
         "DMM40",
@@ -1221,7 +1241,14 @@
         "DMM24",
         "DMM25",
         "DMM26",
-        "DMM34"
+        "DMM34",
+        "DMM2780B",
+        "DMM2781",
+        "DMM2781M3",
+        "DMM2781M3POST",
+        "DMM2781COLD7C",
+        "DMM2781SYNC7M3",
+        "DMM2781FULL7M3"
       ],
       "inactive_claims": []
     },
@@ -4405,7 +4432,14 @@
         "MPR46",
         "MPR47",
         "MPR48",
-        "MPR49"
+        "MPR49",
+        "MPR52",
+        "MPR55",
+        "MPR56",
+        "MPR57",
+        "MPR58",
+        "MPR59",
+        "MPR60"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4497,7 +4531,10 @@
         "MPR30",
         "MPR32",
         "MPR50",
-        "MPR51"
+        "MPR51",
+        "MPR61",
+        "MPR53",
+        "MPR54"
       ],
       "inactive_claims": []
     },
@@ -37187,6 +37224,91 @@
         "status": "verified-offline"
       }
     ],
+    "E2780": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2780A",
+        "file": "2780-dmm-package-matrices-and-a7c-shutter-control.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2780B",
+        "file": "2780-dmm-package-matrices-and-a7c-shutter-control.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "frontier",
+        "id": "F01",
+        "file": "2780-dmm-package-matrices-and-a7c-shutter-control.md"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "2780-dmm-package-matrices-and-a7c-shutter-control.md"
+      }
+    ],
+    "E2781": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2781",
+        "file": "2781-dmm-post-capture-handle-release.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2781M3",
+        "file": "2781-dmm-post-capture-handle-release.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2781M3POST",
+        "file": "2781-dmm-post-capture-handle-release.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2781VDF",
+        "file": "2781-dmm-post-capture-handle-release.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2781COLD7C",
+        "file": "2781-dmm-post-capture-handle-release.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2781SYNC7M3",
+        "file": "2781-dmm-post-capture-handle-release.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2781FULL7M3",
+        "file": "2781-dmm-post-capture-handle-release.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "2781-dmm-post-capture-handle-release.md"
+      }
+    ],
     "E2830": [
       {
         "area": "imaging-pipeline",
@@ -37460,8 +37582,96 @@
       {
         "area": "libmpr",
         "kind": "claim",
-        "id": "MPR51",
+        "id": "MPR61",
         "file": "2892-visual-sample-entry-dimensions.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2893": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR52",
+        "file": "2893-ifo-frame-rate-namespaces.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2894": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C424",
+        "file": "2894-visual-entry-descriptor-producer.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR53",
+        "file": "2894-visual-entry-descriptor-producer.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2895": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR54",
+        "file": "2895-visual-descriptor-input-layouts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2896": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR55",
+        "file": "2896-encstart-geometry-packet.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2897": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR56",
+        "file": "2897-playback-metadata-flags.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2898": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR57",
+        "file": "2898-mprif-record-parameter-boundaries.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2899": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR58",
+        "file": "2899-file-read-size-stat-output.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2900": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR59",
+        "file": "2900-ifo-clip-status-protect-info.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2901": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR60",
+        "file": "2901-highlight-status-and-dubbing-errors.md",
         "status": "verified-offline"
       }
     ],
@@ -53129,6 +53339,13 @@
     ],
     "E9572": [
       {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR51",
+        "file": "9572-libmpr-m2b-mp4filelib-localcache-codec-tags.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "uxcscn",
         "kind": "claim",
         "id": "UXC06",
@@ -59972,6 +60189,12 @@
     "2778-idtdmm-d9r-e0b00-wrapper-route-replay.md": [
       "dmm-idt"
     ],
+    "2780-dmm-package-matrices-and-a7c-shutter-control.md": [
+      "dmm-idt"
+    ],
+    "2781-dmm-post-capture-handle-release.md": [
+      "dmm-idt"
+    ],
     "2810-avcam-2e-audioip-9e64-span-and-page-coverage.md": [
       "qemu-a6400"
     ],
@@ -60063,6 +60286,33 @@
       "libmpr"
     ],
     "2892-visual-sample-entry-dimensions.md": [
+      "libmpr"
+    ],
+    "2893-ifo-frame-rate-namespaces.md": [
+      "libmpr"
+    ],
+    "2894-visual-entry-descriptor-producer.md": [
+      "libmpr"
+    ],
+    "2895-visual-descriptor-input-layouts.md": [
+      "libmpr"
+    ],
+    "2896-encstart-geometry-packet.md": [
+      "libmpr"
+    ],
+    "2897-playback-metadata-flags.md": [
+      "libmpr"
+    ],
+    "2898-mprif-record-parameter-boundaries.md": [
+      "libmpr"
+    ],
+    "2899-file-read-size-stat-output.md": [
+      "libmpr"
+    ],
+    "2900-ifo-clip-status-protect-info.md": [
+      "libmpr"
+    ],
+    "2901-highlight-status-and-dubbing-errors.md": [
       "libmpr"
     ],
     "3000-avcam-dma-coherency-abi-closure.md": [
@@ -62190,6 +62440,9 @@
       "libmpr"
     ],
     "9571-libmpr-m1c-handle-list-fileif-dispatch.md": [
+      "libmpr"
+    ],
+    "9572-libmpr-m2b-mp4filelib-localcache-codec-tags.md": [
       "libmpr"
     ],
     "9572-uxcscn-movie-scene-record-locations.md": [

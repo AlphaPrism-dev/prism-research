@@ -612,12 +612,9 @@ id = "F01"
 title = "A per-body DMM map of rules, extents and unit types"
 state = "done"
 entities = ["dmm.config", "dmm.ko", "dmm.rule", "dmm.unit", "dmm.pool"]
-evidence = ["E0035", "E0147", "E0796", "E0847", "E0532:a6400a", "E0870", "E2780"]
+evidence = ["E0035", "E0147", "E0796", "E0847", "E0532:a6400a", "E0870:dmm", "E2780"]
 next = "All six main-package pairs named by F01 have been parsed with their respective modules. The unit comparison preserves unresolved references; live active-service occupancy belongs to F03."
 read_in_result = "E0847, E0870 and E2780 cover all six package matrices. E2780 adds the 6400A and 7C comparison for all 609 distinct unit IDs."
-evidence = ["E0035", "E0147", "E0796", "E0847", "E0532:a6400a", "E0870:dmm"]
-next = "ILCE-6400 2.00, ZV-1 2.01, ZV-E10 2.03 (E0847), and ILCE-7M3 4.04 (E0870) are parsed and mapped, and live QEMU /proc/udm/dmm_units + dmm_units2 readback is verified for 37 unit types (E0870). Remaining: ILCE-6400A 1.01 and ILCE-7C 2.03 DmmConfig.bin pairs."
-read_in_result = "Four-body config matrix and live QEMU /proc/udm/dmm_units readback complete (E0870); ILCE-6400A / ILCE-7C config pairs remain open."
 
 [[frontier]]
 id = "F02"
@@ -627,9 +624,6 @@ entities = ["dmm.err-dmm", "dmm.unit", "dmm.idt-f303", "dmm.pool"]
 evidence = ["E0795:ilce-7m3", "E0796", "E0847", "E0864", "E2780", "E2781"]
 next = "The two specified QEMU targets completed the shutter and power-down checks. Physical service headroom belongs to F03."
 read_in_result = "E0796 and E0864 identify the stalled frame-sync and healthy IDT/DMM path. E2781 verifies a JPEG and all final extent releases on both targets."
-evidence = ["E0795:ilce-7m3", "E0796", "E0847", "E0864"]
-next = "E0864 identifies sds_face_mem (0x639574e4 / 0x6396fef0 -> AllocNew wrapper 0x6396b78c / 0x639874a4, rule=5) as the per-frame 0xE0B00 consumer and observes healthy live-view allocation on sony-a7m3 (with IDT_REG_READBACK=1) and sony-a7c (0 LOGB ERR_DMM 0xe0b00 lines). Remaining: decrypted ILCE-7C 2.03 DmmConfig.bin/dmm.ko comparison and capture-specific 0xE0B00 allocation and error measurements on the E0892 shooting path."
-read_in_result = "Consumer and causal chain closed for sony-a7m3; sony-a7c shooting screen verified free of ERR_DMM 0xe0b00."
 
 [[frontier]]
 id = "F03"
