@@ -11,6 +11,7 @@ evidence_span = "see record index"
 reviewed = "2026-12-06"
 note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded from records: the backlog's Active upstream PRs line (docs/mass_research_backlog.md:43) names it, but no E2756 record file exists under docs/evidence in this checkout, so there is nothing to read or cite."
 records = [
+  "E2909",
   "E2902",
   "E2903",
   "E2892",
@@ -728,3 +729,10 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "The AVCHD and M2PS GPS getters pass a 24-byte stack copy of the entry ID and forward both caller output pointers. AVCHD reads the backend object at this+0x3C and calls 0x68300C. M2PS reads it at this+0x44 and calls 0x6ED0D0. Their folder-date getters likewise use different backends but the same conditional nine-byte copy into the date output."
 evidence = ["E2903"]
+
+[[claim]]
+id = "MPR69"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Three AviMMgrIf recording queries load the manager from interface +0x2c. GetMovieInhInfoWithParam enters 0x76bbcc and prepares request 0x23000020 with 68 copied input bytes. GetMovieInhInfo enters 0x76badc and prepares 0x2300001f with two 32-bit words, content type at +0 and video codec at +4. GetMovieRemainWithParam enters 0x76b654 and prepares 0x23000097 with 68 copied input bytes. At the call to 0x782806, r0 is the manager, r1 the request ID, r2 the stack payload pointer and r3 its byte count."
+evidence = ["E2909"]
