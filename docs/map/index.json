@@ -4538,6 +4538,7 @@
         "MPR32",
         "MPR50",
         "MPR51",
+        "MPR64",
         "MPR61",
         "MPR53",
         "MPR54"
@@ -54693,6 +54694,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9631": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR64",
+        "file": "9631-libmpr-m2b-xavc-mp4-remaining-tags.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -63940,6 +63950,9 @@
     ],
     "9630-libobj-o2a-media-models.md": [
       "l3-userspace"
+    ],
+    "9631-libmpr-m2b-xavc-mp4-remaining-tags.md": [
+      "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"
