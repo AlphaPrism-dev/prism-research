@@ -74,7 +74,7 @@
   - `SET_FILE2` rejects single packets `>= 93 KiB` (`0x1000001c`); `flash_ram_fast` uses a slim `MLV2.TAR` (`guard + mlv2.req + core.bin` + single mod) and rebuilt `libJit.so` (`32,072 B`) with `MLV2_AUTO_BOOT_OFF = 0x2960u` and deterministic `reconn -> auto_boot` fallthrough.
 - **Standard zero-touch command sequence:**
   ```powershell
-  python -m tools.research.flash_ram_fast --target a7c_203 --mod mods/ilce_7c_203/FilmSimulations.mod --auto-pc-remote
+  python -m tools.native_camera.mlv2.flash_ram_fast --target a7c_203 --mod mods/ilce_7c_203/FilmSimulations.mod --auto-pc-remote
   python -m tools.research.filmsim_auto_eval suite --target a7c_203 --backend libusb
   ```
 
@@ -87,7 +87,7 @@
   - **100% Zero-Touch Live Receipt (`artifacts/tests/a7m3_stills_lcc1_zerotouch4/report.md`):** End-to-end flash + PC Remote switch + silent `auto_boot` + 13-look `LCC1` sweep completed in **53 seconds** with 0 camera touches and `5/5` color-science invariants PASS (`acros_neutrality = 0.264 <= 2.0`, `velvia = 6.234 > classic_chrome = 3.840`, `velvia > eterna = 3.906`, `warm/cool R/B = 1.1032 > 1.0124`, `all_looks_distinct = 3.022 >= 1.5 dE76`). Note: lock ISO manually (or disable Auto-ISO) when checking `stock_restore <= 2.2 dE76`, as Auto-ISO shifted `L*` by `+2.0` (`35.86 -> 37.87`) even though chroma restored cleanly (`5.01 -> 5.17`).
 - **Standard zero-touch command sequence:**
   ```powershell
-  python -m tools.research.flash_ram_fast --target ilce_7m3 --mod mods/ilce_7m3/FilmSimulations.mod --auto-pc-remote
+  python -m tools.native_camera.mlv2.flash_ram_fast --target ilce_7m3 --mod mods/ilce_7m3/FilmSimulations.mod --auto-pc-remote
   python -m tools.research.filmsim_auto_eval run --mode stills --target a7m3 --backend wpd --out-dir artifacts/tests/a7m3_stills_lcc1
   ```
 
@@ -189,6 +189,7 @@ All look-stepping commands use 2-byte `0x9207` (`SetControlDeviceB`) payloads (`
 | Extra Senser reboots / stuck media screen while flashing | Immediate reconnect poll raced `guard` installation | Sleep `2.5 s` after guard install in `flash_ram_fast.py` (`4c1eda00f`) |
 | `AUTO_ON` flag ignored in patched `.mod` | Patched offset `12` (ASCII name) instead of offset `8` (`flags`) | Patch `SMOD v2` `flags` at byte offset `8` |
 | `TestShippedFullFrameFilmSimulations` fails on repacked `.mod` | Universal `--targets` packed into `mods/ilce_7c_203/` or `mods/ilce_7m3/` | Pack single-target `.mod` for `ilce_7c_203` (`a7c_203`) and `ilce_7m3` (`a7m3_404`); universal for `mods/film_sims/` (`f702561e3`) |
+| Cannot turn PC Remote Off / switch USB Connection in camera GUI after `--auto-pc-remote` | `bkup_read_wrapper` kept overriding `0x0107001F`/`0x01071C92`/`0x01071C93` forever while `/tmp_bt/mlv2/usb_pc_remote` existed | Hook `BackupManager::Bkup_Write` GOT in `viewUnified2.so` + `libObj.so`; `bkup_write_wrapper` unlinks `/tmp_bt/mlv2/usb_pc_remote` on writes to those 3 keys (`usb_pc_remote_stub.S`) |
 
 ---
 

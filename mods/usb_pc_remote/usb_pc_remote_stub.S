@@ -1,6 +1,6 @@
-/* Pure PIC Thumb-2 stub for ILCE-7C FW 2.03 RAM-only PC Remote switching (A1 + A2).
+/* Pure PIC Thumb-2 stub for RAM-only PC Remote switching (A1 + A2) across a7c_203, a7m3_404, a6400_8257.
  *
- * Placed into im.elf libtestcmd.so+0x2d00 RX cave via ptrace by usb_pc_remote_a7c_203.
+ * Placed into im.elf libtestcmd.so+0x2d00 RX cave via ptrace by usb_pc_remote_arm.
  * Header at +0x00 is patched by the installer with live resolved addresses before poking.
  */
 .syntax unified
@@ -8,14 +8,16 @@
 
 .global _start
 _start:
-hdr_orig_bkup_read:     .word 0   /* +0x00: viewUnified2 GOT[0xb84de8] original Bkup_Read */
-hdr_start_remote_usb:   .word 0   /* +0x04: view_base + 0x474ac1 (CmnViewNetworkUtil::startRemoteUSB) */
-hdr_orig_ev_push_cont:  .word 0   /* +0x08: libobj_base + 0x8a18a5 (EventManager::push + 0x10 | 1) */
-hdr_usbctrl_get_inst:   .word 0   /* +0x0c: usb_base + 0x11c21 (UsbControl::GetInstance) */
-hdr_usbctrl_send_jack:  .word 0   /* +0x10: usb_base + 0x12f09 (UsbControl::sendJackStatusToInput) */
-hdr_bkup_read_off:      .word (bkup_read_wrapper - _start) + 1  /* +0x14 */
-hdr_ev_push_off:        .word (ev_push_wrapper - _start) + 1    /* +0x18 */
+hdr_orig_bkup_read:     .word 0   /* +0x00: original BackupManager::Bkup_Read */
+hdr_start_remote_usb:   .word 0   /* +0x04: optional CmnViewNetworkUtil::startRemoteUSB | 1 */
+hdr_orig_ev_push_cont:  .word 0   /* +0x08: EventManager::push + 0x10 | 1 */
+hdr_usbctrl_get_inst:   .word 0   /* +0x0c: UsbControl::GetInstance | 1 */
+hdr_usbctrl_send_jack:  .word 0   /* +0x10: UsbControl::sendJackStatusToInput | 1 */
+hdr_bkup_read_off:      .word (bkup_read_wrapper - _start) + 1   /* +0x14 */
+hdr_ev_push_off:        .word (ev_push_wrapper - _start) + 1     /* +0x18 */
 hdr_mlv2_auto_boot:     .word 0   /* +0x1c: optional testcmd_base + ml_before_set_root | 1 */
+hdr_orig_bkup_write:    .word 0   /* +0x20: original BackupManager::Bkup_Write | 1 */
+hdr_bkup_write_off:     .word (bkup_write_wrapper - _start) + 1  /* +0x24 */
 
 /* int bkup_read_wrapper(int key, void *out) */
 .thumb_func
@@ -24,11 +26,9 @@ bkup_read_wrapper:
     cmp     r0, ip
     beq     1f
     ldr     ip, lit_key_pc_func     /* 0x01071C92 */
-    cmp     r0, ip
-    beq     1f
-    add     ip, ip, #1              /* 0x01071C93 */
-    cmp     r0, ip
-    beq     1f
+    sub     ip, r0, ip
+    cmp     ip, #1                  /* 0x01071C92 or 0x01071C93 */
+    bls     1f
 0:
     ldr     ip, hdr_orig_bkup_read
     bx      ip
@@ -62,6 +62,45 @@ bkup_read_wrapper:
     rsbs    r0, r0, #0
     bx      lr
 
+/* int bkup_write_wrapper(int key, const void *in)
+ * If the user manually changes USB Connection (0x0107001F) or PC Remote Function
+ * (0x01071C92 / 0x01071C93) in the camera GUI, unlink /tmp_bt/mlv2/usb_pc_remote
+ * so Bkup_Read immediately stops overriding and returns the user's chosen setting. */
+.thumb_func
+bkup_write_wrapper:
+    ldr     ip, lit_key_usb_conn    /* 0x0107001F */
+    cmp     r0, ip
+    beq     1f
+    ldr     ip, lit_key_pc_func     /* 0x01071C92 */
+    sub     ip, r0, ip
+    cmp     ip, #1                  /* 0x01071C92 or 0x01071C93 */
+    bhi     0f
+1:
+    push    {r0, r1, r2, r3, r7, lr}
+    adr     r0, str_pc_remote
+    movs    r7, #10                 /* __NR_unlink */
+    svc     #0
+    pop     {r0, r1, r2, r3, r7, lr}
+0:
+    ldr     ip, hdr_orig_bkup_write
+    bx      ip
+
+/* Helper: call UsbControl::GetInstance()->sendJackStatusToInput(1, r5) */
+.thumb_func
+send_usb_jack:
+    push    {r5, lr}
+    ldr     r3, hdr_usbctrl_get_inst
+    cbz     r3, 1f
+    blx     r3
+    cbz     r0, 1f
+    movs    r1, #1                  /* jack = 1 (USB VBUS) */
+    mov     r2, r5                  /* status = 0 (DISCONNECT) or 1 (CONNECT) */
+    ldr     r3, hdr_usbctrl_send_jack
+    cbz     r3, 1f
+    blx     r3
+1:
+    pop     {r5, pc}
+
 /* int ev_push_wrapper(void *mgr, void *ev, int flag) */
 .thumb_func
 ev_push_wrapper:
@@ -74,15 +113,8 @@ ev_push_wrapper:
     svc     #0
     cmp     r0, #0
     bne     4f
-    ldr     r3, hdr_usbctrl_get_inst
-    cbz     r3, 4f
-    blx     r3
-    cbz     r0, 4f
-    movs    r1, #1                  /* jack = 1 (USB VBUS) */
-    movs    r2, #0                  /* status = 0 (DISCONNECT) */
-    ldr     r3, hdr_usbctrl_send_jack
-    cbz     r3, 4f
-    blx     r3
+    movs    r5, #0
+    bl      send_usb_jack
     b       6f
 4:
     /* Step 2: start PC Remote over USB (after viewUsbMassStorage has closed) */
@@ -96,21 +128,14 @@ ev_push_wrapper:
     blx     r3
     b       6f
 5:
-    /* Step 3: synthetic USB reconnect (enumerates 054C:0D2B PC Remote hands-off) */
+    /* Step 3: synthetic USB reconnect (enumerates PC Remote hands-off) */
     adr     r0, str_pc_remote_reconn
     movs    r7, #10                 /* __NR_unlink */
     svc     #0
     cmp     r0, #0
     bne     7f
-    ldr     r3, hdr_usbctrl_get_inst
-    cbz     r3, 6f
-    blx     r3
-    cbz     r0, 6f
-    movs    r1, #1                  /* jack = 1 (USB VBUS) */
-    movs    r2, #1                  /* status = 1 (CONNECT) */
-    ldr     r3, hdr_usbctrl_send_jack
-    cbz     r3, 6f
-    blx     r3
+    movs    r5, #1
+    bl      send_usb_jack
 7:
     /* Step 4: optional silent mlv2 auto_boot (runs on UI event thread).
      * Restore EventManager::push to stock 16-byte prologue first so
@@ -124,8 +149,8 @@ ev_push_wrapper:
     bne     6f
     ldr     r5, hdr_orig_ev_push_cont
     subs    r5, r5, #0x11           /* r5 = ev_va (even) */
-    bic     r0, r5, #0xff
-    bic     r0, r0, #0xf00          /* r0 = ev_va & ~0xfff */
+    lsrs    r0, r5, #12
+    lsls    r0, r0, #12             /* r0 = ev_va & ~0xfff */
     mov.w   r1, #0x2000             /* 2 pages in case of page straddle */
     movs    r2, #7                  /* PROT_READ|PROT_WRITE|PROT_EXEC */
     movs    r7, #125                /* __NR_mprotect */
@@ -150,7 +175,7 @@ ev_push_wrapper:
 orig_ev_push_bytes:
 .thumb_func
 call_orig_ev_push:
-    /* Exact 16-byte EventManager::push prologue from a7c_203 libObj.so+0x8a1894: */
+    /* Exact 16-byte EventManager::push prologue (identical across a7c_203, a7m3_404, a6400_8257): */
     push.w  {r4, r5, r6, r7, r8, lr}
     sub     sp, #0x10
     mov     r4, r0

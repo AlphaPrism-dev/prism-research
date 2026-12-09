@@ -34,6 +34,9 @@ _Static_assert(sizeof(usb_stub_bytes) <= CAVE_CAP && (sizeof(usb_stub_bytes) % 4
 #define VIEW_BKUP_READ_PLT      0x159c50u
 #define VIEW_BKUP_READ_GOT      0x8e42e4u
 #define LIBOBJ_BKUP_READ_GOT    0x126b9b0u
+#define VIEW_BKUP_WRITE_GOT     0x8e43a0u
+#define LIBOBJ_BKUP_WRITE_GOT   0x126ba84u
+#define LIBOBJ_BKUP_WRITE_FN    0x15b228u
 #define LIBOBJ_EV_PUSH          0x863f88u
 #define USBCTRL_GET_INSTANCE    0x11984u
 #define USBCTRL_SEND_JACK       0x12b40u
@@ -58,6 +61,9 @@ static const unsigned char orig_usbctrl_send_jack[8] = { 0x2d, 0xe9, 0xf0, 0x41,
 #define VIEW_BKUP_READ_PLT      0x150780u
 #define VIEW_BKUP_READ_GOT      0x945104u
 #define LIBOBJ_BKUP_READ_GOT    0x136ae9cu
+#define VIEW_BKUP_WRITE_GOT     0x9451bcu
+#define LIBOBJ_BKUP_WRITE_GOT   0x136af6cu
+#define LIBOBJ_BKUP_WRITE_FN    0x418274u
 #define LIBOBJ_EV_PUSH          0x842598u
 #define USBCTRL_GET_INSTANCE    0x11968u
 #define USBCTRL_SEND_JACK       0x12b24u
@@ -82,6 +88,9 @@ static const unsigned char orig_usbctrl_send_jack[8] = { 0x2d, 0xe9, 0xf0, 0x41,
 #define VIEW_BKUP_READ_PLT      0x183490u
 #define VIEW_BKUP_READ_GOT      0xb84de8u
 #define LIBOBJ_BKUP_READ_GOT    0x13d3918u
+#define VIEW_BKUP_WRITE_GOT     0xb84ebcu
+#define LIBOBJ_BKUP_WRITE_GOT   0x13d39f0u
+#define LIBOBJ_BKUP_WRITE_FN    0x16809cu
 #define LIBOBJ_EV_PUSH          0x8a1894u
 #define USBCTRL_GET_INSTANCE    0x11c20u
 #define USBCTRL_SEND_JACK       0x12f08u
@@ -104,6 +113,10 @@ static const unsigned char orig_ev_push[16] = {
 static const unsigned char orig_usbctrl_get_inst[8] = { 0x13, 0x48, 0x98, 0xb5, 0x78, 0x44, 0x00, 0xaf };
 static const unsigned char orig_usbctrl_send_jack[8] = { 0x2d, 0xe9, 0xf0, 0x43, 0x83, 0xb0, 0x00, 0xaf };
 #endif
+
+static const unsigned char orig_bkup_write_fn[8] = {
+    0x2d, 0xe9, 0xf0, 0x41, 0x84, 0xb0, 0x00, 0xaf
+};
 
 #define MAX_TIDS 256
 struct user_regs_s { uint32_t uregs[18]; };
@@ -191,6 +204,9 @@ static int maps_ok(void) {
            (!VIEW_START_REMOTE_USB || mapped(view_base + VIEW_START_REMOTE_USB, 12u, "/viewUnified2.so", "x")) &&
            mapped(view_base + VIEW_BKUP_READ_GOT, 4u, "/viewUnified2.so", "rw") &&
            mapped(libobj_base + LIBOBJ_BKUP_READ_GOT, 4u, "/libObj.so", "rw") &&
+           mapped(view_base + VIEW_BKUP_WRITE_GOT, 4u, "/viewUnified2.so", "rw") &&
+           mapped(libobj_base + LIBOBJ_BKUP_WRITE_GOT, 4u, "/libObj.so", "rw") &&
+           mapped(libobj_base + LIBOBJ_BKUP_WRITE_FN, 8u, "/libObj.so", "x") &&
            mapped(libobj_base + LIBOBJ_EV_PUSH, 16u, "/libObj.so", "x") &&
            mapped(usb_base + USBCTRL_GET_INSTANCE, 8u, "/libUsbControl.so", "x") &&
            mapped(usb_base + USBCTRL_SEND_JACK, 8u, "/libUsbControl.so", "x");
@@ -308,6 +324,9 @@ int main(int argc, char **argv) {
     uint32_t cave_va = testcmd_base + CAVE_OFF;
     uint32_t got_va = view_base + VIEW_BKUP_READ_GOT;
     uint32_t libobj_got_va = libobj_base + LIBOBJ_BKUP_READ_GOT;
+    uint32_t wgot_va = view_base + VIEW_BKUP_WRITE_GOT;
+    uint32_t libobj_wgot_va = libobj_base + LIBOBJ_BKUP_WRITE_GOT;
+    uint32_t bkup_write_fn_va = libobj_base + LIBOBJ_BKUP_WRITE_FN;
     uint32_t ev_va = libobj_base + LIBOBJ_EV_PUSH;
     printf("TARGET %s view=%08x libobj=%08x testcmd=%08x\n",
            proc_dir, view_base, libobj_base, testcmd_base);
@@ -317,13 +336,16 @@ int main(int argc, char **argv) {
     int rc = 0, changed = 0;
     if (op && (rc = freeze())) { close(fd); printf("USB_SWITCH_RESULT=%d freeze\n", rc); return 1; }
 
-    unsigned char cur_aou[12], cur_sru[12], cur_plt[16], cur_ev[16], cur_ug[8], cur_us[8], cur_cave[CAVE_CAP];
-    uint32_t cur_got = 0, cur_libobj_got = 0;
+    unsigned char cur_aou[12], cur_sru[12], cur_plt[16], cur_ev[16], cur_ug[8], cur_us[8], cur_bw[8], cur_cave[CAVE_CAP];
+    uint32_t cur_got = 0, cur_libobj_got = 0, cur_wgot = 0, cur_libobj_wgot = 0;
     if (readmem(fd, view_base + VIEW_ACTION_OPEN_USB, cur_aou, 12) ||
         (VIEW_START_REMOTE_USB && readmem(fd, view_base + VIEW_START_REMOTE_USB, cur_sru, 12)) ||
         readmem(fd, view_base + VIEW_BKUP_READ_PLT, cur_plt, 16) ||
         readmem(fd, got_va, &cur_got, 4) ||
         readmem(fd, libobj_got_va, &cur_libobj_got, 4) ||
+        readmem(fd, wgot_va, &cur_wgot, 4) ||
+        readmem(fd, libobj_wgot_va, &cur_libobj_wgot, 4) ||
+        readmem(fd, bkup_write_fn_va, cur_bw, 8) ||
         readmem(fd, ev_va, cur_ev, 16) ||
         readmem(fd, usb_base + USBCTRL_GET_INSTANCE, cur_ug, 8) ||
         readmem(fd, usb_base + USBCTRL_SEND_JACK, cur_us, 8) ||
@@ -344,34 +366,40 @@ int main(int argc, char **argv) {
         sru_bad ||
         memcmp(cur_plt, orig_bkup_read_plt, 16) ||
         memcmp(cur_ug, orig_usbctrl_get_inst, 8) ||
-        memcmp(cur_us, orig_usbctrl_send_jack, 8)) {
+        memcmp(cur_us, orig_usbctrl_send_jack, 8) ||
+        memcmp(cur_bw, orig_bkup_write_fn, 8)) {
         printf("USB_SWITCH_RESULT=-14 target bytes mismatch\n");
         rc = -14;
         goto done;
     }
 
-    uint32_t stub_bkup_off = 0, stub_ev_off = 0;
+    uint32_t stub_bkup_off = 0, stub_ev_off = 0, stub_bw_off = 0;
     memcpy(&stub_bkup_off, usb_stub_bytes + 0x14, 4);
     memcpy(&stub_ev_off, usb_stub_bytes + 0x18, 4);
+    memcpy(&stub_bw_off, usb_stub_bytes + 0x24, 4);
     uint32_t bkup_wrap_va = cave_va + (stub_bkup_off & ~1u) + 1u;
     uint32_t ev_wrap_va = cave_va + (stub_ev_off & ~1u) + 1u;
+    uint32_t bkup_write_wrap_va = cave_va + (stub_bw_off & ~1u) + 1u;
+    uint32_t orig_bkup_write = bkup_write_fn_va + 1u;
     unsigned char ev_br[16];
     make_ev_push_branch(ev_wrap_va, ev_br);
 
     int a1_view = (cur_got == bkup_wrap_va);
     int a1_obj = (cur_libobj_got == bkup_wrap_va);
+    int bw_view = (cur_wgot == bkup_write_wrap_va);
+    int bw_obj = (cur_libobj_wgot == bkup_write_wrap_va);
     if (!a1_view && !a1_obj && cur_got != cur_libobj_got) {
         printf("USB_SWITCH_RESULT=-14 got mismatch view=%08x obj=%08x\n", cur_got, cur_libobj_got);
         rc = -14;
         goto done;
     }
-    int a1_active = (a1_view && a1_obj);
+    int a1_active = (a1_view && a1_obj && bw_view && bw_obj);
     int a2_active = (!memcmp(cur_ev, ev_br, 16));
     int ev_stock = (!memcmp(cur_ev, orig_ev_push, 16));
     unsigned char zeros[sizeof(usb_stub_bytes)];
     memset(zeros, 0, sizeof(zeros));
     int cave_zero = !memcmp(cur_cave, zeros, sizeof(usb_stub_bytes));
-    int cave_stub = !memcmp(cur_cave + 0x14, usb_stub_bytes + 0x14, sizeof(usb_stub_bytes) - 0x14);
+    int cave_stub = !memcmp(cur_cave + 0x24, usb_stub_bytes + 0x24, sizeof(usb_stub_bytes) - 0x24);
 
     printf("STATE a1=%d a2=%d got=%08x ev=%s cave=%s\n",
            a1_active, a2_active, cur_got,
@@ -390,6 +418,11 @@ int main(int argc, char **argv) {
                 (a1_obj && poke(libobj_got_va, (unsigned char *)&orig_bkup, 4))) { rc = -19; goto done; }
             changed = 1;
         }
+        if (op == 3 && (bw_view || bw_obj)) {
+            if ((bw_view && poke(wgot_va, (unsigned char *)&orig_bkup_write, 4)) ||
+                (bw_obj && poke(libobj_wgot_va, (unsigned char *)&orig_bkup_write, 4))) { rc = -19; goto done; }
+            changed = 1;
+        }
         if (a2_active) {
             if (poke(ev_va, orig_ev_push, 16)) { rc = -19; goto done; }
             changed = 1;
@@ -405,7 +438,7 @@ int main(int argc, char **argv) {
         goto done;
     }
 
-    if (cave_zero || (!a1_view && !a1_obj && !a2_active)) {
+    if (cave_zero || (!a1_view && !a1_obj && !bw_view && !bw_obj && !a2_active)) {
         unsigned char patched[sizeof(usb_stub_bytes)];
         memcpy(patched, usb_stub_bytes, sizeof(usb_stub_bytes));
         uint32_t orig_bkup = !a1_view ? cur_got : cur_libobj_got;
@@ -420,12 +453,15 @@ int main(int argc, char **argv) {
         uint32_t ab = MLV2_AUTO_BOOT_OFF ? (testcmd_base + MLV2_AUTO_BOOT_OFF + 1u) : 0u;
         memcpy(patched + 0x10, &us, 4);
         memcpy(patched + 0x1c, &ab, 4);
+        memcpy(patched + 0x20, &orig_bkup_write, 4);
         if (poke(cave_va, patched, sizeof(patched))) { rc = -15; goto done; }
     }
 
     if (!a1_active) {
         if ((!a1_view && poke(got_va, (unsigned char *)&bkup_wrap_va, 4)) ||
-            (!a1_obj && poke(libobj_got_va, (unsigned char *)&bkup_wrap_va, 4))) { rc = -15; goto done; }
+            (!a1_obj && poke(libobj_got_va, (unsigned char *)&bkup_wrap_va, 4)) ||
+            (!bw_view && poke(wgot_va, (unsigned char *)&bkup_write_wrap_va, 4)) ||
+            (!bw_obj && poke(libobj_wgot_va, (unsigned char *)&bkup_write_wrap_va, 4))) { rc = -15; goto done; }
         changed = 1;
     }
     if (op == 2 && !a2_active) {

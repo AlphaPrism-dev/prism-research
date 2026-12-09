@@ -63,8 +63,14 @@ class UsbPcRemoteStubUnicornTests(unittest.TestCase):
         # ldr r3, [pc, #8]; str r0, [r3, #0]; str r1, [r3, #4]; str r2, [r3, #8]; movs r0, #0; bx lr; .word DATA_BASE+0x104
         uc.mem_write(usb_stop, bytes.fromhex("024b186059609a6000207047") + struct.pack("<I", DATA_BASE + 0x104))
 
+        # Fake orig_bkup_write @ VIEW_BASE + 0x1100 (Thumb): records (r0, r1) at DATA_BASE+0x120, returns 0x88
+        orig_bkup_write = VIEW_BASE + 0x1100
+        # ldr r3, [pc, #8]; str r0, [r3, #0]; str r1, [r3, #4]; movs r0, #0x88; bx lr; nop; .word DATA_BASE+0x120
+        uc.mem_write(orig_bkup_write, bytes.fromhex("024b186059608820704700bf") + struct.pack("<I", DATA_BASE + 0x120))
+
         # Patch stub header
         struct.pack_into("<IIIII", stub, 0x00, orig_bkup | 1, start_usb | 1, ev_cont | 1, usb_get | 1, usb_stop | 1)
+        struct.pack_into("<I", stub, 0x20, orig_bkup_write | 1)
         uc.mem_write(CAVE_BASE, bytes(stub))
         uc.reg_write(UC_ARM_REG_SP, STACK_TOP)
         return uc, stub
@@ -95,6 +101,7 @@ class UsbPcRemoteStubUnicornTests(unittest.TestCase):
         from unicorn import UC_HOOK_CODE, UC_HOOK_INTR
         callee_entries = {
             VIEW_BASE + 0x1000,
+            VIEW_BASE + 0x1100,
             VIEW_BASE + 0x2000,
             LIBOBJ_BASE + 0x1010,
             LIBOBJ_BASE + 0x2000,
@@ -217,6 +224,41 @@ class UsbPcRemoteStubUnicornTests(unittest.TestCase):
         self.assertEqual(rc3, 0x42)
         self.assertEqual(struct.unpack("<III", uc.mem_read(DATA_BASE + 0x104, 12)), (0xCAFE0000, 1, 1))
 
+
+    def test_a1_bkup_write_disarms_override_on_usb_and_pc_remote_keys(self):
+        for key in (0x0107001F, 0x01071C92, 0x01071C93):
+            uc, stub = self._make_uc()
+            read_entry = CAVE_BASE + (struct.unpack_from("<I", stub, 0x14)[0] & ~1)
+            write_entry = CAVE_BASE + (struct.unpack_from("<I", stub, 0x24)[0] & ~1)
+            in_ptr = DATA_BASE + 0x20
+            out_ptr = DATA_BASE + 0x10
+            uc.mem_write(in_ptr, b"\x00")
+            fs = {"/tmp_bt/mlv2/usb_pc_remote": True}
+
+            # User writes USB/PC Remote key in GUI -> must unlink flag and forward to orig_bkup_write
+            rc, sc = self._run_thumb(uc, write_entry, [key, in_ptr, 0x11223344, 0x55667788], fs)
+            self.assertEqual(rc, 0x88)
+            self.assertEqual(sc, [(10, "/tmp_bt/mlv2/usb_pc_remote")])
+            self.assertNotIn("/tmp_bt/mlv2/usb_pc_remote", fs)
+            self.assertEqual(struct.unpack("<II", uc.mem_read(DATA_BASE + 0x120, 8)), (key, in_ptr))
+
+            # Subsequent Bkup_Read must pass through to orig_bkup_read (real GUI value)
+            uc.mem_write(out_ptr, b"\xFF")
+            rc_r, _ = self._run_thumb(uc, read_entry, [key, out_ptr], fs)
+            self.assertEqual(rc_r, 0x77)
+            self.assertEqual(uc.mem_read(out_ptr, 1)[0], 0x5A)
+
+    def test_a1_bkup_write_ignores_unrelated_key(self):
+        uc, stub = self._make_uc()
+        write_entry = CAVE_BASE + (struct.unpack_from("<I", stub, 0x24)[0] & ~1)
+        in_ptr = DATA_BASE + 0x20
+        fs = {"/tmp_bt/mlv2/usb_pc_remote": True}
+
+        rc, sc = self._run_thumb(uc, write_entry, [0x01070001, in_ptr, 0xAABBCCDD, 0x12345678], fs)
+        self.assertEqual(rc, 0x88)
+        self.assertEqual(sc, [])
+        self.assertTrue(fs["/tmp_bt/mlv2/usb_pc_remote"])
+        self.assertEqual(struct.unpack("<II", uc.mem_read(DATA_BASE + 0x120, 8)), (0x01070001, in_ptr))
 
 if __name__ == "__main__":
     unittest.main()
