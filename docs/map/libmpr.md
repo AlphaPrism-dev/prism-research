@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two.
 - **Evidence span:** see record index; last reviewed 2026-12-06.
-- **Deep review:** 24 of 35 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 25 of 36 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -168,6 +168,7 @@ Current knowledge:
 - **MPR30** `OFFLINE` The E0756 tkhd node writer at +0x87072C in libmpr.so (40a86215...) stores r1 (width) to [r0+0x60] (+0x870746) and r2 (height) to [r0+0x64] (+0x870738), sets [r0+0xd8], and calls +0x85700C. ([E0865](../evidence/0865-libmpr-tkhd-clip-close-writer-enc-start-trace-and-a7c-m2d.md))
 - **MPR32** `OFFLINE` In ILCE-6400 libmpr.so (40a86215...), the +0x87072c tkhd writer has a sole direct caller +0x858256 (null-check wrapper tail-calling b.w #0x87072c), invoked from +0x851758 (mp4libIf.cpp:916, setting mode r3=5) alongside +0x85173e (mp4libIf.cpp:903 -> +0x8581f0 -> +0x8705d4 avc1/stsd writer). ([E0867](../evidence/0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md))
 - **MPR50** `OFFLINE` At updater 0x83FAF4, previously labeled an avc1 writer in MPR13, the inspected branch compares an incoming FourCC to avc1. It writes the enum 3 on a match or 2 otherwise to output-record offset +4. It copies two host-order words from frame+0x10/+0x14 to output+0x2C/+0x34. This branch classifies an input property; it does not encode an MP4 sample-entry header. ([E2891](../evidence/2891-avc1-ifo-field-direction.md))
+- **MPR51** `OFFLINE` In ILCE-6400 2.00 libmpr.so (40a86215...), six M2B tags map to verified Thumb-2 functions: MP4FILELIB (0x00b15c29) is the snprintf/vsnprintf logger at 0x007ce60c (9 callers in 0x007cb000..0x007e7000); mp4FileLib_LocalCache (0x00b1b049, 0x00b1b085) maps to cache allocator 0x007e5bf0 and reallocator 0x007e5ca0 using descriptor fields +0x20 (size), +0x24 (ptr), and +0x3c (aux), returning 0x018000ff on alloc failure; MP4AVC (0x009dbda0) and MP4MPEG4 (0x009dbda9) are cases 3 and 4 of the [r5+0x504] CodecType tbb switch in 0x003e92c4 (vtables 0x009dba10, 0x009e0e18, 0x009e5640); MP4 maps to 0x0048e3dc, 0x005e162c, and 0x005e2c54; MP4M maps to 0x005911e4. ([E9572](../evidence/9572-libmpr-m2b-mp4filelib-localcache-codec-tags.md))
 
 ### <a id="libmpr-m2d"></a>M2D MprLib, MprLibCore and encoder parameters shard
 
@@ -380,7 +381,7 @@ Current knowledge:
 - **MPR29** `OFFLINE` In QEMU sony-a6400 with CODEC_LIMITS=1, XAVC S recording writes C0001.MP4 (12,586,585 B, 90 frames, tkhd 1920x1080, avc1 1920x1080) whose video stream bitrate (49,996,805 bps) matches the IMOLA ENC_START target_bps (50,000,000 bps, ratio 0.999936, size_follows_bitrate=true). ILCE-7C 2.03 libmpr.so (1ea528de...) matches M2D GetPictureSize (0x008a45a0), CnvRecQualityMBtoMPR (0x008dfa98), and EncOpen Gates 1-6 (Gate 6 at 0x00375fb0 selecting 0x1610/0x210/0x1520). ([E0865](../evidence/0865-libmpr-tkhd-clip-close-writer-enc-start-trace-and-a7c-m2d.md))
 - **MPR31** `OFFLINE` 5th-body ZV-E10 2.03 libmpr.so (e68436d1...) matches MprLibCore::GetPictureSize (0x008a4678, 15-entry tbb), MprLibCore::EncOpen (0x008a4930, Gates 1-6 with Gate 6 at 0x008a3f6c covering the 20 resolution/rate cases), and mxfIfo_CommonSequence::CnvRecQualityMBtoMPR (0x008dfb70). ([E0867](../evidence/0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md))
 
-## Record index (35 files)
+## Record index (36 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -421,3 +422,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E9569](../evidence/9569-libmpr-m2ps-resolution-numbering.md) | 2026-12-06 | libmpr.so M2C resolution category mapping and M2PS numbering mode | yes |  |
 | [E9570](../evidence/9570-libmpr-encoder-picture-size-quality-encopen.md) | 2026-12-06 | libmpr.so M2D picture-size table, quality conversion table and EncOpen gates | yes |  |
 | [E9571](../evidence/9571-libmpr-m1c-handle-list-fileif-dispatch.md) | 2026-12-06 | libmpr.so M1C handle list, MprFileIf dispatch and 22-slot forwarder table | yes |  |
+| [E9572](../evidence/9572-libmpr-m2b-mp4filelib-localcache-codec-tags.md) | 2026-12-09 | libmpr.so M2B mp4FileLib, LocalCache, and MP4/CodecType tag decompile | yes |  |
