@@ -9520,7 +9520,8 @@
       ],
       "anchor": "uxcscn.md#uxcscn-libobj-parser",
       "active_claims": [
-        "UXC02"
+        "UXC02",
+        "UXC06"
       ],
       "inactive_claims": []
     },
@@ -9571,7 +9572,8 @@
       ],
       "anchor": "uxcscn.md#uxcscn-scene-records",
       "active_claims": [
-        "UXC05"
+        "UXC05",
+        "UXC06"
       ],
       "inactive_claims": []
     },
@@ -52989,6 +52991,15 @@
         "file": "9571-libmpr-m1c-handle-list-fileif-dispatch.md"
       }
     ],
+    "E9572": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC06",
+        "file": "9572-uxcscn-movie-scene-record-locations.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -61978,6 +61989,9 @@
     ],
     "9571-libmpr-m1c-handle-list-fileif-dispatch.md": [
       "libmpr"
+    ],
+    "9572-uxcscn-movie-scene-record-locations.md": [
+      "uxcscn"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"

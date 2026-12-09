@@ -18,6 +18,8 @@ This page is the working map of the **228** `.uxc` / `.uxd` UI container files u
 - [E0857](evidence/0857-uxcscn-container-taxonomy-and-scene-decode.md) — full 228-file audit, `a7m3_404` / `zv1` cross-body comparison, `'c'`/`'d'` branch, `color_cmn.uxc`, `lang_cmn.uxc`, `style_cmn.uxc`, `uxd\x07` 20-byte descriptors, and 64-byte scene headers.
 - [E8534](evidence/8534-libobj-o1b-widgetlayouter-open.md) & [E8536](evidence/8536-libobj-o1b-widgetlayouter-register.md) — `WidgetLayouter`, `LayoutGroupManager`, `LayoutConverter`.
 
+- [E9572](evidence/9572-uxcscn-movie-scene-record-locations.md) — mode-0 scene record locations for movie focus magnification, exposure mode, and preview.
+
 ## 2. Commands
 
 ```bash
@@ -33,7 +35,7 @@ python -m unittest tests.test_uxcscn_phase0 -q
 
 - corpus: `ILCE-6400 2.00 nflasha15_unpacked/share/app` (228 `.uxc` files: 220 `uxc\x07` + 8 `uxd\x07`)
 - scope: 228 containers, 12 anchors
-- **overall maturity 8.52 %** over 240 tracked objects; states: UNMAPPED: 175, LOCATED: 53, DECOMPILED: 12, SPEC_READY: 0
+- **overall maturity 8.83 %** over 240 tracked objects; states: UNMAPPED: 172, LOCATED: 56, DECOMPILED: 12, SPEC_READY: 0
 
 | Shard | Phase | Owner | Containers | Anchors | UNMAPPED | LOCATED | DECOMPILED | SPEC_READY | Maturity |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -42,7 +44,7 @@ python -m unittest tests.test_uxcscn_phase0 -q
 | `X1C_image_icon_atlases` | 1 | unassigned | 8 | 0 | 0 | 8 | 0 | 0 | 25.00 % |
 | `X2A_root_power_boot_scenes` | 2 | unassigned | 24 | 0 | 22 | 1 | 1 | 0 | 3.54 % |
 | `X2B_menu_fn_caution_layouts` | 2 | unassigned | 21 | 0 | 16 | 4 | 1 | 0 | 7.62 % |
-| `X2C_shooting_rec_playback_scenes` | 2 | unassigned | 117 | 0 | 116 | 1 | 0 | 0 | 0.21 % |
+| `X2C_shooting_rec_playback_scenes` | 2 | unassigned | 117 | 0 | 113 | 4 | 0 | 0 | 0.85 % |
 | `X9R_residue` | 2 | unassigned | 21 | 0 | 21 | 0 | 0 | 0 | 0.00 % |
 
 ### `X1A_container_header_parser` - Container header/offset-table parser & WidgetLayouter anchors
