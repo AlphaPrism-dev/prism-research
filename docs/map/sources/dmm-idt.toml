@@ -25,7 +25,7 @@ AllocUnitNew/Share/Free/Open/Close/GetUnitHandle/SetAllocRule protocol on OSAL q
 0x0061003c, the /proc/udm/dmm_* diagnostics, rule 5 and the unit allocation observed
 on a live ILCE-6400, the A6400A 1.01 metadata and share-lifetime controls, the captured
 OSD A/B unit 0x4092e, the ILCE-7M3 4.04 config parse and its ERR_DMM 0xe0b00 loop, the
-per-body extent/rule matrix for the ILCE-6400 2.00, ZV-1 2.01 and ZV-E10 2.03 pairs, the
+six-body package extent/rule matrix including ILCE-6400A 1.01 and ILCE-7C 2.03, the
 static AllocNew caller scan on the ILCE-6400 and ILCE-7C av-cam images, the
 sabin/idt_cam.bin preload and the 0xF3030000 IDT/RCRAW read-back that couples to that
 allocation failure, and the ILCE-6000 synthetic DmmConfig.bin rebuild. Not covered:
@@ -35,7 +35,7 @@ imaged on this host), GRM allocator internals (see the
 l3-userspace area), DMM code on the CXD90057 (BIONZ XR) bodies, the /setting writer or
 any DmmConfig.bin serializer, and the sensor/live-view models themselves."""
 evidence_span = "see record index"
-reviewed = "2026-12-07"
+reviewed = "2026-12-09"
 records = [
   "E0035",
   "E0047",
@@ -63,6 +63,7 @@ records = [
   "E2769",
   "E2771",
   "E2772",
+  "E2780",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -89,6 +90,7 @@ deep_reviewed = [
   "E0883",
   "E0884",
   "E0886",
+  "E2780",
   "E9006",
 ]
 not_covered = """
@@ -532,25 +534,39 @@ status = "verified-offline"
 text = "Strict-bar recalibration (E0886) preserves all E0878/E0883/E0884 4-body dmm.ko Unicorn budget/rule-mask decodes and 5-body consumer CFG callers, keeping D2A (20/20), D2C (4/4), and 37 live-QEMU non-zero D2B units (E0870) at SPEC_READY (61 total), grading D1A IDT_Init, D1B (3), D1C (1), D9R (1), and static-only/4-body-budget D2B units as DECOMPILED (468), and downgrading 6 cross-body-only D2B units (0x2c7, 0x339, 0x344, 0x1ee, 0x1fd, 0x240) and 87 unattributed 0B-budget D2B leaves to LOCATED (95 total with 2 D1A items; 58.58% overall across 624 items)."
 evidence = ["E0878", "E0883", "E0884", "E0886"]
 
+[[claim]]
+id = "DMM2780A"
+entities = ["dmm.config", "dmm.ko", "dmm.unit", "dmm.rule"]
+status = "verified-offline"
+text = "The ILCE-6400A 1.01 and ILCE-7C 2.03 original DMM parsers consume their main package configs to EOF. The 6400A config matches the ILCE-6400 2.00 hash and yields 367 extent headers and 592 units. The 7C has 369 extent headers and 609 units including all 592 shared types. Unit 0xE0B00 references header 0xE4 on both, with a 2 MiB child (0x24A / 0x24C), four / two root-reaching paths and union rule mask 0x303F. The full tables retain 19 / 20 unresolved references."
+evidence = ["E2780"]
+
+[[claim]]
+id = "DMM2780B"
+entities = ["dmm.err-dmm", "dmm.unit", "dmm.rule"]
+status = "verified-offline"
+text = "On the ILCE-7C 2.03 timer-ready shutter replay, the sds_face_mem call site saw 387 requests for 0xE0B00 and 387 zero returns. Independent observer-free shutter and idle arms had zero visible ERR_DMM strings in both endpoint log snapshots. Only the shutter arm ended with event 0x206 pending. Neither closed card contained a still image."
+evidence = ["E2780"]
+
 # --------------------------------------------------------------- frontier
 
 [[frontier]]
 id = "F01"
 title = "A per-body DMM map of rules, extents and unit types"
-state = "in-progress"
+state = "done"
 entities = ["dmm.config", "dmm.ko", "dmm.rule", "dmm.unit", "dmm.pool"]
-evidence = ["E0035", "E0147", "E0796", "E0847", "E0532:a6400a", "E0870"]
-next = "ILCE-6400 2.00, ZV-1 2.01, ZV-E10 2.03 (E0847), and ILCE-7M3 4.04 (E0870) are parsed and mapped, and live QEMU /proc/udm/dmm_units + dmm_units2 readback is verified for 37 unit types (E0870). Remaining: ILCE-6400A 1.01 and ILCE-7C 2.03 DmmConfig.bin pairs."
-read_in_result = "Four-body config matrix and live QEMU /proc/udm/dmm_units readback complete (E0870); ILCE-6400A / ILCE-7C config pairs remain open."
+evidence = ["E0035", "E0147", "E0796", "E0847", "E0532:a6400a", "E0870", "E2780"]
+next = "All six main-package pairs named by F01 have been parsed with their respective modules. The unit comparison preserves unresolved references; live active-service occupancy belongs to F03."
+read_in_result = "E0847, E0870 and E2780 cover all six package matrices. E2780 adds the 6400A and 7C comparison for all 609 distinct unit IDs."
 
 [[frontier]]
 id = "F02"
 title = "Root-cause ERR_DMM 0xe0b00 on sony-a7m3 and sony-a7c"
 state = "in-progress"
 entities = ["dmm.err-dmm", "dmm.unit", "dmm.idt-f303", "dmm.pool"]
-evidence = ["E0795:ilce-7m3", "E0796", "E0847", "E0864"]
-next = "E0864 identifies sds_face_mem (0x639574e4 / 0x6396fef0 -> AllocNew wrapper 0x6396b78c / 0x639874a4, rule=5) as the per-frame 0xE0B00 consumer and observes healthy live-view allocation on sony-a7m3 (with IDT_REG_READBACK=1) and sony-a7c (0 LOGB ERR_DMM 0xe0b00 lines). Remaining: decrypted ILCE-7C 2.03 DmmConfig.bin/dmm.ko comparison and post-capture sony-a7c checks once qemu-a7c:F2 is unblocked."
-read_in_result = "Consumer and causal chain closed for sony-a7m3; sony-a7c shooting screen verified free of ERR_DMM 0xe0b00."
+evidence = ["E0795:ilce-7m3", "E0796", "E0847", "E0864", "E2780"]
+next = "Once qemu-a7c:F2 yields a completed still, repeat the 0xE0B00 return, log and closed-card checks across capture and release. The 7M3 capture path also remains open in U-10."
+read_in_result = "E0864 covers shooting live view. E2780 closes the 7C package comparison and measures successful face-memory returns during a shutter attempt that leaves event 0x206 pending."
 
 [[frontier]]
 id = "F03"

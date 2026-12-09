@@ -40,7 +40,7 @@
     "dmm-idt": {
       "title": "DMM pools and the IDT_CAM/DMM coupling (Discord #dmm-ko + #idtdmm)",
       "doc": "docs/map/dmm-idt.md",
-      "reviewed": "2026-12-07",
+      "reviewed": "2026-12-09",
       "evidence_span": "see record index"
     },
     "firmware-dumps": {
@@ -963,7 +963,8 @@
         "DMM37",
         "DMM38",
         "DMM39",
-        "DMM44"
+        "DMM44",
+        "DMM2780A"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1001,7 +1002,8 @@
         "DMM31",
         "DMM37",
         "DMM39",
-        "DMM44"
+        "DMM44",
+        "DMM2780A"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1060,7 +1062,9 @@
         "DMM27",
         "DMM30",
         "DMM33",
-        "DMM37"
+        "DMM37",
+        "DMM2780A",
+        "DMM2780B"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1106,7 +1110,9 @@
         "DMM34",
         "DMM38",
         "DMM39",
-        "DMM44"
+        "DMM44",
+        "DMM2780A",
+        "DMM2780B"
       ],
       "inactive_claims": [
         "DMM40",
@@ -1221,7 +1227,8 @@
         "DMM24",
         "DMM25",
         "DMM26",
-        "DMM34"
+        "DMM34",
+        "DMM2780B"
       ],
       "inactive_claims": []
     },
@@ -37067,6 +37074,34 @@
         "status": "verified-offline"
       }
     ],
+    "E2780": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2780A",
+        "file": "2780-dmm-package-matrices-and-a7c-shutter-control.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2780B",
+        "file": "2780-dmm-package-matrices-and-a7c-shutter-control.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "frontier",
+        "id": "F01",
+        "file": "2780-dmm-package-matrices-and-a7c-shutter-control.md"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "2780-dmm-package-matrices-and-a7c-shutter-control.md"
+      }
+    ],
     "E2830": [
       {
         "area": "imaging-pipeline",
@@ -59763,6 +59798,9 @@
       "dmm-idt"
     ],
     "2772-idtdmm-d2b-static-consumer-ceiling-and-table-index-sinks.md": [
+      "dmm-idt"
+    ],
+    "2780-dmm-package-matrices-and-a7c-shutter-control.md": [
       "dmm-idt"
     ],
     "2810-avcam-2e-audioip-9e64-span-and-page-coverage.md": [
