@@ -80,15 +80,15 @@ SONY_PROP_PICTURE_PROFILE = 0xD23F  # UINT8: 0 = PP Off, 1..10 = PP1..PP10
 SONY_WB_COLOR_TEMP = 0x8012
 
 DEFAULT_SETTLE_S_BY_MODE: dict[str, float] = {
-    "stills": 0.45,
-    "movie-ppoff": 0.45,
-    "movie-pp8": 1.10,
+    "stills": 0.30,
+    "movie-ppoff": 0.30,
+    "movie-pp8": 0.50,
 }
 
 
 def default_settle_s(mode: str) -> float:
     """Return recommended lockstep settle duration (s) for a camera mode."""
-    return DEFAULT_SETTLE_S_BY_MODE.get(mode, 0.45)
+    return DEFAULT_SETTLE_S_BY_MODE.get(mode, 0.30)
 
 
 def classify_exposure_dial(exp_mode: int | None) -> str | None:
@@ -1171,7 +1171,7 @@ def set_picture_profile(
             settings.refresh()
         cur = getattr(settings, "properties", {}).get(SONY_PROP_PICTURE_PROFILE, {}).get("current")
         if cur == target_pp:
-            time.sleep(0.8)  # let Sony ISP pipeline reconfigure S-Log3 / STD
+            time.sleep(0.5)  # let Sony ISP pipeline reconfigure S-Log3 / STD
             return prev_pp
     cur = getattr(settings, "properties", {}).get(SONY_PROP_PICTURE_PROFILE, {}).get("current")
     raise RuntimeError(f"Picture Profile (0xD23F) stayed at {cur} after requesting {target_pp} (dismiss any on-camera dialog/menu)")
@@ -2115,7 +2115,7 @@ def run_lockstep_capture(
             knock_code, step_code, two_phase = _scheme_codes(scheme)
             for _ in range(3):
                 _pulse_safe(knock_code, two_phase=two_phase)
-                time.sleep(0.18)
+                time.sleep(0.10)
             armed_scheme = scheme
             time.sleep(eff_settle_s)
             stock_frame = _grab_safe()
@@ -2450,7 +2450,7 @@ def main(argv: list[str] | None = None) -> int:
     p_run = sub.add_parser("run", help="One-command PC Remote lockstep capture + colorimetric score + report")
     p_run.add_argument("--mode", choices=("auto", "stills", "movie-ppoff", "movie-pp8"), default="stills")
     p_run.add_argument("--out-dir", type=Path, default=None)
-    p_run.add_argument("--settle-s", type=float, default=None, help="Override lockstep settle time in seconds (default: 0.45s Stills/PP Off, 0.75s PP8)")
+    p_run.add_argument("--settle-s", type=float, default=None, help="Override lockstep settle time in seconds (default: 0.30s Stills/PP Off, 0.50s PP8)")
     p_run.add_argument("--trigger", choices=("auto", "focus-awbl", "focus-step", "arrows", "fel-awbl"), default="auto")
     p_run.add_argument("--allow-auto-iso", action="store_true")
     p_run.add_argument("--auto-lock", dest="auto_lock", action="store_true", default=True, help="Auto-lock and restore ISO/WB/FocusMode (default: on)")

@@ -336,9 +336,9 @@ class TestFilmSimAutoEval(unittest.TestCase):
             parse_still_slots("99")
 
     def test_default_settle_s_per_mode(self) -> None:
-        self.assertAlmostEqual(default_settle_s("stills"), 0.45)
-        self.assertAlmostEqual(default_settle_s("movie-ppoff"), 0.45)
-        self.assertAlmostEqual(default_settle_s("movie-pp8"), 1.10)
+        self.assertAlmostEqual(default_settle_s("stills"), 0.30)
+        self.assertAlmostEqual(default_settle_s("movie-ppoff"), 0.30)
+        self.assertAlmostEqual(default_settle_s("movie-pp8"), 0.50)
 
     def test_preflight_mode_dial_validation(self) -> None:
         self.assertEqual(classify_exposure_dial(1), "stills")
