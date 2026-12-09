@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two.
 - **Evidence span:** see record index; last reviewed 2026-12-06.
-- **Deep review:** 25 of 48 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 25 of 49 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -181,6 +181,7 @@ Current knowledge:
 - **MPR61** `OFFLINE` In the updater, 0x86F1EC serializes a 70-byte visual sample-entry body. The descriptor halfwords at +0x10/+0x12 are written big-endian at entry offsets +0x20/+0x22 after the 16-byte common header. Four hook-free replays of both routines produced 86 output bytes each. The 1620 by 1080 input produced 06540438 at the dimension fields. ([E2892](../evidence/2892-visual-sample-entry-dimensions.md))
 - **MPR53** `OFFLINE` Updater 0x870A74 copies caller halfwords +8/+0xA into its temporary record at +0x18/+0x1A. It passes that record to 0x870A34 with mode 5. The nested builder 0x870940 copies the pair to visual descriptor +0x10/+0x12, the width and height consumed by 0x86F1EC. These copies qualify the earlier characterization of 0x870A74 as only a compressor-name writer. ([E2894](../evidence/2894-visual-entry-descriptor-producer.md))
 - **MPR54** `OFFLINE` Updater 0x851890 forwards the track handle, caller record and output pointer through 0x8582A0 into 0x870A74 with r0-r2 unchanged for a non-null handle. A separate caller of the same visual descriptor builder, 0x858970, requires the PNG FourCC (0x504E4720). It rejects avc1 with status 6 before staging dimensions. On the PNG path the input height comes from +0x0C. On the 0x870A74 path it comes from +0x0A. Both use input+8 for width. ([E2895](../evidence/2895-visual-descriptor-input-layouts.md))
+- **MPR64** `OFFLINE` In ILCE-6400 2.00 libmpr.so (40a86215...), the remaining seven M2B tags map to verified Thumb-2 functions: DSCMP4MMGR (0x00af6897) is MMgrType 5 in MMgr_Mcmd::MMgr_Mcmd (0x00786a14); MPF_CLIPPROFILE_MP4 (0x00a6e2f0) maps to clip-profile builders 0x00614d64 and 0x00614f2c reading input offsets +0xe1/+0xe4..+0x12c; PlayMovieFtCtrlMp4 (0x009d0119) and PlayMovieFtCtrlXavc (0x009d1c68) map to symmetric playback filter-control triads at 0x003c28b4/0x003c28d4/0x003c2978 and 0x003c717c/0x003c719c/0x003c7240; XAVC (0x00a5d2a1, 0x00a5d2c4) maps to 0x005e61b4 and buffer-usage reporter 0x005e7838; XAVC_PROXY (0x00b07185, 0x00b07b2b) and XAVC_PXSTYLE (0x00b07b38) decode bits 0x200 and 0x400 of the u16 stream-capability flags in 0x0079e8cc, 0x007a1cb8, and 0x007a20e8 over the 0x00ceab14 table. ([E9631](../evidence/9631-libmpr-m2b-remaining-tags-decompile.md))
 
 ### <a id="libmpr-m2d"></a>M2D MprLib, MprLibCore and encoder parameters shard
 
@@ -393,7 +394,7 @@ Current knowledge:
 - **MPR29** `OFFLINE` In QEMU sony-a6400 with CODEC_LIMITS=1, XAVC S recording writes C0001.MP4 (12,586,585 B, 90 frames, tkhd 1920x1080, avc1 1920x1080) whose video stream bitrate (49,996,805 bps) matches the IMOLA ENC_START target_bps (50,000,000 bps, ratio 0.999936, size_follows_bitrate=true). ILCE-7C 2.03 libmpr.so (1ea528de...) matches M2D GetPictureSize (0x008a45a0), CnvRecQualityMBtoMPR (0x008dfa98), and EncOpen Gates 1-6 (Gate 6 at 0x00375fb0 selecting 0x1610/0x210/0x1520). ([E0865](../evidence/0865-libmpr-tkhd-clip-close-writer-enc-start-trace-and-a7c-m2d.md))
 - **MPR31** `OFFLINE` 5th-body ZV-E10 2.03 libmpr.so (e68436d1...) matches MprLibCore::GetPictureSize (0x008a4678, 15-entry tbb), MprLibCore::EncOpen (0x008a4930, Gates 1-6 with Gate 6 at 0x008a3f6c covering the 20 resolution/rate cases), and mxfIfo_CommonSequence::CnvRecQualityMBtoMPR (0x008dfb70). ([E0867](../evidence/0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md))
 
-## Record index (48 files)
+## Record index (49 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -447,3 +448,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E9570](../evidence/9570-libmpr-encoder-picture-size-quality-encopen.md) | 2026-12-06 | libmpr.so M2D picture-size table, quality conversion table and EncOpen gates | yes |  |
 | [E9571](../evidence/9571-libmpr-m1c-handle-list-fileif-dispatch.md) | 2026-12-06 | libmpr.so M1C handle list, MprFileIf dispatch and 22-slot forwarder table | yes |  |
 | [E9572](../evidence/9572-libmpr-m2b-mp4filelib-localcache-codec-tags.md) | 2026-12-09 | libmpr.so M2B mp4FileLib, LocalCache, and MP4/CodecType tag decompile | yes |  |
+| [E9631](../evidence/9631-libmpr-m2b-remaining-tags-decompile.md) | 2026-12-10 | libmpr.so M2B remaining 7 tags decompile (DSCMP4MMGR, MPF_CLIPPROFILE_MP4, PlayMovieFtCtrl*, XAVC*) |  |  |

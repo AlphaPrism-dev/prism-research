@@ -11,6 +11,7 @@ evidence_span = "see record index"
 reviewed = "2026-12-06"
 note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded from records: the backlog's Active upstream PRs line (docs/mass_research_backlog.md:43) names it, but no E2756 record file exists under docs/evidence in this checkout, so there is nothing to read or cite."
 records = [
+  "E9631",
   "E2902",
   "E2903",
   "E2892",
@@ -728,3 +729,10 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "The AVCHD and M2PS GPS getters pass a 24-byte stack copy of the entry ID and forward both caller output pointers. AVCHD reads the backend object at this+0x3C and calls 0x68300C. M2PS reads it at this+0x44 and calls 0x6ED0D0. Their folder-date getters likewise use different backends but the same conditional nine-byte copy into the date output."
 evidence = ["E2903"]
+
+[[claim]]
+id = "MPR64"
+entities = ["libmpr.m2b"]
+status = "verified-offline"
+text = "In ILCE-6400 2.00 libmpr.so (40a86215...), the remaining seven M2B tags map to verified Thumb-2 functions: DSCMP4MMGR (0x00af6897) is MMgrType 5 in MMgr_Mcmd::MMgr_Mcmd (0x00786a14); MPF_CLIPPROFILE_MP4 (0x00a6e2f0) maps to clip-profile builders 0x00614d64 and 0x00614f2c reading input offsets +0xe1/+0xe4..+0x12c; PlayMovieFtCtrlMp4 (0x009d0119) and PlayMovieFtCtrlXavc (0x009d1c68) map to symmetric playback filter-control triads at 0x003c28b4/0x003c28d4/0x003c2978 and 0x003c717c/0x003c719c/0x003c7240; XAVC (0x00a5d2a1, 0x00a5d2c4) maps to 0x005e61b4 and buffer-usage reporter 0x005e7838; XAVC_PROXY (0x00b07185, 0x00b07b2b) and XAVC_PXSTYLE (0x00b07b38) decode bits 0x200 and 0x400 of the u16 stream-capability flags in 0x0079e8cc, 0x007a1cb8, and 0x007a20e8 over the 0x00ceab14 table."
+evidence = ["E9631"]
