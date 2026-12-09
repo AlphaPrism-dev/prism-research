@@ -1829,7 +1829,11 @@
         "C8568",
         "C8569",
         "C8571",
-        "C8589"
+        "C8572",
+        "C8589",
+        "C9630",
+        "C8594",
+        "C8595"
       ],
       "inactive_claims": [
         "R01",
@@ -4439,7 +4443,9 @@
         "MPR57",
         "MPR58",
         "MPR59",
-        "MPR60"
+        "MPR60",
+        "MPR62",
+        "MPR63"
       ],
       "inactive_claims": [
         "MPR36",
@@ -37418,14 +37424,14 @@
         "area": "dmm-idt",
         "kind": "claim",
         "id": "DMM2780A",
-        "file": "2780-dmm-package-matrices-and-a7c-shutter-control.md",
+        "file": "2780-idtdmm-d2b-avcam-path-grants-replay.md",
         "status": "verified-offline"
       },
       {
         "area": "dmm-idt",
         "kind": "claim",
         "id": "DMM2780B",
-        "file": "2780-dmm-package-matrices-and-a7c-shutter-control.md",
+        "file": "2780-idtdmm-d2b-avcam-path-grants-replay.md",
         "status": "verified-offline"
       },
       {
@@ -37446,49 +37452,49 @@
         "area": "dmm-idt",
         "kind": "claim",
         "id": "DMM2781",
-        "file": "2781-dmm-post-capture-handle-release.md",
+        "file": "2781-idtdmm-d2b-avcam-table-and-mode-grants-replay.md",
         "status": "verified-offline"
       },
       {
         "area": "dmm-idt",
         "kind": "claim",
         "id": "DMM2781M3",
-        "file": "2781-dmm-post-capture-handle-release.md",
+        "file": "2781-idtdmm-d2b-avcam-table-and-mode-grants-replay.md",
         "status": "verified-offline"
       },
       {
         "area": "dmm-idt",
         "kind": "claim",
         "id": "DMM2781M3POST",
-        "file": "2781-dmm-post-capture-handle-release.md",
+        "file": "2781-idtdmm-d2b-avcam-table-and-mode-grants-replay.md",
         "status": "verified-offline"
       },
       {
         "area": "dmm-idt",
         "kind": "claim",
         "id": "DMM2781VDF",
-        "file": "2781-dmm-post-capture-handle-release.md",
+        "file": "2781-idtdmm-d2b-avcam-table-and-mode-grants-replay.md",
         "status": "verified-offline"
       },
       {
         "area": "dmm-idt",
         "kind": "claim",
         "id": "DMM2781COLD7C",
-        "file": "2781-dmm-post-capture-handle-release.md",
+        "file": "2781-idtdmm-d2b-avcam-table-and-mode-grants-replay.md",
         "status": "verified-offline"
       },
       {
         "area": "dmm-idt",
         "kind": "claim",
         "id": "DMM2781SYNC7M3",
-        "file": "2781-dmm-post-capture-handle-release.md",
+        "file": "2781-idtdmm-d2b-avcam-table-and-mode-grants-replay.md",
         "status": "verified-offline"
       },
       {
         "area": "dmm-idt",
         "kind": "claim",
         "id": "DMM2781FULL7M3",
-        "file": "2781-dmm-post-capture-handle-release.md",
+        "file": "2781-idtdmm-d2b-avcam-table-and-mode-grants-replay.md",
         "status": "verified-offline"
       },
       {
@@ -37861,6 +37867,24 @@
         "kind": "claim",
         "id": "MPR60",
         "file": "2901-highlight-status-and-dubbing-errors.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2902": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR62",
+        "file": "2902-monitor-quality-color-still-aspect.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2903": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR63",
+        "file": "2903-avchd-m2ps-date-gps-handoffs.md",
         "status": "verified-offline"
       }
     ],
@@ -43342,6 +43366,15 @@
         "status": "verified-offline"
       }
     ],
+    "E8571": [
+      {
+        "area": "l3-userspace",
+        "kind": "claim",
+        "id": "C8572",
+        "file": "8571-libobj-o2a-camera-profile-and-models.md",
+        "status": "verified-offline"
+      }
+    ],
     "E8580": [
       {
         "area": "l3-userspace",
@@ -43420,6 +43453,24 @@
         "kind": "claim",
         "id": "C8589",
         "file": "8588-libobj-o9r-objplayer-moncmd-tags.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E8589": [
+      {
+        "area": "l3-userspace",
+        "kind": "claim",
+        "id": "C8594",
+        "file": "8589-libobj-o9r-getstillremain-param-tags.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E8590": [
+      {
+        "area": "l3-userspace",
+        "kind": "claim",
+        "id": "C8595",
+        "file": "8590-libobj-o9r-send-deliver-tags.md",
         "status": "verified-offline"
       }
     ],
@@ -54642,6 +54693,15 @@
         "file": "9620-a6700-0x0119-request-parks-in-the-devpanel-pool-release-needs-a-second-message-on-0x90590819.md"
       }
     ],
+    "E9630": [
+      {
+        "area": "l3-userspace",
+        "kind": "claim",
+        "id": "C9630",
+        "file": "9630-libobj-o2a-media-models.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -61478,7 +61538,16 @@
     "2780-dmm-package-matrices-and-a7c-shutter-control.md": [
       "dmm-idt"
     ],
+    "2780-idtdmm-d2b-avcam-path-grants-replay.md": [
+      "dmm-idt"
+    ],
     "2781-dmm-post-capture-handle-release.md": [
+      "dmm-idt"
+    ],
+    "2781-idtdmm-d2b-avcam-table-and-mode-grants-replay.md": [
+      "dmm-idt"
+    ],
+    "2782-idtdmm-d2b-avcam-list-and-mode-grants-replay.md": [
       "dmm-idt"
     ],
     "2810-avcam-2e-audioip-9e64-span-and-page-coverage.md": [
@@ -61599,6 +61668,12 @@
       "libmpr"
     ],
     "2901-highlight-status-and-dubbing-errors.md": [
+      "libmpr"
+    ],
+    "2902-monitor-quality-color-still-aspect.md": [
+      "libmpr"
+    ],
+    "2903-avchd-m2ps-date-gps-handoffs.md": [
       "libmpr"
     ],
     "3000-avcam-dma-coherency-abi-closure.md": [
@@ -62589,6 +62664,9 @@
     "8570-libobj-o2a-model-factories-a.md": [
       "l3-userspace"
     ],
+    "8571-libobj-o2a-camera-profile-and-models.md": [
+      "l3-userspace"
+    ],
     "8580-libobj-gallery-coordinates.md": [
       "l3-userspace"
     ],
@@ -62614,6 +62692,12 @@
       "l3-userspace"
     ],
     "8588-libobj-o9r-objplayer-moncmd-tags.md": [
+      "l3-userspace"
+    ],
+    "8589-libobj-o9r-getstillremain-param-tags.md": [
+      "l3-userspace"
+    ],
+    "8590-libobj-o9r-send-deliver-tags.md": [
       "l3-userspace"
     ],
     "9001-l3-grm-osd-unit-4092e-refusal-and-newselect-timer-fix.md": [
@@ -63865,6 +63949,9 @@
     ],
     "9620-a6700-0x0119-request-parks-in-the-devpanel-pool-release-needs-a-second-message-on-0x90590819.md": [
       "qemu-a6700"
+    ],
+    "9630-libobj-o2a-media-models.md": [
+      "l3-userspace"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"

@@ -70,8 +70,11 @@ records = [
   "E2777",
   "E2778",
   "E2779",
-  "E2780",
-  "E2781",
+  "E2780:dmm-package",
+  "E2780:idtdmm",
+  "E2781:dmm-post-capture",
+  "E2781:idtdmm",
+  "E2782",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -98,8 +101,8 @@ deep_reviewed = [
   "E0883",
   "E0884",
   "E0886",
-  "E2780",
-  "E2781",
+  "E2780:dmm-package",
+  "E2781:dmm-post-capture",
   "E9006",
 ]
 not_covered = """
@@ -548,63 +551,63 @@ id = "DMM2780A"
 entities = ["dmm.config", "dmm.ko", "dmm.unit", "dmm.rule"]
 status = "verified-offline"
 text = "The ILCE-6400A 1.01 and ILCE-7C 2.03 original DMM parsers consume their main package configs to EOF. The 6400A config matches the ILCE-6400 2.00 hash and yields 367 extent headers and 592 units. The 7C has 369 extent headers and 609 units including all 592 shared types. Unit 0xE0B00 references header 0xE4 on both, with a 2 MiB child (0x24A / 0x24C), four / two root-reaching paths and union rule mask 0x303F. The full tables retain 19 / 20 unresolved references."
-evidence = ["E2780"]
+evidence = ["E2780:idtdmm"]
 
 [[claim]]
 id = "DMM2780B"
 entities = ["dmm.err-dmm", "dmm.unit", "dmm.rule"]
 status = "verified-offline"
 text = "On the ILCE-7C 2.03 timer-ready shutter replay, the sds_face_mem call site saw 387 requests for 0xE0B00 and 387 zero returns. Independent observer-free shutter and idle arms had zero visible ERR_DMM strings in both endpoint log snapshots. Only the shutter arm ended with event 0x206 pending. Neither closed card contained a still image."
-evidence = ["E2780"]
+evidence = ["E2780:idtdmm"]
 
 [[claim]]
 id = "DMM2781"
 entities = ["dmm.err-dmm", "dmm.unit", "dmm.pool"]
 status = "verified-offline"
 text = "ILCE-7C 2.03 saved a 6000x4000 JPEG on virtual SD. Two restores of the paired post-capture VM and card matched 380/381 and 379/380 successful 0xE0B00 allocations to final same-handle extent release, including all 255 and 254 face-memory returns. Each trace contains a successful reference drop on one other allocation without its final extent release. Both endpoint ULOG controls were free of the sampled error strings."
-evidence = ["E2781"]
+evidence = ["E2781:idtdmm"]
 
 [[claim]]
 id = "DMM2781M3"
 entities = ["dmm.err-dmm", "dmm.unit", "dmm.pool"]
 status = "verified-offline"
 text = "ILCE-7M3 4.04 shows 440 shots on the native MMC0 card after the stock recording-priority menu selects Slot 2. With dfe-sensor and dfe-path-end enabled, the two-second shutter arm enters Processing. The measured av-cam WaitCallback timeout has pattern 0x440. A capture-attempt trace pairs 1641 of 1643 target allocations with final extent releases. The closed card retains only database files."
-evidence = ["E2781"]
+evidence = ["E2781:idtdmm"]
 
 [[claim]]
 id = "DMM2781M3POST"
 entities = ["dmm.err-dmm", "dmm.unit", "dmm.pool"]
 status = "verified-offline"
 text = "With the still front end active and recording priority set to Slot 2, ILCE-7M3 4.04 writes a decodable 6000x4000 JPEG. Restores from that file-bearing snapshot pair 699/700 and 684/686 allocations of 0xE0B00 to final same-handle extent release, including all 467 and 457 face-memory returns. Both endpoint ULOG samples have zero visible DMM error strings. Unique suffix overlaps with two snapshot continuations establish successful final releases for all 700 and 686 allocations from the original 7M3 windows."
-evidence = ["E2781"]
+evidence = ["E2781:idtdmm"]
 
 [[claim]]
 id = "DMM2781VDF"
 entities = ["dmm.unit", "dmm.pool"]
 status = "verified-offline"
 text = "On independent ILCE-7C 2.03 post-still restores, 0x18ed was shared by VDF and subsequently reached final extent and caller success. A corrected A/C idle response enabled two stock sub-micro RAM read completions and advanced the automatic power-off path to UPM state 0x21. A fresh run with that model paired 910/912 target allocations including 608/608 face returns. One final caller returned 3 and another handle retained one reference."
-evidence = ["E2781"]
+evidence = ["E2781:idtdmm"]
 
 [[claim]]
 id = "DMM2781COLD7C"
 entities = ["dmm.err-dmm", "dmm.unit", "dmm.pool"]
 status = "verified-offline"
 text = "ILCE-7C 2.03 completed 1433/1433 successful target allocations from before the shutter through a new 6000x4000 JPEG, sync and a power-lever shutdown. The last VDF Free, extent and caller succeeded. Two post-JPEG lever replays completed 115/115 and 164/164 before dmm_pre_suspend. This uses the opt-in sub-micro RAM model's corrected logical A/C idle pair and HDMI/CEC PHY wait support from boot."
-evidence = ["E2781"]
+evidence = ["E2781:idtdmm"]
 
 [[claim]]
 id = "DMM2781SYNC7M3"
 entities = ["dmm.err-dmm", "dmm.unit", "dmm.pool"]
 status = "verified-offline"
 text = "Two ILCE-7M3 4.04 shutter trials on native Slot 2 independently recorded and reopened a new 6000x4000 JPEG. All 1863 and 1818 target-unit allocations acquired through guest sync later reached successful final Free. Subsequent allocations made after sync leave the full power-lever traces at 1892/1893 and 1845/1847."
-evidence = ["E2781"]
+evidence = ["E2781:idtdmm"]
 
 [[claim]]
 id = "DMM2781FULL7M3"
 entities = ["dmm.err-dmm", "dmm.unit", "dmm.pool"]
 status = "verified-offline"
 text = "On ILCE-7M3 4.04 with native Slot 2, the opt-in I2C completion model, HDMI/CEC and sub-micro memory, two shutter-to-power-down traces pair every 0xE0B00 allocation: 1542/1542 and 1914/1914. Both produced a new 6000x4000 JPEG on the closed card and named snapshot. Both final releases preceded dmm_pre_suspend."
-evidence = ["E2781"]
+evidence = ["E2781:idtdmm"]
 
 # --------------------------------------------------------------- frontier
 
@@ -613,7 +616,7 @@ id = "F01"
 title = "A per-body DMM map of rules, extents and unit types"
 state = "done"
 entities = ["dmm.config", "dmm.ko", "dmm.rule", "dmm.unit", "dmm.pool"]
-evidence = ["E0035", "E0147", "E0796", "E0847", "E0532:a6400a", "E0870:dmm", "E2780"]
+evidence = ["E0035", "E0147", "E0796", "E0847", "E0532:a6400a", "E0870:dmm", "E2780:dmm-package"]
 next = "All six main-package pairs named by F01 have been parsed with their respective modules. The unit comparison preserves unresolved references; live active-service occupancy belongs to F03."
 read_in_result = "E0847, E0870 and E2780 cover all six package matrices. E2780 adds the 6400A and 7C comparison for all 609 distinct unit IDs."
 
@@ -622,7 +625,7 @@ id = "F02"
 title = "Root-cause ERR_DMM 0xe0b00 on sony-a7m3 and sony-a7c"
 state = "done"
 entities = ["dmm.err-dmm", "dmm.unit", "dmm.idt-f303", "dmm.pool"]
-evidence = ["E0795:ilce-7m3", "E0796", "E0847", "E0864", "E2780", "E2781"]
+evidence = ["E0795:ilce-7m3", "E0796", "E0847", "E0864", "E2780:dmm-package", "E2781:dmm-post-capture"]
 next = "The two specified QEMU targets completed the shutter and power-down checks. Physical service headroom belongs to F03."
 read_in_result = "E0796 and E0864 identify the stalled frame-sync and healthy IDT/DMM path. E2781 verifies a JPEG and all final extent releases on both targets."
 
