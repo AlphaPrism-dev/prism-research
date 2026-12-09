@@ -32,7 +32,7 @@ records = [
   "E0844",
   "E0845:menu-touch",
   "E0846:ilce-7c-203",
-  "E0888",
+  "E0888:automated-filmsims",
   "E0575-E0577",
   "E0592",
   "E9101-E9104",
@@ -760,9 +760,17 @@ evidence = ["E0841"]
 [[claim]]
 id = "C9133"
 entities = ["mod.loader-v2"]
-status = "verified-offline"
+status = "refuted"
+superseded_by = "C_A7C_LOADER_203"
 text = "In live -M sony-a7c QEMU (ILCE-7C FW 2.03, RECIPE=ilce_7c), mlv2_guard (MLV2_TARGET_A7C_203) installs cleanly into im.elf (188 threads, MLV2_RESULT=0 changed=1), core.bin loads (core_load 8f091d0f, core_init 00000006), and ModsTabLook.mod auto-enables (mod_on/auto_on 04199000) with zero faults; /proc/udm/input reveals S1 (0x002) sits on FRONT(CA) port:6000-0 rather than GPIO P0.1/P1.5, explaining why sony_a6400_shutter_key does not trigger still capture on sony-a7c."
 evidence = ["E0841"]
+
+[[claim]]
+id = "C_A7C_LOADER_203"
+entities = ["mod.loader-v2"]
+status = "verified-offline"
+text = "In FW 2.03 QEMU, MLV2_TARGET_A7C_203 installed (MLV2_RESULT=0 changed=1), core initialized and ModsTabLook.mod auto-enabled. E0888 corrects the separate shutter diagnosis in E0841: the guest key at FRONT(CA) 6000-0 has local code 0x002, named KEY_TACT_POWER."
+evidence = ["E0841", "E0888:automated-filmsims"]
 
 [[claim]]
 id = "C9134"
@@ -802,8 +810,8 @@ text = "On a physical ILCE-7C FW 2.03 in explicit Mass Storage mode (054C:0D29) 
 evidence = ["E0846:ilce-7c-203"]
 
 [[claim]]
-id = "C9139"
+id = "C_MODS_A7C_AUTO_EVAL"
 entities = ["mod.loader-v2", "mod.film-sims-live-picker"]
 status = "verified-physical"
 text = "On a physical ILCE-7C FW 2.03 (a7c_203), universal FilmSimulations.mod (mods/ilce_7c_203/FilmSimulations.mod, 97856 B, SHA-256 eea8854b1c44..., TGT1 flags=64, rebuilt alongside a6400/a6400_8257 11f68650... and a7m3_404 62e347d2...) passes automated single-cable PC Remote (054C:0D2B, libusbK) verification across Stills (6/6 PASS), Movie PP Off, and Movie PP8 (6/6 PASS), plus a touchless back-to-back Movie PP Off -> PP8 suite (30/30 frames in 52-54 s, zero USB Pipe errors via Interrupt-IN drain_events(), touchless 0x9205 0xD23F PP switching). Upgrades include opt-in 3-knock PC Remote lockstep (popup-free 0xD2D7/0xD2D9 focus-awbl, zero BSS growth at 96 B live_state / 320 B BSS), compact 260x48 calibration OSD banner, fail-closed topmost-view whitelist hiding pill/banner outside Live View (including USB Mass Storage and Connect-Device screens), automatic in-RAM SMOD_V2_FLAG_AUTO_ON in flash_a7c_fast.py, and Stage 2 .ARW + bionz-cli parity tooling (Unicorn 49/49 PASS, test_filmsim_auto_eval 10/10 PASS)."
-evidence = ["E0888"]
+evidence = ["E0888:automated-filmsims"]
