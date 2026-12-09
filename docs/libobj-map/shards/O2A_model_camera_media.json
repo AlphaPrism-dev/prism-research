@@ -955,24 +955,30 @@
       "vaddr": "0x005dbca4",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E9630"
+      ]
     },
     {
       "symbol": "ModelMediaFinalizeToInstance",
       "vaddr": "0x00606d14",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E9630"
+      ]
     },
     {
       "symbol": "ModelMediaIptcToInstance",
       "vaddr": "0x00607298",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E9630"
+      ]
     },
     {
       "symbol": "ModelMediaOpEdToInstance",
@@ -987,8 +993,10 @@
       "vaddr": "0x00607bd0",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E9630"
+      ]
     },
     {
       "symbol": "ModelMicToInstance",
@@ -1765,36 +1773,40 @@
       "tag": "M_MEDIA_EXT_STORAGE",
       "occurrences": 7,
       "sample_vaddr": "0x00fa4803",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9630"
       ]
     },
     {
       "tag": "M_MEDIA_FINALIZE",
       "occurrences": 9,
       "sample_vaddr": "0x00fa6ff0",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9630"
       ]
     },
     {
       "tag": "M_MEDIA_IPTC",
       "occurrences": 9,
       "sample_vaddr": "0x00fa7231",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9630"
       ]
     },
     {
       "tag": "M_MEDIA_PMBP",
       "occurrences": 9,
       "sample_vaddr": "0x00fa7424",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9630"
       ]
     },
     {
