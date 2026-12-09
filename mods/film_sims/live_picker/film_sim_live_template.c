@@ -1528,6 +1528,8 @@ static int lcc_phys_rw(int fd, uint32_t pa, void *buf, uint32_t len, int is_writ
 }
 
 static int lcc_ensure_installed(int fd, const volatile struct live_liro_cc_target_desc *lc) {
+    if (lc->shm_pa < BIONZ_CC_GUARD_BYTES || lc->code_pa < lc->shm_pa + 0x4000u ||
+        lc->ec_dir_va < 0x60000000u) return -15;
     uint32_t magic = 0u;
     if (lcc_phys_rw(fd, lc->shm_pa, &magic, 4u, 0) != 0) return -1;
     uint32_t vt_a[8], vt_b[24], ec_dir[72];
@@ -1536,8 +1538,6 @@ static int lcc_ensure_installed(int fd, const volatile struct live_liro_cc_targe
     uint32_t code_vma = 0x60000000u + lc->code_pa;
     uint32_t cap0 = code_vma + BIONZ_CC_CAP_THUNK0_OFF + 1u;
     uint32_t live0 = code_vma + BIONZ_CC_LIVE_THUNK0_OFF + 1u;
-    if (lc->shm_pa < BIONZ_CC_GUARD_BYTES || lc->code_pa < lc->shm_pa + 0x4000u ||
-        lc->ec_dir_va < 0x60000000u) return -15;
     if (magic == BIONZ_CC_SHM_MAGIC && vt_a[0] == cap0 && vt_b[2] == live0) return 0;
     if (vt_a[0] != lc->orig_cap0 || vt_b[2] != lc->orig_live0) return -4;
     if (lcc_phys_rw(fd, lc->ec_dir_va - 0x60000000u, ec_dir, sizeof(ec_dir), 0) != 0) return -5;
@@ -1605,9 +1605,14 @@ static void lcc_set_bypass(int fd, const volatile struct live_liro_cc_target_des
     uint32_t magic = 0u;
     if (lcc_phys_rw(fd, lc->shm_pa, &magic, 4u, 0) != 0 || magic != BIONZ_CC_SHM_MAGIC) return;
     uint32_t mode = BIONZ_CC_MODE_BYPASS;
-    lcc_phys_rw(fd, lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, mode), &mode, 4u, 1);
+    if (lcc_phys_rw(fd, lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, mode), &mode, 4u, 1) != 0) {
+        log_line("lcc_err", 25u);
+    }
 }
 
+/* Negative-cache bit in ext->ppf_logged_mask: once lcc_ensure_installed fails (e.g. non-fill
+ * tail RAM or transient /dev/mem mmap error), skip re-scanning ~160 KiB under live_lock for
+ * the rest of this ON session; cleared by reset_live_runtime() on the next live_life(1). */
 #define LIVE_EXT_LCC_FAILED 0x04u
 
 static void lcc_publish_slot(int fd, volatile struct live_state *s,
@@ -1663,7 +1668,9 @@ static void lcc_publish_slot(int fd, volatile struct live_state *s,
     uint32_t bpa = lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, banks) + next_bank * (uint32_t)sizeof(bank);
     if (lcc_phys_rw(fd, bpa, &bank, sizeof(bank), 1) != 0) return;
     uint32_t ctrl[3] = { BIONZ_CC_MODE_ACTIVE, next_bank, next_gen };
-    (void)lcc_phys_rw(fd, lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, mode), ctrl, sizeof(ctrl), 1);
+    if (lcc_phys_rw(fd, lc->shm_pa + __builtin_offsetof(bionz_cc_shm_t, mode), ctrl, sizeof(ctrl), 1) != 0) {
+        log_line("lcc_err", 26u);
+    }
 }
 
 static void restore_all_stock(volatile struct live_state *s) {
