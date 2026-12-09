@@ -48,6 +48,7 @@ const MOVIE_SMNU_TEMPLATE_JSON: &str = include_str!("../assets/movie_smnu_templa
 const TARGET_MAGIC: u32 = 0x3154_4754; // "TGT1"
 const LVT1_MAGIC: u32 = 0x4C56_5431;   // "LVT1"
 const LIVE_MOVIE_MAGIC: u32 = 0x4C56_4D32; // "LVM2"
+const LIVE_LIRO_CC_MAGIC: u32 = 0x4C43_4331; // "LCC1"
 const REF_LIBOBJ_BASE: u32 = 0x05D1_8000;
 const LIVE_TARGET_IDX_BSS_OFF: u32 = 48;
 /// Looks the Live Picker payload can carry (slot 0 is "Stock (Off)"). Twenty looks are 40,999
@@ -1813,6 +1814,39 @@ pub fn emit_universal_live_smod_v2_with_movie(
         let base = tgt_ec16_at - layout.code_offset;
         for (ti, p) in profiles.iter().enumerate().take(16) {
             code[base + ti] = if p.ec_is_u16 { 1 } else { 0 };
+        }
+    }
+    if let (Some(lcc_magic_at), Some(lcc_tgts_at)) = (
+        layout.optional_code_field("liro_cc_magic"),
+        layout.optional_code_field("liro_cc_targets"),
+    ) {
+        let mut any_lcc = false;
+        let base = lcc_tgts_at - layout.code_offset;
+        for (ti, p) in profiles.iter().enumerate().take(16) {
+            if let Some(lc) = crate::known_liro_cc(p.key) {
+                if lc.ready_for_install() {
+                    any_lcc = true;
+                    let row = base + ti * 32;
+                    for (j, w) in [
+                        lc.shm_pa,
+                        lc.code_pa,
+                        lc.vtable_a_pa,
+                        lc.vtable_b_pa,
+                        lc.ec_dir_va,
+                        lc.orig_cap0,
+                        lc.orig_live0,
+                        lc.orig_ec0,
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    {
+                        put_u32(&mut code, row + j * 4, w);
+                    }
+                }
+            }
+        }
+        if any_lcc {
+            put_u32(&mut code, lcc_magic_at - layout.code_offset, LIVE_LIRO_CC_MAGIC);
         }
     }
 
