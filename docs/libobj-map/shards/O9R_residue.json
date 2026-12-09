@@ -14434,15 +14434,19 @@
       "tag": "0-3",
       "occurrences": 1,
       "sample_vaddr": "0x01077082",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8590"
+      ]
     },
     {
       "tag": "0-A",
       "occurrences": 1,
       "sample_vaddr": "0x01077061",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8590"
+      ]
     },
     {
       "tag": "0x",
@@ -14673,8 +14677,10 @@
       "tag": "1-8",
       "occurrences": 1,
       "sample_vaddr": "0x01076fea",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8590"
+      ]
     },
     {
       "tag": "180",
@@ -18332,8 +18338,10 @@
       "tag": "GPS",
       "occurrences": 2,
       "sample_vaddr": "0x01076f8f",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8590"
+      ]
     },
     {
       "tag": "GPSLOG",
@@ -23667,22 +23675,28 @@
       "tag": "Rotate",
       "occurrences": 2,
       "sample_vaddr": "0x01076f8f",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8590"
+      ]
     },
     {
       "tag": "RotateImageSize",
       "occurrences": 1,
       "sample_vaddr": "0x01076f8f",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8590"
+      ]
     },
     {
       "tag": "RotateSize",
       "occurrences": 1,
       "sample_vaddr": "0x01077007",
-      "state": "UNMAPPED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E8590"
+      ]
     },
     {
       "tag": "RsrcAcsr",
