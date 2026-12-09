@@ -5,7 +5,43 @@
 #include <sys/mman.h>
 #include <unistd.h>
 #include "bionz_cc_install.h"
+#if defined(TARGET_A7C_203)
+#include "targets/a7c_203.h"
+#define TGT_NAME         "a7c_203"
+#define TGT_SHM_PA       A7C_203_SHM_PA
+#define TGT_CODE_PA      A7C_203_CODE_PA
+#define TGT_VTABLE_A_PA  A7C_203_CC_VTABLE_A_PA
+#define TGT_VTABLE_B_PA  A7C_203_CC_VTABLE_B_PA
+#define TGT_EC_DIR_VA    A7C_203_EC_DIR_VA
+#define TGT_ORIG_CAP0    A7C_203_ORIG_CAP0
+#define TGT_ORIG_LIVE0   A7C_203_ORIG_LIVE0
+#define TGT_ORIG_EC0     A7C_203_ORIG_EC0
+#define TGT_CC_DESC()    a7c_203_cc_desc()
+#elif defined(TARGET_A7M3_404)
+#include "targets/a7m3_404.h"
+#define TGT_NAME         "a7m3_404"
+#define TGT_SHM_PA       A7M3_404_SHM_PA
+#define TGT_CODE_PA      A7M3_404_CODE_PA
+#define TGT_VTABLE_A_PA  A7M3_404_CC_VTABLE_A_PA
+#define TGT_VTABLE_B_PA  A7M3_404_CC_VTABLE_B_PA
+#define TGT_EC_DIR_VA    A7M3_404_EC_DIR_VA
+#define TGT_ORIG_CAP0    A7M3_404_ORIG_CAP0
+#define TGT_ORIG_LIVE0   A7M3_404_ORIG_LIVE0
+#define TGT_ORIG_EC0     A7M3_404_ORIG_EC0
+#define TGT_CC_DESC()    a7m3_404_cc_desc()
+#else
 #include "targets/a6400_8257.h"
+#define TGT_NAME         "a6400_8257"
+#define TGT_SHM_PA       A6400_8257_SHM_PA
+#define TGT_CODE_PA      A6400_8257_CODE_PA
+#define TGT_VTABLE_A_PA  A6400_8257_CC_VTABLE_A_PA
+#define TGT_VTABLE_B_PA  A6400_8257_CC_VTABLE_B_PA
+#define TGT_EC_DIR_VA    A6400_8257_EC_DIR_VA
+#define TGT_ORIG_CAP0    A6400_8257_ORIG_CAP0
+#define TGT_ORIG_LIVE0   A6400_8257_ORIG_LIVE0
+#define TGT_ORIG_EC0     A6400_8257_ORIG_EC0
+#define TGT_CC_DESC()    a6400_8257_cc_desc()
+#endif
 #include "bionz_cc_blob.h"
 
 static int phys_rw(int fd, uint32_t pa, void *buf, uint32_t len, int is_write) {
@@ -32,8 +68,8 @@ static int phys_rw(int fd, uint32_t pa, void *buf, uint32_t len, int is_write) {
 }
 
 static int check_free_window(int fd) {
-    uint32_t start = A6400_8257_SHM_PA - BIONZ_CC_GUARD_BYTES;
-    uint32_t end = A6400_8257_CODE_PA + 0x4000u + BIONZ_CC_GUARD_BYTES;
+    uint32_t start = TGT_SHM_PA - BIONZ_CC_GUARD_BYTES;
+    uint32_t end = TGT_CODE_PA + 0x4000u + BIONZ_CC_GUARD_BYTES;
     uint32_t buf[64];
     for (uint32_t pa = start; pa < end; pa += sizeof(buf)) {
         if (phys_rw(fd, pa, buf, sizeof(buf), 0) != 0) return -1;
@@ -49,11 +85,11 @@ static int check_free_window(int fd) {
 
 static int do_install(int fd) {
     uint32_t vt_a[8], vt_b[24], ec_dir[72];
-    if (phys_rw(fd, A6400_8257_CC_VTABLE_A_PA, vt_a, sizeof(vt_a), 0) != 0) return -2;
-    if (phys_rw(fd, A6400_8257_CC_VTABLE_B_PA, vt_b, sizeof(vt_b), 0) != 0) return -3;
-    if (phys_rw(fd, A6400_8257_EC_DIR_VA - 0x60000000u, ec_dir, sizeof(ec_dir), 0) != 0) return -4;
+    if (phys_rw(fd, TGT_VTABLE_A_PA, vt_a, sizeof(vt_a), 0) != 0) return -2;
+    if (phys_rw(fd, TGT_VTABLE_B_PA, vt_b, sizeof(vt_b), 0) != 0) return -3;
+    if (phys_rw(fd, TGT_EC_DIR_VA - 0x60000000u, ec_dir, sizeof(ec_dir), 0) != 0) return -4;
 
-    if (vt_a[0] != A6400_8257_ORIG_CAP0 || vt_b[2] != A6400_8257_ORIG_LIVE0 || ec_dir[0] != A6400_8257_ORIG_EC0) {
+    if (vt_a[0] != TGT_ORIG_CAP0 || vt_b[2] != TGT_ORIG_LIVE0 || ec_dir[0] != TGT_ORIG_EC0) {
         printf("SIG_FAIL vt_a0=%08x vt_b2=%08x ec0=%08x\n", vt_a[0], vt_b[2], ec_dir[0]);
         return -5;
     }
@@ -64,32 +100,32 @@ static int do_install(int fd) {
     uint32_t zeros[64];
     memset(zeros, 0, sizeof(zeros));
     for (uint32_t off = 0u; off < 0x4000u; off += sizeof(zeros)) {
-        if (phys_rw(fd, A6400_8257_SHM_PA + off, zeros, sizeof(zeros), 1) != 0) return -7;
+        if (phys_rw(fd, TGT_SHM_PA + off, zeros, sizeof(zeros), 1) != 0) return -7;
     }
 
     /* Patch hdr_code_vma (+0x08) and hdr_shm_vma (+0x0c) in blob and write to CODE_PA */
     uint8_t blob[BIONZ_CC_BLOB_SIZE];
     memcpy(blob, BIONZ_CC_BLOB, sizeof(blob));
-    uint32_t code_vma = 0x60000000u + A6400_8257_CODE_PA;
-    uint32_t shm_vma = 0x60000000u + A6400_8257_SHM_PA;
+    uint32_t code_vma = 0x60000000u + TGT_CODE_PA;
+    uint32_t shm_vma = 0x60000000u + TGT_SHM_PA;
     memcpy(blob + 8u, &code_vma, 4u);
     memcpy(blob + 12u, &shm_vma, 4u);
-    if (phys_rw(fd, A6400_8257_CODE_PA, blob, sizeof(blob), 1) != 0) return -8;
+    if (phys_rw(fd, TGT_CODE_PA, blob, sizeof(blob), 1) != 0) return -8;
 
     /* Populate SHM descriptor + orig tables + header (BYPASS mode) */
-    bionz_cc_desc_t desc = a6400_8257_cc_desc();
+    bionz_cc_desc_t desc = TGT_CC_DESC();
     uint32_t orig_cap[7] = { vt_a[0], vt_a[1], vt_a[2], vt_a[3], vt_a[5], vt_a[6], vt_a[7] };
     uint32_t orig_live[11] = { vt_b[2], vt_b[3], vt_b[4], vt_b[6], vt_b[8], vt_b[10], vt_b[11], vt_b[16], vt_b[17], vt_b[22], vt_b[1] };
-    phys_rw(fd, A6400_8257_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, desc), &desc, sizeof(desc), 1);
-    phys_rw(fd, A6400_8257_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, orig_cap_fn), orig_cap, sizeof(orig_cap), 1);
-    phys_rw(fd, A6400_8257_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, orig_live_fn), orig_live, sizeof(orig_live), 1);
-    phys_rw(fd, A6400_8257_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, orig_ec_dir), ec_dir, sizeof(ec_dir), 1);
+    phys_rw(fd, TGT_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, desc), &desc, sizeof(desc), 1);
+    phys_rw(fd, TGT_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, orig_cap_fn), orig_cap, sizeof(orig_cap), 1);
+    phys_rw(fd, TGT_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, orig_live_fn), orig_live, sizeof(orig_live), 1);
+    phys_rw(fd, TGT_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, orig_ec_dir), ec_dir, sizeof(ec_dir), 1);
     uint32_t hdr[5] = { BIONZ_CC_SHM_MAGIC, BIONZ_CC_PROTO_VER, BIONZ_CC_MODE_BYPASS, 0u, 0u };
-    phys_rw(fd, A6400_8257_SHM_PA, hdr, sizeof(hdr), 1);
+    phys_rw(fd, TGT_SHM_PA, hdr, sizeof(hdr), 1);
 
     /* Mandatory readback before touching VTables */
     uint8_t back[BIONZ_CC_BLOB_SIZE];
-    if (phys_rw(fd, A6400_8257_CODE_PA, back, sizeof(back), 0) != 0 || memcmp(back, blob, sizeof(blob)) != 0) {
+    if (phys_rw(fd, TGT_CODE_PA, back, sizeof(back), 0) != 0 || memcmp(back, blob, sizeof(blob)) != 0) {
         printf("READBACK_FAIL\n");
         return -9;
     }
@@ -107,16 +143,16 @@ static int do_install(int fd) {
     vt_b[17] = live0 + 8u * 8u;  vt_b[18] = live0 + 5u * 8u; vt_b[19] = live0 + 1u * 8u;
     vt_b[21] = live0 + 2u * 8u;  vt_b[22] = live0 + 9u * 8u;
 
-    if (phys_rw(fd, A6400_8257_CC_VTABLE_A_PA, vt_a, sizeof(vt_a), 1) != 0) return -10;
-    if (phys_rw(fd, A6400_8257_CC_VTABLE_B_PA, vt_b, sizeof(vt_b), 1) != 0) return -11;
-    printf("INSTALLED shm=0x%08x code=0x%08x size=%u\n", A6400_8257_SHM_PA, A6400_8257_CODE_PA, BIONZ_CC_BLOB_SIZE);
+    if (phys_rw(fd, TGT_VTABLE_A_PA, vt_a, sizeof(vt_a), 1) != 0) return -10;
+    if (phys_rw(fd, TGT_VTABLE_B_PA, vt_b, sizeof(vt_b), 1) != 0) return -11;
+    printf("INSTALLED target=%s shm=0x%08x code=0x%08x size=%u\n", TGT_NAME, TGT_SHM_PA, TGT_CODE_PA, BIONZ_CC_BLOB_SIZE);
     return 0;
 }
 
 static int do_status(int fd) {
     uint32_t hdr[5], cnt[8];
-    if (phys_rw(fd, A6400_8257_SHM_PA, hdr, sizeof(hdr), 0) != 0) return -1;
-    if (phys_rw(fd, A6400_8257_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, ec_dir_redirected), cnt, sizeof(cnt), 0) != 0) return -2;
+    if (phys_rw(fd, TGT_SHM_PA, hdr, sizeof(hdr), 0) != 0) return -1;
+    if (phys_rw(fd, TGT_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, ec_dir_redirected), cnt, sizeof(cnt), 0) != 0) return -2;
     printf("SHM magic=%08x ver=%u mode=%u bank=%u gen=%u\n", hdr[0], hdr[1], hdr[2], hdr[3], hdr[4]);
     printf("HITS cap=%u live=%u bypass=%u captures=%u restores=%u matmul=%u null=%u\n",
            cnt[1], cnt[2], cnt[3], cnt[4], cnt[5], cnt[6], cnt[7]);
@@ -132,16 +168,16 @@ static int do_acros(int fd) {
     const int16_t mono[9] = { 306, 601, 117, 306, 601, 117, 306, 601, 117 };
     memcpy(bank.photo_mat3x3, mono, sizeof(mono));
     memcpy(bank.live_mat3x3, mono, sizeof(mono));
-    phys_rw(fd, A6400_8257_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, banks), &bank, sizeof(bank), 1);
+    phys_rw(fd, TGT_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, banks), &bank, sizeof(bank), 1);
     uint32_t ctrl[3] = { BIONZ_CC_MODE_ACTIVE, 0u, 1u };
-    phys_rw(fd, A6400_8257_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, mode), ctrl, sizeof(ctrl), 1);
+    phys_rw(fd, TGT_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, mode), ctrl, sizeof(ctrl), 1);
     printf("ACROS_ACTIVE\n");
     return 0;
 }
 
 static int do_bypass(int fd) {
     uint32_t mode = BIONZ_CC_MODE_BYPASS;
-    phys_rw(fd, A6400_8257_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, mode), &mode, 4u, 1);
+    phys_rw(fd, TGT_SHM_PA + __builtin_offsetof(bionz_cc_shm_t, mode), &mode, 4u, 1);
     printf("BYPASS_SET\n");
     return 0;
 }
