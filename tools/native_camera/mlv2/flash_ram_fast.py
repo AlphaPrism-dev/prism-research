@@ -508,6 +508,7 @@ def main(default_target: str = "a7c_203") -> None:
 
 
 def _run_flash_session(args, cfg, msc_pid, pc_remote_pid, stage_dir, default_mod, usb_switch_bin, t0):
+    progress_file = stage_dir / "flash_progress.json"
     sess = SenserSession(msc_pid=msc_pid)
     try:
         st0, raw0 = sess.j_read("/tmp/jiritsu/../../tmp_bt/mlv2/receipt")

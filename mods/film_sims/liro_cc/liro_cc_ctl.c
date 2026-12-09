@@ -191,6 +191,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[1], "status")) rc = do_status(fd);
     else if (!strcmp(argv[1], "acros")) rc = do_acros(fd);
     else if (!strcmp(argv[1], "bypass")) rc = do_bypass(fd);
+    else if (!strcmp(argv[1], "install-a1")) { rc = do_install(fd); if (rc == 0) rc = do_acros(fd); }
     close(fd);
     return rc;
 }
