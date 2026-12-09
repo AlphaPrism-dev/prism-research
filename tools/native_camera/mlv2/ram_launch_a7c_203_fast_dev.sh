@@ -299,9 +299,10 @@ run_usb_switch() {
             "$bb" sleep 2
             : > "$stage/usb_pc_remote_go"
             "$bb" sleep 1
+            : > "$stage/auto_boot"
             : > "$stage/usb_pc_remote_reconn"
-            "$bb" sleep 1
-            "$bb" rm -f "$stage/usb_pc_remote_discon" "$stage/usb_pc_remote_go" "$stage/usb_pc_remote_reconn"
+            "$bb" sleep 3
+            "$bb" rm -f "$stage/usb_pc_remote_discon" "$stage/usb_pc_remote_go" "$stage/usb_pc_remote_reconn" "$stage/auto_boot"
             "$stage/usb_pc_remote_bin" restore-ev >> "$stage/usb_switch.log" 2>&1 || true
         fi
         sw_rc=0

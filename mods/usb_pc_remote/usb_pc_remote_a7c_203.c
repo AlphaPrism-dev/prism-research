@@ -37,7 +37,7 @@ _Static_assert(sizeof(usb_stub_bytes) <= CAVE_CAP && (sizeof(usb_stub_bytes) % 4
 #define LIBOBJ_EV_PUSH          0x863f88u
 #define USBCTRL_GET_INSTANCE    0x11984u
 #define USBCTRL_SEND_JACK       0x12b40u
-#define MLV2_AUTO_BOOT_OFF      0u
+#define MLV2_AUTO_BOOT_OFF      0x2960u
 
 static const unsigned char orig_action_open_usb[12] = {
     0x90, 0xb5, 0x83, 0xb0, 0x00, 0xaf, 0x04, 0x46, 0x38, 0x46, 0x00, 0x23
@@ -85,7 +85,7 @@ static const unsigned char orig_usbctrl_send_jack[8] = { 0x2d, 0xe9, 0xf0, 0x41,
 #define LIBOBJ_EV_PUSH          0x8a1894u
 #define USBCTRL_GET_INSTANCE    0x11c20u
 #define USBCTRL_SEND_JACK       0x12f08u
-#define MLV2_AUTO_BOOT_OFF      0u
+#define MLV2_AUTO_BOOT_OFF      0x2960u
 
 static const unsigned char orig_action_open_usb[12] = {
     0xf0, 0xb5, 0x83, 0xb0, 0x00, 0xaf, 0x04, 0x46, 0x9b, 0xf5, 0x6a, 0xed
