@@ -1829,6 +1829,7 @@
         "C8568",
         "C8569",
         "C8571",
+        "C8572",
         "C8589"
       ],
       "inactive_claims": [
@@ -43333,6 +43334,15 @@
         "status": "verified-offline"
       }
     ],
+    "E8571": [
+      {
+        "area": "l3-userspace",
+        "kind": "claim",
+        "id": "C8572",
+        "file": "8571-libobj-o2a-camera-profile-and-models.md",
+        "status": "verified-offline"
+      }
+    ],
     "E8580": [
       {
         "area": "l3-userspace",
@@ -62575,6 +62585,9 @@
       "l3-userspace"
     ],
     "8570-libobj-o2a-model-factories-a.md": [
+      "l3-userspace"
+    ],
+    "8571-libobj-o2a-camera-profile-and-models.md": [
       "l3-userspace"
     ],
     "8580-libobj-gallery-coordinates.md": [
