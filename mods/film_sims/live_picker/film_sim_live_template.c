@@ -2739,6 +2739,7 @@ static int handle_remote_ctrl_event(volatile struct live_state *s, uint32_t id) 
             if (s->remote_knock_cnt >= 3u) {
                 s->remote_ctrl = 1u;
                 s->remote_knock_cnt = 0u;
+                s->menu_hidden = 0u;
                 if (TEST_ACTIVE(ext) != 0u) stop_test_mode(s, "rc_stop_f1", 0u);
                 s->armed = 0u;
                 s->peek_stock = 0u;
@@ -2891,7 +2892,7 @@ __attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void 
                 find_osd_maps(s);
             }
         }
-        if (s->armed != LIVE_DISARMED_BY_PLAYBACK && !s->menu_hidden &&
+        if (s->armed != LIVE_DISARMED_BY_PLAYBACK &&
             is_remote_ctrl_event(id)) {
             int swallow = handle_remote_ctrl_event(s, id);
             live_unlock(s);
