@@ -5,10 +5,10 @@
 
 /* Verified ILCE-7C FW 2.03 (a7c_203) CC VTable & EC_DIR addresses
  * (resolved uniquely by tools/research/cc_vtable_scanner.py against av-cam.bin 0c77df57...).
- * SHM_PA / CODE_PA stay 0 (fail-closed) until tail RAM is hardware-surveyed via ro_page v2.
+ * SHM_PA=0x04780000 / CODE_PA=0x04784000 verified inside 0x04660000..0x048C0000 free LIRO tail RAM (liro_dump_a.bin).
  */
-#define A7C_203_SHM_PA              0x00000000u
-#define A7C_203_CODE_PA             0x00000000u
+#define A7C_203_SHM_PA              0x04780000u
+#define A7C_203_CODE_PA             0x04784000u
 #define A7C_203_CC_VTABLE_A_PA      0x0461B64Cu
 #define A7C_203_CC_VTABLE_B_PA      0x0461B66Cu
 #define A7C_203_EC_DIR_VA           0x64620A10u
