@@ -13,8 +13,8 @@ backlog = "docs/mass_research_backlog.md"
 scope = ["#vcdcodec", "#spica", "#dmm-ko", "#idtdmm", "#libmpr"]
 
 [summary]
-delivered = 2
-partial = 12
+delivered = 0
+partial = 14
 untouched = 0
 blocked = 0
 
@@ -122,22 +122,22 @@ id = "U-10"
 map_area = "dmm-idt"
 backlog_area = "#idtdmm"
 backlog_phrase = "`ERR_DMM 0xe0b00` live-view/capture errors on **`sony-a7m3`** (`E0796`)"
-verdict = "delivered"
+verdict = "partial"
 evidence = ["E0796", "E0864", "E0871", "E2781"]
 claims = ["DMM11", "DMM13", "DMM24", "DMM25", "DMM35", "DMM2781M3", "DMM2781M3POST"]
 frontiers = ["F02"]
-gap = ""
+gap = "The two original 7M3 cohorts are fully paired after snapshot continuation. Independent playback and power controls each retain a target allocation at the endpoint; ownership across teardown is open."
 
 [[outcome]]
 id = "U-11"
 map_area = "dmm-idt"
 backlog_area = "#idtdmm"
 backlog_phrase = "`ERR_DMM 0xe0b00` live-view/capture errors on **`sony-a7m3`** (`E0796`) and **`sony-a7c`**"
-verdict = "delivered"
+verdict = "partial"
 evidence = ["E0864", "E2780", "E2781"]
 claims = ["DMM24", "DMM26", "DMM2780A", "DMM2780B", "DMM2781", "DMM2781M3POST"]
 frontiers = ["F02"]
-gap = ""
+gap = "Both 7C traces lack final release of 0x18ed. Two fresh replays confirmed a nonzero record after automatic power-off and wake inputs."
 
 [[outcome]]
 id = "U-12"

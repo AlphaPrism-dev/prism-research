@@ -568,7 +568,7 @@ evidence = ["E2781"]
 id = "DMM2781M3POST"
 entities = ["dmm.err-dmm", "dmm.unit", "dmm.pool"]
 status = "verified-offline"
-text = "With the still front end active and recording priority set to Slot 2, ILCE-7M3 4.04 writes a decodable 6000x4000 JPEG. Restores from that file-bearing snapshot pair 699/700 and 684/686 allocations of 0xE0B00 to final same-handle extent release, including all 467 and 457 face-memory returns. Both endpoint ULOG samples have zero visible DMM error strings."
+text = "With the still front end active and recording priority set to Slot 2, ILCE-7M3 4.04 writes a decodable 6000x4000 JPEG. Restores from that file-bearing snapshot pair 699/700 and 684/686 allocations of 0xE0B00 to final same-handle extent release, including all 467 and 457 face-memory returns. Both endpoint ULOG samples have zero visible DMM error strings. Unique suffix overlaps with two snapshot continuations establish successful final releases for all 700 and 686 allocations from the original 7M3 windows."
 evidence = ["E2781"]
 
 # --------------------------------------------------------------- frontier
@@ -585,10 +585,10 @@ read_in_result = "E0847, E0870 and E2780 cover all six package matrices. E2780 a
 [[frontier]]
 id = "F02"
 title = "Root-cause ERR_DMM 0xe0b00 on sony-a7m3 and sony-a7c"
-state = "done"
+state = "in-progress"
 entities = ["dmm.err-dmm", "dmm.unit", "dmm.idt-f303", "dmm.pool"]
 evidence = ["E0795:ilce-7m3", "E0796", "E0847", "E0864", "E2780", "E2781"]
-next = "Completed for the 4.04 and 2.03 QEMU targets. Physical active-service headroom belongs to F03."
+next = "Observe every successful target-unit allocation through final extent release in a complete post-capture workload. E2781 now accounts for 2145 of the original 2147. The 7C record remains active after the measured wake inputs."
 read_in_result = "E0796 and E0864 establish the live-view failure and healthy IDT/DMM path. E2781 independently verifies stock JPEG output on both bodies and follows post-capture face allocations through final same-handle extent releases on four restores."
 
 [[frontier]]

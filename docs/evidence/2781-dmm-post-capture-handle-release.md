@@ -1,6 +1,6 @@
 # E2781 · DMM handle release after ILCE-7C and ILCE-7M3 still capture
 
-2026-12-09. Both targets completed the F02 post-capture check. ILCE-7M3 4.04 saved a 6000 × 4000 JPEG and two restores paired 699 and 684 target allocations to their final extent releases. On QEMU `sony-a7c`, stock ILCE-7C 2.03 saved a new JPEG. After the file was already present on the saved SD, two independent restores traced 380 and 379 allocations of unit `0xE0B00` through release of the same handle and its extent. All 255 and 254 observed `sds_face_mem` returns, respectively, belong to those complete lifetimes. These are post-capture frame-processing buffers. The experiment does not identify the JPEG encoder's storage.
+2026-12-09. Both targets recorded a JPEG. Across the four original post-capture traces, five of 2,147 successful target allocations lacked an observed final release. ILCE-7M3 4.04 saved a 6000 × 4000 JPEG and two restores paired 699 and 684 target allocations to their final extent releases. On QEMU `sony-a7c`, stock ILCE-7C 2.03 saved a new JPEG. After the file was already present on the saved SD, two independent restores traced 380 and 379 allocations of unit `0xE0B00` through release of the same handle and its extent. All 255 and 254 observed `sds_face_mem` returns, respectively, belong to those complete lifetimes. These are post-capture frame-processing buffers. The experiment does not identify the JPEG encoder's storage.
 
 The [paired-handle table](../idtdmm-map/f02-post-capture-releases.tsv) lists all 2,142 matched lifetimes. Columns after the handle are one-based lines in the corresponding original JSONL. A blank face-return column denotes another caller. Table SHA-256 `f9be33094397cdf230e439881de7d3f604dc5ef9adeddbe69ec543cbc7eb0afb`.
 
@@ -75,7 +75,7 @@ In each replay the last unmatched handle was `0x18ed` from another caller. Free 
 
 The Sony Windows 4.04 updater matched E0477 SHA-256 `8c356688a70946a855191e99fd4d9096a5c3d4263f3f11065605eaea45639d57`. We used the offline cabinet and DAT extraction described in E2780 and built the inputs with `python -m tools.research.qemu_packaged_inputs --body ilce_7m3 UNPACKED INPUTS`. The manifest SHA-256 was `f3fb538813ef23b40f4939fe798cfa24c1b96f7a789c6647326256554ebdbde7`. The original av-cam, kernel and DMM module matched E0830 and E0864. These experiments used the same QEMU binary and blank SD backing as the 7C runs.
 
-Two observer-free boots with `RECIPE=ilce_7m3`, PCI media at `pcie-sd0`, and the FE50F18 or no-lens option reached the shooting screen. After SD reinsertion, shutter and sync, both closed fresh cards had no visible or hidden files. The next boot used the E0805 native MMC0 slot. We omitted the empty `pcie-sd0` drive from the run-local launch arguments so that only `a6400-sd` claimed its card-detect bit. We inserted a private qcow2 over QMP. The firmware created its AVF_INFO, AVCHD and M4ROOT databases. With recording priority still set to Slot 1, the HUD showed an orange slot icon and dashes. Selecting **Setup 6 → Rec. Media Settings → Prioritize Rec. Media → Slot 2** produced a white Slot 2 icon and **440** remaining stills on this card. E0866's physical observation also associates MMC0 with slot 2.
+Two observer-free boots with `RECIPE=ilce_7m3`, PCI media at `pcie-sd0`, and the FE50F18 or no-lens option reached the shooting screen. After SD reinsertion, shutter and sync, both closed fresh cards had no visible or hidden files. The next boot used the E0805 native MMC0 slot. We omitted the empty `pcie-sd0` drive from the run-local launch arguments so that only `a6400-sd` claimed its card-detect bit. In the private launcher copy, change the 7M3 recipe loop from `for slot in 0 1; do` to `for slot in 1; do` and keep the emulator resource directory pointing at the original launcher directory. Supply `-drive if=none,id=a6400-sd,file=$CARD,format=qcow2` for the native slot when restoring the file-bearing card. We inserted a private qcow2 over QMP. The firmware created its AVF_INFO, AVCHD and M4ROOT databases. With recording priority still set to Slot 1, the HUD showed an orange slot icon and dashes. Selecting **Setup 6 → Rec. Media Settings → Prioritize Rec. Media → Slot 2** produced a white Slot 2 icon and **440** remaining stills on this card. E0866's physical observation also associates MMC0 with slot 2.
 
 For the first native-card capture arm, start the 7M3 recipe with the E2781 7C capture options plus `DFE_SENSOR=1 DFE_PATH_END=1`, the native card and FE50F18. On the shooting screen, Left opens Drive Mode. Down twice and Left select **Self-timer: 2 Sec**. Confirm with Return, save the paired VM and card, and use the same S1/S2 holds as on the 7C. Three observations establish the boundary in this configuration.
 
@@ -85,7 +85,7 @@ For the first native-card capture arm, start the 7M3 recipe with the E2781 7C ca
 
 ## ILCE-7M3 file-producing capture and final releases
 
-Cold boot the same 7M3 inputs with the native MMC0 slot and the existing still front end. Use `STILL_CAPTURE=1 FE_DMAC_POLL=1 CAIF_CAPTURE_SYNC=1`, the ZMA1 options, clock/reset model and `-global cxd90045-campig.iif1-model=on` as above. Leave `DFE_SENSOR` and `DFE_PATH_END` unset. Retain the recipe's IDT readback. Select Slot 2 and the two-second timer again. HMP saved the paired ready state at 30.625 guest seconds. The initial shutter attempt on this boot returned to the shooting HUD and its closed card contained only databases.
+Cold boot the same 7M3 inputs with the native MMC0 slot and the existing still front end. Use `STILL_CAPTURE=1 FE_DMAC_POLL=1 CAIF_CAPTURE_SYNC=1`, `ZMA1_STARTUP=1 ZMA1_JPEG_FILL=1 ZMA1_JPEG_DECODE=1`, the clock/reset model and `-global cxd90045-campig.iif1-model=on` as above. Leave `DFE_SENSOR` and `DFE_PATH_END` unset. Retain the recipe's IDT readback. Select Slot 2 and the two-second timer again. HMP saved the paired ready state at 30.625 guest seconds. The initial shutter attempt on this boot returned to the shooting HUD and its closed card contained only databases.
 
 On a fresh restore of this ready state, the instrumented shutter arm waited two host seconds, pressed S1 for eight seconds before S2, held both for ten seconds, released S2 and released S1 two seconds later. After 95 more host seconds it synced and saved `end-replay` at guest clock 70.057 s. The logger trace reached original `MprIf::WriteStill` once, and the stock recorder wrote **DCIM/100MSDCF/DSC00001.JPG**. Independent FAT exports of the closed head and named snapshot gave the same SHA-256, `4b95ade7e00138aaa7e3bdba30dae50f38aa7fe411e6c469d420f271f75b0ec0`. Both the 6000 × 4000 main image and the 1616 × 1080 secondary image decoded. EXIF was `SONY / ILCE-7M3`. The 819,200-byte file includes trailing padding after the final JPEG end marker. A separate plugin-free restore with the same nominal shutter holds produced only the databases by 72.976 guest seconds. Two more restores without a debugger or plugin independently produced a JPEG. In the first, wait 6 host seconds after restore, hold S1 for 12 seconds before adding S2, hold both for 16 seconds, then release S1 three seconds after S2. In the other, use 3, 6, 12 and 2 seconds respectively. The first shutter attempt in each run wrote the file. SHA-256 after two FAT exports per arm was `b8c25746a05e7c6f803f1a313ffda767c89166cda99c2791f3ecd2a9a5e8ca47` and `37352b5bed8467d5f88fdf7af66644d396a521df8866eb35c4d649e3d543f2bb`. Both had the same model, dimensions and decoded secondary image as the traced capture. Exporting the ready card directly with `qemu-img convert -l slot2-ready` confirmed it contained only databases. Shutter admission varied between replays.
 
@@ -119,4 +119,49 @@ For example, lines 1–9 of trace A show `0x8c47` allocated, returned in the fac
 | Paired TSV A / B | `f316cef1deabeaa8966dcb05c25535ec7dd1088e308a1d570112d6d854edc931` / `88152b30e02aa9989c00f2dbb5f6f19880fc503d0549286ec190969fcba8ee58` |
 | Post-still ULOG A / B | `0f234c7f32854b28562da451606bb9852f469407aa1221d0799c364c27dacfd8` / `dc1506f27706559ee8be95ce419fb0a459217ef6487734647f02c6deb4c07d9c` |
 
-E0796 and E0864 establish the earlier failing and healthy live-view contracts. E2781 completes the post-capture check on both emulator targets specified by F02. U-10 and U-11 are delivered for these firmware versions and emulated configurations. Physical capture, global pool leak freedom and deterministic shutter admission are outside this measurement.
+E0796 and E0864 establish the earlier failing and healthy live-view contracts. The original traces leave five lifetimes open at their endpoints. The earlier completion verdict is withdrawn. Physical capture, global pool leak freedom and deterministic shutter admission are outside this measurement.
+
+## Following the five open allocations
+
+The original four traces ended after 2,142 of 2,147 successful allocations had reached a final same-handle release. All five outstanding allocations came from callers other than the observed face returns. Endpoint censoring leaves their disposition unknown. The original table above retains those boundaries.
+
+### 7M3 snapshot continuations
+
+Each original 7M3 trace saved its own paired VM and SD snapshot named `end-replay` shortly before QEMU quit. Restore each arm's **own** eMMC and card, with the original 7M3 launcher and probe list above. From the restored monitor issue `query-status`, allow 34 host seconds and quit. Snapshot A was saved at guest time 85.602 s and B at 85.291 s. Compare the new trace prefix with the original suffix using (probe ID, instruction address, SP, r0, ordered list of dereferenced addresses and bytes). Count the matching suffix once. The entire continuation prefix aligned in exactly one place up to the original endpoint, despite differences in CPU scheduling.
+
+| Arm | Original lines overlapping the continuation | Original allocation and handle | Continuation Free through caller reply |
+| --- | --- | --- | --- |
+| A | 6964–6999 (36 events) | 6970, `0x12be` | 46–51 |
+| B | 6821–6850 (30 events) | 6820, `0x12ae` | 39–44 |
+| B | 6821–6850 (30 events) | 6850, `0x12ac` | 69–74 |
+
+Each sequence contains Free entry, a generation/type match, a cleared record, successful FreeExtent, Free and caller returns. No intervening allocation reused the handle. The original 7M3 cohorts therefore reached final release for **700/700 and 686/686** allocations when followed across their snapshots. Later allocations first seen in the continuations form a different cohort. The original 7C arms saved only their starting state. Neither arm captured a final release of its `0x18ed` allocation (line 6165; reference drop at 6171–6174).
+
+| Input or continuation receipt | SHA-256 |
+| --- | --- |
+| A eMMC / card | `b0225c98092626e35683fceb6321f964f39bc933bf9ce07cc6634fbf29780f84` / `47f05d09e89b268d1707ad179639becb6f7148ef7756986c3e8c3ef2e914e978` |
+| B eMMC / card | `0ee7ee31e4825c51aee41396c2ffb2d276a485c79de03a00b6bccba2ca8b3368` / `705937e3dd7699d5e7a9b4b6b0986ae8f98bef9f8298e6820d9aa4fbb7b9ce75` |
+| A / B continuation JSONL | `347b272a03bd25012873dcec56a946965fefac4c90bad18d5cb169807b1b4cb0` / `d76d1eab86ce1dfae7044ee2ee841f0e110f3a80668d9317f51b49d8ddb91ea8` |
+
+### 7C retained record at automatic power-off
+
+Two fresh restores of the JPEG-bearing `post-still` snapshot reproduced the same allocation at event 6165 and its reference drop at 6171–6174. In each run, wait 60 host seconds, QMP `stop`, record the trace line count and HMP `savevm at-idle`. The save reply timed out, but independent `info snapshots` showed the paired snapshot on all disks. While paused, HMP `x /8wx 0x5f182290` read the record address sampled by the matching Free probe. Issue `cont`. Hold the shutter half-press (arm S) or the power key (arm P) for two seconds, wait 30 seconds, hold the shutter half-press for two seconds in both arms, wait a further 30 seconds, read the record again and quit. All runs used private QEMU disks.
+
+| Observation | Arm S | Arm P |
+| --- | ---: | ---: |
+| Events at pause and at quit | 6614 / 6614 | 6605 / 6605 |
+| Successful allocations / final releases | 381 / 380 | 381 / 380 |
+| Outstanding handle / allocation line | `0x18ed` / 6165 | `0x18ed` / 6165 |
+
+At pause and after the wake inputs, both records began with the same four 32-bit words: `000e0b00 00001a93 06000101 00010002`. The record still had unit type `0xE0B00`, generation 6, and a nonzero state halfword of 2 at offset 12. The handle resolves to the same index (`0xed`) and generation. The identity-matched 7C module checks the count byte at type +8 on the Free path. When it exceeds one, the module decrements it and returns zero without entering FreeExtent. At both endpoints this byte was 1. No second Free for the handle appeared after the inputs. An independent 120-second idle arm also ended at 6165/6174 for this handle, with `OFF_BY_APO1` in its ULOG. These observations establish retention in the measured interval. The lifetime of the remaining reference beyond that interval is unknown.
+
+Other controls also failed the complete-release criterion. After a playback request, each of two restores per model retained one target allocation. The final 7C control query hit a QMP deadline in both playback runs. Separate power-switch trials on both models also retained one each. A 7C playback–shooting–power cycle observed a distinct handle (`0x1841`) whose extent operation returned zero but whose Free and caller returned 3. It does not qualify as a fully successful release under the original criterion. These trials have separate allocation populations.
+
+| Receipt | SHA-256 |
+| --- | --- |
+| S / P JSONL | `a597f8f8ee24826926ab0aef03c83844339eddf3ebea6eb7e529e630f308adb9` / `38d4d710ca1cb1b903b070ec47472f2efa4ef09207f5f8acc3479a00a51c2be9` |
+| S / P QMP record readbacks | `2b43091578cf0905d72cd0b848abd9d0de8b6bb0ce73abd15a3bd911f7014f66` / `2c2b175308bc2a690879d50d7a18faa086c47aadce6fd887943b52a6b98b9b78` |
+| Extended idle JSONL / ULOG | `5142f0d50e680ed3d9dd0b47e251f61921699739e711430c13d35e7d94f01fec` / `652efc05f5a2a6abac8cf73bbfcb0f1519bc59f89d831ef91b3aa767a22e84d5` |
+| Playback–shooting–power JSONL | `a9f1e256dc117396a7de09174bb391019b7ccfe94e591cc351e06c17517a6901` |
+
+Across the four **original** allocation cohorts, matching the 7M3 continuations gives **2,145/2,147**. The 7C work remains open pending an observed final release by the remaining holder across a verified firmware transition.
