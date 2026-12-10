@@ -980,7 +980,8 @@
         "DMM2795",
         "DMM2796",
         "DMM2797",
-        "DMM2798"
+        "DMM2798",
+        "DMM2799"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1074,7 +1075,8 @@
         "DMM2795",
         "DMM2796",
         "DMM2797",
-        "DMM2798"
+        "DMM2798",
+        "DMM2799"
       ],
       "inactive_claims": []
     },
@@ -1175,7 +1177,8 @@
         "DMM2795",
         "DMM2796",
         "DMM2797",
-        "DMM2798"
+        "DMM2798",
+        "DMM2799"
       ],
       "inactive_claims": [
         "DMM40",
@@ -37688,6 +37691,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2799": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2799",
+        "file": "2799-idtdmm-d2b-libobj-libinframakescenario-dmmaccess-grants.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2830": [
       {
         "area": "imaging-pipeline",
@@ -61777,6 +61789,9 @@
       "dmm-idt"
     ],
     "2798-idtdmm-d2b-libmprctrl-unit-tables-message-replay.md": [
+      "dmm-idt"
+    ],
+    "2799-idtdmm-d2b-libobj-libinframakescenario-dmmaccess-grants.md": [
       "dmm-idt"
     ],
     "2810-avcam-2e-audioip-9e64-span-and-page-coverage.md": [

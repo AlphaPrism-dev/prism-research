@@ -91,6 +91,7 @@ records = [
   "E2796",
   "E2797",
   "E2798",
+  "E2799",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -736,6 +737,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 libmprctrl.so DmmAccess::GetDmmExtList walks the per-mode unit tables UnitTypeTableSelect returns (43 of modes 0..0x2c; 61 units) and sends AllocUnitNew in mode 1 with a cookie at +0x14 that dmm.ko only echoes. Sent as the same message through av-cam's synchronous wrapper into the original dmm.ko, all 53 table units that were DECOMPILED are granted, for example 0x2bc 0xf000000 B at 0x87000000, 0x329 four extents of 0x2500000 B, 0x8111f six extents of 0x4aaaaa B and 0x3ab 0x1000 B."
 evidence = ["E2798"]
+
+[[claim]]
+id = "DMM2799"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 libObj.so (16 sites) and libInfraMakeScenario.so (2 sites) request DMM units by calling libmprctrl.so's DmmAccess::DmmAllocateAndOpen (AllocUnitNew, mode 1) or DmmAccess::DmmAllocate (mode 0) with a constant unit. Sent as the same message into the original dmm.ko, all 18 units get one extent, for example 0x2c8 0xfd2000 B, 0x238 0x151000, 0x31b 0xa00000, 0x8372f 0x20000; the three mode-0 units (0x80561, 0x27f, 0x29b) get theirs at Open."
+evidence = ["E2799"]
 
 # --------------------------------------------------------------- frontier
 
