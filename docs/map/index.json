@@ -10380,6 +10380,7 @@
         "C03",
         "C04",
         "C10",
+        "C0893",
         "C07",
         "C08"
       ],
@@ -10420,7 +10421,8 @@
       ],
       "anchor": "wifi-and-remote.md#proc-camera-shell",
       "active_claims": [
-        "C09"
+        "C09",
+        "C0893"
       ],
       "inactive_claims": []
     },
@@ -23774,6 +23776,15 @@
         "kind": "frontier",
         "id": "F2",
         "file": "0892-ilce-7c-203-self-timer-and-media-output.md"
+      }
+    ],
+    "E0893": [
+      {
+        "area": "wifi-and-remote",
+        "kind": "claim",
+        "id": "C0893",
+        "file": "0893-busybox-shell-and-wifi-tools-on-ilce-6400-8260.md",
+        "status": "verified-offline"
       }
     ],
     "E1777": [
@@ -58363,6 +58374,9 @@
     ],
     "0892-ilce-7c-203-self-timer-and-media-output.md": [
       "qemu-a7c"
+    ],
+    "0893-busybox-shell-and-wifi-tools-on-ilce-6400-8260.md": [
+      "wifi-and-remote"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
       "qemu-a6400"
