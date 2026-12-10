@@ -976,7 +976,8 @@
         "DMM2791",
         "DMM2792",
         "DMM2793",
-        "DMM2794"
+        "DMM2794",
+        "DMM2795"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1066,7 +1067,8 @@
         "DMM2790",
         "DMM2791",
         "DMM2792",
-        "DMM2794"
+        "DMM2794",
+        "DMM2795"
       ],
       "inactive_claims": []
     },
@@ -1163,7 +1165,8 @@
         "DMM2791",
         "DMM2792",
         "DMM2793",
-        "DMM2794"
+        "DMM2794",
+        "DMM2795"
       ],
       "inactive_claims": [
         "DMM40",
@@ -37640,6 +37643,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2795": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2795",
+        "file": "2795-idtdmm-d2b-avcam-sync-allocnew-wrappers-0x637038a0-0x637034dc.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2830": [
       {
         "area": "imaging-pipeline",
@@ -61717,6 +61729,9 @@
       "dmm-idt"
     ],
     "2794-idtdmm-d2b-avcam-sync-allocnew-wrapper-grants-replay.md": [
+      "dmm-idt"
+    ],
+    "2795-idtdmm-d2b-avcam-sync-allocnew-wrappers-0x637038a0-0x637034dc.md": [
       "dmm-idt"
     ],
     "2810-avcam-2e-audioip-9e64-span-and-page-coverage.md": [

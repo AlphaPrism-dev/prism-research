@@ -87,6 +87,7 @@ records = [
   "E2792",
   "E2793",
   "E2794",
+  "E2795",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -704,6 +705,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 av-cam wrappers 0x63a7d834 and 0x63733a54 build an AllocUnitNew message themselves and send it synchronously to dmm.ko's queue 0x0061003c (ORIL 0x635dd404), which dmm.ko serves through dmm_uipc_SyncRcvMsg with no replay contract. Fifteen units requested with constant arguments are granted one extent each, for example 0x272 0x1000 B, 0x2c9 0x1400000, 0x2ca 0xa00000, 0x2cc 0x3f4800 (root 0x31), 0x2d5 0x380 and 0x14a 0x785000 (its E0884 budget). Control 0x276 replays to its E2781 grant and physical E0148 allocation (0x14300000, 2 MiB)."
 evidence = ["E2794"]
+
+[[claim]]
+id = "DMM2795"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "Two more ILCE-6400 2.00 av-cam synchronous AllocUnitNew wrappers: 0x637038a0 (mode r3 | 1) grants 0x184 0x3de000 B, 0x2d6 0x1fa400, 0x2e2 0x1c2000, 0x141716 0x84 and 0x1e1 0x240 in mode 1; 0x637034dc (mode 0) gives handles that open to 0x240b2e 0x96000 B (at 0x14e90000) and 0x50b3f 0x3fc000. Control 0xe1700 through 0x637038a0 equals its live QEMU row (pa 0x1096b700, 0x100). Of 49 av-cam functions that send synchronously to dmm.ko's queue, eleven send opcode 1."
+evidence = ["E2795"]
 
 # --------------------------------------------------------------- frontier
 
