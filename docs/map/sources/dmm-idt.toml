@@ -83,6 +83,7 @@ records = [
   "E2788",
   "E2789",
   "E2790",
+  "E2791",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -672,6 +673,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 av-cam 0x638c1a4c switches on [r4+0x6368] (tbb) to pick the unit for one AllocNewWait request in mode 1 at 0x638c1b1a: 1 -> 0x270, 2 -> 0x2e1, 3 -> 0x326, 4 -> 0x33d or 0x33e, 5 -> 0x345 or 0x3cb, 6 -> 0x3a7. Replayed with the declared DMM_RECEIVE_LOOP contract, the original dmm.ko grants each D2B unit one extent equal to its E0884 budget: 0x270 0x357000 B, 0x2e1 0x4623000, 0x326 0x6e400, 0x33d and 0x33e 0x295800, 0x3a7 0x6ae00, all at 0x0a000000 under root 0xf."
 evidence = ["E2790"]
+
+[[claim]]
+id = "DMM2791"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 av-cam requests 14 D2B units in mode 0 through 0x638e7830 -> AllocNewWait; dmm.ko answers with a handle and no extent. av-cam Open 0x63940978 sends opcode 5 (dmm_ctrl_OpenUnitHdlr); opened with (0, 0xffffffff, rule 5) as 0x638b5e0e does, the original dmm.ko places one extent per unit, e.g. 0x50b0b 0x3f4800 B, 0x2a9 0x455380, 0x131 0x4e4000, 0x170d0b 0x151000, 0x50b2e 0x96000 at 0x14e90000. Control 0x2b5 opens at its live QEMU row (pa 0x1173c580, 0xf000). 0x63d368e8 sends opcode 0x19, GetUnitMaxAlloc (10 for 0x320)."
+evidence = ["E2791"]
 
 # --------------------------------------------------------------- frontier
 

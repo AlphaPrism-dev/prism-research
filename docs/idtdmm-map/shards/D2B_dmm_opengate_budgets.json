@@ -53,7 +53,7 @@
     },
     {
       "id": "dmm-unit-0x170d0b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x170d0b",
       "extents": [
@@ -64,14 +64,15 @@
         "E0870",
         "E0872",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2791"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x170d0b (extent id(s) 0x52).",
-      "note": "Config E0870: 0x52->0x2f->0x1ef->0x2cf (R0=1,R5=0,nRules=1). E0872 consumer: libObj.so@0x9a346e _ZN9DmmAccess18DmmAllocateAndOpenEj (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x52->0x2f->0x1ef->0x2cf (R0=1,R5=0,nRules=1). E0872 consumer: libObj.so@0x9a346e _ZN9DmmAccess18DmmAllocateAndOpenEj (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2791 replay: requested in mode 0 through 0x638e7830 -> AllocNewWait at 0x638c8998, 0x638c9384, 0x638c9c6e; with the declared DMM_RECEIVE_LOOP contract (E2788) dmm.ko returns a handle with no extent, and Open 0x63940978 (opcode 5, dmm_ctrl_OpenUnitHdlr) of that handle with (0, 0xffffffff, rule 5), as 0x638b5e0e opens, places one extent of 0x151000 B (first placement 0x16e0e000). Control 0x2b5 equals its live QEMU row. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x170d0c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x170d0c",
       "extents": [
@@ -82,10 +83,11 @@
         "E0870",
         "E0872",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2791"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x170d0c (extent id(s) 0x53).",
-      "note": "Config E0870: 0x53->0x539->0x11->0x3bd->... (R0=1,R5=0,nRules=1). E0872 consumer: libObj.so@0x9a33f4 _ZN9DmmAccess18DmmAllocateAndOpenEj (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x53->0x539->0x11->0x3bd->... (R0=1,R5=0,nRules=1). E0872 consumer: libObj.so@0x9a33f4 _ZN9DmmAccess18DmmAllocateAndOpenEj (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2791 replay: requested in mode 0 through 0x638e7830 -> AllocNewWait at 0x638c90b6, 0x638c99e4, 0x638c9b24; with the declared DMM_RECEIVE_LOOP contract (E2788) dmm.ko returns a handle with no extent, and Open 0x63940978 (opcode 5, dmm_ctrl_OpenUnitHdlr) of that handle with (0, 0xffffffff, rule 5), as 0x638b5e0e opens, places one extent of 0x8000 B (first placement 0x1774c000). Control 0x2b5 equals its live QEMU row. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x170417",
@@ -1705,7 +1707,7 @@
     },
     {
       "id": "dmm-unit-0x50b0b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x50b0b",
       "extents": [
@@ -1716,14 +1718,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2791"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x50b0b (extent id(s) 0xf2).",
-      "note": "Config E0870: 0xf2->0x200->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0876 consumer: av-cam.bin@0x635cd792 -> 0x638e7830 in 0x635cd708 (17 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xf2->0x200->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0876 consumer: av-cam.bin@0x635cd792 -> 0x638e7830 in 0x635cd708 (17 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2791 replay: requested in mode 0 through 0x638e7830 -> AllocNewWait at 0x635cd792, 0x638c4b72, 0x638d35ba, 0x638d6cec, 0x638d8f1a; with the declared DMM_RECEIVE_LOOP contract (E2788) dmm.ko returns a handle with no extent, and Open 0x63940978 (opcode 5, dmm_ctrl_OpenUnitHdlr) of that handle with (0, 0xffffffff, rule 5), as 0x638b5e0e opens, places one extent of 0x3f4800 B (first placement 0x19136800). Control 0x2b5 equals its live QEMU row. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x50b0c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x50b0c",
       "extents": [
@@ -1734,14 +1737,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2791"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x50b0c (extent id(s) 0xf3).",
-      "note": "Config E0870: 0xf3->0x200->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0876 consumer: av-cam.bin@0x638c8dc8 -> 0x638e7830 in 0x638c8d24 (7 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xf3->0x200->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0876 consumer: av-cam.bin@0x638c8dc8 -> 0x638e7830 in 0x638c8d24 (7 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2791 replay: requested in mode 0 through 0x638e7830 -> AllocNewWait at 0x638c8dc8, 0x638d6be6; with the declared DMM_RECEIVE_LOOP contract (E2788) dmm.ko returns a handle with no extent, and Open 0x63940978 (opcode 5, dmm_ctrl_OpenUnitHdlr) of that handle with (0, 0xffffffff, rule 5), as 0x638b5e0e opens, places one extent of 0x9800 B (first placement 0x11dfa000). Control 0x2b5 equals its live QEMU row. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x50b2e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x50b2e",
       "extents": [
@@ -1752,10 +1756,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2791"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x50b2e (extent id(s) 0xf4).",
-      "note": "Config E0870: 0xf4->0x201->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0876 consumer: av-cam.bin@0x638d6e66 -> 0x638e7830 in 0x638d6e30 (3 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xf4->0x201->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0876 consumer: av-cam.bin@0x638d6e66 -> 0x638e7830 in 0x638d6e30 (3 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2791 replay: requested in mode 0 through 0x638e7830 -> AllocNewWait at 0x638d7056; with the declared DMM_RECEIVE_LOOP contract (E2788) dmm.ko returns a handle with no extent, and Open 0x63940978 (opcode 5, dmm_ctrl_OpenUnitHdlr) of that handle with (0, 0xffffffff, rule 5), as 0x638b5e0e opens, places one extent of 0x96000 B (first placement 0x14e90000). Control 0x2b5 equals its live QEMU row. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x190800",
@@ -2598,7 +2603,7 @@
     },
     {
       "id": "dmm-unit-0x131",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x131",
       "extents": [
@@ -2609,10 +2614,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2791"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x131 (extent id(s) 0x16f).",
-      "note": "Config E0870: 0x16f->0x45b->0x45a (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638d2d46 -> 0x638e7830 in 0x638d2d0c (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x16f->0x45b->0x45a (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638d2d46 -> 0x638e7830 in 0x638d2d0c (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2791 replay: requested in mode 0 through 0x638e7830 -> AllocNewWait at 0x638d2d46; with the declared DMM_RECEIVE_LOOP contract (E2788) dmm.ko returns a handle with no extent, and Open 0x63940978 (opcode 5, dmm_ctrl_OpenUnitHdlr) of that handle with (0, 0xffffffff, rule 5), as 0x638b5e0e opens, places one extent of 0x4e4000 B (first placement 0x1a000000). Control 0x2b5 equals its live QEMU row. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x132",
@@ -3636,7 +3642,7 @@
     },
     {
       "id": "dmm-unit-0x1e0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x1e0",
       "extents": [
@@ -3647,10 +3653,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2791"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1e0 (extent id(s) 0x22a).",
-      "note": "Config E0870: 0x22a->0x2f->0x1ef->0x2cf (R0=1,R5=0,nRules=1). E0876 consumer: av-cam.bin@0x638d3606 -> 0x638e7830 in 0x638d34f4 (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x22a->0x2f->0x1ef->0x2cf (R0=1,R5=0,nRules=1). E0876 consumer: av-cam.bin@0x638d3606 -> 0x638e7830 in 0x638d34f4 (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2791 replay: requested in mode 0 through 0x638e7830 -> AllocNewWait at 0x638d3606; with the declared DMM_RECEIVE_LOOP contract (E2788) dmm.ko returns a handle with no extent, and Open 0x63940978 (opcode 5, dmm_ctrl_OpenUnitHdlr) of that handle with (0, 0xffffffff, rule 5), as 0x638b5e0e opens, places one extent of 0x100000 B (first placement 0x1b195000). Control 0x2b5 equals its live QEMU row. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1e1",
@@ -4651,7 +4658,7 @@
     },
     {
       "id": "dmm-unit-0x22b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x22b",
       "extents": [
@@ -4662,10 +4669,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2791"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x22b (extent id(s) 0x2a9).",
-      "note": "Config E0870: 0x2a9->0x4ec (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638d8fe4 -> 0x638e7830 in 0x638d8fa8 (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x2a9->0x4ec (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638d8fe4 -> 0x638e7830 in 0x638d8fa8 (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2791 replay: requested in mode 0 through 0x638e7830 -> AllocNewWait at 0x638d8fe4; with the declared DMM_RECEIVE_LOOP contract (E2788) dmm.ko returns a handle with no extent, and Open 0x63940978 (opcode 5, dmm_ctrl_OpenUnitHdlr) of that handle with (0, 0xffffffff, rule 5), as 0x638b5e0e opens, places one extent of 0x7d00 B (first placement 0x17784000). Control 0x2b5 equals its live QEMU row. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x22d",
@@ -4863,7 +4871,7 @@
     },
     {
       "id": "dmm-unit-0x23d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x23d",
       "extents": [
@@ -4874,10 +4882,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2791"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x23d (extent id(s) 0x2d3).",
-      "note": "Config E0870: 0x2d3->0x1d->0x41d->0x4ec (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638cf2a6 -> 0x638e7830 in 0x638cf274 (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x2d3->0x1d->0x41d->0x4ec (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638cf2a6 -> 0x638e7830 in 0x638cf274 (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2791 replay: requested in mode 0 through 0x638e7830 -> AllocNewWait at 0x638cf2a6; with the declared DMM_RECEIVE_LOOP contract (E2788) dmm.ko returns a handle with no extent, and Open 0x63940978 (opcode 5, dmm_ctrl_OpenUnitHdlr) of that handle with (0, 0xffffffff, rule 5), as 0x638b5e0e opens, places one extent of 0x2000 B (first placement 0x1174b580). Control 0x2b5 equals its live QEMU row. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x23e",
@@ -5808,7 +5817,7 @@
     },
     {
       "id": "dmm-unit-0x29a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x29a",
       "extents": [
@@ -5819,10 +5828,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2791"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x29a (extent id(s) 0x395).",
-      "note": "Config E0870: 0x395->0x22->0x2ae->0x4ec (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638c202e -> 0x638e7830 in 0x638c2004 (2 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x395->0x22->0x2ae->0x4ec (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638c202e -> 0x638e7830 in 0x638c2004 (2 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2791 replay: requested in mode 0 through 0x638e7830 -> AllocNewWait at 0x638c202e; with the declared DMM_RECEIVE_LOOP contract (E2788) dmm.ko returns a handle with no extent, and Open 0x63940978 (opcode 5, dmm_ctrl_OpenUnitHdlr) of that handle with (0, 0xffffffff, rule 5), as 0x638b5e0e opens, places one extent of 0x280 B (first placement 0x3eafb000). Control 0x2b5 equals its live QEMU row. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x29b",
@@ -5898,7 +5908,7 @@
     },
     {
       "id": "dmm-unit-0x2a8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2a8",
       "extents": [
@@ -5909,14 +5919,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2791"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2a8 (extent id(s) 0x3a3).",
-      "note": "Config E0870: 0x3a3->0x1d->0x41d->0x4ec (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638d32c0 -> 0x638e7830 in 0x638d31d4 (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x3a3->0x1d->0x41d->0x4ec (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638d32c0 -> 0x638e7830 in 0x638d31d4 (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2791 replay: requested in mode 0 through 0x638e7830 -> AllocNewWait at 0x638d32c0; with the declared DMM_RECEIVE_LOOP contract (E2788) dmm.ko returns a handle with no extent, and Open 0x63940978 (opcode 5, dmm_ctrl_OpenUnitHdlr) of that handle with (0, 0xffffffff, rule 5), as 0x638b5e0e opens, places one extent of 0x80000 B (first placement 0x11fc9a00). Control 0x2b5 equals its live QEMU row. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x2a9",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2a9",
       "extents": [
@@ -5927,14 +5938,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2791"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2a9 (extent id(s) 0x3a4).",
-      "note": "Config E0870: 0x3a4->0x2f->0x1ef->0x2cf (R0=1,R5=0,nRules=1). E0876 consumer: av-cam.bin@0x638d31f6 -> 0x638e7830 in 0x638d31d4 (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x3a4->0x2f->0x1ef->0x2cf (R0=1,R5=0,nRules=1). E0876 consumer: av-cam.bin@0x638d31f6 -> 0x638e7830 in 0x638d31d4 (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2791 replay: requested in mode 0 through 0x638e7830 -> AllocNewWait at 0x638d31f6; with the declared DMM_RECEIVE_LOOP contract (E2788) dmm.ko returns a handle with no extent, and Open 0x63940978 (opcode 5, dmm_ctrl_OpenUnitHdlr) of that handle with (0, 0xffffffff, rule 5), as 0x638b5e0e opens, places one extent of 0x455380 B (first placement 0x1bd95000). Control 0x2b5 equals its live QEMU row. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x2aa",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2aa",
       "extents": [
@@ -5945,14 +5957,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2791"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2aa (extent id(s) 0x3a7).",
-      "note": "Config E0870: 0x3a7->0x22->0x2ae->0x4ec (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638c2d1a -> 0x638e7830 in 0x638c2cd0 (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x3a7->0x22->0x2ae->0x4ec (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638c2d1a -> 0x638e7830 in 0x638c2cd0 (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2791 replay: requested in mode 0 through 0x638e7830 -> AllocNewWait at 0x638c2d1a; with the declared DMM_RECEIVE_LOOP contract (E2788) dmm.ko returns a handle with no extent, and Open 0x63940978 (opcode 5, dmm_ctrl_OpenUnitHdlr) of that handle with (0, 0xffffffff, rule 5), as 0x638b5e0e opens, places one extent of 0xf00 B (first placement 0x3eafb280). Control 0x2b5 equals its live QEMU row. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x2ab",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2ab",
       "extents": [
@@ -5963,10 +5976,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2791"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2ab (extent id(s) 0x3b3).",
-      "note": "Config E0870: 0x3b3->0x1d->0x41d->0x4ec (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638c6130 -> 0x638e7830 in 0x638c60fc (2 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x3b3->0x1d->0x41d->0x4ec (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638c6130 -> 0x638e7830 in 0x638c60fc (2 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2791 replay: requested in mode 0 through 0x638e7830 -> AllocNewWait at 0x638c6130, 0x638c62d6; with the declared DMM_RECEIVE_LOOP contract (E2788) dmm.ko returns a handle with no extent, and Open 0x63940978 (opcode 5, dmm_ctrl_OpenUnitHdlr) of that handle with (0, 0xffffffff, rule 5), as 0x638b5e0e opens, places one extent of 0xa0800 B (first placement 0x11e79c00). Control 0x2b5 equals its live QEMU row. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x2ac",
@@ -10424,8 +10438,8 @@
     "total": 592,
     "unmapped": 0,
     "located": 81,
-    "decompiled": 404,
-    "spec_ready": 107,
+    "decompiled": 390,
+    "spec_ready": 121,
     "items": 592
   }
 }
