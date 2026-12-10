@@ -5398,7 +5398,8 @@
         "C13",
         "C14",
         "C15",
-        "C24"
+        "C24",
+        "C0894"
       ],
       "inactive_claims": []
     },
@@ -20800,6 +20801,13 @@
     ],
     "E0786": [
       {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C0894",
+        "file": "0786-qemu-f01-packaged-fsys-media-flows.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C78",
@@ -23774,6 +23782,15 @@
         "kind": "frontier",
         "id": "F2",
         "file": "0892-ilce-7c-203-self-timer-and-media-output.md"
+      }
+    ],
+    "E0894": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C0894",
+        "file": "0894-wifisync-capture-hook-fires-in-qemu-on-ilce-6400-8260.md",
+        "status": "verified-offline"
       }
     ],
     "E1777": [
@@ -58363,6 +58380,9 @@
     ],
     "0892-ilce-7c-203-self-timer-and-media-output.md": [
       "qemu-a7c"
+    ],
+    "0894-wifisync-capture-hook-fires-in-qemu-on-ilce-6400-8260.md": [
+      "mods"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
       "qemu-a6400"

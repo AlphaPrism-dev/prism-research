@@ -271,7 +271,7 @@ and acknowledged (10 `.ARW` and 1 `.JPG`). The 12 bytes at `ConPutWriteStill` re
 the jump to that body's trampoline after ON; OFF from the menu logged `worker_stop`,
 `ap_call_down`, `capture_hook_removed` (logged once the mod has read the original 12 bytes
 back) and `mod_off`, and the next ON logged the same lines as the first. No kernel Oops on
-either. Not seen there: a call through a trampoline (no still capture was delivered), and
+either. Not seen there: a call through a trampoline (no still capture was delivered in those runs; a later QEMU run on one owner's ILCE-6400 `8.2.6.0` dump, with E0786's still-capture procedure and a drive-by-device test build, did show one, and the still was queued and synced with a matching SHA-256: [E0894](../../docs/evidence/0894-wifisync-capture-hook-fires-in-qemu-on-ilce-6400-8260.md); a card `folder=` line kept that build from queuing a still the camera wrote into a new date folder), and
 HTTP after OFF then ON: once the driver was loaded again the emulated BCM4339 sent no frame
 (`wlan0`'s transmit count stayed put while frames came in, port 8765 listening), as after the
 low-power standby; the host matrix and the adapter shim cover OFF then ON, the emulator

@@ -67,6 +67,7 @@ records = [
   "E0826:lvq",
   "E0828:ilce-7rm4a",
   "E0829:ilce-7rm4a",
+  "E0894",
 ]
 
 [[entity]]
@@ -558,6 +559,13 @@ state = "open"
 entities = ["mod.wifisync"]
 evidence = ["E2760"]
 next = "The pre-suspend teardown through im.elf's /sys/power/state writer is proposed with the WiFiSync code; a test build synced about 400 photos and resumed after a real sleep on an ILCE-6400 8.2.5.7 (owner observation, no /log captured). Capture /log (presuspends, wakes, last_presuspend_rc) across one supervised sleep, and measure the delay the teardown adds before the suspend write."
+
+[[claim]]
+id = "C0894"
+entities = ["mod.wifisync"]
+status = "verified-offline"
+text = "In QEMU sony-a6400 on one owner's ILCE-6400 2.00 (8.2.6.0) dump, E0786 flow 2c (card slot empty at boot, card hot-inserted after live view, wait for Sony's card repair, S1 1.5 s, S2 1.5 s) writes a 6000x4000 JPEG. With a WiFiSync drive-by-device test build (WiFiSync.mod a789f611, built from branch wifisync/sd-drive commit 396145909) ON, the ConPutWriteStill hook counted the still (/status captures 0 to 1, 4.6 to 5.3 s after S2), the log printed queued 1702 about 9 s later after a new-folder listing, and wifisync_client --once synced the 851,968-byte file with the same SHA-256 as the card; a burst that wrote one more file repeated hook, queue and sync. With folder=100MSDCF in the card's WIFISYNC.CFG the hook fired but nothing was queued, because a pinned folder turns off rediscovery and the camera wrote a new date folder. No camera run; this repository's own package was not run on these inputs."
+evidence = ["E0894", "E0786"]
 
 [[claim]]
 id = "C9106"
