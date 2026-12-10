@@ -27,7 +27,7 @@ separate workstream.
 | Item | State |
 | --- | --- |
 | Camera-side core (queue, Smart Single-Best, HTTP/Range/CRC-32, power machine, card watcher) | written, host-tested (536 checks: 528 portable, 8 with real processes), Cortex-A5 Unicorn-tested |
-| `WiFiSync.mod` build (SMOD v2 + RLC1 + SMNU, no hook record, 9 camera profiles, the resolver, the generic trampoline) | builds reproducibly; packaging and every profile checked offline against its own files; the universal test build ran on one ILCE-6400 `8.2.5.7` (see Status); this package in the ILCE-6400 `8.2.5.7` emulator only |
+| `WiFiSync.mod` build (SMOD v2 + RLC1 + SMNU, no hook record, 10 camera profiles, the resolver, the generic trampoline) | builds reproducibly; packaging and every profile checked offline against its own files; the universal test build ran on one ILCE-6400 `8.2.5.7` (see Status); this package in the ILCE-6400 `8.2.5.7` emulator only |
 | Read-only Sony Fsys contract (`Open/Read/Close/Stat`) | disassembly-verified; prologue identity checks in the mod |
 | 5 GHz AP script (`bcmdhd` + `wpa_supplicant` AP mode + `dhcpd`) | written, POSIX-checked; the AP came up on one ILCE-6400 `8.2.5.7` (test builds: 36/80, `ap_health` 15; this package: up after ON, band and channel not collected) |
 | Reference PC client (`tools/research/wifisync_client.py`) | end-to-end tested against the host server (234 checks, including OFF/ON, `/preview`, the card catalog, the card watcher, progress fields, cfg parsing, a 3,000-photo folder) |
@@ -74,17 +74,18 @@ One package for every camera profile in `camera_profiles/` (see
 `ilce_6400a` (and `MOD_TARGET`) are still accepted and build the same file, so
 older commands keep working.
 
-The output is `artifacts/tests/wifisync-build/WiFiSync.mod` (122,448 bytes at
-this revision, SHA-256 `7802fe52c354b8e84a989a9075ca1dd6eae2ae0f7c88ba5de232fea5e0410258`,
-reproduced by two builds in the Docker image of the checks) plus
+The output is `artifacts/tests/wifisync-build/WiFiSync.mod` (150,892 bytes at
+this revision with `arm-linux-gnueabi-gcc` 13.3.0 on Ubuntu 24.04, SHA-256
+`4b5827107ae69e4bf386e5fad1ec8d19b199ce7ac00748119ad72a51ba92440f`, the same in
+two builds; another compiler gives another size and hash) plus
 `pack.json`, the disassembly and the symbol map. The build enforces: no
 absolute/GOT relocations, no libc/`__aeabi_*` helpers, no TBB/TBH jump table,
 no hook record and exactly two RLC1 words per profile (each trampoline's literal
 address and resume address, in `libmpr.so`), the profile table up to date with the JSON files, and
-an exact `--bss` derived from `sizeof(struct ws_mod_state)` (324,584 bytes,
-327,680 page-aligned). Mod Loader v2 bounds an SMOD v2 file by code + bss <= 1 MiB
+an exact `--bss` derived from `sizeof(struct ws_mod_state)` (588,440 bytes,
+589,824 page-aligned). Mod Loader v2 bounds an SMOD v2 file by code + bss <= 1 MiB
 (`tools/native_camera/mlv2/core.c`); the Unicorn packaging check keeps the
-file under 128 KiB and file + bss within that 1 MiB, as a tripwire for code
+file under 256 KiB and file + bss within that 1 MiB, as a tripwire for code
 growth. The embedded `ap.sh` leaves out comments and indentation.
 
 `mods/wifisync/WiFiSync.mod` is that output, committed as built. A change to the
@@ -147,7 +148,7 @@ request #1020, where both describe the same thing):
   still names that id, #1024); the ILCE-6100's is `a6442ad5`, the ILCE-6600's `a6442d46`, the ILCE-7RM3A's `a6e7a869`, the ILCE-7M3's `a6e50571`, the ILCE-7C's `a6c9765c`, the ZV-E10's `a6ead6ce`.
   The generator refuses two profiles with one `camera_id`;
 * `radio`: `nvram`, the body's radio file under `/usr/share/network/nvram` that `ap.sh`
-  loads unless `wifisync.cfg` names one (`high/bcm4339_H_14.txt` in seven of the nine
+  loads unless `wifisync.cfg` names one (`high/bcm4339_H_14.txt` in seven of the ten
   profiles here; `2_4GHz_high_5GHz_high/bcm4339_H_H_14.txt` on the ILCE-7C and ZV-E10, which
   have no `high/` folder; `high/bcm4339_H_14.txt` when a profile leaves it out);
 * `wl_reg_on`: `group` and `bit`, the Wi-Fi chip's power pin (WL_REG_ON) that the mod drives

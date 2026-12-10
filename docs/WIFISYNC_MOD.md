@@ -18,7 +18,7 @@ Related: [mod README](../mods/wifisync/README.md),
 
 ```text
 im.elf (ILCE-6400 2.00)
-├── WiFiSync.mod (SMOD v2, 85,936 B, 323,584 B bss, no hook record, 9 camera profiles)
+├── WiFiSync.mod (SMOD v2, 200,152 B, 589,824 B bss, no hook record, 10 camera profiles)
 │   ├── ConPutWriteStill hook ──► capture counter + timestamp (O(1))
 │   ├── HTTP :8765 ◄── worker thread (SYS_clone, 64 KiB mmap stack)
 │   │     ├── /status /events /manifest /file /ack /preview
@@ -265,8 +265,10 @@ hook".
   `custom_os/launcher/wlan_gpio.c`; the mod does not use the helper binary. With no
   pin decided, nothing is driven.
 * Only `/tmp_bt/wifisync/` is written (script, config mirror, log, state,
-  leases, pid files, wpa config). The card is read-only via Fsys
-  (`A:/mods/wifisync.cfg`, optional `A:/mods/wifisync_ap.sh`).
+  leases, pid files, wpa config), except the station settings overlay
+  (`A:/mods/ws_sta.cfg`, else `A:/ws_sta.cfg`) that `POST /config` and BLE
+  provisioning write through Fsys. Otherwise the card is only read, via Fsys
+  (`A:/mods/wifisync.cfg`, optional `A:/mods/wifisync_ap.sh`, the photos).
 * `bcmdhd` is unloaded on OFF only when the mod created `/tmp_bt/wifisync/owned`;
   a Sony-owned Wi-Fi session makes `up` refuse with `busy Sony WiFi ON`.
 * The 5 GHz band gate: if `wl bands` has no `a`, the script logs
