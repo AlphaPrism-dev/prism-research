@@ -78,6 +78,7 @@ records = [
   "E2783",
   "E2784",
   "E2785",
+  "E2786",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -632,6 +633,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "Three ILCE-6400 2.00 av-cam wrapper requests whose register argument is fixed in the same function are granted by the original dmm.ko through wrapper 0x63940be4: 0x323 (rule r7 = 5, count 0x11) one extent of 0x61a80 B under root 0xc (0xfe000000); 0x2b2 and 0x348 (flag r3 = r4, a global proven 0 before the call, count 1, rule 5) one extent of 0xa80 B and 0x25800 B under root 0x4ec (0x14000000)."
 evidence = ["E2785"]
+
+[[claim]]
+id = "DMM2786"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "Seven ILCE-6400 2.00 av-cam wrapper (0x63940be4) requests load their unit from a PC-relative literal with the other arguments fixed in the same block. Replayed into the original dmm.ko, each gets one extent: 0x32217 0x54c B, 0x25416 0x2800, 0x20500 0x2f000 and 0x20600 0x25800 under root 0x4ec (0x14000000); 0x80024a67 0x9c4 and 0x80020500 0x5e000 under root 0xc (0xfe000000); 0xe1800 (flag 0xffffffff) 0x100 under root 0x1d (0x10000000)."
+evidence = ["E2786"]
 
 # --------------------------------------------------------------- frontier
 
