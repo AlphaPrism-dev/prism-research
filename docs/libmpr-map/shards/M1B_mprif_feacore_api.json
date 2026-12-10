@@ -48,6 +48,7 @@
       "cpp_class": "FeaCore",
       "state": "SPEC_READY",
       "evidence": [
+        "E2922",
         "E2743"
       ]
     },
@@ -854,8 +855,9 @@
       "vaddr": "0x00530f98",
       "size": 240,
       "cpp_class": "FeaCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2922",
         "E2749",
         "E0882",
         "E0886"
@@ -866,8 +868,9 @@
       "vaddr": "0x00531088",
       "size": 124,
       "cpp_class": "FeaCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2922",
         "E2749",
         "E0882",
         "E0886"
