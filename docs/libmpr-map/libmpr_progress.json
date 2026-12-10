@@ -1,7 +1,7 @@
 {
   "image_sha256": "40a86215a4a03d30be0f12a492739898c509a5eb221586e774478c545b09bb12",
   "image_bytes": 12740352,
-  "overall_pct": 52.70993027605361,
+  "overall_pct": 52.720526302543675,
   "metrics": {
     "abi": {
       "weight": 0.15,
@@ -15,10 +15,10 @@
     "exports": {
       "weight": 0.2,
       "denominator": 3020,
-      "maturity_pct": 67.40397350993437,
+      "maturity_pct": 67.4569536423847,
       "states": {
-        "DECOMPILED": 2461,
-        "SPEC_READY": 559
+        "DECOMPILED": 2457,
+        "SPEC_READY": 563
       }
     },
     "tags": {
@@ -146,7 +146,7 @@
       "imports": 5,
       "tags": 4,
       "functions": 170,
-      "maturity_pct": 65.99999999999991
+      "maturity_pct": 66.45714285714278
     },
     {
       "id": "M2F",
