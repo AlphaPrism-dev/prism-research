@@ -11,6 +11,7 @@ evidence_span = "see record index"
 reviewed = "2026-12-06"
 note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded from records: the backlog's Active upstream PRs line (docs/mass_research_backlog.md:43) names it, but no E2756 record file exists under docs/evidence in this checkout, so there is nothing to read or cite."
 records = [
+  "E2915",
   "E2902",
   "E2903",
   "E2892",
@@ -728,3 +729,10 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "The AVCHD and M2PS GPS getters pass a 24-byte stack copy of the entry ID and forward both caller output pointers. AVCHD reads the backend object at this+0x3C and calls 0x68300C. M2PS reads it at this+0x44 and calls 0x6ED0D0. Their folder-date getters likewise use different backends but the same conditional nine-byte copy into the date output."
 evidence = ["E2903"]
+
+[[claim]]
+id = "MPR75"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Four FeaCore setters consume eight-byte records with a target index at +0 and a value at +4. Relative to core + 0x108 times the target index, SetRecLoopRecMode stores a word at +0x16e8, SetRecLoopFragmentNumber at +0x16ec and SetRecAutoDivideTime at +0x16f0. SetRecLoopRecRestart stores only the byte at +4 to +0x16f4. The tested high-bit values survive at the respective widths."
+evidence = ["E2915"]
