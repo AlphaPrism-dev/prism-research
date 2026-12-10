@@ -18,6 +18,7 @@ records = [
   "E2908",
   "E2909",
   "E2910",
+  "E2911",
   "E2902",
   "E2903",
   "E2892",
@@ -765,3 +766,6 @@ evidence = ["E2909"]
 id = "MPR70"
 text = "The AVCHD and M2PS IFO accessors copy the same 16-byte input extent to the outgoing stack in GetContentExtentCount and GetContentExtent. Count clears a four-byte output and forwards its pointer at stack +16. GetContentExtent clears a 16-byte output; at stack +16, +20, +24 and +28 it passes the first unsigned-long argument, the caller's char pointer, the output extent pointer and output extent +8. The second unsigned-long argument does not appear in this outgoing stack layout."
 evidence = ["E2910"]
+id = "MPR71"
+text = "Both PlayStill::InitIdle overloads write the same playback state when enabled. Relative to this, +0x5198 holds the four-byte execution result, +0x519c the 24-byte entry ID, +0x51b4 the eight-byte MPR rectangle, +0x51bc the three-byte color-difference signal, +0x51c0 the eight-byte zoom/shift record and +0x51c8 the eight-byte baseband rectangle. Byte +0x51bf retains its previous value. With the flag clear both overloads return without updating the object."
+evidence = ["E2911"]
