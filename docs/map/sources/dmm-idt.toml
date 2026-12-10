@@ -80,6 +80,7 @@ records = [
   "E2785",
   "E2786",
   "E2787",
+  "E2788",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -648,6 +649,13 @@ entities = ["dmm.ko", "dmm.rule", "dmm.unit"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 av-cam AllocNew site 0x63ac5528 in 0x63ac54f0 requests 0x3a8, 0x347 or 0x166 by its first argument (0, 1, other; callers pass 0, 1 and 2) with count 1, flag 0xffffffff and rule 5. Replayed into the original dmm.ko, 0x347 gets one extent of 0x3000000 B, the whole of extent 0x30 under root 0xf. 0x166 is refused: its candidate extent 0x33 has limit 0 under rule 0, the module's current allocation rule on the VM is 0, the extent search returns 0xfeff and AllocNew returns -4."
 evidence = ["E2787"]
+
+[[claim]]
+id = "DMM2788"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 av-cam AllocNewWait 0x63940dc8 (behind 0x638e7830 and 0x63d3681a) sends its request to dmm.ko's UIPC queue 0x0061003c and blocks for the reply. With a declared contract that runs dmm.ko's own dmm_ctrl_Main once when av-cam blocks, the original dmm.ko grants one extent each in mode 1: 0x121 0x4800000 B and 0x12e 0x300000 under root 0x2f; 0x1c3 0x18000, 0x173617 0x400, 0x170417 0xae2e0, 0x1e5 0x15800, 0x1e6 0x6400 and 0x173762 0xc000 under root 0x1d; 0x30700 0xcb700, 0x17d 0x2f000 and 0x26f 0x20bf80 under root 0x4ec. Control 0x2b4 replays to its live QEMU row (pa 0x10b3c580, 0xc00000); 0x195 is queued under rule 0."
+evidence = ["E2788"]
 
 # --------------------------------------------------------------- frontier
 
