@@ -13,7 +13,7 @@ Everything ships inside the app folder:
 - Python;
 - Sony-PMCA-RE;
 - libusb-1.0;
-- Mod Loader v2 (`mlv2-layout-build-4`), Arrivederci v5 and the shipped `.mod` files;
+- Mod Loader v2 (`mlv2-layout-build-5`), Arrivederci v5 and the shipped `.mod` files;
 - the pinned USB debugger payloads;
 - the libwdi `wdi-simple.exe` WinUSB helper (static CRT);
 - the bundled Visual C++ runtime DLLs.
@@ -142,5 +142,5 @@ Developer-only switches:
 - `-AllowMissingDebuggerBinaries`: build without the USB debugger payloads (first-time camera setup then fails offline).
 - `-BundleWebView2` (opt-in, adds about 950 MB): ship Microsoft's WebView2 Fixed Version runtime for locked-down PCs that have neither WebView2 nor Edge. It uses the pin in `installer\webview2_runtime.json` (written by `installer\pin_webview2_runtime.ps1` from a `.cab` downloaded from <https://developer.microsoft.com/microsoft-edge/webview2/>), or `-WebView2Cab <file>` / `-WebView2RuntimeDir <folder>`. A bundled runtime gets security fixes only through new app releases, so re-pin before each such release.
 - `-Mlv2Dir <path>`: override the bundled Mod Loader v2 build directory.
-- `-SkipReleaseDownload`: skip downloading `mlv2-layout-build-4` / Arrivederci v5 from GitHub Releases.
+- `-SkipReleaseDownload`: skip downloading `mlv2-layout-build-5` / Arrivederci v5 from GitHub Releases.
 - `-OneFile`: emit a single `dist\BionzX-Mod-Manager.exe` (not with `-BundleWebView2`).
