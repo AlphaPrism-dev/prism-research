@@ -13,6 +13,7 @@ note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded f
 records = [
   "E2904",
   "E2905",
+  "E2906",
   "E2902",
   "E2903",
   "E2892",
@@ -745,3 +746,6 @@ evidence = ["E2904"]
 id = "MPR65"
 text = "AviMMgrIf loads its planning-metadata receiver from this+0x2c. SetPlanningMeta, GetPlanningMeta and GetPlanningMetaFileInfoList select byte offsets 0x294, 0x290 and 0x28c in that receiver's vtable. All three preserve incoming r1 through r3 for the indirect call. GetPlanningMeta also forwards the caller's first stack word (the final unsigned-long argument) to the new stack top. After dispatch each wrapper passes the callee result in r2 to 0x785664 with r0=2 and r1=0x3a9, 0x3a8 or 0x3a7 respectively."
 evidence = ["E2905"]
+id = "MPR66"
+text = "Five MprLibCore audio decoder wrappers prepare stack records of 64 bytes (open), 32 (start), 28 (change speed), one (stop) and one (close). At dispatch r0 points to the record and r1 holds 0x44 in all five. The wrappers call 0x35ca30, 0x35c930, 0x35c830, 0x35c734 and 0x35c658 respectively."
+evidence = ["E2906"]
