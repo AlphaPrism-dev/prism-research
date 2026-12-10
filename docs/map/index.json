@@ -4469,7 +4469,8 @@
         "MPR71",
         "MPR72",
         "MPR73",
-        "MPR74"
+        "MPR74",
+        "MPR84"
       ],
       "inactive_claims": [
         "MPR36",
@@ -38039,6 +38040,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2924": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR84",
+        "file": "2924-mxf-geometry-format-conversions.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3000": [
       {
         "area": "qemu-a6400",
@@ -61883,6 +61893,9 @@
       "libmpr"
     ],
     "2913-record-scan-crank-xvycc.md": [
+      "libmpr"
+    ],
+    "2924-mxf-geometry-format-conversions.md": [
       "libmpr"
     ],
     "3000-avcam-dma-coherency-abi-closure.md": [
