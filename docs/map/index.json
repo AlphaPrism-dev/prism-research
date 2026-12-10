@@ -964,7 +964,11 @@
         "DMM38",
         "DMM39",
         "DMM44",
-        "DMM2780A"
+        "DMM2780A",
+        "DMM2783",
+        "DMM2784",
+        "DMM2785",
+        "DMM2786"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1003,7 +1007,8 @@
         "DMM37",
         "DMM39",
         "DMM44",
-        "DMM2780A"
+        "DMM2780A",
+        "DMM2783"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1044,7 +1049,11 @@
         "DMM2781VDF",
         "DMM2781COLD7C",
         "DMM2781SYNC7M3",
-        "DMM2781FULL7M3"
+        "DMM2781FULL7M3",
+        "DMM2783",
+        "DMM2784",
+        "DMM2785",
+        "DMM2786"
       ],
       "inactive_claims": []
     },
@@ -1126,7 +1135,11 @@
         "DMM2781VDF",
         "DMM2781COLD7C",
         "DMM2781SYNC7M3",
-        "DMM2781FULL7M3"
+        "DMM2781FULL7M3",
+        "DMM2783",
+        "DMM2784",
+        "DMM2785",
+        "DMM2786"
       ],
       "inactive_claims": [
         "DMM40",
@@ -37506,6 +37519,42 @@
         "file": "2781-dmm-post-capture-handle-release.md"
       }
     ],
+    "E2783": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2783",
+        "file": "2783-idtdmm-d2b-pa0-grants-root-0x45a-base.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2784": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2784",
+        "file": "2784-idtdmm-d2b-avcam-wrapper-grants-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2785": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2785",
+        "file": "2785-idtdmm-d2b-avcam-wrapper-register-grants-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2786": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2786",
+        "file": "2786-idtdmm-d2b-avcam-wrapper-literal-grants-replay.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2830": [
       {
         "area": "imaging-pipeline",
@@ -61568,6 +61617,18 @@
       "dmm-idt"
     ],
     "2782-idtdmm-d2b-avcam-list-and-mode-grants-replay.md": [
+      "dmm-idt"
+    ],
+    "2783-idtdmm-d2b-pa0-grants-root-0x45a-base.md": [
+      "dmm-idt"
+    ],
+    "2784-idtdmm-d2b-avcam-wrapper-grants-replay.md": [
+      "dmm-idt"
+    ],
+    "2785-idtdmm-d2b-avcam-wrapper-register-grants-replay.md": [
+      "dmm-idt"
+    ],
+    "2786-idtdmm-d2b-avcam-wrapper-literal-grants-replay.md": [
       "dmm-idt"
     ],
     "2810-avcam-2e-audioip-9e64-span-and-page-coverage.md": [
