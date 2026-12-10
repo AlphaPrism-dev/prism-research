@@ -2,8 +2,10 @@
 
 A stub HTTP server plays the camera. Three cases:
 
-* power cycle: a camera power-off loses /tmp_bt/wifisync/state.txt, so seq
-  numbers start again at 1, below the watermark the client saved. The client
+* power cycle: /tmp_bt is a tmpfs, so a battery pull or crash restart loses
+  /tmp_bt/wifisync/state.txt (on ILCE-6400 8.2.6.0 a power-switch OFF is a
+  suspend to RAM and keeps it, E0895 in #1387), so seq numbers start again
+  at 1, below the watermark the client saved. The client
   must still fetch the new photo (it asked for seqs above its own watermark
   and got none);
 * saved but not acknowledged: the connection dropped between the download

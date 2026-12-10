@@ -260,8 +260,10 @@ class WifiSyncClient:
         cam = self._camera_state(camera_id)
         since = int(cam.get("ack", 0))
         if "ack" in st:
-            # A camera power-off loses its saved seq numbering, which then
-            # starts again at 1, below the watermark kept here. Ask from the
+            # A battery pull or crash restart loses the camera's saved seq
+            # numbering, which then starts again at 1, below the watermark
+            # kept here (on ILCE-6400 8.2.6.0 a power-switch OFF is a
+            # suspend to RAM and keeps it, E0895 in #1387). Ask from the
             # camera's own watermark too; photos already saved are skipped
             # by their folder and name below.
             since = min(since, int(st["ack"]))
