@@ -86,6 +86,7 @@ records = [
   "E2791",
   "E2792",
   "E2793",
+  "E2794",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -696,6 +697,13 @@ entities = ["dmm.ko", "dmm.rule", "dmm.unit"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 av-cam sets dmm.ko's allocation rule itself: 0x638b5f7c maps the camera mode to rule 0, 1, 2, 4, 5, 0xc or 0xd, and 0x63d368ba -> 0x63941064 sends opcode 0x14 (dmm_ctrl_SetAllocRuleHdlr). Replayed with the declared DMM_RECEIVE_LOOP contract, eight units refused or queued under rule 0 are granted under av-cam's non-zero rules: 0x166 0x2a0c00 B, 0x195 0xb4a00, 0x236 0x1800000, 0x23e 0x600000, 0x167 0x14b80, 0x2b7 0xc5c100, 0x196 0xaee460 (rules 1, 2, 4, 5, 0xc, 0xd) and 0x155 0xc5c100 (rules 0xc, 0xd only)."
 evidence = ["E2793"]
+
+[[claim]]
+id = "DMM2794"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 av-cam wrappers 0x63a7d834 and 0x63733a54 build an AllocUnitNew message themselves and send it synchronously to dmm.ko's queue 0x0061003c (ORIL 0x635dd404), which dmm.ko serves through dmm_uipc_SyncRcvMsg with no replay contract. Fifteen units requested with constant arguments are granted one extent each, for example 0x272 0x1000 B, 0x2c9 0x1400000, 0x2ca 0xa00000, 0x2cc 0x3f4800 (root 0x31), 0x2d5 0x380 and 0x14a 0x785000 (its E0884 budget). Control 0x276 replays to its E2781 grant and physical E0148 allocation (0x14300000, 2 MiB)."
+evidence = ["E2794"]
 
 # --------------------------------------------------------------- frontier
 
