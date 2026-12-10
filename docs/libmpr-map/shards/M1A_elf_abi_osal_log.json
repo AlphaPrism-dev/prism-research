@@ -141,8 +141,9 @@
       "vaddr": "0x0034b38c",
       "size": 40,
       "cpp_class": "FlashLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2928",
         "E2749",
         "E0882",
         "E0886"
@@ -153,8 +154,9 @@
       "vaddr": "0x0034b3b4",
       "size": 44,
       "cpp_class": "FlashLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2928",
         "E2749",
         "E0882",
         "E0886"
@@ -165,8 +167,9 @@
       "vaddr": "0x0034b3e0",
       "size": 44,
       "cpp_class": "FlashLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2928",
         "E2749",
         "E0882",
         "E0886"
@@ -177,8 +180,9 @@
       "vaddr": "0x0034b40c",
       "size": 30,
       "cpp_class": "FlashLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2928",
         "E0875",
         "E0882",
         "E0886"
