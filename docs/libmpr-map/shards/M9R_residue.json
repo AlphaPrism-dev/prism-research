@@ -2320,8 +2320,9 @@
       "vaddr": "0x00875448",
       "size": 28,
       "cpp_class": "K10MprMonCtrl13CnvResolutionEN3MPR11VResolutionE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2921",
         "E2890",
         "E2749",
         "E0882",
@@ -2333,8 +2334,9 @@
       "vaddr": "0x00875464",
       "size": 28,
       "cpp_class": "K10MprMonCtrl14CnvAspectRatioEN3MPR7VAspectE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2921",
         "E2890",
         "E2749",
         "E0882",
@@ -2346,8 +2348,9 @@
       "vaddr": "0x00875480",
       "size": 28,
       "cpp_class": "K10MprMonCtrl14CnvStillAspectEN3MPR7SAspectE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2921",
         "E2902",
         "E2749",
         "E0882",
@@ -2536,8 +2539,9 @@
       "vaddr": "0x00876d94",
       "size": 76,
       "cpp_class": "K10MprMonCtrl14CnvVideoAspectEN3MPR7VAspectE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2921",
         "E2749",
         "E0882",
         "E0886"
