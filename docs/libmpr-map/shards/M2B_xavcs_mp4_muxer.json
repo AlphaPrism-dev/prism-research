@@ -86,6 +86,7 @@
       "cpp_class": "AviMMgr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2912",
         "E0875",
         "E0882",
         "E0886"
@@ -98,6 +99,7 @@
       "cpp_class": "AviMMgrIf",
       "state": "DECOMPILED",
       "evidence": [
+        "E2912",
         "E0875",
         "E0882",
         "E0886"
@@ -110,6 +112,7 @@
       "cpp_class": "MMgrIf",
       "state": "SPEC_READY",
       "evidence": [
+        "E2912",
         "E2743"
       ]
     },
