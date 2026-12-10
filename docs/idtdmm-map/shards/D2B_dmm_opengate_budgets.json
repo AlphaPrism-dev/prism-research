@@ -520,7 +520,7 @@
     },
     {
       "id": "dmm-unit-0x8105c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x8105c",
       "extents": [
@@ -531,14 +531,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x8105c (extent id(s) 0x98).",
-      "note": "Config E0870: 0x98->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x4638c (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x98->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x4638c (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0xd, 0x10, 0x13; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x500000 B (first placement 0x1c32e000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x8101a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x8101a",
       "extents": [
@@ -549,14 +550,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x8101a (extent id(s) 0x99).",
-      "note": "Config E0870: 0x99->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46200 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x99->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46200 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x6, 0xa, 0xd, 0x12, 0x13; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x80000 B (first placement 0x1cd80000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x8101c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x8101c",
       "extents": [
@@ -567,14 +569,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x8101c (extent id(s) 0x9a).",
-      "note": "Config E0870: 0x9a->0x1f3->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46074 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x9a->0x1f3->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46074 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x3, 0x4, 0x10, 0x11, 0x14, 0x18, 0x1c; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x80000 B (first placement 0x1a052000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x8101b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x8101b",
       "extents": [
@@ -585,14 +588,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x8101b (extent id(s) 0x9b).",
-      "note": "Config E0870: 0x9b->0x1f3->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x460f8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x9b->0x1f3->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x460f8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0xe; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x80000 B (first placement 0x1ce00000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x8101d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x8101d",
       "extents": [
@@ -603,10 +607,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x8101d (extent id(s) 0x9c).",
-      "note": "Config E0870: 0x9c->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45e34 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x9c->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45e34 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x18, 0x19, 0x1b, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b, 0x2c; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x80000 B (first placement 0x1a0d2000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x82d0c",
@@ -682,7 +687,7 @@
     },
     {
       "id": "dmm-unit-0x81227",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x81227",
       "extents": [
@@ -693,10 +698,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x81227 (extent id(s) 0xa1).",
-      "note": "Config E0870: 0xa1->0x3->0x1d->0x41d->... (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x460b0 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xa1->0x3->0x1d->0x41d->... (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x460b0 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x2, 0x7, 0x15; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x80000 B (first placement 0x3e666000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x81228",
@@ -732,7 +738,7 @@
     },
     {
       "id": "dmm-unit-0x8122a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x8122a",
       "extents": [
@@ -743,14 +749,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x8122a (extent id(s) 0xa4).",
-      "note": "Config E0870: 0xa4->0x2->0x1c->0x41d->... (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x464e8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xa4->0x2->0x1c->0x41d->... (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x464e8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x12, 0x13; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x200000 B (first placement 0x1a984000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x8122b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x8122b",
       "extents": [
@@ -761,10 +768,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x8122b (extent id(s) 0xa5).",
-      "note": "Config E0870: 0xa5->0x2->0x1c->0x41d->... (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45f3c (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xa5->0x2->0x1c->0x41d->... (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45f3c (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x0, 0x1, 0x6, 0x9, 0xa, 0xb, 0xd, 0xe, 0x17; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x280000 B (first placement 0x1ca80000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x8122c",
@@ -784,7 +792,7 @@
     },
     {
       "id": "dmm-unit-0x8125b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x8125b",
       "extents": [
@@ -795,14 +803,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x8125b (extent id(s) 0xa8).",
-      "note": "Config E0870: 0xa8->0x3->0x1d->0x41d->... (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45e64 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xa8->0x3->0x1d->0x41d->... (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45e64 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0xc, 0x10; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x600000 B (first placement 0x1b1d2000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x8120c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x8120c",
       "extents": [
@@ -813,10 +822,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x8120c (extent id(s) 0xa9).",
-      "note": "Config E0870: 0xa9->0x2->0x1c->0x41d->... (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x461b8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xa9->0x2->0x1c->0x41d->... (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x461b8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x0, 0x7; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x100000 B (first placement 0x3e566000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x80561",
@@ -838,7 +848,7 @@
     },
     {
       "id": "dmm-unit-0x81123",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x81123",
       "extents": [
@@ -851,14 +861,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x81123 (extent id(s) 0xae, 0xae, 0xae).",
-      "note": "Config E0870: 0xae->0x2->0x1c->0x41d->... (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46104 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xae->0x2->0x1c->0x41d->... (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46104 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x7, 0x9, 0xe; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants 3 extents of 0x800000 B each (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x81120",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x81120",
       "extents": [
@@ -870,14 +881,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x81120 (extent id(s) 0xb0, 0xb0).",
-      "note": "Config E0870: 0xb0->0x2->0x1c->0x41d->... (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x4608c (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xb0->0x2->0x1c->0x41d->... (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x4608c (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x3, 0x4, 0x11, 0x18; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants 2 extents of 0xe00000 B each (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x8111e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x8111e",
       "extents": [
@@ -888,14 +900,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x8111e (extent id(s) 0xb5).",
-      "note": "Config E0870: 0xb5->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x45f30 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xb5->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x45f30 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x0, 0x1, 0x6, 0xb, 0xd, 0x12, 0x13; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x1400000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x81159",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x81159",
       "extents": [
@@ -906,14 +919,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x81159 (extent id(s) 0xb6).",
-      "note": "Config E0870: 0xb6->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x460c8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xb6->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x460c8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x2; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x1800000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x8111f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x8111f",
       "extents": [
@@ -929,14 +943,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x8111f (extent id(s) 0xb8, 0xb8, 0xb8, 0xb8, 0xb8, 0xb8).",
-      "note": "Config E0870: 0xb8->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x46398 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xb8->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x46398 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x10; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants 6 extents of 0x4aaaaa B each (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x80f1a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x80f1a",
       "extents": [
@@ -947,14 +962,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x80f1a (extent id(s) 0xb9).",
-      "note": "Config E0870: 0xb9->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x461c4 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xb9->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x461c4 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x0, 0x6, 0xa, 0xd; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x800000 B (first placement 0x87000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x80f1c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x80f1c",
       "extents": [
@@ -965,14 +981,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x80f1c (extent id(s) 0xba).",
-      "note": "Config E0870: 0xba->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x45f24 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xba->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x45f24 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x3, 0x4, 0xb, 0x10, 0x18, 0x1c; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x500000 B (first placement 0x87000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x80f1b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x80f1b",
       "extents": [
@@ -983,14 +1000,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x80f1b (extent id(s) 0xbb).",
-      "note": "Config E0870: 0xbb->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x45f18 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xbb->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x45f18 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x1, 0x9, 0xb, 0xe; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x500000 B (first placement 0x87800000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x80f1d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x80f1d",
       "extents": [
@@ -1001,10 +1019,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x80f1d (extent id(s) 0xbc).",
-      "note": "Config E0870: 0xbc->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x45e28 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xbc->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x45e28 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0xa, 0x18, 0x19, 0x1b; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x500000 B (first placement 0x84000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1c3b00",
@@ -2860,7 +2879,7 @@
     },
     {
       "id": "dmm-unit-0x158",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x158",
       "extents": [
@@ -2871,10 +2890,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x158 (extent id(s) 0x196).",
-      "note": "Config E0870: 0x196->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45ff0 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x196->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45ff0 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0xf; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x300000 B (first placement 0x1c02e000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x159",
@@ -3141,7 +3161,7 @@
     },
     {
       "id": "dmm-unit-0x189",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x189",
       "extents": [
@@ -3155,10 +3175,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x189 (extent id(s) 0x1c7, 0x1c7, 0x1c7, 0x1c7).",
-      "note": "Config E0870: 0x1c7->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x463a4 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x1c7->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x463a4 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x10; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants 4 extents of 0xb00000 B each (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x18a",
@@ -3236,7 +3257,7 @@
     },
     {
       "id": "dmm-unit-0x1a3",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x1a3",
       "extents": [
@@ -3247,14 +3268,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1a3 (extent id(s) 0x1e1).",
-      "note": "Config E0870: 0x1e1->0x45d->0x17->0x3a->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x46428 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x1e1->0x45d->0x17->0x3a->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x46428 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x14; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0xc00000 B (first placement 0x87000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1a4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x1a4",
       "extents": [
@@ -3265,10 +3287,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1a4 (extent id(s) 0x1e2).",
-      "note": "Config E0870: 0x1e2->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46440 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x1e2->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46440 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x14; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x3000000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1a5",
@@ -3445,7 +3468,7 @@
     },
     {
       "id": "dmm-unit-0x1be",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x1be",
       "extents": [
@@ -3456,14 +3479,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1be (extent id(s) 0x208).",
-      "note": "Config E0870: 0x208->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46a08 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x208->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46a08 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x15; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x300000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1bf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x1bf",
       "extents": [
@@ -3474,10 +3498,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1bf (extent id(s) 0x209).",
-      "note": "Config E0870: 0x209->0x33->0x1f1 (R0=1,R5=1,nRules=6). E0876 table: libmprctrl.so@0x46a14 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x209->0x33->0x1f1 (R0=1,R5=1,nRules=6). E0876 table: libmprctrl.so@0x46a14 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x15; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x3000000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1c0",
@@ -6245,7 +6270,7 @@
     },
     {
       "id": "dmm-unit-0x2bc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2bc",
       "extents": [
@@ -6257,14 +6282,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2bc (extent id(s) 0x3d1).",
-      "note": "E0852: Rule-0/Rule-5 eligible, extent 0x3d1 leaf configured at 251,658,240 B (240 MiB) climbing to root 0x14000000 (96 MiB) on ILCE-6400/ILCE-7M3/ZV-1. E0876 table: libmprctrl.so@0x45db0 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "E0852: Rule-0/Rule-5 eligible, extent 0x3d1 leaf configured at 251,658,240 B (240 MiB) climbing to root 0x14000000 (96 MiB) on ILCE-6400/ILCE-7M3/ZV-1. E0876 table: libmprctrl.so@0x45db0 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x16, 0x19, 0x1d, 0x21, 0x23, 0x25, 0x26, 0x29, 0x2a; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0xf000000 B (first placement 0x87000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x2bd",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2bd",
       "extents": [
@@ -6275,14 +6301,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2bd (extent id(s) 0x3d2).",
-      "note": "Config E0870: 0x3d2->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45dbc (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x3d2->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45dbc (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x16, 0x19, 0x1a, 0x1b, 0x1d, 0x1e, 0x1f, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b, 0x2c; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x480000 B (first placement 0x1a152000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x2be",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2be",
       "extents": [
@@ -6293,14 +6320,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2be (extent id(s) 0x3d3).",
-      "note": "Config E0870: 0x3d3->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45eac (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x3d3->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45eac (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x16, 0x19, 0x21, 0x25, 0x26; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x3000000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x2bf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2bf",
       "extents": [
@@ -6311,14 +6339,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2bf (extent id(s) 0x3d4).",
-      "note": "Config E0870: 0x3d4->0x2f2->0x34->0x3a6 (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x4635c (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x3d4->0x2f2->0x34->0x3a6 (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x4635c (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x10, 0x17; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x2000000 B (first placement 0x87000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x2c0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2c0",
       "extents": [
@@ -6329,14 +6358,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2c0 (extent id(s) 0x3d5).",
-      "note": "Config E0870: 0x3d5->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46368 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x3d5->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46368 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x10, 0x17; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x80000 B (first placement 0x1cd00000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x2c1",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2c1",
       "extents": [
@@ -6347,10 +6377,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2c1 (extent id(s) 0x3d6).",
-      "note": "Config E0870: 0x3d6->0x2f->0x1ef->0x2cf (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46488 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x3d6->0x2f->0x1ef->0x2cf (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46488 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x17; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x4400000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x2c3",
@@ -6387,7 +6418,7 @@
     },
     {
       "id": "dmm-unit-0x2c6",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2c6",
       "extents": [
@@ -6398,10 +6429,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2c6 (extent id(s) 0x3db).",
-      "note": "Config E0870: 0x3db->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45e40 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x3db->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45e40 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x18, 0x19, 0x1b; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x800000 B (first placement 0x1a5d2000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x2c7",
@@ -7298,7 +7330,7 @@
     },
     {
       "id": "dmm-unit-0x30000003",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x30000003",
       "extents": [
@@ -7309,14 +7341,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x30000003 (extent id(s) 0x43a).",
-      "note": "Config E0870: 0x43a->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45ee8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x43a->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45ee8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x25, 0x26, 0x27, 0x28; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x1c00000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x30000004",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x30000004",
       "extents": [
@@ -7327,14 +7360,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x30000004 (extent id(s) 0x43b).",
-      "note": "Config E0870: 0x43b->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45ef4 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x43b->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45ef4 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x25, 0x26, 0x27, 0x28; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x1c00000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x30000007",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x30000007",
       "extents": [
@@ -7345,10 +7379,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x30000007 (extent id(s) 0x43e).",
-      "note": "Config E0870: 0x43e->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45eb8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x43e->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45eb8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x21, 0x25, 0x26; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x3000000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x30f",
@@ -7386,7 +7421,7 @@
     },
     {
       "id": "dmm-unit-0x311",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x311",
       "extents": [
@@ -7397,10 +7432,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x311 (extent id(s) 0x445).",
-      "note": "Config E0870: 0x445->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45e10 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x445->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45e10 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x1a, 0x1b, 0x22, 0x27, 0x28; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x3000000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x312",
@@ -7702,7 +7738,7 @@
     },
     {
       "id": "dmm-unit-0x321",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x321",
       "extents": [
@@ -7714,10 +7750,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x321 (extent id(s) 0x45c).",
-      "note": "E0852: Rule-0/Rule-5 eligible, extent 0x45c leaf configured at 251,658,240 B (240 MiB) on ILCE-6400/ILCE-7M3/ZV-1. E0876 table: libmprctrl.so@0x45df8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "E0852: Rule-0/Rule-5 eligible, extent 0x45c leaf configured at 251,658,240 B (240 MiB) on ILCE-6400/ILCE-7M3/ZV-1. E0876 table: libmprctrl.so@0x45df8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x1a, 0x1b, 0x1e, 0x22, 0x24, 0x27, 0x28, 0x2b, 0x2c; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0xf000000 B (first placement 0x87000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x322",
@@ -7812,7 +7849,7 @@
     },
     {
       "id": "dmm-unit-0x328",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x328",
       "extents": [
@@ -7826,14 +7863,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x328 (extent id(s) 0x465, 0x465, 0x465, 0x465).",
-      "note": "Config E0870: 0x465->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x469cc (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x465->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x469cc (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x1c; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants 4 extents of 0xd00000 B each (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x329",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x329",
       "extents": [
@@ -7847,10 +7885,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x329 (extent id(s) 0x466, 0x466, 0x466, 0x466).",
-      "note": "Config E0870: 0x466->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45dc8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x466->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45dc8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x1d, 0x1e; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants 4 extents of 0x2500000 B each (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x32a",
@@ -7993,7 +8032,7 @@
     },
     {
       "id": "dmm-unit-0x336",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x336",
       "extents": [
@@ -8005,14 +8044,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x336 (extent id(s) 0x474).",
-      "note": "E0852: Rule-0/Rule-5 eligible, extent 0x474 leaf configured at 251,658,240 B (240 MiB) on ILCE-6400/ILCE-7M3/ZV-1. E0876 table: libmprctrl.so@0x46320 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "E0852: Rule-0/Rule-5 eligible, extent 0x474 leaf configured at 251,658,240 B (240 MiB) on ILCE-6400/ILCE-7M3/ZV-1. E0876 table: libmprctrl.so@0x46320 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x1f; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0xf000000 B (first placement 0x87000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x337",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x337",
       "extents": [
@@ -8023,10 +8063,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x337 (extent id(s) 0x475).",
-      "note": "Config E0870: 0x475->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46338 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x475->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46338 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x1f, 0x23, 0x29, 0x2a; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x3000000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x338",
@@ -8153,7 +8194,7 @@
     },
     {
       "id": "dmm-unit-0x342",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x342",
       "extents": [
@@ -8164,14 +8205,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x342 (extent id(s) 0x483).",
-      "note": "Config E0870: 0x483->0x45d->0x17->0x3a->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x463e0 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x483->0x45d->0x17->0x3a->... (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x463e0 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x20; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0xf000000 B (first placement 0x87000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x343",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x343",
       "extents": [
@@ -8182,10 +8224,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x343 (extent id(s) 0x484).",
-      "note": "Config E0870: 0x484->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x463f8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x484->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x463f8 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x20, 0x24, 0x2b, 0x2c; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x3000000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x344",
@@ -9513,7 +9556,7 @@
     },
     {
       "id": "dmm-unit-0x399",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x399",
       "extents": [
@@ -9524,14 +9567,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x399 (extent id(s) 0x4db).",
-      "note": "Config E0870: 0x4db->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x465f0 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x4db->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x465f0 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x22, 0x27, 0x28; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x3000000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x39a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x39a",
       "extents": [
@@ -9542,14 +9586,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x39a (extent id(s) 0x4dc).",
-      "note": "Config E0870: 0x4dc->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46800 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x4dc->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46800 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x23, 0x29, 0x2a; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x3000000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x39b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x39b",
       "extents": [
@@ -9560,10 +9605,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x39b (extent id(s) 0x4dd).",
-      "note": "Config E0870: 0x4dd->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46770 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x4dd->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x46770 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x24, 0x2b, 0x2c; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x3000000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x39c",
@@ -9822,7 +9868,7 @@
     },
     {
       "id": "dmm-unit-0x3ab",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x3ab",
       "extents": [
@@ -9833,10 +9879,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x3ab (extent id(s) 0x4f3).",
-      "note": "Config E0870: 0x4f3->0x1d->0x41d->0x4ec (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x45dd4 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x4f3->0x1d->0x41d->0x4ec (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x45dd4 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x0, 0x1, 0x2, 0x3, 0x4, 0x6, 0x7, 0x9, 0xa, 0xb, 0xc, 0xd, 0xe, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b, 0x2c; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x1000 B (first placement 0x11df8000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x3ac",
@@ -10058,7 +10105,7 @@
     },
     {
       "id": "dmm-unit-0x3c2",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x3c2",
       "extents": [
@@ -10069,14 +10116,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x3c2 (extent id(s) 0x510).",
-      "note": "Config E0870: 0x510->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x467a0 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x510->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x467a0 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x29, 0x2a, 0x2b, 0x2c; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x1c00000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x3c3",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x3c3",
       "extents": [
@@ -10087,14 +10135,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x3c3 (extent id(s) 0x511).",
-      "note": "Config E0870: 0x511->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x467ac (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x511->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x467ac (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x29, 0x2a, 0x2b, 0x2c; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x1c00000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x3c4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x3c4",
       "extents": [
@@ -10105,10 +10154,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x3c4 (extent id(s) 0x512).",
-      "note": "Config E0870: 0x512->0x39->0x3a6 (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x45ed0 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x512->0x39->0x3a6 (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x45ed0 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x25, 0x26, 0x27, 0x28; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x1800000 B (first placement 0x84000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x3c5",
@@ -10128,7 +10178,7 @@
     },
     {
       "id": "dmm-unit-0x3c6",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x3c6",
       "extents": [
@@ -10139,10 +10189,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x3c6 (extent id(s) 0x514).",
-      "note": "Config E0870: 0x514->0x39->0x3a6 (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x46788 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x514->0x39->0x3a6 (R0=1,R5=1,nRules=64). E0876 table: libmprctrl.so@0x46788 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x29, 0x2a, 0x2b, 0x2c; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x1800000 B (first placement 0x85800000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x3c8",
@@ -10214,7 +10265,7 @@
     },
     {
       "id": "dmm-unit-0x3ce",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x3ce",
       "extents": [
@@ -10225,14 +10276,15 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x3ce (extent id(s) 0x51e).",
-      "note": "Config E0870: 0x51e->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45da4 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x51e->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45da4 (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x3, 0x4, 0x14, 0x16, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b, 0x2c; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0xa00000 B (first placement 0x1b9bc000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x3cf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x3cf",
       "extents": [
@@ -10243,10 +10295,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2798"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x3cf (extent id(s) 0x51f).",
-      "note": "Config E0870: 0x51f->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45e1c (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x51f->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 table: libmprctrl.so@0x45e1c (DmmAccess::UnitTypeTableSelect t_unitTypeConvertList). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2798 replay: libmprctrl.so DmmAccess::GetDmmExtList requests it in mode 1 for the unit table(s) UnitTypeTableSelect returns for mode(s) 0x18, 0x19, 0x1b, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b, 0x2c; sent as the same AllocUnitNew message through av-cam 0x63a7d834 (message-equivalent replay; the library's own code is not executed), the original dmm.ko grants one extent of 0x800000 B (first placement 0x1b1bc000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x3d2",
@@ -10488,8 +10541,8 @@
     "total": 592,
     "unmapped": 0,
     "located": 81,
-    "decompiled": 343,
-    "spec_ready": 168,
+    "decompiled": 290,
+    "spec_ready": 221,
     "items": 592
   }
 }

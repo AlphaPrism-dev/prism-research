@@ -90,6 +90,7 @@ records = [
   "E2795",
   "E2796",
   "E2797",
+  "E2798",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -728,6 +729,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 av-cam requests 0xe2c51 (3 sites) and 0x299 (4 sites) through 0x637038a0 with register arguments proven 0 by cmp/bne or cbnz (mode 1), and 0x274 through 0x63a7d558 with r3 = 1 (mode 0x10). Replayed into the original dmm.ko, 0xe2c51 gets 0x100 B and 0x299 0x7e9000 B; mode 0x10 answers like mode 0, and 0x274 opens to 0x40000 B."
 evidence = ["E2797"]
+
+[[claim]]
+id = "DMM2798"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 libmprctrl.so DmmAccess::GetDmmExtList walks the per-mode unit tables UnitTypeTableSelect returns (43 of modes 0..0x2c; 61 units) and sends AllocUnitNew in mode 1 with a cookie at +0x14 that dmm.ko only echoes. Sent as the same message through av-cam's synchronous wrapper into the original dmm.ko, all 53 table units that were DECOMPILED are granted, for example 0x2bc 0xf000000 B at 0x87000000, 0x329 four extents of 0x2500000 B, 0x8111f six extents of 0x4aaaaa B and 0x3ab 0x1000 B."
+evidence = ["E2798"]
 
 # --------------------------------------------------------------- frontier
 
