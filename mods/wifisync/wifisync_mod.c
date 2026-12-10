@@ -591,6 +591,11 @@ struct ws_mod_state {
         uint8_t  wrote;         /* WS_ISP_WROTE_*: what an apply wrote since the last reset */
     } isp;
     volatile uint32_t session;
+    struct {                        /* the SD card's Fsys drive: see sd_drive() */
+        uint32_t table;             /* g_fsys, Sony's drive table (0: not found, no card path works) */
+        uint32_t len;               /* its size */
+        uint32_t last;              /* what the log last said: 0 nothing, a letter, or 0x100 | WS_SD_* */
+    } sd;
 };
 
 #define WS_STATE ((struct ws_mod_state *)__smod_bss)
@@ -869,10 +874,10 @@ static __attribute__((noipa, used)) uint32_t camera_code_check(const ws_camera_p
  * -1: a profile matched but its code checks failed; 0 ready. */
 /* Resolve optional Fsys_Write from /usr/lib/libInfraFsys.so .dynsym.
  * Fail-closed: if not found or outside mapped code, leave fsys.write NULL. */
-static uint32_t resolve_so_sym(const char *elf_path, uint32_t base,
-                               const char *sym_name, int is_data) {
+static uint32_t resolve_so_sym_sized(const char *elf_path, uint32_t base,
+                                     const char *sym_name, int is_data, uint32_t *size_out) {
 #ifdef WS_ADAPTER_SHIM
-    (void)elf_path; (void)base; (void)sym_name; (void)is_data;
+    (void)elf_path; (void)base; (void)sym_name; (void)is_data; (void)size_out;
     return 0;
 #else
     int fd = ml_open(elf_path, O_RDONLY);
@@ -933,6 +938,8 @@ static uint32_t resolve_so_sym(const char *elf_path, uint32_t base,
             uint32_t addr = base + st_value;
             ml_close(fd);
             if (!maps_covers(addr & ~1u, is_data ? 4u : 16u, is_data)) return 0;
+            if (size_out)       /* st_size */
+                *size_out = (uint32_t)sym[8] | ((uint32_t)sym[9] << 8) | ((uint32_t)sym[10] << 16) | ((uint32_t)sym[11] << 24);
             return addr;
         }
     }
@@ -941,9 +948,26 @@ static uint32_t resolve_so_sym(const char *elf_path, uint32_t base,
 #endif
 }
 
+static uint32_t resolve_so_sym(const char *elf_path, uint32_t base, const char *sym_name, int is_data) {
+    return resolve_so_sym_sized(elf_path, base, sym_name, is_data, 0);
+}
+
 static fsys_write_t resolve_fsys_write(uint32_t fsys_base) {
     uint32_t addr = resolve_so_sym(LIBFSYS_PATH, fsys_base, "Fsys_Write", 0);
     return addr ? (fsys_write_t)(addr | 1u) : (fsys_write_t)0;
+}
+
+/* Sony's drive table, g_fsys, by name in libInfraFsys.so's .dynsym, for
+ * sd_drive(): kept only when the whole object is mapped, so that reading a
+ * record of it later cannot fault. Without it no card path works. */
+static void resolve_sd_table(uint32_t fsys_base) {
+    uint32_t len = 0;
+    uint32_t addr = resolve_so_sym_sized(LIBFSYS_PATH, fsys_base, "g_fsys", 1, &len);
+    if (addr && (addr & 3u) == 0u && len >= 4096u && len <= 0x100000u && maps_covers(addr, len, 0)) {
+        WS_STATE->sd.len = len;
+        WS_STATE->sd.table = addr;
+    }
+    platform_log("fsys_table", WS_STATE->sd.table ? WS_STATE->sd.len : 0u);
 }
 
 #ifndef WS_ADAPTER_SHIM
@@ -1057,6 +1081,7 @@ static int fsys_resolve(void) {
     WS_STATE->fsys.find_first = (fsys_findfirst_t)((base + p->fsys_fn[WS_FSYS_FINDFIRST].off) | 1u);
     WS_STATE->fsys.find_next  = (fsys_findnext_t)((base + p->fsys_fn[WS_FSYS_FINDNEXT].off) | 1u);
     WS_STATE->fsys.write      = resolve_fsys_write(base);
+    resolve_sd_table(base);
     WS_STATE->fsys.ready = 1;
     return 0;
 }
@@ -1307,11 +1332,121 @@ static void capture_hook_remove(void) {
  * fails the call instead of being read again and called at address 0. */
 #define WS_ONCE(x) (*(__typeof__(x) volatile *)&(x))
 
+/* ---- the SD card's Fsys drive --------------------------------------------
+ * Sony's Fsys gives a mounted device the first free letter unless the caller
+ * of Fsys_Mount names one (libInfraFsys.so 8.2.6.0: the letter is the top
+ * byte of the flags), so the card is not always A:. E0222 saw A: = /dev/mmca
+ * (SD) and B: = /dev/nflasha23 (internal flash) on a camera; an emulator run
+ * of the 8.2.6.0 build on a full flash copy had them the other way round.
+ *
+ * Every card path of the mod is written "A:/..." (the card's name space, as
+ * the host build maps it too); sd_path() puts the letter the card has now in
+ * its place, and it is the only way a path reaches Fsys. The letter is read
+ * from Sony's own drive table, with no call and no lock (E0222's method):
+ * g_fsys (an exported object of libInfraFsys.so) starts with 26 record
+ * pointers, one per letter, and a record holds its letter at +0x0B and the
+ * device name Fsys_Mount was given at +0x954, the name's length at +0x973.
+ * The card is the one mounted drive whose record says WS_SD_DEVICE; with
+ * none, or two, or a table this code does not understand, there is no card:
+ * nothing is opened, listed or written on any drive (fail closed). The table
+ * is read again for every path, so a card mounted after ON is found and a
+ * letter that moved is never used; the records are part of g_fsys, whose
+ * mapping is checked once at ON, so a read cannot fault. */
+#define WS_SD_DEVICE        "/dev/mmca"
+#define WS_SD_DEVICE_LEN    9u
+#define FSYS_TABLE_BYTES    (26u * 4u)
+#define FSYS_REC_LETTER     0x0Bu
+#define FSYS_REC_DEVICE     0x954u
+#define FSYS_REC_DEVLEN     0x973u
+#define FSYS_REC_NEED       (FSYS_REC_DEVLEN + 1u)
+/* Fsys's own "drive not mounted"; fsys_walk() also gives it with no card. */
+#define WS_FSYS_NOT_MOUNTED 0x80000030u
+#define WS_SD_NO_TABLE      1u      /* sd_drive_none: g_fsys not found or too short */
+#define WS_SD_NO_DRIVE      2u      /* no mounted drive is WS_SD_DEVICE */
+#define WS_SD_TWO_DRIVES    3u      /* more than one says so */
+
+static uint32_t sd_rd32(const volatile uint8_t *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+
+/* The letter ('A'..'Z') of the one drive of the table whose record names
+ * WS_SD_DEVICE, else 0 and *why = WS_SD_*. `img` is the table (`len` bytes)
+ * and `addr` its address in the camera, which its record pointers count
+ * from: on the camera both are g_fsys. */
+static __attribute__((noinline)) uint32_t sd_drive_scan(const volatile uint8_t *img, uint32_t addr,
+                                                        uint32_t len, uint32_t *why) {
+    static const char dev[WS_SD_DEVICE_LEN + 1u] = WS_SD_DEVICE;
+    uint32_t k, found = 0;
+    *why = WS_SD_NO_TABLE;
+    if (!img || len < FSYS_TABLE_BYTES + FSYS_REC_NEED) return 0;
+    *why = WS_SD_NO_DRIVE;
+    for (k = 0; k < 26u; k++) {
+        uint32_t p = sd_rd32(img + 4u * k), off = p - addr, j;
+        const volatile uint8_t *r;
+        if (!p) continue;
+        /* Sony's records are slots of g_fsys itself: any other pointer is
+         * not one this code understands, so it is not the card. */
+        if (p < addr || off < FSYS_TABLE_BYTES || off > len - FSYS_REC_NEED) continue;
+        r = img + off;
+        if (r[FSYS_REC_LETTER] != (uint8_t)('A' + k) || r[FSYS_REC_DEVLEN] != WS_SD_DEVICE_LEN) continue;
+        for (j = 0; j <= WS_SD_DEVICE_LEN && r[FSYS_REC_DEVICE + j] == (uint8_t)dev[j]; j++) { }
+        if (j <= WS_SD_DEVICE_LEN) continue;            /* the NUL is compared too: "/dev/mmca", nothing longer */
+        if (sd_rd32(img + 4u * k) != p) continue;       /* unmounted or mounted again under the read */
+        if (found) {
+            *why = WS_SD_TWO_DRIVES;
+            return 0;
+        }
+        found = 'A' + k;
+    }
+    if (found) *why = 0;
+    return found;
+}
+
+/* The card's letter now, 0 with none. The log says it when it changes:
+ * "sd_drive <letter's code>" or "sd_drive_none <WS_SD_*>". */
+#ifndef WS_SD_TABLE                 /* the host shim hands its own table */
+static const volatile uint8_t *sd_table(uint32_t *addr, uint32_t *len) {
+    *addr = WS_ONCE(WS_STATE->sd.table);
+    *len = WS_ONCE(WS_STATE->sd.len);
+    return (const volatile uint8_t *)(uintptr_t)*addr;
+}
+#define WS_SD_TABLE(addr, len) sd_table(addr, len)
+#endif
+static uint32_t sd_drive(void) {
+    uint32_t addr = 0, len = 0, why = WS_SD_NO_TABLE, d, now;
+    const volatile uint8_t *img = WS_SD_TABLE(&addr, &len);
+    d = sd_drive_scan(img, addr, len, &why);
+    now = d ? d : (0x100u | why);
+    if (WS_ONCE(WS_STATE->sd.last) != now) {
+        WS_STATE->sd.last = now;
+        if (d) platform_log("sd_drive", d);
+        else platform_log("sd_drive_none", why);
+    }
+    return d;
+}
+
+/* The Fsys path of card path `in` ("A:/...") into out: the same path on the
+ * card's drive. -1, and nothing in out, when there is no card, `in` is not a
+ * card path or it does not fit. Every path given to Fsys comes from here. */
+static int sd_path(const char *in, char *out, uint32_t cap) {
+    uint32_t d, k;
+    if (cap) out[0] = 0;
+    if (!in || in[0] != 'A' || in[1] != ':' || in[2] != '/' || cap < 4u) return -1;
+    d = sd_drive();
+    if (!d) return -1;
+    for (k = 1; in[k] && k + 1u < cap; k++) out[k] = in[k];
+    if (in[k]) return -1;
+    out[k] = 0;
+    out[0] = (char)d;
+    return 0;
+}
+
 static int wfs_stat(void *ctx, const char *path, uint32_t *size, uint32_t *mtime) {
     uint8_t st[32];
+    char p[WS_PATH_MAX + 8u];
     fsys_stat_t f = WS_ONCE(WS_STATE->fsys.stat);
     (void)ctx;
-    if (!f || f(path, st) != 0) return -1;
+    if (!f || sd_path(path, p, sizeof(p)) != 0 || f(p, st) != 0) return -1;
     *size = (uint32_t)st[0] | ((uint32_t)st[1] << 8) | ((uint32_t)st[2] << 16) |
             ((uint32_t)st[3] << 24);
     *mtime = (uint32_t)st[0x18] | ((uint32_t)st[0x19] << 8) |
@@ -1321,10 +1456,12 @@ static int wfs_stat(void *ctx, const char *path, uint32_t *size, uint32_t *mtime
 
 static int wfs_open(void *ctx, const char *path, void **handle) {
     uint32_t h = 0;
+    char p[WS_PATH_MAX + 8u];
     fsys_open_t f = WS_ONCE(WS_STATE->fsys.open);
     (void)ctx;
     if (!f) return -1;
-    if (f(path, &h, 1 /* read-only: bit0 */) != 0) return -2;
+    if (sd_path(path, p, sizeof(p)) != 0) return -2;        /* no card: as a file that is not there */
+    if (f(p, &h, 1 /* read-only: bit0 */) != 0) return -2;
     *handle = (void *)h;
     return 0;
 }
@@ -1896,13 +2033,18 @@ static int platform_save_sta_cfg(void *ctx, const char *text, uint32_t len) {
         return -1;
     }
     for (pi = 0; pi < 2u && !opened; pi++) {
-        uint32_t k = 0;
         pstr = (pi == 0u) ? "A:/mods/ws_sta.cfg" : "A:/ws_sta.cfg";
-        while (pstr[k]) { path[k] = pstr[k]; k++; }
-        path[k] = 0;
         for (fi = 0; fi < 2u; fi++) {
             int rc;
             h = 0;
+            /* The only write of the mod outside /tmp_bt: the drive is read
+             * from Sony's table right before each open that can create the
+             * file, and it must be the SD card's (never internal flash). */
+            if (sd_path(pstr, path, sizeof(path)) != 0) {
+                sta_save_diag("fail_no_sd_drive");
+                platform_log("sta_cfg_no_sd_drive", 0);
+                return -1;
+            }
             rc = fo(path, (uint32_t *)&h, (fi == 0u) ? 0x06u : 0x0Eu);
             if (rc == 0) {
                 opened = 1;
@@ -1923,6 +2065,13 @@ static int platform_save_sta_cfg(void *ctx, const char *text, uint32_t len) {
         diag[o] = 0;
         sta_save_diag(diag);
         platform_log("sta_cfg_open_fail", (uint32_t)last_rc);
+        return -1;
+    }
+    if (sd_drive() != (uint32_t)(uint8_t)path[0]) {
+        /* The card left that letter between the open and now: no byte is written. */
+        (void)fc((int)(uint32_t)h);
+        sta_save_diag("fail_sd_drive_moved");
+        platform_log("sta_cfg_no_sd_drive", 1);
         return -1;
     }
     wr = fw((int)(uint32_t)h, text, (int32_t)len);
@@ -3009,10 +3158,15 @@ static int fsys_walk(const char *pat, uint32_t max_steps, uint32_t deadline,
     uint8_t fb[2112] __attribute__((aligned(8)));
     fsys_findfirst_t first = WS_ONCE(WS_STATE->fsys.find_first);
     fsys_findnext_t next = WS_ONCE(WS_STATE->fsys.find_next);
+    char p[WS_PATH_MAX + 8u];
     uint32_t step, rc;
     if (code) *code = 0;
     if (!first || !next) return WS_WALK_FAILED;
-    rc = (uint32_t)first(pat, 0x80u, fb);
+    if (sd_path(pat, p, sizeof(p)) != 0) {
+        if (code) *code = WS_FSYS_NOT_MOUNTED;      /* no card: never answered as an empty one */
+        return WS_WALK_FAILED;
+    }
+    rc = (uint32_t)first(p, 0x80u, fb);
     if (rc != 0) {
         if (code) *code = rc;
         return WS_WALK_FAILED;
@@ -3206,8 +3360,9 @@ static int fsys_cat_stat(void *ctx, const char *path, uint32_t *size, uint32_t *
     uint8_t st[32];
     fsys_stat_t f = WS_ONCE(WS_STATE->fsys.stat);
     uint32_t h = 2166136261u, i;
+    char p[WS_PATH_MAX + 8u];
     (void)ctx;
-    if (!f || f(path, st) != 0) return -1;
+    if (!f || sd_path(path, p, sizeof(p)) != 0 || f(p, st) != 0) return -1;
     if (st[4] | st[5] | st[6] | st[7]) return -1;
     *size = (uint32_t)st[0] | ((uint32_t)st[1] << 8) | ((uint32_t)st[2] << 16) | ((uint32_t)st[3] << 24);
     for (i = 0x08u; i < 0x10u; i++) h = (h ^ st[i]) * 16777619u;
@@ -4371,10 +4526,9 @@ static int load_config(ws_config *c) {
     uint32_t i = 0;
     int folder = 0;
     cfg_defaults(c);
-    while (pre[i]) { path[i] = pre[i]; i++; }
-    path[i] = 0;
     WS_STATE->pin_cfg.why = WS_PIN_E_CFG_ABSENT;
-    if (WS_STATE->fsys.ready && WS_STATE->fsys.open(path, (uint32_t *)&h, 1) == 0) {
+    if (WS_STATE->fsys.ready && sd_path(pre, path, sizeof(path)) == 0 &&
+        WS_STATE->fsys.open(path, (uint32_t *)&h, 1) == 0) {
         int n = WS_STATE->fsys.read((int)(uint32_t)h, buf, (int)sizeof(buf) - 1);
         WS_STATE->fsys.close((int)(uint32_t)h);
         if (n > 0) {
@@ -4394,11 +4548,8 @@ static int load_config(ws_config *c) {
             const char *sp = (sp_i == 0u) ? "A:/mods/ws_sta.cfg"
                            : (sp_i == 1u) ? "A:/ws_sta.cfg"
                                           : "A:/mods/wifisync_sta.cfg";
-            uint32_t j = 0;
             void *sh = 0;
-            while (sp[j]) { path[j] = sp[j]; j++; }
-            path[j] = 0;
-            if (WS_STATE->fsys.open(path, (uint32_t *)&sh, 1) == 0) {
+            if (sd_path(sp, path, sizeof(path)) == 0 && WS_STATE->fsys.open(path, (uint32_t *)&sh, 1) == 0) {
                 int sn = WS_STATE->fsys.read((int)(uint32_t)sh, buf, (int)sizeof(buf) - 1);
                 WS_STATE->fsys.close((int)(uint32_t)sh);
                 if (sn > 0) {
@@ -5222,10 +5373,7 @@ __attribute__((used)) void ws_on(int on) {
         void *h = 0;
         char path[WS_PATH_MAX];
         const char *pre = "A:/mods/wifisync_ap.sh";
-        uint32_t i = 0;
-        while (pre[i]) { path[i] = pre[i]; i++; }
-        path[i] = 0;
-        if (WS_STATE->fsys.open(path, (uint32_t *)&h, 1) == 0) {
+        if (sd_path(pre, path, sizeof(path)) == 0 && WS_STATE->fsys.open(path, (uint32_t *)&h, 1) == 0) {
             int r = WS_STATE->fsys.read((int)(uint32_t)h, script, 16383);
             WS_STATE->fsys.close((int)(uint32_t)h);
             if (r > 16) {
