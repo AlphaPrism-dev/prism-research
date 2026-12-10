@@ -2,9 +2,11 @@
 
 Status: camera-side implementation complete for Phases 0–2 **offline**. On
 hardware there are owner's observations only, on one ILCE-6400 `8.2.5.7`: test
-builds brought the AP up on 36/80, and this revision's package synced photos (a
+builds brought the AP up on 36/80, and the package `3d9e46b3` synced photos (a
 RAW+JPG burst in full) and resumed after a power-save sleep, without `/status`
-or log lines ([mod README](../mods/wifisync/README.md)). The measured Phase 1/2
+or log lines; later builds (`09e59195`, `291add7a`) ran there too, and this
+revision's package has not run on a camera
+([mod README](../mods/wifisync/README.md)). The measured Phase 1/2
 gates below remain open and are the next supervised session. The Android
 application is a separate workstream.
 
@@ -258,7 +260,10 @@ hook".
 
 ## 7. Safety boundaries
 
-* No `/dev/mem`, no bulk physical reads, no flash reads/writes, no SD mount.
+* No bulk physical reads, no flash reads/writes, no SD mount. `/dev/mem` only
+  for the Live ISP routes on the ILCE-6400 2.00 `8.2.6.0`: `/isp/status` reads,
+  `/isp/matrix` and `/isp/reset` write only with `isp_write=1`. Never on
+  `8.2.5.7` or any other build.
 * WL_REG_ON uses `/dev/gpio` ioctl `0xC0104702` on the pin decided at ON (the camera
   profile's, compared with the one Sony's backup service gives; group 9, bit 18 on the
   ILCE-6400; mode 9 = high, 17 = low), the same contract as the physically verified
