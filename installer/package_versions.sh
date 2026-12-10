@@ -13,8 +13,8 @@
 # Bash 3.2 compatible (macOS).
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-# Release tags live upstream; a private copy of this repository may not carry them (pushing them
-# there would also start upstream's own tag-triggered release workflows).
+# Release tags live upstream; a fork or mirror may not carry them (and pushing them to one would
+# start the tag-triggered release workflows there), so the upstream repository is asked as well.
 UPSTREAM_URL="${UPSTREAM_URL:-https://github.com/ivica00/bionz-x-research.git}"
 
 # newest_tag_version PREFIX: highest X.Y.Z among PREFIX<X.Y.Z> tags.

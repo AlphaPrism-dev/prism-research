@@ -21,9 +21,9 @@ by the existing scripts in [`scripts/`](../scripts); the files here wrap the res
 | [`macos/universal2_wheels.py`](macos/universal2_wheels.py) | Makes the packaging venv universal2: the universal2 wheel where a project publishes one, else the x86_64 and arm64 wheels fused with `lipo` |
 | [`icons/`](icons) | PNG/ICO/ICNS icons; `make_icons.py` regenerates them |
 | [`package_versions.sh`](package_versions.sh) | Versions: Mod Manager from the newest `mod-manager-v*` tag, Look Lab from `apps/isp-studio/Cargo.toml` |
-| [`publish_release.py`](publish_release.py) | Creates one Forgejo/Gitea pre-release with every package (CI) |
+| [`publish_release.py`](publish_release.py) | Creates one pre-release with every package (CI); talks to GitHub or to Forgejo/Gitea |
 | [`../installer/BIONZ-Look-Lab.iss`](../installer/BIONZ-Look-Lab.iss) | Look Lab Windows installer (per-user, no admin) |
-| [`../.forgejo/workflows/package.yml`](../.forgejo/workflows/package.yml) | Builds and tests everything on Forgejo runners |
+| [`../.github/workflows/release-packages.yml`](../.github/workflows/release-packages.yml) | Builds and tests everything, then publishes (CI) |
 
 ## Build locally
 
@@ -71,27 +71,33 @@ bash installer/macos/package_dmg.sh --app look-lab --version 0.1.0 \
 **Android**: see the `android-apk` job (Flutter 3.50.1, JDK 21, NDK 28.2.13676358), or upstream's
 `release-look-lab-android.yml`.
 
-## CI (Forgejo)
+## CI
 
-`.forgejo/workflows/package.yml` runs on `workflow_dispatch` or on a `packages-v*` tag. Inputs of a
-manual run: `publish` (default on) and `apple_silicon_test` (default off: also self-test the
-universal Mod Manager on an Apple silicon runner, `macos-15`; publish does not wait for it).
-Because `.forgejo/workflows/` exists, Forgejo ignores `.github/workflows/` on this branch, so the
-GitHub-only workflows (Pages, Discord status, the long test suites) do not run on Forgejo runners.
+`.github/workflows/release-packages.yml` runs on GitHub-hosted runners, and unchanged on self-hosted
+Forgejo Actions runners with the same labels (`publish_release.py` picks the release API from
+`GITHUB_API_URL`). It runs for a `packages-v*` tag, which publishes a pre-release under that tag, or
+from Actions > Run workflow with two inputs:
+
+- `publish` (default off): publish a pre-release `packages-<date>-<commit>-r<run>` with every package.
+- `apple_silicon_test` (default off): run the Apple silicon job on self-hosted runners too.
+  GitHub-hosted runs always run it; publish waits for it there and accepts it as skipped elsewhere.
 
 | Job | Runner label | Tests run on the package |
 | :--- | :--- | :--- |
 | Mod Manager Linux | `ubuntu-22.04` | `--self-test` of the bundle, `--smoke-ui` under Xvfb, AppImage self-test, `apt install` of the .deb + self-test |
-| Mod Manager macOS | `macos-15-intel` (builds both slices); `macos-15` only with `apple_silicon_test` | `--self-test`, `--smoke-ui`, every Mach-O file universal, self-test from the mounted DMG; on `macos-15` the same from the DMG on arm64 |
-| Mod Manager Windows | `windows-2022` | upstream's dependency audit, size gate, `--self-test`, `--smoke-ui` |
+| Mod Manager macOS | `macos-15-intel` (builds both slices) | `--self-test`, `--smoke-ui`, every Mach-O file universal, self-test from the mounted DMG |
+| Mod Manager Windows | `windows-2022` | upstream's dependency audit, size gate, offline `--self-test`, `--smoke-ui`; signing as in `release-mod-manager.yml` |
 | Look Lab Linux | `ubuntu-22.04` | `verify_look_lab_export.sh`, export from the AppImage and from the installed .deb |
 | Look Lab macOS | `macos-15-intel` (builds both slices) | `verify_look_lab_export.sh`, export from the app in the DMG |
 | Look Lab Windows | `windows-2022` | `verify_look_lab_export.ps1`, silent per-user install + export + uninstall |
+| Apple silicon | `macos-15` | both universal DMGs on arm64: Mod Manager `--self-test` + `--smoke-ui`, a Look Lab export |
 | Android | `ubuntu-24.04` | `flutter test`, the APK content checks |
 
-Optional secrets: `BIONZ_APK_KEYSTORE_B64`, `BIONZ_APK_KEYSTORE_PASS`, `BIONZ_APK_KEY_ALIAS` sign the
-APK with a fixed key (otherwise every build has a new debug key and must be uninstalled before the
-next one is installed); `RELEASE_TOKEN` if the job token may not create releases.
+Optional secrets:
+- `SIGN_PFX_BASE64` and `SIGN_PFX_PASSWORD` sign the Windows Mod Manager files, as in `release-mod-manager.yml`.
+- `BIONZ_APK_KEYSTORE_B64`, `BIONZ_APK_KEYSTORE_PASS` and `BIONZ_APK_KEY_ALIAS` sign the APK with a fixed key.
+  Otherwise every build has a new debug key and must be uninstalled before the next one is installed.
+- `RELEASE_TOKEN`, if the job token may not create releases.
 
 ## Notes for users
 

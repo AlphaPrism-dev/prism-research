@@ -37,11 +37,8 @@ MOVED_LAUNCHERS = {
 
 # Top-level layout (docs/LAYOUT_MIGRATION.md): products in apps/, emulators in
 # emulators/, preserved research in research/. Old top-level homes must not return.
-# .forgejo holds the Forgejo Actions packaging workflow (installer/README.md); Forgejo only
-# reads workflows from the repository root.
 TOP_LEVEL_DIRECTORIES = (
-    ".forgejo", ".github", "apps", "containers", "docs", "emulators", "installer", "mods", "research", "scripts", "src",
-    "tests", "tools",
+    ".github", "apps", "containers", "docs", "emulators", "installer", "mods", "research", "scripts", "src", "tests", "tools",
 )
 ALLOWED_ROOT_FILES = (
     ".gitattributes",
