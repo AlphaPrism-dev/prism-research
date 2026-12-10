@@ -263,7 +263,7 @@ class WifiSyncClient:
             # A battery pull or crash restart loses the camera's saved seq
             # numbering, which then starts again at 1, below the watermark
             # kept here (on ILCE-6400 8.2.6.0 a power-switch OFF is a
-            # suspend to RAM and keeps it, E0895 in #1387). Ask from the
+            # suspend to RAM and keeps it, E0895 in #1387; other bodies not checked). Ask from the
             # camera's own watermark too; photos already saved are skipped
             # by their folder and name below.
             since = min(since, int(st["ack"]))
