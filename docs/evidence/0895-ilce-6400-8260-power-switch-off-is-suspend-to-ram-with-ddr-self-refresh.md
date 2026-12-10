@@ -14,7 +14,7 @@ Addresses: `im.elf` is an `ET_EXEC` file, so its addresses are file virtual addr
 2. [C] `mem` keeps DRAM contents. The operational kernel command line on `nflasha2` sets `pm.ddr_ctrl=sref pm.ddr_ctrl2=sref` (the kernel accepts `no`, `sref` or `dpd`), so DRAM sits in self-refresh during the suspend. The only code that switches to deep power-down is `k_upm_snd_hcrn_ura` (`0x1B948`), which writes `dpd,dpd` to `/sys/module/pm/parameters/ddr_ctrl` only when the off type is `0x1C` and the factor is not `0x27`.
 3. [C] `add_off_factor` (`0x19590`) forces type `0x1C` when backup item `0x920020` is non-zero, and otherwise maps any type other than `0x1B` or `0x1C` to `0x1B`. In the owner's saved `Backup.bin`, `0x920020` is `0`. Type `0x1C` also calls `k_upm_set_sus_error`, which marks it as the error class of off.
 4. [C] upm never builds factor `0x27` itself: every immediate `0x27` in `upm.ko` is a compare (`active`, `k_upm_snd_hcrn_ura`) or a byte offset in two Senser parsers. `upm_senser_set_off_factor` (`0x1E798`) posts `0x00920141` with factor, type and sub-code taken straight from the command words, sender `0x0092026F`; the service command table on `nflasha6` lists it as `#401D,1D,SET_OFF_FACTOR,P4,3,P4,1,0092026F` in category `0x0D03`, next to `#001E,1E,WBI_DROP`. On factor `0x27`, `active` sleeps 2 s and stops SSBoot profiling first (`ssboot_is_profiling`, `ssboot_optimizer_stop_profiling`): the factory profile-then-snapshot flow.
-5. [O] On the same body, power-switch OFF then ON after 5 s, after 10 s and after an overnight OFF (about 12 hours) kept the boot id, uptime, loaded kernel modules and tmpfs contents; after a 60 s battery pull, `dmesg` began with `WARMBOOT`.
+5. [O] On the same body, power-switch OFF then ON after 5 s, after 10 s and after an overnight OFF kept the boot id, uptime, loaded kernel modules and tmpfs contents; after a 60 s battery pull, `dmesg` began with `WARMBOOT`.
 6. [I] So on this build a RAM-only mod survives a power-switch OFF/ON. It is lost when DRAM loses power (battery pull or a flat battery), on a type `0x1C` off, on a crash restart through the exception monitor, or after a service-mode restart; each of these resumes Sony's factory snapshot.
 
 ## The chain
@@ -68,7 +68,7 @@ Tools: REA with Ghidra 12.1.4 for every decompilation, caller and cross-referenc
 
 - The off type the A6400 power lever sends, read from `libObj.so` (inferred `0x1B` above). A Ghidra import of `libObj.so` (20,862,756 bytes) timed out at a 330 s startup limit; next step: a longer limit, then follow the callers of `UpmWrapper` and the `SET_OFF_FACTOR` and `getOffFactor` strings to the `0x920141` post for factor 7.
 - Whether any `libObj.so` path posts factor `0x27` outside the service channel. User space can post `0x920141` through upm's API (`k_upm_apicb_off_factor_async`), so this needs the same `libObj.so` sweep. Nothing in normal shooting is known to do it.
-- Whether the sub-micro keeps DRAM powered for an arbitrarily long OFF (the owner's longest OFF was about 12 hours).
+- Whether the sub-micro keeps DRAM powered for an arbitrarily long OFF (the owner's longest OFF was overnight; its length was not recorded).
 - The live RAM value of backup item `0x920020` (the saved file has `00`).
 - Any ILCE-7M3 or other body: this record reads only ILCE-6400 8.2.6.0 files.
 
