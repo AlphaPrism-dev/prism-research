@@ -33,7 +33,7 @@ The WiFiSync build in a3-sdb, which reads these records (letter +0x0B, device +0
 
 ## Limits
 
-- Emulator only. Whether the `A:`/`B:` order comes from the emulator (for example the time the card appears relative to the internal-flash mount) or from 8.2.6.0 itself is not known. A physical 8.2.6.0 body has not been read; E0222's physical body had the card on `A:`.
+- Emulator only. Whether the `A:`/`B:` order comes from the emulator (for example the time the card appears relative to the internal-flash mount) or from 8.2.6.0 itself is not known. A physical 8.2.6.0 body has not been read; [I] E0222's camera ran the 8.2.6.0 `libmpr.so` ([E0757](0757-opengate-a1-captured-libmpr-hooks-and-fast-loop-kit.md):15, `bb31351c…`, the 8.2.6.0 hash in `docs/plans/wifisync-universal-study.md:290`). E0222's physical body had the card on `A:`.
 - One `libInfraFsys.so` (8.2.6.0). The 8.2.5.7, ILCE-6400A and ILCE-7M3 files were not read, and Fsys family B (ILCE-7C, ZV-E10) uses other structure offsets ([WiFiSync porting notes](../WIFISYNC_PORTING.md)). The WiFiSync lookup therefore reads the table only on this file and keeps `A:` on every other profile and on a body with no profile.
 - Only the bytes named above were interpreted. The other header bytes and the rest of each record were not.
 - The run logs stay outside the repository with the owner: they come from the owner's flash copy.

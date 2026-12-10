@@ -20417,6 +20417,13 @@
         "status": "verified-offline"
       },
       {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C0896",
+        "file": "0757-opengate-a1-captured-libmpr-hooks-and-fast-loop-kit.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C28",
