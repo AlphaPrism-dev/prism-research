@@ -70,6 +70,7 @@ records = [
   "E0885",
   "E0886",
   "E9631",
+  "E9632",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -98,6 +99,7 @@ deep_reviewed = [
   "E0885",
   "E0886",
   "E9631",
+  "E9632",
 ]
 
 [[entity]]
@@ -817,3 +819,10 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "FeaCore::SetRecTvScanMode accepts unsigned word pairs 0..9 and 0..3 at input offsets +4 and +8. It validates both before storing them at +0x16bc and +0x16c0. SetRecOUCrankInfo copies the byte at +4 and halfword at +6 to +0x16e5 and +0x16e6. SetRecXvYccInfo stores a flag at +0x16ca and copies ten bytes from the pointer at +8 to +0x16cb when that pointer is present and the helper at 0x27160c returns a value other than one. All destination offsets are relative to core + 0x108 times the input target index at +0."
 evidence = ["E2913"]
+
+[[claim]]
+id = "MPR75"
+entities = ["libmpr.m2d"]
+status = "verified-offline"
+text = "In ILCE-6400 2.00 libmpr.so (40a86215...), all six M2D VIDEO_CODEC_* tags (VIDEO_CODEC_MPEG_1 0x0096aeda, VIDEO_CODEC_MPEG_2 0x0096aeef, VIDEO_CODEC_MPEG_4 0x0096af04, VIDEO_CODEC_AVC 0x0096af19, VIDEO_CODEC_AVC_BSF 0x0096af2b, VIDEO_CODEC_UNKNOWN 0x0096af41) have their sole R_ARM_RELATIVE literal-pool references at 0x0025ba4c..0x0025ba60 inside the Thumb-2 monitor handler 0x0025b754 (table entry 0x0025b755 at 0x00c12fe8). 0x0025b754 calls 0x0026f596 -> 0x002aeae0 with a 0x54-byte stAviMovieProf stack buffer (r7+0xb8) and dispatches emVideoCodec (+0x38) values 0, 1, 2, 3, 4, 0xfe; upstream 0x001f1e02 -> 0x0020070c maps FourCCs mp4v->0, avc1->1, MP2V->3, MVC ->4, hvc1->6, else->2."
+evidence = ["E9632"]

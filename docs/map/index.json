@@ -4586,7 +4586,8 @@
         "MPR25",
         "MPR27",
         "MPR29",
-        "MPR31"
+        "MPR31",
+        "MPR75"
       ],
       "inactive_claims": []
     },
@@ -54869,6 +54870,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9632": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR75",
+        "file": "9632-libmpr-m2d-video-codec-tags.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -64166,6 +64176,9 @@
       "l3-userspace"
     ],
     "9631-libmpr-m2b-mmgr-playctrl-xavc-proxy-tags.md": [
+      "libmpr"
+    ],
+    "9632-libmpr-m2d-video-codec-tags.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

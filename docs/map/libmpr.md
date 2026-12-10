@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two.
 - **Evidence span:** see record index; last reviewed 2026-12-06.
-- **Deep review:** 26 of 59 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 27 of 60 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -210,6 +210,7 @@ Current knowledge:
 - **MPR27** `OFFLINE` EncOpen Gate 6 (ILCE-6400 0x35F450, ILCE-7M3 4.04 0x35EA08, ZV-1 2.01 0x376614) is structurally identical across all three bodies (27 bl calls in identical order): it selects IPC command 0x1610/0x210/0x1520, allocates a packet, memcpys 0x5c bytes of EncOpen parameters, sends, checks the response, and returns 0 on pass or 4 on failure. ([E0855](../evidence/0855-libmpr-gate6-cross-body-and-m2c-resolution-numbering.md))
 - **MPR29** `OFFLINE` In QEMU sony-a6400 with CODEC_LIMITS=1, XAVC S recording writes C0001.MP4 (12,586,585 B, 90 frames, tkhd 1920x1080, avc1 1920x1080) whose video stream bitrate (49,996,805 bps) matches the IMOLA ENC_START target_bps (50,000,000 bps, ratio 0.999936, size_follows_bitrate=true). ILCE-7C 2.03 libmpr.so (1ea528de...) matches M2D GetPictureSize (0x008a45a0), CnvRecQualityMBtoMPR (0x008dfa98), and EncOpen Gates 1-6 (Gate 6 at 0x00375fb0 selecting 0x1610/0x210/0x1520). ([E0865](../evidence/0865-libmpr-tkhd-clip-close-writer-enc-start-trace-and-a7c-m2d.md))
 - **MPR31** `OFFLINE` 5th-body ZV-E10 2.03 libmpr.so (e68436d1...) matches MprLibCore::GetPictureSize (0x008a4678, 15-entry tbb), MprLibCore::EncOpen (0x008a4930, Gates 1-6 with Gate 6 at 0x008a3f6c covering the 20 resolution/rate cases), and mxfIfo_CommonSequence::CnvRecQualityMBtoMPR (0x008dfb70). ([E0867](../evidence/0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md))
+- **MPR75** `OFFLINE` In ILCE-6400 2.00 libmpr.so (40a86215...), all six M2D VIDEO_CODEC_* tags (VIDEO_CODEC_MPEG_1 0x0096aeda, VIDEO_CODEC_MPEG_2 0x0096aeef, VIDEO_CODEC_MPEG_4 0x0096af04, VIDEO_CODEC_AVC 0x0096af19, VIDEO_CODEC_AVC_BSF 0x0096af2b, VIDEO_CODEC_UNKNOWN 0x0096af41) have their sole R_ARM_RELATIVE literal-pool references at 0x0025ba4c..0x0025ba60 inside the Thumb-2 monitor handler 0x0025b754 (table entry 0x0025b755 at 0x00c12fe8). 0x0025b754 calls 0x0026f596 -> 0x002aeae0 with a 0x54-byte stAviMovieProf stack buffer (r7+0xb8) and dispatches emVideoCodec (+0x38) values 0, 1, 2, 3, 4, 0xfe; upstream 0x001f1e02 -> 0x0020070c maps FourCCs mp4v->0, avc1->1, MP2V->3, MVC ->4, hvc1->6, else->2. ([E9632](../evidence/9632-libmpr-m2d-video-codec-tags.md))
 
 ### <a id="libmpr-m1c"></a>M1C storage, WFS file access and DFB/CPR buffers shard
 
@@ -404,7 +405,7 @@ Current knowledge:
 - **MPR29** `OFFLINE` In QEMU sony-a6400 with CODEC_LIMITS=1, XAVC S recording writes C0001.MP4 (12,586,585 B, 90 frames, tkhd 1920x1080, avc1 1920x1080) whose video stream bitrate (49,996,805 bps) matches the IMOLA ENC_START target_bps (50,000,000 bps, ratio 0.999936, size_follows_bitrate=true). ILCE-7C 2.03 libmpr.so (1ea528de...) matches M2D GetPictureSize (0x008a45a0), CnvRecQualityMBtoMPR (0x008dfa98), and EncOpen Gates 1-6 (Gate 6 at 0x00375fb0 selecting 0x1610/0x210/0x1520). ([E0865](../evidence/0865-libmpr-tkhd-clip-close-writer-enc-start-trace-and-a7c-m2d.md))
 - **MPR31** `OFFLINE` 5th-body ZV-E10 2.03 libmpr.so (e68436d1...) matches MprLibCore::GetPictureSize (0x008a4678, 15-entry tbb), MprLibCore::EncOpen (0x008a4930, Gates 1-6 with Gate 6 at 0x008a3f6c covering the 20 resolution/rate cases), and mxfIfo_CommonSequence::CnvRecQualityMBtoMPR (0x008dfb70). ([E0867](../evidence/0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md))
 
-## Record index (59 files)
+## Record index (60 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -469,3 +470,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E9571](../evidence/9571-libmpr-m1c-handle-list-fileif-dispatch.md) | 2026-12-06 | libmpr.so M1C handle list, MprFileIf dispatch and 22-slot forwarder table | yes |  |
 | [E9572](../evidence/9572-libmpr-m2b-mp4filelib-localcache-codec-tags.md) | 2026-12-09 | libmpr.so M2B mp4FileLib, LocalCache, and MP4/CodecType tag decompile | yes |  |
 | [E9631](../evidence/9631-libmpr-m2b-mmgr-playctrl-xavc-proxy-tags.md) | 2026-12-10 | libmpr.so M2B remaining 7 tag decompile (DSCMP4MMGR, MPF_CLIPPROFILE_MP4, PlayMovieFtCtrlMp4/Xavc, XAVC, XAVC_PROXY, XAVC_PXSTYLE) | yes |  |
+| [E9632](../evidence/9632-libmpr-m2d-video-codec-tags.md) | 2026-12-10 | libmpr.so M2D VIDEO_CODEC_* tag decompile and stAviMovieProf layout | yes |  |
