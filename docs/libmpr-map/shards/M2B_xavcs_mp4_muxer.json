@@ -188,12 +188,13 @@
       "tag": "DSCMP4MMGR",
       "occurrences": 1,
       "sample_vaddr": "0x00af6897",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9631"
       ]
     },
     {
@@ -265,72 +266,78 @@
       "tag": "MPF_CLIPPROFILE_MP4",
       "occurrences": 1,
       "sample_vaddr": "0x00a6e2f0",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9631"
       ]
     },
     {
       "tag": "PlayMovieFtCtrlMp4",
       "occurrences": 1,
       "sample_vaddr": "0x009d0119",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9631"
       ]
     },
     {
       "tag": "PlayMovieFtCtrlXavc",
       "occurrences": 1,
       "sample_vaddr": "0x009d1c68",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9631"
       ]
     },
     {
       "tag": "XAVC",
       "occurrences": 2,
       "sample_vaddr": "0x00a5d2a1",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9631"
       ]
     },
     {
       "tag": "XAVC_PROXY",
       "occurrences": 1,
       "sample_vaddr": "0x00b07b2b",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9631"
       ]
     },
     {
       "tag": "XAVC_PXSTYLE",
       "occurrences": 1,
       "sample_vaddr": "0x00b07b38",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9631"
       ]
     },
     {

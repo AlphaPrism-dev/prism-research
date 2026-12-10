@@ -59,6 +59,7 @@ records = [
   "E0882",
   "E0885",
   "E0886",
+  "E9631",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -86,6 +87,7 @@ deep_reviewed = [
   "E0882",
   "E0885",
   "E0886",
+  "E9631",
 ]
 
 [[entity]]
@@ -728,3 +730,10 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "The AVCHD and M2PS GPS getters pass a 24-byte stack copy of the entry ID and forward both caller output pointers. AVCHD reads the backend object at this+0x3C and calls 0x68300C. M2PS reads it at this+0x44 and calls 0x6ED0D0. Their folder-date getters likewise use different backends but the same conditional nine-byte copy into the date output."
 evidence = ["E2903"]
+
+[[claim]]
+id = "MPR64"
+entities = ["libmpr.m2b"]
+status = "verified-offline"
+text = "In ILCE-6400 2.00 libmpr.so (40a86215...), the remaining seven M2B tags map to verified Thumb-2 functions: DSCMP4MMGR (0x00af6897) is selected for MMgrType 5 in MMgr_Mcmd::MMgr_Mcmd (0x00786a14, [r0+4]); MPF_CLIPPROFILE_MP4 (0x00a6e2f0) is dumped by 0x00614d64 and 0x00614f2c (both called from 0x006150ac); PlayMovieFtCtrlMp4 (0x009d0119) and PlayMovieFtCtrlXavc (0x009d1c68) are symmetric playback filter-control trace wrappers (0x003c28b4/0x003c2978 and 0x003c717c/0x003c7240); XAVC (0x00a5d2a1, 0x00a5d2c4) maps to 0x005e61b4 and the [r5+0xd4] virtual buffer utilization dumper 0x005e7838; XAVC_PROXY (0x00b07185, 0x00b07b2b) and XAVC_PXSTYLE (0x00b07b38) decode bit 0x200 and bit 0x400 of [entry+8] in 12-byte MMgrCtrl records (0x0079e8cc, 0x007a1cb8, 0x007a20e8), bringing M2B tags to 13/13 DECOMPILED."
+evidence = ["E9631"]
