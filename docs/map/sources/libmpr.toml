@@ -11,6 +11,7 @@ evidence_span = "see record index"
 reviewed = "2026-12-06"
 note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded from records: the backlog's Active upstream PRs line (docs/mass_research_backlog.md:43) names it, but no E2756 record file exists under docs/evidence in this checkout, so there is nothing to read or cite."
 records = [
+  "E2904",
   "E2902",
   "E2903",
   "E2892",
@@ -737,3 +738,6 @@ entities = ["libmpr.m2b"]
 status = "verified-offline"
 text = "In ILCE-6400 2.00 libmpr.so (40a86215...), the remaining seven M2B tags map to verified Thumb-2 functions: DSCMP4MMGR (0x00af6897) is selected for MMgrType 5 in MMgr_Mcmd::MMgr_Mcmd (0x00786a14, [r0+4]); MPF_CLIPPROFILE_MP4 (0x00a6e2f0) is dumped by 0x00614d64 and 0x00614f2c (both called from 0x006150ac); PlayMovieFtCtrlMp4 (0x009d0119) and PlayMovieFtCtrlXavc (0x009d1c68) are symmetric playback filter-control trace wrappers (0x003c28b4/0x003c2978 and 0x003c717c/0x003c7240); XAVC (0x00a5d2a1, 0x00a5d2c4) maps to 0x005e61b4 and the [r5+0xd4] virtual buffer utilization dumper 0x005e7838; XAVC_PROXY (0x00b07185, 0x00b07b2b) and XAVC_PXSTYLE (0x00b07b38) decode bit 0x200 and bit 0x400 of [entry+8] in 12-byte MMgrCtrl records (0x0079e8cc, 0x007a1cb8, 0x007a20e8), bringing M2B tags to 13/13 DECOMPILED."
 evidence = ["E9631"]
+entities = ["libmpr.so"]
+text = "The lower EncStart, EncStop and EncClose routines pass operation values 1, 3 and 4 to 0x35AED4. For the one-record, mode-zero calls made by the three MprLibCore wrappers, each selects command 0x210. The subsequent memcpy lengths are 128, 16 and 16 bytes respectively. Close passes zero as the first stack word to 0x35AED4 even though it subsequently copies 16 bytes."
+evidence = ["E2904"]

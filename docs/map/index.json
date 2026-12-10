@@ -4445,7 +4445,8 @@
         "MPR59",
         "MPR60",
         "MPR62",
-        "MPR63"
+        "MPR63",
+        "MPR64"
       ],
       "inactive_claims": [
         "MPR36",
@@ -37889,6 +37890,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2904": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR64",
+        "file": "2904-encoder-dispatch-lengths.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3000": [
       {
         "area": "qemu-a6400",
@@ -61684,6 +61694,9 @@
       "libmpr"
     ],
     "2903-avchd-m2ps-date-gps-handoffs.md": [
+      "libmpr"
+    ],
+    "2904-encoder-dispatch-lengths.md": [
       "libmpr"
     ],
     "3000-avcam-dma-coherency-abi-closure.md": [
