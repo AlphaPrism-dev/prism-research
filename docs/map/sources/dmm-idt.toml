@@ -88,6 +88,7 @@ records = [
   "E2793",
   "E2794",
   "E2795",
+  "E2796",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -712,6 +713,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "Two more ILCE-6400 2.00 av-cam synchronous AllocUnitNew wrappers: 0x637038a0 (mode r3 | 1) grants 0x184 0x3de000 B, 0x2d6 0x1fa400, 0x2e2 0x1c2000, 0x141716 0x84 and 0x1e1 0x240 in mode 1; 0x637034dc (mode 0) gives handles that open to 0x240b2e 0x96000 B (at 0x14e90000) and 0x50b3f 0x3fc000. Control 0xe1700 through 0x637038a0 equals its live QEMU row (pa 0x1096b700, 0x100). Of 49 av-cam functions that send synchronously to dmm.ko's queue, eleven send opcode 1."
 evidence = ["E2795"]
+
+[[claim]]
+id = "DMM2796"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "Three ILCE-6400 2.00 av-cam synchronous AllocUnitNew wrappers request a fixed unit: 0x636dabc8 -> 0x159 (0x10000 B, the size it checks), 0x636da348 -> 0x3cd (0x10 B, the size it checks), 0x639f9190 -> 0x50e16 (0x680 B). 0x63a197cc requests 0x397 in mode 0x11 (0x160000 B). The +8 field of the AllocUnitNew message does not change the grant, so 0x2f8 (0x1000 B) and 0x60b0d (mode 0, opened to 0x34bc00 B), whose sites pass it in a register, are replayable too."
+evidence = ["E2796"]
 
 # --------------------------------------------------------------- frontier
 
