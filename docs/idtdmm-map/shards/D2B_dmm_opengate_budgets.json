@@ -2944,10 +2944,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2787"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x166 (extent id(s) 0x1a4).",
-      "note": "Config E0870: 0x1a4->0x33->0x1f1 (R0=0,R5=1,nRules=7). E0876 consumer: av-cam.bin@0x63d3493a -> 0x63d36734 in 0x63d3492c (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x1a4->0x33->0x1f1 (R0=0,R5=1,nRules=7). E0876 consumer: av-cam.bin@0x63d3493a -> 0x63d36734 in 0x63d3492c (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2787: also requested by AllocNew selector 0x63ac54f0 (first argument 2, from caller 0x63ac5654) at 0x63ac5528 with count 0x1, flag 0xffffffff, rule 5. The replay is refused: candidate extent 0x33 has limit 0 under rule 0 (1 under rules 1-5 and 12-13), dmm.ko's current allocation rule on the VM is 0, the extent search ends with status 0xfeff and AllocNew returns -4. Stays DECOMPILED."
     },
     {
       "id": "dmm-unit-0x167",
@@ -8143,7 +8144,7 @@
     },
     {
       "id": "dmm-unit-0x347",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x347",
       "extents": [
@@ -8153,10 +8154,11 @@
         "E0035",
         "E0870",
         "E0884",
-        "E0886"
+        "E0886",
+        "E2787"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x347 (extent id(s) 0x489).",
-      "note": "E0884 budget 50331648B mask=0xffffffffffffffff; consumer: ILCE-6400-2.00 av-cam.bin@0x63ac5528->0x63940284(r0). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "E0884 budget 50331648B mask=0xffffffffffffffff; consumer: ILCE-6400-2.00 av-cam.bin@0x63ac5528->0x63940284(r0). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2787 replay: owner 0x63ac54f0 picks it when its first argument is 1 (caller 0x63d89d64 passes 1) and requests it at 0x63ac5528 with count 0x1, flag 0xffffffff, rule 5; on the 7-binary VM av-cam AllocNew 0x63940284 -> original dmm.ko grants one extent of 0x3000000 B (first placement 0xa000000, the whole of extent 0x30, parent of 0x3a8's 0x4f0; chain 0x30 -> 0x2e -> root 0xf). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x348",
@@ -10401,8 +10403,8 @@
     "total": 592,
     "unmapped": 0,
     "located": 81,
-    "decompiled": 423,
-    "spec_ready": 88,
+    "decompiled": 422,
+    "spec_ready": 89,
     "items": 592
   }
 }
