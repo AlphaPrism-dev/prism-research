@@ -2029,8 +2029,9 @@
       "vaddr": "0x008738cc",
       "size": 34,
       "cpp_class": "MprCnv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2925",
         "E0875",
         "E0882",
         "E0886"
@@ -2041,8 +2042,9 @@
       "vaddr": "0x008738f0",
       "size": 96,
       "cpp_class": "MprCnv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2925",
         "E0875",
         "E0882",
         "E0886"
@@ -2053,8 +2055,9 @@
       "vaddr": "0x00873950",
       "size": 56,
       "cpp_class": "MprCnv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2925",
         "E0875",
         "E0882",
         "E0886"
@@ -2089,8 +2092,9 @@
       "vaddr": "0x00873b90",
       "size": 96,
       "cpp_class": "MprCnv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2925",
         "E0875",
         "E0882",
         "E0886"
@@ -2101,8 +2105,9 @@
       "vaddr": "0x00873bf0",
       "size": 56,
       "cpp_class": "MprCnv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2925",
         "E0875",
         "E0882",
         "E0886"
