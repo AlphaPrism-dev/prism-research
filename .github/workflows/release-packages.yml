@@ -524,6 +524,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
 
       # Per-user install into a temporary folder, one headless export, then a silent uninstall.
+      # bionz-look-lab.exe uses the "windows" subsystem, so PowerShell's `&` gets no exit code from
+      # it; run it through cmd.exe as scripts/verify_look_lab_export.ps1 does.
       - name: Install, export a mod, uninstall
         run: |
           $dir = Join-Path $env:RUNNER_TEMP "look-lab-install"
@@ -531,8 +533,12 @@ jobs:
           if ($setup.ExitCode -ne 0) { throw "Setup failed with exit code $($setup.ExitCode)" }
           try {
             $out = Join-Path $env:RUNNER_TEMP "setup-export"
-            & (Join-Path $dir "bionz-look-lab.exe") --export-mod $out --kind single --look "Classic Chrome" --bodies a6400
-            if ($LASTEXITCODE -ne 0) { throw "export failed with exit code $LASTEXITCODE" }
+            $receipt = Join-Path $env:RUNNER_TEMP "setup-export.json"
+            $line = 'cd /d "{0}" && "{0}\bionz-look-lab.exe" --export-mod "{1}" --kind single --look "Classic Chrome" --bodies a6400 > "{2}" 2>&1' -f $dir, $out, $receipt
+            & cmd.exe /c $line | Out-Null
+            $code = $LASTEXITCODE
+            Get-Content $receipt
+            if ($code -ne 0) { throw "export failed with exit code $code" }
             if (-not (Get-ChildItem $out -Recurse -Filter *.mod)) { throw "the installed app exported no .mod" }
           } finally {
             $un = Start-Process (Join-Path $dir "unins000.exe") -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART") -Wait -PassThru
