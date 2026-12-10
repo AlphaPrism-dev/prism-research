@@ -779,8 +779,9 @@
       "vaddr": "0x00530c20",
       "size": 184,
       "cpp_class": "FeaCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2913",
         "E2749",
         "E0882",
         "E0886"
@@ -827,8 +828,9 @@
       "vaddr": "0x00530e8c",
       "size": 140,
       "cpp_class": "FeaCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2913",
         "E2749",
         "E0882",
         "E0886"
@@ -839,8 +841,9 @@
       "vaddr": "0x00530f18",
       "size": 128,
       "cpp_class": "FeaCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2913",
         "E2749",
         "E0882",
         "E0886"
