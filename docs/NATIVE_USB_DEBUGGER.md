@@ -267,7 +267,7 @@ The one-time installer uses Senser to read/verify the analyzed camera driver/API
 
 The launcher starts the daemon once per boot, using `/tmp_bt` for its one-shot marker. The daemon holds an advisory process lock and unregisters its feature on a clean stop. `/setting/disable_usb_debug` suppresses future launches; it does not stop an existing process. `stop` does not remove preload or its launch marker. Remove only this launcher's preload entry to uninstall startup behavior, preserving other entries. Keep the installer's before/after files and report actual read-back results.
 
-`/tmp_bt` is a tmpfs that was mounted only while Bluetooth was on: on one ILCE-6400 2.00 (8.2.6.0) body on 2026-12-10, with the camera's Airplane Mode ON there was no `/tmp_bt`, the launcher left no marker, lock, log or daemon, and `camera_debugger info` failed with `Sense 0x5 0x20 0x0`; after Airplane Mode was set OFF, `/tmp_bt` was mounted, the marker and lock appeared and the daemon registered feature `0x23`. Check that Airplane Mode is OFF before expecting the debugger to start.
+On one ILCE-6400 2.00 (8.2.6.0) body on 2026-12-10, the pinned launcher (`a6f368cc...`) started the debugger only after the camera's Airplane Mode was set OFF. With it ON, no tmpfs was mounted on `/tmp_bt`, the launcher left no marker, lock, log or daemon, and `camera_debugger info` failed with `Sense 0x5 0x20 0x0`. After it was set OFF, a tmpfs was mounted on `/tmp_bt`, the marker and lock appeared and the daemon registered feature `0x23`. Check that Airplane Mode is OFF before expecting the debugger to start.
 
 ## First hardware checks after approval
 
