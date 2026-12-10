@@ -2936,7 +2936,7 @@
     },
     {
       "id": "dmm-unit-0x15b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x15b",
       "extents": [
@@ -2947,10 +2947,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2800"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x15b (extent id(s) 0x199).",
-      "note": "Config E0870: 0x199->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 consumer: lib/libInfraFsys.so@0x29cac mcmn_dmm_alloc (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x199->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 consumer: lib/libInfraFsys.so@0x29cac mcmn_dmm_alloc (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2800 replay: libInfraFsys.so calls libInfraMediaCommon.so mcmn_dmm_alloc (mode 4) at 0x29cac with the unit as its first argument; that builder sends AllocUnitNew to dmm.ko's queue. Sent as the same message through av-cam 0x63a7d834 (with and without the library's differing fields, which do not change the grant), the original dmm.ko grants one extent of 0x400000 B (first placement 0x1a000000). Message-equivalent replay; the library's code is not executed. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x160",
@@ -3350,7 +3351,7 @@
     },
     {
       "id": "dmm-unit-0x1b2",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x1b2",
       "extents": [
@@ -3361,10 +3362,11 @@
         "E0870",
         "E0872",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2800"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1b2 (extent id(s) 0x1f6).",
-      "note": "Config E0870: 0x1f6->0x30->0x3be->0x1ef->... (R0=1,R5=0,nRules=1). E0872 consumer: libupdaterufp.so@0x172e udtr_alloc_dmm (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x1f6->0x30->0x3be->0x1ef->... (R0=1,R5=0,nRules=1). E0872 consumer: libupdaterufp.so@0x172e udtr_alloc_dmm (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2800 replay: libupdaterufp.so calls libupdaterufp.so udtr_alloc_dmm at 0x172e with the unit as its first argument; that builder sends AllocUnitNew to dmm.ko's queue. Sent as the same message through av-cam 0x63a7d834 (with and without the library's differing fields, which do not change the grant), the original dmm.ko grants one extent of 0x200000 B (first placement 0xa000000). Message-equivalent replay; the library's code is not executed. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1b3",
@@ -4355,7 +4357,7 @@
     },
     {
       "id": "dmm-unit-0x205",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x205",
       "extents": [
@@ -4366,10 +4368,11 @@
         "E0870",
         "E0872",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2800"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x205 (extent id(s) 0x273).",
-      "note": "Config E0870: 0x273->0x1d->0x41d->0x4ec (R0=1,R5=1,nRules=64). E0872 consumer: libObj.so@0x128d82 _ZN17OBJAVBBCBASECLASS5DmmCh8allocNewEP17dmm_comp_alc_unitjtj (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x273->0x1d->0x41d->0x4ec (R0=1,R5=1,nRules=64). E0872 consumer: libObj.so@0x128d82 _ZN17OBJAVBBCBASECLASS5DmmCh8allocNewEP17dmm_comp_alc_unitjtj (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2800 replay: libObj.so calls libBizFw.so OBJAVBBCBASECLASS::DmmCh::allocNew (mode 1) at 0x128d82 with the unit as its first argument; that builder sends AllocUnitNew to dmm.ko's queue. Sent as the same message through av-cam 0x63a7d834 (with and without the library's differing fields, which do not change the grant), the original dmm.ko grants one extent of 0x2000 B (first placement 0x1174e000). Message-equivalent replay; the library's code is not executed. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x206",
@@ -4917,7 +4920,7 @@
     },
     {
       "id": "dmm-unit-0x23b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x23b",
       "extents": [
@@ -4928,10 +4931,11 @@
         "E0870",
         "E0872",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2800"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x23b (extent id(s) 0x2cd).",
-      "note": "Config E0870: 0x2cd->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0872 consumer: libInfraDlnaControl.so@0x30730 _ZN15DlnaControlUser11DlnaControl14dmm_alloc_unitEjRsRi (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x2cd->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0872 consumer: libInfraDlnaControl.so@0x30730 _ZN15DlnaControlUser11DlnaControl14dmm_alloc_unitEjRsRi (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2800 replay: libInfraDlnaControl.so calls libInfraDlnaControl.so DlnaControl::dmm_alloc_unit at 0x30730 with the unit as its first argument; that builder sends AllocUnitNew to dmm.ko's queue. Sent as the same message through av-cam 0x63a7d834 (with and without the library's differing fields, which do not change the grant), the original dmm.ko grants one extent of 0x400000 B (first placement 0x1bce6000). Message-equivalent replay; the library's code is not executed. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x23d",
@@ -5007,7 +5011,7 @@
     },
     {
       "id": "dmm-unit-0x243",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x243",
       "extents": [
@@ -5018,10 +5022,11 @@
         "E0870",
         "E0872",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2800"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x243 (extent id(s) 0x2da).",
-      "note": "Config E0870: 0x2da->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0872 consumer: libObj.so@0x117b38 _ZN17OBJAVBBCBASECLASS5DmmCh8allocNewEP17dmm_comp_alc_unitjtj (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x2da->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0872 consumer: libObj.so@0x117b38 _ZN17OBJAVBBCBASECLASS5DmmCh8allocNewEP17dmm_comp_alc_unitjtj (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2800 replay: libObj.so calls libBizFw.so OBJAVBBCBASECLASS::DmmCh::allocNew (mode 1) at 0x117b38 with the unit as its first argument; that builder sends AllocUnitNew to dmm.ko's queue. Sent as the same message through av-cam 0x63a7d834 (with and without the library's differing fields, which do not change the grant), the original dmm.ko grants one extent of 0xfd2000 B (first placement 0x1a000000). Message-equivalent replay; the library's code is not executed. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x252",
@@ -5610,7 +5615,7 @@
     },
     {
       "id": "dmm-unit-0x28a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x28a",
       "extents": [
@@ -5621,10 +5626,11 @@
         "E0870",
         "E0872",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2800"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x28a (extent id(s) 0x37f).",
-      "note": "Config E0870: 0x37f->0x30->0x3be->0x1ef->... (R0=1,R5=0,nRules=1). E0872 consumer: libObj.so@0x12afec _ZN17OBJAVBBCBASECLASS5DmmCh8allocNewEP17dmm_comp_alc_unitjtj (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x37f->0x30->0x3be->0x1ef->... (R0=1,R5=0,nRules=1). E0872 consumer: libObj.so@0x12afec _ZN17OBJAVBBCBASECLASS5DmmCh8allocNewEP17dmm_comp_alc_unitjtj (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2800 replay: libObj.so calls libBizFw.so OBJAVBBCBASECLASS::DmmCh::allocNew (mode 1) at 0x12afec with the unit as its first argument; that builder sends AllocUnitNew to dmm.ko's queue. Sent as the same message through av-cam 0x63a7d834 (with and without the library's differing fields, which do not change the grant), the original dmm.ko grants one extent of 0x400 B (first placement 0xae8d000). Message-equivalent replay; the library's code is not executed. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x28b",
@@ -10559,8 +10565,8 @@
     "total": 592,
     "unmapped": 0,
     "located": 81,
-    "decompiled": 272,
-    "spec_ready": 239,
+    "decompiled": 266,
+    "spec_ready": 245,
     "items": 592
   }
 }

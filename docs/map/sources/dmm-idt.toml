@@ -92,6 +92,7 @@ records = [
   "E2797",
   "E2798",
   "E2799",
+  "E2800",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -744,6 +745,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 libObj.so (16 sites) and libInfraMakeScenario.so (2 sites) request DMM units by calling libmprctrl.so's DmmAccess::DmmAllocateAndOpen (AllocUnitNew, mode 1) or DmmAccess::DmmAllocate (mode 0) with a constant unit. Sent as the same message into the original dmm.ko, all 18 units get one extent, for example 0x2c8 0xfd2000 B, 0x238 0x151000, 0x31b 0xa00000, 0x8372f 0x20000; the three mode-0 units (0x80561, 0x27f, 0x29b) get theirs at Open."
 evidence = ["E2799"]
+
+[[claim]]
+id = "DMM2800"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "Four ILCE-6400 2.00 user-space libraries build AllocUnitNew themselves: libupdaterufp udtr_alloc_dmm (0x1b2), libInfraDlnaControl dmm_alloc_unit (0x23b), libInfraMediaCommon mcmn_dmm_alloc called from libInfraFsys (0x15b, mode 4) and libBizFw DmmCh::allocNew called from libObj (0x205, 0x243, 0x28a). The fields they set differently from av-cam's message (+0xc, +0x10, mode 4) do not change dmm.ko's grant. Sent as the same message, the units get 0x200000, 0x400000, 0x400000, 0x2000, 0xfd2000 and 0x400 B."
+evidence = ["E2800"]
 
 # --------------------------------------------------------------- frontier
 
