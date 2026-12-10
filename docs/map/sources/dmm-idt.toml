@@ -89,6 +89,7 @@ records = [
   "E2794",
   "E2795",
   "E2796",
+  "E2797",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -720,6 +721,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "Three ILCE-6400 2.00 av-cam synchronous AllocUnitNew wrappers request a fixed unit: 0x636dabc8 -> 0x159 (0x10000 B, the size it checks), 0x636da348 -> 0x3cd (0x10 B, the size it checks), 0x639f9190 -> 0x50e16 (0x680 B). 0x63a197cc requests 0x397 in mode 0x11 (0x160000 B). The +8 field of the AllocUnitNew message does not change the grant, so 0x2f8 (0x1000 B) and 0x60b0d (mode 0, opened to 0x34bc00 B), whose sites pass it in a register, are replayable too."
 evidence = ["E2796"]
+
+[[claim]]
+id = "DMM2797"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 av-cam requests 0xe2c51 (3 sites) and 0x299 (4 sites) through 0x637038a0 with register arguments proven 0 by cmp/bne or cbnz (mode 1), and 0x274 through 0x63a7d558 with r3 = 1 (mode 0x10). Replayed into the original dmm.ko, 0xe2c51 gets 0x100 B and 0x299 0x7e9000 B; mode 0x10 answers like mode 0, and 0x274 opens to 0x40000 B."
+evidence = ["E2797"]
 
 # --------------------------------------------------------------- frontier
 
