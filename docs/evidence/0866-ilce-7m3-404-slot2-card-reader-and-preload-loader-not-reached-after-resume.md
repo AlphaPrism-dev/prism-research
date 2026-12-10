@@ -167,7 +167,7 @@ These came from runs on disposable qcow2 overlays, before the hardware step:
   - No stock code runs a file from `/etc` or `/setting` after a resume.
 - **Open, offline only:**
   - which producer sends off factor `0x27`, the only factor that makes `im.elf` write `warm`;
-    - **Answered for the ILCE-6400 8.2.6.0 (2026-12-10, [E0895](0895-ilce-6400-8260-power-switch-off-is-suspend-to-ram-with-ddr-self-refresh.md)):** upm never builds `0x27`; the Senser command `SET_OFF_FACTOR` (category `0x0D03`, code `0x1D`) posts it, the factory snapshot-rebuild path. The ILCE-7M3 4.04 files were not re-read.
+    - **Narrowed for the ILCE-6400 8.2.6.0 (2026-12-10, [E0895](0895-ilce-6400-8260-power-switch-off-is-suspend-to-ram-with-ddr-self-refresh.md)):** upm never builds `0x27`; the Senser command `SET_OFF_FACTOR` (category `0x0D03`, code `0x1D`) posts it, the factory snapshot-rebuild path; in `libObj.so`, `OFF_BY_BIS` (`0x21`, no producer found) and two routes, apparently test-only, can. The ILCE-7M3 4.04 files were not re-read.
   - whether a cold boot without the image is viable on this body (QEMU always boots cold).
 - **Verified way to load mods:** the E0811 RAM route with `MLV2.TAR` on the slot 2 card. It must be
   repeated after every battery pull.

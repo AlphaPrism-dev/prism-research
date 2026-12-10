@@ -2,7 +2,7 @@
 
 Date: 2026-12-10. Static analysis of one owner's ILCE-6400 2.00 (build 8.2.6.0) flash dump, plus the owner's earlier live notes on the same body. No camera contact and no emulator run for this record. The dump is not in this repository. Updated the same day with a static read of `libObj.so` (short answer 4, the lever's off type, short answer 6, Not established).
 
-For the ILCE-6400 8.2.6.0 this answers E0866's open item "which producer sends off factor `0x27`, the only factor that makes `im.elf` write `warm`" (`docs/evidence/0866-ilce-7m3-404-slot2-card-reader-and-preload-loader-not-reached-after-resume.md:169`) and narrows E0866's [I] "Why RAM is always lost" (`:201`). E0866 is an ILCE-7M3 4.04 record; nothing here was read from a 7M3 file.
+For the ILCE-6400 8.2.6.0 this narrows E0866's open item "which producer sends off factor `0x27`, the only factor that makes `im.elf` write `warm`" (`docs/evidence/0866-ilce-7m3-404-slot2-card-reader-and-preload-loader-not-reached-after-resume.md:169`) and narrows E0866's [I] "Why RAM is always lost" (`:201`). E0866 is an ILCE-7M3 4.04 record; nothing here was read from a 7M3 file.
 
 Labels: [C] confirmed by decompilation, disassembly or a byte read in the owner's files; [O] owner observation on the same body, without a captured log; [I] inference.
 
