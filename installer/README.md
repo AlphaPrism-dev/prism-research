@@ -75,9 +75,9 @@ bash installer/macos/package_dmg.sh --app look-lab --version 0.1.0 \
 
 `.forgejo/workflows/package.yml` runs on `workflow_dispatch` or on a `packages-v*` tag. Inputs of a
 manual run: `publish` (default on) and `apple_silicon_test` (default off: also self-test the
-universal Mod Manager on the Apple silicon Mac, which must be awake; publish does not wait for it). Because `.forgejo/workflows/` exists, Forgejo ignores `.github/workflows/` on this
-branch, so upstream's GitHub-only workflows (Pages, Discord status, the long test suites) do not
-run on the local runners.
+universal Mod Manager on an Apple silicon runner, `macos-15`; publish does not wait for it).
+Because `.forgejo/workflows/` exists, Forgejo ignores `.github/workflows/` on this branch, so the
+GitHub-only workflows (Pages, Discord status, the long test suites) do not run on Forgejo runners.
 
 | Job | Runner label | Tests run on the package |
 | :--- | :--- | :--- |

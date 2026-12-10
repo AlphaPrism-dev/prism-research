@@ -100,7 +100,7 @@ def main() -> int:
     rows = "\n".join(
         f"| `{p.name}` | {describe(p.name)} | {p.stat().st_size / 1048576:.1f} MB |" for p in files
     )
-    body = f"""Packages built by the local Forgejo runners from commit `{sha}` ({build_id}).
+    body = f"""Packages built by Forgejo Actions from commit `{sha}` ({build_id}).
 
 | App | Version |
 | :--- | :--- |
