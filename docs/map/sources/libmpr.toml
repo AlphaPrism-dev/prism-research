@@ -17,6 +17,7 @@ records = [
   "E2907",
   "E2908",
   "E2909",
+  "E2910",
   "E2902",
   "E2903",
   "E2892",
@@ -761,3 +762,6 @@ evidence = ["E2908"]
 id = "MPR69"
 text = "Three AviMMgrIf recording queries load the manager from interface +0x2c. GetMovieInhInfoWithParam enters 0x76bbcc and prepares request 0x23000020 with 68 copied input bytes. GetMovieInhInfo enters 0x76badc and prepares 0x2300001f with two 32-bit words, content type at +0 and video codec at +4. GetMovieRemainWithParam enters 0x76b654 and prepares 0x23000097 with 68 copied input bytes. At the call to 0x782806, r0 is the manager, r1 the request ID, r2 the stack payload pointer and r3 its byte count."
 evidence = ["E2909"]
+id = "MPR70"
+text = "The AVCHD and M2PS IFO accessors copy the same 16-byte input extent to the outgoing stack in GetContentExtentCount and GetContentExtent. Count clears a four-byte output and forwards its pointer at stack +16. GetContentExtent clears a 16-byte output; at stack +16, +20, +24 and +28 it passes the first unsigned-long argument, the caller's char pointer, the output extent pointer and output extent +8. The second unsigned-long argument does not appear in this outgoing stack layout."
+evidence = ["E2910"]
