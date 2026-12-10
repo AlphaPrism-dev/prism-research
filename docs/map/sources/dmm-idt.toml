@@ -82,6 +82,7 @@ records = [
   "E2787",
   "E2788",
   "E2789",
+  "E2790",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -664,6 +665,13 @@ entities = ["dmm.ko", "dmm.rule", "dmm.unit"]
 status = "verified-offline"
 text = "Three ILCE-6400 2.00 av-cam AllocNewWait sites (0x638af89e, 0x638af28a, 0x638af0fe) take the unit from selectors 0x638af2d8, 0x638af138 and 0x638af08c and request it in mode 1. Replayed with the declared DMM_RECEIVE_LOOP contract, the original dmm.ko grants 0x14c one extent of 0x5ff800 B (its E0884 budget, under root 0x12 at 0x80000000) and queues 0x236 and 0x23e, whose rule mask 0x303e excludes the VM's rule 0. The av-cam client 0x6394040c/0x63940c50 sends opcode 0xc, AllocUnitRendezvous."
 evidence = ["E2789"]
+
+[[claim]]
+id = "DMM2790"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 av-cam 0x638c1a4c switches on [r4+0x6368] (tbb) to pick the unit for one AllocNewWait request in mode 1 at 0x638c1b1a: 1 -> 0x270, 2 -> 0x2e1, 3 -> 0x326, 4 -> 0x33d or 0x33e, 5 -> 0x345 or 0x3cb, 6 -> 0x3a7. Replayed with the declared DMM_RECEIVE_LOOP contract, the original dmm.ko grants each D2B unit one extent equal to its E0884 budget: 0x270 0x357000 B, 0x2e1 0x4623000, 0x326 0x6e400, 0x33d and 0x33e 0x295800, 0x3a7 0x6ae00, all at 0x0a000000 under root 0xf."
+evidence = ["E2790"]
 
 # --------------------------------------------------------------- frontier
 

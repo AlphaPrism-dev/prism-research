@@ -5254,7 +5254,7 @@
     },
     {
       "id": "dmm-unit-0x270",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x270",
       "extents": [
@@ -5265,10 +5265,11 @@
         "E0870",
         "E0884",
         "E0886",
-        "E2767"
+        "E2767",
+        "E2790"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x270 (extent id(s) 0x32a).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (3502080B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E2767 consumer (av-cam.bin dataflow scan, tools/research/dmm_unit_consumers.py): 0x638c1b1a in 0x638c1a4c (constant) via 0x638c1a4c -> 0x638e7830 -> 0x63d3681a -> 0x63940dc8 = AllocUnitNew (opcode 1, msg+0x10)."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (3502080B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E2767 consumer (av-cam.bin dataflow scan, tools/research/dmm_unit_consumers.py): 0x638c1b1a in 0x638c1a4c (constant) via 0x638c1a4c -> 0x638e7830 -> 0x63d3681a -> 0x63940dc8 = AllocUnitNew (opcode 1, msg+0x10). E2790 replay: owner 0x638c1a4c picks it in its tbb switch when [r4+0x6368] is 1 and requests it at 0x638c1b1a through 0x638e7830 -> AllocNewWait in mode 1; with the declared DMM_RECEIVE_LOOP contract (E2788) the original dmm.ko grants one extent of 0x357000 B, equal to the E0884 budget (first placement 0xa000000; chain 0x32a -> 0x30 -> 0x2e -> root 0xf). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x272",
@@ -6674,7 +6675,7 @@
     },
     {
       "id": "dmm-unit-0x2e1",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2e1",
       "extents": [
@@ -6685,10 +6686,11 @@
         "E0870",
         "E0884",
         "E0886",
-        "E2767"
+        "E2767",
+        "E2790"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2e1 (extent id(s) 0x400).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (73543680B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E2767 consumer (av-cam.bin dataflow scan, tools/research/dmm_unit_consumers.py): 0x638c1b1a in 0x638c1a4c (constant) via 0x638c1a4c -> 0x638e7830 -> 0x63d3681a -> 0x63940dc8 = AllocUnitNew (opcode 1, msg+0x10)."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (73543680B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E2767 consumer (av-cam.bin dataflow scan, tools/research/dmm_unit_consumers.py): 0x638c1b1a in 0x638c1a4c (constant) via 0x638c1a4c -> 0x638e7830 -> 0x63d3681a -> 0x63940dc8 = AllocUnitNew (opcode 1, msg+0x10). E2790 replay: owner 0x638c1a4c picks it in its tbb switch when [r4+0x6368] is 2 and requests it at 0x638c1b1a through 0x638e7830 -> AllocNewWait in mode 1; with the declared DMM_RECEIVE_LOOP contract (E2788) the original dmm.ko grants one extent of 0x4623000 B, equal to the E0884 budget (first placement 0xa000000; chain 0x400 -> 0x3 -> 0x2e -> root 0xf). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x2e2",
@@ -7730,7 +7732,7 @@
     },
     {
       "id": "dmm-unit-0x326",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x326",
       "extents": [
@@ -7740,10 +7742,11 @@
         "E0035",
         "E0870",
         "E0884",
-        "E2767"
+        "E2767",
+        "E2790"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x326 (extent id(s) 0x463).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (451584B, mask=0xffffffffffffffff, 4/4 bodies). E2767 consumer (av-cam.bin dataflow scan, tools/research/dmm_unit_consumers.py): 0x638c1b1a in 0x638c1a4c (constant) via 0x638c1a4c -> 0x638e7830 -> 0x63d3681a -> 0x63940dc8 = AllocUnitNew (opcode 1, msg+0x10)."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (451584B, mask=0xffffffffffffffff, 4/4 bodies). E2767 consumer (av-cam.bin dataflow scan, tools/research/dmm_unit_consumers.py): 0x638c1b1a in 0x638c1a4c (constant) via 0x638c1a4c -> 0x638e7830 -> 0x63d3681a -> 0x63940dc8 = AllocUnitNew (opcode 1, msg+0x10). E2790 replay: owner 0x638c1a4c picks it in its tbb switch when [r4+0x6368] is 3 and requests it at 0x638c1b1a through 0x638e7830 -> AllocNewWait in mode 1; with the declared DMM_RECEIVE_LOOP contract (E2788) the original dmm.ko grants one extent of 0x6e400 B, equal to the E0884 budget (first placement 0xa000000; chain 0x463 -> 0x30 -> 0x2e -> root 0xf). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x328",
@@ -8035,7 +8038,7 @@
     },
     {
       "id": "dmm-unit-0x33d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x33d",
       "extents": [
@@ -8045,14 +8048,15 @@
         "E0035",
         "E0870",
         "E0884",
-        "E0886"
+        "E0886",
+        "E2790"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x33d (extent id(s) 0x47b).",
-      "note": "E0884 budget 2709504B mask=0xffffffffffffffff; consumer: 5-body av-cam.bin table 0x63e29e68..0x63e2aa48@0x63e2a2a0. E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "E0884 budget 2709504B mask=0xffffffffffffffff; consumer: 5-body av-cam.bin table 0x63e29e68..0x63e2aa48@0x63e2a2a0. E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2790 replay: owner 0x638c1a4c picks it in its tbb switch when [r4+0x6368] is 4 with [r3+0x64] == 0 and requests it at 0x638c1b1a through 0x638e7830 -> AllocNewWait in mode 1; with the declared DMM_RECEIVE_LOOP contract (E2788) the original dmm.ko grants one extent of 0x295800 B, equal to the E0884 budget (first placement 0xa000000; chain 0x47b -> 0x2 -> 0x30 -> 0x2e -> root 0xf). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x33e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x33e",
       "extents": [
@@ -8062,10 +8066,11 @@
         "E0035",
         "E0870",
         "E0884",
-        "E2767"
+        "E2767",
+        "E2790"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x33e (extent id(s) 0x47c).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (2709504B, mask=0xffffffffffffffff, 3/4 bodies). E2767 consumer (av-cam.bin dataflow scan, tools/research/dmm_unit_consumers.py): 0x638c1b1a in 0x638c1a4c (constant) via 0x638c1a4c -> 0x638e7830 -> 0x63d3681a -> 0x63940dc8 = AllocUnitNew (opcode 1, msg+0x10)."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (2709504B, mask=0xffffffffffffffff, 3/4 bodies). E2767 consumer (av-cam.bin dataflow scan, tools/research/dmm_unit_consumers.py): 0x638c1b1a in 0x638c1a4c (constant) via 0x638c1a4c -> 0x638e7830 -> 0x63d3681a -> 0x63940dc8 = AllocUnitNew (opcode 1, msg+0x10). E2790 replay: owner 0x638c1a4c picks it in its tbb switch when [r4+0x6368] is 4 with [r3+0x64] == 1 and requests it at 0x638c1b1a through 0x638e7830 -> AllocNewWait in mode 1; with the declared DMM_RECEIVE_LOOP contract (E2788) the original dmm.ko grants one extent of 0x295800 B, equal to the E0884 budget (first placement 0xa000000; chain 0x47c -> 0x2 -> 0x30 -> 0x2e -> root 0xf). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x341",
@@ -9683,7 +9688,7 @@
     },
     {
       "id": "dmm-unit-0x3a7",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x3a7",
       "extents": [
@@ -9694,10 +9699,11 @@
         "E0870",
         "E0884",
         "E0886",
-        "E2767"
+        "E2767",
+        "E2790"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x3a7 (extent id(s) 0x4ef).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (437760B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E2767 consumer (av-cam.bin dataflow scan, tools/research/dmm_unit_consumers.py): 0x638c1b1a in 0x638c1a4c (constant) via 0x638c1a4c -> 0x638e7830 -> 0x63d3681a -> 0x63940dc8 = AllocUnitNew (opcode 1, msg+0x10)."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (437760B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E2767 consumer (av-cam.bin dataflow scan, tools/research/dmm_unit_consumers.py): 0x638c1b1a in 0x638c1a4c (constant) via 0x638c1a4c -> 0x638e7830 -> 0x63d3681a -> 0x63940dc8 = AllocUnitNew (opcode 1, msg+0x10). E2790 replay: owner 0x638c1a4c picks it in its tbb switch when [r4+0x6368] is 6 and requests it at 0x638c1b1a through 0x638e7830 -> AllocNewWait in mode 1; with the declared DMM_RECEIVE_LOOP contract (E2788) the original dmm.ko grants one extent of 0x6ae00 B, equal to the E0884 budget (first placement 0xa000000; chain 0x4ef -> 0x30 -> 0x2e -> root 0xf). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x3a8",
@@ -10418,8 +10424,8 @@
     "total": 592,
     "unmapped": 0,
     "located": 81,
-    "decompiled": 410,
-    "spec_ready": 101,
+    "decompiled": 404,
+    "spec_ready": 107,
     "items": 592
   }
 }
