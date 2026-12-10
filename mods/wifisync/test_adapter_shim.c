@@ -231,9 +231,12 @@ static void chk(const char *name, int cond) {
 static int  g_ff_file;                 /* 1: Fsys_Open works and Fsys_Read gives bytes */
 static void (*g_ff_on_read)(void);     /* called once, inside the first Fsys_Read */
 static uint32_t g_ff_opens;            /* Fsys_Open calls */
+static char g_ff_paths[512];           /* the paths Fsys_Open was given, one per line */
 static int ff_open(const char *path, uint32_t *handle, int flags) {
-    (void)path; (void)flags;
+    size_t n = strlen(g_ff_paths);
+    (void)flags;
     g_ff_opens++;
+    snprintf(g_ff_paths + n, sizeof(g_ff_paths) - n, "%s\n", path);
     if (!g_ff_file) return -1;
     *handle = 77u;
     return 0;
@@ -453,6 +456,7 @@ static void fresh(void) {
     g_ff_text = 0;
     g_ff_on_read = 0;
     g_ff_opens = 0;
+    g_ff_paths[0] = 0;
     g_ff_entries = g_ff_pos = g_ff_nexts = g_ff_next_ms = g_ff_next_hook = g_ff_stat_ms = 0;
     g_ff_photos = g_ff_hit_ms = 0;
     g_ff_empty = 0;
@@ -3228,6 +3232,34 @@ static void t_sd_drive(void) {
     WS_STATE->fsys.find_next = 0; WS_STATE->fsys.close = 0; WS_STATE->fsys.write = 0;
 }
 
+/* A body with no camera profile, on the resolver's Fsys entries alone: no
+ * drive table was read (resolve_sd_table() never ran, so the shim has none
+ * either), and the card is A: as before the lookup. wifisync.cfg is read from
+ * A:, so allow_untested=1 still lets ON go on, and a path that is not a card
+ * path reaches no Fsys call. */
+static void t_sd_no_profile(void) {
+    void *h = 0;
+    uint32_t size = 0, stamp = 0, ok = 1u;
+    const char *l;
+    char out[80];
+    shim_sd_clear();
+    shim_sd_absent = 1;
+    uni_own_on("39119_05.2021111501", "allow_untested=1\n");
+    chk("no_profile_keeps_the_card_on_a", shim_log_has("camera_profile_none") && shim_log_has("sd_drive_fixed_a") &&
+        !shim_log_has("sd_drive_none") && WS_STATE->sd.fixed_a == 1u && WS_STATE->sd.table == 0u && sd_drive() == 'A');
+    for (l = g_ff_paths; *l; l = strchr(l, '\n') + 1)
+        if (strncmp(l, "A:/", 3)) ok = 0;            /* every Fsys_Open went to A: */
+    chk("no_profile_reads_wifisync_cfg_from_a", strstr(g_ff_paths, "A:/mods/wifisync.cfg\n") == g_ff_paths && ok &&
+        shim_log_has("config_sd") && shim_log_has("mod_active") && !strcmp(WS_STATE->srv.ident.mode, "watcher"));
+    g_ff_opens = g_ff_stats = 0;
+    chk("no_profile_other_paths_reach_no_fsys",
+        wfs_open(0, "/tmp_bt/mods/wifisync.cfg", &h) == -2 && wfs_open(0, "B:/mods/wifisync.cfg", &h) == -2 &&
+        wfs_stat(0, "C:/DCIM/100MSDCF/DSC00001.JPG", &size, &stamp) == -1 &&
+        sd_path("/tmp_bt/x", out, sizeof(out)) == -1 && g_ff_opens == 0u && g_ff_stats == 0u);
+    watcher_off();
+    shim_sd_default();
+}
+
 static void t_isp_writes(void) {
     static const char tone[] = "{\"contrast\":20,\"shadows\":-10}";
     static const char matrix[] = "{\"a0\":[1024,0,0,0,1024,0,0,0,1024]}";
@@ -3347,6 +3379,7 @@ int shim_run_all(void) {
     t_hardening();
     t_isp_writes();
     t_sd_drive();
+    t_sd_no_profile();
     printf("checks=%d failures=%d\n", g_checks, g_fail);
     return g_fail;
 }

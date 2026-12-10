@@ -1604,8 +1604,9 @@ python mods/wifisync/test_wifisync_trampoline.py --firmware-dir PATH/fw-cache --
   card, 3 two>`; the card listing answers Fsys's "not mounted",
   `0x80000030`), and the `ws_sta.cfg` write checks the drive again before its
   open and before its write (`sta_cfg_no_sd_drive`). On every other profile,
-  Fsys family B (ILCE-7C, ZV-E10) among them, the table is not read and the
-  card is `A:`, as before (log `sd_drive_fixed_a`).
+  Fsys family B (ILCE-7C, ZV-E10) among them, and on a body with no camera
+  profile (the resolver's Fsys entries alone, as with `allow_untested=1`), the
+  table is not read and the card is `A:`, as before (log `sd_drive_fixed_a`).
 * The capture hook is written by the mod at ON, at the chosen profile's
   `ConPutWriteStill` (or, with `resolver=decide`, at the one the resolver found),
   only over its original 12 bytes, last of ON, and the original bytes go back at

@@ -599,7 +599,7 @@ struct ws_mod_state {
         uint32_t table;             /* g_fsys, Sony's drive table (0: not found, no card path works) */
         uint32_t len;               /* its size */
         uint32_t last;              /* what the log last said: 0 nothing, a letter, or 0x100 | WS_SD_* */
-        uint32_t fixed_a;           /* 1: this profile's drive table was never read, the card is A: */
+        uint32_t fixed_a;           /* 1: no drive table was read (profile or none), the card is A: */
     } sd;
 };
 
@@ -981,6 +981,14 @@ static uint32_t sd_table_known(const ws_lib_print *f) {
     return 0u;
 }
 
+/* The card is A:, as before the drive-table lookup: wherever Fsys is used
+ * without a checked profile whose table was read (a profile not in
+ * ws_sd_table_libs, or a body with no profile on the resolver's entries). */
+static void sd_keep_a(void) {
+    WS_STATE->sd.fixed_a = 1;
+    platform_log("sd_drive_fixed_a", 0);
+}
+
 /* Sony's drive table, g_fsys, by name in libInfraFsys.so's .dynsym, for
  * sd_drive(): kept only when the whole object is mapped, so that reading a
  * record of it later cannot fault. Without it no card path works. A profile
@@ -988,8 +996,7 @@ static uint32_t sd_table_known(const ws_lib_print *f) {
 static void resolve_sd_table(const ws_camera_profile *p, uint32_t fsys_base) {
     uint32_t len = 0, addr;
     if (!sd_table_known(&p->fsys)) {
-        WS_STATE->sd.fixed_a = 1;
-        platform_log("sd_drive_fixed_a", 0);
+        sd_keep_a();
         return;
     }
     addr = resolve_so_sym_sized(LIBFSYS_PATH, fsys_base, "g_fsys", 1, &len);
@@ -1386,8 +1393,9 @@ static void capture_hook_remove(void) {
  * mapping is checked once at ON, so a read cannot fault.
  *
  * That layout was read on one libInfraFsys.so only (ws_sd_table_libs). On a
- * profile with any other file the table is never read and the card is A:,
- * as before this lookup (sd.fixed_a, logged "sd_drive_fixed_a"). */
+ * profile with any other file, and on a body with no profile (the resolver's
+ * Fsys entries alone), the table is never read and the card is A:, as before
+ * this lookup (sd_keep_a(): sd.fixed_a, logged "sd_drive_fixed_a"). */
 #define WS_SD_DEVICE        "/dev/mmca"
 #define WS_SD_DEVICE_LEN    9u
 #define FSYS_TABLE_BYTES    (26u * 4u)
@@ -5063,6 +5071,7 @@ static __attribute__((noinline)) int on_prepare(ws_config *cfg, uint32_t *watch_
         WS_STATE->fsys.stat       = (fsys_stat_t)f->fsys_fn[WS_FSYS_STAT];
         WS_STATE->fsys.find_first = (fsys_findfirst_t)f->fsys_fn[WS_FSYS_FINDFIRST];
         WS_STATE->fsys.find_next  = (fsys_findnext_t)f->fsys_fn[WS_FSYS_FINDNEXT];
+        sd_keep_a();                         /* no profile: no drive table was read */
         WS_STATE->fsys.ready = 1;
     }
     if (WS_STATE->fsys.ready) resolved |= WS_RES_FSYS;
