@@ -4,7 +4,7 @@ Date: 2026-12-10. QEMU `sony-a6400` only, on one owner's ILCE-6400 2.00 (build 8
 
 Labels: [C] confirmed by a captured log, receipt or file hash, [I] inference.
 
-Before this record no emulator or camera run had shown a call through WiFiSync's capture trampoline: `mods/wifisync/README.md` said "Not seen there: a call through a trampoline (no still capture was delivered)". This record shows one, on 8.2.6.0, with E0786's still-capture procedure.
+Before this record no QEMU or camera run had shown a call through WiFiSync's capture trampoline from Sony's still path (the Unicorn suite already runs the start of `ConPutWriteStill` through the trampoline): `mods/wifisync/README.md` said "Not seen there: a call through a trampoline (no still capture was delivered)". This record shows one, on 8.2.6.0, with E0786's still-capture procedure.
 
 ## Short answer
 
@@ -52,7 +52,7 @@ The pass check was written before the first boot: a new still on the card, `capt
 
 At ON in hot 3 the log had `sd_drive 66` (`B:`), `dcim_find_rc 0`, `capture_hook 1`, `hook_profile 2877222145` (the 8.2.6.0 suspend-hook section, as `docs/WIFISYNC_PORTING.md`), `ap_rc 0` and `mod_active 0`; `/status` reported `camera_profile` `ilce6400-fw200-8260`, `build` `8.2.6.0`, `resolver_shadow` `same`, `capture_mode` `hook`, `ap_health` 15. At ON the mod chose the card's existing folder `A:/DCIM/100MSDCF` [C]: the log has `dcim_find_rc 0` and `dcim_max_idx 9`, and `/status` read before the still had `dcim_dir` `A:/DCIM/100MSDCF`, `next_index` 10 and `queue_len` 0. The first client run synced 0 files [C]. [I] The files already in `100MSDCF` (numbered 1 to 9) were not queued because the mod starts at the index after the highest one it saw at ON; not checked further. The still then went to a new date folder, `10190101`, found by the folder rediscovery below.
 
-Timing in hot 3 (0.5 s poll, so each figure is good to about 0.5 s) [C]: S2 released at 00:31:46.4; `captures` 0 at 00:31:51.05 and 1 at 00:31:51.76; `queue_head` 0 at 00:32:00.22 and 1 at 00:32:00.76. Between the hook and the queue the log shows the burst quiet window and then a new folder listing (`dcim_find_rc 0`, `dcim_max_idx 1702`) before `queued 1702`; after the burst `/status` `dcim_dir` was `A:/DCIM/10190101`. [I] The 9 s is the switch to the new folder (`WS_BURST_QUIET_MS` + 1,500 ms, then a listing capped by `WS_LIST_WORKER_MS`); a still in a folder already watched should queue within about a second. Not measured.
+Timing in hot 3 (0.5 s poll, so each figure is good to about 0.5 s) [C]: S2 released at 00:31:46.4; `captures` 0 at 00:31:51.05 and 1 at 00:31:51.76; `queue_head` 0 at 00:32:00.22 and 1 at 00:32:00.76. Between the hook and the queue the log shows the burst quiet window and then a new folder listing (`dcim_find_rc 0`, `dcim_max_idx 1702`) before `queued 1702`; after the burst `/status` `dcim_dir` was `A:/DCIM/10190101`. [I] The 9 s is the switch to the new folder (`WS_BURST_QUIET_MS` + 1,500 ms, then a listing capped by `WS_LIST_WORKER_MS`); a still in a folder already watched should queue within about a second. Not measured. Times are host wall clock; guest time ran at about 0.44 of wall in a later QEMU run (a viewer client test), so these are not camera timings.
 
 The pass checker printed FAIL for the sync gate of hot 3 because it also asked for the burst's file in the client run made before the burst. The single still's own line passed (`851968B sha256 e6c880b0… match`); the burst file passed in the client run after the burst. Recorded as written, not rerun.
 
