@@ -232,8 +232,9 @@
       "vaddr": "0x0087f5d8",
       "size": 28,
       "cpp_class": "MprLibCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2916",
         "E0795:M2D:aspect",
         "E0882",
         "E0886",
@@ -245,8 +246,9 @@
       "vaddr": "0x0087f5f4",
       "size": 88,
       "cpp_class": "MprLibCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2916",
         "E0875",
         "E0882",
         "E0886",
@@ -258,8 +260,9 @@
       "vaddr": "0x0087f64c",
       "size": 96,
       "cpp_class": "MprLibCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2916",
         "E0875",
         "E0882",
         "E0886",
@@ -271,8 +274,9 @@
       "vaddr": "0x0087f6ac",
       "size": 180,
       "cpp_class": "MprLibCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2916",
         "E0795:M2D:getpictureSize",
         "E0882",
         "E0886"

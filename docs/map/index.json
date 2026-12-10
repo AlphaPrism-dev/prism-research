@@ -4445,7 +4445,8 @@
         "MPR59",
         "MPR60",
         "MPR62",
-        "MPR63"
+        "MPR63",
+        "MPR76"
       ],
       "inactive_claims": [
         "MPR36",
@@ -37879,6 +37880,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2916": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR76",
+        "file": "2916-encoder-geometry-selector-returns.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3000": [
       {
         "area": "qemu-a6400",
@@ -61662,6 +61672,9 @@
       "libmpr"
     ],
     "2903-avchd-m2ps-date-gps-handoffs.md": [
+      "libmpr"
+    ],
+    "2916-encoder-geometry-selector-returns.md": [
       "libmpr"
     ],
     "3000-avcam-dma-coherency-abi-closure.md": [
