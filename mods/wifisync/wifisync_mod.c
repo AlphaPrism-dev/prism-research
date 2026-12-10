@@ -22,6 +22,10 @@
  *     overlay (A:/mods/ws_sta.cfg, else A:/ws_sta.cfg) that POST /config and
  *     BLE provisioning write through Fsys;
  *   - wifisync.cfg and the AP script are read from A:/mods/ read-only;
+ *   - "A:" in these paths names the SD card, not a fixed Fsys letter: on a
+ *     profile whose libInfraFsys.so drive table has been read, each path
+ *     goes to the drive whose device is /dev/mmca, or nowhere (sd_path());
+ *     on every other profile it is Fsys's A:, as before;
  *   - one package for several bodies and firmware builds: at ON the body is
  *     read from /version.txt and the running libmpr.so and libInfraFsys.so
  *     are fingerprinted (size + FNV-1a of the first 4 KiB); the first camera
@@ -595,6 +599,7 @@ struct ws_mod_state {
         uint32_t table;             /* g_fsys, Sony's drive table (0: not found, no card path works) */
         uint32_t len;               /* its size */
         uint32_t last;              /* what the log last said: 0 nothing, a letter, or 0x100 | WS_SD_* */
+        uint32_t fixed_a;           /* 1: this profile's drive table was never read, the card is A: */
     } sd;
 };
 
@@ -957,12 +962,37 @@ static fsys_write_t resolve_fsys_write(uint32_t fsys_base) {
     return addr ? (fsys_write_t)(addr | 1u) : (fsys_write_t)0;
 }
 
+/* The libInfraFsys.so files whose drive table (g_fsys, its record layout in
+ * sd_drive_scan()) has been read with Sony's own code running: the 8.2.6.0
+ * file of the ILCE-6400 2.00, ILCE-6100, ILCE-6600 and ILCE-7RM3A profiles
+ * (an emulator run of that build). On any other file, Fsys family B (ILCE-7C,
+ * ZV-E10) among them, whose records are laid out differently
+ * (docs/WIFISYNC_PORTING.md), the card stays on A: as before (sd.fixed_a). */
+static const ws_lib_print ws_sd_table_libs[] = {
+    { 411504u, 0xb626u, 0xe1c5u },
+};
+
+static uint32_t sd_table_known(const ws_lib_print *f) {
+    uint32_t i;
+    for (i = 0; i < sizeof(ws_sd_table_libs) / sizeof(ws_sd_table_libs[0]); i++)
+        if (f->len == ws_sd_table_libs[i].len && f->fnv_lo == ws_sd_table_libs[i].fnv_lo &&
+            f->fnv_hi == ws_sd_table_libs[i].fnv_hi)
+            return 1u;
+    return 0u;
+}
+
 /* Sony's drive table, g_fsys, by name in libInfraFsys.so's .dynsym, for
  * sd_drive(): kept only when the whole object is mapped, so that reading a
- * record of it later cannot fault. Without it no card path works. */
-static void resolve_sd_table(uint32_t fsys_base) {
-    uint32_t len = 0;
-    uint32_t addr = resolve_so_sym_sized(LIBFSYS_PATH, fsys_base, "g_fsys", 1, &len);
+ * record of it later cannot fault. Without it no card path works. A profile
+ * whose file is not in ws_sd_table_libs keeps A: and never reads the table. */
+static void resolve_sd_table(const ws_camera_profile *p, uint32_t fsys_base) {
+    uint32_t len = 0, addr;
+    if (!sd_table_known(&p->fsys)) {
+        WS_STATE->sd.fixed_a = 1;
+        platform_log("sd_drive_fixed_a", 0);
+        return;
+    }
+    addr = resolve_so_sym_sized(LIBFSYS_PATH, fsys_base, "g_fsys", 1, &len);
     if (addr && (addr & 3u) == 0u && len >= 4096u && len <= 0x100000u && maps_covers(addr, len, 0)) {
         WS_STATE->sd.len = len;
         WS_STATE->sd.table = addr;
@@ -1081,7 +1111,7 @@ static int fsys_resolve(void) {
     WS_STATE->fsys.find_first = (fsys_findfirst_t)((base + p->fsys_fn[WS_FSYS_FINDFIRST].off) | 1u);
     WS_STATE->fsys.find_next  = (fsys_findnext_t)((base + p->fsys_fn[WS_FSYS_FINDNEXT].off) | 1u);
     WS_STATE->fsys.write      = resolve_fsys_write(base);
-    resolve_sd_table(base);
+    resolve_sd_table(p, base);
     WS_STATE->fsys.ready = 1;
     return 0;
 }
@@ -1338,6 +1368,8 @@ static void capture_hook_remove(void) {
  * byte of the flags), so the card is not always A:. E0222 saw A: = /dev/mmca
  * (SD) and B: = /dev/nflasha23 (internal flash) on a camera; an emulator run
  * of the 8.2.6.0 build on a full flash copy had them the other way round.
+ * E0222 asks that a write check the drive's device each time instead of
+ * trusting a fixed letter; this does that for every card path.
  *
  * Every card path of the mod is written "A:/..." (the card's name space, as
  * the host build maps it too); sd_path() puts the letter the card has now in
@@ -1351,7 +1383,11 @@ static void capture_hook_remove(void) {
  * nothing is opened, listed or written on any drive (fail closed). The table
  * is read again for every path, so a card mounted after ON is found and a
  * letter that moved is never used; the records are part of g_fsys, whose
- * mapping is checked once at ON, so a read cannot fault. */
+ * mapping is checked once at ON, so a read cannot fault.
+ *
+ * That layout was read on one libInfraFsys.so only (ws_sd_table_libs). On a
+ * profile with any other file the table is never read and the card is A:,
+ * as before this lookup (sd.fixed_a, logged "sd_drive_fixed_a"). */
 #define WS_SD_DEVICE        "/dev/mmca"
 #define WS_SD_DEVICE_LEN    9u
 #define FSYS_TABLE_BYTES    (26u * 4u)
@@ -1414,7 +1450,9 @@ static const volatile uint8_t *sd_table(uint32_t *addr, uint32_t *len) {
 #endif
 static uint32_t sd_drive(void) {
     uint32_t addr = 0, len = 0, why = WS_SD_NO_TABLE, d, now;
-    const volatile uint8_t *img = WS_SD_TABLE(&addr, &len);
+    const volatile uint8_t *img;
+    if (WS_ONCE(WS_STATE->sd.fixed_a)) return 'A';     /* table not read on this profile */
+    img = WS_SD_TABLE(&addr, &len);
     d = sd_drive_scan(img, addr, len, &why);
     now = d ? d : (0x100u | why);
     if (WS_ONCE(WS_STATE->sd.last) != now) {

@@ -3198,6 +3198,31 @@ static void t_sd_drive(void) {
     chk("no_table_no_card_path", sd_path("A:/DCIM/*", out, sizeof(out)) == -1 && shim_log_has("sd_drive_none"));
     shim_sd_default();
     chk("sd_drive_a_again", sd_drive() == 'A' && sd_path("A:/DCIM/*", out, sizeof(out)) == 0 && !strcmp(out, "A:/DCIM/*"));
+    /* Only a libInfraFsys.so whose drive table was read is looked up; every
+     * other profile (Fsys family B among them) keeps the card on A: as before. */
+    {
+        uint32_t i, ok = 1u;
+        for (i = 0; i < WS_CAMERA_PROFILE_N; i++) {
+            const ws_camera_profile *cp = &ws_camera_profiles[i];
+            uint32_t want = !strcmp(cp->id, "ilce6400-fw200-8260") || !strcmp(cp->id, "ilce6100-fwunk-8260") ||
+                            !strcmp(cp->id, "ilce6600-fw110-8260") || !strcmp(cp->id, "ilce7rm3a-fwunk-8260");
+            if (sd_table_known(&cp->fsys) != want) {
+                printf("  sd_table_known %s: %u\n", cp->id, (unsigned)!want);
+                ok = 0;
+            }
+        }
+        chk("sd_table_known_only_for_the_8260_library", ok);
+    }
+    WS_STATE->sd.fixed_a = 1;                        /* a profile whose table was not read */
+    sd_flash_takes_b();
+    g_sd_writes = 0;
+    chk("unread_table_keeps_the_card_on_a", sd_drive() == 'A' && sd_path("A:/DCIM/*", out, sizeof(out)) == 0 &&
+        !strcmp(out, "A:/DCIM/*") && platform_save_sta_cfg(0, sta, sizeof(sta) - 1u) == 0 &&
+        !strcmp(g_sd_seen, "A:/mods/ws_sta.cfg") && g_sd_writes == 1u);
+    shim_sd_absent = 1;
+    chk("unread_table_keeps_a_without_a_table", sd_path("A:/DCIM/*", out, sizeof(out)) == 0 && !strcmp(out, "A:/DCIM/*"));
+    WS_STATE->sd.fixed_a = 0;
+    shim_sd_default();
     WS_STATE->fsys.ready = 0;
     WS_STATE->fsys.open = 0; WS_STATE->fsys.stat = 0; WS_STATE->fsys.find_first = 0;
     WS_STATE->fsys.find_next = 0; WS_STATE->fsys.close = 0; WS_STATE->fsys.write = 0;
