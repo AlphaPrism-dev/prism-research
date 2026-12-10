@@ -227,8 +227,9 @@
       "vaddr": "0x0087f474",
       "size": 356,
       "cpp_class": "MprLibCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2917",
         "E0875",
         "E0882",
         "E0886"
@@ -302,8 +303,9 @@
       "vaddr": "0x0087f8b8",
       "size": 504,
       "cpp_class": "MprLibCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2917",
         "E0882",
         "E0886"
       ]
@@ -315,6 +317,7 @@
       "cpp_class": "MprLibCore",
       "state": "DECOMPILED",
       "evidence": [
+        "E2917",
         "E0795:M2D:encopen",
         "E0882",
         "E0886"
