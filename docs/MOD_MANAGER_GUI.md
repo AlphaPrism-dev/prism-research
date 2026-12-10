@@ -1,6 +1,6 @@
 # Sony BIONZ X Mod Manager (Windows, macOS & Linux)
 
-The **BIONZ X Mod Manager** provides a desktop interface (Edge WebView2 on Windows, native WebKit/Qt on macOS/Linux, plus a `127.0.0.1` `--web` browser fallback) for toggling camera mods **ON / OFF**, staging SD-boot archives, and installing runtime mods. ILCE-6400/6400A are the established targets; **ILCE-6100 (FW 1.00)** is offline/fixture-verified, and only `PhotonBin6MP.mod` (still capture and SD boot) has been tested on a physical camera (E9104).
+The **BIONZ X Mod Manager** provides a desktop interface (Edge WebView2 on Windows, native WebKit/Qt on macOS/Linux, plus a `127.0.0.1` `--web` browser fallback) for toggling camera mods **ON / OFF**, staging SD-boot archives, and installing runtime mods. ILCE-6400/6400A are the established targets; **ILCE-6100 (FW 1.00)** is offline/fixture-verified, except for supervised RAM-only runs on one physical camera: `PhotonBin6MP.mod` still capture and SD boot (E9104), and `OpenGate32.mod` 5.1K tier installed with this Mod Manager (E9106 section 8).
 
 ## Install (Windows, offline, nothing else to install)
 
