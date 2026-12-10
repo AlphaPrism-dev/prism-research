@@ -87,6 +87,7 @@ snapshot or its recorded test count.
 
 | ID | Date | Claim |
 | --- | --- | --- |
+| [E0896](0896-qemu-8260-fsys-drive-table-layout-and-letter-order.md) | 2026-12-10 | ILCE-6400 8.2.6.0 in QEMU (owner's flash copy): Fsys `g_fsys` has internal flash on `A:` (`/dev/nflasha23`) and the SD card on `B:` (`/dev/mmca`), the reverse of physical E0222; record letter at +0x0B, device at +0x954, its length at +0x973. WiFiSync's drive lookup found the card on `B:`. Emulator only. |
 | [E2781](2781-dmm-post-capture-handle-release.md) | 2026-12-09 | ILCE-7C and ILCE-7M3 saved 6000x4000 JPEGs. 7C paired 1,433/1,433 target allocations across shutter and power-off. 7M3 independently paired 1,542/1,542 and 1,914/1,914 across shutter and power-off. |
 | [E2780](2780-dmm-package-matrices-and-a7c-shutter-control.md) | 2026-12-09 | ILCE-6400A and ILCE-7C original DMM package tables complete the six-body F01 map. The 7C shutter control queues event 0x206 and records 387 successful face-memory returns in a separate trace. Post-capture F02 remains open. |
 | [E0892](0892-ilce-7c-203-self-timer-and-media-output.md) | 2026-12-09 | A7C 2.03 self-timer completion, reopened RAW + JPEG and decoded XAVC S movie on virtual SD. |

@@ -66,6 +66,7 @@ records = [
   "E0826:lvq",
   "E0828:ilce-7rm4a",
   "E0829:ilce-7rm4a",
+  "E0896",
 ]
 
 [[entity]]
@@ -335,6 +336,13 @@ entities = ["mod.wifisync"]
 status = "verified-offline"
 text = "Sony's read-only Fsys contract was re-verified by disassembly: Fsys_Open read is flag bit 0, Fsys_Stat returns a 64-bit size at offset 0, and the mod identity-checks size, first-4-KiB FNV and function prologues before any read."
 evidence = ["E0698"]
+
+[[claim]]
+id = "C0896"
+entities = ["mod.wifisync"]
+status = "verified-offline"
+text = "In QEMU sony-a6400 running the ILCE-6400 2.00 build (8.2.6.0) from the owner's flash copy, Sony's Fsys drive table g_fsys (libInfraFsys.so .dynsym object at 0xA9998, 32,424 bytes) had A: = /dev/nflasha23 and B: = /dev/mmca in every complete read-only sample of two boots, the reverse of the physical ILCE-6400 in E0222. Each record holds its letter at +0x0B, the Fsys_Mount device name at +0x954 and that name's length at +0x973; the WiFiSync drive lookup reads those bytes, logged sd_drive 66 (B:) and synced six JPEGs from the card with matching SHA-256. Emulator only; whether the order is the emulator's or 8.2.6.0's is not known."
+evidence = ["E0896", "E0222"]
 
 [[claim]]
 id = "C15"

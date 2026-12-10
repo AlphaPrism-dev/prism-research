@@ -5371,6 +5371,7 @@
         "C12",
         "C13",
         "C14",
+        "C0896",
         "C15",
         "C24"
       ],
@@ -13147,6 +13148,13 @@
       }
     ],
     "E0222": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C0896",
+        "file": "0222-physical-sd-volume-device-association.md",
+        "status": "verified-offline"
+      },
       {
         "area": "native-debugger",
         "kind": "claim",
@@ -23740,6 +23748,15 @@
         "kind": "frontier",
         "id": "F2",
         "file": "0892-ilce-7c-203-self-timer-and-media-output.md"
+      }
+    ],
+    "E0896": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C0896",
+        "file": "0896-qemu-8260-fsys-drive-table-layout-and-letter-order.md",
+        "status": "verified-offline"
       }
     ],
     "E1777": [
@@ -58184,6 +58201,9 @@
     ],
     "0892-ilce-7c-203-self-timer-and-media-output.md": [
       "qemu-a7c"
+    ],
+    "0896-qemu-8260-fsys-drive-table-layout-and-letter-order.md": [
+      "mods"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
       "qemu-a6400"
