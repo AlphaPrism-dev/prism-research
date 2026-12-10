@@ -13,7 +13,7 @@
 
 Read-only. For the `im.elf` process (the one that maps `/usr/lib/libInfraFsys.so`), the guest shell of the QEMU panel ran `busybox dd if=/proc/<pid>/mem bs=4 skip=<addr/4> count=<n> | busybox xxd -p`: the 26 drive pointers at `g_fsys`, then for each non-zero pointer the 16-byte record header and the 32 bytes at record +0x954. No ptrace, no call into Sony code, no write. Two boots:
 
-| Run | Mod | `im.elf` base | `g_fsys` | Samples (guest uptime) |
+| Run | Mod | `libInfraFsys.so` base in `im.elf` | `g_fsys` | Samples (guest uptime) |
 | --- | --- | --- | --- | --- |
 | a3-table | upstream WiFiSync (unchanged) | 0x04C2D000 | 0x04CD6998 | 2 (12.05 s, 109.97 s) |
 | a3-sdb | WiFiSync from `wifisync/sd-drive` commit 396145909 | 0x06C91000 | 0x06D3A998 | 33 (13.80 s to 33.54 s) |
@@ -27,7 +27,7 @@ In every complete sample of both boots exactly `A:` and `B:` were mounted, with 
 | A | +0x15B8 | `0x41` (`A`) | `/dev/nflasha23` | 14 |
 | B | +0x3EE8 | `0x42` (`B`) | `/dev/mmca` | 9 |
 
-The record offsets were the same in both boots although `im.elf` loaded at different addresses. In a3-sdb the last sample's `B:` record could not be read: the panel answered HTTP 503 as the run ended. The other 32 `B:` reads and all 33 `A:` reads match the table.
+The record offsets were the same in both boots although `libInfraFsys.so` loaded at different addresses (`g_fsys` is base + 0xA9998 in both). In a3-sdb the last sample's `B:` record could not be read: the panel answered HTTP 503 as the run ended. The other 32 `B:` reads and all 33 `A:` reads match the table.
 
 The WiFiSync build in a3-sdb, which reads these records (letter +0x0B, device +0x954, length +0x973) and takes the one drive whose device is `/dev/mmca`, logged `fsys_table 32424` (the object was found and mapped) and `sd_drive 66` (`B:`), then read `wifisync.cfg` from the card (`config_sd 1792`). It queued the six JPEGs; a host client synced all six and each file's SHA-256 matched the card. No `ws_sta.cfg` save was logged; that save is the mod's only Fsys write.
 
