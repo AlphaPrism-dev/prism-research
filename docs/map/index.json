@@ -10424,6 +10424,24 @@
       ],
       "inactive_claims": []
     },
+    "fn.im-elf-power-state-writer": {
+      "area": "wifi-and-remote",
+      "name": "im.elf 0x93D8 /sys/power/state writer",
+      "kind": "function",
+      "address": null,
+      "aliases": [
+        "0x93D8",
+        "0x0092014F",
+        "off factor",
+        "pm.ddr_ctrl",
+        "SET_OFF_FACTOR"
+      ],
+      "anchor": "wifi-and-remote.md#fn-im-elf-power-state-writer",
+      "active_claims": [
+        "C0895"
+      ],
+      "inactive_claims": []
+    },
     "wifi.netservice-5ghz-gate": {
       "area": "wifi-and-remote",
       "name": "libNetService.so isValidWifi5GHz and CautionConfig 5 GHz gate",
@@ -17697,6 +17715,13 @@
         "id": "C02",
         "file": "0525-qemu-a6400-ulogio-queue-unblocks-appframework.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "wifi-and-remote",
+        "kind": "claim",
+        "id": "C0895",
+        "file": "0525-qemu-a6400-ulogio-queue-unblocks-appframework.md",
+        "status": "verified-offline"
       }
     ],
     "E0526": [
@@ -21260,6 +21285,13 @@
         "id": "C08",
         "file": "0799-ilce-7m3-avcam-suspend-ter-tsk-stall-and-power-lever-chain.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "wifi-and-remote",
+        "kind": "claim",
+        "id": "C0895",
+        "file": "0799-ilce-7m3-avcam-suspend-ter-tsk-stall-and-power-lever-chain.md",
+        "status": "verified-offline"
       }
     ],
     "E0800": [
@@ -23142,6 +23174,13 @@
         "id": "C967",
         "file": "0866-ilce-7m3-404-slot2-card-reader-and-preload-loader-not-reached-after-resume.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "wifi-and-remote",
+        "kind": "claim",
+        "id": "C0895",
+        "file": "0866-ilce-7m3-404-slot2-card-reader-and-preload-loader-not-reached-after-resume.md",
+        "status": "verified-offline"
       }
     ],
     "E0867": [
@@ -23774,6 +23813,15 @@
         "kind": "frontier",
         "id": "F2",
         "file": "0892-ilce-7c-203-self-timer-and-media-output.md"
+      }
+    ],
+    "E0895": [
+      {
+        "area": "wifi-and-remote",
+        "kind": "claim",
+        "id": "C0895",
+        "file": "0895-ilce-6400-8260-power-switch-off-is-suspend-to-ram-with-ddr-self-refresh.md",
+        "status": "verified-offline"
       }
     ],
     "E1777": [
@@ -37329,6 +37377,13 @@
         "area": "wifi-and-remote",
         "kind": "claim",
         "id": "C08",
+        "file": "2760-wifisync-power-save-suspend-dead-wifi-chip-and-pre-suspend-teardown.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "wifi-and-remote",
+        "kind": "claim",
+        "id": "C0895",
         "file": "2760-wifisync-power-save-suspend-dead-wifi-chip-and-pre-suspend-teardown.md",
         "status": "verified-offline"
       },
@@ -58363,6 +58418,9 @@
     ],
     "0892-ilce-7c-203-self-timer-and-media-output.md": [
       "qemu-a7c"
+    ],
+    "0895-ilce-6400-8260-power-switch-off-is-suspend-to-ram-with-ddr-self-refresh.md": [
+      "wifi-and-remote"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
       "qemu-a6400"

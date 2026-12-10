@@ -87,6 +87,7 @@ snapshot or its recorded test count.
 
 | ID | Date | Claim |
 | --- | --- | --- |
+| [E0895](0895-ilce-6400-8260-power-switch-off-is-suspend-to-ram-with-ddr-self-refresh.md) | 2026-12-10 | ILCE-6400 2.00 (8.2.6.0), static, one owner's dump: a power-switch OFF is upm off factor 7, `im.elf` `0x93D8` writes `mem` (it writes `warm` only for factor `0x27`) and the command line sets `pm.ddr_ctrl=sref`, so DRAM stays in self-refresh and RAM survives OFF/ON (as the owner saw on that body). `dpd,dpd` is written only for an off of type `0x1C`. Factor `0x27` is never built by upm; only the Senser `SET_OFF_FACTOR` command (`0x0D03`/`0x1D`) posts it. Answers E0866's `0x27` producer for this body and narrows its "RAM is always lost" |
 | [E2781](2781-dmm-post-capture-handle-release.md) | 2026-12-09 | ILCE-7C and ILCE-7M3 saved 6000x4000 JPEGs. 7C paired 1,433/1,433 target allocations across shutter and power-off. 7M3 independently paired 1,542/1,542 and 1,914/1,914 across shutter and power-off. |
 | [E2780](2780-dmm-package-matrices-and-a7c-shutter-control.md) | 2026-12-09 | ILCE-6400A and ILCE-7C original DMM package tables complete the six-body F01 map. The 7C shutter control queues event 0x206 and records 387 successful face-memory returns in a separate trace. Post-capture F02 remains open. |
 | [E0892](0892-ilce-7c-203-self-timer-and-media-output.md) | 2026-12-09 | A7C 2.03 self-timer completion, reopened RAW + JPEG and decoded XAVC S movie on virtual SD. |

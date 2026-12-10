@@ -4,7 +4,7 @@
 
 - **Scope:** BCM4339 Wi-Fi/Bluetooth, SDIO and the WLAN baseline, ScalarWebAPI over Wi-Fi, Imaging Edge Mobile behavior and the Wi-Fi shutter.
 - **Evidence span:** see record index; last reviewed 2026-12-01.
-- **Deep review:** 0 of 18 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 19 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -76,6 +76,18 @@ Current knowledge:
 
 Related: [BCM4339 Wi-Fi/Bluetooth and SDIO](#dev-bcm4339)
 
+### <a id="fn-im-elf-power-state-writer"></a>im.elf 0x93D8 /sys/power/state writer
+
+`fn.im-elf-power-state-writer` | function
+
+The im.elf function that suspends Linux (warm or mem) on upm message 0x0092014F, and the upm off factor and DRAM mode that decide what an OFF keeps.
+
+Aliases: `0x93D8`, `0x0092014F`, `off factor`, `pm.ddr_ctrl`, `SET_OFF_FACTOR`
+
+Current knowledge:
+
+- **C0895** `OFFLINE` On an owner's ILCE-6400 2.00 (8.2.6.0) dump a power-switch OFF is a suspend to RAM: the lever is upm off factor 7 (E0525), im.elf stores the factor at 0x14ED8 and on 0x0092014F calls 0x93D8(factor == 0x27), so it writes mem; the operational command line sets pm.ddr_ctrl=sref pm.ddr_ctrl2=sref, and only upm k_upm_snd_hcrn_ura (0x1B948) writes dpd,dpd to /sys/module/pm/parameters/ddr_ctrl, for an off of type 0x1C (forced when backup item 0x920020 is non-zero; 0 in the owner's saved Backup.bin) with a factor other than 0x27. upm never builds factor 0x27; the Senser command SET_OFF_FACTOR (category 0x0D03, code 0x1D) posts it. The owner saw boot id, modules and tmpfs survive OFF/ON on that body (no captured log). The A6400 lever's off type (inferred 0x1B) and any libObj.so sender of 0x27 were not read. ([E0895](../evidence/0895-ilce-6400-8260-power-switch-off-is-suspend-to-ram-with-ddr-self-refresh.md), [E0866](../evidence/0866-ilce-7m3-404-slot2-card-reader-and-preload-loader-not-reached-after-resume.md), [E0525](../evidence/0525-qemu-a6400-ulogio-queue-unblocks-appframework.md), [E0799](../evidence/0799-ilce-7m3-avcam-suspend-ter-tsk-stall-and-power-lever-chain.md), [E2760](../evidence/2760-wifisync-power-save-suspend-dead-wifi-chip-and-pre-suspend-teardown.md))
+
 ### <a id="wifi-netservice-5ghz-gate"></a>libNetService.so isValidWifi5GHz and CautionConfig 5 GHz gate
 
 `wifi.netservice-5ghz-gate` | function
@@ -88,7 +100,7 @@ Current knowledge:
 
 - **C11** `OFFLINE` ZV-E10 2.03 libNetService.so exports isValidWifi5GHz at 0x00065AB9 (68 B, prefix 90b595b00e4900af) and CautionConfig.so holds 0x20 at 0x00D778E4, matching ZVE10-Plugin's 5 GHz gate. Neither ILCE-6400 2.00 nor ILCE-6400A 1.01 libNetService.so exports any symbol matching wifi5g/5ghz/isvalidwifi, and ZV-E10 Backup IDs (0x013E003A, 0x013E0061, 0x00A5000B, 0x00A5000C, 0x01071C54) are unverified on ILCE-6400. ([E0812](../evidence/0812-zve10-plugin-cxd90045-cross-body-contract-verification.md))
 
-## Record index (22 files)
+## Record index (23 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -110,6 +122,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0688](../evidence/0688-android-gpu-spektrafilm-film-roll-architecture.md) | 2026-11-24 | Candidate SpektraFilm Mobile GPU & 36-Exposure Film Roll Architecture for CinemaHUD Android |  |  |
 | [E0689](../evidence/0689-fotufilm-engine-mobile-gpu-film-roll-architecture.md) | 2026-11-24 | Candidate `fotufilm-engine` Mobile GPU & 36-Exposure Film Roll Architecture |  | Iterative chemical reaction-diffusion PDEs or Metal compute shaders inside LayeredMetalTransport.swift were hypothesized prior to source inspection and refuted by reading Sources/FotufilmCore/, Sources/FotufilmHalide/, a… |
 | [E0812](../evidence/0812-zve10-plugin-cxd90045-cross-body-contract-verification.md) | 2026-12-01 | `nolan2628/ZVE10-Plugin` (`44d74f5b`): offline cross-body verification across `ILCE-ZV-E10` 2.03, `ILCE-6400` 2.00, and `ILCE-6400A` 1.01 |  |  |
+| [E0895](../evidence/0895-ilce-6400-8260-power-switch-off-is-suspend-to-ram-with-ddr-self-refresh.md) | 2026-12-10 | ILCE-6400 8.2.6.0 power-switch OFF is suspend to RAM with DRAM self-refresh; off factor `0x27` comes only from the Senser `SET_OFF_FACTOR` command |  | [C] On factor 7 the upm `active` and `inacting` paths differ from power-save (factor 8) only by a lens-retract message and the factor byte sent to the sub-micro; both reach the same `0x92014F` message and the same `0x93D`… |
 | [E2760](../evidence/2760-wifisync-power-save-suspend-dead-wifi-chip-and-pre-suspend-teardown.md) | 2026-11-30 | WiFiSync and the camera's power-save suspend: the Wi-Fi chip comes back dead, a command to it wedges the next suspend, and `im.elf`'s suspend writer is a safe place to tear the AP down first |  |  |
 | [E2763](../evidence/2763-busybox-shell-and-wifi-tools-per-body-and-wl-reg-on.md) | 2026-11-30 | Shell and Wi-Fi tools on ILCE-6400 2.00 and ILCE-6400A 1.01 for script authors, and WL_REG_ON on both bodies |  |  |
 | [a6400-scalarwebapi-2026-11-20-transcript.jsonl](../evidence/cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl) |  | attachment |  |  |

@@ -22,6 +22,7 @@ records = [
   "cross_model/imaging-edge-mobile-control.json",
   "E2763",
   "E2760",
+  "E0895",
   "E0812:zve10",
 ]
 
@@ -141,6 +142,20 @@ entities = ["dev.bcm4339"]
 status = "verified-offline"
 text = "im.elf suspends Linux itself: in the 8.2.5.7 file one function (0x93D8) opens /sys/power/state, writes warm or mem and closes it through open@plt (GOT 0x14C20) and close@plt (GOT 0x14CAC); its only caller handles upm message 0x0092014F (as E0799 on the ILCE-7M3), and no other file of the updater's /usr, / or /system trees contains power/state. The 8.2.6.0 im.elf of an owner's dump is byte-identical at every one of these ranges. In bcmdhd.ko the unload path dhd_detach -> dhd_bus_detach -> dhd_bus_stop also calls dhd_os_sdlock."
 evidence = ["E2760", "E0799"]
+
+[[entity]]
+id = "fn.im-elf-power-state-writer"
+kind = "function"
+name = "im.elf 0x93D8 /sys/power/state writer"
+aliases = ["0x93D8", "0x0092014F", "off factor", "pm.ddr_ctrl", "SET_OFF_FACTOR"]
+summary = "The im.elf function that suspends Linux (warm or mem) on upm message 0x0092014F, and the upm off factor and DRAM mode that decide what an OFF keeps."
+
+[[claim]]
+id = "C0895"
+entities = ["fn.im-elf-power-state-writer"]
+status = "verified-offline"
+text = "On an owner's ILCE-6400 2.00 (8.2.6.0) dump a power-switch OFF is a suspend to RAM: the lever is upm off factor 7 (E0525), im.elf stores the factor at 0x14ED8 and on 0x0092014F calls 0x93D8(factor == 0x27), so it writes mem; the operational command line sets pm.ddr_ctrl=sref pm.ddr_ctrl2=sref, and only upm k_upm_snd_hcrn_ura (0x1B948) writes dpd,dpd to /sys/module/pm/parameters/ddr_ctrl, for an off of type 0x1C (forced when backup item 0x920020 is non-zero; 0 in the owner's saved Backup.bin) with a factor other than 0x27. upm never builds factor 0x27; the Senser command SET_OFF_FACTOR (category 0x0D03, code 0x1D) posts it. The owner saw boot id, modules and tmpfs survive OFF/ON on that body (no captured log). The A6400 lever's off type (inferred 0x1B) and any libObj.so sender of 0x27 were not read."
+evidence = ["E0895", "E0866:ilce-7m3", "E0525:qemu", "E0799", "E2760"]
 
 [[hazard]]
 id = "H02"

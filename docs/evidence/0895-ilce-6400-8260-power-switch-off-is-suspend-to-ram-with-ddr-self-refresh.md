@@ -1,0 +1,77 @@
+# E0895: ILCE-6400 8.2.6.0 power-switch OFF is suspend to RAM with DRAM self-refresh; off factor `0x27` comes only from the Senser `SET_OFF_FACTOR` command
+
+Date: 2026-12-10. Static analysis of one owner's ILCE-6400 2.00 (build 8.2.6.0) flash dump, plus the owner's earlier live notes on the same body. No camera contact and no emulator run for this record. The dump is not in this repository.
+
+For the ILCE-6400 8.2.6.0 this answers E0866's open item "which producer sends off factor `0x27`, the only factor that makes `im.elf` write `warm`" (`docs/evidence/0866-ilce-7m3-404-slot2-card-reader-and-preload-loader-not-reached-after-resume.md:169`) and narrows E0866's [I] "Why RAM is always lost" (`:201`). E0866 is an ILCE-7M3 4.04 record; nothing here was read from a 7M3 file.
+
+Labels: [C] confirmed by decompilation, disassembly or a byte read in the owner's files; [O] owner observation on the same body, without a captured log; [I] inference.
+
+Addresses: `im.elf` is an `ET_EXEC` file, so its addresses are file virtual addresses. `upm.ko` is relocatable; its addresses here are Ghidra's, which are the objdump `.text` offset plus `0x10000` (Ghidra `0x1B380` is objdump `b380`).
+
+## Short answer
+
+1. [C] The power switch is upm off factor 7, one of the "normal user" off factors (`k_upm_is_normal_user_off_factor`: 7, 10, `0xB`, `0x28`); E0525 logged `EV OFF add_off_factor: 0x7 :0x920168` for the lever in QEMU (`docs/evidence/0525-qemu-a6400-ulogio-queue-unblocks-appframework.md:36`). `im.elf` stores word `[1]` of upm's `0x00920143` (the off factor) at `0x14ED8`, and on `0x0092014F` calls `0x93D8(0x14ED8 == 0x27)`. Factor 7 therefore writes `mem` to `/sys/power/state`.
+2. [C] `mem` keeps DRAM contents. The operational kernel command line on `nflasha2` sets `pm.ddr_ctrl=sref pm.ddr_ctrl2=sref` (the kernel accepts `no`, `sref` or `dpd`), so DRAM sits in self-refresh during the suspend. The only code that switches to deep power-down is `k_upm_snd_hcrn_ura` (`0x1B948`), which writes `dpd,dpd` to `/sys/module/pm/parameters/ddr_ctrl` only when the off type is `0x1C` and the factor is not `0x27`.
+3. [C] `add_off_factor` (`0x19590`) forces type `0x1C` when backup item `0x920020` is non-zero, and otherwise maps any type other than `0x1B` or `0x1C` to `0x1B`. In the owner's saved `Backup.bin`, `0x920020` is `0`. Type `0x1C` also calls `k_upm_set_sus_error`, which marks it as the error class of off.
+4. [C] upm never builds factor `0x27` itself: every immediate `0x27` in `upm.ko` is a compare (`active`, `k_upm_snd_hcrn_ura`) or a byte offset in two Senser parsers. `upm_senser_set_off_factor` (`0x1E798`) posts `0x00920141` with factor, type and sub-code taken straight from the command words, sender `0x0092026F`; the service command table on `nflasha6` lists it as `#401D,1D,SET_OFF_FACTOR,P4,3,P4,1,0092026F` in category `0x0D03`, next to `#001E,1E,WBI_DROP`. On factor `0x27`, `active` sleeps 2 s and stops SSBoot profiling first (`ssboot_is_profiling`, `ssboot_optimizer_stop_profiling`): the factory profile-then-snapshot flow.
+5. [O] On the same body, power-switch OFF then ON after 5 s, after 10 s and after an overnight OFF (about 12 hours) kept the boot id, uptime, loaded kernel modules and tmpfs contents; after a 60 s battery pull, `dmesg` began with `WARMBOOT`.
+6. [I] So on this build a RAM-only mod survives a power-switch OFF/ON. It is lost when DRAM loses power (battery pull or a flat battery), on a type `0x1C` off, on a crash restart through the exception monitor, or after a service-mode restart; each of these resumes Sony's factory snapshot.
+
+## The chain
+
+### Power switch to upm: off factor 7, type `0x1B`
+
+- [C] An off request is upm message `0x00920141` with words `[1]` off factor, `[2]` off type and `[3]` sub-code. `k_upm_off_factor_handler_active` (`0x1B330`) copies them into the current-off record (`0x26AB4..0x26AC0`) and the strongest-off record (`0x26AC4..0x26AD0`), then sends `0x00920143 {factor, type, sub}` toward the app queue `0x920168`.
+- [C] `add_off_factor` (`0x19590`) normalises the type (short answer 3). `0x26AF4`, its cached copy of backup item `0x920020`, is written only by `k_upm_Backup_read_off_factor` (`0x190F4`, `Backup_read(0x920020)`).
+- [C] Factor classes: normal user off 7, 10, `0xB`, `0x28`; auto power-off (`is_APO_off_factor`) 8 and 9; a higher factor is "stronger" (`a_is_stronger_off_factor`).
+- [I, high] The A6400 lever sends type `0x1B`: the ILCE-7M3 lever carried `0x1B` in QEMU (`docs/evidence/0799-ilce-7m3-avcam-suspend-ter-tsk-stall-and-power-lever-chain.md:176`), the A6400 sender is the same app framework, and any type other than exactly `0x1C` is normalised to `0x1B`. The A6400 sender in `libObj.so` was not read (see Not established).
+- [C] The owner's `Backup.bin` (BK4, read with `src/a6400/execution/backup_service.py` `search_id`): item `0x920020` = `00`, so no off is forced to type `0x1C` on this camera. This is the last saved file; the live RAM copy was not read.
+
+### upm to `im.elf`: the factor becomes `im.elf`'s mode word
+
+- [C] `inacting_app2` (`0x1A8C8`) re-sends `0x00920143` with the current-off record to `im.elf`'s queue `0x920169`.
+- [C] `im.elf` dispatcher `0x9A5C`, case `0x920143`: `0x14ED8` = word `[1]` (the off factor), `0x14D18` = word `[2]` (the type); boot state `0x14ED4` = 8 if the factor is `0x27`, 4 if the type is `0x1B`, else 1; then `0xAF60`. `0x14ED8` has two references: this store (`0x9B22`) and the read for `0x92014F` (`0x9C54`).
+- Naming: E0866 calls `0x27` the "off mode" and E0799 calls the same word the "mode word"; in upm's own terms it is the off factor (word `[1]` of the off command), and E0799's "factor `0x1B`" is upm's off type.
+
+### upm `inactive` to `im.elf` `0x93D8`: `mem` unless the factor is `0x27`
+
+- [C] `k_upm_off_factor_handler_inactive` (`0x1A350`), on `0x92014E`: state `0x22`, `dmm_pre_suspend()`, logs `EV OFF Warm boot` when `0x18E5C()` is true, then sends `0x0092014F {[1] = 0x18E5C()}` to `im.elf`. upm's `inactive` state is the only sender of `0x0092014F` (E0799:150).
+- [C] `0x18E5C` is true when backup item `0x510023` is non-zero, the type is `0x1B` and the factor is 7, 8, 9, 10, `0x17` or `0x1F`. The owner's `0x510023` is `02`, so a lever OFF logs `EV OFF Warm boot`. `im.elf` ignores that word: its `0x92014F` case calls `0x93D8(0x14ED8 == 0x27)`. [I] "Warm boot" in that log line is Sony's name for the fast resume, not the `warm` state string; the line does not mean a snapshot write.
+- [C] `0x93D8` (the writer E2760 found, same addresses in 8.2.6.0): argument 1 writes `warm` (string at `0xBF6F`); otherwise, unless bit 2 of `0x14EE8` is set, it writes `mem` (`0xBF74`). Its only caller is `0x9A5C`. Bit 2 of `0x14EE8` is set only by the `im.elf` argument `dummy_susres` in the argv parser `0xA4E8`; with it nothing is written (a test mode).
+
+### What `mem` does to DRAM
+
+- [C] The kernel parameter `pm.ddr_ctrl` accepts `no`, `sref` or `dpd` (kernel strings `pm.ddr_ctrl`, `pm.ddr_ctrl2`, `Usage: %s={no|sref|dpd}`), and the owner's operational command line sets both to `sref` (short answer 2).
+- [C] `k_upm_snd_hcrn_ura` (`0x1B948`) is called only from `inacting_im2` (`0x1BA94`); it is the only writer of `dpd,dpd` (short answer 2).
+- [C] The same function sends the sub-micro an end-of-off record (`k_upm_snd_front_enddata`, queue `0x28023B`) whose byte 4 bit 0 is 1 for type `0x1B` and 0 for `0x1C`, and whose byte 8 is the off factor. [I] That bit plausibly tells the sub-micro whether to keep DRAM powered; the sub-micro firmware was not analysed.
+- So E0866:201's "RAM is always lost" does not hold for a normal power-switch OFF on this ILCE-6400 8.2.6.0: DRAM stays in self-refresh [C for the Linux side; I for the sub-micro side, consistent with the owner's live OFF/ON sessions in short answer 5]. It holds for a type `0x1C` off or a body with `0x920020` set. The ILCE-7M3 4.04 observation behind E0866:201 (an empty `/tmp_bt` after a switch-off) is not re-examined here.
+
+## Other findings
+
+- [C] On factor 7 the upm `active` and `inacting` paths differ from power-save (factor 8) only by a lens-retract message and the factor byte sent to the sub-micro; both reach the same `0x92014F` message and the same `0x93D8(0)` `mem` write. [I, high] WiFiSync's pre-suspend teardown on `im.elf`'s `/sys/power/state` writer (E2760) therefore runs on every power-switch OFF too, and its cold start after the resume should bring the AP back as after a power-save sleep.
+- [I, high] E0411's preload debug daemon alive as PID 700 after a battery-out boot (`docs/evidence/0411-p4-preload-isolation-result.md:70`, `:80`) fits the warm-resume model: the snapshot's own processes have low PIDs, every process created after a resume reads `/etc/ld.so.preload` (E0866), and that test created several (a Wi-Fi activation and a USB reconnect). It does not show that `im.elf` was cold-started. Which process loaded the launcher was not checked.
+
+## Inputs and tools
+
+| Input (owner's ILCE-6400 2.00 8.2.6.0 dump) | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `/usr/bin/im.elf` (`nflasha15`) | 21,820 | `ab7eed01e7ac204f555298bdfd13c0ffa89b34d1f1cd399bd74ad734ede8d93e` (the `ilce6400-fw200-8260` WiFiSync profile's file) |
+| `/usr/kmod/upm.ko` (`nflasha15`) | 136,700 | `33a5b1d00607e473a0dc844c51587b508d4b68f4e8e6350530c9510802464169` |
+| `vmlinux.bin` (`nflasha3`) | | `d7a9ae09d2195c1b5151e60f3ff1344715b619631cfad608d9a5fcf7a876c618` |
+| operational command line (`nflasha2`, byte offset 1,445,218) | | one body's partition; only `pm.ddr_ctrl=sref pm.ddr_ctrl2=sref` is quoted |
+| service command table (`nflasha6`, byte offset 1,869,212) | | only the `SET_OFF_FACTOR` and `WBI_DROP` rows are quoted |
+| `/setting/Backup.bin` (`nflasha2`) | | one body's settings, not published; only items `0x920020` and `0x510023` were read |
+
+Tools: REA with Ghidra 12.1.4 for every decompilation, caller and cross-reference in `im.elf` and `upm.ko`; `strings` for the kernel and the two data partitions (string presence only); GNU objdump for the sweep of immediate `#0x27` operands in `upm.ko` (no Ghidra query searches operands across a whole binary); `src/a6400/execution/backup_service.py` for the two BK4 items. Owner observations are from the owner's session notes, not a captured log in this repository.
+
+## Not established
+
+- The off type the A6400 power lever sends, read from `libObj.so` (inferred `0x1B` above). A Ghidra import of `libObj.so` (20,862,756 bytes) timed out at a 330 s startup limit; next step: a longer limit, then follow the callers of `UpmWrapper` and the `SET_OFF_FACTOR` and `getOffFactor` strings to the `0x920141` post for factor 7.
+- Whether any `libObj.so` path posts factor `0x27` outside the service channel. User space can post `0x920141` through upm's API (`k_upm_apicb_off_factor_async`), so this needs the same `libObj.so` sweep. Nothing in normal shooting is known to do it.
+- Whether the sub-micro keeps DRAM powered for an arbitrarily long OFF (the owner's longest OFF was about 12 hours).
+- The live RAM value of backup item `0x920020` (the saved file has `00`).
+- Any ILCE-7M3 or other body: this record reads only ILCE-6400 8.2.6.0 files.
+
+## Next boundary
+
+A read-only camera check with a Mod Loader v2 mod loaded: before OFF record `/proc/sys/kernel/random/boot_id`, `/proc/uptime`, the mod's PID, `cat /sys/module/pm/parameters/ddr_ctrl` (expect `sref`) and a marker file in a tmpfs; power-switch OFF for 10 s and once for at least 30 minutes; after ON expect the same boot id, the same PID and the marker, with no `WARMBOOT` or `liro resume (WBI)` in `dmesg`. Control: one battery pull should show a new boot id, `WARMBOOT` and the mod gone. No writes to `/proc/ssboot`, `/sys/power/*`, `ddr_ctrl` or backup items, and no Senser adjust codes.
