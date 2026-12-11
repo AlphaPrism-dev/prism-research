@@ -19,6 +19,7 @@ records = [
   "E2922",
   "E2923",
   "E2924",
+  "E2925",
   "E2904",
   "E2905",
   "E2906",
@@ -869,3 +870,6 @@ evidence = ["E2923"]
 id = "MPR84"
 text = "MXF resolution IDs 14, 15 and 16 produce 4096x2160, 3840x2160 and 2048x1080. Outside IDs 2 through 16 the converter writes zero dimensions. The separate clip format IDs 13 and 14 share content code 0x20000 and codec 14 but yield depth codes 1 and 2."
 evidence = ["E2924"]
+id = "MPR85"
+text = "MprCnv converts SAspect IDs 0, 1, 2 and 3 to ContentAspect 0, 2, 1 and 4. Unsigned inputs above 3 also yield 2, so ContentAspect 2 alone cannot distinguish ID 1 from an out-of-range input."
+evidence = ["E2925"]
