@@ -307,6 +307,8 @@ class Harness:
                         if int(_a, 16) <= r[0] and r[0] + r[1] <= int(_b, 16):
                             ret = 0
                             break
+        elif nr == 19:  # lseek (log size-cap probe): report empty file
+            ret = 0
         elif nr != 6:
             raise AssertionError(f"unexpected syscall {nr}")
         mu.reg_write(A.UC_ARM_REG_R0, ret)
@@ -437,7 +439,12 @@ class TestLivePicker(unittest.TestCase):
     def test_wrong_oril_header_fails_closed(self):
         h = self.harness(oril=(0x11111111, 0x22222222))
         h.live_life(1)
-        self.assertIn("oril_mismatch", "".join(h.log))
+        om_log = "".join(h.log)
+        self.assertIn("oril_mismatch 11111111", om_log)
+        self.assertIn("oril_bc 22222222", om_log)
+        self.assertIn(f"oril_want_b8 {ORIL_B8:08x}", om_log)
+        self.assertIn(f"oril_want_bc {ORIL_BC:08x}", om_log)
+        self.assertIn("oril_tgt 00000000", om_log)
         self.assertEqual([page for page, _ in h.mmaps], [ORIL_PA >> 12],
                          "only the ORIL header page is read; no table page is touched")
         self.assertEqual(h.state_u32(0), 0, "the picker must not arm")
@@ -1358,6 +1365,8 @@ class MovieHarness:
                         if int(_a, 16) <= r[0] and r[0] + r[1] <= int(_b, 16):
                             ret = 0
                             break
+        elif nr == 19:  # lseek (log size-cap probe): report empty file
+            ret = 0
         elif nr != 6:
             raise AssertionError(f"unexpected syscall {nr}")
         mu.reg_write(A.UC_ARM_REG_R0, ret)
@@ -2376,14 +2385,43 @@ class TestUnifiedPhotoMovieRibbon(unittest.TestCase):
         self.assertEqual(struct.unpack("<H", h.m.mem_read(OSD_VA_A + (434 * 640 + 10) * 2, 2))[0], 0)
         self.assertEqual(self.call_touch(h, 0, 40, 454, 40, 454), 0)
 
-        # 1b. Unknown non-live overlay on top of STLREC (e.g. USB Mass Storage / Check Connected Device):
-        # fail-closed topmost-view whitelist must hide pill and refuse touch.
-        view_ids["view/USB_MASS_STORAGE_UNKNOWN"] = 0x7777
-        set_views(["view/STLREC", "view/USB_MASS_STORAGE_UNKNOWN"])
+        # 1b. USB Mass Storage screen on top of STLREC (E0589 view/USBMASSSTORAGE):
+        # explicit USB block_view_ids must hide pill, refuse touch, and emit one-shot vm_blk.
+        set_views(["view/STLREC", "view/USBMASSSTORAGE"])
         h.m.mem_write(OSD_VA_A, bytes(0x96000))
         h.render(pa=OSD_A_PA, fmt=2)
         self.assertEqual(struct.unpack("<H", h.m.mem_read(OSD_VA_A + (434 * 640 + 10) * 2, 2))[0], 0)
         self.assertEqual(self.call_touch(h, 0, 40, 454, 40, 454), 0)
+        blk_log = "".join(h.log)
+        self.assertIn("vm_blk ", blk_log)
+        self.assertIn("vm_blk_vid ", blk_log)
+
+        # 1b2. remote_ctrl must NOT override an active block view (MENU/USB Mass Storage on top).
+        h.m.mem_write(BASE + h.state + 85, bytes([1]))  # remote_ctrl = 1
+        self.assertEqual(self.call_touch(h, 0, 40, 454, 40, 454), 0)
+        h.render(pa=OSD_A_PA, fmt=2)
+        self.assertEqual(struct.unpack("<H", h.m.mem_read(OSD_VA_A + (434 * 640 + 10) * 2, 2))[0], 0)
+        h.m.mem_write(BASE + h.state + 85, bytes([0]))  # remote_ctrl = 0
+
+        # 1d. PC Remote Live View: USB transport view BELOW the live view (camera stays
+        # USB-connected while Live View is foreground): must still draw badge and accept touch.
+        for bg_view in ("view/USBMTP", "view/USBAUTO", "view/COMMON_DEDICATED_SCREEN_BASE"):
+            set_views([bg_view, "view/STLREC"])
+            h.m.mem_write(OSD_VA_A, bytes(0x96000))
+            h.render(pa=OSD_A_PA, fmt=2)
+            self.assertNotEqual(struct.unpack("<H", h.m.mem_read(OSD_VA_A + (434 * 640 + 10) * 2, 2))[0], 0, bg_view)
+            self.assertEqual(self.call_touch(h, 0, 40, 454, 40, 454), 1, bg_view)
+
+        # 1c. Non-blocked auxiliary Live View overlay on top of STLREC (e.g. HUD/DISP/Touch overlay
+        # observed on ILCE-6400 8.2.6.0): must still draw badge and accept touch.
+        view_ids["view/AUX_LIVE_OVERLAY"] = 0x7777
+        set_views(["view/STLREC", "view/AUX_LIVE_OVERLAY"])
+        h.m.mem_write(OSD_VA_A, bytes(0x96000))
+        h.render(pa=OSD_A_PA, fmt=2)
+        self.assertNotEqual(struct.unpack("<H", h.m.mem_read(OSD_VA_A + (434 * 640 + 10) * 2, 2))[0], 0)
+        self.assertEqual(self.call_touch(h, 0, 40, 454, 40, 454), 1)
+        self.assertEqual(self.call_touch(h, 1, 40, 454, 40, 454), 1)
+        h.m.mem_write(BASE + h.state + 20, struct.pack("<I", 0))  # reset armed for step 2
 
         # 2. Switch to Mode-Dial Video Live View (view/MOTIONVIDEO) with 16:9 letterbox target_h=360:
         # render IMMEDIATELY draws HUD-safe badge, touch summons ribbon, Stock writes 0 ISP pages!

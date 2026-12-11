@@ -243,8 +243,16 @@ static void lb_hex(lbuf_t *l, uint32_t v) {
 static void lb_flush(lbuf_t *l) {
     long fd = sc3(5, (long)"/tmp_bt/mods/cine422.log", 0x441 /* O_WRONLY|O_CREAT|O_APPEND */, 0644);
     if (fd >= 0) {
-        sc3(4, fd, (long)l->b, l->n);
-        sc3(6, fd, 0, 0);
+        if (sc3(19 /* lseek */, fd, 0, 2 /* SEEK_END */) >= 65536) {
+            static const char note[] = "[log] truncated at 64 KiB\n";
+            sc3(6, fd, 0, 0);
+            fd = sc3(5, (long)"/tmp_bt/mods/cine422.log", 0x241 /* O_WRONLY|O_CREAT|O_TRUNC */, 0644);
+            if (fd >= 0) sc3(4, fd, (long)note, (long)sizeof(note) - 1);
+        }
+        if (fd >= 0) {
+            sc3(4, fd, (long)l->b, l->n);
+            sc3(6, fd, 0, 0);
+        }
     }
 }
 
