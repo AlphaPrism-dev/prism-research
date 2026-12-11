@@ -1,6 +1,6 @@
 # E0894: WiFiSync's capture hook fires in QEMU on an ILCE-6400 8.2.6.0 dump: E0786's flow 2c writes a still, the hook counts it, and the still is queued and synced with a matching SHA-256
 
-Date: 2026-12-10. QEMU `sony-a6400` only, on one owner's ILCE-6400 2.00 (build 8.2.6.0) dump. No camera, no USB, no physical SD card. The dump and every input built from it stay with the owner and are not in this repository. Updated the same day with a run on the owner's physical camera (Physical camera, 2026-12-10).
+Date: 2026-12-10. QEMU `sony-a6400` only, on one owner's ILCE-6400 2.00 (build 8.2.6.0) dump. The QEMU runs used no camera, no USB and no physical SD card. The dump and every input built from it stay with the owner and are not in this repository. Updated the same day with a run on the owner's physical camera (Physical camera, 2026-12-10).
 
 Labels: [C] confirmed by a captured log, receipt or file hash, [P] observed on the owner's physical camera, [I] inference.
 
@@ -70,10 +70,10 @@ The owner's physical ILCE-6400 2.00 (8.2.6.0) body, owner present. WiFiSync was 
 
 - [P] At ON the mod log had `capture_hook 1`, `suspend_hook 1`, `config_sd 303` and `dcim_find_rc 0`, and `/status` reported `capture_mode hook`.
 - [P] After the first three JPEGs, `/status` read `captures 3`, `files_served 3`, `errors 0`, and all three reached a client on the PC. Over eight later cycles of one JPEG each, `captures` went from 14 to 22 and all eight JPEGs reached the client.
-- [P] Two RAW-only stills were also served (`.ARW`, 24.9 MB and 24.7 MB).
+- [P] Two RAW shots were also served (`.ARW`, 24.9 MB and 24.7 MB); no `.JPG` arrived with them (the camera's file-format setting was not checked).
 - [P] Every still completed with the card in the slot at boot; the card-at-boot hang above was not seen on the camera.
 - [I] On this body the card was `A:`, so `main`'s fixed path found it; the card on `B:` is so far seen only in QEMU.
-- Not checked on the camera: each synced file's SHA-256 against the card, the hook-to-queue time (only shutter-to-client times of about 8 to 12 s were noted), RAW+JPEG, a burst that writes several files, and the restore of the 12 hooked bytes at OFF.
+- Not checked on the camera: each synced file's SHA-256 against the card, the hook-to-queue time (only shutter-to-client times of about 7 to 12 s were noted), RAW+JPEG, a burst that writes several files, and the restore of the 12 hooked bytes at OFF.
 
 ## How to reproduce on packaged inputs
 
@@ -83,8 +83,8 @@ The owner's dump is not needed to repeat the procedure. On this repository's pac
 
 - The hook's call, the queue and the sync above are emulator results on one owner's 8.2.6.0 dump, with Sony's code for the still path and QEMU HLE models for the sensor path, JPEG encode and card. A physical 8.2.6.0 body ran `main`'s build (Physical camera, 2026-12-10).
 - The package in the QEMU runs is the drive-by-device build `a789f611` (branch `wifisync/sd-drive` commit `396145909`, draft PR #1392). The committed `WiFiSync.mod` has run in neither.
-- The hook-to-queue time for a still in a folder already being watched, RAW+JPEG, a burst that writes several files, OFF and the restore of the 12 hooked bytes after a capture, and the card-at-boot hang were not tested.
-- Whether `B:` for the card is an emulator artefact or also true on an 8.2.6.0 camera is open.
+- The hook-to-queue time for a still in a folder already being watched, RAW+JPEG, a burst that writes several files, OFF and the restore of the 12 hooked bytes after a capture, and the card-at-boot hang in QEMU were not tested (on the physical camera stills completed with the card in at boot).
+- On one physical 8.2.6.0 body the card was on `A:` (inferred, Physical camera, 2026-12-10); whether `B:` is an emulator artefact or occurs on other 8.2.6.0 bodies is open.
 
 ## Next boundary
 
