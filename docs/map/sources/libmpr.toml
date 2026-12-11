@@ -8,8 +8,7 @@ title = "libmpr.so: the ILCE-6400 2.00 media-processing library"
 scope = """
 The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two."""
 evidence_span = "see record index"
-reviewed = "2026-12-06"
-note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded from records: the backlog's Active upstream PRs line (docs/mass_research_backlog.md:43) names it, but no E2756 record file exists under docs/evidence in this checkout, so there is nothing to read or cite."
+reviewed = "2026-12-11"
 records = [
   "E2904",
   "E2905",
@@ -55,6 +54,7 @@ records = [
   "E2751",
   "E2752",
   "E2753",
+  "E2756",
   "E9568",
   "E9569",
   "E9570",
@@ -71,6 +71,9 @@ records = [
   "E0886",
   "E9631",
   "E9650",
+  "E9651",
+  "E9652",
+  "E9801",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -84,6 +87,7 @@ deep_reviewed = [
   "E2751",
   "E2752",
   "E2753",
+  "E2756",
   "E9568",
   "E9569",
   "E9570",
@@ -100,6 +104,9 @@ deep_reviewed = [
   "E0886",
   "E9631",
   "E9650",
+  "E9651",
+  "E9652",
+  "E9801",
 ]
 
 [[entity]]
@@ -121,14 +128,14 @@ id = "libmpr.shard-map"
 kind = "source"
 name = "docs/libmpr-map shard map and dashboard"
 aliases = ["libmpr-map", "libmpr_dashboard", "libmpr_progress.json"]
-summary = "The Git-tracked ten-domain map and its validated dashboard: 54.66 % overall after E9650, across 12 ABI items, 3,020 exports, 998 tags (384 DECOMPILED and 614 LOCATED), 37,576 function rows, and 586 imports. The generated libmpr_progress.json carries the per-grade totals."
+summary = "The Git-tracked ten-domain map and its validated dashboard: 60.07 % overall after E9801, across 12 ABI items, 3,020 exports, 998 tags (676 DECOMPILED and 322 LOCATED), 37,576 function rows, and 586 imports. The generated libmpr_progress.json carries the per-grade totals."
 
 [[entity]]
 id = "libmpr.m9r"
 kind = "problem"
 name = "M9R residue shard"
 aliases = ["M9R", "Residue: unclassified tags, exports, imports & functions"]
-summary = "The residue shard: unclassified tags, exports, imports and the bulk of the function rows (34,848 rows). After E2751, E2753, and E0885 object-buffer replay + Capstone disassembly, unmapped is 0 (856 SPEC_READY, 12,498 DECOMPILED, 21,494 LOCATED)."
+summary = "The residue shard holds 34,848 function rows (929 SPEC_READY, 26,292 DECOMPILED, 7,627 LOCATED) after E9651. E9650, E9652 and E9801 verify 663 diagnostic tag dataflows in this shard."
 
 [[entity]]
 id = "libmpr.m2b"
@@ -198,7 +205,7 @@ id = "libmpr.function-rows"
 kind = "field"
 name = ".ARM.exidx function rows"
 aliases = ["37,576 function rows", "linked-internal", "tail-branch witness"]
-summary = "The 37,576 row denominator, graded by the linked tiers: 1,144 SPEC_READY, 7,482 DECOMPILED, 1,809 LOCATED and 27,141 UNMAPPED. Internal rows have no export on them; entry witnesses are direct BL calls, relocated Thumb pointers and, since E2753, Thumb tail branches."
+summary = "The 37,576-row denominator: 1,423 SPEC_READY, 28,526 DECOMPILED, and 7,627 LOCATED after the E9651 overlay. Internal entry witnesses include direct calls, relocated Thumb pointers and verified tail branches. Original instruction and local high-p-code concordance supports E9651's DECOMPILED grades."
 
 [[entity]]
 id = "libmpr.tag-strings"
@@ -535,12 +542,12 @@ read_in_result = "The first store to the width/height slot with its writer PC, p
 
 [[frontier]]
 id = "F03"
-title = "M9R residue: the last 27,141 function rows and 280 unmapped imports"
+title = "M9R residue: 7,627 located functions and the remaining import boundaries"
 state = "open"
 entities = ["libmpr.m9r", "libmpr.function-rows", "libmpr.import-providers"]
-evidence = ["E2741", "E2751", "E2752", "E2753"]
-next = "Add entry witnesses for rows reached only through registers, tables or A32 code (2,041 of 12,188 were recovered by tail branches), and resolve the remaining imports: 288 names are defined by no ELF of the three trees, so record their absence or find the runtime provider, then re-run the 18 process-scope bindings over the linked set to confirm no graded row changes."
-read_in_result = "M9R unmapped/decompiled counts and the import list shrinking, with every newly graded row carrying a decode and replay receipt."
+evidence = ["E2741", "E2751", "E2752", "E2753", "E9651"]
+next = "Find entry witnesses for the 6,914 remaining rows without an E9651 entry witness. Resolve the 430 refused original decodes and 283 Ghidra admission failures only when the original control-flow boundary is known. Search for new evidence on unresolved runtime import providers in the pinned im.elf process scope."
+read_in_result = "Independent entry witnesses, full local decompilation receipts for admitted rows, and original-code behavior when provider contracts support a replay."
 
 [[frontier]]
 id = "F04"
@@ -826,3 +833,24 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r"]
 status = "verified-offline"
 text = "On the pinned ILCE-6400 2.00 updater libmpr.so, 371 M9R tags have decoded argument handoffs from a relocated literal LDR to one of nine diagnostic consumers, with an explicit argument register and an uninterrupted fallthrough path. The consumers pass C strings through 0x7cce48 or submit format text to 0x3399cc or 0x33f9e4. The nine entries replay original code to the first byte read on two test inputs each, 18/18 with zero serviced imports or synthesized returns. Those tags move from LOCATED to DECOMPILED, taking dashboard maturity from 52.71 % to 54.66 %."
 evidence = ["E9650"]
+
+[[claim]]
+id = "MPR76"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9651 adds a 13,867-row DECOMPILED overlay to E0885 after rechecking independent entry witnesses, original Thumb instruction digests and raw transfer targets against bounded Ghidra high p-code. Admitted translations retain the conditional transfers, calls, and returns at decoded sites, with explicit SSA definitions for local dataflow. Two fresh imports reproduce the receipts byte for byte. The weighted dashboard rises from 54.66 % to 58.54 %. External semantics and original-code return proofs remain outside this static analysis."
+evidence = ["E9651"]
+
+[[claim]]
+id = "MPR77"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9652 identifies 204 additional original M9R tag arguments at 21 diagnostic consumers. Where a preceding call appears in the source trace the handoff preserves the pointer in an AAPCS callee-saved register or exact register copies. The original linked consumers reach the first input-byte read in all 42 bounded fixture cases with no synthesized returns. The new DECOMPILED rows take weighted maturity to 59.61 %."
+evidence = ["E9652"]
+
+[[claim]]
+id = "MPR78"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9801 traces the +8 help pointers of 88 M9R tagged descriptors across 30 tables to the original read-only name lookup at 0x7ca34c. The returning help address and matched descriptor agree in all 88 positive runs; all 30 invalid-name controls return zero. The lookup exercises no handlers. These are help-text tokens and their proved usage takes the unchanged-denominator dashboard to 60.07 %."
+evidence = ["E2756", "E9801"]

@@ -231,7 +231,8 @@ class ObjectMachine:
         self.stop_reason = "S" if intno == 2 else "F"
         self.uc.emu_stop()
 
-    def run_profile(self, va: int, profile: str) -> str:
+    def run_profile(self, va: int, profile: str, *, args: tuple[int, ...] | None = None,
+                    stack_args: tuple[int, ...] = ()) -> str:
         uc, arm = self.uc, self.arm
         uc.mem_write(ARENA_LOW, self._blobs[profile])
         uc.mem_write(SCRATCH_LOW, self._zero_scratch)
@@ -253,6 +254,12 @@ class ObjectMachine:
             )
             uc.mem_write(STACK_INIT, self._stack_ptr_args)
 
+        if args is not None:
+            if len(args) > 4 or len(stack_args) > 16:
+                raise ValueError("Explicit fixture arguments exceed the AAPCS input area")
+            regs = args + (0,) * (4 - len(args))
+            if stack_args:
+                uc.mem_write(STACK_INIT, struct.pack(f"<{len(stack_args)}I", *stack_args))
         uc.reg_write(arm.UC_ARM_REG_R0, regs[0])
         uc.reg_write(arm.UC_ARM_REG_R1, regs[1])
         uc.reg_write(arm.UC_ARM_REG_R2, regs[2])
@@ -533,6 +540,8 @@ def read_ledger(map_dir: Path) -> tuple[dict, list[list]]:
 
 def apply(map_dir: Path, database: Path) -> dict[str, dict]:
     """Count E0885 graded rows out of ``unmapped`` into ``decompiled`` / ``located``."""
+    from tools.research import libmpr_m9r_pcode
+
     table = specs.function_rows(database)
     unnamed = Counter(domain for name, domain in table.values() if name is None)
     e2745 = Counter(record["shard"] for record in specs.internal_rows_of(map_dir))
@@ -549,7 +558,9 @@ def apply(map_dir: Path, database: Path) -> dict[str, dict]:
     shard_path = map_dir / "shards" / f"{SHARD}_residue.json"
     shard = json.loads(shard_path.read_text(encoding="utf-8"))
     block = shard["functions"]
-    if block["unmapped"] == 0 and block["located"] >= n_l and block["decompiled"] >= n_d:
+    pcode_rows = len(libmpr_m9r_pcode.graded_addresses(map_dir, rows))
+    if (block["unmapped"] == 0 and block["located"] >= n_l - pcode_rows
+            and block["decompiled"] >= n_d + pcode_rows):
         return {SHARD: {"decompiled": 0, "located": 0}}
     if block["unmapped"] != before:
         raise SystemExit(f"{SHARD}: unmapped {block['unmapped']}, expected {before}")
@@ -562,6 +573,8 @@ def apply(map_dir: Path, database: Path) -> dict[str, dict]:
 
 def verify(map_dir: Path, database: Path) -> dict:
     """Verify E0885 ledger hashes, ascending VAs, disjointness, and shard totals."""
+    from tools.research import libmpr_m9r_pcode
+
     index_doc, rows = read_ledger(map_dir)
     vas = [int(r[0], 16) for r in rows]
     if vas != sorted(set(vas)):
@@ -577,6 +590,9 @@ def verify(map_dir: Path, database: Path) -> dict:
     shard = json.loads(shard_path.read_text(encoding="utf-8"))
     if shard["functions"]["unmapped"] != 0:
         raise SystemExit(f"{SHARD}: unmapped {shard['functions']['unmapped']} != 0")
+    pcode_rows = len(libmpr_m9r_pcode.graded_addresses(map_dir, rows))
+    if pcode_rows and shard["functions"]["located"] != index_doc["totals"]["LOCATED"] - pcode_rows:
+        raise SystemExit(f"{SHARD}: located count does not account for the bounded decompilation overlay")
     return {"rows": len(rows), "totals": index_doc["totals"]}
 
 

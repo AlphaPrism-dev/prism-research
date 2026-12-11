@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 from tools.research import elf_leaf_specs as specs  # noqa: E402
 from tools.research import elf_linked_specs as linked  # noqa: E402
+from tools.research import libmpr_m9r_pcode as pcode  # noqa: E402
 from tools.research import libmpr_object_replay as obj  # noqa: E402
 
 MAP_DIR = ROOT / "docs" / "libmpr-map"
@@ -69,11 +70,13 @@ class ObjectReplayLedgerTests(unittest.TestCase):
         linked.check_internal_shards(MAP_DIR, index_doc, lines)
         shard = json.loads((MAP_DIR / "shards" / "M9R_residue.json").read_text(encoding="utf-8"))
         self.assertEqual(shard["functions"]["unmapped"], 0)
-        obj_idx, _ = obj.read_ledger(MAP_DIR)
+        obj_idx, historical_rows = obj.read_ledger(MAP_DIR)
+        promoted = pcode.graded_addresses(MAP_DIR, historical_rows)
         self.assertEqual(
             shard["functions"]["located"],
-            obj_idx["totals"]["LOCATED"],
+            obj_idx["totals"]["LOCATED"] - len(promoted),
         )
+        self.assertGreaterEqual(shard["functions"]["decompiled"], obj_idx["totals"]["DECOMPILED"] + len(promoted))
 
     def test_tampered_index_or_part_fails_closed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

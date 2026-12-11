@@ -82,7 +82,7 @@
     "libmpr": {
       "title": "libmpr.so: the ILCE-6400 2.00 media-processing library",
       "doc": "docs/map/libmpr.md",
-      "reviewed": "2026-12-06",
+      "reviewed": "2026-12-11",
       "evidence_span": "see record index"
     },
     "libobj": {
@@ -4470,7 +4470,10 @@
         "MPR72",
         "MPR73",
         "MPR74",
-        "MPR75"
+        "MPR75",
+        "MPR76",
+        "MPR77",
+        "MPR78"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4512,7 +4515,10 @@
         "MPR35",
         "MPR39",
         "MPR41",
-        "MPR75"
+        "MPR75",
+        "MPR76",
+        "MPR77",
+        "MPR78"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4536,7 +4542,10 @@
         "MPR06",
         "MPR39",
         "MPR41",
-        "MPR75"
+        "MPR75",
+        "MPR76",
+        "MPR77",
+        "MPR78"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4723,7 +4732,8 @@
       "anchor": "libmpr.md#libmpr-function-rows",
       "active_claims": [
         "MPR05",
-        "MPR06"
+        "MPR06",
+        "MPR76"
       ],
       "inactive_claims": []
     },
@@ -37287,6 +37297,13 @@
         "id": "C1256",
         "file": "2756-libmpr-libobj-tag-strings-in-code-loaded-tables.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR78",
+        "file": "2756-libmpr-libobj-tag-strings-in-code-loaded-tables.md",
+        "status": "verified-offline"
       }
     ],
     "E2757": [
@@ -54881,6 +54898,39 @@
         "status": "verified-offline"
       }
     ],
+    "E9651": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR76",
+        "file": "9651-libmpr-m9r-bounded-pcode-decompilation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F03",
+        "file": "9651-libmpr-m9r-bounded-pcode-decompilation.md"
+      }
+    ],
+    "E9652": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR77",
+        "file": "9652-libmpr-m9r-linked-diagnostic-tag-consumers.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9801": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR78",
+        "file": "9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -61642,7 +61692,8 @@
       "viewunified2"
     ],
     "2756-libmpr-libobj-tag-strings-in-code-loaded-tables.md": [
-      "l3-userspace"
+      "l3-userspace",
+      "libmpr"
     ],
     "2757-libmpr-libobj-entry-witnessed-internal-rows-located.md": [
       "l3-userspace"
@@ -64181,6 +64232,15 @@
       "libmpr"
     ],
     "9650-libmpr-m9r-diagnostic-tag-consumers.md": [
+      "libmpr"
+    ],
+    "9651-libmpr-m9r-bounded-pcode-decompilation.md": [
+      "libmpr"
+    ],
+    "9652-libmpr-m9r-linked-diagnostic-tag-consumers.md": [
+      "libmpr"
+    ],
+    "9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

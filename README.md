@@ -89,9 +89,9 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. The ILCE-6400 `libmpr.so` dashboard reached 54.66% after 371 M9R diagnostic tag arguments were decoded ([E9650](docs/evidence/9650-libmpr-m9r-diagnostic-tag-consumers.md), [dashboard](docs/libmpr-map/libmpr_progress.md)).
+The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. The ILCE-6400 `libmpr.so` dashboard reached 60.07% after 13,867 M9R function decompilations and 663 verified diagnostic tag uses ([E9651](docs/evidence/9651-libmpr-m9r-bounded-pcode-decompilation.md), [E9801](docs/evidence/9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md), [dashboard](docs/libmpr-map/libmpr_progress.md)).
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=b71ccd1c51a8)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=6e8a9bc5ed31)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

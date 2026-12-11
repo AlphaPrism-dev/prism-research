@@ -221,18 +221,18 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9650",
-        path="docs/evidence/9650-libmpr-m9r-diagnostic-tag-consumers.md",
+        evidence_id="E9801",
+        path="docs/evidence/9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: 371 diagnostic tag argument handoffs",
+        title="ILCE-6400 libmpr.so: 60.07% research maturity",
         demonstrated=(
-            "Original Thumb code passes 371 distinct M9R tags to nine diagnostic consumers. "
-            "All 18 Unicorn cases reach the original first-byte read without supplied responses. "
-            "The libmpr.so research dashboard rises from 52.71% to 54.66%."
+            "Bounded Ghidra and independent Thumb decoding agree on 13,867 M9R functions. "
+            "The original diagnostic code proves the use of 663 additional tags, including 88 read-only help lookups. "
+            "Weighted dashboard maturity rises from 52.71% to 60.07%."
         ),
         boundary=(
-            "This covers the diagnostic argument use and first byte read. "
-            "Caller reachability and diagnostic context initialization on a camera remain open."
+            "The new grades describe local code and tag use. "
+            "Runtime reachability and external function contracts remain open."
         ),
         tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",
     ),
