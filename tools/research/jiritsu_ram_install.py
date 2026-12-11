@@ -1,11 +1,15 @@
 """Fail-closed host installer for Senser/Jiritsu USB-chunk RAM launch (ILCE-7C 2.03, ILCE-7M3 4.04).
 
-ILCE-7RM4A 1.13 is a preflight-only target: its Jiritsu command codes and cmd_mask (0x4000) are
-confirmed by static disassembly (E0897) and its USB product IDs are known (MSC 0x0D9D, service
-0x0336), so --check produces a valid transfer plan. --run is NOT qualified for it: the USB-chunk
-launcher (A7RM4A_RAM_USB_DONE) is not built, the GET_FILE2 receipt traversal is not verified, and
-service-mode auth has not been exercised on the 7RM4A. The route validated end to end in QEMU
-(E0896) is the SD-card variant, not this USB-chunk variant.
+ILCE-7RM4A 1.13 uses the SD-card route (card_route=True): the dlopened libJit.so reads MLV2.TAR from
+the card, so stage 2 uploads only the ~25 KiB card-reading libJit.so and pushes no USB chunks. Its
+Jiritsu command codes, cmd_mask (0x4000) and the /tmp/jmode gate are confirmed by static disassembly
+(E0897/E0898), its USB PIDs are known (MSC 0x0D9D, service 0x0336), and the on-camera effect
+(constructor -> launcher -> A7RM4A_RAM_INSTALLED, zero persistent writes) is QEMU-validated (E0896,
+re-confirmed with the upload-ready libJit.so in E0899). What remains hardware-only and is NOT verified
+off-camera: the Senser service-auth LEVEL that permits @JIRITSU_MODE/MOUNT on a real 7RM4A (E0898),
+and the USB SET_FILE2 wire transport (QEMU has no Senser device). Use --probe first: it enters service
+mode and sends JIRITSU_MOUNT only (no upload, no dlopen) to check whether this body's auth level
+permits the Jiritsu layer, failing closed if not.
 
 Implements the E0846 / E0811 USB-chunked ``MLV2.TAR`` RAM-only install protocol:
   * Per-body chunk size table (default 16,000 B across ILCE-7C 2.03 and ILCE-7M3 4.04; hard cap 64 KiB < 93 KiB per E0846).
@@ -39,6 +43,7 @@ JIRITSU_SET_FILE2 = 0x0010
 JIRITSU_GET_FILE2 = 0x0011
 JIRITSU_FILE_DELETE2 = 0x0012
 
+# USB-chunk launcher markers (ILCE-7C / ILCE-7M3); kept as the module defaults for back-compat.
 TERMINAL_OK_MARKERS = ("A7M3_RAM_USB_DONE",)
 TERMINAL_ERR_MARKERS = (
     "A7M3_RAM_LOW_MEM",
@@ -51,6 +56,21 @@ TERMINAL_ERR_MARKERS = (
     "A7M3_RAM_PERSISTENT_CHANGED",
     "A7M3_RAM_LOCKED",
 )
+
+# SD-card launcher markers (ILCE-7RM4A ram_launch_ilce7rm4a.sh; success = A7RM4A_RAM_INSTALLED).
+A7RM4A_OK_MARKERS = ("A7RM4A_RAM_INSTALLED",)
+A7RM4A_ERR_MARKERS = (
+    "A7RM4A_RAM_REFUSED",
+    "A7RM4A_RAM_NOT_READY",
+    "A7RM4A_RAM_BAD_MEMBER",
+    "A7RM4A_RAM_GUARD_REFUSED",
+    "A7RM4A_RAM_VERIFY_FAILED",
+    "A7RM4A_RAM_PERSISTENT_CHANGED",
+    "A7RM4A_RAM_LOCKED",
+    "A7RM4A_RAM_PACKAGE_UNAVAILABLE",
+)
+# Prefixes a launcher receipt may lead with, used to strip any binary preamble before the marker.
+_MARKER_PREFIXES = ("A7M3_RAM_", "A7RM4A_RAM_")
 
 
 @dataclass(frozen=True)
@@ -66,6 +86,11 @@ class JiritsuRamTarget:
     cmd_mask: int = 0x0000
     receipt_path: str = "../../tmp_bt/mlv2/receipt"
     stage_prefix: str = "../../tmp_bt/mlv2"
+    # card_route=True: MLV2.TAR is read from the SD card by the dlopened libJit.so, so stage 2
+    # uploads ONLY libJit.so and does not push p000..pNNN chunks over USB (the E0896 SD-card variant).
+    card_route: bool = False
+    ok_markers: tuple[str, ...] = TERMINAL_OK_MARKERS
+    err_markers: tuple[str, ...] = TERMINAL_ERR_MARKERS
 
 
 JIRITSU_RAM_TARGETS: dict[str, JiritsuRamTarget] = {
@@ -106,8 +131,14 @@ JIRITSU_RAM_TARGETS: dict[str, JiritsuRamTarget] = {
         # code map (MOUNT 0x02, SET_FILE_PATH 0x0F, SET_FILE2 0x10, GET_FILE2 0x11, FILE_DELETE2 0x12)
         # equals the proven 7M3 route (E0811). cmd_mask is therefore 0x4000, as on the 7M3.
         cmd_mask=0x4000,
-        # Not physically verified on the 7RM4A: the GET_FILE2 parent-traversal receipt read and the
-        # whole USB-chunk launcher (A7RM4A_RAM_USB_DONE) are not built/run; --run is not qualified.
+        # SD-card (E0896) route: libJit.so reads MLV2.TAR from the card, so only libJit.so is
+        # uploaded over USB. The card-reading libJit.so is ~25 KiB (rebuilt with max-page-size=4096),
+        # one SET_FILE2 under the 64 KiB cap. Success marker A7RM4A_RAM_INSTALLED (E0899).
+        card_route=True,
+        ok_markers=A7RM4A_OK_MARKERS,
+        err_markers=A7RM4A_ERR_MARKERS,
+        # Not physically verified on the 7RM4A: the GET_FILE2 parent-traversal receipt read. --run
+        # uses a quiet wait by default; --poll-receipt is opt-in and warns.
         get_file2_parent_traversal_verified=False,
     ),
 }
@@ -158,14 +189,19 @@ def plan_usb_chunks(
     return chunks
 
 
-def parse_launcher_receipt(text: str) -> dict[str, Any]:
-    """Classify a ``/tmp_bt/mlv2/receipt`` snapshot from ``ram_launch_ilce7m3_usb.sh``."""
+def parse_launcher_receipt(
+    text: str,
+    *,
+    ok_markers: tuple[str, ...] = TERMINAL_OK_MARKERS,
+    err_markers: tuple[str, ...] = TERMINAL_ERR_MARKERS,
+) -> dict[str, Any]:
+    """Classify a launcher receipt snapshot (USB-chunk ``ram_launch_ilce7m3_usb.sh`` or SD-card)."""
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-    for marker in TERMINAL_ERR_MARKERS:
+    for marker in err_markers:
         hit = next((ln for ln in lines if marker in ln), None)
         if hit is not None:
             return {"state": "error", "marker": marker, "line": hit, "lines": lines}
-    for marker in TERMINAL_OK_MARKERS:
+    for marker in ok_markers:
         hit = next((ln for ln in lines if marker in ln), None)
         if hit is not None:
             return {"state": "ok", "marker": marker, "line": hit, "lines": lines}
@@ -173,9 +209,9 @@ def parse_launcher_receipt(text: str) -> dict[str, Any]:
 
 
 def _strip_receipt_preamble(raw: bytes) -> bytes:
-    """Strip any leading NUL/binary header bytes before ASCII ``A7M3_RAM_`` markers."""
-    idx = raw.find(b"A7M3_RAM_")
-    return raw[idx:] if idx >= 0 else raw
+    """Strip any leading NUL/binary header bytes before an ASCII ``A7*_RAM_`` marker."""
+    idxs = [i for i in (raw.find(p.encode("ascii")) for p in _MARKER_PREFIXES) if i >= 0]
+    return raw[min(idxs):] if idxs else raw
 
 
 def poll_receipt_via_get_file2(
@@ -187,6 +223,8 @@ def poll_receipt_via_get_file2(
     sleep_fn=time.sleep,
     monotonic_fn=time.monotonic,
     fail_on_error: bool = False,
+    ok_markers: tuple[str, ...] = TERMINAL_OK_MARKERS,
+    err_markers: tuple[str, ...] = TERMINAL_ERR_MARKERS,
 ) -> dict[str, Any]:
     """Poll ``receipt_path`` via ``GET_FILE2`` until a terminal OK/error marker or timeout."""
     deadline = monotonic_fn() + timeout_s
@@ -198,7 +236,7 @@ def poll_receipt_via_get_file2(
             raw = read_fn(receipt_path)
             if raw:
                 text = _strip_receipt_preamble(raw).decode("utf-8", errors="replace")
-                last_parsed = parse_launcher_receipt(text)
+                last_parsed = parse_launcher_receipt(text, ok_markers=ok_markers, err_markers=err_markers)
                 if last_parsed["state"] in ("ok", "error"):
                     last_parsed["attempts"] = attempts
                     return last_parsed
@@ -229,6 +267,7 @@ def build_preflight_plan(
         raise ValueError(
             f"libJit.so ({len(libjit_bytes)} B) exceeds max single packet {spec.max_single_packet_bytes} B"
         )
+    # Validate MLV2.TAR size/digest either way; the card route does not upload it (card supplies it).
     chunks = plan_usb_chunks(tar_bytes, target_id=spec.target_id, chunk_bytes=chunk_bytes)
     warnings: list[str] = []
     if poll_receipt and not spec.get_file2_parent_traversal_verified:
@@ -236,17 +275,26 @@ def build_preflight_plan(
             f"GET_FILE2 parent traversal ({spec.receipt_path}) is not yet physically verified on {spec.target_id}; "
             "falling back to quiet_wait if receipt read fails."
         )
+    if spec.card_route:
+        warnings.append(
+            "SD-card route: MLV2.TAR is read from the card by the dlopened libJit.so and is NOT uploaded "
+            "over USB; only libJit.so is sent. Put MLV2.TAR in the card root before running."
+        )
     return {
         "target_id": spec.target_id,
         "model_name": spec.model_name,
+        "route": "card" if spec.card_route else "usb-chunk",
         "msc_pid": hex(spec.msc_pid),
         "service_pid": hex(spec.service_pid),
-        "archive": {"path": str(archive_path), "bytes": len(tar_bytes), "sha256": hashlib.sha256(tar_bytes).hexdigest()},
+        "cmd_mask": hex(spec.cmd_mask),
+        "archive": {"path": str(archive_path), "bytes": len(tar_bytes), "sha256": hashlib.sha256(tar_bytes).hexdigest(),
+                    "uploaded_over_usb": not spec.card_route},
         "libjit": {"path": str(libjit_path), "bytes": len(libjit_bytes), "sha256": hashlib.sha256(libjit_bytes).hexdigest()},
-        "chunk_bytes": chunks[0]["bytes"] if chunks else 0,
-        "chunk_count": len(chunks),
+        "chunk_bytes": 0 if spec.card_route else (chunks[0]["bytes"] if chunks else 0),
+        "chunk_count": 0 if spec.card_route else len(chunks),
         "quiet_wait_s": spec.quiet_wait_s,
         "poll_receipt": poll_receipt,
+        "ok_markers": list(spec.ok_markers),
         "warnings": warnings,
     }
 
@@ -440,24 +488,30 @@ def _run_stage2_upload(
         # Wait briefly for launcher to mount /tmp_bt and create /tmp_bt/mlv2
         time.sleep(1.0)
 
-        t_chunks = time.monotonic()
-        for idx, ch in enumerate(chunks):
-            try:
-                for attempt in range(2):
-                    try:
-                        _set_file2(senser, ch["remote_path"], ch["data"], cmd_mask=spec.cmd_mask, slice_writes=True)
-                        break
-                    except Exception:
-                        if attempt == 1:
-                            raise
-                        time.sleep(0.2)
-                time.sleep(0.03)
-                if idx == 0 or (idx + 1) % 5 == 0 or idx + 1 == len(chunks):
-                    print(f"[stage2] uploaded {ch['name']} ({idx + 1}/{len(chunks)})", file=sys.stderr, flush=True)
-            except Exception as exc:
-                raise RuntimeError(f"chunk {ch['name']} ({idx + 1}/{len(chunks)}) failed: {exc}") from exc
-        _set_file2(senser, f"{spec.stage_prefix}/usb_ready", b"ok\n", cmd_mask=spec.cmd_mask)
-        timings["chunks_s"] = round(time.monotonic() - t_chunks, 3)
+        if spec.card_route:
+            # SD-card route (E0896): the dlopened libJit.so reads MLV2.TAR from the card itself.
+            # Nothing more is uploaded over USB; the launcher runs during the wait/poll below.
+            print("[stage2] card route: libJit.so loaded; launcher reads MLV2.TAR from the SD card", file=sys.stderr, flush=True)
+            timings["chunks_s"] = 0.0
+        else:
+            t_chunks = time.monotonic()
+            for idx, ch in enumerate(chunks):
+                try:
+                    for attempt in range(2):
+                        try:
+                            _set_file2(senser, ch["remote_path"], ch["data"], cmd_mask=spec.cmd_mask, slice_writes=True)
+                            break
+                        except Exception:
+                            if attempt == 1:
+                                raise
+                            time.sleep(0.2)
+                    time.sleep(0.03)
+                    if idx == 0 or (idx + 1) % 5 == 0 or idx + 1 == len(chunks):
+                        print(f"[stage2] uploaded {ch['name']} ({idx + 1}/{len(chunks)})", file=sys.stderr, flush=True)
+                except Exception as exc:
+                    raise RuntimeError(f"chunk {ch['name']} ({idx + 1}/{len(chunks)}) failed: {exc}") from exc
+            _set_file2(senser, f"{spec.stage_prefix}/usb_ready", b"ok\n", cmd_mask=spec.cmd_mask)
+            timings["chunks_s"] = round(time.monotonic() - t_chunks, 3)
 
         t_wait = time.monotonic()
         if poll_receipt:
@@ -475,6 +529,8 @@ def _run_stage2_upload(
                     timeout_s=20.0,
                     poll_s=0.5,
                     fail_on_error=True,
+                    ok_markers=spec.ok_markers,
+                    err_markers=spec.err_markers,
                 )
                 receipt_text = last_raw["text"]
             except Exception as exc:
@@ -504,7 +560,8 @@ def _run_stage2_upload(
     timings["stage2_total_s"] = round(time.monotonic() - t_start, 3)
     return {
         "target_id": spec.target_id,
-        "chunk_count": len(chunks),
+        "route": "card" if spec.card_route else "usb-chunk",
+        "chunk_count": 0 if spec.card_route else len(chunks),
         "archive_bytes": len(tar_bytes),
         "timings_s": timings,
         "get_file2_error": get_file2_error,
@@ -513,19 +570,87 @@ def _run_stage2_upload(
     }
 
 
+def _run_stage2_probe(spec: JiritsuRamTarget) -> dict[str, Any]:
+    """Safest possible on-camera check: enter the service transport, send JIRITSU_MOUNT, then
+    immediately unmount. Uploads nothing and dlopens nothing. It answers one question only -- does
+    this body's service-mode auth level permit the Jiritsu command layer (E0898) -- and fails closed
+    (the camera refuses the command) rather than running any payload. MOUNT only creates the RAM
+    marker /tmp/jmode + dir /tmp/jiritsu, which a power cycle clears."""
+    t0 = time.monotonic()
+    stack = _load_usb_stack()
+    pids = _scan_sony_pids(stack)
+    if spec.service_pid not in pids:
+        raise RuntimeError(f"Service device {spec.service_pid:#06x} not found in probe stage")
+    svc_dev = pids[spec.service_pid]
+    svc_auth = None
+    auth_started = False
+    mounted = False
+    jiritsu_ok = False
+    error: str | None = None
+    try:
+        _claim_if0(stack, svc_dev)
+        svc_auth = stack["SonySenserAuthDevice"](stack["GenericUsbDriver"](stack["UsbBackend"](svc_dev)))
+        svc_auth.start()
+        auth_started = True
+        svc_auth.authenticate()
+        time.sleep(0.5)
+        senser = stack["SonySenserDevice"](svc_auth.driver)
+        try:
+            _jiritsu_cmd(senser, JIRITSU_MOUNT, b"\x00\x00", cmd_mask=spec.cmd_mask)
+            mounted = True
+            jiritsu_ok = True
+        except Exception as exc:
+            error = str(exc)
+        if mounted:
+            try:
+                _jiritsu_cmd(senser, JIRITSU_MOUNT, b"\x00\x01", cmd_mask=spec.cmd_mask)
+            except Exception:
+                pass
+    finally:
+        try:
+            if svc_auth is not None and auth_started:
+                svc_auth.stop()
+        finally:
+            stack["usb_util"].dispose_resources(svc_dev)
+    return {
+        "target_id": spec.target_id,
+        "jiritsu_mount_ok": jiritsu_ok,
+        "error": error,
+        "elapsed_s": round(time.monotonic() - t0, 3),
+        "note": ("MOUNT accepted -> this body's service auth level permits the Jiritsu layer; a full "
+                 "install is plausible." if jiritsu_ok else
+                 "MOUNT refused -> the Jiritsu layer is not reachable at the achieved auth level; the "
+                 "install would not proceed (no payload was sent)."),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--target", required=True, help="Target id (ilce_7c_203, ilce_7m3, ilce_7rm4a)")
-    ap.add_argument("--archive", required=True, type=Path, help="Path to MLV2.TAR")
-    ap.add_argument("--libjit", required=True, type=Path, help="Path to ram_kit libJit.so")
+    ap.add_argument("--archive", type=Path, help="Path to MLV2.TAR (required unless --probe)")
+    ap.add_argument("--libjit", type=Path, help="Path to ram_kit libJit.so (required unless --probe)")
     ap.add_argument("--chunk-bytes", type=int, default=None, help="Override SET_FILE2 chunk size (must be <= target cap)")
     ap.add_argument("--poll-receipt", action="store_true", help="Poll ../../tmp_bt/mlv2/receipt via GET_FILE2")
     ap.add_argument("--output", type=Path, default=None, help="Write JSON execution receipt to this path")
     ap.add_argument("--run", action="store_true", help="Execute against physical USB camera (default: --check offline preflight)")
+    ap.add_argument("--probe", action="store_true",
+                    help="Safe on-camera check: enter service mode + JIRITSU_MOUNT + unmount, upload/dlopen nothing")
     ap.add_argument("--_stage2", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
 
     spec = get_jiritsu_target(a.target)
+    if a.probe:
+        from tools.camera_debugger import host_lock
+        timings: dict[str, float] = {}
+        with host_lock():
+            _run_stage1_enter_service(spec, timings)
+            result = _run_stage2_probe(spec)
+        result["timings_s"] = timings
+        print(json.dumps(result, indent=2))
+        return 0 if result["jiritsu_mount_ok"] else 2
+
+    if a.archive is None or a.libjit is None:
+        ap.error("--archive and --libjit are required unless --probe")
     if a._stage2:
         res = _run_stage2_upload(
             spec,

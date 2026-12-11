@@ -5318,6 +5318,7 @@
         "C9208",
         "C9209",
         "C9210",
+        "C9211",
         "C9108",
         "C42",
         "C46",
@@ -23939,6 +23940,15 @@
         "kind": "claim",
         "id": "C9210",
         "file": "0898-ilce-7rm4a-113-jiritsu-mode-gate-and-service-auth.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0899": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C9211",
+        "file": "0899-ilce-7rm4a-113-card-route-run-installer-and-qemu-revalidation.md",
         "status": "verified-offline"
       }
     ],
@@ -58564,6 +58574,9 @@
       "imaging-pipeline"
     ],
     "0898-ilce-7rm4a-113-jiritsu-mode-gate-and-service-auth.md": [
+      "mods"
+    ],
+    "0899-ilce-7rm4a-113-card-route-run-installer-and-qemu-revalidation.md": [
       "mods"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [

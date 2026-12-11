@@ -73,6 +73,7 @@ records = [
   "E0896:ilce-7rm4a",
   "E0897:ilce-7rm4a",
   "E0898:ilce-7rm4a",
+  "E0899",
 ]
 
 [[entity]]
@@ -598,6 +599,13 @@ entities = ["mod.loader-v2"]
 status = "verified-offline"
 text = "The ILCE-7RM4A 1.13 first-install dlopen is gated by a file-existence marker, not a payload signature, and the real trust boundary is level-based Senser authentication. Static disassembly of libJiritsu.so (6c7ae7e...) shows CImJiritsu::jit_thread (0x7418), for a type-1 service message, calls stat(\"/tmp/jmode\") via the helper at 0x902c before the E0897 cmd_mask dispatch: if the marker is absent it logs 'not jmode' and bails; if present ('have jmode') it proceeds to honor the command, including SET_FILE2 0x10 -> adj_cmd_set_file2 -> dlopen. The 0x902c helper tail-calls __xstat (movs r0,#3; b __xstat@plt), i.e. it is stat() not MD5 (the real MD5 wrapper is the adjacent stub at 0x9020 -> b MD5@plt); there is no per-payload MD5 or signature on the SET_FILE2->dlopen path, so once /tmp/jmode exists dlopen runs the uploaded /tmp/jiritsu/libJit.so bytes as uid 0 (as on the camera-proven 7M3 route, E0811). The marker is produced by entering Senser jiritsu mode: the @JIRITSU_MODE token is present in adjstctl.elf, libInfraMediaCommon.so and libsencore.so, and libsencore.so exposes the authentication machinery WorkerThreadManager::start_authentication, adjCodeLevel, pFunc_level_A/B/C, Command::Execute(SenserPacket*). So the security of the first install rests on passing Senser auth to the level that can enter jiritsu mode (inference: level-gated via adjCodeLevel), not on the payload. The /tmp/jiritsu staging dir is created by cmd_mount's sys_dir_create (0x6462); the exact open(O_CREAT) that creates /tmp/jmode was not isolated (inference from the sys_dir_create + 'cmd_format: delete jmode' lifecycle). This narrows the sole remaining real-install unknown to one named, hardware-only, brick-adjacent gate: Senser start_authentication / adjCodeLevel level for @JIRITSU_MODE, which QEMU cannot reach (no Senser device; E0896 used an LD_PRELOAD stand-in). Static only; nothing executed; no QEMU, no camera."
 evidence = ["E0898:ilce-7rm4a"]
+
+[[claim]]
+id = "C9211"
+entities = ["mod.loader-v2"]
+status = "verified-offline"
+text = "The ILCE-7RM4A 1.13 SD-card first-install path is wired end to end in tools/research/jiritsu_ram_install.py and the card-reading libJit.so is upload-ready, with the on-camera effect QEMU-revalidated; only the Senser service-auth level and the USB SET_FILE2 wire transport remain hardware-only. The E0896 libJit.so was 66,316 B -- 780 B over the 64 KiB single-SET_FILE2 cap (E0846) -- purely because of a 64 KiB page-alignment gap (RW LOAD at file offset 0xff7c; loadable content ~23 KiB). Relinking with -z max-page-size=4096 (arm-linux-gnueabi-gcc 14.2, -nostdlib -fPIC -shared, strip -s) gives 25,340 B (sha256 4628aa29...) with identical .text(0x3f8)/.rodata(0x5495)/.init_array. volatile_run.py inject on sony-a7rm4a re-validated it: guard hooks stock->v2, shim installed, A7RM4A_RAM_INSTALLED + A7RM4A_RAM_PERSISTENT_UNCHANGED (same as E0896), exit 0. The installer now models the 7RM4A as card_route=True: stage 2 uploads only libJit.so via SET_FILE2 (the E0897 dlopen trigger) and pushes no p000..pNNN chunks (MLV2.TAR is read from the card); markers are per-target (success A7RM4A_RAM_INSTALLED) and the receipt preamble strip accepts A7M3_RAM_ and A7RM4A_RAM_. A new fail-closed --probe enters service mode and sends JIRITSU_MOUNT then unmount only (uploads/dlopens nothing) to test whether the body's auth level permits the Jiritsu layer (E0898), its only effect the RAM marker /tmp/jmode cleared by a power cycle. 12 offline unit tests cover the card-route preflight (route=card, chunk_count=0, cmd_mask 0x4000, markers), A7RM4A receipt parsing, and the probe sequence (MOUNT 0x4002 then unmount, no SET_FILE2). Not run on a camera: the service-auth level for @JIRITSU_MODE and the USB SET_FILE2 wire transport are unverified (QEMU has no Senser device; E0896/E0899 used an LD_PRELOAD stand-in). One QEMU run; no camera; no firmware or camera binary committed."
+evidence = ["E0899"]
 
 [[frontier]]
 id = "F02"
