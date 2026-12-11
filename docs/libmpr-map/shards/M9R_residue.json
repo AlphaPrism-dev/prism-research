@@ -19550,8 +19550,8 @@
     "total": 34848,
     "unmapped": 0,
     "located": 3322,
-    "decompiled": 30299,
-    "spec_ready": 1227,
+    "decompiled": 30298,
+    "spec_ready": 1228,
     "sample_entries": [
       {
         "vaddr": "0x00193578",
@@ -19666,6 +19666,12 @@
         "evidence": [
           "E9851"
         ]
+      },
+      "0x0049e080": {
+        "evidence": [
+          "E9857"
+        ],
+        "state": "SPEC_READY"
       }
     }
   }

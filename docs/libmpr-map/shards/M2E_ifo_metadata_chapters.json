@@ -2124,22 +2124,24 @@
       "tag": "IFO",
       "occurrences": 1026,
       "sample_vaddr": "0x00a9a7fc",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9856"
       ]
     },
     {
       "tag": "METAMGR",
       "occurrences": 91,
       "sample_vaddr": "0x00a6d1bc",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9856"
       ]
     },
     {

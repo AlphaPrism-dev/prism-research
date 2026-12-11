@@ -129,6 +129,9 @@ records = [
   "E9852",
   "E9853",
   "E9855",
+  "E9856",
+  "E9857",
+  "E9858",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -217,6 +220,9 @@ deep_reviewed = [
   "E9852",
   "E9853",
   "E9855",
+  "E9856",
+  "E9857",
+  "E9858",
 ]
 
 [[entity]]
@@ -238,14 +244,14 @@ id = "libmpr.shard-map"
 kind = "source"
 name = "docs/libmpr-map shard map and dashboard"
 aliases = ["libmpr-map", "libmpr_dashboard", "libmpr_progress.json"]
-summary = "The ten-domain dashboard is at 78.55 % after E9855 across 12 ABI items, 3,020 exports, 998 tags, 37,576 function rows and 586 imports. The generated libmpr_progress.json carries the per-grade totals."
+summary = "The ten-domain dashboard is at 78.67 % after E9858 across 12 ABI items, 3,020 exports, 998 tags, 37,576 function rows and 586 imports. The generated libmpr_progress.json carries the per-grade totals."
 
 [[entity]]
 id = "libmpr.m9r"
 kind = "problem"
 name = "M9R residue shard"
 aliases = ["M9R", "Residue: unclassified tags, exports, imports & functions"]
-summary = "The residue shard holds 34,848 function rows (1,227 SPEC_READY, 30,299 DECOMPILED and 3,322 LOCATED) and 934 diagnostic tags. E9853 and E9855 verify 21 additional original diagnostic tags in 74 exact cases."
+summary = "The residue shard holds 34,848 function rows (1,228 SPEC_READY, 30,298 DECOMPILED and 3,322 LOCATED) and 934 diagnostic tags. E9853 and E9855 verify 21 additional original diagnostic tags in 74 exact cases."
 
 [[entity]]
 id = "libmpr.m2b"
@@ -1305,7 +1311,7 @@ evidence = ["E9850", "E9812", "E2749"]
 id = "MPR127"
 entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows"]
 status = "verified-offline"
-text = "E9851 verifies original MMgrMp4IfoAcsr and MMgrXavcIfoAcsr construction, distinct vtables and both UpdateParams methods. Each layout verifies 8 constructors, 72 individual updates and four two-update lifecycles. Two exact export entries and four exact function rows reach SPEC_READY. Both separate original legacy sequence factories stop at the same unsupported Backup_read queue during the bounded construction replay."
+text = "E9851 verifies original MMgrMp4IfoAcsr and MMgrXavcIfoAcsr construction, distinct vtables and both UpdateParams methods. Each layout verifies 8 constructors, 72 individual updates and four two-update lifecycles. Two exact export entries and four exact function rows reach SPEC_READY. Both separate original legacy sequence factories reach the same Backup_read queue during the bounded construction replay. E9858 verifies that queue in an independent original-provider fixture."
 evidence = ["E9851", "E9847", "E2749"]
 
 [[claim]]
@@ -1328,3 +1334,25 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings", "libmpr.m9r"]
 status = "verified-offline"
 text = "E9855 verifies ten original M9R media-field and status tags in 33 exact cases. Original formatters preserve guarded inputs, distinguish alternate selections and project signed rating, original big-endian timestamp and arbitration count fields. Ten tag rows reach SPEC_READY."
 evidence = ["E9855", "E9853", "E9802"]
+
+
+[[claim]]
+id = "MPR131"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings"]
+status = "verified-offline"
+text = "E9856 traces ten original case-sensitive tags across six domains from their ELF literal loads through original output. Twenty-eight cases verify exact enabled and suppressed output, ring wrap, guarded records, original field formatting and return or bounded exit."
+evidence = ["E9856", "E9802"]
+
+[[claim]]
+id = "MPR132"
+entities = ["libmpr.so", "libmpr.wfs-fileif", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9857 replays original AviMMgr owned field initialization and distinguishes the two original DFS and WFS accessor positions. The complete original descriptor leaf 0x49e080 preserves the one unmodified byte and external guards across both layouts and reaches SPEC_READY. A stock WFS-capable backend and successful pending SYNC/DELETE calls remain open."
+evidence = ["E9857", "E9852", "E9571"]
+
+[[claim]]
+id = "MPR133"
+entities = ["libmpr.so", "libmpr.osal-uipc"]
+status = "verified-offline"
+text = "E9858 verifies original read-only Backup IPC for two present package-preset keys and a missing-key control. The original userspace library, stock UIPC kernel dispatch, backup module and pool complete allocate, lookup, result and recycle across both layouts. The legacy IFO factories and other queue contracts remain open."
+evidence = ["E9858", "E9851", "E9809"]

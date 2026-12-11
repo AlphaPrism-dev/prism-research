@@ -16,9 +16,10 @@
         "E9571",
         "E0882",
         "E0886",
-        "E9852"
+        "E9852",
+        "E9857"
       ],
-      "notes": "E9852 verifies the stock MprFileIf/AviMMgr/DFS SD route and original lower provider guards. The original factory selects separate WFS and DFS objects. WFS pending sync/delete and the full storage lifecycle remain open."
+      "notes": "E9852 verifies the stock MprFileIf/AviMMgr/DFS SD route and original lower provider guards. The original factory selects separate WFS and DFS objects. WFS pending sync/delete and the full storage lifecycle remain open. E9857 verifies stock owner initialization, original WFS accessor selection and descriptor construction. A stock successful WFS SYNC/DELETE provider remains unbound."
     }
   ],
   "exports": [
@@ -3305,22 +3306,24 @@
       "tag": "CPR",
       "occurrences": 144,
       "sample_vaddr": "0x00a648ac",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9856"
       ]
     },
     {
       "tag": "DFB",
       "occurrences": 475,
       "sample_vaddr": "0x0099ee63",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9856"
       ]
     },
     {

@@ -4536,7 +4536,10 @@
         "MPR127",
         "MPR128",
         "MPR129",
-        "MPR130"
+        "MPR130",
+        "MPR131",
+        "MPR132",
+        "MPR133"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4619,7 +4622,8 @@
         "MPR126",
         "MPR127",
         "MPR129",
-        "MPR130"
+        "MPR130",
+        "MPR131"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4675,7 +4679,8 @@
         "MPR120",
         "MPR125",
         "MPR129",
-        "MPR130"
+        "MPR130",
+        "MPR132"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4840,7 +4845,8 @@
         "MPR07",
         "MPR86",
         "MPR96",
-        "MPR101"
+        "MPR101",
+        "MPR133"
       ],
       "inactive_claims": []
     },
@@ -4876,7 +4882,8 @@
       "active_claims": [
         "MPR09",
         "MPR23",
-        "MPR128"
+        "MPR128",
+        "MPR132"
       ],
       "inactive_claims": []
     },
@@ -4947,7 +4954,8 @@
         "MPR113",
         "MPR116",
         "MPR129",
-        "MPR130"
+        "MPR130",
+        "MPR131"
       ],
       "inactive_claims": []
     },
@@ -54353,6 +54361,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR132",
+        "file": "9571-libmpr-m1c-handle-list-fileif-dispatch.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F01",
         "file": "9571-libmpr-m1c-handle-list-fileif-dispatch.md"
@@ -55625,6 +55640,13 @@
         "id": "MPR130",
         "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR131",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
       }
     ],
     "E9803": [
@@ -55756,6 +55778,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR101",
+        "file": "9809-libmpr-original-logger-contract.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR133",
         "file": "9809-libmpr-original-logger-contract.md",
         "status": "verified-offline"
       }
@@ -56474,6 +56503,13 @@
         "id": "MPR127",
         "file": "9851-libmpr-ifo-accessor-construction-and-updates.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR133",
+        "file": "9851-libmpr-ifo-accessor-construction-and-updates.md",
+        "status": "verified-offline"
       }
     ],
     "E9852": [
@@ -56481,6 +56517,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR128",
+        "file": "9852-libmpr-stock-fileif-dfs-and-wfs-guards.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR132",
         "file": "9852-libmpr-stock-fileif-dfs-and-wfs-guards.md",
         "status": "verified-offline"
       }
@@ -56507,6 +56550,33 @@
         "kind": "claim",
         "id": "MPR130",
         "file": "9855-libmpr-media-field-diagnostics.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9856": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR131",
+        "file": "9856-libmpr-major-domain-diagnostic-tags.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9857": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR132",
+        "file": "9857-libmpr-wfs-accessor-boundary.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9858": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR133",
+        "file": "9858-libmpr-original-backup-read-ipc.md",
         "status": "verified-offline"
       }
     ],
@@ -65995,6 +66065,15 @@
       "libmpr"
     ],
     "9855-libmpr-media-field-diagnostics.md": [
+      "libmpr"
+    ],
+    "9856-libmpr-major-domain-diagnostic-tags.md": [
+      "libmpr"
+    ],
+    "9857-libmpr-wfs-accessor-boundary.md": [
+      "libmpr"
+    ],
+    "9858-libmpr-original-backup-read-ipc.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

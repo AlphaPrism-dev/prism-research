@@ -19203,11 +19203,12 @@
       "tag": "MMgrtoMprIf",
       "occurrences": 184,
       "sample_vaddr": "0x00b0a74d",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9856"
       ]
     },
     {

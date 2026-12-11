@@ -468,11 +468,12 @@
       "tag": "M2PS",
       "occurrences": 144,
       "sample_vaddr": "0x00a0e1d8",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9856"
       ]
     },
     {

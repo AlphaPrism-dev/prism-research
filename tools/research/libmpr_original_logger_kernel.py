@@ -72,10 +72,11 @@ class ReplayBoundary(RuntimeError):
         super().__init__(str(receipt))
 
 
-def checked_input(path: Path) -> bytes:
+def checked_input(path: Path, expected_sha256: str | None = None) -> bytes:
     raw = path.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != PINS[path.name]:
-        raise ValueError(f"{path.name}: input hash differs from E9809")
+    expected = PINS[path.name] if expected_sha256 is None else expected_sha256
+    if hashlib.sha256(raw).hexdigest() != expected:
+        raise ValueError(f"{path.name}: input SHA-256 differs from its pinned identity")
     return raw
 
 
@@ -121,8 +122,8 @@ class KernelLogger:
         self._fixture_client()
         self.ring, self.ring_start = self._fixture_recorder()
 
-    def load_module(self, name: str, base: int) -> dict[str, int]:
-        raw = checked_input(self.tree / KMOD_RVA / name)
+    def load_module(self, name: str, base: int, *, expected_sha256: str | None = None) -> dict[str, int]:
+        raw = checked_input(self.tree / KMOD_RVA / name, expected_sha256)
         elf = ELFFile(BytesIO(raw))
         allocated = {
             index for index, section in enumerate(elf.iter_sections())

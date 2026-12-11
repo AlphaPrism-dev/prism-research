@@ -1991,22 +1991,24 @@
       "tag": "MON",
       "occurrences": 486,
       "sample_vaddr": "0x00967d1b",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9856"
       ]
     },
     {
       "tag": "Mon",
       "occurrences": 155,
       "sample_vaddr": "0x00968eae",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9856"
       ]
     },
     {

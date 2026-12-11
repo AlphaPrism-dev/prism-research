@@ -221,13 +221,13 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9855",
-        path="docs/evidence/9855-libmpr-media-field-diagnostics.md",
+        evidence_id="E9858",
+        path="docs/evidence/9858-libmpr-original-backup-read-ipc.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: original SD I/O and media-field contracts",
+        title="ILCE-6400 libmpr.so: stock SD I/O and original Backup IPC",
         demonstrated=(
             "The stock SD route verifies seven original FileIf operations. Original replays verify 30 more exports, "
-            "32 function rows and 21 diagnostic tags. Weighted maturity is 78.55%."
+            "33 function rows and 31 diagnostic tags. Weighted maturity is 78.67%."
         ),
         boundary=(
             "The original AVC width guard rejects 1620 and 3240. The initial recorder-side geometry producer, "
