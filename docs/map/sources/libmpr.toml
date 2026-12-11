@@ -29,6 +29,7 @@ records = [
   "E2932",
   "E2933",
   "E2934",
+  "E2935",
   "E2904",
   "E2905",
   "E2906",
@@ -909,3 +910,6 @@ evidence = ["E2933"]
 id = "MPR94"
 text = "PlaybackManager openClip selects metadata words +0x1c and +0x20 for stored speed IDs 6, 7, 8, 9, 12, 13, 15, 17 and 18. Other tested IDs select +0x10 and +0x14. The speed comes from manager +0x1e12bc. Varying entry r2 between 0 and 6 left the pair unchanged with diagnostics skipped."
 evidence = ["E2934"]
+id = "MPR95"
+text = "MprMonCtrl handles 255 separately from the default case in the TV system and simultaneous recording internal stop lookups. The recording date code, recording source, loop mode and support definition lookups instead use unsigned upper bounds 4, 1, 2 and 1 respectively."
+evidence = ["E2935"]
