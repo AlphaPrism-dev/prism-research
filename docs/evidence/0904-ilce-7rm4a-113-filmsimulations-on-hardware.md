@@ -22,6 +22,10 @@ Negative, Reala Ace, Velvia, Vision3 800T) is selectable. This confirms the QEMU
 CC/EC profile (E0894) against real silicon — the camera's ORIL matched the target (no `tgt_nomatch`).
 
 This is the most complex mod in the 7RM4A set and the third ported mod proven on hardware (after
+
+![FilmSimulations live-view ribbon on a physical ILCE-7RM4A 1.13 with Velvia selected (REALA ACE | VELVIA | VISION3 800T), the A:STD/GRN:REC/HAL:REC look/grain/halation badges, PP OFF, 60M RAW FINE, two cards.](0904-filmsim-hardware/filmsimulations-velvia-ilce7rm4a.jpg)
+
+*Rear LCD, EXIF/GPS stripped and cropped to the screen: the live FilmSimulations ribbon with **Velvia** selected, flanked by Reala Ace and Vision3 800T; A:STD/GRN:REC/HAL:REC and A/B badges; PP OFF; 60M RAW FINE on an ILCE-7RM4A with two cards (1483/1454).*
 ModsTabLook E0903), and the first that exercises the full chain: the SMOD v2 TGT1 target match in
 `core.c`, `MenuTouchFull`'s touch hooks, and the live picker writing the colour tables.
 
