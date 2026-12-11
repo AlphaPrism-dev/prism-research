@@ -69,6 +69,7 @@ records = [
   "E0829:ilce-7rm4a",
   "E0893",
   "E0894",
+  "E0895",
 ]
 
 [[entity]]
@@ -566,6 +567,13 @@ entities = ["mod.film-sims-live-picker"]
 status = "verified-offline"
 text = "ILCE-7RM4A 1.13 has a FilmSimulations target profile a7rm4a_113. Hooks, EC/FC/record-31 tables, pa_to_va, the movie CC dispatcher 0x63DEDAD6, the cc_buf_idx getter (stride 0x1250) and RefAdr bank 0 come from the 1.13 images; colour matrices (A0 0x0450A99C, the same offsets as the 7C and 7M3), PP state 0x044E1E10, cc_out idx 0x044891F4 / 0x0448A444 and free tail RAM 0x04686000..0x048C6000 (LCC1 SHM 0x04780000) come from QEMU sony-a7rm4a pmemsave dumps and a PP Off/PP8 diff. With PP8 both cc_out buffers hold B-table slot 7, not B8, so color_b8_pa points at slot 7. The packed mod passes Unicorn (PP Off and PP8 picks, stock restore with B8 untouched). In QEMU, after a touch-model fix (the 7RM4A driver reads TD_STATUS alone before the points), picking Acros by touch with MenuTouchFull wrote A0/A1/B2, EC/FC and all four cc_out copies with PP Off. With PP8 it wrote slot 7, record 31 and both cc_out buffers, stable for 10 s, with B8 untouched. OFF restored every table to the stock dump; LCC1 installed at 0x04780000; 0 Oops. Live view is a test pattern, so no look was judged visually. No camera."
 evidence = ["E0894"]
+
+[[claim]]
+id = "C9207"
+entities = ["mod.loader-v2"]
+status = "inference"
+text = "A candidate first-install route for the ILCE-7RM4A 1.13 is present statically: libJiritsu.so (166,664 B, nflasha15 /usr/lib) ships the same command set the proven ILCE-7M3 route used (E0811): adj_cmd_set_file_path, adj_cmd_set_file2, adj_cmd_get_file2, cmd_file_delete2, cmd_mount, adj_cmd_get_file_hash. The handler adj_cmd_set_file2 (0x5a70, len 0x374) calls dlopen at 0x5d10 with the operated path in r8 and RTLD_LAZY, and adj_cmd_set_file (0x5630) does the same at 0x57d4, so the handler that writes an uploaded file then loads it as a library and runs its DT_INIT constructor in the firmware process; the binary carries the literal paths /tmp/jiritsu/libJit.so and /tmp/jiritsu/ramdsk_libJit/libJit.so, the E0811 upload target. This addresses the E0828 open blocker (no qualified camera-side first write). It is static only: no service mode, SET_FILE2 or dlopen was triggered, the 1.13 AdjustControl code map was not re-derived, no 7RM4A Jiritsu loader was built, and there is no sony-a7rm4a service harness. No QEMU, no camera."
+evidence = ["E0895"]
 
 [[frontier]]
 id = "F02"
