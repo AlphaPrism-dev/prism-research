@@ -12,6 +12,7 @@ reviewed = "2026-12-06"
 note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded from records: the backlog's Active upstream PRs line (docs/mass_research_backlog.md:43) names it, but no E2756 record file exists under docs/evidence in this checkout, so there is nothing to read or cite."
 records = [
   "E2917",
+  "E2918",
   "E2904",
   "E2905",
   "E2906",
@@ -836,3 +837,6 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "MprLibCore::EncOpen returns 5 for the tested resolution, scan and content-type failures. At 0x87fbb2 it calls 0x35f450. On normal return 0x87fbb6 replaces r0 with the saved zero in r4. This corrects the sixth failure edge in E9570. With the helper's own early-return path selected, its observed return values 7 and 0x12345678 both became zero at the EncOpen caller. A zero EncOpen result alone cannot establish that the encoder started."
 evidence = ["E2917"]
+id = "MPR78"
+text = "For single-record MprLibCore calls with content type 6, the open and start helpers copy 92 and 128 bytes respectively. In the copied open request the width and height halfwords begin at +0x38 and +0x3a, with aspect at +0x4b. Start carries them at +0x14, +0x16 and +0x1b. With aspect IDs 0, 1, 3 and 5, the aspect bytes were 2, 3, 0 and 0. Resolution 3 preserved 3840 by 2160 and resolution 5 preserved 720 by 480 through both copies."
+evidence = ["E2918"]
