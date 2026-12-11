@@ -1,12 +1,13 @@
 # Packaging
 
-Installable packages for the two desktop apps and the Android app. The apps themselves are built
-by the existing scripts in [`scripts/`](../scripts); the files here wrap the results.
+Installable packages for the two desktop apps. The apps themselves are built by the existing
+scripts in [`scripts/`](../scripts); the files here wrap the results. The Look Lab Android APK has
+its own workflow, `.github/workflows/release-look-lab-android.yml`.
 
-| App | Linux | macOS | Windows | Android |
-| :--- | :--- | :--- | :--- | :--- |
-| BIONZ X Mod Manager | `BionzX-Mod-Manager-linux-x86_64.AppImage`, `bionzx-mod-manager_<ver>_amd64.deb` | `BionzX-Mod-Manager-macos-universal.dmg` | `BionzX-Mod-Manager-Setup.exe`, `BionzX-Mod-Manager-win64-portable.zip` | |
-| BIONZ Look Lab | `BIONZ-Look-Lab-linux-x86_64.AppImage`, `bionz-look-lab_<ver>_amd64.deb` | `BIONZ-Look-Lab-macos-universal.dmg` | `BIONZ-Look-Lab-Setup.exe`, `BIONZ-Look-Lab-win64-portable.zip` | `BIONZ-Look-Lab-Android-arm64.apk` |
+| App | Linux | macOS | Windows |
+| :--- | :--- | :--- | :--- |
+| BIONZ X Mod Manager | `BionzX-Mod-Manager-linux-x86_64.AppImage`, `bionzx-mod-manager_<ver>_amd64.deb` | `BionzX-Mod-Manager-macos-universal.dmg` | `BionzX-Mod-Manager-Setup.exe`, `BionzX-Mod-Manager-win64-portable.zip` |
+| BIONZ Look Lab | `BIONZ-Look-Lab-linux-x86_64.AppImage`, `bionz-look-lab_<ver>_amd64.deb` | `BIONZ-Look-Lab-macos-universal.dmg` | `BIONZ-Look-Lab-Setup.exe`, `BIONZ-Look-Lab-win64-portable.zip` |
 
 ## Files
 
@@ -67,9 +68,6 @@ bash installer/macos/package_dmg.sh --app look-lab --version 0.1.0 \
 **Look Lab, Windows**: `scripts\build_look_lab_release.ps1 -SkipTests`, then
 `ISCC /DAppVersion=0.1.0 installer\BIONZ-Look-Lab.iss`.
 
-**Android**: see the `android-apk` job (Flutter 3.50.1, JDK 21, NDK 28.2.13676358), or
-`release-look-lab-android.yml`.
-
 ## CI
 
 `.github/workflows/release-packages.yml` runs on GitHub-hosted runners:
@@ -91,12 +89,9 @@ build, which compiles two Rust targets.
 | Look Lab macOS | `macos-15-intel` (builds both slices) | `verify_look_lab_export.sh`, export from the app in the DMG |
 | Look Lab Windows | `windows-2022` | `verify_look_lab_export.ps1`, silent per-user install + export + uninstall |
 | Apple silicon | `macos-15` | both universal DMGs on arm64: Mod Manager `--self-test` + `--smoke-ui`, a Look Lab export |
-| Android | `ubuntu-24.04` | `flutter test`, the APK content checks |
 
 Optional secrets:
 - `SIGN_PFX_BASE64` and `SIGN_PFX_PASSWORD` sign the Windows Mod Manager files, as in `release-mod-manager.yml`.
-- `BIONZ_APK_KEYSTORE_B64`, `BIONZ_APK_KEYSTORE_PASS` and `BIONZ_APK_KEY_ALIAS` sign the APK with a fixed key.
-  Otherwise every build has a new debug key and must be uninstalled before the next one is installed.
 
 The release is created with the job's own `GITHUB_TOKEN` (`contents: write`).
 

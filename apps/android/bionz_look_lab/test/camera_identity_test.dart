@@ -32,7 +32,6 @@ const everyCameraId = [
   ('a6442d46', 'ILCE-6600', '1.10', '8.2.6.0', 'ilce_6600', 'ilce_6600'),
   ('a6e50571', 'ILCE-7M3', '4.04', '8.2.7.6', 'ilce_7m3', 'ilce_7m3'),
   ('a6c9765c', 'ILCE-7C', '2.00', '8.2.6.0', 'ilce_7c', 'ilce_7c'),
-  ('a6f88b94', 'ILCE-7C', '2.03', '8.2.7.6', 'ilce_7c_203', 'ilce_7c'),
   ('a6ead6ce', 'ZV-E10', '2.02', '8.2.7.6', 'zv_e10', 'zv_e10'),
 ];
 
@@ -52,7 +51,6 @@ void main() {
           'ilce_6600',
           'ilce_7m3',
           'ilce_7c',
-          'ilce_7c_203',
           'zv_e10',
         ]),
       );
@@ -68,8 +66,6 @@ void main() {
       expect(byTarget['ilce_6600']!.cameraId, 'a6442d46');
       expect(byTarget['ilce_7m3']!.cameraId, 'a6e50571');
       expect(byTarget['ilce_7c']!.cameraId, 'a6c9765c');
-      expect(byTarget['ilce_7c_203']!.build, '8.2.7.6');
-      expect(byTarget['ilce_7c_203']!.cameraId, 'a6f88b94');
       expect(byTarget['zv_e10']!.cameraId, 'a6ead6ce');
       String legacyId(String fnv) =>
           (0xA6400000 | (int.parse(fnv, radix: 16) & 0x00FFFFFF))

@@ -1,11 +1,11 @@
-name: Release packages (all platforms)
+name: Release desktop packages
 
-# Builds and tests every installable package from one commit:
+# Builds and tests the desktop packages from one commit:
 #   BIONZ X Mod Manager       Linux AppImage + .deb, macOS universal .app in a DMG,
 #                             Windows Setup.exe + portable zip
 #   BIONZ Look Lab            Linux AppImage + .deb, macOS universal .app in a DMG,
 #                             Windows Setup.exe + portable zip
-#   BIONZ Look Lab (Android)  APK (arm64)
+# (The Android APK has its own workflow, release-look-lab-android.yml.)
 # An Apple silicon job then runs both universal DMGs. The last job writes SHA256SUMS.txt and, for a
 # packages-v* tag or a manual run with "publish" on, puts every file on one GitHub pre-release.
 # The packaging logic is in installer/ and scripts/; these jobs only call it and test the result.
@@ -537,171 +537,9 @@ jobs:
             dist/BIONZ-Look-Lab-Setup.exe
             dist/BIONZ-Look-Lab-win64-portable.zip
 
-  android-apk:
-    name: Look Lab Android - APK
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    env:
-      APP_DIR: apps/android/bionz_look_lab
-      # Same toolchain as release-look-lab-android.yml.
-      FLUTTER_VERSION: "3.50.1"
-      JAVA_VERSION: "21"
-      ANDROID_NDK_VERSION: "28.2.13676358"
-      ANDROID_PLATFORM: "android-36"
-      ANDROID_PYTHON_VERSION: "3.15.2"
-    defaults:
-      run:
-        working-directory: apps/android/bionz_look_lab
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-
-      - name: Set up Java
-        uses: actions/setup-java@v6.3.0
-        with:
-          distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
-
-      - name: Set up Python
-        uses: actions/setup-python@v7.1.0
-        with:
-          python-version: ${{ env.ANDROID_PYTHON_VERSION }}
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2.23.0
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-
-      - name: Install Android SDK platform and NDK
-        run: |
-          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$sdkmanager" --licenses >/dev/null || true
-          "$sdkmanager" --install "platforms;$ANDROID_PLATFORM" "ndk;$ANDROID_NDK_VERSION" >/dev/null
-          test -x "$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION/ndk-build"
-
-      - name: Resolve versions
-        working-directory: .
-        run: bash installer/package_versions.sh | tee -a "$GITHUB_ENV"
-
-      # The mod binaries are git-ignored; both tools check each file's size and SHA-256 pin.
-      - name: Fetch pinned Mod Loader v2 and catalog mods
-        run: |
-          python3 tool/fetch_mlv2_release.py --download
-          python3 tool/fetch_mods.py --download
-
-      - name: Get Dart packages (pubspec.lock as committed)
-        run: flutter pub get --enforce-lockfile
-
-      - name: Run Flutter tests (pixel goldens run on macOS only and are skipped here)
-        run: flutter test
-
-      # Flutter's included :gradle build defaults to gradlePluginPortal(), which
-      # redirects Kotlin Maven artifacts to repo.maven.apache.org (often blocked
-      # or rate-limited on GitHub-hosted runners). Prepend Google's Maven Central
-      # mirror for pluginManagement, dependencyResolutionManagement, buildscript,
-      # and project repositories (when FAIL_ON_PROJECT_REPOS is not set).
-      - name: Configure Gradle Maven Central mirror
-        run: |
-          mkdir -p "$HOME/.gradle/init.d"
-          cat > "$HOME/.gradle/init.d/maven-central-mirror.init.gradle.kts" <<'EOF'
-          val mirrorUrl = java.net.URI("https://maven-central.storage.googleapis.com/maven2/")
-
-          gradle.beforeSettings {
-              pluginManagement {
-                  repositories {
-                      maven {
-                          name = "GoogleMavenCentralMirror"
-                          url = mirrorUrl
-                      }
-                      google()
-                      mavenCentral()
-                      gradlePluginPortal()
-                  }
-              }
-              dependencyResolutionManagement {
-                  repositories {
-                      maven {
-                          name = "GoogleMavenCentralMirror"
-                          url = mirrorUrl
-                      }
-                  }
-              }
-          }
-
-          allprojects {
-              buildscript {
-                  repositories {
-                      maven {
-                          name = "GoogleMavenCentralMirror"
-                          url = mirrorUrl
-                      }
-                  }
-              }
-          }
-
-          gradle.settingsEvaluated {
-              val mode = dependencyResolutionManagement.repositoriesMode.get()
-              if (mode != org.gradle.api.initialization.resolve.RepositoriesMode.FAIL_ON_PROJECT_REPOS) {
-                  gradle.allprojects {
-                      repositories {
-                          maven {
-                              name = "GoogleMavenCentralMirror"
-                              url = mirrorUrl
-                          }
-                      }
-                  }
-              }
-          }
-          EOF
-
-      - name: Build release APK
-        run: flutter build apk --release
-
-      - name: Scan the APK (private images, Mod Loader v2, catalog mods)
-        run: |
-          (cd "$GITHUB_WORKSPACE" && python3 -m unittest -q tests.test_look_lab_android_apk_check)
-          python3 tool/check_apk_contents.py build/app/outputs/flutter-apk/app-release.apk
-
-      # Without secrets the APK keeps Flutter's debug signature (a new key on every runner, as
-      # release-look-lab-android.yml does). With BIONZ_APK_KEYSTORE_B64 + BIONZ_APK_KEYSTORE_PASS (+ optional
-      # BIONZ_APK_KEY_ALIAS) every build gets the same signature, so updates install over each other.
-      - name: Sign, name and check the APK
-        env:
-          KEYSTORE_B64: ${{ secrets.BIONZ_APK_KEYSTORE_B64 }}
-          KEYSTORE_PASS: ${{ secrets.BIONZ_APK_KEYSTORE_PASS }}
-          KEY_ALIAS: ${{ secrets.BIONZ_APK_KEY_ALIAS }}
-        run: |
-          dist="$GITHUB_WORKSPACE/dist"
-          apk="$dist/BIONZ-Look-Lab-Android-arm64.apk"
-          mkdir -p "$dist"
-          cp build/app/outputs/flutter-apk/app-release.apk "$apk"
-          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
-          if [ -n "$KEYSTORE_B64" ]; then
-            ks="$RUNNER_TEMP/release.keystore"
-            printf '%s' "$KEYSTORE_B64" | base64 -d >"$ks"
-            "$tools/apksigner" sign --ks "$ks" --ks-pass env:KEYSTORE_PASS \
-              ${KEY_ALIAS:+--ks-key-alias "$KEY_ALIAS"} "$apk"
-            rm -f "$ks"
-            echo "Signed with the repository's release key."
-          else
-            echo "No signing secret: keeping Flutter's debug signature."
-          fi
-          "$tools/apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/signer.txt"
-          sha256sum "$apk"
-
-      - name: Upload
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: look-lab-android-apk
-          retention-days: ${{ env.ARTIFACT_DAYS }}
-          if-no-files-found: error
-          path: dist/BIONZ-Look-Lab-Android-arm64.apk
-
   publish:
     name: Checksums and pre-release
-    needs: [mod-manager-linux, mod-manager-macos, mod-manager-windows, look-lab-linux, look-lab-macos, look-lab-windows, android-apk, macos-apple-silicon-test]
+    needs: [mod-manager-linux, mod-manager-macos, mod-manager-windows, look-lab-linux, look-lab-macos, look-lab-windows, macos-apple-silicon-test]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -761,14 +599,12 @@ jobs:
 
           - BIONZ X Mod Manager $MOD_MANAGER_VERSION: Linux AppImage and .deb, macOS universal DMG (Intel + Apple silicon), Windows Setup.exe (sets up the camera USB driver) and portable zip.
           - BIONZ Look Lab $LOOK_LAB_VERSION: Linux AppImage and .deb, macOS universal DMG, Windows Setup.exe (per-user, no admin) and portable zip.
-          - BIONZ Look Lab Android $ANDROID_VERSION: APK for 64-bit ARM phones, Android 10 or newer.
 
           Notes
           - Verify downloads against SHA256SUMS.txt: sha256sum -c SHA256SUMS.txt
           - Windows files are signed only when the repository has a signing certificate; otherwise SmartScreen may ask (More info, Run anyway).
           - macOS: the apps are ad-hoc signed, not notarized. Right-click the app and choose Open the first time (READ ME FIRST.txt in each DMG).
           - Linux Mod Manager: the .deb installs a udev rule so the signed-in user can reach Sony cameras over USB. With the AppImage, copy usr/share/bionzx-mod-manager/60-bionzx-sony-camera.rules (run the AppImage with --appimage-extract to get it) to /etc/udev/rules.d/.
-          - Android: unless the repository has the BIONZ_APK_KEYSTORE_* secrets, the APK has a debug signature that changes with every build; uninstall the previous build before installing.
           EOF
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$tag" release/* --repo "$GITHUB_REPOSITORY" --clobber
