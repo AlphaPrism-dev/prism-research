@@ -221,13 +221,13 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9877",
-        path="docs/evidence/9877-libmpr-metadata-assertion-tag.md",
+        evidence_id="E9882",
+        path="docs/evidence/9882-libmpr-original-content-and-date-fields.md",
         date="2026-12-11",
         title="ILCE-6400 libmpr.so: media parameters and original diagnostics",
         demonstrated=(
-            "Original replays verify 824 export contracts, 997 diagnostics and all 586 external imports. "
-            "Stock FeaCore replies reach the original EventSwitcher. Weighted maturity is 79.37%."
+            "Original replays verify 842 export contracts, 997 diagnostics and all 586 external imports. "
+            "Stock FeaCore replies reach the original EventSwitcher. Weighted maturity is 79.42%."
         ),
         boundary=(
             "The original AVC width guard rejects 1620 and 3240. The initial recorder-side geometry producer, "

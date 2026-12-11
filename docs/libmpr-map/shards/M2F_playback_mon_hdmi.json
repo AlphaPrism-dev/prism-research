@@ -1020,11 +1020,12 @@
       "vaddr": "0x003d4aa0",
       "size": 128,
       "cpp_class": "StillPlayer",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9876"
       ]
     },
     {
@@ -1060,11 +1061,12 @@
       "vaddr": "0x004bc63c",
       "size": 80,
       "cpp_class": "DirectEngPlaylist",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9876"
       ]
     },
     {
@@ -1072,11 +1074,12 @@
       "vaddr": "0x004bc68c",
       "size": 76,
       "cpp_class": "DirectEngPlaylist",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9876"
       ]
     },
     {
@@ -2030,8 +2033,8 @@
     "total": 167,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 119,
-    "spec_ready": 48,
+    "decompiled": 116,
+    "spec_ready": 51,
     "sample_entries": [
       {
         "vaddr": "0x003750ac",

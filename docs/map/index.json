@@ -4555,7 +4555,11 @@
         "MPR146",
         "MPR147",
         "MPR148",
-        "MPR149"
+        "MPR149",
+        "MPR150",
+        "MPR151",
+        "MPR152",
+        "MPR153"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4642,7 +4646,9 @@
         "MPR131",
         "MPR134",
         "MPR138",
-        "MPR143"
+        "MPR143",
+        "MPR150",
+        "MPR152"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4708,7 +4714,8 @@
         "MPR144",
         "MPR145",
         "MPR146",
-        "MPR149"
+        "MPR149",
+        "MPR153"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4753,7 +4760,8 @@
         "MPR121",
         "MPR122",
         "MPR124",
-        "MPR135"
+        "MPR135",
+        "MPR151"
       ],
       "inactive_claims": [
         "MPR17"
@@ -4960,7 +4968,11 @@
         "MPR142",
         "MPR143",
         "MPR147",
-        "MPR148"
+        "MPR148",
+        "MPR150",
+        "MPR151",
+        "MPR152",
+        "MPR153"
       ],
       "inactive_claims": []
     },
@@ -38672,6 +38684,13 @@
         "id": "MPR73",
         "file": "2912-mp4-auto-divided-group-request.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR151",
+        "file": "2912-mp4-auto-divided-group-request.md",
+        "status": "verified-offline"
       }
     ],
     "E2913": [
@@ -56157,6 +56176,13 @@
         "id": "MPR148",
         "file": "9824-libmpr-structured-recorder-sequences.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR152",
+        "file": "9824-libmpr-structured-recorder-sequences.md",
+        "status": "verified-offline"
       }
     ],
     "E9825": [
@@ -56606,6 +56632,13 @@
         "id": "MPR122",
         "file": "9846-libmpr-dubbing-filter-configuration.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR150",
+        "file": "9846-libmpr-dubbing-filter-configuration.md",
+        "status": "verified-offline"
       }
     ],
     "E9847": [
@@ -56880,6 +56913,13 @@
         "id": "MPR149",
         "file": "9864-libmpr-legacy-mp4-factories-and-loader-tls.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR151",
+        "file": "9864-libmpr-legacy-mp4-factories-and-loader-tls.md",
+        "status": "verified-offline"
       }
     ],
     "E9866": [
@@ -56936,6 +56976,27 @@
         "id": "MPR143",
         "file": "9870-libmpr-original-media-parameter-contracts.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR150",
+        "file": "9870-libmpr-original-media-parameter-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR152",
+        "file": "9870-libmpr-original-media-parameter-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR153",
+        "file": "9870-libmpr-original-media-parameter-contracts.md",
+        "status": "verified-offline"
       }
     ],
     "E9871": [
@@ -56974,12 +57035,48 @@
         "status": "verified-offline"
       }
     ],
+    "E9876": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR150",
+        "file": "9876-libmpr-original-media-adapter-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9877": [
       {
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR149",
         "file": "9877-libmpr-metadata-assertion-tag.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9880": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR151",
+        "file": "9880-libmpr-divided-clip-request-publication.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9881": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR152",
+        "file": "9881-libmpr-original-mxf-actions-and-timecode.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9882": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR153",
+        "file": "9882-libmpr-original-content-and-date-fields.md",
         "status": "verified-offline"
       }
     ],
@@ -66524,7 +66621,19 @@
     "9874-libmpr-stock-stdio-tags.md": [
       "libmpr"
     ],
+    "9876-libmpr-original-media-adapter-contracts.md": [
+      "libmpr"
+    ],
     "9877-libmpr-metadata-assertion-tag.md": [
+      "libmpr"
+    ],
+    "9880-libmpr-divided-clip-request-publication.md": [
+      "libmpr"
+    ],
+    "9881-libmpr-original-mxf-actions-and-timecode.md": [
+      "libmpr"
+    ],
+    "9882-libmpr-original-content-and-date-fields.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

@@ -542,11 +542,12 @@
       "vaddr": "0x003e4658",
       "size": 56,
       "cpp_class": "MRecFltMgr_bni",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9876"
       ]
     },
     {
@@ -1911,11 +1912,12 @@
       "vaddr": "0x007c79a4",
       "size": 124,
       "cpp_class": "MMgrMbpAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9882"
       ]
     },
     {
@@ -2136,11 +2138,12 @@
       "vaddr": "0x00873c28",
       "size": 416,
       "cpp_class": "MprCnv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9882"
       ]
     },
     {
@@ -19591,8 +19594,8 @@
     "total": 34848,
     "unmapped": 0,
     "located": 3322,
-    "decompiled": 30267,
-    "spec_ready": 1259,
+    "decompiled": 30264,
+    "spec_ready": 1262,
     "sample_entries": [
       {
         "vaddr": "0x00193578",

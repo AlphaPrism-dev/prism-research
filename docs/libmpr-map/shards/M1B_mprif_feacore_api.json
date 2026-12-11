@@ -1165,11 +1165,12 @@
       "vaddr": "0x005390b0",
       "size": 120,
       "cpp_class": "FeaCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9876"
       ]
     },
     {
@@ -1177,11 +1178,12 @@
       "vaddr": "0x00539128",
       "size": 104,
       "cpp_class": "FeaCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9876"
       ]
     },
     {
@@ -1189,11 +1191,12 @@
       "vaddr": "0x00539190",
       "size": 160,
       "cpp_class": "FeaCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9876"
       ]
     },
     {
@@ -19286,8 +19289,8 @@
     "total": 1616,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 1363,
-    "spec_ready": 253,
+    "decompiled": 1360,
+    "spec_ready": 256,
     "sample_entries": [
       {
         "vaddr": "0x0051c284",

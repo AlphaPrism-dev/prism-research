@@ -194,11 +194,12 @@
       "vaddr": "0x004cbdd4",
       "size": 72,
       "cpp_class": "CompositChpList",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9876"
       ]
     },
     {
@@ -460,11 +461,12 @@
       "vaddr": "0x005be930",
       "size": 176,
       "cpp_class": "PlaybackManager",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9876"
       ]
     },
     {
@@ -662,11 +664,12 @@
       "vaddr": "0x0077e8b4",
       "size": 132,
       "cpp_class": "AviMMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9876"
       ]
     },
     {
@@ -1713,11 +1716,12 @@
       "vaddr": "0x008b7324",
       "size": 120,
       "cpp_class": "mxfIfo_CommonSequence",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9881"
       ]
     },
     {
@@ -1725,11 +1729,12 @@
       "vaddr": "0x008b739c",
       "size": 128,
       "cpp_class": "mxfIfo_CommonSequence",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9881"
       ]
     },
     {
@@ -1858,11 +1863,12 @@
       "vaddr": "0x008b795c",
       "size": 476,
       "cpp_class": "mxfIfo_CommonSequence",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9881"
       ]
     },
     {
@@ -2171,8 +2177,8 @@
     "total": 170,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 111,
-    "spec_ready": 59,
+    "decompiled": 105,
+    "spec_ready": 65,
     "sample_entries": [
       {
         "vaddr": "0x004b7714",

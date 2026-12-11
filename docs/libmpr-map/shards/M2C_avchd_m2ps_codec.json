@@ -13,11 +13,12 @@
       "vaddr": "0x00385744",
       "size": 56,
       "cpp_class": "DubPlayRecToM2ps",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9876"
       ]
     },
     {
@@ -509,8 +510,8 @@
     "total": 36,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 27,
-    "spec_ready": 9,
+    "decompiled": 26,
+    "spec_ready": 10,
     "sample_entries": [
       {
         "vaddr": "0x00385744",
