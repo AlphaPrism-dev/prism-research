@@ -22,7 +22,7 @@ records = [
   "E8536",
   "E9572:uxcscn",
   "E9573",
-  "E9632",
+  "E9632:uxcscn",
 ]
 deep_reviewed = [
   "E0511",
@@ -33,7 +33,7 @@ deep_reviewed = [
   "E8536",
   "E9572:uxcscn",
   "E9573",
-  "E9632",
+  "E9632:uxcscn",
 ]
 
 [[entity]]
@@ -170,4 +170,4 @@ out-of-range indices across viewFinderFrameRate.uxc, viewSLogDispAssist.uxc,
 viewShootingInfoDisp.uxc, viewRecDriveMode.uxc, viewExposureCompensation.uxc,
 and viewDemoMoviePb.uxc in Unicorn. Static inspection decodes
 ViewShootingInfoDispToInstance (0x00163310) and its constructor (0x00163154)."""
-evidence = ["E9632"]
+evidence = ["E9632:uxcscn"]

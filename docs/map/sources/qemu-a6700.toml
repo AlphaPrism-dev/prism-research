@@ -5010,7 +5010,7 @@ id = "F29"
 title = "The parked 0x0119 DevPanel entry is released only by a tag-2 walk, which runs only while the CP firmware flag [[fb+4]+0x30] is zero. That flag is zeroed by an owner mismatch whose source word is the MTG channel-2 counter 0xF5411484 (VFC2, VPH_PNL frames). The counter model that E9643 named is now the opt-in model cp-vph-pnl-frame (E9644, default off); in run e9644-m2 the AP leaves AWAIT<1>. Resolved for that blocker only; the input-15 wiring stays open (F29-H5)."
 state = "resolved"
 entities = ["qemu.a6700-cp-vdf", "qemu.a6700-vfx", "qemu.a6700-adf", "qemu.a6700-cp-machine", "qemu.a6700-cp-mtg", "qemu.a6700-cp-vph", "qemu.a6700-cp-display", "qemu.a6700-appfw"]
-evidence = ["E9620", "E9621", "E9622", "E9623", "E9624", "E9625", "E9626", "E9627", "E9628", "E9629", "E9637", "E9638", "E9632", "E9633", "E9634", "E9635", "E9642", "E9643", "E9644", "E9645", "E9612", "E9615", "E9617", "E9611", "E9610", "E9597"]
+evidence = ["E9620", "E9621", "E9622", "E9623", "E9624", "E9625", "E9626", "E9627", "E9628", "E9629", "E9637", "E9638", "E9632:a6700", "E9633", "E9634", "E9635", "E9642", "E9643", "E9644", "E9645", "E9612", "E9615", "E9617", "E9611", "E9610", "E9597"]
 next = "State at E9644 (2026-12-09): the counter model (C9285 to C9292) is opt-in and default off; the AP leaves AWAIT<1> in e9644-m2 (C9292). Open: VFC3 and input 16 unmodelled (C9293), SINK hits not checked (C9294), the input-15 wiring (F29-H5). State at E9643 (2026-12-09): (1) the release walk is the tag-2 walk of DevPanelCmdOutv execute 0x1F8884, gated by [[fb+4]+0x30] == 0. The flag is zero only at epoch 32901 and is written only by 0x1F8922 (E9636). (2) The owner word it compares is the record word 0, filled from the 24-bit MTG channel-2 counter 0xF5411484 (sys-event 0, unit 2); the co-sim reads 0 because the counter is unmodelled (C9273, C9274). (3) P2 walks VdfDisplay, not DevPanel (C9266); P3 and K = 3 never run (C9277). (4) Probes (E9645, sufficiency claims only): forcing the readiness word releases the entry but gives no reply (C9282, C9283); forcing the owner word too lets the AP leave its wait (C9284). Next blocker: the channel-2 counter model (period, enable, relation to router input 15), default off (C9275); the input-15 source is still unidentified (C9236)."
 
 [[frontier]]
@@ -5375,28 +5375,28 @@ id = "C9225"
 entities = ["qemu.a6700-cp-vdf", "qemu.a6700-cp-mtg"]
 status = "inference"
 text = "E9638 [I]: no class-3 or class-not-1 record bound to the DevPanel subsystem 0x1239438 is created in the window. The DevPanel counterpart of the VdfDisplay promotion would need a kind-1 executor arm (not produced by the K table) or a class-2 SysV build (whose poster chain does not run). The counterpart is therefore a route the co-sim does not reach, and the frontier is the entry of that chain, not a standing accessor."
-evidence = ["E9638", "E9632", "E9637"]
+evidence = ["E9638", "E9632:a6700", "E9637"]
 
 [[claim]]
 id = "C9226"
 entities = ["qemu.a6700-cp-vdf", "qemu.a6700-cp-machine"]
 status = "verified-offline"
 text = "E9632 [O, linear decode and read-only Ghidra on cpapp-b.bin]: the class-2 poster head FUN_006c3f56 is called from 0x6C3DE6 inside the method at 0x6C3D98. That method is vtable slot +0x14 of DevCmdUpdateYuvPin (vtable 0xD057E0, slot word 0xD057F4) and of DevHdmiCmdUpdateYuvPin (0xD05F68). The call is conditional on the status nibble 0x10. Ghidra shows no caller only because no function is defined at 0x6C3D98. This corrects the no-static-callers wording of E9638 section 4."
-evidence = ["E9632", "E9638"]
+evidence = ["E9632:a6700", "E9638"]
 
 [[claim]]
 id = "C9227"
 entities = ["qemu.a6700-cp-vdf", "qemu.a6700-cp-machine"]
 status = "verified-offline"
 text = "E9632 [O-neg, gate runs e9635-g1 and g2 from rung e9590 to 60000, with positive controls in g2 (1627, 1628 and 813 hits as in E9634)]: the UpdYuvPin vt+0x14 method 0x6C3D98, its call site 0x6C3DE6, 0x6C3F56, 0x1FAFEC, 0x1FB2DC and 0x269DB0, and the task entries 0xBD74E6 and 0xBD754E have 0 hits. The invoker of the UpdYuvPin vt+0x14 slot is not identified: 483 generic vcall sites exist, and none is narrowed."
-evidence = ["E9632", "E9638"]
+evidence = ["E9632:a6700", "E9638"]
 
 [[claim]]
 id = "C9228"
 entities = ["qemu.a6700-cp-vdf"]
 status = "refuted"
 text = "E9632 [O, decode of the index chains]: the upward chains that the index produced for FUN_006c3f56 are refuted. No BL exists at 0x417CBC (the BL is at 0x417CBA). 0x6C3DE0 is inside the undefined method 0x6C3D98, not a function entry. No BL exists at 0x78F13A or 0x78F800. The BL from 0x569EB8 targets 0xBD8170, not 0x6C3FF4. The 0x78F10A pointer words are Thumb instruction bytes. The index engine was fixed in commit c9953514b, and the refuted edges are not evidence."
-evidence = ["E9632"]
+evidence = ["E9632:a6700"]
 
 [[claim]]
 id = "C9229"
