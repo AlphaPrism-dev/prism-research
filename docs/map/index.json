@@ -9792,7 +9792,8 @@
       "active_claims": [
         "UXC02",
         "UXC06",
-        "UXC07"
+        "UXC07",
+        "UXC08"
       ],
       "inactive_claims": []
     },
@@ -9845,7 +9846,8 @@
       "active_claims": [
         "UXC05",
         "UXC06",
-        "UXC07"
+        "UXC07",
+        "UXC08"
       ],
       "inactive_claims": []
     },
@@ -54984,6 +54986,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9632": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC08",
+        "file": "9632-uxcscn-x2c-shooting-display-scene-records.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -64300,6 +64311,9 @@
     ],
     "9631-libmpr-m2b-mmgr-playctrl-xavc-proxy-tags.md": [
       "libmpr"
+    ],
+    "9632-uxcscn-x2c-shooting-display-scene-records.md": [
+      "uxcscn"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"
