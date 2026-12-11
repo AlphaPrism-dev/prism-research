@@ -46,11 +46,11 @@ from pathlib import Path
 from typing import Any, Callable, Iterator
 
 from tools import devmem_policy
+from tools.camera_transport import push_atomic
 
 ROOT = Path(__file__).resolve().parents[2]
 MOD_DIR = ROOT / "mods" / "opengate_v3"
 BUILD_SCRIPT = MOD_DIR / "build_v2_wsl.sh"
-UNICORN_TEST = ROOT / "tests" / "test_opengate_v3.py"
 PRIVATE_DIR = ROOT / "artifacts" / "tests" / "opengate_a6400_kit"
 
 REMOTE_MOD = "/tmp_bt/mods/OpenGate.mod"
@@ -1046,7 +1046,8 @@ def apply(
         raise KitError("not confirmed; nothing was written")
     report = Report("apply", _now(), verdict="STAGED")
     with report.timed("push"):
-        result = dbg.push(spec.remote_mod, mod_bytes)
+        # A dropped reply from the rename leaves the outcome unknown.
+        result = push_atomic(dbg, spec.remote_mod, mod_bytes, max_attempts=1, unique_part=True)
     report.facts.update(
         {
             "remote_path": spec.remote_mod,
@@ -1347,10 +1348,11 @@ def build_mod(out_dir: Path, run: Callable[..., Any] = subprocess.run) -> tuple[
     if out_dir.exists():
         raise KitError(f"build directory {out_dir} already exists; builds always go to a new directory")
     rel = out_dir.relative_to(ROOT).as_posix()
+    target = "ilce_6400"
     steps: dict[str, Any] = {}
     start = time.perf_counter()
     built = run(
-        ["wsl.exe", "--exec", "bash", BUILD_SCRIPT.relative_to(ROOT).as_posix(), rel, "--target", "ilce_6400"],
+        ["wsl.exe", "--exec", "bash", BUILD_SCRIPT.relative_to(ROOT).as_posix(), rel, "--target", target],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -1362,13 +1364,24 @@ def build_mod(out_dir: Path, run: Callable[..., Any] = subprocess.run) -> tuple[
     }
     if built.returncode != 0:
         raise KitError("mod build failed:\n" + "\n".join(steps["build"]["tail"]))
+    mod = out_dir / "OpenGate.mod"
+    try:
+        mod_sha256 = hashlib.sha256(mod.read_bytes()).hexdigest()
+    except OSError as exc:
+        raise KitError(f"cannot read the built module {mod}: {exc}") from exc
     start = time.perf_counter()
-    tested = run(
-        [sys.executable, "-m", "unittest", "tests.test_opengate_v3", "-q"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-    )
+    try:
+        tested = run(
+            [
+                sys.executable, "-m", "tests.test_opengate_v3", "verify-build",
+                "--target", target, "--build-dir", rel, "--mod-sha256", mod_sha256,
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+    except OSError as exc:
+        raise KitError(f"cannot start the Unicorn gate: {exc}") from exc
     steps["unicorn"] = {
         "returncode": tested.returncode,
         "ms": round((time.perf_counter() - start) * 1000),
@@ -1376,8 +1389,7 @@ def build_mod(out_dir: Path, run: Callable[..., Any] = subprocess.run) -> tuple[
     }
     if tested.returncode != 0:
         raise KitError("Unicorn gate failed (nothing sent to the camera):\n" + "\n".join(steps["unicorn"]["tail"]))
-    mod = out_dir / "OpenGate.mod"
-    steps["mod_sha256"] = hashlib.sha256(mod.read_bytes()).hexdigest()
+    steps["mod_sha256"] = mod_sha256
     return mod, steps
 
 
@@ -1454,7 +1466,8 @@ class SimulatedCamera:
             out = f"{self.uptime:.2f} 10.00\n"
         elif command.startswith(("busybox sha256sum ", "sha256sum ")):
             path = words[2] if words[0] == "busybox" else words[1]
-            out = f"{self.lib_hashes.get(path, '0' * 64)}  {path}\n"
+            if path in self.lib_hashes:
+                out = f"{self.lib_hashes[path]}  {path}\n"
         elif command.startswith("test -f ") and "&& echo YES" in command:
             out = "YES\n" if words[2] in self.files else ""
         elif command.startswith("test -f ") and "|| echo GONE" in command:
@@ -1716,16 +1729,21 @@ def _cycle(args: argparse.Namespace, spec: ModSpec, identity: dict[str, Any]) ->
         out_dir = next_build_dir()
         print(f"[cycle] building {out_dir.relative_to(ROOT)} and running the Unicorn gate")
         mod_path, steps = build_mod(out_dir)
+        try:
+            mod_bytes = mod_path.read_bytes()
+        except OSError as exc:
+            raise KitError(f"cannot read the verified module {mod_path}: {exc}") from exc
+        if hashlib.sha256(mod_bytes).hexdigest() != steps["mod_sha256"]:
+            raise KitError("OpenGate.mod changed after the Unicorn gate")
         summary["build"] = steps
         print(
             f"[cycle] build {steps['build']['ms']} ms, Unicorn {steps['unicorn']['ms']} ms, "
             f"sha256 {steps['mod_sha256'][:16]}"
         )
     elif args.mod and args.mod.is_file():
-        mod_path = args.mod
+        mod_bytes = args.mod.read_bytes()
     else:
         raise KitError("cycle needs --build or --mod <OpenGate.mod>")
-    mod_bytes = mod_path.read_bytes()
     go_pages = _parse_go_pages(args.ro_page_go)
     with _connect(args) as dbg:
         pre = Report("cycle-precheck", _now())

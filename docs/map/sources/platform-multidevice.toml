@@ -109,9 +109,18 @@ evidence = ["E0477", "E0480", "doc:cross_model/platform.tsv"]
 [[claim]]
 id = "C02"
 entities = ["platform.command-table"]
-status = "verified-offline"
+status = "retracted"
 text = "The 0x413b (Movie Eye AF) value is stored and never read on every body that has it."
 evidence = ["E0478"]
+superseded_by = "C0478"
+note = "E0478 section 3a limits the zero-read result to searched windows."
+
+[[claim]]
+id = "C0478"
+entities = ["platform.command-table"]
+status = "verified-offline"
+text = "E0478 identifies command 0x413b on eleven of thirteen examined bodies. The scan found stores and zero reads in the handler and the searched cache-base windows. The refined ILCE-7M3 and ILCE-7RM3 analyses report 30 and 86 stores, respectively. The historical platform.tsv export records zero stores for those two bodies."
+evidence = ["E0478", "doc:cross_model/platform.tsv"]
 
 [[claim]]
 id = "C03"
