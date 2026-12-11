@@ -32,6 +32,7 @@ records = [
   "E2935",
   "E2936",
   "E2937",
+  "E2938",
   "E2904",
   "E2905",
   "E2906",
@@ -921,3 +922,6 @@ evidence = ["E2936"]
 id = "MPR97"
 text = "MXF essence mark selectors 0 through 11 map to action codes 8, 5, 6, 13, 14, 15, 16, 17, 18, 19, 20 and 9 respectively. The reverse mapping restores all twelve selectors. The separate essence mark buffer conversion copies 66 bytes from r1 to r2 before diagnostics."
 evidence = ["E2937"]
+id = "MPR98"
+text = "The four FeaCore parameter-pointer overloads send failure notifications 0x40000090 through 0x40000093 for EncOpen, EncStart, EncStop and EncClose respectively. Null input supplies status 5. A zero encoder result bypasses notification. On failure the wrapper returns the virtual callback result, which can differ from the status in the notification."
+evidence = ["E2938"]
