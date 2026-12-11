@@ -23,6 +23,7 @@ records = [
   "E2926",
   "E2927",
   "E2928",
+  "E2929",
   "E2904",
   "E2905",
   "E2906",
@@ -885,3 +886,6 @@ evidence = ["E2927"]
 id = "MPR88"
 text = "FlashLib reads 38 distinct file type records at 0xc1c3f8 with stride 16. Unknown IDs return flag 1 and both lengths 0x1f800. SetPaddingData always writes a two-byte header, even for requested lengths 0 and 1."
 evidence = ["E2928"]
+id = "MPR89"
+text = "Four FeaMediaAcsr wrappers return 0x31000006 for handles 0 or 0xffffffff and for a null lookup result. RegisterLastTCUBInfo uses vtable offset 0x184. Salvage, Restore and SetSalvageResultInfo use offsets 0x1a8, 0x1ac and 0x1c8 respectively."
+evidence = ["E2929"]
