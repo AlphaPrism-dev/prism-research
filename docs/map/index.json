@@ -4506,7 +4506,8 @@
         "MPR97",
         "MPR98",
         "MPR99",
-        "MPR100"
+        "MPR100",
+        "MPR101"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4568,7 +4569,8 @@
         "MPR95",
         "MPR96",
         "MPR98",
-        "MPR100"
+        "MPR100",
+        "MPR101"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4759,7 +4761,8 @@
       "active_claims": [
         "MPR07",
         "MPR86",
-        "MPR96"
+        "MPR96",
+        "MPR101"
       ],
       "inactive_claims": []
     },
@@ -4818,7 +4821,8 @@
         "MPR85",
         "MPR92",
         "MPR96",
-        "MPR100"
+        "MPR100",
+        "MPR101"
       ],
       "inactive_claims": []
     },
@@ -55468,6 +55472,13 @@
         "id": "MPR96",
         "file": "9809-libmpr-original-logger-contract.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR101",
+        "file": "9809-libmpr-original-logger-contract.md",
+        "status": "verified-offline"
       }
     ],
     "E9810": [
@@ -55569,6 +55580,13 @@
         "id": "MPR96",
         "file": "9818-libmpr-original-iflog-contracts.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR101",
+        "file": "9818-libmpr-original-iflog-contracts.md",
+        "status": "verified-offline"
       }
     ],
     "E9819": [
@@ -55611,6 +55629,15 @@
         "kind": "claim",
         "id": "MPR100",
         "file": "9823-libmpr-m9r-unwind-entry-decompilation.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9824": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR101",
+        "file": "9824-libmpr-structured-recorder-sequences.md",
         "status": "verified-offline"
       }
     ],
@@ -65009,6 +65036,9 @@
       "libmpr"
     ],
     "9823-libmpr-m9r-unwind-entry-decompilation.md": [
+      "libmpr"
+    ],
+    "9824-libmpr-structured-recorder-sequences.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

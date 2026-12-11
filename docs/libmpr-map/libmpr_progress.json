@@ -1,7 +1,7 @@
 {
   "image_sha256": "40a86215a4a03d30be0f12a492739898c509a5eb221586e774478c545b09bb12",
   "image_bytes": 12740352,
-  "overall_pct": 76.20911509429511,
+  "overall_pct": 76.24473540710574,
   "metrics": {
     "abi": {
       "weight": 0.15,
@@ -15,10 +15,10 @@
     "exports": {
       "weight": 0.2,
       "denominator": 3020,
-      "maturity_pct": 69.2052980132456,
+      "maturity_pct": 69.3642384105966,
       "states": {
-        "SPEC_READY": 695,
-        "DECOMPILED": 2325
+        "SPEC_READY": 707,
+        "DECOMPILED": 2313
       }
     },
     "tags": {
@@ -34,12 +34,12 @@
     "functions": {
       "weight": 0.3,
       "denominator": 37576,
-      "maturity_pct": 56.881120928252074,
+      "maturity_pct": 56.89389503938683,
       "states": {
         "UNMAPPED": 0,
         "LOCATED": 5401,
-        "DECOMPILED": 30379,
-        "SPEC_READY": 1796
+        "DECOMPILED": 30367,
+        "SPEC_READY": 1808
       }
     },
     "imports": {
@@ -63,7 +63,7 @@
       "imports": 61,
       "tags": 4,
       "functions": 168,
-      "maturity_pct": 84.86552567237163
+      "maturity_pct": 87.21271393643033
     },
     {
       "id": "M1B",

@@ -258,12 +258,15 @@ class LoggerBridge:
         elif command == FREE:
             self.active_message = None
 
-    def call(self, entry: int, *args: int, trace_sites: tuple[int, ...] = ()) -> dict:
+    def call(self, entry: int, *args: int, trace_sites: tuple[int, ...] = (), svc_limit: int = 7) -> dict:
         if len(args) > 4 or not self.image.executable(entry & ~1):
             raise ValueError("original user entry or register arguments are invalid")
         if len(trace_sites) > 32 or any(not self.image.executable(pc) for pc in trace_sites):
             raise ValueError("trace sites must be confined to original executable code")
-        if len(self.syscalls) >= 32:
+        if not 0 <= svc_limit <= 96:
+            raise ValueError("the original logger requires a bounded SVC limit")
+        receipt_limit = max(32, svc_limit)
+        if len(self.syscalls) >= receipt_limit:
             raise ReplayBoundary({"reason": "bridge syscall receipt budget"})
         self.trace_sites = frozenset(trace_sites)
         self.site_events = []
@@ -275,7 +278,7 @@ class LoggerBridge:
         self.user.reg_write(arm.UC_ARM_REG_LR, USER_RETURN)
 
         pc = entry
-        for _ in range(8):
+        for serviced in range(svc_limit + 1):
             self.pending = None
             try:
                 self.user.emu_start(pc, USER_RETURN, count=5_000)
@@ -288,7 +291,9 @@ class LoggerBridge:
                 return self._finish_call(entry)
             if "reason" in self.pending:
                 raise ReplayBoundary(self.pending)
-            if len(self.syscalls) >= 32:
+            if serviced >= svc_limit:
+                raise ReplayBoundary(self.pending | {"reason": "user SVC budget"})
+            if len(self.syscalls) >= receipt_limit:
                 raise ReplayBoundary(self.pending | {"reason": "bridge syscall receipt budget"})
             context = self.user.context_save()
             event = self.pending

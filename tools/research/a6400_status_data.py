@@ -221,17 +221,17 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9823",
-        path="docs/evidence/9823-libmpr-m9r-unwind-entry-decompilation.md",
+        evidence_id="E9824",
+        path="docs/evidence/9824-libmpr-structured-recorder-sequences.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: 1,156 more original Thumb function decompilations",
+        title="ILCE-6400 libmpr.so: 12 original structured recorder export contracts",
         demonstrated=(
             "Original unwind and branch entries support 1,156 additional bounded decompilations. "
-            "Eleven original diagnostic tags complete output contracts. Weighted maturity is 76.21%."
+            "Twelve structured recorder exports complete original output contracts. Weighted maturity is 76.24%."
         ),
         boundary=(
-            "The function grades cover original local control flow and dataflow. "
-            "External call behavior and complete original function replays require separate evidence."
+            "The original recorder consumes supplied diagnostic records. "
+            "Codec execution and worker scheduling with concurrent producers remain open."
         ),
         tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",
     ),

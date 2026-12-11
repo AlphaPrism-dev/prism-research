@@ -99,6 +99,7 @@ records = [
   "E9821",
   "E9822",
   "E9823",
+  "E9824",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -157,6 +158,7 @@ deep_reviewed = [
   "E9821",
   "E9822",
   "E9823",
+  "E9824",
 ]
 
 [[entity]]
@@ -1055,3 +1057,10 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r
 status = "verified-offline"
 text = "E9823 verifies 1,156 previously LOCATED M9R functions through original Thumb entry witnesses and concordant bounded Ghidra high p-code. The accepted sources comprise 711 halfword-aligned entries with matching original compact unwind frames and 445 addresses reached by original direct branch witnesses. Two fresh censuses and imports reproduce their digests. The functions advance to DECOMPILED and the unchanged-denominator dashboard reaches 76.21 %."
 evidence = ["E9823", "E9807", "E9651"]
+
+[[claim]]
+id = "MPR101"
+entities = ["libmpr.so", "libmpr.osal-uipc", "libmpr.function-rows", "libmpr.shard-map"]
+status = "verified-offline"
+text = "E9824 verifies twelve original MprIfLog structured diagnostic exports, including the five-slot media lookup and the audio, still and encoder projections. Each of two provider layouts completes 168 cases in each recorder mode and processes 551 original messages per mode. Exact payload order, ring guards, clock reads, original free and allocator block reuse reproduce. Twelve M1A export rows and their unique complete function rows reach SPEC_READY."
+evidence = ["E9824", "E9818", "E9809"]

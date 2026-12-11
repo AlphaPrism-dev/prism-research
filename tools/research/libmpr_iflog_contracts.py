@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Set
 import hashlib
 import json
 from pathlib import Path
@@ -46,7 +47,8 @@ class OracleMismatch(ValueError):
     """The original queued or recorded bytes disagree with the typed oracle."""
 
 
-def index_rows(image: xref.Image, database: Path) -> dict[int, tuple[int, str, str]]:
+def index_rows(image: xref.Image, database: Path,
+               entries: Set[int] = oracle.ENTRIES) -> dict[int, tuple[int, str, str]]:
     expected_image = specs.LIBRARIES["libmpr"].image_sha256
     if digest(image.data) != expected_image:
         raise ValueError("The original libmpr image identity differs")
@@ -56,7 +58,7 @@ def index_rows(image: xref.Image, database: Path) -> dict[int, tuple[int, str, s
     with sqlite3.connect(uri, uri=True) as db:
         if dict(db.execute("SELECT key, value FROM meta"))["image_sha256"] != expected_image:
             raise ValueError("The SQLite index has a different image identity")
-        for va in sorted(oracle.ENTRIES):
+        for va in sorted(entries):
             entry = symbols[va]
             symbol, = entry.symbols
             name, domain = db.execute("SELECT name, domain FROM functions WHERE vaddr = ?", (va,)).fetchone()
