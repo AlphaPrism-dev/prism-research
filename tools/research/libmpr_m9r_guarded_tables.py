@@ -351,6 +351,8 @@ def apply(map_dir: Path = bounded.MAP) -> int:
     path = map_dir / "shards" / bounded.SHARD
     shard = json.loads(path.read_bytes())
     functions = shard["functions"]
+    if history.has_current_m9r_amendment(map_dir, prior, functions):
+        return 0
     withdrawn = len(withdrawn_addresses(map_dir, direct.EVIDENCE) | withdrawn_addresses(map_dir, arm_mode.EVIDENCE))
     if moved and withdrawn != 15:
         raise ValueError("The guarded-table overlay requires the complete earlier-ownership audit")

@@ -20,8 +20,10 @@ from tools.research import libmpr_m9r_entry_chains as entry_chains  # noqa: E402
 from tools.research import libmpr_m9r_arm_mode as arm_mode  # noqa: E402
 from tools.research import libmpr_m9r_guarded_tables as guarded_tables  # noqa: E402
 from tools.research import libmpr_m9r_vtable_entries as vtable_entries  # noqa: E402
+from tools.research import libmpr_m9r_alternate_flow as alternate_flow  # noqa: E402
 from tools.research import libmpr_m9r_contracts as contracts  # noqa: E402
 from tools.research import libmpr_object_replay as obj  # noqa: E402
+from tools.research import libmpr_xavc_record_callback as callback  # noqa: E402
 
 MAP_DIR = ROOT / "docs" / "libmpr-map"
 
@@ -127,6 +129,46 @@ class ObjectReplayLedgerTests(unittest.TestCase):
             )
             with self.assertRaises(SystemExit):
                 specs.object_replay_rows(tmp_map)
+
+    def test_exact_alternate_flow_net_and_future_ownership_boundaries(self) -> None:
+        _, historical = obj.read_ledger(MAP_DIR)
+        earlier = obj.earlier_decompiled_overlays(MAP_DIR, historical)
+        located = alternate_flow.pre_promotion_population(MAP_DIR, historical, earlier)
+        update = alternate_flow.read_update(MAP_DIR, historical, earlier, located)
+        self.assertEqual((len(update.promoted), len(update.owners), len(update.withdrawn), update.net),
+                         (336, 45, 40, 296))
+        self.assertEqual(obj.decompiled_overlay_count(MAP_DIR, historical),
+                         sum(map(len, earlier.values())) + update.net)
+        self.assertEqual(len(update.withdrawn & earlier["E9651"]), 5)
+        self.assertEqual(len(update.withdrawn & earlier["E9823"]), 5)
+        prior_split = guarded_tables.withdrawn_addresses(MAP_DIR, "E9828")
+        disallowed = [min(update.promoted), min(update.owners - update.withdrawn),
+                      min(update.withdrawn), min(prior_split)]
+        for address in disallowed:
+            with self.subTest(address=address), self.assertRaises(ValueError):
+                obj.decompiled_overlay_count(MAP_DIR, historical, {"E9999": {address}})
+
+    def test_alternate_flow_reapplies_idempotently_without_earlier_recredit(self) -> None:
+        # Use a private copy so a regression cannot write to the real shard.
+        with tempfile.TemporaryDirectory() as tmp:
+            temp_map = Path(tmp) / "libmpr-map"
+            shutil.copytree(MAP_DIR, temp_map)
+            shard_path = temp_map / "shards" / pcode.SHARD
+            applied = json.loads(shard_path.read_bytes())
+            baseline = json.loads(shard_path.read_bytes())
+            baseline["functions"]["located"] += 296
+            baseline["functions"]["decompiled"] -= 295
+            baseline["functions"]["spec_ready"] -= 1
+            shard_path.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
+            self.assertEqual(alternate_flow.apply(temp_map), 296)
+            self.assertEqual(callback.apply_grade(temp_map), 1)
+            self.assertEqual(json.loads(shard_path.read_bytes()), applied)
+            for module in (pcode, continuation, unwind_entries, entry_chains, arm_mode,
+                           guarded_tables, vtable_entries, alternate_flow, contracts):
+                with self.subTest(module=module.__name__):
+                    self.assertEqual(module.apply(temp_map), 0)
+            self.assertEqual(callback.apply_grade(temp_map), 0)
+            self.assertEqual(json.loads(shard_path.read_bytes()), applied)
 
 
 if __name__ == "__main__":

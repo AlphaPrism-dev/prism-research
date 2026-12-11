@@ -221,17 +221,17 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9840",
-        path="docs/evidence/9840-libmpr-original-clip-xml-video-layout.md",
+        evidence_id="E9846",
+        path="docs/evidence/9846-libmpr-dubbing-filter-configuration.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: stock muxer and original clip XML",
+        title="ILCE-6400 libmpr.so: recorder handoff and original dubbing configuration",
         demonstrated=(
-            "All 80 file-backed headers match the original stock clip. Original XML replay verifies independent "
-            "width, height and aspect fields. Ten original media diagnostics bring weighted maturity to 77.58%."
+            "The original recorder shares its geometry between track and AVC sample-entry creation. "
+            "The dubbing configuration passes 216 exact cases per layout. Weighted maturity is 77.67%."
         ),
         boundary=(
-            "The original AVC width guard rejects 1620 and 3240. The clip XML selector has no 3:2 label. "
-            "The original encoder and captured-build coded geometry paths remain open."
+            "The original AVC width guard rejects 1620 and 3240. The initial recorder-side geometry producer, "
+            "original encoder path and captured-build sample-table path remain open."
         ),
         tier="OFFLINE QEMU AND ORIGINAL UNICORN REPLAY",
     ),

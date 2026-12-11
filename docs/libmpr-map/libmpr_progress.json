@@ -1,7 +1,7 @@
 {
   "image_sha256": "40a86215a4a03d30be0f12a492739898c509a5eb221586e774478c545b09bb12",
   "image_bytes": 12740352,
-  "overall_pct": 77.5827318423256,
+  "overall_pct": 77.67434929012587,
   "metrics": {
     "abi": {
       "weight": 0.15,
@@ -15,10 +15,10 @@
     "exports": {
       "weight": 0.2,
       "denominator": 3020,
-      "maturity_pct": 69.50993377483502,
+      "maturity_pct": 69.54966887417277,
       "states": {
-        "SPEC_READY": 718,
-        "DECOMPILED": 2302
+        "SPEC_READY": 721,
+        "DECOMPILED": 2299
       }
     },
     "tags": {
@@ -34,12 +34,12 @@
     "functions": {
       "weight": 0.3,
       "denominator": 37576,
-      "maturity_pct": 58.56637215243773,
+      "maturity_pct": 58.845273578880125,
       "states": {
         "UNMAPPED": 0,
-        "LOCATED": 3618,
-        "DECOMPILED": 32139,
-        "SPEC_READY": 1819
+        "LOCATED": 3322,
+        "DECOMPILED": 32432,
+        "SPEC_READY": 1822
       }
     },
     "imports": {
@@ -111,7 +111,7 @@
       "imports": 3,
       "tags": 13,
       "functions": 10,
-      "maturity_pct": 88.71794871794872
+      "maturity_pct": 93.84615384615384
     },
     {
       "id": "M2C",
@@ -171,7 +171,7 @@
       "imports": 327,
       "tags": 934,
       "functions": 34848,
-      "maturity_pct": 59.22064360108823
+      "maturity_pct": 59.50644425513203
     }
   ]
 }

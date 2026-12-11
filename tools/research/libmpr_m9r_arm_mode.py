@@ -217,6 +217,8 @@ def apply(map_dir: Path = bounded.MAP) -> int:
     path = map_dir / "shards" / bounded.SHARD
     shard = json.loads(path.read_bytes())
     functions = shard["functions"]
+    if history.has_current_m9r_amendment(map_dir, historical, functions):
+        return 0
     if not functions["unmapped"] and functions["located"] in (before - moved, before - moved - tables,
                                                                before - moved - tables - typed):
         return 0

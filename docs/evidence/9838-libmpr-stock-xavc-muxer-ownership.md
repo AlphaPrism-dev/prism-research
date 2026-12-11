@@ -52,9 +52,9 @@ The chronological header order differs from file order because the final `ftyp`,
 
 ## Coverage and remaining work
 
-Under the existing wording of M2B `xavc-multiplex-abi`, the original manager factory/object ownership, separate active native muxer, buffer I/O contract, and original file-facing callback tables have evidence. The 80 exact header-to-file joins and same-handle SPS/PPS-to-moov join close the stock updater box-emission portion. The complete filter graph handoffs into `mp4lib`, runtime use and response of the caller-provided manager callback, original backend virtual implementation and I/O failure/lifetime behavior, and the captured-build graph are still open. Keep `DECOMPILED` if the row continues to cover that broader ownership and callback lifecycle. The direct original C1/C2 constructor exports can be assessed under their separately bounded ownership. The imported method rows retain the E9803 loader evidence. No grade edits were made here.
+Under the existing wording of M2B `xavc-multiplex-abi`, the original manager factory/object ownership, separate active native muxer, buffer I/O contract, and original file-facing callback tables have evidence. The 80 exact header-to-file joins and same-handle SPS/PPS-to-moov join close the stock updater box-emission portion. The complete filter graph handoffs into `mp4lib`, runtime use and response of the caller-provided manager callback, original backend virtual implementation and I/O failure/lifetime behavior, and the captured-build graph are still open. Keep `DECOMPILED` if the row continues to cover that broader ownership and callback lifecycle. The direct original C1/C2 constructor exports have separately bounded ownership. The imported method rows retain the E9803 loader evidence.
 
-The C1/C2 export aliases share 88 bytes at `0x3e7b14`, with dynsym indices 594 and 2236. The four-byte original relocated vtable literal begins at offset 84. The union of exact original direct constructor replays across codec cases 6, 19, 20, 21 and `0xffffffff` executes all 31 owned instructions before that literal, at each base. The input body SHA-256 is `b830f8eabb532d680ddcda7c9fa78b3e45a2c3948ea74fa3308c82755146b37b`. `xavc-constructor-coverage.json` SHA-256 is `0d6018debf11bcb9be44934aa1fbc595f8ebc993c0aa378fccef8e2fe2c82324`.
+The C1/C2 export aliases share 88 bytes at `0x3e7b14`, with dynsym indices 594 and 2236. The four-byte original relocated vtable literal begins at offset 84. The replay executes all 31 owned instructions at each base, checks each byte of the constructed object and observes no invocation of the callback. The verifier runs 22 fixtures per base. These cover the four XAVC factory selectors with both tested proxy modes, direct construction with the same inputs, a direct `UINT32_MAX` codec and null callback/context, the alternate codec 7 factory path and the three original allocation-free diagnostic returns for codecs 0, 23 and `UINT32_MAX`. The original factory tests unsigned `codec - 1 <= 21` and uses the pinned 22-entry TBB table. The input body SHA-256 is `b830f8eabb532d680ddcda7c9fa78b3e45a2c3948ea74fa3308c82755146b37b`. The [pinned constructor ledger](../libmpr-map/xavc-manager-constructor-contracts.json) is `873a3ad7233535a09c8a65b220c47654128e832e71e1bccf5189c87aad2a0626`. The two export entries and their one shared M2B function row reach SPEC_READY.
 
 ## Reproduction
 
@@ -67,7 +67,8 @@ qemu="$neighbor/dfeout-qemu-8143"
 export PATH="$neighbor/dfeout-build-tools/kegs/mtools/4.0.50/bin:$neighbor/dfeout-build-tools/kegs/dosfstools/4.2/sbin:$PATH"
 export A6400_QEMU_DIR="$qemu/src"
 export PYTHONPATH="$PWD"
-python "$probe/xavc_manager_contract.py" > "$probe/manager-repeat.json"
+python -m tools.research.libmpr_xavc_manager_contracts verify
+python -m tools.research.libmpr_xavc_manager_contracts verify --reverse
 python "$probe/xavc_box_callback_contract.py" --reverse > "$probe/box-repeat.json"
 python "$probe/run_stock_movie.py" movie --data-dir "$qemu/data" --ulogio "$qemu/ulogio-wbi.bin" --out-dir "$probe/fresh-stock"
 PKG_CONFIG_PATH="$neighbor/dfeout-build-tools/env/lib/pkgconfig" python -m tools.research.qemu_tcg_trace build --out "$probe/tcg_trace.dylib"

@@ -232,6 +232,8 @@ def apply(map_dir: Path) -> int:
     shard = map_dir / "shards" / SHARD
     data = json.loads(shard.read_bytes())
     functions = data["functions"]
+    if history.has_current_m9r_amendment(map_dir, historical_rows, functions):
+        return 0
     if functions["unmapped"] != 0:
         raise SystemExit("Expected the E0885 zero-unmapped M9R baseline")
     if functions["located"] in (baseline - count, baseline - count - additional - spec_ready["L"],

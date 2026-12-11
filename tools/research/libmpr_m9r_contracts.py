@@ -155,6 +155,7 @@ def replay(tree: Path, database: Path, candidates: set[int], reverse: bool = Fal
 def apply(map_dir: Path = MAP) -> int:
     from tools.research import libmpr_conversion_contracts as conversions
     from tools.research import libmpr_object_replay as history
+    from tools.research import libmpr_xavc_record_callback as callback
 
     _, historical = history.read_ledger(map_dir)
     counts = promotion_counts(map_dir, historical)
@@ -164,6 +165,8 @@ def apply(map_dir: Path = MAP) -> int:
     functions = shard["functions"]
     before_later = INITIAL_SPEC_READY + moved
     later = conversions.function_counts(map_dir)[history.SHARD]
+    if callback.grade_is_applied(map_dir, historical, functions):
+        return 0
     if functions["spec_ready"] in (before_later, before_later + later):
         return 0
     if functions["spec_ready"] != INITIAL_SPEC_READY:

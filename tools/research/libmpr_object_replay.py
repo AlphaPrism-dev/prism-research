@@ -542,8 +542,8 @@ def read_ledger(map_dir: Path) -> tuple[dict, list[list]]:
     return index_doc, rows
 
 
-def decompiled_overlay_count(map_dir: Path, historical: list[list]) -> int:
-    """Count the disjoint, identity-pinned promotions layered above E0885."""
+def earlier_decompiled_overlays(map_dir: Path, historical: list[list]) -> dict[str, set[str]]:
+    """Read the active pre-E9844 promotions without changing their evidence custody."""
     from tools.research import libmpr_m9r_arm_mode as arm_mode
     from tools.research import libmpr_m9r_guarded_tables as guarded_tables
     from tools.research import libmpr_m9r_vtable_entries as vtable_entries
@@ -559,10 +559,48 @@ def decompiled_overlay_count(map_dir: Path, historical: list[list]) -> int:
     alternate_mode = arm_mode.graded_addresses(map_dir, historical)
     tables = guarded_tables.graded_addresses(map_dir, historical)
     typed = vtable_entries.graded_addresses(map_dir, historical)
-    union = primary | additional | unwind | chains | alternate_mode | tables | typed
-    if len(union) != sum(map(len, (primary, additional, unwind, chains, alternate_mode, tables, typed))):
+    overlays = {"E9651": primary, "E9807": additional, "E9823": unwind, "E9827": chains,
+                "E9828": alternate_mode, "E9833": tables, "E9835": typed}
+    if len(set().union(*overlays.values())) != sum(map(len, overlays.values())):
         raise ValueError("Two original M9R decompilation cohorts overlap")
-    return len(union)
+    return overlays
+
+
+def decompiled_overlay_count(map_dir: Path, historical: list[list],
+                             later: dict[str, set[str]] | None = None) -> int:
+    """Count identity-pinned promotions and ownership withdrawals against E0885."""
+    from tools.research import libmpr_m9r_alternate_flow as alternate_flow
+    from tools.research import libmpr_m9r_guarded_tables as tables
+    from tools.research import libmpr_m9r_vtable_entries as typed
+
+    earlier = earlier_decompiled_overlays(map_dir, historical)
+    prior = set().union(*earlier.values())
+    original_located = alternate_flow.pre_promotion_population(map_dir, historical, earlier)
+    amendment = alternate_flow.read_update(map_dir, historical, earlier, original_located)
+    available = original_located - amendment.promoted - amendment.owners
+    later_count = 0
+    if later:
+        available -= (tables.withdrawn_addresses(map_dir, "E9827") | tables.withdrawn_addresses(map_dir, "E9828")
+                      | typed.withdrawn_addresses(map_dir, "E9827"))
+    for evidence, candidates in (later or {}).items():
+        if evidence in earlier or evidence == alternate_flow.EVIDENCE or not candidates <= available:
+            raise ValueError(f"{evidence}: M9R overlay overlaps an earlier grade or ownership audit")
+        available -= candidates
+        later_count += len(candidates)
+    return len(prior) + amendment.net + later_count
+
+
+def has_current_m9r_amendment(map_dir: Path, historical: list[list], functions: dict) -> bool:
+    """Let earlier apply commands recognize a verified, already-amended shard."""
+    from tools.research import libmpr_m9r_alternate_flow as alternate_flow
+    from tools.research import libmpr_m9r_contracts as proofs
+
+    if not alternate_flow.has_update(map_dir) or functions["unmapped"]:
+        return False
+    expected = sum(row[1] == "L" for row in historical) - decompiled_overlay_count(map_dir, historical)
+    located = expected - proofs.promotion_counts(map_dir, historical)["L"]
+    return (functions["located"] == located
+            and functions["decompiled"] == functions["total"] - located - functions["spec_ready"])
 
 
 def apply(map_dir: Path, database: Path) -> dict[str, dict]:
@@ -602,6 +640,7 @@ def apply(map_dir: Path, database: Path) -> dict[str, dict]:
 def verify(map_dir: Path, database: Path) -> dict:
     """Verify E0885 ledger hashes, ascending VAs, disjointness, and shard totals."""
     from tools.research import libmpr_m9r_contracts
+    from tools.research import libmpr_xavc_record_callback as callback
 
     index_doc, rows = read_ledger(map_dir)
     vas = [int(r[0], 16) for r in rows]
@@ -623,6 +662,8 @@ def verify(map_dir: Path, database: Path) -> dict:
     remaining = index_doc["totals"]["LOCATED"] - pcode_rows - proven["L"]
     if pcode_rows and shard["functions"]["located"] != remaining:
         raise SystemExit(f"{SHARD}: located count does not account for the bounded decompilation overlay")
+    if (map_dir / callback.FUNCTION_GRADE).exists() and not callback.grade_is_applied(map_dir, rows, shard["functions"]):
+        raise SystemExit(f"{SHARD}: counts do not account for the pinned E9843 callback grade")
     return {"rows": len(rows), "totals": index_doc["totals"]}
 
 

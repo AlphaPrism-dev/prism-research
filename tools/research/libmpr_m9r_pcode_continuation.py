@@ -105,6 +105,8 @@ def apply(map_dir: Path = MAP) -> int:
     path = map_dir / "shards" / bounded.SHARD
     shard = json.loads(path.read_bytes())
     block = shard["functions"]
+    if history.has_current_m9r_amendment(map_dir, cold, block):
+        return 0
     if block["located"] in (before - len(added) - spec_ready["L"],
                             before - len(added) - spec_ready["L"] - unwind,
                             before - len(added) - spec_ready["L"] - unwind - chains,

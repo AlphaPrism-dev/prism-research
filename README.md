@@ -89,9 +89,9 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)). The ILCE-6400 `libmpr.so` dashboard reached 77.58% after ten more original diagnostic contracts. A stock headless recording matched all 80 file-backed MP4 headers to the closed clip. Original clip XML replay verifies independent video dimensions and aspect selection. The original XML aspect table omits 3:2, and the upstream native AVC width guard rejects 1620 and 3240 before sample-entry creation. [E9830](docs/evidence/9830-libmpr-record-side-avc-stbl.md), [E9838](docs/evidence/9838-libmpr-stock-xavc-muxer-ownership.md), [E9839](docs/evidence/9839-libmpr-media-stage-trace-output.md), [E9840](docs/evidence/9840-libmpr-original-clip-xml-video-layout.md), [dashboard](docs/libmpr-map/libmpr_progress.md).
+The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)). The ILCE-6400 `libmpr.so` dashboard reached 77.67%. The stock recorder uses the same 1920×1080 fields for native track and AVC sample-entry creation. Original code verifies the record event dispatcher, MEDIAPRO memory serializers and MP4 dubbing configuration. The Thumb census adds 296 net decompiled functions after withdrawing conflicting extents. [E9842](docs/evidence/9842-libmpr-mediapro-output.md), [E9843](docs/evidence/9843-libmpr-xavc-record-callbacks.md), [E9844](docs/evidence/9844-libmpr-m9r-alternate-mode-closure.md), [E9845](docs/evidence/9845-libmpr-stock-recorder-geometry-handoff.md), [E9846](docs/evidence/9846-libmpr-dubbing-filter-configuration.md), [dashboard](docs/libmpr-map/libmpr_progress.md).
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=aa784a2408b8)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=b47c2ee122c8)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

@@ -14,8 +14,11 @@
       "evidence": [
         "E0795:M2E:nrtmeta",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9840",
+        "E9842"
+      ],
+      "notes": "Original replay verifies the in-memory CLIP video projection and complete MEDIAPRO Properties and Material serialization. The file-facing ownership, failure propagation and record lifetime remain open."
     }
   ],
   "exports": [

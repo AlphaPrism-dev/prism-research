@@ -330,6 +330,8 @@ def apply(map_dir: Path = MAP) -> int:
     path = map_dir / "shards" / bounded.SHARD
     shard = json.loads(path.read_bytes())
     counts = shard["functions"]
+    if history.has_current_m9r_amendment(map_dir, historical, counts):
+        return 0
     after_unwind = len(located) - len(added)
     verified = {after_unwind, after_unwind - len(chains), after_unwind - len(chains | alternate_mode),
                 after_unwind - len(chains | alternate_mode | tables),
