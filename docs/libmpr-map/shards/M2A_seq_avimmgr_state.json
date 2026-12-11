@@ -2221,11 +2221,12 @@
       "vaddr": "0x00798e50",
       "size": 32,
       "cpp_class": "MMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9850"
       ]
     },
     {
@@ -4545,8 +4546,8 @@
     "total": 396,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 255,
-    "spec_ready": 141,
+    "decompiled": 254,
+    "spec_ready": 142,
     "sample_entries": [
       {
         "vaddr": "0x007279c2",

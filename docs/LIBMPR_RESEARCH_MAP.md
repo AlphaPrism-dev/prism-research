@@ -5,7 +5,7 @@
 This page tracks the **deep research required per area** of the
 ILCE-6400 `libmpr.so` shared library (`MprIf` / `FeaCore` / `AviMMgr` / `XavcMRecFltMgr` /
 MP4 & XAVC S multiplexers) across ten domain shards (`M1A`–`M1C`, `M2A`–`M2F`, `M9R`).
-Current dashboard maturity: **78.23 %** ([E9847](evidence/9847-libmpr-stock-xavc-sidecar-file-ownership.md), [E9848](evidence/9848-libmpr-xavc-filter-handoff.md), [E9849](evidence/9849-libmpr-compact-unwind-dispatch.md), [dashboard](libmpr-map/libmpr_progress.md)).
+Current dashboard maturity: **78.55 %** ([E9850](evidence/9850-libmpr-original-returning-export-contracts.md), [E9852](evidence/9852-libmpr-stock-fileif-dfs-and-wfs-guards.md), [E9855](evidence/9855-libmpr-media-field-diagnostics.md), [dashboard](libmpr-map/libmpr_progress.md)).
 
 | Item | Value |
 | --- | --- |
@@ -33,9 +33,9 @@ Current dashboard maturity: **78.23 %** ([E9847](evidence/9847-libmpr-stock-xavc
 | Metric | Weight | Maturity | Denominator | Notes |
 | --- | ---: | ---: | ---: | --- |
 | ELF ABI & Init | 15% | 83.33 % | **12** | ELF32 PHDR/GOT, 711 `.init_array` ctors, `.rel.plt`, `.ARM.exidx`, UIPC/XAVC/MprLib contracts (`7 SPEC_READY`, `5 DECOMPILED`) |
-| Exported C++ API | 20% | 69.55 % | **3,020** | `.dynsym` defined `FUNC` symbols across 148 C++ classes (`721 SPEC_READY`, `2,299 DECOMPILED`) |
-| `[TAG]` Subsystems | 15% | 94.58 % | **998** | Unique `[TAG]` tokens across `50,660` NUL-terminated `.rodata` strings (`925 SPEC_READY`, `2 DECOMPILED`, `71 LOCATED`) |
-| `.ARM.exidx` Functions | 30% | 58.84 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,822 SPEC_READY`, `32,432 DECOMPILED`, `3,322 LOCATED`, `0 UNMAPPED`) |
+| Exported C++ API | 20% | 69.95 % | **3,020** | `.dynsym` defined `FUNC` symbols across 148 C++ classes (`751 SPEC_READY`, `2,269 DECOMPILED`) |
+| `[TAG]` Subsystems | 15% | 96.16 % | **998** | Unique `[TAG]` tokens across `50,660` NUL-terminated `.rodata` strings (`946 SPEC_READY`, `2 DECOMPILED`, `50 LOCATED`) |
+| `.ARM.exidx` Functions | 30% | 58.88 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,854 SPEC_READY`, `32,400 DECOMPILED`, `3,322 LOCATED`, `0 UNMAPPED`) |
 | External `UND` Imports | 20% | 99.87 % | **586** | `.dynsym` undefined external symbols (`585 SPEC_READY`, `1 LOCATED`; `16,641` `.text` `BL`/`BLX`->PLT callsites) |
 
 ### MP4 / XAVC S FourCC literal-pool hits in `.text` (Open Gate priority `M2B`)

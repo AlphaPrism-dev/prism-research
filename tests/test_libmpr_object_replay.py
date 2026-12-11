@@ -1,9 +1,12 @@
 """Tests for the E0885 object-buffer concrete replay and Capstone disassembly ledger."""
 from __future__ import annotations
 
+from contextlib import closing
+from copy import deepcopy
 import json
 from pathlib import Path
 import shutil
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -13,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 
 from tools.research import elf_leaf_specs as specs  # noqa: E402
 from tools.research import elf_linked_specs as linked  # noqa: E402
+from tools.research import libmpr_ifo_accessor_contracts as ifo  # noqa: E402
 from tools.research import libmpr_m9r_pcode as pcode  # noqa: E402
 from tools.research import libmpr_m9r_pcode_continuation as continuation  # noqa: E402
 from tools.research import libmpr_m9r_unwind_entries as unwind_entries  # noqa: E402
@@ -155,18 +159,46 @@ class ObjectReplayLedgerTests(unittest.TestCase):
             shutil.copytree(MAP_DIR, temp_map)
             shard_path = temp_map / "shards" / pcode.SHARD
             applied = json.loads(shard_path.read_bytes())
-            baseline = json.loads(shard_path.read_bytes())
-            baseline["functions"]["located"] += 296
-            baseline["functions"]["decompiled"] -= 295
-            baseline["functions"]["spec_ready"] -= 1
+            baseline = deepcopy(applied)
+            for accessor in ifo.ACCESSORS:
+                self.assertEqual(baseline["functions"]["states"].pop(f"{accessor.constructor:#010x}"), ifo.PROMOTED)
+            # Reconstruct the historical pre-E9844 aggregate independently of
+            # any replay cohorts added to the live shard after the callback.
+            baseline["functions"].update(located=3_618, decompiled=30_014,
+                                         spec_ready=baseline["functions"]["total"] - 3_618 - 30_014)
             shard_path.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
             self.assertEqual(alternate_flow.apply(temp_map), 296)
             self.assertEqual(callback.apply_grade(temp_map), 1)
-            self.assertEqual(json.loads(shard_path.read_bytes()), applied)
+            historical = json.loads(shard_path.read_bytes())
+            self.assertEqual(historical["functions"]["located"], 3_322)
+            self.assertEqual(historical["functions"]["decompiled"], 30_309)
             for module in (pcode, continuation, unwind_entries, entry_chains, arm_mode,
                            guarded_tables, vtable_entries, alternate_flow, contracts):
                 with self.subTest(module=module.__name__):
                     self.assertEqual(module.apply(temp_map), 0)
+            self.assertEqual(callback.apply_grade(temp_map), 0)
+            self.assertEqual(json.loads(shard_path.read_bytes()), historical)
+
+            # M2E is already applied in this copy. Complete only the missing M9R side.
+            database = Path(tmp) / "ifo.sqlite"
+            with closing(sqlite3.connect(database)) as db, db:
+                db.execute("CREATE TABLE meta (key, value)")
+                db.execute("INSERT INTO meta VALUES (?, ?)", ("image_sha256", ifo.IMAGE))
+                db.execute("CREATE TABLE exports (symbol, vaddr, size, domain)")
+                db.execute("CREATE TABLE functions (vaddr, name, domain)")
+                for accessor in ifo.ACCESSORS:
+                    db.execute("INSERT INTO exports VALUES (?, ?, ?, ?)",
+                               (accessor.symbol, accessor.update, ifo.UPDATE_SIZE, "M2E"))
+                    db.execute("INSERT INTO functions VALUES (?, ?, ?)", (accessor.update, accessor.symbol, "M2E"))
+                    db.execute("INSERT INTO functions VALUES (?, ?, ?)", (accessor.constructor, None, "M9R"))
+            result = ifo.apply_grade(database, temp_map / "shards")
+            self.assertEqual(result["export_promotions"], [])
+            self.assertEqual(list(result["function_promotions"]), ["M9R"])
+            self.assertEqual(ifo.apply_grade(database, temp_map / "shards")["function_promotions"], {})
+            self.assertEqual(callback.apply_grade(temp_map), 0)
+            self.assertEqual(json.loads(shard_path.read_bytes())["functions"]["decompiled"], 30_307)
+            shard_path.write_text(json.dumps(applied, indent=2) + "\n", encoding="utf-8")
+            self.assertEqual(ifo.apply_grade(database, temp_map / "shards")["function_promotions"], {})
             self.assertEqual(callback.apply_grade(temp_map), 0)
             self.assertEqual(json.loads(shard_path.read_bytes()), applied)
 

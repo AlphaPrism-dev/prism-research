@@ -221,13 +221,13 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9849",
-        path="docs/evidence/9849-libmpr-compact-unwind-dispatch.md",
+        evidence_id="E9855",
+        path="docs/evidence/9855-libmpr-media-field-diagnostics.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: XAVC box emission and compact unwind providers",
+        title="ILCE-6400 libmpr.so: original SD I/O and media-field contracts",
         demonstrated=(
-            "The stock XAVC filter closes through the native muxer and acknowledges stop. Two original ARM compact "
-            "unwind providers restore guarded frames. Weighted maturity is 78.23%."
+            "The stock SD route verifies seven original FileIf operations. Original replays verify 30 more exports, "
+            "32 function rows and 21 diagnostic tags. Weighted maturity is 78.55%."
         ),
         boundary=(
             "The original AVC width guard rejects 1620 and 3240. The initial recorder-side geometry producer, "

@@ -15,9 +15,10 @@
         "E2747:M1C:wfs-fileif-replay",
         "E9571",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9852"
       ],
-      "notes": "E9571 decodes the handle list (+0x880948, +0x8809B8, +0x8809FC; node {key, next, prev}), Close +0x880A4C with its virtual +0x2C8 dispatch and 0x3100000B path, Sub_FindMMgrIf +0x880B74, Stat +0x880C5C and the 22 MprFileIf forwarders at +0x882478. E2747 remains the source for the slot table and the +0x2F4 dispatch. (E9571)"
+      "notes": "E9852 verifies the stock MprFileIf/AviMMgr/DFS SD route and original lower provider guards. The original factory selects separate WFS and DFS objects. WFS pending sync/delete and the full storage lifecycle remain open."
     }
   ],
   "exports": [

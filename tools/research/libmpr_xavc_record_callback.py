@@ -309,6 +309,10 @@ def apply_grade(map_dir: Path = scope.MAP) -> int:
         raise ValueError(f'{EVIDENCE}: the exact function grade ledger is missing')
     if counts['spec_ready'] == PRIOR_SPEC_READY + 1 and counts['decompiled'] == 30_309:
         return 0
+    from tools.research import libmpr_ifo_accessor_contracts as ifo
+
+    if ifo.constructor_grades_applied(map_dir, historical, counts):
+        return 0
     if counts['spec_ready'] != PRIOR_SPEC_READY or counts['decompiled'] != 30_310:
         raise ValueError(f'{EVIDENCE}: the exact one-row grade baseline differs')
     counts['decompiled'] -= 1

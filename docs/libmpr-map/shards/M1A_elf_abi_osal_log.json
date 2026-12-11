@@ -1048,11 +1048,12 @@
       "vaddr": "0x0072312c",
       "size": 44,
       "cpp_class": "PubUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9850"
       ]
     },
     {
@@ -1060,11 +1061,12 @@
       "vaddr": "0x00723158",
       "size": 208,
       "cpp_class": "PubUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9850"
       ]
     },
     {
@@ -2775,8 +2777,8 @@
     "total": 168,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 63,
-    "spec_ready": 105,
+    "decompiled": 61,
+    "spec_ready": 107,
     "sample_entries": [
       {
         "vaddr": "0x0024e70c",

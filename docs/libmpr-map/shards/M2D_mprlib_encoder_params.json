@@ -239,12 +239,13 @@
       "vaddr": "0x0087f5d8",
       "size": 28,
       "cpp_class": "MprLibCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0795:M2D:aspect",
         "E0882",
         "E0886",
-        "E2882"
+        "E2882",
+        "E9850"
       ]
     },
     {
@@ -1018,8 +1019,8 @@
     "total": 45,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 25,
-    "spec_ready": 20,
+    "decompiled": 24,
+    "spec_ready": 21,
     "sample_entries": [
       {
         "vaddr": "0x0087bfec",

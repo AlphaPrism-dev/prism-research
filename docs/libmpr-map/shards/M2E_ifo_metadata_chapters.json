@@ -1186,11 +1186,12 @@
       "vaddr": "0x007bba3c",
       "size": 38,
       "cpp_class": "MMgrMp4IfoAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9851"
       ]
     },
     {
@@ -1447,11 +1448,12 @@
       "vaddr": "0x007c1430",
       "size": 38,
       "cpp_class": "MMgrXavcIfoAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9851"
       ]
     },
     {
@@ -2158,8 +2160,8 @@
     "total": 170,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 120,
-    "spec_ready": 50,
+    "decompiled": 118,
+    "spec_ready": 52,
     "sample_entries": [
       {
         "vaddr": "0x004b7714",
@@ -2262,6 +2264,19 @@
         "name": "_ZN10McfChpList24UpdateDubbingEndPositionEN3MPR5ErrCdEm"
       }
     ],
-    "states": {}
+    "states": {
+      "0x007bba3c": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9851"
+        ]
+      },
+      "0x007c1430": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9851"
+        ]
+      }
+    }
   }
 }

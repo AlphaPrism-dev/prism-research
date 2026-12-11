@@ -124,6 +124,11 @@ records = [
   "E9847",
   "E9848",
   "E9849",
+  "E9850",
+  "E9851",
+  "E9852",
+  "E9853",
+  "E9855",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -207,6 +212,11 @@ deep_reviewed = [
   "E9847",
   "E9848",
   "E9849",
+  "E9850",
+  "E9851",
+  "E9852",
+  "E9853",
+  "E9855",
 ]
 
 [[entity]]
@@ -228,14 +238,14 @@ id = "libmpr.shard-map"
 kind = "source"
 name = "docs/libmpr-map shard map and dashboard"
 aliases = ["libmpr-map", "libmpr_dashboard", "libmpr_progress.json"]
-summary = "The ten-domain dashboard is at 78.23 % after E9849 across 12 ABI items, 3,020 exports, 998 tags, 37,576 function rows and 586 imports. The generated libmpr_progress.json carries the per-grade totals."
+summary = "The ten-domain dashboard is at 78.55 % after E9855 across 12 ABI items, 3,020 exports, 998 tags, 37,576 function rows and 586 imports. The generated libmpr_progress.json carries the per-grade totals."
 
 [[entity]]
 id = "libmpr.m9r"
 kind = "problem"
 name = "M9R residue shard"
 aliases = ["M9R", "Residue: unclassified tags, exports, imports & functions"]
-summary = "The residue shard holds 34,848 function rows (1,217 SPEC_READY, 30,309 DECOMPILED and 3,322 LOCATED) and 934 diagnostic tags. E9839 verifies ten additional original diagnostic outputs in 93 cases."
+summary = "The residue shard holds 34,848 function rows (1,227 SPEC_READY, 30,299 DECOMPILED and 3,322 LOCATED) and 934 diagnostic tags. E9853 and E9855 verify 21 additional original diagnostic tags in 74 exact cases."
 
 [[entity]]
 id = "libmpr.m2b"
@@ -256,7 +266,7 @@ id = "libmpr.m1c"
 kind = "problem"
 name = "M1C storage, WFS file access and DFB/CPR buffers shard"
 aliases = ["M1C", "storage_wfs_buffers"]
-summary = "The storage shard: 120 function rows, 124 exports, 178 imports and the wfs-fsys-io-contract item, 33.71 %. It is the largest classified (non-residue) import consumer and the home of the MprFileIf/MMgr routing."
+summary = "The storage shard holds 120 function rows, 124 exports, 178 imports and the WFS and Fsys I/O ABI item. E9852 verifies the stock MprFileIf to AviMMgr and DFS route on modeled SD. The separately selected WFS pending operations remain open."
 
 [[entity]]
 id = "libmpr.m2c"
@@ -1282,3 +1292,39 @@ entities = ["libmpr.so", "libmpr.m9r", "libmpr.abi-tables", "libmpr.import-provi
 status = "verified-offline"
 text = "E9849 classifies 23,211 inline personality-0 and 12,274 compact personality-1 references in the original unwind index. Original libc and libgcc resolve the exact declared runtime providers through separate libgcc GOT cells. Both profiles restore guarded frames in both link layouts. The two personality imports reach SPEC_READY on their compact-runtime path. The timezone declaration remains LOCATED."
 evidence = ["E9849", "E9806", "E2741"]
+
+
+[[claim]]
+id = "MPR126"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9850 verifies 28 additional original returning exports and their unique complete function rows across 7,814 cases at each linked layout. The cohort covers immutable enum, recording state, monitor flag and thumbnail configuration contracts. Scoped FlashLib table behavior remains outside the grades while the writable table's mutability is unresolved."
+evidence = ["E9850", "E9812", "E2749"]
+
+[[claim]]
+id = "MPR127"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9851 verifies original MMgrMp4IfoAcsr and MMgrXavcIfoAcsr construction, distinct vtables and both UpdateParams methods. Each layout verifies 8 constructors, 72 individual updates and four two-update lifecycles. Two exact export entries and four exact function rows reach SPEC_READY. Both separate original legacy sequence factories stop at the same unsupported Backup_read queue during the bounded construction replay."
+evidence = ["E9851", "E9847", "E2749"]
+
+[[claim]]
+id = "MPR128"
+entities = ["libmpr.so", "libmpr.m1c", "libmpr.wfs-fileif"]
+status = "verified-offline"
+text = "E9852 verifies original MprFileIf open, read, write, write-and-flush, seek, size and close through AviMMgr and the original dfs_If receiver in a stock virtual SD run. Exact provider results, counts, positions and stable FAT byte prefixes agree. Independent original guards and selection fixtures distinguish the stock WFS and DFS objects. Pending WFS sync and delete remain open."
+evidence = ["E9852", "E9848", "E9571", "E2747"]
+
+[[claim]]
+id = "MPR129"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9853 verifies eleven original M9R recorder-control and storage tags in 41 exact cases. Original reporters select their own source literals, execute complete scoped formatting, preserve caller guards and independently exercise wrap and output gates. Eleven tag rows reach SPEC_READY."
+evidence = ["E9853", "E9839", "E9802"]
+
+[[claim]]
+id = "MPR130"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9855 verifies ten original M9R media-field and status tags in 33 exact cases. Original formatters preserve guarded inputs, distinguish alternate selections and project signed rating, original big-endian timestamp and arbitration count fields. Ten tag rows reach SPEC_READY."
+evidence = ["E9855", "E9853", "E9802"]

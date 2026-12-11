@@ -89,9 +89,9 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)). The ILCE-6400 `libmpr.so` dashboard reached 78.23%. The original XAVC filter reaches the native muxer and acknowledges stop after the final flush and seek. The stock CLIP and MEDIAPRO writers reproduce the exported XML files. Both original ARM compact unwind providers restore the expected frames at two load bases. [E9847](docs/evidence/9847-libmpr-stock-xavc-sidecar-file-ownership.md), [E9848](docs/evidence/9848-libmpr-xavc-filter-handoff.md), [E9849](docs/evidence/9849-libmpr-compact-unwind-dispatch.md), [dashboard](docs/libmpr-map/libmpr_progress.md).
+The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)). The ILCE-6400 `libmpr.so` dashboard reached 78.55%. The stock SD trace verifies seven original `MprFileIf` operations through `AviMMgr` and DFS. Original replays verify 30 additional exports, 32 function rows and 21 diagnostic tags. The separate WFS pending operations and initial recorder geometry producer remain open. [E9850](docs/evidence/9850-libmpr-original-returning-export-contracts.md), [E9851](docs/evidence/9851-libmpr-ifo-accessor-construction-and-updates.md), [E9852](docs/evidence/9852-libmpr-stock-fileif-dfs-and-wfs-guards.md), [E9853](docs/evidence/9853-libmpr-record-control-diagnostics.md), [E9855](docs/evidence/9855-libmpr-media-field-diagnostics.md), [dashboard](docs/libmpr-map/libmpr_progress.md).
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=dddb03fffb37)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=3ff58187decf)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 
