@@ -1206,8 +1206,9 @@
       "vaddr": "0x00723d10",
       "size": 112,
       "cpp_class": "PubUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2939",
         "E2749",
         "E0882",
         "E0886"
@@ -1218,8 +1219,9 @@
       "vaddr": "0x00723d80",
       "size": 112,
       "cpp_class": "PubUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2939",
         "E2749",
         "E0882",
         "E0886"
@@ -1230,8 +1232,9 @@
       "vaddr": "0x00723e8c",
       "size": 64,
       "cpp_class": "PubUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2939",
         "E2749",
         "E0882",
         "E0886"
@@ -1242,8 +1245,9 @@
       "vaddr": "0x00723ecc",
       "size": 64,
       "cpp_class": "PubUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2939",
         "E2749",
         "E0882",
         "E0886"
