@@ -10,6 +10,7 @@ The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build ide
 evidence_span = "see record index"
 reviewed = "2026-12-11"
 records = [
+  "E2941",
   "E2917",
   "E2918",
   "E2919",
@@ -1793,3 +1794,10 @@ entities = ["libmpr.so", "libmpr.m9r", "libmpr.m2b", "libmpr.function-rows"]
 status = "verified-offline"
 text = "E9889 assigns five exact M9R function rows to retained original WFS path, MP4 visual-entry and MEDIAPRO memory-writer proofs. Four retained stock media sets agree on MP4 geometry, frame counts, embedded CLIP XML and the MEDIAPRO material reference. The host file comparisons carry zero additional maturity credit."
 evidence = ["E9889", "E9857", "E9816", "E9842", "E9884"]
+
+[[claim]]
+id = "MPR186"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "AddHighlightMark and AddMarkForMovie both deliver the resume point pointer at outgoing SP+4. Highlight takes that pointer from entry SP while Movie takes it from entry SP+8. Their receiver vtable offsets are 0x178 and 0x174 respectively."
+evidence = ["E2941"]
