@@ -123,6 +123,34 @@ class JiritsuRamInstallTests(unittest.TestCase):
         if shutil.which("sh"):
             subprocess.run(["sh", "-n", str(USB_LAUNCHER)], check=True)
 
+    def test_ilce_7rm4a_target_spec_and_aliases(self):
+        # Confirmed static facts (E0897): cmd_mask 0x4000, known USB PIDs; code map = 7M3.
+        spec = get_jiritsu_target("ilce_7rm4a")
+        self.assertEqual(spec.model_name, "ILCE-7RM4A")
+        self.assertEqual(spec.cmd_mask, 0x4000)
+        self.assertEqual(spec.msc_pid, 0x0D9D)
+        self.assertEqual(spec.service_pid, 0x0336)
+        self.assertEqual(spec.default_chunk_bytes, 16000)
+        self.assertEqual(spec.max_single_packet_bytes, 64 * 1024)
+        # --run is not qualified: traversal receipt read not verified on this body.
+        self.assertFalse(spec.get_file2_parent_traversal_verified)
+        for alias in ("a7rm4a", "A7RM4A", "a7riv", "ilce-7rm4a", "ilce_7rm4a_113"):
+            self.assertEqual(get_jiritsu_target(alias).target_id, "ilce_7rm4a")
+
+    def test_ilce_7rm4a_preflight_plans_chunks_and_warns_unverified(self):
+        data = b"MLV2" + b"\x00" * 40000
+        with tempfile.TemporaryDirectory() as d:
+            arc = Path(d) / "MLV2.TAR"
+            arc.write_bytes(data)
+            jit = Path(d) / "libJit.so"
+            jit.write_bytes(b"\x7fELF" + b"\x00" * 2000)  # small chunk-reading stub (placeholder)
+            plan = build_preflight_plan(target_id="ilce_7rm4a", archive_path=arc, libjit_path=jit, poll_receipt=True)
+        self.assertEqual(plan["target_id"], "ilce_7rm4a")
+        self.assertEqual(plan["msc_pid"], "0xd9d")
+        self.assertEqual(plan["service_pid"], "0x336")
+        self.assertEqual(plan["chunk_count"], 3)  # 40004 B / 16000
+        self.assertTrue(any("not yet physically verified" in w for w in plan["warnings"]))
+
     def test_a7m3_default_chunk_16000_and_get_file2_wire_args(self):
         self.assertEqual(get_jiritsu_target("ilce_7m3").default_chunk_bytes, 16000)
         calls: list[tuple[int, bytes, int]] = []

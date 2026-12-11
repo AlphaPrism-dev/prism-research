@@ -1,5 +1,12 @@
 """Fail-closed host installer for Senser/Jiritsu USB-chunk RAM launch (ILCE-7C 2.03, ILCE-7M3 4.04).
 
+ILCE-7RM4A 1.13 is a preflight-only target: its Jiritsu command codes and cmd_mask (0x4000) are
+confirmed by static disassembly (E0897) and its USB product IDs are known (MSC 0x0D9D, service
+0x0336), so --check produces a valid transfer plan. --run is NOT qualified for it: the USB-chunk
+launcher (A7RM4A_RAM_USB_DONE) is not built, the GET_FILE2 receipt traversal is not verified, and
+service-mode auth has not been exercised on the 7RM4A. The route validated end to end in QEMU
+(E0896) is the SD-card variant, not this USB-chunk variant.
+
 Implements the E0846 / E0811 USB-chunked ``MLV2.TAR`` RAM-only install protocol:
   * Per-body chunk size table (default 16,000 B across ILCE-7C 2.03 and ILCE-7M3 4.04; hard cap 64 KiB < 93 KiB per E0846).
   * Fresh child-process libusb context after MSC -> 054C:0336 re-enumeration (native WinUSB).
@@ -86,11 +93,30 @@ JIRITSU_RAM_TARGETS: dict[str, JiritsuRamTarget] = {
         get_file2_parent_traversal_verified=True,  # E0811: ../../tmp_bt verified on 4.04
         cmd_mask=0x4000,
     ),
+    "ilce_7rm4a": JiritsuRamTarget(
+        target_id="ilce_7rm4a",
+        model_name="ILCE-7RM4A",
+        msc_pid=0x0D9D,    # camera_telemetry.KNOWN_USB_PIDS: ILCE-7RM4A mass storage
+        service_pid=0x0336,  # shared Senser service re-enumeration PID
+        default_chunk_bytes=16000,  # same safe default as the 7M3 (same Senser era); not live-timed
+        max_single_packet_bytes=64 * 1024,
+        quiet_wait_s=5.0,
+        # cmd_mask 0x4000 and the full code map are confirmed by static disassembly of the 1.13
+        # libJiritsu.so (E0897): jit_thread does `and r3,#0xf000; cmp r3,#0x4000`, and the command
+        # code map (MOUNT 0x02, SET_FILE_PATH 0x0F, SET_FILE2 0x10, GET_FILE2 0x11, FILE_DELETE2 0x12)
+        # equals the proven 7M3 route (E0811). cmd_mask is therefore 0x4000, as on the 7M3.
+        cmd_mask=0x4000,
+        # Not physically verified on the 7RM4A: the GET_FILE2 parent-traversal receipt read and the
+        # whole USB-chunk launcher (A7RM4A_RAM_USB_DONE) are not built/run; --run is not qualified.
+        get_file2_parent_traversal_verified=False,
+    ),
 }
 
 
 def get_jiritsu_target(target_id: str) -> JiritsuRamTarget:
-    norm = {"a7c_203": "ilce_7c_203", "a7m3": "ilce_7m3", "a7iii": "ilce_7m3"}.get(
+    norm = {"a7c_203": "ilce_7c_203", "a7m3": "ilce_7m3", "a7iii": "ilce_7m3",
+            "a7rm4a": "ilce_7rm4a", "a7r4a": "ilce_7rm4a", "a7riv": "ilce_7rm4a",
+            "ilce_7rm4a_113": "ilce_7rm4a"}.get(
         target_id.strip().lower().replace("-", "_"),
         target_id.strip().lower().replace("-", "_"),
     )
@@ -489,7 +515,7 @@ def _run_stage2_upload(
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--target", required=True, help="Target id (ilce_7c_203, ilce_7m3)")
+    ap.add_argument("--target", required=True, help="Target id (ilce_7c_203, ilce_7m3, ilce_7rm4a)")
     ap.add_argument("--archive", required=True, type=Path, help="Path to MLV2.TAR")
     ap.add_argument("--libjit", required=True, type=Path, help="Path to ram_kit libJit.so")
     ap.add_argument("--chunk-bytes", type=int, default=None, help="Override SET_FILE2 chunk size (must be <= target cap)")

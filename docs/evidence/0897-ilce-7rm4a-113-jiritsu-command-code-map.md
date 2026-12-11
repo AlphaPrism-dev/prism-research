@@ -71,12 +71,37 @@ Handler addresses are from the `.dynsym` of this binary (section 0 table).
   → `dlopen(/tmp/jiritsu/libJit.so)`) and [E0896](0896-ilce-7rm4a-113-volatile-ram-route-in-qemu.md)
   (what the dlopened constructor does: the RAM-only loader install), the control path from a
   `SET_FILE2` packet to a live loader is traced at every step except the USB byte transport.
-- **Does not establish (all still open, and none resolvable by a QEMU `libJiritsu` run):**
-  - **The AdjustControl envelope / `cmd_mask`.** 7M3 sends command `0x4000 | code`, ILCE-7C sends
-    `code` alone; the 1.13 value is set by `adjstctl.elf` (which logs "adjust block: 0x%04x,
-    code: 0x%04x"), not by the `libJiritsu` table above, and was not derived here.
-  - **Service-mode entry and auth** (`senserShellCommand`) on 1.13, and the 7RM4A USB MSC/service
-    product IDs.
+- **Does not establish (still open, and none resolvable by a QEMU `libJiritsu` run):**
+  - **Service-mode entry and auth** (`senserShellCommand`) on 1.13.
   - **The USB transport itself** — there is no Senser device in QEMU; E0896 fired the constructor
     with an `LD_PRELOAD` stand-in for exactly this reason.
+  - **A 7RM4A USB-chunk launcher** (`A7RM4A_RAM_USB_DONE`) and the `GET_FILE2` receipt traversal on
+    this body — neither is built/verified (§3).
 - Nothing here was executed. No service mode, `SET_FILE2`, `dlopen`, QEMU run or camera.
+
+## 3. `cmd_mask`, USB product IDs, and the `--check` preflight target [S]
+
+- [S] **`cmd_mask = 0x4000` on 1.13**, equal to the 7M3 (ILCE-7C uses `0x0000`). `libJiritsu`
+  `CImJiritsu::jit_thread` loads the 16-bit command field and gates the Jiritsu dispatch on its top
+  nibble:
+
+  ```
+  74de: ldr   r3, [r2, #0]        ; command field
+  74e0: and.w r3, r3, #0xf000
+  74e4: cmp.w r3, #0x4000         ; must be 0x4xxx
+  74e8: beq.w <dispatch>          ; -> the 0x7028 code dispatcher (section 1)
+  ```
+
+  So the host sends command `0x4000 | code` (the low bits carry the `0x1A` code 1..18), exactly the
+  E0811 7M3 encoding. `libInfraMediaCommon.so` also carries the `0x4000` constant in its media-device
+  path (`0xe23c`).
+- [S] **USB product IDs:** service re-enumeration PID `0x0336` (shared across bodies), MSC PID
+  `0x0D9D` (ILCE-7RM4A mass storage, `camera_telemetry.KNOWN_USB_PIDS`).
+- With the code map (§1), `cmd_mask` and the PIDs now known, `tools/research/jiritsu_ram_install.py`
+  gains an `ilce_7rm4a` **preflight-only** target: `--check` produces a valid USB-chunk transfer plan
+  (MSC `0x0d9d`, service `0x0336`, `cmd_mask 0x4000`, `MLV2.TAR` chunked at 16,000 B). `--run` is
+  **not** qualified for this body: the USB-chunk launcher (`A7RM4A_RAM_USB_DONE`) is not built, the
+  `GET_FILE2` receipt traversal is not verified, and service-mode auth has not been exercised. The
+  route validated end to end in QEMU is the SD-card variant ([E0896](0896-ilce-7rm4a-113-volatile-ram-route-in-qemu.md)),
+  not this USB-chunk variant; note the card-route `libJit.so` (66 KB) exceeds the 64 KiB single-packet
+  cap, so a USB-chunk `libJit.so` for the 7RM4A would be a separate, smaller chunk-reading stub.
