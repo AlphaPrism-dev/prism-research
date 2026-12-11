@@ -221,17 +221,17 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9811",
-        path="docs/evidence/9811-libmpr-weak-init-hook-contract.md",
+        evidence_id="E9816",
+        path="docs/evidence/9816-libmpr-mp4-buffered-writer-contracts.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: original function, diagnostic and weak-init contracts",
+        title="ILCE-6400 libmpr.so: original buffered MP4 geometry writers at two load bases",
         demonstrated=(
-            "The updater proves 241 additional internal function contracts and 57 diagnostic tag outputs. "
-            "The stock loader and initializer replay the absent weak hook. Weighted maturity is 73.71%."
+            "The original in-memory writers emit both tkhd versions and stsd with avc1 and avcC at two load bases. "
+            "All 30 exact-output cases agree. Weighted maturity is 75.14%."
         ),
         boundary=(
-            "The original replays use explicit linked and recorder states. "
-            "Physical reachability and non-16:9 runtime MP4 muxing remain open."
+            "The original replays use supplied geometry and codec descriptors. "
+            "The runtime producer of non-16:9 clip geometry remains open."
         ),
         tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",
     ),

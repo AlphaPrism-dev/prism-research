@@ -125,21 +125,26 @@ def checked_inputs(tree: Path) -> tuple[bytes, dict[str, dict]]:
 
 
 def checked_handoff(row: dict, decoder: xref.FlowDecoder,
-                    context: xref.Context, source: dict) -> str:
+                    context: xref.Context, source: dict, *,
+                    consumers: dict[int, int] = CONSUMERS, allow_blx: bool = False) -> str:
     fields = {key: row[key] for key in HANDOFF_KEYS}
     matches = [
         ref for ref in source["code_refs"]
         if (ref[0], ref[4], ref[5]) == (row["load"], row["string"], row["function"])
-        and tags.witness(decoder, context, ref, CONSUMERS, cross_calls=True, allow_tail=True) == fields
+        and tags.witness(decoder, context, ref, consumers, cross_calls=True,
+                         allow_tail=True, allow_blx=allow_blx) == fields
     ]
     if len(matches) != 1:
         raise ValueError(f"{row['tag']}: expected exactly one original argument handoff")
     load, call, function = (int(row[key], 16) for key in ("load", "call", "function"))
     extent = context.boundaries[bisect.bisect_right(context.boundaries, load)]
     transfer = decoder.decode(function, extent, True).insns[call]
-    if transfer.insn_id not in (decoder.A.ARM_INS_BL, decoder.A.ARM_INS_B):
+    instructions = {decoder.A.ARM_INS_BL: "bl", decoder.A.ARM_INS_B: "tail-b"}
+    if allow_blx:
+        instructions[decoder.A.ARM_INS_BLX] = "blx"
+    if transfer.insn_id not in instructions:
         raise ValueError(f"{row['tag']}: unexpected transfer instruction")
-    return "bl" if transfer.insn_id == decoder.A.ARM_INS_BL else "tail-b"
+    return instructions[transfer.insn_id]
 
 
 def replay_handoff(machine: AdditionalRing, row: dict, live_ins: dict[str, int],
@@ -162,9 +167,9 @@ def replay_handoff(machine: AdditionalRing, row: dict, live_ins: dict[str, int],
         if call_seen:
             thumb = bool(cpu.reg_read(machine.arm.UC_ARM_REG_CPSR) & 0x20)
             link = cpu.reg_read(machine.arm.UC_ARM_REG_LR)
-            expected_lr = ((source_pc + 4) | 1) if transfer == "bl" else source_lr
+            expected_lr = ((source_pc + 4) | 1) if transfer in ("bl", "blx") else source_lr
             link_matches = link == expected_lr
-            if matches_at_source and thumb and link_matches and cpu.reg_read(reg) == expected:
+            if matches_at_source and thumb == (transfer != "blx") and link_matches and cpu.reg_read(reg) == expected:
                 machine.stop_reason = "original diagnostic consumer entered"
             else:
                 machine.stop_reason = "consumer argument, state, or precise return address differs"

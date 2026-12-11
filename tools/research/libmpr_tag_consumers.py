@@ -51,7 +51,7 @@ def hexva(address: int) -> str:
 
 def handoff(decoder: xref.FlowDecoder, flow: xref.Flow, load: xref.Insn,
             consumers: dict[int, int], *, cross_calls: bool = False,
-            allow_tail: bool = False) -> tuple | None:
+            allow_tail: bool = False, allow_blx: bool = False) -> tuple | None:
     """Follow register copies along a fallthrough path to a decoded consumer."""
     arm = decoder.A
     unconditional = (arm.ARM_CC_AL, arm.ARM_CC_INVALID)
@@ -66,7 +66,9 @@ def handoff(decoder: xref.FlowDecoder, flow: xref.Flow, load: xref.Insn,
             break
         ops = insn.operands
         is_call = insn.insn_id in (arm.ARM_INS_BL, arm.ARM_INS_BLX)
-        direct_transfer = insn.insn_id == arm.ARM_INS_BL or (allow_tail and insn.insn_id == arm.ARM_INS_B)
+        direct_transfer = (insn.insn_id == arm.ARM_INS_BL
+                           or (allow_blx and insn.insn_id == arm.ARM_INS_BLX)
+                           or (allow_tail and insn.insn_id == arm.ARM_INS_B))
         if direct_transfer and ops[0][0] == "imm":
             consumer = ops[0][1]
             arg = consumers.get(consumer)
@@ -89,7 +91,7 @@ def handoff(decoder: xref.FlowDecoder, flow: xref.Flow, load: xref.Insn,
 
 def witness(decoder: xref.FlowDecoder, context: xref.Context, ref: list,
             consumers: dict[int, int], *, cross_calls: bool = False,
-            allow_tail: bool = False) -> dict | None:
+            allow_tail: bool = False, allow_blx: bool = False) -> dict | None:
     site, kind, load, movt, target, owner, *_ = ref
     if kind != "thumb_ldr_literal_reloc" or site != load or movt is not None:
         return None
@@ -105,7 +107,8 @@ def witness(decoder: xref.FlowDecoder, context: xref.Context, ref: list,
     checked = xref.verify(decoder, context, xref.Candidate(kind, address, address, reg, string))
     if not checked["verified"] or checked["function"] != owner:
         return None
-    transfer = handoff(decoder, flow, insn, consumers, cross_calls=cross_calls, allow_tail=allow_tail)
+    transfer = handoff(decoder, flow, insn, consumers, cross_calls=cross_calls,
+                       allow_tail=allow_tail, allow_blx=allow_blx)
     if transfer is None:
         return None
     call, consumer, arg = transfer

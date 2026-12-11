@@ -156,10 +156,10 @@ map_area = "libmpr"
 backlog_area = "#libmpr"
 backlog_phrase = "arbitrary-aspect MP4 muxing (`tkhd`/`stsd`)"
 verdict = "partial"
-evidence = ["E0795:a6400-libmpr", "E0803", "E0813:a6400", "E0814", "E9568", "E0854", "E0865", "E0867", "E0875", "E0882", "E0885"]
-claims = ["MPR11", "MPR12", "MPR17", "MPR18", "MPR19", "MPR26", "MPR30", "MPR32", "MPR33", "MPR34", "MPR35", "MPR36", "MPR37", "MPR38", "MPR39", "MPR40"]
+evidence = ["E0795:a6400-libmpr", "E0803", "E0813:a6400", "E0814", "E9568", "E0854", "E0865", "E0867", "E0875", "E0882", "E0885", "E9816"]
+claims = ["MPR11", "MPR12", "MPR17", "MPR18", "MPR19", "MPR26", "MPR30", "MPR32", "MPR33", "MPR34", "MPR35", "MPR36", "MPR37", "MPR38", "MPR39", "MPR40", "MPR93"]
 frontiers = ["F02"]
-gap = "E0865, E0867, E0875, E0882, E0885, and E0886 trace mp4libIf.cpp:916 (+0x851758) -> +0x858256 -> +0x87072c, preserve E2743/E2745/E2749/E2751 strict SPEC_READY + 5,647 DECOMPILED + 21,494 LOCATED M9R object-replay rows (libmpr 52.62% strict-bar), and verify 1920x1080 tkhd/avc1 in QEMU, while non-16:9 runtime tkhd patching remains open (F02)."
+gap = "E9816 produces byte-verified 3:2 tkhd version 0 and 1 boxes and stsd/avc1/avcC output through the original in-memory writers. Stock QEMU recordings verify 1920x1080 tkhd and avc1. The runtime producer of non-16:9 dimensions and execution of these writers on the clip-close path remain open (F02)."
 
 [[outcome]]
 id = "U-14"

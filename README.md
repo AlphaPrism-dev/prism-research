@@ -89,9 +89,9 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. The ILCE-6400 `libmpr.so` dashboard reached 73.71% with original-code proofs for 241 additional internal Thumb functions, 57 diagnostic tag outputs and the unresolved weak initializer hook. Another replay follows an original record through the user wrapper, kernel driver, clock and recorder ([E9808](docs/evidence/9808-libmpr-m9r-original-function-contracts.md), [E9809](docs/evidence/9809-libmpr-original-logger-contract.md), [E9810](docs/evidence/9810-libmpr-additional-diagnostic-ring-contracts.md), [E9811](docs/evidence/9811-libmpr-weak-init-hook-contract.md), [dashboard](docs/libmpr-map/libmpr_progress.md)).
+The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. The ILCE-6400 `libmpr.so` dashboard reached 75.14%. The original buffered MP4 writers now reproduce 3:2 `tkhd` and `avc1` dimensions and matching `avcC` serialization at two load addresses. New replays also verify 30 MXF and monitor exports and 76 diagnostic tag uses ([E9812](docs/evidence/9812-libmpr-initialized-object-family-contracts.md), [E9816](docs/evidence/9816-libmpr-mp4-buffered-writer-contracts.md), [dashboard](docs/libmpr-map/libmpr_progress.md)).
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=f7532d0fea0f)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=fc523ae5acf9)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

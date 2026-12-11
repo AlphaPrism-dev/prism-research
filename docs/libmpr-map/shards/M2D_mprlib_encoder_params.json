@@ -532,11 +532,12 @@
       "vaddr": "0x008b7b38",
       "size": 264,
       "cpp_class": "mxfIfo_CommonSequence",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9812"
       ]
     }
   ],
@@ -665,72 +666,78 @@
       "tag": "AUDIO_CODEC_AAC_24KHZ",
       "occurrences": 1,
       "sample_vaddr": "0x0096b240",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9813"
       ]
     },
     {
       "tag": "AUDIO_CODEC_AAC_48KHZ",
       "occurrences": 1,
       "sample_vaddr": "0x0096b258",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9813"
       ]
     },
     {
       "tag": "AUDIO_CODEC_DOLBY_AC3",
       "occurrences": 1,
       "sample_vaddr": "0x0096b215",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9813"
       ]
     },
     {
       "tag": "AUDIO_CODEC_LPCM",
       "occurrences": 1,
       "sample_vaddr": "0x0096b22d",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9813"
       ]
     },
     {
       "tag": "AUDIO_CODEC_UNKNOWN",
       "occurrences": 1,
       "sample_vaddr": "0x0096b270",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9813"
       ]
     },
     {
       "tag": "CODEC_UNKNOWN",
       "occurrences": 1,
       "sample_vaddr": "0x009dbd86",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9813"
       ]
     },
     {
@@ -867,72 +874,78 @@
       "tag": "VIDEO_CODEC_AVC",
       "occurrences": 1,
       "sample_vaddr": "0x0096af19",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9813"
       ]
     },
     {
       "tag": "VIDEO_CODEC_AVC_BSF",
       "occurrences": 1,
       "sample_vaddr": "0x0096af2b",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9813"
       ]
     },
     {
       "tag": "VIDEO_CODEC_MPEG_1",
       "occurrences": 1,
       "sample_vaddr": "0x0096aeda",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9813"
       ]
     },
     {
       "tag": "VIDEO_CODEC_MPEG_2",
       "occurrences": 1,
       "sample_vaddr": "0x0096aeef",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9813"
       ]
     },
     {
       "tag": "VIDEO_CODEC_MPEG_4",
       "occurrences": 1,
       "sample_vaddr": "0x0096af04",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9813"
       ]
     },
     {
       "tag": "VIDEO_CODEC_UNKNOWN",
       "occurrences": 1,
       "sample_vaddr": "0x0096af41",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9813"
       ]
     },
     {
@@ -1003,8 +1016,8 @@
     "total": 45,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 26,
-    "spec_ready": 19,
+    "decompiled": 25,
+    "spec_ready": 20,
     "sample_entries": [
       {
         "vaddr": "0x0087bfec",

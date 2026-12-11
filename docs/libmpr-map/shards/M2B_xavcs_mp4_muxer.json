@@ -9,7 +9,7 @@
   "abi_items": [
     {
       "id": "tkhd-stsd-writer-abi",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "description": "MP4 tkhd/stsd/avc1 width/height and sample-entry writer contract",
       "evidence": [
         "E2892",
@@ -19,9 +19,10 @@
         "E0854",
         "E0882",
         "E0886",
-        "E2881"
+        "E2881",
+        "E9816"
       ],
-      "notes": "E9568 decodes the writer chain above the serializer (+0x7F9580 moov -> +0x837238 tkhd -> +0x836FA4). E0854 completes +0x7F4FF4 (dispatcher), +0x82F258 (tkhd/MTHD classifier), and +0x813d9c (box allocator) and rules out all 45 non-stack [+0x5c/+0x60/+0x64] stores in 0x7F0000..0x840000 as 16.16 width/height writers; runtime store-watch at clip close remains open (F02)."
+      "notes": "E9816 verifies both original buffered tkhd versions and the stsd visual entry and avcC writer at two load bases. The descriptor producer and non-16:9 clip-close reachability remain open (F02)."
     },
     {
       "id": "xavc-multiplex-abi",
@@ -221,26 +222,28 @@
       "tag": "MP4AVC",
       "occurrences": 1,
       "sample_vaddr": "0x009dbda0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9572"
+        "E9572",
+        "E9813"
       ]
     },
     {
       "tag": "MP4FILELIB",
       "occurrences": 1,
       "sample_vaddr": "0x00b15c29",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9572"
+        "E9572",
+        "E9815"
       ]
     },
     {
@@ -261,13 +264,14 @@
       "tag": "MP4MPEG4",
       "occurrences": 1,
       "sample_vaddr": "0x009dbda9",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9572"
+        "E9572",
+        "E9813"
       ]
     },
     {

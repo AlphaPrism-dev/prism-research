@@ -84,6 +84,11 @@ records = [
   "E9809",
   "E9810",
   "E9811",
+  "E9812",
+  "E9813",
+  "E9814",
+  "E9815",
+  "E9816",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -127,6 +132,11 @@ deep_reviewed = [
   "E9809",
   "E9810",
   "E9811",
+  "E9812",
+  "E9813",
+  "E9814",
+  "E9815",
+  "E9816",
 ]
 
 [[entity]]
@@ -148,21 +158,21 @@ id = "libmpr.shard-map"
 kind = "source"
 name = "docs/libmpr-map shard map and dashboard"
 aliases = ["libmpr-map", "libmpr_dashboard", "libmpr_progress.json"]
-summary = "The Git-tracked ten-domain map and its validated dashboard: 73.71 % overall after E9811, across 12 ABI items, 3,020 exports (631 SPEC_READY), 998 tags (719 SPEC_READY, 8 DECOMPILED and 271 LOCATED), 37,576 function rows, and 586 imports (583 SPEC_READY and 3 LOCATED). The generated libmpr_progress.json carries the per-grade totals."
+summary = "The Git-tracked ten-domain map and its validated dashboard: 75.14 % overall after E9816, across 12 ABI items, 3,020 exports (661 SPEC_READY), 998 tags (795 SPEC_READY, 5 DECOMPILED and 198 LOCATED), 37,576 function rows, and 586 imports (583 SPEC_READY and 3 LOCATED). The generated libmpr_progress.json carries the per-grade totals."
 
 [[entity]]
 id = "libmpr.m9r"
 kind = "problem"
 name = "M9R residue shard"
 aliases = ["M9R", "Residue: unclassified tags, exports, imports & functions"]
-summary = "The residue shard holds 34,848 function rows (1,208 SPEC_READY, 27,083 DECOMPILED, 6,557 LOCATED) after E9808. E9650, E9652 and E9801 verify 663 diagnostic tag dataflows in this shard, and E9802, E9804 and E9810 complete 693 output contracts in this shard."
+summary = "The residue shard holds 34,848 function rows (1,208 SPEC_READY, 27,083 DECOMPILED, 6,557 LOCATED) after E9808. E9650, E9652 and E9801 verify 663 diagnostic tag dataflows in this shard, and E9802, E9804 and E9810–E9815 complete 750 output contracts in this shard."
 
 [[entity]]
 id = "libmpr.m2b"
 kind = "problem"
 name = "M2B XAVC S, MP4 muxer, tkhd/stsd and Open Gate shard"
 aliases = ["M2B", "xavcs_mp4_muxer"]
-summary = "The recording-container shard: 10 function rows, 11 exports, 13 tags and 2 ABI items (tkhd-stsd-writer-abi, xavc-multiplex-abi), 47.56 %. It holds the geometry gates, the mp4lib trak/tkhd writer and the dead XavcMultiplexFilter import."
+summary = "The recording-container shard: 10 function rows, 11 exports, 13 tags and 2 ABI items (tkhd-stsd-writer-abi, xavc-multiplex-abi), 85.64 %. It holds the geometry gates, the mp4lib trak/tkhd writer and the dead XavcMultiplexFilter import."
 
 [[entity]]
 id = "libmpr.m2d"
@@ -225,14 +235,14 @@ id = "libmpr.function-rows"
 kind = "field"
 name = ".ARM.exidx function rows"
 aliases = ["37,576 function rows", "linked-internal", "tail-branch witness"]
-summary = "The 37,576-row denominator: 1,732 SPEC_READY, 29,287 DECOMPILED, and 6,557 LOCATED after E9808. Internal entry witnesses include direct calls, relocated Thumb pointers and verified tail branches. Original instruction and local high-p-code concordance supports the E9651 and E9807 DECOMPILED grades."
+summary = "The 37,576-row denominator: 1,762 SPEC_READY, 29,257 DECOMPILED, and 6,557 LOCATED after E9808 and E9812. Internal entry witnesses include direct calls, relocated Thumb pointers and verified tail branches. Original instruction and local high-p-code concordance supports the E9651 and E9807 DECOMPILED grades."
 
 [[entity]]
 id = "libmpr.tag-strings"
 kind = "field"
 name = "[TAG] subsystem tokens"
-aliases = ["998 tags", "elf_tag_xrefs", "[TAG]"]
-summary = "The 998 unique [TAG] tokens indexed from the .rodata strings. E9802 proves output use for 574 direct diagnostic tags, E9804 proves help output for 88 tags, and E9810 proves 57 more diagnostic tag output contracts across eight shards. The remaining grades are 8 DECOMPILED and 271 LOCATED."
+aliases = ["998 tags", "elf_tag_xrefs", "[TAG]", "snprintf", "0x3e93b4", "0x25bb24"]
+summary = "The 998 unique [TAG] tokens indexed from the .rodata strings. E9802 proves output use for 574 direct diagnostic tags, E9804 proves help output for 88 tags, and E9810 proves 57 more diagnostic tag output contracts across eight shards. E9813 adds 46 branch-selected ring outputs, E9814 adds 15 outputs from relocated tables and E9815 adds 15 original snprintf outputs. The remaining grades are 5 DECOMPILED and 198 LOCATED."
 
 [[entity]]
 id = "libmpr.im-elf-scope"
@@ -944,3 +954,38 @@ entities = ["libmpr.so", "libmpr.import-providers", "libmpr.abi-tables"]
 status = "verified-offline"
 text = "E9811 executes the original loader's DT_REL pass and the original DT_INIT path for __gmon_start__ in the E2752 lookup scope. The stock loader writes zero to the absent weak hook slot at 0xc09048, and the original Thumb gate skips the sole weak-hook call. A counterfactual nonzero word reaches the original veneer, and restoring zero reproduces the full original return. The weak-absence contract reaches SPEC_READY and the dashboard reaches 73.71 %."
 evidence = ["E9811", "E9806", "E2752"]
+
+[[claim]]
+id = "MPR89"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings", "libmpr.m2b", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9813 executes 46 original relocated tag loads through their in-function selection branches to the original ring writers 0x7cb218 and 0x1938ba, and observes writer returns. Normal and wrapping cases match 793 expected bytes in each set, while disabled-context and empty-writer controls produce zero bytes. 44 LOCATED and two DECOMPILED tag uses advance to SPEC_READY."
+evidence = ["E9813", "E9802", "E2742"]
+
+[[claim]]
+id = "MPR90"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings", "libmpr.m2b", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9815 verifies the original pointer and ARM interworking handoff for 15 tagged snprintf formats at the original 0x192be0 PLT entry. The stock libc provider at Thumb VA 0x3b339 returns with the correct full length in independently checked fitting, truncating, and zero-capacity cases. The defined buffer guards agree in all 45 cases. 14 LOCATED and one DECOMPILED tags advance to SPEC_READY."
+evidence = ["E9815", "E9802", "E2742"]
+
+[[claim]]
+id = "MPR91"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9814 executes four original paths carrying tagged pointers from relocated tables to the linked diagnostic output ring. The 67 exact output cases cover indexed categories, a masked location pointer, original chapter enumeration and original option usage. Both traversals reproduce the byte digests, including fallback and gate controls. Fifteen LOCATED tags advance to SPEC_READY."
+evidence = ["E9814", "E9802", "E2756"]
+
+[[claim]]
+id = "MPR92"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.fea-core"]
+status = "verified-offline"
+text = "E9812 verifies 17 original MXF metadata converters and 13 original MprIfMcmd configuration and monitor exports at two load bases. The returning runs use the original MXF context construction, monitor initializer and NPTL callback installation. Each layout verifies 1,686 typed and ring output cases and rejects 60 deliberately wrong expected results. Each distinct export owns a complete function row; 30 exports and 30 corresponding function rows advance to SPEC_READY."
+evidence = ["E9812", "E2749", "E9802"]
+
+[[claim]]
+id = "MPR93"
+entities = ["libmpr.so", "libmpr.m2b", "libmpr.tkhd-serializer", "libmpr.mp4-trak-writer"]
+status = "verified-offline"
+text = "E9816 executes the stock I/O initializer and tkhd builder 0x837238 to emit complete 92-byte version-0 and 104-byte version-1 boxes. Width/height are at box-relative +0x54/+0x58 and +0x60/+0x64 respectively. The original stsd parent 0x86f36c emits one or two avc1 entries and can emit the avcC child through 0x86ea06. Each layout passes 15 exact-buffer cases, including three null inputs and multiple 3:2 geometries, with original callees. The tested buffered writer ABI reaches SPEC_READY and the dashboard reaches 75.14 %. Live non-16:9 clip-close reachability and descriptor production remain open."
+evidence = ["E9816", "E2881", "E2892", "E9568"]

@@ -54,8 +54,8 @@ def packed(*values: int) -> bytes:
 class DiagnosticRing(obj.ObjectMachine):
     """Use an empty guest ring and the original linked logger and ring initializers."""
 
-    def __init__(self, tree: Path) -> None:
-        image = linked.LinkedImage(tree, linked.TARGETS["libmpr"], target_base=linked.RUN_BASE)
+    def __init__(self, tree: Path, *, target_base: int = linked.RUN_BASE) -> None:
+        image = linked.LinkedImage(tree, linked.TARGETS["libmpr"], target_base=target_base)
         linked.check_providers(image, tags.MAP)
         super().__init__(image)
         self.base = image.target.base
