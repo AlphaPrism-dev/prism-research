@@ -1757,8 +1757,9 @@
       "vaddr": "0x008b7530",
       "size": 240,
       "cpp_class": "mxfIfo_CommonSequence",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2924",
         "E0875",
         "E0882",
         "E0886"
@@ -1793,8 +1794,9 @@
       "vaddr": "0x008b7888",
       "size": 100,
       "cpp_class": "mxfIfo_CommonSequence",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2924",
         "E0875",
         "E0882",
         "E0886",
@@ -1855,8 +1857,9 @@
       "vaddr": "0x008b7ce8",
       "size": 136,
       "cpp_class": "mxfIfo_CommonSequence",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2924",
         "E0875",
         "E0882",
         "E0886"
@@ -1880,8 +1883,9 @@
       "vaddr": "0x008b7e70",
       "size": 104,
       "cpp_class": "mxfIfo_CommonSequence",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2924",
         "E0875",
         "E0882",
         "E0886",
@@ -1955,8 +1959,9 @@
       "vaddr": "0x008b812c",
       "size": 72,
       "cpp_class": "mxfIfo_CommonSequence",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2924",
         "E0875",
         "E0882",
         "E0886",

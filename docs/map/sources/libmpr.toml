@@ -18,6 +18,7 @@ records = [
   "E2921",
   "E2922",
   "E2923",
+  "E2924",
   "E2904",
   "E2905",
   "E2906",
@@ -865,3 +866,6 @@ evidence = ["E9632"]
 id = "MPR83"
 text = "FeaCore::EncStart can replace the stored recording aspect while building its local record. Helper 0x537be4 reads the word at core + target*0x108 + 0x1664. It uses a replacement only when outputs from 0x541144 and 0x54116a equal 1 and 2 respectively, and the output from 0x5417a6 is 0 or 1. Then the third output becomes the aspect. Other tested combinations preserve the stored selector."
 evidence = ["E2923"]
+id = "MPR84"
+text = "MXF resolution IDs 14, 15 and 16 produce 4096x2160, 3840x2160 and 2048x1080. Outside IDs 2 through 16 the converter writes zero dimensions. The separate clip format IDs 13 and 14 share content code 0x20000 and codec 14 but yield depth codes 1 and 2."
+evidence = ["E2924"]
