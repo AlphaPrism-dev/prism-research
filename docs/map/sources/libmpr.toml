@@ -24,6 +24,7 @@ records = [
   "E2927",
   "E2928",
   "E2929",
+  "E2930",
   "E2904",
   "E2905",
   "E2906",
@@ -889,3 +890,6 @@ evidence = ["E2928"]
 id = "MPR89"
 text = "Four FeaMediaAcsr wrappers return 0x31000006 for handles 0 or 0xffffffff and for a null lookup result. RegisterLastTCUBInfo uses vtable offset 0x184. Salvage, Restore and SetSalvageResultInfo use offsets 0x1a8, 0x1ac and 0x1c8 respectively."
 evidence = ["E2929"]
+id = "MPR90"
+text = "Both FeaCore GetResumePoint overloads pass the player at core +0x15e4 and the resume pointer to 0x3aafee. Only the overload with an EntryId destination requests a temporary public ID. On simulated success its original converter maps public codes 0, 1, 2 and 4 to internal codes 0, 1, 2 and 3."
+evidence = ["E2930"]
