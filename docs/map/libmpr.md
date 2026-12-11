@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two.
 - **Evidence span:** see record index; last reviewed 2026-12-06.
-- **Deep review:** 26 of 59 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 26 of 60 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -103,6 +103,7 @@ Current knowledge:
 - **MPR72** `OFFLINE` Both PlayStill::InitIdle overloads write the same playback state when enabled. Relative to this, +0x5198 holds the four-byte execution result, +0x519c the 24-byte entry ID, +0x51b4 the eight-byte MPR rectangle, +0x51bc the three-byte color-difference signal, +0x51c0 the eight-byte zoom/shift record and +0x51c8 the eight-byte baseband rectangle. Byte +0x51bf retains its previous value. With the flag clear both overloads return without updating the object. ([E2911](../evidence/2911-still-playback-geometry-layouts.md))
 - **MPR73** `OFFLINE` AviMMgrIf forwards RunConvertMp4AutoDividedGrpToCondition to the AviMMgr instance at this+0x2c. On the path after the manager guard succeeds, AviMMgr submits request 0x23000088 to 0x782806 with a 128-byte payload. Bytes 0..83 carry the by-value ContentCondition, bytes 84..107 the by-value EntryId, and offsets 108, 112 and 116 the next three unsigned-long arguments. Offset 120 carries the MPR::EntryId pointer and offset 124 the final unsigned long. The first 12 bytes originate in r1..r3; the rest originate on the incoming stack. ([E2912](../evidence/2912-mp4-auto-divided-group-request.md))
 - **MPR74** `OFFLINE` FeaCore::SetRecTvScanMode accepts unsigned word pairs 0..9 and 0..3 at input offsets +4 and +8. It validates both before storing them at +0x16bc and +0x16c0. SetRecOUCrankInfo copies the byte at +4 and halfword at +6 to +0x16e5 and +0x16e6. SetRecXvYccInfo stores a flag at +0x16ca and copies ten bytes from the pointer at +8 to +0x16cb when that pointer is present and the helper at 0x27160c returns a value other than one. All destination offsets are relative to core + 0x108 times the input target index at +0. ([E2913](../evidence/2913-record-scan-crank-xvycc.md))
+- **MPR94** `OFFLINE` PlaybackManager openClip selects metadata words +0x1c and +0x20 for stored speed IDs 6, 7, 8, 9, 12, 13, 15, 17 and 18. Other tested IDs select +0x10 and +0x14. The speed comes from manager +0x1e12bc. Varying entry r2 between 0 and 6 left the pair unchanged with diagnostics skipped. ([E2934](../evidence/2934-playback-speed-clip-pairs.md))
 
 Do not rely on:
 
@@ -404,7 +405,7 @@ Current knowledge:
 - **MPR29** `OFFLINE` In QEMU sony-a6400 with CODEC_LIMITS=1, XAVC S recording writes C0001.MP4 (12,586,585 B, 90 frames, tkhd 1920x1080, avc1 1920x1080) whose video stream bitrate (49,996,805 bps) matches the IMOLA ENC_START target_bps (50,000,000 bps, ratio 0.999936, size_follows_bitrate=true). ILCE-7C 2.03 libmpr.so (1ea528de...) matches M2D GetPictureSize (0x008a45a0), CnvRecQualityMBtoMPR (0x008dfa98), and EncOpen Gates 1-6 (Gate 6 at 0x00375fb0 selecting 0x1610/0x210/0x1520). ([E0865](../evidence/0865-libmpr-tkhd-clip-close-writer-enc-start-trace-and-a7c-m2d.md))
 - **MPR31** `OFFLINE` 5th-body ZV-E10 2.03 libmpr.so (e68436d1...) matches MprLibCore::GetPictureSize (0x008a4678, 15-entry tbb), MprLibCore::EncOpen (0x008a4930, Gates 1-6 with Gate 6 at 0x008a3f6c covering the 20 resolution/rate cases), and mxfIfo_CommonSequence::CnvRecQualityMBtoMPR (0x008dfb70). ([E0867](../evidence/0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md))
 
-## Record index (59 files)
+## Record index (60 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -463,6 +464,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2911](../evidence/2911-still-playback-geometry-layouts.md) | 2026-12-09 | Verify still playback geometry and size-list layouts |  |  |
 | [E2912](../evidence/2912-mp4-auto-divided-group-request.md) | 2026-12-09 | Map the MP4 auto-divided group conversion request |  |  |
 | [E2913](../evidence/2913-record-scan-crank-xvycc.md) | 2026-12-10 | Verify recording scan, OU crank and xvYCC parameters |  |  |
+| [E2934](../evidence/2934-playback-speed-clip-pairs.md) | 2026-12-10 | Trace playback speed selection across clip and take metadata |  |  |
 | [E9568](../evidence/9568-libmpr-mp4-box-writer-chain.md) | 2026-12-06 | libmpr.so mp4lib box-writer chain, fourcc literals and relocation negatives | yes |  |
 | [E9569](../evidence/9569-libmpr-m2ps-resolution-numbering.md) | 2026-12-06 | libmpr.so M2C resolution category mapping and M2PS numbering mode | yes |  |
 | [E9570](../evidence/9570-libmpr-encoder-picture-size-quality-encopen.md) | 2026-12-06 | libmpr.so M2D picture-size table, quality conversion table and EncOpen gates | yes |  |
