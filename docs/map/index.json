@@ -4559,7 +4559,10 @@
         "MPR150",
         "MPR151",
         "MPR152",
-        "MPR153"
+        "MPR153",
+        "MPR154",
+        "MPR155",
+        "MPR156"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4648,7 +4651,8 @@
         "MPR138",
         "MPR143",
         "MPR150",
-        "MPR152"
+        "MPR152",
+        "MPR154"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4715,7 +4719,8 @@
         "MPR145",
         "MPR146",
         "MPR149",
-        "MPR153"
+        "MPR153",
+        "MPR155"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4928,7 +4933,8 @@
         "MPR23",
         "MPR128",
         "MPR132",
-        "MPR136"
+        "MPR136",
+        "MPR156"
       ],
       "inactive_claims": []
     },
@@ -4972,7 +4978,9 @@
         "MPR150",
         "MPR151",
         "MPR152",
-        "MPR153"
+        "MPR153",
+        "MPR155",
+        "MPR156"
       ],
       "inactive_claims": []
     },
@@ -54471,6 +54479,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR156",
+        "file": "9571-libmpr-m1c-handle-list-fileif-dispatch.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F01",
         "file": "9571-libmpr-m1c-handle-list-fileif-dispatch.md"
@@ -56570,6 +56585,13 @@
         "id": "MPR123",
         "file": "9842-libmpr-mediapro-output.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR154",
+        "file": "9842-libmpr-mediapro-output.md",
+        "status": "verified-offline"
       }
     ],
     "E9843": [
@@ -56639,6 +56661,13 @@
         "id": "MPR150",
         "file": "9846-libmpr-dubbing-filter-configuration.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR155",
+        "file": "9846-libmpr-dubbing-filter-configuration.md",
+        "status": "verified-offline"
       }
     ],
     "E9847": [
@@ -56660,6 +56689,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR139",
+        "file": "9847-libmpr-stock-xavc-sidecar-file-ownership.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR154",
         "file": "9847-libmpr-stock-xavc-sidecar-file-ownership.md",
         "status": "verified-offline"
       }
@@ -56747,6 +56783,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR132",
+        "file": "9852-libmpr-stock-fileif-dfs-and-wfs-guards.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR156",
         "file": "9852-libmpr-stock-fileif-dfs-and-wfs-guards.md",
         "status": "verified-offline"
       }
@@ -57042,6 +57085,13 @@
         "id": "MPR150",
         "file": "9876-libmpr-original-media-adapter-contracts.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR155",
+        "file": "9876-libmpr-original-media-adapter-contracts.md",
+        "status": "verified-offline"
       }
     ],
     "E9877": [
@@ -57077,6 +57127,33 @@
         "kind": "claim",
         "id": "MPR153",
         "file": "9882-libmpr-original-content-and-date-fields.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9884": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR154",
+        "file": "9884-libmpr-stock-xavc-profile-read-results.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9885": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR155",
+        "file": "9885-libmpr-original-record-filter-fields.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9886": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR156",
+        "file": "9886-libmpr-original-fileif-handle-list.md",
         "status": "verified-offline"
       }
     ],
@@ -66634,6 +66711,15 @@
       "libmpr"
     ],
     "9882-libmpr-original-content-and-date-fields.md": [
+      "libmpr"
+    ],
+    "9884-libmpr-stock-xavc-profile-read-results.md": [
+      "libmpr"
+    ],
+    "9885-libmpr-original-record-filter-fields.md": [
+      "libmpr"
+    ],
+    "9886-libmpr-original-fileif-handle-list.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

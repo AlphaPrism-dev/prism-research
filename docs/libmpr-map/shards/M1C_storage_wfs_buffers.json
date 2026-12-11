@@ -962,11 +962,12 @@
       "vaddr": "0x008809b8",
       "size": 68,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9886"
       ]
     },
     {
@@ -974,11 +975,12 @@
       "vaddr": "0x008809fc",
       "size": 80,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9886"
       ]
     },
     {
@@ -3344,8 +3346,8 @@
     "total": 120,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 76,
-    "spec_ready": 44,
+    "decompiled": 74,
+    "spec_ready": 46,
     "sample_entries": [
       {
         "vaddr": "0x001a5a34",

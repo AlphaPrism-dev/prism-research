@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two.
 - **Evidence span:** see record index; last reviewed 2026-12-11.
-- **Deep review:** 109 of 142 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 112 of 145 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -179,6 +179,9 @@ Current knowledge:
 - **MPR151** `OFFLINE` E9880 verifies both original divided-clip request publishers and the native dequeue on two linked layouts. Two ready inputs preserve the exact 128-byte payload. Busy or undersized cases preserve the queue and return the native error. The two exact M2B exports and functions reach SPEC_READY for request publication and return; clip grouping remains open. ([E9880](../evidence/9880-libmpr-divided-clip-request-publication.md), [E2912](../evidence/2912-mp4-auto-divided-group-request.md), [E9864](../evidence/9864-libmpr-legacy-mp4-factories-and-loader-tls.md))
 - **MPR152** `OFFLINE` E9881 verifies the original bidirectional MXF essence-mark selector tables and fourteen-field packed timecode projection, including the native error recorder and guarded null cases. Three exact M2E export/function pairs reach SPEC_READY in 196 cases across 222 owned instructions per layout. ([E9881](../evidence/9881-libmpr-original-mxf-actions-and-timecode.md), [E9870](../evidence/9870-libmpr-original-media-parameter-contracts.md), [E9824](../evidence/9824-libmpr-structured-recorder-sequences.md))
 - **MPR153** `OFFLINE` E9882 verifies the original public-to-MPR content condition and MBP date/time conversions in 153 guarded cases at each linked layout. Both exact export/function pairs reach SPEC_READY. ([E9882](../evidence/9882-libmpr-original-content-and-date-fields.md), [E9870](../evidence/9870-libmpr-original-media-parameter-contracts.md))
+- **MPR154** `OFFLINE` E9884 verifies seven native MEDIAPRO read results on two original mode-3 handles. Each first read returns the same 406-byte original file revision, then EOF with zero bytes and preserved destination. Three later reads match their exact prior file revisions. The first handle closes and clears on the same owner. The final update-handle close remains open. ([E9884](../evidence/9884-libmpr-stock-xavc-profile-read-results.md), [E9847](../evidence/9847-libmpr-stock-xavc-sidecar-file-ownership.md), [E9842](../evidence/9842-libmpr-mediapro-output.md))
+- **MPR155** `OFFLINE` E9885 verifies the original recording-buffer rate and linked record flags, including both native diagnostics and guarded boundaries. One export and four exact M9R functions reach SPEC_READY in 712 cases at each linked layout. ([E9885](../evidence/9885-libmpr-original-record-filter-fields.md), [E9876](../evidence/9876-libmpr-original-media-adapter-contracts.md), [E9846](../evidence/9846-libmpr-dubbing-filter-configuration.md))
+- **MPR156** `OFFLINE` E9886 verifies original FileIf lookup and unlink against layouts initialized by the original append path. First-match and missing comparisons, all exposed neighbor placements and native release complete in 30 guarded cases per layout. Two M1C exports and matching functions reach SPEC_READY. ([E9886](../evidence/9886-libmpr-original-fileif-handle-list.md), [E9852](../evidence/9852-libmpr-stock-fileif-dfs-and-wfs-guards.md), [E9571](../evidence/9571-libmpr-m1c-handle-list-fileif-dispatch.md))
 
 Do not rely on:
 
@@ -204,7 +207,7 @@ Current knowledge:
 
 `libmpr.shard-map` | source
 
-The ten-domain dashboard is at 79.42 % after E9882 across 12 ABI items, 3,020 exports, 998 tags, 37,576 function rows and 586 imports. The generated libmpr_progress.json carries the per-grade totals.
+The ten-domain dashboard is at 79.43 % after E9886 across 12 ABI items, 3,020 exports, 998 tags, 37,576 function rows and 586 imports. The generated libmpr_progress.json carries the per-grade totals.
 
 Aliases: `libmpr-map`, `libmpr_dashboard`, `libmpr_progress.json`
 
@@ -263,6 +266,7 @@ Current knowledge:
 - **MPR143** `OFFLINE` E9870 verifies 17 original media contracts in five shards, including GetPictureSize, encoder diagnostics, four exact IFO UpdateParams routines and typed GPS and MXF conversions. Each layout verifies 522 typed cases across 995 owned instructions. Seventeen exports and 17 matching function rows reach SPEC_READY. ([E9870](../evidence/9870-libmpr-original-media-parameter-contracts.md), [E9851](../evidence/9851-libmpr-ifo-accessor-construction-and-updates.md), [E9812](../evidence/9812-libmpr-initialized-object-family-contracts.md))
 - **MPR150** `OFFLINE` E9876 verifies 11 original media parameter and metadata adapters in five shards. Each original layout matches 643 guarded cases and 384 owned instruction starts. Eleven export and function pairs reach SPEC_READY. ([E9876](../evidence/9876-libmpr-original-media-adapter-contracts.md), [E9846](../evidence/9846-libmpr-dubbing-filter-configuration.md), [E9870](../evidence/9870-libmpr-original-media-parameter-contracts.md))
 - **MPR152** `OFFLINE` E9881 verifies the original bidirectional MXF essence-mark selector tables and fourteen-field packed timecode projection, including the native error recorder and guarded null cases. Three exact M2E export/function pairs reach SPEC_READY in 196 cases across 222 owned instructions per layout. ([E9881](../evidence/9881-libmpr-original-mxf-actions-and-timecode.md), [E9870](../evidence/9870-libmpr-original-media-parameter-contracts.md), [E9824](../evidence/9824-libmpr-structured-recorder-sequences.md))
+- **MPR154** `OFFLINE` E9884 verifies seven native MEDIAPRO read results on two original mode-3 handles. Each first read returns the same 406-byte original file revision, then EOF with zero bytes and preserved destination. Three later reads match their exact prior file revisions. The first handle closes and clears on the same owner. The final update-handle close remains open. ([E9884](../evidence/9884-libmpr-stock-xavc-profile-read-results.md), [E9847](../evidence/9847-libmpr-stock-xavc-sidecar-file-ownership.md), [E9842](../evidence/9842-libmpr-mediapro-output.md))
 
 Do not rely on:
 
@@ -275,7 +279,7 @@ Do not rely on:
 
 `libmpr.m9r` | problem
 
-The residue shard holds 34,848 function rows (1,262 SPEC_READY, 30,264 DECOMPILED and 3,322 LOCATED) and 934 diagnostic tags. E9869 verifies 19 complete original returning functions. E9871 and E9874 verify the native fields and output for 13 additional M9R tags.
+The residue shard holds 34,848 function rows (1,266 SPEC_READY, 30,260 DECOMPILED and 3,322 LOCATED) and 934 diagnostic tags. E9869 verifies 19 complete original returning functions. E9871 and E9874 verify the native fields and output for 13 additional M9R tags.
 
 Aliases: `M9R`, `Residue: unclassified tags, exports, imports & functions`
 
@@ -329,6 +333,7 @@ Current knowledge:
 - **MPR146** `OFFLINE` E9874 verifies three original native stdout diagnostic tags in seven cases using the original libc buffering and formatting behavior. ([E9874](../evidence/9874-libmpr-stock-stdio-tags.md), [E9802](../evidence/9802-libmpr-m9r-diagnostic-tag-output-contracts.md))
 - **MPR149** `OFFLINE` E9877 verifies the original metadata assertion tag 17 in three mismatched-size variants and three equality controls. Stock libc formats the exact diagnostic bytes before its fatal dispatch. ([E9877](../evidence/9877-libmpr-metadata-assertion-tag.md), [E2742](../evidence/2742-libmpr-libobj-tag-string-xrefs.md), [E9864](../evidence/9864-libmpr-legacy-mp4-factories-and-loader-tls.md))
 - **MPR153** `OFFLINE` E9882 verifies the original public-to-MPR content condition and MBP date/time conversions in 153 guarded cases at each linked layout. Both exact export/function pairs reach SPEC_READY. ([E9882](../evidence/9882-libmpr-original-content-and-date-fields.md), [E9870](../evidence/9870-libmpr-original-media-parameter-contracts.md))
+- **MPR155** `OFFLINE` E9885 verifies the original recording-buffer rate and linked record flags, including both native diagnostics and guarded boundaries. One export and four exact M9R functions reach SPEC_READY in 712 cases at each linked layout. ([E9885](../evidence/9885-libmpr-original-record-filter-fields.md), [E9876](../evidence/9876-libmpr-original-media-adapter-contracts.md), [E9846](../evidence/9846-libmpr-dubbing-filter-configuration.md))
 
 Do not rely on:
 
@@ -508,6 +513,7 @@ Current knowledge:
 - **MPR128** `OFFLINE` E9852 verifies original MprFileIf open, read, write, write-and-flush, seek, size and close through AviMMgr and the original dfs_If receiver in a stock virtual SD run. Exact provider results, counts, positions and stable FAT byte prefixes agree. Independent original guards and selection fixtures distinguish the stock WFS and DFS objects. Pending WFS sync and delete remain open. ([E9852](../evidence/9852-libmpr-stock-fileif-dfs-and-wfs-guards.md), [E9848](../evidence/9848-libmpr-xavc-filter-handoff.md), [E9571](../evidence/9571-libmpr-m1c-handle-list-fileif-dispatch.md), [E2747](../evidence/2747-libmpr-osal-uipc-feacore-lifecycle-wfs-fileif-abi.md))
 - **MPR132** `OFFLINE` E9857 replays original AviMMgr owned field initialization and distinguishes the two original DFS and WFS accessor positions. The complete original descriptor leaf 0x49e080 preserves the one unmodified byte and external guards across both layouts and reaches SPEC_READY. A stock WFS-capable backend and successful pending SYNC/DELETE calls remain open. ([E9857](../evidence/9857-libmpr-wfs-accessor-boundary.md), [E9852](../evidence/9852-libmpr-stock-fileif-dfs-and-wfs-guards.md), [E9571](../evidence/9571-libmpr-m1c-handle-list-fileif-dispatch.md))
 - **MPR136** `OFFLINE` E9860 verifies four complete original descriptor and drive-number function bodies at both layouts. The guarded receiver and source effects and every original table outcome match the scope. Four M9R functions reach SPEC_READY. ([E9860](../evidence/9860-libmpr-wfs-returning-neighbors.md), [E9857](../evidence/9857-libmpr-wfs-accessor-boundary.md))
+- **MPR156** `OFFLINE` E9886 verifies original FileIf lookup and unlink against layouts initialized by the original append path. First-match and missing comparisons, all exposed neighbor placements and native release complete in 30 guarded cases per layout. Two M1C exports and matching functions reach SPEC_READY. ([E9886](../evidence/9886-libmpr-original-fileif-handle-list.md), [E9852](../evidence/9852-libmpr-stock-fileif-dfs-and-wfs-guards.md), [E9571](../evidence/9571-libmpr-m1c-handle-list-fileif-dispatch.md))
 
 ### <a id="libmpr-function-rows"></a>.ARM.exidx function rows
 
@@ -548,6 +554,8 @@ Current knowledge:
 - **MPR151** `OFFLINE` E9880 verifies both original divided-clip request publishers and the native dequeue on two linked layouts. Two ready inputs preserve the exact 128-byte payload. Busy or undersized cases preserve the queue and return the native error. The two exact M2B exports and functions reach SPEC_READY for request publication and return; clip grouping remains open. ([E9880](../evidence/9880-libmpr-divided-clip-request-publication.md), [E2912](../evidence/2912-mp4-auto-divided-group-request.md), [E9864](../evidence/9864-libmpr-legacy-mp4-factories-and-loader-tls.md))
 - **MPR152** `OFFLINE` E9881 verifies the original bidirectional MXF essence-mark selector tables and fourteen-field packed timecode projection, including the native error recorder and guarded null cases. Three exact M2E export/function pairs reach SPEC_READY in 196 cases across 222 owned instructions per layout. ([E9881](../evidence/9881-libmpr-original-mxf-actions-and-timecode.md), [E9870](../evidence/9870-libmpr-original-media-parameter-contracts.md), [E9824](../evidence/9824-libmpr-structured-recorder-sequences.md))
 - **MPR153** `OFFLINE` E9882 verifies the original public-to-MPR content condition and MBP date/time conversions in 153 guarded cases at each linked layout. Both exact export/function pairs reach SPEC_READY. ([E9882](../evidence/9882-libmpr-original-content-and-date-fields.md), [E9870](../evidence/9870-libmpr-original-media-parameter-contracts.md))
+- **MPR155** `OFFLINE` E9885 verifies the original recording-buffer rate and linked record flags, including both native diagnostics and guarded boundaries. One export and four exact M9R functions reach SPEC_READY in 712 cases at each linked layout. ([E9885](../evidence/9885-libmpr-original-record-filter-fields.md), [E9876](../evidence/9876-libmpr-original-media-adapter-contracts.md), [E9846](../evidence/9846-libmpr-dubbing-filter-configuration.md))
+- **MPR156** `OFFLINE` E9886 verifies original FileIf lookup and unlink against layouts initialized by the original append path. First-match and missing comparisons, all exposed neighbor placements and native release complete in 30 guarded cases per layout. Two M1C exports and matching functions reach SPEC_READY. ([E9886](../evidence/9886-libmpr-original-fileif-handle-list.md), [E9852](../evidence/9852-libmpr-stock-fileif-dfs-and-wfs-guards.md), [E9571](../evidence/9571-libmpr-m1c-handle-list-fileif-dispatch.md))
 
 ### <a id="libmpr-tag-strings"></a>[TAG] subsystem tokens
 
@@ -684,7 +692,7 @@ Current knowledge:
 - **MPR29** `OFFLINE` In QEMU sony-a6400 with CODEC_LIMITS=1, XAVC S recording writes C0001.MP4 (12,586,585 B, 90 frames, tkhd 1920x1080, avc1 1920x1080) whose video stream bitrate (49,996,805 bps) matches the IMOLA ENC_START target_bps (50,000,000 bps, ratio 0.999936, size_follows_bitrate=true). ILCE-7C 2.03 libmpr.so (1ea528de...) matches M2D GetPictureSize (0x008a45a0), CnvRecQualityMBtoMPR (0x008dfa98), and EncOpen Gates 1-6 (Gate 6 at 0x00375fb0 selecting 0x1610/0x210/0x1520). ([E0865](../evidence/0865-libmpr-tkhd-clip-close-writer-enc-start-trace-and-a7c-m2d.md))
 - **MPR31** `OFFLINE` 5th-body ZV-E10 2.03 libmpr.so (e68436d1...) matches MprLibCore::GetPictureSize (0x008a4678, 15-entry tbb), MprLibCore::EncOpen (0x008a4930, Gates 1-6 with Gate 6 at 0x008a3f6c covering the 20 resolution/rate cases), and mxfIfo_CommonSequence::CnvRecQualityMBtoMPR (0x008dfb70). ([E0867](../evidence/0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md))
 
-## Record index (142 files)
+## Record index (145 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -832,3 +840,6 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E9880](../evidence/9880-libmpr-divided-clip-request-publication.md) | 2026-12-11 | Original divided-clip request publication and rejection | yes |  |
 | [E9881](../evidence/9881-libmpr-original-mxf-actions-and-timecode.md) |  | Original MXF essence-mark actions and packed timecode | yes |  |
 | [E9882](../evidence/9882-libmpr-original-content-and-date-fields.md) | 2026-12-11 | Original content condition and media date fields | yes |  |
+| [E9884](../evidence/9884-libmpr-stock-xavc-profile-read-results.md) | 2026-12-11 | Stock XAVC profile read results and EOF | yes |  |
+| [E9885](../evidence/9885-libmpr-original-record-filter-fields.md) | 2026-12-11 | Original recording buffer frame rates and filter fields | yes |  |
+| [E9886](../evidence/9886-libmpr-original-fileif-handle-list.md) | 2026-12-11 | Original FileIf handle lookup and unlink | yes |  |

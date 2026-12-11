@@ -19,9 +19,10 @@
         "E9842",
         "E9847",
         "E9851",
-        "E9864"
+        "E9864",
+        "E9884"
       ],
-      "notes": "E9840 and E9842 verify in-memory serialization. E9847 verifies named CLIP ownership and the complete MEDIAPRO write history. E9864 verifies both original legacy MP4 sequence factories. The final MEDIAPRO update-handle close, other class read/update and filesystem errors remain open."
+      "notes": "E9840 and E9842 verify in-memory serialization. E9847 verifies named CLIP ownership and the complete MEDIAPRO write history. E9864 verifies both original legacy MP4 sequence factories. E9884 verifies the native MEDIAPRO read counts, exact bytes, EOF and same-handle close for the first mode-3 lifetime. The final update-handle close and legacy file-facing behavior remain open."
     }
   ],
   "exports": [

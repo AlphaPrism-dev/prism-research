@@ -89,9 +89,9 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)). The ILCE-6400 `libmpr.so` dashboard reached 79.42%. Original code verifies 842 export contracts, 997 diagnostic tags and all 586 external imports. Both original divided-clip requests preserve the expected 128-byte payload and return their native admission status. Original MXF action and timecode conversions verify the exact values, guards, and native errors. Stock teardown and the initial recorder geometry producer remain open. [E9880](docs/evidence/9880-libmpr-divided-clip-request-publication.md), [E9881](docs/evidence/9881-libmpr-original-mxf-actions-and-timecode.md), [E9882](docs/evidence/9882-libmpr-original-content-and-date-fields.md), [dashboard](docs/libmpr-map/libmpr_progress.md).
+The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)). The ILCE-6400 `libmpr.so` dashboard reached 79.43%. Original code verifies 845 export contracts, 997 diagnostic tags and all 586 external imports. Both original divided-clip publishers preserve the expected 128-byte payload. A stock recording now confirms exact MEDIAPRO read bytes and EOF as well as the earlier file writes. The final update-handle close and initial recorder geometry producer remain open. [E9880](docs/evidence/9880-libmpr-divided-clip-request-publication.md), [E9884](docs/evidence/9884-libmpr-stock-xavc-profile-read-results.md), [E9885](docs/evidence/9885-libmpr-original-record-filter-fields.md), [E9886](docs/evidence/9886-libmpr-original-fileif-handle-list.md), [dashboard](docs/libmpr-map/libmpr_progress.md).
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=a8aabdf92597)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=5d1e741a8a33)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

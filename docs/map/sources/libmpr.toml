@@ -152,6 +152,9 @@ records = [
   "E9880",
   "E9881",
   "E9882",
+  "E9884",
+  "E9885",
+  "E9886",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -263,6 +266,9 @@ deep_reviewed = [
   "E9880",
   "E9881",
   "E9882",
+  "E9884",
+  "E9885",
+  "E9886",
 ]
 
 [[entity]]
@@ -284,14 +290,14 @@ id = "libmpr.shard-map"
 kind = "source"
 name = "docs/libmpr-map shard map and dashboard"
 aliases = ["libmpr-map", "libmpr_dashboard", "libmpr_progress.json"]
-summary = "The ten-domain dashboard is at 79.42 % after E9882 across 12 ABI items, 3,020 exports, 998 tags, 37,576 function rows and 586 imports. The generated libmpr_progress.json carries the per-grade totals."
+summary = "The ten-domain dashboard is at 79.43 % after E9886 across 12 ABI items, 3,020 exports, 998 tags, 37,576 function rows and 586 imports. The generated libmpr_progress.json carries the per-grade totals."
 
 [[entity]]
 id = "libmpr.m9r"
 kind = "problem"
 name = "M9R residue shard"
 aliases = ["M9R", "Residue: unclassified tags, exports, imports & functions"]
-summary = "The residue shard holds 34,848 function rows (1,262 SPEC_READY, 30,264 DECOMPILED and 3,322 LOCATED) and 934 diagnostic tags. E9869 verifies 19 complete original returning functions. E9871 and E9874 verify the native fields and output for 13 additional M9R tags."
+summary = "The residue shard holds 34,848 function rows (1,266 SPEC_READY, 30,260 DECOMPILED and 3,322 LOCATED) and 934 diagnostic tags. E9869 verifies 19 complete original returning functions. E9871 and E9874 verify the native fields and output for 13 additional M9R tags."
 
 [[entity]]
 id = "libmpr.m2b"
@@ -1536,3 +1542,24 @@ entities = ["libmpr.so", "libmpr.m9r", "libmpr.function-rows"]
 status = "verified-offline"
 text = "E9882 verifies the original public-to-MPR content condition and MBP date/time conversions in 153 guarded cases at each linked layout. Both exact export/function pairs reach SPEC_READY."
 evidence = ["E9882", "E9870"]
+
+[[claim]]
+id = "MPR154"
+entities = ["libmpr.so", "libmpr.shard-map"]
+status = "verified-offline"
+text = "E9884 verifies seven native MEDIAPRO read results on two original mode-3 handles. Each first read returns the same 406-byte original file revision, then EOF with zero bytes and preserved destination. Three later reads match their exact prior file revisions. The first handle closes and clears on the same owner. The final update-handle close remains open."
+evidence = ["E9884", "E9847", "E9842"]
+
+[[claim]]
+id = "MPR155"
+entities = ["libmpr.so", "libmpr.m9r", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9885 verifies the original recording-buffer rate and linked record flags, including both native diagnostics and guarded boundaries. One export and four exact M9R functions reach SPEC_READY in 712 cases at each linked layout."
+evidence = ["E9885", "E9876", "E9846"]
+
+[[claim]]
+id = "MPR156"
+entities = ["libmpr.so", "libmpr.wfs-fileif", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9886 verifies original FileIf lookup and unlink against layouts initialized by the original append path. First-match and missing comparisons, all exposed neighbor placements and native release complete in 30 guarded cases per layout. Two M1C exports and matching functions reach SPEC_READY."
+evidence = ["E9886", "E9852", "E9571"]
