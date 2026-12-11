@@ -54,8 +54,12 @@ Per-body command tables (285 records on the a6400, 286 on the a6600 with 0x413b 
 
 Current knowledge:
 
-- **C02** `OFFLINE` The 0x413b (Movie Eye AF) value is stored and never read on every body that has it. ([E0478](../evidence/0478-movie-eye-af-stored-never-read-platform-wide.md))
+- **C0478** `OFFLINE` E0478 identifies command 0x413b on eleven of thirteen examined bodies. The scan found stores and zero reads in the handler and the searched cache-base windows. The refined ILCE-7M3 and ILCE-7RM3 analyses report 30 and 86 stores, respectively. The historical platform.tsv export records zero stores for those two bodies. ([E0478](../evidence/0478-movie-eye-af-stored-never-read-platform-wide.md), [platform](../evidence/cross_model/platform.tsv))
 - **C03** `OFFLINE` A command-id rule fitted on four bodies predicts held-out bodies (recall 0.997 ILCE-6600, 0.885 ILCE-7M3, 0.973 ILCE-9M2); no rule exists for USB IDs or device nodes. ([E0485](../evidence/0485-command-table-predicts-held-out-body.md), [prediction-scores](../evidence/cross_model/prediction-scores.tsv))
+
+Do not rely on:
+
+- ~~The 0x413b (Movie Eye AF) value is stored and never read on every body that has it.~~ **C02** `RETRACTED` ([E0478](../evidence/0478-movie-eye-af-stored-never-read-platform-wide.md)); see C0478: E0478 identifies command 0x413b on eleven of thirteen examined bodies. The scan found stores and zero reads in the handler and the searched cache-base windows. The refined ILCE-7M3 and ILCE-7RM3 analyses report 30 and 86 stores, respectively. The historical platform.tsv export records zero stores for those two bodies. *Note: E0478 section 3a limits the zero-read result to searched windows.*
 
 ### <a id="platform-ipc-graph"></a>libObj IPC edges and call graph
 
@@ -147,8 +151,8 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | Record | Date | Title | Deep | Correction notes |
 | --- | --- | --- | --- | --- |
 | [E0110](../evidence/0110-research-checkpoint-and-github-publication.md) | 2026-11-06 | Research checkpoint and publication audit |  |  |
-| [E0477](../evidence/0477-bionz-x-platform-map-13-updaters.md) | 2026-11-13 | BIONZ X (CXD90045) cross-model platform map from 13 official updaters |  |  |
-| [E0478](../evidence/0478-movie-eye-af-stored-never-read-platform-wide.md) | 2026-11-13 | The `0x413b` (Movie Eye AF) value is stored and never read on every body that has it |  | 3a. Correction, 2026-11-13: what the "no reader" sweep actually covered |
+| [E0477](../evidence/0477-bionz-x-platform-map-13-updaters.md) | 2026-11-13 | BIONZ X (CXD90045) cross-model platform map from 13 official updaters |  | 2026-12-11 corpus correction.** [E0478](../evidence/0478-movie-eye-af-stored-never-read-platform-wide.md) |
+| [E0478](../evidence/0478-movie-eye-af-stored-never-read-platform-wide.md) | 2026-11-13 | Movie Eye AF `0x413b` stores and bounded read search across BIONZ X bodies |  | 2026-12-11 correction.** The corpus table has eleven of thirteen bodies with / to the [searched windows](#3a-correction-2026-11-13-what-the-no-reader-sweep-actually-covered). |
 | [E0479](../evidence/0479-uvc-is-a-module-package-delta.md) | 2026-11-13 | The UVC delta is a module-package delta, not a kernel-capability delta |  |  |
 | [E0480](../evidence/0480-ten-bodies-gain-kernel-symbols-offline.md) | 2026-11-13 | Ten bodies gain evidence-backed kernel symbols offline, without a camera |  |  |
 | [E0481](../evidence/0481-published-changelogs-as-diff-targets.md) | 2026-11-13 | Published firmware changelogs give a target for every binary diff |  |  |

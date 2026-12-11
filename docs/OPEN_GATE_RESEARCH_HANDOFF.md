@@ -51,6 +51,11 @@ Everything below was independently reverse-engineered, modeled, implemented, and
 
 ## 2. Verification Status & Open Boundaries
 
+The table records the experiments through E0898. The later
+[prism-mods report](https://github.com/AlphaPrism-dev/prism-mods/blob/de2a2232cf26df3fb9859702fe468336f4f24d78/mods/opengate_v3/README.md)
+reports 4K `5.1K OpenGate` at 23.976 fps on an ILCE-6400 running `8.2.6.0`
+(`C0335.MP4` and `C0336.MP4`). E0898's own K1 verification was offline.
+
 | Scope | Status | What Is Verified | Open Boundary |
 | :--- | :--- | :--- | :--- |
 | **Offline (Unicorn + Static)** | **PASS** | `og_patch_specs.py` (`277`-site codegen for `8.2.6.0` & `8.2.5.7`: Patch B v4 209 sites [+32 DFE], 5.1K-Safe K1 1-site `SyncRCCalc` `tbb[0]` [`0x0392F5AA`/`0x0392085A`, `0` `fe_rec` bytes], HD PAL 25p 8 sites, `SyncRCCalc`, `OG_GRP_LCD_DESQUEEZE` 2 sites), `OpenGate.mod` (`mods/opengate_v3/`, `8,464 B`, `a667caf9...` / `0f4234a6...`, `tests/test_opengate_v3.py` 4/4, `68/68` suite PASS), `SyncRCCalc` `tbb[0]` 7/7 aspect cases both builds, `VphCalcPanelAutoAspectBars` 10/10 both builds, `Q14StepPhase` (`25607 -> 30340`), `FE[6]`/`FE[9]` (`4066/4016/6888`), `S-Ele` NOP guard, `tools/kits/opengate_a6400.py` (`40` tests + `SimDriver` `selftest`) | Offline Unicorn covers isolated function/table slices, not physical IMX284 silicon |

@@ -1576,11 +1576,14 @@
         "C49",
         "C50",
         "C51",
-        "C52",
-        "C53",
+        "C1896",
+        "C2290",
         "C54"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "C52",
+        "C53"
+      ]
     },
     "dev.gpio-buspower": {
       "area": "hardware-live",
@@ -5859,10 +5862,12 @@
       "aliases": [],
       "anchor": "platform-multidevice.md#platform-command-table",
       "active_claims": [
-        "C02",
+        "C0478",
         "C03"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "C02"
+      ]
     },
     "platform.ipc-graph": {
       "area": "platform-multidevice",
@@ -10444,12 +10449,13 @@
         "C01",
         "C02",
         "C03",
-        "C04",
+        "C0664",
         "C10",
         "C07",
         "C08"
       ],
       "inactive_claims": [
+        "C04",
         "R01"
       ]
     },
@@ -10465,11 +10471,13 @@
       ],
       "anchor": "wifi-and-remote.md#api-scalarwebapi",
       "active_claims": [
-        "C04",
         "C05",
-        "C06"
+        "C06",
+        "C0664"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "C04"
+      ]
     },
     "proc.camera-shell": {
       "area": "wifi-and-remote",
@@ -17141,6 +17149,13 @@
         "kind": "claim",
         "id": "C02",
         "file": "0478-movie-eye-af-stored-never-read-platform-wide.md",
+        "status": "retracted"
+      },
+      {
+        "area": "platform-multidevice",
+        "kind": "claim",
+        "id": "C0478",
+        "file": "0478-movie-eye-af-stored-never-read-platform-wide.md",
         "status": "verified-offline"
       }
     ],
@@ -19680,6 +19695,13 @@
         "kind": "claim",
         "id": "C04",
         "file": "0658-wifi-scalarwebapi-and-its-missing-settings.md",
+        "status": "retracted"
+      },
+      {
+        "area": "wifi-and-remote",
+        "kind": "claim",
+        "id": "C0664",
+        "file": "0658-wifi-scalarwebapi-and-its-missing-settings.md",
         "status": "verified-physical"
       }
     ],
@@ -19688,6 +19710,13 @@
         "area": "wifi-and-remote",
         "kind": "claim",
         "id": "C04",
+        "file": "0659-camera-advertises-47-of-221-methods.md",
+        "status": "retracted"
+      },
+      {
+        "area": "wifi-and-remote",
+        "kind": "claim",
+        "id": "C0664",
         "file": "0659-camera-advertises-47-of-221-methods.md",
         "status": "verified-physical"
       }
@@ -19739,6 +19768,13 @@
         "area": "wifi-and-remote",
         "kind": "claim",
         "id": "C06",
+        "file": "0664-shutter-works-drive-mode-decides.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "wifi-and-remote",
+        "kind": "claim",
+        "id": "C0664",
         "file": "0664-shutter-works-drive-mode-decides.md",
         "status": "verified-physical"
       }
@@ -25393,6 +25429,13 @@
         "kind": "claim",
         "id": "C53",
         "file": "1880-avcam-live-service-table-irq-routing-and-build-identity.md",
+        "status": "retracted"
+      },
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C2290",
+        "file": "1880-avcam-live-service-table-irq-routing-and-build-identity.md",
         "status": "verified-physical"
       },
       {
@@ -25669,6 +25712,13 @@
         "kind": "claim",
         "id": "C52",
         "file": "1895-avcam-service-thunks-config-roots-live-tasks-and-avlog-state.md",
+        "status": "retracted"
+      },
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C1896",
+        "file": "1895-avcam-service-thunks-config-roots-live-tasks-and-avlog-state.md",
         "status": "verified-physical"
       },
       {
@@ -25684,6 +25734,13 @@
         "area": "hardware-live",
         "kind": "claim",
         "id": "C52",
+        "file": "1896-avcam-mode-differential-tasks-and-irqs.md",
+        "status": "retracted"
+      },
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C1896",
         "file": "1896-avcam-mode-differential-tasks-and-irqs.md",
         "status": "verified-physical"
       }
@@ -29540,6 +29597,13 @@
         "kind": "claim",
         "id": "C53",
         "file": "2172-avcam-live-msc-oracle-and-mmio-baseline.md",
+        "status": "retracted"
+      },
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C2290",
+        "file": "2172-avcam-live-msc-oracle-and-mmio-baseline.md",
         "status": "verified-physical"
       },
       {
@@ -31272,6 +31336,13 @@
         "kind": "claim",
         "id": "C53",
         "file": "2290-avcam-live-msc-oracle-and-mmio-baseline.md",
+        "status": "retracted"
+      },
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C2290",
+        "file": "2290-avcam-live-msc-oracle-and-mmio-baseline.md",
         "status": "verified-physical"
       },
       {
@@ -31283,6 +31354,13 @@
       }
     ],
     "E2291": [
+      {
+        "area": "hardware-live",
+        "kind": "claim",
+        "id": "C2290",
+        "file": "2291-avcam-live-msc-vs-liveview-mmio-diff-and-pointers.md",
+        "status": "verified-physical"
+      },
       {
         "area": "hardware-live",
         "kind": "claim",
@@ -55706,7 +55784,7 @@
         "kind": "claim",
         "id": "C04",
         "file": "cross_model/a6400-scalarwebapi-session.json",
-        "status": "verified-physical"
+        "status": "retracted"
       }
     ],
     "aes-key-blocks": [
@@ -55800,6 +55878,13 @@
         "area": "platform-multidevice",
         "kind": "claim",
         "id": "C01",
+        "file": "cross_model/platform.tsv",
+        "status": "verified-offline"
+      },
+      {
+        "area": "platform-multidevice",
+        "kind": "claim",
+        "id": "C0478",
         "file": "cross_model/platform.tsv",
         "status": "verified-offline"
       }
