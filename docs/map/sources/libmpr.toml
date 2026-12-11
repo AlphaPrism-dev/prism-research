@@ -10,6 +10,7 @@ The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build ide
 evidence_span = "see record index"
 reviewed = "2026-12-11"
 records = [
+  "E2948",
   "E2917",
   "E2918",
   "E2919",
@@ -1793,3 +1794,10 @@ entities = ["libmpr.so", "libmpr.m9r", "libmpr.m2b", "libmpr.function-rows"]
 status = "verified-offline"
 text = "E9889 assigns five exact M9R function rows to retained original WFS path, MP4 visual-entry and MEDIAPRO memory-writer proofs. Four retained stock media sets agree on MP4 geometry, frame counts, embedded CLIP XML and the MEDIAPRO material reference. The host file comparisons carry zero additional maturity credit."
 evidence = ["E9889", "E9857", "E9816", "E9842", "E9884"]
+
+[[claim]]
+id = "MPR193"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "On successful metadata lookup, PlayStill preserves file type codes 0, 1 and 2 and maps other tested values to 255. GetColorInfo produces 1 only for backend code 2. GetImageCountInfo copies both 32-bit results into output offsets +0 and +4 in backend argument order."
+evidence = ["E2948"]
