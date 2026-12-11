@@ -4469,7 +4469,8 @@
         "MPR71",
         "MPR72",
         "MPR73",
-        "MPR74"
+        "MPR74",
+        "MPR92"
       ],
       "inactive_claims": [
         "MPR36",
@@ -38039,6 +38040,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2932": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR92",
+        "file": "2932-mixed-target-recording-setters.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3000": [
       {
         "area": "qemu-a6400",
@@ -61883,6 +61893,9 @@
       "libmpr"
     ],
     "2913-record-scan-crank-xvycc.md": [
+      "libmpr"
+    ],
+    "2932-mixed-target-recording-setters.md": [
       "libmpr"
     ],
     "3000-avcam-dma-coherency-abi-closure.md": [
