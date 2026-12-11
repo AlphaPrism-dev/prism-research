@@ -82,7 +82,7 @@
     "libmpr": {
       "title": "libmpr.so: the ILCE-6400 2.00 media-processing library",
       "doc": "docs/map/libmpr.md",
-      "reviewed": "2026-12-06",
+      "reviewed": "2026-12-11",
       "evidence_span": "see record index"
     },
     "libobj": {
@@ -4481,7 +4481,90 @@
         "MPR71",
         "MPR72",
         "MPR73",
-        "MPR74"
+        "MPR74",
+        "MPR75",
+        "MPR76",
+        "MPR77",
+        "MPR78",
+        "MPR79",
+        "MPR80",
+        "MPR81",
+        "MPR82",
+        "MPR83",
+        "MPR84",
+        "MPR85",
+        "MPR86",
+        "MPR87",
+        "MPR88",
+        "MPR89",
+        "MPR90",
+        "MPR91",
+        "MPR92",
+        "MPR93",
+        "MPR95",
+        "MPR96",
+        "MPR97",
+        "MPR98",
+        "MPR99",
+        "MPR100",
+        "MPR101",
+        "MPR102",
+        "MPR103",
+        "MPR104",
+        "MPR105",
+        "MPR106",
+        "MPR107",
+        "MPR108",
+        "MPR109",
+        "MPR110",
+        "MPR111",
+        "MPR112",
+        "MPR113",
+        "MPR114",
+        "MPR115",
+        "MPR116",
+        "MPR117",
+        "MPR118",
+        "MPR119",
+        "MPR120",
+        "MPR121",
+        "MPR122",
+        "MPR123",
+        "MPR124",
+        "MPR125",
+        "MPR126",
+        "MPR127",
+        "MPR128",
+        "MPR129",
+        "MPR130",
+        "MPR131",
+        "MPR132",
+        "MPR133",
+        "MPR134",
+        "MPR135",
+        "MPR136",
+        "MPR137",
+        "MPR138",
+        "MPR139",
+        "MPR140",
+        "MPR141",
+        "MPR142",
+        "MPR143",
+        "MPR144",
+        "MPR145",
+        "MPR146",
+        "MPR147",
+        "MPR148",
+        "MPR149",
+        "MPR150",
+        "MPR151",
+        "MPR152",
+        "MPR153",
+        "MPR154",
+        "MPR155",
+        "MPR156",
+        "MPR157",
+        "MPR158"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4501,7 +4584,8 @@
       "anchor": "libmpr.md#libmpr-camera-build",
       "active_claims": [
         "MPR13",
-        "MPR14"
+        "MPR14",
+        "MPR94"
       ],
       "inactive_claims": []
     },
@@ -4522,7 +4606,55 @@
         "MPR34",
         "MPR35",
         "MPR39",
-        "MPR41"
+        "MPR41",
+        "MPR75",
+        "MPR76",
+        "MPR77",
+        "MPR78",
+        "MPR79",
+        "MPR80",
+        "MPR81",
+        "MPR82",
+        "MPR83",
+        "MPR84",
+        "MPR85",
+        "MPR87",
+        "MPR89",
+        "MPR90",
+        "MPR91",
+        "MPR92",
+        "MPR95",
+        "MPR96",
+        "MPR98",
+        "MPR100",
+        "MPR101",
+        "MPR102",
+        "MPR104",
+        "MPR105",
+        "MPR106",
+        "MPR107",
+        "MPR108",
+        "MPR110",
+        "MPR111",
+        "MPR112",
+        "MPR113",
+        "MPR114",
+        "MPR116",
+        "MPR118",
+        "MPR120",
+        "MPR122",
+        "MPR123",
+        "MPR126",
+        "MPR127",
+        "MPR129",
+        "MPR130",
+        "MPR131",
+        "MPR134",
+        "MPR138",
+        "MPR143",
+        "MPR150",
+        "MPR152",
+        "MPR154"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4545,7 +4677,54 @@
         "MPR05",
         "MPR06",
         "MPR39",
-        "MPR41"
+        "MPR41",
+        "MPR75",
+        "MPR76",
+        "MPR77",
+        "MPR78",
+        "MPR79",
+        "MPR81",
+        "MPR84",
+        "MPR85",
+        "MPR87",
+        "MPR89",
+        "MPR90",
+        "MPR91",
+        "MPR95",
+        "MPR97",
+        "MPR98",
+        "MPR99",
+        "MPR100",
+        "MPR102",
+        "MPR104",
+        "MPR105",
+        "MPR106",
+        "MPR107",
+        "MPR108",
+        "MPR110",
+        "MPR111",
+        "MPR112",
+        "MPR113",
+        "MPR114",
+        "MPR116",
+        "MPR120",
+        "MPR125",
+        "MPR129",
+        "MPR130",
+        "MPR132",
+        "MPR135",
+        "MPR136",
+        "MPR139",
+        "MPR141",
+        "MPR142",
+        "MPR144",
+        "MPR145",
+        "MPR146",
+        "MPR149",
+        "MPR153",
+        "MPR155",
+        "MPR157",
+        "MPR158"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4566,7 +4745,6 @@
         "MPR11",
         "MPR12",
         "MPR13",
-        "MPR17",
         "MPR18",
         "MPR19",
         "MPR26",
@@ -4577,9 +4755,28 @@
         "MPR61",
         "MPR53",
         "MPR54",
-        "MPR64"
+        "MPR64",
+        "MPR89",
+        "MPR90",
+        "MPR93",
+        "MPR94",
+        "MPR103",
+        "MPR107",
+        "MPR109",
+        "MPR115",
+        "MPR117",
+        "MPR119",
+        "MPR121",
+        "MPR122",
+        "MPR124",
+        "MPR135",
+        "MPR151",
+        "MPR157",
+        "MPR158"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "MPR17"
+      ]
     },
     "libmpr.m2d": {
       "area": "libmpr",
@@ -4598,7 +4795,8 @@
         "MPR25",
         "MPR27",
         "MPR29",
-        "MPR31"
+        "MPR31",
+        "MPR110"
       ],
       "inactive_claims": []
     },
@@ -4613,7 +4811,8 @@
       ],
       "anchor": "libmpr.md#libmpr-m1c",
       "active_claims": [
-        "MPR23"
+        "MPR23",
+        "MPR128"
       ],
       "inactive_claims": []
     },
@@ -4648,7 +4847,9 @@
       ],
       "anchor": "libmpr.md#libmpr-abi-tables",
       "active_claims": [
-        "MPR02"
+        "MPR02",
+        "MPR88",
+        "MPR125"
       ],
       "inactive_claims": []
     },
@@ -4660,12 +4861,21 @@
       "aliases": [
         "import-providers.json",
         "DT_NEEDED closure",
-        "orphan imports"
+        "orphan imports",
+        "lazy-binding-contracts.jsonl",
+        "_dl_fixup",
+        "_dl_lookup_symbol_x",
+        "__gmon_start__"
       ],
       "anchor": "libmpr.md#libmpr-import-providers",
       "active_claims": [
         "MPR03",
-        "MPR10"
+        "MPR10",
+        "MPR80",
+        "MPR83",
+        "MPR88",
+        "MPR125",
+        "MPR145"
       ],
       "inactive_claims": []
     },
@@ -4681,7 +4891,12 @@
       ],
       "anchor": "libmpr.md#libmpr-osal-uipc",
       "active_claims": [
-        "MPR07"
+        "MPR07",
+        "MPR86",
+        "MPR96",
+        "MPR101",
+        "MPR133",
+        "MPR139"
       ],
       "inactive_claims": []
     },
@@ -4697,7 +4912,13 @@
       ],
       "anchor": "libmpr.md#libmpr-fea-core",
       "active_claims": [
-        "MPR08"
+        "MPR08",
+        "MPR92",
+        "MPR134",
+        "MPR137",
+        "MPR140",
+        "MPR147",
+        "MPR148"
       ],
       "inactive_claims": []
     },
@@ -4715,7 +4936,11 @@
       "anchor": "libmpr.md#libmpr-wfs-fileif",
       "active_claims": [
         "MPR09",
-        "MPR23"
+        "MPR23",
+        "MPR128",
+        "MPR132",
+        "MPR136",
+        "MPR156"
       ],
       "inactive_claims": []
     },
@@ -4732,7 +4957,38 @@
       "anchor": "libmpr.md#libmpr-function-rows",
       "active_claims": [
         "MPR05",
-        "MPR06"
+        "MPR06",
+        "MPR76",
+        "MPR82",
+        "MPR84",
+        "MPR85",
+        "MPR92",
+        "MPR96",
+        "MPR100",
+        "MPR101",
+        "MPR104",
+        "MPR106",
+        "MPR108",
+        "MPR111",
+        "MPR112",
+        "MPR114",
+        "MPR120",
+        "MPR126",
+        "MPR127",
+        "MPR134",
+        "MPR139",
+        "MPR142",
+        "MPR143",
+        "MPR147",
+        "MPR148",
+        "MPR150",
+        "MPR151",
+        "MPR152",
+        "MPR153",
+        "MPR155",
+        "MPR156",
+        "MPR157",
+        "MPR158"
       ],
       "inactive_claims": []
     },
@@ -4744,11 +5000,39 @@
       "aliases": [
         "998 tags",
         "elf_tag_xrefs",
-        "[TAG]"
+        "[TAG]",
+        "snprintf",
+        "0x3e93b4",
+        "0x25bb24"
       ],
       "anchor": "libmpr.md#libmpr-tag-strings",
       "active_claims": [
-        "MPR04"
+        "MPR04",
+        "MPR79",
+        "MPR81",
+        "MPR87",
+        "MPR89",
+        "MPR90",
+        "MPR91",
+        "MPR95",
+        "MPR97",
+        "MPR98",
+        "MPR99",
+        "MPR102",
+        "MPR105",
+        "MPR107",
+        "MPR110",
+        "MPR113",
+        "MPR116",
+        "MPR129",
+        "MPR130",
+        "MPR131",
+        "MPR135",
+        "MPR138",
+        "MPR141",
+        "MPR144",
+        "MPR146",
+        "MPR149"
       ],
       "inactive_claims": []
     },
@@ -4764,7 +5048,9 @@
       ],
       "anchor": "libmpr.md#libmpr-im-elf-scope",
       "active_claims": [
-        "MPR10"
+        "MPR10",
+        "MPR80",
+        "MPR83"
       ],
       "inactive_claims": []
     },
@@ -4785,11 +5071,19 @@
         "MPR12",
         "MPR14",
         "MPR16",
-        "MPR17",
         "MPR18",
-        "MPR19"
+        "MPR19",
+        "MPR93",
+        "MPR103",
+        "MPR109",
+        "MPR115",
+        "MPR119",
+        "MPR121",
+        "MPR124"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "MPR17"
+      ]
     },
     "libmpr.tkhd-serializer": {
       "area": "libmpr",
@@ -4806,13 +5100,18 @@
         "MPR11",
         "MPR12",
         "MPR13",
-        "MPR17",
         "MPR18",
         "MPR26",
         "MPR30",
-        "MPR32"
+        "MPR32",
+        "MPR93",
+        "MPR94",
+        "MPR109",
+        "MPR121"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "MPR17"
+      ]
     },
     "libmpr.size-gate": {
       "area": "libmpr",
@@ -21384,7 +21683,7 @@
         "kind": "claim",
         "id": "MPR17",
         "file": "0803-a6400-frame-size-gates-capability-gate-sgc0-timing.md",
-        "status": "open"
+        "status": "retracted"
       },
       {
         "area": "libmpr",
@@ -21720,18 +22019,12 @@
         "kind": "claim",
         "id": "MPR17",
         "file": "0813-a6400-camera-lab-opengate-hd-m10-and-tkhd-writers.md",
-        "status": "open"
+        "status": "retracted"
       },
       {
         "area": "libmpr",
         "kind": "frontier",
         "id": "F01",
-        "file": "0813-a6400-camera-lab-opengate-hd-m10-and-tkhd-writers.md"
-      },
-      {
-        "area": "libmpr",
-        "kind": "frontier",
-        "id": "F02",
         "file": "0813-a6400-camera-lab-opengate-hd-m10-and-tkhd-writers.md"
       },
       {
@@ -21810,18 +22103,12 @@
         "kind": "claim",
         "id": "MPR17",
         "file": "0814-a6400-opengate-longterm-hd32-10bit-and-tkhd-unicorn.md",
-        "status": "open"
+        "status": "retracted"
       },
       {
         "area": "libmpr",
         "kind": "frontier",
         "id": "F01",
-        "file": "0814-a6400-opengate-longterm-hd32-10bit-and-tkhd-unicorn.md"
-      },
-      {
-        "area": "libmpr",
-        "kind": "frontier",
-        "id": "F02",
         "file": "0814-a6400-opengate-longterm-hd32-10bit-and-tkhd-unicorn.md"
       }
     ],
@@ -22802,12 +23089,6 @@
         "kind": "frontier",
         "id": "F01",
         "file": "0854-libmpr-m2b-tkhd-candidate-trace-and-fixed16-scan.md"
-      },
-      {
-        "area": "libmpr",
-        "kind": "frontier",
-        "id": "F02",
-        "file": "0854-libmpr-m2b-tkhd-candidate-trace-and-fixed16-scan.md"
       }
     ],
     "E0855": [
@@ -23672,6 +23953,20 @@
         "id": "MPR41",
         "file": "0885-libmpr-unicorn-object-replay-and-capstone-m9r-ledger.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR85",
+        "file": "0885-libmpr-unicorn-object-replay-and-capstone-m9r-ledger.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR142",
+        "file": "0885-libmpr-unicorn-object-replay-and-capstone-m9r-ledger.md",
+        "status": "verified-offline"
       }
     ],
     "E0886": [
@@ -23816,6 +24111,26 @@
         "id": "C0894",
         "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR94",
+        "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR109",
+        "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md"
       }
     ],
     "E0894": [
@@ -23832,6 +24147,19 @@
         "id": "C0895",
         "file": "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md",
         "status": "verified-physical"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR94",
+        "file": "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md"
       }
     ],
     "E0895": [
@@ -23848,6 +24176,19 @@
         "id": "C0896",
         "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
         "status": "verified-physical"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR94",
+        "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md"
       }
     ],
     "E0896": [
@@ -23864,6 +24205,19 @@
         "id": "C0897",
         "file": "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md",
         "status": "verified-physical"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR94",
+        "file": "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md"
       }
     ],
     "E0897": [
@@ -36914,6 +37268,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR125",
+        "file": "2741-libmpr-libobj-import-providers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F03",
         "file": "2741-libmpr-libobj-import-providers.md"
@@ -36973,6 +37334,62 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR34",
+        "file": "2742-libmpr-libobj-tag-string-xrefs.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR87",
+        "file": "2742-libmpr-libobj-tag-string-xrefs.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR89",
+        "file": "2742-libmpr-libobj-tag-string-xrefs.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR90",
+        "file": "2742-libmpr-libobj-tag-string-xrefs.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR95",
+        "file": "2742-libmpr-libobj-tag-string-xrefs.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR98",
+        "file": "2742-libmpr-libobj-tag-string-xrefs.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR102",
+        "file": "2742-libmpr-libobj-tag-string-xrefs.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR135",
+        "file": "2742-libmpr-libobj-tag-string-xrefs.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR149",
         "file": "2742-libmpr-libobj-tag-string-xrefs.md",
         "status": "verified-offline"
       },
@@ -37148,6 +37565,34 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR86",
+        "file": "2747-libmpr-osal-uipc-feacore-lifecycle-wfs-fileif-abi.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR128",
+        "file": "2747-libmpr-osal-uipc-feacore-lifecycle-wfs-fileif-abi.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR137",
+        "file": "2747-libmpr-osal-uipc-feacore-lifecycle-wfs-fileif-abi.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR140",
+        "file": "2747-libmpr-osal-uipc-feacore-lifecycle-wfs-fileif-abi.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F01",
         "file": "2747-libmpr-osal-uipc-feacore-lifecycle-wfs-fileif-abi.md"
@@ -37214,6 +37659,48 @@
         "area": "l3-userspace",
         "kind": "claim",
         "id": "C1254",
+        "file": "2749-libmpr-libobj-linked-export-replay.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR82",
+        "file": "2749-libmpr-libobj-linked-export-replay.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR92",
+        "file": "2749-libmpr-libobj-linked-export-replay.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR112",
+        "file": "2749-libmpr-libobj-linked-export-replay.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR122",
+        "file": "2749-libmpr-libobj-linked-export-replay.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR126",
+        "file": "2749-libmpr-libobj-linked-export-replay.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR127",
         "file": "2749-libmpr-libobj-linked-export-replay.md",
         "status": "verified-offline"
       }
@@ -37299,6 +37786,27 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR80",
+        "file": "2752-libmpr-im-elf-process-scope-import-providers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR83",
+        "file": "2752-libmpr-im-elf-process-scope-import-providers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR88",
+        "file": "2752-libmpr-im-elf-process-scope-import-providers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F03",
         "file": "2752-libmpr-im-elf-process-scope-import-providers.md"
@@ -37330,6 +37838,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR06",
+        "file": "2753-libmpr-tail-branch-entry-witnesses.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR84",
         "file": "2753-libmpr-tail-branch-entry-witnesses.md",
         "status": "verified-offline"
       },
@@ -37397,6 +37912,20 @@
         "area": "l3-userspace",
         "kind": "claim",
         "id": "C1256",
+        "file": "2756-libmpr-libobj-tag-strings-in-code-loaded-tables.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR78",
+        "file": "2756-libmpr-libobj-tag-strings-in-code-loaded-tables.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR91",
         "file": "2756-libmpr-libobj-tag-strings-in-code-loaded-tables.md",
         "status": "verified-offline"
       }
@@ -37850,6 +38379,13 @@
         "id": "MPR13",
         "file": "2881-libmpr-tkhd-dimension-offsets.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR93",
+        "file": "2881-libmpr-tkhd-dimension-offsets.md",
+        "status": "verified-offline"
       }
     ],
     "E2882": [
@@ -37956,6 +38492,13 @@
         "id": "MPR61",
         "file": "2892-visual-sample-entry-dimensions.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR93",
+        "file": "2892-visual-sample-entry-dimensions.md",
+        "status": "verified-offline"
       }
     ],
     "E2893": [
@@ -37979,6 +38522,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR53",
+        "file": "2894-visual-entry-descriptor-producer.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR103",
         "file": "2894-visual-entry-descriptor-producer.md",
         "status": "verified-offline"
       }
@@ -38006,6 +38556,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR56",
+        "file": "2897-playback-metadata-flags.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR108",
         "file": "2897-playback-metadata-flags.md",
         "status": "verified-offline"
       }
@@ -38141,6 +38698,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR73",
+        "file": "2912-mp4-auto-divided-group-request.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR151",
         "file": "2912-mp4-auto-divided-group-request.md",
         "status": "verified-offline"
       }
@@ -53838,14 +54402,15 @@
       },
       {
         "area": "libmpr",
-        "kind": "frontier",
-        "id": "F01",
-        "file": "9568-libmpr-mp4-box-writer-chain.md"
+        "kind": "claim",
+        "id": "MPR93",
+        "file": "9568-libmpr-mp4-box-writer-chain.md",
+        "status": "verified-offline"
       },
       {
         "area": "libmpr",
         "kind": "frontier",
-        "id": "F02",
+        "id": "F01",
         "file": "9568-libmpr-mp4-box-writer-chain.md"
       }
     ],
@@ -53903,6 +54468,27 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR23",
+        "file": "9571-libmpr-m1c-handle-list-fileif-dispatch.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR128",
+        "file": "9571-libmpr-m1c-handle-list-fileif-dispatch.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR132",
+        "file": "9571-libmpr-m1c-handle-list-fileif-dispatch.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR156",
         "file": "9571-libmpr-m1c-handle-list-fileif-dispatch.md",
         "status": "verified-offline"
       },
@@ -54981,6 +55567,1675 @@
         "kind": "claim",
         "id": "MPR64",
         "file": "9631-libmpr-m2b-mmgr-playctrl-xavc-proxy-tags.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9650": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR75",
+        "file": "9650-libmpr-m9r-diagnostic-tag-consumers.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9651": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR76",
+        "file": "9651-libmpr-m9r-bounded-pcode-decompilation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR84",
+        "file": "9651-libmpr-m9r-bounded-pcode-decompilation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR100",
+        "file": "9651-libmpr-m9r-bounded-pcode-decompilation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR120",
+        "file": "9651-libmpr-m9r-bounded-pcode-decompilation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F03",
+        "file": "9651-libmpr-m9r-bounded-pcode-decompilation.md"
+      }
+    ],
+    "E9652": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR77",
+        "file": "9652-libmpr-m9r-linked-diagnostic-tag-consumers.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9801": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR78",
+        "file": "9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR81",
+        "file": "9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9802": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR79",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR87",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR89",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR90",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR91",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR92",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR95",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR98",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR99",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR102",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR105",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR107",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR108",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR110",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR113",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR116",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR129",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR130",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR131",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR138",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR141",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR144",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR146",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9803": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR80",
+        "file": "9803-libmpr-original-lazy-binding-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR83",
+        "file": "9803-libmpr-original-lazy-binding-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR124",
+        "file": "9803-libmpr-original-lazy-binding-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR145",
+        "file": "9803-libmpr-original-lazy-binding-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9804": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR81",
+        "file": "9804-libmpr-single-item-diagnostic-help-output.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9805": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR82",
+        "file": "9805-libmpr-original-export-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR112",
+        "file": "9805-libmpr-original-export-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9806": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR83",
+        "file": "9806-libmpr-full-data-relocation-and-late-binding.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR88",
+        "file": "9806-libmpr-full-data-relocation-and-late-binding.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR125",
+        "file": "9806-libmpr-full-data-relocation-and-late-binding.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9807": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR84",
+        "file": "9807-libmpr-m9r-additional-bounded-decompilation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR85",
+        "file": "9807-libmpr-m9r-additional-bounded-decompilation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR100",
+        "file": "9807-libmpr-m9r-additional-bounded-decompilation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR104",
+        "file": "9807-libmpr-m9r-additional-bounded-decompilation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR142",
+        "file": "9807-libmpr-m9r-additional-bounded-decompilation.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9808": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR85",
+        "file": "9808-libmpr-m9r-original-function-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9809": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR86",
+        "file": "9809-libmpr-original-logger-contract.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR96",
+        "file": "9809-libmpr-original-logger-contract.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR101",
+        "file": "9809-libmpr-original-logger-contract.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR133",
+        "file": "9809-libmpr-original-logger-contract.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR134",
+        "file": "9809-libmpr-original-logger-contract.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9810": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR87",
+        "file": "9810-libmpr-additional-diagnostic-ring-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR97",
+        "file": "9810-libmpr-additional-diagnostic-ring-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9811": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR88",
+        "file": "9811-libmpr-weak-init-hook-contract.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9812": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR92",
+        "file": "9812-libmpr-initialized-object-family-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR126",
+        "file": "9812-libmpr-initialized-object-family-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR143",
+        "file": "9812-libmpr-initialized-object-family-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR148",
+        "file": "9812-libmpr-initialized-object-family-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9813": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR89",
+        "file": "9813-libmpr-diagnostic-selection-branches.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9814": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR91",
+        "file": "9814-libmpr-residual-table-diagnostic-output.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9815": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR90",
+        "file": "9815-libmpr-diagnostic-snprintf-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR97",
+        "file": "9815-libmpr-diagnostic-snprintf-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9816": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR93",
+        "file": "9816-libmpr-mp4-buffered-writer-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR103",
+        "file": "9816-libmpr-mp4-buffered-writer-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR109",
+        "file": "9816-libmpr-mp4-buffered-writer-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR115",
+        "file": "9816-libmpr-mp4-buffered-writer-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR119",
+        "file": "9816-libmpr-mp4-buffered-writer-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR157",
+        "file": "9816-libmpr-mp4-buffered-writer-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "9816-libmpr-mp4-buffered-writer-contracts.md"
+      }
+    ],
+    "E9817": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR95",
+        "file": "9817-libmpr-selector-and-copied-usage-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9818": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR96",
+        "file": "9818-libmpr-original-iflog-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR101",
+        "file": "9818-libmpr-original-iflog-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9819": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR97",
+        "file": "9819-libmpr-diagnostic-wrapper-output-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9821": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR98",
+        "file": "9821-libmpr-gps-field-diagnostic-output.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR99",
+        "file": "9821-libmpr-gps-field-diagnostic-output.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9822": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR99",
+        "file": "9822-libmpr-alternate-gps-and-recovery-enum-output.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9823": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR100",
+        "file": "9823-libmpr-m9r-unwind-entry-decompilation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR104",
+        "file": "9823-libmpr-m9r-unwind-entry-decompilation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR106",
+        "file": "9823-libmpr-m9r-unwind-entry-decompilation.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9824": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR101",
+        "file": "9824-libmpr-structured-recorder-sequences.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR134",
+        "file": "9824-libmpr-structured-recorder-sequences.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR148",
+        "file": "9824-libmpr-structured-recorder-sequences.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR152",
+        "file": "9824-libmpr-structured-recorder-sequences.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9825": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR102",
+        "file": "9825-libmpr-request-and-storage-diagnostic-output.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR105",
+        "file": "9825-libmpr-request-and-storage-diagnostic-output.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9826": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR103",
+        "file": "9826-libmpr-avc-sample-entry-producer.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR109",
+        "file": "9826-libmpr-avc-sample-entry-producer.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR158",
+        "file": "9826-libmpr-avc-sample-entry-producer.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "9826-libmpr-avc-sample-entry-producer.md"
+      }
+    ],
+    "E9827": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR104",
+        "file": "9827-libmpr-m9r-direct-entry-chains.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR106",
+        "file": "9827-libmpr-m9r-direct-entry-chains.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR111",
+        "file": "9827-libmpr-m9r-direct-entry-chains.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR114",
+        "file": "9827-libmpr-m9r-direct-entry-chains.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR120",
+        "file": "9827-libmpr-m9r-direct-entry-chains.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9828": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR106",
+        "file": "9828-libmpr-m9r-arm-mode-control.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR111",
+        "file": "9828-libmpr-m9r-arm-mode-control.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR120",
+        "file": "9828-libmpr-m9r-arm-mode-control.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9829": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR105",
+        "file": "9829-libmpr-multimedia-diagnostic-output.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR107",
+        "file": "9829-libmpr-multimedia-diagnostic-output.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9830": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR109",
+        "file": "9830-libmpr-record-side-avc-stbl.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR115",
+        "file": "9830-libmpr-record-side-avc-stbl.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR117",
+        "file": "9830-libmpr-record-side-avc-stbl.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR121",
+        "file": "9830-libmpr-record-side-avc-stbl.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "9830-libmpr-record-side-avc-stbl.md"
+      }
+    ],
+    "E9831": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR107",
+        "file": "9831-libmpr-supplied-state-media-diagnostics.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR110",
+        "file": "9831-libmpr-supplied-state-media-diagnostics.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9832": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR108",
+        "file": "9832-libmpr-media-record-conversion.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR112",
+        "file": "9832-libmpr-media-record-conversion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9833": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR104",
+        "file": "9833-libmpr-m9r-guarded-table-entries.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR106",
+        "file": "9833-libmpr-m9r-guarded-table-entries.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR111",
+        "file": "9833-libmpr-m9r-guarded-table-entries.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR114",
+        "file": "9833-libmpr-m9r-guarded-table-entries.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9834": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR110",
+        "file": "9834-libmpr-regional-and-dubbing-diagnostics.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR113",
+        "file": "9834-libmpr-regional-and-dubbing-diagnostics.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9835": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR104",
+        "file": "9835-libmpr-m9r-typed-vtable-entries.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR114",
+        "file": "9835-libmpr-m9r-typed-vtable-entries.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9836": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR112",
+        "file": "9836-libmpr-scalar-and-field-media-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9837": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR113",
+        "file": "9837-libmpr-metadata-field-diagnostics.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9838": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR115",
+        "file": "9838-libmpr-stock-xavc-muxer-ownership.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR117",
+        "file": "9838-libmpr-stock-xavc-muxer-ownership.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR118",
+        "file": "9838-libmpr-stock-xavc-muxer-ownership.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR119",
+        "file": "9838-libmpr-stock-xavc-muxer-ownership.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR121",
+        "file": "9838-libmpr-stock-xavc-muxer-ownership.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR123",
+        "file": "9838-libmpr-stock-xavc-muxer-ownership.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR124",
+        "file": "9838-libmpr-stock-xavc-muxer-ownership.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR137",
+        "file": "9838-libmpr-stock-xavc-muxer-ownership.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR158",
+        "file": "9838-libmpr-stock-xavc-muxer-ownership.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "9838-libmpr-stock-xavc-muxer-ownership.md"
+      }
+    ],
+    "E9839": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR116",
+        "file": "9839-libmpr-media-stage-trace-output.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR129",
+        "file": "9839-libmpr-media-stage-trace-output.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9840": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR117",
+        "file": "9840-libmpr-original-clip-xml-video-layout.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR118",
+        "file": "9840-libmpr-original-clip-xml-video-layout.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR123",
+        "file": "9840-libmpr-original-clip-xml-video-layout.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "9840-libmpr-original-clip-xml-video-layout.md"
+      }
+    ],
+    "E9842": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR118",
+        "file": "9842-libmpr-mediapro-output.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR123",
+        "file": "9842-libmpr-mediapro-output.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR154",
+        "file": "9842-libmpr-mediapro-output.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR157",
+        "file": "9842-libmpr-mediapro-output.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9843": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR119",
+        "file": "9843-libmpr-xavc-record-callbacks.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR124",
+        "file": "9843-libmpr-xavc-record-callbacks.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9844": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR120",
+        "file": "9844-libmpr-m9r-alternate-mode-closure.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F03",
+        "file": "9844-libmpr-m9r-alternate-mode-closure.md"
+      }
+    ],
+    "E9845": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR121",
+        "file": "9845-libmpr-stock-recorder-geometry-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR124",
+        "file": "9845-libmpr-stock-recorder-geometry-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "9845-libmpr-stock-recorder-geometry-handoff.md"
+      }
+    ],
+    "E9846": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR122",
+        "file": "9846-libmpr-dubbing-filter-configuration.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR150",
+        "file": "9846-libmpr-dubbing-filter-configuration.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR155",
+        "file": "9846-libmpr-dubbing-filter-configuration.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9847": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR123",
+        "file": "9847-libmpr-stock-xavc-sidecar-file-ownership.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR127",
+        "file": "9847-libmpr-stock-xavc-sidecar-file-ownership.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR139",
+        "file": "9847-libmpr-stock-xavc-sidecar-file-ownership.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR154",
+        "file": "9847-libmpr-stock-xavc-sidecar-file-ownership.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9848": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR124",
+        "file": "9848-libmpr-xavc-filter-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR128",
+        "file": "9848-libmpr-xavc-filter-handoff.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9849": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR125",
+        "file": "9849-libmpr-compact-unwind-dispatch.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR145",
+        "file": "9849-libmpr-compact-unwind-dispatch.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9850": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR126",
+        "file": "9850-libmpr-original-returning-export-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9851": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR127",
+        "file": "9851-libmpr-ifo-accessor-construction-and-updates.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR133",
+        "file": "9851-libmpr-ifo-accessor-construction-and-updates.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR139",
+        "file": "9851-libmpr-ifo-accessor-construction-and-updates.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR143",
+        "file": "9851-libmpr-ifo-accessor-construction-and-updates.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9852": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR128",
+        "file": "9852-libmpr-stock-fileif-dfs-and-wfs-guards.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR132",
+        "file": "9852-libmpr-stock-fileif-dfs-and-wfs-guards.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR156",
+        "file": "9852-libmpr-stock-fileif-dfs-and-wfs-guards.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR158",
+        "file": "9852-libmpr-stock-fileif-dfs-and-wfs-guards.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9853": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR129",
+        "file": "9853-libmpr-record-control-diagnostics.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR130",
+        "file": "9853-libmpr-record-control-diagnostics.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9854": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR134",
+        "file": "9854-libmpr-original-logger-application-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR147",
+        "file": "9854-libmpr-original-logger-application-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9855": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR130",
+        "file": "9855-libmpr-media-field-diagnostics.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9856": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR131",
+        "file": "9856-libmpr-major-domain-diagnostic-tags.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR138",
+        "file": "9856-libmpr-major-domain-diagnostic-tags.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9857": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR132",
+        "file": "9857-libmpr-wfs-accessor-boundary.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR136",
+        "file": "9857-libmpr-wfs-accessor-boundary.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR157",
+        "file": "9857-libmpr-wfs-accessor-boundary.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9858": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR133",
+        "file": "9858-libmpr-original-backup-read-ipc.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR139",
+        "file": "9858-libmpr-original-backup-read-ipc.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9859": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR135",
+        "file": "9859-libmpr-mmgr-diagnostic-construction.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9860": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR136",
+        "file": "9860-libmpr-wfs-returning-neighbors.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9861": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR137",
+        "file": "9861-libmpr-stock-feacore-record-requests.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR140",
+        "file": "9861-libmpr-stock-feacore-record-requests.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9862": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR138",
+        "file": "9862-libmpr-media-error-tag-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9863": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR147",
+        "file": "9863-libmpr-original-sync-registration-and-clear.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9864": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR139",
+        "file": "9864-libmpr-legacy-mp4-factories-and-loader-tls.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR145",
+        "file": "9864-libmpr-legacy-mp4-factories-and-loader-tls.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR149",
+        "file": "9864-libmpr-legacy-mp4-factories-and-loader-tls.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR151",
+        "file": "9864-libmpr-legacy-mp4-factories-and-loader-tls.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR158",
+        "file": "9864-libmpr-legacy-mp4-factories-and-loader-tls.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9866": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR140",
+        "file": "9866-libmpr-stock-feacore-outward-callback.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR142",
+        "file": "9866-libmpr-stock-feacore-outward-callback.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR147",
+        "file": "9866-libmpr-stock-feacore-outward-callback.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9868": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR141",
+        "file": "9868-libmpr-original-auxiliary-media-tags.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9869": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR142",
+        "file": "9869-libmpr-original-internal-media-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F03",
+        "file": "9869-libmpr-original-internal-media-contracts.md"
+      }
+    ],
+    "E9870": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR143",
+        "file": "9870-libmpr-original-media-parameter-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR150",
+        "file": "9870-libmpr-original-media-parameter-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR152",
+        "file": "9870-libmpr-original-media-parameter-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR153",
+        "file": "9870-libmpr-original-media-parameter-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9871": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR144",
+        "file": "9871-libmpr-residual-camera-diagnostics.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9872": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR145",
+        "file": "9872-libmpr-timezone-import-contract.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9873": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR148",
+        "file": "9873-libmpr-original-synchronous-media-queries.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9874": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR146",
+        "file": "9874-libmpr-stock-stdio-tags.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9876": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR150",
+        "file": "9876-libmpr-original-media-adapter-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR155",
+        "file": "9876-libmpr-original-media-adapter-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9877": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR149",
+        "file": "9877-libmpr-metadata-assertion-tag.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9880": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR151",
+        "file": "9880-libmpr-divided-clip-request-publication.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9881": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR152",
+        "file": "9881-libmpr-original-mxf-actions-and-timecode.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9882": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR153",
+        "file": "9882-libmpr-original-content-and-date-fields.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9884": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR154",
+        "file": "9884-libmpr-stock-xavc-profile-read-results.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR157",
+        "file": "9884-libmpr-stock-xavc-profile-read-results.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9885": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR155",
+        "file": "9885-libmpr-original-record-filter-fields.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9886": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR156",
+        "file": "9886-libmpr-original-fileif-handle-list.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9889": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR157",
+        "file": "9889-libmpr-retained-media-evidence-accounting.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9890": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR158",
+        "file": "9890-libmpr-retained-avc-count-and-media-timelines.md",
         "status": "verified-offline"
       }
     ],
@@ -58480,16 +60735,20 @@
       "qemu-a7c"
     ],
     "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md": [
-      "imaging-pipeline"
+      "imaging-pipeline",
+      "libmpr"
     ],
     "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md": [
-      "imaging-pipeline"
+      "imaging-pipeline",
+      "libmpr"
     ],
     "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md": [
-      "imaging-pipeline"
+      "imaging-pipeline",
+      "libmpr"
     ],
     "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md": [
-      "imaging-pipeline"
+      "imaging-pipeline",
+      "libmpr"
     ],
     "0897-a6400-opengate-5k1-v3-smooth-24p.md": [
       "imaging-pipeline"
@@ -61763,7 +64022,8 @@
       "viewunified2"
     ],
     "2756-libmpr-libobj-tag-strings-in-code-loaded-tables.md": [
-      "l3-userspace"
+      "l3-userspace",
+      "libmpr"
     ],
     "2757-libmpr-libobj-entry-witnessed-internal-rows-located.md": [
       "l3-userspace"
@@ -64299,6 +66559,255 @@
       "l3-userspace"
     ],
     "9631-libmpr-m2b-mmgr-playctrl-xavc-proxy-tags.md": [
+      "libmpr"
+    ],
+    "9650-libmpr-m9r-diagnostic-tag-consumers.md": [
+      "libmpr"
+    ],
+    "9651-libmpr-m9r-bounded-pcode-decompilation.md": [
+      "libmpr"
+    ],
+    "9652-libmpr-m9r-linked-diagnostic-tag-consumers.md": [
+      "libmpr"
+    ],
+    "9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md": [
+      "libmpr"
+    ],
+    "9802-libmpr-m9r-diagnostic-tag-output-contracts.md": [
+      "libmpr"
+    ],
+    "9803-libmpr-original-lazy-binding-contracts.md": [
+      "libmpr"
+    ],
+    "9804-libmpr-single-item-diagnostic-help-output.md": [
+      "libmpr"
+    ],
+    "9805-libmpr-original-export-contracts.md": [
+      "libmpr"
+    ],
+    "9806-libmpr-full-data-relocation-and-late-binding.md": [
+      "libmpr"
+    ],
+    "9807-libmpr-m9r-additional-bounded-decompilation.md": [
+      "libmpr"
+    ],
+    "9808-libmpr-m9r-original-function-contracts.md": [
+      "libmpr"
+    ],
+    "9809-libmpr-original-logger-contract.md": [
+      "libmpr"
+    ],
+    "9810-libmpr-additional-diagnostic-ring-contracts.md": [
+      "libmpr"
+    ],
+    "9811-libmpr-weak-init-hook-contract.md": [
+      "libmpr"
+    ],
+    "9812-libmpr-initialized-object-family-contracts.md": [
+      "libmpr"
+    ],
+    "9813-libmpr-diagnostic-selection-branches.md": [
+      "libmpr"
+    ],
+    "9814-libmpr-residual-table-diagnostic-output.md": [
+      "libmpr"
+    ],
+    "9815-libmpr-diagnostic-snprintf-contracts.md": [
+      "libmpr"
+    ],
+    "9816-libmpr-mp4-buffered-writer-contracts.md": [
+      "libmpr"
+    ],
+    "9817-libmpr-selector-and-copied-usage-contracts.md": [
+      "libmpr"
+    ],
+    "9818-libmpr-original-iflog-contracts.md": [
+      "libmpr"
+    ],
+    "9819-libmpr-diagnostic-wrapper-output-contracts.md": [
+      "libmpr"
+    ],
+    "9821-libmpr-gps-field-diagnostic-output.md": [
+      "libmpr"
+    ],
+    "9822-libmpr-alternate-gps-and-recovery-enum-output.md": [
+      "libmpr"
+    ],
+    "9823-libmpr-m9r-unwind-entry-decompilation.md": [
+      "libmpr"
+    ],
+    "9824-libmpr-structured-recorder-sequences.md": [
+      "libmpr"
+    ],
+    "9825-libmpr-request-and-storage-diagnostic-output.md": [
+      "libmpr"
+    ],
+    "9826-libmpr-avc-sample-entry-producer.md": [
+      "libmpr"
+    ],
+    "9827-libmpr-m9r-direct-entry-chains.md": [
+      "libmpr"
+    ],
+    "9828-libmpr-m9r-arm-mode-control.md": [
+      "libmpr"
+    ],
+    "9829-libmpr-multimedia-diagnostic-output.md": [
+      "libmpr"
+    ],
+    "9830-libmpr-record-side-avc-stbl.md": [
+      "libmpr"
+    ],
+    "9831-libmpr-supplied-state-media-diagnostics.md": [
+      "libmpr"
+    ],
+    "9832-libmpr-media-record-conversion.md": [
+      "libmpr"
+    ],
+    "9833-libmpr-m9r-guarded-table-entries.md": [
+      "libmpr"
+    ],
+    "9834-libmpr-regional-and-dubbing-diagnostics.md": [
+      "libmpr"
+    ],
+    "9835-libmpr-m9r-typed-vtable-entries.md": [
+      "libmpr"
+    ],
+    "9836-libmpr-scalar-and-field-media-contracts.md": [
+      "libmpr"
+    ],
+    "9837-libmpr-metadata-field-diagnostics.md": [
+      "libmpr"
+    ],
+    "9838-libmpr-stock-xavc-muxer-ownership.md": [
+      "libmpr"
+    ],
+    "9839-libmpr-media-stage-trace-output.md": [
+      "libmpr"
+    ],
+    "9840-libmpr-original-clip-xml-video-layout.md": [
+      "libmpr"
+    ],
+    "9842-libmpr-mediapro-output.md": [
+      "libmpr"
+    ],
+    "9843-libmpr-xavc-record-callbacks.md": [
+      "libmpr"
+    ],
+    "9844-libmpr-m9r-alternate-mode-closure.md": [
+      "libmpr"
+    ],
+    "9845-libmpr-stock-recorder-geometry-handoff.md": [
+      "libmpr"
+    ],
+    "9846-libmpr-dubbing-filter-configuration.md": [
+      "libmpr"
+    ],
+    "9847-libmpr-stock-xavc-sidecar-file-ownership.md": [
+      "libmpr"
+    ],
+    "9848-libmpr-xavc-filter-handoff.md": [
+      "libmpr"
+    ],
+    "9849-libmpr-compact-unwind-dispatch.md": [
+      "libmpr"
+    ],
+    "9850-libmpr-original-returning-export-contracts.md": [
+      "libmpr"
+    ],
+    "9851-libmpr-ifo-accessor-construction-and-updates.md": [
+      "libmpr"
+    ],
+    "9852-libmpr-stock-fileif-dfs-and-wfs-guards.md": [
+      "libmpr"
+    ],
+    "9853-libmpr-record-control-diagnostics.md": [
+      "libmpr"
+    ],
+    "9854-libmpr-original-logger-application-contracts.md": [
+      "libmpr"
+    ],
+    "9855-libmpr-media-field-diagnostics.md": [
+      "libmpr"
+    ],
+    "9856-libmpr-major-domain-diagnostic-tags.md": [
+      "libmpr"
+    ],
+    "9857-libmpr-wfs-accessor-boundary.md": [
+      "libmpr"
+    ],
+    "9858-libmpr-original-backup-read-ipc.md": [
+      "libmpr"
+    ],
+    "9859-libmpr-mmgr-diagnostic-construction.md": [
+      "libmpr"
+    ],
+    "9860-libmpr-wfs-returning-neighbors.md": [
+      "libmpr"
+    ],
+    "9861-libmpr-stock-feacore-record-requests.md": [
+      "libmpr"
+    ],
+    "9862-libmpr-media-error-tag-contracts.md": [
+      "libmpr"
+    ],
+    "9863-libmpr-original-sync-registration-and-clear.md": [
+      "libmpr"
+    ],
+    "9864-libmpr-legacy-mp4-factories-and-loader-tls.md": [
+      "libmpr"
+    ],
+    "9866-libmpr-stock-feacore-outward-callback.md": [
+      "libmpr"
+    ],
+    "9868-libmpr-original-auxiliary-media-tags.md": [
+      "libmpr"
+    ],
+    "9869-libmpr-original-internal-media-contracts.md": [
+      "libmpr"
+    ],
+    "9870-libmpr-original-media-parameter-contracts.md": [
+      "libmpr"
+    ],
+    "9871-libmpr-residual-camera-diagnostics.md": [
+      "libmpr"
+    ],
+    "9872-libmpr-timezone-import-contract.md": [
+      "libmpr"
+    ],
+    "9873-libmpr-original-synchronous-media-queries.md": [
+      "libmpr"
+    ],
+    "9874-libmpr-stock-stdio-tags.md": [
+      "libmpr"
+    ],
+    "9876-libmpr-original-media-adapter-contracts.md": [
+      "libmpr"
+    ],
+    "9877-libmpr-metadata-assertion-tag.md": [
+      "libmpr"
+    ],
+    "9880-libmpr-divided-clip-request-publication.md": [
+      "libmpr"
+    ],
+    "9881-libmpr-original-mxf-actions-and-timecode.md": [
+      "libmpr"
+    ],
+    "9882-libmpr-original-content-and-date-fields.md": [
+      "libmpr"
+    ],
+    "9884-libmpr-stock-xavc-profile-read-results.md": [
+      "libmpr"
+    ],
+    "9885-libmpr-original-record-filter-fields.md": [
+      "libmpr"
+    ],
+    "9886-libmpr-original-fileif-handle-list.md": [
+      "libmpr"
+    ],
+    "9889-libmpr-retained-media-evidence-accounting.md": [
+      "libmpr"
+    ],
+    "9890-libmpr-retained-avc-count-and-media-timelines.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

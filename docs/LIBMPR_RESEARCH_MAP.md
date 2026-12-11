@@ -1,11 +1,11 @@
 # `libmpr.so` research map (Phase 0 output)
 
-![libmpr.so deep-analysis progress](https://raw.githubusercontent.com/ivica00/bionz-x-research/status-assets/libmpr-status.svg)
+![libmpr.so deep-analysis progress](images/libmpr-status.svg)
 
 This page tracks the **deep research required per area** of the
 ILCE-6400 `libmpr.so` shared library (`MprIf` / `FeaCore` / `AviMMgr` / `XavcMRecFltMgr` /
 MP4 & XAVC S multiplexers) across ten domain shards (`M1A`–`M1C`, `M2A`–`M2F`, `M9R`).
-Current dashboard maturity: **52.62 %** (`E0886`, see [docs/libmpr-map/libmpr_progress.md](libmpr-map/libmpr_progress.md)).
+Current dashboard maturity: **79.43 %**. [Stock FeaCore replies](evidence/9866-libmpr-stock-feacore-outward-callback.md), [original media parameters](evidence/9870-libmpr-original-media-parameter-contracts.md), [final import provider](evidence/9872-libmpr-timezone-import-contract.md), [retained AVC sizing and MP4 timelines](evidence/9890-libmpr-retained-avc-count-and-media-timelines.md), [dashboard](libmpr-map/libmpr_progress.md).
 
 | Item | Value |
 | --- | --- |
@@ -28,15 +28,15 @@ Current dashboard maturity: **52.62 %** (`E0886`, see [docs/libmpr-map/libmpr_pr
 .\venv\Scripts\python.exe -m tools.research.render_libmpr_status --write
 ```
 
-## 2. Measured ELF profile & current maturity (`52.62 %`, E0886)
+## 2. Measured ELF profile and maturity
 
 | Metric | Weight | Maturity | Denominator | Notes |
 | --- | ---: | ---: | ---: | --- |
-| ELF ABI & Init | 15% | 76.67 % | **12** | ELF32 PHDR/GOT, 711 `.init_array` ctors, `.rel.plt`, `.ARM.exidx`, UIPC/XAVC/MprLib contracts (`5 SPEC_READY`, `7 DECOMPILED`) |
-| Exported C++ API | 20% | 67.27 % | **3,020** | `.dynsym` defined `FUNC` symbols across 148 C++ classes (`549 SPEC_READY`, `2,471 DECOMPILED`) |
-| `[TAG]` Subsystems | 15% | 25.00 % | **998** | Unique `[TAG]` tokens across `50,660` NUL-terminated `.rodata` strings (`998 LOCATED` via literal-pool, Thumb-1 `LDR`, and `.rel.dyn` xrefs) |
-| `.ARM.exidx` Functions | 30% | 41.49 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,423 SPEC_READY`, `14,659 DECOMPILED`, `21,494 LOCATED`, `0 UNMAPPED`) |
-| External `UND` Imports | 20% | 57.31 % | **586** | `.dynsym` undefined external symbols (`539 DECOMPILED`, `47 LOCATED`; `16,641` `.text` `BL`/`BLX`->PLT callsites) |
+| ELF ABI & Init | 15% | 83.33 % | **12** | ELF32 PHDR/GOT, 711 `.init_array` ctors, `.rel.plt`, `.ARM.exidx`, UIPC/XAVC/MprLib contracts (`7 SPEC_READY`, `5 DECOMPILED`) |
+| Exported C++ API | 20% | 71.19 % | **3,020** | `.dynsym` defined `FUNC` symbols across 148 C++ classes (`845 SPEC_READY`, `2,175 DECOMPILED`) |
+| `[TAG]` Subsystems | 15% | 99.92 % | **998** | Unique `[TAG]` tokens across `50,660` NUL-terminated `.rodata` strings (`997 SPEC_READY`, `1 LOCATED`) |
+| `.ARM.exidx` Functions | 30% | 59.02 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,987 SPEC_READY`, `32,267 DECOMPILED`, `3,322 LOCATED`, `0 UNMAPPED`) |
+| External `UND` Imports | 20% | 100.00 % | **586** | `.dynsym` undefined external symbols (`586 SPEC_READY`, `16,641` `.text` `BL`/`BLX`->PLT callsites) |
 
 ### MP4 / XAVC S FourCC literal-pool hits in `.text` (Open Gate priority `M2B`)
 

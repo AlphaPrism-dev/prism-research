@@ -8,8 +8,7 @@ title = "libmpr.so: the ILCE-6400 2.00 media-processing library"
 scope = """
 The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two."""
 evidence_span = "see record index"
-reviewed = "2026-12-06"
-note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded from records: the backlog's Active upstream PRs line (docs/mass_research_backlog.md:43) names it, but no E2756 record file exists under docs/evidence in this checkout, so there is nothing to read or cite."
+reviewed = "2026-12-11"
 records = [
   "E2904",
   "E2905",
@@ -55,6 +54,7 @@ records = [
   "E2751",
   "E2752",
   "E2753",
+  "E2756",
   "E9568",
   "E9569",
   "E9570",
@@ -70,6 +70,93 @@ records = [
   "E0885",
   "E0886",
   "E9631",
+  "E9650",
+  "E9651",
+  "E9652",
+  "E9801",
+  "E9802",
+  "E9803",
+  "E9804",
+  "E9805",
+  "E9806",
+  "E9807",
+  "E9808",
+  "E9809",
+  "E9810",
+  "E9811",
+  "E9812",
+  "E9813",
+  "E9814",
+  "E9815",
+  "E9816",
+  "E0893",
+  "E0894",
+  "E0895",
+  "E0896",
+  "E9817",
+  "E9818",
+  "E9819",
+  "E9821",
+  "E9822",
+  "E9823",
+  "E9824",
+  "E9825",
+  "E9826",
+  "E9827",
+  "E9828",
+  "E9829",
+  "E9830",
+  "E9831",
+  "E9832",
+  "E9833",
+  "E9834",
+  "E9835",
+  "E9836",
+  "E9837",
+  "E9838",
+  "E9839",
+  "E9840",
+  "E9842",
+  "E9843",
+  "E9844",
+  "E9845",
+  "E9846",
+  "E9847",
+  "E9848",
+  "E9849",
+  "E9850",
+  "E9851",
+  "E9852",
+  "E9853",
+  "E9854",
+  "E9855",
+  "E9856",
+  "E9857",
+  "E9858",
+  "E9859",
+  "E9860",
+  "E9861",
+  "E9862",
+  "E9863",
+  "E9864",
+  "E9866",
+  "E9868",
+  "E9869",
+  "E9870",
+  "E9871",
+  "E9872",
+  "E9873",
+  "E9874",
+  "E9876",
+  "E9877",
+  "E9880",
+  "E9881",
+  "E9882",
+  "E9884",
+  "E9885",
+  "E9886",
+  "E9889",
+  "E9890",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -83,6 +170,7 @@ deep_reviewed = [
   "E2751",
   "E2752",
   "E2753",
+  "E2756",
   "E9568",
   "E9569",
   "E9570",
@@ -98,6 +186,93 @@ deep_reviewed = [
   "E0885",
   "E0886",
   "E9631",
+  "E9650",
+  "E9651",
+  "E9652",
+  "E9801",
+  "E9802",
+  "E9803",
+  "E9804",
+  "E9805",
+  "E9806",
+  "E9807",
+  "E9808",
+  "E9809",
+  "E9810",
+  "E9811",
+  "E9812",
+  "E9813",
+  "E9814",
+  "E9815",
+  "E9816",
+  "E0893",
+  "E0894",
+  "E0895",
+  "E0896",
+  "E9817",
+  "E9818",
+  "E9819",
+  "E9821",
+  "E9822",
+  "E9823",
+  "E9824",
+  "E9825",
+  "E9826",
+  "E9827",
+  "E9828",
+  "E9829",
+  "E9830",
+  "E9831",
+  "E9832",
+  "E9833",
+  "E9834",
+  "E9835",
+  "E9836",
+  "E9837",
+  "E9838",
+  "E9839",
+  "E9840",
+  "E9842",
+  "E9843",
+  "E9844",
+  "E9845",
+  "E9846",
+  "E9847",
+  "E9848",
+  "E9849",
+  "E9850",
+  "E9851",
+  "E9852",
+  "E9853",
+  "E9854",
+  "E9855",
+  "E9856",
+  "E9857",
+  "E9858",
+  "E9859",
+  "E9860",
+  "E9861",
+  "E9862",
+  "E9863",
+  "E9864",
+  "E9866",
+  "E9868",
+  "E9869",
+  "E9870",
+  "E9871",
+  "E9872",
+  "E9873",
+  "E9874",
+  "E9876",
+  "E9877",
+  "E9880",
+  "E9881",
+  "E9882",
+  "E9884",
+  "E9885",
+  "E9886",
+  "E9889",
+  "E9890",
 ]
 
 [[entity]]
@@ -119,21 +294,21 @@ id = "libmpr.shard-map"
 kind = "source"
 name = "docs/libmpr-map shard map and dashboard"
 aliases = ["libmpr-map", "libmpr_dashboard", "libmpr_progress.json"]
-summary = "The Git-tracked ten-domain map (M1A-M1C, M2A-M2F, M9R) and its validated dashboard: 52.62 % overall (E0886), from 12 ABI items (5 SPEC_READY, 7 DECOMPILED; 76.67 %), 3,020 exports (549 SPEC_READY, 2,471 DECOMPILED; 67.27 %), 998 tags (998 LOCATED; 25.00 %), 37,576 .ARM.exidx function rows (41.49 %: 1,423 SPEC_READY, 14,659 DECOMPILED, 21,494 LOCATED, 0 UNMAPPED) and 586 undefined imports (539 DECOMPILED, 47 LOCATED; 57.31 %)."
+summary = "The ten-domain dashboard is at 79.43 % after E9890 across 12 ABI items, 3,020 exports, 998 tags, 37,576 function rows and 586 imports. The generated libmpr_progress.json carries the per-grade totals."
 
 [[entity]]
 id = "libmpr.m9r"
 kind = "problem"
 name = "M9R residue shard"
 aliases = ["M9R", "Residue: unclassified tags, exports, imports & functions"]
-summary = "The residue shard: unclassified tags, exports, imports and the bulk of the function rows (34,848 rows). After E2751, E2753, and E0885 object-buffer replay + Capstone disassembly, unmapped is 0 (856 SPEC_READY, 12,498 DECOMPILED, 21,494 LOCATED)."
+summary = "The residue shard holds 34,848 function rows (1,272 SPEC_READY, 30,254 DECOMPILED and 3,322 LOCATED) and 934 diagnostic tags. E9889 and E9890 account for six exact original media function proofs from retained receipts."
 
 [[entity]]
 id = "libmpr.m2b"
 kind = "problem"
 name = "M2B XAVC S, MP4 muxer, tkhd/stsd and Open Gate shard"
 aliases = ["M2B", "xavcs_mp4_muxer"]
-summary = "The recording-container shard: 10 function rows, 11 exports, 13 tags and 2 ABI items (tkhd-stsd-writer-abi, xavc-multiplex-abi), 47.56 %. It holds the geometry gates, the mp4lib trak/tkhd writer and the dead XavcMultiplexFilter import."
+summary = "The recording-container shard holds 10 function rows, 11 exports, 13 tags and 2 ABI items (tkhd-stsd-writer-abi and xavc-multiplex-abi). E9830 identifies the native AVC width gate and E9838 observes the stock mp4lib muxer writing a closed XAVC S clip. E9848 verifies the original box-emission ABI through the acknowledged stop and bounded native backend errors."
 
 [[entity]]
 id = "libmpr.m2d"
@@ -147,7 +322,7 @@ id = "libmpr.m1c"
 kind = "problem"
 name = "M1C storage, WFS file access and DFB/CPR buffers shard"
 aliases = ["M1C", "storage_wfs_buffers"]
-summary = "The storage shard: 120 function rows, 124 exports, 178 imports and the wfs-fsys-io-contract item, 33.71 %. It is the largest classified (non-residue) import consumer and the home of the MprFileIf/MMgr routing."
+summary = "The storage shard holds 120 function rows, 124 exports, 178 imports and the WFS and Fsys I/O ABI item. E9852 verifies the stock MprFileIf to AviMMgr and DFS route on modeled SD. The separately selected WFS pending operations remain open."
 
 [[entity]]
 id = "libmpr.m2c"
@@ -167,8 +342,8 @@ summary = "DT_INIT .init 0x1919b9, 711 DT_INIT_ARRAY words and one DT_FINI_ARRAY
 id = "libmpr.import-providers"
 kind = "field"
 name = "Import provider resolution"
-aliases = ["import-providers.json", "DT_NEEDED closure", "orphan imports"]
-summary = "Binding of the 586 undefined imports: 279 have a provider in libmpr.so's own breadth-first DT_NEEDED closure; 306 JUMP_SLOT symbols have none in closure, of which 18 bind in the im.elf process scope and 288 are defined by no ELF file of the three updater trees."
+aliases = ["import-providers.json", "DT_NEEDED closure", "orphan imports", "lazy-binding-contracts.jsonl", "_dl_fixup", "_dl_lookup_symbol_x", "__gmon_start__"]
+summary = "Binding of the 586 undefined imports: 279 have a provider in libmpr.so's own breadth-first DT_NEEDED closure; 306 JUMP_SLOT symbols have none in closure, of which 18 bind in the im.elf process scope and 288 are defined by no ELF file of the three updater trees. E9803 runs stock lazy lookup to a bound GOT store and return for 279 slots and to the missing-strong-symbol exit for 287 slots in the E2752 lookup scope."
 
 [[entity]]
 id = "libmpr.osal-uipc"
@@ -196,14 +371,14 @@ id = "libmpr.function-rows"
 kind = "field"
 name = ".ARM.exidx function rows"
 aliases = ["37,576 function rows", "linked-internal", "tail-branch witness"]
-summary = "The 37,576 row denominator, graded by the linked tiers: 1,144 SPEC_READY, 7,482 DECOMPILED, 1,809 LOCATED and 27,141 UNMAPPED. Internal rows have no export on them; entry witnesses are direct BL calls, relocated Thumb pointers and, since E2753, Thumb tail branches."
+summary = "After E9890 the 37,576 rows comprise 1,987 SPEC_READY, 32,267 DECOMPILED and 3,322 LOCATED entries. Internal entry witnesses include direct calls, relocated Thumb pointers and verified tail branches. Original instruction and local high-p-code concordance supports the E9651, E9807 and E9823 DECOMPILED grades."
 
 [[entity]]
 id = "libmpr.tag-strings"
 kind = "field"
 name = "[TAG] subsystem tokens"
-aliases = ["998 tags", "elf_tag_xrefs", "[TAG]"]
-summary = "The 998 unique [TAG] tokens indexed from the .rodata strings: 890 LOCATED and 108 UNMAPPED in the dashboard. A verified code reference is a capstone flow-following hit on a Thumb literal load, not a decoded behaviour."
+aliases = ["998 tags", "elf_tag_xrefs", "[TAG]", "snprintf", "0x3e93b4", "0x25bb24"]
+summary = "The 998 unique [TAG] tokens indexed from the .rodata strings. E9802 proves output use for 574 direct diagnostic tags, E9804 proves help output for 88 tags, and E9810 proves 57 more diagnostic tag output contracts across eight shards. E9813 adds 46 branch-selected ring outputs, E9814 adds 15 outputs from relocated tables and E9815 adds 15 original snprintf outputs. E9817, E9819 and E9821 verify 46 more original selection and output uses. E9822 adds 11 alternate GPS and media-recovery output uses. The remaining grades are 5 DECOMPILED and 141 LOCATED."
 
 [[entity]]
 id = "libmpr.im-elf-scope"
@@ -355,7 +530,8 @@ evidence = ["E0795:a6400-libmpr"]
 [[claim]]
 id = "MPR17"
 entities = ["libmpr.m2b", "libmpr.mp4-trak-writer", "libmpr.tkhd-serializer"]
-status = "open"
+status = "retracted"
+superseded_by = "MPR94"
 text = "At clip close the writer that populates [r5+0x5C] width and [r5+0x60] height is not identified. No store to the trak node's +0x60/+0x64 slots exists anywhere in the muxer, the E0795 emitter +0x86F4D4 did not run in any recording that closed a clip, and the serializer was executed only with synthetic descriptors; the active tkhd-literal writers +0x7F4FF4 and +0x82F258 are candidates, not proof."
 evidence = ["E0803", "E0813:a6400", "E0814"]
 
@@ -520,25 +696,21 @@ read_in_result = "Per-item state moves in docs/libmpr-map/shards with the eviden
 
 [[frontier]]
 id = "F02"
-title = "Where the tkhd width and height are populated at clip close"
+title = "Native coded geometry through the runtime stsd and encoder path"
 state = "open"
 entities = ["libmpr.tkhd-serializer", "libmpr.mp4-trak-writer", "libmpr.m2b"]
-evidence = ["E0803", "E0813:a6400", "E0814", "E9568", "E0854"]
-next = "E0854 eliminates +0x7F4FF4, +0x82F258, +0x813d9c, and static [+0x5c/+0x60] stores in 0x7F0000..0x840000. Next: store-watch the tkhd payload, descriptor words +0x5C/+0x60, and node slots +0x60/+0x64 in qemu-a6400 during a stock XAVC S clip close, then with a 1620x1080 start parameter, before proposing any Open Gate table edit."
-hypotheses = [
-  "H1: a table keyed by size_id or by the record setting supplies the pair at file close, and a gate B hit alone never reaches it.",
-  "H2: the pair is written by the av-cam.bin encoder start reply, so no libmpr.so-only change can widen the container.",
-]
-read_in_result = "The first store to the width/height slot with its writer PC, plus whether that store happens in a stock HD clip and in a re-keyed gate B clip."
+evidence = ["E0803", "E0893", "E0894", "E0895", "E0896", "E9816", "E9826", "E9830", "E9838", "E9840", "E9845"]
+next = "The captured-build tkhd path has been observed at clip close, and the 3:2 display-height rewrite has recorded on camera. E9830 identifies the updater AVC description width guard. E9838 observes the original standard muxer in a stock 1920x1080 recording. E9840 verifies that its separate clip XML writer receives supplied dimensions and aspect selector independently. E9845 joins the stock recorder object to both video-track and AVC sample-entry creation and identifies the original SPS caller. Establish the recorded captured-build stbl path and the initial producer of the recorder geometry before the gate. Compare avc1, SPS and clip XML against the encoder start and a completed non-16:9 clip."
+read_in_result = "The original writer and geometry producer PCs, with matching coded dimensions in the encoder, avc1 and SPS of a closed non-16:9 clip."
 
 [[frontier]]
 id = "F03"
-title = "M9R residue: the last 27,141 function rows and 280 unmapped imports"
+title = "M9R residue: 3,322 located functions"
 state = "open"
 entities = ["libmpr.m9r", "libmpr.function-rows", "libmpr.import-providers"]
-evidence = ["E2741", "E2751", "E2752", "E2753"]
-next = "Add entry witnesses for rows reached only through registers, tables or A32 code (2,041 of 12,188 were recovered by tail branches), and resolve the remaining imports: 288 names are defined by no ELF of the three trees, so record their absence or find the runtime provider, then re-run the 18 process-scope bindings over the linked set to confirm no graded row changes."
-read_in_result = "M9R unmapped/decompiled counts and the import list shrinking, with every newly graded row carrying a decode and replay receipt."
+evidence = ["E2741", "E2751", "E2752", "E2753", "E9651", "E9844", "E9869"]
+next = "Extend the independent Thumb entry witnesses for remaining rows. E9827 follows direct transfers through entries absent from the original index. Continue with independently verified instruction-mode and indirect address evidence, retaining precise indexed body ownership and local control flow."
+read_in_result = "Independent entry witnesses, full local decompilation receipts for admitted rows, and original-code behavior when provider contracts support a replay."
 
 [[frontier]]
 id = "F04"
@@ -817,3 +989,595 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "FeaCore::SetRecTvScanMode accepts unsigned word pairs 0..9 and 0..3 at input offsets +4 and +8. It validates both before storing them at +0x16bc and +0x16c0. SetRecOUCrankInfo copies the byte at +4 and halfword at +6 to +0x16e5 and +0x16e6. SetRecXvYccInfo stores a flag at +0x16ca and copies ten bytes from the pointer at +8 to +0x16cb when that pointer is present and the helper at 0x27160c returns a value other than one. All destination offsets are relative to core + 0x108 times the input target index at +0."
 evidence = ["E2913"]
+
+[[claim]]
+id = "MPR75"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r"]
+status = "verified-offline"
+text = "On the pinned ILCE-6400 2.00 updater libmpr.so, 371 M9R tags have decoded argument handoffs from a relocated literal LDR to one of nine diagnostic consumers, with an explicit argument register and an uninterrupted fallthrough path. The consumers pass C strings through 0x7cce48 or submit format text to 0x3399cc or 0x33f9e4. The nine entries replay original code to the first byte read on two test inputs each, 18/18 with zero serviced imports or synthesized returns. Those tags move from LOCATED to DECOMPILED, taking dashboard maturity from 52.71 % to 54.66 %."
+evidence = ["E9650"]
+
+[[claim]]
+id = "MPR76"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9651 adds a 13,867-row DECOMPILED overlay to E0885 after rechecking independent entry witnesses, original Thumb instruction digests and raw transfer targets against bounded Ghidra high p-code. Admitted translations retain the conditional transfers, calls, and returns at decoded sites, with explicit SSA definitions for local dataflow. Two fresh imports reproduce the receipts byte for byte. The weighted dashboard rises from 54.66 % to 58.54 %. External semantics and original-code return proofs remain outside this static analysis."
+evidence = ["E9651"]
+
+[[claim]]
+id = "MPR77"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9652 identifies 204 additional original M9R tag arguments at 21 diagnostic consumers. Where a preceding call appears in the source trace the handoff preserves the pointer in an AAPCS callee-saved register or exact register copies. The original linked consumers reach the first input-byte read in all 42 bounded fixture cases with no synthesized returns. The new DECOMPILED rows take weighted maturity to 59.61 %."
+evidence = ["E9652"]
+
+[[claim]]
+id = "MPR78"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9801 traces the +8 help pointers of 88 M9R tagged descriptors across 30 tables to the original read-only name lookup at 0x7ca34c. The returning help address and matched descriptor agree in all 88 positive runs; all 30 invalid-name controls return zero. The lookup exercises no handlers. These are help-text tokens and their proved usage takes the unchanged-denominator dashboard to 60.07 %."
+evidence = ["E2756", "E9801"]
+
+[[claim]]
+id = "MPR79"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r", "libmpr.tag-strings"]
+status = "verified-offline"
+text = "E9802 executes 574 original diagnostic pointer handoffs and their original linked consumers to return. Exact ring output, wraparound and disabled or empty-input controls pass in 1,722 cases with explicit empty guest rings, original descriptors and zero synthesized callee responses. The distinct tags reach SPEC_READY for the recorded diagnostic use, taking overall weighted maturity to 63.52 %. Runtime reachability and other tagged subsystem behavior remain open."
+evidence = ["E9802"]
+
+[[claim]]
+id = "MPR80"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.import-providers", "libmpr.im-elf-scope"]
+status = "verified-offline"
+text = "E9803 executes the stock ARM loader's original _dl_fixup and _dl_lookup_symbol_x in the pinned E2752 im.elf lookup order. 279 admitted slots store and return their resolved address and 287 strong missing names take the original diagnostic and exit_group(127) path with the GOT untouched. Independent forward and reverse runs agree on all 566 receipts. Six mixed data/lazy rows retain their prior grades, and 560 lazy-only imports reach SPEC_READY, taking weighted maturity to 71.43 %. Provider routine execution and actual process state after other dynamic loads remain open."
+evidence = ["E9803", "E2752"]
+
+[[claim]]
+id = "MPR81"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r", "libmpr.tag-strings"]
+status = "verified-offline"
+text = "E9804 replays the original single-item diagnostic help path from dispatcher 0x7ccd18 through the name lookup 0x7ca34c and the original output ring. All 176 normal or wrapping runs emit the exact expected bytes and return 1, and all 30 absent-name controls emit only the two line terminators. The handler path is never executed. The 88 help uses reach SPEC_READY and weighted maturity advances to 71.96 %."
+evidence = ["E9804", "E9801"]
+
+[[claim]]
+id = "MPR82"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9805 proves 72 export names at 68 distinct entries with the original code at two load bases. The 47 symbolic-trace contracts cover all witnessed feasible paths, and an independent table oracle verifies 21 indexed lookup bodies over all their table entries and default cases. Four constructor alias pairs share their function address. The targeted locator also finds 1,180 first-blocker log allocations on queue 0x008f013a and 112 backup request allocations on queue 0x003e014d."
+evidence = ["E9805", "E2749"]
+
+[[claim]]
+id = "MPR83"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.import-providers", "libmpr.im-elf-scope"]
+status = "verified-offline"
+text = "E9806 replays the original loader over all 167,961 DT_REL entries in the E2752 lookup scope, including 1,309 external writes across 19 names. The original loader requests both guest text permission transitions. The four E9803 deferred lazy slots bind and use the original dependency-list insertion, with warm duplicate avoidance. 22 additional import contracts reach SPEC_READY, giving 582 of 586 complete imports and 72.70 % weighted maturity after E9805."
+evidence = ["E9806", "E9803", "E2752"]
+
+[[claim]]
+id = "MPR84"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9807 re-derives original Thumb entry witnesses for 1,969 remaining M9R LOCATED rows. The independent bounded decoder admits 1,382 rows to Ghidra and the same E9651 concordance checks confirm 1,066 high-p-code SSA graphs. The new DECOMPILED rows are unique and disjoint from E9651. Overall weighted maturity rounds to 73.00 %."
+evidence = ["E9807", "E9651", "E2753"]
+
+[[claim]]
+id = "MPR85"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9808 proves 241 additional internal M9R Thumb contracts at two load bases against original linked Unicorn execution. Independent original entry witnesses, symbolic path and memory oracles, and static instruction ownership identify the exact contracts. The first layout covers 1,532 paths and 37,233 test inputs without synthesized responses or ITSTATE repairs. Four LOCATED and 237 DECOMPILED entries advance to SPEC_READY, bringing overall weighted maturity to 73.08 %."
+evidence = ["E9808", "E9807", "E0885"]
+
+[[claim]]
+id = "MPR86"
+entities = ["libmpr.so", "libmpr.osal-uipc"]
+status = "verified-offline"
+text = "E9809 runs the original libmpr log operation at ELF VA 0x6cec64 through user-space OSAL and libc ioctl, the stock UIPC driver and utimer callback, and one original ulogio listener iteration. The proved path writes an exact 28-byte record and releases the block for original allocation reuse. Repeated cold, changed-counter, timer rollover and disconnected-timer controls bound the result to the declared recorder setup and guest MMIO. The full process, driver-open and scheduler lifecycle remains open."
+evidence = ["E9809", "E2747"]
+
+[[claim]]
+id = "MPR87"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r", "libmpr.tag-strings"]
+status = "verified-offline"
+text = "E9810 executes a verified original tag pointer handoff for 57 additional diagnostic output uses across eight shards, including 54 calls and three tail branches. The original linked consumers return after 171 enabled, wrap and disabled or empty-input ring cases. The exact byte and index checks reproduce in independent forward and reverse runs. 51 LOCATED and six DECOMPILED tags advance to SPEC_READY."
+evidence = ["E9810", "E9802", "E2742"]
+
+[[claim]]
+id = "MPR88"
+entities = ["libmpr.so", "libmpr.import-providers", "libmpr.abi-tables"]
+status = "verified-offline"
+text = "E9811 executes the original loader's DT_REL pass and the original DT_INIT path for __gmon_start__ in the E2752 lookup scope. The stock loader writes zero to the absent weak hook slot at 0xc09048, and the original Thumb gate skips the sole weak-hook call. A counterfactual nonzero word reaches the original veneer, and restoring zero reproduces the full original return. The weak-absence contract reaches SPEC_READY and the dashboard reaches 73.71 %."
+evidence = ["E9811", "E9806", "E2752"]
+
+[[claim]]
+id = "MPR89"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings", "libmpr.m2b", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9813 executes 46 original relocated tag loads through their in-function selection branches to the original ring writers 0x7cb218 and 0x1938ba, and observes writer returns. Normal and wrapping cases match 793 expected bytes in each set, while disabled-context and empty-writer controls produce zero bytes. 44 LOCATED and two DECOMPILED tag uses advance to SPEC_READY."
+evidence = ["E9813", "E9802", "E2742"]
+
+[[claim]]
+id = "MPR90"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings", "libmpr.m2b", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9815 verifies the original pointer and ARM interworking handoff for 15 tagged snprintf formats at the original 0x192be0 PLT entry. The stock libc provider at Thumb VA 0x3b339 returns with the correct full length in independently checked fitting, truncating, and zero-capacity cases. The defined buffer guards agree in all 45 cases. 14 LOCATED and one DECOMPILED tags advance to SPEC_READY."
+evidence = ["E9815", "E9802", "E2742"]
+
+[[claim]]
+id = "MPR91"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9814 executes four original paths carrying tagged pointers from relocated tables to the linked diagnostic output ring. The 67 exact output cases cover indexed categories, a masked location pointer, original chapter enumeration and original option usage. Both traversals reproduce the byte digests, including fallback and gate controls. Fifteen LOCATED tags advance to SPEC_READY."
+evidence = ["E9814", "E9802", "E2756"]
+
+[[claim]]
+id = "MPR92"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.fea-core"]
+status = "verified-offline"
+text = "E9812 verifies 17 original MXF metadata converters and 13 original MprIfMcmd configuration and monitor exports at two load bases. The returning runs use the original MXF context construction, monitor initializer and NPTL callback installation. Each layout verifies 1,686 typed and ring output cases and rejects 60 deliberately wrong expected results. Each distinct export owns a complete function row; 30 exports and 30 corresponding function rows advance to SPEC_READY."
+evidence = ["E9812", "E2749", "E9802"]
+
+[[claim]]
+id = "MPR93"
+entities = ["libmpr.so", "libmpr.m2b", "libmpr.tkhd-serializer", "libmpr.mp4-trak-writer"]
+status = "verified-offline"
+text = "E9816 executes the stock I/O initializer and tkhd builder 0x837238 to emit complete 92-byte version-0 and 104-byte version-1 boxes. Width/height are at box-relative +0x54/+0x58 and +0x60/+0x64 respectively. The original stsd parent 0x86f36c emits one or two avc1 entries and can emit the avcC child through 0x86ea06. Each layout passes 15 exact-buffer cases, including three null inputs and multiple 3:2 geometries, with original callees. The tested buffered writer ABI reaches SPEC_READY and the dashboard reaches 75.14 %. Live stsd reachability and native non-16:9 coded descriptor production remain open."
+evidence = ["E9816", "E2881", "E2892", "E9568"]
+
+[[claim]]
+id = "MPR94"
+entities = ["libmpr.camera-build", "libmpr.m2b", "libmpr.tkhd-serializer"]
+status = "verified-physical"
+text = "E0893 observes the captured-build original tkhd builder, serializer and caller at XAVC S clip close in QEMU. The original captured writer consumes the overridden 3:2 display height. E0894 verifies tkhd 1920x1280 with 1920x1080 in avc1 and SPS in a closed QEMU clip. E0895 confirms the HD display rewrite on camera, and E0896 records a 3840x2160 coded 4K stream with 3840x2560 track display geometry. Arbitrary native coded geometry and the live stsd path remain open."
+evidence = ["E0893", "E0894", "E0895", "E0896"]
+
+[[claim]]
+id = "MPR95"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9817 executes original caller slices through the selector at 0x786a14 and exact object publication for six tags. Five additional tags travel through actual libc memcpy into a guarded stack region and then from that same pointer to the original diagnostic ring. The 33 exact state and output cases reproduce in both traversal orders. Eleven LOCATED tag uses advance to SPEC_READY."
+evidence = ["E9817", "E2742", "E9802"]
+
+[[claim]]
+id = "MPR96"
+entities = ["libmpr.so", "libmpr.osal-uipc", "libmpr.function-rows", "libmpr.shard-map"]
+status = "verified-offline"
+text = "E9818 proves 34 original MprIfLog exports at libmpr load bases 0x10600000 and 0x14600000. Each layout verifies 234 enabled recorder cases and 234 disabled runs using original drain and free. Original OSAL, libc and kernel code preserve the exact 12-byte command payload, 28-byte recorder envelope, configured timer value, ring guards and observed block reuse. 34 export rows and their unique complete function rows reach SPEC_READY."
+evidence = ["E9818", "E9809"]
+
+[[claim]]
+id = "MPR97"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9819 proves 25 additional original diagnostic wrapper outputs. Three wrapper families return with exact ring bytes after verified tag handoffs. Two more families carry real original source and variadic arguments through stock vsnprintf to the original ring writer and caller return boundary. Both orders reproduce the same 75 normal, wrapping and disabled-control outcomes."
+evidence = ["E9819", "E9810", "E9815"]
+
+[[claim]]
+id = "MPR98"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.shard-map", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9821 exercises the original GPS diagnostic formatter at 0x637940 with an explicit 0xc0-byte record, meaning independently verified field selections reach the original output ring. Controls discriminate absent fields and disabled delivery. Both orders reproduce all ten output cases, including eight exact 672-byte runs. Ten LOCATED tag uses reach SPEC_READY and the dashboard reaches 75.76 %."
+evidence = ["E9821", "E9802", "E2742"]
+
+[[claim]]
+id = "MPR99"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9822 verifies 11 original tag outputs from the alternate GPS formatter at 0x3ac89c and the recovery diagnostic loops at 0x789440 and 0x7a2a88. Both traversal orders reproduce 19 exact ring cases, including alternate enum values and empty or disabled-output controls. The tagged outputs are scoped to declared records and do not establish original metadata acquisition or media recovery."
+evidence = ["E9822", "E9821", "E9802"]
+
+[[claim]]
+id = "MPR100"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9823 verifies 1,156 previously LOCATED M9R functions through original Thumb entry witnesses and concordant bounded Ghidra high p-code. The accepted sources comprise 711 halfword-aligned entries with matching original compact unwind frames and 445 addresses reached by original direct branch witnesses. Two fresh censuses and imports reproduce their digests. The functions advance to DECOMPILED and the unchanged-denominator dashboard reaches 76.21 %."
+evidence = ["E9823", "E9807", "E9651"]
+
+[[claim]]
+id = "MPR101"
+entities = ["libmpr.so", "libmpr.osal-uipc", "libmpr.function-rows", "libmpr.shard-map"]
+status = "verified-offline"
+text = "E9824 verifies twelve original MprIfLog structured diagnostic exports, including the five-slot media lookup and the audio, still and encoder projections. Each of two provider layouts completes 168 cases in each recorder mode and processes 551 original messages per mode. Exact payload order, ring guards, clock reads, original free and allocator block reuse reproduce. Twelve M1A export rows and their unique complete function rows reach SPEC_READY."
+evidence = ["E9824", "E9818", "E9809"]
+
+[[claim]]
+id = "MPR102"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.shard-map", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9825 exercises twelve original M9R tags across 36 exact request, filename usage and storage information cases. Both traversal orders verify the original tag handoffs, complete diagnostic ring image, neighboring ring and caller memory guards. The usage cases return through the original validation paths before any storage lookup. Twelve tag rows advance from LOCATED to SPEC_READY."
+evidence = ["E9825", "E9802", "E2742"]
+
+[[claim]]
+id = "MPR103"
+entities = ["libmpr.so", "libmpr.m2b", "libmpr.mp4-trak-writer"]
+status = "verified-offline"
+text = "E9826 replays the original AVC descriptor builder, configuration, SPS/PPS append, size functions and buffered stsd writer at two load layouts. Four positive cases and twelve controls per layout verify supplied 16-bit coded geometry, independent AVC parameter-set bytes, original allocation and copying, and three nested box sizes. The stock recording route and encoder geometry source remain open."
+evidence = ["E9826", "E9816", "E2894"]
+
+[[claim]]
+id = "MPR104"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9827 verifies 964 additional M9R function bodies using original direct Thumb branch chains with at least one independently witnessed non-indexed antecedent in each chain. A fixed entry partition excludes overlapping extents. Two independent censuses and Ghidra imports reproduce exact CFG, ancestry and p-code hashes. The initial 964 rows reach DECOMPILED. E9833 and E9835 each discover one distinct interior entry, returning two of those indexed rows to LOCATED."
+evidence = ["E9827", "E9823", "E9807", "E9833", "E9835"]
+
+[[claim]]
+id = "MPR105"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.shard-map", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9829 verifies twenty additional original diagnostic tags across 72 exact cases. Original media-manager and recorder paths return, sixteen decoder call slices reach their original BL continuation, and two information-column ranges verify seven stock writer calls and guarded counter writeback. Both traversal orders reproduce the ring and guard outcomes. Twenty M9R tags reach SPEC_READY within the documented output scope."
+evidence = ["E9829", "E9825", "E9802"]
+
+[[claim]]
+id = "MPR106"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9828 accepts 134 disjoint M9R functions whose original Thumb prologues agree with exact compact unwind frames and whose A32 alternate prefixes reach an invalid instruction under every incoming NZCV combination. Conflicting indexed ownership is excluded. Two original Ghidra imports reproduce complete local high p-code. E9833 subsequently verifies fourteen conflicting indexed extents. The current dashboard counts the 120 unambiguous rows."
+evidence = ["E9828", "E9827", "E9823", "E9833"]
+
+[[claim]]
+id = "MPR107"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.shard-map", "libmpr.m9r", "libmpr.m2b"]
+status = "verified-offline"
+text = "E9831 verifies fourteen original diagnostic tags across 66 exact cases. Original XAVC mask selection and table mutation, AVI mode selection, slot reports, MP4 cache and timing ranges, and the empty print-list path reproduce their scoped ring outputs and observable state. Eleven M9R tags and three M2B tags reach SPEC_READY within these output scopes."
+evidence = ["E9831", "E9829", "E9802"]
+
+[[claim]]
+id = "MPR108"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9832 verifies eleven original MprCnv conversion exports and their exact complete indexed bodies. Both layouts reproduce 426 typed cases covering EntryId, resume records, essence mark, clip status, edit metadata and playback flags, with original diagnostics and memory guards. Eight M9R and three M2E export and function rows reach SPEC_READY."
+evidence = ["E9832", "E2897", "E9802"]
+
+[[claim]]
+id = "MPR109"
+entities = ["libmpr.so", "libmpr.m2b", "libmpr.tkhd-serializer", "libmpr.mp4-trak-writer"]
+status = "verified-offline"
+text = "E9830 traces the updater recorder's original native AVC description creation, SPS/PPS attachment, and shared track descriptor into standard stbl sizing and writing. Four whole stsd and stbl cases and eleven rejection controls match exact bytes at both layouts. The separately replayed original native width guard admits seven tested standard widths and rejects 1620 and 3240 before description creation for the tested XAVC and MSNV input slots. Captured-build stbl execution and encoder-sensor support remain open."
+evidence = ["E9830", "E9826", "E9816", "E0893"]
+
+[[claim]]
+id = "MPR110"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.shard-map", "libmpr.m2d", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9834 verifies five original M2D and M9R tags across thirty exact output cases. The original dubbing list and postprocess paths, guarded field reports and cached bad-block report routes preserve the expected rings, return or declared source-slice boundary, and guest data guards. Five scoped tags advance to SPEC_READY."
+evidence = ["E9834", "E9831", "E9802"]
+
+[[claim]]
+id = "MPR111"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9833 verifies 600 original M9R Thumb bodies through 113 bounded original branch tables and reproduced Ghidra high p-code. An independent original-code control runs all 1,071 in-range selectors and 226 default cases to exact dispatch targets. The full stronger ownership census discovers 21 interior entries in 15 earlier extents, whose full-row grades return to LOCATED. The net gain is 585 DECOMPILED rows."
+evidence = ["E9833", "E9827", "E9828"]
+
+[[claim]]
+id = "MPR112"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9836 verifies fourteen original scalar and record-field helpers across 1,599 exact cases at each linked layout. Highlight theme and status, dubbing flags, GPS/Exif, aspect, gamma and color-primary conversions preserve their guards and reproduce output, status and complete indexed body coverage. The fourteen corresponding original exports already carry E9805 maturity credit."
+evidence = ["E9836", "E9832", "E9805", "E2749"]
+
+[[claim]]
+id = "MPR113"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9837 verifies twelve original M9R metadata-field tags in 54 exact cases. Original filter and demux reports, media ID, directory and aspect field branches preserve their required input or result guards and original output. Both traversal orders reproduce the ring receipts. Twelve scoped output contracts reach SPEC_READY."
+evidence = ["E9837", "E9834", "E9802"]
+
+[[claim]]
+id = "MPR114"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9835 verifies 101 complete indexed Thumb bodies reached from 58 original typed virtual-table slots across eight class tables. Source provenance requires an original vptr store and an original same-class transfer. Repeated original Ghidra imports reproduce exact high-p-code rows. One independently witnessed interior entry supersedes the earlier full-extent E9827 grade, for a net 100 additional DECOMPILED rows."
+evidence = ["E9835", "E9833", "E9827"]
+
+[[claim]]
+id = "MPR115"
+entities = ["libmpr.so", "libmpr.m2b", "libmpr.mp4-trak-writer"]
+status = "verified-offline"
+text = "E9838 observes an original XAVC recorder manager and the native mp4lib moov route at 0x7f456e to 0x81f934 during a stock updater recording in headless QEMU. The original SPS/PPS registration and moov writer share the same MP4 handle. All 80 file-backed header offers match the final closed clip at the original seek offsets. An observer-free control closes the same stock 1920x1080 container format. E9843 subsequently observes the original scoped callback responses and native provider returns."
+evidence = ["E9838", "E9830", "E9816"]
+
+[[claim]]
+id = "MPR116"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9839 verifies 10 original media-stage diagnostics across 93 exact cases, including wrapped output, alternate branches and disabled controls. The original DEBUGGING store and emission are replayed as two adjacent ranges while continuous execution remains open. Ten scoped original diagnostic outputs reach SPEC_READY."
+evidence = ["E9839", "E9802"]
+
+[[claim]]
+id = "MPR117"
+entities = ["libmpr.so", "libmpr.m2b"]
+status = "verified-offline"
+text = "E9840 verifies the original clip XML writer at 0x90f848 in eleven cases at two load bases. The writer projects width and height independently of its aspect selector. Supplied 1620x1080 and 3240x2160 both serialize with selector 1, which selects 16:9. The original aspect table has no 3:2 label. E9838 witnesses this writer in a closed stock 1920x1080 recording."
+evidence = ["E9840", "E9838", "E9830"]
+
+
+[[claim]]
+id = "MPR118"
+entities = ["libmpr.so", "libmpr.shard-map"]
+status = "verified-offline"
+text = "E9842 verifies the original MEDIAPRO Properties and Material serializers at 0x90a6a0 and 0x90a9e0. Both original serializers produce independently predicted complete outputs and preserve exact-fit, atomic overflow and reset behavior on two linked layouts. The file-facing lifecycle remains open."
+evidence = ["E9842", "E9840", "E9838"]
+
+[[claim]]
+id = "MPR119"
+entities = ["libmpr.so", "libmpr.m2b", "libmpr.mp4-trak-writer"]
+status = "verified-offline"
+text = "E9843 observes all 24 original stock record callback dispatches, all 180 native write and 155 native seek returns, and 80 complete header joins to final MP4 bytes. Original replay verifies a returning dispatcher for normal, pending, full and invalid queue inputs. Status 1 leaves the queue unchanged while the callback still signals code 2 and returns true. The full original M9R dispatcher reaches SPEC_READY. E9838 verifies both constructor aliases and their single original function row independently."
+evidence = ["E9843", "E9838", "E9816"]
+
+[[claim]]
+id = "MPR120"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9844 verifies 282 original complete Thumb modes with all-state A32 exclusion and another 54 original bodies through direct transfer chains. Two clean Ghidra imports reproduce both sets. The original interior-entry audit withdraws 40 competing whole-extent DECOMPILED grades for a net gain of 296."
+evidence = ["E9844", "E9828", "E9827", "E9651"]
+
+[[claim]]
+id = "MPR121"
+entities = ["libmpr.so", "libmpr.m2b", "libmpr.mp4-trak-writer", "libmpr.tkhd-serializer"]
+status = "verified-offline"
+text = "E9845 observes a stock updater recorder pass its 1920x1080 fields to both the video-track writer and the AVC sample-description writer on the same MP4 handle. Original SPS dispatch goes through 0x921468. Bounded original replay verifies separate coded and display projections, including changing supplied coded width 1440 to display width 1920."
+evidence = ["E9845", "E9830", "E9838"]
+
+[[claim]]
+id = "MPR122"
+entities = ["libmpr.so", "libmpr.m2b", "libmpr.shard-map"]
+status = "verified-offline"
+text = "E9846 verifies the original MP4 dubbing filter configuration at 0x386404 and its tail provider. Both linked layouts reproduce 216 exact cases covering the six pinned definition records, all explicit device selectors, the fallback and primary/secondary-rate projections. One export and one indexed function row reach SPEC_READY."
+evidence = ["E9846", "E2749"]
+
+
+[[claim]]
+id = "MPR123"
+entities = ["libmpr.so", "libmpr.shard-map"]
+status = "verified-offline"
+text = "E9847 verifies named CLIP and MEDIAPRO file ownership in stock updater QEMU. The original CLIP lower writer transfers the exact 1424 serializer bytes and closes the same handle. Five original successful writes reconstruct all 789 MEDIAPRO bytes in each complete trace. The last MEDIAPRO update close and the separate legacy MP4 IFO class remain open."
+evidence = ["E9847", "E9840", "E9842", "E9838"]
+
+[[claim]]
+id = "MPR124"
+entities = ["libmpr.so", "libmpr.m2b", "libmpr.mp4-trak-writer"]
+status = "verified-offline"
+text = "E9848 joins the manager-selected original XavcMovieWriterFilter, AVC recorder, native moov construction, buffered flush and final seek to the original stop acknowledgement 0x4403. The lower class matches the backend tested in original returning rejection cases. The stock box-emission ABI reaches SPEC_READY. A product destructor, physical transport failure and captured-build compatibility remain separate open outcomes."
+evidence = ["E9848", "E9845", "E9843", "E9838", "E9803"]
+
+[[claim]]
+id = "MPR125"
+entities = ["libmpr.so", "libmpr.m9r", "libmpr.abi-tables", "libmpr.import-providers"]
+status = "verified-offline"
+text = "E9849 classifies 23,211 inline personality-0 and 12,274 compact personality-1 references in the original unwind index. Original libc and libgcc resolve the exact declared runtime providers through separate libgcc GOT cells. Both profiles restore guarded frames in both link layouts. The two personality imports reach SPEC_READY on their compact-runtime path. The timezone declaration remains LOCATED."
+evidence = ["E9849", "E9806", "E2741"]
+
+
+[[claim]]
+id = "MPR126"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9850 verifies 28 additional original returning exports and their unique complete function rows across 7,814 cases at each linked layout. The cohort covers immutable enum, recording state, monitor flag and thumbnail configuration contracts. Scoped FlashLib table behavior remains outside the grades while the writable table's mutability is unresolved."
+evidence = ["E9850", "E9812", "E2749"]
+
+[[claim]]
+id = "MPR127"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9851 verifies original MMgrMp4IfoAcsr and MMgrXavcIfoAcsr construction, distinct vtables and both UpdateParams methods. Each layout verifies 8 constructors, 72 individual updates and four two-update lifecycles. Two exact export entries and four exact function rows reach SPEC_READY. Both separate original legacy sequence factories reach the same Backup_read queue during the bounded construction replay. E9858 verifies that queue in an independent original-provider fixture."
+evidence = ["E9851", "E9847", "E2749"]
+
+[[claim]]
+id = "MPR128"
+entities = ["libmpr.so", "libmpr.m1c", "libmpr.wfs-fileif"]
+status = "verified-offline"
+text = "E9852 verifies original MprFileIf open, read, write, write-and-flush, seek, size and close through AviMMgr and the original dfs_If receiver in a stock virtual SD run. Exact provider results, counts, positions and stable FAT byte prefixes agree. Independent original guards and selection fixtures distinguish the stock WFS and DFS objects. Pending WFS sync and delete remain open."
+evidence = ["E9852", "E9848", "E9571", "E2747"]
+
+[[claim]]
+id = "MPR129"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9853 verifies eleven original M9R recorder-control and storage tags in 41 exact cases. Original reporters select their own source literals, execute complete scoped formatting, preserve caller guards and independently exercise wrap and output gates. Eleven tag rows reach SPEC_READY."
+evidence = ["E9853", "E9839", "E9802"]
+
+[[claim]]
+id = "MPR130"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9855 verifies ten original M9R media-field and status tags in 33 exact cases. Original formatters preserve guarded inputs, distinguish alternate selections and project signed rating, original big-endian timestamp and arbitration count fields. Ten tag rows reach SPEC_READY."
+evidence = ["E9855", "E9853", "E9802"]
+
+
+[[claim]]
+id = "MPR131"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings"]
+status = "verified-offline"
+text = "E9856 traces ten original case-sensitive tags across six domains from their ELF literal loads through original output. Twenty-eight cases verify exact enabled and suppressed output, ring wrap, guarded records, original field formatting and return or bounded exit."
+evidence = ["E9856", "E9802"]
+
+[[claim]]
+id = "MPR132"
+entities = ["libmpr.so", "libmpr.wfs-fileif", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9857 replays original AviMMgr owned field initialization and distinguishes the two original DFS and WFS accessor positions. The complete original descriptor leaf 0x49e080 preserves the one unmodified byte and external guards across both layouts and reaches SPEC_READY. A stock WFS-capable backend and successful pending SYNC/DELETE calls remain open."
+evidence = ["E9857", "E9852", "E9571"]
+
+[[claim]]
+id = "MPR133"
+entities = ["libmpr.so", "libmpr.osal-uipc"]
+status = "verified-offline"
+text = "E9858 verifies original read-only Backup IPC for two present package-preset keys and a missing-key control. The original userspace library, stock UIPC kernel dispatch, backup module and pool complete allocate, lookup, result and recycle across both layouts. The legacy IFO factories and other queue contracts remain open."
+evidence = ["E9858", "E9851", "E9809"]
+
+[[claim]]
+id = "MPR134"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.fea-core", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9854 verifies 54 original recorder-control function bodies in 6,052 guarded cases at each linked layout. Forty-seven distinct M1B export and function rows advance to SPEC_READY. Original inputs, native diagnostic side effects and exact recorder-control fields agree."
+evidence = ["E9854", "E9824", "E9809"]
+
+[[claim]]
+id = "MPR135"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.m9r", "libmpr.m2b"]
+status = "verified-offline"
+text = "E9859 verifies the original shared MMgr_Mcmd constructor and all 70 owned instructions in 432 cases at each layout. The exact two aliases, one function and five selected tag rows reach SPEC_READY."
+evidence = ["E9859", "E2742"]
+
+[[claim]]
+id = "MPR136"
+entities = ["libmpr.so", "libmpr.m9r", "libmpr.wfs-fileif"]
+status = "verified-offline"
+text = "E9860 verifies four complete original descriptor and drive-number function bodies at both layouts. The guarded receiver and source effects and every original table outcome match the scope. Four M9R functions reach SPEC_READY."
+evidence = ["E9860", "E9857"]
+
+[[claim]]
+id = "MPR137"
+entities = ["libmpr.so", "libmpr.fea-core"]
+status = "verified-offline"
+text = "E9861 observes the stock original FeaIf object, FeaCore acceptance, queue post, dispatcher and original EnterRec and PreRecStart replies with first word zero. Both runs preserve all 20 PreRecStart input bytes into the original handler. The stock ExitRec, PostRecStop and final outward callback execution remain open."
+evidence = ["E9861", "E2747", "E9838"]
+
+[[claim]]
+id = "MPR138"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.shard-map"]
+status = "verified-offline"
+text = "E9862 verifies 15 further original status and error tags in 44 original cases, with exact ring bytes and wrap, guarded fields, alternate storage selection and the original flash-label pointer stores."
+evidence = ["E9862", "E9856", "E9802"]
+
+[[claim]]
+id = "MPR139"
+entities = ["libmpr.so", "libmpr.m9r", "libmpr.osal-uipc", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9864 verifies both original legacy MP4 sequence factories and both derived constructors, with independently reconciled original loader TLS, authentic Backup IPC, and guarded caller outputs at two linked layouts. Four previously decompiled M9R function rows reach SPEC_READY. Original legacy file-facing behavior remains open."
+evidence = ["E9864", "E9858", "E9851", "E9847"]
+
+[[claim]]
+id = "MPR140"
+entities = ["libmpr.so", "libmpr.fea-core"]
+status = "verified-offline"
+text = "E9866 joins all 29 observed stock FeaCore replies to the registered FeaIf callback, the actual EventSwitcher in libmprctrl.so, and its original return. A separate stock trace matches the subscriber descriptor dispatch for EnterRec and Start. The waiter, ExitRec and whole-object teardown remain open."
+evidence = ["E9866", "E9861", "E2747"]
+
+[[claim]]
+id = "MPR141"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9868 verifies six original auxiliary media diagnostics in fifteen exact cases, including bounded header and progress data, guarded fields and output."
+evidence = ["E9868", "E9802"]
+
+[[claim]]
+id = "MPR142"
+entities = ["libmpr.so", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9869 verifies 19 complete original returning functions with independently checked entry witnesses and 353 owned instruction starts. Two linked layouts agree with guarded predictions in 2,655 cases each, without substituted calls or condition-state repair."
+evidence = ["E9869", "E0885", "E9807", "E9866"]
+
+[[claim]]
+id = "MPR143"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9870 verifies 17 original media contracts in five shards, including GetPictureSize, encoder diagnostics, four exact IFO UpdateParams routines and typed GPS and MXF conversions. Each layout verifies 522 typed cases across 995 owned instructions. Seventeen exports and 17 matching function rows reach SPEC_READY."
+evidence = ["E9870", "E9851", "E9812"]
+
+[[claim]]
+id = "MPR144"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9871 verifies eleven original camera diagnostics in fifty exact cases. The native original formatters and output agree on selectors, lengths, and fields. QUEUE and MPR_UTIL reach the verified formatter boundary before the lower transport."
+evidence = ["E9871", "E9802"]
+
+[[claim]]
+id = "MPR145"
+entities = ["libmpr.so", "libmpr.import-providers", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9872 resolves the original GLIBC_2.4 timezone declaration to the exact four-byte libc data object. Original libc updates the shared __timezone and timezone alias with observed stores in four POSIX fixtures at two layouts. The libmpr image has no relocation for this declaration. All 586 external import contracts now have original-code evidence."
+evidence = ["E9872", "E9803", "E9864", "E9849"]
+
+[[claim]]
+id = "MPR146"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9874 verifies three original native stdout diagnostic tags in seven cases using the original libc buffering and formatting behavior."
+evidence = ["E9874", "E9802"]
+
+[[claim]]
+id = "MPR147"
+entities = ["libmpr.so", "libmpr.fea-core", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9863 verifies five M1B export and function pairs and three complete M9R registration and clear routines. The original command table enters the native handler, and application calls observe original selector validation, duplicate handling, registration and clearing. The complete bodies reproduce 520 guarded cases at each linked layout."
+evidence = ["E9863", "E9854", "E9866"]
+
+[[claim]]
+id = "MPR148"
+entities = ["libmpr.so", "libmpr.fea-core", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9873 verifies two original synchronous media-history queries with authentic initialized owners and locked snapshots. Native libObj.so callers immediately check status and consume both exact output words. Two M1B exports and matching functions reach SPEC_READY."
+evidence = ["E9873", "E9812", "E9824"]
+
+[[claim]]
+id = "MPR149"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9877 verifies the original metadata assertion tag 17 in three mismatched-size variants and three equality controls. Stock libc formats the exact diagnostic bytes before its fatal dispatch."
+evidence = ["E9877", "E2742", "E9864"]
+
+[[claim]]
+id = "MPR150"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9876 verifies 11 original media parameter and metadata adapters in five shards. Each original layout matches 643 guarded cases and 384 owned instruction starts. Eleven export and function pairs reach SPEC_READY."
+evidence = ["E9876", "E9846", "E9870"]
+
+[[claim]]
+id = "MPR151"
+entities = ["libmpr.so", "libmpr.m2b", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9880 verifies both original divided-clip request publishers and the native dequeue on two linked layouts. Two ready inputs preserve the exact 128-byte payload. Busy or undersized cases preserve the queue and return the native error. The two exact M2B exports and functions reach SPEC_READY for request publication and return; clip grouping remains open."
+evidence = ["E9880", "E2912", "E9864"]
+
+[[claim]]
+id = "MPR152"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9881 verifies the original bidirectional MXF essence-mark selector tables and fourteen-field packed timecode projection, including the native error recorder and guarded null cases. Three exact M2E export/function pairs reach SPEC_READY in 196 cases across 222 owned instructions per layout."
+evidence = ["E9881", "E9870", "E9824"]
+
+[[claim]]
+id = "MPR153"
+entities = ["libmpr.so", "libmpr.m9r", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9882 verifies the original public-to-MPR content condition and MBP date/time conversions in 153 guarded cases at each linked layout. Both exact export/function pairs reach SPEC_READY."
+evidence = ["E9882", "E9870"]
+
+[[claim]]
+id = "MPR154"
+entities = ["libmpr.so", "libmpr.shard-map"]
+status = "verified-offline"
+text = "E9884 verifies seven native MEDIAPRO read results on two original mode-3 handles. Each first read returns the same 406-byte original file revision, then EOF with zero bytes and preserved destination. Three later reads match their exact prior file revisions. The first handle closes and clears on the same owner. The final update-handle close remains open."
+evidence = ["E9884", "E9847", "E9842"]
+
+[[claim]]
+id = "MPR155"
+entities = ["libmpr.so", "libmpr.m9r", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9885 verifies the original recording-buffer rate and linked record flags, including both native diagnostics and guarded boundaries. One export and four exact M9R functions reach SPEC_READY in 712 cases at each linked layout."
+evidence = ["E9885", "E9876", "E9846"]
+
+[[claim]]
+id = "MPR156"
+entities = ["libmpr.so", "libmpr.wfs-fileif", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9886 verifies original FileIf lookup and unlink against layouts initialized by the original append path. First-match and missing comparisons, all exposed neighbor placements and native release complete in 30 guarded cases per layout. Two M1C exports and matching functions reach SPEC_READY."
+evidence = ["E9886", "E9852", "E9571"]
+
+[[claim]]
+id = "MPR157"
+entities = ["libmpr.so", "libmpr.m9r", "libmpr.m2b", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9889 assigns five exact M9R function rows to retained original WFS path, MP4 visual-entry and MEDIAPRO memory-writer proofs. Four retained stock media sets agree on MP4 geometry, frame counts, embedded CLIP XML and the MEDIAPRO material reference. The host file comparisons carry zero additional maturity credit."
+evidence = ["E9889", "E9857", "E9816", "E9842", "E9884"]
+
+[[claim]]
+id = "MPR158"
+entities = ["libmpr.so", "libmpr.m9r", "libmpr.m2b", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9890 credits the original AVC parameter-set count accessor from retained E9826 buffered output cases. Host demuxing agrees with 21 retained stock XAVC S sample tables and their one-frame edit offset. Both exported legacy MP4s match their host-seeded input byte-for-byte."
+evidence = ["E9890", "E9826", "E9838", "E9852", "E9864"]
