@@ -34,6 +34,7 @@ records = [
   "E2937",
   "E2938",
   "E2939",
+  "E2940",
   "E2904",
   "E2905",
   "E2906",
@@ -929,3 +930,6 @@ evidence = ["E2938"]
 id = "MPR99"
 text = "PubUtil preserves 20 capture gamma codes and eight color primaries codes in both directions across the complete 16-bit input domain. Both accept 0xffff and reject 0xffffffff. Zero is valid only for primaries. Rejected selectors return 1 and leave the destination word untouched."
 evidence = ["E2939"]
+id = "MPR100"
+text = "MprMonCtrl audio codec, audio type, still quality and still color space accept unsigned monitor indices through 4, 9, 1 and 2 respectively. All four return pointer 0xad01c4 above range. The video codec lookup has a dedicated literal for selector 255 distinct from its general fallback."
+evidence = ["E2940"]
