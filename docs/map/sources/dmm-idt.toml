@@ -93,6 +93,7 @@ records = [
   "E2798",
   "E2799",
   "E2800",
+  "E2801",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -752,6 +753,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "Four ILCE-6400 2.00 user-space libraries build AllocUnitNew themselves: libupdaterufp udtr_alloc_dmm (0x1b2), libInfraDlnaControl dmm_alloc_unit (0x23b), libInfraMediaCommon mcmn_dmm_alloc called from libInfraFsys (0x15b, mode 4) and libBizFw DmmCh::allocNew called from libObj (0x205, 0x243, 0x28a). The fields they set differently from av-cam's message (+0xc, +0x10, mode 4) do not change dmm.ko's grant. Sent as the same message, the units get 0x200000, 0x400000, 0x400000, 0x2000, 0xfd2000 and 0x400 B."
 evidence = ["E2800"]
+
+[[claim]]
+id = "DMM2801"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 av-cam builders 0x63c16054 (mode r2) and 0x63c13d48 -> 0x63c14106 (mode from a halfword table {1, 2, 4}) send AllocUnitNew synchronously to dmm.ko's queue. Eight units requested at constant sites in mode 1 are granted: 0x34c, 0x34d and 0x37e 0x24000 B each, 0x34e 0x3800, 0x37d 0x1000, 0x37f 0x800, 0x386 0x2000000 and 0x365 0x14fa000."
+evidence = ["E2801"]
 
 # --------------------------------------------------------------- frontier
 
