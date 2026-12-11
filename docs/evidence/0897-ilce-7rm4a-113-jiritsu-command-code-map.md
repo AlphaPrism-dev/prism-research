@@ -72,7 +72,10 @@ Handler addresses are from the `.dynsym` of this binary (section 0 table).
   (what the dlopened constructor does: the RAM-only loader install), the control path from a
   `SET_FILE2` packet to a live loader is traced at every step except the USB byte transport.
 - **Does not establish (still open, and none resolvable by a QEMU `libJiritsu` run):**
-  - **Service-mode entry and auth** (`senserShellCommand`) on 1.13.
+  - **Service-mode entry and auth** (`senserShellCommand`) on 1.13 — now mapped statically in
+    [E0898](0898-ilce-7rm4a-113-jiritsu-mode-gate-and-service-auth.md): the `/tmp/jmode` enable gate
+    and the level-based Senser auth (`start_authentication` / `adjCodeLevel`) are identified, but the
+    required level and handshake remain hardware-only.
   - **The USB transport itself** — there is no Senser device in QEMU; E0896 fired the constructor
     with an `LD_PRELOAD` stand-in for exactly this reason.
   - **A 7RM4A USB-chunk launcher** (`A7RM4A_RAM_USB_DONE`) and the `GET_FILE2` receipt traversal on

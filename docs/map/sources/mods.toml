@@ -72,6 +72,7 @@ records = [
   "E0895",
   "E0896",
   "E0897",
+  "E0898",
 ]
 
 [[entity]]
@@ -590,6 +591,13 @@ entities = ["mod.loader-v2"]
 status = "verified-offline"
 text = "The ILCE-7RM4A 1.13 Jiritsu AdjustControl command-code map is re-derived by static disassembly of libJiritsu.so (6c7ae7e7..., 166,664 B) and equals the map the proven ILCE-7M3 route used on a camera (E0811). The dispatcher at 0x7028 reads the command halfword at message offset 0x1A (ldrh r3,[r0,#26]), subtracts one, bounds-checks <=17, and branches an 18-entry Thumb tbb at 0x7036 (the E0554 shape). Codes: MOUNT 0x02 -> cmd_mount (0x6440); SET_FILE_PATH 0x0F -> adj_cmd_set_file_path (0x5218); SET_FILE2 0x10 -> adj_cmd_set_file2 (0x5a70) -> dlopen; GET_FILE2 0x11 -> adj_cmd_get_file2 (0x5f58); FILE_DELETE2 0x12 -> cmd_file_delete2 (0x5e88). Two-level dispatch: the top table routes 0x0F/0x10 to cmd_high_capacity_send_file, whose inner tbb (0x6ae6, subs #6) routes 0x0F->set_file_path and 0x10->set_file2, and 0x11 to cmd_high_capacity_get_file (inner tbb 0x6ef2, subs #8) ->adj_cmd_get_file2. The full code 0x10 -> adj_cmd_set_file2 -> blx dlopen(/tmp/jiritsu/libJit.so, RTLD_LAZY) chain is direct branches with every jump table resolved (with E0895). This closes the E0895 code-map gap. cmd_mask is also 0x4000 (same as the 7M3, vs 0x0000 on the 7C): libJiritsu jit_thread does `and r3,#0xf000; cmp r3,#0x4000; beq <dispatch>`, so the host sends command 0x4000|code. USB product IDs: service 0x0336 (shared), MSC 0x0D9D (ILCE-7RM4A). jiritsu_ram_install.py gains an ilce_7rm4a preflight-only target (--check only). Still open and not resolvable by a QEMU libJiritsu run: service-mode entry and auth on 1.13, a 7RM4A USB-chunk launcher (A7RM4A_RAM_USB_DONE) and GET_FILE2 receipt traversal, and the USB byte transport (no Senser device in QEMU; E0896 used an LD_PRELOAD stand-in). Static only; nothing executed; no QEMU, no camera."
 evidence = ["E0897"]
+
+[[claim]]
+id = "C9210"
+entities = ["mod.loader-v2"]
+status = "verified-offline"
+text = "The ILCE-7RM4A 1.13 first-install dlopen is gated by a file-existence marker, not a payload signature, and the real trust boundary is level-based Senser authentication. Static disassembly of libJiritsu.so (6c7ae7e...) shows CImJiritsu::jit_thread (0x7418), for a type-1 service message, calls stat(\"/tmp/jmode\") via the helper at 0x902c before the E0897 cmd_mask dispatch: if the marker is absent it logs 'not jmode' and bails; if present ('have jmode') it proceeds to honor the command, including SET_FILE2 0x10 -> adj_cmd_set_file2 -> dlopen. The 0x902c helper tail-calls __xstat (movs r0,#3; b __xstat@plt), i.e. it is stat() not MD5 (the real MD5 wrapper is the adjacent stub at 0x9020 -> b MD5@plt); there is no per-payload MD5 or signature on the SET_FILE2->dlopen path, so once /tmp/jmode exists dlopen runs the uploaded /tmp/jiritsu/libJit.so bytes as uid 0 (as on the camera-proven 7M3 route, E0811). The marker is produced by entering Senser jiritsu mode: the @JIRITSU_MODE token is present in adjstctl.elf, libInfraMediaCommon.so and libsencore.so, and libsencore.so exposes the authentication machinery WorkerThreadManager::start_authentication, adjCodeLevel, pFunc_level_A/B/C, Command::Execute(SenserPacket*). So the security of the first install rests on passing Senser auth to the level that can enter jiritsu mode (inference: level-gated via adjCodeLevel), not on the payload. The /tmp/jiritsu staging dir is created by cmd_mount's sys_dir_create (0x6462); the exact open(O_CREAT) that creates /tmp/jmode was not isolated (inference from the sys_dir_create + 'cmd_format: delete jmode' lifecycle). This narrows the sole remaining real-install unknown to one named, hardware-only, brick-adjacent gate: Senser start_authentication / adjCodeLevel level for @JIRITSU_MODE, which QEMU cannot reach (no Senser device; E0896 used an LD_PRELOAD stand-in). Static only; nothing executed; no QEMU, no camera."
+evidence = ["E0898"]
 
 [[frontier]]
 id = "F02"
