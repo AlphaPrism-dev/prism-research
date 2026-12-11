@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two.
 - **Evidence span:** see record index; last reviewed 2026-12-11.
-- **Deep review:** 114 of 174 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 114 of 175 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -210,6 +210,7 @@ Current knowledge:
 - **MPR183** `OFFLINE` E9885 verifies the original recording-buffer rate and linked record flags, including both native diagnostics and guarded boundaries. One export and four exact M9R functions reach SPEC_READY in 712 cases at each linked layout. ([E9885](../evidence/9885-libmpr-original-record-filter-fields.md), [E9876](../evidence/9876-libmpr-original-media-adapter-contracts.md), [E9846](../evidence/9846-libmpr-dubbing-filter-configuration.md))
 - **MPR184** `OFFLINE` E9886 verifies original FileIf lookup and unlink against layouts initialized by the original append path. First-match and missing comparisons, all exposed neighbor placements and native release complete in 30 guarded cases per layout. Two M1C exports and matching functions reach SPEC_READY. ([E9886](../evidence/9886-libmpr-original-fileif-handle-list.md), [E9852](../evidence/9852-libmpr-stock-fileif-dfs-and-wfs-guards.md), [E9571](../evidence/9571-libmpr-m1c-handle-list-fileif-dispatch.md))
 - **MPR185** `OFFLINE` E9889 assigns five exact M9R function rows to retained original WFS path, MP4 visual-entry and MEDIAPRO memory-writer proofs. Four retained stock media sets agree on MP4 geometry, frame counts, embedded CLIP XML and the MEDIAPRO material reference. The host file comparisons carry zero additional maturity credit. ([E9889](../evidence/9889-libmpr-retained-media-evidence-accounting.md), [E9857](../evidence/9857-libmpr-wfs-accessor-boundary.md), [E9816](../evidence/9816-libmpr-mp4-buffered-writer-contracts.md), [E9842](../evidence/9842-libmpr-mediapro-output.md), [E9884](../evidence/9884-libmpr-stock-xavc-profile-read-results.md))
+- **MPR196** `OFFLINE` AVCHD reads its metadata backend from receiver +0x3c and M2PS from +0x44. Each GPS accessor copies the six-word entry ID to entry SP minus 48 and forwards both output pointers. Folder date lookup passes only the ID words at +4 and +16. ([E2951](../evidence/2951-avchd-m2ps-folder-date-inputs.md))
 
 Do not rely on:
 
@@ -724,7 +725,7 @@ Current knowledge:
 - **MPR29** `OFFLINE` In QEMU sony-a6400 with CODEC_LIMITS=1, XAVC S recording writes C0001.MP4 (12,586,585 B, 90 frames, tkhd 1920x1080, avc1 1920x1080) whose video stream bitrate (49,996,805 bps) matches the IMOLA ENC_START target_bps (50,000,000 bps, ratio 0.999936, size_follows_bitrate=true). ILCE-7C 2.03 libmpr.so (1ea528de...) matches M2D GetPictureSize (0x008a45a0), CnvRecQualityMBtoMPR (0x008dfa98), and EncOpen Gates 1-6 (Gate 6 at 0x00375fb0 selecting 0x1610/0x210/0x1520). ([E0865](../evidence/0865-libmpr-tkhd-clip-close-writer-enc-start-trace-and-a7c-m2d.md))
 - **MPR31** `OFFLINE` 5th-body ZV-E10 2.03 libmpr.so (e68436d1...) matches MprLibCore::GetPictureSize (0x008a4678, 15-entry tbb), MprLibCore::EncOpen (0x008a4930, Gates 1-6 with Gate 6 at 0x008a3f6c covering the 20 resolution/rate cases), and mxfIfo_CommonSequence::CnvRecQualityMBtoMPR (0x008dfb70). ([E0867](../evidence/0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md))
 
-## Record index (174 files)
+## Record index (175 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -815,6 +816,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2938](../evidence/2938-encoder-lifecycle-status-routing.md) | 2026-12-10 | Trace encoder lifecycle status notifications and return values |  |  |
 | [E2939](../evidence/2939-gamma-primaries-selector-domains.md) | 2026-12-10 | Verify capture gamma and color primaries across all 16-bit inputs |  |  |
 | [E2940](../evidence/2940-codec-still-monitor-selectors.md) | 2026-12-10 | Verify codec and still image monitor selector tables |  |  |
+| [E2951](../evidence/2951-avchd-m2ps-folder-date-inputs.md) | 2026-12-11 | Verify AVCHD and M2PS GPS and folder date inputs |  |  |
 | [E9568](../evidence/9568-libmpr-mp4-box-writer-chain.md) | 2026-12-06 | libmpr.so mp4lib box-writer chain, fourcc literals and relocation negatives | yes |  |
 | [E9569](../evidence/9569-libmpr-m2ps-resolution-numbering.md) | 2026-12-06 | libmpr.so M2C resolution category mapping and M2PS numbering mode | yes |  |
 | [E9570](../evidence/9570-libmpr-encoder-picture-size-quality-encopen.md) | 2026-12-06 | libmpr.so M2D picture-size table, quality conversion table and EncOpen gates | yes |  |
