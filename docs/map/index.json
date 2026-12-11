@@ -4508,7 +4508,8 @@
         "MPR99",
         "MPR100",
         "MPR101",
-        "MPR102"
+        "MPR102",
+        "MPR103"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4648,7 +4649,8 @@
         "MPR89",
         "MPR90",
         "MPR93",
-        "MPR94"
+        "MPR94",
+        "MPR103"
       ],
       "inactive_claims": [
         "MPR17"
@@ -4896,7 +4898,8 @@
         "MPR16",
         "MPR18",
         "MPR19",
-        "MPR93"
+        "MPR93",
+        "MPR103"
       ],
       "inactive_claims": [
         "MPR17"
@@ -38255,6 +38258,13 @@
         "id": "MPR53",
         "file": "2894-visual-entry-descriptor-producer.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR103",
+        "file": "2894-visual-entry-descriptor-producer.md",
+        "status": "verified-offline"
       }
     ],
     "E2895": [
@@ -55577,6 +55587,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR103",
+        "file": "9816-libmpr-mp4-buffered-writer-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F02",
         "file": "9816-libmpr-mp4-buffered-writer-contracts.md"
@@ -55666,6 +55683,21 @@
         "id": "MPR102",
         "file": "9825-libmpr-request-and-storage-diagnostic-output.md",
         "status": "verified-offline"
+      }
+    ],
+    "E9826": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR103",
+        "file": "9826-libmpr-avc-sample-entry-producer.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "9826-libmpr-avc-sample-entry-producer.md"
       }
     ],
     "README": [
@@ -65069,6 +65101,9 @@
       "libmpr"
     ],
     "9825-libmpr-request-and-storage-diagnostic-output.md": [
+      "libmpr"
+    ],
+    "9826-libmpr-avc-sample-entry-producer.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

@@ -101,6 +101,7 @@ records = [
   "E9823",
   "E9824",
   "E9825",
+  "E9826",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -161,6 +162,7 @@ deep_reviewed = [
   "E9823",
   "E9824",
   "E9825",
+  "E9826",
 ]
 
 [[entity]]
@@ -587,8 +589,8 @@ id = "F02"
 title = "Native coded geometry through the runtime stsd and encoder path"
 state = "open"
 entities = ["libmpr.tkhd-serializer", "libmpr.mp4-trak-writer", "libmpr.m2b"]
-evidence = ["E0803", "E0893", "E0894", "E0895", "E0896", "E9816"]
-next = "The captured-build tkhd path has been observed at clip close, and the 3:2 display-height rewrite has recorded on camera. Follow the actual avc1 writer and its input descriptor in the recording path, and compare the coded width and height in avc1 and SPS with the encoder start and completed clip."
+evidence = ["E0803", "E0893", "E0894", "E0895", "E0896", "E9816", "E9826"]
+next = "The captured-build tkhd path has been observed at clip close, and the 3:2 display-height rewrite has recorded on camera. E9826 establishes the original avc1 and avcC construction and serialization from supplied descriptors and parameter sets. Follow the stock recording producer into that chain and compare coded geometry in avc1 and SPS against the encoder start and completed clip."
 read_in_result = "The original writer and geometry producer PCs, with matching coded dimensions in the encoder, avc1 and SPS of a closed non-16:9 clip."
 
 [[frontier]]
@@ -1073,3 +1075,10 @@ entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.shard-map", "libmpr.m9r"]
 status = "verified-offline"
 text = "E9825 exercises twelve original M9R tags across 36 exact request, filename usage and storage information cases. Both traversal orders verify the original tag handoffs, complete diagnostic ring image, neighboring ring and caller memory guards. The usage cases return through the original validation paths before any storage lookup. Twelve tag rows advance from LOCATED to SPEC_READY."
 evidence = ["E9825", "E9802", "E2742"]
+
+[[claim]]
+id = "MPR103"
+entities = ["libmpr.so", "libmpr.m2b", "libmpr.mp4-trak-writer"]
+status = "verified-offline"
+text = "E9826 replays the original AVC descriptor builder, configuration, SPS/PPS append, size functions and buffered stsd writer at two load layouts. Four positive cases and twelve controls per layout verify supplied 16-bit coded geometry, independent AVC parameter-set bytes, original allocation and copying, and three nested box sizes. The stock recording route and encoder geometry source remain open."
+evidence = ["E9826", "E9816", "E2894"]
