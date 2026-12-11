@@ -394,7 +394,7 @@
     },
     {
       "id": "dmm-unit-0x6190e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x6190e",
       "extents": [
@@ -405,10 +405,11 @@
         "E0870",
         "E0872",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2803"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x6190e (extent id(s) 0x88).",
-      "note": "Config E0870: 0x88->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0872 consumer: av-cam.bin@0x639121bc AllocShareWrap_0x63940c50 (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x88->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0872 consumer: av-cam.bin@0x639121bc AllocShareWrap_0x63940c50 (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2803 replay: requested at 0x639121bc through 0x63940c50 -> 0x6394040c, AllocUnitRendezvous (opcode 0xc, count 1), sent synchronously like AllocNew; the original dmm.ko (dmm_ctrl_AllocUnitRendezvousHdlr) grants one extent of 0xd2f00 B (first placement 0x3c000000), the same for two keys, flags and rules. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x6190d",
@@ -2003,7 +2004,7 @@
     },
     {
       "id": "dmm-unit-0x20221c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x20221c",
       "extents": [
@@ -2014,10 +2015,11 @@
         "E0870",
         "E0872",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2803"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x20221c (extent id(s) 0x127).",
-      "note": "Config E0870: 0x127->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0872 consumer: av-cam.bin@0x6391490c AllocShareWrap_0x63940c50 (8 static sites). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x127->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0872 consumer: av-cam.bin@0x6391490c AllocShareWrap_0x63940c50 (8 static sites). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2803 replay: requested at 0x6391c8cc and 0x6391ce2e through 0x63940c50 -> 0x6394040c, AllocUnitRendezvous (opcode 0xc, count 1), sent synchronously like AllocNew; the original dmm.ko (dmm_ctrl_AllocUnitRendezvousHdlr) grants one extent of 0x6540 B (first placement 0xa000000), the same for two keys, flags and rules. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x20221d",
@@ -5776,7 +5778,7 @@
     },
     {
       "id": "dmm-unit-0x293",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x293",
       "extents": [
@@ -5787,10 +5789,11 @@
         "E0870",
         "E0872",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2803"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x293 (extent id(s) 0x38c).",
-      "note": "Config E0870: 0x38c->0x3f2->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0872 consumer: av-cam.bin@0x6390d16c AllocShareWrap_0x63940c50 (11 static sites). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x38c->0x3f2->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0872 consumer: av-cam.bin@0x6390d16c AllocShareWrap_0x63940c50 (11 static sites). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2803 replay: requested at 0x6391bfe2, 0x6391c41c, 0x6391c838 and 0x6391cd9a through 0x63940c50 -> 0x6394040c, AllocUnitRendezvous (opcode 0xc, count 1), sent synchronously like AllocNew; the original dmm.ko (dmm_ctrl_AllocUnitRendezvousHdlr) grants one extent of 0x184400 B (first placement 0x1c7c1180), the same for two keys, flags and rules. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x294",
@@ -10575,8 +10578,8 @@
     "total": 592,
     "unmapped": 0,
     "located": 81,
-    "decompiled": 256,
-    "spec_ready": 255,
+    "decompiled": 253,
+    "spec_ready": 258,
     "items": 592
   }
 }
