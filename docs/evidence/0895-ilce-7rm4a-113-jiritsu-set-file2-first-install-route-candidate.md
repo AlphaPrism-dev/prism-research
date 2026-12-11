@@ -58,6 +58,8 @@ The callers of `libJiritsu` on this image are `adjstctl.elf`, `libInfraMediaComm
   `tools/setup_usb_debugger.py --check-only` to enter Senser and authenticate (E0811 §146).
 - [A] **The AdjustControl command codes** on 1.13. E0811 used category `0x1001`, command `0x4000|code`
   with `MOUNT 0x02`, `SET_FILE_PATH 0x0F`, `SET_FILE2 0x10`. The code map was not re-derived here.
+  **Update ([E0897](0897-ilce-7rm4a-113-jiritsu-command-code-map.md)):** the 1.13 code map is now
+  re-derived and equals this map; the `cmd_mask` / envelope value (`0x4000` on the 7M3) is still open.
 - [A] **The constructor runs as uid 0** on 1.13. Very likely (same stack as the 7M3), unverified.
 - [A] **A `-M sony-a7rm4a` service / Jiritsu harness.** None exists; E0811's dry-run used `sony-a7m3`.
 - [A] **im.elf restore-from-DDR at power-on** (E0806): whether a preload hook survives every power-on
