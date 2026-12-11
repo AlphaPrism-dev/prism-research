@@ -221,13 +221,13 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9846",
-        path="docs/evidence/9846-libmpr-dubbing-filter-configuration.md",
+        evidence_id="E9849",
+        path="docs/evidence/9849-libmpr-compact-unwind-dispatch.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: recorder handoff and original dubbing configuration",
+        title="ILCE-6400 libmpr.so: XAVC box emission and compact unwind providers",
         demonstrated=(
-            "The original recorder shares its geometry between track and AVC sample-entry creation. "
-            "The dubbing configuration passes 216 exact cases per layout. Weighted maturity is 77.67%."
+            "The stock XAVC filter closes through the native muxer and acknowledges stop. Two original ARM compact "
+            "unwind providers restore guarded frames. Weighted maturity is 78.23%."
         ),
         boundary=(
             "The original AVC width guard rejects 1620 and 3240. The initial recorder-side geometry producer, "

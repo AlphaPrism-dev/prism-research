@@ -16,9 +16,10 @@
         "E0882",
         "E0886",
         "E9840",
-        "E9842"
+        "E9842",
+        "E9847"
       ],
-      "notes": "Original replay verifies the in-memory CLIP video projection and complete MEDIAPRO Properties and Material serialization. The file-facing ownership, failure propagation and record lifetime remain open."
+      "notes": "E9840 and E9842 verify in-memory serialization. E9847 verifies named CLIP ownership and the complete MEDIAPRO write history. The final MEDIAPRO update-handle close, other class read/update and filesystem errors remain open."
     }
   ],
   "exports": [

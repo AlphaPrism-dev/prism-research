@@ -1,15 +1,15 @@
 {
   "image_sha256": "40a86215a4a03d30be0f12a492739898c509a5eb221586e774478c545b09bb12",
   "image_bytes": 12740352,
-  "overall_pct": 77.67434929012587,
+  "overall_pct": 78.22554382937501,
   "metrics": {
     "abi": {
       "weight": 0.15,
       "denominator": 12,
-      "maturity_pct": 80.0,
+      "maturity_pct": 83.33333333333331,
       "states": {
-        "SPEC_READY": 6,
-        "DECOMPILED": 6
+        "SPEC_READY": 7,
+        "DECOMPILED": 5
       }
     },
     "exports": {
@@ -45,10 +45,10 @@
     "imports": {
       "weight": 0.2,
       "denominator": 586,
-      "maturity_pct": 99.6160409556314,
+      "maturity_pct": 99.87201365187714,
       "states": {
-        "SPEC_READY": 583,
-        "LOCATED": 3
+        "SPEC_READY": 585,
+        "LOCATED": 1
       }
     }
   },
@@ -111,7 +111,7 @@
       "imports": 3,
       "tags": 13,
       "functions": 10,
-      "maturity_pct": 93.84615384615384
+      "maturity_pct": 94.87179487179488
     },
     {
       "id": "M2C",
@@ -171,7 +171,7 @@
       "imports": 327,
       "tags": 934,
       "functions": 34848,
-      "maturity_pct": 59.50644425513203
+      "maturity_pct": 59.51056637994997
     }
   ]
 }

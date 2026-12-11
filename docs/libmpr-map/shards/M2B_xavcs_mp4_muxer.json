@@ -28,7 +28,7 @@
     },
     {
       "id": "xavc-multiplex-abi",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "description": "XavcMultiplexFilter / XavcMRecFltMgr_bni MP4/XAVC S box emission ABI",
       "evidence": [
         "E0795:M2B:dead-import",
@@ -36,9 +36,11 @@
         "E0886",
         "E9838",
         "E9843",
-        "E9845"
+        "E9845",
+        "E9803",
+        "E9848"
       ],
-      "notes": "E9838 verifies the original manager and native box writes. E9843 verifies scoped event dispatch and stock native callback completions. E9845 joins the native video-track and sample-entry geometry. Full filter graph and storage lifetimes remain open."
+      "notes": "Original stock updater filter-to-native-muxer ownership, boxed output and acknowledged stop are verified in QEMU. Original replay verifies native buffered and lower-backend guard propagation. The imported names and observed XavcMovieWriterFilter are distinct. Product destruction and external transport recovery are outside the verified box-emission ABI."
     }
   ],
   "exports": [

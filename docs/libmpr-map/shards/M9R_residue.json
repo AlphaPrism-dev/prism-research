@@ -5037,20 +5037,22 @@
     },
     {
       "symbol": "__aeabi_unwind_cpp_pr0",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0882:libgcc_s.so.1",
-        "E0886"
+        "E0886",
+        "E9849"
       ]
     },
     {
       "symbol": "__aeabi_unwind_cpp_pr1",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0882:libgcc_s.so.1",
-        "E0886"
+        "E0886",
+        "E9849"
       ]
     },
     {

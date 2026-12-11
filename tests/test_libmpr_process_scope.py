@@ -23,6 +23,7 @@ try:
     from tools.research import libmpr_binding_contracts as contracts  # noqa: E402
     from tools.research import libmpr_dynamic_relocations as dynamic  # noqa: E402
     from tools.research import libmpr_process_scope as ps  # noqa: E402
+    from tools.research import libmpr_unwind_dispatch as unwind  # noqa: E402
     from tools.research import elf_plt_providers as epp  # noqa: E402
     HAVE_TOOLS = True
 except ImportError:  # pragma: no cover - pyelftools missing
@@ -235,6 +236,7 @@ class TrackedLedger(unittest.TestCase):
         supported = contracts.promotion_symbols()
         relocated = dynamic.promotion_symbols(dynamic.LEDGER)
         weak_init = {"__gmon_start__"}
+        compact_unwind = unwind.promotion_symbols()
         grades = {}
         for path in (MAP / "shards").glob("M*.json"):
             for item in json.loads(path.read_bytes())["imports"]:
@@ -242,12 +244,14 @@ class TrackedLedger(unittest.TestCase):
         self.assertEqual({name for name, (_, ids) in grades.items() if "E9803" in ids}, supported)
         self.assertEqual({name for name, (_, ids) in grades.items() if "E9806" in ids}, relocated)
         self.assertEqual({name for name, (_, ids) in grades.items() if "E9811" in ids}, weak_init)
+        self.assertEqual({name for name, (_, ids) in grades.items() if "E9849" in ids}, compact_unwind)
         self.assertFalse(supported & relocated)
         self.assertFalse(weak_init & (supported | relocated))
+        self.assertFalse(compact_unwind & (supported | relocated | weak_init))
         self.assertEqual({name for name, (grade, _) in grades.items() if grade == "SPEC_READY"},
-                         supported | relocated | weak_init)
+                         supported | relocated | weak_init | compact_unwind)
         self.assertEqual(Counter(grade for grade, _ in grades.values()),
-                         {"SPEC_READY": 583, "LOCATED": 3})
+                         {"SPEC_READY": 585, "LOCATED": 1})
 
 
 FIRMWARE = HAVE_TOOLS and all((ps.DEV / rel).exists() for rel, _ in ps.FILES.values())

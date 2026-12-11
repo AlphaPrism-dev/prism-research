@@ -121,6 +121,9 @@ records = [
   "E9844",
   "E9845",
   "E9846",
+  "E9847",
+  "E9848",
+  "E9849",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -201,6 +204,9 @@ deep_reviewed = [
   "E9844",
   "E9845",
   "E9846",
+  "E9847",
+  "E9848",
+  "E9849",
 ]
 
 [[entity]]
@@ -222,7 +228,7 @@ id = "libmpr.shard-map"
 kind = "source"
 name = "docs/libmpr-map shard map and dashboard"
 aliases = ["libmpr-map", "libmpr_dashboard", "libmpr_progress.json"]
-summary = "The ten-domain dashboard is at 77.67 % after E9846 across 12 ABI items, 3,020 exports, 998 tags, 37,576 function rows and 586 imports. The generated libmpr_progress.json carries the per-grade totals."
+summary = "The ten-domain dashboard is at 78.23 % after E9849 across 12 ABI items, 3,020 exports, 998 tags, 37,576 function rows and 586 imports. The generated libmpr_progress.json carries the per-grade totals."
 
 [[entity]]
 id = "libmpr.m9r"
@@ -236,7 +242,7 @@ id = "libmpr.m2b"
 kind = "problem"
 name = "M2B XAVC S, MP4 muxer, tkhd/stsd and Open Gate shard"
 aliases = ["M2B", "xavcs_mp4_muxer"]
-summary = "The recording-container shard holds 10 function rows, 11 exports, 13 tags and 2 ABI items (tkhd-stsd-writer-abi and xavc-multiplex-abi). E9830 identifies the native AVC width gate and E9838 observes the stock mp4lib muxer writing a closed XAVC S clip."
+summary = "The recording-container shard holds 10 function rows, 11 exports, 13 tags and 2 ABI items (tkhd-stsd-writer-abi and xavc-multiplex-abi). E9830 identifies the native AVC width gate and E9838 observes the stock mp4lib muxer writing a closed XAVC S clip. E9848 verifies the original box-emission ABI through the acknowledged stop and bounded native backend errors."
 
 [[entity]]
 id = "libmpr.m2d"
@@ -633,11 +639,11 @@ read_in_result = "The original writer and geometry producer PCs, with matching c
 
 [[frontier]]
 id = "F03"
-title = "M9R residue: 3,322 located functions and the remaining import boundaries"
+title = "M9R residue: 3,322 located functions and the remaining timezone import boundary"
 state = "open"
 entities = ["libmpr.m9r", "libmpr.function-rows", "libmpr.import-providers"]
-evidence = ["E2741", "E2751", "E2752", "E2753", "E9651", "E9844"]
-next = "Extend the independent Thumb entry witnesses for remaining rows. E9827 follows direct transfers through entries absent from the original index. Continue with independently verified instruction-mode and indirect address evidence, retaining precise indexed body ownership and local control flow. Search for new evidence on unresolved runtime import providers in the pinned im.elf process scope."
+evidence = ["E2741", "E2751", "E2752", "E2753", "E9651", "E9844", "E9849"]
+next = "Extend the independent Thumb entry witnesses for remaining rows. E9827 follows direct transfers through entries absent from the original index. Continue with independently verified instruction-mode and indirect address evidence, retaining precise indexed body ownership and local control flow. E9849 verifies both compact unwind provider paths. Search for an original consumer of the remaining __timezone declaration in the pinned process scope."
 read_in_result = "Independent entry witnesses, full local decompilation receipts for admitted rows, and original-code behavior when provider contracts support a replay."
 
 [[frontier]]
@@ -1254,3 +1260,25 @@ entities = ["libmpr.so", "libmpr.m2b", "libmpr.shard-map"]
 status = "verified-offline"
 text = "E9846 verifies the original MP4 dubbing filter configuration at 0x386404 and its tail provider. Both linked layouts reproduce 216 exact cases covering the six pinned definition records, all explicit device selectors, the fallback and primary/secondary-rate projections. One export and one indexed function row reach SPEC_READY."
 evidence = ["E9846", "E2749"]
+
+
+[[claim]]
+id = "MPR123"
+entities = ["libmpr.so", "libmpr.shard-map"]
+status = "verified-offline"
+text = "E9847 verifies named CLIP and MEDIAPRO file ownership in stock updater QEMU. The original CLIP lower writer transfers the exact 1424 serializer bytes and closes the same handle. Five original successful writes reconstruct all 789 MEDIAPRO bytes in each complete trace. The last MEDIAPRO update close and the separate legacy MP4 IFO class remain open."
+evidence = ["E9847", "E9840", "E9842", "E9838"]
+
+[[claim]]
+id = "MPR124"
+entities = ["libmpr.so", "libmpr.m2b", "libmpr.mp4-trak-writer"]
+status = "verified-offline"
+text = "E9848 joins the manager-selected original XavcMovieWriterFilter, AVC recorder, native moov construction, buffered flush and final seek to the original stop acknowledgement 0x4403. The lower class matches the backend tested in original returning rejection cases. The stock box-emission ABI reaches SPEC_READY. A product destructor, physical transport failure and captured-build compatibility remain separate open outcomes."
+evidence = ["E9848", "E9845", "E9843", "E9838", "E9803"]
+
+[[claim]]
+id = "MPR125"
+entities = ["libmpr.so", "libmpr.m9r", "libmpr.abi-tables", "libmpr.import-providers"]
+status = "verified-offline"
+text = "E9849 classifies 23,211 inline personality-0 and 12,274 compact personality-1 references in the original unwind index. Original libc and libgcc resolve the exact declared runtime providers through separate libgcc GOT cells. Both profiles restore guarded frames in both link layouts. The two personality imports reach SPEC_READY on their compact-runtime path. The timezone declaration remains LOCATED."
+evidence = ["E9849", "E9806", "E2741"]
