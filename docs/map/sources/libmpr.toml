@@ -30,6 +30,7 @@ records = [
   "E2933",
   "E2934",
   "E2935",
+  "E2936",
   "E2904",
   "E2905",
   "E2906",
@@ -913,3 +914,6 @@ evidence = ["E2934"]
 id = "MPR95"
 text = "MprMonCtrl handles 255 separately from the default case in the TV system and simultaneous recording internal stop lookups. The recording date code, recording source, loop mode and support definition lookups instead use unsigned upper bounds 4, 1, 2 and 1 respectively."
 evidence = ["E2935"]
+id = "MPR96"
+text = "FeaMediaAcsr Divide and PostDivide dispatch through receiver vtable offsets 0x22c and 0x230. GetNeedRegisterCount at slot 0x260 reverses the incoming count pointer and repair type argument order. GetNextRegisterContent at slot 0x268 moves its first flag pointer into r3 and the second to outgoing SP."
+evidence = ["E2936"]
