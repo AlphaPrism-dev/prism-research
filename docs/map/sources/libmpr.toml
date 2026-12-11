@@ -10,6 +10,7 @@ The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build ide
 evidence_span = "see record index"
 reviewed = "2026-12-11"
 records = [
+  "E2942",
   "E2917",
   "E2918",
   "E2919",
@@ -1793,3 +1794,10 @@ entities = ["libmpr.so", "libmpr.m9r", "libmpr.m2b", "libmpr.function-rows"]
 status = "verified-offline"
 text = "E9889 assigns five exact M9R function rows to retained original WFS path, MP4 visual-entry and MEDIAPRO memory-writer proofs. Four retained stock media sets agree on MP4 geometry, frame counts, embedded CLIP XML and the MEDIAPRO material reference. The host file comparisons carry zero additional maturity credit."
 evidence = ["E9889", "E9857", "E9816", "E9842", "E9884"]
+
+[[claim]]
+id = "MPR187"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "SetEvtStillRecRemainParam passes each record's complete 32-bit value to the primary media handle and then to the secondary handle when present. Either media call returning nonzero produces status 26 and stops the batch. Invalid core or target state returns 10."
+evidence = ["E2942"]
