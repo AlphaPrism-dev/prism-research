@@ -137,9 +137,32 @@ JIRITSU_RAM_TARGETS: dict[str, JiritsuRamTarget] = {
         card_route=True,
         ok_markers=A7RM4A_OK_MARKERS,
         err_markers=A7RM4A_ERR_MARKERS,
-        # Not physically verified on the 7RM4A: the GET_FILE2 parent-traversal receipt read. --run
-        # uses a quiet wait by default; --poll-receipt is opt-in and warns.
-        get_file2_parent_traversal_verified=False,
+        # E0900: the GET_FILE2 parent-traversal receipt read (../../tmp_bt/mlv2/receipt) now succeeded
+        # on a physical 7RM4A (41-attempt --poll-receipt returned the launcher receipt), so this is
+        # verified. The card route itself is blocked on hardware: the on-camera SD read fails EIO
+        # (E0900 §4), which is why the ilce_7rm4a_usb route below exists.
+        get_file2_parent_traversal_verified=True,
+    ),
+    "ilce_7rm4a_usb": JiritsuRamTarget(
+        target_id="ilce_7rm4a_usb",
+        model_name="ILCE-7RM4A",
+        msc_pid=0x0D9D,
+        service_pid=0x0336,
+        default_chunk_bytes=16000,  # same Senser era / cap as the proven 7M3 USB route (E0811)
+        max_single_packet_bytes=64 * 1024,
+        quiet_wait_s=5.0,
+        cmd_mask=0x4000,  # same code map as the card target (E0897)
+        # USB-chunk route (NOT card_route): the dlopened libJit.so (built -DMLV2_RAM_KIT_USB) mounts
+        # /tmp_bt and runs ram_launch_ilce7m3_usb.sh, which reassembles MLV2.TAR from p000..pNNN chunks
+        # the host pushes over SET_FILE2 into ../../tmp_bt/mlv2 -- no SD read, so it avoids the E0900
+        # service-mode EIO. Markers are the shared USB launcher's A7M3_RAM_* set (A7M3_RAM_USB_DONE).
+        card_route=False,
+        ok_markers=TERMINAL_OK_MARKERS,
+        err_markers=TERMINAL_ERR_MARKERS,
+        # E0900: parent-traversal file ops into the loader's /tmp_bt proven on hardware (receipt read).
+        # The chunk-push write direction reuses the same SET_FILE2 + traversal; first 7RM4A USB --run
+        # is still unproven until executed.
+        get_file2_parent_traversal_verified=True,
     ),
 }
 
@@ -147,7 +170,9 @@ JIRITSU_RAM_TARGETS: dict[str, JiritsuRamTarget] = {
 def get_jiritsu_target(target_id: str) -> JiritsuRamTarget:
     norm = {"a7c_203": "ilce_7c_203", "a7m3": "ilce_7m3", "a7iii": "ilce_7m3",
             "a7rm4a": "ilce_7rm4a", "a7r4a": "ilce_7rm4a", "a7riv": "ilce_7rm4a",
-            "ilce_7rm4a_113": "ilce_7rm4a"}.get(
+            "ilce_7rm4a_113": "ilce_7rm4a",
+            "a7rm4a_usb": "ilce_7rm4a_usb", "a7r4a_usb": "ilce_7rm4a_usb",
+            "a7riv_usb": "ilce_7rm4a_usb", "ilce_7rm4a_113_usb": "ilce_7rm4a_usb"}.get(
         target_id.strip().lower().replace("-", "_"),
         target_id.strip().lower().replace("-", "_"),
     )
