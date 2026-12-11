@@ -9,7 +9,9 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
+from tools.camera_debugger import ProtocolError
 from tools.kits import opengate_a6400 as kit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -224,9 +226,44 @@ class TestApply(KitTestCase):
 
     def test_ready_apply_stages_opengate_mod(self):
         self.ready()
+        self.cam.files[kit.REMOTE_MOD] = b"previous mod"
+        other_part = "/tmp_bt/mods/.OpenGate.mod.part"
+        self.cam.files[other_part] = b"another upload"
+        expected = {**self.cam.files, kit.REMOTE_MOD: b"SMOD-bytes-v3"}
         report = self.apply(b"SMOD-bytes-v3")
         self.assertEqual(report.verdict, "STAGED")
-        self.assertEqual(self.cam.files[kit.REMOTE_MOD], b"SMOD-bytes-v3")
+        self.assertTrue(report.facts["readback_verified"])
+        self.assertEqual(self.cam.files, expected)
+
+    def test_interrupted_staging_preserves_previous_mod(self):
+        self.ready()
+        self.cam.files[kit.REMOTE_MOD] = b"previous mod"
+        before = self.cam.files.copy()
+
+        def interrupted_push(path, data):
+            self.cam.files[path] = data[:4]
+            raise OSError("link dropped during upload")
+
+        with patch.object(self.cam, "push", side_effect=interrupted_push):
+            with self.assertRaisesRegex(OSError, "link dropped"):
+                self.apply()
+
+        self.assertEqual(self.cam.files, before)
+
+    def test_corrupt_staging_preserves_previous_mod(self):
+        self.ready()
+        self.cam.files[kit.REMOTE_MOD] = b"previous mod"
+        before = self.cam.files.copy()
+        push = self.cam.push
+
+        def corrupt_push(path, data):
+            return push(path, b"!" + data[1:])
+
+        with patch.object(self.cam, "push", side_effect=corrupt_push):
+            with self.assertRaisesRegex(ProtocolError, "Upload hash mismatch"):
+                self.apply()
+
+        self.assertEqual(self.cam.files, before)
 
 
 class TestVerifyAndPutback(KitTestCase):

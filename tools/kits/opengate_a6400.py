@@ -46,6 +46,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterator
 
 from tools import devmem_policy
+from tools.camera_transport import push_atomic
 
 ROOT = Path(__file__).resolve().parents[2]
 MOD_DIR = ROOT / "mods" / "opengate_v3"
@@ -1046,7 +1047,8 @@ def apply(
         raise KitError("not confirmed; nothing was written")
     report = Report("apply", _now(), verdict="STAGED")
     with report.timed("push"):
-        result = dbg.push(spec.remote_mod, mod_bytes)
+        # A dropped reply from the rename leaves the outcome unknown.
+        result = push_atomic(dbg, spec.remote_mod, mod_bytes, max_attempts=1, unique_part=True)
     report.facts.update(
         {
             "remote_path": spec.remote_mod,
@@ -1454,7 +1456,8 @@ class SimulatedCamera:
             out = f"{self.uptime:.2f} 10.00\n"
         elif command.startswith(("busybox sha256sum ", "sha256sum ")):
             path = words[2] if words[0] == "busybox" else words[1]
-            out = f"{self.lib_hashes.get(path, '0' * 64)}  {path}\n"
+            if path in self.lib_hashes:
+                out = f"{self.lib_hashes[path]}  {path}\n"
         elif command.startswith("test -f ") and "&& echo YES" in command:
             out = "YES\n" if words[2] in self.files else ""
         elif command.startswith("test -f ") and "|| echo GONE" in command:
