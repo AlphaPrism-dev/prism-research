@@ -222,6 +222,60 @@ def build(tree: Path, reverse: bool = False) -> list[dict]:
     return [header, *data_rows, *sorted(records, key=lambda row: row["slot"])]
 
 
+def verify_weak_init(tree: Path) -> None:
+    from tools.research import libmpr_abi_replay as abi
+
+    name = "__gmon_start__"
+    offset = 0xC09048
+    _, *rows = lazy.pinned_rows(scope.LEDGER, lazy.SCOPE_LEDGER_SHA256)
+    source = {row["dynsym"]: row for row in rows}
+    request, = (row for row in rows if row["sym"] == name)
+    stock.require(request["bind"] == "WEAK" and request["prov"] is None,
+                  "Expected an unresolved weak hook in the original scope")
+    probe = RelocationProbe(tree)
+    _, data = probe.replay_rel(source)
+    result, = (row for row in data if row["dynsym"] == request["dynsym"])
+    stock.require((result["offset"], result["type"], result["result"]) == (offset, 21, 0)
+                  and probe.read_word(LIB + offset) == 0,
+                  "The original loader did not clear the weak hook slot")
+
+    image = abi.load_lib(probe.lib.path)
+    veneer = 0x1920F4
+    calls = abi.import_call_sites(image, name)
+    refs = abi.import_reference_audit(image, name)
+    stock.require(calls == [{"site": 0x19356A, "target": veneer, "kind": "b.w", "import": name}]
+                  and refs == {"other_branch_encodings": [], "non_jump_slot_relocations": [hex(offset)],
+                               "words_equal_to_plt": []},
+                  "Weak hook reference coverage differs from the original audit")
+
+    addresses = []
+
+    def observe(_cpu, pc, _width, _data):
+        addresses.append(pc - LIB)
+
+    probe.engine.hook_add(probe.u.UC_HOOK_CODE, observe, begin=LIB, end=LIB + 0x200000)
+    entry = probe.lib.tags["DT_INIT"]
+    stock.require(entry == 0x1919B9, "Unexpected original DT_INIT")
+    shared = [0x1919B8, 0x1919BA, 0x193560, 0x193562, 0x193564, 0x193566, 0x193568]
+    original_return = shared + [0x19356E, 0x1919BE, 0x1919C0]
+    error = probe.call(LIB + (entry & ~1), (), 200)
+    stock.require(not error and probe.reg(probe.a.UC_ARM_REG_PC) == plt.RT and addresses == original_return,
+                  "Unresolved weak hook did not follow the original return path")
+
+    # Explicit counterfactual input. Stop before entry to the hook veneer.
+    probe.words(LIB + offset, 0x51000000)
+    addresses.clear()
+    error = probe.call(LIB + (entry & ~1), (), 200, end=LIB + veneer)
+    stock.require(not error and probe.reg(probe.a.UC_ARM_REG_PC) == LIB + veneer
+                  and addresses == shared + [0x19356A],
+                  "Nonzero control did not reach the original Thumb veneer")
+    probe.words(LIB + offset, result["result"])
+    addresses.clear()
+    error = probe.call(LIB + (entry & ~1), (), 200)
+    stock.require(not error and probe.reg(probe.a.UC_ARM_REG_PC) == plt.RT and addresses == original_return,
+                  "Restored weak hook state did not reproduce the original return")
+
+
 def promotion_symbols(path: Path) -> set[str]:
     header, *rows = lazy.pinned_rows(path, LEDGER_SHA256)
     if header["evidence"] != EVIDENCE or header["schema"] != "libmpr-dynamic-relocation-v1":
@@ -268,13 +322,17 @@ def apply(path: Path = LEDGER, shard_dir: Path = scope.SHARDS) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("build", "verify", "apply"))
+    parser.add_argument("command", choices=("build", "verify", "verify-weak-init", "apply"))
     parser.add_argument("--tree", type=Path, default=scope.DEV)
     parser.add_argument("--out", type=Path, default=LEDGER)
     parser.add_argument("--reverse", action="store_true", help="reverse the independently reset late-binding cases")
     args = parser.parse_args(argv)
     if args.command == "apply":
         print(f"Dynamic relocation grades promoted: {apply(args.out)}")
+        return 0
+    if args.command == "verify-weak-init":
+        verify_weak_init(args.tree)
+        print("Verified original DT_INIT with the unresolved weak hook and a nonzero control")
         return 0
     result = build(args.tree, reverse=args.reverse)
     output = lazy.ledger_text(result)

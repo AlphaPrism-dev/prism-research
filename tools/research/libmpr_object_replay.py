@@ -546,6 +546,7 @@ def apply(map_dir: Path, database: Path) -> dict[str, dict]:
     """Count E0885 graded rows out of ``unmapped`` into ``decompiled`` / ``located``."""
     from tools.research import libmpr_m9r_pcode
     from tools.research import libmpr_m9r_pcode_continuation
+    from tools.research import libmpr_m9r_contracts
 
     table = specs.function_rows(database)
     unnamed = Counter(domain for name, domain in table.values() if name is None)
@@ -566,8 +567,9 @@ def apply(map_dir: Path, database: Path) -> dict[str, dict]:
     primary = libmpr_m9r_pcode.graded_addresses(map_dir, rows)
     extra = libmpr_m9r_pcode_continuation.graded_addresses(map_dir, rows, primary)
     pcode_rows = len(primary | extra)
-    if (block["unmapped"] == 0 and block["located"] >= n_l - pcode_rows
-            and block["decompiled"] >= n_d + pcode_rows):
+    proven = libmpr_m9r_contracts.promotion_counts(map_dir, rows)
+    if (block["unmapped"] == 0 and block["located"] >= n_l - pcode_rows - proven["L"]
+            and block["decompiled"] >= n_d + pcode_rows - proven["D"]):
         return {SHARD: {"decompiled": 0, "located": 0}}
     if block["unmapped"] != before:
         raise SystemExit(f"{SHARD}: unmapped {block['unmapped']}, expected {before}")
@@ -582,6 +584,7 @@ def verify(map_dir: Path, database: Path) -> dict:
     """Verify E0885 ledger hashes, ascending VAs, disjointness, and shard totals."""
     from tools.research import libmpr_m9r_pcode
     from tools.research import libmpr_m9r_pcode_continuation
+    from tools.research import libmpr_m9r_contracts
 
     index_doc, rows = read_ledger(map_dir)
     vas = [int(r[0], 16) for r in rows]
@@ -601,7 +604,9 @@ def verify(map_dir: Path, database: Path) -> dict:
     primary = libmpr_m9r_pcode.graded_addresses(map_dir, rows)
     extra = libmpr_m9r_pcode_continuation.graded_addresses(map_dir, rows, primary)
     pcode_rows = len(primary | extra)
-    if pcode_rows and shard["functions"]["located"] != index_doc["totals"]["LOCATED"] - pcode_rows:
+    proven = libmpr_m9r_contracts.promotion_counts(map_dir, rows)
+    remaining = index_doc["totals"]["LOCATED"] - pcode_rows - proven["L"]
+    if pcode_rows and shard["functions"]["located"] != remaining:
         raise SystemExit(f"{SHARD}: located count does not account for the bounded decompilation overlay")
     return {"rows": len(rows), "totals": index_doc["totals"]}
 

@@ -455,12 +455,13 @@
       "tag": "AVCHD",
       "occurrences": 1,
       "sample_vaddr": "0x00a5f349",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -478,24 +479,26 @@
       "tag": "M2PSIFO",
       "occurrences": 3,
       "sample_vaddr": "0x00ac2a8c",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "PlayMovieFtCtrlM2ps",
       "occurrences": 1,
       "sample_vaddr": "0x009cf84e",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     }
   ],

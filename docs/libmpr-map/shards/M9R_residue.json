@@ -5231,11 +5231,12 @@
     },
     {
       "symbol": "__gmon_start__",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882:weak-crt-hook",
-        "E0886"
+        "E0886",
+        "E9811"
       ]
     },
     {
@@ -6967,72 +6968,78 @@
       "tag": "10",
       "occurrences": 2,
       "sample_vaddr": "0x009644cb",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "11",
       "occurrences": 2,
       "sample_vaddr": "0x009644e2",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "12",
       "occurrences": 1,
       "sample_vaddr": "0x00ac9628",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "13",
       "occurrences": 1,
       "sample_vaddr": "0x00ac9628",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "14",
       "occurrences": 1,
       "sample_vaddr": "0x00ac9628",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "15",
       "occurrences": 1,
       "sample_vaddr": "0x00ac9628",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -7093,24 +7100,26 @@
       "tag": "2.LATITUDE_REF_S",
       "occurrences": 1,
       "sample_vaddr": "0x009caa0a",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "2.LONGITUDE_REF_W",
       "occurrences": 1,
       "sample_vaddr": "0x009caa60",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -7465,12 +7474,13 @@
       "tag": "AddStreamAddressList",
       "occurrences": 1,
       "sample_vaddr": "0x00a57f40",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -7713,24 +7723,26 @@
       "tag": "BOTTOM",
       "occurrences": 1,
       "sample_vaddr": "0x00b5799f",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "BUG",
       "occurrences": 2,
       "sample_vaddr": "0x00b61a99",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -7787,12 +7799,13 @@
       "tag": "BaseList",
       "occurrences": 1,
       "sample_vaddr": "0x00a57cbb",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -9097,12 +9110,13 @@
       "tag": "DirectEngPlaylist",
       "occurrences": 1,
       "sample_vaddr": "0x00a1dac0",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -9231,12 +9245,13 @@
       "tag": "DubSW",
       "occurrences": 2,
       "sample_vaddr": "0x00a22bec",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -9359,12 +9374,13 @@
       "tag": "EP_INFO",
       "occurrences": 1,
       "sample_vaddr": "0x00a50dc4",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -10459,12 +10475,13 @@
       "tag": "GOP",
       "occurrences": 4,
       "sample_vaddr": "0x00a1e599",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -11774,12 +11791,13 @@
       "tag": "MERG",
       "occurrences": 1,
       "sample_vaddr": "0x009eb087",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -11798,12 +11816,13 @@
       "tag": "MINE",
       "occurrences": 3,
       "sample_vaddr": "0x009eaf1b",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -11958,12 +11977,13 @@
       "tag": "MONITOR",
       "occurrences": 1,
       "sample_vaddr": "0x00b64ad8",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -12036,12 +12056,13 @@
       "tag": "MPP",
       "occurrences": 2,
       "sample_vaddr": "0x00b64ad8",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -12086,12 +12107,13 @@
       "tag": "MRU",
       "occurrences": 1,
       "sample_vaddr": "0x00b5792c",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -12150,12 +12172,13 @@
       "tag": "MSG",
       "occurrences": 1,
       "sample_vaddr": "0x00b64b4e",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -12715,12 +12738,13 @@
       "tag": "NCUR",
       "occurrences": 3,
       "sample_vaddr": "0x009eafbe",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -13141,12 +13165,13 @@
       "tag": "PAIR",
       "occurrences": 3,
       "sample_vaddr": "0x009eaf41",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -13759,12 +13784,13 @@
       "tag": "PreDirect",
       "occurrences": 1,
       "sample_vaddr": "0x00a1e650",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -13973,12 +13999,13 @@
       "tag": "READ_INFO",
       "occurrences": 1,
       "sample_vaddr": "0x00a50c3c",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -14009,12 +14036,13 @@
       "tag": "REPAIR",
       "occurrences": 2,
       "sample_vaddr": "0x00976bbf",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -14123,12 +14151,13 @@
       "tag": "ReadAttribute",
       "occurrences": 2,
       "sample_vaddr": "0x00a50b88",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -14827,12 +14856,13 @@
       "tag": "STREAM_INFO",
       "occurrences": 1,
       "sample_vaddr": "0x00a50d35",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -15479,12 +15509,13 @@
       "tag": "UMID",
       "occurrences": 3,
       "sample_vaddr": "0x00976026",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -17999,12 +18030,13 @@
       "tag": "nextPbFile",
       "occurrences": 1,
       "sample_vaddr": "0x00a58499",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -19297,9 +19329,9 @@
   "functions": {
     "total": 34848,
     "unmapped": 0,
-    "located": 6561,
-    "decompiled": 27320,
-    "spec_ready": 967,
+    "located": 6557,
+    "decompiled": 27083,
+    "spec_ready": 1208,
     "sample_entries": [
       {
         "vaddr": "0x00193578",

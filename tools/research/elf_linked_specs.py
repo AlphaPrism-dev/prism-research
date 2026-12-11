@@ -594,11 +594,11 @@ class _LinkedDeriver(dag._DagDeriver):
 
 
 def derive_linked(image: LinkedImage, start: int, row_end: int,
-                  limits: dag.DagLimits = LIMITS):
+                  limits: dag.DagLimits = LIMITS, *, deriver_type: type[_LinkedDeriver] = _LinkedDeriver):
     """``thumb_dag_contract.derive_dag`` with the linked deriver; returns (dag, deriver)."""
     if start & 1:
         raise leaf.Reject("odd-entry", f"{start:#x}")
-    deriver = _LinkedDeriver(image, limits)
+    deriver = deriver_type(image, limits)
     tree = deriver.explore_dag(dag._DagState(), start, jumped=True)
     if not deriver.return_sites:
         raise leaf.Reject("no-return")

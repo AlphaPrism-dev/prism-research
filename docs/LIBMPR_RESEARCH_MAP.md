@@ -5,7 +5,7 @@
 This page tracks the **deep research required per area** of the
 ILCE-6400 `libmpr.so` shared library (`MprIf` / `FeaCore` / `AviMMgr` / `XavcMRecFltMgr` /
 MP4 & XAVC S multiplexers) across ten domain shards (`M1A`–`M1C`, `M2A`–`M2F`, `M9R`).
-Current dashboard maturity: **73.00 %** ([E9807](evidence/9807-libmpr-m9r-additional-bounded-decompilation.md), [dashboard](libmpr-map/libmpr_progress.md)).
+Current dashboard maturity: **73.71 %** ([E9811](evidence/9811-libmpr-weak-init-hook-contract.md), [dashboard](libmpr-map/libmpr_progress.md)).
 
 | Item | Value |
 | --- | --- |
@@ -34,9 +34,9 @@ Current dashboard maturity: **73.00 %** ([E9807](evidence/9807-libmpr-m9r-additi
 | --- | ---: | ---: | ---: | --- |
 | ELF ABI & Init | 15% | 76.67 % | **12** | ELF32 PHDR/GOT, 711 `.init_array` ctors, `.rel.plt`, `.ARM.exidx`, UIPC/XAVC/MprLib contracts (`5 SPEC_READY`, `7 DECOMPILED`) |
 | Exported C++ API | 20% | 68.36 % | **3,020** | `.dynsym` defined `FUNC` symbols across 148 C++ classes (`631 SPEC_READY`, `2,389 DECOMPILED`) |
-| `[TAG]` Subsystems | 15% | 75.24 % | **998** | Unique `[TAG]` tokens across `50,660` NUL-terminated `.rodata` strings (`662 SPEC_READY`, `14 DECOMPILED`, `322 LOCATED`) |
-| `.ARM.exidx` Functions | 30% | 55.48 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,491 SPEC_READY`, `29,524 DECOMPILED`, `6,561 LOCATED`, `0 UNMAPPED`) |
-| External `UND` Imports | 20% | 99.49 % | **586** | `.dynsym` undefined external symbols (`582 SPEC_READY`, `4 LOCATED`; `16,641` `.text` `BL`/`BLX`->PLT callsites) |
+| `[TAG]` Subsystems | 15% | 79.31 % | **998** | Unique `[TAG]` tokens across `50,660` NUL-terminated `.rodata` strings (`719 SPEC_READY`, `8 DECOMPILED`, `271 LOCATED`) |
+| `.ARM.exidx` Functions | 30% | 55.74 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,732 SPEC_READY`, `29,287 DECOMPILED`, `6,557 LOCATED`, `0 UNMAPPED`) |
+| External `UND` Imports | 20% | 99.62 % | **586** | `.dynsym` undefined external symbols (`583 SPEC_READY`, `3 LOCATED`; `16,641` `.text` `BL`/`BLX`->PLT callsites) |
 
 ### MP4 / XAVC S FourCC literal-pool hits in `.text` (Open Gate priority `M2B`)
 

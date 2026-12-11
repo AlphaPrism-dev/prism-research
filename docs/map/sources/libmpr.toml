@@ -80,6 +80,10 @@ records = [
   "E9805",
   "E9806",
   "E9807",
+  "E9808",
+  "E9809",
+  "E9810",
+  "E9811",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -119,6 +123,10 @@ deep_reviewed = [
   "E9805",
   "E9806",
   "E9807",
+  "E9808",
+  "E9809",
+  "E9810",
+  "E9811",
 ]
 
 [[entity]]
@@ -140,14 +148,14 @@ id = "libmpr.shard-map"
 kind = "source"
 name = "docs/libmpr-map shard map and dashboard"
 aliases = ["libmpr-map", "libmpr_dashboard", "libmpr_progress.json"]
-summary = "The Git-tracked ten-domain map and its validated dashboard: 73.00 % overall after E9807, across 12 ABI items, 3,020 exports (631 SPEC_READY), 998 tags (662 SPEC_READY, 14 DECOMPILED and 322 LOCATED), 37,576 function rows, and 586 imports (582 SPEC_READY and 4 LOCATED). The generated libmpr_progress.json carries the per-grade totals."
+summary = "The Git-tracked ten-domain map and its validated dashboard: 73.71 % overall after E9811, across 12 ABI items, 3,020 exports (631 SPEC_READY), 998 tags (719 SPEC_READY, 8 DECOMPILED and 271 LOCATED), 37,576 function rows, and 586 imports (583 SPEC_READY and 3 LOCATED). The generated libmpr_progress.json carries the per-grade totals."
 
 [[entity]]
 id = "libmpr.m9r"
 kind = "problem"
 name = "M9R residue shard"
 aliases = ["M9R", "Residue: unclassified tags, exports, imports & functions"]
-summary = "The residue shard holds 34,848 function rows (967 SPEC_READY, 27,320 DECOMPILED, 6,561 LOCATED) after E9807. E9650, E9652 and E9801 verify 663 diagnostic tag dataflows in this shard, and E9802 and E9804 complete 662 output contracts."
+summary = "The residue shard holds 34,848 function rows (1,208 SPEC_READY, 27,083 DECOMPILED, 6,557 LOCATED) after E9808. E9650, E9652 and E9801 verify 663 diagnostic tag dataflows in this shard, and E9802, E9804 and E9810 complete 693 output contracts in this shard."
 
 [[entity]]
 id = "libmpr.m2b"
@@ -188,7 +196,7 @@ summary = "DT_INIT .init 0x1919b9, 711 DT_INIT_ARRAY words and one DT_FINI_ARRAY
 id = "libmpr.import-providers"
 kind = "field"
 name = "Import provider resolution"
-aliases = ["import-providers.json", "DT_NEEDED closure", "orphan imports", "lazy-binding-contracts.jsonl", "_dl_fixup", "_dl_lookup_symbol_x"]
+aliases = ["import-providers.json", "DT_NEEDED closure", "orphan imports", "lazy-binding-contracts.jsonl", "_dl_fixup", "_dl_lookup_symbol_x", "__gmon_start__"]
 summary = "Binding of the 586 undefined imports: 279 have a provider in libmpr.so's own breadth-first DT_NEEDED closure; 306 JUMP_SLOT symbols have none in closure, of which 18 bind in the im.elf process scope and 288 are defined by no ELF file of the three updater trees. E9803 runs stock lazy lookup to a bound GOT store and return for 279 slots and to the missing-strong-symbol exit for 287 slots in the E2752 lookup scope."
 
 [[entity]]
@@ -217,14 +225,14 @@ id = "libmpr.function-rows"
 kind = "field"
 name = ".ARM.exidx function rows"
 aliases = ["37,576 function rows", "linked-internal", "tail-branch witness"]
-summary = "The 37,576-row denominator: 1,491 SPEC_READY, 29,524 DECOMPILED, and 6,561 LOCATED after E9807. Internal entry witnesses include direct calls, relocated Thumb pointers and verified tail branches. Original instruction and local high-p-code concordance supports the E9651 and E9807 DECOMPILED grades."
+summary = "The 37,576-row denominator: 1,732 SPEC_READY, 29,287 DECOMPILED, and 6,557 LOCATED after E9808. Internal entry witnesses include direct calls, relocated Thumb pointers and verified tail branches. Original instruction and local high-p-code concordance supports the E9651 and E9807 DECOMPILED grades."
 
 [[entity]]
 id = "libmpr.tag-strings"
 kind = "field"
 name = "[TAG] subsystem tokens"
 aliases = ["998 tags", "elf_tag_xrefs", "[TAG]"]
-summary = "The 998 unique [TAG] tokens indexed from the .rodata strings. E9802 proves output use for 574 direct diagnostic tags and E9804 proves help output for 88 additional tags. The remaining grades are 14 DECOMPILED and 322 LOCATED."
+summary = "The 998 unique [TAG] tokens indexed from the .rodata strings. E9802 proves output use for 574 direct diagnostic tags, E9804 proves help output for 88 tags, and E9810 proves 57 more diagnostic tag output contracts across eight shards. The remaining grades are 8 DECOMPILED and 271 LOCATED."
 
 [[entity]]
 id = "libmpr.im-elf-scope"
@@ -908,3 +916,31 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r", "libmpr.function-rows
 status = "verified-offline"
 text = "E9807 re-derives original Thumb entry witnesses for 1,969 remaining M9R LOCATED rows. The independent bounded decoder admits 1,382 rows to Ghidra and the same E9651 concordance checks confirm 1,066 high-p-code SSA graphs. The new DECOMPILED rows are unique and disjoint from E9651. Overall weighted maturity rounds to 73.00 %."
 evidence = ["E9807", "E9651", "E2753"]
+
+[[claim]]
+id = "MPR85"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9808 proves 241 additional internal M9R Thumb contracts at two load bases against original linked Unicorn execution. Independent original entry witnesses, symbolic path and memory oracles, and static instruction ownership identify the exact contracts. The first layout covers 1,532 paths and 37,233 test inputs without synthesized responses or ITSTATE repairs. Four LOCATED and 237 DECOMPILED entries advance to SPEC_READY, bringing overall weighted maturity to 73.08 %."
+evidence = ["E9808", "E9807", "E0885"]
+
+[[claim]]
+id = "MPR86"
+entities = ["libmpr.so", "libmpr.osal-uipc"]
+status = "verified-offline"
+text = "E9809 runs the original libmpr log operation at ELF VA 0x6cec64 through user-space OSAL and libc ioctl, the stock UIPC driver and utimer callback, and one original ulogio listener iteration. The proved path writes an exact 28-byte record and releases the block for original allocation reuse. Repeated cold, changed-counter, timer rollover and disconnected-timer controls bound the result to the declared recorder setup and guest MMIO. The full process, driver-open and scheduler lifecycle remains open."
+evidence = ["E9809", "E2747"]
+
+[[claim]]
+id = "MPR87"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r", "libmpr.tag-strings"]
+status = "verified-offline"
+text = "E9810 executes a verified original tag pointer handoff for 57 additional diagnostic output uses across eight shards, including 54 calls and three tail branches. The original linked consumers return after 171 enabled, wrap and disabled or empty-input ring cases. The exact byte and index checks reproduce in independent forward and reverse runs. 51 LOCATED and six DECOMPILED tags advance to SPEC_READY."
+evidence = ["E9810", "E9802", "E2742"]
+
+[[claim]]
+id = "MPR88"
+entities = ["libmpr.so", "libmpr.import-providers", "libmpr.abi-tables"]
+status = "verified-offline"
+text = "E9811 executes the original loader's DT_REL pass and the original DT_INIT path for __gmon_start__ in the E2752 lookup scope. The stock loader writes zero to the absent weak hook slot at 0xc09048, and the original Thumb gate skips the sole weak-hook call. A counterfactual nonzero word reaches the original veneer, and restoring zero reproduces the full original return. The weak-absence contract reaches SPEC_READY and the dashboard reaches 73.71 %."
+evidence = ["E9811", "E9806", "E2752"]

@@ -85,15 +85,17 @@ def graded_addresses(map_dir: Path, historical_rows: list, prior: set[str]) -> s
 
 def apply(map_dir: Path = MAP) -> int:
     from tools.research import libmpr_object_replay as history
+    from tools.research import libmpr_m9r_contracts as proofs
 
     header, cold = history.read_ledger(map_dir)
     prior = bounded.graded_addresses(map_dir, cold)
     added = graded_addresses(map_dir, cold, prior)
+    spec_ready = proofs.promotion_counts(map_dir, cold)
     before = header["totals"]["LOCATED"] - len(prior)
     path = map_dir / "shards" / bounded.SHARD
     shard = json.loads(path.read_bytes())
     block = shard["functions"]
-    if block["located"] == before - len(added):
+    if block["located"] == before - len(added) - spec_ready["L"]:
         return 0
     if block["unmapped"] or block["located"] != before:
         raise SystemExit("M9R grade does not agree with the prior p-code overlay")

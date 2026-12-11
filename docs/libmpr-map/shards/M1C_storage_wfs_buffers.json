@@ -3326,12 +3326,13 @@
       "tag": "WFS",
       "occurrences": 2,
       "sample_vaddr": "0x00a1aaec",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     }
   ],

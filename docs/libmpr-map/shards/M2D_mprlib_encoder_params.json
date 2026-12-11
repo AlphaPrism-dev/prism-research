@@ -737,120 +737,130 @@
       "tag": "CODEC_XX",
       "occurrences": 1,
       "sample_vaddr": "0x009dbe30",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "CodecID",
       "occurrences": 1,
       "sample_vaddr": "0x009aec80",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "CodecId",
       "occurrences": 1,
       "sample_vaddr": "0x009aec25",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "CodecType",
       "occurrences": 3,
       "sample_vaddr": "0x009aeb30",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "DirectEngBaseSequencer",
       "occurrences": 1,
       "sample_vaddr": "0x00a1a449",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "DirectEngRssSequencer",
       "occurrences": 1,
       "sample_vaddr": "0x00a1ccfe",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "DirectEngSequencer",
       "occurrences": 1,
       "sample_vaddr": "0x00a1d200",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "EssenceMarkBuffer",
       "occurrences": 5,
       "sample_vaddr": "0x00a610aa",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "MENC",
       "occurrences": 5,
       "sample_vaddr": "0x009af3f8",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
       "tag": "SENC",
       "occurrences": 5,
       "sample_vaddr": "0x009af3f8",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -929,12 +939,13 @@
       "tag": "audioEncodeAreaInfo",
       "occurrences": 1,
       "sample_vaddr": "0x00b311c7",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -953,12 +964,13 @@
       "tag": "codecType",
       "occurrences": 1,
       "sample_vaddr": "0x00a42e27",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -977,12 +989,13 @@
       "tag": "videoEncodeAreaInfo",
       "occurrences": 1,
       "sample_vaddr": "0x00b31134",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     }
   ],

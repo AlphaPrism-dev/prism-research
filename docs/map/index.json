@@ -4479,7 +4479,11 @@
         "MPR81",
         "MPR82",
         "MPR83",
-        "MPR84"
+        "MPR84",
+        "MPR85",
+        "MPR86",
+        "MPR87",
+        "MPR88"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4530,7 +4534,9 @@
         "MPR81",
         "MPR82",
         "MPR83",
-        "MPR84"
+        "MPR84",
+        "MPR85",
+        "MPR87"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4560,7 +4566,9 @@
         "MPR78",
         "MPR79",
         "MPR81",
-        "MPR84"
+        "MPR84",
+        "MPR85",
+        "MPR87"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4663,7 +4671,8 @@
       ],
       "anchor": "libmpr.md#libmpr-abi-tables",
       "active_claims": [
-        "MPR02"
+        "MPR02",
+        "MPR88"
       ],
       "inactive_claims": []
     },
@@ -4678,14 +4687,16 @@
         "orphan imports",
         "lazy-binding-contracts.jsonl",
         "_dl_fixup",
-        "_dl_lookup_symbol_x"
+        "_dl_lookup_symbol_x",
+        "__gmon_start__"
       ],
       "anchor": "libmpr.md#libmpr-import-providers",
       "active_claims": [
         "MPR03",
         "MPR10",
         "MPR80",
-        "MPR83"
+        "MPR83",
+        "MPR88"
       ],
       "inactive_claims": []
     },
@@ -4701,7 +4712,8 @@
       ],
       "anchor": "libmpr.md#libmpr-osal-uipc",
       "active_claims": [
-        "MPR07"
+        "MPR07",
+        "MPR86"
       ],
       "inactive_claims": []
     },
@@ -4755,7 +4767,8 @@
         "MPR06",
         "MPR76",
         "MPR82",
-        "MPR84"
+        "MPR84",
+        "MPR85"
       ],
       "inactive_claims": []
     },
@@ -4773,7 +4786,8 @@
       "active_claims": [
         "MPR04",
         "MPR79",
-        "MPR81"
+        "MPR81",
+        "MPR87"
       ],
       "inactive_claims": []
     },
@@ -23685,6 +23699,13 @@
         "id": "MPR41",
         "file": "0885-libmpr-unicorn-object-replay-and-capstone-m9r-ledger.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR85",
+        "file": "0885-libmpr-unicorn-object-replay-and-capstone-m9r-ledger.md",
+        "status": "verified-offline"
       }
     ],
     "E0886": [
@@ -36901,6 +36922,13 @@
         "status": "verified-offline"
       },
       {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR87",
+        "file": "2742-libmpr-libobj-tag-string-xrefs.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "libobj",
         "kind": "claim",
         "id": "OBJ02",
@@ -37067,6 +37095,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR09",
+        "file": "2747-libmpr-osal-uipc-feacore-lifecycle-wfs-fileif-abi.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR86",
         "file": "2747-libmpr-osal-uipc-feacore-lifecycle-wfs-fileif-abi.md",
         "status": "verified-offline"
       },
@@ -37239,6 +37274,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR83",
+        "file": "2752-libmpr-im-elf-process-scope-import-providers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR88",
         "file": "2752-libmpr-im-elf-process-scope-import-providers.md",
         "status": "verified-offline"
       },
@@ -55006,6 +55048,13 @@
         "id": "MPR79",
         "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR87",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
       }
     ],
     "E9803": [
@@ -55049,6 +55098,13 @@
         "id": "MPR83",
         "file": "9806-libmpr-full-data-relocation-and-late-binding.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR88",
+        "file": "9806-libmpr-full-data-relocation-and-late-binding.md",
+        "status": "verified-offline"
       }
     ],
     "E9807": [
@@ -55057,6 +55113,49 @@
         "kind": "claim",
         "id": "MPR84",
         "file": "9807-libmpr-m9r-additional-bounded-decompilation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR85",
+        "file": "9807-libmpr-m9r-additional-bounded-decompilation.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9808": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR85",
+        "file": "9808-libmpr-m9r-original-function-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9809": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR86",
+        "file": "9809-libmpr-original-logger-contract.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9810": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR87",
+        "file": "9810-libmpr-additional-diagnostic-ring-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9811": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR88",
+        "file": "9811-libmpr-weak-init-hook-contract.md",
         "status": "verified-offline"
       }
     ],
@@ -64388,6 +64487,18 @@
       "libmpr"
     ],
     "9807-libmpr-m9r-additional-bounded-decompilation.md": [
+      "libmpr"
+    ],
+    "9808-libmpr-m9r-original-function-contracts.md": [
+      "libmpr"
+    ],
+    "9809-libmpr-original-logger-contract.md": [
+      "libmpr"
+    ],
+    "9810-libmpr-additional-diagnostic-ring-contracts.md": [
+      "libmpr"
+    ],
+    "9811-libmpr-weak-init-hook-contract.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

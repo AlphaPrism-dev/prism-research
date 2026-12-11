@@ -15,6 +15,7 @@ from tools.research import elf_leaf_specs as specs  # noqa: E402
 from tools.research import elf_linked_specs as linked  # noqa: E402
 from tools.research import libmpr_m9r_pcode as pcode  # noqa: E402
 from tools.research import libmpr_m9r_pcode_continuation as continuation  # noqa: E402
+from tools.research import libmpr_m9r_contracts as contracts  # noqa: E402
 from tools.research import libmpr_object_replay as obj  # noqa: E402
 
 MAP_DIR = ROOT / "docs" / "libmpr-map"
@@ -77,11 +78,14 @@ class ObjectReplayLedgerTests(unittest.TestCase):
         self.assertEqual(len(additional), 1066)
         self.assertFalse(promoted & additional)
         total = len(promoted | additional)
+        proven = contracts.promotion_counts(MAP_DIR, historical_rows)
+        self.assertEqual(sum(proven.values()), 241)
         self.assertEqual(
             shard["functions"]["located"],
-            obj_idx["totals"]["LOCATED"] - total,
+            obj_idx["totals"]["LOCATED"] - total - proven["L"],
         )
-        self.assertGreaterEqual(shard["functions"]["decompiled"], obj_idx["totals"]["DECOMPILED"] + total)
+        self.assertGreaterEqual(shard["functions"]["decompiled"],
+                                obj_idx["totals"]["DECOMPILED"] + total - proven["D"])
 
     def test_tampered_index_or_part_fails_closed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -89,9 +89,9 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. The ILCE-6400 `libmpr.so` dashboard reached 73.00% after original-code replays for 88 diagnostic help tags, 72 exports and 22 further imports, followed by 1,066 additional bounded M9R decompilations ([E9804](docs/evidence/9804-libmpr-single-item-diagnostic-help-output.md), [E9805](docs/evidence/9805-libmpr-original-export-contracts.md), [E9806](docs/evidence/9806-libmpr-full-data-relocation-and-late-binding.md), [E9807](docs/evidence/9807-libmpr-m9r-additional-bounded-decompilation.md), [dashboard](docs/libmpr-map/libmpr_progress.md)).
+The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. The ILCE-6400 `libmpr.so` dashboard reached 73.71% with original-code proofs for 241 additional internal Thumb functions, 57 diagnostic tag outputs and the unresolved weak initializer hook. Another replay follows an original record through the user wrapper, kernel driver, clock and recorder ([E9808](docs/evidence/9808-libmpr-m9r-original-function-contracts.md), [E9809](docs/evidence/9809-libmpr-original-logger-contract.md), [E9810](docs/evidence/9810-libmpr-additional-diagnostic-ring-contracts.md), [E9811](docs/evidence/9811-libmpr-weak-init-hook-contract.md), [dashboard](docs/libmpr-map/libmpr_progress.md)).
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=33d3645d14db)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=f7532d0fea0f)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

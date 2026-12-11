@@ -221,17 +221,17 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9807",
-        path="docs/evidence/9807-libmpr-m9r-additional-bounded-decompilation.md",
+        evidence_id="E9811",
+        path="docs/evidence/9811-libmpr-weak-init-hook-contract.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: 1,066 additional M9R decompilations",
+        title="ILCE-6400 libmpr.so: original function, diagnostic and weak-init contracts",
         demonstrated=(
-            "The independent Thumb decoder and Ghidra agree on 1,066 additional M9R function rows. "
-            "Both cold runs reproduce the same SSA receipts. Weighted maturity rounds to 73.00%."
+            "The updater proves 241 additional internal function contracts and 57 diagnostic tag outputs. "
+            "The stock loader and initializer replay the absent weak hook. Weighted maturity is 73.71%."
         ),
         boundary=(
-            "The decompilations cover local dataflow and direct transfers. "
-            "Callee behavior and physical reachability remain open."
+            "The original replays use explicit linked and recorder states. "
+            "Physical reachability and non-16:9 runtime MP4 muxing remain open."
         ),
         tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",
     ),
