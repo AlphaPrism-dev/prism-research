@@ -21,6 +21,7 @@ records = [
   "E2924",
   "E2925",
   "E2926",
+  "E2927",
   "E2904",
   "E2905",
   "E2906",
@@ -877,3 +878,6 @@ evidence = ["E2925"]
 id = "MPR86"
 text = "MXF FrameRate selector 71 and Fps selector 8 both produce FramePerSec code 1 with a cleared flag. FrameRate selector 8 instead gives code 0. Only selectors 2 and 3 set the FrameRate flag, versus 1 and 2 for Fps."
 evidence = ["E2926"]
+id = "MPR87"
+text = "The MXF clip status converters preserve codes 0 through 3 in both directions and replace larger unsigned inputs with zero. The shotmark converter maps only selector 2 to 2. All other inputs give 1, including zero."
+evidence = ["E2927"]
