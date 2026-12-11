@@ -144,7 +144,9 @@ The functions `0x63b322a0` (acquire), `0x63b324d4` (start), and `0x63b32344` (re
 
 ## 6. Verification and Test Results
 
-The archived run records three offline passes. [Verifier](verify_usb3_descriptors.py) · [Archived results](usb3-verification.json).
+The archived run records three offline passes. The archived [experiment manifest](EXPERIMENT.json)
+pins a different normalized SHA-256 from the [checked-in verifier](verify_usb3_descriptors.py).
+The exact verifier revision for the binary-backed passes remains unresolved. [Archived results](usb3-verification.json)
 
 | Check | Archived result |
 | --- | --- |
