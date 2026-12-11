@@ -160,6 +160,7 @@ pub fn bundled() -> Vec<TargetFile> {
         include_str!("../profiles/a7c_203.toml"),
         include_str!("../profiles/a7c.toml"),
         include_str!("../profiles/a7m3_404.toml"),
+        include_str!("../profiles/a7rm4a_113.toml"),
     ];
     texts.into_iter().map(|text| toml::from_str(text).expect("target profile")).collect()
 }
@@ -298,5 +299,26 @@ mod tests {
         assert_eq!(t.cc_out1_idx_pa, 0x043A_C9E4);
         assert_eq!(t.cc_out1_copy2_pa, 0x043A_CF12);
         assert_eq!(t.cc_buf_idx_pa, 0x0468_D498);
+    }
+
+    #[test]
+    fn a7rm4a_113_profile_matches_the_preset_table() {
+        let t = get("a7rm4a_113").unwrap();
+        assert!(t.addresses_known);
+        assert!(!t.ec_is_u16);
+        assert!(t.avcam_sha256_bytes().is_some());
+        assert_eq!(t.ec_gamma_pa, 0x03EB_5EF0);
+        assert_eq!(t.color_a1_pa, t.color_a0_pa + 0x12);
+        assert_eq!(t.color_b2_pa, t.color_a0_pa + 0xF24);
+        // Slot 7 (B2 + 5 * 18), not B8: see the profile comment.
+        assert_eq!(t.color_b8_pa, t.color_b2_pa + 0x5A);
+        assert_eq!(t.movie_cc_dispatch_va, 0x63DE_DAD6);
+        assert_eq!(t.pa_to_va_va, 0x064A_BC61);
+        assert_eq!(t.pp_color_mode_pa, Some(0x044E_1E14));
+        assert_eq!(t.pp_gamma_type_pa, Some(0x044E_1E35));
+        assert_eq!(t.cc_out1_idx_pa, t.cc_out0_idx_pa + 0x1250);
+        assert_eq!(t.cc_out0_copy2_pa, t.cc_out0_idx_pa + 0x5F6);
+        assert_eq!(t.cc_out1_copy2_pa, t.cc_out1_idx_pa + 0x5F6);
+        assert_eq!(t.cc_buf_idx_pa, 0x0457_8083);
     }
 }

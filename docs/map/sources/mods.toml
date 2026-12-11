@@ -67,6 +67,8 @@ records = [
   "E0826:lvq",
   "E0828:ilce-7rm4a",
   "E0829:ilce-7rm4a",
+  "E0893",
+  "E0894",
 ]
 
 [[entity]]
@@ -550,6 +552,20 @@ entities = ["mod.loader-v2", "mod.rear-lcd-60fps", "mod.dcv-soft"]
 status = "verified-offline"
 text = "ModsTabLook, RearLcd60fps and MenuTouchFull build for Mod Loader v2 target ilce_7rm4a (ILCE-7RM4A 1.13) at 39 sites read from the 1.13 libraries (tools/native_camera/mlv2/ilce7rm4a_mods.py verifies each by symbol, PLT stub, RTTI vtable, unique bytes or bl target), with a reference layout from QEMU im.elf maps; DcvSoft is the ILCE-6400 8.2.5.7 package unchanged because the 1.13 /usr/sabin dcv_psf tables are byte-identical. The ModsTabLook lookup moved from libObj.so +0x79d526 to +0x85fbde (same 12 bytes); RearLcd60fps hooks libbackup.so Backup_read +0x1204 and calls setCameraDispResolutionEEFrameRateNoAdapter at viewUnified2.so +0x446ab8, instruction-identical to 8.2.5.7 with the same 13 BK4 keys. In QEMU (sony-a7rm4a, RECIPE=ilce_7rm4a) all four ran in one session with 0 Oops: the MODS tab artwork replaced the star icon, DcvSoft bind-mounted three tables on /usr/sabin, and RearLcd60fps applied ON/OFF live with its hook in place, but no Backup_read of 0x01071489 reached it, so the override itself is unconfirmed. The other targets' 17 loader and mod builds are byte-identical. Not run on an ILCE-7RM4A; SilentShutterUnlock, BitrateBoost, MovieNR and SLog3Ext are not ported."
 evidence = ["E0829:ilce-7rm4a"]
+
+[[claim]]
+id = "C9205"
+entities = ["mod.loader-v2", "mod.slog3-ext", "mod.bitrate-boost", "mod.movie-nr"]
+status = "verified-offline"
+text = "SLog3Ext, BitrateBoost, Arrivederci, MovieNR, Cine422, FilmPost, SilentShutterUnlock and ModsUI build for the ILCE-7RM4A 1.13 (TARGET_ILCE7RM4A_113 / --target ilce_7rm4a) from sites read statically from the 1.13 images. av-cam: ORIL data 0x645B1A00 / 0xC8B1C, EC record 31 at 0x63EB41FC (u32), EC_DIR 0x64648DC4, AVC start-parameter row 0 PA 0x03E96244, NR GOT slot PA 0x0467EFF4, CamShadow tables 0x04623888 / 0x04623314 / 0x046235C8, BK4 live offsets 0x3C5A8 / 0x50F34. libmpr WriteStill / EncodeStill +0x89D796 / +0x89D718; libObj ExcMgr evaluator +0xC690C0 (pivot 0xC041), strobe gate +0xB55352, SendAttachEvent +0x8CED60. This corrects E0829 on SilentShutterUnlock: the hook exists once with the pivot wildcarded and every a6400 PARAMID keeps its name; DefInh is not mapped, as on the ILCE-7M3. ModsUI uses the OSD planes im.elf maps from /dev/stream at 0x22A87000 and 0x22B1D000 (QEMU), and excludes 16 key codes that fall inside CautionConfig.so from relocation. Unicorn on the real 1.13 av-cam, libObj and libmpr passes for all eight. In QEMU sony-a7rm4a (RECIPE=ilce_7rm4a, packaged inputs, musl guard on the 3.0.27 kernel) Mod Loader v2 installed (188 threads frozen and resumed) and all eight switched ON and OFF from the Mods tab with st=ok where they report it and stock values restored on OFF; FilmPost processed the JPEG of one shutter press; 0 Oops. ModsUI once overlaid Sony's rows on its first entry and once stayed active after the menu closed without a key. No camera. FilmSimulations: see C9206."
+evidence = ["E0893"]
+
+[[claim]]
+id = "C9206"
+entities = ["mod.film-sims-live-picker"]
+status = "verified-offline"
+text = "ILCE-7RM4A 1.13 has a FilmSimulations target profile a7rm4a_113. Hooks, EC/FC/record-31 tables, pa_to_va, the movie CC dispatcher 0x63DEDAD6, the cc_buf_idx getter (stride 0x1250) and RefAdr bank 0 come from the 1.13 images; colour matrices (A0 0x0450A99C, the same offsets as the 7C and 7M3), PP state 0x044E1E10, cc_out idx 0x044891F4 / 0x0448A444 and free tail RAM 0x04686000..0x048C6000 (LCC1 SHM 0x04780000) come from QEMU sony-a7rm4a pmemsave dumps and a PP Off/PP8 diff. With PP8 both cc_out buffers hold B-table slot 7, not B8, so color_b8_pa points at slot 7. The packed mod passes Unicorn (PP Off and PP8 picks, stock restore with B8 untouched). In QEMU, after a touch-model fix (the 7RM4A driver reads TD_STATUS alone before the points), picking Acros by touch with MenuTouchFull wrote A0/A1/B2, EC/FC and all four cc_out copies with PP Off. With PP8 it wrote slot 7, record 31 and both cc_out buffers, stable for 10 s, with B8 untouched. OFF restored every table to the stock dump; LCC1 installed at 0x04780000; 0 Oops. Live view is a test pattern, so no look was judged visually. No camera."
+evidence = ["E0894"]
 
 [[frontier]]
 id = "F02"

@@ -2790,6 +2790,103 @@ class TestShippedFullFrameFilmSimulations(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<9h", h.page(0x04628356), 0x04628356 & 0xFFF), stock_b8)
 
 
+    def test_a7rm4a_113_filmsimulations_mod_photo_and_movie(self):
+        """ILCE-7RM4A 1.13 (E0894). Packaged .mod files for this body are not committed (E0829): set
+        FILMSIM_7RM4A_MOD to `bionz-cli live-mod --targets a7rm4a_113` output to run this."""
+        env = os.environ.get("FILMSIM_7RM4A_MOD")
+        if not env:
+            raise unittest.SkipTest("FILMSIM_7RM4A_MOD is not set")
+        h, code, payload, fields = self._load_mod(Path(env))
+        self.assertEqual(struct.unpack_from("<I", code, payload + fields["n_looks"])[0], 13)
+
+        A0, CC_TUNING, MOVIE_CC = 0x0450A99C, 0x0450A8F6, 0x0450A8EC
+        SLOT7, SLOT8 = 0x0450B91A, 0x0450B92C  # color_b8_pa is slot 7 on this body
+        PP_MODE, PP_COLOR, PP_GAMMA, BUF_IDX = 0x044E1E10, 0x044E1E14, 0x044E1E35, 0x04578083
+        PAIRS = ((0x044891F4, 0x044897EA), (0x0448A444, 0x0448AA3A))
+        h.oril = (0x645B1A00, 0x000C8B1C)
+        struct.pack_into("<II", h.page(ORIL_PA), 0xB8, 0x645B1A00, 0x000C8B1C)
+        for pa in (0x03EB5EF0, 0x03EF3F1A, A0, 0x0450A9AE, 0x0450B8C0, CC_TUNING, 0x0456DA3C, 0x03EB41FC, SLOT7):
+            h.page(pa)
+            h.page(pa + 0x1000)
+
+        def write_pa(pa: int, data: bytes) -> None:
+            pg = pa >> 12
+            off = pa & 0xFFF
+            h.page(pa)[off : off + len(data)] = data
+            if pg in h.mapped:
+                h.m.mem_write(h.mapped[pg] + off, data)
+
+        def read9(pa: int):
+            return struct.unpack_from("<9h", h.page(pa), pa & 0xFFF)
+
+        # Stock state as read from the -M sony-a7rm4a dumps (PP Off, both cc_out buffers on A0).
+        stock_a0 = (1141, -205, 88, -52, 1229, -154, 70, -225, 1179)
+        stock_b7 = (1269, -182, -62, 17, 1167, -161, 77, -294, 1241)
+        stock_b8 = (1063, -5, -34, -55, 1048, 31, 0, -190, 1214)
+        write_pa(PP_MODE, struct.pack("<I", 0))
+        write_pa(A0, struct.pack("<9h", *stock_a0))
+        write_pa(SLOT7, struct.pack("<9h", *stock_b7))
+        write_pa(SLOT8, struct.pack("<9h", *stock_b8))
+        write_pa(CC_TUNING, struct.pack("<H", 0xFFFF))
+        write_pa(MOVIE_CC, bytes([0x02]))
+        write_pa(BUF_IDX, bytes([0]))
+        for idx_pa, cp2_pa in PAIRS:
+            write_pa(idx_pa, bytes([0x00]))
+            write_pa(idx_pa + 0x50, struct.pack("<9h", *stock_a0))
+            write_pa(cp2_pa, struct.pack("<9h", *stock_a0))
+
+        def call_touch(kind: int, x: int, y: int, sx: int, sy: int) -> int:
+            raw_cb = h.files["/tmp_bt/mods/.live_touch_cb"]
+            _magic, cb = struct.unpack("<II", raw_cb[:8])
+            A = h.A
+            sp = STACK + 0xF000
+            h.m.mem_write(sp - 4, struct.pack("<i", sy))
+            for reg, val in zip((A.UC_ARM_REG_R0, A.UC_ARM_REG_R1, A.UC_ARM_REG_R2, A.UC_ARM_REG_R3),
+                                (kind, x, y, sx)):
+                h.m.reg_write(reg, val)
+            h.m.reg_write(A.UC_ARM_REG_SP, sp - 4)
+            h.m.reg_write(A.UC_ARM_REG_LR, STOP | 1)
+            h.m.emu_start(cb | 1, STOP, count=1500000)
+            return h.m.reg_read(A.UC_ARM_REG_R0)
+
+        # 1. PP Off: pick Acros; A0 and all four cc_out copies follow.
+        h.live_life(1)
+        if "live_auto " in "".join(h.log):
+            h.event(KEY_MENU_EVENT)
+            self.assertEqual(call_touch(0, 40, 454, 40, 454), 1)
+            self.assertEqual(call_touch(1, 40, 454, 40, 454), 1)
+            self.assertEqual(call_touch(1, 400, 244, 300, 244), 1)
+        a0_after = read9(A0)
+        self.assertLess(abs(a0_after[0] - a0_after[6]), 20, "Acros A0 must be monochrome")
+        for idx_pa, cp2_pa in PAIRS:
+            self.assertEqual(read9(idx_pa + 0x50), a0_after)
+            self.assertEqual(read9(cp2_pa), a0_after)
+
+        # 2. PP8 as the dumps show it (mode 1, colour 11, gamma 12, idx 0x17, selector 1).
+        write_pa(PP_MODE, struct.pack("<I", 1))
+        write_pa(PP_COLOR, struct.pack("<I", 11))
+        write_pa(PP_GAMMA, bytes([12]))
+        write_pa(BUF_IDX, bytes([1]))
+        for idx_pa, _ in PAIRS:
+            write_pa(idx_pa, bytes([0x17]))
+        if "live_auto " in "".join(h.log):
+            call_touch(1, 400, 244, 300, 244)
+            call_touch(1, 400, 244, 300, 244)
+        else:
+            h.live_life(1)
+        b7_after = read9(SLOT7)
+        self.assertNotEqual(b7_after, stock_b7)
+        self.assertEqual(read9(SLOT8), stock_b8, "slot 8 must stay untouched")
+        for idx_pa, cp2_pa in PAIRS:
+            self.assertEqual(read9(idx_pa + 0x50), b7_after)
+            self.assertEqual(read9(cp2_pa), b7_after)
+
+        # 3. Off restores the stock matrices.
+        h.live_life(0)
+        self.assertEqual(read9(A0), stock_a0)
+        self.assertEqual(read9(SLOT7), stock_b7)
+        self.assertEqual(read9(SLOT8), stock_b8)
+
     def test_lcc1_install_publish_other_pp_bypass_and_neg_cache(self):
         """M1+M2+M3 regression test: LCC1 install/readback/publish, OTHER_PP bypass, and refusal negative-cache."""
         mod_path = ROOT / "mods/ilce_7c_203/FilmSimulations.mod"
