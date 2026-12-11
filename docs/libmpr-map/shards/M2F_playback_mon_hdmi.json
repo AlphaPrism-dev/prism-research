@@ -520,11 +520,12 @@
       "vaddr": "0x003c645c",
       "size": 52,
       "cpp_class": "PlayMovieFtCtrlStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9870"
       ]
     },
     {
@@ -2029,8 +2030,8 @@
     "total": 167,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 120,
-    "spec_ready": 47,
+    "decompiled": 119,
+    "spec_ready": 48,
     "sample_entries": [
       {
         "vaddr": "0x003750ac",

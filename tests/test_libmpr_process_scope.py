@@ -237,6 +237,7 @@ class TrackedLedger(unittest.TestCase):
         relocated = dynamic.promotion_symbols(dynamic.LEDGER)
         weak_init = {"__gmon_start__"}
         compact_unwind = unwind.promotion_symbols()
+        timezone_data = {"__timezone"}
         grades = {}
         for path in (MAP / "shards").glob("M*.json"):
             for item in json.loads(path.read_bytes())["imports"]:
@@ -245,13 +246,14 @@ class TrackedLedger(unittest.TestCase):
         self.assertEqual({name for name, (_, ids) in grades.items() if "E9806" in ids}, relocated)
         self.assertEqual({name for name, (_, ids) in grades.items() if "E9811" in ids}, weak_init)
         self.assertEqual({name for name, (_, ids) in grades.items() if "E9849" in ids}, compact_unwind)
+        self.assertEqual({name for name, (_, ids) in grades.items() if "E9872" in ids}, timezone_data)
         self.assertFalse(supported & relocated)
         self.assertFalse(weak_init & (supported | relocated))
         self.assertFalse(compact_unwind & (supported | relocated | weak_init))
+        self.assertFalse(timezone_data & (supported | relocated | weak_init | compact_unwind))
         self.assertEqual({name for name, (grade, _) in grades.items() if grade == "SPEC_READY"},
-                         supported | relocated | weak_init | compact_unwind)
-        self.assertEqual(Counter(grade for grade, _ in grades.values()),
-                         {"SPEC_READY": 585, "LOCATED": 1})
+                         supported | relocated | weak_init | compact_unwind | timezone_data)
+        self.assertEqual(Counter(grade for grade, _ in grades.values()), {"SPEC_READY": 586})
 
 
 FIRMWARE = HAVE_TOOLS and all((ps.DEV / rel).exists() for rel, _ in ps.FILES.values())

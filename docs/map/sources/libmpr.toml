@@ -137,7 +137,17 @@ records = [
   "E9860",
   "E9861",
   "E9862",
+  "E9863",
   "E9864",
+  "E9866",
+  "E9868",
+  "E9869",
+  "E9870",
+  "E9871",
+  "E9872",
+  "E9873",
+  "E9874",
+  "E9877",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -234,7 +244,17 @@ deep_reviewed = [
   "E9860",
   "E9861",
   "E9862",
+  "E9863",
   "E9864",
+  "E9866",
+  "E9868",
+  "E9869",
+  "E9870",
+  "E9871",
+  "E9872",
+  "E9873",
+  "E9874",
+  "E9877",
 ]
 
 [[entity]]
@@ -256,14 +276,14 @@ id = "libmpr.shard-map"
 kind = "source"
 name = "docs/libmpr-map shard map and dashboard"
 aliases = ["libmpr-map", "libmpr_dashboard", "libmpr_progress.json"]
-summary = "The ten-domain dashboard is at 79.03 % after E9864 across 12 ABI items, 3,020 exports, 998 tags, 37,576 function rows and 586 imports. The generated libmpr_progress.json carries the per-grade totals."
+summary = "The ten-domain dashboard is at 79.37 % after E9877 across 12 ABI items, 3,020 exports, 998 tags, 37,576 function rows and 586 imports. The generated libmpr_progress.json carries the per-grade totals."
 
 [[entity]]
 id = "libmpr.m9r"
 kind = "problem"
 name = "M9R residue shard"
 aliases = ["M9R", "Residue: unclassified tags, exports, imports & functions"]
-summary = "The residue shard holds 34,848 function rows (1,237 SPEC_READY, 30,289 DECOMPILED and 3,322 LOCATED) and 934 diagnostic tags. E9853 and E9855 verify 21 additional original diagnostic tags in 74 exact cases."
+summary = "The residue shard holds 34,848 function rows (1,259 SPEC_READY, 30,267 DECOMPILED and 3,322 LOCATED) and 934 diagnostic tags. E9869 verifies 19 complete original returning functions. E9871 and E9874 verify the native fields and output for 13 additional M9R tags."
 
 [[entity]]
 id = "libmpr.m2b"
@@ -667,11 +687,11 @@ read_in_result = "The original writer and geometry producer PCs, with matching c
 
 [[frontier]]
 id = "F03"
-title = "M9R residue: 3,322 located functions and the remaining timezone import boundary"
+title = "M9R residue: 3,322 located functions"
 state = "open"
 entities = ["libmpr.m9r", "libmpr.function-rows", "libmpr.import-providers"]
-evidence = ["E2741", "E2751", "E2752", "E2753", "E9651", "E9844", "E9849"]
-next = "Extend the independent Thumb entry witnesses for remaining rows. E9827 follows direct transfers through entries absent from the original index. Continue with independently verified instruction-mode and indirect address evidence, retaining precise indexed body ownership and local control flow. E9849 verifies both compact unwind provider paths. Search for an original consumer of the remaining __timezone declaration in the pinned process scope."
+evidence = ["E2741", "E2751", "E2752", "E2753", "E9651", "E9844", "E9869"]
+next = "Extend the independent Thumb entry witnesses for remaining rows. E9827 follows direct transfers through entries absent from the original index. Continue with independently verified instruction-mode and indirect address evidence, retaining precise indexed body ownership and local control flow."
 read_in_result = "Independent entry witnesses, full local decompilation receipts for admitted rows, and original-code behavior when provider contracts support a replay."
 
 [[frontier]]
@@ -1410,3 +1430,73 @@ entities = ["libmpr.so", "libmpr.m9r", "libmpr.osal-uipc", "libmpr.function-rows
 status = "verified-offline"
 text = "E9864 verifies both original legacy MP4 sequence factories and both derived constructors, with independently reconciled original loader TLS, authentic Backup IPC, and guarded caller outputs at two linked layouts. Four previously decompiled M9R function rows reach SPEC_READY. Original legacy file-facing behavior remains open."
 evidence = ["E9864", "E9858", "E9851", "E9847"]
+
+[[claim]]
+id = "MPR140"
+entities = ["libmpr.so", "libmpr.fea-core"]
+status = "verified-offline"
+text = "E9866 joins all 29 observed stock FeaCore replies to the registered FeaIf callback, the actual EventSwitcher in libmprctrl.so, and its original return. A separate stock trace matches the subscriber descriptor dispatch for EnterRec and Start. The waiter, ExitRec and whole-object teardown remain open."
+evidence = ["E9866", "E9861", "E2747"]
+
+[[claim]]
+id = "MPR141"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9868 verifies six original auxiliary media diagnostics in fifteen exact cases, including bounded header and progress data, guarded fields and output."
+evidence = ["E9868", "E9802"]
+
+[[claim]]
+id = "MPR142"
+entities = ["libmpr.so", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9869 verifies 19 complete original returning functions with independently checked entry witnesses and 353 owned instruction starts. Two linked layouts agree with guarded predictions in 2,655 cases each, without substituted calls or condition-state repair."
+evidence = ["E9869", "E0885", "E9807", "E9866"]
+
+[[claim]]
+id = "MPR143"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9870 verifies 17 original media contracts in five shards, including GetPictureSize, encoder diagnostics, four exact IFO UpdateParams routines and typed GPS and MXF conversions. Each layout verifies 522 typed cases across 995 owned instructions. Seventeen exports and 17 matching function rows reach SPEC_READY."
+evidence = ["E9870", "E9851", "E9812"]
+
+[[claim]]
+id = "MPR144"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9871 verifies eleven original camera diagnostics in fifty exact cases. The native original formatters and output agree on selectors, lengths, and fields. QUEUE and MPR_UTIL reach the verified formatter boundary before the lower transport."
+evidence = ["E9871", "E9802"]
+
+[[claim]]
+id = "MPR145"
+entities = ["libmpr.so", "libmpr.import-providers", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9872 resolves the original GLIBC_2.4 timezone declaration to the exact four-byte libc data object. Original libc updates the shared __timezone and timezone alias with observed stores in four POSIX fixtures at two layouts. The libmpr image has no relocation for this declaration. All 586 external import contracts now have original-code evidence."
+evidence = ["E9872", "E9803", "E9864", "E9849"]
+
+[[claim]]
+id = "MPR146"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9874 verifies three original native stdout diagnostic tags in seven cases using the original libc buffering and formatting behavior."
+evidence = ["E9874", "E9802"]
+
+[[claim]]
+id = "MPR147"
+entities = ["libmpr.so", "libmpr.fea-core", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9863 verifies five M1B export and function pairs and three complete M9R registration and clear routines. The original command table enters the native handler, and application calls observe original selector validation, duplicate handling, registration and clearing. The complete bodies reproduce 520 guarded cases at each linked layout."
+evidence = ["E9863", "E9854", "E9866"]
+
+[[claim]]
+id = "MPR148"
+entities = ["libmpr.so", "libmpr.fea-core", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9873 verifies two original synchronous media-history queries with authentic initialized owners and locked snapshots. Native libObj.so callers immediately check status and consume both exact output words. Two M1B exports and matching functions reach SPEC_READY."
+evidence = ["E9873", "E9812", "E9824"]
+
+[[claim]]
+id = "MPR149"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9877 verifies the original metadata assertion tag 17 in three mismatched-size variants and three equality controls. Stock libc formats the exact diagnostic bytes before its fatal dispatch."
+evidence = ["E9877", "E2742", "E9864"]

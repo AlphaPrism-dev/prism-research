@@ -5271,11 +5271,12 @@
     },
     {
       "symbol": "__timezone",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0882:libc.so.6",
-        "E0886"
+        "E0886",
+        "E9872"
       ]
     },
     {
@@ -7073,12 +7074,13 @@
       "tag": "17",
       "occurrences": 4,
       "sample_vaddr": "0x00a3f9ad",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9877"
       ]
     },
     {
@@ -7564,22 +7566,24 @@
       "tag": "AppFormat",
       "occurrences": 1,
       "sample_vaddr": "0x00b56343",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:thumb-ldr@0x008d8688",
         "E0885",
-        "E0886"
+        "E0886",
+        "E9871"
       ]
     },
     {
       "tag": "AppFormatSub",
       "occurrences": 1,
       "sample_vaddr": "0x00b56425",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:thumb-ldr@0x008d86cc",
         "E0885",
-        "E0886"
+        "E0886",
+        "E9871"
       ]
     },
     {
@@ -8147,11 +8151,12 @@
       "tag": "CMD_FACE_SET",
       "occurrences": 1,
       "sample_vaddr": "0x009af5ba",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:thumb-ldr@0x0036295a",
         "E0885",
-        "E0886"
+        "E0886",
+        "E9871"
       ]
     },
     {
@@ -8186,11 +8191,12 @@
       "tag": "CMD_NEXT_PHOTO_MOVIE",
       "occurrences": 1,
       "sample_vaddr": "0x009af5ba",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:thumb-ldr@0x0036295a",
         "E0885",
-        "E0886"
+        "E0886",
+        "E9871"
       ]
     },
     {
@@ -8375,12 +8381,13 @@
       "tag": "CS_Queue",
       "occurrences": 1,
       "sample_vaddr": "0x00985deb",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9874"
       ]
     },
     {
@@ -8829,12 +8836,13 @@
       "tag": "DIF_DB",
       "occurrences": 10,
       "sample_vaddr": "0x009f282e",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9868"
       ]
     },
     {
@@ -9074,12 +9082,13 @@
       "tag": "Delete",
       "occurrences": 1,
       "sample_vaddr": "0x00969dce",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9868"
       ]
     },
     {
@@ -10906,12 +10915,13 @@
       "tag": "HEADER",
       "occurrences": 1,
       "sample_vaddr": "0x00a41711",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9868"
       ]
     },
     {
@@ -12211,12 +12221,13 @@
       "tag": "MPR_UTIL",
       "occurrences": 2,
       "sample_vaddr": "0x00a30104",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9871"
       ]
     },
     {
@@ -12316,12 +12327,13 @@
       "tag": "MSL",
       "occurrences": 11,
       "sample_vaddr": "0x00a09246",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9868"
       ]
     },
     {
@@ -12411,12 +12423,13 @@
       "tag": "MXFW_TEST",
       "occurrences": 6,
       "sample_vaddr": "0x00a6b1e9",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9874"
       ]
     },
     {
@@ -12621,13 +12634,14 @@
       "tag": "MemCondig",
       "occurrences": 2,
       "sample_vaddr": "0x00accdbb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9652"
+        "E9652",
+        "E9871"
       ]
     },
     {
@@ -13458,12 +13472,13 @@
       "tag": "PROGRESS",
       "occurrences": 1,
       "sample_vaddr": "0x00b5392b",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9868"
       ]
     },
     {
@@ -14110,12 +14125,13 @@
       "tag": "QUEUE",
       "occurrences": 2,
       "sample_vaddr": "0x00a30104",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9871"
       ]
     },
     {
@@ -14348,12 +14364,13 @@
       "tag": "RecCnt",
       "occurrences": 1,
       "sample_vaddr": "0x00985e69",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9868"
       ]
     },
     {
@@ -15798,12 +15815,13 @@
       "tag": "UTIMER",
       "occurrences": 1,
       "sample_vaddr": "0x00a35c2e",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9874"
       ]
     },
     {
@@ -15894,12 +15912,13 @@
       "tag": "Unknown",
       "occurrences": 1,
       "sample_vaddr": "0x0096539c",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9871"
       ]
     },
     {
@@ -16678,11 +16697,12 @@
       "tag": "cache",
       "occurrences": 1,
       "sample_vaddr": "0x00b585c8",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:thumb-ldr@0x008e0cec",
         "E0885",
-        "E0886"
+        "E0886",
+        "E9871"
       ]
     },
     {
@@ -18009,11 +18029,12 @@
       "tag": "mbpMemMgr",
       "occurrences": 6,
       "sample_vaddr": "0x00ac6a70",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:thumb-ldr@0x007041e4",
         "E0885",
-        "E0886"
+        "E0886",
+        "E9871"
       ]
     },
     {
@@ -19570,8 +19591,8 @@
     "total": 34848,
     "unmapped": 0,
     "located": 3322,
-    "decompiled": 30289,
-    "spec_ready": 1237,
+    "decompiled": 30267,
+    "spec_ready": 1259,
     "sample_entries": [
       {
         "vaddr": "0x00193578",
@@ -19745,6 +19766,138 @@
         "state": "SPEC_READY",
         "evidence": [
           "E9864"
+        ]
+      },
+      "0x00330780": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x003c8db2": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x003d5714": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x003ebf50": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x003ec084": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x003f4350": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x0051b0c2": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x00580eec": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x005aae60": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x00606648": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x0060666c": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x006066b4": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x0063e57c": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x0065a900": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x0065e7c8": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x0071a84c": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x00720ce8": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x007fedea": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x008ebc24": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9869"
+        ]
+      },
+      "0x0054b850": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9863"
+        ]
+      },
+      "0x0087d340": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9863"
+        ]
+      },
+      "0x0087d404": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9863"
         ]
       }
     }

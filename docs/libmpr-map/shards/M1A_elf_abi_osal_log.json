@@ -1002,11 +1002,12 @@
       "vaddr": "0x00722820",
       "size": 384,
       "cpp_class": "PubUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9870"
       ]
     },
     {
@@ -1014,11 +1015,12 @@
       "vaddr": "0x007229a0",
       "size": 384,
       "cpp_class": "PubUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9870"
       ]
     },
     {
@@ -2754,11 +2756,12 @@
       "tag": "MemInfo",
       "occurrences": 141,
       "sample_vaddr": "0x00acca73",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9871"
       ]
     },
     {
@@ -2778,8 +2781,8 @@
     "total": 168,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 61,
-    "spec_ready": 107,
+    "decompiled": 59,
+    "spec_ready": 109,
     "sample_entries": [
       {
         "vaddr": "0x0024e70c",

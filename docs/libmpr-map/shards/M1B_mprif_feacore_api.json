@@ -15,9 +15,10 @@
         "E2747:M1B:feacore-queue-replay",
         "E0882",
         "E0886",
-        "E9861"
+        "E9861",
+        "E9866"
       ],
-      "notes": "E9861 observes the stock EnterRec and PreRecStart request and reply boundaries through the original queue, dispatcher and codec callback. Stock ExitRec/PostRecStop, teardown and final outward callback execution remain open."
+      "notes": "E9861 observes the stock EnterRec and PreRecStart request and reply boundaries through the original queue, dispatcher and codec callback. E9866 verifies outward dispatch and return through the original EventSwitcher. Stock ExitRec/PostRecStop and complete teardown remain open."
     },
     {
       "id": "mpr-if-command-bus",
@@ -4153,11 +4154,12 @@
       "vaddr": "0x0054b7ec",
       "size": 100,
       "cpp_class": "FeaIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9863"
       ]
     },
     {
@@ -10338,11 +10340,12 @@
       "vaddr": "0x0089496c",
       "size": 60,
       "cpp_class": "MprIfMcmd",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9863"
       ]
     },
     {
@@ -10350,11 +10353,12 @@
       "vaddr": "0x008949a8",
       "size": 184,
       "cpp_class": "MprIfMcmd",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9863"
       ]
     },
     {
@@ -13088,11 +13092,12 @@
       "vaddr": "0x0089ca0c",
       "size": 48,
       "cpp_class": "MprIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9873"
       ]
     },
     {
@@ -13100,11 +13105,12 @@
       "vaddr": "0x0089ca3c",
       "size": 48,
       "cpp_class": "MprIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9873"
       ]
     },
     {
@@ -13796,11 +13802,12 @@
       "vaddr": "0x0089d400",
       "size": 40,
       "cpp_class": "MprIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9863"
       ]
     },
     {
@@ -16433,11 +16440,12 @@
       "vaddr": "0x008a1494",
       "size": 44,
       "cpp_class": "MprIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9863"
       ]
     },
     {
@@ -19278,8 +19286,8 @@
     "total": 1616,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 1370,
-    "spec_ready": 246,
+    "decompiled": 1363,
+    "spec_ready": 253,
     "sample_entries": [
       {
         "vaddr": "0x0051c284",
