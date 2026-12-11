@@ -2308,8 +2308,9 @@
       "vaddr": "0x008753fc",
       "size": 76,
       "cpp_class": "K10MprMonCtrl11CnvTvSystemEN3MPR8TvSystemE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2935",
         "E2749",
         "E0882",
         "E0886"
@@ -2359,8 +2360,9 @@
       "vaddr": "0x0087549c",
       "size": 28,
       "cpp_class": "K10MprMonCtrl14CnvRecDateCodeEN3MPR8DateCodeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2935",
         "E2749",
         "E0882",
         "E0886"
@@ -2371,8 +2373,9 @@
       "vaddr": "0x008754b8",
       "size": 28,
       "cpp_class": "K10MprMonCtrl12CnvRecSourceEN3MPR9RecSourceE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2935",
         "E2749",
         "E0882",
         "E0886"
@@ -2407,8 +2410,9 @@
       "vaddr": "0x00875528",
       "size": 28,
       "cpp_class": "K10MprMonCtrl20CnvSupportDefinitionEN3MPR17SupportDefinitionE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2935",
         "E2749",
         "E0882",
         "E0886"
@@ -2455,8 +2459,9 @@
       "vaddr": "0x00876bf0",
       "size": 28,
       "cpp_class": "K10MprMonCtrl14CnvLoopRecModeEN3MPR11LoopRecModeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2935",
         "E2749",
         "E0882",
         "E0886"
@@ -2467,8 +2472,9 @@
       "vaddr": "0x00876c0c",
       "size": 48,
       "cpp_class": "K10MprMonCtrl28CnvSimultRecInternalStopModeEN3MPR25SimultRecInternalStopModeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2935",
         "E2749",
         "E0882",
         "E0886"
