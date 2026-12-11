@@ -102,6 +102,7 @@ records = [
   "E9824",
   "E9825",
   "E9826",
+  "E9827",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -163,6 +164,7 @@ deep_reviewed = [
   "E9824",
   "E9825",
   "E9826",
+  "E9827",
 ]
 
 [[entity]]
@@ -595,11 +597,11 @@ read_in_result = "The original writer and geometry producer PCs, with matching c
 
 [[frontier]]
 id = "F03"
-title = "M9R residue: 5,401 located functions and the remaining import boundaries"
+title = "M9R residue: 4,437 located functions and the remaining import boundaries"
 state = "open"
 entities = ["libmpr.m9r", "libmpr.function-rows", "libmpr.import-providers"]
 evidence = ["E2741", "E2751", "E2752", "E2753", "E9651"]
-next = "Extend the independent Thumb entry witnesses for remaining rows. After E9823, prioritize original transfer and relocation evidence for word-aligned entries, and recover refused local decompilations only when the original control-flow boundary is established. Search for new evidence on unresolved runtime import providers in the pinned im.elf process scope."
+next = "Extend the independent Thumb entry witnesses for remaining rows. E9827 follows direct transfers through entries absent from the original index. Continue with independently verified instruction-mode and indirect address evidence, retaining precise indexed body ownership and local control flow. Search for new evidence on unresolved runtime import providers in the pinned im.elf process scope."
 read_in_result = "Independent entry witnesses, full local decompilation receipts for admitted rows, and original-code behavior when provider contracts support a replay."
 
 [[frontier]]
@@ -1082,3 +1084,10 @@ entities = ["libmpr.so", "libmpr.m2b", "libmpr.mp4-trak-writer"]
 status = "verified-offline"
 text = "E9826 replays the original AVC descriptor builder, configuration, SPS/PPS append, size functions and buffered stsd writer at two load layouts. Four positive cases and twelve controls per layout verify supplied 16-bit coded geometry, independent AVC parameter-set bytes, original allocation and copying, and three nested box sizes. The stock recording route and encoder geometry source remain open."
 evidence = ["E9826", "E9816", "E2894"]
+
+[[claim]]
+id = "MPR104"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9827 verifies 964 additional M9R function bodies using original direct Thumb branch chains with at least one independently witnessed non-indexed antecedent in each chain. A fixed entry partition excludes overlapping extents. Two independent censuses and Ghidra imports reproduce exact CFG, ancestry and p-code hashes. The 964 rows reach DECOMPILED, taking current verified maturity to 76.65 %."
+evidence = ["E9827", "E9823", "E9807"]

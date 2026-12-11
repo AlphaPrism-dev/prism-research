@@ -312,17 +312,19 @@ def graded_addresses(map_dir: Path, historical: list[list]) -> set[str]:
 
 
 def apply(map_dir: Path = MAP) -> int:
+    from tools.research import libmpr_m9r_entry_chains as entry_chains
     from tools.research import libmpr_object_replay as history
 
     _, historical = history.read_ledger(map_dir)
     located = remaining_rows(map_dir, historical)
     added = graded_addresses(map_dir, historical)
+    chains = entry_chains.graded_addresses(map_dir, historical)
     if len(located) != PRIOR_LOCATED:
         raise ValueError("Unexpected E9823 pre-promotion baseline")
     path = map_dir / "shards" / bounded.SHARD
     shard = json.loads(path.read_bytes())
     counts = shard["functions"]
-    if not counts["unmapped"] and counts["located"] == len(located) - len(added):
+    if not counts["unmapped"] and counts["located"] in (len(located) - len(added), len(located) - len(added | chains)):
         return 0
     if counts["unmapped"] or counts["located"] != len(located):
         raise ValueError("Unexpected M9R pre-promotion grade")

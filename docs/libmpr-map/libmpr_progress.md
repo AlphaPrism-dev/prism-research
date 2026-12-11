@@ -3,14 +3,14 @@
 - image `libmpr.so` (`12,740,352` B)
 - sha256 `40a86215a4a03d30be0f12a492739898c509a5eb221586e774478c545b09bb12`
 
-**Overall maturity: 76.38 %**
+**Overall maturity: 76.65 %**
 
 | Metric | Weight | Maturity | Denominator |
 | --- | ---: | ---: | ---: |
 | ELF ABI & Init | 15% | 80.00 % | 12 |
 | Exported C++ API | 20% | 69.36 % | 3,020 |
 | `[TAG]` Subsystems | 15% | 90.11 % | 998 |
-| `.ARM.exidx` Functions | 30% | 56.89 % | 37,576 |
+| `.ARM.exidx` Functions | 30% | 57.79 % | 37,576 |
 | External `UND` Imports | 20% | 99.62 % | 586 |
 
 ## Domains
@@ -26,4 +26,4 @@
 | M2D MprLib, MprLibCore & encoder parameters | 2 | 45 | 45 | 11 | 27 | 1 | 83.33 % |
 | M2E IFO metadata, METAMGR, chapters & XML | 2 | 170 | 170 | 5 | 4 | 1 | 71.34 % |
 | M2F Playback, MON, dubbing & HDMI output | 2 | 167 | 169 | 0 | 3 | 0 | 71.00 % |
-| M9R Residue: unclassified tags, exports, imports & functions | 2 | 34,848 | 280 | 327 | 934 | 0 | 57.37 % |
+| M9R Residue: unclassified tags, exports, imports & functions | 2 | 34,848 | 280 | 327 | 934 | 0 | 58.30 % |

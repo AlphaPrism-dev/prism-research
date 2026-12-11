@@ -4509,7 +4509,8 @@
         "MPR100",
         "MPR101",
         "MPR102",
-        "MPR103"
+        "MPR103",
+        "MPR104"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4573,7 +4574,8 @@
         "MPR98",
         "MPR100",
         "MPR101",
-        "MPR102"
+        "MPR102",
+        "MPR104"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4614,7 +4616,8 @@
         "MPR98",
         "MPR99",
         "MPR100",
-        "MPR102"
+        "MPR102",
+        "MPR104"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4827,7 +4830,8 @@
         "MPR92",
         "MPR96",
         "MPR100",
-        "MPR101"
+        "MPR101",
+        "MPR104"
       ],
       "inactive_claims": []
     },
@@ -55475,6 +55479,13 @@
         "id": "MPR100",
         "file": "9807-libmpr-m9r-additional-bounded-decompilation.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR104",
+        "file": "9807-libmpr-m9r-additional-bounded-decompilation.md",
+        "status": "verified-offline"
       }
     ],
     "E9808": [
@@ -55665,6 +55676,13 @@
         "id": "MPR100",
         "file": "9823-libmpr-m9r-unwind-entry-decompilation.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR104",
+        "file": "9823-libmpr-m9r-unwind-entry-decompilation.md",
+        "status": "verified-offline"
       }
     ],
     "E9824": [
@@ -55698,6 +55716,15 @@
         "kind": "frontier",
         "id": "F02",
         "file": "9826-libmpr-avc-sample-entry-producer.md"
+      }
+    ],
+    "E9827": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR104",
+        "file": "9827-libmpr-m9r-direct-entry-chains.md",
+        "status": "verified-offline"
       }
     ],
     "README": [
@@ -65104,6 +65131,9 @@
       "libmpr"
     ],
     "9826-libmpr-avc-sample-entry-producer.md": [
+      "libmpr"
+    ],
+    "9827-libmpr-m9r-direct-entry-chains.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

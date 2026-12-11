@@ -213,6 +213,7 @@ def apply(map_dir: Path) -> int:
     from tools.research import libmpr_m9r_pcode_continuation as continuation
     from tools.research import libmpr_m9r_contracts as proofs
     from tools.research import libmpr_m9r_unwind_entries as unwind_entries
+    from tools.research import libmpr_m9r_entry_chains as entry_chains
 
     _, historical_rows = history.read_ledger(map_dir)
     addresses = graded_addresses(map_dir, historical_rows)
@@ -220,6 +221,7 @@ def apply(map_dir: Path) -> int:
     additional = len(continuation.graded_addresses(map_dir, historical_rows, addresses))
     spec_ready = proofs.promotion_counts(map_dir, historical_rows)
     unwind = len(unwind_entries.graded_addresses(map_dir, historical_rows))
+    chains = len(entry_chains.graded_addresses(map_dir, historical_rows))
     baseline = sum(row[1] == "L" for row in historical_rows)
     shard = map_dir / "shards" / SHARD
     data = json.loads(shard.read_bytes())
@@ -227,7 +229,8 @@ def apply(map_dir: Path) -> int:
     if functions["unmapped"] != 0:
         raise SystemExit("Expected the E0885 zero-unmapped M9R baseline")
     if functions["located"] in (baseline - count, baseline - count - additional - spec_ready["L"],
-                                baseline - count - additional - spec_ready["L"] - unwind):
+                                baseline - count - additional - spec_ready["L"] - unwind,
+                                baseline - count - additional - spec_ready["L"] - unwind - chains):
         return 0
     if functions["located"] != baseline:
         raise SystemExit("M9R LOCATED count matches neither original nor overlay state")

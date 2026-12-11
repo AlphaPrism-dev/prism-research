@@ -16,6 +16,7 @@ from tools.research import elf_linked_specs as linked  # noqa: E402
 from tools.research import libmpr_m9r_pcode as pcode  # noqa: E402
 from tools.research import libmpr_m9r_pcode_continuation as continuation  # noqa: E402
 from tools.research import libmpr_m9r_unwind_entries as unwind_entries  # noqa: E402
+from tools.research import libmpr_m9r_entry_chains as entry_chains  # noqa: E402
 from tools.research import libmpr_m9r_contracts as contracts  # noqa: E402
 from tools.research import libmpr_object_replay as obj  # noqa: E402
 
@@ -81,7 +82,10 @@ class ObjectReplayLedgerTests(unittest.TestCase):
         unwind = unwind_entries.graded_addresses(MAP_DIR, historical_rows)
         self.assertEqual(len(unwind), 1156)
         self.assertFalse(unwind & (promoted | additional))
-        total = len(promoted | additional | unwind)
+        chains = entry_chains.graded_addresses(MAP_DIR, historical_rows)
+        self.assertEqual(len(chains), 964)
+        self.assertFalse(chains & (promoted | additional | unwind))
+        total = len(promoted | additional | unwind | chains)
         proven = contracts.promotion_counts(MAP_DIR, historical_rows)
         self.assertEqual(sum(proven.values()), 241)
         self.assertEqual(

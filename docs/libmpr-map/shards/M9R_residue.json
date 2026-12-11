@@ -19454,8 +19454,8 @@
   "functions": {
     "total": 34848,
     "unmapped": 0,
-    "located": 5401,
-    "decompiled": 28239,
+    "located": 4437,
+    "decompiled": 29203,
     "spec_ready": 1208,
     "sample_entries": [
       {
