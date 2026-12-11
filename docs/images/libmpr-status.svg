@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="824" viewBox="0 0 920 824" role="img" aria-label="libmpr.so deep-analysis progress: 78.67%">
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="824" viewBox="0 0 920 824" role="img" aria-label="libmpr.so deep-analysis progress: 79.03%">
 <style>.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.sans{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif}</style>
 <rect width="920" height="824" rx="10" fill="#0d1117" stroke="#30363d"/>
 <text x="24" y="42" fill="#f0f6fc" font-size="18" font-weight="700" class="sans">ILCE-6400 libmpr.so Deep-Analysis Progress</text>
 <text x="24" y="64" fill="#8b949e" font-size="12" class="mono">ELF32 ARM | 12,740,352 B | sha256:40a86215a4a0...</text>
-<text x="876" y="66" text-anchor="end" fill="#39c5cf" font-size="28" font-weight="700" class="mono">78.67%</text>
+<text x="876" y="66" text-anchor="end" fill="#39c5cf" font-size="28" font-weight="700" class="mono">79.03%</text>
 <rect x="24" y="88" width="872" height="224" rx="8" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="114" fill="#f0f6fc" font-size="14" font-weight="600" class="sans">Weighted Maturity Metrics</text>
 <text x="44" y="148" fill="#c9d1d9" font-size="12" font-weight="600" class="sans">ELF ABI &amp; Init</text>
@@ -12,16 +12,16 @@
 <text x="876" y="148" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 83.33%  (n=12)</text>
 <text x="44" y="180" fill="#c9d1d9" font-size="12" font-weight="600" class="sans">Exported C++ API</text>
 <text x="220" y="180" fill="#8b949e" font-size="11" class="mono">w=20%</text>
-<rect x="270" y="169" width="470" height="12" rx="4" fill="#21262d"/><rect x="270" y="169" width="328.8" height="12" rx="4" fill="#39c5cf"/>
-<text x="876" y="180" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 69.95%  (n=3,020)</text>
+<rect x="270" y="169" width="470" height="12" rx="4" fill="#21262d"/><rect x="270" y="169" width="331.8" height="12" rx="4" fill="#39c5cf"/>
+<text x="876" y="180" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 70.60%  (n=3,020)</text>
 <text x="44" y="212" fill="#c9d1d9" font-size="12" font-weight="600" class="sans">[TAG] Subsystems</text>
 <text x="220" y="212" fill="#8b949e" font-size="11" class="mono">w=15%</text>
-<rect x="270" y="201" width="470" height="12" rx="4" fill="#21262d"/><rect x="270" y="201" width="455.5" height="12" rx="4" fill="#39c5cf"/>
-<text x="876" y="212" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 96.91%  (n=998)</text>
+<rect x="270" y="201" width="470" height="12" rx="4" fill="#21262d"/><rect x="270" y="201" width="462.4" height="12" rx="4" fill="#39c5cf"/>
+<text x="876" y="212" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 98.38%  (n=998)</text>
 <text x="44" y="244" fill="#c9d1d9" font-size="12" font-weight="600" class="sans">.ARM.exidx Functions</text>
 <text x="220" y="244" fill="#8b949e" font-size="11" class="mono">w=30%</text>
-<rect x="270" y="233" width="470" height="12" rx="4" fill="#21262d"/><rect x="270" y="233" width="276.7" height="12" rx="4" fill="#39c5cf"/>
-<text x="876" y="244" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 58.88%  (n=37,576)</text>
+<rect x="270" y="233" width="470" height="12" rx="4" fill="#21262d"/><rect x="270" y="233" width="277.0" height="12" rx="4" fill="#39c5cf"/>
+<text x="876" y="244" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 58.94%  (n=37,576)</text>
 <text x="44" y="276" fill="#c9d1d9" font-size="12" font-weight="600" class="sans">External UND Imports</text>
 <text x="220" y="276" fill="#8b949e" font-size="11" class="mono">w=20%</text>
 <rect x="270" y="265" width="470" height="12" rx="4" fill="#21262d"/><rect x="270" y="265" width="469.4" height="12" rx="4" fill="#39c5cf"/>
@@ -30,12 +30,12 @@
 <text x="44" y="358" fill="#f0f6fc" font-size="14" font-weight="600" class="sans">Domain Shards (10)</text>
 <text x="44" y="394" fill="#c9d1d9" font-size="12" class="sans">M1A  ELF ABI, .init_array, OSAL/UIPC &amp; ...</text>
 <text x="360" y="394" fill="#8b949e" font-size="11" class="mono">fn=168 exp=171</text>
-<rect x="520" y="384" width="260" height="10" rx="4" fill="#21262d"/><rect x="520" y="384" width="227.8" height="10" rx="4" fill="#58a6ff"/>
-<text x="876" y="394" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 87.60%</text>
+<rect x="520" y="384" width="260" height="10" rx="4" fill="#21262d"/><rect x="520" y="384" width="228.2" height="10" rx="4" fill="#58a6ff"/>
+<text x="876" y="394" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 87.79%</text>
 <text x="44" y="429" fill="#c9d1d9" font-size="12" class="sans">M1B  MprIf, MprIfMcmd, FeaIf &amp; FeaCore API</text>
 <text x="360" y="429" fill="#8b949e" font-size="11" class="mono">fn=1,616 exp=1618</text>
-<rect x="520" y="419" width="260" height="10" rx="4" fill="#21262d"/><rect x="520" y="419" width="169.1" height="10" rx="4" fill="#58a6ff"/>
-<text x="876" y="429" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 65.05%</text>
+<rect x="520" y="419" width="260" height="10" rx="4" fill="#21262d"/><rect x="520" y="419" width="172.2" height="10" rx="4" fill="#58a6ff"/>
+<text x="876" y="429" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 66.21%</text>
 <text x="44" y="464" fill="#c9d1d9" font-size="12" class="sans">M1C  Storage, WFS file access &amp; DFB/CPR...</text>
 <text x="360" y="464" fill="#8b949e" font-size="11" class="mono">fn=120 exp=124</text>
 <rect x="520" y="454" width="260" height="10" rx="4" fill="#21262d"/><rect x="520" y="454" width="222.6" height="10" rx="4" fill="#58a6ff"/>
@@ -46,8 +46,8 @@
 <text x="876" y="499" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 74.47%</text>
 <text x="44" y="534" fill="#c9d1d9" font-size="12" class="sans">M2B  XAVC S, MP4 muxer, tkhd/stsd &amp; Ope...</text>
 <text x="360" y="534" fill="#8b949e" font-size="11" class="mono">fn=10 exp=11</text>
-<rect x="520" y="524" width="260" height="10" rx="4" fill="#21262d"/><rect x="520" y="524" width="246.7" height="10" rx="4" fill="#58a6ff"/>
-<text x="876" y="534" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 94.87%</text>
+<rect x="520" y="524" width="260" height="10" rx="4" fill="#21262d"/><rect x="520" y="524" width="249.3" height="10" rx="4" fill="#58a6ff"/>
+<text x="876" y="534" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 95.90%</text>
 <text x="44" y="569" fill="#c9d1d9" font-size="12" class="sans">M2C  AVCHD, M2PS &amp; MPEG-2 recording</text>
 <text x="360" y="569" fill="#8b949e" font-size="11" class="mono">fn=36 exp=36</text>
 <rect x="520" y="559" width="260" height="10" rx="4" fill="#21262d"/><rect x="520" y="559" width="181.7" height="10" rx="4" fill="#58a6ff"/>
@@ -66,7 +66,7 @@
 <text x="876" y="674" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 71.68%</text>
 <text x="44" y="709" fill="#c9d1d9" font-size="12" class="sans">M9R  Residue: unclassified tags, export...</text>
 <text x="360" y="709" fill="#8b949e" font-size="11" class="mono">fn=34,848 exp=280</text>
-<rect x="520" y="699" width="260" height="10" rx="4" fill="#21262d"/><rect x="520" y="699" width="154.9" height="10" rx="4" fill="#58a6ff"/>
-<text x="876" y="709" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 59.57%</text>
+<rect x="520" y="699" width="260" height="10" rx="4" fill="#21262d"/><rect x="520" y="699" width="155.0" height="10" rx="4" fill="#58a6ff"/>
+<text x="876" y="709" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 59.62%</text>
 <text x="24" y="790" fill="#8b949e" font-size="11" class="sans">Generated by tools/research/render_libmpr_status.py from docs/libmpr-map/shards/ (formula: 0.15*ABI + 0.20*EXP + 0.15*TAG + 0.30*FUNC + 0.20*IMP)</text>
 </svg>

@@ -206,13 +206,14 @@
       "tag": "DSCMP4MMGR",
       "occurrences": 1,
       "sample_vaddr": "0x00af6897",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9631"
+        "E9631",
+        "E9859"
       ]
     },
     {

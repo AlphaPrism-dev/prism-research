@@ -2765,11 +2765,12 @@
       "tag": "MprLib",
       "occurrences": 127,
       "sample_vaddr": "0x00b2e1e8",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9862"
       ]
     }
   ],

@@ -221,13 +221,13 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9858",
-        path="docs/evidence/9858-libmpr-original-backup-read-ipc.md",
+        evidence_id="E9864",
+        path="docs/evidence/9864-libmpr-legacy-mp4-factories-and-loader-tls.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: stock SD I/O and original Backup IPC",
+        title="ILCE-6400 libmpr.so: original recorder controls and FeaCore replies",
         demonstrated=(
-            "The stock SD route verifies seven original FileIf operations. Original replays verify 30 more exports, "
-            "33 function rows and 31 diagnostic tags. Weighted maturity is 78.67%."
+            "Original replays verify 800 export contracts and 976 tags. Stock EnterRec and PreRecStart reach "
+            "the original FeaCore dispatcher and core reply. Weighted maturity is 79.03%."
         ),
         boundary=(
             "The original AVC width guard rejects 1620 and 3240. The initial recorder-side geometry producer, "

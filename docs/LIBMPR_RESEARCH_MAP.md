@@ -5,7 +5,7 @@
 This page tracks the **deep research required per area** of the
 ILCE-6400 `libmpr.so` shared library (`MprIf` / `FeaCore` / `AviMMgr` / `XavcMRecFltMgr` /
 MP4 & XAVC S multiplexers) across ten domain shards (`M1A`–`M1C`, `M2A`–`M2F`, `M9R`).
-Current dashboard maturity: **78.67 %** ([E9850](evidence/9850-libmpr-original-returning-export-contracts.md), [E9852](evidence/9852-libmpr-stock-fileif-dfs-and-wfs-guards.md), [E9856](evidence/9856-libmpr-major-domain-diagnostic-tags.md), [E9857](evidence/9857-libmpr-wfs-accessor-boundary.md), [E9858](evidence/9858-libmpr-original-backup-read-ipc.md), [dashboard](libmpr-map/libmpr_progress.md)).
+Current dashboard maturity: **79.03 %** ([E9854](evidence/9854-libmpr-original-logger-application-contracts.md), [E9859](evidence/9859-libmpr-mmgr-diagnostic-construction.md), [E9860](evidence/9860-libmpr-wfs-returning-neighbors.md), [E9861](evidence/9861-libmpr-stock-feacore-record-requests.md), [E9862](evidence/9862-libmpr-media-error-tag-contracts.md), [E9864](evidence/9864-libmpr-legacy-mp4-factories-and-loader-tls.md), [dashboard](libmpr-map/libmpr_progress.md)).
 
 | Item | Value |
 | --- | --- |
@@ -33,9 +33,9 @@ Current dashboard maturity: **78.67 %** ([E9850](evidence/9850-libmpr-original-r
 | Metric | Weight | Maturity | Denominator | Notes |
 | --- | ---: | ---: | ---: | --- |
 | ELF ABI & Init | 15% | 83.33 % | **12** | ELF32 PHDR/GOT, 711 `.init_array` ctors, `.rel.plt`, `.ARM.exidx`, UIPC/XAVC/MprLib contracts (`7 SPEC_READY`, `5 DECOMPILED`) |
-| Exported C++ API | 20% | 69.95 % | **3,020** | `.dynsym` defined `FUNC` symbols across 148 C++ classes (`751 SPEC_READY`, `2,269 DECOMPILED`) |
-| `[TAG]` Subsystems | 15% | 96.91 % | **998** | Unique `[TAG]` tokens across `50,660` NUL-terminated `.rodata` strings (`956 SPEC_READY`, `2 DECOMPILED`, `40 LOCATED`) |
-| `.ARM.exidx` Functions | 30% | 58.88 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,855 SPEC_READY`, `32,399 DECOMPILED`, `3,322 LOCATED`, `0 UNMAPPED`) |
+| Exported C++ API | 20% | 70.60 % | **3,020** | `.dynsym` defined `FUNC` symbols across 148 C++ classes (`800 SPEC_READY`, `2,220 DECOMPILED`) |
+| `[TAG]` Subsystems | 15% | 98.38 % | **998** | Unique `[TAG]` tokens across `50,660` NUL-terminated `.rodata` strings (`976 SPEC_READY`, `1 DECOMPILED`, `21 LOCATED`) |
+| `.ARM.exidx` Functions | 30% | 58.94 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,911 SPEC_READY`, `32,343 DECOMPILED`, `3,322 LOCATED`, `0 UNMAPPED`) |
 | External `UND` Imports | 20% | 99.87 % | **586** | `.dynsym` undefined external symbols (`585 SPEC_READY`, `1 LOCATED`; `16,641` `.text` `BL`/`BLX`->PLT callsites) |
 
 ### MP4 / XAVC S FourCC literal-pool hits in `.text` (Open Gate priority `M2B`)
