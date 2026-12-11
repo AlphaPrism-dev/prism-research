@@ -203,7 +203,7 @@ fi
 for item in *.mod; do
     [ -f "$item" ] || continue
     d=$mods
-    case "$item" in Arrivederci.mod|FilmSims3D.mod|RecipeLab.mod) d=$mods/Color; "$bb" mkdir -p "$d" ;; esac
+    case "$item" in Arrivederci.mod|FilmSims3D.mod|RecipeLab.mod|FilmSimulations.mod) d=$mods/Color; "$bb" mkdir -p "$d" ;; esac
     "$bb" mv -f "$item" "$d/$item"
 done
 guard_started=1

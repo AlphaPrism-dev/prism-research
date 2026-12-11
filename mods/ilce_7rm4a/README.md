@@ -6,7 +6,7 @@ mods build for `--target ilce_7rm4a`. They load under Mod Loader v2 target `ilce
 list, checks and QEMU runs are in
 [E0829](../../docs/evidence/0829-ilce-7rm4a-ilce-6400-mods-port-in-qemu.md).
 
-**Mostly emulator/Unicorn only. `ModsTabLook` now also runs on a physical ILCE-7RM4A ([E0903](../../docs/evidence/0903-ilce-7rm4a-113-modstablook-first-ported-mod-on-hardware.md)); the rest have not run on hardware yet.** No packages are
+**Mostly emulator/Unicorn only. `ModsTabLook` (E0903) and `FilmSimulations` + `MenuTouchFull` ([E0904](../../docs/evidence/0904-ilce-7rm4a-113-filmsimulations-on-hardware.md)) now run on a physical ILCE-7RM4A; the rest have not run on hardware yet.** No packages are
 committed here: build them from the sources (commands below).
 
 | Mod | Build | Size (B) | SHA-256 (prefix) | What QEMU showed |
@@ -51,6 +51,8 @@ ILCE7RM4A_SABIN=$F/0700_part_image/dev/nflasha15_unpacked/sabin \
 Target key `a7rm4a_113`
 ([E0894](../../docs/evidence/0894-ilce-7rm4a-113-filmsimulations-target-profile.md)). Pack it with ISP Studio:
 
+**Proven on hardware (E0904):** all 13 looks selectable in live view on a physical ILCE-7RM4A 1.13 (Touch Operation On, with `MenuTouchFull`).
+
 ```bash
 cd apps/isp-studio
 cargo run -p bionz-cli -- live-mod --targets a7rm4a_113 -o OUT/FilmSimulations.mod ../../mods/film_sims/presets
@@ -74,7 +76,7 @@ SD-card volatile route validated in QEMU ([E0896](../../docs/evidence/0896-ilce-
 The step-by-step host procedure — prerequisites, the fail-closed `--probe`, `--run`, and how to
 revert — is the [volatile install runbook](../../docs/ILCE_7RM4A_VOLATILE_INSTALL_RUNBOOK.md).
 
-**`ModsTabLook` has now run on a physical 7RM4A (E0903) over the USB-chunk route (E0902); the other mods have not run on hardware yet.** The install itself is RAM-only and a power cycle reverts it;
+**`ModsTabLook` (E0903) and `FilmSimulations` + `MenuTouchFull` (E0904) have now run on a physical 7RM4A over the USB-chunk route (E0902); the other mods have not run on hardware yet.** The install itself is RAM-only and a power cycle reverts it;
 the service-mode entry it needs is the one hardware-only, brick-adjacent step — run `--probe` first.
 
 ## What to send back from a camera
