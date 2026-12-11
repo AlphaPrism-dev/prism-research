@@ -1,6 +1,6 @@
-# E0818 — ILCE-6400 OpenGate v3: Physical HD PASS, 4K Wrap-Around Root Cause (`Patch B v3`), `5.1K-Safe v2` Horizontal 3:2 Crop, PAL `25p`, and Rebuilt `OpenGate.mod` E2E
+# E0895 — ILCE-6400 OpenGate v3: Physical HD PASS, 4K Wrap-Around Root Cause (`Patch B v3`), `5.1K-Safe v2` Horizontal 3:2 Crop, PAL `25p`, and Rebuilt `OpenGate.mod` E2E
 
-- **ID:** E0818
+- **ID:** E0895
 - **Date:** 2026-12-10
 - **Scope:**
   1. **Physical `ILCE-6400` 2.00 (`8.2.6.0`, `dd8f8d0c...` / `bb31351c...`) receipts:**

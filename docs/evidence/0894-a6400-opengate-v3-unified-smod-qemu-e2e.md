@@ -1,6 +1,6 @@
-# E0817 — ILCE-6400 OpenGate v3 (`OpenGate.mod`): Unified `SMOD v2` + `SMNU` + `RLC1` Mod, QEMU Stop-Gates, Real `C0001.MP4` `3:2` DAR E2E, and Guarded Kit Upgrade
+# E0894 — ILCE-6400 OpenGate v3 (`OpenGate.mod`): Unified `SMOD v2` + `SMNU` + `RLC1` Mod, QEMU Stop-Gates, Real `C0001.MP4` `3:2` DAR E2E, and Guarded Kit Upgrade
 
-- **ID:** E0817
+- **ID:** E0894
 - **Date:** 2026-12-10
 - **Scope:**
   1. Deterministic fail-closed patch-table codegen (`src/a6400/avcam/og_patch_specs.py`) emitting `234` non-overlapping scalar entries verified byte-for-byte against pinned `ILCE-6400` 2.00 `8.2.6.0` (`dd8f8d0c...` / `bb31351c...`) and `8.2.5.7` (`90d515cf...` / `40a86215...`) binaries (`0` unmatched), plus fail-closed `ilce_6400a` rejection.
@@ -115,7 +115,7 @@
 
 ## 7. Limits, Assumptions, and Post-Swarm Physical Validation Ladder
 
-- **Scope boundary:** All verification in E0817 is offline (static checks, Cortex-A5 Unicorn, full-system `sony-a6400` QEMU, and `SimDriver`). No physical `ILCE-6400` clip has been recorded with `OpenGate.mod` yet.
+- **Scope boundary:** All verification in E0894 is offline (static checks, Cortex-A5 Unicorn, full-system `sony-a6400` QEMU, and `SimDriver`). No physical `ILCE-6400` clip has been recorded with `OpenGate.mod` yet.
 - **Supervised physical validation ladder (requires explicit user GO, strictly ascending risk, A/B stock vs patched clips, `PA 0x044B02B9 == 0x00`, `ffprobe`, and `OFF` + monotonic `/proc/uptime` check at each step):**
   1. **P1 — Preflight (`check`):** Confirm `VERDICT: READY`, `libmpr.so` `+0x827B24` stock bytes match, Mod Loader v2 active, zero stale legacy mods.
   2. **P2 — `HD M10 Full-FOV` (lowest risk, stock `FE[4]`):** Enable `HD Gate = M10 Full-FOV`, `4K Gate = OFF`; record 10s XAVC S HD 24p; confirm zero tear/blackout, taller 3:2 vertical FOV vs stock HD, `ffprobe` `1920x1080` with `DAR 3:2` (`tkhd 1920x1280`).

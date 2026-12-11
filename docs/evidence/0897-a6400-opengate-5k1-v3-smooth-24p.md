@@ -1,6 +1,6 @@
-# E0820 — ILCE-6400 OpenGate `5.1K-Safe v3` Zero-Stutter 24p: Physical Stutter Isolation (`C0327`–`C0329`), 4-Stage `CamPig` Stage-2 Crop Root Cause (`44` Sites), Rebuilt `OpenGate.mod` (`315` Sites), and Offline Unicorn + QEMU MLv2 E2E
+# E0897 — ILCE-6400 OpenGate `5.1K-Safe v3` Zero-Stutter 24p: Physical Stutter Isolation (`C0327`–`C0329`), 4-Stage `CamPig` Stage-2 Crop Root Cause (`44` Sites), Rebuilt `OpenGate.mod` (`315` Sites), and Offline Unicorn + QEMU MLv2 E2E
 
-- **ID:** E0820
+- **ID:** E0897
 - **Date:** 2026-12-11
 - **Scope:**
   1. **Physical `ILCE-6400` 2.00 (`8.2.6.0`, `dd8f8d0c...` / `bb31351c...`) 5.1K-Safe stutter root-cause isolation (`C0327.MP4` -> `C0328.MP4` -> `C0329.MP4`):**

@@ -1,6 +1,6 @@
-# E0819 — ILCE-6400 OpenGate v4: Physical `5.1K-Safe v2` 4K `3:2` PASS, `6K-FullGate` DFE Ceiling Root Cause (`Patch B v4`, `209` Sites), Rear LCD/EVF Desqueeze (`OG_GRP_LCD_DESQUEEZE`), and Rebuilt `OpenGate.mod` E2E
+# E0896 — ILCE-6400 OpenGate v4: Physical `5.1K-Safe v2` 4K `3:2` PASS, `6K-FullGate` DFE Ceiling Root Cause (`Patch B v4`, `209` Sites), Rear LCD/EVF Desqueeze (`OG_GRP_LCD_DESQUEEZE`), and Rebuilt `OpenGate.mod` E2E
 
-- **ID:** E0819
+- **ID:** E0896
 - **Date:** 2026-12-10
 - **Scope:**
   1. **Physical `ILCE-6400` 2.00 (`8.2.6.0`, `dd8f8d0c...` / `bb31351c...`) menu-recorded 4K receipts (`C0310.MP4`, `C0311.MP4`):**

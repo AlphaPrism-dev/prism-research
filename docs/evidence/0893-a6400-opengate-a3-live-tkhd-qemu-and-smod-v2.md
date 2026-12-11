@@ -1,6 +1,6 @@
-# E0816 — ILCE-6400 OpenGateA3 (Path A): Live QEMU Proof of `libmpr.so` `tkhd` Serializer (`+0x827B24`) and Relocatable `SMOD v2` Mod
+# E0893 — ILCE-6400 OpenGateA3 (Path A): Live QEMU Proof of `libmpr.so` `tkhd` Serializer (`+0x827B24`) and Relocatable `SMOD v2` Mod
 
-- **ID:** E0816
+- **ID:** E0893
 - **Date:** 2026-12-08
 - **Scope:**
   1. Full-system offline `sony-a6400` QEMU (`11.1.3`) trace and emulator-only DAR injection on the captured `ILCE-6400` 2.00 (`8.2.6.0`) firmware (`av-cam.bin` `dd8f8d0c...`, `libmpr.so` `bb31351c...`) recording stock `XAVC S HD` `C0001.MP4` via `tools/research/verify_tkhd_qemu.py` + `emulators/qemu-a6400/tools/inject_trace.c`.

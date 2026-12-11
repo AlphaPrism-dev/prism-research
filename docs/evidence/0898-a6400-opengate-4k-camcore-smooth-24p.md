@@ -1,6 +1,6 @@
-# E0821 — ILCE-6400 Smooth 24p 4K Open Gate (`5.1K-Safe K1`): 1-Site Post-`RSZ6K` `SyncRCCalc` -> `RC0_H`/`RC1_H` 3:2 Crop (`0` `fe_rec` Bytes), Mode 15 / `RSZ6K` / `S-Ele` Audit, Rebuilt `OpenGate.mod` (`277` Sites), and Offline Unicorn + QEMU E2E
+# E0898 — ILCE-6400 Smooth 24p 4K Open Gate (`5.1K-Safe K1`): 1-Site Post-`RSZ6K` `SyncRCCalc` -> `RC0_H`/`RC1_H` 3:2 Crop (`0` `fe_rec` Bytes), Mode 15 / `RSZ6K` / `S-Ele` Audit, Rebuilt `OpenGate.mod` (`277` Sites), and Offline Unicorn + QEMU E2E
 
-- **ID:** E0821
+- **ID:** E0898
 - **Date:** 2026-12-11
 - **Scope (`[OFFLINE]`):** Zero physical camera, USB, Wi-Fi, or physical SD card access occurred in this record.
   1. **Offline K2 (`og-4k-mode15-and-rsz-audit.md`):** Conclusively ruled out `Mode 15` (`4K 30p`, `0x13`, `4896x2760`) and any pre-`RSZ6K` `DFE`/`Ifmt0`/`Stage 1–3` horizontal crop, and proved the exact `HD_sync < x_end` hardware invariant violation behind the 5-frame (`4.8 fps`) `S-Ele Refresh` stutter observed in physical `5.1K-Safe v2` (`C0327`/`C0329`) and `v3` (`C0333`).
@@ -85,7 +85,7 @@ Full specification in [docs/avcam-map/og-4k-camcore-3to2-spec.md](../avcam-map/o
    - Command: `$env:PYTHONPATH = "$PWD;$PWD\src;$PWD\venv\Lib\site-packages"; C:\Python314\python.exe -m tools.kits.opengate_a6400 selftest` — exit `0` (`READY -> STAGED -> APPLIED -> STOCK -> export` + negative checks).
 3. **Full-system QEMU MLv2 `SMNU` Live Tier Switching (`artifacts/tests/og-v3-fix-k4/qemu_mlv2_panel_e2e_k4_receipt.json`, `1m27s`, `PASS`):**
    - Command: `wsl -e bash -c "cd '/mnt/c/Users/Administrator/Desktop/a6400 project' && python3 -u artifacts/tests/og-v3-fix-k4/run_mlv2_panel_e2e_k4.py"`
-   - Loaded rebuilt `artifacts/tests/og-v3-8260/OpenGate.mod` (`a667caf9...`) against `inputs-moddev-1` (`dd8f8d0c...`, matching E0817/E0820 runner) via `mlv2-ui-build-2` (`SMNU` rendered with 4 items, `x = 0` on every transition):
+   - Loaded rebuilt `artifacts/tests/og-v3-8260/OpenGate.mod` (`a667caf9...`) against `inputs-moddev-1` (`dd8f8d0c...`, matching E0894/E0897 runner) via `mlv2-ui-build-2` (`SMNU` rendered with 4 items, `x = 0` on every transition):
      - `OGV3_ON w=00000017 a=00000000 x=00000000 mask=000000b4 dar4k=0 darhd=1 act=1` (`23` sites = `16` HD M10 + `1` `HD_SYNCRCCALC` + `4` 24p + `2` LCD)
      - `OGV3_CFG rw=00000017 w=000000e6 a=00000000 x=00000000 mask=000000b5 dar4k=1 darhd=1 act=1` (restored `23`, applied `230` sites = `209` 6K v4 + `19` non-overlapping HD + `2` LCD)
      - `OGV3_CFG rw=000000e6 w=00000017 a=00000000 x=00000000 mask=00000096 dar4k=1 darhd=1 act=1` (restored `230`, applied **`23`** sites = `1` `4K_5K1` [`0x0392F5AA`] + `16` HD M10 + `4` 24p + `2` LCD; `OG_GRP_HD_SYNCRCCALC` bit `0x20` masked OFF!)
