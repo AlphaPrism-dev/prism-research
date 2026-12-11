@@ -79,6 +79,7 @@ records = [
   "E9804",
   "E9805",
   "E9806",
+  "E9807",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -117,6 +118,7 @@ deep_reviewed = [
   "E9804",
   "E9805",
   "E9806",
+  "E9807",
 ]
 
 [[entity]]
@@ -138,14 +140,14 @@ id = "libmpr.shard-map"
 kind = "source"
 name = "docs/libmpr-map shard map and dashboard"
 aliases = ["libmpr-map", "libmpr_dashboard", "libmpr_progress.json"]
-summary = "The Git-tracked ten-domain map and its validated dashboard: 72.70 % overall after E9806, across 12 ABI items, 3,020 exports (631 SPEC_READY), 998 tags (662 SPEC_READY, 14 DECOMPILED and 322 LOCATED), 37,576 function rows, and 586 imports (582 SPEC_READY and 4 LOCATED). The generated libmpr_progress.json carries the per-grade totals."
+summary = "The Git-tracked ten-domain map and its validated dashboard: 73.00 % overall after E9807, across 12 ABI items, 3,020 exports (631 SPEC_READY), 998 tags (662 SPEC_READY, 14 DECOMPILED and 322 LOCATED), 37,576 function rows, and 586 imports (582 SPEC_READY and 4 LOCATED). The generated libmpr_progress.json carries the per-grade totals."
 
 [[entity]]
 id = "libmpr.m9r"
 kind = "problem"
 name = "M9R residue shard"
 aliases = ["M9R", "Residue: unclassified tags, exports, imports & functions"]
-summary = "The residue shard holds 34,848 function rows (967 SPEC_READY, 26,254 DECOMPILED, 7,627 LOCATED) after E9651 and E9805. E9650, E9652 and E9801 verify 663 diagnostic tag dataflows in this shard, and E9802 and E9804 complete 662 output contracts."
+summary = "The residue shard holds 34,848 function rows (967 SPEC_READY, 27,320 DECOMPILED, 6,561 LOCATED) after E9807. E9650, E9652 and E9801 verify 663 diagnostic tag dataflows in this shard, and E9802 and E9804 complete 662 output contracts."
 
 [[entity]]
 id = "libmpr.m2b"
@@ -215,7 +217,7 @@ id = "libmpr.function-rows"
 kind = "field"
 name = ".ARM.exidx function rows"
 aliases = ["37,576 function rows", "linked-internal", "tail-branch witness"]
-summary = "The 37,576-row denominator: 1,491 SPEC_READY, 28,458 DECOMPILED, and 7,627 LOCATED after E9805. Internal entry witnesses include direct calls, relocated Thumb pointers and verified tail branches. Original instruction and local high-p-code concordance supports E9651's DECOMPILED grades."
+summary = "The 37,576-row denominator: 1,491 SPEC_READY, 29,524 DECOMPILED, and 6,561 LOCATED after E9807. Internal entry witnesses include direct calls, relocated Thumb pointers and verified tail branches. Original instruction and local high-p-code concordance supports the E9651 and E9807 DECOMPILED grades."
 
 [[entity]]
 id = "libmpr.tag-strings"
@@ -899,3 +901,10 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.import-providers", "libmpr.
 status = "verified-offline"
 text = "E9806 replays the original loader over all 167,961 DT_REL entries in the E2752 lookup scope, including 1,309 external writes across 19 names. The original loader requests both guest text permission transitions. The four E9803 deferred lazy slots bind and use the original dependency-list insertion, with warm duplicate avoidance. 22 additional import contracts reach SPEC_READY, giving 582 of 586 complete imports and 72.70 % weighted maturity after E9805."
 evidence = ["E9806", "E9803", "E2752"]
+
+[[claim]]
+id = "MPR84"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9807 re-derives original Thumb entry witnesses for 1,969 remaining M9R LOCATED rows. The independent bounded decoder admits 1,382 rows to Ghidra and the same E9651 concordance checks confirm 1,066 high-p-code SSA graphs. The new DECOMPILED rows are unique and disjoint from E9651. Overall weighted maturity rounds to 73.00 %."
+evidence = ["E9807", "E9651", "E2753"]

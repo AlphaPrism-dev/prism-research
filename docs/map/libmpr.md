@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two.
 - **Evidence span:** see record index; last reviewed 2026-12-11.
-- **Deep review:** 36 of 69 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 37 of 70 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -112,6 +112,7 @@ Current knowledge:
 - **MPR81** `OFFLINE` E9804 replays the original single-item diagnostic help path from dispatcher 0x7ccd18 through the name lookup 0x7ca34c and the original output ring. All 176 normal or wrapping runs emit the exact expected bytes and return 1, and all 30 absent-name controls emit only the two line terminators. The handler path is never executed. The 88 help uses reach SPEC_READY and weighted maturity advances to 71.96 %. ([E9804](../evidence/9804-libmpr-single-item-diagnostic-help-output.md), [E9801](../evidence/9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md))
 - **MPR82** `OFFLINE` E9805 proves 72 export names at 68 distinct entries with the original code at two load bases. The 47 symbolic-trace contracts cover all witnessed feasible paths, and an independent table oracle verifies 21 indexed lookup bodies over all their table entries and default cases. Four constructor alias pairs share their function address. The targeted locator also finds 1,180 first-blocker log allocations on queue 0x008f013a and 112 backup request allocations on queue 0x003e014d. ([E9805](../evidence/9805-libmpr-original-export-contracts.md), [E2749](../evidence/2749-libmpr-libobj-linked-export-replay.md))
 - **MPR83** `OFFLINE` E9806 replays the original loader over all 167,961 DT_REL entries in the E2752 lookup scope, including 1,309 external writes across 19 names. The original loader requests both guest text permission transitions. The four E9803 deferred lazy slots bind and use the original dependency-list insertion, with warm duplicate avoidance. 22 additional import contracts reach SPEC_READY, giving 582 of 586 complete imports and 72.70 % weighted maturity after E9805. ([E9806](../evidence/9806-libmpr-full-data-relocation-and-late-binding.md), [E9803](../evidence/9803-libmpr-original-lazy-binding-contracts.md), [E2752](../evidence/2752-libmpr-im-elf-process-scope-import-providers.md))
+- **MPR84** `OFFLINE` E9807 re-derives original Thumb entry witnesses for 1,969 remaining M9R LOCATED rows. The independent bounded decoder admits 1,382 rows to Ghidra and the same E9651 concordance checks confirm 1,066 high-p-code SSA graphs. The new DECOMPILED rows are unique and disjoint from E9651. Overall weighted maturity rounds to 73.00 %. ([E9807](../evidence/9807-libmpr-m9r-additional-bounded-decompilation.md), [E9651](../evidence/9651-libmpr-m9r-bounded-pcode-decompilation.md), [E2753](../evidence/2753-libmpr-tail-branch-entry-witnesses.md))
 
 Do not rely on:
 
@@ -136,7 +137,7 @@ Current knowledge:
 
 `libmpr.shard-map` | source
 
-The Git-tracked ten-domain map and its validated dashboard: 72.70 % overall after E9806, across 12 ABI items, 3,020 exports (631 SPEC_READY), 998 tags (662 SPEC_READY, 14 DECOMPILED and 322 LOCATED), 37,576 function rows, and 586 imports (582 SPEC_READY and 4 LOCATED). The generated libmpr_progress.json carries the per-grade totals.
+The Git-tracked ten-domain map and its validated dashboard: 73.00 % overall after E9807, across 12 ABI items, 3,020 exports (631 SPEC_READY), 998 tags (662 SPEC_READY, 14 DECOMPILED and 322 LOCATED), 37,576 function rows, and 586 imports (582 SPEC_READY and 4 LOCATED). The generated libmpr_progress.json carries the per-grade totals.
 
 Aliases: `libmpr-map`, `libmpr_dashboard`, `libmpr_progress.json`
 
@@ -157,6 +158,7 @@ Current knowledge:
 - **MPR81** `OFFLINE` E9804 replays the original single-item diagnostic help path from dispatcher 0x7ccd18 through the name lookup 0x7ca34c and the original output ring. All 176 normal or wrapping runs emit the exact expected bytes and return 1, and all 30 absent-name controls emit only the two line terminators. The handler path is never executed. The 88 help uses reach SPEC_READY and weighted maturity advances to 71.96 %. ([E9804](../evidence/9804-libmpr-single-item-diagnostic-help-output.md), [E9801](../evidence/9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md))
 - **MPR82** `OFFLINE` E9805 proves 72 export names at 68 distinct entries with the original code at two load bases. The 47 symbolic-trace contracts cover all witnessed feasible paths, and an independent table oracle verifies 21 indexed lookup bodies over all their table entries and default cases. Four constructor alias pairs share their function address. The targeted locator also finds 1,180 first-blocker log allocations on queue 0x008f013a and 112 backup request allocations on queue 0x003e014d. ([E9805](../evidence/9805-libmpr-original-export-contracts.md), [E2749](../evidence/2749-libmpr-libobj-linked-export-replay.md))
 - **MPR83** `OFFLINE` E9806 replays the original loader over all 167,961 DT_REL entries in the E2752 lookup scope, including 1,309 external writes across 19 names. The original loader requests both guest text permission transitions. The four E9803 deferred lazy slots bind and use the original dependency-list insertion, with warm duplicate avoidance. 22 additional import contracts reach SPEC_READY, giving 582 of 586 complete imports and 72.70 % weighted maturity after E9805. ([E9806](../evidence/9806-libmpr-full-data-relocation-and-late-binding.md), [E9803](../evidence/9803-libmpr-original-lazy-binding-contracts.md), [E2752](../evidence/2752-libmpr-im-elf-process-scope-import-providers.md))
+- **MPR84** `OFFLINE` E9807 re-derives original Thumb entry witnesses for 1,969 remaining M9R LOCATED rows. The independent bounded decoder admits 1,382 rows to Ghidra and the same E9651 concordance checks confirm 1,066 high-p-code SSA graphs. The new DECOMPILED rows are unique and disjoint from E9651. Overall weighted maturity rounds to 73.00 %. ([E9807](../evidence/9807-libmpr-m9r-additional-bounded-decompilation.md), [E9651](../evidence/9651-libmpr-m9r-bounded-pcode-decompilation.md), [E2753](../evidence/2753-libmpr-tail-branch-entry-witnesses.md))
 
 Do not rely on:
 
@@ -169,7 +171,7 @@ Do not rely on:
 
 `libmpr.m9r` | problem
 
-The residue shard holds 34,848 function rows (967 SPEC_READY, 26,254 DECOMPILED, 7,627 LOCATED) after E9651 and E9805. E9650, E9652 and E9801 verify 663 diagnostic tag dataflows in this shard, and E9802 and E9804 complete 662 output contracts.
+The residue shard holds 34,848 function rows (967 SPEC_READY, 27,320 DECOMPILED, 6,561 LOCATED) after E9807. E9650, E9652 and E9801 verify 663 diagnostic tag dataflows in this shard, and E9802 and E9804 complete 662 output contracts.
 
 Aliases: `M9R`, `Residue: unclassified tags, exports, imports & functions`
 
@@ -185,6 +187,7 @@ Current knowledge:
 - **MPR78** `OFFLINE` E9801 traces the +8 help pointers of 88 M9R tagged descriptors across 30 tables to the original read-only name lookup at 0x7ca34c. The returning help address and matched descriptor agree in all 88 positive runs; all 30 invalid-name controls return zero. The lookup exercises no handlers. These are help-text tokens and their proved usage takes the unchanged-denominator dashboard to 60.07 %. ([E2756](../evidence/2756-libmpr-libobj-tag-strings-in-code-loaded-tables.md), [E9801](../evidence/9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md))
 - **MPR79** `OFFLINE` E9802 executes 574 original diagnostic pointer handoffs and their original linked consumers to return. Exact ring output, wraparound and disabled or empty-input controls pass in 1,722 cases with explicit empty guest rings, original descriptors and zero synthesized callee responses. The distinct tags reach SPEC_READY for the recorded diagnostic use, taking overall weighted maturity to 63.52 %. Runtime reachability and other tagged subsystem behavior remain open. ([E9802](../evidence/9802-libmpr-m9r-diagnostic-tag-output-contracts.md))
 - **MPR81** `OFFLINE` E9804 replays the original single-item diagnostic help path from dispatcher 0x7ccd18 through the name lookup 0x7ca34c and the original output ring. All 176 normal or wrapping runs emit the exact expected bytes and return 1, and all 30 absent-name controls emit only the two line terminators. The handler path is never executed. The 88 help uses reach SPEC_READY and weighted maturity advances to 71.96 %. ([E9804](../evidence/9804-libmpr-single-item-diagnostic-help-output.md), [E9801](../evidence/9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md))
+- **MPR84** `OFFLINE` E9807 re-derives original Thumb entry witnesses for 1,969 remaining M9R LOCATED rows. The independent bounded decoder admits 1,382 rows to Ghidra and the same E9651 concordance checks confirm 1,066 high-p-code SSA graphs. The new DECOMPILED rows are unique and disjoint from E9651. Overall weighted maturity rounds to 73.00 %. ([E9807](../evidence/9807-libmpr-m9r-additional-bounded-decompilation.md), [E9651](../evidence/9651-libmpr-m9r-bounded-pcode-decompilation.md), [E2753](../evidence/2753-libmpr-tail-branch-entry-witnesses.md))
 
 Do not rely on:
 
@@ -330,7 +333,7 @@ Current knowledge:
 
 `libmpr.function-rows` | field
 
-The 37,576-row denominator: 1,491 SPEC_READY, 28,458 DECOMPILED, and 7,627 LOCATED after E9805. Internal entry witnesses include direct calls, relocated Thumb pointers and verified tail branches. Original instruction and local high-p-code concordance supports E9651's DECOMPILED grades.
+The 37,576-row denominator: 1,491 SPEC_READY, 29,524 DECOMPILED, and 6,561 LOCATED after E9807. Internal entry witnesses include direct calls, relocated Thumb pointers and verified tail branches. Original instruction and local high-p-code concordance supports the E9651 and E9807 DECOMPILED grades.
 
 Aliases: `37,576 function rows`, `linked-internal`, `tail-branch witness`
 
@@ -340,6 +343,7 @@ Current knowledge:
 - **MPR06** `OFFLINE` A Thumb B or B.W whose exact target is an .ARM.exidx row start is an entry witness, because a Thumb branch never changes the instruction set. Following it from Thumb-known rows witnesses 2,041 of the 12,188 rows E2751 left unwitnessed (1,128 tail, 913 call) and grades 462 DECOMPILED; M9R moves from unmapped 27,603 to 27,141 and decompiled 6,185 to 6,647, and the functions metric from 15.46 % to 16.20 % (M9R 13.86 % to 14.62 %). ([E2753](../evidence/2753-libmpr-tail-branch-entry-witnesses.md))
 - **MPR76** `OFFLINE` E9651 adds a 13,867-row DECOMPILED overlay to E0885 after rechecking independent entry witnesses, original Thumb instruction digests and raw transfer targets against bounded Ghidra high p-code. Admitted translations retain the conditional transfers, calls, and returns at decoded sites, with explicit SSA definitions for local dataflow. Two fresh imports reproduce the receipts byte for byte. The weighted dashboard rises from 54.66 % to 58.54 %. External semantics and original-code return proofs remain outside this static analysis. ([E9651](../evidence/9651-libmpr-m9r-bounded-pcode-decompilation.md))
 - **MPR82** `OFFLINE` E9805 proves 72 export names at 68 distinct entries with the original code at two load bases. The 47 symbolic-trace contracts cover all witnessed feasible paths, and an independent table oracle verifies 21 indexed lookup bodies over all their table entries and default cases. Four constructor alias pairs share their function address. The targeted locator also finds 1,180 first-blocker log allocations on queue 0x008f013a and 112 backup request allocations on queue 0x003e014d. ([E9805](../evidence/9805-libmpr-original-export-contracts.md), [E2749](../evidence/2749-libmpr-libobj-linked-export-replay.md))
+- **MPR84** `OFFLINE` E9807 re-derives original Thumb entry witnesses for 1,969 remaining M9R LOCATED rows. The independent bounded decoder admits 1,382 rows to Ghidra and the same E9651 concordance checks confirm 1,066 high-p-code SSA graphs. The new DECOMPILED rows are unique and disjoint from E9651. Overall weighted maturity rounds to 73.00 %. ([E9807](../evidence/9807-libmpr-m9r-additional-bounded-decompilation.md), [E9651](../evidence/9651-libmpr-m9r-bounded-pcode-decompilation.md), [E2753](../evidence/2753-libmpr-tail-branch-entry-witnesses.md))
 
 ### <a id="libmpr-tag-strings"></a>[TAG] subsystem tokens
 
@@ -436,7 +440,7 @@ Current knowledge:
 - **MPR29** `OFFLINE` In QEMU sony-a6400 with CODEC_LIMITS=1, XAVC S recording writes C0001.MP4 (12,586,585 B, 90 frames, tkhd 1920x1080, avc1 1920x1080) whose video stream bitrate (49,996,805 bps) matches the IMOLA ENC_START target_bps (50,000,000 bps, ratio 0.999936, size_follows_bitrate=true). ILCE-7C 2.03 libmpr.so (1ea528de...) matches M2D GetPictureSize (0x008a45a0), CnvRecQualityMBtoMPR (0x008dfa98), and EncOpen Gates 1-6 (Gate 6 at 0x00375fb0 selecting 0x1610/0x210/0x1520). ([E0865](../evidence/0865-libmpr-tkhd-clip-close-writer-enc-start-trace-and-a7c-m2d.md))
 - **MPR31** `OFFLINE` 5th-body ZV-E10 2.03 libmpr.so (e68436d1...) matches MprLibCore::GetPictureSize (0x008a4678, 15-entry tbb), MprLibCore::EncOpen (0x008a4930, Gates 1-6 with Gate 6 at 0x008a3f6c covering the 20 resolution/rate cases), and mxfIfo_CommonSequence::CnvRecQualityMBtoMPR (0x008dfb70). ([E0867](../evidence/0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md))
 
-## Record index (69 files)
+## Record index (70 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -511,3 +515,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E9804](../evidence/9804-libmpr-single-item-diagnostic-help-output.md) | 2026-12-11 | Original single-item diagnostic help output | yes |  |
 | [E9805](../evidence/9805-libmpr-original-export-contracts.md) | 2026-12-11 | Original export contracts in ILCE-6400 2.00 libmpr.so | yes |  |
 | [E9806](../evidence/9806-libmpr-full-data-relocation-and-late-binding.md) | 2026-12-11 | Original libmpr.so data relocations and late lazy dependencies | yes |  |
+| [E9807](../evidence/9807-libmpr-m9r-additional-bounded-decompilation.md) | 2026-12-11 | Additional bounded M9R decompilation from original entry witnesses | yes |  |

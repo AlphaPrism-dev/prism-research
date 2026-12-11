@@ -545,6 +545,7 @@ def read_ledger(map_dir: Path) -> tuple[dict, list[list]]:
 def apply(map_dir: Path, database: Path) -> dict[str, dict]:
     """Count E0885 graded rows out of ``unmapped`` into ``decompiled`` / ``located``."""
     from tools.research import libmpr_m9r_pcode
+    from tools.research import libmpr_m9r_pcode_continuation
 
     table = specs.function_rows(database)
     unnamed = Counter(domain for name, domain in table.values() if name is None)
@@ -562,7 +563,9 @@ def apply(map_dir: Path, database: Path) -> dict[str, dict]:
     shard_path = map_dir / "shards" / f"{SHARD}_residue.json"
     shard = json.loads(shard_path.read_text(encoding="utf-8"))
     block = shard["functions"]
-    pcode_rows = len(libmpr_m9r_pcode.graded_addresses(map_dir, rows))
+    primary = libmpr_m9r_pcode.graded_addresses(map_dir, rows)
+    extra = libmpr_m9r_pcode_continuation.graded_addresses(map_dir, rows, primary)
+    pcode_rows = len(primary | extra)
     if (block["unmapped"] == 0 and block["located"] >= n_l - pcode_rows
             and block["decompiled"] >= n_d + pcode_rows):
         return {SHARD: {"decompiled": 0, "located": 0}}
@@ -578,6 +581,7 @@ def apply(map_dir: Path, database: Path) -> dict[str, dict]:
 def verify(map_dir: Path, database: Path) -> dict:
     """Verify E0885 ledger hashes, ascending VAs, disjointness, and shard totals."""
     from tools.research import libmpr_m9r_pcode
+    from tools.research import libmpr_m9r_pcode_continuation
 
     index_doc, rows = read_ledger(map_dir)
     vas = [int(r[0], 16) for r in rows]
@@ -594,7 +598,9 @@ def verify(map_dir: Path, database: Path) -> dict:
     shard = json.loads(shard_path.read_text(encoding="utf-8"))
     if shard["functions"]["unmapped"] != 0:
         raise SystemExit(f"{SHARD}: unmapped {shard['functions']['unmapped']} != 0")
-    pcode_rows = len(libmpr_m9r_pcode.graded_addresses(map_dir, rows))
+    primary = libmpr_m9r_pcode.graded_addresses(map_dir, rows)
+    extra = libmpr_m9r_pcode_continuation.graded_addresses(map_dir, rows, primary)
+    pcode_rows = len(primary | extra)
     if pcode_rows and shard["functions"]["located"] != index_doc["totals"]["LOCATED"] - pcode_rows:
         raise SystemExit(f"{SHARD}: located count does not account for the bounded decompilation overlay")
     return {"rows": len(rows), "totals": index_doc["totals"]}

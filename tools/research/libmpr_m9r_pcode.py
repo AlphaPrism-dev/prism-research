@@ -136,9 +136,9 @@ def admit(expected: dict, result: dict) -> str:
     return 'accepted'
 
 
-def records(cfg: Path, receipts: Path) -> tuple[Counter, list[list]]:
+def records(cfg: Path, receipts: Path, cfg_sha256: str = CFG_SHA256) -> tuple[Counter, list[list]]:
     raw = read_lf(cfg)
-    if sha256(raw) != CFG_SHA256:
+    if sha256(raw) != cfg_sha256:
         raise SystemExit(f"Incorrect CFG cohort: {cfg}")
     expected = {row["va"]: row for row in map(json.loads, raw.splitlines())}
     counts = Counter()
@@ -210,16 +210,19 @@ def graded_addresses(map_dir: Path, historical_rows: list[list]) -> set[str]:
 
 def apply(map_dir: Path) -> int:
     from tools.research import libmpr_object_replay as history
+    from tools.research import libmpr_m9r_pcode_continuation as continuation
 
     _, historical_rows = history.read_ledger(map_dir)
-    count = len(graded_addresses(map_dir, historical_rows))
+    addresses = graded_addresses(map_dir, historical_rows)
+    count = len(addresses)
+    additional = len(continuation.graded_addresses(map_dir, historical_rows, addresses))
     baseline = sum(row[1] == "L" for row in historical_rows)
     shard = map_dir / "shards" / SHARD
     data = json.loads(shard.read_bytes())
     functions = data["functions"]
     if functions["unmapped"] != 0:
         raise SystemExit("Expected the E0885 zero-unmapped M9R baseline")
-    if functions["located"] == baseline - count:
+    if functions["located"] in (baseline - count, baseline - count - additional):
         return 0
     if functions["located"] != baseline:
         raise SystemExit("M9R LOCATED count matches neither original nor overlay state")

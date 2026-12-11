@@ -4478,7 +4478,8 @@
         "MPR80",
         "MPR81",
         "MPR82",
-        "MPR83"
+        "MPR83",
+        "MPR84"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4528,7 +4529,8 @@
         "MPR80",
         "MPR81",
         "MPR82",
-        "MPR83"
+        "MPR83",
+        "MPR84"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4557,7 +4559,8 @@
         "MPR77",
         "MPR78",
         "MPR79",
-        "MPR81"
+        "MPR81",
+        "MPR84"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4751,7 +4754,8 @@
         "MPR05",
         "MPR06",
         "MPR76",
-        "MPR82"
+        "MPR82",
+        "MPR84"
       ],
       "inactive_claims": []
     },
@@ -37276,6 +37280,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR84",
+        "file": "2753-libmpr-tail-branch-entry-witnesses.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F03",
         "file": "2753-libmpr-tail-branch-entry-witnesses.md"
@@ -54951,6 +54962,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR84",
+        "file": "9651-libmpr-m9r-bounded-pcode-decompilation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F03",
         "file": "9651-libmpr-m9r-bounded-pcode-decompilation.md"
@@ -55030,6 +55048,15 @@
         "kind": "claim",
         "id": "MPR83",
         "file": "9806-libmpr-full-data-relocation-and-late-binding.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9807": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR84",
+        "file": "9807-libmpr-m9r-additional-bounded-decompilation.md",
         "status": "verified-offline"
       }
     ],
@@ -64358,6 +64385,9 @@
       "libmpr"
     ],
     "9806-libmpr-full-data-relocation-and-late-binding.md": [
+      "libmpr"
+    ],
+    "9807-libmpr-m9r-additional-bounded-decompilation.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

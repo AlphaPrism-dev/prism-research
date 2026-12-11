@@ -19297,8 +19297,8 @@
   "functions": {
     "total": 34848,
     "unmapped": 0,
-    "located": 7627,
-    "decompiled": 26254,
+    "located": 6561,
+    "decompiled": 27320,
     "spec_ready": 967,
     "sample_entries": [
       {

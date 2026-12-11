@@ -221,17 +221,17 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9806",
-        path="docs/evidence/9806-libmpr-full-data-relocation-and-late-binding.md",
+        evidence_id="E9807",
+        path="docs/evidence/9807-libmpr-m9r-additional-bounded-decompilation.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: complete original data relocation replay",
+        title="ILCE-6400 libmpr.so: 1,066 additional M9R decompilations",
         demonstrated=(
-            "The stock loader writes all 167,961 DT_REL destinations and verifies four late lazy dependencies. "
-            "This completes 22 further imports and brings weighted maturity to 72.70%."
+            "The independent Thumb decoder and Ghidra agree on 1,066 additional M9R function rows. "
+            "Both cold runs reproduce the same SSA receipts. Weighted maturity rounds to 73.00%."
         ),
         boundary=(
-            "The runs use the pinned im.elf lookup order and a constructed single-user namespace. "
-            "Four import contracts remain open."
+            "The decompilations cover local dataflow and direct transfers. "
+            "Callee behavior and physical reachability remain open."
         ),
         tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",
     ),
