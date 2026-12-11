@@ -336,39 +336,42 @@
       "tag": "XAVC_PROXY",
       "occurrences": 1,
       "sample_vaddr": "0x00b07b2b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9631"
+        "E9631",
+        "E9831"
       ]
     },
     {
       "tag": "XAVC_PXSTYLE",
       "occurrences": 1,
       "sample_vaddr": "0x00b07b38",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9631"
+        "E9631",
+        "E9831"
       ]
     },
     {
       "tag": "mp4FileLib_LocalCache",
       "occurrences": 2,
       "sample_vaddr": "0x00b1b049",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9572"
+        "E9572",
+        "E9831"
       ]
     }
   ],

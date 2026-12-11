@@ -4512,7 +4512,9 @@
         "MPR103",
         "MPR104",
         "MPR105",
-        "MPR106"
+        "MPR106",
+        "MPR107",
+        "MPR108"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4579,7 +4581,9 @@
         "MPR102",
         "MPR104",
         "MPR105",
-        "MPR106"
+        "MPR106",
+        "MPR107",
+        "MPR108"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4623,7 +4627,9 @@
         "MPR102",
         "MPR104",
         "MPR105",
-        "MPR106"
+        "MPR106",
+        "MPR107",
+        "MPR108"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4659,7 +4665,8 @@
         "MPR90",
         "MPR93",
         "MPR94",
-        "MPR103"
+        "MPR103",
+        "MPR107"
       ],
       "inactive_claims": [
         "MPR17"
@@ -4838,7 +4845,8 @@
         "MPR100",
         "MPR101",
         "MPR104",
-        "MPR106"
+        "MPR106",
+        "MPR108"
       ],
       "inactive_claims": []
     },
@@ -4869,7 +4877,8 @@
         "MPR98",
         "MPR99",
         "MPR102",
-        "MPR105"
+        "MPR105",
+        "MPR107"
       ],
       "inactive_claims": []
     },
@@ -38304,6 +38313,13 @@
         "id": "MPR56",
         "file": "2897-playback-metadata-flags.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR108",
+        "file": "2897-playback-metadata-flags.md",
+        "status": "verified-offline"
       }
     ],
     "E2898": [
@@ -55421,6 +55437,20 @@
         "id": "MPR105",
         "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR107",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR108",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
       }
     ],
     "E9803": [
@@ -55778,6 +55808,31 @@
         "kind": "claim",
         "id": "MPR105",
         "file": "9829-libmpr-multimedia-diagnostic-output.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR107",
+        "file": "9829-libmpr-multimedia-diagnostic-output.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9831": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR107",
+        "file": "9831-libmpr-supplied-state-media-diagnostics.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9832": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR108",
+        "file": "9832-libmpr-media-record-conversion.md",
         "status": "verified-offline"
       }
     ],
@@ -65194,6 +65249,12 @@
       "libmpr"
     ],
     "9829-libmpr-multimedia-diagnostic-output.md": [
+      "libmpr"
+    ],
+    "9831-libmpr-supplied-state-media-diagnostics.md": [
+      "libmpr"
+    ],
+    "9832-libmpr-media-record-conversion.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

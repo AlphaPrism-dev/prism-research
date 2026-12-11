@@ -153,6 +153,7 @@ def replay(tree: Path, database: Path, candidates: set[int], reverse: bool = Fal
 
 
 def apply(map_dir: Path = MAP) -> int:
+    from tools.research import libmpr_conversion_contracts as conversions
     from tools.research import libmpr_object_replay as history
 
     _, historical = history.read_ledger(map_dir)
@@ -161,7 +162,9 @@ def apply(map_dir: Path = MAP) -> int:
     path = map_dir / "shards" / bounded.SHARD
     shard = json.loads(path.read_bytes())
     functions = shard["functions"]
-    if functions["spec_ready"] == INITIAL_SPEC_READY + moved:
+    before_later = INITIAL_SPEC_READY + moved
+    later = conversions.function_counts(map_dir)[history.SHARD]
+    if functions["spec_ready"] in (before_later, before_later + later):
         return 0
     if functions["spec_ready"] != INITIAL_SPEC_READY:
         raise SystemExit("Wrong M9R SPEC_READY baseline")

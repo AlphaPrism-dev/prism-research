@@ -48,7 +48,8 @@ class OracleMismatch(ValueError):
 
 
 def index_rows(image: xref.Image, database: Path,
-               entries: Set[int] = oracle.ENTRIES) -> dict[int, tuple[int, str, str]]:
+               entries: Set[int] = oracle.ENTRIES, *,
+               symbol_prefix: str = "_ZN8MprIfLog") -> dict[int, tuple[int, str, str]]:
     expected_image = specs.LIBRARIES["libmpr"].image_sha256
     if digest(image.data) != expected_image:
         raise ValueError("The original libmpr image identity differs")
@@ -71,7 +72,7 @@ def index_rows(image: xref.Image, database: Path,
             earlier = db.execute(
                 "SELECT COUNT(*) FROM exports WHERE vaddr < ? AND vaddr + size > ?", (va, va)
             ).fetchone()[0]
-            if (not entry.thumb or not symbol.startswith("_ZN8MprIfLog") or symbol != name
+            if (not entry.thumb or not symbol.startswith(symbol_prefix) or symbol != name
                     or indexed_size != entry.size or export_domain != domain or later or earlier):
                 raise ValueError(f"{va:#x}: export identity or complete function ownership differs")
             rows[va] = (entry.size, symbol, domain)

@@ -221,16 +221,16 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9829",
-        path="docs/evidence/9829-libmpr-multimedia-diagnostic-output.md",
+        evidence_id="E9832",
+        path="docs/evidence/9832-libmpr-media-record-conversion.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: original multimedia diagnostic outputs",
+        title="ILCE-6400 libmpr.so: original media record conversion",
         demonstrated=(
-            "The original camera library emits twenty additional multimedia diagnostic tags in 72 exact cases. "
-            "Original unwind frames and independent A32 controls establish 134 additional bodies. Weighted maturity is 76.91%."
+            "Eleven original media record converter exports pass 426 exact inputs at each load base. "
+            "Fourteen XAVC, AVI, storage and MP4 output tags complete original-code contracts. Weighted maturity is 77.09%."
         ),
         boundary=(
-            "The M9R grades document local code and dataflow. "
+            "The conversions verify typed source and destination records plus original diagnostics. "
             "The stock recording path supplying the coded geometry to the muxer remains open."
         ),
         tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",

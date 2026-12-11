@@ -105,6 +105,8 @@ records = [
   "E9827",
   "E9828",
   "E9829",
+  "E9831",
+  "E9832",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -169,6 +171,8 @@ deep_reviewed = [
   "E9827",
   "E9828",
   "E9829",
+  "E9831",
+  "E9832",
 ]
 
 [[entity]]
@@ -1109,3 +1113,17 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r
 status = "verified-offline"
 text = "E9828 accepts 134 disjoint M9R functions whose original Thumb prologues agree with exact compact unwind frames and whose A32 alternate prefixes reach an invalid instruction under every incoming NZCV combination. Conflicting indexed ownership is excluded. Two original Ghidra imports reproduce complete local high p-code. The unchanged-denominator dashboard reaches 76.91 %."
 evidence = ["E9828", "E9827", "E9823"]
+
+[[claim]]
+id = "MPR107"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.shard-map", "libmpr.m9r", "libmpr.m2b"]
+status = "verified-offline"
+text = "E9831 verifies fourteen original diagnostic tags across 66 exact cases. Original XAVC mask selection and table mutation, AVI mode selection, slot reports, MP4 cache and timing ranges, and the empty print-list path reproduce their scoped ring outputs and observable state. Eleven M9R tags and three M2B tags reach SPEC_READY within these output scopes."
+evidence = ["E9831", "E9829", "E9802"]
+
+[[claim]]
+id = "MPR108"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9832 verifies eleven original MprCnv conversion exports and their exact complete indexed bodies. Both layouts reproduce 426 typed cases covering EntryId, resume records, essence mark, clip status, edit metadata and playback flags, with original diagnostics and memory guards. Eight M9R and three M2E export and function rows reach SPEC_READY."
+evidence = ["E9832", "E2897", "E9802"]
