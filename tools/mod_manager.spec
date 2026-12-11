@@ -35,6 +35,7 @@ for optional_mod in (
     ROOT / "mods" / "wifisync" / "WiFiSync.mod",
     ROOT / "mods" / "film_sims" / "FilmSimulations.mod",
     ROOT / "mods" / "film_sims" / "film_post_mod" / "FilmPost.mod",
+    ROOT / "mods" / "mods_tab_look" / "ModsTabLook.mod",
 ):
     if optional_mod.is_file():
         datas.append((str(optional_mod), "bundled_mods"))
@@ -48,6 +49,9 @@ for _target_sub in ("ilce_6400_8257", "ilce_6400a", "ilce_6100", "ilce_7c_203", 
 _cine422_7m3 = ROOT / "mods" / "cine422" / "ilce_7m3" / "Cine422.mod"
 if _cine422_7m3.is_file():
     datas.append((str(_cine422_7m3), "bundled_mods/ilce_7m3"))
+_ssu_7m3 = ROOT / "mods" / "silent_shutter_unlock" / "ilce_7m3" / "SilentShutterUnlock.mod"
+if _ssu_7m3.is_file():
+    datas.append((str(_ssu_7m3), "bundled_mods/ilce_7m3"))
 binaries = []
 hiddenimports = [
     "src.a6400.mod_manager",

@@ -8,7 +8,7 @@
 | **Known issues** | `FilmSimulations.mod` hooks `EventManager::push` so it cannot be ON alongside another `EventManager::push` mod (`tgl_err 2`); Movie `PP8` recorded MP4 color parity and Movie `PP Off` hardware verification remain open ([E0823](../../docs/evidence/0823-a6400-8257-physical-hardware-movie-film-sims.md)) |
 | **Not tested yet** | Physical camera runs on `ILCE-6400` `8.2.6.0`, `ILCE-6400A` 1.01, `ILCE-6100` 1.00, `ILCE-7C` 2.03, and `ILCE-7M3` 4.04; recorded MP4 parity in Movie `PP8` on `ILCE-6400` `8.2.5.7` |
 | **How to revert** | Toggle OFF in `MENU → Mods`, or power off (RAM-only; automatically restores stock Photo `COLOR_A0_PA` and Movie tables on `OFF` and `KEY_POWER_OFF`, hazard H01) |
-| **What to send back** | Camera model/firmware, `/tmp_bt/mods/film_sims.log` (and `film_post.log`), and paired Stock vs Look `.ARW`/`.JPG` captures via a [physical test report](../../.github/ISSUE_TEMPLATE/physical-test-report.yml) |
+| **What to send back** | Camera model/firmware, `/tmp_bt/mods/film_sim_live.log` (and `film_post.log`), and paired Stock vs Look `.ARW`/`.JPG` captures via a [physical test report](../../.github/ISSUE_TEMPLATE/physical-test-report.yml) |
 
 ---
 
@@ -40,6 +40,7 @@
 ## Install & Usage
 
 1. Use the [Mod Manager](../../docs/MOD_MANAGER_GUI.md) (`scripts/launch_mod_manager.bat` / `scripts/launch_mod_manager.sh`) or stage `FilmSimulations.mod` and `FilmPost.mod` via Mod Loader v2 (`E:\mods\` or `/tmp_bt/mods/`).
+   **Loader requirement:** the shipped universal `FilmSimulations.mod` needs a TGT1-capable Mod Loader v2 core (current Mod Manager builds). After enabling it, `mod_loader.log` should contain an `oril_id` line (`644f1000` = ILCE-6400 8.2.6.0 build, `644d3380` = 8.2.5.7); if that line is absent the loader predates target selection and the mod cannot arm or draw correctly — update the loader. Diagnostics are in `/tmp_bt/mods/film_sim_live.log` (an `oril_mismatch` line there carries the ORIL word actually read from your camera).
 2. In `MENU → Mods`, toggle **Fujifilm Film Simulations (Photo & Movie)** **ON** (and optionally **Film Post (Grain, Chrome & Clarity)** **ON**).
 3. In Live View, open the collapsed badge (`FS` / `P8`) to cycle looks with the D-pad or touch ribbon; press `ENTER` to lock or `MENU` to disarm.
 4. Toggle **OFF** in `MENU → Mods` or power off normally (`KEY_POWER_OFF`) to restore all stock ISP tables cleanly.

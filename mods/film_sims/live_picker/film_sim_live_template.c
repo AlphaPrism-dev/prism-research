@@ -804,12 +804,17 @@ static void write_table(int fd, uint32_t pa, int n, int sz, const volatile void 
  * `av-cam.bin` (PA 0x035C6000 + 0xB8/0xBC). A mismatch means the running LIRO image is not the
  * one the packer compiled the addresses for, so no table write is safe. A payload that carries
  * neither word predates the preflight fields; it is accepted so older skeletons keep working. */
-static int oril_header_ok(const volatile struct live_state *s) {
+/* Diagnostic for the oril_mismatch log line (out-param): the B8 word actually read from the
+ * camera, or a stage sentinel when the read itself failed (0xFFFFFFFE = /dev/mem open,
+ * 0xFFFFFFFD = mmap, 0xFFFFFFFC = no active target descriptor). B8 identifies the running
+ * sub-build (e.g. ILCE-6400 8.2.6.0 = 0x644F1000 vs 8.2.5.7 = 0x644D3380), which is the first
+ * thing support needs when a user reports "loads but never arms". */
+static int oril_header_ok(const volatile struct live_state *s, uint32_t *diag) {
     uint32_t want_b8 = LP->oril_b8;
     uint32_t want_bc = LP->oril_bc;
     if (is_universal_payload()) {
         const volatile struct live_target_desc *t = active_target(s);
-        if (!t || (t->oril_b8 == 0u && t->oril_bc == 0u)) return 0;
+        if (!t || (t->oril_b8 == 0u && t->oril_bc == 0u)) { if (diag) *diag = 0xFFFFFFFCu; return 0; }
         want_b8 = t->oril_b8;
         want_bc = t->oril_bc;
     } else if (want_b8 == 0u && want_bc == 0u) {
@@ -818,14 +823,17 @@ static int oril_header_ok(const volatile struct live_state *s) {
         return 1;
     }
     int fd = (int)sc3(5, (long)"/dev/mem", 0x101000, 0);
-    if (fd < 0) return 0;
+    if (fd < 0) { if (diag) *diag = 0xFFFFFFFEu; return 0; }
     long m = sc6(192, 0, 4096, 1, 1, fd, (long)(ORIL_BASE >> 12));
     int ok = 0;
     if (!(m < 0 && m > -4096)) {
         uint32_t b8 = *(volatile uint32_t *)(m + ORIL_OFF_B8);
         uint32_t bc = *(volatile uint32_t *)(m + ORIL_OFF_BC);
+        if (diag) *diag = b8;
         ok = (b8 == want_b8) && (bc == want_bc);
         sc3(91, m, 4096, 0);
+    } else if (diag) {
+        *diag = 0xFFFFFFFDu;
     }
     sc3(6, fd, 0, 0);
     return ok;
@@ -3224,9 +3232,10 @@ __attribute__((section(".text.arri_life"), used)) void live_life(int on) {
     } else {
         s->bank_idx = 0u;
     }
-    if (!oril_header_ok(s)) {
+    uint32_t oril_diag = 0u;
+    if (!oril_header_ok(s, &oril_diag)) {
         __atomic_store_n(&s->magic, 0u, __ATOMIC_RELEASE);
-        log_line("oril_mismatch", 0u);
+        log_line("oril_mismatch", oril_diag);
         live_unlock(s);
         return;
     }

@@ -436,6 +436,9 @@ def validate_mlv2_build(build_dir: Path) -> dict[str, object]:
         "entries": [f"{addr:#010x}" for addr in entries],
         "entry_ints": list(entries),
         "reload_capable": RELOAD_MARKER in core_bytes,
+        "tgt1_capable": b"oril_id" in core_bytes,
+        "excl_capable": b"oril_id" in core_bytes,
+        "ctx_v4_migration": b"ctx_v4_migrated" in core_bytes,
         "error": None,
     }
     official = is_official_mlv2_release(result)
@@ -515,10 +518,16 @@ def resolve_mlv2_build(
         else (FW100_A6100_SAFE_MIN_SHIM_ADDR if target_id == "ilce_6100" else FW200_SAFE_MIN_SHIM_ADDR)
     )
     if auto_valid:
-        for verified in auto_valid:
-            if int(verified.get("shim_addr") or 0) >= safe_min:
-                return verified
-        return auto_valid[0]
+        ranked = sorted(
+            auto_valid,
+            key=lambda v: (
+                int(v.get("shim_addr") or 0) >= safe_min,
+                bool(v.get("tgt1_capable")),
+                bool(v.get("ctx_v4_migration")),
+            ),
+            reverse=True,
+        )
+        return ranked[0]
 
     return {
         "available": False,
@@ -533,6 +542,9 @@ def resolve_mlv2_build(
         "entries": [],
         "entry_ints": [],
         "reload_capable": False,
+        "tgt1_capable": False,
+        "excl_capable": False,
+        "ctx_v4_migration": False,
         "is_official_release": False,
         "release_tag": None,
         "error": first_explicit_error
@@ -657,6 +669,7 @@ def debugger_payload_status(
     root: Path | None = None,
     data_dir: Path | None = None,
     bundle_dir: Path | None = None,
+    target_id: str = "ilce_6400",
 ) -> dict[str, object]:
     """Check whether pinned USB debugger payloads are present and SHA-256 verified locally."""
     base_root = repo_root(root)
@@ -664,11 +677,31 @@ def debugger_payload_status(
     search_roots: list[Path] = [base_root, b_root]
     if data_dir is not None:
         search_roots.append(Path(data_dir))
-    spec = get_debugger_target("ilce_6400")
+    try:
+        spec = get_debugger_target(target_id)
+    except KeyError:
+        spec = get_debugger_target("ilce_6400")
     files_info: list[dict[str, object]] = []
     all_ready = True
     for rel in (spec.payload_daemon, spec.payload_launcher):
-        meta = PAYLOAD_ASSETS[rel]
+        meta = PAYLOAD_ASSETS.get(rel)
+        if meta is None:
+            found_path = next((r / rel for r in search_roots if (r / rel).is_file()), None)
+            verified = found_path is not None
+            if not verified:
+                all_ready = False
+            files_info.append(
+                {
+                    "name": Path(rel).name,
+                    "rel": rel,
+                    "present": found_path is not None,
+                    "verified": verified,
+                    "path": str(found_path) if found_path else None,
+                    "sha256": None,
+                    "error": None if verified else "missing",
+                }
+            )
+            continue
         expected_sha = str(meta["sha256"])
         expected_size = int(meta["size"])
         found_path = None
@@ -705,6 +738,7 @@ def resolve_debugger_payload_root(
     root: Path | None = None,
     data_dir: Path | None = None,
     bundle_dir: Path | None = None,
+    target_id: str = "ilce_6400",
 ) -> Path:
     """Return the root containing verified debugger payloads, preferring writable ``data_dir`` if frozen."""
     base_root = repo_root(root)
@@ -712,7 +746,10 @@ def resolve_debugger_payload_root(
     candidates = [base_root, b_root]
     if data_dir is not None:
         candidates.append(Path(data_dir))
-    spec = get_debugger_target("ilce_6400")
+    try:
+        spec = get_debugger_target(target_id)
+    except KeyError:
+        spec = get_debugger_target("ilce_6400")
     for candidate in candidates:
         if all((candidate / rel).is_file() for rel in (spec.payload_daemon, spec.payload_launcher)):
             return candidate
@@ -736,14 +773,18 @@ def prepare_tools(
         progress_cb("Ensuring Sony-PMCA-RE is available...")
     ensure_pmca(root=base_root, data_dir=d_dir, fetcher=fetcher)
 
-    spec = get_debugger_target("ilce_6400")
-    payload_root = resolve_debugger_payload_root(root=base_root, data_dir=d_dir)
-    if progress_cb:
-        progress_cb("Verifying/downloading pinned USB debugger binaries...")
-    if fetcher is None:
-        ensure_payload_binaries(spec, root=payload_root)
-    else:
-        ensure_payload_binaries(spec, root=payload_root, fetcher=fetcher)
+    try:
+        spec = get_debugger_target(target_id)
+    except KeyError:
+        spec = get_debugger_target("ilce_6400")
+    payload_root = resolve_debugger_payload_root(root=base_root, data_dir=d_dir, target_id=target_id)
+    if spec.payload_daemon in PAYLOAD_ASSETS and spec.payload_launcher in PAYLOAD_ASSETS:
+        if progress_cb:
+            progress_cb("Verifying/downloading pinned USB debugger binaries...")
+        if fetcher is None:
+            ensure_payload_binaries(spec, root=payload_root)
+        else:
+            ensure_payload_binaries(spec, root=payload_root, fetcher=fetcher)
 
     if progress_cb:
         progress_cb(f"Ensuring official Mod Loader v2 ({MLV2_RELEASE_TAG})...")
@@ -797,7 +838,7 @@ def get_toolchain_status(
     d_dir = user_data_dir(data_dir, root=base_root)
     pmca_path = find_pmca_dir(root=base_root, data_dir=d_dir, bundle_dir=bundle_dir)
     usb_info = configure_libusb_backend()
-    payloads = debugger_payload_status(root=base_root, data_dir=d_dir, bundle_dir=bundle_dir)
+    payloads = debugger_payload_status(root=base_root, data_dir=d_dir, bundle_dir=bundle_dir, target_id=target_id)
     mlv2 = resolve_mlv2_build(
         override_dir=mlv2_override,
         root=base_root,

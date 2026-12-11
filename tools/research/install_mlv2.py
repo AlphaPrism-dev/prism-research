@@ -17,9 +17,11 @@ import struct
 import time
 from pathlib import Path
 
-from tools.camera_debugger import OP_EXEC, connect
+from src.a6400.mod_manager.camera_service import TARGET_MLV2_LAYOUTS
+from src.a6400.mod_manager.smod import parse_smod
+from tools.camera_debugger import OP_EXEC, OP_INFO, DebuggerError, connect
 
-HOOKS = {"set_root": (0x15B91654, 16), "refresh": (0x15B91A80, 16), "open_item": (0x15B92044, 12)}
+HOOKS = TARGET_MLV2_LAYOUTS["ilce_6400"]["hooks"]
 GUARD, REQ = "/tmp_bt/mlv2_guard", "/tmp_bt/mlv2.req"
 
 
@@ -33,6 +35,8 @@ def main():
     ap.add_argument("--mod", action="append", type=Path, default=[])
     ap.add_argument("--check-only", action="store_true")
     ap.add_argument("--auto-on", action="store_true", help="Set SMOD_V2_FLAG_AUTO_ON (0x08) on staged .mod files")
+    ap.add_argument("--target", default=None, help="Target ID (default: from build.json or ilce_6400)")
+    ap.add_argument("--transport", default="extcmd", choices=("extcmd", "tcp"), help="Debugger transport")
     a = ap.parse_args()
     info = json.loads((a.build / "build.json").read_text())
     core, req, guard = ((a.build / n).read_bytes() for n in ("core.bin", "mlv2.req", "mlv2_guard_arm"))
@@ -48,28 +52,41 @@ def main():
         R["steps"].append({"exec": c, "status": r["status"], "flags": r["flags"], "out": out})
         return out
 
-    REF_VIEW_BASE = 0x155E6000
+    target_id = a.target or str(info.get("target") or "ilce_6400")
+    layout = TARGET_MLV2_LAYOUTS.get(target_id, TARGET_MLV2_LAYOUTS["ilce_6400"])
+    hook_defs = layout["hooks"]
+    ref_view_base = int(layout["ref_view_base"])
+    ref_testcmd_base = int(layout["ref_testcmd_base"])
+    tgt1_capable = b"oril_id" in core
+    R["target_id"] = target_id
+
+    for m in a.mod:
+        smod_info = parse_smod(m.read_bytes(), filename=m.name)
+        if (smod_info.has_targets or smod_info.has_excl) and not tgt1_capable:
+            raise SystemExit(f"{m.name} requires a TGT1/EXC1-capable core.bin (oril_id)")
 
     def find_im_pid(d):
         out = ex(d, "for p in /proc/[0-9]*; do [ -r $p/comm ] && [ \"$(cat $p/comm)\" = im.elf ] && echo ${p#/proc/}; done")
         pids = [int(x) for x in out.split() if x.isdigit()]
         return pids[0] if len(pids) == 1 else None
 
-    def find_view_base(d, pid):
-        out = ex(d, f"grep viewUnified2.so /proc/{pid}/maps | head -n 1")
+    def find_lib_base(d, pid, lib_name, fallback):
+        out = ex(d, f"grep {lib_name} /proc/{pid}/maps | head -n 1")
         tok = out.split("-", 1)[0].strip()
-        return int(tok, 16) if tok else REF_VIEW_BASE
+        return int(tok, 16) if tok else fallback
 
     def hooks(d, pid, view_bias):
-        return {k: d.memory(pid, (addr + view_bias) & 0xFFFFFFFF, n).hex() for k, (addr, n) in HOOKS.items()}
+        return {k: d.memory(pid, (addr + view_bias) & 0xFFFFFFFF, n).hex() for k, (addr, n) in hook_defs.items()}
 
-    with connect("extcmd") as d:
+    with connect(a.transport) as d:
         R["uptime_before"] = ex(d, "cat /proc/uptime").strip()
         im_pid = find_im_pid(d)
         R["im_pid"] = im_pid
         R["comm"] = "im.elf" if im_pid is not None else ""
-        view_bias = (find_view_base(d, im_pid) - REF_VIEW_BASE) if im_pid is not None else 0
+        view_bias = (find_lib_base(d, im_pid, "viewUnified2.so", ref_view_base) - ref_view_base) if im_pid is not None else 0
+        testcmd_bias = (find_lib_base(d, im_pid, "libtestcmd.so", ref_testcmd_base) - ref_testcmd_base) if im_pid is not None else 0
         R["view_bias"] = f"{view_bias & 0xFFFFFFFF:#010x}"
+        R["testcmd_bias"] = f"{testcmd_bias & 0xFFFFFFFF:#010x}"
         R["hooks_before"] = hooks(d, im_pid, view_bias) if im_pid is not None else {}
         if im_pid is None:
             R["stopped"] = "Could not uniquely locate im.elf PID; nothing changed"
@@ -108,10 +125,14 @@ def main():
                     R["installed"] = True
             ex(d, f"rm -f {GUARD} {REQ}")
         R["hooks_after"] = hooks(d, im_pid, view_bias) if im_pid is not None else {}
-        expect = [b"\xdf\xf8\x00\xf0" + struct.pack("<I", e) for e in entries]
-        R["hooks_point_to_v2"] = bool(R["hooks_after"]) and all(bytes.fromhex(R["hooks_after"][k])[:8] == e for k, e in zip(HOOKS, expect))
+        expect = [b"\xdf\xf8\x00\xf0" + struct.pack("<I", (e + testcmd_bias) & 0xFFFFFFFF) for e in entries]
+        R["hooks_point_to_v2"] = bool(R["hooks_after"]) and all(bytes.fromhex(R["hooks_after"][k])[:8] == e for k, e in zip(hook_defs, expect))
         R["final"] = ex(d, "cat /proc/uptime; ls -A /tmp_bt /tmp_bt/mlv2 /tmp_bt/mods; tail -5 /tmp_bt/mods/mod_loader.log 2>/dev/null")
-        R["ping"] = d.ping()
+        try:
+            R["ping"] = d.ping()
+        except DebuggerError:
+            info_pkt = d.request(OP_INFO, b"")
+            R["ping"] = {"status": info_pkt["status"], "info": info_pkt["payload"].decode(errors="replace")}
     out = a.build / ("install-receipt-" + time.strftime("%Y%m%d-%H%M%S") + ".json")
     out.write_text(json.dumps(R, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in R.items() if k != "steps"}, indent=1))

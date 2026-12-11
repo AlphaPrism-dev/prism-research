@@ -2701,6 +2701,7 @@ class TestIlce7m3Target(unittest.TestCase):
                     "movie_nr",
                     "cine422",
                     "wifisync",
+                    "silent_shutter_unlock",
                 },
             )
             for mod_id, entry in by_id.items():
@@ -2761,3 +2762,86 @@ class TestIlce7m3Target(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestAuditP0P1Fixes(unittest.TestCase):
+    def test_smod_validates_tgt1_and_exc1_trailers(self) -> None:
+        from src.a6400.mod_manager.smod import SmodError, fnv1a_32, parse_smod
+
+        fp_path = PROJECT_ROOT / "mods" / "film_sims" / "film_post_mod" / "FilmPost.mod"
+        info = parse_smod(fp_path.read_bytes(), filename="FilmPost.mod")
+        self.assertTrue(info.has_targets)
+        self.assertEqual(info.hook_count, 0)
+
+        # Corrupt last byte (TGT1 FNV) -> must fail closed
+        bad_fp = bytearray(fp_path.read_bytes())
+        bad_fp[-1] ^= 0xFF
+        with self.assertRaises(SmodError):
+            parse_smod(bytes(bad_fp), filename="FilmPost.mod")
+
+        # Minimal SMOD v2 with EXC1 trailer (group=3)
+        code = b"\x70\x47\x00\xbf"
+        hdr = struct.pack(
+            "<III32s6I",
+            0x444F4D53,
+            2,
+            128,
+            b"ExclTest".ljust(32, b"\x00"),
+            len(code),
+            fnv1a_32(code),
+            16,
+            0,
+            0,
+            0,
+        )
+        ex_body = struct.pack("<IB3x", 0x31435845, 3)
+        mod_bytes = hdr + code + ex_body + struct.pack("<I", fnv1a_32(ex_body))
+        ex_info = parse_smod(mod_bytes, filename="ExclTest.mod")
+        self.assertTrue(ex_info.has_excl)
+        self.assertEqual(ex_info.excl_group, 3)
+
+        bad_ex = bytearray(mod_bytes)
+        bad_ex[-1] ^= 0x01
+        with self.assertRaises(SmodError):
+            parse_smod(bytes(bad_ex), filename="ExclTest.mod")
+
+    def test_resolve_mlv2_build_prefers_tgt1_capable_artifacts_over_stale_cache(self) -> None:
+        from src.a6400.mod_manager import tools_bundle
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cache_dir = root / ".cache" / tools_bundle.MLV2_RELEASE_TAG
+            art_dir = root / "artifacts" / "tests" / "mlv2-layout-build-6"
+            for d, core_bytes in (
+                (cache_dir, b"MLCR" + b"\x00" * 64),
+                (art_dir, b"MLCR" + b"oril_id\x00ctx_v4_migrated\x00" + b"\x00" * 40),
+            ):
+                d.mkdir(parents=True)
+                req = struct.pack("<4I3I", 0x5132484D, 2, 0x05662800, 1024, 0x05662801, 0x05662805, 0x05662809) + b"\x00" * 8
+                (d / "core.bin").write_bytes(core_bytes)
+                (d / "mlv2.req").write_bytes(req)
+                (d / "mlv2_guard_arm").write_bytes(b"\x7fELF" + b"\x00" * 32)
+                (d / "build.json").write_text(
+                    json.dumps(
+                        {
+                            "target": "ilce_6400",
+                            "core": {"sha256": hashlib.sha256(core_bytes).hexdigest()},
+                            "request": {"sha256": hashlib.sha256(req).hexdigest()},
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+            resolved = tools_bundle.resolve_mlv2_build(root=root, data_dir=root / "data", target_id="ilce_6400")
+            self.assertTrue(resolved["available"])
+            self.assertTrue(resolved["tgt1_capable"])
+            self.assertTrue(resolved["ctx_v4_migration"])
+            self.assertEqual(resolved["source"], "artifacts")
+
+    def test_a6400_catalog_has_smod_v2_mtf_mtl_and_universal_filmpost(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cat = build_catalog(root=PROJECT_ROOT, data_dir=Path(tmp), target_id="ilce_6400")
+            by_id = {m["id"]: m for m in cat["runtime_mods"]}
+            self.assertTrue(by_id["mods_tab_look"]["available"])
+            self.assertEqual(by_id["menu_touch_full"]["smod"]["version"], 2)
+            self.assertTrue(by_id["menu_touch_full"]["smod"]["has_reloc"])
+            self.assertTrue(by_id["film_post"]["smod"]["has_targets"])

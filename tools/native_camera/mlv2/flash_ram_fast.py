@@ -42,7 +42,7 @@ from pmca.usb.driver.generic import GenericUsbDriver, MscBbbDriver  # noqa: E402
 from pmca.usb.driver.generic.libusb import UsbBackend  # noqa: E402
 from pmca.usb.sony import SonySenserAuthDevice, SonySenserDevice  # noqa: E402
 
-CHUNK_SZ = 32 * 1024
+CHUNK_SZ = 16000
 
 
 @dataclass(frozen=True)
@@ -72,11 +72,11 @@ _TARGET_ALIASES = {
 
 _MOD_PATHS = {
     "a7c_203": ROOT / "mods/ilce_7c_203/FilmSimulations.mod",
-    "a7c": ROOT / "mods/ilce_7c_203/FilmSimulations.mod",
+    "a7c": ROOT / "mods/focus_bracket_a7c/FocusBracket.mod",
     "ilce_7m3": ROOT / "mods/ilce_7m3/FilmSimulations.mod",
     "ilce_6400": ROOT / "mods/film_sims/FilmSimulations.mod",
-    "ilce_6400a": ROOT / "mods/film_sims/FilmSimulations.mod",
-    "a6100": ROOT / "mods/film_sims/FilmSimulations.mod",
+    "ilce_6400a": ROOT / "mods/ilce_6400a/MenuTouchFull.mod",
+    "a6100": ROOT / "mods/ilce_6100/PhotonBin6MP.mod",
 }
 
 _STAGE_DIRS = {

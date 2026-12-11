@@ -677,7 +677,8 @@ pub fn known_target(key: &str) -> Option<TargetAddrs> {
             ppf_submit_orig_bytes: "",
             ppf_submit_resume_va: 0,
             pa_to_va_va: 0,
-            view_mgr_va: 0,
+            // Verified pViewManager (libObj.so e88b7e0f... + 0x014257EC, ilce6400-fw200-8260.json).
+            view_mgr_va: 0x0713D7EC,
             id_gen_get_va: 0,
             // Verified ORIL header words at PA 0x035C6000 + 0xB8 / 0xBC (open_gate.c:159-160).
             oril_b8: 0x644F1000,
