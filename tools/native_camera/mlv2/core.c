@@ -1589,6 +1589,7 @@ static void enable_loaded_arg(Mod *m, int on_arg) {
     if (m->kind == KIND_V2 && m->on_off) call_entry(m->addr + m->on_off, on_arg);
     if (m->kind == KIND_V1 && (m->flags & SMOD_V1_FLAG_LIFECYCLE)) call_entry(m->addr, 1);
     ml_log("mod_on", m->addr);
+    ml_log("mod_fnv", m->fnv); /* shipped-file identity for support reports (matches header FNV-1a) */
 }
 
 static void enable_loaded(Mod *m) { enable_loaded_arg(m, 1); }

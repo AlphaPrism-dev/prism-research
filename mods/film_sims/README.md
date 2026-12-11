@@ -45,6 +45,37 @@
 3. In Live View, open the collapsed badge (`FS` / `P8`) to cycle looks with the D-pad or touch ribbon; press `ENTER` to lock or `MENU` to disarm.
 4. Toggle **OFF** in `MENU → Mods` or power off normally (`KEY_POWER_OFF`) to restore all stock ISP tables cleanly.
 
+## Log error codes
+
+All logs are `tag value` lines (value hex); the template log is prefixed with monotonic milliseconds.
+Send back `mod_loader.log` **and** `film_sim_live.log` (plus `film_post.log` for FilmPost issues).
+
+Loader (`/tmp_bt/mods/mod_loader.log`):
+
+| Line | Meaning |
+| :--- | :--- |
+| `oril_id <b8>` | Running sub-build read from the camera (`644f1000` = ILCE-6400 8.2.6.0, `644d3380` = 8.2.5.7, `64696c80` = ILCE-7M3 4.04, `64588400` = ILCE-7C 2.03) |
+| `oril_err 1/2/3` | ORIL read failed: 1 = `/dev/mem` open, 2 = page mmap, 3 = header magic/version mismatch |
+| `tgt_nomatch <oril>` | No TGT1 target in the universal `.mod` matches this body (mod marked invalid) |
+| `tgt_nolib <i>` | TGT1 hook library `i` is not mapped in this process |
+| `tgl_err 2` | Hook target bytes differ — another patch is present (conflicting mod on the same hook) |
+| `tgl_err 3` | Mod file could not be opened at load (not fatal; often an SD/rescan timing issue — toggle again) |
+| `tgl_err 4/5/6` | 4 = mapping failed, 5 = short read, 6 = code FNV mismatch (corrupt or wrong file) |
+| `tgl_err 7` | Hook revert failed while enabling |
+| `tgl_err 8/9` | 8 = RLC1 relocation failed, 9 = TGT1 trailer corrupt / word patch failed |
+| `mod_fnv <fnv>` | FNV-1a of the just-loaded mod's code (matches the shipped file's header) |
+
+Template (`/tmp_bt/mods/film_sim_live.log`):
+
+| Line | Meaning |
+| :--- | :--- |
+| `oril_id <b8>` | Arm-time identity actually read from the camera (compare with the payload target) |
+| `oril_mismatch <b8>` | Preflight refused to arm. Value is the B8 word read (`644f1000` vs `644d3380` = sub-build mismatch), or a stage sentinel: `fffffffc` no target descriptor, `fffffffd` mmap failed, `ffffffe` `/dev/mem` open failed |
+| `oril_skip` | Pre-ORIL skeleton accepted without the check (old build) |
+| `tgt <idx:bank>` | Loader-selected universal target index and sensor bank |
+| `off_state <packed>` | Snapshot at OFF: pipe \| menu_hidden<<2 \| peek<<3 \| armed<<4 \| target<<8 \| bank<<12 \| (live_view+1)<<16. `live_view+1`: 0 = not live view, 1 = unknown/ViewManager unavailable, 2 = live view |
+| `lcc_err <n>` | LCC1 install stage that failed (first failure only; LCC1 then stays disabled this session): 1–3 status/vtable reads, 4 vtable signature mismatch, 5–6 EC_DIR read/mismatch, 7–8 tail-RAM window fill check (8 = window not `0xAAAAAAAA` fill), 9–10 SHM zero/blob write, 11–12 blob readback, 13–14 vtable patch write, 15 descriptor bounds, 16–19 SHM descriptor/originals write, 20 header write, 21–24 SHM readback, 25 bypass write, 26 control write |
+
 ## Attribution
 
 - Created and calibrated by **[taylptrsn](https://github.com/taylptrsn)**.

@@ -504,6 +504,8 @@ class ModHarness:
             uc.reg_write(UC_ARM_REG_R0, 0)
         elif nr in (156, 241):  # sched_setscheduler / sched_setaffinity (worker affinity; workers never spawn in this harness)
             uc.reg_write(UC_ARM_REG_R0, 0)
+        elif nr == 19:  # lseek (log size-cap probe): report empty file
+            uc.reg_write(UC_ARM_REG_R0, 0)
         else:
             raise RuntimeError(f"Unsupported syscall nr={nr}")
 

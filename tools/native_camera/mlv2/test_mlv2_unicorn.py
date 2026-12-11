@@ -165,7 +165,10 @@ class Camera:
             f[2] += len(data)
             res = len(data)
         elif n == 19:
-            self.fds[a[0]][2] = a[1]; res = a[1]
+            if a[0] == 99:  # virtual loader-log stream: seek probe (size cap) reads as empty
+                res = 0
+            else:
+                self.fds[a[0]][2] = a[1]; res = a[1]
         elif n == 6:
             self.fds.pop(a[0], None)
         elif n == 4:

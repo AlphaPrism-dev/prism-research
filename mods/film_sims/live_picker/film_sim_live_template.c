@@ -207,16 +207,17 @@ struct live_state {
 };
 _Static_assert(sizeof(struct live_state) == 96, "live_state header stays 96 bytes");
 
-#define LIVE_MAX_VIEW_IDS 18u
-#define LIVE_MAX_BLOCK_IDS 20u
+#define LIVE_MAX_VIEW_IDS 16u
+#define LIVE_MAX_BLOCK_IDS 24u
 #define LIVE_MAX_DYN_OSD 4u
 
 struct live_ext {
     uint32_t dyn_osd_pa[LIVE_MAX_DYN_OSD];
     uint32_t dyn_osd_va[LIVE_MAX_DYN_OSD];
-    uint32_t view_ids_ready;
-    uint32_t n_live_views;
-    uint32_t n_block_views;
+    uint8_t  view_ids_ready;
+    uint8_t  n_live_views;
+    uint8_t  n_block_views;
+    uint8_t  _view_pad;
     int32_t  live_view_ids[LIVE_MAX_VIEW_IDS];
     int32_t  block_view_ids[LIVE_MAX_BLOCK_IDS];
     uint32_t ppf_painted_pa;
@@ -416,9 +417,19 @@ static int append_str(char *dst, int pos, const volatile char *s) {
     return pos;
 }
 
+static uint32_t mono_ms(void); /* defined below; used for log timestamps */
+
 static void log_line(const char *tag, uint32_t v) {
     char buf[48];
-    int n = append_str(buf, 0, (const volatile char *)tag);
+    int n = 0;
+    uint32_t ms = mono_ms();
+    for (int s2 = 28; s2 >= 0; s2 -= 4) {
+        unsigned d = (ms >> s2) & 0xfu;
+        buf[n++] = (char)(d < 10u ? '0' + d : 'a' + d - 10u);
+    }
+    buf[n++] = ' ';
+    const volatile char *t = (const volatile char *)tag;
+    while (*t && n < 40) buf[n++] = (char)*t++;
     buf[n++] = ' ';
     for (int s = 28; s >= 0; s -= 4) {
         unsigned d = (v >> s) & 0xfu;
@@ -430,8 +441,18 @@ static void log_line(const char *tag, uint32_t v) {
     if (__atomic_fetch_add(&s->log_count, 1u, __ATOMIC_RELAXED) >= 4096u) return;
     int fd = (int)sc3(5, (long)LP->log_path, 0x441, 0644);
     if (fd >= 0) {
-        sc3(4, fd, (long)buf, n);
-        sc3(6, fd, 0, 0);
+        /* Cross-session size cap (the in-BSS line counter resets at every ON): truncate by
+         * real file size, WiFiSync pattern. */
+        if (sc3(19 /* lseek */, fd, 0, 2 /* SEEK_END */) >= 65536) {
+            static const char note[] = "[log] truncated at 64 KiB\n";
+            sc3(6, fd, 0, 0);
+            fd = (int)sc3(5, (long)LP->log_path, 0x241 /* O_WRONLY|O_CREAT|O_TRUNC */, 0644);
+            if (fd >= 0) sc3(4, fd, (long)note, (int)sizeof(note) - 1);
+        }
+        if (fd >= 0) {
+            sc3(4, fd, (long)buf, n);
+            sc3(6, fd, 0, 0);
+        }
     }
 }
 
@@ -508,14 +529,14 @@ static const volatile struct live_movie_target_desc *active_movie_target(
 
 typedef int32_t (*id_gen_fn_t)(const char *);
 
-static void add_view_id(id_gen_fn_t fn, volatile int32_t *arr, volatile uint32_t *cnt,
+static void add_view_id(id_gen_fn_t fn, volatile int32_t *arr, volatile uint8_t *cnt,
                         uint32_t cap, const char *name) {
     uint32_t n = *cnt;
     if (n >= cap) return;
     int32_t id = fn(name);
     if (id > 0) {
         arr[n] = id;
-        *cnt = n + 1u;
+        *cnt = (uint8_t)(n + 1u);
     }
 }
 
@@ -566,6 +587,9 @@ static void init_view_ids(volatile struct live_state *s) {
     add_view_id(fn, ext->block_view_ids, &ext->n_block_views, LIVE_MAX_BLOCK_IDS, "view/COMMON_DEDICATED_SCREEN_BASE");
     add_view_id(fn, ext->block_view_ids, &ext->n_block_views, LIVE_MAX_BLOCK_IDS, "view/EXECUTECONFIRMDLG");
     add_view_id(fn, ext->block_view_ids, &ext->n_block_views, LIVE_MAX_BLOCK_IDS, "view/FOCUSMODE");
+    add_view_id(fn, ext->block_view_ids, &ext->n_block_views, LIVE_MAX_BLOCK_IDS, "view/USBAUTO");
+    add_view_id(fn, ext->block_view_ids, &ext->n_block_views, LIVE_MAX_BLOCK_IDS, "view/USBMASSSTORAGE");
+    add_view_id(fn, ext->block_view_ids, &ext->n_block_views, LIVE_MAX_BLOCK_IDS, "view/USBMTP");
     ext->view_ids_ready = 1u;
 }
 
@@ -579,26 +603,26 @@ static int query_live_view_state(volatile struct live_state *s) {
     int32_t count = *(const volatile int32_t *)(uintptr_t)vm;
     uint32_t slots = *(const volatile uint32_t *)(uintptr_t)(vm + 0x20u);
     if (count <= 0 || count > 64 || slots < 0x00100000u || (slots & 3u) != 0u) return -1;
-    int32_t last_live_idx = -1;
-    int32_t last_nonnull_idx = -1;
+    int has_live = 0;
+    int has_any = 0;
     for (int32_t i = 0; i < count; i++) {
         uint32_t slot = slots + (uint32_t)i * 16u;
         uint32_t view_ptr = *(const volatile uint32_t *)(uintptr_t)(slot + 4u);
         if (!view_ptr) continue;
-        last_nonnull_idx = i;
+        has_any = 1;
         int32_t vid = *(const volatile int32_t *)(uintptr_t)(slot + 8u);
         for (uint32_t b = 0; b < ext->n_block_views; b++) {
             if (vid == ext->block_view_ids[b]) return 0;
         }
         for (uint32_t l = 0; l < ext->n_live_views; l++) {
             if (vid == ext->live_view_ids[l]) {
-                last_live_idx = i;
+                has_live = 1;
                 break;
             }
         }
     }
-    if (s->remote_ctrl != 0u && last_nonnull_idx >= 0) return 1;
-    return (last_live_idx >= 0 && last_live_idx == last_nonnull_idx) ? 1 : 0;
+    if (s->remote_ctrl != 0u && has_any) return 1;
+    return has_live ? 1 : 0;
 }
 
 /* Canonical Live-View-only gate: the selection banner and corner pill may ONLY appear or accept
@@ -3187,6 +3211,13 @@ __attribute__((section(".text.arri_life"), used)) void live_life(int on) {
     live_lock(s);
     if (!on) {
         if (s->magic == LIVE_MAGIC) {
+            /* OFF snapshot for support reports: pipe | menu_hidden<<2 | peek<<3 | armed<<4 |
+             * target_idx<<8 | bank<<12 | (live_view+1)<<16 — captured before the reset below. */
+            uint32_t off_state = (uint32_t)s->active_pipe
+                | ((uint32_t)s->menu_hidden << 2) | ((uint32_t)s->peek_stock << 3)
+                | ((uint32_t)s->armed << 4)
+                | ((s->target_idx & 0xFu) << 8) | ((s->bank_idx & 3u) << 12)
+                | ((uint32_t)(query_live_view_state(s) + 1) << 16);
             __atomic_store_n(&s->magic, 0u, __ATOMIC_RELEASE);
             s->armed = 0u;
             s->idx = 0u;
@@ -3209,6 +3240,7 @@ __attribute__((section(".text.arri_life"), used)) void live_life(int on) {
             publish_touch_cb(0);
             restore_all_stock(s);
             log_line("live_off", 0u);
+            log_line("off_state", off_state);
         }
         live_unlock(s);
         return;
@@ -3239,6 +3271,11 @@ __attribute__((section(".text.arri_life"), used)) void live_life(int on) {
         live_unlock(s);
         return;
     }
+    /* Arm identity for support: the ORIL word actually read (sub-build discriminator) and,
+     * on universal payloads, the loader-selected target/bank. */
+    if (oril_diag != 0u) log_line("oril_id", oril_diag);
+    if (is_universal_payload())
+        log_line("tgt", (s->target_idx << 8) | (uint32_t)s->bank_idx);
     if (s->magic != LIVE_MAGIC) {
         if (read_cc_tuning(s, &s->cc_stock)) {
             s->cc_stock_valid = 1u;
