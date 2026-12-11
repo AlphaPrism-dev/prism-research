@@ -545,6 +545,7 @@ def read_ledger(map_dir: Path) -> tuple[dict, list[list]]:
 def decompiled_overlay_count(map_dir: Path, historical: list[list]) -> int:
     """Count the disjoint, identity-pinned promotions layered above E0885."""
     from tools.research import libmpr_m9r_arm_mode as arm_mode
+    from tools.research import libmpr_m9r_guarded_tables as guarded_tables
     from tools.research import libmpr_m9r_entry_chains as entry_chains
     from tools.research import libmpr_m9r_pcode as bounded
     from tools.research import libmpr_m9r_pcode_continuation as continuation
@@ -555,8 +556,9 @@ def decompiled_overlay_count(map_dir: Path, historical: list[list]) -> int:
     unwind = unwind_entries.graded_addresses(map_dir, historical)
     chains = entry_chains.graded_addresses(map_dir, historical)
     alternate_mode = arm_mode.graded_addresses(map_dir, historical)
-    union = primary | additional | unwind | chains | alternate_mode
-    if len(union) != sum(map(len, (primary, additional, unwind, chains, alternate_mode))):
+    tables = guarded_tables.graded_addresses(map_dir, historical)
+    union = primary | additional | unwind | chains | alternate_mode | tables
+    if len(union) != sum(map(len, (primary, additional, unwind, chains, alternate_mode, tables))):
         raise ValueError("Two original M9R decompilation cohorts overlap")
     return len(union)
 

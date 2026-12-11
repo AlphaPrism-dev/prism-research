@@ -108,6 +108,8 @@ records = [
   "E9830",
   "E9831",
   "E9832",
+  "E9833",
+  "E9834",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -175,6 +177,8 @@ deep_reviewed = [
   "E9830",
   "E9831",
   "E9832",
+  "E9833",
+  "E9834",
 ]
 
 [[entity]]
@@ -607,7 +611,7 @@ read_in_result = "The original writer and geometry producer PCs, with matching c
 
 [[frontier]]
 id = "F03"
-title = "M9R residue: 4,303 located functions and the remaining import boundaries"
+title = "M9R residue: 3,718 located functions and the remaining import boundaries"
 state = "open"
 entities = ["libmpr.m9r", "libmpr.function-rows", "libmpr.import-providers"]
 evidence = ["E2741", "E2751", "E2752", "E2753", "E9651"]
@@ -1099,8 +1103,8 @@ evidence = ["E9826", "E9816", "E2894"]
 id = "MPR104"
 entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
 status = "verified-offline"
-text = "E9827 verifies 964 additional M9R function bodies using original direct Thumb branch chains with at least one independently witnessed non-indexed antecedent in each chain. A fixed entry partition excludes overlapping extents. Two independent censuses and Ghidra imports reproduce exact CFG, ancestry and p-code hashes. The 964 rows reach DECOMPILED, taking current verified maturity to 76.65 %."
-evidence = ["E9827", "E9823", "E9807"]
+text = "E9827 verifies 964 additional M9R function bodies using original direct Thumb branch chains with at least one independently witnessed non-indexed antecedent in each chain. A fixed entry partition excludes overlapping extents. Two independent censuses and Ghidra imports reproduce exact CFG, ancestry and p-code hashes. The initial 964 rows reach DECOMPILED. A later E9833 ownership audit discovers one distinct interior entry and returns its indexed row to LOCATED."
+evidence = ["E9827", "E9823", "E9807", "E9833"]
 
 [[claim]]
 id = "MPR105"
@@ -1113,8 +1117,8 @@ evidence = ["E9829", "E9825", "E9802"]
 id = "MPR106"
 entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
 status = "verified-offline"
-text = "E9828 accepts 134 disjoint M9R functions whose original Thumb prologues agree with exact compact unwind frames and whose A32 alternate prefixes reach an invalid instruction under every incoming NZCV combination. Conflicting indexed ownership is excluded. Two original Ghidra imports reproduce complete local high p-code. The unchanged-denominator dashboard reaches 76.91 %."
-evidence = ["E9828", "E9827", "E9823"]
+text = "E9828 accepts 134 disjoint M9R functions whose original Thumb prologues agree with exact compact unwind frames and whose A32 alternate prefixes reach an invalid instruction under every incoming NZCV combination. Conflicting indexed ownership is excluded. Two original Ghidra imports reproduce complete local high p-code. E9833 subsequently verifies fourteen conflicting indexed extents. The current dashboard counts the 120 unambiguous rows."
+evidence = ["E9828", "E9827", "E9823", "E9833"]
 
 [[claim]]
 id = "MPR107"
@@ -1136,3 +1140,17 @@ entities = ["libmpr.so", "libmpr.m2b", "libmpr.tkhd-serializer", "libmpr.mp4-tra
 status = "verified-offline"
 text = "E9830 traces the updater recorder's original native AVC description creation, SPS/PPS attachment, and shared track descriptor into standard stbl sizing and writing. Four whole stsd and stbl cases and eleven rejection controls match exact bytes at both layouts. The separately replayed original native width guard admits seven tested standard widths and rejects 1620 and 3240 before description creation for the tested XAVC and MSNV input slots. Captured-build stbl execution and encoder-sensor support remain open."
 evidence = ["E9830", "E9826", "E9816", "E0893"]
+
+[[claim]]
+id = "MPR110"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.shard-map", "libmpr.m2d", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9834 verifies five original M2D and M9R tags across thirty exact output cases. The original dubbing list and postprocess paths, guarded field reports and cached bad-block report routes preserve the expected rings, return or declared source-slice boundary, and guest data guards. Five scoped tags advance to SPEC_READY."
+evidence = ["E9834", "E9831", "E9802"]
+
+[[claim]]
+id = "MPR111"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9833 verifies 600 original M9R Thumb bodies through 113 bounded original branch tables and reproduced Ghidra high p-code. An independent original-code control runs all 1,071 in-range selectors and 226 default cases to exact dispatch targets. The full stronger ownership census discovers 21 interior entries in 15 earlier extents, whose full-row grades return to LOCATED. The net gain is 585 DECOMPILED rows."
+evidence = ["E9833", "E9827", "E9828"]

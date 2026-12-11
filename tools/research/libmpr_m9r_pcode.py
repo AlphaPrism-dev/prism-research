@@ -215,6 +215,7 @@ def apply(map_dir: Path) -> int:
     from tools.research import libmpr_m9r_unwind_entries as unwind_entries
     from tools.research import libmpr_m9r_entry_chains as entry_chains
     from tools.research import libmpr_m9r_arm_mode as arm_mode
+    from tools.research import libmpr_m9r_guarded_tables as guarded_tables
 
     _, historical_rows = history.read_ledger(map_dir)
     addresses = graded_addresses(map_dir, historical_rows)
@@ -224,6 +225,7 @@ def apply(map_dir: Path) -> int:
     unwind = len(unwind_entries.graded_addresses(map_dir, historical_rows))
     chains = len(entry_chains.graded_addresses(map_dir, historical_rows))
     alternate_mode = len(arm_mode.graded_addresses(map_dir, historical_rows))
+    tables = len(guarded_tables.graded_addresses(map_dir, historical_rows))
     baseline = sum(row[1] == "L" for row in historical_rows)
     shard = map_dir / "shards" / SHARD
     data = json.loads(shard.read_bytes())
@@ -233,7 +235,8 @@ def apply(map_dir: Path) -> int:
     if functions["located"] in (baseline - count, baseline - count - additional - spec_ready["L"],
                                 baseline - count - additional - spec_ready["L"] - unwind,
                                 baseline - count - additional - spec_ready["L"] - unwind - chains,
-                                baseline - count - additional - spec_ready["L"] - unwind - chains - alternate_mode):
+                                baseline - count - additional - spec_ready["L"] - unwind - chains - alternate_mode,
+                                baseline - count - additional - spec_ready["L"] - unwind - chains - alternate_mode - tables):
         return 0
     if functions["located"] != baseline:
         raise SystemExit("M9R LOCATED count matches neither original nor overlay state")

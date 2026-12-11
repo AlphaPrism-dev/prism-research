@@ -314,6 +314,7 @@ def graded_addresses(map_dir: Path, historical: list[list]) -> set[str]:
 def apply(map_dir: Path = MAP) -> int:
     from tools.research import libmpr_m9r_entry_chains as entry_chains
     from tools.research import libmpr_m9r_arm_mode as arm_mode
+    from tools.research import libmpr_m9r_guarded_tables as guarded_tables
     from tools.research import libmpr_object_replay as history
 
     _, historical = history.read_ledger(map_dir)
@@ -321,13 +322,15 @@ def apply(map_dir: Path = MAP) -> int:
     added = graded_addresses(map_dir, historical)
     chains = entry_chains.graded_addresses(map_dir, historical)
     alternate_mode = arm_mode.graded_addresses(map_dir, historical)
+    tables = guarded_tables.graded_addresses(map_dir, historical)
     if len(located) != PRIOR_LOCATED:
         raise ValueError("Unexpected E9823 pre-promotion baseline")
     path = map_dir / "shards" / bounded.SHARD
     shard = json.loads(path.read_bytes())
     counts = shard["functions"]
     after_unwind = len(located) - len(added)
-    verified = {after_unwind, after_unwind - len(chains), after_unwind - len(chains | alternate_mode)}
+    verified = {after_unwind, after_unwind - len(chains), after_unwind - len(chains | alternate_mode),
+                after_unwind - len(chains | alternate_mode | tables)}
     if not counts["unmapped"] and counts["located"] in verified:
         return 0
     if counts["unmapped"] or counts["located"] != len(located):

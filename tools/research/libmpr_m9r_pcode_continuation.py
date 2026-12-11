@@ -89,6 +89,7 @@ def apply(map_dir: Path = MAP) -> int:
     from tools.research import libmpr_m9r_unwind_entries as unwind_entries
     from tools.research import libmpr_m9r_entry_chains as entry_chains
     from tools.research import libmpr_m9r_arm_mode as arm_mode
+    from tools.research import libmpr_m9r_guarded_tables as guarded_tables
 
     header, cold = history.read_ledger(map_dir)
     prior = bounded.graded_addresses(map_dir, cold)
@@ -97,6 +98,7 @@ def apply(map_dir: Path = MAP) -> int:
     unwind = len(unwind_entries.graded_addresses(map_dir, cold))
     chains = len(entry_chains.graded_addresses(map_dir, cold))
     alternate_mode = len(arm_mode.graded_addresses(map_dir, cold))
+    tables = len(guarded_tables.graded_addresses(map_dir, cold))
     before = header["totals"]["LOCATED"] - len(prior)
     path = map_dir / "shards" / bounded.SHARD
     shard = json.loads(path.read_bytes())
@@ -104,7 +106,8 @@ def apply(map_dir: Path = MAP) -> int:
     if block["located"] in (before - len(added) - spec_ready["L"],
                             before - len(added) - spec_ready["L"] - unwind,
                             before - len(added) - spec_ready["L"] - unwind - chains,
-                            before - len(added) - spec_ready["L"] - unwind - chains - alternate_mode):
+                            before - len(added) - spec_ready["L"] - unwind - chains - alternate_mode,
+                            before - len(added) - spec_ready["L"] - unwind - chains - alternate_mode - tables):
         return 0
     if block["unmapped"] or block["located"] != before:
         raise SystemExit("M9R grade does not agree with the prior p-code overlay")

@@ -132,7 +132,7 @@ def ownership_refusals(path: Path) -> set[int]:
 def census(tree: Path, database: Path, ownership: Path, out: Path) -> dict:
     _, historical = history.read_ledger(bounded.MAP)
     population = {int(address, 16) for address in chains.remaining_rows(bounded.MAP, historical)}
-    already = {int(address, 16) for address in chains.graded_addresses(bounded.MAP, historical)}
+    already = {int(address, 16) for address in chains.recorded_addresses(bounded.MAP, historical)}
     conflicts = ownership_refusals(ownership)
     image = linked.LinkedImage(tree, linked.TARGETS["libmpr"])
     if image.target.sha256 != chains.LIBRARY.image_sha256:
@@ -175,7 +175,7 @@ def remaining_rows(map_dir: Path, historical: list[list]) -> set[str]:
     return chains.remaining_rows(map_dir, historical) - chains.graded_addresses(map_dir, historical)
 
 
-def graded_addresses(map_dir: Path, historical: list[list]) -> set[str]:
+def recorded_addresses(map_dir: Path, historical: list[list]) -> set[str]:
     path = map_dir / LEDGER.name
     if not path.exists():
         return set()
@@ -188,19 +188,33 @@ def graded_addresses(map_dir: Path, historical: list[list]) -> set[str]:
             or header["image_sha256"] != chains.LIBRARY.image_sha256
             or header["cfg_sha256"] != CFG_SHA256 or header["pcode_sha256"] != PCODE_SHA256
             or header["rows"] != len(addresses)
-            or addresses != sorted(set(addresses)) or not remaining_rows(map_dir, historical).issuperset(addresses)):
+            or addresses != sorted(set(addresses)) or not (chains.remaining_rows(map_dir, historical)
+                    - chains.recorded_addresses(map_dir, historical)).issuperset(addresses)):
         raise ValueError("Invalid E9828 original grade membership")
     return set(addresses)
 
 
+def graded_addresses(map_dir: Path, historical: list[list]) -> set[str]:
+    from tools.research import libmpr_m9r_guarded_tables as guarded_tables
+
+    addresses = recorded_addresses(map_dir, historical)
+    withdrawn = guarded_tables.withdrawn_addresses(map_dir, EVIDENCE)
+    if not withdrawn <= addresses:
+        raise ValueError("The E9833 withdrawal is outside the original ARM-control cohort")
+    return addresses - withdrawn
+
+
 def apply(map_dir: Path = bounded.MAP) -> int:
+    from tools.research import libmpr_m9r_guarded_tables as guarded_tables
+
     _, historical = history.read_ledger(map_dir)
     before = len(remaining_rows(map_dir, historical))
     moved = len(graded_addresses(map_dir, historical))
+    tables = len(guarded_tables.graded_addresses(map_dir, historical))
     path = map_dir / "shards" / bounded.SHARD
     shard = json.loads(path.read_bytes())
     functions = shard["functions"]
-    if not functions["unmapped"] and functions["located"] == before - moved:
+    if not functions["unmapped"] and functions["located"] in (before - moved, before - moved - tables):
         return 0
     if functions["unmapped"] or functions["located"] != before:
         raise ValueError("The M9R pre-promotion grades differ from the E9828 census")

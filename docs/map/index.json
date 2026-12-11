@@ -4515,7 +4515,9 @@
         "MPR106",
         "MPR107",
         "MPR108",
-        "MPR109"
+        "MPR109",
+        "MPR110",
+        "MPR111"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4584,7 +4586,9 @@
         "MPR105",
         "MPR106",
         "MPR107",
-        "MPR108"
+        "MPR108",
+        "MPR110",
+        "MPR111"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4630,7 +4634,9 @@
         "MPR105",
         "MPR106",
         "MPR107",
-        "MPR108"
+        "MPR108",
+        "MPR110",
+        "MPR111"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4691,7 +4697,8 @@
         "MPR25",
         "MPR27",
         "MPR29",
-        "MPR31"
+        "MPR31",
+        "MPR110"
       ],
       "inactive_claims": []
     },
@@ -4848,7 +4855,8 @@
         "MPR101",
         "MPR104",
         "MPR106",
-        "MPR108"
+        "MPR108",
+        "MPR111"
       ],
       "inactive_claims": []
     },
@@ -4880,7 +4888,8 @@
         "MPR99",
         "MPR102",
         "MPR105",
-        "MPR107"
+        "MPR107",
+        "MPR110"
       ],
       "inactive_claims": []
     },
@@ -55462,6 +55471,13 @@
         "id": "MPR108",
         "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR110",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
       }
     ],
     "E9803": [
@@ -55816,6 +55832,13 @@
         "id": "MPR106",
         "file": "9827-libmpr-m9r-direct-entry-chains.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR111",
+        "file": "9827-libmpr-m9r-direct-entry-chains.md",
+        "status": "verified-offline"
       }
     ],
     "E9828": [
@@ -55823,6 +55846,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR106",
+        "file": "9828-libmpr-m9r-arm-mode-control.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR111",
         "file": "9828-libmpr-m9r-arm-mode-control.md",
         "status": "verified-offline"
       }
@@ -55865,6 +55895,13 @@
         "id": "MPR107",
         "file": "9831-libmpr-supplied-state-media-diagnostics.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR110",
+        "file": "9831-libmpr-supplied-state-media-diagnostics.md",
+        "status": "verified-offline"
       }
     ],
     "E9832": [
@@ -55873,6 +55910,38 @@
         "kind": "claim",
         "id": "MPR108",
         "file": "9832-libmpr-media-record-conversion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9833": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR104",
+        "file": "9833-libmpr-m9r-guarded-table-entries.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR106",
+        "file": "9833-libmpr-m9r-guarded-table-entries.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR111",
+        "file": "9833-libmpr-m9r-guarded-table-entries.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9834": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR110",
+        "file": "9834-libmpr-regional-and-dubbing-diagnostics.md",
         "status": "verified-offline"
       }
     ],
@@ -65298,6 +65367,12 @@
       "libmpr"
     ],
     "9832-libmpr-media-record-conversion.md": [
+      "libmpr"
+    ],
+    "9833-libmpr-m9r-guarded-table-entries.md": [
+      "libmpr"
+    ],
+    "9834-libmpr-regional-and-dubbing-diagnostics.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

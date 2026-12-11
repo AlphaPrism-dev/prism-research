@@ -2,6 +2,8 @@
 
 2026-12-11. The stock ILCE-6400 v2.00 updater `libmpr.so` is 12,740,352 bytes, SHA-256 `40a86215a4a03d30be0f12a492739898c509a5eb221586e774478c545b09bb12`. This tranche verifies 134 additional original Thumb function bodies for M9R. All 134 rows were LOCATED after E9827. The function denominator stays 37,576.
 
+
+E9833 finds distinct original interior entrypoints in fourteen of these original 134 extents, including the example at `0x276998` below. The instruction-mode and Ghidra receipts remain available. The current dashboard keeps 120 DECOMPILED rows and returns the fourteen ambiguous extents to LOCATED. [E9833](9833-libmpr-m9r-guarded-table-entries.md)
 ## Inputs and selection
 
 The starting population is the pinned E9823-disjoint M9R census. E9827 supplies its own accepted rows and a separate 167-row inventory of original indexed ranges containing a verified interior entry. The ownership refusal inventory is SHA-256 `8a2ee808986ba5f1860172f41d9972e79a02dd36262c0b6d7713b81082a37bf0`. Each refused range in that inventory includes its start, end, extra entry and the original source PC, transfer instruction and kind. [E9823](9823-libmpr-m9r-unwind-entry-decompilation.md), [E9827](9827-libmpr-m9r-direct-entry-chains.md).

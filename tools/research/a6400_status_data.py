@@ -221,16 +221,16 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9832",
-        path="docs/evidence/9832-libmpr-media-record-conversion.md",
+        evidence_id="E9834",
+        path="docs/evidence/9834-libmpr-regional-and-dubbing-diagnostics.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: original media record conversion",
+        title="ILCE-6400 libmpr.so: original regional and dubbing diagnostics",
         demonstrated=(
-            "Eleven original media record converter exports pass 426 exact inputs at each load base. "
-            "Fourteen XAVC, AVI, storage and MP4 output tags complete original-code contracts. Weighted maturity is 77.09%."
+            "Five original regional and dubbing tags pass thirty exact output cases. "
+            "The guarded-table census adds 600 bodies and withdraws 15 competing extents. Weighted maturity is 77.31%."
         ),
         boundary=(
-            "The conversions verify typed source and destination records plus original diagnostics. "
+            "The updater native AVC width guard rejects 1620 and 3240 before description creation. "
             "The stock recording path supplying the coded geometry to the muxer remains open."
         ),
         tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",
