@@ -2233,8 +2233,9 @@
       "vaddr": "0x00875338",
       "size": 28,
       "cpp_class": "K10MprMonCtrl13CnvAudioCodecEN3MPR6ACodecE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2940",
         "E2749",
         "E0882",
         "E0886"
@@ -2245,8 +2246,9 @@
       "vaddr": "0x00875354",
       "size": 28,
       "cpp_class": "K10MprMonCtrl12CnvAudioTypeEN3MPR9AudioTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2940",
         "E2749",
         "E0882",
         "E0886"
@@ -2296,8 +2298,9 @@
       "vaddr": "0x008753e0",
       "size": 28,
       "cpp_class": "K10MprMonCtrl15CnvStillQualityEN3MPR8SQualityE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2940",
         "E2749",
         "E0882",
         "E0886"
@@ -2419,8 +2422,9 @@
       "vaddr": "0x00875544",
       "size": 28,
       "cpp_class": "K10MprMonCtrl18CnvStillColorSpaceEN3MPR15StillColorSpaceE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2940",
         "E2749",
         "E0882",
         "E0886"
@@ -2524,8 +2528,9 @@
       "vaddr": "0x00876cf8",
       "size": 156,
       "cpp_class": "K10MprMonCtrl13CnvVideoCodecEN3MPR6VCodecE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
+        "E2940",
         "E2749",
         "E0882",
         "E0886"
