@@ -58,6 +58,14 @@ const wifiSyncPackages = <WifiSyncPackage>[
     build: '8.2.6.0',
   ),
   WifiSyncPackage(
+    cameraId: 'a6f88b94',
+    libFsysFnv4096: '6ad1d18a',
+    target: 'ilce_7c_203',
+    modelCode: 'ILCE-7C',
+    firmware: '2.03',
+    build: '8.2.7.6',
+  ),
+  WifiSyncPackage(
     cameraId: 'a6e50571',
     libFsysFnv4096: '86badf8e',
     target: 'ilce_7m3',
