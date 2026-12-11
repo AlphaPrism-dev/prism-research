@@ -131,6 +131,16 @@ TARGETS = {
         "resume_va": 0x07E4DD47,
         "libmpr_range": (0x075EF000, 0x082B3000),
     },
+    "ilce_7rm4a_113": {
+        # ILCE-7RM4A 1.13 libmpr.so at the reference base 0x078B9000 (reference_layout_ilce7rm4a.txt):
+        # WriteStill +0x89D796, EncodeStill +0x89D718 (the 6400 prologues, both unique).
+        "oril_b8": 0x645B1A00,
+        "oril_bc": 0x000C8B1C,
+        "hook_va": 0x08156796,
+        "enc_hook_va": 0x08156718,
+        "resume_va": 0x081567A3,
+        "libmpr_range": (0x078B9000, 0x084ED000),
+    },
 }
 
 EXPECTED_ORIG_HEX = "b0b582b000af044608463a60"
