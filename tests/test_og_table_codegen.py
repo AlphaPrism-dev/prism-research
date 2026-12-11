@@ -48,14 +48,17 @@ def _parse_c_entries(header_text: str) -> list[tuple[int, int, int, int, int, in
 class TestOgTableCodegen(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.images = {
-            tgt: ops.resolve_target_avcam_path(tgt).read_bytes()
-            for tgt in ("ilce_6400", "ilce_6400_8257")
-        }
-        cls.libmprs = {
-            tgt: ops.resolve_target_libmpr_path(tgt).read_bytes()
-            for tgt in ("ilce_6400", "ilce_6400_8257")
-        }
+        try:
+            cls.images = {
+                tgt: ops.resolve_target_avcam_path(tgt).read_bytes()
+                for tgt in ("ilce_6400", "ilce_6400_8257")
+            }
+            cls.libmprs = {
+                tgt: ops.resolve_target_libmpr_path(tgt).read_bytes()
+                for tgt in ("ilce_6400", "ilce_6400_8257")
+            }
+        except FileNotFoundError as exc:
+            raise unittest.SkipTest(str(exc)) from exc
         cls.translator = ops._load_xbuild_translator_dd8f_to_90d5()
         cls.headers = {
             tgt: ops.export_c_header(

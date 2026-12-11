@@ -36,8 +36,11 @@ STAGING_Y_SIZE_HI = 0x645A1F24
 class TestOgPatchSpecs(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.avcam_path = ops.resolve_dd8f8d0c_path()
-        cls.image = cls.avcam_path.read_bytes()
+        try:
+            cls.avcam_path = ops.resolve_dd8f8d0c_path()
+            cls.image = cls.avcam_path.read_bytes()
+        except FileNotFoundError as exc:
+            raise unittest.SkipTest(str(exc)) from exc
         ops.verify_oril_dd8f8d0c(cls.image)
 
     def test_patch_b_stock_bytes_and_spec_roundtrip(self) -> None:
