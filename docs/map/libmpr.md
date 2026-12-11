@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two.
 - **Evidence span:** see record index; last reviewed 2026-12-11.
-- **Deep review:** 112 of 145 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 113 of 146 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -182,6 +182,7 @@ Current knowledge:
 - **MPR154** `OFFLINE` E9884 verifies seven native MEDIAPRO read results on two original mode-3 handles. Each first read returns the same 406-byte original file revision, then EOF with zero bytes and preserved destination. Three later reads match their exact prior file revisions. The first handle closes and clears on the same owner. The final update-handle close remains open. ([E9884](../evidence/9884-libmpr-stock-xavc-profile-read-results.md), [E9847](../evidence/9847-libmpr-stock-xavc-sidecar-file-ownership.md), [E9842](../evidence/9842-libmpr-mediapro-output.md))
 - **MPR155** `OFFLINE` E9885 verifies the original recording-buffer rate and linked record flags, including both native diagnostics and guarded boundaries. One export and four exact M9R functions reach SPEC_READY in 712 cases at each linked layout. ([E9885](../evidence/9885-libmpr-original-record-filter-fields.md), [E9876](../evidence/9876-libmpr-original-media-adapter-contracts.md), [E9846](../evidence/9846-libmpr-dubbing-filter-configuration.md))
 - **MPR156** `OFFLINE` E9886 verifies original FileIf lookup and unlink against layouts initialized by the original append path. First-match and missing comparisons, all exposed neighbor placements and native release complete in 30 guarded cases per layout. Two M1C exports and matching functions reach SPEC_READY. ([E9886](../evidence/9886-libmpr-original-fileif-handle-list.md), [E9852](../evidence/9852-libmpr-stock-fileif-dfs-and-wfs-guards.md), [E9571](../evidence/9571-libmpr-m1c-handle-list-fileif-dispatch.md))
+- **MPR157** `OFFLINE` E9889 assigns five exact M9R function rows to retained original WFS path, MP4 visual-entry and MEDIAPRO memory-writer proofs. Four retained stock media sets agree on MP4 geometry, frame counts, embedded CLIP XML and the MEDIAPRO material reference. The host file comparisons carry zero additional maturity credit. ([E9889](../evidence/9889-libmpr-retained-media-evidence-accounting.md), [E9857](../evidence/9857-libmpr-wfs-accessor-boundary.md), [E9816](../evidence/9816-libmpr-mp4-buffered-writer-contracts.md), [E9842](../evidence/9842-libmpr-mediapro-output.md), [E9884](../evidence/9884-libmpr-stock-xavc-profile-read-results.md))
 
 Do not rely on:
 
@@ -207,7 +208,7 @@ Current knowledge:
 
 `libmpr.shard-map` | source
 
-The ten-domain dashboard is at 79.43 % after E9886 across 12 ABI items, 3,020 exports, 998 tags, 37,576 function rows and 586 imports. The generated libmpr_progress.json carries the per-grade totals.
+The ten-domain dashboard is at 79.43 % after E9889 across 12 ABI items, 3,020 exports, 998 tags, 37,576 function rows and 586 imports. The generated libmpr_progress.json carries the per-grade totals.
 
 Aliases: `libmpr-map`, `libmpr_dashboard`, `libmpr_progress.json`
 
@@ -279,7 +280,7 @@ Do not rely on:
 
 `libmpr.m9r` | problem
 
-The residue shard holds 34,848 function rows (1,266 SPEC_READY, 30,260 DECOMPILED and 3,322 LOCATED) and 934 diagnostic tags. E9869 verifies 19 complete original returning functions. E9871 and E9874 verify the native fields and output for 13 additional M9R tags.
+The residue shard holds 34,848 function rows (1,271 SPEC_READY, 30,255 DECOMPILED and 3,322 LOCATED) and 934 diagnostic tags. E9889 accounts for five exact original media function proofs from retained receipts.
 
 Aliases: `M9R`, `Residue: unclassified tags, exports, imports & functions`
 
@@ -334,6 +335,7 @@ Current knowledge:
 - **MPR149** `OFFLINE` E9877 verifies the original metadata assertion tag 17 in three mismatched-size variants and three equality controls. Stock libc formats the exact diagnostic bytes before its fatal dispatch. ([E9877](../evidence/9877-libmpr-metadata-assertion-tag.md), [E2742](../evidence/2742-libmpr-libobj-tag-string-xrefs.md), [E9864](../evidence/9864-libmpr-legacy-mp4-factories-and-loader-tls.md))
 - **MPR153** `OFFLINE` E9882 verifies the original public-to-MPR content condition and MBP date/time conversions in 153 guarded cases at each linked layout. Both exact export/function pairs reach SPEC_READY. ([E9882](../evidence/9882-libmpr-original-content-and-date-fields.md), [E9870](../evidence/9870-libmpr-original-media-parameter-contracts.md))
 - **MPR155** `OFFLINE` E9885 verifies the original recording-buffer rate and linked record flags, including both native diagnostics and guarded boundaries. One export and four exact M9R functions reach SPEC_READY in 712 cases at each linked layout. ([E9885](../evidence/9885-libmpr-original-record-filter-fields.md), [E9876](../evidence/9876-libmpr-original-media-adapter-contracts.md), [E9846](../evidence/9846-libmpr-dubbing-filter-configuration.md))
+- **MPR157** `OFFLINE` E9889 assigns five exact M9R function rows to retained original WFS path, MP4 visual-entry and MEDIAPRO memory-writer proofs. Four retained stock media sets agree on MP4 geometry, frame counts, embedded CLIP XML and the MEDIAPRO material reference. The host file comparisons carry zero additional maturity credit. ([E9889](../evidence/9889-libmpr-retained-media-evidence-accounting.md), [E9857](../evidence/9857-libmpr-wfs-accessor-boundary.md), [E9816](../evidence/9816-libmpr-mp4-buffered-writer-contracts.md), [E9842](../evidence/9842-libmpr-mediapro-output.md), [E9884](../evidence/9884-libmpr-stock-xavc-profile-read-results.md))
 
 Do not rely on:
 
@@ -379,6 +381,7 @@ Current knowledge:
 - **MPR124** `OFFLINE` E9848 joins the manager-selected original XavcMovieWriterFilter, AVC recorder, native moov construction, buffered flush and final seek to the original stop acknowledgement 0x4403. The lower class matches the backend tested in original returning rejection cases. The stock box-emission ABI reaches SPEC_READY. A product destructor, physical transport failure and captured-build compatibility remain separate open outcomes. ([E9848](../evidence/9848-libmpr-xavc-filter-handoff.md), [E9845](../evidence/9845-libmpr-stock-recorder-geometry-handoff.md), [E9843](../evidence/9843-libmpr-xavc-record-callbacks.md), [E9838](../evidence/9838-libmpr-stock-xavc-muxer-ownership.md), [E9803](../evidence/9803-libmpr-original-lazy-binding-contracts.md))
 - **MPR135** `OFFLINE` E9859 verifies the original shared MMgr_Mcmd constructor and all 70 owned instructions in 432 cases at each layout. The exact two aliases, one function and five selected tag rows reach SPEC_READY. ([E9859](../evidence/9859-libmpr-mmgr-diagnostic-construction.md), [E2742](../evidence/2742-libmpr-libobj-tag-string-xrefs.md))
 - **MPR151** `OFFLINE` E9880 verifies both original divided-clip request publishers and the native dequeue on two linked layouts. Two ready inputs preserve the exact 128-byte payload. Busy or undersized cases preserve the queue and return the native error. The two exact M2B exports and functions reach SPEC_READY for request publication and return; clip grouping remains open. ([E9880](../evidence/9880-libmpr-divided-clip-request-publication.md), [E2912](../evidence/2912-mp4-auto-divided-group-request.md), [E9864](../evidence/9864-libmpr-legacy-mp4-factories-and-loader-tls.md))
+- **MPR157** `OFFLINE` E9889 assigns five exact M9R function rows to retained original WFS path, MP4 visual-entry and MEDIAPRO memory-writer proofs. Four retained stock media sets agree on MP4 geometry, frame counts, embedded CLIP XML and the MEDIAPRO material reference. The host file comparisons carry zero additional maturity credit. ([E9889](../evidence/9889-libmpr-retained-media-evidence-accounting.md), [E9857](../evidence/9857-libmpr-wfs-accessor-boundary.md), [E9816](../evidence/9816-libmpr-mp4-buffered-writer-contracts.md), [E9842](../evidence/9842-libmpr-mediapro-output.md), [E9884](../evidence/9884-libmpr-stock-xavc-profile-read-results.md))
 
 Do not rely on:
 
@@ -519,7 +522,7 @@ Current knowledge:
 
 `libmpr.function-rows` | field
 
-The 37,576-row denominator: 1,796 SPEC_READY, 30,379 DECOMPILED, and 5,401 LOCATED after E9823. Internal entry witnesses include direct calls, relocated Thumb pointers and verified tail branches. Original instruction and local high-p-code concordance supports the E9651, E9807 and E9823 DECOMPILED grades.
+After E9889 the 37,576 rows comprise 1,986 SPEC_READY, 32,268 DECOMPILED and 3,322 LOCATED entries. Internal entry witnesses include direct calls, relocated Thumb pointers and verified tail branches. Original instruction and local high-p-code concordance supports the E9651, E9807 and E9823 DECOMPILED grades.
 
 Aliases: `37,576 function rows`, `linked-internal`, `tail-branch witness`
 
@@ -556,6 +559,7 @@ Current knowledge:
 - **MPR153** `OFFLINE` E9882 verifies the original public-to-MPR content condition and MBP date/time conversions in 153 guarded cases at each linked layout. Both exact export/function pairs reach SPEC_READY. ([E9882](../evidence/9882-libmpr-original-content-and-date-fields.md), [E9870](../evidence/9870-libmpr-original-media-parameter-contracts.md))
 - **MPR155** `OFFLINE` E9885 verifies the original recording-buffer rate and linked record flags, including both native diagnostics and guarded boundaries. One export and four exact M9R functions reach SPEC_READY in 712 cases at each linked layout. ([E9885](../evidence/9885-libmpr-original-record-filter-fields.md), [E9876](../evidence/9876-libmpr-original-media-adapter-contracts.md), [E9846](../evidence/9846-libmpr-dubbing-filter-configuration.md))
 - **MPR156** `OFFLINE` E9886 verifies original FileIf lookup and unlink against layouts initialized by the original append path. First-match and missing comparisons, all exposed neighbor placements and native release complete in 30 guarded cases per layout. Two M1C exports and matching functions reach SPEC_READY. ([E9886](../evidence/9886-libmpr-original-fileif-handle-list.md), [E9852](../evidence/9852-libmpr-stock-fileif-dfs-and-wfs-guards.md), [E9571](../evidence/9571-libmpr-m1c-handle-list-fileif-dispatch.md))
+- **MPR157** `OFFLINE` E9889 assigns five exact M9R function rows to retained original WFS path, MP4 visual-entry and MEDIAPRO memory-writer proofs. Four retained stock media sets agree on MP4 geometry, frame counts, embedded CLIP XML and the MEDIAPRO material reference. The host file comparisons carry zero additional maturity credit. ([E9889](../evidence/9889-libmpr-retained-media-evidence-accounting.md), [E9857](../evidence/9857-libmpr-wfs-accessor-boundary.md), [E9816](../evidence/9816-libmpr-mp4-buffered-writer-contracts.md), [E9842](../evidence/9842-libmpr-mediapro-output.md), [E9884](../evidence/9884-libmpr-stock-xavc-profile-read-results.md))
 
 ### <a id="libmpr-tag-strings"></a>[TAG] subsystem tokens
 
@@ -692,7 +696,7 @@ Current knowledge:
 - **MPR29** `OFFLINE` In QEMU sony-a6400 with CODEC_LIMITS=1, XAVC S recording writes C0001.MP4 (12,586,585 B, 90 frames, tkhd 1920x1080, avc1 1920x1080) whose video stream bitrate (49,996,805 bps) matches the IMOLA ENC_START target_bps (50,000,000 bps, ratio 0.999936, size_follows_bitrate=true). ILCE-7C 2.03 libmpr.so (1ea528de...) matches M2D GetPictureSize (0x008a45a0), CnvRecQualityMBtoMPR (0x008dfa98), and EncOpen Gates 1-6 (Gate 6 at 0x00375fb0 selecting 0x1610/0x210/0x1520). ([E0865](../evidence/0865-libmpr-tkhd-clip-close-writer-enc-start-trace-and-a7c-m2d.md))
 - **MPR31** `OFFLINE` 5th-body ZV-E10 2.03 libmpr.so (e68436d1...) matches MprLibCore::GetPictureSize (0x008a4678, 15-entry tbb), MprLibCore::EncOpen (0x008a4930, Gates 1-6 with Gate 6 at 0x008a3f6c covering the 20 resolution/rate cases), and mxfIfo_CommonSequence::CnvRecQualityMBtoMPR (0x008dfb70). ([E0867](../evidence/0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md))
 
-## Record index (145 files)
+## Record index (146 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -843,3 +847,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E9884](../evidence/9884-libmpr-stock-xavc-profile-read-results.md) | 2026-12-11 | Stock XAVC profile read results and EOF | yes |  |
 | [E9885](../evidence/9885-libmpr-original-record-filter-fields.md) | 2026-12-11 | Original recording buffer frame rates and filter fields | yes |  |
 | [E9886](../evidence/9886-libmpr-original-fileif-handle-list.md) | 2026-12-11 | Original FileIf handle lookup and unlink | yes |  |
+| [E9889](../evidence/9889-libmpr-retained-media-evidence-accounting.md) | 2026-12-11 | Retained libmpr media evidence accounting | yes |  |

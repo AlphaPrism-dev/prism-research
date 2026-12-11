@@ -4562,7 +4562,8 @@
         "MPR153",
         "MPR154",
         "MPR155",
-        "MPR156"
+        "MPR156",
+        "MPR157"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4720,7 +4721,8 @@
         "MPR146",
         "MPR149",
         "MPR153",
-        "MPR155"
+        "MPR155",
+        "MPR157"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4766,7 +4768,8 @@
         "MPR122",
         "MPR124",
         "MPR135",
-        "MPR151"
+        "MPR151",
+        "MPR157"
       ],
       "inactive_claims": [
         "MPR17"
@@ -4980,7 +4983,8 @@
         "MPR152",
         "MPR153",
         "MPR155",
-        "MPR156"
+        "MPR156",
+        "MPR157"
       ],
       "inactive_claims": []
     },
@@ -56083,6 +56087,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR157",
+        "file": "9816-libmpr-mp4-buffered-writer-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F02",
         "file": "9816-libmpr-mp4-buffered-writer-contracts.md"
@@ -56592,6 +56603,13 @@
         "id": "MPR154",
         "file": "9842-libmpr-mediapro-output.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR157",
+        "file": "9842-libmpr-mediapro-output.md",
+        "status": "verified-offline"
       }
     ],
     "E9843": [
@@ -56863,6 +56881,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR136",
+        "file": "9857-libmpr-wfs-accessor-boundary.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR157",
         "file": "9857-libmpr-wfs-accessor-boundary.md",
         "status": "verified-offline"
       }
@@ -57137,6 +57162,13 @@
         "id": "MPR154",
         "file": "9884-libmpr-stock-xavc-profile-read-results.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR157",
+        "file": "9884-libmpr-stock-xavc-profile-read-results.md",
+        "status": "verified-offline"
       }
     ],
     "E9885": [
@@ -57154,6 +57186,15 @@
         "kind": "claim",
         "id": "MPR156",
         "file": "9886-libmpr-original-fileif-handle-list.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9889": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR157",
+        "file": "9889-libmpr-retained-media-evidence-accounting.md",
         "status": "verified-offline"
       }
     ],
@@ -66720,6 +66761,9 @@
       "libmpr"
     ],
     "9886-libmpr-original-fileif-handle-list.md": [
+      "libmpr"
+    ],
+    "9889-libmpr-retained-media-evidence-accounting.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

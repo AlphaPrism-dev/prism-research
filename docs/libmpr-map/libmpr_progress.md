@@ -10,7 +10,7 @@
 | ELF ABI & Init | 15% | 83.33 % | 12 |
 | Exported C++ API | 20% | 71.19 % | 3,020 |
 | `[TAG]` Subsystems | 15% | 99.92 % | 998 |
-| `.ARM.exidx` Functions | 30% | 59.01 % | 37,576 |
+| `.ARM.exidx` Functions | 30% | 59.02 % | 37,576 |
 | External `UND` Imports | 20% | 100.00 % | 586 |
 
 ## Domains
@@ -26,4 +26,4 @@
 | M2D MprLib, MprLibCore & encoder parameters | 2 | 45 | 45 | 11 | 27 | 1 | 88.22 % |
 | M2E IFO metadata, METAMGR, chapters & XML | 2 | 170 | 170 | 5 | 4 | 1 | 75.89 % |
 | M2F Playback, MON, dubbing & HDMI output | 2 | 167 | 169 | 0 | 3 | 0 | 72.63 % |
-| M9R Residue: unclassified tags, exports, imports & functions | 2 | 34,848 | 280 | 327 | 934 | 0 | 59.70 % |
+| M9R Residue: unclassified tags, exports, imports & functions | 2 | 34,848 | 280 | 327 | 934 | 0 | 59.71 % |

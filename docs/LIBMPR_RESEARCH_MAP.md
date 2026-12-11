@@ -35,7 +35,7 @@ Current dashboard maturity: **79.43 %**. [Stock FeaCore replies](evidence/9866-l
 | ELF ABI & Init | 15% | 83.33 % | **12** | ELF32 PHDR/GOT, 711 `.init_array` ctors, `.rel.plt`, `.ARM.exidx`, UIPC/XAVC/MprLib contracts (`7 SPEC_READY`, `5 DECOMPILED`) |
 | Exported C++ API | 20% | 71.19 % | **3,020** | `.dynsym` defined `FUNC` symbols across 148 C++ classes (`845 SPEC_READY`, `2,175 DECOMPILED`) |
 | `[TAG]` Subsystems | 15% | 99.92 % | **998** | Unique `[TAG]` tokens across `50,660` NUL-terminated `.rodata` strings (`997 SPEC_READY`, `1 LOCATED`) |
-| `.ARM.exidx` Functions | 30% | 59.01 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,981 SPEC_READY`, `32,273 DECOMPILED`, `3,321 LOCATED`, `0 UNMAPPED`) |
+| `.ARM.exidx` Functions | 30% | 59.02 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,986 SPEC_READY`, `32,268 DECOMPILED`, `3,322 LOCATED`, `0 UNMAPPED`) |
 | External `UND` Imports | 20% | 100.00 % | **586** | `.dynsym` undefined external symbols (`586 SPEC_READY`, `16,641` `.text` `BL`/`BLX`->PLT callsites) |
 
 ### MP4 / XAVC S FourCC literal-pool hits in `.text` (Open Gate priority `M2B`)

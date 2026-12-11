@@ -221,19 +221,19 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9886",
-        path="docs/evidence/9886-libmpr-original-fileif-handle-list.md",
+        evidence_id="E9889",
+        path="docs/evidence/9889-libmpr-retained-media-evidence-accounting.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: media parameters and original diagnostics",
+        title="ILCE-6400 libmpr.so retained media evidence",
         demonstrated=(
-            "Original replays verify 845 export contracts, 997 diagnostics and all 586 external imports. "
-            "Stock FeaCore replies reach the original EventSwitcher. Weighted maturity is 79.43%."
+            "Retained original replays support five additional media function grades. Four stock files "
+            "match their MP4 and XML metadata. Weighted maturity is 79.43%."
         ),
         boundary=(
             "The original AVC width guard rejects 1620 and 3240. The initial recorder-side geometry producer, "
             "original encoder path and captured-build sample-table path remain open."
         ),
-        tier="OFFLINE QEMU AND ORIGINAL UNICORN REPLAY",
+        tier="RETAINED ORIGINAL REPLAYS AND HOST FILE AUDIT",
     ),
     headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
     cards=(
