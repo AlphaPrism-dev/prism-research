@@ -25,6 +25,7 @@ records = [
   "E2928",
   "E2929",
   "E2930",
+  "E2931",
   "E2904",
   "E2905",
   "E2906",
@@ -893,3 +894,6 @@ evidence = ["E2929"]
 id = "MPR90"
 text = "Both FeaCore GetResumePoint overloads pass the player at core +0x15e4 and the resume pointer to 0x3aafee. Only the overload with an EntryId destination requests a temporary public ID. On simulated success its original converter maps public codes 0, 1, 2 and 4 to internal codes 0, 1, 2 and 3."
 evidence = ["E2930"]
+id = "MPR91"
+text = "For MXF clip format 10 the resolution-aware converter keeps content 0x800 and changes color code 1 to 2 only for 3840x2160. The converter without resolution gives code 1. The resolution-aware path also changes format 14 from color 3 to 4 while retaining content 0x20000."
+evidence = ["E2931"]
