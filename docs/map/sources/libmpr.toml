@@ -31,6 +31,7 @@ records = [
   "E2934",
   "E2935",
   "E2936",
+  "E2937",
   "E2904",
   "E2905",
   "E2906",
@@ -917,3 +918,6 @@ evidence = ["E2935"]
 id = "MPR96"
 text = "FeaMediaAcsr Divide and PostDivide dispatch through receiver vtable offsets 0x22c and 0x230. GetNeedRegisterCount at slot 0x260 reverses the incoming count pointer and repair type argument order. GetNextRegisterContent at slot 0x268 moves its first flag pointer into r3 and the second to outgoing SP."
 evidence = ["E2936"]
+id = "MPR97"
+text = "MXF essence mark selectors 0 through 11 map to action codes 8, 5, 6, 13, 14, 15, 16, 17, 18, 19, 20 and 9 respectively. The reverse mapping restores all twelve selectors. The separate essence mark buffer conversion copies 66 bytes from r1 to r2 before diagnostics."
+evidence = ["E2937"]
