@@ -2025,52 +2025,57 @@
   "imports": [
     {
       "symbol": "metaCtrlKlvPacketCheckClipTransit",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2872"
+        "E2872",
+        "E9803"
       ]
     },
     {
       "symbol": "metaCtrlKlvPacketCheckRecStartMark",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2872"
+        "E2872",
+        "E9803"
       ]
     },
     {
       "symbol": "metaRelatedToSet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2872"
+        "E2872",
+        "E9803"
       ]
     },
     {
       "symbol": "metaSetFirstPlayBackStreamNumberOfTake",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2872"
+        "E2872",
+        "E9803"
       ]
     },
     {
       "symbol": "metaTakeUmidRefGet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2872"
+        "E2872",
+        "E9803"
       ]
     }
   ],

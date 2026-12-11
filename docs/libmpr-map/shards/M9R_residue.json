@@ -3291,32 +3291,35 @@
   "imports": [
     {
       "symbol": "Backup_get_datasize",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "Backup_sync_all",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "Backup_sync_subsystem",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -3330,945 +3333,1046 @@
     },
     {
       "symbol": "_ZN14HeaderSearchIf11SetRunParamEPNS_9_RunParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN14HeaderSearchIf13SetEnterParamEPNS_11_EnterParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN14HeaderSearchIf18CalcEnterFaceParamEmPmS0_Pj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN14HeaderSearchIf9InitTableEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15EventClustering10InitializeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15EventClustering12DoClusteringEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15EventClustering13GetEventCountENS_10EventLayerEPm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15EventClustering13GetEventRangeENS_10EventLayerEmPmS1_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15EventClustering13InsertContentEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15EventClustering17GetEventFromRangeENS_10EventLayerEmmPmS1_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15EventClustering18GetContentsInEventENS_10EventLayerEmPmS1_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15EventClustering19GetEventFromContentENS_10EventLayerEmPmS1_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15EventClustering22GetSubEventInMainEventEmPmS0_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15EventClustering24GetMainEventFromSubEventEmPmS0_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15EventClustering8FinalizeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15EventClustering8SetParamEPKNS_20EventClusteringParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15EventClusteringC1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15EventClusteringD1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16MovieConvertorIf10GetMdvDataEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16MovieConvertorIf11SetRunParamEPNS_8RunParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16MovieConvertorIf13SetEnterParamEPNS_10EnterParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16MovieConvertorIf16GetGpsOptionDataEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16MovieConvertorIf18GetMakerOptionDataEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16MovieConvertorIf26SetMovieConvertEtcCallbackEPFvmPvES0_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16MovieConvertorIf9InitTableEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16MovieConvertorIfC1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdMultiplexFilter19ConnectAESInputPlugEP17AudioEsOutputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdMultiplexFilter19ConnectVESInputPlugEP17VideoEsOutputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdMultiplexFilter24ConnectMpeg2PsOutputPlugEP16Mpeg2PsInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdMultiplexFilter24ConnectRUVINFOOutputPlugEP16RuvInfoInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdMultiplexFilter25ConnectVOBUINFOOutputPlugEP17VobuInfoInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdMultiplexFilter8SetParamEPNS_11DvdMuxParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdRecBufferFilter19GetMpeg2PsInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdRecBufferFilter19GetRuvInfoInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdRecBufferFilter20GetFaceInfoInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdRecBufferFilter20GetVobuInfoInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdRecBufferFilter24ConnectMpeg2PsOutputPlugEP16Mpeg2PsInputPlugm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdRecBufferFilter24ConnectRuvInfoOutputPlugEP16RuvInfoInputPlugm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdRecBufferFilter25ConnectFaceInfoOutputPlugEP17FaceInfoInputPlugm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdRecBufferFilter25ConnectVobuInfoOutputPlugEP17VobuInfoInputPlugm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdRecBufferFilterC1EPNS_18RecBufferInitParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering10InitializeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering11BeginInsertEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering12DoClusteringEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering12GetContentIdEmmPm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering13InsertContentEmll",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering15GetClusterCountEPm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering15GetCurrentLayerEPm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering18GetClusterLocationEmPlS0_PNS_9RectangleE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering20GetEquivalentClusterEPvPbPm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering22GetClustersInRectangleEmPmS0_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering23GetClusterFromContentIdEmPmS0_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering24CreateClusterMachingInfoEmPPv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering25GetContentsCountInClusterEmPm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering26DisposeClusterMatchingInfoEPPv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering29StartSearchClusterInRectangleERKNS_9RectangleE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering8FinalizeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering8SetParamEPKNS_5ParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClustering9EndInsertEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClusteringC1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18LocationClusteringD1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DVDDemultiplexFilter20ConnectAESOutputPlugEP13BaseInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DVDDemultiplexFilter20ConnectVESOutputPlugEP13BaseInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DVDDemultiplexFilter22ConnectAINFOOutputPlugEP13BaseInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DVDDemultiplexFilter22ConnectVINFOOutputPlugEP13BaseInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DVDDemultiplexFilter23ConnectDMXInfoInputPlugEP14BaseOutputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DVDDemultiplexFilter23ConnectMpeg2PsInputPlugEP17Mpeg2PsOutputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DVDDemultiplexFilter23DisconnectAESOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DVDDemultiplexFilter23DisconnectVESOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DVDDemultiplexFilter25DisconnectAINFOOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DVDDemultiplexFilter25DisconnectVINFOOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DVDDemultiplexFilter26DisconnectDMXInfoInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DVDDemultiplexFilter26DisconnectMpeg2PsInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvAviMultiplexFilter19ConnectAESInputPlugEP17AudioEsOutputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvAviMultiplexFilter19ConnectDvOutputPlugEP11DvInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvAviMultiplexFilter19ConnectVESInputPlugEP17VideoEsOutputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvAviMultiplexFilter23ConnectDvInfoOutputPlugEP15DvInfoInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvAviMultiplexFilter8SetParamEPNS_13DvAviMuxParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvAviRecBufferFilter11SetRecParamEPNS_17RecBufferRecParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvAviRecBufferFilter14GetDvInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvAviRecBufferFilter18GetDvInfoInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvAviRecBufferFilter19ConnectDvOutputPlugEP11DvInputPlugm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvAviRecBufferFilter23ConnectDvInfoOutputPlugEP15DvInfoInputPlugm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvAviRecBufferFilterC1EPNS_18RecBufferInitParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvAviDemultiplexFilter18ConnectDvInputPlugEP12DvOutputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvAviDemultiplexFilter20ConnectAESOutputPlugEP13BaseInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvAviDemultiplexFilter20ConnectVESOutputPlugEP13BaseInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvAviDemultiplexFilter21DisconnectDvInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvAviDemultiplexFilter22ConnectAINFOOutputPlugEP13BaseInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvAviDemultiplexFilter22ConnectVINFOOutputPlugEP13BaseInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvAviDemultiplexFilter23ConnectDMXInfoInputPlugEP14BaseOutputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvAviDemultiplexFilter23DisconnectAESOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvAviDemultiplexFilter23DisconnectVESOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvAviDemultiplexFilter25DisconnectAINFOOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvAviDemultiplexFilter25DisconnectVINFOOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvAviDemultiplexFilter26DisconnectDMXInfoInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvdIpicMultiplexFilter19ConnectVESInputPlugEP17VideoEsOutputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvdIpicMultiplexFilter24ConnectMpeg2PsOutputPlugEP16Mpeg2PsInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvdIpicMultiplexFilter24ConnectRUVINFOOutputPlugEP16RuvInfoInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvdIpicMultiplexFilter25ConnectVOBUINFOOutputPlugEP17VobuInfoInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvdIpicMultiplexFilter8SetParamEPNS_15DvdIpicMuxParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -4280,121 +4384,133 @@
     },
     {
       "symbol": "_ZNKSs12find_last_ofEPKcjj",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0882:libstdc++.so.6",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNKSs4dataEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNKSs4findEPKcjj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNKSs4sizeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNKSs5c_strEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNKSs6lengthEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNKSs8_M_checkEjPKc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNKSs8_M_limitEjj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSs12_Alloc_hiderC1EPcRKSaIcE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSs13_S_copy_charsEPcN9__gnu_cxx17__normal_iteratorIPKcSsEES4_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSs3endEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSs4_Rep10_M_refdataEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -4408,142 +4524,156 @@
     },
     {
       "symbol": "_ZNSs4_Rep26_M_set_length_and_sharableEj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSs4_Rep9_S_createEjjRKSaIcE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSs5beginEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSs6appendEPKc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSs6appendERKSs",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSs9_M_mutateEjjj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSsC1EPKcRKSaIcE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSsC1ERKSs",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSsC1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSsD1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSsaSERKSs",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSspLEPKc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSt15_List_node_base7_M_hookEPS_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZNSt15_List_node_base9_M_unhookEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -4557,32 +4687,35 @@
     },
     {
       "symbol": "_ZSt17__throw_bad_allocv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZSt20__throw_length_errorPKc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZSt20__throw_out_of_rangePKc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -4659,172 +4792,189 @@
     },
     {
       "symbol": "_ZdaPv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZdlPv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZdlPvRKSt9nothrow_t",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_Znaj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZnajRKSt9nothrow_t",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_Znwj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZnwjRKSt9nothrow_t",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__aeabi_atexit",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__aeabi_idiv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__aeabi_idivmod",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__aeabi_ldivmod",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__aeabi_llsl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__aeabi_llsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__aeabi_uidiv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__aeabi_uidivmod",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__aeabi_ul2d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__aeabi_uldivmod",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -4847,62 +4997,68 @@
     },
     {
       "symbol": "__assert_fail",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__cxa_allocate_exception",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__cxa_begin_catch",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__cxa_call_unexpected",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__cxa_end_catch",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__cxa_end_cleanup",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -4917,32 +5073,35 @@
     },
     {
       "symbol": "__cxa_guard_abort",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__cxa_guard_acquire",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__cxa_guard_release",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -4956,60 +5115,66 @@
     },
     {
       "symbol": "__cxa_rethrow",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__cxa_throw",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__dynamic_cast",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__errno_location",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__fxstat",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0882:libc.so.6",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "__fxstat64",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0882:libc.so.6",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -5023,11 +5188,12 @@
     },
     {
       "symbol": "__gxx_personality_v0",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0882:libstdc++.so.6",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -5041,189 +5207,209 @@
     },
     {
       "symbol": "__xstat64",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0882:libc.so.6",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "access",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "atoi",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "atol",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "atoll",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ccaBasicKlvPacketGet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ccaClipMediaDataTypeGet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ccaClipStreamFileSizeGet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ccaDirectClipObjectIdGet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ccaIsBUSupport",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ccaIsClipLocked",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ccaMultiplexInfoClear",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ccaPrevClipGet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ccaTakeActualDurationGet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ccaTakeClipPreFinalizeForSlotChange",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ccaTakeContentsCountGet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ccaTakeFrameOffsetGet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "chmod",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "close",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "closedir",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -5235,890 +5421,983 @@
     },
     {
       "symbol": "dirfd",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "fclose",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "fcntl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "fdatasync",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "feof",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_check_state",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_del_iseg",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2744",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_del_mseg",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2744",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_get_leva_entry_num",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_get_moof_sbgp_info",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_get_pssh_num",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_get_sample_info",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_get_sbgp_info",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_get_sbgp_num",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_get_sidx_entry",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2877"
+        "E2877",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_get_sidx_num",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2877"
+        "E2877",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_get_ssix_num",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_get_ssix_range",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_get_subs_entry_info",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_get_subs_info",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_get_subs_subsample_info",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_make_aux_inf_typ_tbl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_psr_iseg_top",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_psr_mseg_top",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_search_iseg",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_search_leva_entry",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_search_mseg",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_search_sidx",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2877"
+        "E2877",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_search_ssix_by_index",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_search_ssix_by_sidx_index",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_search_sync_sample",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_add_leva_entry",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_add_pssh",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_add_sample",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_del_media_segment",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2744",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_del_segment",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2744",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_get_sidx_num",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2876"
+        "E2876",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_get_ssix_num",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2875"
+        "E2875",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_get_ssix_range_num",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2875"
+        "E2875",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_get_ssix_subseg_num",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2875"
+        "E2875",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_get_subsegment_num",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2876"
+        "E2876",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_search_iseg",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_search_mseg",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_search_sidx",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2876"
+        "E2876",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_search_ssix",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2875"
+        "E2875",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_search_ssix_range",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2875"
+        "E2875",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_search_ssix_subseg",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2875"
+        "E2875",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_set_audio_track",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2874"
+        "E2874",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_set_cff_subtitle_info",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_set_cff_subtitle_track",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_set_moof_box",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2874"
+        "E2874",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_set_moov_box",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2874"
+        "E2874",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_set_sidx_box",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2874"
+        "E2874",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_set_ssix_box",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2874"
+        "E2874",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_set_video_track",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2874"
+        "E2874",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_smpl_add_sgpd",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_smpl_search_smpl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_trak_add_sbgp_box",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "fflush",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "fgets",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "fseek",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "fsync",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ftell",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ftime",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "getgid",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "getpid",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "gettimeofday",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "getuid",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "glob64",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "gmtime_r",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "isupper",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "localtime_r",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "lseek",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "lseek64",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "mbpBufferSizeGet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "mbpClearStreamArea",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2744",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "mbpFileFormatTypeGet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "mbpFileFormatTypeSet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "mbpSbuffOneTimeBufferPollingStart",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "mbpSetStreamArea",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2744",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "mediaCpProxyCountGet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "memcmp",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "memmove",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "mkdir",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "mktime",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "mmap",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "munmap",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "nanosleep",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pclose",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "powf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "putchar",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "puts",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "rand",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -6132,62 +6411,68 @@
     },
     {
       "symbol": "rename",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "rmdir",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "seekdir",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "sleep",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "srand",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "statfs64",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -6201,158 +6486,174 @@
     },
     {
       "symbol": "strchr",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0882:libc.so.6",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "strcmp",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "strerror",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "strlen",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "strncat",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "strncmp",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "strncpy",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "strnlen",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "strrchr",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0882:libc.so.6",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "strtod",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "strtol",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0882:libc.so.6",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "strtoull",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "sync",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "sytmInheritanceDataTableGet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "telldir",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "time",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -6366,42 +6667,46 @@
     },
     {
       "symbol": "trunc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "unlink",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "usleep",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "utime",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     }
   ],

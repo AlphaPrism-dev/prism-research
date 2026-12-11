@@ -4474,7 +4474,8 @@
         "MPR76",
         "MPR77",
         "MPR78",
-        "MPR79"
+        "MPR79",
+        "MPR80"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4520,7 +4521,8 @@
         "MPR76",
         "MPR77",
         "MPR78",
-        "MPR79"
+        "MPR79",
+        "MPR80"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4663,12 +4665,16 @@
       "aliases": [
         "import-providers.json",
         "DT_NEEDED closure",
-        "orphan imports"
+        "orphan imports",
+        "lazy-binding-contracts.jsonl",
+        "_dl_fixup",
+        "_dl_lookup_symbol_x"
       ],
       "anchor": "libmpr.md#libmpr-import-providers",
       "active_claims": [
         "MPR03",
-        "MPR10"
+        "MPR10",
+        "MPR80"
       ],
       "inactive_claims": []
     },
@@ -4769,7 +4775,8 @@
       ],
       "anchor": "libmpr.md#libmpr-im-elf-scope",
       "active_claims": [
-        "MPR10"
+        "MPR10",
+        "MPR80"
       ],
       "inactive_claims": []
     },
@@ -37201,6 +37208,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR80",
+        "file": "2752-libmpr-im-elf-process-scope-import-providers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F03",
         "file": "2752-libmpr-im-elf-process-scope-import-providers.md"
@@ -54944,6 +54958,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9803": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR80",
+        "file": "9803-libmpr-original-lazy-binding-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -64257,6 +64280,9 @@
       "libmpr"
     ],
     "9802-libmpr-m9r-diagnostic-tag-output-contracts.md": [
+      "libmpr"
+    ],
+    "9803-libmpr-original-lazy-binding-contracts.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

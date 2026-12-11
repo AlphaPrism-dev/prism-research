@@ -221,18 +221,18 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9802",
-        path="docs/evidence/9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        evidence_id="E9803",
+        path="docs/evidence/9803-libmpr-original-lazy-binding-contracts.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: 574 complete diagnostic tag output replays",
+        title="ILCE-6400 libmpr.so: 560 stock lazy-binding contracts",
         demonstrated=(
-            "Original Thumb handoffs and linked consumers prove the diagnostic use of 574 M9R tags. "
-            "All 1,722 complete ring-output cases match the byte, position, and gating checks. "
-            "Weighted dashboard maturity rises from 60.07% to 63.52%."
+            "The original ARM dynamic loader stores and returns a bound address for 279 lazy slots "
+            "and reaches the fatal missing-symbol path for 287. "
+            "This completes 560 lazy-only import contracts and takes weighted maturity to 71.43%."
         ),
         boundary=(
-            "The diagnostic uses are verified with constructed empty-ring state. "
-            "Runtime reachability and other tagged subsystem behavior remain open."
+            "The runs use the pinned im.elf lookup scope with constructed guest state. "
+            "Application reachability, data relocations, and provider routine execution remain open."
         ),
         tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",
     ),

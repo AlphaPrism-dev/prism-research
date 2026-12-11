@@ -2042,49 +2042,54 @@
   "imports": [
     {
       "symbol": "Fsys_GetFreeSpace",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "Fsys_PrintLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdRecBufferFilter10PrintUsageEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdRecBufferFilter9PrintInfoEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvAviRecBufferFilter10PrintUsageEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -2103,106 +2108,117 @@
     },
     {
       "symbol": "ff4_l_vuplay_free_iseg",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vuplay_free_mseg",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_free_iseg",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_free_moov",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_free_moov_box",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_free_mseg",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_free_sidx",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2879"
+        "E2879",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_free_sidx_ref",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2879"
+        "E2879",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_free_ssix",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2879"
+        "E2879",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_free_ssix_range",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2879"
+        "E2879",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_free_ssix_subseg",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2879"
+        "E2879",
+        "E9803"
       ]
     },
     {
@@ -2217,12 +2233,13 @@
     },
     {
       "symbol": "globfree64",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -2237,360 +2254,400 @@
     },
     {
       "symbol": "malloc_stats",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "malloc_trim",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "memcpy",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "memset",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "osal_create_waitable_thread",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9803"
       ]
     },
     {
       "symbol": "osal_dynamic_id",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9803"
       ]
     },
     {
       "symbol": "osal_exit_thread",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9803"
       ]
     },
     {
       "symbol": "osal_free_msg",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9803"
       ]
     },
     {
       "symbol": "osal_rcv_msg_tmo",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9803"
       ]
     },
     {
       "symbol": "osal_reg_msg_queue_cb",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9803"
       ]
     },
     {
       "symbol": "osal_set_cpu",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9803"
       ]
     },
     {
       "symbol": "osal_snd_msg",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9803"
       ]
     },
     {
       "symbol": "osal_snd_sync_direct",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9803"
       ]
     },
     {
       "symbol": "osal_snd_sync_msg",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9803"
       ]
     },
     {
       "symbol": "osal_thread_id",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9803"
       ]
     },
     {
       "symbol": "osal_unreg_msg_queue_cb",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9803"
       ]
     },
     {
       "symbol": "osal_valloc_msg_wait",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9803"
       ]
     },
     {
       "symbol": "osal_wait_thread_exit",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9803"
       ]
     },
     {
       "symbol": "printf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_cond_broadcast",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_cond_destroy",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_cond_init",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_cond_signal",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_cond_timedwait",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_cond_wait",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_create",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_detach",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_exit",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_join",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_mutex_destroy",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_mutex_init",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_mutex_lock",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_mutex_unlock",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_mutexattr_destroy",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_mutexattr_init",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_mutexattr_settype",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "pthread_self",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "snprintf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "sprintf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "vsnprintf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     }
   ],

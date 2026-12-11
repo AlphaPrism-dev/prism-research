@@ -19,7 +19,7 @@
         "E0854",
         "E0882",
         "E0886",
-          "E2881"
+        "E2881"
       ],
       "notes": "E9568 decodes the writer chain above the serializer (+0x7F9580 moov -> +0x837238 tkhd -> +0x836FA4). E0854 completes +0x7F4FF4 (dispatcher), +0x82F258 (tkhd/MTHD classifier), and +0x813d9c (box allocator) and rules out all 45 non-stack [+0x5c/+0x60/+0x64] stores in 0x7F0000..0x840000 as 16.16 width/height writers; runtime store-watch at clip close remains open (F02)."
     },
@@ -160,29 +160,32 @@
   "imports": [
     {
       "symbol": "_ZN19XavcMultiplexFilter17SetFillerAreaSizeEPvt",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0795:M2B:dead-import",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN19XavcMultiplexFilter23SetMetadataSetsAreaSizeEPvt",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0795:M2B:dead-import",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN19XavcMultiplexFilter43GetRealTimeMetadataSampleDataHeaderDataSizeEPvPt",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0795:M2B:dead-import",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     }
   ],

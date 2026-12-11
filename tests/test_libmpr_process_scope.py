@@ -8,6 +8,7 @@ the ledger byte for byte, replays ``_dl_fixup`` and runs negative controls in me
 from __future__ import annotations
 
 import copy
+from collections import Counter
 import json
 from pathlib import Path
 import shutil
@@ -19,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 try:
+    from tools.research import libmpr_binding_contracts as contracts  # noqa: E402
     from tools.research import libmpr_process_scope as ps  # noqa: E402
     from tools.research import elf_plt_providers as epp  # noqa: E402
     HAVE_TOOLS = True
@@ -133,7 +135,7 @@ class Apply(unittest.TestCase):
         for path in self.shards.glob("M*.json"):     # restore the pre-E2752 states
             shard = json.loads(path.read_text())
             for item in shard["imports"]:
-                if item["evidence"] == [ps.EVIDENCE]:
+                if item["symbol"] in GAINED:
                     item["state"], item["evidence"] = "UNMAPPED", []
             for item in shard["abi_items"]:
                 if item["id"] == "plt-rel-plt-abi":
@@ -146,6 +148,9 @@ class Apply(unittest.TestCase):
 
     def test_apply_reproduces_the_committed_shards_and_is_idempotent(self):
         self.assertEqual(ps.apply(LEDGER, self.shards), {"imports": 18, "abi": 1})
+        self.assertEqual(ps.apply(LEDGER, self.shards), {"imports": 0, "abi": 0})
+        self.assertEqual(contracts.apply(shard_dir=self.shards), 14)
+        self.assertEqual(contracts.apply(shard_dir=self.shards), 0)
         self.assertEqual(ps.apply(LEDGER, self.shards), {"imports": 0, "abi": 0})
         for path in sorted((MAP / "shards").glob("M*.json")):
             self.assertEqual(json.loads((self.shards / path.name).read_text()),
@@ -214,9 +219,22 @@ class TrackedLedger(unittest.TestCase):
                 self.assertEqual(plt["state"], "SPEC_READY")
                 self.assertEqual(plt["evidence"], ["E2746", "E2752:M1A:process-scope"])
                 self.assertIn("283 of 571 bound", plt["notes"])
+        promoted = contracts.promotion_symbols()
         for name in GAINED:
-            self.assertEqual(states[name], ("LOCATED", ["E2752"]), name)
-        self.assertEqual(sum(1 for s, e in states.values() if e == ["E2752"]), 18)
+            expected = ("SPEC_READY", ["E2752", "E9803"]) if name in promoted else ("LOCATED", ["E2752"])
+            self.assertEqual(states[name], expected, name)
+        self.assertEqual({name for name, (_, evidence) in states.items() if "E2752" in evidence}, set(GAINED))
+
+    def test_lazy_binding_evidence_covers_only_full_lazy_rows(self):
+        supported = contracts.promotion_symbols()
+        grades = {}
+        for path in (MAP / "shards").glob("M*.json"):
+            for item in json.loads(path.read_bytes())["imports"]:
+                grades[item["symbol"]] = (item["state"], item["evidence"])
+        self.assertEqual({name for name, (_, ids) in grades.items() if "E9803" in ids}, supported)
+        self.assertEqual({name for name, (grade, _) in grades.items() if grade == "SPEC_READY"}, supported)
+        self.assertEqual(Counter(grade for grade, _ in grades.values()),
+                         {"SPEC_READY": 560, "DECOMPILED": 3, "LOCATED": 23})
 
 
 FIRMWARE = HAVE_TOOLS and all((ps.DEV / rel).exists() for rel, _ in ps.FILES.values())
