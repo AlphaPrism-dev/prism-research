@@ -76,6 +76,7 @@ records = [
   "E9801",
   "E9802",
   "E9803",
+  "E9804",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -111,6 +112,7 @@ deep_reviewed = [
   "E9801",
   "E9802",
   "E9803",
+  "E9804",
 ]
 
 [[entity]]
@@ -132,7 +134,7 @@ id = "libmpr.shard-map"
 kind = "source"
 name = "docs/libmpr-map shard map and dashboard"
 aliases = ["libmpr-map", "libmpr_dashboard", "libmpr_progress.json"]
-summary = "The Git-tracked ten-domain map and its validated dashboard: 71.43 % overall after E9803, across 12 ABI items, 3,020 exports, 998 tags (574 SPEC_READY, 102 DECOMPILED and 322 LOCATED), 37,576 function rows, and 586 imports (560 SPEC_READY, 3 DECOMPILED and 23 LOCATED). The generated libmpr_progress.json carries the per-grade totals."
+summary = "The Git-tracked ten-domain map and its validated dashboard: 71.96 % overall after E9804, across 12 ABI items, 3,020 exports, 998 tags (662 SPEC_READY, 14 DECOMPILED and 322 LOCATED), 37,576 function rows, and 586 imports (560 SPEC_READY, 3 DECOMPILED and 23 LOCATED). The generated libmpr_progress.json carries the per-grade totals."
 
 [[entity]]
 id = "libmpr.m9r"
@@ -216,7 +218,7 @@ id = "libmpr.tag-strings"
 kind = "field"
 name = "[TAG] subsystem tokens"
 aliases = ["998 tags", "elf_tag_xrefs", "[TAG]"]
-summary = "The 998 unique [TAG] tokens indexed from the .rodata strings: 890 LOCATED and 108 UNMAPPED in the dashboard. A verified code reference is a capstone flow-following hit on a Thumb literal load, not a decoded behaviour."
+summary = "The 998 unique [TAG] tokens indexed from the .rodata strings. E9802 proves output use for 574 direct diagnostic tags and E9804 proves help output for 88 additional tags. The remaining grades are 14 DECOMPILED and 322 LOCATED."
 
 [[entity]]
 id = "libmpr.im-elf-scope"
@@ -872,3 +874,10 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.import-providers", "libmpr.
 status = "verified-offline"
 text = "E9803 executes the stock ARM loader's original _dl_fixup and _dl_lookup_symbol_x in the pinned E2752 im.elf lookup order. 279 admitted slots store and return their resolved address and 287 strong missing names take the original diagnostic and exit_group(127) path with the GOT untouched. Independent forward and reverse runs agree on all 566 receipts. Six mixed data/lazy rows retain their prior grades, and 560 lazy-only imports reach SPEC_READY, taking weighted maturity to 71.43 %. Provider routine execution and actual process state after other dynamic loads remain open."
 evidence = ["E9803", "E2752"]
+
+[[claim]]
+id = "MPR81"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r", "libmpr.tag-strings"]
+status = "verified-offline"
+text = "E9804 replays the original single-item diagnostic help path from dispatcher 0x7ccd18 through the name lookup 0x7ca34c and the original output ring. All 176 normal or wrapping runs emit the exact expected bytes and return 1, and all 30 absent-name controls emit only the two line terminators. The handler path is never executed. The 88 help uses reach SPEC_READY and weighted maturity advances to 71.96 %."
+evidence = ["E9804", "E9801"]

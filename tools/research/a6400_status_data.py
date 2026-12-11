@@ -221,18 +221,18 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9803",
-        path="docs/evidence/9803-libmpr-original-lazy-binding-contracts.md",
+        evidence_id="E9804",
+        path="docs/evidence/9804-libmpr-single-item-diagnostic-help-output.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: 560 stock lazy-binding contracts",
+        title="ILCE-6400 libmpr.so: 88 complete diagnostic help-output contracts",
         demonstrated=(
-            "The original ARM dynamic loader stores and returns a bound address for 279 lazy slots "
-            "and reaches the fatal missing-symbol path for 287. "
-            "This completes 560 lazy-only import contracts and takes weighted maturity to 71.43%."
+            "The original dispatcher finds the requested help descriptor and emits its text into the original ring. "
+            "All 176 positive cases and 30 unknown-name controls match. "
+            "Weighted maturity reaches 71.96%."
         ),
         boundary=(
-            "The runs use the pinned im.elf lookup scope with constructed guest state. "
-            "Application reachability, data relocations, and provider routine execution remain open."
+            "These runs cover the single-item help path with a constructed empty guest ring. "
+            "Diagnostic command handlers remain a separate contract."
         ),
         tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",
     ),

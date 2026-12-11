@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two.
 - **Evidence span:** see record index; last reviewed 2026-12-11.
-- **Deep review:** 33 of 66 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 34 of 67 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -109,6 +109,7 @@ Current knowledge:
 - **MPR78** `OFFLINE` E9801 traces the +8 help pointers of 88 M9R tagged descriptors across 30 tables to the original read-only name lookup at 0x7ca34c. The returning help address and matched descriptor agree in all 88 positive runs; all 30 invalid-name controls return zero. The lookup exercises no handlers. These are help-text tokens and their proved usage takes the unchanged-denominator dashboard to 60.07 %. ([E2756](../evidence/2756-libmpr-libobj-tag-strings-in-code-loaded-tables.md), [E9801](../evidence/9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md))
 - **MPR79** `OFFLINE` E9802 executes 574 original diagnostic pointer handoffs and their original linked consumers to return. Exact ring output, wraparound and disabled or empty-input controls pass in 1,722 cases with explicit empty guest rings, original descriptors and zero synthesized callee responses. The distinct tags reach SPEC_READY for the recorded diagnostic use, taking overall weighted maturity to 63.52 %. Runtime reachability and other tagged subsystem behavior remain open. ([E9802](../evidence/9802-libmpr-m9r-diagnostic-tag-output-contracts.md))
 - **MPR80** `OFFLINE` E9803 executes the stock ARM loader's original _dl_fixup and _dl_lookup_symbol_x in the pinned E2752 im.elf lookup order. 279 admitted slots store and return their resolved address and 287 strong missing names take the original diagnostic and exit_group(127) path with the GOT untouched. Independent forward and reverse runs agree on all 566 receipts. Six mixed data/lazy rows retain their prior grades, and 560 lazy-only imports reach SPEC_READY, taking weighted maturity to 71.43 %. Provider routine execution and actual process state after other dynamic loads remain open. ([E9803](../evidence/9803-libmpr-original-lazy-binding-contracts.md), [E2752](../evidence/2752-libmpr-im-elf-process-scope-import-providers.md))
+- **MPR81** `OFFLINE` E9804 replays the original single-item diagnostic help path from dispatcher 0x7ccd18 through the name lookup 0x7ca34c and the original output ring. All 176 normal or wrapping runs emit the exact expected bytes and return 1, and all 30 absent-name controls emit only the two line terminators. The handler path is never executed. The 88 help uses reach SPEC_READY and weighted maturity advances to 71.96 %. ([E9804](../evidence/9804-libmpr-single-item-diagnostic-help-output.md), [E9801](../evidence/9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md))
 
 Do not rely on:
 
@@ -133,7 +134,7 @@ Current knowledge:
 
 `libmpr.shard-map` | source
 
-The Git-tracked ten-domain map and its validated dashboard: 71.43 % overall after E9803, across 12 ABI items, 3,020 exports, 998 tags (574 SPEC_READY, 102 DECOMPILED and 322 LOCATED), 37,576 function rows, and 586 imports (560 SPEC_READY, 3 DECOMPILED and 23 LOCATED). The generated libmpr_progress.json carries the per-grade totals.
+The Git-tracked ten-domain map and its validated dashboard: 71.96 % overall after E9804, across 12 ABI items, 3,020 exports, 998 tags (662 SPEC_READY, 14 DECOMPILED and 322 LOCATED), 37,576 function rows, and 586 imports (560 SPEC_READY, 3 DECOMPILED and 23 LOCATED). The generated libmpr_progress.json carries the per-grade totals.
 
 Aliases: `libmpr-map`, `libmpr_dashboard`, `libmpr_progress.json`
 
@@ -151,6 +152,7 @@ Current knowledge:
 - **MPR78** `OFFLINE` E9801 traces the +8 help pointers of 88 M9R tagged descriptors across 30 tables to the original read-only name lookup at 0x7ca34c. The returning help address and matched descriptor agree in all 88 positive runs; all 30 invalid-name controls return zero. The lookup exercises no handlers. These are help-text tokens and their proved usage takes the unchanged-denominator dashboard to 60.07 %. ([E2756](../evidence/2756-libmpr-libobj-tag-strings-in-code-loaded-tables.md), [E9801](../evidence/9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md))
 - **MPR79** `OFFLINE` E9802 executes 574 original diagnostic pointer handoffs and their original linked consumers to return. Exact ring output, wraparound and disabled or empty-input controls pass in 1,722 cases with explicit empty guest rings, original descriptors and zero synthesized callee responses. The distinct tags reach SPEC_READY for the recorded diagnostic use, taking overall weighted maturity to 63.52 %. Runtime reachability and other tagged subsystem behavior remain open. ([E9802](../evidence/9802-libmpr-m9r-diagnostic-tag-output-contracts.md))
 - **MPR80** `OFFLINE` E9803 executes the stock ARM loader's original _dl_fixup and _dl_lookup_symbol_x in the pinned E2752 im.elf lookup order. 279 admitted slots store and return their resolved address and 287 strong missing names take the original diagnostic and exit_group(127) path with the GOT untouched. Independent forward and reverse runs agree on all 566 receipts. Six mixed data/lazy rows retain their prior grades, and 560 lazy-only imports reach SPEC_READY, taking weighted maturity to 71.43 %. Provider routine execution and actual process state after other dynamic loads remain open. ([E9803](../evidence/9803-libmpr-original-lazy-binding-contracts.md), [E2752](../evidence/2752-libmpr-im-elf-process-scope-import-providers.md))
+- **MPR81** `OFFLINE` E9804 replays the original single-item diagnostic help path from dispatcher 0x7ccd18 through the name lookup 0x7ca34c and the original output ring. All 176 normal or wrapping runs emit the exact expected bytes and return 1, and all 30 absent-name controls emit only the two line terminators. The handler path is never executed. The 88 help uses reach SPEC_READY and weighted maturity advances to 71.96 %. ([E9804](../evidence/9804-libmpr-single-item-diagnostic-help-output.md), [E9801](../evidence/9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md))
 
 Do not rely on:
 
@@ -178,6 +180,7 @@ Current knowledge:
 - **MPR77** `OFFLINE` E9652 identifies 204 additional original M9R tag arguments at 21 diagnostic consumers. Where a preceding call appears in the source trace the handoff preserves the pointer in an AAPCS callee-saved register or exact register copies. The original linked consumers reach the first input-byte read in all 42 bounded fixture cases with no synthesized returns. The new DECOMPILED rows take weighted maturity to 59.61 %. ([E9652](../evidence/9652-libmpr-m9r-linked-diagnostic-tag-consumers.md))
 - **MPR78** `OFFLINE` E9801 traces the +8 help pointers of 88 M9R tagged descriptors across 30 tables to the original read-only name lookup at 0x7ca34c. The returning help address and matched descriptor agree in all 88 positive runs; all 30 invalid-name controls return zero. The lookup exercises no handlers. These are help-text tokens and their proved usage takes the unchanged-denominator dashboard to 60.07 %. ([E2756](../evidence/2756-libmpr-libobj-tag-strings-in-code-loaded-tables.md), [E9801](../evidence/9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md))
 - **MPR79** `OFFLINE` E9802 executes 574 original diagnostic pointer handoffs and their original linked consumers to return. Exact ring output, wraparound and disabled or empty-input controls pass in 1,722 cases with explicit empty guest rings, original descriptors and zero synthesized callee responses. The distinct tags reach SPEC_READY for the recorded diagnostic use, taking overall weighted maturity to 63.52 %. Runtime reachability and other tagged subsystem behavior remain open. ([E9802](../evidence/9802-libmpr-m9r-diagnostic-tag-output-contracts.md))
+- **MPR81** `OFFLINE` E9804 replays the original single-item diagnostic help path from dispatcher 0x7ccd18 through the name lookup 0x7ca34c and the original output ring. All 176 normal or wrapping runs emit the exact expected bytes and return 1, and all 30 absent-name controls emit only the two line terminators. The handler path is never executed. The 88 help uses reach SPEC_READY and weighted maturity advances to 71.96 %. ([E9804](../evidence/9804-libmpr-single-item-diagnostic-help-output.md), [E9801](../evidence/9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md))
 
 Do not rely on:
 
@@ -336,7 +339,7 @@ Current knowledge:
 
 `libmpr.tag-strings` | field
 
-The 998 unique [TAG] tokens indexed from the .rodata strings: 890 LOCATED and 108 UNMAPPED in the dashboard. A verified code reference is a capstone flow-following hit on a Thumb literal load, not a decoded behaviour.
+The 998 unique [TAG] tokens indexed from the .rodata strings. E9802 proves output use for 574 direct diagnostic tags and E9804 proves help output for 88 additional tags. The remaining grades are 14 DECOMPILED and 322 LOCATED.
 
 Aliases: `998 tags`, `elf_tag_xrefs`, `[TAG]`
 
@@ -344,6 +347,7 @@ Current knowledge:
 
 - **MPR04** `OFFLINE` 998 [TAG] tokens are indexed for libmpr.so. A capstone flow-following pass finds verified code references for 876 of the 984 UNMAPPED tokens; those newly located tags account for 3,625 distinct verified sites, in 1,575 functions and 118 exported symbols, while 8,411 is the total verified-site count for the whole pass (Thumb LDR loads of R_ARM_RELATIVE literal words). The tag metric rises from 0.35 % to 22.29 %; 102 tokens keep only relocated data pointers and 6 have code candidates that flow decoding does not reach. A located string is not a decoded behaviour. ([E2742](../evidence/2742-libmpr-libobj-tag-string-xrefs.md))
 - **MPR79** `OFFLINE` E9802 executes 574 original diagnostic pointer handoffs and their original linked consumers to return. Exact ring output, wraparound and disabled or empty-input controls pass in 1,722 cases with explicit empty guest rings, original descriptors and zero synthesized callee responses. The distinct tags reach SPEC_READY for the recorded diagnostic use, taking overall weighted maturity to 63.52 %. Runtime reachability and other tagged subsystem behavior remain open. ([E9802](../evidence/9802-libmpr-m9r-diagnostic-tag-output-contracts.md))
+- **MPR81** `OFFLINE` E9804 replays the original single-item diagnostic help path from dispatcher 0x7ccd18 through the name lookup 0x7ca34c and the original output ring. All 176 normal or wrapping runs emit the exact expected bytes and return 1, and all 30 absent-name controls emit only the two line terminators. The handler path is never executed. The 88 help uses reach SPEC_READY and weighted maturity advances to 71.96 %. ([E9804](../evidence/9804-libmpr-single-item-diagnostic-help-output.md), [E9801](../evidence/9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md))
 
 ### <a id="libmpr-im-elf-scope"></a>im.elf process lookup scope
 
@@ -425,7 +429,7 @@ Current knowledge:
 - **MPR29** `OFFLINE` In QEMU sony-a6400 with CODEC_LIMITS=1, XAVC S recording writes C0001.MP4 (12,586,585 B, 90 frames, tkhd 1920x1080, avc1 1920x1080) whose video stream bitrate (49,996,805 bps) matches the IMOLA ENC_START target_bps (50,000,000 bps, ratio 0.999936, size_follows_bitrate=true). ILCE-7C 2.03 libmpr.so (1ea528de...) matches M2D GetPictureSize (0x008a45a0), CnvRecQualityMBtoMPR (0x008dfa98), and EncOpen Gates 1-6 (Gate 6 at 0x00375fb0 selecting 0x1610/0x210/0x1520). ([E0865](../evidence/0865-libmpr-tkhd-clip-close-writer-enc-start-trace-and-a7c-m2d.md))
 - **MPR31** `OFFLINE` 5th-body ZV-E10 2.03 libmpr.so (e68436d1...) matches MprLibCore::GetPictureSize (0x008a4678, 15-entry tbb), MprLibCore::EncOpen (0x008a4930, Gates 1-6 with Gate 6 at 0x008a3f6c covering the 20 resolution/rate cases), and mxfIfo_CommonSequence::CnvRecQualityMBtoMPR (0x008dfb70). ([E0867](../evidence/0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md))
 
-## Record index (66 files)
+## Record index (67 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -497,3 +501,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E9801](../evidence/9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md) | 2026-12-11 | M9R diagnostic help descriptor tag lookups | yes |  |
 | [E9802](../evidence/9802-libmpr-m9r-diagnostic-tag-output-contracts.md) | 2026-12-11 | Complete M9R diagnostic tag delivery into a guest ring | yes |  |
 | [E9803](../evidence/9803-libmpr-original-lazy-binding-contracts.md) | 2026-12-11 | Original loader lazy binding for ILCE-6400 libmpr.so | yes |  |
+| [E9804](../evidence/9804-libmpr-single-item-diagnostic-help-output.md) | 2026-12-11 | Original single-item diagnostic help output | yes |  |

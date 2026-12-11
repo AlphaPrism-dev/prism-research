@@ -4475,7 +4475,8 @@
         "MPR77",
         "MPR78",
         "MPR79",
-        "MPR80"
+        "MPR80",
+        "MPR81"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4522,7 +4523,8 @@
         "MPR77",
         "MPR78",
         "MPR79",
-        "MPR80"
+        "MPR80",
+        "MPR81"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4550,7 +4552,8 @@
         "MPR76",
         "MPR77",
         "MPR78",
-        "MPR79"
+        "MPR79",
+        "MPR81"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4759,7 +4762,8 @@
       "anchor": "libmpr.md#libmpr-tag-strings",
       "active_claims": [
         "MPR04",
-        "MPR79"
+        "MPR79",
+        "MPR81"
       ],
       "inactive_claims": []
     },
@@ -54947,6 +54951,13 @@
         "id": "MPR78",
         "file": "9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR81",
+        "file": "9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md",
+        "status": "verified-offline"
       }
     ],
     "E9802": [
@@ -54964,6 +54975,15 @@
         "kind": "claim",
         "id": "MPR80",
         "file": "9803-libmpr-original-lazy-binding-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9804": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR81",
+        "file": "9804-libmpr-single-item-diagnostic-help-output.md",
         "status": "verified-offline"
       }
     ],
@@ -64283,6 +64303,9 @@
       "libmpr"
     ],
     "9803-libmpr-original-lazy-binding-contracts.md": [
+      "libmpr"
+    ],
+    "9804-libmpr-single-item-diagnostic-help-output.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
