@@ -21,6 +21,7 @@ records = [
   "E2911",
   "E2912",
   "E2913",
+  "E2914",
   "E2902",
   "E2903",
   "E2892",
@@ -817,3 +818,5 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "FeaCore::SetRecTvScanMode accepts unsigned word pairs 0..9 and 0..3 at input offsets +4 and +8. It validates both before storing them at +0x16bc and +0x16c0. SetRecOUCrankInfo copies the byte at +4 and halfword at +6 to +0x16e5 and +0x16e6. SetRecXvYccInfo stores a flag at +0x16ca and copies ten bytes from the pointer at +8 to +0x16cb when that pointer is present and the helper at 0x27160c returns a value other than one. All destination offsets are relative to core + 0x108 times the input target index at +0."
 evidence = ["E2913"]
+text = "FeaCore::SetRecSource consumes 80-byte records. It writes selector 0 or 1 from +4 to +0x166c before validating the count at +8. Counts 0 through 8 go to +0x1670. The loop at 0x530aa2 copies that many words from +12 to +0x1674, rejecting signed values above 11. A count of 9 leaves the selector written. A rejected list item leaves the count and preceding items written. The byte at +44 goes to +0x1694 and controls whether 32 bytes at +0x1695 are copied from +45 or cleared. Destination offsets are relative to core + 0x108 times the target index from input +0."
+evidence = ["E2914"]
