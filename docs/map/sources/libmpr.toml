@@ -26,6 +26,7 @@ records = [
   "E2929",
   "E2930",
   "E2931",
+  "E2932",
   "E2904",
   "E2905",
   "E2906",
@@ -897,3 +898,6 @@ evidence = ["E2930"]
 id = "MPR91"
 text = "For MXF clip format 10 the resolution-aware converter keeps content 0x800 and changes color code 1 to 2 only for 3840x2160. The converter without resolution gives code 1. The resolution-aware path also changes format 14 from color 3 to 4 while retaining content 0x20000."
 evidence = ["E2931"]
+id = "MPR92"
+text = "FeaIf recording aspect, definition and video bit depth batches validate the state of each addressed target before its selector. If both are invalid at the same record, state error 10 wins over selector error 5. Successful writes before the first error survive. For repeated target indices the last successful record wins."
+evidence = ["E2932"]
