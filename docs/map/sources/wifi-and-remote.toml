@@ -133,7 +133,7 @@ evidence = ["E2763", "E0407:bcm4339", "E0410"]
 id = "C0893"
 entities = ["proc.camera-shell", "dev.bcm4339"]
 status = "verified-offline"
-text = "ILCE-6400 2.00 build 8.2.6.0 (one owner's dump) has BusyBox v1.29.3 with 192 applets, including udhcpc with no link anywhere (run as busybox udhcpc), and /usr/sbin/pump, a second DHCP client. wl, wpa_supplicant, wpa_cli and iw are in /usr/bin and ISC dhcpd 4.3.6-P1 in /usr/sbin. There is still no tee, head, awk, seq or stat; printf exists only as an ash built-in, and the 40 ash built-ins equal the ILCE-6400A's. WL_REG_ON is group 9, bit 18 in that dump's Backup.bin and Backup.bak, and initializePort_bcm4339 sits at 0x6AA8 (176 bytes) with the same ioctl 0xC0104702 and request layout as on 8.2.5.7."
+text = "ILCE-6400 2.00 build 8.2.6.0 (one owner's dump) has BusyBox v1.29.3 with 192 applets, including udhcpc with no link anywhere (run as busybox udhcpc), and /usr/sbin/pump, a second DHCP client. wl, wpa_supplicant, wpa_cli and iw are in /usr/bin and ISC dhcpd 4.3.6-P1 in /usr/sbin. There is still no tee, head, awk, seq or stat; printf exists only as an ash built-in, and the 40 ash built-ins equal the ILCE-6400A's. WL_REG_ON is group 9, bit 18 in that dump's Backup.bin and Backup.bak, and initializePort_bcm4339 sits at 0x6AA8 (176 bytes) with the same ioctl 0xC0104702 and request layout as on 8.2.5.7. On 2026-12-10 WiFiSync (main's build 4b582710) in station mode with no static_ip got a DHCP address on that physical body, so its dhcp_client found udhcpc by one of its two checks (which one was not read)."
 evidence = ["E0893"]
 
 [[claim]]

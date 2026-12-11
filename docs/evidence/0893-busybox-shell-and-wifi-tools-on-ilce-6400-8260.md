@@ -1,8 +1,8 @@
 # E0893 - Shell and Wi-Fi tools on ILCE-6400 2.00 build 8.2.6.0 for script authors, and WL_REG_ON there
 
-Date: 2026-12-10. Offline static analysis of firmware files. No camera, no emulator. The files come from one owner's read-only flash dump of an ILCE-6400 2.00 on build 8.2.6.0, the same partition set as the ILCE-6400 column of [E0707](0707-firmware-dump-sets-a6100-a6400.md). Nothing from the dump is committed.
+Date: 2026-12-10. Offline static analysis of firmware files. No camera, no emulator. The files come from one owner's read-only flash dump of an ILCE-6400 2.00 on build 8.2.6.0, the same partition set as the ILCE-6400 column of [E0707](0707-firmware-dump-sets-a6100-a6400.md). Nothing from the dump is committed. Updated the same day with one observation on the owner's physical camera (WiFiSync station mode, under "What this means for WiFiSync").
 
-Labels: [C] confirmed from the files, [I] inference.
+Labels: [C] confirmed from the files, [P] observed on the owner's physical camera, [I] inference.
 
 This record fills the gap [E2763](2763-busybox-shell-and-wifi-tools-per-body-and-wl-reg-on.md) lists under "Not established" ("the ILCE-6400 8.2.6.0 file set was not listed"). It uses E2763's method and its rows, so the three builds can be read side by side. It does not change E2763.
 
@@ -107,6 +107,7 @@ ash built-ins (40) [C]: `.` `:` `[` `alias` `bg` `break` `cd` `chdir` `continue`
 ### What this means for WiFiSync [I]
 
 - `dhcp_client` in `mods/wifisync/wifisync_ap.sh` first tries `type udhcpc`, which finds nothing here unless ash runs unlinked applets by bare name, and then looks for `udhcpc` in the output of `/bin/busybox` run without arguments. That list should contain `udhcpc` on this build, so STA mode should take the `"$BUSYBOX" udhcpc` path without `static_ip`. This was not run.
+- [P] 2026-12-10, on the owner's physical ILCE-6400 2.00 (8.2.6.0) body: WiFiSync (`main` at `37b4f88d0`, `build_wsl.sh` output `4b582710…`) in station mode, with no `static_ip`, joined a WPA2-Personal network and got an address by DHCP on its first ON (`/status` `mode sta`, `ap_rc 0`, `sta_fallback 0`). It kept the same address after two power-switch OFF/ON cycles. [I] Without `static_ip`, `up` has no route to an address except `dhcp_client`, so one of its two checks found `udhcpc`; which one, and the `udhcpc` lines in `ap.log`, were not read.
 - The comment above `tune` ("nor the ILCE-6400's `printf`") holds for 8.2.5.7 only. `tee` is absent on all three builds, so the plain redirection `tune` uses is still the right approach.
 - `wpa_cli` is present, so the `ap_completed` check is available on this build, as on 8.2.5.7.
 
@@ -138,7 +139,7 @@ readelf -W --dyn-syms libWlanResource.so | grep initializePort_bcm4339
 
 ## Not established
 
-- Whether ash runs unlinked applets by bare name (BusyBox's standalone-shell option), so whether a bare `udhcpc` works; and that `busybox` without arguments prints its applet list on this build. Neither was run.
+- Whether ash runs unlinked applets by bare name (BusyBox's standalone-shell option), so whether a bare `udhcpc` works; and that `busybox` without arguments prints its applet list on this build. Neither was run on its own; on the camera one of the two let WiFiSync's `dhcp_client` find `udhcpc` (see "What this means for WiFiSync"), but which one is not known.
 - Any behaviour: `udhcpc`, `pump`, `wpa_cli` and the rest were read for presence and version only.
 - Which Sony component starts `pump`, with which configuration file, and whether a script can use it for STA mode. The `pump` of 8.2.5.7 was not read for this record.
 - Versions of `wl` and `pump` (no version string in the files); `iw` 3.8 is an inference.
