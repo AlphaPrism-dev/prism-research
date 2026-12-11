@@ -196,6 +196,7 @@ def recorded_addresses(map_dir: Path, historical: list[list]) -> set[str]:
 
 def graded_addresses(map_dir: Path, historical: list[list]) -> set[str]:
     from tools.research import libmpr_m9r_guarded_tables as guarded_tables
+    from tools.research import libmpr_m9r_vtable_entries as vtable_entries
 
     addresses = recorded_addresses(map_dir, historical)
     withdrawn = guarded_tables.withdrawn_addresses(map_dir, EVIDENCE)
@@ -206,15 +207,18 @@ def graded_addresses(map_dir: Path, historical: list[list]) -> set[str]:
 
 def apply(map_dir: Path = bounded.MAP) -> int:
     from tools.research import libmpr_m9r_guarded_tables as guarded_tables
+    from tools.research import libmpr_m9r_vtable_entries as vtable_entries
 
     _, historical = history.read_ledger(map_dir)
     before = len(remaining_rows(map_dir, historical))
     moved = len(graded_addresses(map_dir, historical))
     tables = len(guarded_tables.graded_addresses(map_dir, historical))
+    typed = len(vtable_entries.graded_addresses(map_dir, historical))
     path = map_dir / "shards" / bounded.SHARD
     shard = json.loads(path.read_bytes())
     functions = shard["functions"]
-    if not functions["unmapped"] and functions["located"] in (before - moved, before - moved - tables):
+    if not functions["unmapped"] and functions["located"] in (before - moved, before - moved - tables,
+                                                               before - moved - tables - typed):
         return 0
     if functions["unmapped"] or functions["located"] != before:
         raise ValueError("The M9R pre-promotion grades differ from the E9828 census")

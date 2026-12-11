@@ -7386,12 +7386,13 @@
       "tag": "ASPECT_RATIO_4_TO_3",
       "occurrences": 1,
       "sample_vaddr": "0x00a6df30",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9837"
       ]
     },
     {
@@ -7786,36 +7787,39 @@
       "tag": "BaseFileBufferFilter",
       "occurrences": 1,
       "sample_vaddr": "0x00a3ec6f",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9837"
       ]
     },
     {
       "tag": "BaseFileReaderFilter",
       "occurrences": 1,
       "sample_vaddr": "0x00a50054",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9837"
       ]
     },
     {
       "tag": "BaseFileWriterFilter",
       "occurrences": 1,
       "sample_vaddr": "0x00a61c84",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9837"
       ]
     },
     {
@@ -7889,12 +7893,13 @@
       "tag": "BgmReaderFilter",
       "occurrences": 1,
       "sample_vaddr": "0x00a4f68f",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9837"
       ]
     },
     {
@@ -8696,12 +8701,13 @@
       "tag": "DCIM_DIRFLG",
       "occurrences": 1,
       "sample_vaddr": "0x009e96dc",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9837"
       ]
     },
     {
@@ -10857,12 +10863,13 @@
       "tag": "HDM",
       "occurrences": 1,
       "sample_vaddr": "0x009e90a3",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9837"
       ]
     },
     {
@@ -11814,12 +11821,13 @@
       "tag": "MEDIAID",
       "occurrences": 2,
       "sample_vaddr": "0x00ac1da9",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9837"
       ]
     },
     {
@@ -13571,12 +13579,13 @@
       "tag": "PiDemuxData",
       "occurrences": 2,
       "sample_vaddr": "0x00a44ee6",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9837"
       ]
     },
     {
@@ -17456,12 +17465,13 @@
       "tag": "getEntryNum",
       "occurrences": 2,
       "sample_vaddr": "0x00a27fa7",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9837"
       ]
     },
     {
@@ -17566,12 +17576,13 @@
       "tag": "hdAvcDmx",
       "occurrences": 1,
       "sample_vaddr": "0x00a44133",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9837"
       ]
     },
     {
@@ -18489,12 +18500,13 @@
       "tag": "pathTblIdx",
       "occurrences": 1,
       "sample_vaddr": "0x00a27bbf",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9837"
       ]
     },
     {
@@ -19496,8 +19508,8 @@
   "functions": {
     "total": 34848,
     "unmapped": 0,
-    "located": 3718,
-    "decompiled": 29914,
+    "located": 3618,
+    "decompiled": 30014,
     "spec_ready": 1216,
     "sample_entries": [
       {

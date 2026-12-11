@@ -342,16 +342,19 @@ def graded_addresses(map_dir: Path, prior: list[list]) -> set[str]:
 
 
 def apply(map_dir: Path = bounded.MAP) -> int:
+    from tools.research import libmpr_m9r_vtable_entries as vtable_entries
+
     _, prior = history.read_ledger(map_dir)
     before = len(arm_mode.remaining_rows(map_dir, prior) - arm_mode.graded_addresses(map_dir, prior))
     moved = len(graded_addresses(map_dir, prior))
+    typed = len(vtable_entries.graded_addresses(map_dir, prior))
     path = map_dir / "shards" / bounded.SHARD
     shard = json.loads(path.read_bytes())
     functions = shard["functions"]
     withdrawn = len(withdrawn_addresses(map_dir, direct.EVIDENCE) | withdrawn_addresses(map_dir, arm_mode.EVIDENCE))
     if moved and withdrawn != 15:
         raise ValueError("The guarded-table overlay requires the complete earlier-ownership audit")
-    if not functions["unmapped"] and functions["located"] == before - moved:
+    if not functions["unmapped"] and functions["located"] in (before - moved, before - moved - typed):
         return 0
     if functions["unmapped"] or functions["located"] not in (before, before - withdrawn):
         raise ValueError("The M9R pre-promotion grades differ from the guarded-table census")

@@ -49,7 +49,7 @@ class OracleMismatch(ValueError):
 
 def index_rows(image: xref.Image, database: Path,
                entries: Set[int] = oracle.ENTRIES, *,
-               symbol_prefix: str = "_ZN8MprIfLog") -> dict[int, tuple[int, str, str]]:
+               symbol_prefix: str | tuple[str, ...] = "_ZN8MprIfLog") -> dict[int, tuple[int, str, str]]:
     expected_image = specs.LIBRARIES["libmpr"].image_sha256
     if digest(image.data) != expected_image:
         raise ValueError("The original libmpr image identity differs")

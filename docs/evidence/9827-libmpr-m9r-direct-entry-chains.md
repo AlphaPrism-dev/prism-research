@@ -3,7 +3,7 @@
 2026-12-11. The original ILCE-6400 v2.00 libmpr.so supplies 964 new Thumb function decompilations through direct call and tail branch chains. Each accepted chain includes at least one independently reached intermediate address that has no function index row. The terminal addresses are distinct M9R function entries that remained LOCATED after E9823. This advances those rows to DECOMPILED.
 
 
-E9833 identifies an original guarded-table tail to `0x00528764` within the indexed body `0x005286e0..0x005287a4`. The recorded exact initial Ghidra results retain all 964 addresses. The current dashboard keeps credit for 963 rows and returns the overlapping row to LOCATED. [E9833](9833-libmpr-m9r-guarded-table-entries.md)
+E9833 identifies an original guarded-table tail to `0x00528764` within the indexed body `0x005286e0..0x005287a4`. The recorded exact initial Ghidra results retain all 964 addresses. E9835 independently witnesses `0x007d5a18` within the indexed body `0x007d5920..0x007d5c00`. The current dashboard keeps credit for 962 rows and returns both overlapping rows to LOCATED. [E9833](9833-libmpr-m9r-guarded-table-entries.md), [E9835](9835-libmpr-m9r-typed-vtable-entries.md).
 ## Original instruction witnesses
 
 The updater library is 12,740,352 bytes, SHA-256 `40a86215a4a03d30be0f12a492739898c509a5eb221586e774478c545b09bb12`. The original linked image and the SQLite function index are verified against that identity. The pinned earlier M9R evidence and its immutable ledger derive a starting population of 5,401 LOCATED rows.

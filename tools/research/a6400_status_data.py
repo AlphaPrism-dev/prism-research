@@ -221,13 +221,13 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9834",
-        path="docs/evidence/9834-libmpr-regional-and-dubbing-diagnostics.md",
+        evidence_id="E9837",
+        path="docs/evidence/9837-libmpr-metadata-field-diagnostics.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: original regional and dubbing diagnostics",
+        title="ILCE-6400 libmpr.so: original metadata field diagnostics",
         demonstrated=(
-            "Five original regional and dubbing tags pass thirty exact output cases. "
-            "The guarded-table census adds 600 bodies and withdraws 15 competing extents. Weighted maturity is 77.31%."
+            "Twelve original metadata tags pass 54 exact output cases. "
+            "Guarded tables and typed vtables verify 701 bodies and withdraw 16 competing extents. Weighted maturity is 77.47%."
         ),
         boundary=(
             "The updater native AVC width guard rejects 1620 and 3240 before description creation. "

@@ -179,7 +179,10 @@ def graded_addresses(map_dir: Path, historical: list[list]) -> set[str]:
     from tools.research import libmpr_m9r_guarded_tables as guarded_tables
 
     addresses = recorded_addresses(map_dir, historical)
-    withdrawn = guarded_tables.withdrawn_addresses(map_dir, EVIDENCE)
+    from tools.research import libmpr_m9r_vtable_entries as vtable_entries
+
+    withdrawn = (guarded_tables.withdrawn_addresses(map_dir, EVIDENCE)
+                 | vtable_entries.withdrawn_addresses(map_dir, EVIDENCE))
     if not withdrawn <= addresses:
         raise ValueError("The E9833 withdrawal is outside the original direct-chain cohort")
     return addresses - withdrawn
@@ -193,17 +196,20 @@ def population(map_dir: Path = bounded.MAP) -> set[int]:
 def apply(map_dir: Path = bounded.MAP) -> int:
     from tools.research import libmpr_m9r_arm_mode as arm_mode
     from tools.research import libmpr_m9r_guarded_tables as guarded_tables
+    from tools.research import libmpr_m9r_vtable_entries as vtable_entries
 
     _, historical = history.read_ledger(map_dir)
     before = len(remaining_rows(map_dir, historical))
     moved = len(graded_addresses(map_dir, historical))
     later = len(arm_mode.graded_addresses(map_dir, historical))
     tables = len(guarded_tables.graded_addresses(map_dir, historical))
+    typed = len(vtable_entries.graded_addresses(map_dir, historical))
     path = map_dir / "shards" / bounded.SHARD
     shard = json.loads(path.read_bytes())
     functions = shard["functions"]
     if not functions["unmapped"] and functions["located"] in (before - moved, before - moved - later,
-                                                               before - moved - later - tables):
+                                                               before - moved - later - tables,
+                                                               before - moved - later - tables - typed):
         return 0
     if functions["unmapped"] or functions["located"] != before:
         raise ValueError("The M9R pre-promotion grades differ from the E9827 census")

@@ -19,6 +19,7 @@ from tools.research import libmpr_m9r_unwind_entries as unwind_entries  # noqa: 
 from tools.research import libmpr_m9r_entry_chains as entry_chains  # noqa: E402
 from tools.research import libmpr_m9r_arm_mode as arm_mode  # noqa: E402
 from tools.research import libmpr_m9r_guarded_tables as guarded_tables  # noqa: E402
+from tools.research import libmpr_m9r_vtable_entries as vtable_entries  # noqa: E402
 from tools.research import libmpr_m9r_contracts as contracts  # noqa: E402
 from tools.research import libmpr_object_replay as obj  # noqa: E402
 
@@ -85,7 +86,7 @@ class ObjectReplayLedgerTests(unittest.TestCase):
         self.assertEqual(len(unwind), 1156)
         self.assertFalse(unwind & (promoted | additional))
         chains = entry_chains.graded_addresses(MAP_DIR, historical_rows)
-        self.assertEqual(len(chains), 963)
+        self.assertEqual(len(chains), 962)
         self.assertEqual(len(entry_chains.recorded_addresses(MAP_DIR, historical_rows)), 964)
         self.assertFalse(chains & (promoted | additional | unwind))
         alternate_mode = arm_mode.graded_addresses(MAP_DIR, historical_rows)
@@ -95,6 +96,9 @@ class ObjectReplayLedgerTests(unittest.TestCase):
         tables = guarded_tables.graded_addresses(MAP_DIR, historical_rows)
         self.assertEqual(len(tables), 600)
         self.assertFalse(tables & (promoted | additional | unwind | chains | alternate_mode))
+        typed = vtable_entries.graded_addresses(MAP_DIR, historical_rows)
+        self.assertEqual(len(typed), 101)
+        self.assertFalse(typed & (promoted | additional | unwind | chains | alternate_mode | tables))
         total = obj.decompiled_overlay_count(MAP_DIR, historical_rows)
         proven = contracts.promotion_counts(MAP_DIR, historical_rows)
         self.assertEqual(sum(proven.values()), 241)

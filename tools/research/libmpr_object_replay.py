@@ -546,6 +546,7 @@ def decompiled_overlay_count(map_dir: Path, historical: list[list]) -> int:
     """Count the disjoint, identity-pinned promotions layered above E0885."""
     from tools.research import libmpr_m9r_arm_mode as arm_mode
     from tools.research import libmpr_m9r_guarded_tables as guarded_tables
+    from tools.research import libmpr_m9r_vtable_entries as vtable_entries
     from tools.research import libmpr_m9r_entry_chains as entry_chains
     from tools.research import libmpr_m9r_pcode as bounded
     from tools.research import libmpr_m9r_pcode_continuation as continuation
@@ -557,8 +558,9 @@ def decompiled_overlay_count(map_dir: Path, historical: list[list]) -> int:
     chains = entry_chains.graded_addresses(map_dir, historical)
     alternate_mode = arm_mode.graded_addresses(map_dir, historical)
     tables = guarded_tables.graded_addresses(map_dir, historical)
-    union = primary | additional | unwind | chains | alternate_mode | tables
-    if len(union) != sum(map(len, (primary, additional, unwind, chains, alternate_mode, tables))):
+    typed = vtable_entries.graded_addresses(map_dir, historical)
+    union = primary | additional | unwind | chains | alternate_mode | tables | typed
+    if len(union) != sum(map(len, (primary, additional, unwind, chains, alternate_mode, tables, typed))):
         raise ValueError("Two original M9R decompilation cohorts overlap")
     return len(union)
 

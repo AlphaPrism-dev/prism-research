@@ -110,6 +110,9 @@ records = [
   "E9832",
   "E9833",
   "E9834",
+  "E9835",
+  "E9836",
+  "E9837",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -179,6 +182,9 @@ deep_reviewed = [
   "E9832",
   "E9833",
   "E9834",
+  "E9835",
+  "E9836",
+  "E9837",
 ]
 
 [[entity]]
@@ -611,7 +617,7 @@ read_in_result = "The original writer and geometry producer PCs, with matching c
 
 [[frontier]]
 id = "F03"
-title = "M9R residue: 3,718 located functions and the remaining import boundaries"
+title = "M9R residue: 3,618 located functions and the remaining import boundaries"
 state = "open"
 entities = ["libmpr.m9r", "libmpr.function-rows", "libmpr.import-providers"]
 evidence = ["E2741", "E2751", "E2752", "E2753", "E9651"]
@@ -1103,8 +1109,8 @@ evidence = ["E9826", "E9816", "E2894"]
 id = "MPR104"
 entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
 status = "verified-offline"
-text = "E9827 verifies 964 additional M9R function bodies using original direct Thumb branch chains with at least one independently witnessed non-indexed antecedent in each chain. A fixed entry partition excludes overlapping extents. Two independent censuses and Ghidra imports reproduce exact CFG, ancestry and p-code hashes. The initial 964 rows reach DECOMPILED. A later E9833 ownership audit discovers one distinct interior entry and returns its indexed row to LOCATED."
-evidence = ["E9827", "E9823", "E9807", "E9833"]
+text = "E9827 verifies 964 additional M9R function bodies using original direct Thumb branch chains with at least one independently witnessed non-indexed antecedent in each chain. A fixed entry partition excludes overlapping extents. Two independent censuses and Ghidra imports reproduce exact CFG, ancestry and p-code hashes. The initial 964 rows reach DECOMPILED. E9833 and E9835 each discover one distinct interior entry, returning two of those indexed rows to LOCATED."
+evidence = ["E9827", "E9823", "E9807", "E9833", "E9835"]
 
 [[claim]]
 id = "MPR105"
@@ -1154,3 +1160,24 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r
 status = "verified-offline"
 text = "E9833 verifies 600 original M9R Thumb bodies through 113 bounded original branch tables and reproduced Ghidra high p-code. An independent original-code control runs all 1,071 in-range selectors and 226 default cases to exact dispatch targets. The full stronger ownership census discovers 21 interior entries in 15 earlier extents, whose full-row grades return to LOCATED. The net gain is 585 DECOMPILED rows."
 evidence = ["E9833", "E9827", "E9828"]
+
+[[claim]]
+id = "MPR112"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9836 verifies fourteen original scalar and record-field helpers across 1,599 exact cases at each linked layout. Highlight theme and status, dubbing flags, GPS/Exif, aspect, gamma and color-primary conversions preserve their guards and reproduce output, status and complete indexed body coverage. The fourteen corresponding original exports already carry E9805 maturity credit."
+evidence = ["E9836", "E9832", "E9805", "E2749"]
+
+[[claim]]
+id = "MPR113"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9837 verifies twelve original M9R metadata-field tags in 54 exact cases. Original filter and demux reports, media ID, directory and aspect field branches preserve their required input or result guards and original output. Both traversal orders reproduce the ring receipts. Twelve scoped output contracts reach SPEC_READY."
+evidence = ["E9837", "E9834", "E9802"]
+
+[[claim]]
+id = "MPR114"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9835 verifies 101 complete indexed Thumb bodies reached from 58 original typed virtual-table slots across eight class tables. Source provenance requires an original vptr store and an original same-class transfer. Repeated original Ghidra imports reproduce exact high-p-code rows. One independently witnessed interior entry supersedes the earlier full-extent E9827 grade, for a net 100 additional DECOMPILED rows."
+evidence = ["E9835", "E9833", "E9827"]
