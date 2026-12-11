@@ -30,6 +30,10 @@ SCHEMA = "libmpr-original-logger-v1"
 LEDGER = scope.MAP / "original-logger-contract.json"
 LEDGER_SHA256 = "247dc8d3b0d14cb4b4d7f8fdd8e5a06ea2f438311fe4f85b712e7022b3bdc30d"
 LINKED_SET_SHA256 = "16c395a2049a9ffddfa2a45a0faf2cf9f105819f4b2b21887bd9c1528e7b0b37"
+LINKED_SETS_BY_PROVIDER_BASE = {
+    linked.PROVIDER_BASE: LINKED_SET_SHA256,
+    0x14000000: "2b581bd72ff4b4909909741090147cc5715492879363c9c072e087b927c7ae60",
+}
 USER_STACK = 0x52000000
 USER_STACK_SIZE = 0x10000
 USER_RETURN = 0x53000000
@@ -62,10 +66,14 @@ class LoggerBridge:
     raise ReplayBoundary with the guest boundary and do not resume the caller.
     """
 
-    def __init__(self, tree: Path, *, counter: int | None = None) -> None:
+    def __init__(self, tree: Path, *, counter: int | None = None,
+                 provider_base: int = linked.PROVIDER_BASE) -> None:
+        expected = LINKED_SETS_BY_PROVIDER_BASE.get(provider_base)
+        if expected is None:
+            raise ValueError("the original logger requires a pinned linked provider base")
         self.kernel = KernelLogger(tree)
-        self.image = linked.LinkedImage(tree, "libObj.so", target_base=0x02000000)
-        if self.image.set_sha256 != LINKED_SET_SHA256:
+        self.image = linked.LinkedImage(tree, "libObj.so", target_base=0x02000000, provider_base=provider_base)
+        if self.image.set_sha256 != expected:
             raise ValueError("the E2749 libObj linked set differs")
         self.mpr = self.image.by_name["libmpr.so"].base
         self.osal = self.image.by_name["libosal_uipc.so"].base

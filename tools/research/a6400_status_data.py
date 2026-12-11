@@ -221,17 +221,17 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9816",
-        path="docs/evidence/9816-libmpr-mp4-buffered-writer-contracts.md",
+        evidence_id="E9821",
+        path="docs/evidence/9821-libmpr-gps-field-diagnostic-output.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: original buffered MP4 geometry writers at two load bases",
+        title="ILCE-6400 libmpr.so: original recorder contracts and GPS diagnostic output",
         demonstrated=(
-            "The original in-memory writers emit both tkhd versions and stsd with avc1 and avcC at two load bases. "
-            "All 30 exact-output cases agree. Weighted maturity is 75.14%."
+            "The original MprIfLog replay proves 34 exports through the original kernel recorder. "
+            "The original GPS formatter adds ten exact tag outputs. Weighted maturity is 75.76%."
         ),
         boundary=(
-            "The original replays use supplied geometry and codec descriptors. "
-            "Native arbitrary-aspect coded geometry remains open."
+            "The replays use configured recorder state, declared timer input and a prepared GPS record. "
+            "Upstream sources and runtime reachability remain open where caller windows are bounded."
         ),
         tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",
     ),

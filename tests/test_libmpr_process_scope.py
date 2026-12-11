@@ -231,20 +231,23 @@ class TrackedLedger(unittest.TestCase):
             self.assertEqual(states[name], expected, name)
         self.assertEqual({name for name, (_, evidence) in states.items() if "E2752" in evidence}, set(GAINED))
 
-    def test_lazy_binding_evidence_covers_only_full_lazy_rows(self):
+    def test_import_grades_match_the_verified_binding_cohorts(self):
         supported = contracts.promotion_symbols()
         relocated = dynamic.promotion_symbols(dynamic.LEDGER)
+        weak_init = {"__gmon_start__"}
         grades = {}
         for path in (MAP / "shards").glob("M*.json"):
             for item in json.loads(path.read_bytes())["imports"]:
                 grades[item["symbol"]] = (item["state"], item["evidence"])
         self.assertEqual({name for name, (_, ids) in grades.items() if "E9803" in ids}, supported)
         self.assertEqual({name for name, (_, ids) in grades.items() if "E9806" in ids}, relocated)
+        self.assertEqual({name for name, (_, ids) in grades.items() if "E9811" in ids}, weak_init)
         self.assertFalse(supported & relocated)
+        self.assertFalse(weak_init & (supported | relocated))
         self.assertEqual({name for name, (grade, _) in grades.items() if grade == "SPEC_READY"},
-                         supported | relocated)
+                         supported | relocated | weak_init)
         self.assertEqual(Counter(grade for grade, _ in grades.values()),
-                         {"SPEC_READY": 582, "LOCATED": 4})
+                         {"SPEC_READY": 583, "LOCATED": 3})
 
 
 FIRMWARE = HAVE_TOOLS and all((ps.DEV / rel).exists() for rel, _ in ps.FILES.values())
