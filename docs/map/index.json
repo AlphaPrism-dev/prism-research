@@ -4473,7 +4473,8 @@
         "MPR75",
         "MPR76",
         "MPR77",
-        "MPR78"
+        "MPR78",
+        "MPR79"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4518,7 +4519,8 @@
         "MPR75",
         "MPR76",
         "MPR77",
-        "MPR78"
+        "MPR78",
+        "MPR79"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4545,7 +4547,8 @@
         "MPR75",
         "MPR76",
         "MPR77",
-        "MPR78"
+        "MPR78",
+        "MPR79"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4749,7 +4752,8 @@
       ],
       "anchor": "libmpr.md#libmpr-tag-strings",
       "active_claims": [
-        "MPR04"
+        "MPR04",
+        "MPR79"
       ],
       "inactive_claims": []
     },
@@ -54931,6 +54935,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9802": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR79",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -64241,6 +64254,9 @@
       "libmpr"
     ],
     "9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md": [
+      "libmpr"
+    ],
+    "9802-libmpr-m9r-diagnostic-tag-output-contracts.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

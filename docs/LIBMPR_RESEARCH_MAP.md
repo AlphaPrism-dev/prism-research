@@ -5,7 +5,7 @@
 This page tracks the **deep research required per area** of the
 ILCE-6400 `libmpr.so` shared library (`MprIf` / `FeaCore` / `AviMMgr` / `XavcMRecFltMgr` /
 MP4 & XAVC S multiplexers) across ten domain shards (`M1A`–`M1C`, `M2A`–`M2F`, `M9R`).
-Current dashboard maturity: **60.07 %** ([E9651](evidence/9651-libmpr-m9r-bounded-pcode-decompilation.md), [E9801](evidence/9801-libmpr-m9r-diagnostic-help-descriptor-tag-lookup.md), [dashboard](libmpr-map/libmpr_progress.md)).
+Current dashboard maturity: **63.52 %** ([E9802](evidence/9802-libmpr-m9r-diagnostic-tag-output-contracts.md), [dashboard](libmpr-map/libmpr_progress.md)).
 
 | Item | Value |
 | --- | --- |
@@ -34,7 +34,7 @@ Current dashboard maturity: **60.07 %** ([E9651](evidence/9651-libmpr-m9r-bounde
 | --- | ---: | ---: | ---: | --- |
 | ELF ABI & Init | 15% | 76.67 % | **12** | ELF32 PHDR/GOT, 711 `.init_array` ctors, `.rel.plt`, `.ARM.exidx`, UIPC/XAVC/MprLib contracts (`5 SPEC_READY`, `7 DECOMPILED`) |
 | Exported C++ API | 20% | 67.40 % | **3,020** | `.dynsym` defined `FUNC` symbols across 148 C++ classes (`559 SPEC_READY`, `2,461 DECOMPILED`) |
-| `[TAG]` Subsystems | 15% | 48.71 % | **998** | Unique `[TAG]` tokens across `50,660` NUL-terminated `.rodata` strings (`676 DECOMPILED`, `322 LOCATED`) |
+| `[TAG]` Subsystems | 15% | 71.71 % | **998** | Unique `[TAG]` tokens across `50,660` NUL-terminated `.rodata` strings (`574 SPEC_READY`, `102 DECOMPILED`, `322 LOCATED`) |
 | `.ARM.exidx` Functions | 30% | 54.41 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,423 SPEC_READY`, `28,526 DECOMPILED`, `7,627 LOCATED`, `0 UNMAPPED`) |
 | External `UND` Imports | 20% | 57.31 % | **586** | `.dynsym` undefined external symbols (`541 DECOMPILED`, `45 LOCATED`; `16,641` `.text` `BL`/`BLX`->PLT callsites) |
 

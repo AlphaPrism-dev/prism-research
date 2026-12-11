@@ -232,7 +232,8 @@ class ObjectMachine:
         self.uc.emu_stop()
 
     def run_profile(self, va: int, profile: str, *, args: tuple[int, ...] | None = None,
-                    stack_args: tuple[int, ...] = ()) -> str:
+                    stack_args: tuple[int, ...] = (),
+                    saved_inputs: dict[str, int] | None = None) -> str:
         uc, arm = self.uc, self.arm
         uc.mem_write(ARENA_LOW, self._blobs[profile])
         uc.mem_write(SCRATCH_LOW, self._zero_scratch)
@@ -264,7 +265,10 @@ class ObjectMachine:
         uc.reg_write(arm.UC_ARM_REG_R1, regs[1])
         uc.reg_write(arm.UC_ARM_REG_R2, regs[2])
         uc.reg_write(arm.UC_ARM_REG_R3, regs[3])
-        for name, value in MARKERS.items():
+        if saved_inputs and not MARKERS.keys() >= saved_inputs.keys():
+            raise ValueError("Explicit live-in values must name callee-saved registers")
+        saved = MARKERS | (saved_inputs or {})
+        for name, value in saved.items():
             uc.reg_write(getattr(arm, f"UC_ARM_REG_{name.upper()}"), value)
         uc.reg_write(arm.UC_ARM_REG_R12, 0)
         uc.reg_write(arm.UC_ARM_REG_SP, STACK_INIT)
@@ -286,7 +290,7 @@ class ObjectMachine:
         if pc == SENTINEL and self.stop_reason is None and not error:
             preserved = uc.reg_read(arm.UC_ARM_REG_SP) == STACK_INIT and all(
                 uc.reg_read(getattr(arm, f"UC_ARM_REG_{name.upper()}")) == value
-                for name, value in MARKERS.items()
+                for name, value in saved.items()
             )
             code = "R" if preserved else "V"
         elif self.stop_reason is not None:

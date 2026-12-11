@@ -74,6 +74,7 @@ records = [
   "E9651",
   "E9652",
   "E9801",
+  "E9802",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -107,6 +108,7 @@ deep_reviewed = [
   "E9651",
   "E9652",
   "E9801",
+  "E9802",
 ]
 
 [[entity]]
@@ -128,7 +130,7 @@ id = "libmpr.shard-map"
 kind = "source"
 name = "docs/libmpr-map shard map and dashboard"
 aliases = ["libmpr-map", "libmpr_dashboard", "libmpr_progress.json"]
-summary = "The Git-tracked ten-domain map and its validated dashboard: 60.07 % overall after E9801, across 12 ABI items, 3,020 exports, 998 tags (676 DECOMPILED and 322 LOCATED), 37,576 function rows, and 586 imports. The generated libmpr_progress.json carries the per-grade totals."
+summary = "The Git-tracked ten-domain map and its validated dashboard: 63.52 % overall after E9802, across 12 ABI items, 3,020 exports, 998 tags (574 SPEC_READY, 102 DECOMPILED and 322 LOCATED), 37,576 function rows, and 586 imports. The generated libmpr_progress.json carries the per-grade totals."
 
 [[entity]]
 id = "libmpr.m9r"
@@ -854,3 +856,10 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r"]
 status = "verified-offline"
 text = "E9801 traces the +8 help pointers of 88 M9R tagged descriptors across 30 tables to the original read-only name lookup at 0x7ca34c. The returning help address and matched descriptor agree in all 88 positive runs; all 30 invalid-name controls return zero. The lookup exercises no handlers. These are help-text tokens and their proved usage takes the unchanged-denominator dashboard to 60.07 %."
 evidence = ["E2756", "E9801"]
+
+[[claim]]
+id = "MPR79"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r", "libmpr.tag-strings"]
+status = "verified-offline"
+text = "E9802 executes 574 original diagnostic pointer handoffs and their original linked consumers to return. Exact ring output, wraparound and disabled or empty-input controls pass in 1,722 cases with explicit empty guest rings, original descriptors and zero synthesized callee responses. The distinct tags reach SPEC_READY for the recorded diagnostic use, taking overall weighted maturity to 63.52 %. Runtime reachability and other tagged subsystem behavior remain open."
+evidence = ["E9802"]

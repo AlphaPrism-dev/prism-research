@@ -129,6 +129,16 @@ class TestLibmprPhase0(unittest.TestCase):
                 self.assertTrue(seen.isdisjoint(credited))
                 seen.update(credited)
 
+    def test_diagnostic_output_contracts_match_the_promoted_tags(self) -> None:
+        ledger = TRACKED_MAP / "diagnostic-tag-output-contracts.jsonl"
+        header, *rows = map(json.loads, ledger.read_text(encoding="utf-8").splitlines())
+        shard = json.loads((TRACKED_MAP / "shards/M9R_residue.json").read_bytes())
+        promoted = {tag["tag"] for tag in shard["tags"]
+                    if tag["state"] == "SPEC_READY" and header["evidence"] in tag["evidence"]}
+        self.assertEqual(len(promoted), header["rows"])
+        self.assertEqual(len(rows), len(promoted))
+        self.assertEqual({row["tag"] for row in rows}, promoted)
+
     def test_fail_closed_on_tampered_shard(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             td_path = Path(td)
