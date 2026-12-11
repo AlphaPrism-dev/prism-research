@@ -1591,6 +1591,22 @@ python mods/wifisync/test_wifisync_trampoline.py --firmware-dir PATH/fw-cache --
   Fsys: `A:/mods/wifisync.cfg`, `A:/mods/wifisync_ap.sh` and the photos under
   `A:/DCIM`. The catalog routes reach `A:/DCIM/<DCF folder>/<DCF name>` only; a
   request's name is checked before any Fsys call ([Names](#names)).
+* `A:` in those paths names the SD card, not a fixed Fsys letter. Fsys gives a
+  mounted device a free letter, so the card is not always `A:`
+  ([E0222](../../docs/evidence/0222-physical-sd-volume-device-association.md)
+  asks that a write check the drive's device rather than trust a fixed
+  letter). On a profile whose `libInfraFsys.so` drive table has been read
+  (today the `8.2.6.0` file of the ILCE-6400 2.00, ILCE-6100, ILCE-6600 and
+  ILCE-7RM3A profiles), every card path goes to the one drive whose device is
+  `/dev/mmca` in Sony's drive table `g_fsys`, read again for each path (log
+  `sd_drive <letter's code>`). With no such drive, two, or no table, nothing is
+  opened, listed or written on any drive (log `sd_drive_none <1 no table, 2 no
+  card, 3 two>`; the card listing answers Fsys's "not mounted",
+  `0x80000030`), and the `ws_sta.cfg` write checks the drive again before its
+  open and before its write (`sta_cfg_no_sd_drive`). On every other profile,
+  Fsys family B (ILCE-7C, ZV-E10) among them, and on a body with no camera
+  profile (the resolver's Fsys entries alone, as with `allow_untested=1`), the
+  table is not read and the card is `A:`, as before (log `sd_drive_fixed_a`).
 * The capture hook is written by the mod at ON, at the chosen profile's
   `ConPutWriteStill` (or, with `resolver=decide`, at the one the resolver found),
   only over its original 12 bytes, last of ON, and the original bytes go back at
