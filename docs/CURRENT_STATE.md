@@ -70,7 +70,14 @@ routines and `USER_TSK_INIT2`'s `tsk_init` calls `0x0010..0x0094`. The stock-Bac
 control leaves the registry/cfg zero. The frontier is now the same `pbl_adc`
 entry-0x94 wait (`0xBD8FB8`/`0x571AEC`), and the AP-CP link is still unconnected.
 
-## ILCE-6700 AP/CP co-sim state (2026-12-03, E9201-E9553)
+## ILCE-6700 AP/CP co-sim state
+
+**2026-12-09 recorded frontier.** In [E9620](evidence/9620-a6700-0x0119-request-parks-in-the-devpanel-pool-release-needs-a-second-message-on-0x90590819.md),
+the AP waits in AWAIT<1> for `0x0119` and the CP parks the reply in the DevPanel
+pool. The observer-free control at the same stop epoch shows no reply on the
+link. See the [handoff](a6700-cp/NEXT_SESSION.md) for subsequent research notes
+and the [split layout](A6700_SESSION_SETUP.md#0-repository-layout-split-of-2026-12-09)
+for the active QEMU source checkout. The next two entries are historical.
 
 **Latest (E9513-E9553, 2026-12-03):** in co-sim with an [A] map-A Backup value (the camera's own map-B `0x8_09000000` for item `0x00FA006C`) the real CP capsrv and `mpr::Init` pass ([E9513](evidence/9513-a6700-backup-item-0xfa006c-is-the-cp-capidtbl-base-map-b-0x8-09000000-passes-capsrv-and-mpr-init.md)); the AP then blocked in `init_hdmi` because the CP ADF readiness callbacks wait for a SYS_EVENT class-5 tick (E9516-E9519); CP INTID `0xFB` is the MTG RECV sync tick ([E9550](evidence/9550-a6700-cp-intid-0xfb-is-mtg-recv-sync-not-zpd-general-class-5-tick-contract-proposal.md)), and the opt-in, default-off `cp-mtg-recv-tick` ([E9551](evidence/9551-a6700-cosim-mtg-recv-tick-model-unblocks-adf-mode-2-hdmi-parked-frame-drains-and-ap-leaves-init-hdmi-next-boundary-icdt-pcidma-q5-refused.md)) lets the AP leave `init_hdmi`, reach the first screen request and present the OSD. Open boundary: the AP UI thread stalls in `scr0039_boot_controller::process_power_on` for event `0x01000081` ([E9553](evidence/9553-a6700-cosim-ap-ui-thread-stall-is-the-process-event-std-function-handler-scr0039-boot-controller-process-power-on-for-type-3-event-0x01000081-not-model-future-wait-last-ungated-wait-open.md)); the Icdt q=5 refusal is a side effect (E9552). The CP static census stands at 40.90 % (E9520-E9526). Dated milestones with images: [a6700-cp/MILESTONES.md](a6700-cp/MILESTONES.md). The paragraphs below are the E9445-E9464 and E9444-era status; the "Newest" co-sim sentence there (AP hang at cold-boot step 0x1E) is superseded.
 
