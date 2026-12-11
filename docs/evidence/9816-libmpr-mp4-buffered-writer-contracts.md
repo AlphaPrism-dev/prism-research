@@ -34,7 +34,7 @@ A nonnull `avcC` child at entry `+0x2c` reaches `0x86ea06` at `0x86f478`. The wr
 
 Fifteen cases at each load base return with authentic callees, preserved AAPCS state, exact output bytes and untouched guards. The verifier refuses unexpected kernel helpers, incomplete returns and mismatched calls. Forward and reverse traversal reproduce the [pinned size and digest ledger](../libmpr-map/mp4-writer-contracts.json), SHA-256 `a76b6304d778cba23b200f006b31c1d81a37fab27707ecd25e46afc1f5b19063`.
 
-This completes the tested M2B `tkhd-stsd-writer-abi` buffered serialization contract. The two original writer families consume supplied descriptors. Their integration with the runtime recording path and the producer of non-16:9 dimensions at clip close remain open. U-13 remains partial.
+This completes the tested M2B `tkhd-stsd-writer-abi` buffered serialization contract. The two original writer families consume supplied descriptors. Separately, E0893 observes the captured-build `tkhd` writer at QEMU clip close, and E0895 verifies 3:2 display metadata on camera. E0894 measures `1920x1080` in the `avc1` entry and SPS of the QEMU clip with `1920x1280` in `tkhd`. Arbitrary native coded dimensions and the runtime `stsd` descriptor path remain open. U-13 remains partial. [E0893](0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md), [E0894](0894-a6400-opengate-v3-unified-smod-qemu-e2e.md), [E0895](0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md).
 
 ```sh
 python -m tools.research.knowledge_map query tkhd

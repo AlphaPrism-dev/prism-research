@@ -2958,6 +2958,11 @@
         "C481",
         "C482",
         "C486",
+        "C0894",
+        "C0895",
+        "C0896",
+        "C0897",
+        "C0898",
         "C5003",
         "C5006",
         "C5008",
@@ -3071,6 +3076,7 @@
       "active_claims": [
         "C23",
         "C24",
+        "C0896",
         "C495",
         "C8100",
         "C8101",
@@ -3844,6 +3850,12 @@
       ],
       "anchor": "imaging-pipeline.md#img-opengate-user-space-gates",
       "active_claims": [
+        "C0893",
+        "C0894",
+        "C0895",
+        "C0896",
+        "C0897",
+        "C0898",
         "C424",
         "C425",
         "C426",
@@ -4508,7 +4520,8 @@
       "anchor": "libmpr.md#libmpr-camera-build",
       "active_claims": [
         "MPR13",
-        "MPR14"
+        "MPR14",
+        "MPR94"
       ],
       "inactive_claims": []
     },
@@ -4601,7 +4614,6 @@
         "MPR11",
         "MPR12",
         "MPR13",
-        "MPR17",
         "MPR18",
         "MPR19",
         "MPR26",
@@ -4615,9 +4627,12 @@
         "MPR64",
         "MPR89",
         "MPR90",
-        "MPR93"
+        "MPR93",
+        "MPR94"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "MPR17"
+      ]
     },
     "libmpr.m2d": {
       "area": "libmpr",
@@ -4849,12 +4864,13 @@
         "MPR12",
         "MPR14",
         "MPR16",
-        "MPR17",
         "MPR18",
         "MPR19",
         "MPR93"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "MPR17"
+      ]
     },
     "libmpr.tkhd-serializer": {
       "area": "libmpr",
@@ -4871,14 +4887,16 @@
         "MPR11",
         "MPR12",
         "MPR13",
-        "MPR17",
         "MPR18",
         "MPR26",
         "MPR30",
         "MPR32",
-        "MPR93"
+        "MPR93",
+        "MPR94"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "MPR17"
+      ]
     },
     "libmpr.size-gate": {
       "area": "libmpr",
@@ -21450,7 +21468,7 @@
         "kind": "claim",
         "id": "MPR17",
         "file": "0803-a6400-frame-size-gates-capability-gate-sgc0-timing.md",
-        "status": "open"
+        "status": "retracted"
       },
       {
         "area": "libmpr",
@@ -21756,6 +21774,13 @@
       {
         "area": "imaging-pipeline",
         "kind": "claim",
+        "id": "C0893",
+        "file": "0813-a6400-camera-lab-opengate-hd-m10-and-tkhd-writers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
         "id": "C0813",
         "file": "0813-a6400-camera-lab-opengate-hd-m10-and-tkhd-writers.md",
         "status": "verified-physical"
@@ -21779,18 +21804,12 @@
         "kind": "claim",
         "id": "MPR17",
         "file": "0813-a6400-camera-lab-opengate-hd-m10-and-tkhd-writers.md",
-        "status": "open"
+        "status": "retracted"
       },
       {
         "area": "libmpr",
         "kind": "frontier",
         "id": "F01",
-        "file": "0813-a6400-camera-lab-opengate-hd-m10-and-tkhd-writers.md"
-      },
-      {
-        "area": "libmpr",
-        "kind": "frontier",
-        "id": "F02",
         "file": "0813-a6400-camera-lab-opengate-hd-m10-and-tkhd-writers.md"
       },
       {
@@ -21846,6 +21865,13 @@
       {
         "area": "imaging-pipeline",
         "kind": "claim",
+        "id": "C0893",
+        "file": "0814-a6400-opengate-longterm-hd32-10bit-and-tkhd-unicorn.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
         "id": "C8106",
         "file": "0814-a6400-opengate-longterm-hd32-10bit-and-tkhd-unicorn.md",
         "status": "verified-offline"
@@ -21862,18 +21888,12 @@
         "kind": "claim",
         "id": "MPR17",
         "file": "0814-a6400-opengate-longterm-hd32-10bit-and-tkhd-unicorn.md",
-        "status": "open"
+        "status": "retracted"
       },
       {
         "area": "libmpr",
         "kind": "frontier",
         "id": "F01",
-        "file": "0814-a6400-opengate-longterm-hd32-10bit-and-tkhd-unicorn.md"
-      },
-      {
-        "area": "libmpr",
-        "kind": "frontier",
-        "id": "F02",
         "file": "0814-a6400-opengate-longterm-hd32-10bit-and-tkhd-unicorn.md"
       }
     ],
@@ -22853,12 +22873,6 @@
         "area": "libmpr",
         "kind": "frontier",
         "id": "F01",
-        "file": "0854-libmpr-m2b-tkhd-candidate-trace-and-fixed16-scan.md"
-      },
-      {
-        "area": "libmpr",
-        "kind": "frontier",
-        "id": "F02",
         "file": "0854-libmpr-m2b-tkhd-candidate-trace-and-fixed16-scan.md"
       }
     ],
@@ -23859,6 +23873,147 @@
         "kind": "frontier",
         "id": "F2",
         "file": "0892-ilce-7c-203-self-timer-and-media-output.md"
+      }
+    ],
+    "E0893": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0893",
+        "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0894",
+        "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR94",
+        "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md"
+      }
+    ],
+    "E0894": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0894",
+        "file": "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0895",
+        "file": "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR94",
+        "file": "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md"
+      }
+    ],
+    "E0895": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0895",
+        "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0896",
+        "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR94",
+        "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md"
+      }
+    ],
+    "E0896": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0896",
+        "file": "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0897",
+        "file": "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR94",
+        "file": "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md"
+      }
+    ],
+    "E0897": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0897",
+        "file": "0897-a6400-opengate-5k1-v3-smooth-24p.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0898",
+        "file": "0897-a6400-opengate-5k1-v3-smooth-24p.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0898": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0898",
+        "file": "0898-a6400-opengate-4k-camcore-smooth-24p.md",
+        "status": "verified-offline"
       }
     ],
     "E1777": [
@@ -53916,12 +54071,6 @@
         "kind": "frontier",
         "id": "F01",
         "file": "9568-libmpr-mp4-box-writer-chain.md"
-      },
-      {
-        "area": "libmpr",
-        "kind": "frontier",
-        "id": "F02",
-        "file": "9568-libmpr-mp4-box-writer-chain.md"
       }
     ],
     "E9569": [
@@ -55304,6 +55453,12 @@
         "id": "MPR93",
         "file": "9816-libmpr-mp4-buffered-writer-contracts.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "9816-libmpr-mp4-buffered-writer-contracts.md"
       }
     ],
     "README": [
@@ -58800,6 +58955,28 @@
     ],
     "0892-ilce-7c-203-self-timer-and-media-output.md": [
       "qemu-a7c"
+    ],
+    "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md": [
+      "imaging-pipeline",
+      "libmpr"
+    ],
+    "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md": [
+      "imaging-pipeline",
+      "libmpr"
+    ],
+    "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md": [
+      "imaging-pipeline",
+      "libmpr"
+    ],
+    "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md": [
+      "imaging-pipeline",
+      "libmpr"
+    ],
+    "0897-a6400-opengate-5k1-v3-smooth-24p.md": [
+      "imaging-pipeline"
+    ],
+    "0898-a6400-opengate-4k-camcore-smooth-24p.md": [
+      "imaging-pipeline"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
       "qemu-a6400"

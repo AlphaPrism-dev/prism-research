@@ -231,7 +231,7 @@ STATUS_SNAPSHOT = StatusSnapshot(
         ),
         boundary=(
             "The original replays use supplied geometry and codec descriptors. "
-            "The runtime producer of non-16:9 clip geometry remains open."
+            "Native arbitrary-aspect coded geometry remains open."
         ),
         tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",
     ),

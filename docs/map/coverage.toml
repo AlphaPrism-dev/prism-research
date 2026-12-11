@@ -156,10 +156,10 @@ map_area = "libmpr"
 backlog_area = "#libmpr"
 backlog_phrase = "arbitrary-aspect MP4 muxing (`tkhd`/`stsd`)"
 verdict = "partial"
-evidence = ["E0795:a6400-libmpr", "E0803", "E0813:a6400", "E0814", "E9568", "E0854", "E0865", "E0867", "E0875", "E0882", "E0885", "E9816"]
-claims = ["MPR11", "MPR12", "MPR17", "MPR18", "MPR19", "MPR26", "MPR30", "MPR32", "MPR33", "MPR34", "MPR35", "MPR36", "MPR37", "MPR38", "MPR39", "MPR40", "MPR93"]
+evidence = ["E0795:a6400-libmpr", "E0803", "E0813:a6400", "E0814", "E9568", "E0854", "E0865", "E0867", "E0875", "E0882", "E0885", "E9816", "E0893", "E0894", "E0895", "E0896"]
+claims = ["MPR11", "MPR12", "MPR18", "MPR19", "MPR26", "MPR30", "MPR32", "MPR33", "MPR34", "MPR35", "MPR36", "MPR37", "MPR38", "MPR39", "MPR40", "MPR93", "MPR94"]
 frontiers = ["F02"]
-gap = "E9816 produces byte-verified 3:2 tkhd version 0 and 1 boxes and stsd/avc1/avcC output through the original in-memory writers. Stock QEMU recordings verify 1920x1080 tkhd and avc1. The runtime producer of non-16:9 dimensions and execution of these writers on the clip-close path remain open (F02)."
+gap = "E9816 verifies the buffered tkhd, stsd, avc1 and avcC writers. E0893–E0896 observe the tkhd path at clip close and verify 3:2 display metadata in QEMU and on camera. The closed HD QEMU clip retains 1920x1080 in avc1 and SPS with 1920x1280 in tkhd. Native arbitrary-aspect coded geometry and its runtime descriptor path remain open (F02)."
 
 [[outcome]]
 id = "U-14"

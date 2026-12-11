@@ -20,9 +20,11 @@
         "E0882",
         "E0886",
         "E2881",
-        "E9816"
+        "E9816",
+        "E0893",
+        "E0895"
       ],
-      "notes": "E9816 verifies both original buffered tkhd versions and the stsd visual entry and avcC writer at two load bases. The descriptor producer and non-16:9 clip-close reachability remain open (F02)."
+      "notes": "E9816 verifies both original buffered tkhd versions and the stsd visual entry and avcC writer at two load bases. E0893 and E0895 establish the captured-build display-height rewrite at clip close. The native coded geometry and live stsd descriptor path remain open (F02)."
     },
     {
       "id": "xavc-multiplex-abi",

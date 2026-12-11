@@ -89,6 +89,10 @@ records = [
   "E9814",
   "E9815",
   "E9816",
+  "E0893",
+  "E0894",
+  "E0895",
+  "E0896",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -137,6 +141,10 @@ deep_reviewed = [
   "E9814",
   "E9815",
   "E9816",
+  "E0893",
+  "E0894",
+  "E0895",
+  "E0896",
 ]
 
 [[entity]]
@@ -165,7 +173,7 @@ id = "libmpr.m9r"
 kind = "problem"
 name = "M9R residue shard"
 aliases = ["M9R", "Residue: unclassified tags, exports, imports & functions"]
-summary = "The residue shard holds 34,848 function rows (1,208 SPEC_READY, 27,083 DECOMPILED, 6,557 LOCATED) after E9808. E9650, E9652 and E9801 verify 663 diagnostic tag dataflows in this shard, and E9802, E9804 and E9810–E9815 complete 750 output contracts in this shard."
+summary = "The residue shard holds 34,848 function rows (1,208 SPEC_READY, 27,083 DECOMPILED, 6,557 LOCATED) after E9808. E9650, E9652 and E9801 verify 663 diagnostic tag dataflows in this shard, and E9802, E9804, E9810 and E9813–E9815 complete 750 output contracts in this shard."
 
 [[entity]]
 id = "libmpr.m2b"
@@ -394,7 +402,8 @@ evidence = ["E0795:a6400-libmpr"]
 [[claim]]
 id = "MPR17"
 entities = ["libmpr.m2b", "libmpr.mp4-trak-writer", "libmpr.tkhd-serializer"]
-status = "open"
+status = "retracted"
+superseded_by = "MPR94"
 text = "At clip close the writer that populates [r5+0x5C] width and [r5+0x60] height is not identified. No store to the trak node's +0x60/+0x64 slots exists anywhere in the muxer, the E0795 emitter +0x86F4D4 did not run in any recording that closed a clip, and the serializer was executed only with synthetic descriptors; the active tkhd-literal writers +0x7F4FF4 and +0x82F258 are candidates, not proof."
 evidence = ["E0803", "E0813:a6400", "E0814"]
 
@@ -559,16 +568,12 @@ read_in_result = "Per-item state moves in docs/libmpr-map/shards with the eviden
 
 [[frontier]]
 id = "F02"
-title = "Where the tkhd width and height are populated at clip close"
+title = "Native coded geometry through the runtime stsd and encoder path"
 state = "open"
 entities = ["libmpr.tkhd-serializer", "libmpr.mp4-trak-writer", "libmpr.m2b"]
-evidence = ["E0803", "E0813:a6400", "E0814", "E9568", "E0854"]
-next = "E0854 eliminates +0x7F4FF4, +0x82F258, +0x813d9c, and static [+0x5c/+0x60] stores in 0x7F0000..0x840000. Next: store-watch the tkhd payload, descriptor words +0x5C/+0x60, and node slots +0x60/+0x64 in qemu-a6400 during a stock XAVC S clip close, then with a 1620x1080 start parameter, before proposing any Open Gate table edit."
-hypotheses = [
-  "H1: a table keyed by size_id or by the record setting supplies the pair at file close, and a gate B hit alone never reaches it.",
-  "H2: the pair is written by the av-cam.bin encoder start reply, so no libmpr.so-only change can widen the container.",
-]
-read_in_result = "The first store to the width/height slot with its writer PC, plus whether that store happens in a stock HD clip and in a re-keyed gate B clip."
+evidence = ["E0803", "E0893", "E0894", "E0895", "E0896", "E9816"]
+next = "The captured-build tkhd path has been observed at clip close, and the 3:2 display-height rewrite has recorded on camera. Follow the actual avc1 writer and its input descriptor in the recording path, and compare the coded width and height in avc1 and SPS with the encoder start and completed clip."
+read_in_result = "The original writer and geometry producer PCs, with matching coded dimensions in the encoder, avc1 and SPS of a closed non-16:9 clip."
 
 [[frontier]]
 id = "F03"
@@ -987,5 +992,12 @@ evidence = ["E9812", "E2749", "E9802"]
 id = "MPR93"
 entities = ["libmpr.so", "libmpr.m2b", "libmpr.tkhd-serializer", "libmpr.mp4-trak-writer"]
 status = "verified-offline"
-text = "E9816 executes the stock I/O initializer and tkhd builder 0x837238 to emit complete 92-byte version-0 and 104-byte version-1 boxes. Width/height are at box-relative +0x54/+0x58 and +0x60/+0x64 respectively. The original stsd parent 0x86f36c emits one or two avc1 entries and can emit the avcC child through 0x86ea06. Each layout passes 15 exact-buffer cases, including three null inputs and multiple 3:2 geometries, with original callees. The tested buffered writer ABI reaches SPEC_READY and the dashboard reaches 75.14 %. Live non-16:9 clip-close reachability and descriptor production remain open."
+text = "E9816 executes the stock I/O initializer and tkhd builder 0x837238 to emit complete 92-byte version-0 and 104-byte version-1 boxes. Width/height are at box-relative +0x54/+0x58 and +0x60/+0x64 respectively. The original stsd parent 0x86f36c emits one or two avc1 entries and can emit the avcC child through 0x86ea06. Each layout passes 15 exact-buffer cases, including three null inputs and multiple 3:2 geometries, with original callees. The tested buffered writer ABI reaches SPEC_READY and the dashboard reaches 75.14 %. Live stsd reachability and native non-16:9 coded descriptor production remain open."
 evidence = ["E9816", "E2881", "E2892", "E9568"]
+
+[[claim]]
+id = "MPR94"
+entities = ["libmpr.camera-build", "libmpr.m2b", "libmpr.tkhd-serializer"]
+status = "verified-physical"
+text = "E0893 observes the captured-build original tkhd builder, serializer and caller at XAVC S clip close in QEMU. The original captured writer consumes the overridden 3:2 display height. E0894 verifies tkhd 1920x1280 with 1920x1080 in avc1 and SPS in a closed QEMU clip. E0895 confirms the HD display rewrite on camera, and E0896 records a 3840x2160 coded 4K stream with 3840x2560 track display geometry. Arbitrary native coded geometry and the live stsd path remain open."
+evidence = ["E0893", "E0894", "E0895", "E0896"]
