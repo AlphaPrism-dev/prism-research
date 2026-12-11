@@ -70,6 +70,7 @@ records = [
   "E0893",
   "E0894",
   "E0895",
+  "E0896",
 ]
 
 [[entity]]
@@ -574,6 +575,13 @@ entities = ["mod.loader-v2"]
 status = "inference"
 text = "A candidate first-install route for the ILCE-7RM4A 1.13 is present statically: libJiritsu.so (166,664 B, nflasha15 /usr/lib) ships the same command set the proven ILCE-7M3 route used (E0811): adj_cmd_set_file_path, adj_cmd_set_file2, adj_cmd_get_file2, cmd_file_delete2, cmd_mount, adj_cmd_get_file_hash. The handler adj_cmd_set_file2 (0x5a70, len 0x374) calls dlopen at 0x5d10 with the operated path in r8 and RTLD_LAZY, and adj_cmd_set_file (0x5630) does the same at 0x57d4, so the handler that writes an uploaded file then loads it as a library and runs its DT_INIT constructor in the firmware process; the binary carries the literal paths /tmp/jiritsu/libJit.so and /tmp/jiritsu/ramdsk_libJit/libJit.so, the E0811 upload target. This addresses the E0828 open blocker (no qualified camera-side first write). It is static only: no service mode, SET_FILE2 or dlopen was triggered, the 1.13 AdjustControl code map was not re-derived, no 7RM4A Jiritsu loader was built, and there is no sony-a7rm4a service harness. No QEMU, no camera."
 evidence = ["E0895"]
+
+[[claim]]
+id = "C9208"
+entities = ["mod.loader-v2"]
+status = "verified-offline"
+text = "The volatile RAM route for the ILCE-7RM4A 1.13 is validated in QEMU sony-a7rm4a (RECIPE=ilce_7rm4a, packaged inputs, kernel 3.0.27). On a stock boot (no persistent install), the freestanding libJit.so constructor (ram_kit_ilce7m3.c, body-agnostic) mounts tmpfs on /tmp_bt, writes mlv2_card_read.elf + ram_launch_ilce7rm4a.sh to /tmp_bt/kit, and runs the launcher; the launcher reads MLV2.TAR (dd37de53...) from the Slot-1 card /dev/mmca1, checks the pinned SHA-256, and runs guard check (STATE hooks=stock) -> install (191 threads frozen and resumed, shim relocated to the live im.elf base, result=0) -> check (STATE hooks=v2 shim=shim). Receipt: A7RM4A_RAM_INSTALLED then A7RM4A_RAM_PERSISTENT_UNCHANGED, with the /setting manifest SHA-256 byte-identical before and after (a9a9eeee...) and /etc/ld.so.preload absent before and after; the only new mount is the volatile tmpfs /tmp_bt (size=4096k). core.bin and the three demo mods stage under /tmp_bt and the loader actively manages the card (sd-managed present). A fresh boot of the same inputs with no injection shows no /tmp_bt and no /etc/ld.so.preload, so power-off reverts. The Senser/Jiritsu transport is not emulated: the constructor was fired by LD_PRELOAD=<tmpfs>/libJit.so /bin/busybox true from the stock root console (E0808 stand-in; E0895 is the static basis for the on-camera SET_FILE2 -> dlopen path). The Mods-tab UI and a mod ON/OFF were not re-driven here (E0893 covers that for this loader). No camera."
+evidence = ["E0896"]
 
 [[frontier]]
 id = "F02"
