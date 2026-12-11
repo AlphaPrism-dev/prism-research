@@ -1,6 +1,8 @@
 # E0896: Emulator g_fsys drive-table layout and letter order (ILCE-6400 8.2.6.0)
 
-2026-12-10. Emulator only. In the `sony-a6400` QEMU machine running the ILCE-6400 2.00 build (8.2.6.0) from the owner's own flash copy, Sony's Fsys drive table `g_fsys` had internal flash on `A:` and the SD card on `B:`: `A:` = `/dev/nflasha23`, `B:` = `/dev/mmca`. That is the reverse of the physical ILCE-6400 in [E0222](0222-physical-sd-volume-device-association.md) (`A:` = `/dev/mmca`, `B:` = `/dev/nflasha23`). The record layout E0222 used (letter at record +0x0B, device name at +0x954) holds here too, and the device name's length is the byte at +0x973. The WiFiSync drive lookup on branch `wifisync/sd-drive` relies on this layout and found the card on `B:`.
+2026-12-10. Emulator only for the drive-table read; updated the same day with one observation on the owner's physical camera (Limits). In the `sony-a6400` QEMU machine running the ILCE-6400 2.00 build (8.2.6.0) from the owner's own flash copy, Sony's Fsys drive table `g_fsys` had internal flash on `A:` and the SD card on `B:`: `A:` = `/dev/nflasha23`, `B:` = `/dev/mmca`. That is the reverse of the physical ILCE-6400 in [E0222](0222-physical-sd-volume-device-association.md) (`A:` = `/dev/mmca`, `B:` = `/dev/nflasha23`). The record layout E0222 used (letter at record +0x0B, device name at +0x954) holds here too, and the device name's length is the byte at +0x973. The WiFiSync drive lookup on branch `wifisync/sd-drive` relies on this layout and found the card on `B:`.
+
+Labels: [P] observed on the owner's physical camera; [I] inference.
 
 ## Inputs (owner inputs, not committed)
 
@@ -34,7 +36,7 @@ The WiFiSync build in a3-sdb, which reads these records (letter +0x0B, device +0
 ## Limits
 
 - Emulator only for the table read. Whether the `A:`/`B:` order comes from the emulator (for example the time the card appears relative to the internal-flash mount) or from 8.2.6.0 itself is not known. [I] E0222's camera ran the 8.2.6.0 `libmpr.so` ([E0757](0757-opengate-a1-captured-libmpr-hooks-and-fast-loop-kit.md):15, `bb31351c…`, the 8.2.6.0 hash in `docs/plans/wifisync-universal-study.md:290`), and E0222's physical body had the card on `A:`.
-- [P] 2026-12-10, the owner's physical ILCE-6400 2.00 (8.2.6.0) body, card in the slot from power-on: `main`'s WiFiSync (fixed `A:`, `build_wsl.sh` output of `37b4f88d0`, `4b582710…`) logged `config_sd 303` and `dcim_find_rc 0` at ON and served the card's photos, so `A:` was the card on that body. `g_fsys` was not read there, and the drive-by-device build did not run there. So far the card on `B:` has been seen only in this emulator.
+- [P] 2026-12-10, the owner's physical ILCE-6400 2.00 (8.2.6.0) body, card in the slot from power-on: `main`'s WiFiSync (fixed `A:`, `build_wsl.sh` output of `37b4f88d0`, `4b582710…`) logged `config_sd 303` and `dcim_find_rc 0` at ON and served the card's photos. [I] So `A:` was the card on that body. `g_fsys` was not read there, and the drive-by-device build did not run there. So far the card on `B:` has been seen only in this emulator.
 - One `libInfraFsys.so` (8.2.6.0). The 8.2.5.7, ILCE-6400A and ILCE-7M3 files were not read, and Fsys family B (ILCE-7C, ZV-E10) uses other structure offsets ([WiFiSync porting notes](../WIFISYNC_PORTING.md)). The WiFiSync lookup therefore reads the table only on this file and keeps `A:` on every other profile and on a body with no profile.
 - Only the bytes named above were interpreted. The other header bytes and the rest of each record were not.
 - The run logs stay outside the repository with the owner: they come from the owner's flash copy.
