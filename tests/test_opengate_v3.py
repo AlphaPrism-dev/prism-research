@@ -25,12 +25,19 @@ at relocated ASLR libmpr.so base 0x06D56000:
 """
 from __future__ import annotations
 
+import argparse
+import hashlib
+import io
 import json
 import re
 import struct
+import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from src.a6400.avcam.og_patch_specs import verify_libmpr_for_target, verify_oril_for_target
 from tools.kits import opengate_a6400 as kit
 from tools.research.pack_mod import fnv1a_32
 from tools.research.pack_mod_v2 import (
@@ -92,7 +99,7 @@ _GROUP_BITS = {
 
 TARGETS = [
     {
-        "name": "ilce_6400_8260",
+        "name": "ilce_6400",
         "mod_dir": ROOT / "artifacts/tests/og-v3-8260",
         "header": ROOT / "mods/opengate_v3/generated_tables_ilce_6400.h",
         "avcam": ROOT / "artifacts/hardware/av-cam-camera-original.bin",
@@ -114,6 +121,14 @@ TARGETS = [
         "helpers": {"818f04": 0x818F04, "80014e": 0x80014E, "800186": 0x800186, "818f1a": 0x818F1A},
     },
 ]
+
+
+def read_module(cfg: dict) -> bytes:
+    mod_path = cfg["mod_dir"] / "OpenGate.mod"
+    blob = mod_path.read_bytes()
+    if "mod_sha256" in cfg and hashlib.sha256(blob).hexdigest() != cfg["mod_sha256"]:
+        raise ValueError(f"{mod_path}: SHA-256 differs from the built module")
+    return blob
 
 
 def parse_generated_entries(header_path: Path) -> list[dict]:
@@ -283,11 +298,14 @@ class OpenGateV3Harness:
         self.cfg = cfg
         self.mod_base = mod_base
         self.lib_base = lib_base
-        self.parsed = parse_smod_v2_full((cfg["mod_dir"] / "OpenGate.mod").read_bytes())
+        self.parsed = parse_smod_v2_full(read_module(cfg))
         self.entries = parse_generated_entries(cfg["header"])
         self.avcam_orig = cfg["avcam"].read_bytes()
         self.avcam_ram = bytearray(self.avcam_orig)
         lib_bytes = cfg["libmpr"].read_bytes()
+        if "mod_sha256" in cfg:
+            verify_oril_for_target(self.avcam_orig, cfg["name"])
+            verify_libmpr_for_target(lib_bytes, cfg["name"])
 
         # Apply RLC1 relocations for libmpr.so ASLR relocation (0x07144000 -> lib_base).
         code = bytearray(self.parsed["code"])
@@ -500,6 +518,8 @@ class OpenGateV3Harness:
 
 
 class TestOpenGateV3(unittest.TestCase):
+    targets = TARGETS
+
     @staticmethod
     def _require_unicorn_and_files(cfg: dict) -> None:
         try:
@@ -520,12 +540,14 @@ class TestOpenGateV3(unittest.TestCase):
             ["24p (23.98)", "25p (PAL)", "30p (29.97)", "Stock"],
             ["Auto (3/2)", "OFF (16/9)"],
         ]
-        for cfg in TARGETS:
+        for cfg in self.targets:
             mod_path = cfg["mod_dir"] / "OpenGate.mod"
             pack_path = cfg["mod_dir"] / "pack.json"
             sym_path = cfg["mod_dir"] / "ogv3.sym"
             if not mod_path.is_file() or not pack_path.is_file():
                 self.skipTest(f"missing build outputs in {cfg['mod_dir']}")
+            if not cfg["header"].is_file():
+                self.skipTest(f"missing {cfg['header']}")
 
             pack = json.loads(pack_path.read_text(encoding="utf-8"))
             self.assertEqual(pack["hooks"], 1)
@@ -535,7 +557,7 @@ class TestOpenGateV3(unittest.TestCase):
             self.assertEqual(pack["reloc_words"][0]["lib"], "libmpr.so")
             self.assertEqual(int(pack["reloc_words"][0]["value"], 16), cfg["ret_va"])
 
-            parsed = parse_smod_v2_full(mod_path.read_bytes())
+            parsed = parse_smod_v2_full(read_module(cfg))
             self.assertEqual(parsed["flags"], FLAG_RELOC | FLAG_SUBMENU)
             self.assertEqual(parsed["bss_size"], 64)
             self.assertEqual(len(parsed["hooks"]), 1)
@@ -567,7 +589,7 @@ class TestOpenGateV3(unittest.TestCase):
             self.assertEqual(sum(1 for e in entries if e["group_mask"] & OG_GRP_4K_6K), 209)
             k1_entries = [e for e in entries if e["group_mask"] & OG_GRP_4K_5K1]
             self.assertEqual(len(k1_entries), 1)
-            expected_k1_pa = 0x0392F5AA if cfg["name"] == "ilce_6400_8260" else 0x0392085A
+            expected_k1_pa = 0x0392F5AA if cfg["name"] == "ilce_6400" else 0x0392085A
             self.assertEqual(k1_entries[0]["pa"], expected_k1_pa)
             self.assertEqual(k1_entries[0]["stock"], 0x1612)
             self.assertEqual(k1_entries[0]["patched"], 0x160C)
@@ -587,7 +609,7 @@ class TestOpenGateV3(unittest.TestCase):
                 self.assertEqual(reloc["words"][0]["offset"], syms["ml_ret_tkhd_ser"])
 
     def test_fail_closed_bad_oril_and_single_site_mismatch(self) -> None:
-        for cfg in TARGETS:
+        for cfg in self.targets:
             with self.subTest(target=cfg["name"]):
                 self._require_unicorn_and_files(cfg)
                 h = OpenGateV3Harness(cfg)
@@ -745,7 +767,7 @@ class TestOpenGateV3(unittest.TestCase):
             ),
         ]
 
-        for cfg in TARGETS:
+        for cfg in self.targets:
             with self.subTest(target=cfg["name"]):
                 self._require_unicorn_and_files(cfg)
                 h = OpenGateV3Harness(cfg, lib_base=ASLR_LIBMPR_BASE)
@@ -785,7 +807,7 @@ class TestOpenGateV3(unittest.TestCase):
                         self.assertEqual(h.invoke_tkhd(3840, 2160), (3840, 2160, 3840, 2160))
 
     def test_live_tier_switching_populated_bss_and_kit_log_parsing(self) -> None:
-        for cfg in TARGETS:
+        for cfg in self.targets:
             with self.subTest(target=cfg["name"]):
                 self._require_unicorn_and_files(cfg)
                 h = OpenGateV3Harness(cfg, lib_base=ASLR_LIBMPR_BASE)
@@ -883,5 +905,85 @@ class TestOpenGateV3(unittest.TestCase):
                         self.assertIsNotNone(desc, f"kit failed to describe hook line: {raw_line!r}")
 
 
+def run_build_gate(argv: list[str] | None = None) -> int:
+    """Verify one fresh build, with every test required to pass."""
+    parser = argparse.ArgumentParser(description=run_build_gate.__doc__)
+    targets = {cfg["name"]: cfg for cfg in TARGETS}
+    parser.add_argument("--target", required=True, choices=targets)
+    parser.add_argument("--build-dir", required=True, type=Path)
+    parser.add_argument("--mod-sha256", required=True)
+    args = parser.parse_args(argv)
+    cfg = dict(targets[args.target], mod_dir=args.build_dir, mod_sha256=args.mod_sha256)
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestOpenGateV3)
+    if not suite.countTestCases():
+        parser.error("no OpenGate v3 tests found")
+    for test in suite:
+        test.targets = (cfg,)
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    return 0 if result.wasSuccessful() and not result.skipped and not result.expectedFailures else 1
+
+
+class TestOpenGateBuildGate(unittest.TestCase):
+    def test_verifier_uses_fresh_bytes_and_only_the_selected_target(self) -> None:
+        scratch = ROOT / "artifacts" / "tests"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as tmp:
+            build_dir = Path(tmp) / "build"
+            build_dir.mkdir()
+            mod = build_dir / "OpenGate.mod"
+            fresh_bytes = b"fresh module"
+            mod.write_bytes(fresh_bytes)
+            # Use two distinguishable target configurations with stale module fixtures.
+            targets = []
+            for cfg in TARGETS:
+                stale_dir = Path(tmp) / cfg["name"]
+                stale_dir.mkdir()
+                (stale_dir / "OpenGate.mod").write_bytes(b"stale fixture module")
+                targets.append(dict(cfg, mod_dir=stale_dir))
+
+            for selected in targets:
+                with self.subTest(target=selected["name"]):
+                    class ReadBuiltModule(unittest.TestCase):
+                        def test_reads_target(self):
+                            self.assertEqual(len(self.targets), 1)
+                            cfg = self.targets[0]
+                            self.assertEqual(cfg["name"], selected["name"])
+                            for key in ("header", "avcam", "libmpr", "hook_va"):
+                                self.assertEqual(cfg[key], selected[key])
+                            self.assertEqual(read_module(cfg), fresh_bytes)
+
+                    args = ["--target", selected["name"], "--build-dir", str(build_dir),
+                            "--mod-sha256", hashlib.sha256(fresh_bytes).hexdigest()]
+                    output = io.StringIO()
+                    runner = unittest.TextTestRunner(stream=output)
+                    with (
+                        patch(f"{__name__}.TARGETS", targets),
+                        patch(f"{__name__}.TestOpenGateV3", ReadBuiltModule),
+                        patch.object(unittest, "TextTestRunner", return_value=runner),
+                    ):
+                        self.assertEqual(run_build_gate(args), 0, output.getvalue())
+
+    def test_verifier_refuses_partial_skips_and_failures(self) -> None:
+        class RequiredChecks(unittest.TestCase):
+            def test_passes(self):
+                pass
+
+            def test_required(self):
+                with self.subTest(target="ilce_6400"):
+                    raise problem
+
+        args = ["--target", "ilce_6400", "--build-dir", "unused", "--mod-sha256", "unused"]
+        for problem in (unittest.SkipTest("missing firmware"), AssertionError("runtime mismatch")):
+            with self.subTest(problem=type(problem).__name__):
+                runner = unittest.TextTestRunner(stream=io.StringIO())
+                with (
+                    patch(f"{__name__}.TestOpenGateV3", RequiredChecks),
+                    patch.object(unittest, "TextTestRunner", return_value=runner),
+                ):
+                    self.assertEqual(run_build_gate(args), 1)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["verify-build"]:
+        raise SystemExit(run_build_gate(sys.argv[2:]))
     unittest.main()
