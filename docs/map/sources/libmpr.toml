@@ -22,6 +22,7 @@ records = [
   "E2925",
   "E2926",
   "E2927",
+  "E2928",
   "E2904",
   "E2905",
   "E2906",
@@ -881,3 +882,6 @@ evidence = ["E2926"]
 id = "MPR87"
 text = "The MXF clip status converters preserve codes 0 through 3 in both directions and replace larger unsigned inputs with zero. The shotmark converter maps only selector 2 to 2. All other inputs give 1, including zero."
 evidence = ["E2927"]
+id = "MPR88"
+text = "FlashLib reads 38 distinct file type records at 0xc1c3f8 with stride 16. Unknown IDs return flag 1 and both lengths 0x1f800. SetPaddingData always writes a two-byte header, even for requested lengths 0 and 1."
+evidence = ["E2928"]
