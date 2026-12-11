@@ -221,17 +221,17 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9824",
-        path="docs/evidence/9824-libmpr-structured-recorder-sequences.md",
+        evidence_id="E9825",
+        path="docs/evidence/9825-libmpr-request-and-storage-diagnostic-output.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: 12 original structured recorder export contracts",
+        title="ILCE-6400 libmpr.so: original request and storage diagnostic output",
         demonstrated=(
-            "Original unwind and branch entries support 1,156 additional bounded decompilations. "
-            "Twelve structured recorder exports complete original output contracts. Weighted maturity is 76.24%."
+            "The original camera library emits twelve request, filename usage and storage tags in 36 exact cases. "
+            "Twelve structured recorder exports complete original output contracts. Weighted maturity is 76.38%."
         ),
         boundary=(
-            "The original recorder consumes supplied diagnostic records. "
-            "Codec execution and worker scheduling with concurrent producers remain open."
+            "Filename usage reaches the original null-input validation. "
+            "Valid file operations remain open in these diagnostics."
         ),
         tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",
     ),

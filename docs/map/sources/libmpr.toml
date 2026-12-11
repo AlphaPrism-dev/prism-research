@@ -100,6 +100,7 @@ records = [
   "E9822",
   "E9823",
   "E9824",
+  "E9825",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -159,6 +160,7 @@ deep_reviewed = [
   "E9822",
   "E9823",
   "E9824",
+  "E9825",
 ]
 
 [[entity]]
@@ -1064,3 +1066,10 @@ entities = ["libmpr.so", "libmpr.osal-uipc", "libmpr.function-rows", "libmpr.sha
 status = "verified-offline"
 text = "E9824 verifies twelve original MprIfLog structured diagnostic exports, including the five-slot media lookup and the audio, still and encoder projections. Each of two provider layouts completes 168 cases in each recorder mode and processes 551 original messages per mode. Exact payload order, ring guards, clock reads, original free and allocator block reuse reproduce. Twelve M1A export rows and their unique complete function rows reach SPEC_READY."
 evidence = ["E9824", "E9818", "E9809"]
+
+[[claim]]
+id = "MPR102"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.shard-map", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9825 exercises twelve original M9R tags across 36 exact request, filename usage and storage information cases. Both traversal orders verify the original tag handoffs, complete diagnostic ring image, neighboring ring and caller memory guards. The usage cases return through the original validation paths before any storage lookup. Twelve tag rows advance from LOCATED to SPEC_READY."
+evidence = ["E9825", "E9802", "E2742"]
