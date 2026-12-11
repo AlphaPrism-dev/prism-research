@@ -1,8 +1,8 @@
 # E0894: WiFiSync's capture hook fires in QEMU on an ILCE-6400 8.2.6.0 dump: E0786's flow 2c writes a still, the hook counts it, and the still is queued and synced with a matching SHA-256
 
-Date: 2026-12-10. QEMU `sony-a6400` only, on one owner's ILCE-6400 2.00 (build 8.2.6.0) dump. No camera, no USB, no physical SD card. The dump and every input built from it stay with the owner and are not in this repository.
+Date: 2026-12-10. QEMU `sony-a6400` only, on one owner's ILCE-6400 2.00 (build 8.2.6.0) dump. No camera, no USB, no physical SD card. The dump and every input built from it stay with the owner and are not in this repository. Updated the same day with a run on the owner's physical camera (Physical camera, 2026-12-10).
 
-Labels: [C] confirmed by a captured log, receipt or file hash, [I] inference.
+Labels: [C] confirmed by a captured log, receipt or file hash, [P] observed on the owner's physical camera, [I] inference.
 
 Before this record no QEMU or camera run had shown a call through WiFiSync's capture trampoline from Sony's still path (the Unicorn suite already runs the start of `ConPutWriteStill` through the trampoline): `mods/wifisync/README.md` said "Not seen there: a call through a trampoline (no still capture was delivered)". This record shows one, on 8.2.6.0, with E0786's still-capture procedure.
 
@@ -64,17 +64,28 @@ The pass checker printed FAIL for the sync gate of hot 3 because it also asked f
 - [C] Of three burst presses, one made a file. [I] Presses 2 and 3 probably came while the emulated camera was still busy; not checked.
 - The owner's camera settings name its files with a custom prefix and date folders (`DCIM/1xx90101/`); file names above show the prefix as `<prefix>`.
 
+## Physical camera, 2026-12-10
+
+The owner's physical ILCE-6400 2.00 (8.2.6.0) body, owner present. WiFiSync was this repository's `mods/wifisync/build_wsl.sh` output of `main` at `37b4f88d0` (`4b5827107ae69e4bf386e5fad1ec8d19b199ce7ac00748119ad72a51ba92440f`, fixed `A:`), not the drive-by-device build above, installed with the Mod Manager. The card's `wifisync.cfg` had no `folder=` line, and the card was in the slot from power-on.
+
+- [P] At ON the mod log had `capture_hook 1`, `suspend_hook 1`, `config_sd 303` and `dcim_find_rc 0`, and `/status` reported `capture_mode hook`.
+- [P] After the first three JPEGs, `/status` read `captures 3`, `files_served 3`, `errors 0`, and all three reached a client on the PC. Over eight later cycles of one JPEG each, `captures` went from 14 to 22 and all eight JPEGs reached the client.
+- [P] Two RAW-only stills were also served (`.ARW`, 24.9 MB and 24.7 MB).
+- [P] Every still completed with the card in the slot at boot; the card-at-boot hang above was not seen on the camera.
+- [I] On this body the card was `A:`, so `main`'s fixed path found it; the card on `B:` is so far seen only in QEMU.
+- Not checked on the camera: each synced file's SHA-256 against the card, the hook-to-queue time (only shutter-to-client times of about 8 to 12 s were noted), RAW+JPEG, a burst that writes several files, and the restore of the 12 hooked bytes at OFF.
+
 ## How to reproduce on packaged inputs
 
 The owner's dump is not needed to repeat the procedure. On this repository's packaged ILCE-6400 2.00 inputs (`emulators/qemu-a6400/data/`, E0786), use `rear_panel.py` with `--bcm4339 --loader <mlv2 build> --mod <WiFiSync.mod>`, the `build_wbi_env()` options above, an empty slot at boot and a card image whose `WIFISYNC.CFG` has no `folder=` line, then follow the procedure. Packaged inputs are build 8.2.5.7, where upstream's `A:` path is expected to work; the drive-by-device package is needed only where the drive table puts the card on another letter. Not run here on packaged inputs.
 
 ## Not established
 
-- No camera has run this. The hook's call, the queue and the sync are emulator results on one owner's 8.2.6.0 dump, with Sony's code for the still path and QEMU HLE models for the sensor path, JPEG encode and card.
-- The package that ran is the drive-by-device build `a789f611` (branch `wifisync/sd-drive` commit `396145909`, draft PR #1392), not the package in this repository's tree.
+- The hook's call, the queue and the sync above are emulator results on one owner's 8.2.6.0 dump, with Sony's code for the still path and QEMU HLE models for the sensor path, JPEG encode and card. A physical 8.2.6.0 body ran `main`'s build (Physical camera, 2026-12-10).
+- The package in the QEMU runs is the drive-by-device build `a789f611` (branch `wifisync/sd-drive` commit `396145909`, draft PR #1392). The committed `WiFiSync.mod` has run in neither.
 - The hook-to-queue time for a still in a folder already being watched, RAW+JPEG, a burst that writes several files, OFF and the restore of the 12 hooked bytes after a capture, and the card-at-boot hang were not tested.
 - Whether `B:` for the card is an emulator artefact or also true on an 8.2.6.0 camera is open.
 
 ## Next boundary
 
-On a camera: one still with WiFiSync ON and no `folder=` line, read `/status` `captures`, the `queued` line and the synced file's SHA-256, as here. In QEMU: the same run on packaged 8.2.5.7 inputs with this repository's package.
+On a camera: done for `main`'s build except each synced file's SHA-256 against the card (Physical camera, 2026-12-10); still open there: hook-to-queue time, RAW+JPEG, a burst, and the 12 hooked bytes after OFF. In QEMU: the same run on packaged 8.2.5.7 inputs with this repository's package.
