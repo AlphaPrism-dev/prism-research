@@ -63,6 +63,20 @@ picking Acros by touch changed the PP Off tables and, in PP8, slot 7, record 31 
 OFF restored every table. Tap the badge slightly above the bottom edge. The movie (PP8) matrix is B-table slot 7 on this
 body, not B8; the profile points `color_b8_pa` at slot 7.
 
+## Installing on a camera (volatile RAM route)
+
+These mods load under Mod Loader v2. The first-write transport on 1.13 is the Senser/Jiritsu
+`SET_FILE2` → `dlopen` route ([E0895](../../docs/evidence/0895-ilce-7rm4a-113-jiritsu-set-file2-first-install-route-candidate.md),
+[E0897](../../docs/evidence/0897-ilce-7rm4a-113-jiritsu-command-code-map.md),
+[E0898](../../docs/evidence/0898-ilce-7rm4a-113-jiritsu-mode-gate-and-service-auth.md)), driving the
+SD-card volatile route validated in QEMU ([E0896](../../docs/evidence/0896-ilce-7rm4a-113-volatile-ram-route-in-qemu.md),
+[E0899](../../docs/evidence/0899-ilce-7rm4a-113-card-route-run-installer-and-qemu-revalidation.md)).
+The step-by-step host procedure — prerequisites, the fail-closed `--probe`, `--run`, and how to
+revert — is the [volatile install runbook](../../docs/ILCE_7RM4A_VOLATILE_INSTALL_RUNBOOK.md).
+
+**This has not run on a physical 7RM4A.** The install itself is RAM-only and a power cycle reverts it;
+the service-mode entry it needs is the one hardware-only, brick-adjacent step — run `--probe` first.
+
 ## What to send back from a camera
 
 For each mod:
