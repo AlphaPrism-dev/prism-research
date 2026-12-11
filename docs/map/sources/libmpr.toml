@@ -105,6 +105,7 @@ records = [
   "E9827",
   "E9828",
   "E9829",
+  "E9830",
   "E9831",
   "E9832",
 ]
@@ -171,6 +172,7 @@ deep_reviewed = [
   "E9827",
   "E9828",
   "E9829",
+  "E9830",
   "E9831",
   "E9832",
 ]
@@ -599,8 +601,8 @@ id = "F02"
 title = "Native coded geometry through the runtime stsd and encoder path"
 state = "open"
 entities = ["libmpr.tkhd-serializer", "libmpr.mp4-trak-writer", "libmpr.m2b"]
-evidence = ["E0803", "E0893", "E0894", "E0895", "E0896", "E9816", "E9826"]
-next = "The captured-build tkhd path has been observed at clip close, and the 3:2 display-height rewrite has recorded on camera. E9826 establishes the original avc1 and avcC construction and serialization from supplied descriptors and parameter sets. Follow the stock recording producer into that chain and compare coded geometry in avc1 and SPS against the encoder start and completed clip."
+evidence = ["E0803", "E0893", "E0894", "E0895", "E0896", "E9816", "E9826", "E9830"]
+next = "The captured-build tkhd path has been observed at clip close, and the 3:2 display-height rewrite has recorded on camera. E9826 establishes buffered AVC construction. E9830 connects the updater native AVC sample-description producer to the standard stbl and identifies its width guard. Establish the corresponding recorded path for the captured camera image and the source of coded geometry before the guard. Compare avc1 and SPS against the encoder start and a completed non-16:9 clip."
 read_in_result = "The original writer and geometry producer PCs, with matching coded dimensions in the encoder, avc1 and SPS of a closed non-16:9 clip."
 
 [[frontier]]
@@ -1127,3 +1129,10 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r
 status = "verified-offline"
 text = "E9832 verifies eleven original MprCnv conversion exports and their exact complete indexed bodies. Both layouts reproduce 426 typed cases covering EntryId, resume records, essence mark, clip status, edit metadata and playback flags, with original diagnostics and memory guards. Eight M9R and three M2E export and function rows reach SPEC_READY."
 evidence = ["E9832", "E2897", "E9802"]
+
+[[claim]]
+id = "MPR109"
+entities = ["libmpr.so", "libmpr.m2b", "libmpr.tkhd-serializer", "libmpr.mp4-trak-writer"]
+status = "verified-offline"
+text = "E9830 traces the updater recorder's original native AVC description creation, SPS/PPS attachment, and shared track descriptor into standard stbl sizing and writing. Four whole stsd and stbl cases and eleven rejection controls match exact bytes at both layouts. The separately replayed original native width guard admits seven tested standard widths and rejects 1620 and 3240 before description creation for the tested XAVC and MSNV input slots. Captured-build stbl execution and encoder-sensor support remain open."
+evidence = ["E9830", "E9826", "E9816", "E0893"]

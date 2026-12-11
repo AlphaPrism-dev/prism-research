@@ -4514,7 +4514,8 @@
         "MPR105",
         "MPR106",
         "MPR107",
-        "MPR108"
+        "MPR108",
+        "MPR109"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4666,7 +4667,8 @@
         "MPR93",
         "MPR94",
         "MPR103",
-        "MPR107"
+        "MPR107",
+        "MPR109"
       ],
       "inactive_claims": [
         "MPR17"
@@ -4920,7 +4922,8 @@
         "MPR18",
         "MPR19",
         "MPR93",
-        "MPR103"
+        "MPR103",
+        "MPR109"
       ],
       "inactive_claims": [
         "MPR17"
@@ -4946,7 +4949,8 @@
         "MPR30",
         "MPR32",
         "MPR93",
-        "MPR94"
+        "MPR94",
+        "MPR109"
       ],
       "inactive_claims": [
         "MPR17"
@@ -23950,6 +23954,13 @@
         "id": "MPR94",
         "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md",
         "status": "verified-physical"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR109",
+        "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md",
+        "status": "verified-offline"
       },
       {
         "area": "libmpr",
@@ -55650,6 +55661,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR109",
+        "file": "9816-libmpr-mp4-buffered-writer-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F02",
         "file": "9816-libmpr-mp4-buffered-writer-contracts.md"
@@ -55772,6 +55790,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR109",
+        "file": "9826-libmpr-avc-sample-entry-producer.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F02",
         "file": "9826-libmpr-avc-sample-entry-producer.md"
@@ -55816,6 +55841,21 @@
         "id": "MPR107",
         "file": "9829-libmpr-multimedia-diagnostic-output.md",
         "status": "verified-offline"
+      }
+    ],
+    "E9830": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR109",
+        "file": "9830-libmpr-record-side-avc-stbl.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "9830-libmpr-record-side-avc-stbl.md"
       }
     ],
     "E9831": [
@@ -65249,6 +65289,9 @@
       "libmpr"
     ],
     "9829-libmpr-multimedia-diagnostic-output.md": [
+      "libmpr"
+    ],
+    "9830-libmpr-record-side-avc-stbl.md": [
       "libmpr"
     ],
     "9831-libmpr-supplied-state-media-diagnostics.md": [
