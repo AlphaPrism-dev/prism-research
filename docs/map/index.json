@@ -2958,6 +2958,11 @@
         "C481",
         "C482",
         "C486",
+        "C0894",
+        "C0895",
+        "C0896",
+        "C0897",
+        "C0898",
         "C5003",
         "C5006",
         "C5008",
@@ -3071,6 +3076,7 @@
       "active_claims": [
         "C23",
         "C24",
+        "C0896",
         "C495",
         "C8100",
         "C8101",
@@ -3844,6 +3850,12 @@
       ],
       "anchor": "imaging-pipeline.md#img-opengate-user-space-gates",
       "active_claims": [
+        "C0893",
+        "C0894",
+        "C0895",
+        "C0896",
+        "C0897",
+        "C0898",
         "C424",
         "C425",
         "C426",
@@ -5303,6 +5315,9 @@
         "C9119",
         "C9205",
         "C9207",
+        "C9208",
+        "C9209",
+        "C9210",
         "C9108",
         "C42",
         "C46",
@@ -21684,6 +21699,13 @@
       {
         "area": "imaging-pipeline",
         "kind": "claim",
+        "id": "C0893",
+        "file": "0813-a6400-camera-lab-opengate-hd-m10-and-tkhd-writers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
         "id": "C0813",
         "file": "0813-a6400-camera-lab-opengate-hd-m10-and-tkhd-writers.md",
         "status": "verified-physical"
@@ -21771,6 +21793,13 @@
       }
     ],
     "E0814": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0893",
+        "file": "0814-a6400-opengate-longterm-hd32-10bit-and-tkhd-unicorn.md",
+        "status": "verified-offline"
+      },
       {
         "area": "imaging-pipeline",
         "kind": "claim",
@@ -23784,6 +23813,20 @@
     ],
     "E0893": [
       {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0893",
+        "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0894",
+        "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "mods",
         "kind": "claim",
         "id": "C9205",
@@ -23792,6 +23835,20 @@
       }
     ],
     "E0894": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0894",
+        "file": "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0895",
+        "file": "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md",
+        "status": "verified-physical"
+      },
       {
         "area": "mods",
         "kind": "claim",
@@ -23802,11 +23859,87 @@
     ],
     "E0895": [
       {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0895",
+        "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0896",
+        "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
+        "status": "verified-physical"
+      },
+      {
         "area": "mods",
         "kind": "claim",
         "id": "C9207",
         "file": "0895-ilce-7rm4a-113-jiritsu-set-file2-first-install-route-candidate.md",
         "status": "inference"
+      }
+    ],
+    "E0896": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0896",
+        "file": "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0897",
+        "file": "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C9208",
+        "file": "0896-ilce-7rm4a-113-volatile-ram-route-in-qemu.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0897": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0897",
+        "file": "0897-a6400-opengate-5k1-v3-smooth-24p.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0898",
+        "file": "0897-a6400-opengate-5k1-v3-smooth-24p.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C9209",
+        "file": "0897-ilce-7rm4a-113-jiritsu-command-code-map.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0898": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0898",
+        "file": "0898-a6400-opengate-4k-camcore-smooth-24p.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C9210",
+        "file": "0898-ilce-7rm4a-113-jiritsu-mode-gate-and-service-auth.md",
+        "status": "verified-offline"
       }
     ],
     "E1777": [
@@ -58397,13 +58530,40 @@
     "0892-ilce-7c-203-self-timer-and-media-output.md": [
       "qemu-a7c"
     ],
+    "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md": [
+      "imaging-pipeline"
+    ],
     "0893-ilce-7rm4a-113-avcam-libobj-libmpr-mod-ports.md": [
       "mods"
+    ],
+    "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md": [
+      "imaging-pipeline"
     ],
     "0894-ilce-7rm4a-113-filmsimulations-target-profile.md": [
       "mods"
     ],
+    "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md": [
+      "imaging-pipeline"
+    ],
     "0895-ilce-7rm4a-113-jiritsu-set-file2-first-install-route-candidate.md": [
+      "mods"
+    ],
+    "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md": [
+      "imaging-pipeline"
+    ],
+    "0896-ilce-7rm4a-113-volatile-ram-route-in-qemu.md": [
+      "mods"
+    ],
+    "0897-a6400-opengate-5k1-v3-smooth-24p.md": [
+      "imaging-pipeline"
+    ],
+    "0897-ilce-7rm4a-113-jiritsu-command-code-map.md": [
+      "mods"
+    ],
+    "0898-a6400-opengate-4k-camcore-smooth-24p.md": [
+      "imaging-pipeline"
+    ],
+    "0898-ilce-7rm4a-113-jiritsu-mode-gate-and-service-auth.md": [
       "mods"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
