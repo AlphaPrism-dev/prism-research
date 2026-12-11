@@ -4635,7 +4635,8 @@
         "MPR182",
         "MPR183",
         "MPR184",
-        "MPR185"
+        "MPR185",
+        "MPR197"
       ],
       "inactive_claims": [
         "MPR36",
@@ -39638,6 +39639,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2952": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR197",
+        "file": "2952-chapter-dubbing-end-position-flags.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3000": [
       {
         "area": "qemu-a6400",
@@ -67435,6 +67445,9 @@
       "libmpr"
     ],
     "2940-codec-still-monitor-selectors.md": [
+      "libmpr"
+    ],
+    "2952-chapter-dubbing-end-position-flags.md": [
       "libmpr"
     ],
     "3000-avcam-dma-coherency-abi-closure.md": [
