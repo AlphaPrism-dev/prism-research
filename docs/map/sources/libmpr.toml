@@ -15,6 +15,7 @@ records = [
   "E2918",
   "E2919",
   "E2920",
+  "E2921",
   "E2904",
   "E2905",
   "E2906",
@@ -848,3 +849,6 @@ evidence = ["E2919"]
 id = "MPR80"
 text = "FeaMediaAcsr returns different values when the media handle is zero or 0xffffffff, or the lookup yields a null receiver. GetPlayMovieStatus returns zero, GetRecMovieStatus returns one, and GetLastContentInfo plus the four repair calls return 0x31000006. GetRecMovieStatus also returns one for content type 0x100000 before accessing the handle. That result alone cannot confirm that the media was queried."
 evidence = ["E2920"]
+id = "MPR81"
+text = "The same numeric ID 1 denotes a 3-to-2 ratio in the still monitor lookup and 16-to-9 in both video monitor lookups. Video IDs 0 and 3 correspond to 4-to-3 and 15-to-9. Neither video lookup returned a numeric 3-to-2 pair. The codec aspect helper at 0x87f5d8 produced 2 for ID 0, 3 for ID 1 and zero for all other tested inputs. Reusing the still ID in the video path would therefore select the video mapping for 16-to-9."
+evidence = ["E2921"]
