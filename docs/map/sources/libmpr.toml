@@ -16,6 +16,7 @@ records = [
   "E2919",
   "E2920",
   "E2921",
+  "E2922",
   "E2904",
   "E2905",
   "E2906",
@@ -852,3 +853,6 @@ evidence = ["E2920"]
 id = "MPR81"
 text = "The same numeric ID 1 denotes a 3-to-2 ratio in the still monitor lookup and 16-to-9 in both video monitor lookups. Video IDs 0 and 3 correspond to 4-to-3 and 15-to-9. Neither video lookup returned a numeric 3-to-2 pair. The codec aspect helper at 0x87f5d8 produced 2 for ID 0, 3 for ID 1 and zero for all other tested inputs. Reusing the still ID in the video path would therefore select the video mapping for 16-to-9."
 evidence = ["E2921"]
+id = "MPR82"
+text = "FeaCore::IsMainContentInMP4ProxyRec returns one exactly when the word at entry SP +0x28 equals 1 and r1 equals 0x800, 0x2000 or 0x4000. The checks use equality. The combined value 0x6000 returns zero. This identifies a main versus proxy decision point for tracing dual-stream recording."
+evidence = ["E2922"]
