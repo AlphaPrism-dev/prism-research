@@ -1,4 +1,14 @@
-# E9596 - the senders of CP queue 0x90590819 are the VDF UpdYuv and VfxmixCb callbacks, reached through VPH sync interrupts 0xC5 and 0xC6 that the QEMU model never raises (a hardware-model gap); the E9586 label of `0x6B0A96` is corrected
+# E9596 - static census of VDF UpdYuv and VfxmixCb senders to CP queue `0x90590819`
+
+> **Superseded routing hypothesis (2026-12-11).** [E9598](9598-a6700-cp-vph-sync-opt-in-runs-the-sync-isr-from-the-first-pulse-and-stops-before-the-firmware-registration.md)
+> identifies the sync handlers as callbacks of event-router unit 2 (GIC INTID `0x29`),
+> with a separate one-shot timer (INTID `0x2A`). The opt-in `cp-vph-sync` run entered the
+> sync ISR on the first pulse. The direct GIC `0xC5`/`0xC6` hypothesis below is archival.
+> [E9610](9610-a6700-cp-local-queue-0x008f013a-receiver-writes-a-trace-ring-and-calls-no-callback.md)
+> found that the observed local-queue messages wrote trace records without invoking either
+> callback. [E9620](9620-a6700-0x0119-request-parks-in-the-devpanel-pool-release-needs-a-second-message-on-0x90590819.md)
+> identifies the pool sweep and walker chain as the inferred release path for the parked
+> `0x0119` reply.
 
 - **Date:** 2026-12-08. **Scope:** static only. Read-only Ghidra on `cpapp-b.bin` (`get_functions`, `get_xrefs_to`, `read_memory`; no save, rename or disassembly write). Offline byte scans and Capstone on `artifacts/a6700-boot/cp-fw/cpapp-b.bin` (CP VA = file offset + `0x108000`, Thumb). Existing run notes only (E9589 run and reply sink, E9587 consumer). No emulator run, no camera, USB, SD or `/dev/mem` access.
 - **Labels:** [O] observed in code bytes, Ghidra output or run logs; [I] inference; [A] assumption; [U] undetermined.

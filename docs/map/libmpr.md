@@ -127,7 +127,7 @@ Current knowledge:
 
 `libmpr.shard-map` | source
 
-The Git-tracked ten-domain map (M1A-M1C, M2A-M2F, M9R) and its validated dashboard: 52.62 % overall (E0886), from 12 ABI items (5 SPEC_READY, 7 DECOMPILED; 76.67 %), 3,020 exports (549 SPEC_READY, 2,471 DECOMPILED; 67.27 %), 998 tags (998 LOCATED; 25.00 %), 37,576 .ARM.exidx function rows (41.49 %: 1,423 SPEC_READY, 14,659 DECOMPILED, 21,494 LOCATED, 0 UNMAPPED) and 586 undefined imports (539 DECOMPILED, 47 LOCATED; 57.31 %).
+E0886's snapshot of the ten-domain map (M1A-M1C, M2A-M2F, M9R) records 52.62 % mapping maturity, from 12 ABI items (5 SPEC_READY, 7 DECOMPILED; 76.67 %), 3,020 exports (549 SPEC_READY, 2,471 DECOMPILED; 67.27 %), 998 tags (998 LOCATED; 25.00 %), 37,576 .ARM.exidx function rows (41.49 %: 1,423 SPEC_READY, 14,659 DECOMPILED, 21,494 LOCATED, 0 UNMAPPED) and 586 undefined imports (539 DECOMPILED, 47 LOCATED; 57.31 %). The current shard calculation is in docs/libmpr-map/libmpr_progress.md.
 
 Aliases: `libmpr-map`, `libmpr_dashboard`, `libmpr_progress.json`
 

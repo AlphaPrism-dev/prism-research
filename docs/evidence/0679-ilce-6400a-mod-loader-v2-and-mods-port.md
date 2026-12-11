@@ -1,5 +1,11 @@
 # E0679 - Mod Loader v2 and Full 9-Mod `SMOD v2` Port to `ILCE-6400A` 1.01
 
+> **2026-12-11 identity correction.** The later ILCE-6400A 1.01 comparison found
+> five file identities and several executable mapping values in this record that
+> disagree with the owner dump or committed reference layout. The corrected
+> identities are in [E2764](2764-ilce-6400a-e0679-identity-table-and-menu-touch-port-sites.md#1-e0679s-identity-table-c).
+> The QEMU mod outcomes below are historical observations from the original session.
+
 ```text
 ID: E0679
 Date: 2026-11-22

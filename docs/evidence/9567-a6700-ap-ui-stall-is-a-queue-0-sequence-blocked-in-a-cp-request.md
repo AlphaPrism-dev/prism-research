@@ -1,4 +1,10 @@
-# E9567 - ILCE-6700 co-sim: the `process_power_on` stall is `sequence_boot` queued behind a queue-0 sequence that waits forever for a CP reply (E9553 boundary closed)
+# E9567 - ILCE-6700 co-sim: bounded observations of the `sequence_boot` and queue-0 worker waits
+
+> **Correction (2026-12-08).** [E9572](9572-a6700-e9567-stall-correction-queue-0-worker-returns-and-sequence-boot-runs-only-at-icount-1718-m-in-forward-run-to-epoch-40000.md)
+> supersedes the indefinite wait inferred below. In the forward run from the same rung to epoch
+> 40000, the AP pulled a 12-byte reply to request #104, queue-0 worker run #11 returned at about
+> 1,079 M relative instructions, and `sequence_boot::run` started at about 1,718 M. G6 ended before
+> the reply pull. G3 already recorded the pull and the following request #105.
 
 - **Date:** 2026-12-06. **Scope:** simulator only (no camera, USB, SD or `/dev/mem` access). Static decode of `appFw.so` plus
   six gated co-sim runs, all loaded from the same pair rung `e9553-e29500` (binary `mtg-e9552-25e5b486`, `cp-mtg-recv-tick=on`,

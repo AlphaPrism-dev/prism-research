@@ -64,9 +64,11 @@ evidence = ["E0412"]
 [[claim]]
 id = "C04"
 entities = ["api.scalarwebapi", "dev.bcm4339"]
-status = "verified-physical"
+status = "retracted"
 text = "Camera Wi-Fi works and exposes ScalarWebAPI, which has no Creative Style; the camera ships 221 camera methods and advertises 47, the shutter among the missing."
 evidence = ["E0658", "E0659", "doc:cross_model/a6400-scalarwebapi-session.json"]
+superseded_by = "C0664"
+note = "E0664 identifies the 47-method list as specific to Continuous drive mode."
 
 [[claim]]
 id = "C05"
@@ -83,12 +85,19 @@ text = "The a6400 shutter works over Wi-Fi; the drive mode decides which shutter
 evidence = ["E0664"]
 
 [[claim]]
+id = "C0664"
+entities = ["api.scalarwebapi", "dev.bcm4339"]
+status = "verified-physical"
+text = "ScalarWebAPI Wi-Fi worked on the tested ILCE-6400. The recorded Continuous session advertised 47 methods with startContShooting and stopContShooting. Single advertised 50, including actTakePicture, which captured a frame. Creative Style was absent from the observed API. The 221-method inventory came from offline extraction."
+evidence = ["E0658", "E0659", "E0664"]
+
+[[claim]]
 id = "R01"
 entities = ["dev.bcm4339"]
 status = "retracted"
 text = "Wi-Fi on the a6400 is blocked: enabling it reboots the camera."
 evidence = ["E0409"]
-superseded_by = "C04"
+superseded_by = "C0664"
 note = "E0658: Wi-Fi works, contrary to what was recorded from a single failing unit."
 
 [[hazard]]
