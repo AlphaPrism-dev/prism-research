@@ -4510,7 +4510,8 @@
         "MPR101",
         "MPR102",
         "MPR103",
-        "MPR104"
+        "MPR104",
+        "MPR105"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4575,7 +4576,8 @@
         "MPR100",
         "MPR101",
         "MPR102",
-        "MPR104"
+        "MPR104",
+        "MPR105"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4617,7 +4619,8 @@
         "MPR99",
         "MPR100",
         "MPR102",
-        "MPR104"
+        "MPR104",
+        "MPR105"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4861,7 +4864,8 @@
         "MPR97",
         "MPR98",
         "MPR99",
-        "MPR102"
+        "MPR102",
+        "MPR105"
       ],
       "inactive_claims": []
     },
@@ -55406,6 +55410,13 @@
         "id": "MPR102",
         "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR105",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
       }
     ],
     "E9803": [
@@ -55701,6 +55712,13 @@
         "id": "MPR102",
         "file": "9825-libmpr-request-and-storage-diagnostic-output.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR105",
+        "file": "9825-libmpr-request-and-storage-diagnostic-output.md",
+        "status": "verified-offline"
       }
     ],
     "E9826": [
@@ -55724,6 +55742,15 @@
         "kind": "claim",
         "id": "MPR104",
         "file": "9827-libmpr-m9r-direct-entry-chains.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9829": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR105",
+        "file": "9829-libmpr-multimedia-diagnostic-output.md",
         "status": "verified-offline"
       }
     ],
@@ -65134,6 +65161,9 @@
       "libmpr"
     ],
     "9827-libmpr-m9r-direct-entry-chains.md": [
+      "libmpr"
+    ],
+    "9829-libmpr-multimedia-diagnostic-output.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

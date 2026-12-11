@@ -8353,12 +8353,13 @@
       "tag": "CTRL",
       "occurrences": 2,
       "sample_vaddr": "0x00976b5f",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
@@ -8379,12 +8380,13 @@
       "tag": "CURRENT",
       "occurrences": 1,
       "sample_vaddr": "0x009ec9f9",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
@@ -8830,12 +8832,13 @@
       "tag": "DISC",
       "occurrences": 1,
       "sample_vaddr": "0x00af5333",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
@@ -9340,12 +9343,13 @@
       "tag": "EFFECT-IF",
       "occurrences": 1,
       "sample_vaddr": "0x009d0d93",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
@@ -10595,12 +10599,13 @@
       "tag": "GPSLog",
       "occurrences": 1,
       "sample_vaddr": "0x00a31edf",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
@@ -10688,12 +10693,13 @@
       "tag": "GetComEntryId",
       "occurrences": 3,
       "sample_vaddr": "0x009ec50b",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
@@ -10783,12 +10789,13 @@
       "tag": "HDAVC",
       "occurrences": 2,
       "sample_vaddr": "0x00a62bea",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
@@ -11925,12 +11932,13 @@
       "tag": "MMGR_ACSR",
       "occurrences": 1,
       "sample_vaddr": "0x00af5341",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
@@ -12060,24 +12068,26 @@
       "tag": "MOVIE-DECODER",
       "occurrences": 1,
       "sample_vaddr": "0x009d0c57",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
       "tag": "MOVW",
       "occurrences": 2,
       "sample_vaddr": "0x00a62bea",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
@@ -12151,12 +12161,13 @@
       "tag": "MREC",
       "occurrences": 10,
       "sample_vaddr": "0x00a31d25",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
@@ -13214,12 +13225,13 @@
       "tag": "Out",
       "occurrences": 10,
       "sample_vaddr": "0x00a5fd09",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
@@ -13364,12 +13376,13 @@
       "tag": "PRE-LOAD-STILL-READER",
       "occurrences": 1,
       "sample_vaddr": "0x009d2527",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
@@ -14181,12 +14194,13 @@
       "tag": "RETC",
       "occurrences": 1,
       "sample_vaddr": "0x00a31edf",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
@@ -14832,48 +14846,52 @@
       "tag": "STILL-CP-READER",
       "occurrences": 1,
       "sample_vaddr": "0x009d1828",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
       "tag": "STILL-DECODER",
       "occurrences": 2,
       "sample_vaddr": "0x009c93f7",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
       "tag": "STILL-PLAY-ETC",
       "occurrences": 1,
       "sample_vaddr": "0x009d1602",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
       "tag": "STILL-READER",
       "occurrences": 1,
       "sample_vaddr": "0x009d263d",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
@@ -15378,12 +15396,13 @@
       "tag": "THUMBNAIL-READER",
       "occurrences": 1,
       "sample_vaddr": "0x009c8e4d",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {
@@ -15404,12 +15423,13 @@
       "tag": "TOTAL",
       "occurrences": 1,
       "sample_vaddr": "0x009eca19",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9829"
       ]
     },
     {

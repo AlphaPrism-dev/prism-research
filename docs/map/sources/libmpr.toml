@@ -103,6 +103,7 @@ records = [
   "E9825",
   "E9826",
   "E9827",
+  "E9829",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -165,6 +166,7 @@ deep_reviewed = [
   "E9825",
   "E9826",
   "E9827",
+  "E9829",
 ]
 
 [[entity]]
@@ -1091,3 +1093,10 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r
 status = "verified-offline"
 text = "E9827 verifies 964 additional M9R function bodies using original direct Thumb branch chains with at least one independently witnessed non-indexed antecedent in each chain. A fixed entry partition excludes overlapping extents. Two independent censuses and Ghidra imports reproduce exact CFG, ancestry and p-code hashes. The 964 rows reach DECOMPILED, taking current verified maturity to 76.65 %."
 evidence = ["E9827", "E9823", "E9807"]
+
+[[claim]]
+id = "MPR105"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.shard-map", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9829 verifies twenty additional original diagnostic tags across 72 exact cases. Original media-manager and recorder paths return, sixteen decoder call slices reach their original BL continuation, and two information-column ranges verify seven stock writer calls and guarded counter writeback. Both traversal orders reproduce the ring and guard outcomes. Twenty M9R tags reach SPEC_READY within the documented output scope."
+evidence = ["E9829", "E9825", "E9802"]

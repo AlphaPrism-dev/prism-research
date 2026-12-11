@@ -221,16 +221,16 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9827",
-        path="docs/evidence/9827-libmpr-m9r-direct-entry-chains.md",
+        evidence_id="E9829",
+        path="docs/evidence/9829-libmpr-multimedia-diagnostic-output.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: 964 direct-entry decompilations",
+        title="ILCE-6400 libmpr.so: original multimedia diagnostic outputs",
         demonstrated=(
-            "Two original Thumb entry censuses and repeated Ghidra imports verify 964 additional bodies. "
-            "Original AVC sample entry construction now reaches the buffered writer. Weighted maturity is 76.65%."
+            "The original camera library emits twenty additional multimedia diagnostic tags in 72 exact cases. "
+            "Direct Thumb entry witnesses and Ghidra verify 964 more function bodies. Weighted maturity is 76.87%."
         ),
         boundary=(
-            "The M9R grades document local code and dataflow. "
+            "The diagnostic paths verify supplied state through the original writers. "
             "The stock recording path supplying the coded geometry to the muxer remains open."
         ),
         tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",
