@@ -78,6 +78,7 @@ BUILTIN_RUNTIME_MODS: tuple[BuiltinModSpec, ...] = (
         target_note="ILCE-6400 (FW 2.00)",
         candidate_paths=(
             "bundled_mods/MenuTouchFull.mod",
+            "mods/ilce_6400_8257/MenuTouchFull.mod",
             "mods/menu_touch_full/MenuTouchFull.mod",
         ),
         artifact_globs=("artifacts/tests/mtf-v2-build-8257/MenuTouchFull.mod",),
