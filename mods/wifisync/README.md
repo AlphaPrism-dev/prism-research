@@ -27,7 +27,7 @@ separate workstream.
 | Item | State |
 | --- | --- |
 | Camera-side core (queue, Smart Single-Best, HTTP/Range/CRC-32, power machine, card watcher) | written, host-tested (536 checks: 528 portable, 8 with real processes), Cortex-A5 Unicorn-tested |
-| `WiFiSync.mod` build (SMOD v2 + RLC1 + SMNU, no hook record, 10 camera profiles, the resolver, the generic trampoline) | builds reproducibly; packaging and every profile checked offline against its own files; the universal test build ran on one ILCE-6400 `8.2.5.7` (see Status); this package in the ILCE-6400 `8.2.5.7` emulator only |
+| `WiFiSync.mod` build (SMOD v2 + RLC1 + SMNU, no hook record, 10 camera profiles, the resolver, the generic trampoline) | builds reproducibly; packaging and every profile checked offline against its own files; the universal test build ran on one ILCE-6400 `8.2.5.7` (see Status); a `build_wsl.sh` build of this tree (150,892 B, `4b582710…`, see Build) ran on one ILCE-6400 2.00 `8.2.6.0` on 2026-12-10; the committed package in the ILCE-6400 `8.2.5.7` emulator only |
 | Read-only Sony Fsys contract (`Open/Read/Close/Stat`) | disassembly-verified; prologue identity checks in the mod |
 | 5 GHz AP script (`bcmdhd` + `wpa_supplicant` AP mode + `dhcpd`) | written, POSIX-checked; the AP came up on one ILCE-6400 `8.2.5.7` (test builds: 36/80, `ap_health` 15; this package: up after ON, band and channel not collected) |
 | Reference PC client (`tools/research/wifisync_client.py`) | end-to-end tested against the host server (234 checks, including OFF/ON, `/preview`, the card catalog, the card watcher, progress fields, cfg parsing, a 3,000-photo folder) |

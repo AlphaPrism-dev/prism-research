@@ -4,8 +4,10 @@ Status: camera-side implementation complete for Phases 0–2 **offline**. On
 hardware there are owner's observations only, on one ILCE-6400 `8.2.5.7`: test
 builds brought the AP up on 36/80, and the package `3d9e46b3` synced photos (a
 RAW+JPG burst in full) and resumed after a power-save sleep, without `/status`
-or log lines; later builds (`09e59195`, `291add7a`) ran there too, and this
-revision's package has not run on a camera
+or log lines; later builds (`09e59195`, `291add7a`) ran there too. This
+revision's committed package has not run on a camera; a `build_wsl.sh` build
+of this revision (`4b582710`) ran on one ILCE-6400 2.00 `8.2.6.0` on
+2026-12-10, with the AP on channel 36 at 20 MHz and photos synced
 ([mod README](../mods/wifisync/README.md)). The measured Phase 1/2
 gates below remain open and are the next supervised session. The Android
 application is a separate workstream.
