@@ -13,6 +13,7 @@ note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded f
 records = [
   "E2917",
   "E2918",
+  "E2919",
   "E2904",
   "E2905",
   "E2906",
@@ -840,3 +841,6 @@ evidence = ["E2917"]
 id = "MPR78"
 text = "For single-record MprLibCore calls with content type 6, the open and start helpers copy 92 and 128 bytes respectively. In the copied open request the width and height halfwords begin at +0x38 and +0x3a, with aspect at +0x4b. Start carries them at +0x14, +0x16 and +0x1b. With aspect IDs 0, 1, 3 and 5, the aspect bytes were 2, 3, 0 and 0. Resolution 3 preserved 3840 by 2160 and resolution 5 preserved 720 by 480 through both copies."
 evidence = ["E2918"]
+id = "MPR79"
+text = "The encoder request builder at 0x35aed4 selects 7 in the lookup at 0x715c88. Its table branch lands at 0x715d2c. With the ELF loaded at zero, the literal at 0x715d98 points to 0xce91a0. The lookup reads +0x24, +0x20 and +0x28 in that order. The word at 0xce91c0 becomes both header +0x20 and the returned payload destination. The word at 0xce91c4 goes to header +4."
+evidence = ["E2919"]
