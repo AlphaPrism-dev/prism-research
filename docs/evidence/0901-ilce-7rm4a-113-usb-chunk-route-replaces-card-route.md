@@ -1,9 +1,9 @@
-# E0901: ILCE-7RM4A 1.13 USB-chunk route — replaces the EIO-blocked card route (offline-tested, hardware-unverified)
+# E0901: ILCE-7RM4A 1.13 USB-chunk route — replaces the EIO-blocked card route (offline-tested; now PROVEN on hardware — see E0902)
 
 - **Date:** 2026-12-11
 - **Status:** host variant + reader-free USB loader build + offline unit tests. The reader-free
-  `libJit.so` compiles (17,152 B, under the 64 KiB `SET_FILE2` cap) and all 14 unit tests pass. **Not
-  yet run in QEMU or on a camera.** Camera binaries (`libJit.so`, `MLV2.TAR`) stay out of the repo
+  `libJit.so` compiles (17,152 B, under the 64 KiB `SET_FILE2` cap) and all 14 unit tests pass. **Not yet run in QEMU or on a camera at the time of writing.** 
+  **Update (2026-12-11): the first physical `--run --target a7rm4a_usb` succeeded — Mods tab live on an ILCE-7RM4A 1.13; see [E0902](0902-ilce-7rm4a-113-usb-chunk-route-physical-install-ok.md).** Camera binaries (`libJit.so`, `MLV2.TAR`) stay out of the repo
   (E0829).
 - **Builds on:** [E0900](0900-ilce-7rm4a-113-physical-run-probe-ok-card-read-eio.md) (the physical run:
   auth/`SET_FILE2`/launcher/receipt proven, card read fails EIO),
