@@ -11,6 +11,7 @@ evidence_span = "see record index"
 reviewed = "2026-12-06"
 note = "E2756 (libmpr/libObj [TAG] data tables, upstream PR #1267) is excluded from records: the backlog's Active upstream PRs line (docs/mass_research_backlog.md:43) names it, but no E2756 record file exists under docs/evidence in this checkout, so there is nothing to read or cite."
 records = [
+  "E2936",
   "E2904",
   "E2905",
   "E2906",
@@ -817,3 +818,10 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "FeaCore::SetRecTvScanMode accepts unsigned word pairs 0..9 and 0..3 at input offsets +4 and +8. It validates both before storing them at +0x16bc and +0x16c0. SetRecOUCrankInfo copies the byte at +4 and halfword at +6 to +0x16e5 and +0x16e6. SetRecXvYccInfo stores a flag at +0x16ca and copies ten bytes from the pointer at +8 to +0x16cb when that pointer is present and the helper at 0x27160c returns a value other than one. All destination offsets are relative to core + 0x108 times the input target index at +0."
 evidence = ["E2913"]
+
+[[claim]]
+id = "MPR96"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "FeaMediaAcsr Divide and PostDivide dispatch through receiver vtable offsets 0x22c and 0x230. GetNeedRegisterCount at slot 0x260 reverses the incoming count pointer and repair type argument order. GetNextRegisterContent at slot 0x268 moves its first flag pointer into r3 and the second to outgoing SP."
+evidence = ["E2936"]
