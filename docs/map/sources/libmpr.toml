@@ -113,6 +113,9 @@ records = [
   "E9835",
   "E9836",
   "E9837",
+  "E9838",
+  "E9839",
+  "E9840",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -185,6 +188,9 @@ deep_reviewed = [
   "E9835",
   "E9836",
   "E9837",
+  "E9838",
+  "E9839",
+  "E9840",
 ]
 
 [[entity]]
@@ -206,21 +212,21 @@ id = "libmpr.shard-map"
 kind = "source"
 name = "docs/libmpr-map shard map and dashboard"
 aliases = ["libmpr-map", "libmpr_dashboard", "libmpr_progress.json"]
-summary = "The Git-tracked ten-domain map and its validated dashboard: 76.21 % overall after E9823, across 12 ABI items, 3,020 exports (695 SPEC_READY), 998 tags (852 SPEC_READY, 5 DECOMPILED and 141 LOCATED), 37,576 function rows, and 586 imports (583 SPEC_READY and 3 LOCATED). The generated libmpr_progress.json carries the per-grade totals."
+summary = "The ten-domain dashboard is at 77.58 % after E9839 across 12 ABI items, 3,020 exports, 998 tags, 37,576 function rows and 586 imports. The generated libmpr_progress.json carries the per-grade totals."
 
 [[entity]]
 id = "libmpr.m9r"
 kind = "problem"
 name = "M9R residue shard"
 aliases = ["M9R", "Residue: unclassified tags, exports, imports & functions"]
-summary = "The residue shard holds 34,848 function rows (1,208 SPEC_READY, 28,239 DECOMPILED, 5,401 LOCATED) after E9823. E9650, E9652 and E9801 verify 663 diagnostic tag dataflows in this shard, and 806 tag uses in the residue shard have verified output or original field-selection contracts through E9822."
+summary = "The residue shard holds 34,848 function rows (1,216 SPEC_READY, 30,014 DECOMPILED and 3,618 LOCATED) and 934 diagnostic tags. E9839 verifies ten additional original diagnostic outputs in 93 cases."
 
 [[entity]]
 id = "libmpr.m2b"
 kind = "problem"
 name = "M2B XAVC S, MP4 muxer, tkhd/stsd and Open Gate shard"
 aliases = ["M2B", "xavcs_mp4_muxer"]
-summary = "The recording-container shard: 10 function rows, 11 exports, 13 tags and 2 ABI items (tkhd-stsd-writer-abi, xavc-multiplex-abi), 85.64 %. It holds the geometry gates, the mp4lib trak/tkhd writer and the dead XavcMultiplexFilter import."
+summary = "The recording-container shard holds 10 function rows, 11 exports, 13 tags and 2 ABI items (tkhd-stsd-writer-abi and xavc-multiplex-abi). E9830 identifies the native AVC width gate and E9838 observes the stock mp4lib muxer writing a closed XAVC S clip."
 
 [[entity]]
 id = "libmpr.m2d"
@@ -611,8 +617,8 @@ id = "F02"
 title = "Native coded geometry through the runtime stsd and encoder path"
 state = "open"
 entities = ["libmpr.tkhd-serializer", "libmpr.mp4-trak-writer", "libmpr.m2b"]
-evidence = ["E0803", "E0893", "E0894", "E0895", "E0896", "E9816", "E9826", "E9830"]
-next = "The captured-build tkhd path has been observed at clip close, and the 3:2 display-height rewrite has recorded on camera. E9826 establishes buffered AVC construction. E9830 connects the updater native AVC sample-description producer to the standard stbl and identifies its width guard. Establish the corresponding recorded path for the captured camera image and the source of coded geometry before the guard. Compare avc1 and SPS against the encoder start and a completed non-16:9 clip."
+evidence = ["E0803", "E0893", "E0894", "E0895", "E0896", "E9816", "E9826", "E9830", "E9838", "E9840"]
+next = "The captured-build tkhd path has been observed at clip close, and the 3:2 display-height rewrite has recorded on camera. E9830 identifies the updater AVC description width guard. E9838 observes the original standard muxer in a stock 1920x1080 recording. E9840 verifies that its separate clip XML writer receives supplied dimensions and aspect selector independently. Establish the recorded captured-build stbl path and the source of coded geometry before the gate. Compare avc1, SPS and clip XML against the encoder start and a completed non-16:9 clip."
 read_in_result = "The original writer and geometry producer PCs, with matching coded dimensions in the encoder, avc1 and SPS of a closed non-16:9 clip."
 
 [[frontier]]
@@ -1181,3 +1187,24 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r
 status = "verified-offline"
 text = "E9835 verifies 101 complete indexed Thumb bodies reached from 58 original typed virtual-table slots across eight class tables. Source provenance requires an original vptr store and an original same-class transfer. Repeated original Ghidra imports reproduce exact high-p-code rows. One independently witnessed interior entry supersedes the earlier full-extent E9827 grade, for a net 100 additional DECOMPILED rows."
 evidence = ["E9835", "E9833", "E9827"]
+
+[[claim]]
+id = "MPR115"
+entities = ["libmpr.so", "libmpr.m2b", "libmpr.mp4-trak-writer"]
+status = "verified-offline"
+text = "E9838 observes an original XAVC recorder manager and the native mp4lib moov route at 0x7f456e to 0x81f934 during a stock updater recording in headless QEMU. The original SPS/PPS registration and moov writer share the same MP4 handle. All 80 file-backed header offers match the final closed clip at the original seek offsets. An observer-free control closes the same stock 1920x1080 container format. The original filter graph and callback response contracts remain open."
+evidence = ["E9838", "E9830", "E9816"]
+
+[[claim]]
+id = "MPR116"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9839 verifies 10 original media-stage diagnostics across 93 exact cases, including wrapped output, alternate branches and disabled controls. The original DEBUGGING store and emission are replayed as two adjacent ranges while continuous execution remains open. Ten scoped original diagnostic outputs reach SPEC_READY."
+evidence = ["E9839", "E9802"]
+
+[[claim]]
+id = "MPR117"
+entities = ["libmpr.so", "libmpr.m2b"]
+status = "verified-offline"
+text = "E9840 verifies the original clip XML writer at 0x90f848 in eleven cases at two load bases. The writer projects width and height independently of its aspect selector. Supplied 1620x1080 and 3240x2160 both serialize with selector 1, which selects 16:9. The original aspect table has no 3:2 label. E9838 witnesses this writer in a closed stock 1920x1080 recording."
+evidence = ["E9840", "E9838", "E9830"]

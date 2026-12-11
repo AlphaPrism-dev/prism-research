@@ -1,7 +1,7 @@
 {
   "image_sha256": "40a86215a4a03d30be0f12a492739898c509a5eb221586e774478c545b09bb12",
   "image_bytes": 12740352,
-  "overall_pct": 77.47000639142381,
+  "overall_pct": 77.5827318423256,
   "metrics": {
     "abi": {
       "weight": 0.15,
@@ -24,10 +24,10 @@
     "tags": {
       "weight": 0.15,
       "denominator": 998,
-      "maturity_pct": 93.83266533066133,
+      "maturity_pct": 94.58416833667334,
       "states": {
-        "SPEC_READY": 915,
-        "LOCATED": 81,
+        "SPEC_READY": 925,
+        "LOCATED": 71,
         "DECOMPILED": 2
       }
     },
@@ -171,7 +171,7 @@
       "imports": 327,
       "tags": 934,
       "functions": 34848,
-      "maturity_pct": 59.20003297699853
+      "maturity_pct": 59.22064360108823
     }
   ]
 }

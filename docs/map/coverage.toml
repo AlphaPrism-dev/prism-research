@@ -156,10 +156,10 @@ map_area = "libmpr"
 backlog_area = "#libmpr"
 backlog_phrase = "arbitrary-aspect MP4 muxing (`tkhd`/`stsd`)"
 verdict = "partial"
-evidence = ["E0795:a6400-libmpr", "E0803", "E0813:a6400", "E0814", "E9568", "E0854", "E0865", "E0867", "E0875", "E0882", "E0885", "E9816", "E0893", "E0894", "E0895", "E0896", "E9826", "E9830"]
-claims = ["MPR11", "MPR12", "MPR18", "MPR19", "MPR26", "MPR30", "MPR32", "MPR33", "MPR34", "MPR35", "MPR36", "MPR37", "MPR38", "MPR39", "MPR40", "MPR93", "MPR94", "MPR103", "MPR109"]
+evidence = ["E0795:a6400-libmpr", "E0803", "E0813:a6400", "E0814", "E9568", "E0854", "E0865", "E0867", "E0875", "E0882", "E0885", "E9816", "E0893", "E0894", "E0895", "E0896", "E9826", "E9830", "E9838", "E9840"]
+claims = ["MPR11", "MPR12", "MPR18", "MPR19", "MPR26", "MPR30", "MPR32", "MPR33", "MPR34", "MPR35", "MPR36", "MPR37", "MPR38", "MPR39", "MPR40", "MPR93", "MPR94", "MPR103", "MPR109", "MPR115", "MPR117"]
 frontiers = ["F02"]
-gap = "E9816 verifies the buffered tkhd, stsd, avc1 and avcC writers. E9826 verifies stock sample-entry construction and sizing from supplied geometry and AVC parameter sets. E0893–E0896 observe the tkhd path at clip close and verify 3:2 display metadata in QEMU and on camera. The closed HD QEMU clip retains 1920x1080 in avc1 and SPS with 1920x1280 in tkhd. E9830 traces the updater AVC description to standard stbl and verifies that the upstream native width gate rejects 1620 and 3240. Native arbitrary-aspect coded geometry, encoder support and the corresponding captured-build stbl path remain open (F02)."
+gap = "E9816 and E9826 verify buffered tkhd and AVC sample-entry construction from supplied parameters. E0893–E0896 verify 3:2 display metadata at clip close in QEMU and on camera. The closed modified HD QEMU clip retains 1920x1080 in avc1 and SPS with 1920x1280 in tkhd. E9830 verifies that the upstream native AVC width gate rejects 1620 and 3240. E9838 observes the original updater muxer close a stock 1920x1080 clip and matches all 80 file-backed headers. E9840 verifies that the clip XML width, height and aspect selector are independent and that the original aspect label table lacks 3:2. Native arbitrary-aspect coded geometry, encoder support and the captured-build stbl path remain open (F02)."
 
 [[outcome]]
 id = "U-14"

@@ -89,9 +89,9 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)). The ILCE-6400 `libmpr.so` dashboard reached 77.47%. The original AVC container accepts supplied 1620×1080 and 3240×2160 descriptors. The upstream native AVC width guard rejects both before sample-entry creation. The guarded-table and typed-vtable censuses verify 701 function bodies and withdraw 16 earlier overlapping extents. Original regional, dubbing and metadata diagnostics complete seventeen more tag contracts. [E9830](docs/evidence/9830-libmpr-record-side-avc-stbl.md), [E9833](docs/evidence/9833-libmpr-m9r-guarded-table-entries.md), [E9834](docs/evidence/9834-libmpr-regional-and-dubbing-diagnostics.md), [E9835](docs/evidence/9835-libmpr-m9r-typed-vtable-entries.md), [E9837](docs/evidence/9837-libmpr-metadata-field-diagnostics.md), [dashboard](docs/libmpr-map/libmpr_progress.md).
+The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)). The ILCE-6400 `libmpr.so` dashboard reached 77.58% after ten more original diagnostic contracts. A stock headless recording matched all 80 file-backed MP4 headers to the closed clip. Original clip XML replay verifies independent video dimensions and aspect selection. The original XML aspect table omits 3:2, and the upstream native AVC width guard rejects 1620 and 3240 before sample-entry creation. [E9830](docs/evidence/9830-libmpr-record-side-avc-stbl.md), [E9838](docs/evidence/9838-libmpr-stock-xavc-muxer-ownership.md), [E9839](docs/evidence/9839-libmpr-media-stage-trace-output.md), [E9840](docs/evidence/9840-libmpr-original-clip-xml-video-layout.md), [dashboard](docs/libmpr-map/libmpr_progress.md).
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=cb54e8299a86)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=aa784a2408b8)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

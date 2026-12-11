@@ -221,19 +221,19 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9837",
-        path="docs/evidence/9837-libmpr-metadata-field-diagnostics.md",
+        evidence_id="E9840",
+        path="docs/evidence/9840-libmpr-original-clip-xml-video-layout.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: original metadata field diagnostics",
+        title="ILCE-6400 libmpr.so: stock muxer and original clip XML",
         demonstrated=(
-            "Twelve original metadata tags pass 54 exact output cases. "
-            "Guarded tables and typed vtables verify 701 bodies and withdraw 16 competing extents. Weighted maturity is 77.47%."
+            "All 80 file-backed headers match the original stock clip. Original XML replay verifies independent "
+            "width, height and aspect fields. Ten original media diagnostics bring weighted maturity to 77.58%."
         ),
         boundary=(
-            "The updater native AVC width guard rejects 1620 and 3240 before description creation. "
-            "The stock recording path supplying the coded geometry to the muxer remains open."
+            "The original AVC width guard rejects 1620 and 3240. The clip XML selector has no 3:2 label. "
+            "The original encoder and captured-build coded geometry paths remain open."
         ),
-        tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",
+        tier="OFFLINE QEMU AND ORIGINAL UNICORN REPLAY",
     ),
     headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
     cards=(
