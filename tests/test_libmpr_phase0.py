@@ -111,6 +111,17 @@ class TestLibmprPhase0(unittest.TestCase):
         self.assertEqual(summary["metrics"]["functions"]["denominator"], 37576)
         self.assertEqual(renderer.main(["--check"]), 0)
 
+    def test_diagnostic_tag_credits_match_the_handoff_ledger(self) -> None:
+        ledger = TRACKED_MAP / "diagnostic-tag-consumers.jsonl"
+        header, *rows = [json.loads(line) for line in ledger.read_text(encoding="utf-8").splitlines()]
+        shard = json.loads((TRACKED_MAP / "shards/M9R_residue.json").read_bytes())
+        credited = {tag["tag"] for tag in shard["tags"]
+                    if tag["state"] in ("DECOMPILED", "SPEC_READY") and "E9650" in tag["evidence"]}
+        self.assertEqual(header["image_sha256"], dashboard.load_denominators(TRACKED_MAP)["image_sha256"])
+        self.assertEqual(len(credited), header["rows"])
+        self.assertEqual(len(rows), len(credited))
+        self.assertEqual({row["tag"] for row in rows}, credited)
+
     def test_fail_closed_on_tampered_shard(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             td_path = Path(td)

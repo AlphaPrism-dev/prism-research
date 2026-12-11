@@ -4469,7 +4469,8 @@
         "MPR71",
         "MPR72",
         "MPR73",
-        "MPR74"
+        "MPR74",
+        "MPR75"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4510,7 +4511,8 @@
         "MPR34",
         "MPR35",
         "MPR39",
-        "MPR41"
+        "MPR41",
+        "MPR75"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4533,7 +4535,8 @@
         "MPR05",
         "MPR06",
         "MPR39",
-        "MPR41"
+        "MPR41",
+        "MPR75"
       ],
       "inactive_claims": [
         "MPR38",
@@ -54869,6 +54872,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9650": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR75",
+        "file": "9650-libmpr-m9r-diagnostic-tag-consumers.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -64166,6 +64178,9 @@
       "l3-userspace"
     ],
     "9631-libmpr-m2b-mmgr-playctrl-xavc-proxy-tags.md": [
+      "libmpr"
+    ],
+    "9650-libmpr-m9r-diagnostic-tag-consumers.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

@@ -89,9 +89,9 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. Latest Tier 1 RE record: [`E9631`](docs/evidence/9631-libmpr-m2b-mmgr-playctrl-xavc-proxy-tags.md).
+The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. The ILCE-6400 `libmpr.so` dashboard reached 54.66% after 371 M9R diagnostic tag arguments were decoded ([E9650](docs/evidence/9650-libmpr-m9r-diagnostic-tag-consumers.md), [dashboard](docs/libmpr-map/libmpr_progress.md)).
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=ac0c14c168c8)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=b71ccd1c51a8)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 
