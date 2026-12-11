@@ -7,20 +7,14 @@ name: Release packages (all platforms)
 #                             Windows Setup.exe + portable zip
 #   BIONZ Look Lab (Android)  APK (arm64)
 # An Apple silicon job then runs both universal DMGs. The last job writes SHA256SUMS.txt and, for a
-# packages-v* tag or a manual run with "publish" on, puts every file on one pre-release.
-# The same file runs on GitHub-hosted runners and on self-hosted Forgejo Actions runners with these
-# labels (installer/publish_release.py talks to either release API). The packaging logic is in
-# installer/ and scripts/; these jobs only call it and test the result.
+# packages-v* tag or a manual run with "publish" on, puts every file on one GitHub pre-release.
+# The packaging logic is in installer/ and scripts/; these jobs only call it and test the result.
 
 on:
   workflow_dispatch:
     inputs:
       publish:
         description: "Publish a pre-release with every package"
-        type: boolean
-        default: false
-      apple_silicon_test:
-        description: "Run the Apple silicon test on self-hosted runners too (GitHub-hosted runs always do)"
         type: boolean
         default: false
   push:
@@ -75,8 +69,8 @@ jobs:
           cat "$RUNNER_TEMP/self-test.json"
           exit $code
 
-      # Self-hosted runners often run jobs as root in a container, where Chromium's sandbox cannot
-      # start; Xvfb has no GPU. Both settings are harmless on GitHub-hosted runners.
+      # Xvfb has no GPU, and the test only loads the app's own bundled pages, so Chromium runs
+      # without its sandbox (as the app's launcher does where user namespaces are blocked).
       - name: Window smoke test (Qt WebEngine under Xvfb)
         env:
           QTWEBENGINE_DISABLE_SANDBOX: "1"
@@ -202,9 +196,7 @@ jobs:
         run: bash installer/package_versions.sh | tee -a "$GITHUB_ENV"
 
       - name: Build libwdi wdi-simple.exe (WinUSB helper, pinned commit)
-        run: |
-          if (-not (Get-Command 7z -ErrorAction SilentlyContinue)) { $env:PATH = "$env:ProgramFiles\7-Zip;$env:PATH" }
-          .\installer\build_wdi_simple.ps1 -OutDir build\libwdi\out
+        run: .\installer\build_wdi_simple.ps1 -OutDir build\libwdi\out
 
       - name: Sign wdi-simple.exe (skipped without a certificate secret)
         env:
@@ -225,17 +217,10 @@ jobs:
           Write-Host "App folder: $mb MB"
           if ($mb -gt 60) { throw "App folder is $mb MB (limit 60 MB); something large was bundled by mistake." }
 
-      # As in release-mod-manager.yml, the app's outbound network is blocked for this test. That
-      # needs an elevated runner (GitHub-hosted runners are); a normal-user self-hosted runner runs
-      # the test without the firewall rule and says so.
-      - name: Offline self-test and window smoke test
+      - name: Offline self-test and window smoke test (outbound network blocked for the app)
         run: |
           $exe = (Resolve-Path dist\BionzX-Mod-Manager\BionzX-Mod-Manager.exe).Path
-          $blocked = $false
-          try {
-            New-NetFirewallRule -DisplayName "BionzX offline test" -Program $exe -Direction Outbound -Action Block -ErrorAction Stop | Out-Null
-            $blocked = $true
-          } catch { Write-Warning "Not elevated: outbound network is NOT blocked for this test ($($_.Exception.Message))" }
+          New-NetFirewallRule -DisplayName "BionzX offline test" -Program $exe -Direction Outbound -Action Block | Out-Null
           try {
             $report = Join-Path $env:RUNNER_TEMP "self-test.json"
             $p = Start-Process -FilePath $exe -ArgumentList @("--self-test", "--self-test-out", "`"$report`"") -Wait -PassThru
@@ -247,7 +232,7 @@ jobs:
             if (Test-Path $smoke) { Get-Content $smoke }
             if ($p.ExitCode -ne 0) { throw "Window smoke test failed with exit code $($p.ExitCode)" }
           } finally {
-            if ($blocked) { Remove-NetFirewallRule -DisplayName "BionzX offline test*" -ErrorAction SilentlyContinue }
+            Remove-NetFirewallRule -DisplayName "BionzX offline test*" -ErrorAction SilentlyContinue
           }
 
       - name: Sign BionzX-Mod-Manager.exe (skipped without a certificate secret)
@@ -421,12 +406,9 @@ jobs:
           path: dist/BIONZ-Look-Lab-macos-universal.dmg
 
   # The Intel runner can only run the x86_64 slices; this job runs the arm64 slices of both
-  # universal DMGs on Apple silicon. GitHub-hosted runs always include it. Self-hosted runs include
-  # it only with "apple_silicon_test" on, because an Apple silicon runner there may be offline;
-  # publish accepts it as skipped.
+  # universal DMGs on Apple silicon before anything is published.
   macos-apple-silicon-test:
     name: macOS - both universal DMGs on Apple silicon
-    if: ${{ github.server_url == 'https://github.com' || inputs.apple_silicon_test }}
     needs: [mod-manager-macos, look-lab-macos]
     runs-on: macos-15
     timeout-minutes: 30
@@ -561,7 +543,7 @@ jobs:
     timeout-minutes: 90
     env:
       APP_DIR: apps/android/bionz_look_lab
-      # Same toolchain as upstream's release-look-lab-android.yml.
+      # Same toolchain as release-look-lab-android.yml.
       FLUTTER_VERSION: "3.50.1"
       JAVA_VERSION: "21"
       ANDROID_NDK_VERSION: "28.2.13676358"
@@ -683,7 +665,7 @@ jobs:
           python3 tool/check_apk_contents.py build/app/outputs/flutter-apk/app-release.apk
 
       # Without secrets the APK keeps Flutter's debug signature (a new key on every runner, as
-      # upstream does). With BIONZ_APK_KEYSTORE_B64 + BIONZ_APK_KEYSTORE_PASS (+ optional
+      # release-look-lab-android.yml does). With BIONZ_APK_KEYSTORE_B64 + BIONZ_APK_KEYSTORE_PASS (+ optional
       # BIONZ_APK_KEY_ALIAS) every build gets the same signature, so updates install over each other.
       - name: Sign, name and check the APK
         env:
@@ -720,14 +702,6 @@ jobs:
   publish:
     name: Checksums and pre-release
     needs: [mod-manager-linux, mod-manager-macos, mod-manager-windows, look-lab-linux, look-lab-macos, look-lab-windows, android-apk, macos-apple-silicon-test]
-    # Every package job must pass; the Apple silicon test may be skipped (see that job).
-    if: >-
-      ${{ !cancelled()
-      && needs.mod-manager-linux.result == 'success' && needs.mod-manager-macos.result == 'success'
-      && needs.mod-manager-windows.result == 'success' && needs.look-lab-linux.result == 'success'
-      && needs.look-lab-macos.result == 'success' && needs.look-lab-windows.result == 'success'
-      && needs.android-apk.result == 'success'
-      && contains(fromJSON('["success", "skipped"]'), needs.macos-apple-silicon-test.result) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -747,7 +721,7 @@ jobs:
 
       # GitHub renames release assets whose names have characters other than letters, digits, ".",
       # "-" and "_" (the "+" of a .deb build version becomes "."). Rename them the same way first,
-      # so SHA256SUMS.txt matches on GitHub and on Forgejo.
+      # so SHA256SUMS.txt names the files as the release lists them.
       - name: Write SHA256SUMS.txt
         working-directory: release
         run: |
@@ -767,10 +741,38 @@ jobs:
           retention-days: ${{ env.ARTIFACT_DAYS }}
           path: release/SHA256SUMS.txt
 
-      # The job's own token can create releases in this repository; a RELEASE_TOKEN secret
-      # (a personal access token) replaces it if the token lacks that permission.
-      - name: Publish a pre-release
+      # A packages-v* tag publishes under that tag; a manual run under
+      # packages-<commit date>-<commit>-r<run number>, created on the built commit. Running the job
+      # again for the same tag replaces the files of the existing release.
+      - name: Create the GitHub pre-release
         if: ${{ startsWith(github.ref, 'refs/tags/packages-v') || inputs.publish }}
         env:
-          TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
-        run: python3 installer/publish_release.py --dir release
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            tag="$GITHUB_REF_NAME"
+          else
+            tag="packages-${BUILD_ID#git}-r${GITHUB_RUN_NUMBER}"
+            tag="${tag//./-}"
+          fi
+          notes="$RUNNER_TEMP/release-notes.md"
+          cat >"$notes" <<EOF
+          Packages built from commit $GITHUB_SHA ($BUILD_ID).
+
+          - BIONZ X Mod Manager $MOD_MANAGER_VERSION: Linux AppImage and .deb, macOS universal DMG (Intel + Apple silicon), Windows Setup.exe (sets up the camera USB driver) and portable zip.
+          - BIONZ Look Lab $LOOK_LAB_VERSION: Linux AppImage and .deb, macOS universal DMG, Windows Setup.exe (per-user, no admin) and portable zip.
+          - BIONZ Look Lab Android $ANDROID_VERSION: APK for 64-bit ARM phones, Android 10 or newer.
+
+          Notes
+          - Verify downloads against SHA256SUMS.txt: sha256sum -c SHA256SUMS.txt
+          - Windows files are signed only when the repository has a signing certificate; otherwise SmartScreen may ask (More info, Run anyway).
+          - macOS: the apps are ad-hoc signed, not notarized. Right-click the app and choose Open the first time (READ ME FIRST.txt in each DMG).
+          - Linux Mod Manager: the .deb installs a udev rule so the signed-in user can reach Sony cameras over USB. With the AppImage, copy usr/share/bionzx-mod-manager/60-bionzx-sony-camera.rules (run the AppImage with --appimage-extract to get it) to /etc/udev/rules.d/.
+          - Android: unless the repository has the BIONZ_APK_KEYSTORE_* secrets, the APK has a debug signature that changes with every build; uninstall the previous build before installing.
+          EOF
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" release/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --prerelease --title "Packages $tag" --notes-file "$notes"
+          fi
