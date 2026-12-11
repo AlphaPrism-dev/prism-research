@@ -94,6 +94,7 @@ records = [
   "E2799",
   "E2800",
   "E2801",
+  "E2802",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -760,6 +761,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 av-cam builders 0x63c16054 (mode r2) and 0x63c13d48 -> 0x63c14106 (mode from a halfword table {1, 2, 4}) send AllocUnitNew synchronously to dmm.ko's queue. Eight units requested at constant sites in mode 1 are granted: 0x34c, 0x34d and 0x37e 0x24000 B each, 0x34e 0x3800, 0x37d 0x1000, 0x37f 0x800, 0x386 0x2000000 and 0x365 0x14fa000."
 evidence = ["E2801"]
+
+[[claim]]
+id = "DMM2802"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 av-cam calls AllocNewWait 0x63940dc8 directly at 0x6395a9b2 (unit 0x278) and 0x63afc0a2 (unit 0x174f60) with mode 1, flag -1 and rule 5. Replayed with the declared DMM_RECEIVE_LOOP contract, the original dmm.ko grants 0x278 0x25800 B under root 0x1b and 0x174f60 0x400 B under root 0x4ec."
+evidence = ["E2802"]
 
 # --------------------------------------------------------------- frontier
 
