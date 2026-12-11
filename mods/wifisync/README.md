@@ -6,7 +6,7 @@
 | **Tested on** | One ILCE-6400 `8.2.5.7`: the package `3d9e46b3`, the card catalog package `09e59195` (with a test build of the phone app) and earlier test builds (see Status); no other body or build |
 | **Known issues** | None reported. The physical 5 GHz gate stays open: the AP came up on that camera, but no throughput was measured and no clean OFF was seen |
 | **Not tested yet** | On a camera: this revision's package, `resolver=decide`, the card watcher's cost and battery, the card catalog's timing on a full card, OFF and the restore of the capture hook's 12 bytes, ON or OFF during a burst, transfer speed, battery drain; any body or build but the ILCE-6400 `8.2.5.7` |
-| **How to revert** | Turn it OFF in `MENU → Mods`, or pull the battery (RAM-only). On the ILCE-6400 `8.2.6.0` a power-switch OFF is a suspend to RAM, so it is expected to keep the mod (inferred, not yet observed with a mod loaded; [E0895](../../docs/evidence/0895-ilce-6400-8260-power-switch-off-is-suspend-to-ram-with-ddr-self-refresh.md)); other bodies and builds are not checked |
+| **How to revert** | Turn it OFF in `MENU → Mods`, or pull the battery (RAM-only). On the ILCE-6400 `8.2.6.0` a power-switch OFF is a suspend to RAM and keeps the mod: on one body WiFiSync stayed loaded through twelve OFF/ON cycles of up to 30 s, and a battery pull unloaded it ([E0895](../../docs/evidence/0895-ilce-6400-8260-power-switch-off-is-suspend-to-ram-with-ddr-self-refresh.md)); other bodies and builds are not checked |
 | **What to send back** | The `/status` JSON, the AP channel, files transferred and time taken, via a [physical test report](../../.github/ISSUE_TEMPLATE/physical-test-report.yml) |
 
 A RAM-only `SMOD v2` mod for the Sony **ILCE-6400** (`CXD90045`, firmware 2.00,
