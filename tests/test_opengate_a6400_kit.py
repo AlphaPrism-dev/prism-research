@@ -1,10 +1,15 @@
 """Offline checks for the ILCE-6400 OpenGate v3 test kit (tools/kits/opengate_a6400.py).
 
-No camera, USB, Wi-Fi, SD card, or WSL: every flow runs against SimDriver (SimulatedCamera).
+No camera, USB, Wi-Fi, SD card, or WSL. Device flows run against SimDriver (SimulatedCamera).
 """
+import argparse
 import contextlib
+import hashlib
+import io
 import json
 import struct
+import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -34,6 +39,76 @@ class KitTestCase(unittest.TestCase):
 
     def apply(self, data=b"SMOD-test-v3", confirm=True):
         return kit.apply(self.cam, self.spec, self.identity, data, lambda _q: confirm, self.private)
+
+
+class TestCycleBuildGate(unittest.TestCase):
+    built_bytes = b"fresh OpenGate.mod"
+
+    def setUp(self):
+        scratch = ROOT / "artifacts" / "tests"
+        scratch.mkdir(parents=True, exist_ok=True)
+        workspace = tempfile.TemporaryDirectory(dir=scratch)
+        self.addCleanup(workspace.cleanup)
+        self.out_dir = Path(workspace.name) / "build"
+        self.mod = self.out_dir / "OpenGate.mod"
+
+    def simulate_build(self, cmd, **kwargs):
+        self.out_dir.mkdir()
+        self.mod.write_bytes(self.built_bytes)
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    def cycle(self, run):
+        build_mod = kit.build_mod
+        with (
+            patch.object(kit, "next_build_dir", return_value=self.out_dir),
+            patch.object(kit, "build_mod", side_effect=lambda out: build_mod(out, run=run)),
+            patch.object(kit, "_connect") as connect,
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            try:
+                kit._cycle(argparse.Namespace(build=True), kit.load_mod_spec(), kit.load_identity())
+            finally:
+                connect.assert_not_called()
+
+    def test_build_verifies_the_fresh_module_for_the_build_target(self):
+        calls = []
+
+        def fake_run(cmd, **kwargs):
+            calls.append(cmd)
+            if cmd[0] == "wsl.exe":
+                return self.simulate_build(cmd, **kwargs)
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+        mod, steps = kit.build_mod(self.out_dir, run=fake_run)
+        self.assertEqual(mod, self.mod)
+        digest = hashlib.sha256(self.built_bytes).hexdigest()
+        self.assertEqual(steps["mod_sha256"], digest)
+        target = "ilce_6400"
+        rel_dir = self.out_dir.relative_to(ROOT).as_posix()
+        self.assertEqual(calls[0][-3:], [rel_dir, "--target", target])
+        self.assertEqual(calls[1], [
+            sys.executable, "-m", "tests.test_opengate_v3", "verify-build", "--target", target,
+            "--build-dir", rel_dir, "--mod-sha256", digest,
+        ])
+
+    def test_cycle_refuses_when_required_verification_cannot_run(self):
+        def run(cmd, **kwargs):
+            if cmd[0] == "wsl.exe":
+                return self.simulate_build(cmd, **kwargs)
+            return subprocess.run(cmd, **kwargs)
+
+        with self.assertRaisesRegex(kit.KitError, "(?s)Unicorn gate failed.*skipped="):
+            self.cycle(run)
+
+    def test_cycle_refuses_if_verified_module_is_replaced(self):
+        def run(cmd, **kwargs):
+            if cmd[0] == "wsl.exe":
+                return self.simulate_build(cmd, **kwargs)
+            self.mod.write_bytes(b"replacement OpenGate.mod")
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+        with self.assertRaisesRegex(kit.KitError, "OpenGate.mod changed after the Unicorn gate"):
+            self.cycle(run)
 
 
 class TestModSpec(KitTestCase):
