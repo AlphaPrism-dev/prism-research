@@ -239,11 +239,16 @@ mod tests {
         let t = get("a6400").unwrap();
         assert_eq!(t.oril_b8, 0x644F_1000);
         assert_eq!(t.oril_bc, 0x000D_0798);
-        assert_eq!(t.event_push_orig_bytes, None);
-        assert_eq!(t.event_push_resume_va, 0);
+        assert_eq!(t.event_push_orig_bytes.as_deref(), Some("2de9f04184b0044602af0846"));
+        assert_eq!(t.event_push_resume_va, 0x0655_A535);
         assert_eq!(t.record31_ec_pa, 0);
         assert_eq!(t.pp_mode_pa, None);
-        assert_eq!(get("a6100").unwrap().oril_b8, 0);
+        let a6100 = get("a6100").unwrap();
+        assert_eq!(a6100.oril_b8, 0);
+        assert_eq!(a6100.event_push_orig_bytes, None);
+        assert_eq!(a6100.event_push_resume_va, 0);
+        assert_eq!(a6100.record31_ec_pa, 0);
+        assert_eq!(a6100.pp_mode_pa, None);
         assert_eq!(get("ilce_6400a").unwrap().avcam_sha256_bytes(), None);
         assert_eq!(prologue_bytes(Some("2de9f04184b0044602af0846")),
                    Some([0x2d, 0xe9, 0xf0, 0x41, 0x84, 0xb0, 0x04, 0x46, 0x02, 0xaf, 0x08, 0x46]));

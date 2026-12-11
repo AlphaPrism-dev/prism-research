@@ -97,9 +97,11 @@ def install_over_debugger(
             )
     tgt1_capable = b"oril_id" in core
     for m in (mods or []):
-        smod_info = parse_smod(m.read_bytes(), filename=m.name)
-        if (smod_info.has_targets or smod_info.has_excl) and not tgt1_capable:
-            raise SystemExit(f"{m.name} requires a TGT1/EXC1-capable core.bin (oril_id)")
+        m_bytes = m.read_bytes()
+        if len(m_bytes) >= 68 and m_bytes[:4] == b"SMOD":
+            smod_info = parse_smod(m_bytes, filename=m.name)
+            if (smod_info.has_targets or smod_info.has_excl) and not tgt1_capable:
+                raise SystemExit(f"{m.name} requires a TGT1/EXC1-capable core.bin (oril_id)")
     if sha(core) != info["core"]["sha256"] or sha(req) != info["request"]["sha256"]:
         raise ValueError("build.json does not match core.bin / mlv2.req")
 

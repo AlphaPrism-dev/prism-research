@@ -36,11 +36,19 @@ from src.a6400.mod_manager.tools_bundle import configure_libusb_backend  # noqa:
 
 configure_libusb_backend()
 
-import usb.core  # noqa: E402
-import usb.util  # noqa: E402
-from pmca.usb.driver.generic import GenericUsbDriver, MscBbbDriver  # noqa: E402
-from pmca.usb.driver.generic.libusb import UsbBackend  # noqa: E402
-from pmca.usb.sony import SonySenserAuthDevice, SonySenserDevice  # noqa: E402
+try:
+    import usb.core  # noqa: E402
+    import usb.util  # noqa: E402
+    from pmca.usb.driver.generic import GenericUsbDriver, MscBbbDriver  # noqa: E402
+    from pmca.usb.driver.generic.libusb import UsbBackend  # noqa: E402
+    from pmca.usb.sony import SonySenserAuthDevice, SonySenserDevice  # noqa: E402
+except ImportError:
+    usb = None  # type: ignore[assignment]
+    GenericUsbDriver = None  # type: ignore[assignment,misc]
+    MscBbbDriver = None  # type: ignore[assignment,misc]
+    UsbBackend = None  # type: ignore[assignment,misc]
+    SonySenserAuthDevice = None  # type: ignore[assignment,misc]
+    SonySenserDevice = None  # type: ignore[assignment,misc]
 
 CHUNK_SZ = 16000
 
