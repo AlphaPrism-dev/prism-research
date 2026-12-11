@@ -77,6 +77,8 @@ records = [
   "E9802",
   "E9803",
   "E9804",
+  "E9805",
+  "E9806",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -113,6 +115,8 @@ deep_reviewed = [
   "E9802",
   "E9803",
   "E9804",
+  "E9805",
+  "E9806",
 ]
 
 [[entity]]
@@ -134,14 +138,14 @@ id = "libmpr.shard-map"
 kind = "source"
 name = "docs/libmpr-map shard map and dashboard"
 aliases = ["libmpr-map", "libmpr_dashboard", "libmpr_progress.json"]
-summary = "The Git-tracked ten-domain map and its validated dashboard: 71.96 % overall after E9804, across 12 ABI items, 3,020 exports, 998 tags (662 SPEC_READY, 14 DECOMPILED and 322 LOCATED), 37,576 function rows, and 586 imports (560 SPEC_READY, 3 DECOMPILED and 23 LOCATED). The generated libmpr_progress.json carries the per-grade totals."
+summary = "The Git-tracked ten-domain map and its validated dashboard: 72.70 % overall after E9806, across 12 ABI items, 3,020 exports (631 SPEC_READY), 998 tags (662 SPEC_READY, 14 DECOMPILED and 322 LOCATED), 37,576 function rows, and 586 imports (582 SPEC_READY and 4 LOCATED). The generated libmpr_progress.json carries the per-grade totals."
 
 [[entity]]
 id = "libmpr.m9r"
 kind = "problem"
 name = "M9R residue shard"
 aliases = ["M9R", "Residue: unclassified tags, exports, imports & functions"]
-summary = "The residue shard holds 34,848 function rows (929 SPEC_READY, 26,292 DECOMPILED, 7,627 LOCATED) after E9651. E9650, E9652 and E9801 verify 663 diagnostic tag dataflows in this shard."
+summary = "The residue shard holds 34,848 function rows (967 SPEC_READY, 26,254 DECOMPILED, 7,627 LOCATED) after E9651 and E9805. E9650, E9652 and E9801 verify 663 diagnostic tag dataflows in this shard, and E9802 and E9804 complete 662 output contracts."
 
 [[entity]]
 id = "libmpr.m2b"
@@ -211,7 +215,7 @@ id = "libmpr.function-rows"
 kind = "field"
 name = ".ARM.exidx function rows"
 aliases = ["37,576 function rows", "linked-internal", "tail-branch witness"]
-summary = "The 37,576-row denominator: 1,423 SPEC_READY, 28,526 DECOMPILED, and 7,627 LOCATED after the E9651 overlay. Internal entry witnesses include direct calls, relocated Thumb pointers and verified tail branches. Original instruction and local high-p-code concordance supports E9651's DECOMPILED grades."
+summary = "The 37,576-row denominator: 1,491 SPEC_READY, 28,458 DECOMPILED, and 7,627 LOCATED after E9805. Internal entry witnesses include direct calls, relocated Thumb pointers and verified tail branches. Original instruction and local high-p-code concordance supports E9651's DECOMPILED grades."
 
 [[entity]]
 id = "libmpr.tag-strings"
@@ -881,3 +885,17 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r", "libmpr.tag-strings"]
 status = "verified-offline"
 text = "E9804 replays the original single-item diagnostic help path from dispatcher 0x7ccd18 through the name lookup 0x7ca34c and the original output ring. All 176 normal or wrapping runs emit the exact expected bytes and return 1, and all 30 absent-name controls emit only the two line terminators. The handler path is never executed. The 88 help uses reach SPEC_READY and weighted maturity advances to 71.96 %."
 evidence = ["E9804", "E9801"]
+
+[[claim]]
+id = "MPR82"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows"]
+status = "verified-offline"
+text = "E9805 proves 72 export names at 68 distinct entries with the original code at two load bases. The 47 symbolic-trace contracts cover all witnessed feasible paths, and an independent table oracle verifies 21 indexed lookup bodies over all their table entries and default cases. Four constructor alias pairs share their function address. The targeted locator also finds 1,180 first-blocker log allocations on queue 0x008f013a and 112 backup request allocations on queue 0x003e014d."
+evidence = ["E9805", "E2749"]
+
+[[claim]]
+id = "MPR83"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.import-providers", "libmpr.im-elf-scope"]
+status = "verified-offline"
+text = "E9806 replays the original loader over all 167,961 DT_REL entries in the E2752 lookup scope, including 1,309 external writes across 19 names. The original loader requests both guest text permission transitions. The four E9803 deferred lazy slots bind and use the original dependency-list insertion, with warm duplicate avoidance. 22 additional import contracts reach SPEC_READY, giving 582 of 586 complete imports and 72.70 % weighted maturity after E9805."
+evidence = ["E9806", "E9803", "E2752"]

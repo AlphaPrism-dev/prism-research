@@ -34,11 +34,12 @@
       "vaddr": "0x0051c284",
       "size": 148,
       "cpp_class": "FeaCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9805"
       ]
     },
     {
@@ -19198,8 +19199,8 @@
     "total": 1616,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 1446,
-    "spec_ready": 170,
+    "decompiled": 1445,
+    "spec_ready": 171,
     "sample_entries": [
       {
         "vaddr": "0x0051c284",

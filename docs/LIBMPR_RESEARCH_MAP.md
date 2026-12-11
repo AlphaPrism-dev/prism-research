@@ -5,7 +5,7 @@
 This page tracks the **deep research required per area** of the
 ILCE-6400 `libmpr.so` shared library (`MprIf` / `FeaCore` / `AviMMgr` / `XavcMRecFltMgr` /
 MP4 & XAVC S multiplexers) across ten domain shards (`M1A`–`M1C`, `M2A`–`M2F`, `M9R`).
-Current dashboard maturity: **71.96 %** ([E9804](evidence/9804-libmpr-single-item-diagnostic-help-output.md), [dashboard](libmpr-map/libmpr_progress.md)).
+Current dashboard maturity: **72.70 %** ([E9805](evidence/9805-libmpr-original-export-contracts.md), [E9806](evidence/9806-libmpr-full-data-relocation-and-late-binding.md), [dashboard](libmpr-map/libmpr_progress.md)).
 
 | Item | Value |
 | --- | --- |
@@ -33,10 +33,10 @@ Current dashboard maturity: **71.96 %** ([E9804](evidence/9804-libmpr-single-ite
 | Metric | Weight | Maturity | Denominator | Notes |
 | --- | ---: | ---: | ---: | --- |
 | ELF ABI & Init | 15% | 76.67 % | **12** | ELF32 PHDR/GOT, 711 `.init_array` ctors, `.rel.plt`, `.ARM.exidx`, UIPC/XAVC/MprLib contracts (`5 SPEC_READY`, `7 DECOMPILED`) |
-| Exported C++ API | 20% | 67.40 % | **3,020** | `.dynsym` defined `FUNC` symbols across 148 C++ classes (`559 SPEC_READY`, `2,461 DECOMPILED`) |
+| Exported C++ API | 20% | 68.36 % | **3,020** | `.dynsym` defined `FUNC` symbols across 148 C++ classes (`631 SPEC_READY`, `2,389 DECOMPILED`) |
 | `[TAG]` Subsystems | 15% | 75.24 % | **998** | Unique `[TAG]` tokens across `50,660` NUL-terminated `.rodata` strings (`662 SPEC_READY`, `14 DECOMPILED`, `322 LOCATED`) |
-| `.ARM.exidx` Functions | 30% | 54.41 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,423 SPEC_READY`, `28,526 DECOMPILED`, `7,627 LOCATED`, `0 UNMAPPED`) |
-| External `UND` Imports | 20% | 96.85 % | **586** | `.dynsym` undefined external symbols (`560 SPEC_READY`, `3 DECOMPILED`, `23 LOCATED`; `16,641` `.text` `BL`/`BLX`->PLT callsites) |
+| `.ARM.exidx` Functions | 30% | 54.48 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,491 SPEC_READY`, `28,458 DECOMPILED`, `7,627 LOCATED`, `0 UNMAPPED`) |
+| External `UND` Imports | 20% | 99.49 % | **586** | `.dynsym` undefined external symbols (`582 SPEC_READY`, `4 LOCATED`; `16,641` `.text` `BL`/`BLX`->PLT callsites) |
 
 ### MP4 / XAVC S FourCC literal-pool hits in `.text` (Open Gate priority `M2B`)
 

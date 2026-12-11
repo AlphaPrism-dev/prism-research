@@ -272,11 +272,12 @@
       "vaddr": "0x004d5912",
       "size": 112,
       "cpp_class": "HLWorkChpList",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9805"
       ]
     },
     {
@@ -438,11 +439,12 @@
       "vaddr": "0x005be8bc",
       "size": 116,
       "cpp_class": "PlaybackManager",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9805"
       ]
     },
     {
@@ -1312,11 +1314,12 @@
       "vaddr": "0x007beb30",
       "size": 144,
       "cpp_class": "MMgrMxfIfoAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9805"
       ]
     },
     {
@@ -2130,8 +2133,8 @@
     "total": 170,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 142,
-    "spec_ready": 28,
+    "decompiled": 139,
+    "spec_ready": 31,
     "sample_entries": [
       {
         "vaddr": "0x004b7714",

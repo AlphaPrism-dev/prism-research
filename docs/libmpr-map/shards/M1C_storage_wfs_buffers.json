@@ -761,11 +761,12 @@
       "vaddr": "0x007c68d8",
       "size": 28,
       "cpp_class": "MMgrFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9805"
       ]
     },
     {
@@ -773,11 +774,12 @@
       "vaddr": "0x007c68d8",
       "size": 28,
       "cpp_class": "MMgrFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9805"
       ]
     },
     {
@@ -3337,8 +3339,8 @@
     "total": 120,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 77,
-    "spec_ready": 43,
+    "decompiled": 76,
+    "spec_ready": 44,
     "sample_entries": [
       {
         "vaddr": "0x001a5a34",

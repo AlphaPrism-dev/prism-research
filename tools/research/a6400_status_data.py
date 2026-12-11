@@ -221,18 +221,17 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9804",
-        path="docs/evidence/9804-libmpr-single-item-diagnostic-help-output.md",
+        evidence_id="E9806",
+        path="docs/evidence/9806-libmpr-full-data-relocation-and-late-binding.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: 88 complete diagnostic help-output contracts",
+        title="ILCE-6400 libmpr.so: complete original data relocation replay",
         demonstrated=(
-            "The original dispatcher finds the requested help descriptor and emits its text into the original ring. "
-            "All 176 positive cases and 30 unknown-name controls match. "
-            "Weighted maturity reaches 71.96%."
+            "The stock loader writes all 167,961 DT_REL destinations and verifies four late lazy dependencies. "
+            "This completes 22 further imports and brings weighted maturity to 72.70%."
         ),
         boundary=(
-            "These runs cover the single-item help path with a constructed empty guest ring. "
-            "Diagnostic command handlers remain a separate contract."
+            "The runs use the pinned im.elf lookup order and a constructed single-user namespace. "
+            "Four import contracts remain open."
         ),
         tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",
     ),

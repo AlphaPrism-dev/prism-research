@@ -4476,7 +4476,9 @@
         "MPR78",
         "MPR79",
         "MPR80",
-        "MPR81"
+        "MPR81",
+        "MPR82",
+        "MPR83"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4524,7 +4526,9 @@
         "MPR78",
         "MPR79",
         "MPR80",
-        "MPR81"
+        "MPR81",
+        "MPR82",
+        "MPR83"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4677,7 +4681,8 @@
       "active_claims": [
         "MPR03",
         "MPR10",
-        "MPR80"
+        "MPR80",
+        "MPR83"
       ],
       "inactive_claims": []
     },
@@ -4745,7 +4750,8 @@
       "active_claims": [
         "MPR05",
         "MPR06",
-        "MPR76"
+        "MPR76",
+        "MPR82"
       ],
       "inactive_claims": []
     },
@@ -4780,7 +4786,8 @@
       "anchor": "libmpr.md#libmpr-im-elf-scope",
       "active_claims": [
         "MPR10",
-        "MPR80"
+        "MPR80",
+        "MPR83"
       ],
       "inactive_claims": []
     },
@@ -37129,6 +37136,13 @@
         "id": "C1254",
         "file": "2749-libmpr-libobj-linked-export-replay.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR82",
+        "file": "2749-libmpr-libobj-linked-export-replay.md",
+        "status": "verified-offline"
       }
     ],
     "E2751": [
@@ -37214,6 +37228,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR80",
+        "file": "2752-libmpr-im-elf-process-scope-import-providers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR83",
         "file": "2752-libmpr-im-elf-process-scope-import-providers.md",
         "status": "verified-offline"
       },
@@ -54976,6 +54997,13 @@
         "id": "MPR80",
         "file": "9803-libmpr-original-lazy-binding-contracts.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR83",
+        "file": "9803-libmpr-original-lazy-binding-contracts.md",
+        "status": "verified-offline"
       }
     ],
     "E9804": [
@@ -54984,6 +55012,24 @@
         "kind": "claim",
         "id": "MPR81",
         "file": "9804-libmpr-single-item-diagnostic-help-output.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9805": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR82",
+        "file": "9805-libmpr-original-export-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9806": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR83",
+        "file": "9806-libmpr-full-data-relocation-and-late-binding.md",
         "status": "verified-offline"
       }
     ],
@@ -64306,6 +64352,12 @@
       "libmpr"
     ],
     "9804-libmpr-single-item-diagnostic-help-output.md": [
+      "libmpr"
+    ],
+    "9805-libmpr-original-export-contracts.md": [
+      "libmpr"
+    ],
+    "9806-libmpr-full-data-relocation-and-late-binding.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

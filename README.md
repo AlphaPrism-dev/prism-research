@@ -89,9 +89,9 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. The ILCE-6400 `libmpr.so` dashboard reached 71.96% after complete original-code diagnostic output replays for 662 tags and original loader replays covering 560 lazy-only imports ([E9802](docs/evidence/9802-libmpr-m9r-diagnostic-tag-output-contracts.md), [E9803](docs/evidence/9803-libmpr-original-lazy-binding-contracts.md), [E9804](docs/evidence/9804-libmpr-single-item-diagnostic-help-output.md), [dashboard](docs/libmpr-map/libmpr_progress.md)).
+The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. The ILCE-6400 `libmpr.so` dashboard reached 72.70% after original-code replays for 88 diagnostic help tags, 72 exports and 22 further imports ([E9804](docs/evidence/9804-libmpr-single-item-diagnostic-help-output.md), [E9805](docs/evidence/9805-libmpr-original-export-contracts.md), [E9806](docs/evidence/9806-libmpr-full-data-relocation-and-late-binding.md), [dashboard](docs/libmpr-map/libmpr_progress.md)).
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=3e324d234b04)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=1f5be613969f)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

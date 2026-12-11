@@ -35,12 +35,13 @@
       "vaddr": "0x00378314",
       "size": 28,
       "cpp_class": "DubbingBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2901",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9805"
       ]
     },
     {
@@ -393,11 +394,12 @@
       "vaddr": "0x003ae674",
       "size": 320,
       "cpp_class": "PlayMovieCam",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9805"
       ]
     },
     {
@@ -1028,12 +1030,13 @@
       "vaddr": "0x004b2f30",
       "size": 48,
       "cpp_class": "DirectEngCnv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2901",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9805"
       ]
     },
     {
@@ -1041,12 +1044,13 @@
       "vaddr": "0x004b2f60",
       "size": 48,
       "cpp_class": "DirectEngCnv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2901",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9805"
       ]
     },
     {
@@ -1100,11 +1104,12 @@
       "vaddr": "0x004cd578",
       "size": 74,
       "cpp_class": "DubbingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9805"
       ]
     },
     {
@@ -1112,11 +1117,12 @@
       "vaddr": "0x004cd5c2",
       "size": 68,
       "cpp_class": "DubbingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9805"
       ]
     },
     {
@@ -1800,11 +1806,12 @@
       "vaddr": "0x00877230",
       "size": 232,
       "cpp_class": "K10MprMonCtrl18CnvPlayContentTypeEN3MPR15PlayContentTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9805"
       ]
     },
     {
@@ -2018,8 +2025,8 @@
     "total": 167,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 128,
-    "spec_ready": 39,
+    "decompiled": 121,
+    "spec_ready": 46,
     "sample_entries": [
       {
         "vaddr": "0x003750ac",
