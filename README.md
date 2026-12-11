@@ -89,9 +89,9 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)). The ILCE-6400 `libmpr.so` dashboard reached 79.43%. Original code verifies 845 export contracts, 997 diagnostic tags and all 586 external imports. The latest audit credits five functions from retained original replays and verifies exact CLIP XML and consistent MEDIAPRO references in four stock MP4 sets. The final update-handle close and initial recorder geometry producer remain open. [E9884](docs/evidence/9884-libmpr-stock-xavc-profile-read-results.md), [E9889](docs/evidence/9889-libmpr-retained-media-evidence-accounting.md), [dashboard](docs/libmpr-map/libmpr_progress.md).
+The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)). The ILCE-6400 `libmpr.so` dashboard reached 79.43%. Original code verifies 845 export contracts, 997 diagnostic tags and all 586 external imports. The two latest audits credit six functions from retained original replays. Host checks verify MP4 and XML agreement in four stock media sets and confirm the packet timelines of 21 stock clips. The final update-handle close and initial recorder geometry producer remain open. [E9884](docs/evidence/9884-libmpr-stock-xavc-profile-read-results.md), [E9889](docs/evidence/9889-libmpr-retained-media-evidence-accounting.md), [E9890](docs/evidence/9890-libmpr-retained-avc-count-and-media-timelines.md), [dashboard](docs/libmpr-map/libmpr_progress.md).
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=335ce3c50daf)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=7b1f7ccfe54e)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

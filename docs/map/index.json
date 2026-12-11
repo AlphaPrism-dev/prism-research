@@ -4563,7 +4563,8 @@
         "MPR154",
         "MPR155",
         "MPR156",
-        "MPR157"
+        "MPR157",
+        "MPR158"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4722,7 +4723,8 @@
         "MPR149",
         "MPR153",
         "MPR155",
-        "MPR157"
+        "MPR157",
+        "MPR158"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4769,7 +4771,8 @@
         "MPR124",
         "MPR135",
         "MPR151",
-        "MPR157"
+        "MPR157",
+        "MPR158"
       ],
       "inactive_claims": [
         "MPR17"
@@ -4984,7 +4987,8 @@
         "MPR153",
         "MPR155",
         "MPR156",
-        "MPR157"
+        "MPR157",
+        "MPR158"
       ],
       "inactive_claims": []
     },
@@ -56244,6 +56248,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR158",
+        "file": "9826-libmpr-avc-sample-entry-producer.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F02",
         "file": "9826-libmpr-avc-sample-entry-producer.md"
@@ -56532,6 +56543,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR158",
+        "file": "9838-libmpr-stock-xavc-muxer-ownership.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F02",
         "file": "9838-libmpr-stock-xavc-muxer-ownership.md"
@@ -56810,6 +56828,13 @@
         "id": "MPR156",
         "file": "9852-libmpr-stock-fileif-dfs-and-wfs-guards.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR158",
+        "file": "9852-libmpr-stock-fileif-dfs-and-wfs-guards.md",
+        "status": "verified-offline"
       }
     ],
     "E9853": [
@@ -56986,6 +57011,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR151",
+        "file": "9864-libmpr-legacy-mp4-factories-and-loader-tls.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR158",
         "file": "9864-libmpr-legacy-mp4-factories-and-loader-tls.md",
         "status": "verified-offline"
       }
@@ -57195,6 +57227,15 @@
         "kind": "claim",
         "id": "MPR157",
         "file": "9889-libmpr-retained-media-evidence-accounting.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9890": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR158",
+        "file": "9890-libmpr-retained-avc-count-and-media-timelines.md",
         "status": "verified-offline"
       }
     ],
@@ -66764,6 +66805,9 @@
       "libmpr"
     ],
     "9889-libmpr-retained-media-evidence-accounting.md": [
+      "libmpr"
+    ],
+    "9890-libmpr-retained-avc-count-and-media-timelines.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

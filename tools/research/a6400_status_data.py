@@ -221,13 +221,13 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9889",
-        path="docs/evidence/9889-libmpr-retained-media-evidence-accounting.md",
+        evidence_id="E9890",
+        path="docs/evidence/9890-libmpr-retained-avc-count-and-media-timelines.md",
         date="2026-12-11",
         title="ILCE-6400 libmpr.so retained media evidence",
         demonstrated=(
-            "Retained original replays support five additional media function grades. Four stock files "
-            "match their MP4 and XML metadata. Weighted maturity is 79.43%."
+            "Retained original replays support six additional media function grades. Host demuxing "
+            "matches 21 stock XAVC S timelines. Weighted maturity is 79.43%."
         ),
         boundary=(
             "The original AVC width guard rejects 1620 and 3240. The initial recorder-side geometry producer, "
