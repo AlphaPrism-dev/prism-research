@@ -52,7 +52,7 @@ Everything below was independently reverse-engineered, modeled, implemented, and
 ## 2. Verification Status & Open Boundaries
 
 The table records the experiments through E0898. The later
-[prism-mods release report](https://github.com/AlphaPrism-dev/prism-mods/releases/tag/ilce6400-mods-2026-12-11)
+[prism-mods report](https://github.com/AlphaPrism-dev/prism-mods/blob/de2a2232cf26df3fb9859702fe468336f4f24d78/mods/opengate_v3/README.md)
 reports 4K `5.1K OpenGate` at 23.976 fps on an ILCE-6400 running `8.2.6.0`
 (`C0335.MP4` and `C0336.MP4`). E0898's own K1 verification was offline.
 
