@@ -26,43 +26,45 @@ A6400_SHIM_RANGE = (0x05662000, 0x05663000)
 A6400A_SHIM_RANGE = (0x05D76000, 0x05D77000)
 SUPPORTED_MLV2_TARGETS: tuple[str, ...] = ("ilce_6400", "ilce_6400a", "ilce_6100", "ilce_7c", "ilce_7c_203", "ilce_7m3")
 
-MLV2_RELEASE_REPO = "ivica00/bionz-x-research"
-MLV2_RELEASE_TAG = "mlv2-layout-build-5"
+MLV2_RELEASE_REPO = "taylptrsn/bionz-x-research"
+MLV2_RELEASE_TAG = "mlv2-layout-build-6"
 MLV2_RELEASE_BASE_URL = f"https://github.com/{MLV2_RELEASE_REPO}/releases/download/{MLV2_RELEASE_TAG}"
 MLV2_RELEASE_ASSETS: dict[str, dict[str, object]] = {
     "build.json": {
-        "size": 1036,
-        "sha256": "c33fe2868f502f18efd34cce1ad922f207e68a8d1f86dcf6110ad8b7a73b1166",
+        "size": 1076,
+        "sha256": "0d16874554b441c678d9b03746bc81eed930b7cae245fa99023197735371229d",
         "url": f"{MLV2_RELEASE_BASE_URL}/build.json",
     },
     "core.bin": {
-        "size": 11136,
-        "sha256": "58a35fa1d13169d40a636911d2ecfb18d9d6cb95ec22ebae3509147691a2fcc2",
+        "size": 17136,
+        "sha256": "74aad4b7d0985787a03516e34dc14995e11af82e0107cbbfca80af370aec8e73",
         "url": f"{MLV2_RELEASE_BASE_URL}/core.bin",
     },
     "mlv2.req": {
-        "size": 1136,
-        "sha256": "02dd9b7d2319674d8d4874c067b73dde0ecaf6614830215361c1ae69f91e2e10",
+        "size": 1300,
+        "sha256": "66b0df15b0ce1c05b3bbeed179cb8ffdd43a2b1d767adcc5c8c1951c5d92a304",
         "url": f"{MLV2_RELEASE_BASE_URL}/mlv2.req",
     },
     "mlv2_guard_arm": {
-        "size": 692700,
-        "sha256": "ff42c9a8462c403d0cd32f1dc38cec217e49e579b478493ce1ee3596fe09dc36",
+        "size": 620732,
+        "sha256": "4242515525353ecd09412cc5ceed4bb341dd4d786878f649bd38be3f1e42723c",
         "url": f"{MLV2_RELEASE_BASE_URL}/mlv2_guard_arm",
     },
     "shim.bin": {
-        "size": 1008,
-        "sha256": "bdd1ae95fd7fbfd0a95190d41250055808f2675b03ee28f1e8d026998c28a2a6",
+        "size": 1168,
+        "sha256": "61b181ad899c211a16b619a49a794ef080fb8ad1a442881537624a1cdcf89a31",
         "url": f"{MLV2_RELEASE_BASE_URL}/shim.bin",
     },
 }
+ARRIVEDERCI_V5_RELEASE_REPO = "ivica00/bionz-x-research"
+ARRIVEDERCI_V5_RELEASE_TAG = "mlv2-layout-build-5"
 ARRIVEDERCI_V5_ASSET: dict[str, object] = {
     "filename": "Arrivederci.mod",
     "version": "v5",
-    "release_tag": MLV2_RELEASE_TAG,
+    "release_tag": ARRIVEDERCI_V5_RELEASE_TAG,
     "size": 129444,
     "sha256": "46c41981e7b37231a6cadb0d033f514c5b05a17ecb38c85f68d909d64a0b64b7",
-    "url": f"{MLV2_RELEASE_BASE_URL}/Arrivederci.mod",
+    "url": f"https://github.com/{ARRIVEDERCI_V5_RELEASE_REPO}/releases/download/{ARRIVEDERCI_V5_RELEASE_TAG}/Arrivederci.mod",
 }
 
 
@@ -644,7 +646,7 @@ def ensure_arrivederci_v5(
         raise BundledAssetError("Arrivederci v5 (Arrivederci.mod)")
 
     if progress_cb:
-        progress_cb(f"Downloading {MLV2_RELEASE_TAG}/Arrivederci.mod (v5)...")
+        progress_cb(f"Downloading {ARRIVEDERCI_V5_RELEASE_TAG}/Arrivederci.mod (v5)...")
     dl = fetcher or _download_bytes
     raw = dl(str(ARRIVEDERCI_V5_ASSET["url"]))
     expected_size = int(ARRIVEDERCI_V5_ASSET["size"])
@@ -791,7 +793,7 @@ def prepare_tools(
     ensure_mlv2_release(root=base_root, data_dir=d_dir, fetcher=fetcher, progress_cb=progress_cb)
 
     if progress_cb:
-        progress_cb(f"Ensuring official Arrivederci v5 ({MLV2_RELEASE_TAG})...")
+        progress_cb(f"Ensuring official Arrivederci v5 ({ARRIVEDERCI_V5_RELEASE_TAG})...")
     ensure_arrivederci_v5(root=base_root, data_dir=d_dir, fetcher=fetcher, progress_cb=progress_cb)
     return get_toolchain_status(root=base_root, data_dir=d_dir, target_id=target_id)
 

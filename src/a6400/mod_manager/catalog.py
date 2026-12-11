@@ -1582,7 +1582,7 @@ def build_catalog(
                     "& color look for S-Log3 / S-Gamut3.Cine."
                 )
                 details = (
-                    f"Official release {MLV2_RELEASE_TAG} (129,444 B SMOD v2, "
+                    f"Official release {ARRIVEDERCI_V5_ASSET['release_tag']} (129,444 B SMOD v2, "
                     f"SHA-256 {ARRIVEDERCI_V5_ASSET['sha256'][:8]}...). "
                     "Runs RAM-only through Mod Loader v2; toggle OFF before power-off."
                 )

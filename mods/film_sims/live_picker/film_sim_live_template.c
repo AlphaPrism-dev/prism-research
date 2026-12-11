@@ -217,7 +217,7 @@ struct live_ext {
     uint8_t  view_ids_ready;
     uint8_t  n_live_views;
     uint8_t  n_block_views;
-    uint8_t  _view_pad;
+    uint8_t  n_block_core;     /* count of MENU/PB block views before non-menu overlay/USB entries */
     int32_t  live_view_ids[LIVE_MAX_VIEW_IDS];
     int32_t  block_view_ids[LIVE_MAX_BLOCK_IDS];
     uint32_t ppf_painted_pa;
@@ -226,7 +226,7 @@ struct live_ext {
     uint8_t  intro_shrunk;
     uint8_t  tiled_drawn_mask; /* bit0=badge, bit1=wide_tail, bit2=ribbon, bit3=std_chips */
     uint8_t  dyn_osd_need_map;
-    uint8_t  ppf_logged_mask;  /* bit0=stills ppf_hit, bit1=dyn ppf_hit, bit2=lcc_failed neg-cache */
+    uint8_t  ppf_logged_mask;  /* bit0=stills ppf_hit, bit1=dyn ppf_hit, bit2=lcc_failed, bit3=vm_blk */
     uint8_t  ppf_hook_seen;
     uint8_t  movie_lut_flip;   /* toggles 0x00 <-> 0x80 so Create3DLUT repacks RefAdr[0] on every switch */
     uint32_t verify_due_ms;    /* F6: CLOCK_MONOTONIC ms deadline (0 = none) */
@@ -412,11 +412,6 @@ static long sc6(long n, long a, long b, long c, long d, long e, long f) {
     return r0;
 }
 
-static int append_str(char *dst, int pos, const volatile char *s) {
-    while (*s && pos < 24) dst[pos++] = *s++;
-    return pos;
-}
-
 static uint32_t mono_ms(void); /* defined below; used for log timestamps */
 
 static void log_line(const char *tag, uint32_t v) {
@@ -581,6 +576,7 @@ static void init_view_ids(volatile struct live_state *s) {
     add_view_id(fn, ext->block_view_ids, &ext->n_block_views, LIVE_MAX_BLOCK_IDS, "view/PANORAMAPB");
     add_view_id(fn, ext->block_view_ids, &ext->n_block_views, LIVE_MAX_BLOCK_IDS, "view/3DPB");
     add_view_id(fn, ext->block_view_ids, &ext->n_block_views, LIVE_MAX_BLOCK_IDS, "view/PLAYING_MEDIA");
+    ext->n_block_core = ext->n_block_views;
     add_view_id(fn, ext->block_view_ids, &ext->n_block_views, LIVE_MAX_BLOCK_IDS, "view/MODE_DIAL_GUIDE");
     add_view_id(fn, ext->block_view_ids, &ext->n_block_views, LIVE_MAX_BLOCK_IDS, "view/DRIVE_MODE");
     add_view_id(fn, ext->block_view_ids, &ext->n_block_views, LIVE_MAX_BLOCK_IDS, "view/CAMERA_AF_MODE");
@@ -603,7 +599,15 @@ static int query_live_view_state(volatile struct live_state *s) {
     int32_t count = *(const volatile int32_t *)(uintptr_t)vm;
     uint32_t slots = *(const volatile uint32_t *)(uintptr_t)(vm + 0x20u);
     if (count <= 0 || count > 64 || slots < 0x00100000u || (slots & 3u) != 0u) return -1;
-    int has_live = 0;
+    /* Topmost category wins: live view counts only when no block (menu/playback/USB-mode) view
+     * sits above it in the stack. USB transport views are block views only in that positional
+     * sense: during USB-connected Live View (PC Remote) they sit BELOW the live view and must
+     * not hide the badge — the p2 regression blocked on their mere presence, and the patched1
+     * last-nonnull rule blocked whenever any neutral view sat above the live view. */
+    int32_t last_live_idx = -1;
+    int32_t last_block_idx = -1;
+    uint32_t last_block_b = 0u;
+    int32_t last_block_vid = 0;
     int has_any = 0;
     for (int32_t i = 0; i < count; i++) {
         uint32_t slot = slots + (uint32_t)i * 16u;
@@ -612,17 +616,34 @@ static int query_live_view_state(volatile struct live_state *s) {
         has_any = 1;
         int32_t vid = *(const volatile int32_t *)(uintptr_t)(slot + 8u);
         for (uint32_t b = 0; b < ext->n_block_views; b++) {
-            if (vid == ext->block_view_ids[b]) return 0;
+            if (vid == ext->block_view_ids[b]) {
+                last_block_idx = i;
+                last_block_b = b;
+                last_block_vid = vid;
+                break;
+            }
         }
         for (uint32_t l = 0; l < ext->n_live_views; l++) {
             if (vid == ext->live_view_ids[l]) {
-                has_live = 1;
+                last_live_idx = i;
                 break;
             }
         }
     }
-    if (s->remote_ctrl != 0u && has_any) return 1;
-    return has_live ? 1 : 0;
+    if (last_live_idx >= 0 && last_live_idx > last_block_idx) return 1;
+    if (s->remote_ctrl != 0u && has_any && last_block_idx < 0) return 1;
+    /* One-shot diagnostic when a non-menu/non-playback block view overrides an active live view
+     * (packed: block_index<<16 | block_slot<<8 | live_slot, plus the raw view ID). */
+    if (last_live_idx >= 0 && last_block_idx >= last_live_idx &&
+        last_block_b >= (uint32_t)ext->n_block_core &&
+        (ext->ppf_logged_mask & 0x08u) == 0u) {
+        ext->ppf_logged_mask |= 0x08u;
+        log_line("vm_blk", (last_block_b << 16) |
+                           (((uint32_t)last_block_idx & 0xffu) << 8) |
+                           ((uint32_t)last_live_idx & 0xffu));
+        log_line("vm_blk_vid", (uint32_t)last_block_vid);
+    }
+    return 0;
 }
 
 /* Canonical Live-View-only gate: the selection banner and corner pill may ONLY appear or accept
@@ -833,12 +854,23 @@ static void write_table(int fd, uint32_t pa, int n, int sz, const volatile void 
  * 0xFFFFFFFD = mmap, 0xFFFFFFFC = no active target descriptor). B8 identifies the running
  * sub-build (e.g. ILCE-6400 8.2.6.0 = 0x644F1000 vs 8.2.5.7 = 0x644D3380), which is the first
  * thing support needs when a user reports "loads but never arms". */
-static int oril_header_ok(const volatile struct live_state *s, uint32_t *diag) {
+struct oril_diag {
+    uint32_t code;    /* actual B8 word read, or stage sentinel (0xFFFFFFFC/E/D) */
+    uint32_t bc;      /* actual BC word read (0 if read did not complete) */
+    uint32_t want_b8; /* target descriptor expected B8 */
+    uint32_t want_bc; /* target descriptor expected BC */
+};
+
+static int oril_header_ok(const volatile struct live_state *s, struct oril_diag *diag) {
+    if (diag) { diag->code = 0u; diag->bc = 0u; diag->want_b8 = 0u; diag->want_bc = 0u; }
     uint32_t want_b8 = LP->oril_b8;
     uint32_t want_bc = LP->oril_bc;
     if (is_universal_payload()) {
         const volatile struct live_target_desc *t = active_target(s);
-        if (!t || (t->oril_b8 == 0u && t->oril_bc == 0u)) { if (diag) *diag = 0xFFFFFFFCu; return 0; }
+        if (!t || (t->oril_b8 == 0u && t->oril_bc == 0u)) {
+            if (diag) diag->code = 0xFFFFFFFCu;
+            return 0;
+        }
         want_b8 = t->oril_b8;
         want_bc = t->oril_bc;
     } else if (want_b8 == 0u && want_bc == 0u) {
@@ -846,18 +878,19 @@ static int oril_header_ok(const volatile struct live_state *s, uint32_t *diag) {
         log_line("oril_skip", 0u);
         return 1;
     }
+    if (diag) { diag->want_b8 = want_b8; diag->want_bc = want_bc; }
     int fd = (int)sc3(5, (long)"/dev/mem", 0x101000, 0);
-    if (fd < 0) { if (diag) *diag = 0xFFFFFFFEu; return 0; }
+    if (fd < 0) { if (diag) diag->code = 0xFFFFFFFEu; return 0; }
     long m = sc6(192, 0, 4096, 1, 1, fd, (long)(ORIL_BASE >> 12));
     int ok = 0;
     if (!(m < 0 && m > -4096)) {
         uint32_t b8 = *(volatile uint32_t *)(m + ORIL_OFF_B8);
         uint32_t bc = *(volatile uint32_t *)(m + ORIL_OFF_BC);
-        if (diag) *diag = b8;
+        if (diag) { diag->code = b8; diag->bc = bc; }
         ok = (b8 == want_b8) && (bc == want_bc);
         sc3(91, m, 4096, 0);
     } else if (diag) {
-        *diag = 0xFFFFFFFDu;
+        diag->code = 0xFFFFFFFDu;
     }
     sc3(6, fd, 0, 0);
     return ok;
@@ -3264,16 +3297,20 @@ __attribute__((section(".text.arri_life"), used)) void live_life(int on) {
     } else {
         s->bank_idx = 0u;
     }
-    uint32_t oril_diag = 0u;
-    if (!oril_header_ok(s, &oril_diag)) {
+    struct oril_diag od;
+    if (!oril_header_ok(s, &od)) {
         __atomic_store_n(&s->magic, 0u, __ATOMIC_RELEASE);
-        log_line("oril_mismatch", oril_diag);
+        log_line("oril_mismatch", od.code);
+        log_line("oril_bc", od.bc);
+        log_line("oril_want_b8", od.want_b8);
+        log_line("oril_want_bc", od.want_bc);
+        log_line("oril_tgt", s->target_idx);
         live_unlock(s);
         return;
     }
     /* Arm identity for support: the ORIL word actually read (sub-build discriminator) and,
      * on universal payloads, the loader-selected target/bank. */
-    if (oril_diag != 0u) log_line("oril_id", oril_diag);
+    if (od.code != 0u) log_line("oril_id", od.code);
     if (is_universal_payload())
         log_line("tgt", (s->target_idx << 8) | (uint32_t)s->bank_idx);
     if (s->magic != LIVE_MAGIC) {
