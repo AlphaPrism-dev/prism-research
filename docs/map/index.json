@@ -4511,7 +4511,8 @@
         "MPR102",
         "MPR103",
         "MPR104",
-        "MPR105"
+        "MPR105",
+        "MPR106"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4577,7 +4578,8 @@
         "MPR101",
         "MPR102",
         "MPR104",
-        "MPR105"
+        "MPR105",
+        "MPR106"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4620,7 +4622,8 @@
         "MPR100",
         "MPR102",
         "MPR104",
-        "MPR105"
+        "MPR105",
+        "MPR106"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4834,7 +4837,8 @@
         "MPR96",
         "MPR100",
         "MPR101",
-        "MPR104"
+        "MPR104",
+        "MPR106"
       ],
       "inactive_claims": []
     },
@@ -55694,6 +55698,13 @@
         "id": "MPR104",
         "file": "9823-libmpr-m9r-unwind-entry-decompilation.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR106",
+        "file": "9823-libmpr-m9r-unwind-entry-decompilation.md",
+        "status": "verified-offline"
       }
     ],
     "E9824": [
@@ -55742,6 +55753,22 @@
         "kind": "claim",
         "id": "MPR104",
         "file": "9827-libmpr-m9r-direct-entry-chains.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR106",
+        "file": "9827-libmpr-m9r-direct-entry-chains.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9828": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR106",
+        "file": "9828-libmpr-m9r-arm-mode-control.md",
         "status": "verified-offline"
       }
     ],
@@ -65161,6 +65188,9 @@
       "libmpr"
     ],
     "9827-libmpr-m9r-direct-entry-chains.md": [
+      "libmpr"
+    ],
+    "9828-libmpr-m9r-arm-mode-control.md": [
       "libmpr"
     ],
     "9829-libmpr-multimedia-diagnostic-output.md": [

@@ -227,10 +227,10 @@ STATUS_SNAPSHOT = StatusSnapshot(
         title="ILCE-6400 libmpr.so: original multimedia diagnostic outputs",
         demonstrated=(
             "The original camera library emits twenty additional multimedia diagnostic tags in 72 exact cases. "
-            "Direct Thumb entry witnesses and Ghidra verify 964 more function bodies. Weighted maturity is 76.87%."
+            "Original unwind frames and independent A32 controls establish 134 additional bodies. Weighted maturity is 76.91%."
         ),
         boundary=(
-            "The diagnostic paths verify supplied state through the original writers. "
+            "The M9R grades document local code and dataflow. "
             "The stock recording path supplying the coded geometry to the muxer remains open."
         ),
         tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",

@@ -5,7 +5,7 @@
 This page tracks the **deep research required per area** of the
 ILCE-6400 `libmpr.so` shared library (`MprIf` / `FeaCore` / `AviMMgr` / `XavcMRecFltMgr` /
 MP4 & XAVC S multiplexers) across ten domain shards (`M1A`–`M1C`, `M2A`–`M2F`, `M9R`).
-Current dashboard maturity: **76.87 %** ([E9829](evidence/9829-libmpr-multimedia-diagnostic-output.md), [dashboard](libmpr-map/libmpr_progress.md)).
+Current dashboard maturity: **76.91 %** ([E9828](evidence/9828-libmpr-m9r-arm-mode-control.md), [dashboard](libmpr-map/libmpr_progress.md)).
 
 | Item | Value |
 | --- | --- |
@@ -35,7 +35,7 @@ Current dashboard maturity: **76.87 %** ([E9829](evidence/9829-libmpr-multimedia
 | ELF ABI & Init | 15% | 80.00 % | **12** | ELF32 PHDR/GOT, 711 `.init_array` ctors, `.rel.plt`, `.ARM.exidx`, UIPC/XAVC/MprLib contracts (`6 SPEC_READY`, `6 DECOMPILED`) |
 | Exported C++ API | 20% | 69.36 % | **3,020** | `.dynsym` defined `FUNC` symbols across 148 C++ classes (`707 SPEC_READY`, `2,313 DECOMPILED`) |
 | `[TAG]` Subsystems | 15% | 91.61 % | **998** | Unique `[TAG]` tokens across `50,660` NUL-terminated `.rodata` strings (`884 SPEC_READY`, `5 DECOMPILED`, `109 LOCATED`) |
-| `.ARM.exidx` Functions | 30% | 57.79 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,808 SPEC_READY`, `31,331 DECOMPILED`, `4,437 LOCATED`, `0 UNMAPPED`) |
+| `.ARM.exidx` Functions | 30% | 57.92 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,808 SPEC_READY`, `31,465 DECOMPILED`, `4,303 LOCATED`, `0 UNMAPPED`) |
 | External `UND` Imports | 20% | 99.62 % | **586** | `.dynsym` undefined external symbols (`583 SPEC_READY`, `3 LOCATED`; `16,641` `.text` `BL`/`BLX`->PLT callsites) |
 
 ### MP4 / XAVC S FourCC literal-pool hits in `.text` (Open Gate priority `M2B`)

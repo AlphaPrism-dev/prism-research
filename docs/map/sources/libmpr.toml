@@ -103,6 +103,7 @@ records = [
   "E9825",
   "E9826",
   "E9827",
+  "E9828",
   "E9829",
 ]
 deep_reviewed = [
@@ -166,6 +167,7 @@ deep_reviewed = [
   "E9825",
   "E9826",
   "E9827",
+  "E9828",
   "E9829",
 ]
 
@@ -599,7 +601,7 @@ read_in_result = "The original writer and geometry producer PCs, with matching c
 
 [[frontier]]
 id = "F03"
-title = "M9R residue: 4,437 located functions and the remaining import boundaries"
+title = "M9R residue: 4,303 located functions and the remaining import boundaries"
 state = "open"
 entities = ["libmpr.m9r", "libmpr.function-rows", "libmpr.import-providers"]
 evidence = ["E2741", "E2751", "E2752", "E2753", "E9651"]
@@ -1100,3 +1102,10 @@ entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.shard-map", "libmpr.m9r"]
 status = "verified-offline"
 text = "E9829 verifies twenty additional original diagnostic tags across 72 exact cases. Original media-manager and recorder paths return, sixteen decoder call slices reach their original BL continuation, and two information-column ranges verify seven stock writer calls and guarded counter writeback. Both traversal orders reproduce the ring and guard outcomes. Twenty M9R tags reach SPEC_READY within the documented output scope."
 evidence = ["E9829", "E9825", "E9802"]
+
+[[claim]]
+id = "MPR106"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9828 accepts 134 disjoint M9R functions whose original Thumb prologues agree with exact compact unwind frames and whose A32 alternate prefixes reach an invalid instruction under every incoming NZCV combination. Conflicting indexed ownership is excluded. Two original Ghidra imports reproduce complete local high p-code. The unchanged-denominator dashboard reaches 76.91 %."
+evidence = ["E9828", "E9827", "E9823"]

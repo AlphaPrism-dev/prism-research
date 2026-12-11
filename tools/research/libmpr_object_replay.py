@@ -542,13 +542,28 @@ def read_ledger(map_dir: Path) -> tuple[dict, list[list]]:
     return index_doc, rows
 
 
+def decompiled_overlay_count(map_dir: Path, historical: list[list]) -> int:
+    """Count the disjoint, identity-pinned promotions layered above E0885."""
+    from tools.research import libmpr_m9r_arm_mode as arm_mode
+    from tools.research import libmpr_m9r_entry_chains as entry_chains
+    from tools.research import libmpr_m9r_pcode as bounded
+    from tools.research import libmpr_m9r_pcode_continuation as continuation
+    from tools.research import libmpr_m9r_unwind_entries as unwind_entries
+
+    primary = bounded.graded_addresses(map_dir, historical)
+    additional = continuation.graded_addresses(map_dir, historical, primary)
+    unwind = unwind_entries.graded_addresses(map_dir, historical)
+    chains = entry_chains.graded_addresses(map_dir, historical)
+    alternate_mode = arm_mode.graded_addresses(map_dir, historical)
+    union = primary | additional | unwind | chains | alternate_mode
+    if len(union) != sum(map(len, (primary, additional, unwind, chains, alternate_mode))):
+        raise ValueError("Two original M9R decompilation cohorts overlap")
+    return len(union)
+
+
 def apply(map_dir: Path, database: Path) -> dict[str, dict]:
     """Count E0885 graded rows out of ``unmapped`` into ``decompiled`` / ``located``."""
-    from tools.research import libmpr_m9r_pcode
-    from tools.research import libmpr_m9r_pcode_continuation
     from tools.research import libmpr_m9r_contracts
-    from tools.research import libmpr_m9r_unwind_entries
-    from tools.research import libmpr_m9r_entry_chains
 
     table = specs.function_rows(database)
     unnamed = Counter(domain for name, domain in table.values() if name is None)
@@ -566,11 +581,7 @@ def apply(map_dir: Path, database: Path) -> dict[str, dict]:
     shard_path = map_dir / "shards" / f"{SHARD}_residue.json"
     shard = json.loads(shard_path.read_text(encoding="utf-8"))
     block = shard["functions"]
-    primary = libmpr_m9r_pcode.graded_addresses(map_dir, rows)
-    extra = libmpr_m9r_pcode_continuation.graded_addresses(map_dir, rows, primary)
-    unwind = libmpr_m9r_unwind_entries.graded_addresses(map_dir, rows)
-    chains = libmpr_m9r_entry_chains.graded_addresses(map_dir, rows)
-    pcode_rows = len(primary | extra | unwind | chains)
+    pcode_rows = decompiled_overlay_count(map_dir, rows)
     proven = libmpr_m9r_contracts.promotion_counts(map_dir, rows)
     if (block["unmapped"] == 0 and block["located"] >= n_l - pcode_rows - proven["L"]
             and block["decompiled"] >= n_d + pcode_rows - proven["D"]):
@@ -586,11 +597,7 @@ def apply(map_dir: Path, database: Path) -> dict[str, dict]:
 
 def verify(map_dir: Path, database: Path) -> dict:
     """Verify E0885 ledger hashes, ascending VAs, disjointness, and shard totals."""
-    from tools.research import libmpr_m9r_pcode
-    from tools.research import libmpr_m9r_pcode_continuation
     from tools.research import libmpr_m9r_contracts
-    from tools.research import libmpr_m9r_unwind_entries
-    from tools.research import libmpr_m9r_entry_chains
 
     index_doc, rows = read_ledger(map_dir)
     vas = [int(r[0], 16) for r in rows]
@@ -607,11 +614,7 @@ def verify(map_dir: Path, database: Path) -> dict:
     shard = json.loads(shard_path.read_text(encoding="utf-8"))
     if shard["functions"]["unmapped"] != 0:
         raise SystemExit(f"{SHARD}: unmapped {shard['functions']['unmapped']} != 0")
-    primary = libmpr_m9r_pcode.graded_addresses(map_dir, rows)
-    extra = libmpr_m9r_pcode_continuation.graded_addresses(map_dir, rows, primary)
-    unwind = libmpr_m9r_unwind_entries.graded_addresses(map_dir, rows)
-    chains = libmpr_m9r_entry_chains.graded_addresses(map_dir, rows)
-    pcode_rows = len(primary | extra | unwind | chains)
+    pcode_rows = decompiled_overlay_count(map_dir, rows)
     proven = libmpr_m9r_contracts.promotion_counts(map_dir, rows)
     remaining = index_doc["totals"]["LOCATED"] - pcode_rows - proven["L"]
     if pcode_rows and shard["functions"]["located"] != remaining:

@@ -17,6 +17,7 @@ from tools.research import libmpr_m9r_pcode as pcode  # noqa: E402
 from tools.research import libmpr_m9r_pcode_continuation as continuation  # noqa: E402
 from tools.research import libmpr_m9r_unwind_entries as unwind_entries  # noqa: E402
 from tools.research import libmpr_m9r_entry_chains as entry_chains  # noqa: E402
+from tools.research import libmpr_m9r_arm_mode as arm_mode  # noqa: E402
 from tools.research import libmpr_m9r_contracts as contracts  # noqa: E402
 from tools.research import libmpr_object_replay as obj  # noqa: E402
 
@@ -85,7 +86,10 @@ class ObjectReplayLedgerTests(unittest.TestCase):
         chains = entry_chains.graded_addresses(MAP_DIR, historical_rows)
         self.assertEqual(len(chains), 964)
         self.assertFalse(chains & (promoted | additional | unwind))
-        total = len(promoted | additional | unwind | chains)
+        alternate_mode = arm_mode.graded_addresses(MAP_DIR, historical_rows)
+        self.assertEqual(len(alternate_mode), 134)
+        self.assertFalse(alternate_mode & (promoted | additional | unwind | chains))
+        total = obj.decompiled_overlay_count(MAP_DIR, historical_rows)
         proven = contracts.promotion_counts(MAP_DIR, historical_rows)
         self.assertEqual(sum(proven.values()), 241)
         self.assertEqual(

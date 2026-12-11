@@ -26,6 +26,7 @@ LEDGER_SHA256 = "043705bdf28a9bc3dec7c61d39cef0ed792160be4df9fe6c186076573ec252d
 CFG_SHA256 = "8af91f96007d81a60012f3f779ab226919071a16fbc9cdbcae85059ed820fcb2"
 CHAIN_SHA256 = "69416c5f1ed33cbf1821e52118dc6320a2d7d9b3be77036e7ae850f5565e80b4"
 PCODE_SHA256 = "1df393258bf1ac25de1506411f76be5db8320d513888b00152857f07f7364fec"
+OWNERSHIP_SHA256 = "8a2ee808986ba5f1860172f41d9972e79a02dd36262c0b6d7713b81082a37bf0"
 DATABASE = scope.ROOT / "artifacts/analysis/libmpr-map/libmpr_map.sqlite"
 LIBRARY = specs.LIBRARIES["libmpr"]
 
@@ -180,13 +181,16 @@ def population(map_dir: Path = bounded.MAP) -> set[int]:
 
 
 def apply(map_dir: Path = bounded.MAP) -> int:
+    from tools.research import libmpr_m9r_arm_mode as arm_mode
+
     _, historical = history.read_ledger(map_dir)
     before = len(remaining_rows(map_dir, historical))
     moved = len(graded_addresses(map_dir, historical))
+    later = len(arm_mode.graded_addresses(map_dir, historical))
     path = map_dir / "shards" / bounded.SHARD
     shard = json.loads(path.read_bytes())
     functions = shard["functions"]
-    if not functions["unmapped"] and functions["located"] == before - moved:
+    if not functions["unmapped"] and functions["located"] in (before - moved, before - moved - later):
         return 0
     if functions["unmapped"] or functions["located"] != before:
         raise ValueError("The M9R pre-promotion grades differ from the E9827 census")
@@ -196,8 +200,9 @@ def apply(map_dir: Path = bounded.MAP) -> int:
     return moved
 
 
-def census(tree: Path, database: Path, cfg: Path, chain: Path, jobs: int) -> dict:
-    if cfg.exists() or chain.exists():
+def census(tree: Path, database: Path, cfg: Path, chain: Path, jobs: int,
+           ownership: Path | None = None) -> dict:
+    if cfg.exists() or chain.exists() or (ownership is not None and ownership.exists()):
         raise ValueError("Choose new output paths for the original CFG and ancestry receipts")
     _, prior = history.read_ledger(bounded.MAP)
     remaining = {int(address, 16) for address in remaining_rows(bounded.MAP, prior)}
@@ -216,6 +221,7 @@ def census(tree: Path, database: Path, cfg: Path, chain: Path, jobs: int) -> dic
                       "remaining-original-roots": len(remaining.intersection(roots)),
                       "remaining-new-direct": len(remaining.intersection(proven).difference(roots))})
     witness_lines = []
+    ownership_refusals = []
     with cfg.open("x", encoding="utf-8", newline="\n") as stream:
         for va in sorted(remaining.intersection(proven)):
             # Exclude original indexed roots whose grade proof has already been attempted.
@@ -230,7 +236,12 @@ def census(tree: Path, database: Path, cfg: Path, chain: Path, jobs: int) -> dic
             ancestry.append([at, *roots[at]])
             ancestry.reverse()
             extent = index.extent(va)
-            if extent != partition[bisect_right(partition, va)] - va:
+            interior = partition[bisect_right(partition, va)]
+            if extent != interior - va:
+                if interior in index.rows or interior not in proven:
+                    raise ValueError(f"{va:#x}: the refused extent lacks a verified interior entry")
+                ownership_refusals.append({"va": va, "end": va + extent,
+                                           "interior_entry": interior, "proof": proven[interior]})
                 counts["candidate-containing-intermediate-entry"] += 1
                 continue
             try:
@@ -248,6 +259,12 @@ def census(tree: Path, database: Path, cfg: Path, chain: Path, jobs: int) -> dic
         stream.write(bounded.line({"counts": counts, "witnesses": witness_lines}))
     if bounded.sha256(bounded.read_lf(cfg)) != CFG_SHA256 or bounded.sha256(bounded.read_lf(chain)) != CHAIN_SHA256:
         raise ValueError("The original Thumb control-flow census differs from the E9827 pins")
+    if ownership is not None:
+        receipt = "".join(map(bounded.line, ownership_refusals)).encode("utf-8")
+        if bounded.sha256(receipt) != OWNERSHIP_SHA256:
+            raise ValueError("The original ownership refusal receipt differs from the E9827 pin")
+        with ownership.open("xb") as stream:
+            stream.write(receipt)
     return dict(counts)
 
 
@@ -283,6 +300,7 @@ def main(argv: list[str] | None = None) -> int:
     scan = commands.add_parser("census")
     scan.add_argument("--cfg", type=Path, required=True)
     scan.add_argument("--chain", type=Path, required=True)
+    scan.add_argument("--ownership", type=Path)
     scan.add_argument("--database", type=Path, default=DATABASE)
     scan.add_argument("--tree", type=Path, default=scope.DEV)
     scan.add_argument("--jobs", type=int, default=6)
@@ -296,7 +314,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "apply":
         print(f"E9827: {apply()} additional rows advanced to DECOMPILED")
     elif args.command == "census":
-        print(json.dumps(census(args.tree, args.database, args.cfg, args.chain, args.jobs), sort_keys=True))
+        print(json.dumps(census(args.tree, args.database, args.cfg, args.chain, args.jobs, args.ownership),
+                         sort_keys=True))
     else:
         generated = read_compact(args.cfg, args.pcode, args.chain)
         if args.command == "verify":
