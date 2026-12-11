@@ -106,7 +106,7 @@ ash built-ins (40) [C]: `.` `:` `[` `alias` `bg` `break` `cd` `chdir` `continue`
 
 ### What this means for WiFiSync [I]
 
-- `dhcp_client` in `mods/wifisync/wifisync_ap.sh` first tries `type udhcpc`, which finds nothing here unless ash runs unlinked applets by bare name, and then looks for `udhcpc` in the output of `/bin/busybox` run without arguments. That list should contain `udhcpc` on this build, so STA mode should take the `"$BUSYBOX" udhcpc` path without `static_ip`. This was not run.
+- `dhcp_client` in `mods/wifisync/wifisync_ap.sh` first tries `type udhcpc`, which finds nothing here unless ash runs unlinked applets by bare name, and then looks for `udhcpc` in the output of `/bin/busybox` run without arguments. That list should contain `udhcpc` on this build, so STA mode should take the `"$BUSYBOX" udhcpc` path without `static_ip`. This was not run on its own; see the next bullet.
 - [P] 2026-12-10, on the owner's physical ILCE-6400 2.00 (8.2.6.0) body: WiFiSync (`main` at `37b4f88d0`, `build_wsl.sh` output `4b582710…`) in station mode, with no `static_ip`, joined a WPA2-Personal network and got an address by DHCP on its first ON (`/status` `mode sta`, `ap_rc 0`, `sta_fallback 0`). It kept the same address after two power-switch OFF/ON cycles. [I] Without `static_ip`, `up` has no route to an address except `dhcp_client`, so one of its two checks found `udhcpc`; which one, and the `udhcpc` lines in `ap.log`, were not read.
 - The comment above `tune` ("nor the ILCE-6400's `printf`") holds for 8.2.5.7 only. `tee` is absent on all three builds, so the plain redirection `tune` uses is still the right approach.
 - `wpa_cli` is present, so the `ap_completed` check is available on this build, as on 8.2.5.7.
