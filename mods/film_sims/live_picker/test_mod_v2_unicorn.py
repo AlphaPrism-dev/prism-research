@@ -2405,11 +2405,12 @@ class TestUnifiedPhotoMovieRibbon(unittest.TestCase):
 
         # 1d. PC Remote Live View: USB transport view BELOW the live view (camera stays
         # USB-connected while Live View is foreground): must still draw badge and accept touch.
-        set_views(["view/USBMTP", "view/STLREC"])
-        h.m.mem_write(OSD_VA_A, bytes(0x96000))
-        h.render(pa=OSD_A_PA, fmt=2)
-        self.assertNotEqual(struct.unpack("<H", h.m.mem_read(OSD_VA_A + (434 * 640 + 10) * 2, 2))[0], 0)
-        self.assertEqual(self.call_touch(h, 0, 40, 454, 40, 454), 1)
+        for bg_view in ("view/USBMTP", "view/USBAUTO", "view/COMMON_DEDICATED_SCREEN_BASE"):
+            set_views([bg_view, "view/STLREC"])
+            h.m.mem_write(OSD_VA_A, bytes(0x96000))
+            h.render(pa=OSD_A_PA, fmt=2)
+            self.assertNotEqual(struct.unpack("<H", h.m.mem_read(OSD_VA_A + (434 * 640 + 10) * 2, 2))[0], 0, bg_view)
+            self.assertEqual(self.call_touch(h, 0, 40, 454, 40, 454), 1, bg_view)
 
         # 1c. Non-blocked auxiliary Live View overlay on top of STLREC (e.g. HUD/DISP/Touch overlay
         # observed on ILCE-6400 8.2.6.0): must still draw badge and accept touch.

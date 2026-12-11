@@ -22,7 +22,7 @@ ONEFILE = os.environ.get("BIONZX_ONEFILE", "0") == "1"
 
 datas = [
     (str(ROOT / "tools" / "mod_manager_ui"), "tools/mod_manager_ui"),
-    (str(ROOT / "mods" / "menu_touch_full" / "MenuTouchFull.mod"), "bundled_mods"),
+    (str(ROOT / "mods" / "ilce_6400_8257" / "MenuTouchFull.mod"), "bundled_mods"),
     (str(ARRIVEDERCI_PATH), "bundled_mods"),
 ]
 if os.environ.get("BIONZX_APP_VERSION_FILE"):

@@ -24,8 +24,10 @@ def build_mlv2_sd_package(
         "a7c": "ilce_7c",
         "a7c_203": "ilce_7c_203",
         "a7m3": "ilce_7m3",
+        "a7rm3a": "ilce_7rm3a",
+        "zve10": "zv_e10",
     }.get(target, target)
-    if norm_target not in ("ilce_6400", "ilce_6400a", "ilce_6100", "ilce_7c", "ilce_7c_203", "ilce_7m3", "ilce_7rm4a"):
+    if norm_target not in ("ilce_6400", "ilce_6400a", "ilce_6100", "ilce_7c", "ilce_7c_203", "ilce_7m3", "ilce_7rm3a", "ilce_7rm4a", "zv_e10"):
         raise ValueError(f"Unsupported SD package target: {target!r}")
 
     guard_path = build / "companion/mlv2_guard_compact.elf"

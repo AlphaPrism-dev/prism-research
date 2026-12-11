@@ -3319,7 +3319,7 @@ __attribute__((section(".text.arri_life"), used)) void live_life(int on) {
         } else {
             s->cc_stock = 0xffffu;
             s->cc_stock_valid = 0u;
-            log_line("cc_stock_unread", 0u);
+            log_line("cc_stock_unread", active_cc_tuning_pa(s));
         }
         const volatile struct live_movie_target_desc *mt = active_movie_target(s);
         if (mt && pa_in_range(mt->movie_cc_pa)) {

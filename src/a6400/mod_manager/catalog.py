@@ -77,6 +77,7 @@ BUILTIN_RUNTIME_MODS: tuple[BuiltinModSpec, ...] = (
         status="verified",
         target_note="ILCE-6400 (FW 2.00)",
         candidate_paths=(
+            "bundled_mods/ilce_6400_8257/MenuTouchFull.mod",
             "bundled_mods/MenuTouchFull.mod",
             "mods/ilce_6400_8257/MenuTouchFull.mod",
             "mods/menu_touch_full/MenuTouchFull.mod",
@@ -1414,6 +1415,12 @@ def _resolve_mod_candidate(
     candidates: list[Path] = []
     if d_dir is not None:
         candidates.append(Path(d_dir) / "builtin_mods" / target_id / spec.filename)
+    # Prefer target-scoped bundled_mods/<target_id>/<filename> over flat bundled_mods/<filename>
+    # so frozen builds never mask target-specific binaries (e.g. 8.2.5.7 vs 8.2.6.0).
+    for search_root in (b_root, base_root):
+        tc = search_root / "bundled_mods" / target_id / spec.filename
+        if tc not in candidates:
+            candidates.append(tc)
     for pattern in spec.artifact_globs:
         matches = sorted(base_root.glob(pattern), key=lambda p: p.stat().st_mtime, reverse=True)
         candidates.extend(matches)

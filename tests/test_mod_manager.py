@@ -2845,3 +2845,48 @@ class TestAuditP0P1Fixes(unittest.TestCase):
             self.assertEqual(by_id["menu_touch_full"]["smod"]["version"], 2)
             self.assertTrue(by_id["menu_touch_full"]["smod"]["has_reloc"])
             self.assertTrue(by_id["film_post"]["smod"]["has_targets"])
+
+    def test_frozen_bundled_mods_prefers_target_scoped_over_flat(self) -> None:
+        from src.a6400.mod_manager.catalog import BuiltinModSpec, _resolve_mod_candidate
+        with tempfile.TemporaryDirectory() as tmp:
+            b_root = Path(tmp) / "bundle"
+            (b_root / "bundled_mods" / "ilce_6400_8257").mkdir(parents=True)
+            flat = b_root / "bundled_mods" / "MenuTouchFull.mod"
+            scoped = b_root / "bundled_mods" / "ilce_6400_8257" / "MenuTouchFull.mod"
+            flat.write_bytes((PROJECT_ROOT / "mods" / "menu_touch_full" / "MenuTouchFull.mod").read_bytes())
+            scoped.write_bytes((PROJECT_ROOT / "mods" / "ilce_6400_8257" / "MenuTouchFull.mod").read_bytes())
+            spec = BuiltinModSpec(
+                id="menu_touch_full",
+                title="MTF",
+                filename="MenuTouchFull.mod",
+                summary="s",
+                details="d",
+                status="verified",
+                target_note="n",
+                candidate_paths=("bundled_mods/MenuTouchFull.mod",),
+            )
+            picked = _resolve_mod_candidate(spec, b_root, b_root, target_id="ilce_6400_8257")
+            self.assertEqual(picked, scoped.resolve())
+
+    def test_flash_ram_fast_refuses_tgt1_mod_on_old_core(self) -> None:
+        from tools.native_camera.mlv2.flash_ram_fast import prepare_mod_payload
+        fs_mod = PROJECT_ROOT / "mods" / "film_sims" / "FilmSimulations.mod"
+        with self.assertRaises(RuntimeError):
+            prepare_mod_payload(fs_mod, auto_on=False, use_gzip=False, core_bytes=b"old_core_without_tgt1")
+        name, payload = prepare_mod_payload(
+            fs_mod, auto_on=False, use_gzip=False, core_bytes=b"oril_id"
+        )
+        self.assertEqual(name, "FilmSimulations.mod")
+        self.assertGreater(len(payload), 0)
+
+    def test_reload_mod_cli_tgt1_gate_before_camera_connect(self) -> None:
+        import sys
+        from tools.research import reload_mod
+        with tempfile.TemporaryDirectory() as tmp:
+            old_core = Path(tmp) / "core.bin"
+            old_core.write_bytes(b"MLV2" + reload_mod.CORE_MARKER)
+            fs_mod = PROJECT_ROOT / "mods" / "film_sims" / "FilmSimulations.mod"
+            with mock.patch.object(sys, "argv", ["reload_mod.py", "--mod", str(fs_mod), "--core", str(old_core)]):
+                with self.assertRaises(SystemExit) as ctx:
+                    reload_mod.main()
+            self.assertIn("TGT1/EXC1-capable", str(ctx.exception))

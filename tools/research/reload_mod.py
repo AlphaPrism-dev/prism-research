@@ -116,20 +116,20 @@ def main():
     if a.auto_on and len(raw_data) >= 12 and raw_data[:4] == b"SMOD":
         fl = struct.unpack_from("<I", raw_data, 8)[0]
         struct.pack_into("<I", raw_data, 8, fl | 0x08)
+    from src.a6400.mod_manager.smod import parse_smod
+    from tools.camera_debugger import OP_EXEC, OP_INFO, DebuggerError, connect
+
     data = bytes(raw_data)
     smod = parse_smod_v2(data)
     smod_meta = parse_smod(data, filename=a.mod.name)
-    if core is not None and (smod_meta.has_targets or smod_meta.has_excl) and b"oril_id" not in core:
-        raise SystemExit(f"{a.mod.name} requires a TGT1/EXC1-capable core.bin (oril_id)")
     name = a.mod.name
     if not name.endswith(".mod") or "/" in name or len(name) > 47:
         raise SystemExit("mod file name must be NAME.mod, at most 47 characters")
     core = a.core.read_bytes() if a.core else None
     if core is not None and CORE_MARKER not in core:
         raise SystemExit("--core does not contain the reload request path; it is not reload-capable")
-
-    from src.a6400.mod_manager.smod import parse_smod
-    from tools.camera_debugger import OP_EXEC, OP_INFO, DebuggerError, connect
+    if core is not None and (smod_meta.has_targets or smod_meta.has_excl) and b"oril_id" not in core:
+        raise SystemExit(f"{a.mod.name} requires a TGT1/EXC1-capable core.bin (oril_id)")
 
     sha = lambda b: hashlib.sha256(b).hexdigest()  # noqa: E731
     R = {"mod": str(a.mod), "mod_sha256": sha(data), "name": smod["name"], "fnv1a_32": f"{smod['fnv1a_32']:#010x}",

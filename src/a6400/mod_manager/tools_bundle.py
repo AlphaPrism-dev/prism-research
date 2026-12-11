@@ -439,7 +439,7 @@ def validate_mlv2_build(build_dir: Path) -> dict[str, object]:
         "entry_ints": list(entries),
         "reload_capable": RELOAD_MARKER in core_bytes,
         "tgt1_capable": b"oril_id" in core_bytes,
-        "excl_capable": b"oril_id" in core_bytes,
+        "excl_capable": b"oril_id" in core_bytes and b"ctx_v4_migrated" in core_bytes,
         "ctx_v4_migration": b"ctx_v4_migrated" in core_bytes,
         "error": None,
     }
