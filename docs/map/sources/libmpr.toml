@@ -22,6 +22,7 @@ records = [
   "E2912",
   "E2913",
   "E2914",
+  "E2915",
   "E2902",
   "E2903",
   "E2892",
@@ -820,3 +821,6 @@ text = "FeaCore::SetRecTvScanMode accepts unsigned word pairs 0..9 and 0..3 at i
 evidence = ["E2913"]
 text = "FeaCore::SetRecSource consumes 80-byte records. It writes selector 0 or 1 from +4 to +0x166c before validating the count at +8. Counts 0 through 8 go to +0x1670. The loop at 0x530aa2 copies that many words from +12 to +0x1674, rejecting signed values above 11. A count of 9 leaves the selector written. A rejected list item leaves the count and preceding items written. The byte at +44 goes to +0x1694 and controls whether 32 bytes at +0x1695 are copied from +45 or cleared. Destination offsets are relative to core + 0x108 times the target index from input +0."
 evidence = ["E2914"]
+id = "MPR75"
+text = "Four FeaCore setters consume eight-byte records with a target index at +0 and a value at +4. Relative to core + 0x108 times the target index, SetRecLoopRecMode stores a word at +0x16e8, SetRecLoopFragmentNumber at +0x16ec and SetRecAutoDivideTime at +0x16f0. SetRecLoopRecRestart stores only the byte at +4 to +0x16f4. The tested high-bit values survive at the respective widths."
+evidence = ["E2915"]
