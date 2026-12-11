@@ -2958,6 +2958,11 @@
         "C481",
         "C482",
         "C486",
+        "C0894",
+        "C0895",
+        "C0896",
+        "C0897",
+        "C0898",
         "C5003",
         "C5006",
         "C5008",
@@ -3071,6 +3076,7 @@
       "active_claims": [
         "C23",
         "C24",
+        "C0896",
         "C495",
         "C8100",
         "C8101",
@@ -3844,6 +3850,12 @@
       ],
       "anchor": "imaging-pipeline.md#img-opengate-user-space-gates",
       "active_claims": [
+        "C0893",
+        "C0894",
+        "C0895",
+        "C0896",
+        "C0897",
+        "C0898",
         "C424",
         "C425",
         "C426",
@@ -21678,6 +21690,13 @@
       {
         "area": "imaging-pipeline",
         "kind": "claim",
+        "id": "C0893",
+        "file": "0813-a6400-camera-lab-opengate-hd-m10-and-tkhd-writers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
         "id": "C0813",
         "file": "0813-a6400-camera-lab-opengate-hd-m10-and-tkhd-writers.md",
         "status": "verified-physical"
@@ -21765,6 +21784,13 @@
       }
     ],
     "E0814": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0893",
+        "file": "0814-a6400-opengate-longterm-hd32-10bit-and-tkhd-unicorn.md",
+        "status": "verified-offline"
+      },
       {
         "area": "imaging-pipeline",
         "kind": "claim",
@@ -23774,6 +23800,95 @@
         "kind": "frontier",
         "id": "F2",
         "file": "0892-ilce-7c-203-self-timer-and-media-output.md"
+      }
+    ],
+    "E0893": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0893",
+        "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0894",
+        "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0894": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0894",
+        "file": "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0895",
+        "file": "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E0895": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0895",
+        "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0896",
+        "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E0896": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0896",
+        "file": "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0897",
+        "file": "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E0897": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0897",
+        "file": "0897-a6400-opengate-5k1-v3-smooth-24p.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0898",
+        "file": "0897-a6400-opengate-5k1-v3-smooth-24p.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0898": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C0898",
+        "file": "0898-a6400-opengate-4k-camcore-smooth-24p.md",
+        "status": "verified-offline"
       }
     ],
     "E1777": [
@@ -58363,6 +58478,24 @@
     ],
     "0892-ilce-7c-203-self-timer-and-media-output.md": [
       "qemu-a7c"
+    ],
+    "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md": [
+      "imaging-pipeline"
+    ],
+    "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md": [
+      "imaging-pipeline"
+    ],
+    "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md": [
+      "imaging-pipeline"
+    ],
+    "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md": [
+      "imaging-pipeline"
+    ],
+    "0897-a6400-opengate-5k1-v3-smooth-24p.md": [
+      "imaging-pipeline"
+    ],
+    "0898-a6400-opengate-4k-camcore-smooth-24p.md": [
+      "imaging-pipeline"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
       "qemu-a6400"
