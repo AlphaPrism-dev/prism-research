@@ -26,6 +26,8 @@ on FW 1.13, driven from a Fedora 45 host over USB.
 - **Host:** Fedora 45, `tools/research/jiritsu_ram_install.py` run from the repo, USB via
   `pyusb` + `libusb-package` and the pinned Sony-PMCA-RE checkout. Camera enumerated in Mass Storage
   mode as `054c:0d9d`; service mode as `054c:0336`.
+- **Cards:** two SD cards inserted, one per slot (both ~119 GB) — so the EIO below is on two real,
+  populated slots, not an empty-slot artifact.
 - **Kit (rebuilt this session; see note):** `MLV2.TAR` 727,040 B, SHA-256
   `5f3aa8790c651407702a22f0225250896b0ff505cdfd178317ac4316218f5d1d`; card-reading `libJit.so`
   25,344 B, SHA-256 `290e08318683ae4330dc6aaec2068e0033b36e4533dd6bc7cfa6439e96a9d00f` — under the
