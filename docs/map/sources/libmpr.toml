@@ -97,6 +97,8 @@ records = [
   "E9818",
   "E9819",
   "E9821",
+  "E9822",
+  "E9823",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -153,6 +155,8 @@ deep_reviewed = [
   "E9818",
   "E9819",
   "E9821",
+  "E9822",
+  "E9823",
 ]
 
 [[entity]]
@@ -174,14 +178,14 @@ id = "libmpr.shard-map"
 kind = "source"
 name = "docs/libmpr-map shard map and dashboard"
 aliases = ["libmpr-map", "libmpr_dashboard", "libmpr_progress.json"]
-summary = "The Git-tracked ten-domain map and its validated dashboard: 75.76 % overall after E9821, across 12 ABI items, 3,020 exports (695 SPEC_READY), 998 tags (841 SPEC_READY, 5 DECOMPILED and 152 LOCATED), 37,576 function rows, and 586 imports (583 SPEC_READY and 3 LOCATED). The generated libmpr_progress.json carries the per-grade totals."
+summary = "The Git-tracked ten-domain map and its validated dashboard: 76.21 % overall after E9823, across 12 ABI items, 3,020 exports (695 SPEC_READY), 998 tags (852 SPEC_READY, 5 DECOMPILED and 141 LOCATED), 37,576 function rows, and 586 imports (583 SPEC_READY and 3 LOCATED). The generated libmpr_progress.json carries the per-grade totals."
 
 [[entity]]
 id = "libmpr.m9r"
 kind = "problem"
 name = "M9R residue shard"
 aliases = ["M9R", "Residue: unclassified tags, exports, imports & functions"]
-summary = "The residue shard holds 34,848 function rows (1,208 SPEC_READY, 27,083 DECOMPILED, 6,557 LOCATED) after E9808. E9650, E9652 and E9801 verify 663 diagnostic tag dataflows in this shard, and 795 tag uses in the residue shard have verified output or original field-selection contracts through E9821."
+summary = "The residue shard holds 34,848 function rows (1,208 SPEC_READY, 28,239 DECOMPILED, 5,401 LOCATED) after E9823. E9650, E9652 and E9801 verify 663 diagnostic tag dataflows in this shard, and 806 tag uses in the residue shard have verified output or original field-selection contracts through E9822."
 
 [[entity]]
 id = "libmpr.m2b"
@@ -251,14 +255,14 @@ id = "libmpr.function-rows"
 kind = "field"
 name = ".ARM.exidx function rows"
 aliases = ["37,576 function rows", "linked-internal", "tail-branch witness"]
-summary = "The 37,576-row denominator: 1,796 SPEC_READY, 29,223 DECOMPILED, and 6,557 LOCATED after E9808, E9812 and E9818. Internal entry witnesses include direct calls, relocated Thumb pointers and verified tail branches. Original instruction and local high-p-code concordance supports the E9651 and E9807 DECOMPILED grades."
+summary = "The 37,576-row denominator: 1,796 SPEC_READY, 30,379 DECOMPILED, and 5,401 LOCATED after E9823. Internal entry witnesses include direct calls, relocated Thumb pointers and verified tail branches. Original instruction and local high-p-code concordance supports the E9651, E9807 and E9823 DECOMPILED grades."
 
 [[entity]]
 id = "libmpr.tag-strings"
 kind = "field"
 name = "[TAG] subsystem tokens"
 aliases = ["998 tags", "elf_tag_xrefs", "[TAG]", "snprintf", "0x3e93b4", "0x25bb24"]
-summary = "The 998 unique [TAG] tokens indexed from the .rodata strings. E9802 proves output use for 574 direct diagnostic tags, E9804 proves help output for 88 tags, and E9810 proves 57 more diagnostic tag output contracts across eight shards. E9813 adds 46 branch-selected ring outputs, E9814 adds 15 outputs from relocated tables and E9815 adds 15 original snprintf outputs. E9817, E9819 and E9821 verify 46 more original selection and output uses. The remaining grades are 5 DECOMPILED and 152 LOCATED."
+summary = "The 998 unique [TAG] tokens indexed from the .rodata strings. E9802 proves output use for 574 direct diagnostic tags, E9804 proves help output for 88 tags, and E9810 proves 57 more diagnostic tag output contracts across eight shards. E9813 adds 46 branch-selected ring outputs, E9814 adds 15 outputs from relocated tables and E9815 adds 15 original snprintf outputs. E9817, E9819 and E9821 verify 46 more original selection and output uses. E9822 adds 11 alternate GPS and media-recovery output uses. The remaining grades are 5 DECOMPILED and 141 LOCATED."
 
 [[entity]]
 id = "libmpr.im-elf-scope"
@@ -585,11 +589,11 @@ read_in_result = "The original writer and geometry producer PCs, with matching c
 
 [[frontier]]
 id = "F03"
-title = "M9R residue: 7,627 located functions and the remaining import boundaries"
+title = "M9R residue: 5,401 located functions and the remaining import boundaries"
 state = "open"
 entities = ["libmpr.m9r", "libmpr.function-rows", "libmpr.import-providers"]
 evidence = ["E2741", "E2751", "E2752", "E2753", "E9651"]
-next = "Find entry witnesses for the 6,914 remaining rows without an E9651 entry witness. Resolve the 430 refused original decodes and 283 Ghidra admission failures only when the original control-flow boundary is known. Search for new evidence on unresolved runtime import providers in the pinned im.elf process scope."
+next = "Extend the independent Thumb entry witnesses for remaining rows. After E9823, prioritize original transfer and relocation evidence for word-aligned entries, and recover refused local decompilations only when the original control-flow boundary is established. Search for new evidence on unresolved runtime import providers in the pinned im.elf process scope."
 read_in_result = "Independent entry witnesses, full local decompilation receipts for admitted rows, and original-code behavior when provider contracts support a replay."
 
 [[frontier]]
@@ -1037,3 +1041,17 @@ entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.shard-map", "libmpr.m9r"]
 status = "verified-offline"
 text = "E9821 exercises the original GPS diagnostic formatter at 0x637940 with an explicit 0xc0-byte record, meaning independently verified field selections reach the original output ring. Controls discriminate absent fields and disabled delivery. Both orders reproduce all ten output cases, including eight exact 672-byte runs. Ten LOCATED tag uses reach SPEC_READY and the dashboard reaches 75.76 %."
 evidence = ["E9821", "E9802", "E2742"]
+
+[[claim]]
+id = "MPR99"
+entities = ["libmpr.so", "libmpr.tag-strings", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9822 verifies 11 original tag outputs from the alternate GPS formatter at 0x3ac89c and the recovery diagnostic loops at 0x789440 and 0x7a2a88. Both traversal orders reproduce 19 exact ring cases, including alternate enum values and empty or disabled-output controls. The tagged outputs are scoped to declared records and do not establish original metadata acquisition or media recovery."
+evidence = ["E9822", "E9821", "E9802"]
+
+[[claim]]
+id = "MPR100"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E9823 verifies 1,156 previously LOCATED M9R functions through original Thumb entry witnesses and concordant bounded Ghidra high p-code. The accepted sources comprise 711 halfword-aligned entries with matching original compact unwind frames and 445 addresses reached by original direct branch witnesses. Two fresh censuses and imports reproduce their digests. The functions advance to DECOMPILED and the unchanged-denominator dashboard reaches 76.21 %."
+evidence = ["E9823", "E9807", "E9651"]

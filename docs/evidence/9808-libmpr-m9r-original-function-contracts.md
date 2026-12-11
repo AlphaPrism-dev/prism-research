@@ -27,7 +27,7 @@ For example, the original relocation at `0x95de28` establishes Thumb entry `0x19
 python -m tools.research.knowledge_map query E0885
 python -m tools.research.libmpr_m9r_contracts verify --db artifacts/analysis/libmpr-map/libmpr_map.sqlite
 python -m tools.research.libmpr_m9r_contracts verify --db artifacts/analysis/libmpr-map/libmpr_map.sqlite --reverse
-python -m tools.research.libmpr_object_replay verify
+python -m tools.research.libmpr_object_replay verify --db artifacts/analysis/libmpr-map/libmpr_map.sqlite
 python -m tools.research.libmpr_dashboard --check --out docs/libmpr-map
 ```
 

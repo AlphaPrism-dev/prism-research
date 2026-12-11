@@ -89,9 +89,9 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. The ILCE-6400 `libmpr.so` dashboard reached 75.76%. This includes complete original buffered 3:2 MP4 writer replays, 34 additional MprIfLog export and function contracts verified through the original kernel recorder, and 46 further diagnostic tag uses ([E9816](docs/evidence/9816-libmpr-mp4-buffered-writer-contracts.md), [E9818](docs/evidence/9818-libmpr-original-iflog-contracts.md), [E9821](docs/evidence/9821-libmpr-gps-field-diagnostic-output.md), [dashboard](docs/libmpr-map/libmpr_progress.md)).
+The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. The ILCE-6400 `libmpr.so` dashboard reached 76.21%. Original unwind frames and direct branches establish 1,156 additional bounded Thumb decompilations. The original alternate GPS and recovery diagnostic paths verify eleven more tag outputs ([E9822](docs/evidence/9822-libmpr-alternate-gps-and-recovery-enum-output.md), [E9823](docs/evidence/9823-libmpr-m9r-unwind-entry-decompilation.md), [dashboard](docs/libmpr-map/libmpr_progress.md)).
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=495df1abc01f)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=1f47cf0e84ad)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

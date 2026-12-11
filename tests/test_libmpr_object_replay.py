@@ -15,6 +15,7 @@ from tools.research import elf_leaf_specs as specs  # noqa: E402
 from tools.research import elf_linked_specs as linked  # noqa: E402
 from tools.research import libmpr_m9r_pcode as pcode  # noqa: E402
 from tools.research import libmpr_m9r_pcode_continuation as continuation  # noqa: E402
+from tools.research import libmpr_m9r_unwind_entries as unwind_entries  # noqa: E402
 from tools.research import libmpr_m9r_contracts as contracts  # noqa: E402
 from tools.research import libmpr_object_replay as obj  # noqa: E402
 
@@ -77,7 +78,10 @@ class ObjectReplayLedgerTests(unittest.TestCase):
         additional = continuation.graded_addresses(MAP_DIR, historical_rows, promoted)
         self.assertEqual(len(additional), 1066)
         self.assertFalse(promoted & additional)
-        total = len(promoted | additional)
+        unwind = unwind_entries.graded_addresses(MAP_DIR, historical_rows)
+        self.assertEqual(len(unwind), 1156)
+        self.assertFalse(unwind & (promoted | additional))
+        total = len(promoted | additional | unwind)
         proven = contracts.promotion_counts(MAP_DIR, historical_rows)
         self.assertEqual(sum(proven.values()), 241)
         self.assertEqual(

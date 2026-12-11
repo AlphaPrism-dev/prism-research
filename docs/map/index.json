@@ -4504,7 +4504,9 @@
         "MPR95",
         "MPR96",
         "MPR97",
-        "MPR98"
+        "MPR98",
+        "MPR99",
+        "MPR100"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4565,7 +4567,8 @@
         "MPR92",
         "MPR95",
         "MPR96",
-        "MPR98"
+        "MPR98",
+        "MPR100"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4603,7 +4606,9 @@
         "MPR91",
         "MPR95",
         "MPR97",
-        "MPR98"
+        "MPR98",
+        "MPR99",
+        "MPR100"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4812,7 +4817,8 @@
         "MPR84",
         "MPR85",
         "MPR92",
-        "MPR96"
+        "MPR96",
+        "MPR100"
       ],
       "inactive_claims": []
     },
@@ -4840,7 +4846,8 @@
         "MPR91",
         "MPR95",
         "MPR97",
-        "MPR98"
+        "MPR98",
+        "MPR99"
       ],
       "inactive_claims": []
     },
@@ -55263,6 +55270,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR100",
+        "file": "9651-libmpr-m9r-bounded-pcode-decompilation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F03",
         "file": "9651-libmpr-m9r-bounded-pcode-decompilation.md"
@@ -55349,6 +55363,13 @@
         "id": "MPR98",
         "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR99",
+        "file": "9802-libmpr-m9r-diagnostic-tag-output-contracts.md",
+        "status": "verified-offline"
       }
     ],
     "E9803": [
@@ -55413,6 +55434,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR85",
+        "file": "9807-libmpr-m9r-additional-bounded-decompilation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR100",
         "file": "9807-libmpr-m9r-additional-bounded-decompilation.md",
         "status": "verified-offline"
       }
@@ -55558,6 +55586,31 @@
         "kind": "claim",
         "id": "MPR98",
         "file": "9821-libmpr-gps-field-diagnostic-output.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR99",
+        "file": "9821-libmpr-gps-field-diagnostic-output.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9822": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR99",
+        "file": "9822-libmpr-alternate-gps-and-recovery-enum-output.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9823": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR100",
+        "file": "9823-libmpr-m9r-unwind-entry-decompilation.md",
         "status": "verified-offline"
       }
     ],
@@ -64950,6 +65003,12 @@
       "libmpr"
     ],
     "9821-libmpr-gps-field-diagnostic-output.md": [
+      "libmpr"
+    ],
+    "9822-libmpr-alternate-gps-and-recovery-enum-output.md": [
+      "libmpr"
+    ],
+    "9823-libmpr-m9r-unwind-entry-decompilation.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

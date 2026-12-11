@@ -5,7 +5,7 @@
 This page tracks the **deep research required per area** of the
 ILCE-6400 `libmpr.so` shared library (`MprIf` / `FeaCore` / `AviMMgr` / `XavcMRecFltMgr` /
 MP4 & XAVC S multiplexers) across ten domain shards (`M1A`–`M1C`, `M2A`–`M2F`, `M9R`).
-Current dashboard maturity: **75.76 %** ([E9821](evidence/9821-libmpr-gps-field-diagnostic-output.md), [dashboard](libmpr-map/libmpr_progress.md)).
+Current dashboard maturity: **76.21 %** ([E9823](evidence/9823-libmpr-m9r-unwind-entry-decompilation.md), [dashboard](libmpr-map/libmpr_progress.md)).
 
 | Item | Value |
 | --- | --- |
@@ -34,8 +34,8 @@ Current dashboard maturity: **75.76 %** ([E9821](evidence/9821-libmpr-gps-field-
 | --- | ---: | ---: | ---: | --- |
 | ELF ABI & Init | 15% | 80.00 % | **12** | ELF32 PHDR/GOT, 711 `.init_array` ctors, `.rel.plt`, `.ARM.exidx`, UIPC/XAVC/MprLib contracts (`6 SPEC_READY`, `6 DECOMPILED`) |
 | Exported C++ API | 20% | 69.21 % | **3,020** | `.dynsym` defined `FUNC` symbols across 148 C++ classes (`695 SPEC_READY`, `2,325 DECOMPILED`) |
-| `[TAG]` Subsystems | 15% | 88.38 % | **998** | Unique `[TAG]` tokens across `50,660` NUL-terminated `.rodata` strings (`841 SPEC_READY`, `5 DECOMPILED`, `152 LOCATED`) |
-| `.ARM.exidx` Functions | 30% | 55.80 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,796 SPEC_READY`, `29,223 DECOMPILED`, `6,557 LOCATED`, `0 UNMAPPED`) |
+| `[TAG]` Subsystems | 15% | 89.20 % | **998** | Unique `[TAG]` tokens across `50,660` NUL-terminated `.rodata` strings (`852 SPEC_READY`, `5 DECOMPILED`, `141 LOCATED`) |
+| `.ARM.exidx` Functions | 30% | 56.88 % | **37,576** | `36,842` unique PREL31 unwind starts in `.text` (`0x193560..0x95dd74`) + exported entry points (`1,796 SPEC_READY`, `30,379 DECOMPILED`, `5,401 LOCATED`, `0 UNMAPPED`) |
 | External `UND` Imports | 20% | 99.62 % | **586** | `.dynsym` undefined external symbols (`583 SPEC_READY`, `3 LOCATED`; `16,641` `.text` `BL`/`BLX`->PLT callsites) |
 
 ### MP4 / XAVC S FourCC literal-pool hits in `.text` (Open Gate priority `M2B`)

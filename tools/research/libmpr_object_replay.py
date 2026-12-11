@@ -547,6 +547,7 @@ def apply(map_dir: Path, database: Path) -> dict[str, dict]:
     from tools.research import libmpr_m9r_pcode
     from tools.research import libmpr_m9r_pcode_continuation
     from tools.research import libmpr_m9r_contracts
+    from tools.research import libmpr_m9r_unwind_entries
 
     table = specs.function_rows(database)
     unnamed = Counter(domain for name, domain in table.values() if name is None)
@@ -566,7 +567,8 @@ def apply(map_dir: Path, database: Path) -> dict[str, dict]:
     block = shard["functions"]
     primary = libmpr_m9r_pcode.graded_addresses(map_dir, rows)
     extra = libmpr_m9r_pcode_continuation.graded_addresses(map_dir, rows, primary)
-    pcode_rows = len(primary | extra)
+    unwind = libmpr_m9r_unwind_entries.graded_addresses(map_dir, rows)
+    pcode_rows = len(primary | extra | unwind)
     proven = libmpr_m9r_contracts.promotion_counts(map_dir, rows)
     if (block["unmapped"] == 0 and block["located"] >= n_l - pcode_rows - proven["L"]
             and block["decompiled"] >= n_d + pcode_rows - proven["D"]):
@@ -585,6 +587,7 @@ def verify(map_dir: Path, database: Path) -> dict:
     from tools.research import libmpr_m9r_pcode
     from tools.research import libmpr_m9r_pcode_continuation
     from tools.research import libmpr_m9r_contracts
+    from tools.research import libmpr_m9r_unwind_entries
 
     index_doc, rows = read_ledger(map_dir)
     vas = [int(r[0], 16) for r in rows]
@@ -603,7 +606,8 @@ def verify(map_dir: Path, database: Path) -> dict:
         raise SystemExit(f"{SHARD}: unmapped {shard['functions']['unmapped']} != 0")
     primary = libmpr_m9r_pcode.graded_addresses(map_dir, rows)
     extra = libmpr_m9r_pcode_continuation.graded_addresses(map_dir, rows, primary)
-    pcode_rows = len(primary | extra)
+    unwind = libmpr_m9r_unwind_entries.graded_addresses(map_dir, rows)
+    pcode_rows = len(primary | extra | unwind)
     proven = libmpr_m9r_contracts.promotion_counts(map_dir, rows)
     remaining = index_doc["totals"]["LOCATED"] - pcode_rows - proven["L"]
     if pcode_rows and shard["functions"]["located"] != remaining:

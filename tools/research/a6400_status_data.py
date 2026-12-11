@@ -221,17 +221,17 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-11",
     latest=EvidenceRef(
-        evidence_id="E9821",
-        path="docs/evidence/9821-libmpr-gps-field-diagnostic-output.md",
+        evidence_id="E9823",
+        path="docs/evidence/9823-libmpr-m9r-unwind-entry-decompilation.md",
         date="2026-12-11",
-        title="ILCE-6400 libmpr.so: original recorder contracts and GPS diagnostic output",
+        title="ILCE-6400 libmpr.so: 1,156 more original Thumb function decompilations",
         demonstrated=(
-            "The original MprIfLog replay proves 34 exports through the original kernel recorder. "
-            "The original GPS formatter adds ten exact tag outputs. Weighted maturity is 75.76%."
+            "Original unwind and branch entries support 1,156 additional bounded decompilations. "
+            "Eleven original diagnostic tags complete output contracts. Weighted maturity is 76.21%."
         ),
         boundary=(
-            "The replays use configured recorder state, declared timer input and a prepared GPS record. "
-            "Upstream sources and runtime reachability remain open where caller windows are bounded."
+            "The function grades cover original local control flow and dataflow. "
+            "External call behavior and complete original function replays require separate evidence."
         ),
         tier="OFFLINE THUMB ANALYSIS AND UNICORN REPLAY",
     ),
