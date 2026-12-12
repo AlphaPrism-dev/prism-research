@@ -690,8 +690,9 @@ database. It is not a settings index. Its string table is **the complete load
 manifest for the camera application**, in order, naming each library and the
 `init` / `suspend` / `resume` entry points to call on it.
 
-Extracted: **174 libraries, 16 kernel modules, 22 absolute paths.** The full
-list is in `research/firmware/app_manifest.txt`.
+The original extraction reported **174 libraries, 16 kernel modules and 22 absolute paths**.
+The tracked `research/firmware/app_manifest.txt` is an excerpt with 27 distinct
+shared-library names across 22 rows.
 
 The order is the boot order, and the head of it is the interesting part:
 

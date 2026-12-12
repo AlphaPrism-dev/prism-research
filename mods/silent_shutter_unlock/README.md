@@ -2,7 +2,7 @@
 
 | | |
 | :--- | :--- |
-| **Status** | **Verified on camera:** `ILCE-6400` 2.00 captured layout, RAM-only; Unicorn: 24 unlocked / 4 stock-preserved cases |
+| **Status** | Physical ILCE-6400 tests covered v5 and the separate flash mod. Combined v6 passed 24 unlock and 4 stock-preservation cases in Unicorn. |
 | **Tested on** | `ILCE-6400` 2.00 |
 | **Known issues** | BULB, Long Exposure NR and Flickerless stay stock; flash sync in Silent Shooting is physically limited to `1/20 s` or slower (~30–35 ms IMX284 rolling readout); do not load together with `SilentFlashUnlock` (same hook) |
 | **Not tested yet** | `ILCE-6400A` and `ILCE-6100` |
@@ -18,7 +18,7 @@ RAM-only **Mod Loader v2** (`SMOD v2`) module for **Sony ILCE-6400 (`2.00` captu
 - **P / A / S / M Exposure Mode Lock** (`ExcMgr` exclusion bypass in `libObj.so` for `0x95c8`, `0x95bd`, `0x963f`, `0x9813`, `0x9b7f`, `0xc00d`, `0xc0f1` + clearing the 80 Auto/SCN/Panorama `FactorId` bits on Silent Shooting `FeatureId 0x0832`)
 - **Flash / Strobe** (`ExcMgr` exclusion bypass for user-settable strobe parameters, clearing the 36 Silent Shooting `FactorId` bits across the 9 flash `FeatureId`s `0x0180..0x0182`, `0x0184..0x0187`, `0x0769`, `0x076b`, and patching the non-`ExcMgr` strobe-OFF gate at `libObj.so +0xabcdf6` `0xd003 -> 0xe00a` via `mprotect` + `__ARM_NR_cacheflush`, restored on `OFF`; verified on live `ILCE-6400` up to `1/20 s` full-frame sync)
 
-Clears all 5 Silent Shooting `FactorId`s (`0x0a83`, `0x0de2`, `0x114f`, `0x1296`, `0x13bb`) across the 78 verified target `FeatureId`s plus 80 exposure-mode bits (`461` total `DefInh` bits cleared, `0x000001cd`) while keeping BULB, Long Exposure NR, and Flickerless stock (both in `ExcMgr` and in `DefInh::sm_refTbl`). Toggling the mod `OFF` restores all cleared `DefInh::sm_refTbl` bits and `libObj.so +0xabcdf6` back to stock values.
+Checks 5 Silent Shooting `FactorId`s (`0x0a83`, `0x0de2`, `0x114f`, `0x1296`, `0x13bb`) across the 78 verified target `FeatureId`s plus 80 exposure-mode bits (470 candidate bits, 461 set in the reference table and 470 in the all-set synthetic fixture) while keeping BULB, Long Exposure NR, and Flickerless stock (both in `ExcMgr` and in `DefInh::sm_refTbl`). Toggling the mod `OFF` restores all cleared `DefInh::sm_refTbl` bits and `libObj.so +0xabcdf6` back to stock values.
 
 **Verification:**
 - **Physical `ILCE-6400` (`2.00` captured layout, RAM-only):** Earlier v5 (`1916` B, SHA-256 `951e7417197bcd609fdd7515e1eb8fb14e23f5d5919c4e974d150be8bc540d0e`) verified Picture Profile (+ sub-items, main menu & C1), Picture Effect, Auto HDR/DRO, Multi Frame NR, and Auto mode; the integrated `libObj.so +0xabcdf6` silent-flash gate was verified live in `SilentFlashUnlock` v12 (`1/20 s` max full-frame sync).

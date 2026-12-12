@@ -3,9 +3,8 @@
 One record per hardware or software claim. Records are dated and are **not** rewritten
 when a later result supersedes them: the newer record says what changed.
 
-Current consolidated state: [README research status](../../README.md) (through **E9281**,
-2026-11-30) and [UVC/PTP status and next steps](../UVC_PTP_STATUS.md) (through **E0494**,
-2026-11-13).
+See the [research snapshot](../../README.md) and [UVC/PTP status](../UVC_PTP_STATUS.md).
+Use the [knowledge map](../map/README.md) to check which conclusions still hold.
 
 ## External contributor receipts
 
@@ -83,7 +82,7 @@ snapshot or its recorded test count.
   setter has no caller and the `grm_gles.ko` job timeout; vendor names proposed for `0x116`/`0x117`.
   Offline only, not run on a camera.
 
-## Latest records
+## Selected records
 
 | ID | Date | Claim |
 | --- | --- | --- |

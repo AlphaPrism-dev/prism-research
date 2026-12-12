@@ -5539,13 +5539,16 @@
       ],
       "anchor": "menu-touch-ui.md#ui-uxc-menu",
       "active_claims": [
-        "C06",
+        "C0515",
+        "I0515",
         "C07",
         "C09",
         "C17",
         "C29"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "C06"
+      ]
     },
     "mod.mtf2-touch": {
       "area": "menu-touch-ui",
@@ -6168,7 +6171,7 @@
       ],
       "anchor": "platform-multidevice.md#platform-bodies",
       "active_claims": [
-        "C01",
+        "C0477",
         "C04",
         "C05",
         "C08",
@@ -6177,7 +6180,9 @@
         "C14",
         "C9106"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "C01"
+      ]
     },
     "platform.command-table": {
       "area": "platform-multidevice",
@@ -9951,7 +9956,7 @@
       "active_claims": [
         "C04",
         "C09",
-        "C10",
+        "C0268",
         "C17",
         "C20",
         "C27",
@@ -9960,6 +9965,7 @@
         "C30"
       ],
       "inactive_claims": [
+        "C10",
         "R02"
       ]
     },
@@ -14206,6 +14212,13 @@
         "kind": "claim",
         "id": "C10",
         "file": "0260-liveview-dispatch-and-wpd-selection.md",
+        "status": "retracted"
+      },
+      {
+        "area": "usb-composite",
+        "kind": "claim",
+        "id": "C0268",
+        "file": "0260-liveview-dispatch-and-wpd-selection.md",
         "status": "verified-offline"
       }
     ],
@@ -14233,6 +14246,13 @@
         "kind": "claim",
         "id": "C10",
         "file": "0263-infraremoteusb-ptp-queue-registration.md",
+        "status": "retracted"
+      },
+      {
+        "area": "usb-composite",
+        "kind": "claim",
+        "id": "C0268",
+        "file": "0263-infraremoteusb-ptp-queue-registration.md",
         "status": "verified-offline"
       }
     ],
@@ -14251,6 +14271,13 @@
         "kind": "claim",
         "id": "C10",
         "file": "0265-ptp-queue-callback-forwards-to-fsm.md",
+        "status": "retracted"
+      },
+      {
+        "area": "usb-composite",
+        "kind": "claim",
+        "id": "C0268",
+        "file": "0265-ptp-queue-callback-forwards-to-fsm.md",
         "status": "verified-offline"
       }
     ],
@@ -14267,6 +14294,13 @@
       {
         "area": "usb-composite",
         "kind": "claim",
+        "id": "C0268",
+        "file": "0267-dispatcher-switch-and-liveview-case.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "usb-composite",
+        "kind": "claim",
         "id": "C28",
         "file": "0267-dispatcher-switch-and-liveview-case.md",
         "status": "verified-offline"
@@ -14278,7 +14312,7 @@
         "kind": "claim",
         "id": "C10",
         "file": "0268-dispatcher-event-table-liveview-17.md",
-        "status": "verified-offline"
+        "status": "retracted"
       }
     ],
     "E0269": [
@@ -14286,6 +14320,13 @@
         "area": "usb-composite",
         "kind": "claim",
         "id": "C10",
+        "file": "0269-liveview-gate-flag.md",
+        "status": "retracted"
+      },
+      {
+        "area": "usb-composite",
+        "kind": "claim",
+        "id": "C0268",
         "file": "0269-liveview-gate-flag.md",
         "status": "verified-offline"
       }
@@ -14295,6 +14336,13 @@
         "area": "usb-composite",
         "kind": "claim",
         "id": "C10",
+        "file": "0270-liveview-flag-internal-param.md",
+        "status": "retracted"
+      },
+      {
+        "area": "usb-composite",
+        "kind": "claim",
+        "id": "C0268",
         "file": "0270-liveview-flag-internal-param.md",
         "status": "verified-offline"
       }
@@ -17731,6 +17779,13 @@
         "kind": "claim",
         "id": "C01",
         "file": "0477-bionz-x-platform-map-13-updaters.md",
+        "status": "retracted"
+      },
+      {
+        "area": "platform-multidevice",
+        "kind": "claim",
+        "id": "C0477",
+        "file": "0477-bionz-x-platform-map-13-updaters.md",
         "status": "verified-offline"
       },
       {
@@ -17770,6 +17825,13 @@
         "area": "platform-multidevice",
         "kind": "claim",
         "id": "C01",
+        "file": "0480-ten-bodies-gain-kernel-symbols-offline.md",
+        "status": "retracted"
+      },
+      {
+        "area": "platform-multidevice",
+        "kind": "claim",
+        "id": "C0477",
         "file": "0480-ten-bodies-gain-kernel-symbols-offline.md",
         "status": "verified-offline"
       }
@@ -18172,6 +18234,13 @@
         "kind": "claim",
         "id": "C06",
         "file": "0511-viewsettingmenu-uxc-and-node-architecture.md",
+        "status": "retracted"
+      },
+      {
+        "area": "menu-touch-ui",
+        "kind": "claim",
+        "id": "C0515",
+        "file": "0511-viewsettingmenu-uxc-and-node-architecture.md",
         "status": "verified-offline"
       },
       {
@@ -18188,6 +18257,13 @@
         "kind": "claim",
         "id": "C06",
         "file": "0512-cmnviewsettingproperties-and-setting-node-layout.md",
+        "status": "retracted"
+      },
+      {
+        "area": "menu-touch-ui",
+        "kind": "claim",
+        "id": "C0515",
+        "file": "0512-cmnviewsettingproperties-and-setting-node-layout.md",
         "status": "verified-offline"
       }
     ],
@@ -18196,6 +18272,13 @@
         "area": "menu-touch-ui",
         "kind": "claim",
         "id": "C06",
+        "file": "0513-uxc-container-and-string-resource-resolution.md",
+        "status": "retracted"
+      },
+      {
+        "area": "menu-touch-ui",
+        "kind": "claim",
+        "id": "C0515",
         "file": "0513-uxc-container-and-string-resource-resolution.md",
         "status": "verified-offline"
       },
@@ -18220,6 +18303,13 @@
         "kind": "claim",
         "id": "C06",
         "file": "0514-viewsettingmenu-node-tree-reconstruction.md",
+        "status": "retracted"
+      },
+      {
+        "area": "menu-touch-ui",
+        "kind": "claim",
+        "id": "C0515",
+        "file": "0514-viewsettingmenu-node-tree-reconstruction.md",
         "status": "verified-offline"
       }
     ],
@@ -18229,7 +18319,21 @@
         "kind": "claim",
         "id": "C06",
         "file": "0515-complete-menu-tree-modes-and-modification-contracts.md",
+        "status": "retracted"
+      },
+      {
+        "area": "menu-touch-ui",
+        "kind": "claim",
+        "id": "C0515",
+        "file": "0515-complete-menu-tree-modes-and-modification-contracts.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "menu-touch-ui",
+        "kind": "claim",
+        "id": "I0515",
+        "file": "0515-complete-menu-tree-modes-and-modification-contracts.md",
+        "status": "inference"
       }
     ],
     "E0516": [
@@ -24744,6 +24848,15 @@
         "kind": "claim",
         "id": "C7R4A_07",
         "file": "0899-ilce-7rm4a-113-card-route-run-installer-and-qemu-revalidation.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0900": [
+      {
+        "area": "usb-composite",
+        "kind": "claim",
+        "id": "C0268",
+        "file": "0900-infraremote-live-view-dispatcher-slot.md",
         "status": "verified-offline"
       }
     ],
@@ -60812,6 +60925,13 @@
         "kind": "claim",
         "id": "C01",
         "file": "cross_model/platform.tsv",
+        "status": "retracted"
+      },
+      {
+        "area": "platform-multidevice",
+        "kind": "claim",
+        "id": "C0477",
+        "file": "cross_model/platform.tsv",
         "status": "verified-offline"
       },
       {
@@ -63791,6 +63911,9 @@
     ],
     "0899-ilce-7rm4a-113-card-route-run-installer-and-qemu-revalidation.md": [
       "mods"
+    ],
+    "0900-infraremote-live-view-dispatcher-slot.md": [
+      "usb-composite"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
       "qemu-a6400"

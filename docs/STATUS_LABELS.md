@@ -1,8 +1,8 @@
 # Status labels
 
-Every mod, kit and camera row in `README.md` and in each `mods/*/README.md` uses exactly one of
-these labels per camera and firmware build. A label is a claim, so it links to the evidence record
-or test report behind it.
+Use one of these labels per camera and firmware build in `README.md` and
+`mods/*/README.md`. Link the evidence record or test report for each claim.
+An owner observation without the required evidence does not establish a verified result.
 
 | Label | Meaning | Minimum evidence |
 | :--- | :--- | :--- |
@@ -19,7 +19,7 @@ Rules:
 
 ## Mod README header
 
-Each mod README starts with this block, right under its title:
+Use this header immediately below the mod title.
 
 ```markdown
 | | |

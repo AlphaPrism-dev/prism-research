@@ -9,14 +9,14 @@ settle, the text says `unknown` rather than guessing.
 
 ## 1. What the platform is
 
-Thirteen bodies, one SoC family, **nine kernels** (E0477). Sharing is proven by an identical
+Thirteen bodies, one SoC family, **nine kernel symbol sets** (E0477). Sharing is proven by an identical
 kernel symbol-name set, and each group says which part is actually equal:
 
 | group | bodies | what is equal |
 | --- | --- | --- |
 | one kernel source, string data shifted | `ILCE-6400`, `ILCE-6600` | all 24,421 names; all 14,401 function symbols at the same address; 9,124 addresses differ and every one is data |
 | three separate kernels, shared symbol list | `ILCE-6100A`, `ILCE-7M3`, `ILCE-7RM4A` | 24,351 names, but 4,033 of the 4,042 differing addresses are function symbols |
-| one build, two names | `ZV-E10`, `ILCE-7C` | all 14,460 function symbols at the same address; 9 data addresses differ |
+| shared function addresses, distinct kernel images | `ZV-E10`, `ILCE-7C` | all 14,460 function symbols at the same address; 9 data addresses differ |
 | unique | the other six | — |
 
 The command table climbs without gaps: 285 records on the a6400, 286 on the a6600 with exactly

@@ -7,8 +7,30 @@ for the ILCE-6400 `av-cam.bin` deep-analysis effort.
 - **Validate locally:** `python -m tools.research.avcam_dashboard --check --out docs/avcam-map`
 - **Do not commit regenerated SVGs in PRs:** `.github/workflows/update-discord-status.yml`
   automatically validates shards, publishes the live `avcam-status.svg` to the
-  `status-assets` branch, and updates Discord after every merge to `main`. This avoids
+  `status-assets` branch, and updates Discord on matching pushes to `main`. This avoids
   merge conflicts across parallel research PRs.
+
+**Build identity.** [E1880](../evidence/1880-avcam-live-service-table-irq-routing-and-build-identity.md)
+distinguishes the `90d515cf` updater image from the `dd8f8d0c` camera capture.
+Use the digest when older records call the latter an updater. In E1976 (SFRA),
+the three listed entry-to-index offsets are 8, 4 and 8 bytes.
+
+**Historical indexes.** E0779’s 392-row split reproduces with the indexer
+at `c7835bc18`. A current rebuild assigns six former 1C rows to 9R, so the
+historical shard assertion fails. For E1914/E1915 use the integrated shards
+at `c4dd2bbf2` for the pre-E4000 classification, then E4000 for the revised
+MMIO denominator.
+
+For the E6014 dual-UIPC checks, run the `avcam_indirect` pass on a copy
+of the base index first. It adds 19,058 edges. The E7010, E7013 and E7014
+runs predate deduplication in `d2573c086`. Batches 8, 11 and 12 now retain
+998, 999 and 725 distinct entries respectively.
+
+**Replay inputs.** The E3112/E3113 input tables differ from the stock replay
+set beyond the corrected ORIL row. The replay uses the 4,085,888-byte kernel
+(`12eeec82`), `dmm.ko` (`c5cb6257`), base modules from `nflasha15` and the
+`0110_backup` preset. See the [linked harness](../../tools/research/avcam_linked_v2_specs.py).
+The original runs' other input identities remain unresolved.
 
 `camera-build-xrefs.jsonl` holds the Open Gate (camera build `dd8f8d0c`) addresses translated into
 this map's build, with method, `usable` flag and citations (E1883). Regenerate it with
@@ -19,7 +41,11 @@ roots at map-build addresses, with the live camera state per task and IRQ (E1895
 underlying tables with `python -m tools.research.avcam_services apply`.
 
 `mode-activity.tsv` gives per-mode (MSC, live view, recording) rates of every av-cam task and LIRO
-interrupt with its map-build entry or handler (E1896).
+interrupt with its map-build entry or handler. The table gives 95.9 Hz for
+IRQ 83 in MSC and 23 of 37 active tasks at `0x63d40568`. E1896 reports
+120 Hz and 24 tasks. The original logs are needed to resolve the differences.
+The E2172 MSC report duplicates [E2290](../evidence/2290-avcam-live-msc-oracle-and-mmio-baseline.md).
+Use E2290's caveat when comparing pointer counts.
 
 [`zve10-function-names.tsv`](zve10-function-names.tsv) records curated research
 names from the [ZV-E10 symbol map](https://github.com/qn06142/zv-e10-re/blob/9b5debdd5f33f18166fb347a5245ac0c3bdeb3d7/research/symbols/avcam.json)

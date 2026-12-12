@@ -52,14 +52,12 @@ they are.
 
 **Keeping the boundary.** While upstream `prism-research` still tracks `emulators/`, its
 `emulators/qemu-a6700/` is a frozen pre-split copy that nothing builds or tests once the emulators
-checkout is found. Hide it from the working tree so it cannot be edited or read by mistake; the
-index keeps tracking it, so merges from upstream are unaffected:
+checkout is found. To hide that copy in a full checkout, use the following command. It replaces
+existing sparse-checkout rules, so preserve any custom patterns first.
 
 ```sh
-git sparse-checkout init --no-cone
-echo '/*' > .git/info/sparse-checkout
-echo '!/emulators/qemu-a6700/' >> .git/info/sparse-checkout
-git sparse-checkout reapply            # undo: git sparse-checkout disable
+git sparse-checkout set --no-cone '/*' '!/emulators/qemu-a6700/'
+# Undo with git sparse-checkout disable
 ```
 
 After that a tool that finds no emulators checkout fails on the missing path instead of silently
@@ -90,12 +88,16 @@ resolver and skip when only the frozen pre-split copy is available, so run this 
 workspace layout after an emulator change and before either pull request. Decompiled output and raw
 evidence never go to the emulators repository.
 
-**Reproducing from inputs.** Inputs, their identities and the one bootstrap command:
-[REPRODUCE_A6700.md](REPRODUCE_A6700.md). `scripts/bootstrap` ends with
-`python -m tools.research.a6700_setup` (flags: `--list`, `--only <steps>`, `--skip <steps>`,
-`--verify`; env `BOOTSTRAP_SKIP_SETUP`, `BOOTSTRAP_SETUP_ARGS`), which runs each tool's
-`ensure_ready()` in dependency order. `python -m tools.research.a6700_inputs [--verify]` checks the
-inputs against `tools/research/a6700_inputs.toml`.
+**Reproducing from inputs.** [REPRODUCE_A6700.md](REPRODUCE_A6700.md) lists the
+input identities and the host bootstrap steps. Check the inputs separately.
+
+**Tool availability.** This guide also records workflows from research checkouts
+with additional tools. This tree lacks `a6700_gate_run`, `a6700_runspec`, `a6700_trace`,
+`a6700_refs`, `a6700_cp_waits`, `a6700_symreach`, `a6700_binsearch`, `a6700_layout`,
+`a6700_ram`, `derived_ghidra` and `annotations`. Treat examples using those modules
+as historical. Check `tools/research/` and the installed module’s `--help` before
+using a recorded command. The tracked `a6700_cosim.sh` calls `a6700_link_harness`
+directly and does not implement the run-spec workflow in section 3.2.
 
 ## 1. Checklist
 
@@ -1846,14 +1848,13 @@ Tracked:
 - [emulators/qemu-a6700/README.md](https://github.com/AlphaPrism-dev/emulators/blob/main/emulators/qemu-a6700/README.md)
   in the emulators checkout (section 0): machine build and device-model options.
 
-Generated summaries: the a6700 update and index blocks of
-[a6700-cp/FINDINGS.md](a6700-cp/FINDINGS.md), the AGENTS.md checkpoint line and the
-[CURRENT_STATE.md](CURRENT_STATE.md) a6700 paragraph sit between `<!-- generated:... -->`
-markers and are rendered from the evidence records (title, date) and the map sources (claims,
-frontier items). Do not edit them by hand; edit the record or `docs/map/sources/*.toml`, then
-run `python -m tools.research.a6700_summaries --write` (CI runs `--check`). The few hand-set
-parameters (first record of the current batch, frontier ids, checkpoint wording) are in
-[a6700-cp/summary.toml](a6700-cp/summary.toml).
+**Generated summaries.** Preserve the update and index between `<!-- generated:... -->` markers in
+[a6700-cp/FINDINGS.md](a6700-cp/FINDINGS.md) and the related checkpoint text in
+AGENTS and [CURRENT_STATE.md](CURRENT_STATE.md). Do not edit them by hand. The recorded generator
+`a6700_summaries` is absent from this tree. Its parameters are in
+[a6700-cp/summary.toml](a6700-cp/summary.toml). For changes to map sources,
+run `python -m tools.research.knowledge_map build` and `check`. The map builder
+does not regenerate those summaries.
 
 Two record tiers:
 
@@ -1866,14 +1867,17 @@ Two record tiers:
   write a full record citing its receipt.
 
 Test loop: the default `python -m unittest discover -s tests -q` skips doc and source-text
-pin tests (`@doc_pin`, `tests/doc_pins.py`). Before committing doc changes, and in CI, run
+pin tests (`@doc_pin`, `tests/doc_pins.py`). Before committing doc changes, run
 them with `PRISM_DOC_TESTS=1` (PowerShell: `$env:PRISM_DOC_TESTS = "1"`).
 
-a6700 behaviour subset: `python -m tools.research.a6700_tests` runs `tests/test_a6700_*.py`,
-`tests/test_cp_*.py` and `tests/test_frontier_check.py` with the pins skipped (`--with-pins`
-runs them too, `--list` prints the files). Only pins on emulator-source text are tagged in
-that subset; pins that protect a safety property (for example the loader source in
-`test_a6700_jiritsu_dump.py`) or a policy classification stay untagged and always run.
+Run the tracked ILCE-6700 and CP tests from the repository root. Include the
+separate status module to exercise the doc pins.
+
+```sh
+python -m unittest discover -s tests -p "test_a6700_*.py" -q
+python -m unittest discover -s tests -p "test_cp_*.py" -q
+PRISM_DOC_TESTS=1 python -m unittest tests.test_research_status_sync -q
+```
 
 Git-ignored (local only, under `artifacts/a6700-boot/analysis/`; the preflight lists the
 newest five):
@@ -1932,7 +1936,7 @@ that exists only in a git-ignored file does not survive a fresh checkout.
   become a proposal at 3 occurrences and go to an implementer at 5 (see the promotion rule in that file).
 
 - **Briefs are posed against the frontier's hypothesis table** (`docs/a6700-cp/frontier/<F-id>.toml`,
-  checked by `python -m tools.research.frontier_check`; RE pipeline review recommendation 5). The
+  review rows manually here because `frontier_check` is absent). The
   coordinator owns the table, picks the next task by cheapest discriminator first, and each brief
   names the row ids it should support, refute or split. A record that confirms or refutes a row
   updates its status and evidence in the same change; a refuted row keeps its line.
