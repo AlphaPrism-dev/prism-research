@@ -37,6 +37,7 @@ GUARDRAIL_TEST_MODULES = (
     "tests.test_knowledge_map",
     "tests.test_host_env",
     "tests.test_pages_site",
+    "tests.test_mod_integrity_ci",
 )
 
 MARKDOWN_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")

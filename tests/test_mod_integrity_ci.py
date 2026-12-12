@@ -1,0 +1,163 @@
+"""Fast stdlib-only CI integrity gate for committed .mod binaries, catalog, spec, and build scripts."""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import struct
+import unittest
+
+from project_paths import PROJECT_ROOT
+from src.a6400.mod_manager.catalog import (
+    BUILTIN_RUNTIME_MODS_ILCE6100,
+    SUPPORTED_CATALOG_TARGETS,
+    _resolve_mod_candidate,
+    BUILTIN_RUNTIME_MODS,
+    BUILTIN_RUNTIME_MODS_ILCE6400A,
+    BUILTIN_RUNTIME_MODS_ILCE7C,
+    BUILTIN_RUNTIME_MODS_ILCE7C_203,
+    BUILTIN_RUNTIME_MODS_ILCE7M3,
+)
+from src.a6400.mod_manager.smod import parse_smod
+
+_V2_HDR = struct.Struct("<III32s6I")
+_TGT_HDR = struct.Struct("<IHHII")
+_TGT_ENTRY = struct.Struct("<IIBBH")
+_TGT_HOOK = struct.Struct("<24sIBBH16s16s")
+_TGT_WORD = struct.Struct("<I24sI")
+
+
+def _text_or_bin_sha256(path: Path) -> str:
+    raw = path.read_bytes()
+    if path.suffix in {".c", ".h", ".S", ".s", ".sh", ".py", ".rs", ".toml", ".json", ".ld"}:
+        raw = raw.replace(b"\r\n", b"\n")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _parse_tgt1_orils(data: bytes) -> tuple[int, list[tuple[int, int, list[tuple[str, int, bytes]]]]]:
+    magic, ver, flags, _, code_size, _, bss_size, _, _, hook_count = _V2_HDR.unpack_from(data, 0)
+    assert magic == 0x444F4D53 and ver == 2
+    assert (flags & 64) != 0 and hook_count == 0
+    pos = 68 + code_size
+    if flags & 4:
+        _, nlib, nrel = struct.unpack_from("<IHH", data, pos)
+        pos += 8 + nlib * 32 + nrel * 4 + 4
+    if flags & 32:
+        _, nitems, _, _, _ = struct.unpack_from("<IBBHI", data, pos)
+        pos += 12 + nitems * 136 + 4
+    t_magic, t_cnt, _, bss_idx_off, _ = _TGT_HDR.unpack_from(data, pos)
+    assert t_magic == 0x31544754
+    if bss_idx_off != 0xFFFFFFFF:
+        assert (bss_idx_off % 4) == 0 and bss_idx_off + 4 <= bss_size
+    pos += _TGT_HDR.size
+    out = []
+    for _ in range(t_cnt):
+        ob8, obc, nh, nw, _ = _TGT_ENTRY.unpack_from(data, pos)
+        pos += _TGT_ENTRY.size
+        hooks = []
+        for _ in range(nh):
+            lraw, loff, plen, _foff, _, orig_b, _tmpl_b = _TGT_HOOK.unpack_from(data, pos)
+            pos += _TGT_HOOK.size
+            hooks.append((lraw.rstrip(b"\0").decode("ascii"), loff, orig_b[:plen]))
+        pos += nw * _TGT_WORD.size
+        out.append((ob8, obc, hooks))
+    return bss_idx_off, out
+
+
+class TestModIntegrityCI(unittest.TestCase):
+    def test_all_committed_mods_parse_cleanly(self) -> None:
+        mod_files = sorted(PROJECT_ROOT.glob("mods/**/*.mod"))
+        self.assertGreaterEqual(len(mod_files), 70)
+        for mod_path in mod_files:
+            info = parse_smod(mod_path.read_bytes(), filename=mod_path.name)
+            self.assertIn(info.version, (1, 2), mod_path)
+
+    def test_all_tgt1_mods_valid_invariants(self) -> None:
+        tgt1_files = []
+        for mod_path in sorted(PROJECT_ROOT.glob("mods/**/*.mod")):
+            data = mod_path.read_bytes()
+            info = parse_smod(data, filename=mod_path.name)
+            if not info.has_targets:
+                continue
+            tgt1_files.append(mod_path)
+            self.assertEqual(info.hook_count, 0, mod_path)
+            _bss_off, entries = _parse_tgt1_orils(data)
+            self.assertGreaterEqual(len(entries), 1, mod_path)
+            orils = [(b8, bc) for b8, bc, _ in entries]
+            self.assertEqual(len(set(orils)), len(orils), f"duplicate ORIL in {mod_path}")
+            self.assertNotIn((0, 0), orils, mod_path)
+            for _b8, _bc, hooks in entries:
+                for lib_name, _loff, orig_b in hooks:
+                    self.assertTrue(lib_name.endswith((".so", ".bin")) or lib_name, mod_path)
+                    self.assertGreater(len(orig_b), 0, mod_path)
+        self.assertGreaterEqual(len(tgt1_files), 9)
+
+    def test_catalog_and_spec_target_integrity(self) -> None:
+        profile_map = {
+            "ilce_6400": BUILTIN_RUNTIME_MODS,
+            "ilce_6400a": BUILTIN_RUNTIME_MODS_ILCE6400A,
+            "ilce_6100": BUILTIN_RUNTIME_MODS_ILCE6100,
+            "ilce_7c": BUILTIN_RUNTIME_MODS_ILCE7C,
+            "ilce_7c_203": BUILTIN_RUNTIME_MODS_ILCE7C_203,
+            "ilce_7m3": BUILTIN_RUNTIME_MODS_ILCE7M3,
+        }
+        self.assertEqual(set(profile_map), set(SUPPORTED_CATALOG_TARGETS))
+        for profile_id, specs in profile_map.items():
+            for spec in specs:
+                for rel in spec.candidate_paths:
+                    if rel.startswith("bundled_mods/"):
+                        continue
+                    p = PROJECT_ROOT / rel
+                    if p.is_file():
+                        info = parse_smod(p.read_bytes(), filename=p.name)
+                        self.assertEqual(info.version, 2, f"{profile_id}:{rel}")
+
+        spec_txt = (PROJECT_ROOT / "tools" / "mod_manager.spec").read_text(encoding="utf-8")
+        self.assertIn('"mods" / "menu_touch_full" / "MenuTouchFull.mod"', spec_txt)
+        mtf_bytes = (PROJECT_ROOT / "mods" / "menu_touch_full" / "MenuTouchFull.mod").read_bytes()
+        mtf_info = parse_smod(mtf_bytes, filename="MenuTouchFull.mod")
+        self.assertTrue(mtf_info.has_targets)
+        _, entries = _parse_tgt1_orils(mtf_bytes)
+        oril_b8s = {b8 for b8, _bc, _ in entries}
+        self.assertIn(0x644D3380, oril_b8s)
+        self.assertIn(0x644F1000, oril_b8s)
+
+        mtf_6100 = next(m for m in BUILTIN_RUNTIME_MODS_ILCE6100 if m.id == "menu_touch_full")
+        resolved = _resolve_mod_candidate(mtf_6100, PROJECT_ROOT, PROJECT_ROOT)
+        self.assertIsNotNone(resolved)
+        self.assertEqual(resolved.relative_to(PROJECT_ROOT).as_posix(), "mods/ilce_6100/MenuTouchFull.mod")
+
+    def test_freshness_manifest_in_sync(self) -> None:
+        doc = json.loads((PROJECT_ROOT / "mods" / "freshness_manifest.json").read_text(encoding="utf-8"))
+        for entry in doc["mods"]:
+            mp = PROJECT_ROOT / entry["mod_path"]
+            self.assertTrue(mp.is_file(), entry["mod_path"])
+            got_mod = hashlib.sha256(mp.read_bytes()).hexdigest()
+            self.assertEqual(
+                got_mod,
+                entry["mod_sha256"],
+                f"{entry['mod_path']} out of sync; rebuild via: {entry['rebuild_cmd']}",
+            )
+            for srel, exp_sha in entry["sources"].items():
+                sp = PROJECT_ROOT / srel
+                self.assertTrue(sp.is_file(), srel)
+                self.assertEqual(
+                    _text_or_bin_sha256(sp),
+                    exp_sha,
+                    f"Source {srel} changed without rebuilding {entry['mod_path']} ({entry['rebuild_cmd']})",
+                )
+
+    def test_shell_scripts_lf_and_build_mkdir_p(self) -> None:
+        for base in ("mods", "tools", "scripts"):
+            for sh in sorted((PROJECT_ROOT / base).rglob("*.sh")):
+                raw = sh.read_bytes()
+                self.assertNotIn(b"\r\n", raw, f"CRLF in {sh}")
+                if sh.name.startswith("build"):
+                    for lineno, line in enumerate(raw.decode("utf-8", errors="replace").splitlines(), 1):
+                        s = line.strip()
+                        if s.startswith("mkdir ") and not s.startswith("mkdir -p "):
+                            self.fail(f"Bare mkdir without -p at {sh}:{lineno}: {s}")
+
+
+if __name__ == "__main__":
+    unittest.main()
