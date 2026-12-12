@@ -110,6 +110,19 @@ no-op). The libraries are richly symboled (`viewUnified2.so` exports 1406 functi
 verifying the effect in the emulator is per-feature work. The `RLC1`/`SMNU`/`TGT1`/`EXC1` trailers are
 also not yet handled by the a5000 loader.
 
+An attempt to auto-pick a clean feature site found the a5000 menu logic is not built from small
+per-item gates. **[S]** Scanning the `viewUnified2`/`CautionConfig` exported symbols for a trivial
+constant-return accessor (`movs r0,#imm; bx lr`) that could be inline-patched returned none. **[S]**
+Decompiling the menu value/gray accessor with Ghidra (`FUN_00193670`, 6642 bytes, the function the
+`CmnViewProcessDataMgr` vtable slots at `0x19442b`/`0x1943d3`/`0x1944ef` point into) shows it is one
+large `switch(prop_id)` that reads each setting with `BackupManager::Bkup_Read(key, &out)` — i.e. menu
+state lives in backup storage behind a shared dispatcher, not in standalone per-feature gates. So a
+real feature mod means a **detour** of such a dispatcher that intercepts one `case`/`prop_id` and tail-
+calls the original for the rest (the SMOD v2 jump-template + `orig_bytes` trampoline supports this),
+with the chosen feature's effect confirmed in the emulator — which, being card- and sensor-less, cannot
+exercise every feature. This is per-feature RE, so it waits on a specific feature being named rather
+than being auto-selected.
+
 ### 2. Start at power-on (sdboot)
 
 The a5000 RE (`boot/0003` of Oein/a5000-cfw) shows `/sbin/init` reads `/setting/env.txt` and honours
