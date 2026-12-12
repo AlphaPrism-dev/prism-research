@@ -1,10 +1,13 @@
 # ILCE-5000 (CXD90014): SD-card mod loading, auto-boot and Mod Manager — survey and port plan
 
-Status: **survey** (2026-12-12). The only working a5000 code so far is the RAM-only menu rows in
-[`mods/a5000/mods_menu`](../../mods/a5000/mods_menu/README.md), installed over the emulator's root
-shell. This note records what Mod Loader v2, SD auto-boot and the Mod Manager do today for the
-`CXD90045` bodies, the emulator facts gathered for the a5000, and what a `CXD90014` port of each
-would need. It claims no a5000 support for any of the three; none has been built or run.
+Status: **survey + build** (2026-12-12). Working, emulator-verified a5000 code now exists for two of
+the three: the SD mod **loader** ([`mods/a5000/mods_loader`](../../mods/a5000/mods_loader/README.md) —
+discovers, applies and shows mods as toggle rows on the stock Application tab) and SD **auto-boot**
+([`mods/a5000/sd_boot`](../../mods/a5000/sd_boot/README.md)), on top of the RAM-only menu rows in
+[`mods/a5000/mods_menu`](../../mods/a5000/mods_menu/README.md). This note records what Mod Loader v2,
+SD auto-boot and the Mod Manager do for the `CXD90045` bodies, the emulator facts gathered for the
+a5000, what each a5000 part now does, and what remains (real hooked feature mods, Mod Manager). All
+a5000 work is emulator only; nothing has been run on a camera.
 
 Labels: **[E]** emulator, **[S]** static analysis, **[I]** inference. Body: none (emulator only).
 
@@ -88,10 +91,26 @@ Switching a row **Off** runs the mod's `off(2)`, restores every hook's original 
 code; switching On again re-applies. The full On/Off/On cycle was verified in the emulator with a
 hook-free mod (receipt §7).
 
-Still open:
-- Hook-site tables and code-cave relocation for the a5000 libraries, for real feature mods (the
-  verified mod is hook-free, so the hook apply/revert engine is exercised only by the test contract,
-  not yet against a live a5000 hook site), plus the RLC1/SMNU/TGT1/EXC1 SMOD v2 trailers.
+Still open — **real hooked feature mods**, blocked by two concrete findings (Ghidra/pyghidra +
+pyelftools on the 1.10 `/usr/lib`):
+
+- **a5000 uses ASLR; SMOD v2 hooks use absolute target addresses.** `viewUnified2.so` loaded at a
+  different base on every boot observed (`0x1410e000`, `0x137c2000`, `0x1426b000`), yet a `SmodV2Hook`
+  carries an absolute `target_addr` and `apply_hook` patches it directly — the model inherited from the
+  `CXD90045` bodies, which load libraries at fixed addresses. So a fixed-address hook cannot work on
+  the a5000: the apply path needs a **relocation layer** that resolves the target library's base from
+  `/proc/self/maps` (as the menu builder and `resolve_bases` already do) and adds a per-hook
+  library-relative offset. That means a new per-hook "library + offset" field (an `SMOD v2` format
+  increment, e.g. carried in a `TGT1`/`RLC1` trailer), not just a table of numbers. The hook-free menu
+  and apply paths are unaffected because they already resolve everything from `/proc/self/maps` at
+  runtime; this gap is specific to byte-patch hooks.
+- **Hook-site tables** then still need per-a5000-library reverse engineering for each feature. The
+  libraries are richly symboled (`viewUnified2.so` exports 1406 functions, 2766 dynsyms;
+  `CautionConfig.so` 10344), so finding a site is tractable, but choosing a feature, finding its hook
+  and verifying its effect in the emulator is per-feature work, not a single table.
+
+The hook apply/revert engine itself is complete and exercised by the header/test contract and a
+hook-free toggle; it is the ASLR-aware relocation layer and the per-feature RE that remain.
 
 ### 2. Start at power-on (sdboot)
 
@@ -118,13 +137,30 @@ prism-loader repo's hardware-verification and recovery rule, not this one.
 
 ### 3. Mod Manager
 
-A desktop entry for the a5000 should **not** be added to the `CXD90045` target lists until a loader
-and a transport exist: the repo forbids a profile that claims compatibility for a body that has
-never been run (`docs/ADDING_A_BIONZX_CAMERA.md`). When (1) and a transport (the a5000's telnet/adb,
-e.g. via OpenMemories-Tweak) are built and run, the body can be registered in the manager's lists.
+The a5000 must **not** be added to the `CXD90045` target lists, for two grounded reasons:
+
+- **It would be a forbidden compatibility claim.** `docs/ADDING_A_BIONZX_CAMERA.md` forbids a profile
+  that "claims execution or compatibility for a body that has never been run". Every body in
+  `SUPPORTED_MLV2_TARGETS` (`src/a6400/mod_manager/tools_bundle.py`, `catalog.py`) has a real,
+  reverse-engineered `TARGET_MLV2_LAYOUTS` entry with its own hook addresses (`ilce_6400a`:
+  `set_root 0x134F58A4`; `ilce_6100`: `0x15B92C0C`; etc., in `camera_service.py`). A body not in
+  `TARGET_MLV2_LAYOUTS` **silently falls back to `ilce_6400`'s `CXD90045` addresses**
+  (`camera_service.py` `resolve_bases`, `.get(target_id, TARGET_MLV2_LAYOUTS["ilce_6400"])`), which are
+  wrong for the a5000 (`CXD90014`, different libraries) — so registering without a real a5000 layout is
+  both false and broken.
+- **It is architecturally the wrong model.** The Mod Manager drives the Mod Loader v2 **core** (the
+  `set_root` menu hook, the 7th-tab `core.c`) over `CXD90045` USB transports (native debugger, Senser,
+  Jiritsu). The a5000 uses none of these: its loader is the SD-boot autostart + `mods_loader` preload
+  built here, which splices rows onto the stock Application tab in-process (no 7th tab, no `set_root`
+  hook) and reads mods from `/setting`/the FUSE card mount, not a USB transport. The a5000's
+  "Mod Manager equivalent" already exists as that loader; it does not belong in the `CXD90045` lists.
+
+An honest a5000 entry in the manager would need a real a5000 `TARGET_MLV2_LAYOUTS` (the hook-site RE
+above), an a5000 transport, and a run on hardware — none of which exist.
 
 ## Not claimed
 
-Nothing above has been built or run. (1) and (2) are designs over emulator observations; (3) is
-deliberately deferred. The one thing that exists and is tested (emulator only) is the menu-row
-installer in `mods/a5000/mods_menu`.
+(1) **SD mod loading and the Mods-menu rows are built and verified in the emulator**
+(`mods/a5000/mods_loader`, receipt §§6–7); (2) SD auto-boot is built and verified
+(`mods/a5000/sd_boot`, receipt §5). Real hooked feature mods and (3) Mod Manager registration are not
+done, for the grounded reasons above. Nothing has been run on a real camera.
