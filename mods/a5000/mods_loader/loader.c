@@ -134,7 +134,9 @@ static int apply_hook(uint32_t base, const SmodV2Hook *hk) {
     if (ml_memcmp((const void *)hk->target_addr, hk->orig_bytes, hk->patch_size)) return -2;
     if (ml_make_rwx(hk->target_addr, hk->patch_size) < 0) return -3;
     ml_memcpy((void *)hk->target_addr, bytes, hk->patch_size);
-    ml_flush_all(hk->target_addr, hk->target_addr + hk->patch_size);
+    /* Flush the calling CPU only: ml_flush_all juggles CPU affinity, which hangs off the main
+     * thread (e.g. in the deferred worker). Mod code runs on the thread that applied it. */
+    ml_cacheflush(hk->target_addr, hk->target_addr + hk->patch_size);
     return 0;
 }
 
@@ -171,7 +173,7 @@ static int apply_one(const char *path, const SmodV2Header *h) {
     if (ml_fnv1a((const uint8_t *)base, h->code_size) != h->fnv1a_32) {
         ml_munmap(base, h->code_size + h->bss_size); return -7;
     }
-    ml_flush_all(base, base + h->code_size);
+    ml_cacheflush(base, base + h->code_size);   /* calling CPU only; see apply_hook */
     if (!(h->flags & SMOD_V2_FLAG_AUTO_ON)) return 0;
     for (uint32_t i = 0; i < h->hook_count; i++)
         if (apply_hook(base, &hooks[i])) return -8;
@@ -218,13 +220,13 @@ static int scan_dir(const char *dir, int do_apply) {
     return found;
 }
 
-/* Deferred worker (opt-in, EXPERIMENTAL): runs in a thread sharing im.elf's address space, waits
- * past UI init and the SD mount, then scans and applies auto-on mods. The thread spawns cleanly and
- * im.elf boots normally, but when the worker then applies a mod it wedged im.elf in the emulator,
- * even for a hook-free mod. The cause is not yet isolated — a raw CLONE_THREAD task has no TLS, and
- * ml_flush_all juggles CPU affinity from the calling thread, either of which can misbehave off the
- * main thread. A robust deferred-apply path (pthread or CLONE_SETTLS, flush without affinity moves,
- * and gating on the target libraries being loaded) is still open. Uses only raw syscalls. */
+/* Deferred worker (opt-in): runs in a thread sharing im.elf's address space, waits past UI init and
+ * the SD mount, then scans and applies auto-on mods. This is the correct place to apply (the
+ * constructor is too early and wedges the UI). Verified in the emulator: a hook-free auto-on mod was
+ * mapped, FNV-verified and its on(2) ran inside im.elf with the shooting-screen UI fully healthy.
+ * Two things were needed to get here: a per-CPU cacheflush (ml_cacheflush) instead of ml_flush_all's
+ * affinity juggling, which hangs off the main thread; and PIC mod code (-fpie), so the mod runs at
+ * the loader's mmap base. Uses only raw syscalls, so it needs no libc/TLS. */
 static int worker_fn(void *arg) {
     (void)arg;
     ml_nanosleep(WORKER_DELAY);

@@ -149,14 +149,21 @@ self-gates to `im.elf` and scans `/android/mnt/sdcard/MODS` and `/setting/a5k/mo
   mod RWX, verifies its FNV-1a, and runs its `on(2)`), a cold boot **wedged `im.elf`**: the UI never
   came up and the guest shell stopped answering. Applying/running a mod in the preload constructor is
   too early.
-- [E] A deferred worker thread was then added (opt-in via `/setting/a5k/mods/APPLY_WORKER`): a raw
-  `clone` thread sharing `im.elf`'s address space that waits ~45 s past boot, then applies. The
-  thread **spawns cleanly and `im.elf` boots normally** (im.elf pid 149, UI healthy right after
-  boot), but when the worker fires at ~45 s and applies the mod, `im.elf` **wedged** (shell stopped
-  answering) — even for the hook-free mod. The cause is not isolated (a raw `CLONE_THREAD` task has
-  no TLS, and `ml_flush_all` juggles CPU affinity off the main thread). Both apply paths therefore
-  stay **off by default**; a robust deferred apply is open, per
-  [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md) §1.
+- [E] A deferred worker thread (opt-in via `/setting/a5k/mods/APPLY_WORKER`) **applies the mod and
+  works**: a raw `clone` thread sharing `im.elf`'s address space waits ~45 s past boot, scans, and
+  applies. On a cold boot the log read, in order: `loader_start apply=worker`, `discovered …
+  A5KTest.mod` / `code_size 220`, `loader_done`, `worker_spawned ok`, `worker_wake`, `discovered …`,
+  `testmod-on-in-im.elf` (the mod's `on(2)` ran inside `im.elf`), `applied … A5KTest.mod`,
+  `worker_done`. `im.elf` stayed up (pid 147), and after a key the **shooting-screen OSD rendered
+  fully** — the camera UI is healthy with the mod applied. Two fixes made this work: a per-CPU
+  `ml_cacheflush` instead of `ml_flush_all`'s affinity juggling (which hangs off the main thread),
+  and PIC mod code (`-fpie`) so the mod runs at the loader's mmap base (a `-fno-pic` mod used
+  absolute `movw/movt` and faulted).
+- [E] The constructor-time apply path (`/setting/a5k/mods/APPLY_IN_CTOR`) still wedges `im.elf`
+  (too early). It stays off; the worker path is the one that works.
+- So the default is discovery-only, and application is the opt-in worker path. Remaining:
+  hook-bearing feature mods need per-a5000-library hook-site tables, and the loaded mods are not yet
+  shown as Mods-menu rows — see [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md) §1.
 - The first loader draft hung `im.elf` because its `getdents64` loop had no `reclen` guard; fixed
   (`tests/test_a5000_mods_loader.py::test_getdents_loop_has_reclen_guard`).
 - Host checks of the SMOD v2 header-validation contract and the default-off apply gate:

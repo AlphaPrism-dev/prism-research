@@ -21,9 +21,11 @@ soflags=(--target=arm-linux-gnueabi -march=armv7-a -mfloat-abi=soft -mthumb -Os
 echo "mods_loader.so $(wc -c < "$OUT/mods_loader.so" | tr -d ' ') bytes"
 
 if [ "$WHAT" = testmod ]; then
-  # Position-independent mod linked at 0, packed later into SMOD v2 with pack_mod_v2.
+  # Position-independent mod linked at 0, packed later into SMOD v2 with pack_mod_v2. -fpie makes
+  # data access PC-relative so the mod runs from the loader's mmap base (not its link address 0);
+  # -fno-pic would emit absolute movw/movt and fault at runtime.
   modflags=(--target=armv7a-none-eabi -mthumb -mcpu=cortex-a5 -mfloat-abi=soft -Os
-            -ffreestanding -fno-builtin -nostdlib -fno-pic -fno-stack-protector
+            -ffreestanding -fno-builtin -nostdlib -fpie -fvisibility=hidden -fno-stack-protector
             -fomit-frame-pointer -fno-unwind-tables -fno-asynchronous-unwind-tables
             -Wall -Wextra -Werror)
   "${CC[@]}" "${modflags[@]}" -c "$here/testmod.c" -o "$OUT/testmod.o"

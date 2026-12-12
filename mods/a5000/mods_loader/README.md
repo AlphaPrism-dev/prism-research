@@ -12,20 +12,19 @@
   SMOD v2 header (magic, version, code/bss sizes, entry offsets, hook count) and logs it to
   `/setting/a5k/mods_loader.log`. It does **not** map or run mod code in the constructor, so the UI
   comes up normally.
-- **Apply path (implemented, OFF by default, experimental):** the engine maps each auto-on mod's code
+- **Apply path (OFF by default; the worker path works):** the engine maps each auto-on mod's code
   RWX, verifies it (FNV-1a), zeroes its bss, applies its hooks (save original → template fixup →
-  patch → i-cache flush) and runs its `on(2)` entry. Two opt-in triggers exist:
-  - `/setting/a5k/mods/APPLY_IN_CTOR` — apply in the constructor. **Wedged `im.elf`** in the emulator
-    (too early; UI never came up), even for a hook-free mod.
-  - `/setting/a5k/mods/APPLY_WORKER` — apply from a deferred worker thread (a raw `clone` sharing
-    `im.elf`'s address space, waiting ~45 s past boot). The thread **spawns cleanly and `im.elf`
-    boots normally**, but applying from it still wedged `im.elf` at ~45 s. Cause not yet isolated (a
-    raw `CLONE_THREAD` task has no TLS; `ml_flush_all` juggles CPU affinity off the main thread).
+  patch → i-cache flush) and runs its `on(2)` entry. Two opt-in triggers:
+  - `/setting/a5k/mods/APPLY_WORKER` — apply from a **deferred worker thread** (a raw `clone` sharing
+    `im.elf`'s address space, waiting ~45 s past boot). **Verified in the emulator:** a hook-free
+    auto-on test mod was mapped, FNV-verified and its `on(2)` ran inside `im.elf` (`testmod-on-in-
+    im.elf` / `applied` logged) with the shooting-screen UI fully healthy. This is the working path.
+  - `/setting/a5k/mods/APPLY_IN_CTOR` — apply in the constructor. **Wedges `im.elf`** (too early);
+    kept only to show the engine, not for use.
 
-  Both stay off by default. A robust deferred apply (pthread or `CLONE_SETTLS`; flush without affinity
-  moves; gate on the target libraries being mapped) is the next increment, tracked in
-  [`docs/a5000/SD_LOADER_PORT.md`](../../../docs/a5000/SD_LOADER_PORT.md). The engine is kept so it is
-  complete and reviewable.
+  Default is discovery-only. The worker path needed a per-CPU `ml_cacheflush` (not `ml_flush_all`'s
+  affinity juggling, which hangs off the main thread) and PIC mod code (`-fpie`). Remaining work is
+  tracked in [`docs/a5000/SD_LOADER_PORT.md`](../../../docs/a5000/SD_LOADER_PORT.md).
 
 ## Build
 

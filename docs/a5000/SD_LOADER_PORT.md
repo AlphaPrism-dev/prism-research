@@ -65,19 +65,21 @@ to end in the emulator: with a hook-free test mod in `/setting/a5k/mods`, a cold
 `discovered … A5KTest.mod` / `code_size 216` with `im.elf` and the MENU UI healthy (receipt
 [`docs/evidence/external-a5000-mods/README.md`](../evidence/external-a5000-mods/README.md) §6).
 
+**Application of a mod works** (opt-in via `/setting/a5k/mods/APPLY_WORKER`): a deferred worker thread
+(a raw `clone` sharing `im.elf`'s address space, waiting ~45 s past boot) maps the mod RWX, verifies
+its FNV-1a and runs its `on(2)`. Verified end to end in the emulator — a hook-free auto-on test mod's
+`on(2)` ran inside `im.elf` (`testmod-on-in-im.elf` logged, `applied` logged) with the shooting-screen
+UI fully healthy (receipt §6). Two fixes were needed: a per-CPU `ml_cacheflush` instead of
+`ml_flush_all`'s affinity juggling (hangs off the main thread), and PIC mod code (`-fpie`, so the mod
+runs at the loader's mmap base). The constructor-time apply path stays off (too early; it wedges
+`im.elf`).
+
 Still open:
-- **Application of a mod.** The engine (map RWX → FNV-1a verify → hook patch → `on(2)`) is written
-  but gated off. Running a mod in the preload constructor wedged `im.elf` (UI never came up), even for
-  a hook-free mod. A deferred worker thread (a raw `clone` sharing `im.elf`'s address space, waiting
-  ~45 s) was then added (opt-in): it spawns cleanly and `im.elf` boots normally, but applying from it
-  still wedged `im.elf` at the ~45 s mark. The cause is not isolated — a raw `CLONE_THREAD` task has
-  no TLS, and `ml_flush_all` juggles CPU affinity off the main thread. A robust deferred apply
-  (pthread or `CLONE_SETTLS`; flush without affinity moves; gate on the target libraries being mapped)
-  is the next increment.
 - **Menu rows for the discovered mods** (join the loader's list to the `mods/a5000/mods_menu` row
-  builder, injected in-process at the right menu-lifecycle point).
-- Hook-site tables and code-cave relocation for the a5000 libraries, for real feature mods, plus the
-  RLC1/SMNU/TGT1/EXC1 SMOD v2 trailers.
+  builder, injected in-process at the right menu-lifecycle point) so mods are toggled from the MENU
+  rather than auto-applied.
+- Hook-site tables and code-cave relocation for the a5000 libraries, for real feature mods (the
+  verified mod is hook-free), plus the RLC1/SMNU/TGT1/EXC1 SMOD v2 trailers.
 
 ### 2. Start at power-on (sdboot)
 
