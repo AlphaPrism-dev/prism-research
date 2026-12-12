@@ -91,26 +91,24 @@ Switching a row **Off** runs the mod's `off(2)`, restores every hook's original 
 code; switching On again re-applies. The full On/Off/On cycle was verified in the emulator with a
 hook-free mod (receipt §7).
 
-Still open — **real hooked feature mods**, blocked by two concrete findings (Ghidra/pyghidra +
-pyelftools on the 1.10 `/usr/lib`):
+**Hooks are ASLR-aware now.** The a5000 loads libraries at a different base every boot
+(`viewUnified2.so` observed at `0x1410e000`, `0x137c2000`, `0x1426b000`), so a fixed absolute
+`target_addr` — the model inherited from the fixed-address `CXD90045` bodies — cannot work. The loader
+reads `SmodV2Hook.pad[0]` as a library selector (0 = absolute, 1 = viewUnified2, 2 = CautionConfig;
+documented in `mlv2.h`, `pad[0] = 0` keeps CXD90045 behaviour byte-for-byte) and, when non-zero,
+resolves the library's runtime base from `/proc/self/maps` (`resolve_bases`) and patches
+`base + target_addr`. Verified in the emulator with a **no-op hook** (`tmpl == orig_bytes`, 4 bytes)
+into a live `viewUnified2` function (`PAS_BtnImageTp::cast`, `vu+0x2c7d44`): toggling the row On
+logged `menu_on` + `testmod-on-in-im.elf` — i.e. the relocated address matched the original bytes and
+the hook applied (a wrong relocation would have failed the `orig_bytes` compare and logged
+`menu_on_fail`); Off reverted it; `im.elf` stayed healthy (receipt §8).
 
-- **a5000 uses ASLR; SMOD v2 hooks use absolute target addresses.** `viewUnified2.so` loaded at a
-  different base on every boot observed (`0x1410e000`, `0x137c2000`, `0x1426b000`), yet a `SmodV2Hook`
-  carries an absolute `target_addr` and `apply_hook` patches it directly — the model inherited from the
-  `CXD90045` bodies, which load libraries at fixed addresses. So a fixed-address hook cannot work on
-  the a5000: the apply path needs a **relocation layer** that resolves the target library's base from
-  `/proc/self/maps` (as the menu builder and `resolve_bases` already do) and adds a per-hook
-  library-relative offset. That means a new per-hook "library + offset" field (an `SMOD v2` format
-  increment, e.g. carried in a `TGT1`/`RLC1` trailer), not just a table of numbers. The hook-free menu
-  and apply paths are unaffected because they already resolve everything from `/proc/self/maps` at
-  runtime; this gap is specific to byte-patch hooks.
-- **Hook-site tables** then still need per-a5000-library reverse engineering for each feature. The
-  libraries are richly symboled (`viewUnified2.so` exports 1406 functions, 2766 dynsyms;
-  `CautionConfig.so` 10344), so finding a site is tractable, but choosing a feature, finding its hook
-  and verifying its effect in the emulator is per-feature work, not a single table.
-
-The hook apply/revert engine itself is complete and exercised by the header/test contract and a
-hook-free toggle; it is the ASLR-aware relocation layer and the per-feature RE that remain.
+Still open — **real feature mods**: the relocation + apply/revert engine is proven, but each feature
+still needs its own reverse-engineered hook site and a non-identical patch (the verified hook is a
+no-op). The libraries are richly symboled (`viewUnified2.so` exports 1406 functions, 2766 dynsyms;
+`CautionConfig.so` 10344), so finding sites is tractable; choosing a feature, writing its patch and
+verifying the effect in the emulator is per-feature work. The `RLC1`/`SMNU`/`TGT1`/`EXC1` trailers are
+also not yet handled by the a5000 loader.
 
 ### 2. Start at power-on (sdboot)
 

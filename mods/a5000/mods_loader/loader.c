@@ -34,9 +34,16 @@
  * The loader never writes a Sony firmware byte on disk; code patches and menu splices are RAM-only
  * (a power cycle is stock once the autostart is removed).
  *
+ * Hooks are ASLR-aware: a5000 loads libraries at a different base every boot, so a hook's pad[0]
+ * selects the library its target_addr is relative to (0 = absolute, as on the fixed-address CXD90045
+ * bodies; 1 = viewUnified2; 2 = CautionConfig) and the loader adds the runtime base from
+ * /proc/self/maps before patching. Verified in the emulator with a no-op hook (tmpl == orig) into a
+ * live viewUnified2 function: the relocated address matched the original bytes and applied, and Off
+ * reverted it, with the UI healthy.
+ *
  * NOT yet handled, see docs/a5000/SD_LOADER_PORT.md: RLC1/SMNU/TGT1/EXC1 trailers; per-a5000-library
- * hook-site tables for real feature mods (the verified test mod is hook-free, so the hook apply/revert
- * engine is exercised only by the header/test contract, not yet against a live a5000 hook site).
+ * hook-site tables for real feature mods (the relocation + apply/revert engine is proven, but each
+ * feature still needs its own reverse-engineered hook site and a non-identical patch).
  *
  * Freestanding: raw Linux EABI syscalls, no libc. Build: mods/a5000/mods_loader/build.sh.
  */
@@ -242,6 +249,8 @@ static int mm_row_idx(int id) {
     return r < g_mm.n ? (int)r : -1;
 }
 
+static int resolve_bases(uint32_t *vu, uint32_t *cc, uint32_t *str);  /* defined below */
+
 /* Load, verify and run one mod's on(2); keep its base so off(2) can be called later. */
 static int mod_load_on(struct mm_row *rw) {
     if (rw->applied) return 0;
@@ -254,6 +263,22 @@ static int mod_load_on(struct mm_row *rw) {
     ml_lseek(fd, sizeof(SmodV2Header));
     if (h->hook_count && ml_read(fd, hooks, h->hook_count * sizeof(SmodV2Hook))
                         != (int)(h->hook_count * sizeof(SmodV2Hook))) { ml_close(fd); return -4; }
+    /* ASLR relocation: each hook's pad[0] selects the library its target_addr is relative to
+     * (0 = absolute, as on the fixed-address CXD90045 bodies; 1 = viewUnified2; 2 = CautionConfig).
+     * a5000 loads libraries at a different base every boot, so a non-zero selector turns target_addr
+     * into base + offset, resolved here once from /proc/self/maps. Relocating rw->hooks in place means
+     * both apply_hook and the later revert use the same absolute target. */
+    if (h->hook_count) {
+        uint32_t vu = 0, cc = 0, str = 0;
+        int have = resolve_bases(&vu, &cc, &str);
+        for (uint32_t i = 0; i < h->hook_count; i++) {
+            uint8_t sel = hooks[i].pad[0];
+            if (!sel) continue;
+            if (!have || (sel == 1 && !vu) || (sel == 2 && !cc)) return -9;
+            hooks[i].target_addr += (sel == 2) ? cc : vu;
+            hooks[i].pad[0] = 0;   /* now absolute; a re-apply must not relocate twice */
+        }
+    }
     uint32_t base = ml_mmap_rwx(h->code_size + h->bss_size);
     if (!base) { ml_close(fd); return -5; }
     ml_lseek(fd, sizeof(SmodV2Header) + h->hook_count * sizeof(SmodV2Hook));

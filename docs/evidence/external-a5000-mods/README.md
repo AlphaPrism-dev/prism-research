@@ -191,9 +191,30 @@ switched On. This is an in-process port of `mods/a5000/mods_menu` (`mm_install.p
   `off(2)` ran, then its hook bytes were reverted and the code unmapped — the test mod is hook-free, so
   the revert is a no-op but the `off(2)` + unmap path ran); choosing On again re-applied cleanly
   (`testmod-on-in-im.elf` again). `im.elf` stayed up (pid 146) throughout.
-- Remaining: the hook apply/revert engine is exercised only by the header/test contract and a
-  hook-free toggle (the verified test mod has no hooks); real feature mods still need
-  per-a5000-library hook-site tables — see [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md) §1.
+- Remaining: see §8 for the ASLR hook relocation; real feature mods still need per-a5000-library
+  hook sites — see [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md) §1.
+
+## 8. SD mod loader: ASLR-aware byte-patch hook into a live library, from the menu [E]
+
+The a5000 loads libraries at a different base every boot (`viewUnified2.so` seen at `0x1410e000`,
+`0x137c2000`, `0x1426b000`), so a `SmodV2Hook`'s absolute `target_addr` (the CXD90045 model) cannot
+work. The loader now reads `SmodV2Hook.pad[0]` as a library selector (0 = absolute, 1 = viewUnified2,
+2 = CautionConfig; documented in `tools/native_camera/mlv2/mlv2.h`) and, when non-zero, resolves the
+library base from `/proc/self/maps` and patches `base + target_addr`.
+
+- [E] A test mod `HookTest.mod` was built from the hook-free test mod plus one **no-op hook**
+  (`pad[0] = 1`, `target_addr = 0x2c7d44` — the exported `viewUnified2` function `PAS_BtnImageTp::cast`
+  — `patch_size = 4`, `orig_bytes = tmpl = b0 b5 05 46`, read from the 1.10 `viewUnified2.so`). Because
+  `tmpl == orig_bytes`, applying it changes nothing in memory; it is purely a test of the address math.
+- [E] Installed with `MENU_ROWS`, the row appeared as `HookTest`. Switching it On logged
+  `testmod-on-in-im.elf` and `menu_on …/HookTest.mod` — **not** `menu_on_fail`. So the loader relocated
+  `target_addr` to `vu_base + 0x2c7d44`, the `orig_bytes` compare at that runtime address matched (a
+  wrong relocation would have failed it), and the hook applied. Switching Off logged `testmod-off` and
+  `menu_off` (the `off(2)` ran and `revert_hook` wrote the original bytes back). `im.elf` stayed up
+  (pid 149) throughout.
+- This proves the ASLR-aware byte-patch hook engine (relocation + `orig_bytes` verify + patch + revert)
+  against a live a5000 library function. A real feature mod differs only in using a non-identical
+  `tmpl` at a reverse-engineered site — see [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md) §1.
 - The first loader draft hung `im.elf` because its `getdents64` loop had no `reclen` guard; fixed
   (`tests/test_a5000_mods_loader.py::test_getdents_loop_has_reclen_guard`).
 - Host checks of the SMOD v2 header-validation contract and the default-off apply gate:

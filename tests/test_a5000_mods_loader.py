@@ -123,6 +123,15 @@ class MenuRowsTest(unittest.TestCase):
         self.assertIn("if (v == 0) lg(mod_load_on(", self.src)
         self.assertIn("else { mod_off(", self.src)
 
+    def test_hooks_are_relocated_for_aslr_by_pad_selector(self):
+        # a5000 has ASLR, so a hook's pad[0] selects the library its target_addr is relative to
+        # (1 = viewUnified2, 2 = CautionConfig); the loader adds the runtime base from /proc/self/maps.
+        self.assertIn("uint8_t sel = hooks[i].pad[0]", self.src)
+        self.assertIn("resolve_bases(&vu, &cc, &str)", self.src)
+        self.assertIn("hooks[i].target_addr += (sel == 2) ? cc : vu", self.src)
+        # pad[0] == 0 keeps the legacy absolute behaviour (CXD90045)
+        self.assertIn("if (!sel) continue;", self.src)
+
     def test_off_reverts_hook_bytes_and_unmaps(self):
         # mod_off runs off(2), restores each hook's original bytes, and unmaps the code, so a later
         # On re-applies cleanly.

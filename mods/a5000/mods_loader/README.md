@@ -55,8 +55,12 @@ python -m tools.research.pack_mod_v2 --elf OUTDIR/testmod.elf --name "A5K Test" 
 - Everything was exercised only in the `sony-a5000` QEMU machine; no camera was used.
 - Switching a row Off runs the mod's `off(2)`, reverts its hook bytes and unmaps the code; On again
   re-applies. The On/Off/On cycle was verified in the emulator with a hook-free mod.
-- Not yet: the RLC1/SMNU/TGT1/EXC1 SMOD v2 trailers; per-a5000-library hook-site tables for real
-  feature mods (the hook apply/revert engine is exercised only by the test contract and a hook-free
-  toggle, not yet against a live a5000 hook site).
+- **ASLR-aware hooks:** a hook's `pad[0]` selects the library its `target_addr` is relative to
+  (0 = absolute, 1 = viewUnified2, 2 = CautionConfig); the loader adds the runtime base from
+  `/proc/self/maps` before patching. Verified with a no-op hook (`tmpl == orig`) into a live
+  `viewUnified2` function — it applied (not failed), proving the address math, and Off reverted it.
+- Not yet: the RLC1/SMNU/TGT1/EXC1 SMOD v2 trailers; per-a5000-library hook **sites** for real feature
+  mods (the relocation + apply/revert engine is proven; each feature needs its own RE'd site and a
+  non-identical patch).
 - Header-validation, the default-off apply gate, and the menu-row encoding are pinned by
   `tests/test_a5000_mods_loader.py` (no emulator or firmware input).
