@@ -58,7 +58,7 @@
           "E9637"
         ],
         "goal": "Which fields of this global are SPICA's, and who frees them?",
-        "note": "E0604/E0874: GOT[0x3eb0] -> 0x6435cc38; 0x6398e8a8 indexes +0x3258 (0x6435fe90) for spica_4k_sizes. E0886 strict-bar recalibration: ARM Thumb-2 disassembly verified (E0874); SPEC_READY requires closing the 21 open hardware questions across P1A-P9R."
+        "note": "E0604/E0874: GOT[0x3eb0] -> 0x6435cc38; 0x6398e8a8 indexes +0x3258 (0x6435fe90) for spica_4k_sizes. Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643."
       },
       {
         "id": "loader.spica_4k_sizes",
@@ -76,7 +76,7 @@
           "E9637"
         ],
         "goal": "Read this PA in 4K movie mode and confirm the tuple changes from the MSC idle values to 48000/40000/48000/40000.",
-        "note": "E0604/E0605/E0846/E0874: 0x6398e970..94 writes four uint16 sizes (48000, 40000, 48000, 40000) to 0x6435cc38+0x3258 = 0x6435fe90 when ([GOT[0x623c]+0x1c]&0x10)||[+0x1f]==0xd. E0886 strict-bar recalibration: ARM Thumb-2 disassembly verified (E0874); SPEC_READY requires closing the 21 open hardware questions across P1A-P9R."
+        "note": "E0604/E0605/E0846/E0874: 0x6398e970..94 writes four uint16 sizes (48000, 40000, 48000, 40000) to 0x6435cc38+0x3258 = 0x6435fe90 when ([GOT[0x623c]+0x1c]&0x10)||[+0x1f]==0xd. Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643."
       },
       {
         "id": "report.tap.format",
@@ -93,7 +93,7 @@
           "E9642"
         ],
         "goal": "Confirm the consumer that receives the formatted line at 0x6393f794.",
-        "note": "exact text and arguments verified; native buffer compared (E2128). E0886 strict-bar recalibration: ARM Thumb-2 disassembly verified (E0874); SPEC_READY requires closing the 21 open hardware questions across P1A-P9R."
+        "note": "exact text and arguments verified; native buffer compared (E2128). Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643."
       },
       {
         "id": "report.noise.format",
@@ -110,7 +110,7 @@
           "E9642"
         ],
         "goal": "Where do the staged zoom, noiseY and count values come from?",
-        "note": "binary32 count*scale then binary64 widening, six decimals (E1816/E2128). E0886 strict-bar recalibration: ARM Thumb-2 disassembly verified (E0874); SPEC_READY requires closing the 21 open hardware questions across P1A-P9R."
+        "note": "binary32 count*scale then binary64 widening, six decimals (E1816/E2128). Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643."
       },
       {
         "id": "report.logger",
@@ -128,7 +128,7 @@
           "E9642"
         ],
         "goal": "Which message class reaches the consumer, and is the line rate limited?",
-        "note": "E1816/E2128/E0874: vsnprintf into 0x81-B stack buffer, clamps len<=0x80, emits class 1 unconditionally to 0x6393f794 and class 3 while [0x6435c268] < 0x9ff0 - len (+len+0x10). E0886 strict-bar recalibration: ARM Thumb-2 disassembly verified (E0874); SPEC_READY requires closing the 21 open hardware questions across P1A-P9R."
+        "note": "E1816/E2128/E0874: vsnprintf into 0x81-B stack buffer, clamps len<=0x80, emits class 1 unconditionally to 0x6393f794 and class 3 while [0x6435c268] < 0x9ff0 - len (+len+0x10). Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643."
       }
     ]
   },

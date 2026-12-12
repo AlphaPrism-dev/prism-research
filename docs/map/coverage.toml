@@ -57,10 +57,10 @@ map_area = "spica"
 backlog_area = "#spica"
 backlog_phrase = "4K 3:2 Open Gate `YC_PIN` handoff"
 verdict = "partial"
-evidence = ["E0845", "E0863", "E0869", "E0874", "E0880"]
-claims = ["SPC17", "SPC24", "SPC25", "SPC26", "SPC28", "SPC30", "SPC32", "SPC33"]
+evidence = ["E0845", "E0863", "E0869", "E0874", "E0880", "E9631", "E9635", "E9639", "E9643"]
+claims = ["SPC17", "SPC24", "SPC25", "SPC26", "SPC28", "SPC30", "SPC32", "SPC33", "SPC35"]
 frontiers = ["F03"]
-gap = "E0845, E0863, E0869, E0874, E0880, and E0886 decode P1A/P2A/P2B Thumb-2 handlers (spica 60.75% strict-bar: 3 SPEC_READY, 62 DECOMPILED, 2 LOCATED), while the ENC_WAIT_ENCODE hardware release trigger and 21 open hardware questions remain open (F03)."
+gap = "E9631/E9635/E9639 replay the P2B handler chain (advance triggers [ctx+0x36a]==1->[0x24c]=8, [ctx+0x35a]==0x0f->9; ApiYcPin reply==1 commit) and E9643 records the strict-bar disposition (spica 97.61%: 63 SPEC_READY, 4 DECOMPILED), while writers of the gating bytes and the paired-QEMU ENC_WAIT_ENCODE correspondence remain open (F03)."
 
 [[outcome]]
 id = "U-05"
@@ -68,10 +68,10 @@ map_area = "spica"
 backlog_area = "#spica"
 backlog_phrase = "6K→4K oversampling taps"
 verdict = "partial"
-evidence = ["E0602:sabin", "E0604", "E0846", "E0863", "E0869", "E0880"]
-claims = ["SPC08", "SPC16", "SPC23", "SPC27", "SPC32"]
+evidence = ["E0602:sabin", "E0604", "E0846", "E0863", "E0869", "E0880", "E9637", "E9640", "E9642"]
+claims = ["SPC08", "SPC16", "SPC23", "SPC27", "SPC32", "SPC35"]
 frontiers = ["F01"]
-gap = "E0863, E0869, E0880, and E0886 decode P1C/P9R 4K tap paths (0x64351e44 -> [r4+0x5ac]; spica 60.75% strict-bar), while the downstream DSP/DMA 4K consumer of [r4+0x5ac] remains open (F01)."
+gap = "E9637/E9640 replay the tap loader (paths+sizes), writer store at 0x64351e44, and frame-copy (spica 97.61%); the downstream DSP/DMA consumer beyond the frame-copy destination remains open (F01)."
 
 [[outcome]]
 id = "U-06"
@@ -79,10 +79,10 @@ map_area = "spica"
 backlog_area = "#spica"
 backlog_phrase = "video sharpening/CCNR control"
 verdict = "partial"
-evidence = ["E0825:7rm4a", "E0851", "E0856", "E0863", "E0874", "E0880"]
-claims = ["SPC05", "SPC06", "SPC07", "SPC19", "SPC20", "SPC21", "SPC22", "SPC29", "SPC31", "SPC32", "SPC33"]
+evidence = ["E0825:7rm4a", "E0851", "E0856", "E0863", "E0874", "E0880", "E9636", "E9642"]
+claims = ["SPC05", "SPC06", "SPC07", "SPC19", "SPC20", "SPC21", "SPC22", "SPC29", "SPC31", "SPC32", "SPC33", "SPC35"]
 frontiers = ["F04"]
-gap = "E0856, E0863, E0874, E0880, and E0886 decode 65/67 spica objects (3 SPEC_READY, 62 DECOMPILED, 2 LOCATED; 60.75% strict-bar), leaving live visual sharpening/NR output quality (HLE) and 21 open hardware questions open (F04)."
+gap = "E9636 replays all CCNR/APL writers across three banks (spica 97.61%); live visual sharpening/NR output quality (HLE) and chroma location (F04) remain open."
 
 [[outcome]]
 id = "U-07"

@@ -219,21 +219,23 @@ class StatusSnapshot:
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of="2026-12-09",
+    as_of="2026-12-12",
     latest=EvidenceRef(
-        evidence_id="E9630",
-        path="docs/evidence/9630-libobj-o2a-media-models.md",
-        date="2026-12-09",
-        title="libObj.so O2A media models: ModelMediaExtStorage, ModelMediaFinalize, ModelMediaIptc, and ModelMediaPmbp",
+        evidence_id="E9643",
+        path="docs/evidence/9643-avcam-spica-strict-bar-reassessment.md",
+        date="2026-12-12",
+        title="SPICA strict-bar reassessment: per-item replay contracts (supersedes E0886 recalibration in part)",
         demonstrated=(
             "Tier 1 execution across four tracks (E0862-E0885, plus E9566-E9572): vcdcodec 7/7 anchors, 12/12 questions, 58/58 SABIN (BK4 0x00bd), 9,693/11,764 fns + 1,499/1,937 strings SPEC_READY (90.20%, E0862, E0868, E0873, E0877, E0879, E0881); "
-            "spica 65/67 SPEC_READY across P1A/P1B/P1C/P2A/P2B/P9R, live QEMU IRQ 74/75, 3-body YC_PIN (97.76%, F02 done, E0863, E0869, E0874, E0880); "
+            "spica 63 SPEC_READY / 4 DECOMPILED across P1A/P1B/P1C/P2A/P2B/P9R on original-code replays (97.61% dashboard-weighted maturity, E9631-E9642; per-item strict-bar disposition E9643 supersedes SPC34; live QEMU IRQ 74/75 per E0863); "
             "dmm/idt 592/592 units (409 SPEC_READY, 213 DECOMPILED, 2 LOCATED, 0 UNMAPPED) via 4-body dmm.ko Unicorn budgets & 5-body consumers (86.11%, E0864, E0866, E0870-E0872, E0876, E0878, E0883, E0884); and "
             "libmpr 100% ABI/exports/imports/TAGs, 37,576/37,576 fns mapped via object-replay ledger (85.33%, E0865, E0867, E0875, E0882, E0885)."
         ),
         boundary=(
-            "Offline static disassembly and macOS QEMU traces; no camera, USB, SD, or /dev/mem access. Claim coverage is tracked fail-closed in "
-            "docs/map/coverage.toml (0 delivered, 14 partial, 0 untouched across 14 Tier 1 outcomes); ILCE-6700 AP UI still stalls in process_power_on (E9553)."
+            "Offline original-code Unicorn replays and static disassembly; no camera, USB, SD, or /dev/mem access. "
+            "SPICA residual hardware questions (gating-byte writers, paired-QEMU ENC_WAIT_ENCODE correspondence, stripe "
+            "mode-word provenance, chroma location) remain open in docs/remaining_opens.md; claim coverage is tracked "
+            "fail-closed in docs/map/coverage.toml."
         ),
         tier="OFFLINE RE + PACKAGED QEMU (TECHNICAL CONTRACT)",
     ),

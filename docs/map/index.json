@@ -8972,11 +8972,12 @@
         "SPC26",
         "SPC28",
         "SPC30",
-        "SPC34"
+        "SPC35"
       ],
       "inactive_claims": [
         "SPC14",
-        "SPC32"
+        "SPC32",
+        "SPC34"
       ]
     },
     "spica.ccnr": {
@@ -8998,10 +8999,11 @@
         "SPC20",
         "SPC21",
         "SPC22",
-        "SPC34"
+        "SPC35"
       ],
       "inactive_claims": [
-        "SPC32"
+        "SPC32",
+        "SPC34"
       ]
     },
     "spica.apl": {
@@ -9027,10 +9029,11 @@
         "SPC21",
         "SPC22",
         "SPC29",
-        "SPC34"
+        "SPC35"
       ],
       "inactive_claims": [
-        "SPC32"
+        "SPC32",
+        "SPC34"
       ]
     },
     "spica.tap-tables": {
@@ -9094,10 +9097,11 @@
         "SPC12",
         "SPC13",
         "SPC31",
-        "SPC34"
+        "SPC35"
       ],
       "inactive_claims": [
-        "SPC33"
+        "SPC33",
+        "SPC34"
       ]
     },
     "spica.yc-pin": {
@@ -9113,10 +9117,11 @@
         "SPC17",
         "SPC24",
         "SPC25",
-        "SPC34"
+        "SPC35"
       ],
       "inactive_claims": [
-        "SPC33"
+        "SPC33",
+        "SPC34"
       ]
     },
     "spica.4k-tap-record": {
@@ -9133,10 +9138,11 @@
         "SPC16",
         "SPC23",
         "SPC27",
-        "SPC34"
+        "SPC35"
       ],
       "inactive_claims": [
-        "SPC33"
+        "SPC33",
+        "SPC34"
       ]
     },
     "proc.storage-ringbuffer": {
@@ -23498,7 +23504,7 @@
         "kind": "claim",
         "id": "SPC34",
         "file": "0880-spica-spec-ready-register-and-function-contracts.md",
-        "status": "verified-offline"
+        "status": "retracted"
       }
     ],
     "E0881": [
@@ -23643,7 +23649,7 @@
         "kind": "claim",
         "id": "SPC34",
         "file": "0886-tier1-strict-bar-grade-recalibration.md",
-        "status": "verified-offline"
+        "status": "retracted"
       },
       {
         "area": "vcdcodec",
@@ -54702,6 +54708,123 @@
         "status": "verified-offline"
       }
     ],
+    "E9631": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9631-avcam-p2b-yc-pin-handoff-slice.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9632": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9632-avcam-p1a-spica-core-write-order.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9633": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9633-avcam-p2a-stripe-mode-word-search.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9634": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9634-avcam-p1a-completion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9635": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9635-avcam-p2b-completion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9636": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9636-avcam-p1b-ccnr-completion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9637": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9637-avcam-p1c-p9r-loader-reporters.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9638": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9638-avcam-p2a-dumpers-replayed.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9639": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9639-avcam-p2b-vdf-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9640": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9640-avcam-p1c-tap-record.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9641": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9641-avcam-p2a-mode-words.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9642": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9642-avcam-weak-batch-audit.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9643": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9643-avcam-spica-strict-bar-reassessment.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -63952,6 +64075,45 @@
     ],
     "9630-libobj-o2a-media-models.md": [
       "l3-userspace"
+    ],
+    "9631-avcam-p2b-yc-pin-handoff-slice.md": [
+      "spica"
+    ],
+    "9632-avcam-p1a-spica-core-write-order.md": [
+      "spica"
+    ],
+    "9633-avcam-p2a-stripe-mode-word-search.md": [
+      "spica"
+    ],
+    "9634-avcam-p1a-completion.md": [
+      "spica"
+    ],
+    "9635-avcam-p2b-completion.md": [
+      "spica"
+    ],
+    "9636-avcam-p1b-ccnr-completion.md": [
+      "spica"
+    ],
+    "9637-avcam-p1c-p9r-loader-reporters.md": [
+      "spica"
+    ],
+    "9638-avcam-p2a-dumpers-replayed.md": [
+      "spica"
+    ],
+    "9639-avcam-p2b-vdf-replay.md": [
+      "spica"
+    ],
+    "9640-avcam-p1c-tap-record.md": [
+      "spica"
+    ],
+    "9641-avcam-p2a-mode-words.md": [
+      "spica"
+    ],
+    "9642-avcam-weak-batch-audit.md": [
+      "spica"
+    ],
+    "9643-avcam-spica-strict-bar-reassessment.md": [
+      "spica"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"
