@@ -4859,16 +4859,19 @@
       "anchor": "libmpr.md#libmpr-m2d",
       "active_claims": [
         "MPR16",
-        "MPR22",
+        "MPR186",
         "MPR24",
-        "MPR25",
+        "MPR187",
         "MPR27",
         "MPR29",
         "MPR31",
         "MPR84",
         "MPR138"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "MPR22",
+        "MPR25"
+      ]
     },
     "libmpr.m1c": {
       "area": "libmpr",
@@ -5214,12 +5217,14 @@
       "active_claims": [
         "MPR11",
         "MPR16",
-        "MPR22",
+        "MPR186",
         "MPR24",
         "MPR29",
         "MPR31"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "MPR22"
+      ]
     },
     "libObj.so": {
       "area": "libobj",
@@ -9638,13 +9643,15 @@
         "SPC16",
         "SPC18",
         "SPC25",
-        "SPC26",
+        "SPC35",
         "SPC28",
-        "SPC30",
+        "SPC36",
         "SPC34"
       ],
       "inactive_claims": [
         "SPC14",
+        "SPC26",
+        "SPC30",
         "SPC32"
       ]
     },
@@ -23471,6 +23478,13 @@
         "kind": "claim",
         "id": "MPR25",
         "file": "0848-libmpr-cross-body-m2d-encoder-parameters.md",
+        "status": "retracted"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR187",
+        "file": "0848-libmpr-cross-body-m2d-encoder-parameters.md",
         "status": "verified-offline"
       },
       {
@@ -24056,7 +24070,7 @@
         "kind": "claim",
         "id": "SPC26",
         "file": "0869-spica-p2a-dual-stripe-p2b-ycpin-callers-and-p1c-tap-copy-decode.md",
-        "status": "verified-offline"
+        "status": "retracted"
       },
       {
         "area": "spica",
@@ -24226,6 +24240,13 @@
         "area": "spica",
         "kind": "claim",
         "id": "SPC30",
+        "file": "0874-spica-p1a-p1b-p2a-register-and-function-decode.md",
+        "status": "retracted"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC36",
         "file": "0874-spica-p1a-p1b-p2a-register-and-function-decode.md",
         "status": "verified-offline"
       },
@@ -24858,6 +24879,28 @@
         "id": "C0268",
         "file": "0900-infraremote-live-view-dispatcher-slot.md",
         "status": "verified-offline"
+      }
+    ],
+    "E0901": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "0901-yc-clamp-diagnostic-arguments.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC36",
+        "file": "0901-yc-clamp-diagnostic-arguments.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "frontier",
+        "id": "F03",
+        "file": "0901-yc-clamp-diagnostic-arguments.md"
       }
     ],
     "E1777": [
@@ -39184,6 +39227,13 @@
         "kind": "claim",
         "id": "MPR25",
         "file": "2882-libmpr-codec-selector-replay.md",
+        "status": "retracted"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR187",
+        "file": "2882-libmpr-codec-selector-replay.md",
         "status": "verified-offline"
       }
     ],
@@ -39536,6 +39586,20 @@
       }
     ],
     "E2917": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR186",
+        "file": "2917-encopen-geometry-helper-return.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR187",
+        "file": "2917-encopen-geometry-helper-return.md",
+        "status": "verified-offline"
+      },
       {
         "area": "libmpr",
         "kind": "claim",
@@ -55509,6 +55573,13 @@
         "kind": "claim",
         "id": "MPR22",
         "file": "9570-libmpr-encoder-picture-size-quality-encopen.md",
+        "status": "retracted"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR186",
+        "file": "9570-libmpr-encoder-picture-size-quality-encopen.md",
         "status": "verified-offline"
       },
       {
@@ -63914,6 +63985,9 @@
     ],
     "0900-infraremote-live-view-dispatcher-slot.md": [
       "usb-composite"
+    ],
+    "0901-yc-clamp-diagnostic-arguments.md": [
+      "spica"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
       "qemu-a6400"

@@ -144,6 +144,12 @@ for the address the record pins; no 7M3 contract is assumed to transfer whole.
 
 ### D2B — DMM unit opengate budgets
 
+**Consumer caveat.** The E0884 attribution of unit `0x200` to the call
+at `libObj.so+0x2d5706` needs review. In the ILCE-6400 updater library
+(`60ffd2b0`), `+0x2d56cc` stores the halfword locally. The load at
+`+0x2d56fa` replaces `r1` with `0x5a0048` before the call. The unit
+budget is a separate measurement.
+
 - **Shard:** `D2B_dmm_opengate_budgets.json` — **all 592 unit rows enumerated**;
   4 rows are `LOCATED` (`0x280`, `0x274`, `0x276`, `0x4092E`), the rest
   `UNMAPPED`.
