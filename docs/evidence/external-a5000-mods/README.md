@@ -98,3 +98,19 @@ Earlier boots of the same session:
 - The idle power save turned the emulated camera off once (warm off). After the wake-up the keys did
   not respond, with nothing installed; the runs above are from cold boots.
 - Tab icon and a cold-boot (SD) loader for this body are open.
+
+## 5. SD card, auto-boot and Mod Manager (survey only)
+
+With an SD image attached (`A5K_SD`), these were observed and recorded in
+[docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md), which also sets out what a `CXD90014`
+port of Mod Loader v2, SD auto-boot and the Mod Manager would each need. None has been built or run.
+
+- [E] The card is a FUSE mount at `/android/mnt/sdcard` (`fuse.FuFsys rw`), owned by `im.elf`, and
+  is read-write (made `MODS/` and wrote then read a file back). The raw block devices `/dev/mmca`
+  (250:10) and `/dev/mmca1` (250:11) are present as well.
+- [E] `im.elf` links glibc 2.11.2 with `libdl` and `libpthread` mapped.
+- [E] `/setting` is writable and `/setting/mode` is empty (no `dmode`, no `env.txt`). There is no
+  `/tmp_bt`; the writable tmpfs is `/android` (and `/tmp`).
+- The repository's `CXD90045` Mod Loader v2, SD auto-boot and Mod Manager do not support this body;
+  the a6000 (`CXD90014`) does not use them either. a5000 was **not** added to any Mod Manager target
+  list, which would otherwise claim support for a body that has never been run.
