@@ -7997,7 +7997,7 @@
     },
     {
       "id": "dmm-unit-0x32b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x32b",
       "extents": [
@@ -8008,10 +8008,11 @@
         "E0870",
         "E0872",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2807"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x32b (extent id(s) 0x468).",
-      "note": "Config E0870: 0x468->0x2c->0x2cf (R0=1,R5=1,nRules=64). E0872 consumer: av-cam.bin@0x638fd7e4 AllocShareWrap_0x63940c50 (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x468->0x2c->0x2cf (R0=1,R5=1,nRules=64). E0872 consumer: av-cam.bin@0x638fd7e4 AllocShareWrap_0x63940c50 (1 static site). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2807 replay: av-cam 0x638fd7e4 requests it through E2803's AllocUnitRendezvous wrapper 0x63940c50 (flag 0, rule 5, count [sp+0x2c], which the owner sets only to 1 or 0x11); the original dmm.ko grants one extent of 0x10a400 B (first placement 0xfe060000) for both counts and every key, flag and rule tried. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x32e",
@@ -10641,8 +10642,8 @@
     "total": 592,
     "unmapped": 0,
     "located": 81,
-    "decompiled": 196,
-    "spec_ready": 315,
+    "decompiled": 195,
+    "spec_ready": 316,
     "items": 592
   }
 }
