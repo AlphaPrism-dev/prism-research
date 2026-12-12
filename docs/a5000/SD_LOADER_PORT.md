@@ -67,10 +67,13 @@ to end in the emulator: with a hook-free test mod in `/setting/a5k/mods`, a cold
 
 Still open:
 - **Application of a mod.** The engine (map RWX → FNV-1a verify → hook patch → `on(2)`) is written
-  but gated off: running a mod in the preload constructor wedged `im.elf` (UI never came up), even for
-  a hook-free mod. Application needs a **deferred worker thread** inside `im.elf` that waits past UI
-  init and for the SD card (the FUSE mount comes up ~54 s after `im.elf`). That thread is the next
-  increment.
+  but gated off. Running a mod in the preload constructor wedged `im.elf` (UI never came up), even for
+  a hook-free mod. A deferred worker thread (a raw `clone` sharing `im.elf`'s address space, waiting
+  ~45 s) was then added (opt-in): it spawns cleanly and `im.elf` boots normally, but applying from it
+  still wedged `im.elf` at the ~45 s mark. The cause is not isolated — a raw `CLONE_THREAD` task has
+  no TLS, and `ml_flush_all` juggles CPU affinity off the main thread. A robust deferred apply
+  (pthread or `CLONE_SETTLS`; flush without affinity moves; gate on the target libraries being mapped)
+  is the next increment.
 - **Menu rows for the discovered mods** (join the loader's list to the `mods/a5000/mods_menu` row
   builder, injected in-process at the right menu-lifecycle point).
 - Hook-site tables and code-cave relocation for the a5000 libraries, for real feature mods, plus the

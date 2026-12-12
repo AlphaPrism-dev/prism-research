@@ -148,8 +148,15 @@ self-gates to `im.elf` and scans `/android/mnt/sdcard/MODS` and `/setting/a5k/mo
 - [E] With `/setting/a5k/mods/APPLY_IN_CTOR` present (the off-by-default apply path, which maps the
   mod RWX, verifies its FNV-1a, and runs its `on(2)`), a cold boot **wedged `im.elf`**: the UI never
   came up and the guest shell stopped answering. Applying/running a mod in the preload constructor is
-  too early. The apply path is therefore gated off; the real path is a deferred worker thread inside
-  `im.elf` (not yet built), per [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md) §1.
+  too early.
+- [E] A deferred worker thread was then added (opt-in via `/setting/a5k/mods/APPLY_WORKER`): a raw
+  `clone` thread sharing `im.elf`'s address space that waits ~45 s past boot, then applies. The
+  thread **spawns cleanly and `im.elf` boots normally** (im.elf pid 149, UI healthy right after
+  boot), but when the worker fires at ~45 s and applies the mod, `im.elf` **wedged** (shell stopped
+  answering) — even for the hook-free mod. The cause is not isolated (a raw `CLONE_THREAD` task has
+  no TLS, and `ml_flush_all` juggles CPU affinity off the main thread). Both apply paths therefore
+  stay **off by default**; a robust deferred apply is open, per
+  [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md) §1.
 - The first loader draft hung `im.elf` because its `getdents64` loop had no `reclen` guard; fixed
   (`tests/test_a5000_mods_loader.py::test_getdents_loop_has_reclen_guard`).
 - Host checks of the SMOD v2 header-validation contract and the default-off apply gate:

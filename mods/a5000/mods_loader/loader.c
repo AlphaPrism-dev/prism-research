@@ -34,11 +34,43 @@
 #include "mlv2_sys.h"
 #include "mlv2.h"
 
-#define SELF_COMM   "/proc/self/comm"
-#define LOG_PATH    "/setting/a5k/mods_loader.log"
-#define APPLY_FLAG  "/setting/a5k/mods/APPLY_IN_CTOR"
+#define SELF_COMM    "/proc/self/comm"
+#define LOG_PATH     "/setting/a5k/mods_loader.log"
+#define APPLY_FLAG   "/setting/a5k/mods/APPLY_IN_CTOR"
+#define WORKER_FLAG  "/setting/a5k/mods/APPLY_WORKER"
+#define WORKER_DELAY 45          /* seconds to wait past UI init and the SD mount (~54 s) */
 static const char DIR_SD[]  = "/android/mnt/sdcard/MODS";
 static const char DIR_SET[] = "/setting/a5k/mods";
+
+/* Create a thread sharing im.elf's address space. r0=fn, r1=child stack top, r2=flags, r3=arg.
+ * Returns the child tid in the parent and never returns in the child (it runs fn(arg) then exits).
+ * ARM state: the child must not touch the parent's stack, so the entry is hand-written. */
+extern int ml_clone(int (*fn)(void *), void *stack_top, int flags, void *arg);
+__asm__(
+    ".text\n.align 2\n.arm\n"
+    ".global ml_clone\n.type ml_clone, %function\n"
+    "ml_clone:\n"
+    "   stmfd r1!, {r0, r3}\n"   /* push fn, arg onto the child stack */
+    "   mov r0, r2\n"            /* r0 = clone flags */
+    "   push {r7}\n"
+    "   mov r7, #120\n"          /* SYS_clone; r1 = child stack */
+    "   svc #0\n"
+    "   cmp r0, #0\n"
+    "   beq 1f\n"
+    "   pop {r7}\n"              /* parent: return the child tid */
+    "   bx lr\n"
+    "1:\n"
+    "   ldmfd sp!, {r0, r4}\n"   /* child: r0 = fn, r4 = arg */
+    "   mov r1, r0\n"            /* r1 = fn */
+    "   mov r0, r4\n"            /* r0 = arg */
+    "   blx r1\n"                /* fn(arg) */
+    "   mov r7, #1\n"            /* SYS_exit */
+    "   svc #0\n");
+
+static void ml_nanosleep(int sec) {
+    long ts[2] = { sec, 0 };     /* struct timespec { tv_sec; tv_nsec; } */
+    ml_sc3(162 /* nanosleep */, (int)ts, 0, 0);
+}
 
 /* linux_dirent64: d_ino(8) d_off(8) d_reclen(2) d_type(1) d_name[]. Fields read by explicit
  * offset so no struct-layout assumption can desync from the kernel. */
@@ -186,6 +218,25 @@ static int scan_dir(const char *dir, int do_apply) {
     return found;
 }
 
+/* Deferred worker (opt-in, EXPERIMENTAL): runs in a thread sharing im.elf's address space, waits
+ * past UI init and the SD mount, then scans and applies auto-on mods. The thread spawns cleanly and
+ * im.elf boots normally, but when the worker then applies a mod it wedged im.elf in the emulator,
+ * even for a hook-free mod. The cause is not yet isolated — a raw CLONE_THREAD task has no TLS, and
+ * ml_flush_all juggles CPU affinity from the calling thread, either of which can misbehave off the
+ * main thread. A robust deferred-apply path (pthread or CLONE_SETTLS, flush without affinity moves,
+ * and gating on the target libraries being loaded) is still open. Uses only raw syscalls. */
+static int worker_fn(void *arg) {
+    (void)arg;
+    ml_nanosleep(WORKER_DELAY);
+    lg("worker_wake", 0);
+    scan_dir(DIR_SD, 1);
+    scan_dir(DIR_SET, 1);
+    lg("worker_done", 0);
+    return 0;
+}
+
+#define CLONE_THREAD_FLAGS 0x50f00u   /* VM|FS|FILES|SIGHAND|THREAD|SYSVSEM */
+
 __attribute__((constructor)) static void mods_loader_init(void) {
     char comm[32];
     int fd = ml_open(SELF_COMM, ML_O_RDONLY);
@@ -193,10 +244,24 @@ __attribute__((constructor)) static void mods_loader_init(void) {
     int n = ml_read(fd, comm, sizeof(comm));
     ml_close(fd);
     if (n < 6 || !str_eq(comm, "im.elf", 6)) return;   /* comm is "im.elf\n" */
-    int do_apply = exists(APPLY_FLAG);
-    lg("loader_start", do_apply ? "apply=on" : "apply=off");
-    int a = scan_dir(DIR_SD, do_apply);
-    int b = scan_dir(DIR_SET, do_apply);
+
+    /* Discovery is always safe and runs now. */
+    int do_ctor_apply = exists(APPLY_FLAG);
+    int use_worker = exists(WORKER_FLAG);
+    lg("loader_start", do_ctor_apply ? "apply=ctor" : (use_worker ? "apply=worker" : "apply=off"));
+    int a = scan_dir(DIR_SD, do_ctor_apply);
+    int b = scan_dir(DIR_SET, do_ctor_apply);
     if (a < 0 && b < 0) lg("no_mods_dir", 0);
     lg("loader_done", 0);
+
+    /* Application is deferred to a worker thread (the constructor is too early for the UI). */
+    if (use_worker && !do_ctor_apply) {
+        uint32_t stack = ml_mmap_rwx(0x4000);
+        if (stack) {
+            int tid = ml_clone(worker_fn, (void *)(stack + 0x4000), CLONE_THREAD_FLAGS, 0);
+            lg("worker_spawned", tid > 0 ? "ok" : "fail");
+        } else {
+            lg("worker_spawned", "nostack");
+        }
+    }
 }

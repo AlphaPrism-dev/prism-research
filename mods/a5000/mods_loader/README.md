@@ -12,16 +12,20 @@
   SMOD v2 header (magic, version, code/bss sizes, entry offsets, hook count) and logs it to
   `/setting/a5k/mods_loader.log`. It does **not** map or run mod code in the constructor, so the UI
   comes up normally.
-- **Apply path (implemented, OFF by default, unsafe in the constructor):** if
-  `/setting/a5k/mods/APPLY_IN_CTOR` exists, the constructor also maps each auto-on mod's code RWX,
-  verifies it (FNV-1a), zeroes its bss, applies its hooks (save original → template fixup → patch →
-  i-cache flush) and runs its `on(2)` entry. In the emulator, enabling this **wedged `im.elf`** (the
-  UI never came up and the shell stopped answering) even for a hook-free mod: applying a mod during
-  `im.elf`'s early dynamic load is too early. The real path is a **deferred worker thread** that
-  waits past UI init and for the SD card (the FUSE mount comes up ~54 s after `im.elf`); that is the
-  next increment, tracked in [`docs/a5000/SD_LOADER_PORT.md`](../../../docs/a5000/SD_LOADER_PORT.md).
-  The apply code is kept, gated off, only so the engine is complete and reviewable and so a
-  controlled test can exercise it.
+- **Apply path (implemented, OFF by default, experimental):** the engine maps each auto-on mod's code
+  RWX, verifies it (FNV-1a), zeroes its bss, applies its hooks (save original → template fixup →
+  patch → i-cache flush) and runs its `on(2)` entry. Two opt-in triggers exist:
+  - `/setting/a5k/mods/APPLY_IN_CTOR` — apply in the constructor. **Wedged `im.elf`** in the emulator
+    (too early; UI never came up), even for a hook-free mod.
+  - `/setting/a5k/mods/APPLY_WORKER` — apply from a deferred worker thread (a raw `clone` sharing
+    `im.elf`'s address space, waiting ~45 s past boot). The thread **spawns cleanly and `im.elf`
+    boots normally**, but applying from it still wedged `im.elf` at ~45 s. Cause not yet isolated (a
+    raw `CLONE_THREAD` task has no TLS; `ml_flush_all` juggles CPU affinity off the main thread).
+
+  Both stay off by default. A robust deferred apply (pthread or `CLONE_SETTLS`; flush without affinity
+  moves; gate on the target libraries being mapped) is the next increment, tracked in
+  [`docs/a5000/SD_LOADER_PORT.md`](../../../docs/a5000/SD_LOADER_PORT.md). The engine is kept so it is
+  complete and reviewable.
 
 ## Build
 

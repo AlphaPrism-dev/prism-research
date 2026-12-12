@@ -63,12 +63,20 @@ class HeaderValidationTest(unittest.TestCase):
 class ApplyGateTest(unittest.TestCase):
     def test_apply_is_off_by_default_in_source(self):
         src = open(LOADER_C, encoding="utf-8").read()
-        # the constructor only applies when the explicit marker file is present
+        # the constructor only applies when an explicit marker file is present
         self.assertIn("APPLY_IN_CTOR", src)
-        self.assertIn("do_apply = exists(APPLY_FLAG)", src)
-        self.assertIn("scan_dir(DIR_SD, do_apply)", src)
+        self.assertIn("do_ctor_apply = exists(APPLY_FLAG)", src)
+        self.assertIn("scan_dir(DIR_SD, do_ctor_apply)", src)
         # the self-gate to im.elf is present
         self.assertIn('str_eq(comm, "im.elf", 6)', src)
+
+    def test_worker_apply_is_a_separate_opt_in(self):
+        src = open(LOADER_C, encoding="utf-8").read()
+        # the deferred worker-thread apply is behind its own marker, distinct from ctor apply
+        self.assertIn("APPLY_WORKER", src)
+        self.assertIn("use_worker = exists(WORKER_FLAG)", src)
+        self.assertIn("if (use_worker && !do_ctor_apply)", src)
+        self.assertIn("ml_clone(worker_fn", src)
 
     def test_getdents_loop_has_reclen_guard(self):
         src = open(LOADER_C, encoding="utf-8").read()
