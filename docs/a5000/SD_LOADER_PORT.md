@@ -194,6 +194,20 @@ The a5000 must **not** be added to the `CXD90045` target lists, for two grounded
 An honest a5000 entry in the manager would need a real a5000 `TARGET_MLV2_LAYOUTS` (the hook-site RE
 above), an a5000 transport, and a run on hardware — none of which exist.
 
+This is the repository's written policy, not a judgement call. `docs/ADDING_A_BIONZX_CAMERA.md`'s
+"What we will not merge" list names, verbatim, "A profile that claims execution or compatibility for a
+body that has never been run", and the same document records that the a5000 is **emulator-only** and is
+deliberately kept **out of `DEFAULT_REGISTRY`**, in `CXD90014_REGISTRY`. Putting the a5000 into the
+Mod Manager's user-facing supported lists would present it to users as a camera they can run mods on,
+which is exactly that claim — all a5000 work here is emulator-only, nothing has run on hardware.
+
+The one Mod Manager path that is *mechanism*-compatible with the a5000 is SD-card staging
+(`sd_sync.py`): it copies `*.mod` files to `<card>/mods/` (target-agnostic) and separately exports the
+`CXD90045`-only `MLV2.TAR` SD-boot image. The file copy would land mods where an a5000 card loader can
+read them, but staging files is not the same as a *supported target*: it still needs a verified a5000
+catalog and a hardware run before the manager may advertise the a5000, so no `SUPPORTED_*` entry is
+added. The a5000's actual mod manager is the on-camera Application-tab menu built here.
+
 ## Not claimed
 
 (1) **SD mod loading and the Mods-menu rows are built and verified in the emulator**
