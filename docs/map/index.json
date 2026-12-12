@@ -985,7 +985,8 @@
         "DMM2800",
         "DMM2801",
         "DMM2802",
-        "DMM2803"
+        "DMM2803",
+        "DMM2804"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1084,7 +1085,8 @@
         "DMM2800",
         "DMM2801",
         "DMM2802",
-        "DMM2803"
+        "DMM2803",
+        "DMM2804"
       ],
       "inactive_claims": []
     },
@@ -1190,7 +1192,8 @@
         "DMM2800",
         "DMM2801",
         "DMM2802",
-        "DMM2803"
+        "DMM2803",
+        "DMM2804"
       ],
       "inactive_claims": [
         "DMM40",
@@ -37748,6 +37751,15 @@
         "status": "verified-offline"
       }
     ],
+    "E2804": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2804",
+        "file": "2804-idtdmm-d2b-avcam-unit-switch-grants.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2830": [
       {
         "area": "imaging-pipeline",
@@ -61852,6 +61864,9 @@
       "dmm-idt"
     ],
     "2803-idtdmm-d2b-avcam-rendezvous-grants.md": [
+      "dmm-idt"
+    ],
+    "2804-idtdmm-d2b-avcam-unit-switch-grants.md": [
       "dmm-idt"
     ],
     "2810-avcam-2e-audioip-9e64-span-and-page-coverage.md": [

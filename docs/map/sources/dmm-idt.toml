@@ -96,6 +96,7 @@ records = [
   "E2801",
   "E2802",
   "E2803",
+  "E2804",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -776,6 +777,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 av-cam requests 0x293 (4 sites), 0x20221c (2 sites) and 0x6190e (1 site) through 0x63940c50 -> 0x6394040c, AllocUnitRendezvous (opcode 0xc) with count 1, called synchronously. The original dmm.ko grants 0x293 0x184400 B, 0x20221c 0x6540 B and 0x6190e 0xd2f00 B, the same for different keys, flags and rule arguments."
 evidence = ["E2803"]
+
+[[claim]]
+id = "DMM2804"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 av-cam's switch 0x636c9004 maps ids 1..0x3b to DMM units; 0x63c69cee requests the mapped unit through 0x636ca324 (AllocUnitNew, mode 4, synchronous). Replayed id by id, the original dmm.ko grants 37 DECOMPILED units one extent each (for example 0x33b and 0x33c 0x5400000 B, 0x2ba and 0x2bb 0x4800000, 0x153155/7/3 0x9a6800, 0x80153316 0x271780 at 0xfe000000); controls 0xe0b00, 0x50b0b and 0x50b0c match earlier records. Units 0x25c..0x261 (ids 0x30..0x35) are refused under every rule av-cam can set."
+evidence = ["E2804"]
 
 # --------------------------------------------------------------- frontier
 
