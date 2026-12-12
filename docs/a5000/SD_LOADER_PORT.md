@@ -6,7 +6,8 @@ discovers, applies and shows mods as toggle rows on the stock Application tab) a
 ([`mods/a5000/sd_boot`](../../mods/a5000/sd_boot/README.md)), on top of the RAM-only menu rows in
 [`mods/a5000/mods_menu`](../../mods/a5000/mods_menu/README.md). This note records what Mod Loader v2,
 SD auto-boot and the Mod Manager do for the `CXD90045` bodies, the emulator facts gathered for the
-a5000, what each a5000 part now does, and what remains (real hooked feature mods, Mod Manager). All
+a5000, what each a5000 part now does, and what remains (Mod Manager). A first real feature mod —
+enabling the Wireless tab's grayed "View on TV" item — is implemented and emulator-verified. All
 a5000 work is emulator only; nothing has been run on a camera.
 
 Labels: **[E]** emulator, **[S]** static analysis, **[I]** inference. Body: none (emulator only).
@@ -110,18 +111,33 @@ no-op). The libraries are richly symboled (`viewUnified2.so` exports 1406 functi
 verifying the effect in the emulator is per-feature work. The `RLC1`/`SMNU`/`TGT1`/`EXC1` trailers are
 also not yet handled by the a5000 loader.
 
-An attempt to auto-pick a clean feature site found the a5000 menu logic is not built from small
-per-item gates. **[S]** Scanning the `viewUnified2`/`CautionConfig` exported symbols for a trivial
+An attempt to auto-pick a clean *byte-patch* feature site found the a5000 menu logic is not built from
+small per-item gates. **[S]** Scanning the `viewUnified2`/`CautionConfig` exported symbols for a trivial
 constant-return accessor (`movs r0,#imm; bx lr`) that could be inline-patched returned none. **[S]**
 Decompiling the menu value/gray accessor with Ghidra (`FUN_00193670`, 6642 bytes, the function the
 `CmnViewProcessDataMgr` vtable slots at `0x19442b`/`0x1943d3`/`0x1944ef` point into) shows it is one
 large `switch(prop_id)` that reads each setting with `BackupManager::Bkup_Read(key, &out)` — i.e. menu
-state lives in backup storage behind a shared dispatcher, not in standalone per-feature gates. So a
-real feature mod means a **detour** of such a dispatcher that intercepts one `case`/`prop_id` and tail-
-calls the original for the rest (the SMOD v2 jump-template + `orig_bytes` trampoline supports this),
-with the chosen feature's effect confirmed in the emulator — which, being card- and sensor-less, cannot
-exercise every feature. This is per-feature RE, so it waits on a specific feature being named rather
-than being auto-selected.
+state lives in backup storage behind a shared dispatcher, not in standalone per-feature gates.
+
+Rather than byte-patch that dispatcher, feature mods reuse the vtable interception the menu loader
+already installs. A feature mod's `on(reason, api)` receives a small API; `api->force_value(id, v)` and
+`api->force_ungray(id)` register overrides that the loader's own `getValue`/`isGray`/`isInvalid`
+handlers apply to a *stock* ProcId, and that are dropped when the row is switched Off. No mid-function
+detour, so no wedge risk.
+
+**[E] First feature mod, verified.** `mods/a5000/mods_loader/feature_mod.c` enables the Wireless tab's
+"View on TV" item, which the firmware grays out with no connection present (ProcId `0xAF`, taken from
+`cmnViewSettingPropertyListViewOnTvRoot` in `CautionConfig` — the id-`0xD` triple; its id-`0x0` label
+resid is the string "TV에서 보기"). With the mod Off the item is gray ("this function is currently
+unavailable" on select); switching its row On logged `feature-on-viewontv-ungray` + `menu_on` and the
+Wireless tab then showed "View on TV" selectable (white) while the two sibling items the mod does not
+target ("Send to Smartphone", "Send to Computer") stayed gray; Off logged `feature-off` + `menu_off`
+and dropped the override. `im.elf` healthy throughout (receipt §9).
+
+Further feature mods that need a *non-identical byte patch* (not just a stock-item override) would
+detour such a dispatcher, intercepting one `case`/`prop_id` and tail-calling the original (the SMOD v2
+jump-template + `orig_bytes` trampoline supports this), with the effect confirmed in the emulator —
+which, being card- and sensor-less, cannot exercise every feature. That remains per-feature RE.
 
 ### 2. Start at power-on (sdboot)
 

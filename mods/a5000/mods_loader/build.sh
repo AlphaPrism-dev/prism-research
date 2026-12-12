@@ -32,4 +32,9 @@ if [ "$WHAT" = testmod ]; then
   "$LLD" --build-id=none -T "$mlv2/mod_v2.ld" "$OUT/testmod.o" -o "$OUT/testmod.elf"
   echo "testmod.elf built; pack: python -m tools.research.pack_mod_v2 --elf $OUT/testmod.elf \\"
   echo "  --name 'A5K Test' --on tm_on --off tm_off --bss 4 --auto-on --out A5KTest.mod"
+
+  "${CC[@]}" "${modflags[@]}" -c "$here/feature_mod.c" -o "$OUT/feature_mod.o"
+  "$LLD" --build-id=none -T "$mlv2/mod_v2.ld" "$OUT/feature_mod.o" -o "$OUT/feature_mod.elf"
+  echo "feature_mod.elf built; pack: python -m tools.research.pack_mod_v2 --elf $OUT/feature_mod.elf \\"
+  echo "  --name 'A5K Feature' --on fm_on --off fm_off --out A5KFeature.mod"
 fi

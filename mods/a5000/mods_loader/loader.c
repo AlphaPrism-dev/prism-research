@@ -140,6 +140,11 @@ static int exists(const char *p) {
 }
 
 static void call_entry(uint32_t addr, int arg) { ((void (*)(int))(addr | 1u))(arg); }
+/* Feature-mod on()/off() contract: on(reason, api) / off(reason, api). A legacy on(int) simply ignores
+ * the extra argument (it arrives in r1), so this is backward-compatible with hook-only mods. */
+static void call_entry2(uint32_t addr, int arg, const void *api) {
+    ((void (*)(int, const void *))(addr | 1u))(arg, api);
+}
 
 /* Apply one SMOD v2 hook: build the template with its fixup relocated to the mapped base, confirm
  * the live original, make the target writable, store the bytes and flush the i-cache. */
@@ -251,6 +256,40 @@ static int mm_row_idx(int id) {
 
 static int resolve_bases(uint32_t *vu, uint32_t *cc, uint32_t *str);  /* defined below */
 
+/* Feature-mod API: a mod's on(reason, api) may, while it is applied, override how a *stock* menu item
+ * answers -- force a displayed value, or force it ungrayed/valid. This reuses the vtable interception
+ * the menu already installs (getValue/isGray/isInvalid) rather than byte-patching a live firmware
+ * function, so there is no mid-function detour and no wedge risk. Overrides are tagged with the owning
+ * row and dropped when that row is switched Off. See mods/a5000/mods_loader/README.md. */
+struct ovr { uint8_t used, kind; int id, val, row; };   /* kind 1 = force value, 2 = force ungray/valid */
+#define OVR_MAX 16
+static struct ovr g_ovr[OVR_MAX];
+static int g_cur_row = -1;   /* index into g_rows of the row whose on() is running, or -1 */
+
+static int ovr_add(uint8_t kind, int id, int val) {
+    for (int i = 0; i < OVR_MAX; i++)
+        if (!g_ovr[i].used) { g_ovr[i] = (struct ovr){ 1, kind, id, val, g_cur_row }; return 0; }
+    return -1;
+}
+static int api_force_value(int id, int val) { return ovr_add(1, id, val); }
+static int api_force_ungray(int id) { return ovr_add(2, id, 0); }
+typedef struct { int (*force_value)(int, int); int (*force_ungray)(int); } MlApi;
+static const MlApi g_api = { api_force_value, api_force_ungray };
+
+static void ovr_clear_row(int row) {
+    for (int i = 0; i < OVR_MAX; i++) if (g_ovr[i].used && g_ovr[i].row == row) g_ovr[i].used = 0;
+}
+static int ovr_value(int id, int *out) {
+    for (int i = 0; i < OVR_MAX; i++)
+        if (g_ovr[i].used && g_ovr[i].kind == 1 && g_ovr[i].id == id) { if (out) *out = g_ovr[i].val; return 1; }
+    return 0;
+}
+static int ovr_ungray(int id) {
+    for (int i = 0; i < OVR_MAX; i++)
+        if (g_ovr[i].used && g_ovr[i].kind == 2 && g_ovr[i].id == id) return 1;
+    return 0;
+}
+
 /* Load, verify and run one mod's on(2); keep its base so off(2) can be called later. */
 static int mod_load_on(struct mm_row *rw) {
     if (rw->applied) return 0;
@@ -291,7 +330,12 @@ static int mod_load_on(struct mm_row *rw) {
     }
     ml_cacheflush(base, base + h->code_size);
     for (uint32_t i = 0; i < h->hook_count; i++) if (apply_hook(base, &hooks[i])) return -8;
-    if (h->on_off) call_entry(base + h->on_off, 2);
+    if (h->on_off) {
+        int row = (rw >= g_rows && rw < g_rows + MM_MAX_ROWS) ? (int)(rw - g_rows) : -1;
+        g_cur_row = row;                                  /* tag any overrides on() registers */
+        call_entry2(base + h->on_off, 2, &g_api);
+        g_cur_row = -1;
+    }
     rw->base = base; rw->applied = 1;
     return 0;
 }
@@ -309,14 +353,15 @@ static void revert_hook(const SmodV2Hook *hk) {
  * fully undone (switching the row back On re-applies). Leaves the code mapping in place. */
 static void mod_off(struct mm_row *rw) {
     if (!rw->applied) return;
-    if (rw->h.off_off) call_entry(rw->base + rw->h.off_off, 2);
+    if (rw->h.off_off) call_entry2(rw->base + rw->h.off_off, 2, &g_api);
+    if (rw >= g_rows && rw < g_rows + MM_MAX_ROWS) ovr_clear_row((int)(rw - g_rows));
     for (uint32_t i = 0; i < rw->h.hook_count; i++) revert_hook(&rw->hooks[i]);
     if (rw->base) ml_munmap(rw->base, rw->h.code_size + rw->h.bss_size);
     rw->base = 0;
     rw->applied = 0;
 }
 
-/* vtable handlers: answer for private ProcIds from g_mm, forward everything else unchanged. */
+/* vtable handlers: answer for private ProcIds from g_mm, apply any stock override, else forward. */
 typedef int (*fn_get)(void *, int, int *);
 typedef int (*fn_id)(void *, int);
 typedef int (*fn_idv)(void *, int, int);
@@ -324,18 +369,19 @@ typedef int (*fn_idv)(void *, int, int);
 __attribute__((used)) static int mm_get_value(void *mgr, int id, int *out) {
     int r = mm_row_idx(id);
     if (r >= 0) { if (out) *out = (int)g_mm.val[r]; return 1; }
+    int ov; if (ovr_value(id, &ov)) { if (out) *out = ov; return 1; }
     return ((fn_get)g_orig[0])(mgr, id, out);
 }
 __attribute__((used)) static int mm_is_gray(void *mgr, int id) {
-    if (mm_row_idx(id) >= 0) return 0;
+    if (mm_row_idx(id) >= 0 || ovr_ungray(id)) return 0;
     return ((fn_id)g_orig[1])(mgr, id);
 }
 __attribute__((used)) static int mm_is_value_gray(void *mgr, int id, int v) {
-    if (mm_row_idx(id) >= 0) return 0;
+    if (mm_row_idx(id) >= 0 || ovr_ungray(id)) return 0;
     return ((fn_idv)g_orig[2])(mgr, id, v);
 }
 __attribute__((used)) static int mm_is_invalid(void *mgr, int id) {
-    if (mm_row_idx(id) >= 0) return 0;
+    if (mm_row_idx(id) >= 0 || ovr_ungray(id)) return 0;
     return ((fn_id)g_orig[3])(mgr, id);
 }
 __attribute__((used)) static int mm_set_value(void *mgr, int id, int v) {

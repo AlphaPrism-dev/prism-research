@@ -132,6 +132,28 @@ class MenuRowsTest(unittest.TestCase):
         # pad[0] == 0 keeps the legacy absolute behaviour (CXD90045)
         self.assertIn("if (!sel) continue;", self.src)
 
+    def test_feature_mod_api_is_passed_to_on_and_consulted(self):
+        # A feature mod's on(reason, api) can override how a stock menu item answers while applied.
+        self.assertIn("call_entry2(base + h->on_off, 2, &g_api)", self.src)    # api passed to on()
+        self.assertIn("api_force_value", self.src)
+        self.assertIn("api_force_ungray", self.src)
+        self.assertIn("MlApi g_api = { api_force_value, api_force_ungray }", self.src)
+        # the already-hooked vtable handlers consult the override table
+        self.assertIn("if (ovr_value(id, &ov)) { if (out) *out = ov; return 1; }", self.src)
+        self.assertIn("if (mm_row_idx(id) >= 0 || ovr_ungray(id)) return 0;", self.src)
+
+    def test_feature_mod_overrides_cleared_on_off(self):
+        # Switching a feature-mod row Off must drop the overrides it registered.
+        self.assertIn("ovr_clear_row((int)(rw - g_rows))", self.src)
+        self.assertIn("g_cur_row = row;", self.src)   # overrides are tagged with the owning row
+
+    def test_feature_mod_source_targets_view_on_tv_procid(self):
+        with open(os.path.join(os.path.dirname(LOADER_C), "feature_mod.c")) as f:
+            fm = f.read()
+        self.assertIn("#define VIEW_ON_TV_PROCID 0xAF", fm)       # ProcId from CautionConfig
+        self.assertIn("force_ungray(VIEW_ON_TV_PROCID)", fm)
+        self.assertIn("const MlApi *api", fm)                      # matches the loader contract
+
     def test_off_reverts_hook_bytes_and_unmaps(self):
         # mod_off runs off(2), restores each hook's original bytes, and unmaps the code, so a later
         # On re-applies cleanly.

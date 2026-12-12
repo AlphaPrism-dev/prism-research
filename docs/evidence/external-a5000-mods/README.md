@@ -215,6 +215,27 @@ library base from `/proc/self/maps` and patches `base + target_addr`.
 - This proves the ASLR-aware byte-patch hook engine (relocation + `orig_bytes` verify + patch + revert)
   against a live a5000 library function. A real feature mod differs only in using a non-identical
   `tmpl` at a reverse-engineered site — see [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md) §1.
+
+## 9. First real feature mod: enable the grayed "View on TV" wireless item [E]
+
+Not every feature needs a byte patch. A feature mod's `on(reason, api)` receives a loader API
+(`force_value`, `force_ungray`) that registers an override the loader's already-installed
+`getValue`/`isGray`/`isInvalid` vtable interception applies to a *stock* menu ProcId, dropped when the
+row is switched Off. `mods/a5000/mods_loader/feature_mod.c` uses it to un-gray the Wireless tab's "View
+on TV" item (grayed by the firmware when no connection is present).
+
+- [S] The item's ProcId `0xAF` was read from `cmnViewSettingPropertyListViewOnTvRoot` in
+  `CautionConfig.so` (vaddr `0x135750`, the id-`0xD` triple of its property list); its id-`0x0` label
+  resid `0x204f09b` is the string "TV에서 보기" in `string_korean.uxc`. No live memory scan was needed.
+- [E] Baseline, mod Off: on the Wireless tab "View on TV" is gray, and selecting it pops up "this
+  function is currently unavailable".
+- [E] Switching the feature mod's row On logged `feature-on-viewontv-ungray` and `menu_on …/Feature.mod`.
+  The Wireless tab then showed "View on TV" selectable (white), while the two sibling items the mod does
+  not target ("Send to Smartphone", "Send to Computer") stayed gray — i.e. the override hit exactly the
+  one ProcId. Switching Off logged `feature-off` and `menu_off` and dropped the override. `im.elf`
+  stayed up throughout.
+- This is a real, emulator-verified feature mod. Features needing a non-identical byte patch (not a
+  stock-item override) still require per-site RE — see [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md) §1.
 - The first loader draft hung `im.elf` because its `getdents64` loop had no `reclen` guard; fixed
   (`tests/test_a5000_mods_loader.py::test_getdents_loop_has_reclen_guard`).
 - Host checks of the SMOD v2 header-validation contract and the default-off apply gate:

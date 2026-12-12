@@ -59,8 +59,13 @@ python -m tools.research.pack_mod_v2 --elf OUTDIR/testmod.elf --name "A5K Test" 
   (0 = absolute, 1 = viewUnified2, 2 = CautionConfig); the loader adds the runtime base from
   `/proc/self/maps` before patching. Verified with a no-op hook (`tmpl == orig`) into a live
   `viewUnified2` function — it applied (not failed), proving the address math, and Off reverted it.
-- Not yet: the RLC1/SMNU/TGT1/EXC1 SMOD v2 trailers; per-a5000-library hook **sites** for real feature
-  mods (the relocation + apply/revert engine is proven; each feature needs its own RE'd site and a
-  non-identical patch).
+- **Feature mods:** a mod's `on(reason, api)` receives a loader API (`force_value(id, v)`,
+  `force_ungray(id)`) that overrides how a *stock* menu item answers via the vtable interception the
+  menu already installs; the override is dropped when the row is switched Off. `feature_mod.c` uses it
+  to enable the Wireless tab's grayed "View on TV" item (ProcId `0xAF`); verified in the emulator — On
+  un-grays exactly that item, Off re-grays it, UI healthy.
+- Not yet: the RLC1/SMNU/TGT1/EXC1 SMOD v2 trailers; feature mods that need a non-identical **byte
+  patch** at a reverse-engineered dispatcher site (the relocation + apply/revert engine is proven; such
+  features need per-site RE).
 - Header-validation, the default-off apply gate, and the menu-row encoding are pinned by
   `tests/test_a5000_mods_loader.py` (no emulator or firmware input).
