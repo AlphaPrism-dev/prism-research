@@ -814,7 +814,7 @@ evidence = ["E2807"]
 id = "DMM2808"
 entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
-text = "ILCE-6400 2.00 libInfraMscServer.so MassStorageServer::UsbSyncAllocPhysBuffer (0x76e8) builds AllocUnitNew itself (opcode 1, unit at +4, -1 at +0xc, mode 1) and sends it to dmm.ko's queue 0x0061003c; two call sites pass unit 0x190800. Sending the same message from av-cam, the original dmm.ko grants it one extent of 0x80000 B."
+text = "Three ILCE-6400 2.00 user-space functions that E2771 did not list build AllocUnitNew themselves (opcode 1, unit at +4, -1 at +0xc, mode 1) and send it to dmm.ko's queue 0x0061003c: libInfraMscServer UsbSyncAllocPhysBuffer (unit 0x190800, two sites), libInfraRemote usb_sync_alloc_phys_buffer (0x3a9) and libInfraCacheMgr Canvas::AllocMemory (0x82d0c or 0x82d7e from Canvas::CreateCanvas). Sending the same messages from av-cam, the original dmm.ko grants 0x190800 0x80000 B, 0x3a9 0x200, 0x82d0c 0x400000 and 0x82d7e 0x800000."
 evidence = ["E2808"]
 
 # --------------------------------------------------------------- frontier

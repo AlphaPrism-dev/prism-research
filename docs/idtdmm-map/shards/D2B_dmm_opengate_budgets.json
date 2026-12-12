@@ -617,7 +617,7 @@
     },
     {
       "id": "dmm-unit-0x82d0c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x82d0c",
       "extents": [
@@ -628,10 +628,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2808"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x82d0c (extent id(s) 0x9d).",
-      "note": "Config E0870: 0x9d->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 consumer: libInfraCacheMgr.so@0x14b08 Canvas::GetCanvasInfo/CreateCanvas. E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x9d->0x33->0x1f1 (R0=1,R5=0,nRules=1). E0876 consumer: libInfraCacheMgr.so@0x14b08 Canvas::GetCanvasInfo/CreateCanvas. E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2808 replay: libInfraCacheMgr.so Canvas::CreateCanvas (0x153b4) passes this unit when [this+0x18] is 0 to Canvas::AllocCanvas, which passes it to Canvas::AllocMemory (0x14f94), a builder of AllocUnitNew (mode 1) sent to dmm.ko's queue 0x0061003c. Sending the same message from av-cam (message-equivalent replay, the library not executed), the original dmm.ko grants one extent of 0x400000 B (first placement 0x1a258000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x8372f",
@@ -2394,7 +2395,7 @@
     },
     {
       "id": "dmm-unit-0x82d7e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x82d7e",
       "extents": [
@@ -2405,10 +2406,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2808"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x82d7e (extent id(s) 0x145).",
-      "note": "Config E0870: 0x145->0x569->0x27->0x3fb->... (R0=1,R5=1,nRules=64). E0876 consumer: libInfraCacheMgr.so@0x14b0e Canvas::GetCanvasInfo/CreateCanvas. E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x145->0x569->0x27->0x3fb->... (R0=1,R5=1,nRules=64). E0876 consumer: libInfraCacheMgr.so@0x14b0e Canvas::GetCanvasInfo/CreateCanvas. E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2808 replay: libInfraCacheMgr.so Canvas::CreateCanvas (0x153b4) passes this unit when [this+0x18] is not 0 to Canvas::AllocCanvas, which passes it to Canvas::AllocMemory (0x14f94), a builder of AllocUnitNew (mode 1) sent to dmm.ko's queue 0x0061003c. Sending the same message from av-cam (message-equivalent replay, the library not executed), the original dmm.ko grants one extent of 0x800000 B (first placement 0x1a658000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x55416",
@@ -9937,7 +9939,7 @@
     },
     {
       "id": "dmm-unit-0x3a9",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x3a9",
       "extents": [
@@ -9946,10 +9948,11 @@
       "evidence": [
         "E0035",
         "E0870",
-        "E0884"
+        "E0884",
+        "E2808"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x3a9 (extent id(s) 0x4f1).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (512B, mask=0xffffffffffffffff, 4/4 bodies)."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (512B, mask=0xffffffffffffffff, 4/4 bodies). E2808 replay: libInfraRemote.so usb_sync_alloc_phys_buffer (0xe900) builds AllocUnitNew itself (mode 1) and sends it to dmm.ko's queue 0x0061003c; MrpwObjectManager::Init passes this unit (movw r1, #0x3a9 before 0xea92). Sending the same message from av-cam (message-equivalent replay, the library not executed), the original dmm.ko grants one extent of 0x200 B (first placement 0x16115000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x3aa",
@@ -10643,8 +10646,8 @@
     "total": 592,
     "unmapped": 0,
     "located": 81,
-    "decompiled": 194,
-    "spec_ready": 317,
+    "decompiled": 191,
+    "spec_ready": 320,
     "items": 592
   }
 }
