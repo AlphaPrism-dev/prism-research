@@ -162,8 +162,33 @@ self-gates to `im.elf` and scans `/android/mnt/sdcard/MODS` and `/setting/a5k/mo
 - [E] The constructor-time apply path (`/setting/a5k/mods/APPLY_IN_CTOR`) still wedges `im.elf`
   (too early). It stays off; the worker path is the one that works.
 - So the default is discovery-only, and application is the opt-in worker path. Remaining:
-  hook-bearing feature mods need per-a5000-library hook-site tables, and the loaded mods are not yet
-  shown as Mods-menu rows — see [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md) §1.
+  hook-bearing feature mods need per-a5000-library hook-site tables — see
+  [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md) §1.
+
+## 7. SD mod loader: Mods-menu rows on the Application tab, with toggle→apply [E]
+
+With `/setting/a5k/mods/MENU_ROWS` present, the deferred worker builds a toggle row for each
+discovered mod on the **Application tab of Sony's own MENU** and applies the mod when its row is
+switched On. This is an in-process port of `mods/a5000/mods_menu` (`mm_install.py`): the five
+`CmnViewProcessDataMgr` vtable slots point at handlers in the loader `.so`, and the row/option/page
+`CmnViewSettingNode`s are built in one anonymous mapping and spliced onto the live Application tab
+(library bases resolved from `/proc/self/maps`).
+
+- [E] Two hook-free test mods were placed in `/setting/a5k/mods` as `Blackout.mod` and
+  `FreeCapture.mod`. After a cold boot the log read `loader_start apply=menu`, `discovered …` for
+  both, `menu_rows`, `menu_installed`; `im.elf` stayed up.
+- [E] Opening MENU → Application tab (screendump) showed, under the stock rows "애플리케이션 목록"
+  (Application List) and "소개" (Introduction), two new rows labelled **`Blackout`** and
+  **`FreeCapture`**, each with the stock On/Off options (shown "끔" = Off).
+- [E] Selecting the `FreeCapture` row opened the stock On/Off popup (켬/끔); choosing **On** logged
+  `testmod-on-in-im.elf` (the mod's `on(2)` ran inside `im.elf`) and `menu_on …/FreeCapture.mod`, the
+  row's value flipped to "켬" (On) in the list, and the whole MENU/UI stayed healthy.
+- [E] Before the label fix, `/proc/self/maps` parsing missed `string_korean.uxc`, so rows fell back to
+  the stock "Off" resid and showed "끔"; fixing the `.uxc` match and writing the mod name (minus the
+  `.mod` suffix) to an unreferenced string resid produced the named rows above.
+- Remaining: switching a hook-bearing mod Off runs its `off(2)` but does not yet revert hook bytes;
+  real feature mods still need per-a5000-library hook-site tables — see
+  [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md) §1.
 - The first loader draft hung `im.elf` because its `getdents64` loop had no `reclen` guard; fixed
   (`tests/test_a5000_mods_loader.py::test_getdents_loop_has_reclen_guard`).
 - Host checks of the SMOD v2 header-validation contract and the default-off apply gate:

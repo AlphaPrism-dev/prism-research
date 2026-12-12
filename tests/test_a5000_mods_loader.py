@@ -83,5 +83,55 @@ class ApplyGateTest(unittest.TestCase):
         self.assertIn("if (reclen < 20u) break;", src)
 
 
+class MenuRowsTest(unittest.TestCase):
+    """The in-process Mods-menu builder ports mm_install.py's node/property encoding to C."""
+
+    def setUp(self):
+        self.src = open(LOADER_C, encoding="utf-8").read()
+
+    def test_menu_is_a_separate_opt_in_behind_its_own_marker(self):
+        self.assertIn("MENU_FLAG", self.src)
+        self.assertIn('"/setting/a5k/mods/MENU_ROWS"', self.src)
+        self.assertIn("menu_rows = exists(MENU_FLAG)", self.src)
+        # MENU_ROWS runs in the deferred worker, never in the constructor
+        self.assertIn("use_worker = exists(WORKER_FLAG) || menu_rows", self.src)
+        self.assertIn("if (build_rows)", self.src)
+        self.assertIn("build_menu(n)", self.src)
+
+    def test_a5000_menu_constants_match_mm_install(self):
+        # These ELF virtual addresses are shared with mods/a5000/mods_menu/mm_install.py (ILCE-5000
+        # 1.10). If one side changes, this pins the other.
+        for needle in ("VT_AP        0x414f70u", "CC_NODE_VPTR 0x17af98u",
+                       "CC_PROPS_ON  0x1a5740u", "CC_PROPS_OFF 0x1afac8u",
+                       "TAB_NODE     0x480fc0u", "PAGE_NODE    0x4823ecu",
+                       "MM_BASE_ID   0xF0", "ROWS_PER_PAGE 6u"):
+            self.assertIn(needle, self.src)
+
+    def test_row_property_list_encoding_matches_mm_install(self):
+        # mm_install row props: (0x0,0,label),(0xA,1,2),(0xB,1,0),(0xD,1,MM_BASE+i), sorted by id.
+        self.assertIn("{0u, 0u, label}, {0xAu, 1u, 2u}, {0xBu, 1u, 0u}", self.src)
+        self.assertIn("{0xDu, 1u, MM_BASE_ID + (uint32_t)i}", self.src)
+
+    def test_handlers_answer_private_ids_and_forward_the_rest(self):
+        # five vtable handlers; each answers for private ProcIds and forwards other ids to the saved
+        # original slot value.
+        for fn in ("mm_get_value", "mm_is_gray", "mm_is_value_gray", "mm_is_invalid", "mm_set_value"):
+            self.assertIn(fn, self.src)
+        self.assertIn("mm_row_idx(id)", self.src)
+        self.assertIn("g_orig[0])(mgr, id, out)", self.src)
+        # toggling On applies the mod, Off runs its off entry
+        self.assertIn("if (v == 0) lg(mod_load_on(", self.src)
+        self.assertIn("else { mod_off(", self.src)
+
+    def test_vtable_slots_point_at_loader_handlers(self):
+        # the five slot offsets and the handler-pointer write (no code cave; handlers live in this .so)
+        self.assertIn("SLOT_OFF[5] = { 0x0cu, 0x20u, 0x24u, 0x30u, 0x38u }", self.src)
+        self.assertIn("*(volatile uint32_t *)(vu + VT_AP + SLOT_OFF[k]) = hp[k]", self.src)
+
+    def test_labels_strip_mod_extension(self):
+        # row labels use the mod file name without the .mod suffix
+        self.assertIn("drop .mod", self.src)
+
+
 if __name__ == "__main__":
     unittest.main()

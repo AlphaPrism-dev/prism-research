@@ -65,19 +65,28 @@ to end in the emulator: with a hook-free test mod in `/setting/a5k/mods`, a cold
 `discovered … A5KTest.mod` / `code_size 216` with `im.elf` and the MENU UI healthy (receipt
 [`docs/evidence/external-a5000-mods/README.md`](../evidence/external-a5000-mods/README.md) §6).
 
-**Application of a mod works** (opt-in via `/setting/a5k/mods/APPLY_WORKER`): a deferred worker thread
-(a raw `clone` sharing `im.elf`'s address space, waiting ~45 s past boot) maps the mod RWX, verifies
-its FNV-1a and runs its `on(2)`. Verified end to end in the emulator — a hook-free auto-on test mod's
-`on(2)` ran inside `im.elf` (`testmod-on-in-im.elf` logged, `applied` logged) with the shooting-screen
-UI fully healthy (receipt §6). Two fixes were needed: a per-CPU `ml_cacheflush` instead of
-`ml_flush_all`'s affinity juggling (hangs off the main thread), and PIC mod code (`-fpie`, so the mod
-runs at the loader's mmap base). The constructor-time apply path stays off (too early; it wedges
-`im.elf`).
+**Menu rows for the discovered mods work** (opt-in via `/setting/a5k/mods/MENU_ROWS`): the deferred
+worker builds a toggle row for each discovered mod on the **Application tab of Sony's own MENU**,
+labelled with the mod's name, and applies the mod when the row is switched **On**. This is an
+in-process port of [`mods/a5000/mods_menu`](../../mods/a5000/mods_menu/README.md) (`mm_install.py`):
+the row value handlers live in the loader `.so`, so the five `CmnViewProcessDataMgr` vtable slots
+point straight at them (no code cave), and the row/option/page `CmnViewSettingNode`s are built in one
+anonymous mapping and spliced onto the live Application tab; library offsets are resolved from
+`/proc/self/maps`. Verified end to end in the emulator — two mods (`Blackout`, `FreeCapture`) appeared
+as named rows under "Application List"/"Introduction" with the stock On/Off options; switching one On
+logged `menu_on …/FreeCapture.mod` and `testmod-on-in-im.elf` (the mod's `on(2)` ran inside `im.elf`),
+the row's value flipped On, and the whole MENU/UI stayed healthy (receipt
+[`docs/evidence/external-a5000-mods/README.md`](../evidence/external-a5000-mods/README.md) §7).
+
+**Auto-apply also works** (opt-in via `/setting/a5k/mods/APPLY_WORKER`, no menu rows): the worker maps
+each auto-on mod RWX, verifies its FNV-1a and runs its `on(2)`. Verified in the emulator (receipt §6).
+Two fixes were needed for both paths: a per-CPU `ml_cacheflush` instead of `ml_flush_all`'s affinity
+juggling (hangs off the main thread), and PIC mod code (`-fpie`, so the mod runs at the loader's mmap
+base). The constructor-time apply path stays off (too early; it wedges `im.elf`).
 
 Still open:
-- **Menu rows for the discovered mods** (join the loader's list to the `mods/a5000/mods_menu` row
-  builder, injected in-process at the right menu-lifecycle point) so mods are toggled from the MENU
-  rather than auto-applied.
+- Reverting a hook-bearing mod's patches when its row is switched Off (the mod's `off(2)` runs, but
+  hook bytes are left in place).
 - Hook-site tables and code-cave relocation for the a5000 libraries, for real feature mods (the
   verified mod is hook-free), plus the RLC1/SMNU/TGT1/EXC1 SMOD v2 trailers.
 
