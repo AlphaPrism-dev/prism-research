@@ -77,7 +77,9 @@ BUILTIN_RUNTIME_MODS: tuple[BuiltinModSpec, ...] = (
         status="verified",
         target_note="ILCE-6400 (FW 2.00)",
         candidate_paths=(
+            "bundled_mods/ilce_6400_8257/MenuTouchFull.mod",
             "bundled_mods/MenuTouchFull.mod",
+            "mods/ilce_6400_8257/MenuTouchFull.mod",
             "mods/menu_touch_full/MenuTouchFull.mod",
         ),
         artifact_globs=("artifacts/tests/mtf-v2-build-8257/MenuTouchFull.mod",),
@@ -137,7 +139,12 @@ BUILTIN_RUNTIME_MODS: tuple[BuiltinModSpec, ...] = (
         ),
         status="usable",
         target_note="ILCE-6400 (FW 2.00)",
-        candidate_paths=("bundled_mods/ModsTabLook.mod",),
+        candidate_paths=(
+            "bundled_mods/ModsTabLook.mod",
+            "mods/mods_tab_look/ModsTabLook.mod",
+            "bundled_mods/ilce_6400_8257/ModsTabLook.mod",
+            "mods/ilce_6400_8257/ModsTabLook.mod",
+        ),
         artifact_globs=("artifacts/tests/mtl-v2-build-*/ModsTabLook.mod",),
         unavailable_reason=(
             "ModsTabLook.mod is not built on disk yet (build via WSL: "
@@ -727,6 +734,89 @@ BUILTIN_RUNTIME_MODS_ILCE6100: tuple[BuiltinModSpec, ...] = (
             "Arrivederci.mod for ILCE-6100 (FW 1.00) is not ported/built yet (see E9103)."
         ),
     ),
+    BuiltinModSpec(
+        id="bitrate_boost",
+        title="Bitrate Boost (XAVC S 4K/HD)",
+        filename="BitrateBoost.mod",
+        summary="Raises XAVC S 4K and HD recording bitrates in RAM on ILCE-6100.",
+        details="SMOD v2 + SMNU submenu mod built for ILCE-6100 FW 1.00 (mods/ilce_6100/BitrateBoost.mod).",
+        status="experimental",
+        target_note="ILCE-6100 (FW 1.00)",
+        candidate_paths=("bundled_mods/ilce_6100/BitrateBoost.mod", "mods/ilce_6100/BitrateBoost.mod"),
+    ),
+    BuiltinModSpec(
+        id="cine422",
+        title="Cine422 (4K 4:2:2 / HD 4:2:2 / DCV)",
+        filename="Cine422.mod",
+        summary="Cinema video mod for ILCE-6100 FW 1.00.",
+        details="SMOD v2 + SMNU submenu mod built for ILCE-6100 FW 1.00 (mods/ilce_6100/Cine422.mod).",
+        status="experimental",
+        target_note="ILCE-6100 (FW 1.00)",
+        candidate_paths=("bundled_mods/ilce_6100/Cine422.mod", "mods/ilce_6100/Cine422.mod"),
+        requires_ack=True,
+        warning="Turn Cine422 OFF in MENU -> Mods before power-off.",
+    ),
+    BuiltinModSpec(
+        id="dcv_soft",
+        title="DCV Soft",
+        filename="DcvSoft.mod",
+        summary="Applies DCV Soft look curve in RAM on ILCE-6100.",
+        details="SMOD v2 mod built for ILCE-6100 FW 1.00 (mods/ilce_6100/DcvSoft.mod).",
+        status="experimental",
+        target_note="ILCE-6100 (FW 1.00)",
+        candidate_paths=("bundled_mods/ilce_6100/DcvSoft.mod", "mods/ilce_6100/DcvSoft.mod"),
+    ),
+    BuiltinModSpec(
+        id="mods_tab_look",
+        title="Mods Tab Artwork",
+        filename="ModsTabLook.mod",
+        summary="Renders the custom MODS tab icon artwork on ILCE-6100.",
+        details="SMOD v2 + RLC1 auto-ON artwork mod built for ILCE-6100 FW 1.00.",
+        status="usable",
+        target_note="ILCE-6100 (FW 1.00)",
+        candidate_paths=("bundled_mods/ilce_6100/ModsTabLook.mod", "mods/ilce_6100/ModsTabLook.mod"),
+        default_enabled=True,
+    ),
+    BuiltinModSpec(
+        id="picture_profile_unlock",
+        title="Picture Profile Unlock",
+        filename="PictureProfileUnlock.mod",
+        summary="Unlocks Picture Profile menu on ILCE-6100.",
+        details="SMOD v2 mod built for ILCE-6100 FW 1.00 (mods/ilce_6100/PictureProfileUnlock.mod).",
+        status="experimental",
+        target_note="ILCE-6100 (FW 1.00)",
+        candidate_paths=("bundled_mods/ilce_6100/PictureProfileUnlock.mod", "mods/ilce_6100/PictureProfileUnlock.mod"),
+    ),
+    BuiltinModSpec(
+        id="rear_lcd_60fps",
+        title="Rear LCD 60fps",
+        filename="RearLcd60fps.mod",
+        summary="Unlocks 59.94 fps Live-View on the rear LCD on ILCE-6100.",
+        details="SMOD v2 Backup_read hook mod built for ILCE-6100 FW 1.00.",
+        status="experimental",
+        target_note="ILCE-6100 (FW 1.00)",
+        candidate_paths=("bundled_mods/ilce_6100/RearLcd60fps.mod", "mods/ilce_6100/RearLcd60fps.mod"),
+    ),
+    BuiltinModSpec(
+        id="silent_shutter_unlock",
+        title="Silent Shutter Unlock",
+        filename="SilentShutterUnlock.mod",
+        summary="Unlocks Silent Shooting across restricted modes on ILCE-6100.",
+        details="SMOD v2 mod built for ILCE-6100 FW 1.00 (mods/ilce_6100/SilentShutterUnlock.mod).",
+        status="experimental",
+        target_note="ILCE-6100 (FW 1.00)",
+        candidate_paths=("bundled_mods/ilce_6100/SilentShutterUnlock.mod", "mods/ilce_6100/SilentShutterUnlock.mod"),
+    ),
+    BuiltinModSpec(
+        id="slog3_ext",
+        title="S-Log3 Extended Range",
+        filename="SLog3Ext.mod",
+        summary="Extends S-Log3 Movie tone curve headroom in RAM on ILCE-6100.",
+        details="SMOD v2 mod built for ILCE-6100 FW 1.00 (mods/ilce_6100/SLog3Ext.mod).",
+        status="experimental",
+        target_note="ILCE-6100 (FW 1.00)",
+        candidate_paths=("bundled_mods/ilce_6100/SLog3Ext.mod", "mods/ilce_6100/SLog3Ext.mod"),
+    ),
 )
 
 BUILTIN_RUNTIME_MODS_ILCE7C: tuple[BuiltinModSpec, ...] = (
@@ -1224,6 +1314,19 @@ BUILTIN_RUNTIME_MODS_ILCE7M3: tuple[BuiltinModSpec, ...] = (
         warning=_WIFISYNC_WARNING,
         default_enabled=False,
     ),
+    BuiltinModSpec(
+        id="silent_shutter_unlock",
+        title="Silent Shutter Unlock",
+        filename="SilentShutterUnlock.mod",
+        summary="Unlocks Silent Shooting across restricted modes on ILCE-7M3 FW 4.04.",
+        details="SMOD v2 mod built for ILCE-7M3 FW 4.04 (mods/silent_shutter_unlock/ilce_7m3/SilentShutterUnlock.mod).",
+        status="experimental",
+        target_note="ILCE-7M3 (FW 4.04)",
+        candidate_paths=(
+            "bundled_mods/ilce_7m3/SilentShutterUnlock.mod",
+            "mods/silent_shutter_unlock/ilce_7m3/SilentShutterUnlock.mod",
+        ),
+    ),
 )
 
 BUILTIN_MOD_FILENAMES: frozenset[str] = frozenset(
@@ -1312,6 +1415,12 @@ def _resolve_mod_candidate(
     candidates: list[Path] = []
     if d_dir is not None:
         candidates.append(Path(d_dir) / "builtin_mods" / target_id / spec.filename)
+    # Prefer target-scoped bundled_mods/<target_id>/<filename> over flat bundled_mods/<filename>
+    # so frozen builds never mask target-specific binaries (e.g. 8.2.5.7 vs 8.2.6.0).
+    for search_root in (b_root, base_root):
+        tc = search_root / "bundled_mods" / target_id / spec.filename
+        if tc not in candidates:
+            candidates.append(tc)
     for pattern in spec.artifact_globs:
         matches = sorted(base_root.glob(pattern), key=lambda p: p.stat().st_mtime, reverse=True)
         candidates.extend(matches)
@@ -1481,7 +1590,7 @@ def build_catalog(
                     "& color look for S-Log3 / S-Gamut3.Cine."
                 )
                 details = (
-                    f"Official release {MLV2_RELEASE_TAG} (129,444 B SMOD v2, "
+                    f"Official release {ARRIVEDERCI_V5_ASSET['release_tag']} (129,444 B SMOD v2, "
                     f"SHA-256 {ARRIVEDERCI_V5_ASSET['sha256'][:8]}...). "
                     "Runs RAM-only through Mod Loader v2; toggle OFF before power-off."
                 )

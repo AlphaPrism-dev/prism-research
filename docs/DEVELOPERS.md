@@ -35,9 +35,12 @@ Other machines: [`emulators/`](../emulators/README.md) (`ILCE-6700` research mac
 
 ## What does not work in the emulator yet
 
-- **Real sensor and SD photo/video capture.** QEMU renders a synthetic test pattern and models
-  E-mount focus/iris/zoom/OSS actuator positions without optical defocus or saved RAW/AVCHD/JPEG
-  files ([QEMU status](../emulators/qemu-a6400/STATUS.md)).
+- **Real sensor images.** QEMU renders a synthetic test pattern and models E-mount
+  focus/iris/zoom/OSS actuator positions without optical defocus. On `ILCE-6400` 2.00 inputs with
+  the opt-in models of `qemu_wbi_media_flows` it saves JPEG, RAW+JPEG and XAVC S files of that
+  pattern, not on every run ([E0786](evidence/0786-qemu-f01-packaged-fsys-media-flows.md),
+  [E0789:qemu-f01](evidence/0789-qemu-f01-raw-jpeg-capture-and-shutter-determinism.md)); AVCHD is
+  not shown ([QEMU status](../emulators/qemu-a6400/STATUS.md)).
 - **Live USB webcam (UVC) stream.** EP0 control enumeration works; the USB video streaming
   endpoints are unfinished ([CONTRIBUTING_UVC_PTP.md](CONTRIBUTING_UVC_PTP.md)).
 - **Over-the-air RF and BLE.** `BCM4339` emulates SDIO enumeration, Backplane/TCM upload, `BCDC`

@@ -242,8 +242,17 @@ static void lb_hex(lbuf_t *l, uint32_t v, int digits) {
 static void lb_flush(const lbuf_t *l) {
     long fd = sc3(5 /* open */, (long)FP_LOG_PATH, 01 | 0100 | 02000, 0644);
     if (fd >= 0) {
-        sc3(4 /* write */, fd, (long)l->b, (long)l->n);
-        sc3(6 /* close */, fd, 0, 0);
+        /* Size-capped append (per-still logging grows this unbounded otherwise). */
+        if (sc3(19 /* lseek */, fd, 0, 2 /* SEEK_END */) >= 65536) {
+            static const char note[] = "[log] truncated at 64 KiB\n";
+            sc3(6 /* close */, fd, 0, 0);
+            fd = sc3(5 /* open */, (long)FP_LOG_PATH, 01 | 0100 | 01000 /* O_TRUNC */, 0644);
+            if (fd >= 0) sc3(4 /* write */, fd, (long)note, (long)sizeof(note) - 1);
+        }
+        if (fd >= 0) {
+            sc3(4 /* write */, fd, (long)l->b, (long)l->n);
+            sc3(6 /* close */, fd, 0, 0);
+        }
     }
 }
 
@@ -1028,6 +1037,16 @@ static void fp_process_batch_slice(fp_pool_t *p, int tid, int stride) {
 }
 
 static void fp_worker_main(void *arg) {
+    /* Stay off av-cam's CPUs 2-3 (thread-contention audit): the workers otherwise inherit the
+     * still thread's scheduling class/affinity and can contend with ISP threads for the whole
+     * encode. Same precedent as the FilmSimulations test worker (SCHED_OTHER + CPUs 0-1); a
+     * failed call (e.g. no CPUs 0-1 in this process's mask) leaves the defaults untouched. */
+    {
+        int sched_prm = 0;
+        uint32_t cpu_mask = 0x3u; /* CPUs 0..1 only */
+        sc3(156, 0, 0, (long)&sched_prm); /* SYS_sched_setscheduler(0, SCHED_OTHER, {0}) */
+        sc3(241, 0, 4, (long)&cpu_mask);  /* SYS_sched_setaffinity */
+    }
     const fp_worker_arg_t *wa = (const fp_worker_arg_t *)arg;
     fp_pool_t *p = wa->pool;
     int tid = wa->wid + 1;

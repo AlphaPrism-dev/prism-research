@@ -28,14 +28,17 @@ EMULATORS_REPO_NAME = "emulators"
 HOST_STATE_REL = Path("artifacts") / ".host-state"
 _HOST_CONFIG_SCHEMA = 1
 # Host-config keys and the environment variable that overrides each one.
-_HOST_KEYS = ("tools_root", "venv", "ghidra_home", "ghidra_projects", "qemu_build", "emulators")
+_HOST_KEYS = ("tools_root", "venv", "ghidra_home", "ghidra_projects", "qemu_build", "a6700_qemu_build", "emulators",
+              "a6700_store")
 _HOST_ENV_KEYS = {
     "tools_root": "A6400_TOOLS_ROOT",
     "venv": "A6400_VENV",
     "ghidra_home": "GHIDRA_HOME",
     "ghidra_projects": "A6400_GHIDRA_PROJECTS",
     "qemu_build": "A6400_QEMU_BUILD",
+    "a6700_qemu_build": "A6700_QEMU_BUILD",
     "emulators": EMULATORS_ENV,
+    "a6700_store": "A6700_STORE",
 }
 # Sane per-platform defaults; a stored hostconfig.json or an environment variable wins.
 _HOST_DEFAULTS = {
@@ -43,18 +46,21 @@ _HOST_DEFAULTS = {
         "ghidra_home": "/opt/homebrew/opt/ghidra/libexec",
         "ghidra_projects": "~/ghidra-projects",
         "qemu_build": "~/qemu-a6700-build",
+        "a6700_qemu_build": "~/qemu-a6700-build",
         "tools_root": "~/a6400-rea-tools",
     },
     "linux": {
         "ghidra_home": "~/ghidra_12.2_PUBLIC",
         "ghidra_projects": "~/ghidra-projects",
         "qemu_build": "~/sony-a6400-qemu-11.1.3",
+        "a6700_qemu_build": "~/qemu-a6700-build",
         "tools_root": "~/a6400-rea-tools",
     },
     "wsl": {
         "ghidra_home": "~/a6400-rea-tools/ghidra_12.2_PUBLIC",
         "ghidra_projects": "~/ghidra-projects",
         "qemu_build": "~/sony-a6400-qemu-11.1.3",
+        "a6700_qemu_build": "~/qemu-a6700-build",
         "tools_root": "~/a6400-rea-tools",
     },
     "windows": {
@@ -193,6 +199,16 @@ def host_config(root=PROJECT_ROOT, env=None):
     return resolved
 
 
+A6700_STORE_DEFAULT = "~/a6700-store"
+
+
+def a6700_store(root=PROJECT_ROOT, env=None):
+    """The a6700 co-sim store (pair rungs under ``cosim/``): ``A6700_STORE``, then the host
+    config key ``a6700_store``, then ``~/a6700-store``."""
+    value = host_config(root, env).get("a6700_store") or A6700_STORE_DEFAULT
+    return Path(value).expanduser()
+
+
 def a6400_dump_dir(root=PROJECT_ROOT):
     """Resolve the declared capture, retaining legacy paths on unconfigured clones."""
     root = Path(root)
@@ -241,3 +257,78 @@ def a6400_dump_dir(root=PROJECT_ROOT):
 def legacy_output(filename):
     LEGACY_ARTIFACTS.mkdir(parents=True, exist_ok=True)
     return str(LEGACY_ARTIFACTS / filename)
+
+
+# Longest repository-relative path a new evidence record may have (F-003): the record
+# must stay openable from a checkout root of about 20 characters on Windows (MAX_PATH 260).
+RECORD_PATH_MAX = 240
+
+
+def long_path(path):
+    """Return ``path`` in a form Windows opens past MAX_PATH (260 characters) (F-003).
+
+    On Windows an absolute ``\\\\?\\`` path (``\\\\?\\UNC\\`` for shares) is returned; elsewhere
+    the path is returned unchanged. Use it for existence checks and opens of evidence records.
+    """
+    if os.name != "nt":
+        return Path(path)
+    text = os.path.abspath(os.fspath(path))
+    if text.startswith("\\\\?\\"):
+        return Path(text)
+    if text.startswith("\\\\"):
+        return Path("\\\\?\\UNC\\" + text[2:])
+    return Path("\\\\?\\" + text)
+
+
+# ---- WSL paths seen from Windows (F-099) ------------------------------------------------
+WSL_DISTRO_ENV = "A6700_WSL_DISTRO"
+_WSL_UNC = re.compile(r"^[\\/]{2}(?:wsl\.localhost|wsl\$)[\\/]([^\\/]+)(?:[\\/](.*))?$", re.IGNORECASE)
+# Git Bash (MSYS) rewrites a POSIX argument such as /home/u/x to <Git install>/home/u/x.
+_MSYS_REWRITE = re.compile(r"^[A-Za-z]:[\\/](?:.*[\\/])?Git[\\/]((?:home|tmp)(?:[\\/].*)?)$", re.IGNORECASE)
+
+
+def wsl_distro(env=None, run=None):
+    """Name of the WSL distribution for UNC paths: ``A6700_WSL_DISTRO``, ``WSL_DISTRO_NAME``, else the
+    default distribution from ``wsl.exe -l -q`` (first line), else None."""
+    env = os.environ if env is None else env
+    for key in (WSL_DISTRO_ENV, "WSL_DISTRO_NAME"):
+        if env.get(key):
+            return env[key]
+    if run is None:
+        import subprocess
+
+        def run():
+            out = subprocess.run(["wsl.exe", "-l", "-q"], capture_output=True, timeout=10, check=False).stdout
+            return out.decode("utf-16-le", errors="ignore") if b"\x00" in out else out.decode(errors="ignore")
+    try:
+        text = run()
+    except (OSError, ValueError, Exception):  # noqa: BLE001 - no WSL means no distro
+        return None
+    names = [ln.strip().strip("\x00") for ln in (text or "").splitlines() if ln.strip().strip("\x00")]
+    return names[0] if names else None
+
+
+def normalize_wsl_path(text, on_windows=None, env=None, distro=None):
+    """Accept a WSL path however the shell delivered it (F-099).
+
+    ``\\\\wsl.localhost\\<distro>\\...``, ``//wsl.localhost/<distro>/...`` and ``wsl$`` stay UNC on Windows and
+    become the POSIX path inside WSL/Linux. A Git Bash rewrite such as ``C:/Program Files/Git/home/u/x`` is
+    mapped back to ``\\\\wsl.localhost\\<distro>\\home\\u\\x`` on Windows (distro from :func:`wsl_distro`), or to
+    ``/home/u/x`` elsewhere. Anything else is returned with ``~`` expanded."""
+    on_windows = (os.name == "nt") if on_windows is None else on_windows
+    s = str(text)
+    m = _WSL_UNC.match(s)
+    if m:
+        d, rest = m.group(1), (m.group(2) or "").replace("\\", "/").strip("/")
+        if on_windows:
+            return Path("\\\\wsl.localhost\\" + d + "\\" + rest.replace("/", "\\"))
+        return Path("/" + rest)
+    m = _MSYS_REWRITE.match(s)
+    if m:
+        rest = m.group(1).replace("\\", "/").strip("/")
+        if not on_windows:
+            return Path("/" + rest)
+        d = distro or wsl_distro(env)
+        if d:
+            return Path("\\\\wsl.localhost\\" + d + "\\" + rest.replace("/", "\\"))
+    return Path(os.path.expanduser(s))

@@ -184,7 +184,7 @@ Every phase below is implemented and committed on `feat/flasher-robustness` (sec
 ## 6. Safety boundaries that apply to every phase
 
 - Camera writes stay under `/tmp_bt` (RAM) unless an approved installer path says otherwise; no
-  `/dev/mem` writes; `B:/dev/nflasha23` is never written ([AGENTS.md](../../AGENTS.md)).
+  `/dev/mem` writes; `B:/dev/nflasha23` is never written ([AGENTS.MD](../../AGENTS.MD)).
 - No guard is weakened to make a run succeed; new behavior is opt-in and fails closed.
 - Never stage `SubmenuTest.mod` on a camera (E0846).
 - Physical runs beyond read-only observation need explicit go-ahead per session; every run keeps a

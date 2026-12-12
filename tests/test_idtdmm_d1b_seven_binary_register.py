@@ -19,6 +19,7 @@ Skips without Unicorn or the extracted ILCE-6400 2.00 updater tree.
 """
 from __future__ import annotations
 
+import gc
 import hashlib
 import struct
 import unittest
@@ -64,6 +65,11 @@ FORCED_KERNEL_RETURNS = (0x603C44B8, 0x60257EFC, 0x60256B78)
 
 def _build_vm():
     """Build the accepted VM and also return the harness's import names."""
+    # Each VM commits about 2.5 GB of host memory, and a finished VM sits in a
+    # reference cycle until the collector runs. Collect first so that tests
+    # building many VMs hold at most one finished VM (parallel runs hit
+    # UC_ERR_NOMEM otherwise).
+    gc.collect()
     cls = s2d.s1b_harness.OriginalFirmwareS1bLiroBackupCommandReplayTests
     original = cls.__dict__["_load_ko"]
     captured: dict[str, dict[int, str]] = {}

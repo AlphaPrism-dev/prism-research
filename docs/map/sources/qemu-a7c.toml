@@ -18,7 +18,7 @@ deep_reviewed = [
   "E0891",
   "E0890",
   "E0889",
-  "E0888",
+  "E0888:shutter-key",
   "E0828:ilce-7c",
   "E0829:ilce-7c",
   "E0833",
@@ -33,7 +33,7 @@ records = [
   "E0891",
   "E0890",
   "E0889",
-  "E0888",
+  "E0888:shutter-key",
   "E0828:ilce-7c",
   "E0829:ilce-7c",
   "E0833",
@@ -169,7 +169,7 @@ id = "C_A7C_0888"
 entities = ["qemu.a7c-board"]
 status = "verified-offline"
 text = "In FW 2.03, libObj.so names local code 0x002 (E0841 FRONT(CA) port 6000-0) KEY_TACT_POWER. LOCK, CAP and Fn have distinct codes 0x1f1, 0x0a7 and 0x7095. viewUnified2.so maps them to the event bases in E0888. The shutter input producer and capture file output remain open."
-evidence = ["E0888", "E0841"]
+evidence = ["E0888:shutter-key", "E0841"]
 
 [[claim]]
 id = "C_A7C_0889"
@@ -205,7 +205,7 @@ title = "Post-ch51 shooting-mode UI key handling, capture pipelines, and MLV2_TA
 state = "done"
 entities = ["qemu.a7c-board", "mod.loader-v2-a7c"]
 next = "F2 verified offline on FW 2.03: Fn navigation, post-wizard live view beyond 80 s, immediate Single Shooting JPEG, two-second RAW + JPEG and XAVC S output on reopened SD, and the existing 2.03 target and address wiring."
-evidence = ["E0892", "E0891", "E0890", "E0889", "E0888", "E0829:ilce-7c", "E0841", "E0834", "E0840"]
+evidence = ["E0892", "E0891", "E0890", "E0889", "E0888:shutter-key", "E0829:ilce-7c", "E0841", "E0834", "E0840"]
 
 [[claim]]
 id = "C9"
