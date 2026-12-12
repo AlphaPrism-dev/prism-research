@@ -21,6 +21,11 @@ Labels: **[E]** emulator, **[H]** host test, **[S]** static analysis, **[I]** in
 | `lib/libmprdummy.so` | `335410c77d1d35fb49cff36d3c81163cb5a8d071f3f7ca3fd201da03d5e798a0` |
 | `share/app/string_korean.uxc` | `20e694a00b65a28a0a790ec5f14ad754bc41e7d054bc409a04214013cefba373` |
 
+Body identity: the updater's `config.yaml` (fwtool) has `crypterName: CXD90014`, and its
+`vmlinux.bin` (`nflasha3`) holds `arch/arm/mach-cxd90014/` paths. [E] `uname -a` in the guest shell:
+`Linux localhost 3.0.27_nl-rt106 #1 SMP PREEMPT RT Tue Oct 7 01:51:57 JST 2014 armv7l`. This backs
+the `ilce_5000` reference profile (`src/a6400/targets/bodies/ilce_5000.py`, `CXD90014_REGISTRY`).
+
 `libptp.so` and `libmprdummy.so` have the hashes listed for the ILCE-6000 3.21 in the
 [a6000 Mods receipt](../external-a6000-mods/README.md).
 
