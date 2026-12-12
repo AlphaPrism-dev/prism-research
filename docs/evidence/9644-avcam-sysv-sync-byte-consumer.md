@@ -26,4 +26,4 @@
 
 ## Shard update
 
-Evidence appended (E9644) to P1A anchors `spica.unit0.pbl_clkctl`, `spica.unit0.sysv_slot`, `spica.unit1.pbl_clkctl`, `spica.unit1.sysv_slot`. No state changes; E9643's SYSV still-open bullet is superseded by this record, the other two bullets stand.
+Evidence appended (E9644) to P1A anchors `spica.unit0.pbl_clkctl`, `spica.unit0.sysv_slot`, `spica.unit1.pbl_clkctl`, `spica.unit1.sysv_slot`. No state changes; E9643's SYSV frame-clock disagreement part is answered by this record, while pbl/SYSV acquire-struct semantics beyond ids/params and the other still-open bullets stand.
