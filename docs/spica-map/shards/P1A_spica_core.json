@@ -108,10 +108,11 @@
           "E0874",
           "E0880",
           "E0886",
-          "E9632"
+          "E9632",
+          "E9644"
         ],
         "goal": "What does pbl_clkctl gate, and must it be set before a kick?",
-        "note": "E0874: MMIO +0x34 receives [obj+0x44] in 0x63a1bbb2; struct [obj+0x34] holds pbl_clkctl ID 0x1e passed to 0x63d66df8/0x639f22c4. Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643."
+        "note": "E0874: MMIO +0x34 receives [obj+0x44] in 0x63a1bbb2; struct [obj+0x34] holds pbl_clkctl ID 0x1e passed to 0x63d66df8/0x639f22c4. Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643. Sync-byte consumer effect replayed (E9644)."
       },
       {
         "id": "spica.unit0.sysv_slot",
@@ -124,10 +125,11 @@
           "E0874",
           "E0880",
           "E0886",
-          "E9632"
+          "E9632",
+          "E9644"
         ],
         "goal": "Which SYSV slot does +0x38 select, and how does it relate to the VPH frame?",
-        "note": "E0874: MMIO +0x38 receives (cfg[1]&1)|((cfg[2]&1)<<8) in 0x63d70b3c; struct [obj+0x38] holds SYSV slot ID 0x27 passed to 0x63d671aa. Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643."
+        "note": "E0874: MMIO +0x38 receives (cfg[1]&1)|((cfg[2]&1)<<8) in 0x63d70b3c; struct [obj+0x38] holds SYSV slot ID 0x27 passed to 0x63d671aa. Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643. Sync-byte consumer effect replayed (E9644)."
       },
       {
         "id": "spica.unit0.monomials.start",
@@ -172,10 +174,11 @@
           "E0874",
           "E0880",
           "E0886",
-          "E9634"
+          "E9634",
+          "E9644"
         ],
         "goal": "Does unit 1 clock independently of unit 0?",
-        "note": "E0874: MMIO +0x34 receives [obj+0x44] in 0x63a1bbb2; struct [obj+0x34] holds independent unit 1 pbl_clkctl ID 0x1f. Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643."
+        "note": "E0874: MMIO +0x34 receives [obj+0x44] in 0x63a1bbb2; struct [obj+0x34] holds independent unit 1 pbl_clkctl ID 0x1f. Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643. Sync-byte consumer effect replayed (E9644)."
       },
       {
         "id": "spica.unit1.sysv_slot",
@@ -188,10 +191,11 @@
           "E0874",
           "E0880",
           "E0886",
-          "E9634"
+          "E9634",
+          "E9644"
         ],
         "goal": "Which slot does unit 1 use, and can it share one with unit 0?",
-        "note": "E0874: MMIO +0x38 receives (cfg[1]&1)|((cfg[2]&1)<<8) in 0x63d70b3c; struct [obj+0x38] holds independent unit 1 SYSV slot ID 0x28. Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643."
+        "note": "E0874: MMIO +0x38 receives (cfg[1]&1)|((cfg[2]&1)<<8) in 0x63d70b3c; struct [obj+0x38] holds independent unit 1 SYSV slot ID 0x28. Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643. Sync-byte consumer effect replayed (E9644)."
       },
       {
         "id": "spica.unit1.monomials.start",

@@ -48,6 +48,7 @@ records = [
   "E9641",
   "E9642",
   "E9643",
+  "E9644",
 ]
 deep_reviewed = [
   "E0602:sabin",
@@ -76,6 +77,7 @@ deep_reviewed = [
   "E9641",
   "E9642",
   "E9643",
+  "E9644",
 ]
 
 [[entity]]
