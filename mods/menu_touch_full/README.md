@@ -70,11 +70,12 @@ the replayed prologue registers, the press capture, and the early release guards
 `tools/native_camera/mlv2/test_mlv2_unicorn.py` runs it through the real v2 core: an enabled
 v1 copy imported from a v1 loader, the file replaced (`ON*`), v1 OFF, v2 ON/OFF. Menu actions
 past the early guards still call stubs only. On the camera (2026-11-17, RAM only) it loaded
-through the v2 core and handled tab taps in all seven tabs. Page, row, swipe, popup and OFF still
-need a camera pass. The SD package still ships the v1 file.
+through the v2 core and handled tab taps in all seven tabs. That run left page, row, swipe,
+popup and OFF checks open. The SD package at the time shipped v1.
 
-**Current packages.** The ILCE-6400 SD builder pins the 3,860-byte v2 file (636 bytes
-of BSS). The ILCE-7M3 and ILCE-7C 2.03 packages each declare 640 bytes of BSS.
+**Current packages.** The [SD builder](../../tools/research/package_mlv2_sd.py) pins the 3,860-byte
+ILCE-6400 v2 file (636 bytes of BSS). The [retail 8.2.5.7 package](../ilce_6400_8257/README.md)
+is 3,856 bytes. The ILCE-7M3 and ILCE-7C 2.03 packages each declare 640 bytes of BSS.
 The current WSL recipe requests 644 bytes for those two targets.
 
 ### QEMU native touch replay

@@ -10,7 +10,9 @@ passed static checks and Unicorn tests offline. Its effect on the camera is unkn
 
 The next steps and candidate details below belong to their original runs.
 
-**Timing note.** The B18 ring in E0392/E0393 gives 5.0111275 s between
+**Timing note.** Subtracting the logged class-entry times gives 5.005165 s
+for B5 (E0360) and 5.008 s for B8 (E0363).
+The B18 ring in E0392/E0393 gives 5.0111275 s between
 class entries and 5.0101815 s from GET completion to the next setup.
 E0396 gives 5.0090795 s and 5.0081945 s respectively. The distinction
 does not change the five-second timeout finding.
@@ -204,7 +206,12 @@ does not change the five-second timeout finding.
 
 **E0280 — F9-0: kernel map setup_req/gcw (offline+MSC):** [Record](evidence/0280-f9-0-kernel-symbols-setup-req-gcw.md): MSC `/proc/kallsyms` maps `0x602b95cc`=**`setup_req+0x128`** (shim BL patch), `0x602bbc54`=`make_config_desc`, `0x602b9464`=`setup_disconnect`, `0x602bd834`=`usb_gcw_stop`, `0x602bd7f8`=`usb_gcw_start`. App stillimage gadget create → `usb_gcw_stop/start`/`setup_disconnect` = UDC restart; config descriptor is patched, but PTP child is missing → fail is in gadget/function registration or enumeration timing.
 
-**E0279 — F9-0: stillimage gadget through gadgetcore ioctl (offline):** [Record](evidence/0279-f9-0-gadgetcore-create-ioctl.md): `CUsbGadgetStill::on_create` (`0xe874`) builds create-info struct (event callback pointers `proc_start_event`/`proc_stop_event`/`proc_set_halt_event`/`proc_clr_halt_event`/`proc_class_event`/`proc_vendor_event`) and calls `ioctl(fd=[svc+0x8c], cmd=0x403800e0, &creinfo)`.
+<a id="e0279-correction"></a>
+
+**[E0279](evidence/0279-f9-0-gadgetcore-create-ioctl.md) correction (offline).**
+In packaged `libInfraUsbCmn.so` (SHA-256 prefix `5338bafb`), `CUsbGadgetStill::on_create`
+at `0xe874` builds the callback structure. The load at `0xe8dc` reads the little-endian word
+`0x4038e000` from file offset `0xe900` for `ioctl`. This also corrects the value repeated in E0280.
 
 **E0278 — F9-0: liveview start gadget path (offline):** [Record](evidence/0278-f9-0-liveview-start-gadget-path.md): `actionSicdStart` (`0xae78`) calls `PTP_init` (`libptp 0xb9a6`) — ptpm monitor, without UDC; USB gadget framework in `libInfraUsbCmn.so`: `CUsbGadget::createGadget`/`CUsbGadgetStill::on_create` etc.
 
@@ -391,9 +398,11 @@ By aligning the 56-byte `struct uvc_user_probe_info` ABI structure and introduci
 
 ## E0206 candidate and checks
 
-- Module: [usbg_video_a6400_shared_candidate.ko](../artifacts/native/uvc-ptp-module-e0206/usbg_video_a6400_shared_candidate.ko), **70,996 bytes**, SHA-256: `7adc42e6e981270860e4c383368d2df87a3851aa775f150792610d320aa49a6e`
-- Runner: [uvc_ptp_session_runner.elf](../artifacts/native/uvc-ptp-runner-e0206/uvc_ptp_session_runner.elf), **11,532 bytes**, SHA-256: `5afb579491907b0aa7e4ae3db1b09acd170b5207635b326e1e86b92d2850463d`
-- **605 project tests** pass in **15.605 s**.
+The paths below refer to local build outputs from E0206.
+
+- Module: `artifacts/native/uvc-ptp-module-e0206/usbg_video_a6400_shared_candidate.ko`, **70,996 bytes**, SHA-256: `7adc42e6e981270860e4c383368d2df87a3851aa775f150792610d320aa49a6e`
+- Runner: `artifacts/native/uvc-ptp-runner-e0206/uvc_ptp_session_runner.elf`, **11,532 bytes**, SHA-256: `5afb579491907b0aa7e4ae3db1b09acd170b5207635b326e1e86b92d2850463d`
+- **605 project tests** passed in **15.605 s**.
 
 ## Original follow-up plan
 

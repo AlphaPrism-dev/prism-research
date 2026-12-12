@@ -16,9 +16,9 @@ The repository-wide starting point is the [camera system overview](CAMERA_OVERVI
 
 ## Current research
 
-The goal is native Bayer RAW over USB. Current work is a hardware atlas covering register semantics, mode-specific values, clocks/reset, sensor/DFE/DMA and accessory protocols before further display write trials. The November 28 checkpoint records double-buffered 640×480 LCD output and 5,258 frames of playback at 24 fps under ZVOS. The latest recorded permanent UVC checkpoint is the November colour-bars installation. The later SuperSpeed rebuild is an offline candidate. Wi-Fi SSH enabled normal-shooting and recording diagnostics. The exact live Bayer output buffer and completion/lifetime contract remain unresolved. See [current status](CURRENT_STATUS.md) for dates, evidence and the next research boundaries.
+The goal is native Bayer RAW over USB. The [hardware atlas](hardware/README.md) tracks sensor, clock, DMA and accessory research. The November 28 checkpoint records double-buffered 640×480 LCD output and 5,258 frames of playback at 24 fps under ZVOS. The latest recorded permanent UVC checkpoint is the November colour-bars installation. The later SuperSpeed rebuild is an offline candidate. Wi-Fi SSH enabled normal-shooting and recording diagnostics. The exact live Bayer output buffer and completion/lifetime contract remain unresolved. See [current status](CURRENT_STATUS.md) for dates, evidence and the next research boundaries.
 
-The generated [av-cam report](imaging/avcam/AVCAM_RE_REPORT.md) lists static 3:2 dimensions. Its pipeline diagram is a hypothesis. The tables alone cannot establish full-sensor recording on the camera.
+The generated [av-cam report](imaging/avcam/AVCAM_RE_REPORT.md) lists static 3:2 dimensions. On ZV-E10 2.02, the first 24-byte record starts at `0x63E43C90`. The heading gives its width field (`+8`, `0x63E43C98`). The pipeline diagram is a hypothesis. The tables alone cannot establish full-sensor recording on the camera.
 
 ## Detailed topic documents
 

@@ -5,8 +5,10 @@ This directory holds the SMOD v2 packages built for Sony **ZV-E10** firmware `2.
 **Qualification.** [E2770](../../docs/evidence/2770-zve10-202-mod-loader-v2-target-and-two-hand-resolved-sites.md) covers the 2.02 loader offline.
 [E0812](../../docs/evidence/0812-zve10-plugin-cxd90045-cross-body-contract-verification.md) records the listed `av-cam.bin` for 2.03, but its `libObj.so`
 differs from the 2.02 file required by `zve10_layout.verify_libobj`.
-Loader compatibility on 2.03 remains unverified. The `C1875.MP4` rate below
-is a reported result without a linked measurement receipt.
+[PR #1123](https://github.com/AlphaPrism-dev/prism-research/pull/1123) reports a 2.03
+run with the [2.02 loader](https://github.com/AlphaPrism-dev/prism-research/pull/1110)
+and `230,296,131 bps` for `C1875.MP4`. The clip, raw `ffprobe` output and
+loader identity for that run are unavailable. The 2.03 port remains unqualified.
 
 | File | Menu name | Size (B) | SHA-256 | Verification |
 | :--- | :--- | ---: | :--- | :--- |

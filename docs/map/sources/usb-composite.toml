@@ -20,6 +20,7 @@ records = [
   "E0407:b1",
   "E0900",
 ]
+deep_reviewed = ["E0900"]
 
 [[entity]]
 id = "usb.liveview-source"

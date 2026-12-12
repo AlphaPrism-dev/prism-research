@@ -16,13 +16,18 @@ that area's record index. A numbered record supersedes a note on the same subjec
 
 ## Scope corrections
 
-For the [multi-body notes](2026-12-08-multibody-liro-cc-and-zerotouch-learnings.md), the PC Remote PIDs are
-`054C:0CAA` (ILCE-6400), `054C:0D2B` ([ILCE-7C 2.03](../0888-ilce-7c-203-automated-filmsims-verification.md))
-and `054C:0C34` (ILCE-7M3). Both [live view](../../../tools/research/ptp_liveview_client.py) and the
-[RAM utility](../../../tools/native_camera/mlv2/flash_ram_fast.py) list these values.
-The ILCE-7C 2.00 [external receipt](../external-ilce7c-usb-ids/README.md) reports `0D2A` for MTP.
+Both [live view](../../../tools/research/ptp_liveview_client.py) and the
+[RAM utility](../../../tools/native_camera/mlv2/flash_ram_fast.py) list these PC Remote IDs.
+Use them for the three bodies in the [multi-body notes](2026-12-08-multibody-liro-cc-and-zerotouch-learnings.md).
+
+| Body | PC Remote | Evidence |
+| --- | --- | --- |
+| ILCE-6400 | `054C:0CAA` | [E0207 enumeration](../0207-first-physical-composite-pcremote-enumeration.md). The `0C37` in section 4.1 is incorrect. |
+| ILCE-7C | `054C:0D2B` | [2.03 capture](../0888-ilce-7c-203-automated-filmsims-verification.md) and both 2.00 reports. Those report `0D2A` ([external](../external-ilce7c-usb-ids/README.md)) and `0D28` ([December report](ilce-7c-fw200-usb-and-sd-ground-truth.md)) for MTP. |
+| ILCE-7M3 | `054C:0C34` | Sections 3.3 and 4.1 agree with an independent [Linux USB enumeration](https://github.com/gphoto/libgphoto2/issues/514). That report identifies the mode without specifying firmware. |
 
 The [ZV-E10 native color reference](zve10-color-pipeline/zve10-native-color-porting-reference.md)
-covers v0.3.3. Its ConvSD offset `0x539280` maps to `0x63AFF280` at base `0x635C6000`.
-The [four-stage note](zve10-color-pipeline/zve10-four-stage-color-pipeline.md) gives `0x63B01280`.
-Treat the generator address as unresolved until checked against the same 2.02 image.
+covers v0.3.3. The [four-stage note](zve10-color-pipeline/zve10-four-stage-color-pipeline.md)
+still names v0.3.2 and gives `0x63B01280` for the generator.
+[E0902](../0902-zve10-chroma-grid-entry-and-tables.md) confirms the grid entry at
+`0x63AFF280` on 2.02. Which modes use the conversion remains open.

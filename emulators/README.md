@@ -11,8 +11,8 @@ local and are never committed.
 | [`qemu-a7rm3a/`](qemu-a7rm3a/README.md) | Standalone `ILCE-7RM3A` QEMU machine (`sony-a7rm3a`, derived from `sony-a7c` CXD900X0), browser panel, and local dump inputs |
 | [`a6000/`](a6000/README.md) | `ILCE-6000` emulator run/provisioning scripts and web UI |
 
-For the historical a6700 first-boot example, the frozen `run_first_boot.sh` reads
-`QEMU_EXTRA`. The `EXTRA_QEMU` spelling in the GPE example has no effect.
+In the frozen a6700 [GPE example](qemu-a6700/README.md), use `GPE_EXECUTE=1 QEMU_EXTRA="..."`.
+The [first-boot script](qemu-a6700/run_first_boot.sh) ignores `EXTRA_QEMU` and drops those options.
 
 The fast Unicorn engine (kernel `L2` and user-space `L3` slices) is a Python package in
 `src/a6400/execution/`, not here.

@@ -2220,7 +2220,8 @@
         "C2665",
         "C2666",
         "C2667",
-        "C2669"
+        "C2669",
+        "C8169"
       ],
       "inactive_claims": [
         "C7940"
@@ -3004,7 +3005,6 @@
         "C482",
         "C486",
         "C0894",
-        "C0895",
         "C0896",
         "C0897",
         "C0898",
@@ -3034,9 +3034,13 @@
         "C8165",
         "C8166",
         "C8167",
-        "C8168"
+        "C8168",
+        "C8170",
+        "C8171"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "C0895"
+      ]
     },
     "img.rcraw": {
       "area": "imaging-pipeline",
@@ -3897,7 +3901,6 @@
       "active_claims": [
         "C0893",
         "C0894",
-        "C0895",
         "C0896",
         "C0897",
         "C0898",
@@ -3912,9 +3915,13 @@
         "C492",
         "C0813-2",
         "C8106",
-        "C8162"
+        "C8162",
+        "C8170",
+        "C8171"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "C0895"
+      ]
     },
     "img.s2c-mif-and-pqd-overlay": {
       "area": "imaging-pipeline",
@@ -8098,16 +8105,12 @@
         "C9364",
         "C9367",
         "C9368",
-        "C9369",
         "C9370",
         "C9371",
         "C9372",
         "C9373",
         "C9374",
-        "C9375",
         "C9376",
-        "C9377",
-        "C9380",
         "C9381",
         "C9382"
       ],
@@ -8128,7 +8131,11 @@
         "C9160",
         "C9176",
         "C9178",
-        "C9202"
+        "C9202",
+        "C9369",
+        "C9375",
+        "C9377",
+        "C9380"
       ]
     },
     "qemu.a6700-gpe": {
@@ -24708,7 +24715,7 @@
         "kind": "claim",
         "id": "C0895",
         "file": "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md",
-        "status": "verified-physical"
+        "status": "retracted"
       },
       {
         "area": "libmpr",
@@ -24744,7 +24751,7 @@
         "kind": "claim",
         "id": "C0895",
         "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
-        "status": "verified-physical"
+        "status": "retracted"
       },
       {
         "area": "imaging-pipeline",
@@ -24752,6 +24759,20 @@
         "id": "C0896",
         "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
         "status": "verified-physical"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C8170",
+        "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C8171",
+        "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
+        "status": "verified-offline"
       },
       {
         "area": "libmpr",
@@ -24795,6 +24816,13 @@
         "id": "C0897",
         "file": "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md",
         "status": "verified-physical"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C8171",
+        "file": "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md",
+        "status": "verified-offline"
       },
       {
         "area": "libmpr",
@@ -24901,6 +24929,15 @@
         "kind": "frontier",
         "id": "F03",
         "file": "0901-yc-clamp-diagnostic-arguments.md"
+      }
+    ],
+    "E0902": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C8169",
+        "file": "0902-zve10-chroma-grid-entry-and-tables.md",
+        "status": "verified-offline"
       }
     ],
     "E1777": [
@@ -58737,7 +58774,7 @@
         "kind": "claim",
         "id": "C9369",
         "file": "9767-a6700-cp-camera-v-sync-missing-blocks-the-0x409d-reply-opt-in-cp-camv-sync-and-next-blocker-capcon-request-0x3003.md",
-        "status": "open"
+        "status": "retracted"
       }
     ],
     "E9768": [
@@ -58761,6 +58798,12 @@
         "id": "C9372",
         "file": "9768-a6700-cp-capcon-request-0x3003-fails-in-the-mode-sequencer-because-six-backup-items-are-absent-from-map-a-overlay-6cb-ms.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F31",
+        "file": "9768-a6700-cp-capcon-request-0x3003-fails-in-the-mode-sequencer-because-six-backup-items-are-absent-from-map-a-overlay-6cb-ms.md"
       }
     ],
     "E9769": [
@@ -58783,7 +58826,13 @@
         "kind": "claim",
         "id": "C9375",
         "file": "9769-a6700-cp-imagingmain-does-not-answer-mode-command-0x05-the-mtg-clock-change-is-never-scheduled-because-sys-event-class-7-intid-0xca-0xcd-never-fires.md",
-        "status": "open"
+        "status": "retracted"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F31",
+        "file": "9769-a6700-cp-imagingmain-does-not-answer-mode-command-0x05-the-mtg-clock-change-is-never-scheduled-because-sys-event-class-7-intid-0xca-0xcd-never-fires.md"
       }
     ],
     "E9770": [
@@ -58799,7 +58848,13 @@
         "kind": "claim",
         "id": "C9377",
         "file": "9770-a6700-cp-mtg-reference-v-contract-opt-in-cp-mtg-ref-tick-class-7-reaches-its-subscribers-the-mtg-mailbox-stays-gated-by-the-sys-event-state-byte.md",
-        "status": "open"
+        "status": "retracted"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F31",
+        "file": "9770-a6700-cp-mtg-reference-v-contract-opt-in-cp-mtg-ref-tick-class-7-reaches-its-subscribers-the-mtg-mailbox-stays-gated-by-the-sys-event-state-byte.md"
       }
     ],
     "E9771": [
@@ -58822,7 +58877,13 @@
         "kind": "claim",
         "id": "C9380",
         "file": "9771-a6700-sys-event-op-3-is-sent-by-av-cam-on-the-ap-from-its-camera-v-interrupt-intid-32-of-the-sysv-block-model-sysv-camv-irq-the-time-stamp-exchange-runs-next-stop-mode-sequencer-module-2.md",
-        "status": "open"
+        "status": "retracted"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F31",
+        "file": "9771-a6700-sys-event-op-3-is-sent-by-av-cam-on-the-ap-from-its-camera-v-interrupt-intid-32-of-the-sysv-block-model-sysv-camv-irq-the-time-stamp-exchange-runs-next-stop-mode-sequencer-module-2.md"
       }
     ],
     "E9772": [
@@ -58839,6 +58900,12 @@
         "id": "C9382",
         "file": "9772-a6700-mode-sequencer-module-3-answers-command-0x23-only-when-the-lens-interface-is-idle-lens-gpio-backup-items-and-lens-detect-line-model-next-stop-lif-sub-state.md",
         "status": "open"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F31",
+        "file": "9772-a6700-mode-sequencer-module-3-answers-command-0x23-only-when-the-lens-interface-is-idle-lens-gpio-backup-items-and-lens-detect-line-model-next-stop-lif-sub-state.md"
       }
     ],
     "E9801": [
@@ -63988,6 +64055,9 @@
     ],
     "0901-yc-clamp-diagnostic-arguments.md": [
       "spica"
+    ],
+    "0902-zve10-chroma-grid-entry-and-tables.md": [
+      "imaging-pipeline"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
       "qemu-a6400"

@@ -4,7 +4,7 @@
 
 - **Scope:** Live-view sources, UVC/PTP gadget infrastructure, the shared UVC+PTP module, native hooks and CPU barriers, composite enumeration, teardown, PTP live view and the Track B roadmap up to Run A.
 - **Evidence span:** see record index; last reviewed 2026-11-22.
-- **Deep review:** 0 of 165 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 1 of 165 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -310,4 +310,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0352](../evidence/0352-offline-teardown-soft-disconnect-fix.md) | 2026-11-11 | Teardown root cause and clean soft-disconnect fix (offline, Unicorn-proven) |  |  |
 | [E0353](../evidence/0353-run-a-teardown-success.md) | 2026-11-11 | Run A physical success: unconfigure-first soft-disconnect returns the camera to Mass Storage without a battery pull |  | corrected in `camera-daemon/src/main.c`; rebuilt daemon 629,592 B, SHA-256 `95cc3cf3…9752a`** (host tests 399/399). |
 | [E0407](../evidence/0407b1-tree-deepcopy-and-udc-abi.md) | 2026-11-12 | DWC3/gadgetcore soft-connect ABI and native per-speed descriptor-tree ABI |  | Correction to E0405ab/E0407a:** the device-descriptor record selection is `speed 3 (HIGH) -> root+0x00`, `speed 5 (SUPER) -> root+0x20`, **else (FULL) -> root+0x10**. E0407a's table (`3 -> root+0x10`) is inverted, and it… / Correction:** E0405ab/E0407a state `3 -> root+0x10` for the device descriptor. |
-| [E0900](../evidence/0900-infraremote-live-view-dispatcher-slot.md) | 2026-12-12 | Live-view dispatcher table correction |  | This corrects the indexing in [E0268](../evidence/0268-dispatcher-event-table-liveview-17.md) |
+| [E0900](../evidence/0900-infraremote-live-view-dispatcher-slot.md) | 2026-12-12 | Live-view dispatcher table correction | yes | This corrects the indexing in [E0268](../evidence/0268-dispatcher-event-table-liveview-17.md) |

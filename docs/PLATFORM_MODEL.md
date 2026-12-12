@@ -22,6 +22,11 @@ kernel symbol-name set, and each group says which part is actually equal:
 The command table climbs without gaps: 285 records on the a6400, 286 on the a6600 with exactly
 `0x413b` added, 337 on the ZV-E10 and a7C (E0477).
 
+The [platform export](evidence/cross_model/platform.tsv) lists `0x413b` on
+eleven of the thirteen bodies. The zero-read result applies to the handler
+and [searched cache-base windows](evidence/0478-movie-eye-af-stored-never-read-platform-wide.md#3a-correction-2026-11-13-what-the-no-reader-sweep-actually-covered).
+These limits supersede the short answers in E0477 and E0478.
+
 ## 2. Does it predict, or only describe
 
 A description reports what it read. A model predicts a body it never saw. Measured (E0485), with

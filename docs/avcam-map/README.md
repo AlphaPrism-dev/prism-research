@@ -12,14 +12,19 @@ for the ILCE-6400 `av-cam.bin` deep-analysis effort.
 
 **Build identity.** [E1880](../evidence/1880-avcam-live-service-table-irq-routing-and-build-identity.md)
 distinguishes the `90d515cf` updater image from the `dd8f8d0c` camera capture.
-Use the digest when older records call the latter an updater. In E1976 (SFRA),
-the three listed entry-to-index offsets are 8, 4 and 8 bytes.
+The capture is mislabelled as an updater in E1976 (SFRA), E1978, E1979,
+E3006 (VEF), E3007, E3008, E3010–E3013 and E3015. In E1976 (SFRA), the
+three listed entry-to-index offsets are 8, 4 and 8 bytes.
+
+For E4020, adding the stated lengths to `0x635c6000` gives exclusive ends
+`0x645cc4e8` (file) and `0x63de6000` (code). The original scan bounds are unknown.
 
 **Historical indexes.** E0779’s 392-row split reproduces with the indexer
 at `c7835bc18`. A current rebuild assigns six former 1C rows to 9R, so the
-historical shard assertion fails. For E1914/E1915 use the integrated shards
-at `c4dd2bbf2` for the pre-E4000 classification, then E4000 for the revised
-MMIO denominator.
+historical shard assertion fails. For E1914/E1915 the integrated shards
+at `c4dd2bbf2` left 5, 2, 6 and 30 unmapped candidates in 2C, 2D, 2E and
+2F respectively. Seven pages changed classification. E4000 later revised
+the MMIO denominator.
 
 For the E6014 dual-UIPC checks, run the `avcam_indirect` pass on a copy
 of the base index first. It adds 19,058 edges. The E7010, E7013 and E7014
