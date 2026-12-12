@@ -123,6 +123,15 @@ class MenuRowsTest(unittest.TestCase):
         self.assertIn("if (v == 0) lg(mod_load_on(", self.src)
         self.assertIn("else { mod_off(", self.src)
 
+    def test_off_reverts_hook_bytes_and_unmaps(self):
+        # mod_off runs off(2), restores each hook's original bytes, and unmaps the code, so a later
+        # On re-applies cleanly.
+        self.assertIn("revert_hook", self.src)
+        self.assertIn("ml_memcpy((void *)hk->target_addr, hk->orig_bytes, hk->patch_size)", self.src)
+        self.assertIn("for (uint32_t i = 0; i < rw->h.hook_count; i++) revert_hook(", self.src)
+        self.assertIn("ml_munmap(rw->base, rw->h.code_size + rw->h.bss_size)", self.src)
+        self.assertIn("rw->applied = 0;", self.src)
+
     def test_vtable_slots_point_at_loader_handlers(self):
         # the five slot offsets and the handler-pointer write (no code cave; handlers live in this .so)
         self.assertIn("SLOT_OFF[5] = { 0x0cu, 0x20u, 0x24u, 0x30u, 0x38u }", self.src)

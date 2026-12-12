@@ -84,11 +84,14 @@ Two fixes were needed for both paths: a per-CPU `ml_cacheflush` instead of `ml_f
 juggling (hangs off the main thread), and PIC mod code (`-fpie`, so the mod runs at the loader's mmap
 base). The constructor-time apply path stays off (too early; it wedges `im.elf`).
 
+Switching a row **Off** runs the mod's `off(2)`, restores every hook's original bytes and unmaps the
+code; switching On again re-applies. The full On/Off/On cycle was verified in the emulator with a
+hook-free mod (receipt §7).
+
 Still open:
-- Reverting a hook-bearing mod's patches when its row is switched Off (the mod's `off(2)` runs, but
-  hook bytes are left in place).
 - Hook-site tables and code-cave relocation for the a5000 libraries, for real feature mods (the
-  verified mod is hook-free), plus the RLC1/SMNU/TGT1/EXC1 SMOD v2 trailers.
+  verified mod is hook-free, so the hook apply/revert engine is exercised only by the test contract,
+  not yet against a live a5000 hook site), plus the RLC1/SMNU/TGT1/EXC1 SMOD v2 trailers.
 
 ### 2. Start at power-on (sdboot)
 

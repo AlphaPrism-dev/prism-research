@@ -15,7 +15,8 @@
  *
  *   /setting/a5k/mods/MENU_ROWS    (recommended) build a toggle row for each discovered mod on the
  *       Application tab of Sony's own MENU, labelled with the mod's name. Choosing "On" applies that
- *       mod (map RWX, FNV-1a verify, hooks, run on(2)); "Off" runs its off(2). Verified end to end in
+ *       mod (map RWX, FNV-1a verify, hooks, run on(2)); "Off" runs its off(2), restores every hook's
+ *       original bytes and unmaps the code (switching back On re-applies). Verified end to end in
  *       the emulator: the rows render with the stock On/Off options, toggling On applied a hook-free
  *       test mod inside im.elf (its on() ran) with the whole UI healthy. This is an in-process port of
  *       mods/a5000/mods_menu (mm_install.py): the row value handlers live in this .so, so the five
@@ -33,9 +34,9 @@
  * The loader never writes a Sony firmware byte on disk; code patches and menu splices are RAM-only
  * (a power cycle is stock once the autostart is removed).
  *
- * NOT yet handled, see docs/a5000/SD_LOADER_PORT.md: reverting a hook-bearing mod's patches on "Off"
- * (the mod's off(2) runs, but hook bytes are left in place); RLC1/SMNU/TGT1/EXC1 trailers;
- * per-a5000-library hook-site tables for real feature mods.
+ * NOT yet handled, see docs/a5000/SD_LOADER_PORT.md: RLC1/SMNU/TGT1/EXC1 trailers; per-a5000-library
+ * hook-site tables for real feature mods (the verified test mod is hook-free, so the hook apply/revert
+ * engine is exercised only by the header/test contract, not yet against a live a5000 hook site).
  *
  * Freestanding: raw Linux EABI syscalls, no libc. Build: mods/a5000/mods_loader/build.sh.
  */
@@ -229,7 +230,8 @@ static const uint32_t FREE_LABEL[MM_MAX_ROWS][3] = {
 };
 static const uint32_t SLOT_OFF[5] = { 0x0cu, 0x20u, 0x24u, 0x30u, 0x38u };
 
-struct mm_row { char path[256]; SmodV2Header h; uint32_t base; uint8_t applied; };
+struct mm_row { char path[256]; SmodV2Header h; SmodV2Hook hooks[SMOD_MAX_HOOKS];
+                uint32_t base; uint8_t applied; };
 static struct mm_row g_rows[MM_MAX_ROWS];
 static volatile struct { uint32_t magic, version, n, val[MM_MAX_ROWS]; } g_mm;
 static uint32_t g_orig[5];       /* original vtable slot values (vu-relative, Thumb bit set) */
@@ -246,7 +248,7 @@ static int mod_load_on(struct mm_row *rw) {
     const SmodV2Header *h = &rw->h;
     if (h->flags & (SMOD_V2_FLAG_RELOC | SMOD_V2_FLAG_SUBMENU | SMOD_V2_FLAG_TARGETS | SMOD_V2_FLAG_EXCL))
         return -3;
-    SmodV2Hook hooks[SMOD_MAX_HOOKS];
+    SmodV2Hook *hooks = rw->hooks;   /* kept so mod_off can revert the patched bytes */
     int fd = ml_open(rw->path, ML_O_RDONLY);
     if (fd < 0) return -1;
     ml_lseek(fd, sizeof(SmodV2Header));
@@ -269,10 +271,24 @@ static int mod_load_on(struct mm_row *rw) {
     return 0;
 }
 
-/* Call a mod's off(2). Hook bytes are not reverted here (a hook-free mod needs nothing more; for
- * hooked mods the off(2) entry undoes the mod's effect). Full hook revert is a later increment. */
+/* Restore one hook's original bytes (the inverse of apply_hook): the hook currently holds the mod's
+ * patch, so write orig_bytes back and flush the calling CPU's i-cache. */
+static void revert_hook(const SmodV2Hook *hk) {
+    if (hk->patch_size == 0 || hk->patch_size > SMOD_MAX_PATCH) return;
+    if (ml_make_rwx(hk->target_addr, hk->patch_size) < 0) return;
+    ml_memcpy((void *)hk->target_addr, hk->orig_bytes, hk->patch_size);
+    ml_cacheflush(hk->target_addr, hk->target_addr + hk->patch_size);
+}
+
+/* Turn a mod off: run its off(2) entry, then restore every hook's original bytes so the patch is
+ * fully undone (switching the row back On re-applies). Leaves the code mapping in place. */
 static void mod_off(struct mm_row *rw) {
-    if (rw->applied && rw->h.off_off) call_entry(rw->base + rw->h.off_off, 2);
+    if (!rw->applied) return;
+    if (rw->h.off_off) call_entry(rw->base + rw->h.off_off, 2);
+    for (uint32_t i = 0; i < rw->h.hook_count; i++) revert_hook(&rw->hooks[i]);
+    if (rw->base) ml_munmap(rw->base, rw->h.code_size + rw->h.bss_size);
+    rw->base = 0;
+    rw->applied = 0;
 }
 
 /* vtable handlers: answer for private ProcIds from g_mm, forward everything else unchanged. */

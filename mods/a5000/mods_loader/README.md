@@ -53,8 +53,10 @@ python -m tools.research.pack_mod_v2 --elf OUTDIR/testmod.elf --name "A5K Test" 
 - RAM-only: the loader maps mod code into `im.elf` with `mmap`/`mprotect`; it writes no Sony firmware
   byte on disk. A power cycle is stock once the autostart is removed.
 - Everything was exercised only in the `sony-a5000` QEMU machine; no camera was used.
-- Not yet: reverting a hook-bearing mod's patches when its row is switched Off (its `off(2)` runs, but
-  hook bytes stay); the RLC1/SMNU/TGT1/EXC1 SMOD v2 trailers; per-a5000-library hook-site tables for
-  real feature mods.
+- Switching a row Off runs the mod's `off(2)`, reverts its hook bytes and unmaps the code; On again
+  re-applies. The On/Off/On cycle was verified in the emulator with a hook-free mod.
+- Not yet: the RLC1/SMNU/TGT1/EXC1 SMOD v2 trailers; per-a5000-library hook-site tables for real
+  feature mods (the hook apply/revert engine is exercised only by the test contract and a hook-free
+  toggle, not yet against a live a5000 hook site).
 - Header-validation, the default-off apply gate, and the menu-row encoding are pinned by
   `tests/test_a5000_mods_loader.py` (no emulator or firmware input).

@@ -186,9 +186,14 @@ switched On. This is an in-process port of `mods/a5000/mods_menu` (`mm_install.p
 - [E] Before the label fix, `/proc/self/maps` parsing missed `string_korean.uxc`, so rows fell back to
   the stock "Off" resid and showed "끔"; fixing the `.uxc` match and writing the mod name (minus the
   `.mod` suffix) to an unreferenced string resid produced the named rows above.
-- Remaining: switching a hook-bearing mod Off runs its `off(2)` but does not yet revert hook bytes;
-  real feature mods still need per-a5000-library hook-site tables — see
-  [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md) §1.
+- [E] The full On/Off/On cycle was then exercised on a single-mod install (`Blackout`): choosing On
+  logged `menu_on` + `testmod-on-in-im.elf`; choosing Off logged `menu_off` + `testmod-off` (the mod's
+  `off(2)` ran, then its hook bytes were reverted and the code unmapped — the test mod is hook-free, so
+  the revert is a no-op but the `off(2)` + unmap path ran); choosing On again re-applied cleanly
+  (`testmod-on-in-im.elf` again). `im.elf` stayed up (pid 146) throughout.
+- Remaining: the hook apply/revert engine is exercised only by the header/test contract and a
+  hook-free toggle (the verified test mod has no hooks); real feature mods still need
+  per-a5000-library hook-site tables — see [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md) §1.
 - The first loader draft hung `im.elf` because its `getdents64` loop had no `reclen` guard; fixed
   (`tests/test_a5000_mods_loader.py::test_getdents_loop_has_reclen_guard`).
 - Host checks of the SMOD v2 header-validation contract and the default-off apply gate:
