@@ -188,7 +188,7 @@ fi
 # Only the matching archive can supply executable code to it.
 if [[ "${CI_SKIP_SYSROOT:-0}" != "1" && "$TARGET" != "a7c" && "$TARGET" != "a7c_203" && "$TARGET" != "ilce_7m3" && "$TARGET" != "ilce_7rm3a" && "$TARGET" != "zv_e10" && ( "$TARGET" != "a6100" || -f "mods/ilce_6100/PhotonBin6MP.mod" ) ]]; then
     if [[ "$TARGET" == "ilce_6400" || "$TARGET" == "a6100" || "$TARGET" == "ilce_7rm4a" || -f "mods/ilce_6400a/MenuTouchFull.mod" ]]; then
-        mkdir "$OUT/companion" "$OUT/card"
+        mkdir -p "$OUT/companion" "$OUT/card"
         "$CC" -DMLV2_BARE_ARM -nostdlib -static -O2 -ffreestanding -fno-builtin \
             -fno-tree-loop-distribute-patterns -Wall -Wextra -Werror \
             -march=armv7-a -mfloat-abi=softfp \
