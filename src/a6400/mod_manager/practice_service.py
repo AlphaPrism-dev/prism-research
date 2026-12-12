@@ -223,5 +223,8 @@ class PracticeCameraService(CameraService):
     def collect_onboarding_bundle(self, *args: Any, **kwargs: Any) -> dict[str, object]:
         raise RuntimeError("Not available in practice mode.")
 
+    def export_support_bundle(self, *args: Any, **kwargs: Any) -> dict[str, object]:
+        raise RuntimeError("Not available in practice mode.")
+
     def list_receipts(self, limit: int = 15) -> list[dict[str, object]]:
         return []

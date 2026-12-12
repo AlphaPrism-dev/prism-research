@@ -635,6 +635,9 @@ class ModManagerApi:
     def collect_onboarding(self) -> dict[str, Any]:
         return self.service.collect_onboarding_bundle()
 
+    def export_support_bundle(self) -> dict[str, Any]:
+        return self.service.export_support_bundle(mlv2_status=self._toolchain()["mlv2"])
+
     def open_folder(self, which: str) -> dict[str, Any]:
         if which == "receipts":
             target = self.data_dir / "receipts"
@@ -779,6 +782,7 @@ API_DISPATCH_METHODS = (
     "pick_mlv2_folder",
     "run_debugger_check_only",
     "collect_onboarding",
+    "export_support_bundle",
     "open_folder",
     "poll_events",
     "enter_practice_mode",
