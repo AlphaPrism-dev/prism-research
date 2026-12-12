@@ -57,8 +57,9 @@ A loader running inside `im.elf` that scans a card folder for `SMOD v2` mods, bu
 from that list with the method already proven in `mods/a5000/mods_menu` (rows and extra pages on the
 Application tab, not a 7th tab), and applies a mod's hooks when its row is switched ON.
 
-A 7th "Mods" *tile* (as the `CXD90045` Mod Loader adds) is deliberately not built: it is a
-viewUnified2 UI-widget change, not a node-tree edit. **[S]** `cmnViewSettingNodesNumOfRootDefault`
+By design the Application tab *is* the mods area — this is why the row/page method from
+`mods/a5000/mods_menu` was reused rather than a 7th "Mods" *tile* (as the `CXD90045` Mod Loader adds).
+A separate tile would also be a viewUnified2 UI-widget change, not a node-tree edit. **[S]** `cmnViewSettingNodesNumOfRootDefault`
 (CautionConfig `0x1913a4`) is 199 — the count of flat root *setting nodes*, not the six top tiles —
 and `cmnViewSettingNodesRootDefault` (`0x191088`, 796 bytes) is relocated pointers (zero in the file),
 so the tile grid is drawn by the UI layer (the `CXD90045` port needs `PAS_MenuListTab` and 7th-tab
