@@ -55,7 +55,50 @@
 #define ORIL_MAGIC_1        0x4C49524Fu /* "ORIL" */
 #define ORIL_VERSION        0x00000004u
 
-#if defined(TARGET_ZVE10)
+#if defined(NR_UNIVERSAL)
+#define NR_WORK_LEN         0x3100u
+#define VA2PA               0x60000000u
+#define S2_SW_OFF           0x0A60u
+#define S2_THR_LT_TABLES    2u
+#define CS_ID_NTSC          0x0003002Eu
+#define CS_ID_PAL           0x000300D7u
+#define BK_RAM_PA           0x02E80000u
+
+struct nr_target_desc {
+    uint32_t oril_b8;
+    uint32_t oril_bc;
+    uint32_t got_slot_pa;
+    uint32_t work_va;
+    uint32_t s2_thr_words;
+    uint32_t cs_ptr_nr_pa;
+    uint32_t cs_id_ntsc_pa;
+    uint32_t cs_id_pal_pa;
+    uint32_t cs_is_pal_pa;
+    uint32_t bk_live_ntsc_off;
+    uint32_t bk_live_pal_off;
+};
+
+static const struct nr_target_desc nr_targets[5] = {
+    {0x644D3380u, 0x000CEE64u, 0x045A6B04u, 0x64338B70u, 24u, 0x04542568u, 0x04541FFCu, 0x045422ACu, 0x0448FBB4u, 0x00036448u, 0x0004ADD4u}, /* ilce_6400_8257 */
+    {0x64560700u, 0x000D7A20u, 0x0463CB48u, 0x643C4540u, 24u, 0x045D1338u, 0x045D0DC4u, 0x045D1078u, 0x043BD430u, 0x0003CB88u, 0x00051554u}, /* zv_e10 */
+    {0x64588400u, 0x000CA5C4u, 0x046574ECu, 0x643EC99Cu, 24u, 0x045FB0F0u, 0x045FAB7Cu, 0x045FAE30u, 0x04544D29u, 0x00038348u, 0x0004CD14u}, /* ilce_7c_203 */
+    {0x64696C80u, 0x000BCC34u, 0x047581CCu, 0x64341BF8u, 24u, 0x047080CCu, 0x04707B68u, 0x04707E1Cu, 0x04685DC4u, 0x000353A4u, 0x00049D30u}, /* ilce_7m3_404 */
+    {0x645B1A00u, 0x000C8B1Cu, 0x0467EFF4u, 0x6441ED1Cu, 20u, 0x04623888u, 0x04623314u, 0x046235C8u, 0x0456D7CBu, 0x0003C5A8u, 0x00050F34u}, /* ilce_7rm4a_113 */
+};
+static const uint16_t s2_thr_off[6] = {0x1B00u, 0x1B10u, 0x1B20u, 0x1B30u, 0x1B40u, 0x2FA0u};
+static inline const struct nr_target_desc *nr_tgt(void);
+#define ORIL_DATA_VA_EXP (nr_tgt()->oril_b8)
+#define ORIL_DATA_SZ_EXP (nr_tgt()->oril_bc)
+#define NR_GOT_SLOT_PA   (nr_tgt()->got_slot_pa)
+#define NR_WORK_VA       (nr_tgt()->work_va)
+#define S2_THR_WORDS     (nr_tgt()->s2_thr_words)
+#define CS_PTR_NR_PA     (nr_tgt()->cs_ptr_nr_pa)
+#define CS_ID_NTSC_PA    (nr_tgt()->cs_id_ntsc_pa)
+#define CS_ID_PAL_PA     (nr_tgt()->cs_id_pal_pa)
+#define CS_IS_PAL_PA     (nr_tgt()->cs_is_pal_pa)
+#define BK_LIVE_NTSC_OFF (nr_tgt()->bk_live_ntsc_off)
+#define BK_LIVE_PAL_OFF  (nr_tgt()->bk_live_pal_off)
+#elif defined(TARGET_ZVE10)
 /* ZV-E10 30110_05.2025031501 (FW 2.02/2.03) av-cam.bin bc6cba98... */
 #define ORIL_DATA_VA_EXP    0x64560700u
 #define ORIL_DATA_SZ_EXP    0x000D7A20u
@@ -228,12 +271,23 @@ struct nr_bss_state {
     uint32_t s2_thr[24];      /* block 2: stock gate tables (S2_THR_WORDS used; 24 keeps opt at 140) */
     uint32_t s2_pad;
     uint8_t  opt[4];          /* submenu values (offset 140): [0] Movie NR 0 Off / 1 Stock, [1] 2nd NR block 0 Stock / 1 Off */
+#ifdef NR_UNIVERSAL
+    uint32_t target_idx;      /* TGT1 bss_idx_off = 144, --bss 148 */
+#endif
 };
 
 extern uint8_t __smod_bss[] __attribute__((visibility("hidden")));
 #define NR_BSS ((struct nr_bss_state *)__smod_bss)
 _Static_assert(__builtin_offsetof(struct nr_bss_state, opt) == 140, "--submenu-bss-off 140");
+#ifdef NR_UNIVERSAL
+_Static_assert(__builtin_offsetof(struct nr_bss_state, target_idx) == 144, "NR target_idx");
+static inline const struct nr_target_desc *nr_tgt(void) {
+    uint32_t idx = NR_BSS->target_idx;
+    return &nr_targets[idx < 5u ? idx : 0u];
+}
+#else
 _Static_assert(S2_THR_WORDS <= 24u, "s2_thr storage");
+#endif
 
 static long sc3(long n, long a, long b, long c) {
     register long r0 __asm__("r0") = a, r1 __asm__("r1") = b, r2 __asm__("r2") = c;

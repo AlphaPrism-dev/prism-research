@@ -80,9 +80,17 @@ def _make_smod_v2(
     return bytes(blob) + code
 
 
-def _create_fake_mlv2_dir(path: Path, *, reload_capable: bool = True, corrupt: bool = False) -> dict[str, object]:
+def _create_fake_mlv2_dir(
+    path: Path,
+    *,
+    reload_capable: bool = True,
+    tgt1_capable: bool = True,
+    corrupt: bool = False,
+) -> dict[str, object]:
     path.mkdir(parents=True, exist_ok=True)
     core = b"MLCR" + (b"/tmp_bt/mlv2/reload\x00" if reload_capable else b"\x00" * 24)
+    if tgt1_capable:
+        core += b"oril_id\x00ctx_v4_migrated\x00"
     entries = (0x05662A19, 0x05662A69, 0x05662A79)
     req = struct.pack("<4I3I2I", 0x5132484D, 2, 0x05662760, 912, *entries, 0x12345678, 0)
     guard = b"GUARDARM"
@@ -1101,7 +1109,7 @@ class TestGuiBridgeAndWebServer(unittest.TestCase):
 
 def _create_fake_mlv2_a6400a_dir(path: Path) -> dict[str, object]:
     path.mkdir(parents=True, exist_ok=True)
-    core = b"MLCR/tmp_bt/mlv2/reload\x00A6400A"
+    core = b"MLCR/tmp_bt/mlv2/reload\x00A6400A" + b"oril_id\x00ctx_v4_migrated\x00"
     entries = (0x05D76B15, 0x05D76B65, 0x05D76B75)
     req = struct.pack("<4I3I2I", 0x5132484D, 2, 0x05D76800, 1028, *entries, 0x707BBA7F, 0)
     (path / "core.bin").write_bytes(core)
@@ -1373,11 +1381,11 @@ class TestRearLcd60fpsMod(unittest.TestCase):
         info_6400a = parse_smod(mod_6400a, filename="RearLcd60fps.mod")
         self.assertEqual(info_6400.name, "Rear LCD 60fps")
         self.assertEqual(info_6400a.name, "Rear LCD 60fps")
-        self.assertEqual(info_6400.bss_size, 32)
+        self.assertEqual(info_6400.bss_size, 36)
+        self.assertTrue(info_6400.has_targets)
+        self.assertEqual(info_6400.hook_count, 0)
         self.assertEqual(info_6400a.bss_size, 32)
-        self.assertEqual(info_6400.hooks[0]["target"], "0x0401f204")
         self.assertEqual(info_6400a.hooks[0]["target"], "0x0405c204")
-        self.assertEqual(info_6400.hooks[0]["orig_hex"], ORIG_BACKUP_READ_14B.hex())
         self.assertEqual(info_6400a.hooks[0]["orig_hex"], ORIG_BACKUP_READ_14B.hex())
 
         libb_a = (
@@ -2627,8 +2635,9 @@ class TestIlce7cTargets(unittest.TestCase):
             ):
                 self.assertTrue(by_id_203[mod_id]["available"], f"a7c_203 {mod_id} should be available")
                 self.assertEqual(by_id_203[mod_id]["smod"]["version"], 2, mod_id)
-            self.assertEqual(by_id_203["menu_touch_full"]["smod"]["hook_count"], 3)
-            self.assertEqual(by_id_203["rear_lcd_60fps"]["smod"]["hook_count"], 1)
+            self.assertTrue(by_id_203["menu_touch_full"]["smod"]["has_targets"])
+            self.assertEqual(by_id_203["menu_touch_full"]["smod"]["hook_count"], 0)
+            self.assertTrue(by_id_203["rear_lcd_60fps"]["smod"]["has_targets"])
             self.assertTrue(by_id_203["mods_tab_look"]["default_enabled"])
             for fuji_id in ("film_simulations", "film_post"):
                 self.assertTrue(by_id_203[fuji_id]["flagship"])
@@ -2707,8 +2716,9 @@ class TestIlce7m3Target(unittest.TestCase):
             for mod_id, entry in by_id.items():
                 self.assertTrue(entry["available"], f"{mod_id} should be available")
                 self.assertEqual(entry["smod"]["version"], 2, mod_id)
-            self.assertEqual(by_id["menu_touch_full"]["smod"]["hook_count"], 3)
-            self.assertEqual(by_id["rear_lcd_60fps"]["smod"]["hook_count"], 1)
+            self.assertTrue(by_id["menu_touch_full"]["smod"]["has_targets"])
+            self.assertEqual(by_id["menu_touch_full"]["smod"]["hook_count"], 0)
+            self.assertTrue(by_id["rear_lcd_60fps"]["smod"]["has_targets"])
             self.assertTrue(by_id["mods_tab_look"]["default_enabled"])
             for fuji_id in ("film_simulations", "film_post"):
                 self.assertTrue(by_id[fuji_id]["flagship"])
@@ -2932,7 +2942,7 @@ class TestAuditP0P1Fixes(unittest.TestCase):
             by_id = {m["id"]: m for m in cat["runtime_mods"]}
             self.assertTrue(by_id["mods_tab_look"]["available"])
             self.assertEqual(by_id["menu_touch_full"]["smod"]["version"], 2)
-            self.assertTrue(by_id["menu_touch_full"]["smod"]["has_reloc"])
+            self.assertTrue(by_id["menu_touch_full"]["smod"]["has_targets"])
             self.assertTrue(by_id["film_post"]["smod"]["has_targets"])
 
     def test_frozen_bundled_mods_prefers_target_scoped_over_flat(self) -> None:

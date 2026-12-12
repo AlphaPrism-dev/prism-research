@@ -77,10 +77,10 @@ BUILTIN_RUNTIME_MODS: tuple[BuiltinModSpec, ...] = (
         status="verified",
         target_note="ILCE-6400 (FW 2.00)",
         candidate_paths=(
-            "bundled_mods/ilce_6400_8257/MenuTouchFull.mod",
             "bundled_mods/MenuTouchFull.mod",
-            "mods/ilce_6400_8257/MenuTouchFull.mod",
             "mods/menu_touch_full/MenuTouchFull.mod",
+            "bundled_mods/ilce_6400_8257/MenuTouchFull.mod",
+            "mods/ilce_6400_8257/MenuTouchFull.mod",
         ),
         artifact_globs=("artifacts/tests/mtf-v2-build-8257/MenuTouchFull.mod",),
         default_enabled=False,
@@ -307,6 +307,8 @@ BUILTIN_RUNTIME_MODS: tuple[BuiltinModSpec, ...] = (
         status="experimental",
         target_note="ILCE-6400 (FW 2.00, 8.2.5.7) · Unicorn-verified",
         candidate_paths=(
+            "bundled_mods/Cine422.mod",
+            "mods/cine422/Cine422.mod",
             "bundled_mods/ilce_6400_8257/Cine422.mod",
             "mods/ilce_6400_8257/Cine422.mod",
         ),
@@ -363,6 +365,8 @@ BUILTIN_RUNTIME_MODS_ILCE6400A: tuple[BuiltinModSpec, ...] = (
         status="usable",
         target_note="ILCE-6400A (FW 1.01) · QEMU/Unicorn Verified",
         candidate_paths=(
+            "bundled_mods/MenuTouchFull.mod",
+            "mods/menu_touch_full/MenuTouchFull.mod",
             "bundled_mods/ilce_6400a/MenuTouchFull.mod",
             "mods/ilce_6400a/MenuTouchFull.mod",
         ),
@@ -403,6 +407,8 @@ BUILTIN_RUNTIME_MODS_ILCE6400A: tuple[BuiltinModSpec, ...] = (
         status="usable",
         target_note="ILCE-6400A (FW 1.01) · QEMU/Unicorn Verified",
         candidate_paths=(
+            "bundled_mods/ModsTabLook.mod",
+            "mods/mods_tab_look/ModsTabLook.mod",
             "bundled_mods/ilce_6400a/ModsTabLook.mod",
             "mods/ilce_6400a/ModsTabLook.mod",
         ),
@@ -422,6 +428,8 @@ BUILTIN_RUNTIME_MODS_ILCE6400A: tuple[BuiltinModSpec, ...] = (
         status="usable",
         target_note="ILCE-6400A (FW 1.01) · Unicorn Verified",
         candidate_paths=(
+            "bundled_mods/RearLcd60fps.mod",
+            "mods/rear_lcd_60fps/RearLcd60fps.mod",
             "bundled_mods/ilce_6400a/RearLcd60fps.mod",
             "mods/ilce_6400a/RearLcd60fps.mod",
         ),
@@ -742,7 +750,7 @@ BUILTIN_RUNTIME_MODS_ILCE6100: tuple[BuiltinModSpec, ...] = (
         details="SMOD v2 + SMNU submenu mod built for ILCE-6100 FW 1.00 (mods/ilce_6100/BitrateBoost.mod).",
         status="experimental",
         target_note="ILCE-6100 (FW 1.00)",
-        candidate_paths=("bundled_mods/ilce_6100/BitrateBoost.mod", "mods/ilce_6100/BitrateBoost.mod"),
+        candidate_paths=("bundled_mods/BitrateBoost.mod", "mods/bitrate_boost/BitrateBoost.mod", "bundled_mods/ilce_6100/BitrateBoost.mod", "mods/ilce_6100/BitrateBoost.mod"),
     ),
     BuiltinModSpec(
         id="cine422",
@@ -774,7 +782,7 @@ BUILTIN_RUNTIME_MODS_ILCE6100: tuple[BuiltinModSpec, ...] = (
         details="SMOD v2 + RLC1 auto-ON artwork mod built for ILCE-6100 FW 1.00.",
         status="usable",
         target_note="ILCE-6100 (FW 1.00)",
-        candidate_paths=("bundled_mods/ilce_6100/ModsTabLook.mod", "mods/ilce_6100/ModsTabLook.mod"),
+        candidate_paths=("bundled_mods/ModsTabLook.mod", "mods/mods_tab_look/ModsTabLook.mod", "bundled_mods/ilce_6100/ModsTabLook.mod", "mods/ilce_6100/ModsTabLook.mod"),
         default_enabled=True,
     ),
     BuiltinModSpec(
@@ -815,7 +823,7 @@ BUILTIN_RUNTIME_MODS_ILCE6100: tuple[BuiltinModSpec, ...] = (
         details="SMOD v2 mod built for ILCE-6100 FW 1.00 (mods/ilce_6100/SLog3Ext.mod).",
         status="experimental",
         target_note="ILCE-6100 (FW 1.00)",
-        candidate_paths=("bundled_mods/ilce_6100/SLog3Ext.mod", "mods/ilce_6100/SLog3Ext.mod"),
+        candidate_paths=("bundled_mods/SLog3Ext.mod", "mods/slog3_ext/SLog3Ext.mod", "bundled_mods/ilce_6100/SLog3Ext.mod", "mods/ilce_6100/SLog3Ext.mod"),
     ),
 )
 
@@ -905,6 +913,8 @@ BUILTIN_RUNTIME_MODS_ILCE7C_203: tuple[BuiltinModSpec, ...] = (
         status="experimental",
         target_note="ILCE-7C (FW 2.03) · Zero-NEON build",
         candidate_paths=(
+            "bundled_mods/SLog3Ext.mod",
+            "mods/slog3_ext/SLog3Ext.mod",
             "bundled_mods/ilce_7c_203/SLog3Ext.mod",
             "mods/ilce_7c_203/SLog3Ext.mod",
         ),
@@ -920,6 +930,8 @@ BUILTIN_RUNTIME_MODS_ILCE7C_203: tuple[BuiltinModSpec, ...] = (
         status="experimental",
         target_note="ILCE-7C (FW 2.03) · Zero-NEON build",
         candidate_paths=(
+            "bundled_mods/BitrateBoost.mod",
+            "mods/bitrate_boost/BitrateBoost.mod",
             "bundled_mods/ilce_7c_203/BitrateBoost.mod",
             "mods/ilce_7c_203/BitrateBoost.mod",
         ),
@@ -936,6 +948,8 @@ BUILTIN_RUNTIME_MODS_ILCE7C_203: tuple[BuiltinModSpec, ...] = (
         status="experimental",
         target_note="ILCE-7C (FW 2.03) · Unicorn-verified",
         candidate_paths=(
+            "bundled_mods/MenuTouchFull.mod",
+            "mods/menu_touch_full/MenuTouchFull.mod",
             "bundled_mods/ilce_7c_203/MenuTouchFull.mod",
             "mods/ilce_7c_203/MenuTouchFull.mod",
         ),
@@ -956,6 +970,8 @@ BUILTIN_RUNTIME_MODS_ILCE7C_203: tuple[BuiltinModSpec, ...] = (
         target_note="ILCE-7C (FW 2.03)",
         default_enabled=True,
         candidate_paths=(
+            "bundled_mods/ModsTabLook.mod",
+            "mods/mods_tab_look/ModsTabLook.mod",
             "bundled_mods/ilce_7c_203/ModsTabLook.mod",
             "mods/ilce_7c_203/ModsTabLook.mod",
         ),
@@ -987,6 +1003,8 @@ BUILTIN_RUNTIME_MODS_ILCE7C_203: tuple[BuiltinModSpec, ...] = (
         status="experimental",
         target_note="ILCE-7C (FW 2.03) · Unicorn-verified",
         candidate_paths=(
+            "bundled_mods/RearLcd60fps.mod",
+            "mods/rear_lcd_60fps/RearLcd60fps.mod",
             "bundled_mods/ilce_7c_203/RearLcd60fps.mod",
             "mods/ilce_7c_203/RearLcd60fps.mod",
         ),
@@ -1020,6 +1038,8 @@ BUILTIN_RUNTIME_MODS_ILCE7C_203: tuple[BuiltinModSpec, ...] = (
         status="experimental",
         target_note="ILCE-7C (FW 2.03) · Unicorn-verified",
         candidate_paths=(
+            "bundled_mods/MovieNR.mod",
+            "mods/movie_nr/MovieNR.mod",
             "bundled_mods/ilce_7c_203/MovieNR.mod",
             "mods/ilce_7c_203/MovieNR.mod",
         ),
@@ -1040,6 +1060,8 @@ BUILTIN_RUNTIME_MODS_ILCE7C_203: tuple[BuiltinModSpec, ...] = (
         status="experimental",
         target_note="ILCE-7C (FW 2.03) · Unicorn-verified",
         candidate_paths=(
+            "bundled_mods/Cine422.mod",
+            "mods/cine422/Cine422.mod",
             "bundled_mods/ilce_7c_203/Cine422.mod",
             "mods/ilce_7c_203/Cine422.mod",
         ),
@@ -1141,6 +1163,8 @@ BUILTIN_RUNTIME_MODS_ILCE7M3: tuple[BuiltinModSpec, ...] = (
         status="experimental",
         target_note="ILCE-7M3 (FW 4.04) · Zero-NEON build",
         candidate_paths=(
+            "bundled_mods/SLog3Ext.mod",
+            "mods/slog3_ext/SLog3Ext.mod",
             "bundled_mods/ilce_7m3/SLog3Ext.mod",
             "mods/ilce_7m3/SLog3Ext.mod",
         ),
@@ -1156,6 +1180,8 @@ BUILTIN_RUNTIME_MODS_ILCE7M3: tuple[BuiltinModSpec, ...] = (
         status="experimental",
         target_note="ILCE-7M3 (FW 4.04) · Zero-NEON build",
         candidate_paths=(
+            "bundled_mods/BitrateBoost.mod",
+            "mods/bitrate_boost/BitrateBoost.mod",
             "bundled_mods/ilce_7m3/BitrateBoost.mod",
             "mods/ilce_7m3/BitrateBoost.mod",
         ),
@@ -1172,6 +1198,8 @@ BUILTIN_RUNTIME_MODS_ILCE7M3: tuple[BuiltinModSpec, ...] = (
         status="experimental",
         target_note="ILCE-7M3 (FW 4.04) · Unicorn-verified",
         candidate_paths=(
+            "bundled_mods/MenuTouchFull.mod",
+            "mods/menu_touch_full/MenuTouchFull.mod",
             "bundled_mods/ilce_7m3/MenuTouchFull.mod",
             "mods/ilce_7m3/MenuTouchFull.mod",
         ),
@@ -1192,6 +1220,8 @@ BUILTIN_RUNTIME_MODS_ILCE7M3: tuple[BuiltinModSpec, ...] = (
         target_note="ILCE-7M3 (FW 4.04)",
         default_enabled=True,
         candidate_paths=(
+            "bundled_mods/ModsTabLook.mod",
+            "mods/mods_tab_look/ModsTabLook.mod",
             "bundled_mods/ilce_7m3/ModsTabLook.mod",
             "mods/ilce_7m3/ModsTabLook.mod",
         ),
@@ -1231,6 +1261,8 @@ BUILTIN_RUNTIME_MODS_ILCE7M3: tuple[BuiltinModSpec, ...] = (
         status="experimental",
         target_note="ILCE-7M3 (FW 4.04)",
         candidate_paths=(
+            "bundled_mods/RearLcd60fps.mod",
+            "mods/rear_lcd_60fps/RearLcd60fps.mod",
             "bundled_mods/ilce_7m3/RearLcd60fps.mod",
             "mods/ilce_7m3/RearLcd60fps.mod",
         ),
@@ -1270,6 +1302,8 @@ BUILTIN_RUNTIME_MODS_ILCE7M3: tuple[BuiltinModSpec, ...] = (
         status="experimental",
         target_note="ILCE-7M3 (FW 4.04) · Unicorn-verified",
         candidate_paths=(
+            "bundled_mods/MovieNR.mod",
+            "mods/movie_nr/MovieNR.mod",
             "bundled_mods/ilce_7m3/MovieNR.mod",
             "mods/ilce_7m3/MovieNR.mod",
         ),
@@ -1290,6 +1324,8 @@ BUILTIN_RUNTIME_MODS_ILCE7M3: tuple[BuiltinModSpec, ...] = (
         status="experimental",
         target_note="ILCE-7M3 (FW 4.04) · Unicorn-verified",
         candidate_paths=(
+            "bundled_mods/Cine422.mod",
+            "mods/cine422/Cine422.mod",
             "bundled_mods/ilce_7m3/Cine422.mod",
             "mods/cine422/ilce_7m3/Cine422.mod",
         ),
