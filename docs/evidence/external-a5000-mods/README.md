@@ -114,3 +114,21 @@ port of Mod Loader v2, SD auto-boot and the Mod Manager would each need. None ha
 - The repository's `CXD90045` Mod Loader v2, SD auto-boot and Mod Manager do not support this body;
   the a6000 (`CXD90014`) does not use them either. a5000 was **not** added to any Mod Manager target
   list, which would otherwise claim support for a body that has never been run.
+
+### SD-boot entry point verified end to end [E]
+
+`mods/a5000/sd_boot/install_autostart.py` was exercised in the emulator with a benign marker `.so`
+(constructor self-gates on `comm == "im.elf"`, writes one line to `/setting/a5k/boot_marker.txt`;
+no SD read, no firmware patch, no hooks):
+
+- [E] `install` on a booted guest wrote `/setting/env.txt` (`LD_PRELOAD=/setting/a5k/marker.so`,
+  `MARKER=1`, 43 B), created `/setting/mode/dmode`, and copied the `.so` under `/setting`.
+- [E] After a cold reboot of the same NAND (so `/setting` persists), `/setting/a5k/boot_marker.txt`
+  held `marker-in-im.elf` and `/proc/<im.elf>/maps` showed `/setting/a5k/marker.so` mapped (5
+  segments) — the stock loader loaded the preload into `im.elf` at boot, with no ptrace.
+- [E] `--remove` deleted both `/setting/env.txt` and `/setting/mode/dmode`.
+- The first install attempt wrote an empty `env.txt`: the guest busybox `ash` has no `printf`. The
+  tool was changed to write env.txt with the `echo` builtin, one line at a time
+  (`tests/test_a5000_sd_boot.py::test_uses_echo_not_printf`).
+- Not done: this proves only the autostart path; the mod-loader payload the autostart would carry
+  is still unbuilt (see [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md)).

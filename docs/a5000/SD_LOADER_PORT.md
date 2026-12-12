@@ -72,9 +72,12 @@ and named in `env.txt`, with `dmode` present, is the entry point — the a5000 e
 installs and removes exactly that autostart plumbing (it writes only `/setting/env.txt`,
 `/setting/mode/dmode` and copies a caller-supplied `.so` under `/setting`; it carries no payload of
 its own and writes no firmware byte). Its config builders are covered hermetically by
-`tests/test_a5000_sd_boot.py`. The underlying `env.txt` + `dmode` mechanism is the one the a5000
-project re-verified end-to-end in the emulator (`boot/0003`, 2026-12-08); the repo tool generates the
-same files and was not independently re-run on a booted guest here.
+`tests/test_a5000_sd_boot.py`, and the tool was **verified end to end in the emulator** with a benign
+marker `.so`: after `install` and a cold reboot of the same NAND, the marker's constructor had run
+inside `im.elf` (`/setting/a5k/boot_marker.txt` written) and `marker.so` was mapped in
+`/proc/<im.elf>/maps`; `--remove` cleared both files (receipt
+[`docs/evidence/external-a5000-mods/README.md`](../evidence/external-a5000-mods/README.md) §5). This
+is the same `env.txt` + `dmode` mechanism the a5000 project documents (`boot/0003`, 2026-12-08).
 
 What is still open is the **payload** this autostart would load: the in-`im.elf` mod loader of
 step (1). Writing `/setting` is a NAND change, so on a real camera this route is governed by the

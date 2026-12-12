@@ -34,29 +34,40 @@ DEFAULT_DST = "/setting/a5k/loader.so"
 GD = "/android/a5k"  # writable tmpfs the stock android mount provides
 
 
-def env_txt(dst, extra):
-    """The /setting/env.txt body: LD_PRELOAD first, then each extra NAME=VALUE, one per line.
+def env_lines(dst, extra):
+    """The /setting/env.txt lines: LD_PRELOAD first, then each extra NAME=VALUE. Pure function.
 
-    init's parser splits on whitespace, so newline or space both work; newline is used. Pure
-    function, so the format is unit-tested without a guest.
+    init's parser splits on whitespace, so one token per line. Validated so each line is a single
+    whitespace-free token and so the shell writer below cannot be broken out of.
     """
-    if not dst or " " in dst or "\n" in dst:
+    if not dst or any(c in dst for c in " \n\t"):
         raise ValueError("payload path must be a single whitespace-free token: %r" % dst)
     lines = ["LD_PRELOAD=" + dst]
     for e in extra:
         if "=" not in e or e[0] == "=" or any(c in e for c in " \n\t"):
             raise ValueError("--env must be NAME=VALUE with no whitespace: %r" % e)
         lines.append(e)
-    return "\n".join(lines) + "\n"
+    return lines
 
 
-def install_script(dst, env_body):
-    """The guest shell one-liner that places the .so and writes env.txt + dmode. Pure function."""
+def env_txt(dst, extra):
+    """The /setting/env.txt body (one line per token, trailing newline). For the file contract."""
+    return "\n".join(env_lines(dst, extra)) + "\n"
+
+
+def install_script(dst, lines):
+    """The guest shell one-liner that places the .so and writes env.txt + dmode. Pure function.
+
+    The guest busybox (ash) has no `printf`, `wc`, `head` or `tr`, so env.txt is written with the
+    `echo` builtin, one appended line at a time, after truncating the file.
+    """
     base = os.path.basename(dst)
+    writes = ": > /setting/env.txt; " + "".join(
+        "echo %s >> /setting/env.txt; " % _shq(line) for line in lines)
     return (
         "mkdir -p %s %s /setting/mode; " % (os.path.dirname(dst), GD)
         + "cp %s/%s %s; chmod 755 %s; " % (GD, base, dst, dst)
-        + "printf '%%s' %s > /setting/env.txt; " % _shq(env_body)
+        + writes
         + ": > /setting/mode/dmode; sync; echo INSTALLED; cat /setting/env.txt"
     )
 
@@ -99,9 +110,9 @@ def main():
     if not a.so:
         ap.error("--so is required unless --remove")
 
-    body = env_txt(a.dst, a.env)
+    lines = env_lines(a.dst, a.env)
     _push(a.port, a.so, os.path.join(GD, os.path.basename(a.dst)))
-    print(_sh(a.port, install_script(a.dst, body)))
+    print(_sh(a.port, install_script(a.dst, lines)))
     print("reboot the SAME nand (keep /setting) to load %s into im.elf at boot" % a.dst)
 
 
