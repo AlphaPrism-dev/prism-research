@@ -57,6 +57,14 @@ A loader running inside `im.elf` that scans a card folder for `SMOD v2` mods, bu
 from that list with the method already proven in `mods/a5000/mods_menu` (rows and extra pages on the
 Application tab, not a 7th tab), and applies a mod's hooks when its row is switched ON.
 
+A 7th "Mods" *tile* (as the `CXD90045` Mod Loader adds) is deliberately not built: it is a
+viewUnified2 UI-widget change, not a node-tree edit. **[S]** `cmnViewSettingNodesNumOfRootDefault`
+(CautionConfig `0x1913a4`) is 199 — the count of flat root *setting nodes*, not the six top tiles —
+and `cmnViewSettingNodesRootDefault` (`0x191088`, 796 bytes) is relocated pointers (zero in the file),
+so the tile grid is drawn by the UI layer (the `CXD90045` port needs `PAS_MenuListTab` and 7th-tab
+rectangle tables), and a new tile needs an icon bitmap asset plus grid-geometry RE. Splicing rows onto
+the stock Application tab reaches the same rows with none of that, which is why it is the chosen form.
+
 - Reuse: the `SMOD v2` format (`mlv2.h`) and the row/option/page encoding in `mm_install.py`.
 - New for the a5000: read the folder through the FUSE mount at `/android/mnt/sdcard` (the engine
   Fsys owns the card; a worker thread inside `im.elf` is the natural place), rather than the
