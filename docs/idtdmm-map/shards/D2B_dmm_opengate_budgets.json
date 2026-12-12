@@ -450,7 +450,7 @@
     },
     {
       "id": "dmm-unit-0x6193f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x6193f",
       "extents": [
@@ -461,10 +461,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2807"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x6193f (extent id(s) 0x8e).",
-      "note": "Config E0870: 0x8e->0x40->0x2f->0x1ef->... (R0=1,R5=1,nRules=6). E0876 table: av-cam.bin@0x63ddf60c (+0x8, 20B descriptor). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x8e->0x40->0x2f->0x1ef->... (R0=1,R5=1,nRules=6). E0876 table: av-cam.bin@0x63ddf60c (+0x8, 20B descriptor). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2807 replay: av-cam 0x63719876 requests it through E2795's wrapper 0x637038a0 (mode 1, by moveq); the original dmm.ko grants one extent of 0x1fa400 B (first placement 0x3c000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x60b3c",
@@ -1467,7 +1468,7 @@
     },
     {
       "id": "dmm-unit-0xe1600",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0xe1600",
       "extents": [
@@ -1477,10 +1478,11 @@
         "E0035",
         "E0870",
         "E0883",
-        "E0886"
+        "E0886",
+        "E2807"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0xe1600 (extent id(s) 0xdf).",
-      "note": "Config E0870: 0xdf->0x263->0x44c->0x33->... (R0=1,R5=1,nRules=8). E0883 consumer: av-cam.bin 0x63a90a7c -> 0x63a7d5d8 (r0, hop 1) (+2 more). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xdf->0x263->0x44c->0x33->... (R0=1,R5=1,nRules=8). E0883 consumer: av-cam.bin 0x63a90a7c -> 0x63a7d5d8 (r0, hop 1) (+2 more). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2807 replay: av-cam 0x6364fe5e requests it through E2801's builder 0x63c16054 (mode 1; the grant does not depend on the stack argument); the original dmm.ko grants one extent of 0x180 B (first placement 0x1098c700). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0xe2c50",
@@ -2640,7 +2642,7 @@
     },
     {
       "id": "dmm-unit-0x130",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x130",
       "extents": [
@@ -2651,10 +2653,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2807"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x130 (extent id(s) 0x16e).",
-      "note": "Config E0870: 0x16e->0x45b->0x45a (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638d2d5a -> 0x638e7830 in 0x638d2d0c (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x16e->0x45b->0x45a (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638d2d5a -> 0x638e7830 in 0x638d2d0c (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2807 replay: av-cam 0x638d2d5a requests it through AllocNewWait 0x638e7830 in mode 0 (r2 = an earlier result that must be 0); placed at Open; the original dmm.ko grants one extent of 0x9c8000 B (first placement 0x1a4e4000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x131",
@@ -6133,7 +6136,7 @@
     },
     {
       "id": "dmm-unit-0x2ad",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2ad",
       "extents": [
@@ -6144,10 +6147,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2807"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2ad (extent id(s) 0x3b5).",
-      "note": "Config E0870: 0x3b5->0x1d->0x41d->0x4ec (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638c614a -> 0x638e7830 in 0x638c60fc (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x3b5->0x1d->0x41d->0x4ec (R0=1,R5=1,nRules=64). E0876 consumer: av-cam.bin@0x638c614a -> 0x638e7830 in 0x638c60fc (1 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2807 replay: av-cam 0x638c614a requests it through AllocNewWait 0x638e7830 in mode 0 (r2 = an earlier result that must be 0); placed at Open; the original dmm.ko grants one extent of 0x7680 B (first placement 0x11fbac00). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x2ae",
@@ -10637,8 +10641,8 @@
     "total": 592,
     "unmapped": 0,
     "located": 81,
-    "decompiled": 200,
-    "spec_ready": 311,
+    "decompiled": 196,
+    "spec_ready": 315,
     "items": 592
   }
 }
