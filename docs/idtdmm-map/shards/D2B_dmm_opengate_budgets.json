@@ -2980,7 +2980,7 @@
     },
     {
       "id": "dmm-unit-0x160",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x160",
       "extents": [
@@ -2990,14 +2990,15 @@
         "E0035",
         "E0870",
         "E0884",
-        "E2769"
+        "E2769",
+        "E2806"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x160 (extent id(s) 0x19e).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (67108864B, mask=0xffffffffffffffff, 4/4 bodies). E2769 consumer (userspace dataflow scan, tools/research/dmm_userspace_consumers.py): libObj.so:0x150d0c (constant) via libObj.so:0x150b8c -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); libObj.so:0x1511fc (constant) via libObj.so:0x150b8c -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); libObj.so:0x151dcc (constant) via libObj.so:0x150b8c -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); libObj.so:0x152b5a (constant) via libObj.so:0x152638 -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); libObj.so:0x152cec (constant) via libObj.so:0x152638 -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); libObj.so:0x1545e2 (constant) via libObj.so:0x153714 -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); libObj.so:0x15624c (constant) via libObj.so:0x156068 -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); MPR_SCN_INSTALL_MAP_DEMOMOVIE.so:0x3d60 (constant) via MPR_SCN_INSTALL_MAP_DEMOMOVIE.so:0x3c60 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); MPR_SCN_INSTALL_MAP_DEMOMOVIE.so:0x54be (constant) via MPR_SCN_INSTALL_MAP_DEMOMOVIE.so:0x403c -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10)."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (67108864B, mask=0xffffffffffffffff, 4/4 bodies). E2769 consumer (userspace dataflow scan, tools/research/dmm_userspace_consumers.py): libObj.so:0x150d0c (constant) via libObj.so:0x150b8c -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); libObj.so:0x1511fc (constant) via libObj.so:0x150b8c -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); libObj.so:0x151dcc (constant) via libObj.so:0x150b8c -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); libObj.so:0x152b5a (constant) via libObj.so:0x152638 -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); libObj.so:0x152cec (constant) via libObj.so:0x152638 -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); libObj.so:0x1545e2 (constant) via libObj.so:0x153714 -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); libObj.so:0x15624c (constant) via libObj.so:0x156068 -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); MPR_SCN_INSTALL_MAP_DEMOMOVIE.so:0x3d60 (constant) via MPR_SCN_INSTALL_MAP_DEMOMOVIE.so:0x3c60 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); MPR_SCN_INSTALL_MAP_DEMOMOVIE.so:0x54be (constant) via MPR_SCN_INSTALL_MAP_DEMOMOVIE.so:0x403c -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10). E2806 replay: libObj passes it as a constant (0x150d0c, 0x1511fc, 0x15624c) through libObj 0x159c20 -> libInfraMediaCommon mcmn_dmm_alloc (mode 4); sending the same message from av-cam (message-equivalent replay, libObj not executed), the original dmm.ko grants one extent of 0x4000000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x164",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x164",
       "extents": [
@@ -3007,10 +3008,11 @@
         "E0035",
         "E0870",
         "E0883",
-        "E0886"
+        "E0886",
+        "E2806"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x164 (extent id(s) 0x1a2).",
-      "note": "Config E0870: 0x1a2->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0883 consumer: lib/libObj.so 0x83e744 -> 0x83f4c0 (r0, 0x0061003c). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x1a2->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0883 consumer: lib/libObj.so 0x83e744 -> 0x83f4c0 (r0, 0x0061003c). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2806 replay: libObj passes it as a constant (0x83e744) through libObj's own builder 0x83f4c0 (AllocUnitNew, mode 1); sending the same message from av-cam (message-equivalent replay, libObj not executed), the original dmm.ko grants one extent of 0x3000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x166",
@@ -4680,7 +4682,7 @@
     },
     {
       "id": "dmm-unit-0x220",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x220",
       "extents": [
@@ -4691,10 +4693,11 @@
         "E0870",
         "E0884",
         "E0886",
-        "E2769"
+        "E2769",
+        "E2806"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x220 (extent id(s) 0x29c).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (819200B, mask=0x0000000000000001, 3/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E2769 consumer (userspace dataflow scan, tools/research/dmm_userspace_consumers.py): libObj.so:0x12895e (constant) via libObj.so:0x1288fc -> libObj.so:0x19956e -> libObj.so:0x199470 -> libObj.so:0x199404 -> libBizFw.so:0x35c18 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); libObj.so:0x1289a0 (constant) via libObj.so:0x1288fc -> libObj.so:0x19956e -> libObj.so:0x199470 -> libObj.so:0x199404 -> libBizFw.so:0x35c18 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10)."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (819200B, mask=0x0000000000000001, 3/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E2769 consumer (userspace dataflow scan, tools/research/dmm_userspace_consumers.py): libObj.so:0x12895e (constant) via libObj.so:0x1288fc -> libObj.so:0x19956e -> libObj.so:0x199470 -> libObj.so:0x199404 -> libBizFw.so:0x35c18 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); libObj.so:0x1289a0 (constant) via libObj.so:0x1288fc -> libObj.so:0x19956e -> libObj.so:0x199470 -> libObj.so:0x199404 -> libBizFw.so:0x35c18 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10). E2806 replay: libObj passes it as a constant (0x12895e) through libObj 0x19956e -> 0x199470 -> 0x199404 -> libBizFw DmmCh::allocNew (mode 1); sending the same message from av-cam (message-equivalent replay, libObj not executed), the original dmm.ko grants one extent of 0xc8000 B (first placement 0x1bf4b800). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x223",
@@ -5573,7 +5576,7 @@
     },
     {
       "id": "dmm-unit-0x284",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x284",
       "extents": [
@@ -5583,10 +5586,11 @@
         "E0035",
         "E0870",
         "E0884",
-        "E2769"
+        "E2769",
+        "E2806"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x284 (extent id(s) 0x364).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (1843456B, mask=0x0000000000000001, 3/4 bodies). E2769 consumer (userspace dataflow scan, tools/research/dmm_userspace_consumers.py): libObj.so:0x128b6a (constant) via libObj.so:0x128b1c -> libObj.so:0x19956e -> libObj.so:0x199470 -> libObj.so:0x199404 -> libBizFw.so:0x35c18 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10)."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (1843456B, mask=0x0000000000000001, 3/4 bodies). E2769 consumer (userspace dataflow scan, tools/research/dmm_userspace_consumers.py): libObj.so:0x128b6a (constant) via libObj.so:0x128b1c -> libObj.so:0x19956e -> libObj.so:0x199470 -> libObj.so:0x199404 -> libBizFw.so:0x35c18 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10). E2806 replay: libObj passes it as a constant (0x128b6a) through libObj 0x19956e -> 0x199470 -> 0x199404 -> libBizFw DmmCh::allocNew (mode 1); sending the same message from av-cam (message-equivalent replay, libObj not executed), the original dmm.ko grants one extent of 0x1c2100 B (first placement 0x1c200000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x285",
@@ -5676,7 +5680,7 @@
     },
     {
       "id": "dmm-unit-0x28b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x28b",
       "extents": [
@@ -5687,14 +5691,15 @@
         "E0870",
         "E0884",
         "E0886",
-        "E2769"
+        "E2769",
+        "E2806"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x28b (extent id(s) 0x380).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (819200B, mask=0x0000000000000001, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E2769 consumer (userspace dataflow scan, tools/research/dmm_userspace_consumers.py): libObj.so:0x12c9c4 (constant) via libObj.so:0x12c98c -> libObj.so:0x199470 -> libObj.so:0x199404 -> libBizFw.so:0x35c18 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10)."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (819200B, mask=0x0000000000000001, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E2769 consumer (userspace dataflow scan, tools/research/dmm_userspace_consumers.py): libObj.so:0x12c9c4 (constant) via libObj.so:0x12c98c -> libObj.so:0x199470 -> libObj.so:0x199404 -> libBizFw.so:0x35c18 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10). E2806 replay: libObj passes it as a constant (0x12c9c4) through libObj 0x199470 -> 0x199404 -> libBizFw DmmCh::allocNew (mode 1); sending the same message from av-cam (message-equivalent replay, libObj not executed), the original dmm.ko grants one extent of 0xc8000 B (first placement 0x1a190000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x28c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x28c",
       "extents": [
@@ -5705,10 +5710,11 @@
         "E0870",
         "E0884",
         "E0886",
-        "E2769"
+        "E2769",
+        "E2806"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x28c (extent id(s) 0x381).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (819200B, mask=0x0000000000000001, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E2769 consumer (userspace dataflow scan, tools/research/dmm_userspace_consumers.py): libObj.so:0x12ae7e (constant) via libObj.so:0x12ae10 -> libObj.so:0x19956e -> libObj.so:0x199470 -> libObj.so:0x199404 -> libBizFw.so:0x35c18 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); libObj.so:0x12aebe (constant) via libObj.so:0x12ae10 -> libObj.so:0x19956e -> libObj.so:0x199470 -> libObj.so:0x199404 -> libBizFw.so:0x35c18 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10)."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (819200B, mask=0x0000000000000001, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E2769 consumer (userspace dataflow scan, tools/research/dmm_userspace_consumers.py): libObj.so:0x12ae7e (constant) via libObj.so:0x12ae10 -> libObj.so:0x19956e -> libObj.so:0x199470 -> libObj.so:0x199404 -> libBizFw.so:0x35c18 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10); libObj.so:0x12aebe (constant) via libObj.so:0x12ae10 -> libObj.so:0x19956e -> libObj.so:0x199470 -> libObj.so:0x199404 -> libBizFw.so:0x35c18 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10). E2806 replay: libObj passes it as a constant (0x12ae7e) through libObj 0x19956e -> 0x199470 -> 0x199404 -> libBizFw DmmCh::allocNew (mode 1); sending the same message from av-cam (message-equivalent replay, libObj not executed), the original dmm.ko grants one extent of 0xc8000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x28d",
@@ -9814,7 +9820,7 @@
     },
     {
       "id": "dmm-unit-0x3a3",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x3a3",
       "extents": [
@@ -9824,14 +9830,15 @@
         "E0035",
         "E0870",
         "E0884",
-        "E2769"
+        "E2769",
+        "E2806"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x3a3 (extent id(s) 0x4e9).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (67108864B, mask=0xffffffffffffffff, 4/4 bodies). E2769 consumer (userspace dataflow scan, tools/research/dmm_userspace_consumers.py): libObj.so:0x15624c (constant) via libObj.so:0x156068 -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10)."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (67108864B, mask=0xffffffffffffffff, 4/4 bodies). E2769 consumer (userspace dataflow scan, tools/research/dmm_userspace_consumers.py): libObj.so:0x15624c (constant) via libObj.so:0x156068 -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10). E2806 replay: libObj passes it as a constant (0x15624c) through libObj 0x159c20 -> libInfraMediaCommon mcmn_dmm_alloc (mode 4); sending the same message from av-cam (message-equivalent replay, libObj not executed), the original dmm.ko grants one extent of 0x4000000 B (first placement 0x8a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x3a4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x3a4",
       "extents": [
@@ -9841,10 +9848,11 @@
         "E0035",
         "E0870",
         "E0884",
-        "E2769"
+        "E2769",
+        "E2806"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x3a4 (extent id(s) 0x4ea).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (67108864B, mask=0xffffffffffffffff, 4/4 bodies). E2769 consumer (userspace dataflow scan, tools/research/dmm_userspace_consumers.py): libObj.so:0x15624c (constant) via libObj.so:0x156068 -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10)."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (67108864B, mask=0xffffffffffffffff, 4/4 bodies). E2769 consumer (userspace dataflow scan, tools/research/dmm_userspace_consumers.py): libObj.so:0x15624c (constant) via libObj.so:0x156068 -> libObj.so:0x159c20 -> libInfraMediaCommon.so:0xa8e0 = AllocUnitNew (userspace +0x04 = dmm.ko +0x10). E2806 replay: libObj passes it as a constant (0x15624c) through libObj 0x159c20 -> libInfraMediaCommon mcmn_dmm_alloc (mode 4); sending the same message from av-cam (message-equivalent replay, libObj not executed), the original dmm.ko grants one extent of 0x4000000 B (first placement 0xa7000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x3a5",
@@ -10629,8 +10637,8 @@
     "total": 592,
     "unmapped": 0,
     "located": 81,
-    "decompiled": 208,
-    "spec_ready": 303,
+    "decompiled": 200,
+    "spec_ready": 311,
     "items": 592
   }
 }
