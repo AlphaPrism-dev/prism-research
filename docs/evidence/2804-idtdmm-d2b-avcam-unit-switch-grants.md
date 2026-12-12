@@ -104,7 +104,7 @@ first placement on a fresh VM, and the switch makes them alternatives.
 `0x25c`) get handle `0xffff` with no extent, and `0x63c69cee` returns an error.
 A scratch run during this work repeated `0x261` and `0x25c` after SetAllocRule
 with each rule av-cam can set (1, 2, 4, 5, `0xc`, `0xd`; E2793), and they were
-refused every time. Why is not examined here.
+refused every time. This fits the configuration: E0870 reads each of these units' configured extent (for example 783 for `0x25c` and 793 for `0x261`) as missing from the ILCE-6400 2.00 `DmmConfig.bin`, with no rules (`nRules=0`). So `dmm.ko` has no extent to place them in on this body.
 
 ## Contract (37 units, `SPEC_READY`)
 
@@ -137,5 +137,5 @@ gap, sony-a7m3 capture-path verification (frontier F02), is unchanged.
 
 ## Next boundary
 
-- **The refused units `0x25c`–`0x261`:** which configured extent they need, and what holds it.
+- **The refused units `0x25c`–`0x261`:** whether another body's `DmmConfig.bin` defines their extents.
 - **The descriptor tables** `0x63e29e68`, `0x64525f80` and `0x63ddf6xx`.
