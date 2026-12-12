@@ -8,6 +8,8 @@ conflict, the root file wins. Tool rules (repo split, Rust first, reproducible s
 blocker to the next (search set, gated run, contract, model, persist) is in
 [SOLVER_PLAYBOOK.md](SOLVER_PLAYBOOK.md).
 
+- **ILCE-6700 (`sony-a6700`) sessions:** run `python -m tools.research.a6700_preflight` first and follow [docs/A6700_SESSION_SETUP.md](../A6700_SESSION_SETUP.md) (shared Ghidra MCP, free gdb ports, probe and parallel-agent conventions).
+
 ## The loop
 
 1. **Orient.** Run `python -m tools.research.a6700_preflight`. Open the frontier table in

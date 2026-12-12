@@ -1,6 +1,7 @@
 # Native (Rust) tools: agent rules
 
-This file applies under `tools/native/` and adds to `tools/AGENTS.md`.
+This file applies under `tools/native/` and adds to `tools/AGENTS.md` and to the repository root
+`AGENTS.MD`, which wins on conflict.
 
 - **Crate layout.** Each tool is one crate, `tools/native/<name>/`, with a `Cargo.toml` and a
   `Cargo.lock`. Commit the lock file. Use stable Rust, no nightly features, and keep dependencies

@@ -37,7 +37,6 @@ See [docs/INDEX.md](docs/INDEX.md) and [docs/CURRENT_STATE.md](docs/CURRENT_STAT
 - Original code owns application logic/rendering in fidelity experiments. A bounded instruction probe is not a booted kernel, timing model, complete machine, or proof of deployment safety.
 - Preserve firmware, backups, and captures; modify separate outputs or overlays. Never silently refresh hashes. Keep upstream checkouts and `venv/` in place; do not change their Git state incidentally.
 - Material evidence records (not run notes) need input/tool identities, exact command/policy, original instruction support, serviced operations, observation/stop, assumptions, failures, repeatability, and next boundary. Preserve failed receipts and mark superseded conclusions. Update `README.md`/roadmap when status changes; never publish proprietary inputs or secrets.
-- ILCE-6700 roles, loop and tools (probes are never evidence): [docs/a6700-cp/AGENTS.md](docs/a6700-cp/AGENTS.md).
 - Delivery claims for backlog outcomes are read from `docs/map/coverage.toml` and enforced by `python3 -m tools.research.claim_coverage --check`; "mapped" is not "delivered". Report the row's verdict and gap, not a shard percentage. Rules and a worked example: [docs/map/CLAIM_DISCIPLINE.md](docs/map/CLAIM_DISCIPLINE.md).
 
 ## 5. Implementation, verification, and research tooling
@@ -55,8 +54,13 @@ See [docs/INDEX.md](docs/INDEX.md) and [docs/CURRENT_STATE.md](docs/CURRENT_STAT
 
 - Run focused checks during work, the full suite after substantive code changes, and real-firmware replays when their path changes. Preserve reports under new output directories. Boundary exits (including the `files` probe's expected exit 2) are not regressions.
 - **Standard QEMU/RE workflow ([docs/TCG_TRACE_WORKFLOW.md](docs/TCG_TRACE_WORKFLOW.md)):** Reuse saved `savevm` snapshots (`tools.research.qemu_snapshot`, `warm.py`) + the parameterized QEMU v7 TCG observer (`tools.research.qemu_tcg_trace`) + SQLite/WSL2 Ghidra index (`tools.research.symbol_index`) + fail-closed 13-body scanner (`tools.research.signature_scanner`) instead of iterative cold-boot probing or throwaway trace plugins.
-- **ILCE-6700 (`sony-a6700`) sessions:** run `python -m tools.research.a6700_preflight` first and follow [docs/A6700_SESSION_SETUP.md](docs/A6700_SESSION_SETUP.md) (shared Ghidra MCP, free gdb ports, probe and parallel-agent conventions).
 - **Cross-machine checkout ([docs/HOST_SWITCHING.md](docs/HOST_SWITCHING.md)):** macOS/Windows/WSL: Git carries tracked files; Syncthing carries git-ignored data (`.stignore`). Run `scripts/bootstrap.sh`/`.ps1`, `host_check`, `a6700_env`; `venv/`, `.mcp.json`, `artifacts/.host-state/` stay local. Stop QEMU/Ghidra, commit+push (`git add -N <new files>` before `git commit -o <own files>`), wait for Syncthing, `git pull`.
 - For substantial ARM/Thumb analysis, prefer the Ghidra MCP servers (`python -m tools.research.ghidra_mcp status --all`), the strmaps and `tools.research.symbol_index`; reuse only identity-matched evidence. Read [docs/DEPENDENCY_WORKFLOW.md](docs/DEPENDENCY_WORKFLOW.md) before following call chains.
 - References: [CONTRIBUTING.MD](CONTRIBUTING.MD) (including the standard batch PR integration workflow), [docs/LIVE_CAMERA_EMULATOR_WORKFLOW.md](docs/LIVE_CAMERA_EMULATOR_WORKFLOW.md), [docs/ADDING_A_BIONZX_CAMERA.md](docs/ADDING_A_BIONZX_CAMERA.md).
 - Complete historical experiment logs are preserved verbatim in [docs/archives/agent-notes-2026-11-13-e0210-to-e0476.md](docs/archives/agent-notes-2026-11-13-e0210-to-e0476.md) and [docs/archives/agent-notes-2026-11-09.md](docs/archives/agent-notes-2026-11-09.md). Keep `AGENTS.md` concise; refresh `docs/images/status_a6400.png` only for substantive research milestones.
+
+## 6. Nested instruction files
+
+Each adds to this file for its subtree; this file wins on conflict.
+- [docs/a6700-cp/AGENTS.md](docs/a6700-cp/AGENTS.md): ILCE-6700 roles, loop and tools (probes are never evidence), session start.
+- [tools/AGENTS.md](tools/AGENTS.md): tool code. [tools/native/AGENTS.md](tools/native/AGENTS.md): Rust crates.
