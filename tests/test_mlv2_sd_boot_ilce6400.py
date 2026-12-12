@@ -68,7 +68,7 @@ class SdBootIlce6400WorkerTests(unittest.TestCase):
     def setUp(self) -> None:
         self.text = WORKER.read_text(encoding="ascii")
 
-    @unittest.skipUnless(shutil.which("sh"), "no POSIX sh on this host")
+    @unittest.skipUnless(os.name != "nt" and shutil.which("sh"), "no POSIX sh on this host")
     def test_posix_syntax(self) -> None:
         subprocess.run(["sh", "-n", str(WORKER)], check=True)
 
@@ -130,7 +130,7 @@ class Ilce6400InstallerTests(unittest.TestCase):
             for mode in ("install", "uninstall", "full-install", "full-uninstall"):
                 self.assertEqual(inst6400.main(["--mode", mode, "--build", str(good)]), 2)
 
-    @unittest.skipUnless(shutil.which("sh") and shutil.which("sha256sum"), "requires POSIX sh and sha256sum")
+    @unittest.skipUnless(os.name != "nt" and shutil.which("sh") and shutil.which("sha256sum"), "requires POSIX sh and sha256sum")
     def test_worker_install_and_full_uninstall_overlay_roundtrip(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
