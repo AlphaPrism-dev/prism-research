@@ -1809,7 +1809,7 @@
     },
     {
       "id": "dmm-unit-0x190800",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x190800",
       "extents": [
@@ -1820,10 +1820,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E2808"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x190800 (extent id(s) 0xf6).",
-      "note": "Config E0870: 0xf6->0x1ff->0x33->0x1f1 (R0=0,R5=1,nRules=7). E0876 consumer: lib/libInfraMscServer.so@0x6c14 _ZN17MassStorageServer22UsbSyncAllocPhysBufferEtjPtPjS1_ (3 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xf6->0x1ff->0x33->0x1f1 (R0=0,R5=1,nRules=7). E0876 consumer: lib/libInfraMscServer.so@0x6c14 _ZN17MassStorageServer22UsbSyncAllocPhysBufferEtjPtPjS1_ (3 static site(s)). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2808 replay: libInfraMscServer.so MassStorageServer::UsbSyncAllocPhysBuffer (0x76e8) builds AllocUnitNew itself (mode 1) and sends it to dmm.ko's queue 0x0061003c; its two call sites (0x6c14, 0x6c92) pass this unit from a literal. Sending the same message from av-cam (message-equivalent replay, the library not executed), the original dmm.ko grants one extent of 0x80000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x13290e",
@@ -10642,8 +10643,8 @@
     "total": 592,
     "unmapped": 0,
     "located": 81,
-    "decompiled": 195,
-    "spec_ready": 316,
+    "decompiled": 194,
+    "spec_ready": 317,
     "items": 592
   }
 }

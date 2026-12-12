@@ -100,6 +100,7 @@ records = [
   "E2805",
   "E2806",
   "E2807",
+  "E2808",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -808,6 +809,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 av-cam requests five units at sites where a register fixed before the call carries the unit, mode or count: 0x130 (0x638d2d5a) and 0x2ad (0x638c614a) in AllocNewWait mode 0, 0xe1600 (0x6364fe5e) through 0x63c16054, 0x6193f (0x63719876) through 0x637038a0, and 0x32b (0x638fd7e4) through AllocUnitRendezvous 0x63940c50 with count 1 or 0x11. Replayed, the original dmm.ko gives 0x130 0x9c8000 B and 0x2ad 0x7680 at Open, 0xe1600 0x180, 0x6193f 0x1fa400 and 0x32b 0x10a400."
 evidence = ["E2807"]
+
+[[claim]]
+id = "DMM2808"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 libInfraMscServer.so MassStorageServer::UsbSyncAllocPhysBuffer (0x76e8) builds AllocUnitNew itself (opcode 1, unit at +4, -1 at +0xc, mode 1) and sends it to dmm.ko's queue 0x0061003c; two call sites pass unit 0x190800. Sending the same message from av-cam, the original dmm.ko grants it one extent of 0x80000 B."
+evidence = ["E2808"]
 
 # --------------------------------------------------------------- frontier
 
