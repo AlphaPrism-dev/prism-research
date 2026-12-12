@@ -109,6 +109,11 @@ class SmodInfo:
     has_targets: bool = False
     has_excl: bool = False
     excl_group: int = 0
+    has_submenu: bool = False
+    targets_count: int = 0
+    # Per-target (oril_b8, oril_bc, oril_aux48) from the TGT1 trailer; aux is 0 when the
+    # entry carries no ORIL +0x48 disambiguator (see _validate_targets_table).
+    target_orils: tuple[tuple[int, int, int], ...] = ()
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -130,6 +135,12 @@ class SmodInfo:
             "has_targets": self.has_targets,
             "has_excl": self.has_excl,
             "excl_group": self.excl_group,
+            "has_submenu": self.has_submenu,
+            "targets_count": self.targets_count,
+            "target_orils": [
+                {"oril_b8": f"{b8:#010x}", "oril_bc": f"{bc:#010x}", "oril_aux48": f"{aux:#010x}"}
+                for b8, bc, aux in self.target_orils
+            ],
         }
 
 
@@ -241,12 +252,25 @@ def _validate_submenu_table(data: bytes, offset: int, code_size: int, bss_size: 
     return offset + table_len + 4
 
 
-def _validate_targets_table(data: bytes, offset: int, code_size: int, bss_size: int, hook_count: int) -> int:
+def _validate_targets_table(
+    data: bytes, offset: int, code_size: int, bss_size: int, hook_count: int
+) -> tuple[int, tuple[tuple[int, int, int], ...]]:
+    """Validate a TGT1 trailer; return (end_offset, ((oril_b8, oril_bc, oril_aux48), ...)).
+
+    Header.reserved is the optional aux-appendix offset from the TGT1 start (0 = none).
+    The appendix sits immediately after the table FNV-1a: u32 count, count u32 aux words
+    (expected ORIL header word at +0x48 per entry, 0 = don't care), u32 FNV-1a of the
+    appendix words before it. It disambiguates entries sharing (oril_b8, oril_bc) --
+    ILCE-6100 1.00 and ILCE-6400 8.2.6.0 share those words but differ at +0x48 (E9106).
+    Loaders without aux support ignore the appendix and keep the first ORIL match, which
+    is the pre-aux behaviour. Entries sharing (oril_b8, oril_bc) must carry distinct
+    non-zero aux values; a zero aux next to a duplicate ORIL is ambiguous and rejected.
+    """
     if hook_count != 0:
         raise SmodError("SMOD v2 TGT1 trailer requires header hook_count == 0")
     if len(data) < offset + _TARGET_HDR.size:
         raise SmodError("SMOD v2 TGT1 header truncated")
-    magic, target_count, _tflags, bss_idx_off, _reserved = _TARGET_HDR.unpack_from(data, offset)
+    magic, target_count, _tflags, bss_idx_off, aux_off = _TARGET_HDR.unpack_from(data, offset)
     if magic != SMOD_TARGET_MAGIC:
         raise SmodError("Invalid SMOD v2 TGT1 magic")
     if not 1 <= target_count <= SMOD_MAX_TARGETS:
@@ -254,10 +278,12 @@ def _validate_targets_table(data: bytes, offset: int, code_size: int, bss_size: 
     if bss_idx_off != SMOD_TARGET_NO_BSS and (bss_idx_off + 4 > bss_size or bss_idx_off > 0xFFFFFFFB):
         raise SmodError("SMOD v2 TGT1 bss_idx_off exceeds bss_size")
     cur = offset + _TARGET_HDR.size
+    orils: list[tuple[int, int]] = []
     for t_idx in range(target_count):
         if len(data) < cur + _TARGET_ENTRY.size:
             raise SmodError(f"SMOD v2 TGT1 entry {t_idx} truncated")
         _b8, _bc, t_hooks, t_patches, _res = _TARGET_ENTRY.unpack_from(data, cur)
+        orils.append((_b8, _bc))
         cur += _TARGET_ENTRY.size
         if t_hooks > SMOD_MAX_HOOKS or t_patches > SMOD_MAX_TARGET_PATCHES:
             raise SmodError(f"SMOD v2 TGT1 entry {t_idx} hook/patch count exceeds loader limits")
@@ -283,7 +309,35 @@ def _validate_targets_table(data: bytes, offset: int, code_size: int, bss_size: 
     (expected_fnv,) = struct.unpack_from("<I", data, cur)
     if fnv1a_32(data[offset:cur]) != expected_fnv:
         raise SmodError("SMOD v2 TGT1 table fails FNV-1a checksum")
-    return cur + 4
+    cur += 4
+    aux_words: tuple[int, ...] = (0,) * target_count
+    if aux_off != 0:
+        if aux_off != cur - offset:
+            raise SmodError("SMOD v2 TGT1 aux appendix must follow the table checksum")
+        aux_len = 4 + target_count * 4 + 4
+        if len(data) < cur + aux_len:
+            raise SmodError("SMOD v2 TGT1 aux appendix truncated")
+        (aux_count,) = struct.unpack_from("<I", data, cur)
+        if aux_count != target_count:
+            raise SmodError("SMOD v2 TGT1 aux appendix count does not match target_count")
+        aux_words = struct.unpack_from(f"<{target_count}I", data, cur + 4)
+        (aux_fnv,) = struct.unpack_from("<I", data, cur + aux_len - 4)
+        if fnv1a_32(data[cur : cur + aux_len - 4]) != aux_fnv:
+            raise SmodError("SMOD v2 TGT1 aux appendix fails FNV-1a checksum")
+        cur += aux_len
+    targets: list[tuple[int, int, int]] = []
+    seen: dict[tuple[int, int], set[int]] = {}
+    for (b8, bc), aux in zip(orils, aux_words):
+        if (b8, bc) == (0, 0):
+            raise SmodError("SMOD v2 TGT1 target has (0, 0) ORIL signature")
+        prev_auxes = seen.setdefault((b8, bc), set())
+        if prev_auxes and (aux in prev_auxes or aux == 0 or 0 in prev_auxes):
+            raise SmodError(
+                f"SMOD v2 TGT1 duplicate ORIL signature ({b8:#x}, {bc:#x}) without distinct aux words"
+            )
+        prev_auxes.add(aux)
+        targets.append((b8, bc, aux))
+    return cur, tuple(targets)
 
 
 def _validate_excl_trailer(data: bytes, offset: int) -> tuple[int, int]:
@@ -348,8 +402,9 @@ def _parse_v2(data: bytes) -> SmodInfo:
             raise SmodError("SMOD v2 submenu and action flags are mutually exclusive")
         trail_off = _validate_submenu_table(data, trail_off, code_size, bss_size)
     has_targets = bool(flags & SMOD_V2_FLAG_TARGETS)
+    target_orils: tuple[tuple[int, int, int], ...] = ()
     if has_targets:
-        trail_off = _validate_targets_table(data, trail_off, code_size, bss_size, hook_count)
+        trail_off, target_orils = _validate_targets_table(data, trail_off, code_size, bss_size, hook_count)
     has_excl = bool(flags & SMOD_V2_FLAG_EXCL)
     excl_group = 0
     if has_excl:
@@ -374,6 +429,9 @@ def _parse_v2(data: bytes) -> SmodInfo:
         has_targets=has_targets,
         has_excl=has_excl,
         excl_group=excl_group,
+        has_submenu=bool(flags & SMOD_V2_FLAG_SUBMENU),
+        targets_count=len(target_orils),
+        target_orils=target_orils,
     )
 
 

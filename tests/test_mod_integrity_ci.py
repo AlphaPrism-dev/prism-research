@@ -45,7 +45,8 @@ def _parse_tgt1_orils(data: bytes) -> tuple[int, list[tuple[int, int, list[tuple
     if flags & 32:
         _, nitems, _, _, _ = struct.unpack_from("<IBBHI", data, pos)
         pos += 12 + nitems * 136 + 4
-    t_magic, t_cnt, _, bss_idx_off, _ = _TGT_HDR.unpack_from(data, pos)
+    tgt_start = pos
+    t_magic, t_cnt, _, bss_idx_off, aux_off = _TGT_HDR.unpack_from(data, pos)
     assert t_magic == 0x31544754
     if bss_idx_off != 0xFFFFFFFF:
         assert (bss_idx_off % 4) == 0 and bss_idx_off + 4 <= bss_size
@@ -61,6 +62,16 @@ def _parse_tgt1_orils(data: bytes) -> tuple[int, list[tuple[int, int, list[tuple
             hooks.append((lraw.rstrip(b"\0").decode("ascii"), loff, orig_b[:plen]))
         pos += nw * _TGT_WORD.size
         out.append((ob8, obc, hooks))
+    if aux_off:
+        # Aux appendix right after the table checksum: count + aux words + fnv.
+        aux_at = tgt_start + aux_off
+        assert aux_at == pos + 4, "aux appendix must follow the TGT1 checksum"
+        (aux_cnt,) = struct.unpack_from("<I", data, aux_at)
+        assert aux_cnt == t_cnt
+        aux_words = struct.unpack_from(f"<{t_cnt}I", data, aux_at + 4)
+        out = [(b8, bc, hooks, aux) for (b8, bc, hooks), aux in zip(out, aux_words)]
+    else:
+        out = [(b8, bc, hooks, 0) for b8, bc, hooks in out]
     return bss_idx_off, out
 
 
@@ -83,10 +94,17 @@ class TestModIntegrityCI(unittest.TestCase):
             self.assertEqual(info.hook_count, 0, mod_path)
             _bss_off, entries = _parse_tgt1_orils(data)
             self.assertGreaterEqual(len(entries), 1, mod_path)
-            orils = [(b8, bc) for b8, bc, _ in entries]
-            self.assertEqual(len(set(orils)), len(orils), f"duplicate ORIL in {mod_path}")
-            self.assertNotIn((0, 0), orils, mod_path)
-            for _b8, _bc, hooks in entries:
+            # (b8, bc) may repeat only with distinct non-zero aux words (E9106).
+            seen: dict[tuple[int, int], set[int]] = {}
+            for b8, bc, _hooks, aux in entries:
+                prev_auxes = seen.setdefault((b8, bc), set())
+                if prev_auxes:
+                    self.assertNotIn(aux, prev_auxes, f"duplicate ORIL+aux in {mod_path}")
+                    self.assertNotEqual(aux, 0, f"ambiguous duplicate ORIL in {mod_path}")
+                    self.assertNotIn(0, prev_auxes, f"ambiguous duplicate ORIL in {mod_path}")
+                prev_auxes.add(aux)
+            self.assertNotIn((0, 0), [(b8, bc) for b8, bc, _h, _a in entries], mod_path)
+            for _b8, _bc, hooks, _aux in entries:
                 for lib_name, _loff, orig_b in hooks:
                     self.assertTrue(lib_name.endswith((".so", ".bin")) or lib_name, mod_path)
                     self.assertGreater(len(orig_b), 0, mod_path)
@@ -118,7 +136,7 @@ class TestModIntegrityCI(unittest.TestCase):
         mtf_info = parse_smod(mtf_bytes, filename="MenuTouchFull.mod")
         self.assertTrue(mtf_info.has_targets)
         _, entries = _parse_tgt1_orils(mtf_bytes)
-        oril_b8s = {b8 for b8, _bc, _ in entries}
+        oril_b8s = {b8 for b8, _bc, _h, _a in entries}
         self.assertIn(0x644D3380, oril_b8s)
         self.assertIn(0x644F1000, oril_b8s)
 
