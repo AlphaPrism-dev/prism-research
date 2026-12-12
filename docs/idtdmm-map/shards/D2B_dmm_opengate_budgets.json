@@ -1716,7 +1716,7 @@
     },
     {
       "id": "dmm-unit-0x50b58",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x50b58",
       "extents": [
@@ -1726,10 +1726,11 @@
         "E0035",
         "E0870",
         "E0884",
-        "E0886"
+        "E0886",
+        "E2805"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x50b58 (extent id(s) 0xf0).",
-      "note": "E0884 budget 48834560B mask=0xffffffffffffffff; consumer: ILCE-6400-2.00 libObj.so@0x9644e8->0x9640c8(r1). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "E0884 budget 48834560B mask=0xffffffffffffffff; consumer: ILCE-6400-2.00 libObj.so@0x9644e8->0x9640c8(r1). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2805 replay: libObj.so's own builder 0x9640c8 (called at 0x9644e8 with the unit as a constant) sends AllocUnitNew in mode 1 to dmm.ko's queue 0x0061003c; sending the same message from av-cam (message-equivalent replay, libObj not executed), the original dmm.ko grants one extent of 0x2e92800 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x50b5f",
@@ -2212,7 +2213,7 @@
     },
     {
       "id": "dmm-unit-0x50b79",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x50b79",
       "extents": [
@@ -2222,10 +2223,11 @@
         "E0035",
         "E0870",
         "E0884",
-        "E0886"
+        "E0886",
+        "E2805"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x50b79 (extent id(s) 0x139).",
-      "note": "E0884 budget 46088192B mask=0xffffffffffffffff; consumer: ILCE-6400-2.00 libObj.so@0x9644e8->0x9640c8(r1). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "E0884 budget 46088192B mask=0xffffffffffffffff; consumer: ILCE-6400-2.00 libObj.so@0x9644e8->0x9640c8(r1). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2805 replay: libObj.so's own builder 0x9640c8 (called at 0x9644e8 with the unit as a constant) sends AllocUnitNew in mode 1 to dmm.ko's queue 0x0061003c; sending the same message from av-cam (message-equivalent replay, libObj not executed), the original dmm.ko grants one extent of 0x2bf4000 B (first placement 0x1a000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x152b02",
@@ -2744,7 +2746,7 @@
     },
     {
       "id": "dmm-unit-0x145",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x145",
       "extents": [
@@ -2754,10 +2756,11 @@
         "E0035",
         "E0870",
         "E0884",
-        "E0886"
+        "E0886",
+        "E2805"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x145 (extent id(s) 0x183).",
-      "note": "E0884 budget 4B mask=0xffffffffffffffff; consumer: ILCE-6400-2.00 libObj.so@0x9644e8->0x9640c8(r1). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "E0884 budget 4B mask=0xffffffffffffffff; consumer: ILCE-6400-2.00 libObj.so@0x9644e8->0x9640c8(r1). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2805 replay: libObj.so's own builder 0x9640c8 (called at 0x9644e8 with the unit as a constant) sends AllocUnitNew in mode 1 to dmm.ko's queue 0x0061003c; sending the same message from av-cam (message-equivalent replay, libObj not executed), the original dmm.ko grants one extent of 0x4 B (first placement 0x20192000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x149",
@@ -3466,7 +3469,7 @@
     },
     {
       "id": "dmm-unit-0x1ba",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x1ba",
       "extents": [
@@ -3476,14 +3479,15 @@
         "E0035",
         "E0870",
         "E0883",
-        "E0886"
+        "E0886",
+        "E2805"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1ba (extent id(s) 0x204).",
-      "note": "Config E0870: 0x204->0x2b2->0x22->0x2ae->... (R0=1,R5=1,nRules=64). E0883 consumer: lib/libObj.so 0x9643e0 -> 0x9640c8 (r1, 0x0061003c). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x204->0x2b2->0x22->0x2ae->... (R0=1,R5=1,nRules=64). E0883 consumer: lib/libObj.so 0x9643e0 -> 0x9640c8 (r1, 0x0061003c). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2805 replay: libObj.so's own builder 0x9640c8 (called at 0x9643e0 with the unit as a constant) sends AllocUnitNew in mode 1 to dmm.ko's queue 0x0061003c; sending the same message from av-cam (message-equivalent replay, libObj not executed), the original dmm.ko grants one extent of 0x4000 B (first placement 0x3e560000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1bb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x1bb",
       "extents": [
@@ -3493,10 +3497,11 @@
         "E0035",
         "E0870",
         "E0883",
-        "E0886"
+        "E0886",
+        "E2805"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1bb (extent id(s) 0x205).",
-      "note": "Config E0870: 0x205->0x2b2->0x22->0x2ae->... (R0=1,R5=1,nRules=64). E0883 consumer: lib/libObj.so 0x9643cc -> 0x9640c8 (r1, 0x0061003c). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x205->0x2b2->0x22->0x2ae->... (R0=1,R5=1,nRules=64). E0883 consumer: lib/libObj.so 0x9643cc -> 0x9640c8 (r1, 0x0061003c). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2805 replay: libObj.so's own builder 0x9640c8 (called at 0x9643cc with the unit as a constant) sends AllocUnitNew in mode 1 to dmm.ko's queue 0x0061003c; sending the same message from av-cam (message-equivalent replay, libObj not executed), the original dmm.ko grants one extent of 0x80 B (first placement 0x3e564000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1be",
@@ -4764,7 +4769,7 @@
     },
     {
       "id": "dmm-unit-0x22d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x22d",
       "extents": [
@@ -4774,10 +4779,11 @@
         "E0035",
         "E0870",
         "E0884",
-        "E0886"
+        "E0886",
+        "E2805"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x22d (extent id(s) 0x2b9).",
-      "note": "E0884 budget 4177920B mask=0xffffffffffffffff; consumer: ILCE-6400-2.00 libObj.so@0x9644e8->0x9640c8(r1). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "E0884 budget 4177920B mask=0xffffffffffffffff; consumer: ILCE-6400-2.00 libObj.so@0x9644e8->0x9640c8(r1). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2805 replay: libObj.so's own builder 0x9640c8 (called at 0x9644e8 with the unit as a constant) sends AllocUnitNew in mode 1 to dmm.ko's queue 0x0061003c; sending the same message from av-cam (message-equivalent replay, libObj not executed), the original dmm.ko grants one extent of 0x3fc000 B (first placement 0x3c000000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x22e",
@@ -4930,7 +4936,7 @@
     },
     {
       "id": "dmm-unit-0x23a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x23a",
       "extents": [
@@ -4940,10 +4946,11 @@
         "E0035",
         "E0870",
         "E0883",
-        "E0886"
+        "E0886",
+        "E2805"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x23a (extent id(s) 0x2cc).",
-      "note": "Config E0870: 0x2cc->0x2b4->0x2b2->0x22->... (R0=1,R5=1,nRules=64). E0883 consumer: lib/libObj.so 0x964f76 -> 0x9640c8 (r1, 0x0061003c). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x2cc->0x2b4->0x2b2->0x22->... (R0=1,R5=1,nRules=64). E0883 consumer: lib/libObj.so 0x964f76 -> 0x9640c8 (r1, 0x0061003c). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2805 replay: libObj.so's own builder 0x9640c8 (called at 0x964f76 with the unit as a constant) sends AllocUnitNew in mode 1 to dmm.ko's queue 0x0061003c; sending the same message from av-cam (message-equivalent replay, libObj not executed), the original dmm.ko grants one extent of 0x10000 B (first placement 0x3e4c0000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x23b",
@@ -7257,7 +7264,7 @@
     },
     {
       "id": "dmm-unit-0x2f9",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2f9",
       "extents": [
@@ -7267,10 +7274,11 @@
         "E0035",
         "E0870",
         "E0883",
-        "E0886"
+        "E0886",
+        "E2805"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2f9 (extent id(s) 0x422).",
-      "note": "Config E0870: 0x422->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0883 consumer: lib/libObj.so 0x964faa -> 0x9640c8 (r1, 0x0061003c). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0x422->0x33->0x1f1 (R0=1,R5=1,nRules=64). E0883 consumer: lib/libObj.so 0x964faa -> 0x9640c8 (r1, 0x0061003c). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2805 replay: libObj.so's own builder 0x9640c8 (called at 0x964faa with the unit as a constant) sends AllocUnitNew in mode 1 to dmm.ko's queue 0x0061003c; sending the same message from av-cam (message-equivalent replay, libObj not executed), the original dmm.ko grants one extent of 0x300000 B (first placement 0x1b9e6000). Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x2fa",
@@ -10621,8 +10629,8 @@
     "total": 592,
     "unmapped": 0,
     "located": 81,
-    "decompiled": 216,
-    "spec_ready": 295,
+    "decompiled": 208,
+    "spec_ready": 303,
     "items": 592
   }
 }

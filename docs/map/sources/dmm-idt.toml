@@ -97,6 +97,7 @@ records = [
   "E2802",
   "E2803",
   "E2804",
+  "E2805",
   "E9006",
   "external-a6000-emulator/*",
 ]
@@ -784,6 +785,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 av-cam's switch 0x636c9004 maps ids 1..0x3b to DMM units; 0x63c69cee requests the mapped unit through 0x636ca324 (AllocUnitNew, mode 4, synchronous). Replayed id by id, the original dmm.ko grants 37 DECOMPILED units one extent each (for example 0x33b and 0x33c 0x5400000 B, 0x2ba and 0x2bb 0x4800000, 0x153155/7/3 0x9a6800, 0x80153316 0x271780 at 0xfe000000); controls 0xe0b00, 0x50b0b and 0x50b0c match earlier records. Units 0x25c..0x261 (ids 0x30..0x35) are refused under every rule av-cam can set."
 evidence = ["E2804"]
+
+[[claim]]
+id = "DMM2805"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 libObj.so builds AllocUnitNew itself at 0x9640c8 (opcode 1, unit at +4, -1 at +0xc, mode 1) and sends it to dmm.ko's queue 0x0061003c; its callers pass constant units. Sending the same message from av-cam, the original dmm.ko grants 0x1ba 0x4000 B, 0x1bb 0x80, 0x23a 0x10000, 0x2f9 0x300000, 0x22d 0x3fc000, 0x145 4, 0x50b58 0x2e92800 and 0x50b79 0x2bf4000 (one extent each), matching E0884's budgets where recorded."
+evidence = ["E2805"]
 
 # --------------------------------------------------------------- frontier
 
