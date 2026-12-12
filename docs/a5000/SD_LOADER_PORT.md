@@ -65,10 +65,20 @@ Application tab, not a 7th tab), and applies a mod's hooks when its row is switc
 The a5000 RE (`boot/0003` of Oein/a5000-cfw) shows `/sbin/init` reads `/setting/env.txt` and honours
 `LD_PRELOAD` only when `/setting/mode/dmode` exists, and the preload is inherited into `im.elf`.
 Both files live on `/setting` (rw FAT, NAND-backed, reboot-recoverable), so a hook `.so` placed there
-and named in `env.txt`, with `dmode` present, is the entry point — the emulator-checked a5000
-equivalent of the `CXD90045` `/etc/ld.so.preload` route. This writes `/setting`, so it is a NAND
-change: emulator (NAND clone) only here, and on a camera it is governed by the prism-loader repo's
-hardware-verification rule, not this one.
+and named in `env.txt`, with `dmode` present, is the entry point — the a5000 equivalent of the
+`CXD90045` `/etc/ld.so.preload` route.
+
+**This part is implemented**: [`mods/a5000/sd_boot/install_autostart.py`](../../mods/a5000/sd_boot/README.md)
+installs and removes exactly that autostart plumbing (it writes only `/setting/env.txt`,
+`/setting/mode/dmode` and copies a caller-supplied `.so` under `/setting`; it carries no payload of
+its own and writes no firmware byte). Its config builders are covered hermetically by
+`tests/test_a5000_sd_boot.py`. The underlying `env.txt` + `dmode` mechanism is the one the a5000
+project re-verified end-to-end in the emulator (`boot/0003`, 2026-12-08); the repo tool generates the
+same files and was not independently re-run on a booted guest here.
+
+What is still open is the **payload** this autostart would load: the in-`im.elf` mod loader of
+step (1). Writing `/setting` is a NAND change, so on a real camera this route is governed by the
+prism-loader repo's hardware-verification and recovery rule, not this one.
 
 ### 3. Mod Manager
 
