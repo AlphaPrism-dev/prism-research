@@ -131,4 +131,26 @@ no SD read, no firmware patch, no hooks):
   tool was changed to write env.txt with the `echo` builtin, one line at a time
   (`tests/test_a5000_sd_boot.py::test_uses_echo_not_printf`).
 - Not done: this proves only the autostart path; the mod-loader payload the autostart would carry
-  is still unbuilt (see [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md)).
+  is covered next (§6).
+
+## 6. SD mod loader: discovery verified, application gated off [E]
+
+`mods/a5000/mods_loader` builds a preload `.so` (CXD90014 counterpart of Mod Loader v2, reusing its
+SMOD v2 format and syscall helpers). Loaded into `im.elf` by the autostart, its constructor
+self-gates to `im.elf` and scans `/android/mnt/sdcard/MODS` and `/setting/a5k/mods`.
+
+- [E] A hook-free SMOD v2 test mod (`mods/a5000/mods_loader/testmod.c`, packed with
+  `tools.research.pack_mod_v2 --auto-on`, 284 B, 0 hooks) was placed in `/setting/a5k/mods`. After a
+  cold boot, `/setting/a5k/mods_loader.log` held `loader_start apply=off`, `discovered
+  /setting/a5k/mods/A5KTest.mod`, `code_size 216`, `loader_done`; `/proc/<im.elf>/maps` showed
+  `mods_loader.so` mapped; `im.elf` stayed up and the MENU tile grid rendered (screendump). So the
+  loader reads and validates mods from the card inside `im.elf` without disturbing the UI.
+- [E] With `/setting/a5k/mods/APPLY_IN_CTOR` present (the off-by-default apply path, which maps the
+  mod RWX, verifies its FNV-1a, and runs its `on(2)`), a cold boot **wedged `im.elf`**: the UI never
+  came up and the guest shell stopped answering. Applying/running a mod in the preload constructor is
+  too early. The apply path is therefore gated off; the real path is a deferred worker thread inside
+  `im.elf` (not yet built), per [docs/a5000/SD_LOADER_PORT.md](../../a5000/SD_LOADER_PORT.md) §1.
+- The first loader draft hung `im.elf` because its `getdents64` loop had no `reclen` guard; fixed
+  (`tests/test_a5000_mods_loader.py::test_getdents_loop_has_reclen_guard`).
+- Host checks of the SMOD v2 header-validation contract and the default-off apply gate:
+  `tests/test_a5000_mods_loader.py` (8 tests), no emulator or firmware input.

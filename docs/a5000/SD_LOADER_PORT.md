@@ -57,8 +57,24 @@ Application tab, not a 7th tab), and applies a mod's hooks when its row is switc
 - New for the a5000: read the folder through the FUSE mount at `/android/mnt/sdcard` (the engine
   Fsys owns the card; a worker thread inside `im.elf` is the natural place), rather than the
   `CXD90045` `/tmp_bt` + raw-FAT path. The `core.c` 7th-tab build does not apply.
-- Open: hook-application and code-cave relocation for the a5000 libraries (the menu rows do not load
-  mod code yet; they only keep their own value).
+
+**Partly implemented**: [`mods/a5000/mods_loader`](../../mods/a5000/mods_loader/README.md) builds a
+preload `.so` that, loaded into `im.elf` by the autostart, scans `/android/mnt/sdcard/MODS` and
+`/setting/a5k/mods` and **discovers and validates SMOD v2 mods** (header check, logged). Verified end
+to end in the emulator: with a hook-free test mod in `/setting/a5k/mods`, a cold boot logged
+`discovered … A5KTest.mod` / `code_size 216` with `im.elf` and the MENU UI healthy (receipt
+[`docs/evidence/external-a5000-mods/README.md`](../evidence/external-a5000-mods/README.md) §6).
+
+Still open:
+- **Application of a mod.** The engine (map RWX → FNV-1a verify → hook patch → `on(2)`) is written
+  but gated off: running a mod in the preload constructor wedged `im.elf` (UI never came up), even for
+  a hook-free mod. Application needs a **deferred worker thread** inside `im.elf` that waits past UI
+  init and for the SD card (the FUSE mount comes up ~54 s after `im.elf`). That thread is the next
+  increment.
+- **Menu rows for the discovered mods** (join the loader's list to the `mods/a5000/mods_menu` row
+  builder, injected in-process at the right menu-lifecycle point).
+- Hook-site tables and code-cave relocation for the a5000 libraries, for real feature mods, plus the
+  RLC1/SMNU/TGT1/EXC1 SMOD v2 trailers.
 
 ### 2. Start at power-on (sdboot)
 

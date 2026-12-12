@@ -1,0 +1,79 @@
+"""Hermetic tests for the a5000 mods_loader SMOD v2 header-validation contract.
+
+No emulator, no firmware input: this mirrors the check in mods/a5000/mods_loader/loader.c
+(read_header) against synthesized 68-byte SMOD v2 headers, so the loader's accept/reject rules are
+pinned. The loader C source is also scanned to confirm the apply path stays gated off by default.
+"""
+import os
+import struct
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+LOADER_C = os.path.join(HERE, "..", "mods", "a5000", "mods_loader", "loader.c")
+
+SMOD_MAGIC = 0x444F4D53
+FLAG_RELOC, FLAG_AUTO_ON, FLAG_SUBMENU, FLAG_TARGETS, FLAG_EXCL = 4, 8, 32, 64, 128
+MAX_HOOKS = 8
+
+
+def header(magic=SMOD_MAGIC, version=2, flags=0, code_size=256, fnv=0, bss=0,
+           on_off=1, off_off=0, hooks=0, name=b"T"):
+    return struct.pack("<3I32s6I", magic, version, flags, name,
+                       code_size, fnv, bss, on_off, off_off, hooks)
+
+
+def valid(h):
+    """Reimplements loader.c read_header's predicate on a 68-byte header."""
+    (magic, version, _flags, _name, code_size, _fnv, _bss, on_off, off_off, hooks) = \
+        struct.unpack("<3I32s6I", h)
+    return bool(magic == SMOD_MAGIC and version == 2
+                and code_size and code_size <= 0x40000 and hooks <= MAX_HOOKS
+                and (not on_off or ((on_off & 1) and on_off < code_size))
+                and (not off_off or ((off_off & 1) and off_off < code_size)))
+
+
+class HeaderValidationTest(unittest.TestCase):
+    def test_header_is_68_bytes(self):
+        self.assertEqual(len(header()), 68)
+
+    def test_plain_valid_header_accepted(self):
+        self.assertTrue(valid(header()))
+        self.assertTrue(valid(header(flags=FLAG_AUTO_ON, hooks=0)))
+
+    def test_bad_magic_or_version_rejected(self):
+        self.assertFalse(valid(header(magic=0xDEADBEEF)))
+        self.assertFalse(valid(header(version=1)))
+
+    def test_code_size_bounds(self):
+        self.assertFalse(valid(header(code_size=0)))
+        self.assertFalse(valid(header(code_size=0x40001)))
+        self.assertTrue(valid(header(code_size=0x40000, on_off=1, off_off=0)))
+
+    def test_hook_count_bound(self):
+        self.assertTrue(valid(header(hooks=MAX_HOOKS)))
+        self.assertFalse(valid(header(hooks=MAX_HOOKS + 1)))
+
+    def test_entry_offsets_must_be_thumb_and_in_range(self):
+        self.assertFalse(valid(header(on_off=2)))             # not Thumb (bit 0 clear)
+        self.assertFalse(valid(header(code_size=100, on_off=101)))  # out of range
+        self.assertTrue(valid(header(code_size=100, on_off=99)))
+        self.assertTrue(valid(header(on_off=0)))              # 0 = no entry
+
+
+class ApplyGateTest(unittest.TestCase):
+    def test_apply_is_off_by_default_in_source(self):
+        src = open(LOADER_C, encoding="utf-8").read()
+        # the constructor only applies when the explicit marker file is present
+        self.assertIn("APPLY_IN_CTOR", src)
+        self.assertIn("do_apply = exists(APPLY_FLAG)", src)
+        self.assertIn("scan_dir(DIR_SD, do_apply)", src)
+        # the self-gate to im.elf is present
+        self.assertIn('str_eq(comm, "im.elf", 6)', src)
+
+    def test_getdents_loop_has_reclen_guard(self):
+        src = open(LOADER_C, encoding="utf-8").read()
+        self.assertIn("if (reclen < 20u) break;", src)
+
+
+if __name__ == "__main__":
+    unittest.main()
