@@ -4460,7 +4460,9 @@
         "MPR66",
         "MPR67",
         "MPR68",
-        "MPR69"
+        "MPR69",
+        "MPR70",
+        "MPR72"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4505,7 +4507,9 @@
         "MPR41",
         "MPR66",
         "MPR68",
-        "MPR69"
+        "MPR69",
+        "MPR70",
+        "MPR72"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4663,7 +4667,8 @@
       ],
       "anchor": "libmpr.md#libmpr-osal-uipc",
       "active_claims": [
-        "MPR07"
+        "MPR07",
+        "MPR72"
       ],
       "inactive_claims": []
     },
@@ -4697,7 +4702,8 @@
       "anchor": "libmpr.md#libmpr-wfs-fileif",
       "active_claims": [
         "MPR09",
-        "MPR23"
+        "MPR23",
+        "MPR72"
       ],
       "inactive_claims": []
     },
@@ -4746,7 +4752,9 @@
       ],
       "anchor": "libmpr.md#libmpr-im-elf-scope",
       "active_claims": [
-        "MPR10"
+        "MPR10",
+        "MPR70",
+        "MPR72"
       ],
       "inactive_claims": []
     },
@@ -55072,6 +55080,24 @@
         "status": "verified-offline"
       }
     ],
+    "E9660": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR70",
+        "file": "9660-libmpr-live-qemu-a6400-im-elf-ipc-and-coverage.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9662": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR72",
+        "file": "9662-libmpr-tags-abi-uipc-peers-and-e2752-imports.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -64408,6 +64434,12 @@
       "libmpr"
     ],
     "9659-libmpr-dead-import-and-cli-tag-curation.md": [
+      "libmpr"
+    ],
+    "9660-libmpr-live-qemu-a6400-im-elf-ipc-and-coverage.md": [
+      "libmpr"
+    ],
+    "9662-libmpr-tags-abi-uipc-peers-and-e2752-imports.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

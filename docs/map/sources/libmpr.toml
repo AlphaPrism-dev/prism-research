@@ -69,6 +69,9 @@ records = [
   "E9658",
 
   "E9659",
+
+  "E9660",
+  "E9662",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -777,3 +780,17 @@ entities = ["libmpr.so", "libmpr.shard-map"]
 status = "verified-offline"
 text = "SHA-256-pinned curation manifest curation_e9659.json separates 289 dead/absent-provider UND imports and 88 non-subsystem CLI/punctuation tags from the active denominator (preserving 18 E2752 imports) and promotes 411 Unicorn-verified tag consumers to SPEC_READY (raw 71.83%, curated 76.05%)."
 evidence = ["E9659"]
+
+[[claim]]
+id = "MPR70"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.im-elf-scope"]
+status = "verified-offline"
+text = "Live sony-a6400 QEMU TCG coverage across boot_probe plus 4 scenarios (movie/still/playback/menu; 12,856 unique ASLR-normalized rel_pcs, 27,999 avcam_ipc + 1 avcam_upm hits), im.elf /proc/<pid>/maps + RW/heap snapshots, LiveSnapshotMachine replay, and bottom-up Tarjan SCC LIVE_DAG_CLOSED closure (linked-internal-qemu-index.json) promote 3 ABI items, 475 exports, 237 tags, and 10,574 M9R functions to SPEC_READY (preserving 18 E2752 imports LOCATED; raw 71.83% -> 81.76%, curated 76.05% -> 86.12%)."
+evidence = ["E9660"]
+
+[[claim]]
+id = "MPR72"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.osal-uipc", "libmpr.wfs-fileif", "libmpr.im-elf-scope"]
+status = "verified-offline"
+text = "Cross-library Unicorn replay (libmpr.so + 16 DT_NEEDED + 4 E2752 process-scope libraries + real 0x7ccf68 print ringbuffer) promotes 220 remaining DECOMPILED [TAG] subsystems (45 ringbuf-emitted, 11 0x259718 table-returned, 47 table-consumer, 117 non-NULL direct-consumer; 42 honestly retained DECOMPILED, 88 CLI tokens preserved LOCATED), closes the 3 remaining DECOMPILED ABI items (M1C wfs-fsys-io-contract, M2B xavc-multiplex-abi, M2E ifo-metadata-abi -> 12/12 SPEC_READY), attributes 14/16 E2747 UIPC queues to exact firmware servers (incl. av-cam.bin 0x00930101 SacLib, dmm.ko 0x0061003c, upm.ko 0x00920277, udate.ko 0x0090013d, utimer.ko 0x00910040..42, osal_ulogio.ko 0x008f013a/313/139, libObj.so GPS, libInfraMetaSupplier.so, libmpr.so CodecRcv), verifies all 18 E2752 imports inside their real provider ELFs (SPEC_READY, 297/297 = 100.00% curated imports), and re-confirms 0 providers across 273 .so libraries for all 289 dead imports."
+evidence = ["E9662"]

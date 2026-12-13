@@ -29,14 +29,16 @@
     },
     {
       "id": "osal-uipc-bridge",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "description": "Linux user-space OSAL/UIPC message bridge to av-cam.bin",
       "evidence": [
         "E2747:M1A:osal-census-replay",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660",
+        "E9662"
       ],
-      "notes": "DECOMPILED covers the libmpr.so side only: the 14 osal_* imports, their 128 call sites and seven wrapper families, decoded and replayed to import stops with labelled constructed OSAL results. The av-cam.bin end is not established: E2747 does not show which process or core serves any destination queue, including whether av-cam.bin serves any of them. (E2747)"
+      "notes": "SPEC_READY (E2747/E9660/E9662): 14 osal_* imports, 128 call sites, 7 wrapper families; linked Unicorn replay of libmpr.so 0x718db0 through real libosal_uipc.so completes all 6 /dev/uipc ioctls (0x8000000c, 0x8000000a, 0x80000004, 0x80000007, 0x8000000b, 0x8000000c -> r0=0). 14/16 queues attributed to exact firmware servers: dmm.ko (0x61003c), av-cam.bin (0x930101 SacLib receiver 0x63a7880e/0x63a7884a), utimer.ko (0x910040..42), udate.ko (0x90013d), upm.ko (0x920277), osal_ulogio.ko (0x8f013a/0x8f0313/0x8f0139), libObj.so (0xa00214/0xa08216 GPS), libInfraMetaSupplier.so (0x19c0506), and libmpr.so (0xc70047 CodecRcv); 0x55001f and 0xaf816f consumers outside static ELF literals recorded as unknown. (E9662)"
     },
     {
       "id": "plt-rel-plt-abi",
@@ -181,11 +183,12 @@
       "vaddr": "0x0034b40c",
       "size": 30,
       "cpp_class": "FlashLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -253,11 +256,12 @@
       "vaddr": "0x0034b4bc",
       "size": 132,
       "cpp_class": "FlashLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -317,11 +321,12 @@
       "vaddr": "0x0034b950",
       "size": 208,
       "cpp_class": "FlashLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -399,11 +404,12 @@
       "vaddr": "0x0034bd04",
       "size": 560,
       "cpp_class": "FlashLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -564,11 +570,12 @@
       "vaddr": "0x0034c6b4",
       "size": 196,
       "cpp_class": "FlashLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -652,11 +659,12 @@
       "vaddr": "0x0034cff8",
       "size": 168,
       "cpp_class": "FlashLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -841,11 +849,12 @@
       "vaddr": "0x0034db98",
       "size": 336,
       "cpp_class": "FlashLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -931,11 +940,12 @@
       "vaddr": "0x0034df14",
       "size": 22,
       "cpp_class": "FlashLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1080,11 +1090,12 @@
       "vaddr": "0x00722b7c",
       "size": 1456,
       "cpp_class": "PubUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1386,11 +1397,12 @@
       "vaddr": "0x007c68f4",
       "size": 172,
       "cpp_class": "MMgrFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1456,11 +1468,12 @@
       "vaddr": "0x008826d4",
       "size": 52,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1468,11 +1481,12 @@
       "vaddr": "0x00882708",
       "size": 66,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1665,11 +1679,12 @@
       "vaddr": "0x0088299a",
       "size": 50,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1677,11 +1692,12 @@
       "vaddr": "0x008829f2",
       "size": 34,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1689,11 +1705,12 @@
       "vaddr": "0x00882a14",
       "size": 52,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1701,12 +1718,13 @@
       "vaddr": "0x00882a48",
       "size": 46,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2887",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1714,11 +1732,12 @@
       "vaddr": "0x00882a78",
       "size": 68,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1738,11 +1757,12 @@
       "vaddr": "0x00882b2a",
       "size": 46,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1750,11 +1770,12 @@
       "vaddr": "0x00882b58",
       "size": 124,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1762,11 +1783,12 @@
       "vaddr": "0x00882bd4",
       "size": 160,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1774,11 +1796,12 @@
       "vaddr": "0x00882c74",
       "size": 320,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1786,11 +1809,12 @@
       "vaddr": "0x00882dd4",
       "size": 46,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1798,11 +1822,12 @@
       "vaddr": "0x00882e04",
       "size": 68,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1810,11 +1835,12 @@
       "vaddr": "0x00882ea8",
       "size": 132,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1858,11 +1884,12 @@
       "vaddr": "0x0089d620",
       "size": 88,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1882,11 +1909,12 @@
       "vaddr": "0x008a2ed0",
       "size": 52,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1894,11 +1922,12 @@
       "vaddr": "0x008a3326",
       "size": 46,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1906,11 +1935,12 @@
       "vaddr": "0x008a3420",
       "size": 46,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1930,11 +1960,12 @@
       "vaddr": "0x008a53da",
       "size": 50,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1942,11 +1973,12 @@
       "vaddr": "0x008a5490",
       "size": 54,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1954,11 +1986,12 @@
       "vaddr": "0x008a5526",
       "size": 50,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1966,11 +1999,12 @@
       "vaddr": "0x008a55b8",
       "size": 46,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1978,11 +2012,12 @@
       "vaddr": "0x008a5648",
       "size": 50,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1990,11 +2025,12 @@
       "vaddr": "0x008a5750",
       "size": 52,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2002,11 +2038,12 @@
       "vaddr": "0x008a5898",
       "size": 50,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2014,11 +2051,12 @@
       "vaddr": "0x008a5a96",
       "size": 52,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2026,11 +2064,12 @@
       "vaddr": "0x008a5b32",
       "size": 52,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2038,11 +2077,12 @@
       "vaddr": "0x008a5c06",
       "size": 46,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2050,11 +2090,12 @@
       "vaddr": "0x008a5c8c",
       "size": 50,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2062,11 +2103,12 @@
       "vaddr": "0x008a5fc4",
       "size": 50,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2074,11 +2116,12 @@
       "vaddr": "0x008a60d8",
       "size": 52,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2086,11 +2129,12 @@
       "vaddr": "0x008a61c4",
       "size": 52,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2098,11 +2142,12 @@
       "vaddr": "0x008a6296",
       "size": 46,
       "cpp_class": "MprIfLog",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     }
   ],
@@ -2160,19 +2205,21 @@
     },
     {
       "symbol": "_ZN9DmmAccess15DmmCloseAndFreeEt",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libmprctrl.so@0x0001fcf5 (size=32): R (r0=0, real libmprctrl->libosal_uipc ioctls=['0x80000004', '0x80000006', '0x80000007', '0x8000000a', '0x8000000b', '0x8000000c'])"
     },
     {
       "symbol": "_ZN9DmmAccess18DmmAllocateAndOpenEj",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libmprctrl.so@0x00020241 (size=88): R (r0=0, real libmprctrl->libosal_uipc ioctls=['0x80000004', '0x80000006', '0x80000007', '0x8000000a', '0x8000000b', '0x8000000c'])"
     },
     {
       "symbol": "ff4_l_vuplay_free_iseg",
@@ -2364,115 +2411,129 @@
     },
     {
       "symbol": "osal_create_waitable_thread",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libosal_utm.so@0x00000935 (size=180): R (NULL attr/out -> 0xfffffc00)"
     },
     {
       "symbol": "osal_dynamic_id",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libosal_uipc.so@0x00004841 (size=636): R (r0=0, /dev/uipc ioctl 0x8000000c)"
     },
     {
       "symbol": "osal_exit_thread",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libosal_utm.so@0x00000a31 (size=10): exact 10B Thumb body verified calling real libpthread.so.0 pthread_exit(0) (stop=fault@0xfffffffe)"
     },
     {
       "symbol": "osal_free_msg",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libosal_uipc.so@0x00004089 (size=172): R (r0=0, /dev/uipc ioctl 0x8000000b)"
     },
     {
       "symbol": "osal_rcv_msg_tmo",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libosal_uipc.so@0x00003ed9 (size=276): R (r0=0, /dev/uipc ioctl 0x80000007)"
     },
     {
       "symbol": "osal_reg_msg_queue_cb",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libosal_uipc.so@0x00004301 (size=220): R on invalid cb=NULL (0xfffffc00) + /dev/uipc ioctl 0x80000008 on valid registration"
     },
     {
       "symbol": "osal_set_cpu",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libosal_utm.so@0x00000a55 (size=40): R (r0=0 via sched_getaffinity + sched_setaffinity mask=0x3)"
     },
     {
       "symbol": "osal_snd_msg",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libosal_uipc.so@0x00003c35 (size=272): R (r0=0, /dev/uipc ioctl 0x80000004)"
     },
     {
       "symbol": "osal_snd_sync_direct",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libosal_uipc.so@0x00004135 (size=336): R (r0=0, /dev/uipc ioctl 0x80000006)"
     },
     {
       "symbol": "osal_snd_sync_msg",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libosal_uipc.so@0x00003ec9 (size=16): R (r0=0, /dev/uipc ioctl 0x80000005)"
     },
     {
       "symbol": "osal_thread_id",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libosal_utm.so@0x00000a3d (size=24): R (r0=0x8068340)"
     },
     {
       "symbol": "osal_unreg_msg_queue_cb",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libosal_uipc.so@0x00003b55 (size=222): R (r0=0, /dev/uipc ioctl 0x80000009)"
     },
     {
       "symbol": "osal_valloc_msg_wait",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libosal_uipc.so@0x00003fed (size=156): R (r0=0, /dev/uipc ioctl 0x8000000a)"
     },
     {
       "symbol": "osal_wait_thread_exit",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libosal_utm.so@0x000009f9 (size=56): R (NULL handle -> 0xfffffc00; self-join handle->tid==pthread_self() -> 0xfffffc00)"
     },
     {
       "symbol": "printf",
@@ -2772,24 +2833,26 @@
       "tag": "MemInfo",
       "occurrences": 141,
       "sample_vaddr": "0x00acca73",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "MprLib",
       "occurrences": 127,
       "sample_vaddr": "0x00b2e1e8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     }
   ],

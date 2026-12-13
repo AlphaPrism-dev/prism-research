@@ -95,11 +95,12 @@
       "vaddr": "0x00348d68",
       "size": 2968,
       "cpp_class": "DFB",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -130,11 +131,12 @@
       "vaddr": "0x0034fcd8",
       "size": 164,
       "cpp_class": "BBControl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -142,11 +144,12 @@
       "vaddr": "0x0034fd7c",
       "size": 216,
       "cpp_class": "BBControl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -166,11 +169,12 @@
       "vaddr": "0x00350140",
       "size": 82,
       "cpp_class": "BBControl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -191,11 +195,12 @@
       "vaddr": "0x003501c4",
       "size": 292,
       "cpp_class": "BBControl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -203,11 +208,12 @@
       "vaddr": "0x0038c5a4",
       "size": 52,
       "cpp_class": "FinalizerIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -215,11 +221,12 @@
       "vaddr": "0x0038c5d8",
       "size": 64,
       "cpp_class": "FinalizerIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -239,11 +246,12 @@
       "vaddr": "0x0038c668",
       "size": 48,
       "cpp_class": "FinalizerIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -251,11 +259,12 @@
       "vaddr": "0x0038e5d8",
       "size": 64,
       "cpp_class": "Finalizer",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -263,11 +272,12 @@
       "vaddr": "0x0038e618",
       "size": 72,
       "cpp_class": "Finalizer",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -275,11 +285,12 @@
       "vaddr": "0x0038e660",
       "size": 108,
       "cpp_class": "Finalizer",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -287,11 +298,12 @@
       "vaddr": "0x0038e6cc",
       "size": 64,
       "cpp_class": "Finalizer",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -435,11 +447,12 @@
       "vaddr": "0x003e2368",
       "size": 352,
       "cpp_class": "MovieEncoderMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -459,11 +472,12 @@
       "vaddr": "0x003e2644",
       "size": 38,
       "cpp_class": "MovieEncoderMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -544,11 +558,12 @@
       "vaddr": "0x003e4658",
       "size": 56,
       "cpp_class": "MRecFltMgr_bni",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -556,11 +571,12 @@
       "vaddr": "0x003e46cc",
       "size": 52,
       "cpp_class": "MRecFltMgr_bni",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -604,11 +620,12 @@
       "vaddr": "0x003e4bac",
       "size": 264,
       "cpp_class": "MRecFltMgr_bni",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -616,11 +633,12 @@
       "vaddr": "0x003e4e24",
       "size": 348,
       "cpp_class": "MRecFltMgrCreator",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -729,11 +747,12 @@
       "vaddr": "0x004022f4",
       "size": 420,
       "cpp_class": "RecMovieMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -841,11 +860,12 @@
       "vaddr": "0x004af748",
       "size": 720,
       "cpp_class": "DirectEngCoreEngine",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -914,11 +934,12 @@
       "vaddr": "0x004b3418",
       "size": 264,
       "cpp_class": "DirectEngIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1015,11 +1036,12 @@
       "vaddr": "0x00536494",
       "size": 88,
       "cpp_class": "K7FeaCore13GetVideoCodecEN3MPR6VCodecENS0_11ContentTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1113,11 +1135,12 @@
       "vaddr": "0x0070440c",
       "size": 480,
       "cpp_class": "MbpSessionMgrIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1125,11 +1148,12 @@
       "vaddr": "0x007045ec",
       "size": 88,
       "cpp_class": "MbpSessionMgrIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1307,11 +1331,12 @@
       "vaddr": "0x00787ca8",
       "size": 180,
       "cpp_class": "MMgr_Mcmd",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1504,11 +1529,12 @@
       "vaddr": "0x007a0348",
       "size": 212,
       "cpp_class": "MMgrCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1528,11 +1554,12 @@
       "vaddr": "0x007a0690",
       "size": 244,
       "cpp_class": "MMgrCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1552,11 +1579,12 @@
       "vaddr": "0x007a1258",
       "size": 256,
       "cpp_class": "MMgrCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1588,11 +1616,12 @@
       "vaddr": "0x007a1678",
       "size": 276,
       "cpp_class": "MMgrCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1600,11 +1629,12 @@
       "vaddr": "0x007a1fd0",
       "size": 160,
       "cpp_class": "MMgrCtrlState",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1612,11 +1642,12 @@
       "vaddr": "0x007a94a0",
       "size": 60,
       "cpp_class": "BgmMMgrIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1636,11 +1667,12 @@
       "vaddr": "0x007a9584",
       "size": 56,
       "cpp_class": "BgmMMgrIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1694,11 +1726,12 @@
       "vaddr": "0x007b2004",
       "size": 36,
       "cpp_class": "MMgrAviAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1719,11 +1752,12 @@
       "vaddr": "0x007b26e0",
       "size": 364,
       "cpp_class": "MMgrAviAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1731,11 +1765,12 @@
       "vaddr": "0x007b2870",
       "size": 324,
       "cpp_class": "MMgrAviAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1743,11 +1778,12 @@
       "vaddr": "0x007b2a98",
       "size": 120,
       "cpp_class": "MMgrAviAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1811,11 +1847,12 @@
       "vaddr": "0x007b2f24",
       "size": 36,
       "cpp_class": "MMgrAviAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1927,11 +1964,12 @@
       "vaddr": "0x007c71c0",
       "size": 204,
       "cpp_class": "MMgrMbpAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1939,11 +1977,12 @@
       "vaddr": "0x007c79a4",
       "size": 124,
       "cpp_class": "MMgrMbpAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1963,11 +2002,12 @@
       "vaddr": "0x007c9e40",
       "size": 140,
       "cpp_class": "MMgrRestoreStatus",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1975,11 +2015,12 @@
       "vaddr": "0x007c9ecc",
       "size": 78,
       "cpp_class": "MMgrRestoreStatus",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -1987,11 +2028,12 @@
       "vaddr": "0x007c9f3a",
       "size": 72,
       "cpp_class": "MMgrRestoreStatus",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2022,11 +2064,12 @@
       "vaddr": "0x00873470",
       "size": 92,
       "cpp_class": "MprCnv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2046,11 +2089,12 @@
       "vaddr": "0x008737f8",
       "size": 100,
       "cpp_class": "MprCnv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2107,11 +2151,12 @@
       "vaddr": "0x00873988",
       "size": 92,
       "cpp_class": "MprCnv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2119,11 +2164,12 @@
       "vaddr": "0x008739e4",
       "size": 396,
       "cpp_class": "MprCnv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2155,11 +2201,12 @@
       "vaddr": "0x00873c28",
       "size": 416,
       "cpp_class": "MprCnv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2167,11 +2214,12 @@
       "vaddr": "0x00874124",
       "size": 124,
       "cpp_class": "MprCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2817,11 +2865,12 @@
       "vaddr": "0x00877770",
       "size": 180,
       "cpp_class": "K10MprMonCtrl24ConPutCbFlushWriteStill2EPN5MprIf18Cb_FlushWriteStillE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -2920,11 +2969,12 @@
       "vaddr": "0x008791a4",
       "size": 304,
       "cpp_class": "K10MprMonCtrl16ConPutWriteStillEPN5MprIf13Cb_WriteStillE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -3020,11 +3070,12 @@
       "vaddr": "0x0089a8e6",
       "size": 476,
       "cpp_class": "write_still_info_dumper",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -3173,11 +3224,12 @@
       "vaddr": "0x008a6580",
       "size": 52,
       "cpp_class": "MPR",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -3195,11 +3247,12 @@
       "vaddr": "0x008d22cc",
       "size": 280,
       "cpp_class": "HddDcfRemcap",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -3207,11 +3260,12 @@
       "vaddr": "0x008d2c08",
       "size": 3666,
       "cpp_class": "HddDcfRemcap",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -3229,11 +3283,12 @@
       "vaddr": "0x008d4330",
       "size": 144,
       "cpp_class": "HddDcfRemcap",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -3241,11 +3296,12 @@
       "vaddr": "0x008d4c34",
       "size": 92,
       "cpp_class": "HddDcfRemcap",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -3253,11 +3309,12 @@
       "vaddr": "0x008d4e24",
       "size": 70,
       "cpp_class": "HddDcfRemcap",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -3324,11 +3381,12 @@
       "vaddr": "0x008d5e80",
       "size": 180,
       "cpp_class": "K16HddDcfRemcapUtil11CapPerPieceEN9PubRemcap13StillCalcModeEPKN3MPR12StillSizeTblEmmmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -3349,11 +3407,12 @@
       "vaddr": "0x008d5fd0",
       "size": 466,
       "cpp_class": "HddDcfRemcapUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -3373,11 +3432,12 @@
       "vaddr": "0x008d8bb8",
       "size": 68,
       "cpp_class": "RemcapMonLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -4450,11 +4510,12 @@
     },
     {
       "symbol": "_ZN9DmmAccess14AllocDmmMemoryEiPt",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libmprctrl.so@0x000209b5 (size=160): R (r0=0, real libmprctrl->libosal_uipc ioctls=['0x80000004', '0x80000006', '0x8000000a'])"
     },
     {
       "symbol": "_ZNKSs12find_last_ofEPKcjj",
@@ -5576,11 +5637,12 @@
     },
     {
       "symbol": "date_time_add_seconds",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2752"
+        "E2752",
+        "E9662"
       ],
-      "notes": ""
+      "notes": "E2752/E9662: provider libutil_date.so@0x00000975 (size=296): null->1; 2024-02-28T23:59:50+20s -> 2024-02-29T00:00:10 (r0=0)"
     },
     {
       "symbol": "dirfd",
@@ -6941,13 +7003,14 @@
       "tag": "0-2",
       "occurrences": 2,
       "sample_vaddr": "0x00b76869",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -7164,26 +7227,28 @@
       "tag": "1Frame",
       "occurrences": 1,
       "sample_vaddr": "0x009b2ab7",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "1stFileFize",
       "occurrences": 1,
       "sample_vaddr": "0x00a79593",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -7260,13 +7325,14 @@
       "tag": "2ndFile",
       "occurrences": 1,
       "sample_vaddr": "0x00a79593",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -7357,26 +7423,28 @@
       "tag": "ADDR",
       "occurrences": 7,
       "sample_vaddr": "0x00a7c0ca",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "ADEC",
       "occurrences": 2,
       "sample_vaddr": "0x009af3f8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -7409,13 +7477,14 @@
       "tag": "ALL",
       "occurrences": 2,
       "sample_vaddr": "0x009af47d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -7436,13 +7505,14 @@
       "tag": "APP",
       "occurrences": 1,
       "sample_vaddr": "0x009b2a7d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -7491,13 +7561,14 @@
       "tag": "AUDIO",
       "occurrences": 2,
       "sample_vaddr": "0x00a41793",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -7532,13 +7603,14 @@
       "tag": "AVCon",
       "occurrences": 1,
       "sample_vaddr": "0x009b2a9a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -7585,26 +7657,28 @@
       "tag": "AddStreamAddressList",
       "occurrences": 1,
       "sample_vaddr": "0x00a57f40",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "Addr",
       "occurrences": 3,
       "sample_vaddr": "0x00a2d8ed",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -7625,13 +7699,14 @@
       "tag": "Alloc",
       "occurrences": 1,
       "sample_vaddr": "0x00ad0d52",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -7692,13 +7767,14 @@
       "tag": "AudioCh",
       "occurrences": 1,
       "sample_vaddr": "0x00a7ba78",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -7733,13 +7809,14 @@
       "tag": "AviSetDef",
       "occurrences": 1,
       "sample_vaddr": "0x009657e9",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -7774,13 +7851,14 @@
       "tag": "BGM",
       "occurrences": 4,
       "sample_vaddr": "0x0096e11c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -7827,26 +7905,28 @@
       "tag": "BLANK",
       "occurrences": 1,
       "sample_vaddr": "0x009a1519",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "BOTTOM",
       "occurrences": 1,
       "sample_vaddr": "0x00b5799f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -7867,13 +7947,14 @@
       "tag": "BaseCc",
       "occurrences": 2,
       "sample_vaddr": "0x009b7e46",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -7936,13 +8017,14 @@
       "tag": "BbCtrl",
       "occurrences": 20,
       "sample_vaddr": "0x009a8b80",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -8039,26 +8121,28 @@
       "tag": "BufferSize",
       "occurrences": 2,
       "sample_vaddr": "0x00a1396d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "Byte",
       "occurrences": 5,
       "sample_vaddr": "0x00a7788f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -8093,13 +8177,14 @@
       "tag": "CALL",
       "occurrences": 2,
       "sample_vaddr": "0x009af39a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -8160,154 +8245,166 @@
       "tag": "CLIP",
       "occurrences": 3,
       "sample_vaddr": "0x00a78da2",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "CMD_CHANGE_SPEED",
       "occurrences": 1,
       "sample_vaddr": "0x009af4ec",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "CMD_ENTER",
       "occurrences": 3,
       "sample_vaddr": "0x009af326",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "CMD_EXIT",
       "occurrences": 3,
       "sample_vaddr": "0x009af326",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "CMD_FACE_SET",
       "occurrences": 1,
       "sample_vaddr": "0x009af5ba",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:thumb-ldr@0x0036295a",
         "E0885",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "CMD_MSG",
       "occurrences": 1,
       "sample_vaddr": "0x00ad0a35",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "CMD_NEXT_FRAME",
       "occurrences": 1,
       "sample_vaddr": "0x009af4ec",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "CMD_NEXT_PHOTO_MOVIE",
       "occurrences": 1,
       "sample_vaddr": "0x009af5ba",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:thumb-ldr@0x0036295a",
         "E0885",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "CMD_NEXT_THUMBNAIL",
       "occurrences": 1,
       "sample_vaddr": "0x009af4ec",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "CMD_RUN",
       "occurrences": 3,
       "sample_vaddr": "0x009af326",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "CMD_STOP",
       "occurrences": 3,
       "sample_vaddr": "0x009af326",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "CNT",
       "occurrences": 1,
       "sample_vaddr": "0x00a7bcb1",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -8327,13 +8424,14 @@
       "tag": "COM",
       "occurrences": 12,
       "sample_vaddr": "0x0096e8e6",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -8354,13 +8452,14 @@
       "tag": "COMMON",
       "occurrences": 1,
       "sample_vaddr": "0x00976b77",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -8381,104 +8480,112 @@
       "tag": "COMP_MSG",
       "occurrences": 1,
       "sample_vaddr": "0x00ad0bca",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "CONV",
       "occurrences": 2,
       "sample_vaddr": "0x009af3f8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "COUNT",
       "occurrences": 1,
       "sample_vaddr": "0x00a7c0ca",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "CS_FLSH",
       "occurrences": 4,
       "sample_vaddr": "0x009964b8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "CS_Queue",
       "occurrences": 1,
       "sample_vaddr": "0x00985deb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "CTRL",
       "occurrences": 2,
       "sample_vaddr": "0x00976b5f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "CUR",
       "occurrences": 1,
       "sample_vaddr": "0x00a7b26b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "CURRENT",
       "occurrences": 1,
       "sample_vaddr": "0x009ec9f9",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -8513,52 +8620,56 @@
       "tag": "ChmodProc",
       "occurrences": 1,
       "sample_vaddr": "0x00a1177e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "Close",
       "occurrences": 1,
       "sample_vaddr": "0x00ad0d00",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "CloseClip",
       "occurrences": 2,
       "sample_vaddr": "0x00a3e738",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "CmdID",
       "occurrences": 1,
       "sample_vaddr": "0x009aec25",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -8607,65 +8718,70 @@
       "tag": "Cond.ContentID",
       "occurrences": 6,
       "sample_vaddr": "0x00969655",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "Cond.Filter",
       "occurrences": 4,
       "sample_vaddr": "0x00969655",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "Cond.GroupId",
       "occurrences": 6,
       "sample_vaddr": "0x00969655",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "ContentCount",
       "occurrences": 13,
       "sample_vaddr": "0x00969980",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "ContentID",
       "occurrences": 4,
       "sample_vaddr": "0x00967d67",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -8684,65 +8800,70 @@
       "tag": "ContentType",
       "occurrences": 2,
       "sample_vaddr": "0x00973264",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "ContentTypeCombi",
       "occurrences": 1,
       "sample_vaddr": "0x00967cf4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "ContetID",
       "occurrences": 1,
       "sample_vaddr": "0x0096c534",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "DATA",
       "occurrences": 7,
       "sample_vaddr": "0x009aa8d1",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "DATA_ID",
       "occurrences": 1,
       "sample_vaddr": "0x0099cd00",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -8763,13 +8884,14 @@
       "tag": "DCIM_DIRFLG",
       "occurrences": 1,
       "sample_vaddr": "0x009e96dc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -8790,13 +8912,14 @@
       "tag": "DEBUGGING",
       "occurrences": 2,
       "sample_vaddr": "0x00a4dce8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -8817,39 +8940,42 @@
       "tag": "DELETE",
       "occurrences": 2,
       "sample_vaddr": "0x009af39a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "DENG",
       "occurrences": 1,
       "sample_vaddr": "0x00a1a5e2",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "DFA",
       "occurrences": 2,
       "sample_vaddr": "0x0099f822",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -8940,13 +9066,14 @@
       "tag": "DISPATCH",
       "occurrences": 11,
       "sample_vaddr": "0x00a6a9d2",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -8967,13 +9094,14 @@
       "tag": "DIV_TIME",
       "occurrences": 2,
       "sample_vaddr": "0x00a78e01",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -8994,13 +9122,14 @@
       "tag": "DUB",
       "occurrences": 2,
       "sample_vaddr": "0x00976b83",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -9047,13 +9176,14 @@
       "tag": "Data",
       "occurrences": 9,
       "sample_vaddr": "0x0099ad4f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -9074,13 +9204,14 @@
       "tag": "Debug",
       "occurrences": 5,
       "sample_vaddr": "0x009b379b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -9113,65 +9244,70 @@
       "tag": "Delete",
       "occurrences": 1,
       "sample_vaddr": "0x00969dce",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "DeviceName",
       "occurrences": 3,
       "sample_vaddr": "0x00ac1e21",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "Dir",
       "occurrences": 1,
       "sample_vaddr": "0x00ac2ba4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "DirName",
       "occurrences": 4,
       "sample_vaddr": "0x00ac13da",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "DirNo",
       "occurrences": 2,
       "sample_vaddr": "0x00ac1276",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -9192,13 +9328,14 @@
       "tag": "DirectEng",
       "occurrences": 1,
       "sample_vaddr": "0x00a1bd5d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -9232,26 +9369,28 @@
       "tag": "Divide",
       "occurrences": 1,
       "sample_vaddr": "0x00969df4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "DmacAccessor",
       "occurrences": 4,
       "sample_vaddr": "0x00a435f8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -9285,39 +9424,42 @@
       "tag": "DstJpgInfo",
       "occurrences": 1,
       "sample_vaddr": "0x00b2ea57",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "DstPI_ID",
       "occurrences": 1,
       "sample_vaddr": "0x00a78ca5",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "DstTime",
       "occurrences": 1,
       "sample_vaddr": "0x00a78ca5",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -9378,13 +9520,14 @@
       "tag": "EDIT",
       "occurrences": 1,
       "sample_vaddr": "0x00976b8f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -9403,26 +9546,28 @@
       "tag": "EFFECT",
       "occurrences": 11,
       "sample_vaddr": "0x0096e2e8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "EFFECT-IF",
       "occurrences": 1,
       "sample_vaddr": "0x009d0d93",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -9457,13 +9602,14 @@
       "tag": "ENTER",
       "occurrences": 2,
       "sample_vaddr": "0x009af2b1",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -9498,13 +9644,14 @@
       "tag": "ERROR",
       "occurrences": 21,
       "sample_vaddr": "0x009a1522",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -9579,13 +9726,14 @@
       "tag": "EXT_MMC",
       "occurrences": 1,
       "sample_vaddr": "0x00ad9988",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -9605,13 +9753,14 @@
       "tag": "E_PTM",
       "occurrences": 2,
       "sample_vaddr": "0x00a7bb44",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -9644,13 +9793,14 @@
       "tag": "Entry",
       "occurrences": 2,
       "sample_vaddr": "0x00ac1276",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -9671,52 +9821,56 @@
       "tag": "EntryID_ContentID",
       "occurrences": 18,
       "sample_vaddr": "0x00967ea1",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "EntryID_GroupId",
       "occurrences": 18,
       "sample_vaddr": "0x00967ea1",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "EntryId.ContentID",
       "occurrences": 6,
       "sample_vaddr": "0x00969655",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "EntryId.GroupId",
       "occurrences": 6,
       "sample_vaddr": "0x00969655",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -9735,13 +9889,14 @@
       "tag": "ErrCd",
       "occurrences": 1,
       "sample_vaddr": "0x009aec80",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -9818,39 +9973,42 @@
       "tag": "FACE-R",
       "occurrences": 1,
       "sample_vaddr": "0x009af0e6",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "FACE-W",
       "occurrences": 1,
       "sample_vaddr": "0x009af0e6",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "FACE_COUNT",
       "occurrences": 1,
       "sample_vaddr": "0x00a7c115",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -9871,13 +10029,14 @@
       "tag": "FAT_LOG",
       "occurrences": 2,
       "sample_vaddr": "0x00a0fdd0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -9898,13 +10057,14 @@
       "tag": "FBW",
       "occurrences": 1,
       "sample_vaddr": "0x009a79d8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -9925,13 +10085,14 @@
       "tag": "FILEHANDLE",
       "occurrences": 2,
       "sample_vaddr": "0x00b590cd",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -9952,13 +10113,14 @@
       "tag": "FILENO",
       "occurrences": 1,
       "sample_vaddr": "0x00a78315",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -9979,13 +10141,14 @@
       "tag": "FILESIZE",
       "occurrences": 5,
       "sample_vaddr": "0x00b58822",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -10006,13 +10169,14 @@
       "tag": "FILE_NOT_FOUND",
       "occurrences": 1,
       "sample_vaddr": "0x00a5508c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -10033,13 +10197,14 @@
       "tag": "FLT",
       "occurrences": 30,
       "sample_vaddr": "0x00a5542d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -10074,26 +10239,28 @@
       "tag": "FLUSH",
       "occurrences": 1,
       "sample_vaddr": "0x00976bef",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "FOLDER",
       "occurrences": 2,
       "sample_vaddr": "0x009ee87c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -10128,156 +10295,168 @@
       "tag": "FRAME_RATE_100000_1000",
       "occurrences": 1,
       "sample_vaddr": "0x0096b0ba",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "FRAME_RATE_120000_1001",
       "occurrences": 1,
       "sample_vaddr": "0x0096b0d3",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "FRAME_RATE_14000_1000",
       "occurrences": 1,
       "sample_vaddr": "0x0096b0a2",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "FRAME_RATE_200000_1000",
       "occurrences": 1,
       "sample_vaddr": "0x0096b0ec",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "FRAME_RATE_240000_1001",
       "occurrences": 1,
       "sample_vaddr": "0x0096b105",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "FRAME_RATE_24000_1000",
       "occurrences": 1,
       "sample_vaddr": "0x0096b02a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "FRAME_RATE_24000_1001",
       "occurrences": 1,
       "sample_vaddr": "0x0096b012",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "FRAME_RATE_25000_1000",
       "occurrences": 1,
       "sample_vaddr": "0x0096b042",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "FRAME_RATE_30000_1001",
       "occurrences": 1,
       "sample_vaddr": "0x0096b05a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "FRAME_RATE_50000_1000",
       "occurrences": 1,
       "sample_vaddr": "0x0096b072",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "FRAME_RATE_60000_1001",
       "occurrences": 1,
       "sample_vaddr": "0x0096b08a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "FRAME_RATE_OTHER",
       "occurrences": 1,
       "sample_vaddr": "0x0096b11e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -10298,52 +10477,56 @@
       "tag": "FaceNum",
       "occurrences": 2,
       "sample_vaddr": "0x009aa66c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "FaceParamID",
       "occurrences": 1,
       "sample_vaddr": "0x00ac2ba4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "FileCount",
       "occurrences": 6,
       "sample_vaddr": "0x00967f05",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "FileFormat",
       "occurrences": 1,
       "sample_vaddr": "0x009aec25",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -10363,52 +10546,56 @@
       "tag": "FileName",
       "occurrences": 5,
       "sample_vaddr": "0x00ac13da",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "FileNo",
       "occurrences": 2,
       "sample_vaddr": "0x00ac1276",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "FilePath",
       "occurrences": 4,
       "sample_vaddr": "0x00ac123d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "FileSize",
       "occurrences": 2,
       "sample_vaddr": "0x00ac1276",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -10427,65 +10614,70 @@
       "tag": "Flag",
       "occurrences": 1,
       "sample_vaddr": "0x00ac2ba4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "Flush",
       "occurrences": 1,
       "sample_vaddr": "0x00964ab7",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "FlushSize",
       "occurrences": 1,
       "sample_vaddr": "0x00a14b2b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "FolderId",
       "occurrences": 2,
       "sample_vaddr": "0x00967d67",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "Free",
       "occurrences": 1,
       "sample_vaddr": "0x00ad0d37",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -10533,13 +10725,14 @@
       "tag": "GET",
       "occurrences": 2,
       "sample_vaddr": "0x009af39a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -10560,13 +10753,14 @@
       "tag": "GOP",
       "occurrences": 4,
       "sample_vaddr": "0x00a1e599",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -10599,52 +10793,56 @@
       "tag": "GPS-R",
       "occurrences": 1,
       "sample_vaddr": "0x009af0e6",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "GPS-W",
       "occurrences": 1,
       "sample_vaddr": "0x009af0e6",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "GPSLOG",
       "occurrences": 3,
       "sample_vaddr": "0x00a302bf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "GPSLog",
       "occurrences": 1,
       "sample_vaddr": "0x00a31edf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -10693,13 +10891,14 @@
       "tag": "GPS_SDTimeDisable",
       "occurrences": 1,
       "sample_vaddr": "0x00ac2647",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -10734,26 +10933,28 @@
       "tag": "GetComEntryId",
       "occurrences": 3,
       "sample_vaddr": "0x009ec50b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "GetDispEpInfo",
       "occurrences": 1,
       "sample_vaddr": "0x00a7894b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -10774,26 +10975,28 @@
       "tag": "GpsParamId",
       "occurrences": 1,
       "sample_vaddr": "0x00ac2647",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "GroupId",
       "occurrences": 27,
       "sample_vaddr": "0x00967de8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -10826,13 +11029,14 @@
       "tag": "HDAVC",
       "occurrences": 2,
       "sample_vaddr": "0x00a62bea",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -10922,39 +11126,42 @@
       "tag": "HIGHLIGHT",
       "occurrences": 1,
       "sample_vaddr": "0x00976bd7",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "HIGH_PROFILE",
       "occurrences": 1,
       "sample_vaddr": "0x0096af82",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "HLContentFlag",
       "occurrences": 1,
       "sample_vaddr": "0x00ac2ba4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -11123,13 +11330,14 @@
       "tag": "IMPORT",
       "occurrences": 1,
       "sample_vaddr": "0x00976be3",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -11176,130 +11384,140 @@
       "tag": "INITTABLE",
       "occurrences": 1,
       "sample_vaddr": "0x009af326",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "INTERLACE_TYPE_INVALID",
       "occurrences": 1,
       "sample_vaddr": "0x0096b1d8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "INTERLACE_TYPE_PRACTICAL",
       "occurrences": 1,
       "sample_vaddr": "0x0096b1bd",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "INTERLACE_TYPE_PSEUDO",
       "occurrences": 1,
       "sample_vaddr": "0x0096b1a5",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "INTime",
       "occurrences": 2,
       "sample_vaddr": "0x00a78630",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "INVALID",
       "occurrences": 1,
       "sample_vaddr": "0x00af790c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "I_END",
       "occurrences": 2,
       "sample_vaddr": "0x00a7bb44",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "I_PTM",
       "occurrences": 2,
       "sample_vaddr": "0x00a7bb44",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "ImageType",
       "occurrences": 2,
       "sample_vaddr": "0x00a27a33",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "Img_Direction_Ref",
       "occurrences": 1,
       "sample_vaddr": "0x009b1593",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -11318,13 +11536,14 @@
       "tag": "InboxPath",
       "occurrences": 3,
       "sample_vaddr": "0x00a36879",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -11343,52 +11562,56 @@
       "tag": "InitTable",
       "occurrences": 2,
       "sample_vaddr": "0x009af4ec",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "InstList",
       "occurrences": 1,
       "sample_vaddr": "0x00ad2aba",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "Interval",
       "occurrences": 1,
       "sample_vaddr": "0x009aeb64",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "IsHLContent",
       "occurrences": 1,
       "sample_vaddr": "0x00ac2c13",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -11407,26 +11630,28 @@
       "tag": "IsWide",
       "occurrences": 1,
       "sample_vaddr": "0x00ac2c13",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "Item",
       "occurrences": 1,
       "sample_vaddr": "0x00a7b0e0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -11473,13 +11698,14 @@
       "tag": "KKAD",
       "occurrences": 1,
       "sample_vaddr": "0x00a7304e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -11542,13 +11768,14 @@
       "tag": "LBN",
       "occurrences": 1,
       "sample_vaddr": "0x00ac13da",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -11567,12 +11794,13 @@
       "tag": "LIBMPR_INFO",
       "occurrences": 4,
       "sample_vaddr": "0x00ad44c9",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -11591,13 +11819,14 @@
       "tag": "LRU",
       "occurrences": 1,
       "sample_vaddr": "0x00b57926",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -11646,52 +11875,56 @@
       "tag": "List",
       "occurrences": 1,
       "sample_vaddr": "0x00a7b0e0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "ListNo",
       "occurrences": 7,
       "sample_vaddr": "0x0095f529",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "LocationCluster",
       "occurrences": 1,
       "sample_vaddr": "0x0096c4cc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "MAIN_PROFILE",
       "occurrences": 1,
       "sample_vaddr": "0x0096af91",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -11712,13 +11945,14 @@
       "tag": "MARK_ID",
       "occurrences": 2,
       "sample_vaddr": "0x00a78630",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -11737,13 +11971,14 @@
       "tag": "MBPACCESS",
       "occurrences": 64,
       "sample_vaddr": "0x00a6e4b3",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -11764,26 +11999,28 @@
       "tag": "MCMD",
       "occurrences": 4,
       "sample_vaddr": "0x00a72370",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "MDEC",
       "occurrences": 5,
       "sample_vaddr": "0x009af3f8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -11804,104 +12041,112 @@
       "tag": "MEDIA",
       "occurrences": 1,
       "sample_vaddr": "0x00976b9b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "MEDIAID",
       "occurrences": 2,
       "sample_vaddr": "0x00ac1da9",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "MEDIA_ID",
       "occurrences": 1,
       "sample_vaddr": "0x0099cd00",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "MEM",
       "occurrences": 2,
       "sample_vaddr": "0x00ad079f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "MEMTEST",
       "occurrences": 15,
       "sample_vaddr": "0x00ad00f2",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "MERG",
       "occurrences": 1,
       "sample_vaddr": "0x009eb087",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "META",
       "occurrences": 1,
       "sample_vaddr": "0x00a4740e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "MINE",
       "occurrences": 3,
       "sample_vaddr": "0x009eaf1b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -11921,13 +12166,14 @@
       "tag": "MMC",
       "occurrences": 1,
       "sample_vaddr": "0x00ad9979",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -11962,39 +12208,42 @@
       "tag": "MMS_IOC_GETNUMBADBLK",
       "occurrences": 1,
       "sample_vaddr": "0x0099fb48",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "MMgrCtrltoMprIf",
       "occurrences": 7,
       "sample_vaddr": "0x00b0ca0a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "MMgrDfsFileAccessCtrl",
       "occurrences": 2,
       "sample_vaddr": "0x00b125bc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -12028,13 +12277,14 @@
       "tag": "MMgrWfsFileAccessCtrl",
       "occurrences": 4,
       "sample_vaddr": "0x00b14ca8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -12068,13 +12318,14 @@
       "tag": "MOVE",
       "occurrences": 1,
       "sample_vaddr": "0x00ad99b1",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -12095,13 +12346,14 @@
       "tag": "MOVW",
       "occurrences": 2,
       "sample_vaddr": "0x00a62bea",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -12122,13 +12374,14 @@
       "tag": "MPLS_Duration",
       "occurrences": 2,
       "sample_vaddr": "0x0096a273",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -12191,13 +12444,14 @@
       "tag": "MRU",
       "occurrences": 1,
       "sample_vaddr": "0x00b5792c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -12286,13 +12540,14 @@
       "tag": "MSM",
       "occurrences": 13,
       "sample_vaddr": "0x00b414c0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -12327,13 +12582,14 @@
       "tag": "MULTI",
       "occurrences": 4,
       "sample_vaddr": "0x009e9cfa",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -12368,13 +12624,14 @@
       "tag": "MXFW_TEST",
       "occurrences": 6,
       "sample_vaddr": "0x00a6b1e9",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -12493,26 +12750,28 @@
       "tag": "Main",
       "occurrences": 1,
       "sample_vaddr": "0x00a4d905",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "MainEvent",
       "occurrences": 1,
       "sample_vaddr": "0x0096c5d2",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -12533,13 +12792,14 @@
       "tag": "MajorVer",
       "occurrences": 1,
       "sample_vaddr": "0x00a7c568",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -12559,91 +12819,98 @@
       "tag": "MbpAcsr",
       "occurrences": 2,
       "sample_vaddr": "0x00b132d1",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "MediaID",
       "occurrences": 3,
       "sample_vaddr": "0x0099ccbc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "MemCondig",
       "occurrences": 2,
       "sample_vaddr": "0x00accdbb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "MemConfig",
       "occurrences": 6,
       "sample_vaddr": "0x00accd3d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "MemTest",
       "occurrences": 2,
       "sample_vaddr": "0x00acd1fd",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "Mem_DmmAccess",
       "occurrences": 8,
       "sample_vaddr": "0x00ad0b38",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "MenuType",
       "occurrences": 1,
       "sample_vaddr": "0x00a7b2dd",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -12662,13 +12929,14 @@
       "tag": "MinDuration",
       "occurrences": 1,
       "sample_vaddr": "0x00a7b460",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -12689,117 +12957,126 @@
       "tag": "MinorVer",
       "occurrences": 1,
       "sample_vaddr": "0x00a7c568",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "MovMulti",
       "occurrences": 1,
       "sample_vaddr": "0x009e2272",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "MoviePlayerIf",
       "occurrences": 3,
       "sample_vaddr": "0x009c9a76",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "MprDebug",
       "occurrences": 4,
       "sample_vaddr": "0x00b34669",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "MprFileIf",
       "occurrences": 25,
       "sample_vaddr": "0x00b31dcb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "MprLibParseExif",
       "occurrences": 2,
       "sample_vaddr": "0x00b3c2cf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "MprLibStill",
       "occurrences": 5,
       "sample_vaddr": "0x00b3c311",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "MsgID",
       "occurrences": 2,
       "sample_vaddr": "0x009aec25",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "Multiplex",
       "occurrences": 1,
       "sample_vaddr": "0x00a49d58",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -12820,78 +13097,84 @@
       "tag": "NBL",
       "occurrences": 11,
       "sample_vaddr": "0x009a8624",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "NCUR",
       "occurrences": 3,
       "sample_vaddr": "0x009eafbe",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "NEED_RESTART_FINALIZE",
       "occurrences": 1,
       "sample_vaddr": "0x00aff06c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "NEED_RESTORE",
       "occurrences": 1,
       "sample_vaddr": "0x00aff05d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "NEED_SALVAGE",
       "occurrences": 1,
       "sample_vaddr": "0x00aff04e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "NEW",
       "occurrences": 3,
       "sample_vaddr": "0x009af39a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -12924,26 +13207,28 @@
       "tag": "NOTMK_DCF_TBL",
       "occurrences": 1,
       "sample_vaddr": "0x009e96c2",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "NO_NEED",
       "occurrences": 1,
       "sample_vaddr": "0x00ad999c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -12964,13 +13249,14 @@
       "tag": "NUM",
       "occurrences": 1,
       "sample_vaddr": "0x00b59392",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -13030,13 +13316,14 @@
       "tag": "NumOfScenes",
       "occurrences": 1,
       "sample_vaddr": "0x00a7b460",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -13057,26 +13344,28 @@
       "tag": "OFFSET",
       "occurrences": 10,
       "sample_vaddr": "0x00b154b5",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "OFFSET_ALIGN",
       "occurrences": 3,
       "sample_vaddr": "0x00b5893e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -13107,39 +13396,42 @@
       "tag": "ONEW",
       "occurrences": 7,
       "sample_vaddr": "0x00ad33a0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "ONLY_I",
       "occurrences": 1,
       "sample_vaddr": "0x009c5aba",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "OTHER_PROFILE",
       "occurrences": 1,
       "sample_vaddr": "0x0096afb6",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -13160,26 +13452,28 @@
       "tag": "OUTTime",
       "occurrences": 2,
       "sample_vaddr": "0x00a78630",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "Open",
       "occurrences": 1,
       "sample_vaddr": "0x00ad0d1c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -13200,13 +13494,14 @@
       "tag": "OperationType",
       "occurrences": 2,
       "sample_vaddr": "0x00a27a33",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -13227,39 +13522,42 @@
       "tag": "Out",
       "occurrences": 10,
       "sample_vaddr": "0x00a5fd09",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "P.ADDR",
       "occurrences": 2,
       "sample_vaddr": "0x00b15138",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "PAIR",
       "occurrences": 3,
       "sample_vaddr": "0x009eaf41",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -13308,65 +13606,70 @@
       "tag": "PI_ID",
       "occurrences": 5,
       "sample_vaddr": "0x00a78630",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "PLAY_NO_FILE",
       "occurrences": 1,
       "sample_vaddr": "0x009e96f4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "PLM_ID",
       "occurrences": 2,
       "sample_vaddr": "0x00a78c00",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "PL_ID",
       "occurrences": 2,
       "sample_vaddr": "0x00a78630",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "POS",
       "occurrences": 2,
       "sample_vaddr": "0x00a76e51",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -13401,13 +13704,14 @@
       "tag": "PROTECT",
       "occurrences": 5,
       "sample_vaddr": "0x00b58822",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -13428,13 +13732,14 @@
       "tag": "PXSTYLE",
       "occurrences": 1,
       "sample_vaddr": "0x00ada58b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -13455,13 +13760,14 @@
       "tag": "Packet",
       "occurrences": 1,
       "sample_vaddr": "0x00a77897",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -13496,13 +13802,14 @@
       "tag": "Path",
       "occurrences": 2,
       "sample_vaddr": "0x00b5da83",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -13521,13 +13828,14 @@
       "tag": "PbRuvSize",
       "occurrences": 1,
       "sample_vaddr": "0x00ac13da",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -13982,52 +14290,56 @@
       "tag": "ProductName",
       "occurrences": 1,
       "sample_vaddr": "0x00b86787",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "ProtectInfo",
       "occurrences": 2,
       "sample_vaddr": "0x00967e2b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "Proxy",
       "occurrences": 1,
       "sample_vaddr": "0x00a4d8ea",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "PubUtil",
       "occurrences": 3,
       "sample_vaddr": "0x00ad38d6",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -14076,13 +14388,14 @@
       "tag": "READY",
       "occurrences": 25,
       "sample_vaddr": "0x009a1ff7",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -14103,13 +14416,14 @@
       "tag": "REC",
       "occurrences": 1,
       "sample_vaddr": "0x00976ba7",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -14129,13 +14443,14 @@
       "tag": "REPAIR",
       "occurrences": 2,
       "sample_vaddr": "0x00976bbf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -14156,52 +14471,56 @@
       "tag": "RESTORE_INVALID",
       "occurrences": 1,
       "sample_vaddr": "0x00af795b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "RESTORE_NEED",
       "occurrences": 1,
       "sample_vaddr": "0x00af7928",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "RESTORE_NO_NEED",
       "occurrences": 1,
       "sample_vaddr": "0x00af7916",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "RETC",
       "occurrences": 1,
       "sample_vaddr": "0x00a31edf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -14222,26 +14541,28 @@
       "tag": "RUN",
       "occurrences": 1,
       "sample_vaddr": "0x009af2b1",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "RatingInfo",
       "occurrences": 2,
       "sample_vaddr": "0x0097334d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -14318,26 +14639,28 @@
       "tag": "RecMovieLineMgr",
       "occurrences": 1,
       "sample_vaddr": "0x009ddf56",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "Relay",
       "occurrences": 6,
       "sample_vaddr": "0x009707fd",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -14358,13 +14681,14 @@
       "tag": "RemainInfo",
       "occurrences": 1,
       "sample_vaddr": "0x00abfa9f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -14413,13 +14737,14 @@
       "tag": "ResID",
       "occurrences": 1,
       "sample_vaddr": "0x009aec80",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -14495,13 +14820,14 @@
       "tag": "Reuse",
       "occurrences": 1,
       "sample_vaddr": "0x00ad0ce4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -14522,13 +14848,14 @@
       "tag": "RootDir",
       "occurrences": 1,
       "sample_vaddr": "0x00ac2ba4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -14548,26 +14875,28 @@
       "tag": "RsmCHP",
       "occurrences": 2,
       "sample_vaddr": "0x00a77170",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "SAL",
       "occurrences": 1,
       "sample_vaddr": "0x00976bcb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -14588,13 +14917,14 @@
       "tag": "SCENE",
       "occurrences": 19,
       "sample_vaddr": "0x0096e51e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -14613,13 +14943,14 @@
       "tag": "SDEC",
       "occurrences": 5,
       "sample_vaddr": "0x009af3f8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -14640,52 +14971,56 @@
       "tag": "SET",
       "occurrences": 2,
       "sample_vaddr": "0x009af39a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "SEnfIf",
       "occurrences": 6,
       "sample_vaddr": "0x00a434ff",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "SINGLE",
       "occurrences": 5,
       "sample_vaddr": "0x009e9c42",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "SIZE",
       "occurrences": 18,
       "sample_vaddr": "0x00a7bb44",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -14776,13 +15111,14 @@
       "tag": "STA",
       "occurrences": 1,
       "sample_vaddr": "0x00a7b26b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -14803,26 +15139,28 @@
       "tag": "STC_ID",
       "occurrences": 3,
       "sample_vaddr": "0x00a78da2",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "STEREO_HIGH_PROFILE",
       "occurrences": 1,
       "sample_vaddr": "0x0096afa0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -14857,13 +15195,14 @@
       "tag": "STILL-DECODER",
       "occurrences": 2,
       "sample_vaddr": "0x009c93f7",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -14982,13 +15321,14 @@
       "tag": "S_PTM",
       "occurrences": 2,
       "sample_vaddr": "0x00a7bb44",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -15009,13 +15349,14 @@
       "tag": "SceneDuration",
       "occurrences": 1,
       "sample_vaddr": "0x00a7b460",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -15064,26 +15405,28 @@
       "tag": "SendAndReceiveDmmMsg",
       "occurrences": 2,
       "sample_vaddr": "0x00ad0b38",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "Share",
       "occurrences": 1,
       "sample_vaddr": "0x00ad0cc8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -15104,26 +15447,28 @@
       "tag": "SkipFilter",
       "occurrences": 4,
       "sample_vaddr": "0x00969655",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "SkipVOBU",
       "occurrences": 2,
       "sample_vaddr": "0x00ac1a35",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -15144,26 +15489,28 @@
       "tag": "SrcPI_ID",
       "occurrences": 1,
       "sample_vaddr": "0x00a78ca5",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "SrcTime",
       "occurrences": 1,
       "sample_vaddr": "0x00a78ca5",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -15182,26 +15529,28 @@
       "tag": "StartPos",
       "occurrences": 2,
       "sample_vaddr": "0x00a27a33",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "StartTarget",
       "occurrences": 2,
       "sample_vaddr": "0x009aeb64",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -15264,13 +15613,14 @@
       "tag": "StillMetaAreaInfo",
       "occurrences": 1,
       "sample_vaddr": "0x00b2ea39",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -15305,26 +15655,28 @@
       "tag": "StopTarget",
       "occurrences": 3,
       "sample_vaddr": "0x009aeb30",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "SubEvent",
       "occurrences": 1,
       "sample_vaddr": "0x0096c655",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -15387,39 +15739,42 @@
       "tag": "THUMBNAIL-READER",
       "occurrences": 1,
       "sample_vaddr": "0x009c8e4d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "TOP",
       "occurrences": 1,
       "sample_vaddr": "0x00b57999",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "TOTAL",
       "occurrences": 1,
       "sample_vaddr": "0x009eca19",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -15510,78 +15865,84 @@
       "tag": "TTL",
       "occurrences": 17,
       "sample_vaddr": "0x00a78315",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "ThmID",
       "occurrences": 2,
       "sample_vaddr": "0x009aeb64",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "ThreadInfo",
       "occurrences": 1,
       "sample_vaddr": "0x00b5bcd0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "ThreadPlot",
       "occurrences": 1,
       "sample_vaddr": "0x00b5bc50",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "ThreadProt",
       "occurrences": 1,
       "sample_vaddr": "0x00b5bc79",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "Time",
       "occurrences": 3,
       "sample_vaddr": "0x00a78d20",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -15654,13 +16015,14 @@
       "tag": "UNLOAD",
       "occurrences": 2,
       "sample_vaddr": "0x00b06c46",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -15695,52 +16057,56 @@
       "tag": "USER_ID",
       "occurrences": 1,
       "sample_vaddr": "0x0099cd00",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "UTIMER",
       "occurrences": 1,
       "sample_vaddr": "0x00a35c2e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "UnitAlloc",
       "occurrences": 3,
       "sample_vaddr": "0x00acd441",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "UnitFree",
       "occurrences": 2,
       "sample_vaddr": "0x00acd3dc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -15761,26 +16127,28 @@
       "tag": "UnitReuse",
       "occurrences": 4,
       "sample_vaddr": "0x00acd29d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "UnitShare",
       "occurrences": 2,
       "sample_vaddr": "0x00acd363",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -15801,26 +16169,28 @@
       "tag": "Unknown",
       "occurrences": 1,
       "sample_vaddr": "0x0096539c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "UpmCtrl",
       "occurrences": 6,
       "sample_vaddr": "0x00ad431a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -15869,13 +16239,14 @@
       "tag": "VER",
       "occurrences": 2,
       "sample_vaddr": "0x009aa6f0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -15895,13 +16266,14 @@
       "tag": "VIDEO",
       "occurrences": 2,
       "sample_vaddr": "0x00a417d2",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -15986,26 +16358,28 @@
       "tag": "V_OFF",
       "occurrences": 1,
       "sample_vaddr": "0x00a7be84",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "Value",
       "occurrences": 1,
       "sample_vaddr": "0x009a2e4c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -16040,13 +16414,14 @@
       "tag": "WAV",
       "occurrences": 4,
       "sample_vaddr": "0x009681eb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -16093,26 +16468,28 @@
       "tag": "WRITE",
       "occurrences": 1,
       "sample_vaddr": "0x00a730b0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "WRITER",
       "occurrences": 55,
       "sample_vaddr": "0x00a67773",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -16161,13 +16538,14 @@
       "tag": "WSI",
       "occurrences": 1,
       "sample_vaddr": "0x00b3f514",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -16258,26 +16636,28 @@
       "tag": "Wrap",
       "occurrences": 30,
       "sample_vaddr": "0x00960cc0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "Write",
       "occurrences": 1,
       "sample_vaddr": "0x00964a5f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -16353,26 +16733,28 @@
       "tag": "additionalProfileIndex",
       "occurrences": 1,
       "sample_vaddr": "0x00965927",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "alignmentSize",
       "occurrences": 1,
       "sample_vaddr": "0x00ac12f5",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -16407,78 +16789,84 @@
       "tag": "audioCh",
       "occurrences": 1,
       "sample_vaddr": "0x00ac2c13",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "audioType",
       "occurrences": 1,
       "sample_vaddr": "0x00ac2c13",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "bIsAlign",
       "occurrences": 2,
       "sample_vaddr": "0x00a78315",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "bIsCC6",
       "occurrences": 3,
       "sample_vaddr": "0x00a78315",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "baseSize",
       "occurrences": 1,
       "sample_vaddr": "0x009a3743",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "before",
       "occurrences": 1,
       "sample_vaddr": "0x00971cc0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -16513,13 +16901,14 @@
       "tag": "blocNo",
       "occurrences": 1,
       "sample_vaddr": "0x009a0f50",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -16540,13 +16929,14 @@
       "tag": "blockNo",
       "occurrences": 4,
       "sample_vaddr": "0x009a0e8e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -16565,12 +16955,13 @@
       "tag": "cache",
       "occurrences": 1,
       "sample_vaddr": "0x00b585c8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:thumb-ldr@0x008e0cec",
         "E0885",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -16590,13 +16981,14 @@
       "tag": "cao_data_id",
       "occurrences": 1,
       "sample_vaddr": "0x00a77f2e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -16615,39 +17007,42 @@
       "tag": "category",
       "occurrences": 1,
       "sample_vaddr": "0x00ac1cbf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "categpry",
       "occurrences": 1,
       "sample_vaddr": "0x00ac2647",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "cnt",
       "occurrences": 29,
       "sample_vaddr": "0x0099a2dc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -16668,26 +17063,28 @@
       "tag": "code",
       "occurrences": 2,
       "sample_vaddr": "0x00a7bd2e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "cont",
       "occurrences": 4,
       "sample_vaddr": "0x00971a13",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -16746,39 +17143,42 @@
       "tag": "current",
       "occurrences": 1,
       "sample_vaddr": "0x00b419fd",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "currentname",
       "occurrences": 1,
       "sample_vaddr": "0x00b31b39",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "data",
       "occurrences": 1,
       "sample_vaddr": "0x00a7c4cb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -16799,39 +17199,42 @@
       "tag": "dataID",
       "occurrences": 1,
       "sample_vaddr": "0x00a7c4af",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "dataSize",
       "occurrences": 1,
       "sample_vaddr": "0x00b85244",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "dataflg",
       "occurrences": 4,
       "sample_vaddr": "0x00971a13",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -16892,26 +17295,28 @@
       "tag": "diffLen",
       "occurrences": 1,
       "sample_vaddr": "0x00b6223d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "dirName",
       "occurrences": 1,
       "sample_vaddr": "0x00ac1457",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -17000,26 +17405,28 @@
       "tag": "edit_c",
       "occurrences": 7,
       "sample_vaddr": "0x009653e2",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "edit_e",
       "occurrences": 2,
       "sample_vaddr": "0x00965add",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -17100,13 +17507,14 @@
       "tag": "error",
       "occurrences": 2,
       "sample_vaddr": "0x009b7979",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -17127,13 +17535,14 @@
       "tag": "faceNo",
       "occurrences": 3,
       "sample_vaddr": "0x00ac19e0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -17168,65 +17577,70 @@
       "tag": "false",
       "occurrences": 3,
       "sample_vaddr": "0x009ff4c3",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "file",
       "occurrences": 1,
       "sample_vaddr": "0x00a7c41d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "fileHandle",
       "occurrences": 14,
       "sample_vaddr": "0x009a0259",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "fileID",
       "occurrences": 2,
       "sample_vaddr": "0x009a3537",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "fileName",
       "occurrences": 3,
       "sample_vaddr": "0x00ac1457",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -17247,26 +17661,28 @@
       "tag": "fileNum",
       "occurrences": 2,
       "sample_vaddr": "0x00ac1276",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "fileType",
       "occurrences": 5,
       "sample_vaddr": "0x009a3537",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -17315,39 +17731,42 @@
       "tag": "freeSpaceSize",
       "occurrences": 1,
       "sample_vaddr": "0x00ac12f5",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "func",
       "occurrences": 1,
       "sample_vaddr": "0x009a3fe4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "funcID",
       "occurrences": 1,
       "sample_vaddr": "0x009a3fff",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -17382,26 +17801,28 @@
       "tag": "gpsInfo",
       "occurrences": 1,
       "sample_vaddr": "0x00ac2c13",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "gpsNo",
       "occurrences": 1,
       "sample_vaddr": "0x00ac1928",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -17475,13 +17896,14 @@
       "tag": "hdAvcDmx",
       "occurrences": 1,
       "sample_vaddr": "0x00a44133",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -17512,39 +17934,42 @@
       "tag": "id1",
       "occurrences": 1,
       "sample_vaddr": "0x00a7c531",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "id2",
       "occurrences": 1,
       "sample_vaddr": "0x00a7c531",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "includeStartContent",
       "occurrences": 2,
       "sample_vaddr": "0x00969655",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -17565,39 +17990,42 @@
       "tag": "isExist",
       "occurrences": 1,
       "sample_vaddr": "0x00ac13da",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "isIdr",
       "occurrences": 2,
       "sample_vaddr": "0x009aeb64",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "item",
       "occurrences": 3,
       "sample_vaddr": "0x00a7b8a0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -17617,39 +18045,42 @@
       "tag": "lastTC",
       "occurrences": 1,
       "sample_vaddr": "0x00ac1c84",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "lastUB",
       "occurrences": 1,
       "sample_vaddr": "0x00ac1c84",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "lbn",
       "occurrences": 1,
       "sample_vaddr": "0x00ac1457",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -17670,13 +18101,14 @@
       "tag": "lengtht",
       "occurrences": 2,
       "sample_vaddr": "0x009a0949",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -17725,26 +18157,28 @@
       "tag": "list",
       "occurrences": 3,
       "sample_vaddr": "0x00a7b8a0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "loopcount",
       "occurrences": 1,
       "sample_vaddr": "0x0099ae42",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -17765,65 +18199,70 @@
       "tag": "m_playlistPointer",
       "occurrences": 2,
       "sample_vaddr": "0x00a1dd8f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "mark",
       "occurrences": 2,
       "sample_vaddr": "0x00a7b8a0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "maxLength",
       "occurrences": 1,
       "sample_vaddr": "0x009a3743",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "maxNumOfSamples",
       "occurrences": 1,
       "sample_vaddr": "0x00b85306",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "maxSampleSize",
       "occurrences": 1,
       "sample_vaddr": "0x00b85306",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -17856,13 +18295,14 @@
       "tag": "modId",
       "occurrences": 1,
       "sample_vaddr": "0x00aae753",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -17990,39 +18430,42 @@
       "tag": "name",
       "occurrences": 3,
       "sample_vaddr": "0x00a1f696",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "new",
       "occurrences": 18,
       "sample_vaddr": "0x00ab7cd7",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "newname",
       "occurrences": 1,
       "sample_vaddr": "0x00b31b39",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -18106,13 +18549,14 @@
       "tag": "num",
       "occurrences": 6,
       "sample_vaddr": "0x00a79050",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -18146,91 +18590,98 @@
       "tag": "off",
       "occurrences": 2,
       "sample_vaddr": "0x00a7b94d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "offset",
       "occurrences": 12,
       "sample_vaddr": "0x0099af79",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "offset31-0",
       "occurrences": 1,
       "sample_vaddr": "0x00a7b94d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "offset33",
       "occurrences": 1,
       "sample_vaddr": "0x00a7b94d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "old",
       "occurrences": 18,
       "sample_vaddr": "0x00ab7803",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "options...",
       "occurrences": 1,
       "sample_vaddr": "0x00a1394f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "orgFile",
       "occurrences": 1,
       "sample_vaddr": "0x00a79593",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -18251,13 +18702,14 @@
       "tag": "origin",
       "occurrences": 1,
       "sample_vaddr": "0x009a0bf3",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -18278,26 +18730,28 @@
       "tag": "out",
       "occurrences": 2,
       "sample_vaddr": "0x0096f554",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "param",
       "occurrences": 2,
       "sample_vaddr": "0x009a3fe4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -18360,13 +18814,14 @@
       "tag": "pathname",
       "occurrences": 7,
       "sample_vaddr": "0x00b31a76",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -18385,13 +18840,14 @@
       "tag": "pictureType",
       "occurrences": 1,
       "sample_vaddr": "0x00ac2c13",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -18451,13 +18907,14 @@
       "tag": "posi",
       "occurrences": 1,
       "sample_vaddr": "0x00a79593",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -18491,39 +18948,42 @@
       "tag": "presentationEndPTM",
       "occurrences": 2,
       "sample_vaddr": "0x00b16417",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "printNum",
       "occurrences": 1,
       "sample_vaddr": "0x00a1f345",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "productName",
       "occurrences": 1,
       "sample_vaddr": "0x00ac1573",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -18556,39 +19016,42 @@
       "tag": "recDate",
       "occurrences": 1,
       "sample_vaddr": "0x00b2e6f7",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "recLib",
       "occurrences": 1,
       "sample_vaddr": "0x009d59c0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "recParam",
       "occurrences": 1,
       "sample_vaddr": "0x009657f5",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -18609,26 +19072,28 @@
       "tag": "remainFileSize",
       "occurrences": 1,
       "sample_vaddr": "0x00ac13da",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "remainPBTime",
       "occurrences": 1,
       "sample_vaddr": "0x00ac13da",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -18649,52 +19114,56 @@
       "tag": "root_directory_path",
       "occurrences": 2,
       "sample_vaddr": "0x00a7ad46",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "ruvSize",
       "occurrences": 1,
       "sample_vaddr": "0x00ac1457",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "sampleSize",
       "occurrences": 1,
       "sample_vaddr": "0x00b851fb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "sec",
       "occurrences": 1,
       "sample_vaddr": "0x00a76bd3",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -18727,13 +19196,14 @@
       "tag": "skip",
       "occurrences": 4,
       "sample_vaddr": "0x00a7b84f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -18754,13 +19224,14 @@
       "tag": "skipFrame",
       "occurrences": 1,
       "sample_vaddr": "0x00b8534d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -18795,13 +19266,14 @@
       "tag": "specifiedEndPTM",
       "occurrences": 2,
       "sample_vaddr": "0x00b164eb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -18836,13 +19308,14 @@
       "tag": "squality",
       "occurrences": 1,
       "sample_vaddr": "0x00b2e7e5",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -18905,13 +19378,14 @@
       "tag": "srcRegionInfo",
       "occurrences": 1,
       "sample_vaddr": "0x00b2e5c8",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -18932,13 +19406,14 @@
       "tag": "stNextEntryId",
       "occurrences": 1,
       "sample_vaddr": "0x00971e44",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
@@ -18971,13 +19446,14 @@
       "tag": "startOffset",
       "occurrences": 3,
       "sample_vaddr": "0x00b8534d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -18998,13 +19474,14 @@
       "tag": "subId",
       "occurrences": 1,
       "sample_vaddr": "0x00aae75b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -19078,39 +19555,42 @@
       "tag": "targetSizeMain",
       "occurrences": 1,
       "sample_vaddr": "0x00b2e801",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "targetSizeScn",
       "occurrences": 1,
       "sample_vaddr": "0x00b2e81d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
       "tag": "targetSizeThumb",
       "occurrences": 1,
       "sample_vaddr": "0x00b2e839",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -19131,13 +19611,14 @@
       "tag": "timeUnit",
       "occurrences": 3,
       "sample_vaddr": "0x00b8534d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -19158,39 +19639,42 @@
       "tag": "true",
       "occurrences": 4,
       "sample_vaddr": "0x009ff4ad",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "ttl",
       "occurrences": 4,
       "sample_vaddr": "0x00a7b8a0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0882:rel-relative",
         "E0885",
         "E0886",
         "E2756",
-        "E9655"
+        "E9655",
+        "E9662"
       ]
     },
     {
       "tag": "type",
       "occurrences": 6,
       "sample_vaddr": "0x00a1f696",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -19239,13 +19723,14 @@
       "tag": "version",
       "occurrences": 8,
       "sample_vaddr": "0x00a77ec5",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -19312,9 +19797,9 @@
   "functions": {
     "total": 34848,
     "unmapped": 0,
-    "located": 17223,
-    "decompiled": 4126,
-    "spec_ready": 13499,
+    "located": 8726,
+    "decompiled": 2049,
+    "spec_ready": 24073,
     "sample_entries": [
       {
         "vaddr": "0x00193578",

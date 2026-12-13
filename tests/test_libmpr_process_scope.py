@@ -133,8 +133,9 @@ class Apply(unittest.TestCase):
         for path in self.shards.glob("M*.json"):     # restore the pre-E2752 states
             shard = json.loads(path.read_text())
             for item in shard["imports"]:
-                if item["evidence"] == [ps.EVIDENCE]:
+                if ps.EVIDENCE in item["evidence"]:
                     item["state"], item["evidence"] = "UNMAPPED", []
+                    item.pop("notes", None)
             for item in shard["abi_items"]:
                 if item["id"] == "plt-rel-plt-abi":
                     item["state"], item["evidence"] = "DECOMPILED", ["E2746"]
@@ -148,8 +149,13 @@ class Apply(unittest.TestCase):
         self.assertEqual(ps.apply(LEDGER, self.shards), {"imports": 18, "abi": 1})
         self.assertEqual(ps.apply(LEDGER, self.shards), {"imports": 0, "abi": 0})
         for path in sorted((MAP / "shards").glob("M*.json")):
+            expected = json.loads(path.read_text())
+            for item in expected["imports"]:
+                if item["state"] == "SPEC_READY" and item["evidence"] == [ps.EVIDENCE, "E9662"]:
+                    item["state"], item["evidence"] = "LOCATED", [ps.EVIDENCE]
+                    item.pop("notes", None)
             self.assertEqual(json.loads((self.shards / path.name).read_text()),
-                             json.loads(path.read_text()), path.name)
+                             expected, path.name)
 
     def test_apply_refuses_an_unexpected_prior_state(self):
         path = self.shards / "M1A_elf_abi_osal_log.json"
@@ -215,8 +221,12 @@ class TrackedLedger(unittest.TestCase):
                 self.assertEqual(plt["evidence"], ["E2746", "E2752:M1A:process-scope"])
                 self.assertIn("283 of 571 bound", plt["notes"])
         for name in GAINED:
-            self.assertEqual(states[name], ("LOCATED", ["E2752"]), name)
-        self.assertEqual(sum(1 for s, e in states.values() if e == ["E2752"]), 18)
+            self.assertIn(
+                states[name],
+                (("LOCATED", ["E2752"]), ("SPEC_READY", ["E2752", "E9662"])),
+                name,
+            )
+        self.assertEqual(sum(1 for _s, e in states.values() if "E2752" in e), 18)
 
 
 FIRMWARE = HAVE_TOOLS and all((ps.DEV / rel).exists() for rel, _ in ps.FILES.values())
