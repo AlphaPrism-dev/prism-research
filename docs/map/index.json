@@ -9911,7 +9911,11 @@
         "VCD43",
         "VCD44",
         "VCD45",
-        "VCD46"
+        "VCD46",
+        "VCD47",
+        "VCD48",
+        "VCD49",
+        "VCD50"
       ],
       "inactive_claims": [
         "VCD35",
@@ -9957,7 +9961,9 @@
         "VCD41",
         "VCD42",
         "VCD43",
-        "VCD46"
+        "VCD46",
+        "VCD47",
+        "VCD49"
       ],
       "inactive_claims": [
         "VCD35",
@@ -55111,6 +55117,42 @@
         "status": "verified-offline"
       }
     ],
+    "E9663": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD47",
+        "file": "9663-vcdcodec-cxd-mips32-custom-isa-and-unicorn-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9664": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD48",
+        "file": "9664-vcdcodec-zima-sabin-dsp-isa-and-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9665": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD49",
+        "file": "9665-vcdcodec-unmapped-taxonomy-vtable-replay-and-rec-dag-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9666": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD50",
+        "file": "9666-vcdcodec-zima-pe-vliw-and-handshake.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -64457,6 +64499,18 @@
     ],
     "9662-libmpr-tags-abi-uipc-peers-and-e2752-imports.md": [
       "libmpr"
+    ],
+    "9663-vcdcodec-cxd-mips32-custom-isa-and-unicorn-promotion.md": [
+      "vcdcodec"
+    ],
+    "9664-vcdcodec-zima-sabin-dsp-isa-and-replay.md": [
+      "vcdcodec"
+    ],
+    "9665-vcdcodec-unmapped-taxonomy-vtable-replay-and-rec-dag-promotion.md": [
+      "vcdcodec"
+    ],
+    "9666-vcdcodec-zima-pe-vliw-and-handshake.md": [
+      "vcdcodec"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"

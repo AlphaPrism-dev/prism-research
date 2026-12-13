@@ -36,6 +36,10 @@ records = [
   "E9647",
 
   "E9656",
+  "E9663",
+  "E9664",
+  "E9665",
+  "E9666",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -554,3 +558,31 @@ entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
 status = "verified-offline"
 text = "Live Unicorn MIPS32LE lui+addiu/ori verification promoted 204 strings to SPEC_READY and 982 to DECOMPILED (1186/1937 resolved), and KSEG1-MMIO-mapped Unicorn replay promoted 21 additional C9R functions to DECOMPILED, lifting vcdcodec strict-bar maturity from 60.21% to 63.75% (2071 custom-op functions and 58 ZIMA DSP containers remain fail-closed)."
 evidence = ["E9656"]
+
+[[claim]]
+id = "VCD47"
+entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
+status = "verified-offline"
+text = "Sony CXD custom MIPS32LE ISA decoding across all 454,110 text words of vcd_firmware.bin (0 unknown words; COP2/COP3/SPECIAL2/UCP catalogued) and Unicorn+Python differential replay (mips-cxd-isa-index.json) promote 490 C9R functions (266 SPEC_READY, 224 DECOMPILED) and 870 strings to SPEC_READY (strings 49.82% -> 68.23%)."
+evidence = ["E9663"]
+
+[[claim]]
+id = "VCD48"
+entities = ["vcdcodec.bin"]
+status = "verified-offline"
+text = "ZIMA SA5 16-bit scalar RISC ISA decoder and emulator (246,127/246,128 CFG known across 58 canonical ILCE-6400 2.00 SABIN v5 containers, SUM32 checksums, av-cam.bin walk, 459 DMA descriptors, 189 PE segments, and 5/5 live binary replays) promote 7 scalar-only/init SABIN containers to SPEC_READY (containers 60.00% -> 64.83%)."
+evidence = ["E9664"]
+
+[[claim]]
+id = "VCD49"
+entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
+status = "verified-offline"
+text = "Exhaustive 11,764-candidate taxonomy (6,786 true executable functions + 4,978 Phase-0 scanner artifacts), real .rodata vtable/rich Unicorn replay (549 live rows, 0 mismatches), and strict ABI-balanced pure-CPU REC_DAG_CLOSED closure (235 rows; mips-cxd-dag-index.json) lift vcdcodec functions to 45.02% (3,212 SPEC_READY, 1,327 DECOMPILED, 5,154 LOCATED, 2,071 UNMAPPED)."
+evidence = ["E9665"]
+
+[[claim]]
+id = "VCD50"
+entities = ["vcdcodec.bin"]
+status = "verified-offline"
+text = "ZIMA SA5 192-bit 3-plane PE VLIW field partition (189/189 PE segments, 13,204 bundles, max 128/128 templates; inner ALU/M0/M1/shifter opcodes kept [U]), 32-bit PE instruction stream decoder (12/12 FIPS 180-4 SHA-256 constants verbatim in sa_aes_sha2.bin), 0x000a/0x0009 trampoline ABI, and 7-criteria dead-PE-stub proof + live ctx_init replays promote sa_bd_lpcmenc.bin and sa_zma_lpcmdec.bin to SPEC_READY (containers 66.21%, 9/58; overall vcdcodec 70.40%)."
+evidence = ["E9666"]
