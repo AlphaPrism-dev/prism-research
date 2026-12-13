@@ -104,6 +104,7 @@ from tools.research import a6700_cp_run
 from tools.research import a6700_layout
 from tools.research import a6700_link as link
 from tools.research import a6700_run
+from tools.research import a6700_webui_hook
 from tools.research import a6700_timebase as tbase
 from tools.research import a6700_verdict as verdicts
 from tools.research import log_store
@@ -2614,6 +2615,7 @@ def run_harness(plan: HarnessPlan) -> dict:
         log(f"{label} runner exit: {receipt[f'{label}_exit']}")
 
     procs = ProcessSet()
+    webui = None   # E6700008: one web UI for the co-sim (both sides), started after the dry-run check
     peer_proc = None
     clock = cross = None   # P3: set by the --side both branch, read by the runctl verdict
     # Owner order (E9396, E9413): a lockstep co-sim starts from a matching pair rung when one
@@ -2646,6 +2648,7 @@ def run_harness(plan: HarnessPlan) -> dict:
             receipt["verdict"] = "dry-run"
             log("dry-run: no process started")
             return receipt
+        webui = a6700_webui_hook.start(plan.harness_dir, side="cosim")  # E6700008; children start none
         # E9413: -loadvm runs before QEMU's main loop, so the QMP greeting of a loaded pair waits
         # for the whole state load; the connect window grows by a bounded load allowance.
         connect_window = plan.connect_timeout + (PAIR_LOAD_CONNECT_S if pair.get("load") else 0.0)
@@ -2886,6 +2889,7 @@ def run_harness(plan: HarnessPlan) -> dict:
                        if row["status"] != "written" else f"layout sidecar written: rung {row['tag']}")
                 print("a6700-link-harness: " + msg, file=sys.stderr)
             write_receipt(plan.receipt_path, receipt)
+        a6700_webui_hook.stop(webui)  # E6700008: after harness.json
     return receipt
 
 
@@ -3109,8 +3113,13 @@ def main(argv=None) -> int:
                     help="P-004 R2: the typed run spec this run was launched with (a6700_runspec); the "
                          "harness refuses to start when its process environment or QEMU binary differs "
                          "from what the spec names, and records the spec hash in the receipt")
+    ap.add_argument("--no-webui", action="store_true",
+                    help="E6700008: no web UI for this co-sim (default: one server for both sides, URL in "
+                         "<harness-dir>/webui.json; A6700_WEBUI=0 does the same). Camera control: "
+                         "--ap-extra \"--webui-control\"")
     args = ap.parse_args(argv)
     a6700_run.set_rtc_base(args.rtc_base)
+    a6700_webui_hook.apply_opt_out(args.no_webui)  # E6700008: also for the AP/CP runners
     if args.run_spec:
         from tools.research import a6700_runspec
         try:

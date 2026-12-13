@@ -37,6 +37,7 @@ AP_HW_ON = {
     "cp-link-icdt-dma", "cp-link-serve-pull", "cp-link-serve-pull-split",
     "gpio-key-idle-high",
     "scu-decode", "tca", "xreset-req",    # E6700002: SCU per-offset decode, TCA ACK block, XRESET_REQ
+    "timer-count-reset", "usbphy-sram-bypass",    # E6700005: =off controls of two E6700002 AP changes
     "sysv-camv-irq",    # E9771: camera V line of the SYSV block on INTID 32
 }
 # CP property name -> state field
@@ -69,6 +70,7 @@ CP_HW_ON = {
 CP_HW_ON_FILE_SCOPE = {
     "cp-lens-detect-open": "static bool cp_lens_detect_open = true;",   # E9772
     "cp-uart": "static bool cp_uart_pl011 = true;",                     # E6700002
+    "cp-scu-straps": "static bool cp_scu_straps = true;",               # E6700005
 }
 # Everything else stays opt-in.  Reason classes: stand-in (host-made reply or input), probe, debug,
 # alternative (mutually exclusive or boot mode), input-bound (needs a host file/drive), harness-managed.
@@ -93,6 +95,10 @@ AP_OPT_IN = {
     "dwc3-gadget": "alternative", "pcie-rtsta-w1c": "alternative",
     "pcie-link-gen3": "alternative", "sd-slot": "input-bound", "sd-card-detect": "input-bound",
     "cp-link-snap": "harness-managed",
+    "ap-rom-boot": "alternative",    # E6700004 boot mode: cores reset into ap-bootrom
+    "emmc-rom-warm": "stand-in", "crypt-emmc-xts": "stand-in", "spacc-id": "stand-in",
+    "spacc-engine": "stand-in", "emmc-boot-op": "stand-in", "emmc-rom-sleep": "stand-in",  # E6700010
+    "usb-phy-cr": "stand-in",        # E6700004
 }
 # scanout-console was already default on before E9605 (a viewer option of display-scanout, which is off)
 AP_UNCHANGED_ON = {"scanout-console"}
@@ -105,6 +111,7 @@ CP_OPT_IN = {
     "cp-sio-peer-bonobo": "stand-in",  # E9873 Bonobo H8 peer on SIO ch 4 (reply values from the CP parsers, not H8 firmware; needs cp-sio-xfer)
     "cp-ospi-flash": "input-bound", "cp-pc-sample": "debug", "cp-link-snap": "harness-managed", "standin-wake-rewind": "stand-in",
     "cp-ospi-nor": "alternative",   # E6700002 NOR boot mode for the mask ROM (needs cp-ospi-flash, excludes adam-stub)
+    "cp-spi0-slave": "alternative",  # E6700003 boot-mode alternative: slave-capable SPI0 (needs cp-loader-exec)
 }
 # properties registered with the add_bool helper of a macro or through a non-bool type are out of scope
 AP_MODEL_DEFAULT_OFF_MUST_STAY = {"cp-stub", "cp-peer", "cp-front-key", "ap-send-trace",

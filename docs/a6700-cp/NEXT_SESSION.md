@@ -31,6 +31,86 @@ alive (superseding the F31-H24 blocker below) or a CP-side boot display. **Open 
 section below is historical (set through E9804, corrections through E9870); the display path has since
 progressed via E9879-E9883 (panel-out, cp-vout-ready, first post+GO) and E6700001 (first draws).
 
+## CP boot track: AP<->CP SPI0 link (set 2026-12-13, E6700002 to E6700011)
+
+Separate from the frame path above: the co-sim still preloads the CP; this track is about booting the CP the way the
+camera does.
+
+- **E6700002 (2026-12-13):** with the opt-in `cp-bootrom` (A7IV Cetus ROM [W]) and `cp-ospi-nor`, the ROM boots the a6700
+  `loader_nor` ("NOR Loader Ver.00.68") from a constructed NOR image. Table A stops in `Init SPI` (err -310 = the step's
+  own error after the empty-bank pin lookup failed; stream SPI notes) and table B (`LdrBkup 0x51005C = 2`) faults in
+  `PCIe 1st` (translation fault before the 36-bit TCR switch). The same change added default-on [W] models (`scu-decode`,
+  `tca`, `xreset-req`, `cp-uart`); its "defaults unchanged" was wrong (correction in the record). Owner decision
+  2026-12-13: they stay default-on, as a recorded exception (`docs/RELATED_REPOSITORIES.md`).
+- **E6700006 (static, stream DOCS) qualifies E6700002's reason:** `loader_nor` takes table B when `0x51005C == 2` **or**
+  CP BOOTMODE bit 2 (ROM SPI-monitor strap) is set, so table B is the pushed-over-SPI path, not a NOR cold path; table A
+  (NOR cold boot) has `SPI 1st`, the slave of the AP loader's GPIO REQ/ACK "init com" handshake (A7IV AP loader decode,
+  [W]). **E6700007 (stream DECRYPT)** adds a6700 facts: stock Backup `0x4B0003 = 2` (`MP_EMMC_CP_NONE`), `nor_ldr.img` in
+  `nflasha8`, updater `spicom.elf` (ROM-monitor master) and `ud_spicom_boot.elf` (AP SCU `+0xF1C`/`+0xF20` writer).
+  Reading [I]: the a6700 CP is pushed by the AP through the ROM monitor at every cold boot and then runs table B.
+- **Frontier (not yet a frontier file): booting both chips the camera's way. Boundaries of 2026-12-13** (all
+  opt-in; machine code on the `ilce7m4re/{spi,boot,fix,webui}` worktree branches, **integration into the `emulators`
+  checkout pending**):
+  - *Integration update 2026-12-13:* FIX/WEBUI/SPI/BOOT (E6700003, E6700004, E6700005, E6700008) are merged into the
+    emulators working tree (uncommitted), `merge_report.md`: build `merged` (sha256 `513cd932…95de2`), all controls
+    reproduced (mg-ctl 145,058,138; mg-fix 11,356,163,527; mg-cpctl; mg-wu; mg-spi2; mg-rom11; mg-xts2). MIRA and DARWIN
+    (E6700010, E6700011; branches `ilce7m4re/{mira,darwin}`): integration pending (MERGE2).
+  - *Update 2026-12-13:* MIRA and DARWIN are merged into the emulators working tree (uncommitted), `ilce7m4re-audit-20261213/merge2_report.md`, build `254fe841…3ada`; runs m2-ctl 145,058,138; m2-rom11 = mg-rom11; m2-w-raw; m2-c-plain/m2-c-raw; m2-dw; m2-dw-raw (encrypted boot0 + SPAcc + Darwin reach Wake DDR).
+  - **Frontier update 2026-12-13 (E6700010, E6700011): both tracks now converge on the DDR controller/PHY contract.**
+    - **AP ROM boot (E6700011):** with the opt-in `darwin-link` and the Darwin machine `sony-a6700-darwin` running the
+      unmodified `darwin_core.bin`, the loader gets one real Darwin status frame (command 0x10, valid CRC), **passes
+      `DwnCom:InitCom` and `Setup PCIe`, and stops in step 8 "Wake DDR"** polling the unmodelled DDR PHY status
+      `0xF105E400`, then `0xF105F400` (run `dw-rom2`; core 0 `0xFE042508`). With `darwin-link` unset the AP is unchanged
+      (`dw-ctl2` 145,058,138; `dw-rom3` = `mg-rom11`).
+    - **CP SPI push (E6700003, unchanged):** stops before DDR too, at the eFuse block `0xF13B8000`, after which the pushed
+      code programs the DDR controller/PHY `0xF105E000..0xF1061FFF`.
+    - **Raw boot0 (E6700010):** the encrypted live boot0 now boots through the Mira ROM [W] without the plaintext fixture:
+      warm path via the SPAcc job engine (`spacc-engine`, 368 AES-256-XTS jobs, key fingerprint = offline), cold path via
+      the eMMC boot operation (`emmc-boot-op`, core patch `patch_sd_boot_op.py`); both reach the same loader stop as the
+      fixture. `emmc-rom-sleep` replaces the Standby stand-in with real Sleep.
+    - **ROM UART boot mode (E6700010):** `ap-uart-boot` with upstream `push_payload.py` unchanged delivers the upstream
+      fastboot payload (76 records); the ROM starts it at `0xFE020000`. The fastboot session over the DWC3 host socket gets
+      no reply [U] (unresolved).
+    - The bullets below are the state before this update; they are kept as written.
+  - **AP ROM boot (E6700004):** `ap-rom-boot` + `emmc-rom-warm` with the A7IV Mira ROM [W] and the live a6700 boot0
+    (E6700009, converted offline to a plaintext-marker boot0 [A] with `tools/native/a6700-ap-boot`) start **eMMC Loader
+    Ver.00.76**, which runs GPIO/eMMC/SPI0 init and **stops with -305 at step `DwnCom:InitCom`**: its Darwin state read
+    (`0xFE053A78`) over **AP SIO ch0 `0xF1005000`** gets all-zero data because Darwin is not modelled. Wake DDR and the
+    SPI CP push are never reached. The raw (encrypted) boot0 stops earlier, in the ROM: the SPAcc probe fails on the warm
+    path, and the eMMC boot operation (CMD0 `0xFFFFFFFA`) gets no data on the cold path.
+  - **CP SPI push (E6700003):** with the opt-in slave PL022 (`cp-spi0-slave`, `cp-spi0-link`) and the host harness
+    `tools.research.a6700_spi0_link` as the AP, the A7IV Cetus ROM [W] enters its SPI monitor and takes the a6700 spicom
+    sequence (`nor_ldr.img` at `0xFE040000`, `loader_spi.bin` at `0xFE049000`, ENTRY); the pushed DGU code **stops
+    fail-closed at the eFuse block `0xF13B8000`** (`UNMAPPED read 0xF13B8003`; read-only `EFUSE_CHIPID`/`EFUSE_TYPEID`
+    inputs, 7 reads, no writes), and the next records program the **DDR controller/PHY `0xF105E000..0xF1061FFF`**. No model
+    added (owner decision: model eFuse + DDR fail-closed together, or keep DGU behind a stand-in).
+  - **SPI 1st (E6700003):** the 0xC0-byte command-1 layout is decoded from the a6700 AP loader, but its runtime fields
+    (9 AP globals, the date word, 0x80 bytes of PMIC/Darwin register data) are [U]; the harness refuses to invent them.
+    An emulated AP loader that gets past `DwnCom:InitCom` would produce them without a capture.
+  - E6700002's `-310` is the `Init SPI` step's own error (empty pin bank), not a REQ timeout (`-407`); with the map-B pin
+    ids `loader_nor` programs the slave as decoded (CPSR 6, CR0 `0x01CF`, CR1 4/6).
+  - Controls: with every new option off the AP `boot-uart` icount stays 145,058,138 (E6700003, E6700004, E6700008) and
+    the default G1 head and CP stop are unchanged (E6700005, which also added the `=off` controls `timer-count-reset`,
+    `usbphy-sram-bypass`, `cp-scu-straps`).
+- **Next (update 2026-12-13, after E6700010/E6700011):** (1) the DDR controller/PHY contract `0xF105E000..0xF1061FFF`,
+  shared by both tracks (AP "Wake DDR" polls `0xF105E400`/`0xF105F400`; CP after eFuse `0xF13B8000`), derived from the AP
+  loader's Wake DDR step and the CP DDR records, fail-closed, no invented training results; the CP eFuse model goes with it
+  (owner decision of E6700003 still applies); (2) then the AP loader's own SPI0 push to the CP (replacing the host harness);
+  (3) the fastboot DWC3 session: one read of DCTL/DEVTEN/GEVNTADR with the payload in `dwc3_event_poll` (E6700010). Items
+  (1) and (2) of the list below are done (E6700011, E6700010).
+- **Next (scheduled by the coordinator, as written before E6700010/E6700011):** (1) a Darwin model on AP SIO ch0 (contract: E6700006 section 4, the
+  `darwin_core.bin` frame format and commands; target: past -305 in `DwnCom:InitCom`); (2) a Mira serial-bootrom backdoor
+  emulation, a SPAcc decrypt (DDT job) engine and the eMMC boot operation, so the raw a6700 boot0 boots without the
+  plaintext fixture; then Wake DDR and the AP loader's own SPI0 push to the CP (replacing the host harness), and the
+  eFuse/DDR contract on the CP side.
+- **Open:** (1) does `PCIe 1st` also fault on the real pushed path (whole `nor_ldr.img` staged at `0xFE040000`)? (2) does
+  the AP loader's `SPI 1st` run on the push path (CP table B has no SPI step)? (3) which Backup map the AP loader selects
+  and the a6700 AP strap value [U] (E6700004). (4) SIO bit 29: self-clearing [W] versus the `cp-sio-xfer` latch [A]
+  (E6700006 section 5); the Darwin model must pick one. (5) where `loader_nor` logs (all CP UART files empty).
+- **Tooling of the round:** per-run web UI and live keys (E6700008, setup section 3.8), SPI0 link harness (setup
+  section 3.6), ROM-boot inputs (setup section 3.7), ROM UART boot / SPAcc engine / eMMC boot operation and the push venv
+  `artifacts/toolchains/push-venv` (E6700010, setup section 3.9), Darwin machine and link (E6700011, setup section 3.10).
+
 ## Frame-path blocker (historical; set 2026-12-11 through E9804, corrections through E9870)
 
 **Blocker:** the co-sim AP UI stack is idle at the `/ #` prompt, so nothing ever delivers to the CP display

@@ -2105,10 +2105,226 @@ venv/bin/python -m tools.research.a6700_cp_run <rundir> --loader-exec --cp-ospi-
   must be absolute (QEMU runs in the run directory) and comma-free.
 - The ROM reaches `NOR Loader Ver.00.68` and stops in the loader (table A "SPI 1st" waits for the AP; table B
   faults in "PCIe 1st"); the CP's real boot source is the AP over SPI [I], which is not modelled.
+  *Qualified 2026-12-13 (E6700006):* table B (selected by LdrBkup `0x51005C == 2` or CP BOOTMODE bit 2) is the path
+  after a ROM-monitor push, so an EXBL NOR boot with the stock bank (`0x51005C` = 2) is not a camera path [I]; table A
+  (NOR cold boot) runs "SPI 1st", the slave side of the AP loader's GPIO REQ/ACK handshake. The a6700 CP is [I] pushed
+  by the AP through the ROM monitor (Backup `0x4B0003` = 2 `MP_EMMC_CP_NONE`, E6700007); the AP SPI0 master is not modelled.
 - `a6700-cp-exbl stage --skip-ddr-training` builds an eSRAM stage for `--preload 0xFE040000`;
   `A6700_CP_STAGE=exbl` makes `a6700_link_harness` use it instead of the fixture preloads.
 - `ap-bootrom=FILE` (AP machine, [param]) maps a 48 KiB Mira ROM at `0xFFFF0000`; `tools/native/a6700-emmc`
   derives the eMMC key fingerprint from it and `crypt-emmc.ko` (no key bytes are printed).
+
+### 3.5 Live camera reads (`a6700_jiritsu_dump`, E9201, E9324, E9566, E6700009)
+
+Camera access needs an owner go-ahead per run and a battery power cycle before it (map hazard H27: one helper launch
+per boot; cleanup is confirmed only by the next run's pre-upload check). Step-by-step guide:
+[A6700_DUMPING_GUIDE.md](A6700_DUMPING_GUIDE.md).
+
+| Flag | Effect |
+|---|---|
+| `--dry-run` | Print every Jiritsu exchange and shell job (run.sh, info, pre-checks, chunk reads, exec, stop) and exit; no USB, nothing written. `--output-dir`, `--loader` and `--pmca-source` are optional with it. |
+| `--boot` | Read only the eMMC boot areas `nflashaB0`/`nflashaB1` (4 MiB each, not in `partinf.conf`) with read-only `dd`; fails closed unless `/proc/partitions`, sysfs size and the `/dev` node (252:126/127) match; writes `boot_precheck.txt`; excludes `--partitions`, `--max-chunks`, `--diagnose*`, `--state`. |
+| `--boot-passes N` | With `--boot`: reads per area (1 to 3, default 2) into `<name>.bin`, `<name>.pass2.bin`, ...; disagreement exits 1. |
+| `--exec CMD` | Extra read-only command in the same session (repeatable, max 32); only `busybox cat/ls/sha1sum/md5sum/dmesg/uname/id` of allowlisted `/proc` files, `/sys` and `/dev/nflashaB0|B1`, plus one bounded `dd if=/dev/nflashaB[01] ... 2>/dev/null \| busybox sha1sum` form (`validate_exec_command`); anything else is refused before USB. Output in `exec/NN.txt`. |
+| `--macos-detach-msc` | macOS only: detach the mass-storage driver from `054C:0E76` interface 0 (libusb capture, re-enumerates the device). Needs root and no mounted camera volume; refused otherwise. |
+
+`--boot` and `--exec`-only runs also record `uptime.start/end/monotonic` in `report.json` (non-monotonic exits 1).
+libusb is found through `PRISM_LIBUSB`, then `libusb-package`, then the system search (Homebrew `libusb` on macOS).
+First `--boot` run: `artifacts/dumps/a6700-live-2026-12-13-boot` from macOS (E6700009).
+
+Sections 3.6 to 3.10 describe the ILCE-7M4-RE port streams of 2026-12-13. Their machine options come from the
+`ilce7m4re/{spi,boot,webui}` branches; until the merge into the `emulators` checkout lands (integration pending on
+2026-12-13) only builds of those worktrees accept them, and the web-UI tests need the merged `a6700_panel.py`.
+*Update 2026-12-13 (sections 3.6 to 3.8):* merged into the emulators working tree (uncommitted),
+`ilce7m4re-audit-20261213/merge_report.md`: build `$A6700_QEMU_BUILD/merged/qemu-11.1.4/build/qemu-system-aarch64`
+(sha256 `513cd932…95de2`, plugins `artifacts/a6700-boot/plugins/merged/`), all stream controls reproduced (mg-ctl
+145,058,138; mg-fix 11,356,163,527; mg-cpctl; mg-wu; mg-spi2; mg-rom11; mg-xts2). Sections 3.9 and 3.10 (branches
+`ilce7m4re/{mira,darwin}`): integration pending (MERGE2).
+*Update 2026-12-13 (sections 3.9 and 3.10):* merged into the emulators working tree (uncommitted), `ilce7m4re-audit-20261213/merge2_report.md`, build `254fe841…3ada` (plugins `artifacts/a6700-boot/plugins/merged2/`); runs m2-ctl 145,058,138; m2-rom11 = mg-rom11; m2-w-raw; m2-c-plain/m2-c-raw; m2-dw; m2-dw-raw (encrypted boot0 + SPAcc + Darwin reach Wake DDR).
+
+### 3.6 AP<->CP SPI0 link harness (`a6700_spi0_link`, E6700003, opt-in)
+
+The host plays the AP SPI0 master against a CP-only run. Machine options (CP): `cp-spi0-slave=on` (slave PL022 in
+place of QEMU's `pl022`; needs `--loader-exec`), `cp-spi0-link=<chardev>`, `cp-spi0-req`/`cp-spi0-ack` (GPIO pins,
+default 17.8 / 18.1). AP side (not used by any emulated guest yet): `spi0-link=<chardev>`, `spi0-req`/`spi0-ack`.
+Snapshots are blocked while a link is attached.
+
+Inputs and setup: the A7IV Cetus ROM (section 3.4), a NOR image from `a6700-cp-exbl nor` (section 3.4), the live
+`artifacts/firmware/a6700-2.00-decrypted/cp-data-live/nor_ldr.img` (E6700007) and `artifacts/a6700-boot/cp-fw/loader_spi.bin`.
+Socket paths must fit `sun_path` (104 bytes on macOS); keep them under `tmp/`.
+
+```sh
+S=$PWD/tmp/spi/s.sock
+venv/bin/python -m tools.research.a6700_cp_run <rundir> --loader --loader-exec --cp-dma330 --rr-slice-ns 1000000 \
+  --cp-ospi-flash <abs nor image> --cp-ospi-nor --cp-bootrom <abs Cetus ROM> \
+  --qemu-arg=-chardev --qemu-arg=socket,id=spi0,path=$S,server=on,wait=off \
+  --qemu-arg=-machine --qemu-arg=cp-spi0-slave=on,cp-spi0-link=spi0 --budget 400 &
+venv/bin/python -m tools.research.a6700_spi0_link listen $S --seconds 120          # watch the loader's SPI programming
+venv/bin/python -m tools.research.a6700_spi0_link monitor $S --boot status         # CP reset into the ROM monitor, STATUS
+venv/bin/python -m tools.research.a6700_spi0_link monitor $S --boot spicom-boot <nor_ldr.img> <loader_spi.bin>
+venv/bin/python -m tools.research.a6700_spi0_link handshake $S --cmd 1 --payload <file under artifacts/>
+```
+
+- `monitor` ops: `status`, `read ADDR LEN`, `write ADDR FILE`, `entry ADDR`, `hash ADDR FILE`, `spicom-boot` (the a6700
+  updater sequence: CP reset, STATUS, DOWNLOAD `nor_ldr.img` at `0xFE040000`, DOWNLOAD the loader at `--entry`
+  (default `0xFE049000`), ENTRY). `--boot` first sends the AP SCU frames `CP_RESET <- 0`, `CP_BOOTMODE <- 1`,
+  `CP_RESET <- 1`.
+- `handshake` (`loader_nor` table A `SPI 1st`) has no default payload: command 1's 0xC0 bytes hold AP runtime state [U];
+  a payload file with the wrong length or non-zero always-zero fields is refused.
+- Every command prints one JSON receipt line; exit 0 ok, 1 protocol failure or timeout, 2 usage/connection error.
+- Current stop of the pushed path: fail-closed `UNMAPPED read 0xF13B8003` (the eFuse block, DGU), E6700003.
+
+### 3.7 AP ROM boot and eMMC boot partitions (`a6700-ap-boot`, E6700004, opt-in)
+
+Machine options (AP): `ap-rom-boot=on` (every CPU starts at RVBAR `0xFFFF0000`; needs `ap-bootrom=FILE`; refuses
+`-kernel/-initrd/-dtb`), `emmc-boot-size=4194304` (QEMU eMMC layout boot0 | boot1 | user in one drive),
+`emmc-rom-warm=on` (card parked in Standby with PARTITION_CONFIG `0x09`, so the ROM takes its warm read path; needs
+both options above), `ap-bootmode=<word>` (SCU `+0xF10` reset word), `spacc-id=on` (SPAcc ID/CONFIG words [W]),
+`usb-phy-cr=on` (USB3 PHY CR storage), `crypt-emmc-xts=on` (AES-XTS on the crypt window; needs `crypt-window-wait=on`).
+
+Inputs and setup: build the tool with `cargo build --release` in `tools/native/a6700-ap-boot` (tests: `cargo test`).
+The a6700 boot0/boot1 are the read-only capture `artifacts/dumps/a6700-live-2026-12-13-boot/` (E6700009); the Mira ROM
+is the A7IV one in `artifacts/upstream/ilce-7m4-re-38edb6da/bootrom/` [W].
+
+```sh
+tools/native/a6700-emmc/target/release/a6700-emmc boot0 --mira <Mira ROM> --image <nflashaB0.bin> --out <esram.bin>
+tools/native/a6700-ap-boot/target/release/a6700-ap-boot show <nflashaB0.bin>
+tools/native/a6700-ap-boot/target/release/a6700-ap-boot plain-exbl --boot0 <nflashaB0.bin> --esram <esram.bin> --out <boot0-plain.bin>
+tools/native/a6700-ap-boot/target/release/a6700-ap-boot compose --boot0 <boot0-plain.bin> --boot1 <nflashaB1.bin> \
+  --user <user-area.bin> --out-dir <drive dir>        # writes <drive dir>/emmc.vmdk, prints the overlay command
+qemu-img create -f qcow2 -b <drive dir>/emmc.vmdk -F vmdk <rundir>/emmc.qcow2
+$QBIN -M sony-a6700,ap-rom-boot=on,ap-bootrom=<Mira ROM>,emmc-boot-size=4194304,emmc-rom-warm=on,spacc-id=on \
+  -smp 4 -m 4G -display none -no-reboot -rtc base=2026-01-01T00:00:00,clock=vm \
+  -drive if=sd,format=qcow2,file=<rundir>/emmc.qcow2 -icount shift=1,sleep=off -d unimp,guest_errors -D <rundir>/unimp.log
+```
+
+- `a6700_run` cannot launch this mode (it always passes `-kernel`/`-dtb`); the E6700004 runs used the scratch launcher
+  `tmp/boot-stream/scripts/romrun.py` (bounded wall time, one HMP read after the window, SIGTERM).
+- Always run through a fresh qcow2 overlay: the VMDK extents point at the live dump, which must never be written.
+- `plain-exbl` output is a constructed fixture [A]. The raw boot0 stops in the ROM (SPAcc probe on the warm path, eMMC
+  boot operation on the cold path); the plain boot0 reaches eMMC Loader Ver.00.76 and stops with -305 at
+  `DwnCom:InitCom` (Darwin on AP SIO ch0 not modelled), E6700004.
+- *Update 2026-12-13:* the raw boot0 now boots with `spacc-engine` (warm) or `emmc-boot-op` (cold), section 3.9
+  (E6700010); with the Darwin peer of section 3.10 the loader passes `DwnCom:InitCom` and stops in "Wake DDR"
+  (E6700011).
+
+### 3.8 Per-run web UI and live keys (`a6700_webui_hook`, E6700008)
+
+Every `a6700_run`, `a6700_cp_run` and `a6700_link_harness` run starts a loopback panel
+(`emulators/qemu-a6700/tools/a6700_panel.py --run <rundir>`, found through `ALPHAPRISM_EMULATORS`) before QEMU and stops
+it after `summary.json`. It tails only the files the runner writes, so the run stays observer-free; it is not an
+evidence source.
+
+- **Open the UI:** the runner prints `a6700-webui: http://127.0.0.1:<port>/ (run <rundir>)` on stderr; the same URL is in
+  `<rundir>/webui.json` (`{url, pid, port}`). A co-sim serves both sides from `<harness-dir>/webui.json`.
+- **Opt out:** `a6700_run --no-webui`, `a6700_cp_run --no-webui`, `a6700_link_harness --no-webui` (also for its AP/CP
+  runners), or `A6700_WEBUI=0` in the environment.
+- **Keep it after the run:** `A6700_WEBUI_LINGER=S` keeps the server S seconds after the run ends (default 0).
+- **Camera control:** `a6700_run --webui-control` adds a unix-socket chardev and the opt-in machine property
+  `ap-keys-live` (do not pass `ap-keys-live` in `--machine-opts`). Keys pressed in the UI go through the `ap-keys`
+  parser at the next whole guest ms (at least 10 ms ahead); applied keys are written to `<rundir>/keys.live.jsonl`.
+  It blocks snapshots and is refused together with `--no-webui`/`A6700_WEBUI=0`. Co-sim:
+  `a6700_link_harness --ap-extra "--webui-control"`.
+- **Replay:** turn the live keys into an `ap-keys` schedule and run it as a normal input:
+
+```sh
+python3 <emulators>/emulators/qemu-a6700/tools/a6700_panel.py --export-keys <rundir>/keys.live.jsonl \
+  > artifacts/a6700-boot/keys/<name>.txt
+venv/bin/python -m tools.research.a6700_run <new rundir> ... --machine-opts "<opts>,ap-keys=artifacts/a6700-boot/keys/<name>.txt"
+```
+
+  E6700008 (`wu-r1` live, `wu-r2` replay): identical gate log, draw log and stop.
+
+### 3.9 ROM UART boot mode, SPAcc job engine, eMMC boot operation (E6700010, opt-in)
+
+Machine options (AP, all default off; they extend section 3.7):
+
+- `spacc-engine=on` [stand-in]: SPAcc DDT jobs of the ROM's boot0 decrypt as AES-256-XTS (key and tweak only from the
+  guest-written context page; any other job shape refuses and stops the run; key fingerprints only). Needs `spacc-id=on`.
+  With `emmc-rom-warm=on` the raw (encrypted) boot0 now boots on the warm path.
+- `emmc-boot-op=on` [stand-in]: the ROM's cold path, CMD0 `0xFFFFFFFA` streams the boot partition selected by
+  EXT_CSD[179] through the SDHCI SDMA. Needs `ap-rom-boot` and `emmc-boot-size`; excludes `emmc-rom-warm`.
+- `emmc-rom-sleep=on` [stand-in]: with `emmc-rom-warm`, the card goes into real Sleep (CMD5) instead of Standby.
+- `ap-uart-boot=<chardev id>` [harness]: the mask ROM's UART boot line (SCU BOOTMODE bit 0), speaking the upstream
+  RP2040 bridge protocol, so upstream `push_payload.py` runs unchanged against a `-chardev pty`. Needs `ap-rom-boot`
+  and `ap-bootmode=0x18` (bits 3 and 4 set, bit 0 clear).
+- Also new: `spi0-link` with `scu-decode=off` is refused at init.
+
+`emmc-boot-op` and `emmc-rom-sleep` need the core patch `emulators/qemu-a6700/patch_sd_boot_op.py` (run by
+`install_machine.sh` on 11.1 trees; card/SDHCI properties `a6700-boot-op`, `a6700-sleep-fix`, default false). With it the
+F-060 check reports 8 differing core files instead of 6, and the build's core identity differs from earlier builds.
+
+Push venv (pyserial 3.5, tqdm 4.67.1), kept in the workspace:
+
+```sh
+python3 -m venv artifacts/toolchains/push-venv
+artifacts/toolchains/push-venv/bin/pip install pyserial==3.5 tqdm==4.67.1
+```
+
+ROM runs use `tmp/boot-stream/scripts/romrun.py` as in section 3.7, for example (raw drive, warm path, SPAcc):
+
+```sh
+venv/bin/python -I tmp/boot-stream/scripts/romrun.py $QBIN <rundir> <boot-inputs>/drive-a6700-raw/emmc.vmdk \
+  "ap-rom-boot=on,emmc-rom-warm=on,ap-bootrom=<Mira ROM>,emmc-boot-size=4194304,spacc-id=on,spacc-engine=on,log-level=full" 120 4
+# cold path: replace emmc-rom-warm=on with emmc-boot-op=on
+```
+
+UART boot (scratch launcher `tmp/mira/scripts/ubrun.py`: QEMU with `-chardev pty,id=ub0`, HMP `info chardev` for the pty
+name, then `push_payload.py` from the push venv, then one HMP read and SIGTERM):
+
+```sh
+venv/bin/python -I tmp/mira/scripts/ubrun.py $QBIN <rundir> <boot-inputs>/drive-a6700-plain/emmc.vmdk <fastboot.bin> \
+  artifacts/toolchains/push-venv/bin/python \
+  "ap-rom-boot=on,ap-bootrom=<Mira ROM>,ap-bootmode=0x18,ap-uart-boot=ub0,emmc-boot-size=4194304,log-level=full" 20
+# the push it runs: push-venv/bin/python -I push_payload.py -p /dev/ttysNNN -u 0x2CF25621 --no-forward <fastboot.bin>
+```
+
+- `fastboot.bin` is the upstream `payloads/fastboot`, built on macOS with Homebrew clang + rust-lld at `-Os` (plan_mira
+  steps F2/F3; `-O2` overflows ESRAM). A trailing `fb` argument adds `dwc3-gadget=on` and the DWC3 host socket
+  `<rundir>/usb.sock` (`tmp/mira/scripts/fb_mon.py <socket>` talks to it); that session got no reply (E6700010).
+- One 526-byte record takes about 3.6 s wall on the E6700010 host; pyserial's 5 s read timeout leaves little margin on
+  slower hosts. Record start times are host-scheduled; bit timing inside a record is virtual time.
+
+### 3.10 AP<->Darwin SIO link and the Darwin machine (E6700011, opt-in)
+
+Two QEMU processes: the Darwin sub-MCU runs the unmodified `darwin_core.bin` on its own machine
+`sony-a6700-darwin` (Cortex-M3), and the AP links to it over a socket chardev. Options:
+
+| Option | Machine | Group | Effect |
+|---|---|---|---|
+| `darwin-link=<chardev id>` | `sony-a6700` | harness | creates the AP SIO ch0 model `a6700-sio` at `0xF1005000` (SPI 0xE5) as link master; unset = the catch-all as before |
+| `darwin-image=<file>` | `sony-a6700-darwin` | param | `darwin_core.bin` (required) |
+| `darwin-link=<chardev id>` | `sony-a6700-darwin` | harness | slave end of the link (socket server); empty = Darwin alone |
+| `darwin-adc=U.C:V/...` | `sony-a6700-darwin` | param | ADC inputs [A]; a conversion without a value refuses |
+| `darwin-pins=PXY:L/...` | `sony-a6700-darwin` | param | input pin levels; others read their pull-up enable |
+
+Run values of E6700011 [A]: `darwin-adc=0.0:0x800/0.1:0x800/0.2:0x800/0.3:0x800/1.4:0xE00,darwin-pins=P5B:1` (`/`
+separates entries because `-M` splits on `,`). `darwin_core.bin` is the `firmware.tar` member `0640_darwin/`, copy in
+`artifacts/a6700-boot/analysis/notes/ilce7m4re-audit-20261213/docs-work/0640_darwin/` (sha256 `e4b4b5f1…ad27`).
+Start Darwin first; the AP connects as client:
+
+```sh
+D=artifacts/a6700-boot/analysis/notes/ilce7m4re-audit-20261213/docs-work/0640_darwin/darwin_core.bin
+$QBIN -M sony-a6700-darwin,darwin-image=$D,darwin-link=dw,darwin-adc=0.0:0x800/0.1:0x800/0.2:0x800/0.3:0x800/1.4:0xE00,darwin-pins=P5B:1 \
+  -icount shift=5,sleep=off -display none -nodefaults -no-reboot -chardev socket,id=dw,path=$RUN/dw.sock,server=on,wait=off &
+$QBIN -M sony-a6700,ap-rom-boot=on,emmc-rom-warm=on,ap-bootrom=<Mira ROM>,emmc-boot-size=4194304,spacc-id=on,log-level=full,darwin-link=dw \
+  -chardev socket,id=dw,path=$RUN/dw.sock ...   # rest as section 3.7
+```
+
+Scratch launcher (both processes, bounded wall, one HMP read per side, SIGTERM):
+
+```sh
+venv/bin/python -I tmp/darwin-stream/scripts/dwrun.py darwin $QBIN <rundir> "darwin-image=$D,<run values>" 120
+venv/bin/python -I tmp/darwin-stream/scripts/dwrun.py pair $QBIN <rundir> "darwin-image=$D,<run values>" 180 \
+  <boot-inputs>/drive-a6700-plain/emmc.vmdk "ap-rom-boot=on,emmc-rom-warm=on,ap-bootrom=<Mira ROM>,emmc-boot-size=4194304,spacc-id=on,log-level=full" 4
+```
+
+- Darwin alone arms its SIO slave once (`armed #1` at icount 64807) and waits; any unmodelled access is a REFUSE line and
+  stops that run, and the AP then sees a closed link (BUSY stays set).
+- The AP START write blocks with AP time frozen until Darwin answers, so the AP side stays instruction-deterministic; Darwin
+  runs free, so its frame counter bytes depend on host timing.
+- A paired ROM boot polls the DDR PHY millions of times: a 180 s window writes about 3 GB of `unimp.log`; gzip it after
+  the run. Current stop: "Wake DDR", `0xF105E400`/`0xF105F400` (E6700011).
 
 ## 4. Where the current state lives
 

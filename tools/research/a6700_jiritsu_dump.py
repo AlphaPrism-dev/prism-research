@@ -19,8 +19,18 @@ Boundaries enforced here (see docs/evidence for the supporting record):
     ``nflasha23`` is excluded; no raw write, format, firmware or factory
     command is ever sent.
   * One session, no retries of uncertain transfers, cleanup on every exit.
-Nothing here is imported by the emulator; it needs a camera, WinUSB bindings
-for 054C:0E76 and 054C:0336, and ``--confirm-helper-upload``.
+  * ``--boot`` reads the two eMMC boot areas ``/dev/nflashaB0`` and ``/dev/nflashaB1``
+    (not in partinf.conf; E6700009) with the same read-only ``dd`` chunk path, twice.
+    No sysfs, ioctl or write-protect state is touched; the a6700 kernel has no
+    ``mmc_block`` and therefore no ``force_ro`` attribute.
+  * ``--exec`` runs extra commands only after ``validate_exec_command`` accepts them
+    (read-only ``cat``/``ls``/``sha1sum`` of /proc, /sys and the boot nodes; fail closed).
+  * ``--dry-run`` prints every camera-side command and contacts nothing.
+Nothing here is imported by the emulator; it needs a camera, a libusb-1.0 route to
+054C:0E76 and 054C:0336 (WinUSB on Windows; on macOS root and ``--macos-detach-msc``
+because the kernel mass-storage driver owns 0E76), and ``--confirm-helper-upload``.
+Python, not Rust: a small extension of this existing Python CLI that drives the
+Python-only Sony-PMCA-RE Senser library.
 """
 from __future__ import annotations
 
@@ -77,6 +87,17 @@ CROSSCHECK_CHUNKS = {}  # full nflasha7 in a coverage run; no silent truncation
 # Default to a full coverage run so a missing update copy cannot be overlooked again.
 DEFAULT_PARTITIONS = ("all",)
 
+# eMMC boot areas, exposed by Sony's emmc.ko as their own block devices (E6700009). They are not
+# in partinf.conf, so ``all`` never selects them; only explicit names or ``--boot`` do. Sizes and
+# device numbers are the live 2026-11-29 values (E9324 info.txt: /proc/partitions 4096 KiB,
+# /sys/class/block/<name>/size 8192 sectors, ``brw------- root 252,126/127``). A read makes the
+# driver switch EXT_CSD[179] PARTITION_ACCESS (bits 2:0, volatile) with CMD6 set/clear-bits; the
+# persistent boot-enable bits are not in the mask (emmc.ko 0xf618/0xd110, E6700009 section 3).
+BOOT_PARTITIONS = {"nflashaB0": 8192 * 512, "nflashaB1": 8192 * 512}
+BOOT_DEVICE_NUMBERS = {"nflashaB0": (252, 126), "nflashaB1": (252, 127)}
+BOOT_PASSES = 2
+READABLE = {**PARTITIONS, **BOOT_PARTITIONS}
+
 
 def expand_partitions(names) -> list[str]:
     """Expand the ``all`` token and validate the requested partition names."""
@@ -86,8 +107,10 @@ def expand_partitions(names) -> list[str]:
             raise ValueError("'all' cannot be combined with explicit partition names")
         return list(ALL_PARTITIONS)
     for name in names:
-        if name in EXCLUDED or name not in PARTITIONS:
+        if name in EXCLUDED or name not in READABLE:
             raise ValueError(f"Partition not allowed: {name}")
+    if len(set(names)) != len(names):
+        raise ValueError("Partition named twice")
     return names
 
 
@@ -132,11 +155,12 @@ def worker_script(ram_dir: str) -> bytes:
 
 
 def chunk_job(partition: str, ram_dir: str, offset: int, count: int) -> bytes:
-    if partition not in PARTITIONS or partition in EXCLUDED:
+    size = PARTITIONS.get(partition, BOOT_PARTITIONS.get(partition))
+    if size is None or partition in EXCLUDED:
         raise ValueError(f"Partition not allowed: {partition}")
     if offset < 0 or count <= 0 or offset % 4096 or count % 4096 or count > CHUNK_BYTES:
         raise ValueError("Chunk range must be a positive 4096-byte multiple up to 512 KiB")
-    if offset + count > PARTITIONS[partition]:
+    if offset + count > size:
         raise ValueError("Chunk exceeds the partition")
     return (
         f"busybox rm -f {ram_dir}/chunk; "
@@ -242,6 +266,95 @@ def state_pid_tasks_command(pid: int) -> str:
     return validate_state_command(STATE_PID_TASKS_TEMPLATE.format(pid=_check_pid(pid)))
 
 
+# --boot: read-only checks before the first boot-area read and the closing uptime read.
+# ``ls`` of the sysfs directory records which attributes exist (no ``force_ro``: no mmc_block).
+BOOT_PRECHECK_JOB = (
+    b"busybox ls -l /dev/nflashaB0 /dev/nflashaB1; "
+    b"busybox ls /sys/class/block/nflashaB0 /sys/class/block/nflashaB1; "
+    b"for n in nflashaB0 nflashaB1; do for a in dev size ro removable; do "
+    b"printf '%s %s %s\\n' $n $a $(busybox cat /sys/class/block/$n/$a); done; done\n"
+)
+UPTIME_JOB = b"busybox cat /proc/uptime\n"
+
+# --exec: extra read-only commands in the same helper session (one launch per power cycle, H27).
+# Grammar, not a deny list: ``busybox <applet> [options] <paths>`` with no shell metacharacter,
+# or the one fixed ``dd ... | sha1sum`` form for a bounded boot-area range. Everything else fails.
+EXEC_MAX_COMMANDS = 32
+EXEC_APPLET_OPTIONS = {
+    "cat": frozenset(),
+    "ls": frozenset({"-l", "-a", "-la", "-al", "-n", "-ln", "-d", "-ld"}),
+    "sha1sum": frozenset(),
+    "md5sum": frozenset(),
+    "dmesg": frozenset(),  # no -c/-C/-n: reads the ring without clearing it
+    "uname": frozenset({"-a", "-r", "-v", "-m"}),
+    "id": frozenset(),
+}
+_EXEC_PLAIN = re.compile(r"[A-Za-z0-9_./:,+@=-]+(?: [A-Za-z0-9_./:,+@=-]+)*")
+_EXEC_DD = re.compile(r"busybox dd if=/dev/(nflashaB[01]) bs=4096 skip=(\d{1,4}) count=(\d{1,3}) "
+                      r"2>/dev/null \| busybox (sha1sum|md5sum)")
+_EXEC_DEV_READS = frozenset({"/dev/nflashaB0", "/dev/nflashaB1"})
+# /proc: an allowlist. Driver proc files (Sony /proc/udm, emmc.ko register dumps) can issue
+# hardware commands on read, and /proc/<pid>/{root,cwd,fd} reach arbitrary nodes (/dev/mem).
+_EXEC_PROC_ALLOWED = re.compile(
+    r"^/proc/(version|cmdline|uptime|meminfo|partitions|mounts|modules|devices|misc|filesystems"
+    r"|interrupts|softirqs|iomem|ioports|cpuinfo|stat|loadavg|diskstats|vmstat|zoneinfo|buddyinfo"
+    r"|swaps|locks|kallsyms|consoles|execdomains|udm/gpio|udm/input|bus/input/devices)$"
+    r"|^/proc/(\d+|self)(/task/\d+)?/(cmdline|comm|status|stat|statm|maps|limits|wchan|sched"
+    r"|mountinfo|mounts)$"
+    r"|^/proc/sys/[A-Za-z0-9_./-]+$")
+# /sys: anything but debugfs, firmware, power, and bus resource/config/ROM/EEPROM nodes.
+_EXEC_SYS_FORBIDDEN = re.compile(
+    r"^/sys/kernel/debug(/|$)|^/sys/firmware(/|$)|^/sys/power(/|$)"
+    r"|/(resource\d*(_wc)?|rom|config|eeprom|nvmem|mem)$")
+
+
+def _exec_path_ok(path: str, *, allow_dev: bool) -> bool:
+    if not path.startswith("/") or "//" in path or "/." in path or "nflasha23" in path:
+        return False
+    if allow_dev and path in _EXEC_DEV_READS:
+        return True
+    if path.startswith("/proc/"):
+        return bool(_EXEC_PROC_ALLOWED.match(path))
+    return path.startswith("/sys/") and not _EXEC_SYS_FORBIDDEN.search(path)
+
+
+def validate_exec_command(command: str) -> str:
+    """Accept only a read-only command from the fixed grammar above; raise otherwise."""
+    if not isinstance(command, str) or not command.isascii() or "\n" in command:
+        raise ValueError(f"Exec command is not one ASCII line: {command!r}")
+    dd = _EXEC_DD.fullmatch(command)
+    if dd:
+        blocks = BOOT_PARTITIONS[dd.group(1)] // 4096
+        skip, count = int(dd.group(2)), int(dd.group(3))
+        if count < 1 or count > CHUNK_BYTES // 4096 or skip + count > blocks:
+            raise ValueError(f"Exec dd range outside the boot area or above 512 KiB: {command!r}")
+        return command
+    if not _EXEC_PLAIN.fullmatch(command):
+        raise ValueError(f"Exec command has a shell metacharacter or empty word: {command!r}")
+    words = command.split(" ")
+    if len(words) < 2 or words[0] != "busybox" or words[1] not in EXEC_APPLET_OPTIONS:
+        raise ValueError(f"Exec command outside the busybox applet allowlist: {command!r}")
+    applet, args = words[1], words[2:]
+    options = [a for a in args if a.startswith("-")]
+    paths = [a for a in args if not a.startswith("-")]
+    if any(o not in EXEC_APPLET_OPTIONS[applet] for o in options):
+        raise ValueError(f"Exec option not allowed for {applet}: {command!r}")
+    if applet in ("dmesg", "uname", "id"):
+        if paths:
+            raise ValueError(f"Exec {applet} takes no operand: {command!r}")
+        return command
+    if not paths:
+        raise ValueError(f"Exec {applet} needs an absolute path: {command!r}")
+    for path in paths:
+        if applet == "ls":
+            ok = path.startswith("/") and "/." not in path and "//" not in path
+        else:
+            ok = _exec_path_ok(path, allow_dev=applet in ("sha1sum", "md5sum"))
+        if not ok:
+            raise ValueError(f"Exec path not allowed for {applet}: {path!r}")
+    return command
+
+
 def user_pids(proc_stat_text: str) -> list[tuple[int, str]]:
     """Pids with a non-zero vsize (user processes) from the ``proc_stat`` query output."""
     found = []
@@ -263,8 +376,10 @@ def tool_provenance(argv) -> dict:
     result = {"argv": list(argv) if argv is not None else sys.argv[1:],
               "tool_sha256": hashlib.sha256(here.read_bytes()).hexdigest()}
     root = here.parents[2]
-    for key, cmd in (("git_head", ["git", "rev-parse", "HEAD"]),
-                     ("git_tool_status", ["git", "status", "--porcelain", "--", str(here)])):
+    # safe.directory: the macOS route runs as root (sudo) in a checkout owned by the user.
+    git = ["git", "-c", f"safe.directory={root}"]
+    for key, cmd in (("git_head", git + ["rev-parse", "HEAD"]),
+                     ("git_tool_status", git + ["status", "--porcelain", "--", str(here)])):
         try:
             done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=20)
             result[key] = done.stdout.strip() if done.returncode == 0 else f"rc={done.returncode}"
@@ -335,18 +450,91 @@ class Channel:
         self.exchange(16, b"\x00\xff\x00" + data)
 
 
+def libusb_library(find=None) -> tuple[str | None, str]:
+    """Locate libusb-1.0: ``PRISM_LIBUSB``, then ``libusb-package``, then the system search
+    (on macOS this finds Homebrew's ``libusb``). Returns (path or None, source label)."""
+    override = os.environ.get("PRISM_LIBUSB")
+    if override:
+        return (override, "PRISM_LIBUSB") if Path(override).is_file() else (None, "PRISM_LIBUSB missing")
+    try:
+        import libusb_package  # noqa: PLC0415
+        path = libusb_package.find_library("usb-1.0")
+        if path:
+            return str(path), "libusb_package"
+    except ImportError:
+        pass
+    if find is None:
+        import ctypes.util  # noqa: PLC0415
+        find = ctypes.util.find_library
+    path = find("usb-1.0")
+    return (path, "system") if path else (None, "not found")
+
+
 def usb_modules(source: Path):
     sys.path.insert(0, str(source))
-    import libusb_package  # noqa: PLC0415
     import usb.backend.libusb1 as libusb1  # noqa: PLC0415
     import usb.core  # noqa: PLC0415
     import usb.util  # noqa: PLC0415
-    backend = libusb1.get_backend(find_library=libusb_package.find_library)
-    return usb, backend
+    path, origin = libusb_library()
+    if path is None:
+        raise RuntimeError("libusb-1.0 not found: install libusb-package (pip), or on macOS "
+                           "`brew install libusb`, or set PRISM_LIBUSB to the library file")
+    backend = libusb1.get_backend(find_library=lambda _name: path)
+    if backend is None:
+        raise RuntimeError(f"libusb-1.0 at {path} did not load")
+    return usb, backend, {"libusb": path, "libusb_source": origin}
 
 
-def enter_and_open(source: Path, events: list):
-    usb, backend = usb_modules(source)
+CAMERA_PRODUCT_NAME = "ILCE-6700"
+
+
+def darwin_camera_mounts(run=subprocess.run, product: str = CAMERA_PRODUCT_NAME) -> list[str]:
+    """Mounted volumes whose BSD disk belongs to the camera's USB node (ioreg; passive)."""
+    tree = run(["ioreg", "-r", "-n", product, "-l", "-w0"], capture_output=True, text=True, timeout=20)
+    if tree.returncode != 0:
+        raise RuntimeError(f"ioreg failed (rc={tree.returncode}); cannot check camera volumes")
+    disks = set(re.findall(r'"BSD Name" = "(disk\d+(?:s\d+)?)"', tree.stdout))
+    mounts = run(["mount"], capture_output=True, text=True, timeout=20)
+    if mounts.returncode != 0:
+        raise RuntimeError(f"mount failed (rc={mounts.returncode}); cannot check camera volumes")
+    mounted = []
+    for line in mounts.stdout.splitlines():
+        match = re.match(r"^/dev/(disk\d+(?:s\d+)?) on (.+?) \(", line)
+        if match and match.group(1) in disks:
+            mounted.append(f"/dev/{match.group(1)} on {match.group(2)}")
+    return mounted
+
+
+def darwin_release_interface(device, *, allow_detach: bool, events: list,
+                             geteuid=None, mounts=darwin_camera_mounts) -> None:
+    """macOS: the mass-storage driver owns 0E76 interface 0. Detaching it (libusb "capture",
+    which re-enumerates the device) needs root; refuse unless asked, root, and no camera
+    volume is mounted on the host. Fail closed on every check."""
+    try:
+        active = bool(device.is_kernel_driver_active(0))
+    except NotImplementedError:
+        active = False
+    events.append({"t": now(), "event": "darwin kernel driver check",
+                   "pid": f"{device.idProduct:04X}", "active": active})
+    if not active:
+        return
+    if not allow_detach:
+        raise RuntimeError(f"macOS: a kernel driver owns interface 0 of 054C:{device.idProduct:04X}; "
+                           "unmount the camera volumes and rerun as root with --macos-detach-msc")
+    if (geteuid or os.geteuid)() != 0:
+        raise RuntimeError("--macos-detach-msc needs root (sudo); libusb capture is refused otherwise")
+    mounted = mounts()
+    if mounted:
+        raise RuntimeError(f"camera volumes still mounted on the host: {mounted}; "
+                           "run `diskutil unmount` for each first")
+    device.detach_kernel_driver(0)
+    events.append({"t": now(), "event": "darwin kernel driver detached",
+                   "pid": f"{device.idProduct:04X}"})
+
+
+def enter_and_open(source: Path, events: list, *, macos_detach: bool = False):
+    usb, backend, library = usb_modules(source)
+    events.append({"t": now(), "event": "usb backend", "platform": sys.platform, **library})
     from pmca.usb.driver.generic import GenericUsbDriver  # noqa: PLC0415
     from pmca.usb.driver.generic.libusb import UsbBackend  # noqa: PLC0415
     from pmca.usb.sony import SonySenserAuthDevice, SonySenserDevice  # noqa: PLC0415
@@ -355,6 +543,8 @@ def enter_and_open(source: Path, events: list):
         return {d.idProduct: d for d in usb.core.find(find_all=True, idVendor=0x054C, backend=backend)}
 
     def claim(device):
+        if sys.platform == "darwin":
+            darwin_release_interface(device, allow_detach=macos_detach, events=events)
         try:
             device.set_configuration()
         except Exception as error:  # noqa: BLE001 - recorded, not fatal
@@ -393,7 +583,34 @@ def parse_info(text: str) -> dict:
     # /proc/partitions lists 1-KiB blocks under the physical names pnflashaN.
     sizes = {"nflasha" + m.group(2): int(m.group(1)) * 1024
              for m in re.finditer(r"^\s*\d+\s+\d+\s+(\d+) pnflasha(\d+)$", text, re.M)}
-    return {"memfree_kib": int(meminfo.group(1)) if meminfo else None, "sizes": sizes}
+    # The boot areas have no pnflasha alias: /proc/partitions lists them as nflashaB0/B1.
+    boot = {m.group(4): {"proc_bytes": int(m.group(3)) * 1024,
+                         "proc_dev": (int(m.group(1)), int(m.group(2)))}
+            for m in re.finditer(r"^\s*(\d+)\s+(\d+)\s+(\d+) (nflashaB[01])$", text, re.M)}
+    for m in re.finditer(r"^(nflashaB[01]) (\d+)$", text, re.M):  # INFO_JOB sysfs size loop
+        boot.setdefault(m.group(1), {})["sysfs_bytes"] = int(m.group(2)) * 512
+    for m in re.finditer(r"^(\S)\S+\s+\d+\s+\S+\s+\S+\s+(\d+),\s+(\d+) .* /dev/(nflashaB[01])$",
+                         text, re.M):
+        boot.setdefault(m.group(4), {})["node"] = {"type": m.group(1),
+                                                   "dev": (int(m.group(2)), int(m.group(3)))}
+    return {"memfree_kib": int(meminfo.group(1)) if meminfo else None, "sizes": sizes, "boot": boot}
+
+
+def check_boot_exposure(name: str, info: dict) -> None:
+    """Fail closed unless /proc/partitions, sysfs and the /dev node agree with the expected area."""
+    entry = info.get("boot", {}).get(name)
+    expected = BOOT_PARTITIONS[name]
+    dev = BOOT_DEVICE_NUMBERS[name]
+    if not entry:
+        raise RuntimeError(f"{name}: not listed by the live kernel")
+    if entry.get("proc_bytes") != expected or entry.get("sysfs_bytes") != expected:
+        raise RuntimeError(f"{name}: live size {entry.get('proc_bytes')}/{entry.get('sysfs_bytes')} "
+                           f"differs from {expected}")
+    if tuple(entry.get("proc_dev", ())) != dev:
+        raise RuntimeError(f"{name}: /proc/partitions device {entry.get('proc_dev')} is not {dev}")
+    node = entry.get("node") or {}
+    if node.get("type") != "b" or tuple(node.get("dev", ())) != dev:
+        raise RuntimeError(f"{name}: /dev node {node} is not block device {dev}")
 
 
 JOB_COUNTER = [0]
@@ -456,30 +673,50 @@ def diagnose_reads(channel, ram_dir) -> list:
     return results
 
 
+def plan_selection(args) -> tuple[str, list[str], list[str]]:
+    """(mode, selected partitions, validated exec commands); raises ValueError when refused."""
+    exec_commands = [validate_exec_command(c) for c in (getattr(args, "exec", None) or [])]
+    if len(exec_commands) > EXEC_MAX_COMMANDS:
+        raise ValueError(f"More than {EXEC_MAX_COMMANDS} exec commands")
+    partitions = getattr(args, "partitions", None)
+    if getattr(args, "state", False):
+        return "state", [], exec_commands
+    if getattr(args, "boot", False):
+        return "boot", list(BOOT_PARTITIONS), exec_commands
+    if partitions is None and exec_commands:
+        return "exec", [], exec_commands
+    selected = expand_partitions(partitions if partitions is not None else DEFAULT_PARTITIONS)
+    return "dump", selected, exec_commands
+
+
 def acquire(args, argv=None) -> int:
     state_mode = bool(getattr(args, "state", False))
     try:
-        selected = [] if state_mode else expand_partitions(args.partitions)
+        mode, selected, exec_commands = plan_selection(args)
     except ValueError as error:
         print(f"Refusing: {error}", file=sys.stderr)
         return 2
+    boot_selected = [name for name in selected if name in BOOT_PARTITIONS]
+    passes = int(getattr(args, "boot_passes", BOOT_PASSES) or BOOT_PASSES)
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=False)
     events: list = []
     channel_log: list = []
     ram_dir = f"{RAM_PARENT}/a6700-{uuid.uuid4().hex}"
+    allowed = list(ALL_PARTITIONS) + (list(BOOT_PARTITIONS) if boot_selected else [])
     report = {"tool": "a6700_jiritsu_dump", "started": now(), "events": events,
-              "mode": "state" if state_mode else "dump",
+              "mode": mode,
               "provenance": tool_provenance(argv),
               "partitions": {}, "ram_dir": ram_dir,
-              "coverage": {"selected": selected, "allowed": list(ALL_PARTITIONS),
+              "coverage": {"selected": selected, "allowed": allowed,
                            "excluded": sorted(EXCLUDED), "captured": [],
                            "skipped": []}}
     usb = device = auth = None
     uploaded = False
     channel = None
     try:
-        usb, backend, device, auth, senser = enter_and_open(Path(args.pmca_source), events)
+        usb, backend, device, auth, senser = enter_and_open(
+            Path(args.pmca_source), events, macos_detach=bool(getattr(args, "macos_detach_msc", False)))
         channel = Channel(senser, channel_log)
         for path in (RUN_SH, LOADER):
             if channel.exists(path):
@@ -518,7 +755,20 @@ def acquire(args, argv=None) -> int:
             report["diagnose"] = diagnose_reads(channel, ram_dir)
             if args.diagnose:
                 args.partitions = []
+        if mode in ("boot", "exec"):
+            report["uptime"] = {"start": parse_uptime(info_text)}
+        if boot_selected:
+            text = run_job(channel, ram_dir, BOOT_PRECHECK_JOB)
+            (out / "boot_precheck.txt").write_text(text, encoding="utf-8")
+            report["boot_precheck"] = {"sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                                       "force_ro_present": "force_ro" in text}
         for name in selected:
+            if name in BOOT_PARTITIONS:
+                if not capture_boot_partition(channel, ram_dir, name, info, out, report, passes):
+                    report["coverage"].setdefault("disagreed", []).append(name)
+                if report["partitions"].get(name, {}).get("sha256"):
+                    report["coverage"]["captured"].append(name)
+                continue
             size = info["sizes"].get(name)
             if size is None and name in OPTIONAL_PARTITIONS:
                 report["coverage"]["skipped"].append(
@@ -531,6 +781,13 @@ def acquire(args, argv=None) -> int:
             capture_partition(channel, ram_dir, name, size, out, report, limit)
             if report["partitions"].get(name, {}).get("sha256"):
                 report["coverage"]["captured"].append(name)
+        if exec_commands:
+            run_exec(channel, ram_dir, out, report, exec_commands)
+        if mode in ("boot", "exec"):
+            end = parse_uptime(run_job(channel, ram_dir, UPTIME_JOB))
+            report["uptime"]["end"] = end
+            start = report["uptime"]["start"]
+            report["uptime"]["monotonic"] = (start is not None and end is not None and end > start)
     except Exception as error:  # noqa: BLE001 - recorded, cleanup follows
         report["failure"] = repr(error)
         events.append({"t": now(), "event": "failure", "error": repr(error)})
@@ -554,9 +811,11 @@ def acquire(args, argv=None) -> int:
         report["coverage"]["complete"] = not missing
         sums = []
         for name in selected:
-            entry = report["partitions"].get(name, {})
-            if entry.get("file") and entry.get("sha256"):
-                sums.append(f"{entry['sha256']}  {entry['file']}")
+            stems = [boot_stem(name, i) for i in range(passes)] if name in BOOT_PARTITIONS else [name]
+            for stem in stems:
+                entry = report["partitions"].get(stem, {})
+                if entry.get("file") and entry.get("sha256"):
+                    sums.append(f"{entry['sha256']}  {entry['file']}")
         (out / "SHA256SUMS.txt").write_text("\n".join(sums) + ("\n" if sums else ""),
                                             encoding="ascii")
         (out / "coverage.json").write_text(
@@ -567,6 +826,8 @@ def acquire(args, argv=None) -> int:
               file=sys.stderr)
     if state_mode and uploaded and not report["cleanup"]["verified"]:
         return 1
+    if report["coverage"].get("disagreed") or report.get("uptime", {}).get("monotonic") is False:
+        return 1
     return 1 if ("failure" in report or report["coverage"].get("missing")) else 0
 
 
@@ -574,12 +835,13 @@ STEP_STATE = {"bytes": CHUNK_BYTES}
 MIN_STEP = 8 * 1024
 
 
-def capture_partition(channel, ram_dir, name, size, out, report, max_chunks):
-    target = out / f"{name}.bin"
-    partial = out / f"{name}.bin.partial"
+def capture_partition(channel, ram_dir, name, size, out, report, max_chunks, stem=None):
+    stem = stem or name
+    target = out / f"{stem}.bin"
+    partial = out / f"{stem}.bin.partial"
     digest = hashlib.sha256()
     entry = {"bytes": size, "zero_chunks": 0, "fetched_chunks": 0}
-    report["partitions"][name] = entry
+    report["partitions"][stem] = entry
     offset = index = 0
     with partial.open("wb") as handle:
         while offset < size:
@@ -624,6 +886,54 @@ def capture_partition(channel, ram_dir, name, size, out, report, max_chunks):
     if not entry.get("truncated_by_max_chunks"):
         os.replace(partial, target)
         entry["file"] = target.name
+
+
+def boot_stem(name: str, index: int) -> str:
+    return name if index == 0 else f"{name}.pass{index + 1}"
+
+
+def capture_boot_partition(channel, ram_dir, name, info, out, report, passes=BOOT_PASSES) -> bool:
+    """Read one eMMC boot area ``passes`` times through the chunk path; True when all agree."""
+    check_boot_exposure(name, info)
+    size = BOOT_PARTITIONS[name]
+    hashes = []
+    for index in range(passes):
+        stem = boot_stem(name, index)
+        capture_partition(channel, ram_dir, name, size, out, report, None, stem=stem)
+        hashes.append(report["partitions"][stem]["sha256"])
+    agree = len(set(hashes)) == 1
+    report.setdefault("boot", {})[name] = {"passes": passes, "sha256": hashes, "agree": agree,
+                                           "device": list(BOOT_DEVICE_NUMBERS[name])}
+    return agree
+
+
+def run_exec(channel, ram_dir, out: Path, report: dict, commands) -> None:
+    """Run validated read-only commands; a failed command is recorded and the list continues."""
+    exec_dir = out / "exec"
+    exec_dir.mkdir()
+    rows: list = []
+    report["exec"] = rows
+    for index, command in enumerate(commands):
+        validate_exec_command(command)
+        row = {"index": index, "command": command, "t": now()}
+        rows.append(row)
+        try:
+            text = run_job(channel, ram_dir, (command + "\n").encode("ascii"))
+        except Exception as error:  # noqa: BLE001 - recorded; read-only, the list continues
+            row["error"] = repr(error)
+            continue
+        rc = re.search(r"^__RC__:(\d+)$", text, re.M)
+        row["rc"] = int(rc.group(1)) if rc else None
+        data = text.encode("utf-8")
+        row["bytes"] = len(data)
+        row["sha256"] = hashlib.sha256(data).hexdigest()
+        row["file"] = f"exec/{index:02d}.txt"
+        (exec_dir / f"{index:02d}.txt").write_bytes(data)
+
+
+def parse_uptime(text: str) -> float | None:
+    match = re.match(r"^\s*(\d+\.\d+) ", text)
+    return float(match.group(1)) if match else None
 
 
 def validate_input_mode_command(command: str) -> str:
@@ -691,6 +1001,68 @@ def capture_state(channel, ram_dir, out: Path, report: dict, input_modes: bool =
         report["state"]["uptime_monotonic"] = values["uptime_end"] > values["uptime_start"]
 
 
+def _job_lines(label: str, ram_dir: str, job: bytes) -> list[str]:
+    lines = [f"JOB {label}: SET_FILE_PATH+SET_FILE2 {ram_dir}/input, then {ram_dir}/go; "
+             f"poll GET_FILE {ram_dir}/output"]
+    lines += ["    | " + line for line in job.decode("ascii").rstrip("\n").split("\n")]
+    return lines
+
+
+def dry_run_plan(args, ram_dir: str | None = None) -> list[str]:
+    """Every camera-side exchange and shell job the run would issue, in order (no USB)."""
+    mode, selected, exec_commands = plan_selection(args)
+    ram_dir = ram_dir or f"{RAM_PARENT}/a6700-{'0' * 32}"
+    passes = int(getattr(args, "boot_passes", BOOT_PASSES) or BOOT_PASSES)
+    lines = [f"# dry run, mode {mode}: no USB access, no file written; the real nonce differs per run",
+             f"# host platform {sys.platform}; libusb {libusb_library()}"]
+    if sys.platform == "darwin":
+        lines.append("USB 054C:0E76: if the macOS mass-storage driver holds interface 0: refuse unless "
+                     "--macos-detach-msc, root and no camera volume mounted; then libusb detach (capture)")
+    lines += ["USB 054C:0E76: set_configuration, claim interface 0, vendor request StartSenser "
+              "(1, 0x37ff, 0xd7aa), Senser authenticate (3 rounds), StopSenser (1, 0xc800, 0x2855)",
+              "USB wait for 054C:0336; claim interface 0; StartSenser; Senser authenticate",
+              f"GET_FILE {RUN_SH} (must be absent: H27 pre-check of the previous run)",
+              f"GET_FILE {LOADER} (must be absent)"]
+    script = worker_script(ram_dir)
+    lines.append(f"SET_FILE_PATH+SET_FILE2 {RUN_SH} ({len(script)} bytes, sha256 "
+                 f"{hashlib.sha256(script).hexdigest()}), GET_FILE readback must match:")
+    lines += ["    | " + line for line in script.decode("ascii").rstrip("\n").split("\n")]
+    loader = getattr(args, "loader", None)
+    if loader and Path(loader).is_file():
+        data = Path(loader).read_bytes()
+        lines.append(f"SET_FILE_PATH+SET_FILE2 {LOADER} ({len(data)} bytes, sha256 "
+                     f"{hashlib.sha256(data).hexdigest()}; libJiritsu dlopens it, which starts run.sh)")
+    else:
+        lines.append(f"SET_FILE_PATH+SET_FILE2 {LOADER} (loader file not given or missing)")
+    lines.append(f"poll GET_FILE {ram_dir}/ready (30 s)")
+    lines += _job_lines("info", ram_dir, INFO_JOB)
+    if mode == "state":
+        lines.append("STATE: fixed STATE_QUERIES list (see --state), then per-pid reads")
+    boot = [name for name in selected if name in BOOT_PARTITIONS]
+    if boot:
+        lines.append("CHECK: /proc/partitions, sysfs size and /dev node of each boot area equal "
+                     f"{ {n: (BOOT_PARTITIONS[n], BOOT_DEVICE_NUMBERS[n]) for n in boot} }")
+        lines += _job_lines("boot_precheck", ram_dir, BOOT_PRECHECK_JOB)
+    for name in selected:
+        size = READABLE[name]
+        for index in range(passes if name in BOOT_PARTITIONS else 1):
+            for offset in range(0, size, CHUNK_BYTES):
+                count = min(CHUNK_BYTES, size - offset)
+                label = f"{boot_stem(name, index) if name in BOOT_PARTITIONS else name}@{offset:#x}"
+                lines += _job_lines(label, ram_dir, chunk_job(name, ram_dir, offset, count))
+                lines.append(f"GET_FILE {ram_dir}/chunk unless the camera SHA-1 is the zero-chunk SHA-1")
+    for index, command in enumerate(exec_commands):
+        lines += _job_lines(f"exec {index:02d}", ram_dir, (command + "\n").encode("ascii"))
+    if mode in ("boot", "exec"):
+        lines += _job_lines("uptime_end", ram_dir, UPTIME_JOB)
+    lines += [f"SET_FILE_PATH+SET_FILE2 {ram_dir}/stop (worker removes {ram_dir}, {ram_dir}.log, "
+              f"{LOADER}, {RUN_SH} and exits)",
+              f"GET_FILE {RUN_SH}, {LOADER}, {ram_dir}/ready (existence checks; known to raise "
+              "GenericUsbException, then H27: confirmed only by the next run's pre-check)",
+              "USB StopSenser on 0336; release the device"]
+    return lines
+
+
 def cleanup(channel, ram_dir, uploaded) -> dict:
     result = {"attempted": uploaded}
     if channel is None or not uploaded:
@@ -707,13 +1079,29 @@ def cleanup(channel, ram_dir, uploaded) -> dict:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", required=True)
-    parser.add_argument("--loader", required=True, help="AArch64 libJit.so loader")
-    parser.add_argument("--pmca-source", required=True, help="Sony-PMCA-RE checkout at the pinned commit")
-    parser.add_argument("--partitions", nargs="+", default=list(DEFAULT_PARTITIONS),
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--output-dir", help="new directory (must not exist); required unless --dry-run")
+    parser.add_argument("--loader", help="AArch64 libJit.so loader (required unless --dry-run)")
+    parser.add_argument("--pmca-source", help="Sony-PMCA-RE checkout at the pinned commit "
+                                              "(required unless --dry-run)")
+    parser.add_argument("--partitions", nargs="+", default=None,
                         help="partition names, or 'all' for every non-zero partition except "
                              "nflasha23 (default: all)")
+    parser.add_argument("--boot", action="store_true",
+                        help="Read only the eMMC boot areas nflashaB0 and nflashaB1 (read-only dd, "
+                             "--boot-passes passes each); no other partition")
+    parser.add_argument("--boot-passes", type=int, default=BOOT_PASSES, choices=(1, 2, 3),
+                        help=f"With --boot: reads per boot area (default {BOOT_PASSES})")
+    parser.add_argument("--exec", action="append", metavar="CMD",
+                        help="Extra read-only command in the same session (repeatable); only "
+                             "'busybox cat|ls|sha1sum|md5sum|dmesg|uname|id' of /proc, /sys and "
+                             "/dev/nflashaB0|B1 pass validate_exec_command")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="Print every camera-side command and exchange, then exit; no USB")
+    parser.add_argument("--macos-detach-msc", action="store_true",
+                        help="macOS only: detach the mass-storage driver from 054C:0E76 interface 0 "
+                             "(libusb capture; needs root and no mounted camera volume)")
     parser.add_argument("--max-chunks", type=int, default=None,
                         help="Stop each partition after N chunks (staged qualification)")
     parser.add_argument("--diagnose-first", action="store_true",
@@ -731,10 +1119,28 @@ def main(argv=None) -> int:
     parser.add_argument("--confirm-helper-upload", action="store_true",
                         help="Required: acknowledges the owned run.sh/libJit.so upload")
     args = parser.parse_args(argv)
-    if args.state and (args.partitions != list(DEFAULT_PARTITIONS) or args.max_chunks is not None
-                       or args.diagnose or args.diagnose_first):
-        print("Refusing: --state reads no partition and takes no partition or diagnose option",
-              file=sys.stderr)
+    if args.state and (args.partitions is not None or args.max_chunks is not None
+                       or args.diagnose or args.diagnose_first or args.boot or args.exec):
+        print("Refusing: --state reads no partition and takes no partition, boot, exec or "
+              "diagnose option", file=sys.stderr)
+        return 2
+    if args.boot and (args.partitions is not None or args.max_chunks is not None
+                      or args.diagnose or args.diagnose_first):
+        print("Refusing: --boot reads only nflashaB0/nflashaB1 and takes no partition, "
+              "max-chunks or diagnose option", file=sys.stderr)
+        return 2
+    if args.boot_passes != BOOT_PASSES and not args.boot:
+        print("Refusing: --boot-passes needs --boot", file=sys.stderr)
+        return 2
+    if args.dry_run:
+        try:
+            print("\n".join(dry_run_plan(args)))
+        except ValueError as error:
+            print(f"Refusing: {error}", file=sys.stderr)
+            return 2
+        return 0
+    if not (args.output_dir and args.loader and args.pmca_source):
+        print("Refusing: --output-dir, --loader and --pmca-source are required", file=sys.stderr)
         return 2
     if args.state_input_modes and not (args.state and args.confirm_input_mode_write):
         print("Refusing: --state-input-modes needs --state and --confirm-input-mode-write",

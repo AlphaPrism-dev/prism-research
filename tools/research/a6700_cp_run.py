@@ -171,6 +171,7 @@ from pathlib import Path
 from project_paths import PROJECT_ROOT
 from tools.research import a6700_runctl_run as rcr
 from tools.research import a6700_verdict as verdicts
+from tools.research import a6700_webui_hook
 from tools.research import log_store
 from tools.research.a6700_cp_backup_overlay import verify_overlay_pin
 from tools.research.a6700_run import (QBIN, RTC_BASE_DEFAULT, LineTail, StopRules, _detach_kwargs,
@@ -693,6 +694,8 @@ def run(args: argparse.Namespace) -> dict:
     uart_tail = LineTail(rundir / "cp-uart.log")
     gated = True  # the log-cap size rule is always armed; the UART rules only when given
     outcome = None
+    webui = a6700_webui_hook.start(rundir, side="cp", command=cmd, args=args, qmp=qmp_path,  # E6700008 web UI
+                                   qmp_owner="harness" if getattr(args, "qmp_external", False) else ("runner" if runctl_mode else None))
     with open(rundir / "stdout.log", "w") as out, open(rundir / "stderr.log", "w") as err:
         proc = subprocess.Popen(cmd, stdout=out, stderr=err, cwd=rundir, **_detach_kwargs())
         status = None
@@ -839,6 +842,7 @@ def run(args: argparse.Namespace) -> dict:
     else:
         summary["mode"] = "legacy"
     (rundir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    a6700_webui_hook.stop(webui)  # E6700008: after summary.json (atexit covers the error paths)
     # QEMU is gone and summary.json/verdict are final: only now compress the large logs.
     return log_store.finish_run(rundir, summary, getattr(args, "no_compress_logs", False))
 
@@ -1154,6 +1158,8 @@ def main(argv=None) -> int:
     ap.add_argument("--rtc-base", metavar="ISO", default=None,
                     help=f"guest RTC base date, -rtc base=ISO,clock=vm (default A6700_RTC_BASE or "
                          f"{RTC_BASE_DEFAULT}, E9463)")
+    ap.add_argument("--no-webui", action="store_true",
+                    help="E6700008: no per-run web UI (A6700_WEBUI=0 does the same)")
     args = ap.parse_args(argv)
     set_rtc_base(args.rtc_base)
     args.legacy = resolve_legacy(args, ap)

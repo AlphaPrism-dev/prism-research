@@ -174,3 +174,17 @@ UVC work) or are generic. Check each module's docstring before use for `sony-a67
 - **Stops.** Stop sends SIGTERM to the harness runner whose argv names the run directory; the runner stops its QEMU.
   QEMU is never killed by name.
 - Hermetic tests: `venv/bin/python -m unittest tests.test_a6700_panel -q`.
+
+### Per-run web UI (E6700008, not evidence)
+
+| Tool | Invocation | Purpose |
+| --- | --- | --- |
+| a6700_webui_hook | library: `tools/research/a6700_webui_hook.py` | Started by `a6700_run`, `a6700_cp_run` and `a6700_link_harness` for every run: `a6700_panel.py --run <rundir>` on 127.0.0.1 port 0, URL in `<rundir>/webui.json` and on stderr (`a6700-webui: http://127.0.0.1:<port>/`). One server per co-sim for both sides. Opt out: `--no-webui` or `A6700_WEBUI=0`; `A6700_WEBUI_LINGER=S`. Tests: `tests/test_a6700_webui_hook.py`. |
+| a6700_panel --run | `python3 emulators/qemu-a6700/tools/a6700_panel.py --run RUNDIR [--port 0] [--side ap\|cp\|cosim]` | The per-run UI by hand (an earlier run directory, too): screen per tap surface, AP/CP consoles with filter, run state, gates, timeline, logs, summary, command. File tails only (observer-free); SSE on `/events`. |
+| a6700_panel --export-keys | `python3 emulators/qemu-a6700/tools/a6700_panel.py --export-keys RUNDIR/keys.live.jsonl` | The live key events of a `--webui-control` run as an `ap-keys` schedule (deterministic replay). |
+
+- **Camera control.** `a6700_run --webui-control` (co-sim: `--ap-extra "--webui-control"`) adds the opt-in machine
+  property `ap-keys-live` on a unix-socket chardev; the UI's key buttons then press, release or tap the keys the
+  ap-keys model knows (`enter up left down right custom`; `power play menu` with `cp-front-key=on`). Events apply at
+  whole guest milliseconds and go to `<rundir>/keys.live.jsonl` (ap-keys line, guest_ns, icount). The run blocks
+  snapshots. Controls without an input model are shown disabled ("no hardware model").

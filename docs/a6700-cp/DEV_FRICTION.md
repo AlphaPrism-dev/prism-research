@@ -68,7 +68,7 @@ Measured 2026-12-09: ad-hoc image scanners 1-7 s per call, `a6700_disasm xrefs` 
 - Numbering: ids are never reused. Take the number in the `Next free id` line below, write the
   entry, and increase that line by one in the same edit; re-check just before writing.
 
-Next free id: F-310
+Next free id: F-312
 
 Entry format:
 
@@ -865,3 +865,19 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Occurrences:
   - 2026-12-13 E6700002: `hostver_scan.sh` (objdump of `emmc.ko`/`mmc_drv.ko`, grep for loads at `+0xFE` from the SDHCI base) and `rom_check.sh` (size + sha256 of a ROM file before mapping), scratchpad only.
 - Tool sketch: `a6700-binsearch kmod-reg <ko> --offset 0xFE [--width 2]` listing function, pc and access width of each load/store with that immediate offset.
+
+### F-310 `rg -a` over unpacked firmware trees gives false negatives (ignore filters) and misses nested compressed images
+- Type: bug
+- Category: tooling
+- Status: open
+- Occurrences:
+  - 2026-12-13 E6700007: `rg -a -l` over the fwtool-unpacked `nflasha15` tree found no `SPI_PARAM_DEV_PATH`/`spidev` users; the same search with `rg -uuu -a` found `lib/libInfraCryptCore.so` and `lib/libInfraSKD.so` (ignore/hidden filtering). Separately, the audits' "no spicom string in the plaintext images" came from `spicom.elf` sitting inside the zlib squashfs `nflasha15:/bin/udtrbody.bin`, which no raw scan can see. About 4 turns and one wrong intermediate negative.
+- Idea: For negative searches inside extracted trees use `rg -uuu -a` (complements F-234), and search a recursive unpack (`fwtool.py unpack` unpacks nested squashfs/ext2/tar) rather than the raw images.
+
+### F-311 ad-hoc: whole-ELF AArch64 listing with PLT names and ADRP+ADD string notes
+- Type: improvement
+- Category: ad-hoc-tool
+- Status: open
+- Occurrences:
+  - 2026-12-13 E6700007: `notes/e6700007/scripts/dis_elf.py` (capstone + pyelftools): disassembles `.text` of a small stripped ELF with skipdata, names PLT calls from `.rela.plt`, annotates ADRP+ADD/LDR targets with C strings. Used for six updater tools (`spicom.elf`, `ud_spicom_boot.elf`, ...). `a6700_disasm disasm` needs an address range and prints no PLT names or string targets.
+- Tool sketch: `a6700_disasm disasm FILE --all --annotate` (whole `.text`, PLT symbol names, string literals at ADRP+ADD/LDR targets).
