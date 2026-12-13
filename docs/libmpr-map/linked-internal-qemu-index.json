@@ -1,0 +1,124 @@
+{
+  "evidence": "E9660",
+  "library": "libmpr",
+  "image_sha256": "40a86215a4a03d30be0f12a492739898c509a5eb221586e774478c545b09bb12",
+  "cov_json_sha256": "19302e622b18501611acc4c23ab202aa7a7caaae59542a62ed114030d8023c67",
+  "im_maps_sha256": "8129c35e7c3659fb6c1b62a1eca0c3a89e0560edc5c5e2676c58dd7733b8090f",
+  "libmpr_rw_live_sha256": "cb7e0e51d1854e219f2994e36a080aa8cfe8e9223614fdf84f0ff49dd3b55d83",
+  "libmpr_bss_live_sha256": "6f2cff3abff20059041828c74a2a8071a7150cf3ecd4b34dc3a6f37dd33f9916",
+  "im_heap_live_sha256": "81247ac40ae05a2965ccbe179b55a23c39809900c2b194775148ccd24d85a37f",
+  "im_extra_pages_sha256": "d390c28d85b05b1263e8d60c69f622e7b60c3b8ba42481dc34a74f1d3c86708c",
+  "original_logger_inits_ok": 81,
+  "original_logger_inits_total": 85,
+  "qemu_live_tb_pcs": 12856,
+  "qemu_live_exidx_funcs": 1259,
+  "live_snapshot_sanity": {
+    "tested": 10,
+    "passed_any_r": 10,
+    "samples": [
+      {
+        "va": "0x001935b8",
+        "mode": "T",
+        "outcomes": "RRRRRRR"
+      },
+      {
+        "va": "0x001938ac",
+        "mode": "T",
+        "outcomes": "RRRRRRR"
+      },
+      {
+        "va": "0x00193d7c",
+        "mode": "T",
+        "outcomes": "RRBBBBB"
+      },
+      {
+        "va": "0x0019449c",
+        "mode": "T",
+        "outcomes": "RRBBBBB"
+      },
+      {
+        "va": "0x00199d04",
+        "mode": "T",
+        "outcomes": "RRRRRRR"
+      },
+      {
+        "va": "0x00199ec0",
+        "mode": "T",
+        "outcomes": "RRRRRRR"
+      },
+      {
+        "va": "0x0019a1a0",
+        "mode": "T",
+        "outcomes": "RRRRRRR"
+      },
+      {
+        "va": "0x0019a974",
+        "mode": "T",
+        "outcomes": "RRRRRRR"
+      },
+      {
+        "va": "0x0019adc0",
+        "mode": "T",
+        "outcomes": "RRRRRRR"
+      },
+      {
+        "va": "0x0019aef2",
+        "mode": "T",
+        "outcomes": "RRRRRRR"
+      }
+    ]
+  },
+  "abi_promoted_spec_ready": 3,
+  "exports_promoted_spec_ready": 1089,
+  "tags_promoted_spec_ready": 366,
+  "m9r_decompiled_to_spec_ready": 2544,
+  "m9r_located_to_spec_ready": 11225,
+  "m9r_total_spec_ready_promoted": 13769,
+  "m9r_located_to_decompiled": 462,
+  "proof_class_breakdown": {
+    "abi:QEMU_LIVE": 3,
+    "export:LIVE_DAG_CLOSED": 283,
+    "export:LIVE_SNAPSHOT_REPLAY": 797,
+    "export:QEMU_LIVE": 9,
+    "m9r:LIVE_DAG_CLOSED": 5467,
+    "m9r:LIVE_SNAPSHOT_REPLAY": 7960,
+    "m9r:QEMU_LIVE": 342,
+    "tag:LIVE_DAG_CLOSED": 181,
+    "tag:LIVE_SNAPSHOT_REPLAY": 177,
+    "tag:QEMU_LIVE": 8
+  },
+  "profiles": [
+    "args-zero",
+    "this-obj-zero",
+    "obj-zero",
+    "obj-ptr1",
+    "obj-vtable",
+    "stateful-cpp",
+    "obj-deep-graph"
+  ],
+  "columns": [
+    "va",
+    "state",
+    "proof_class",
+    "size",
+    "insns",
+    "mode",
+    "callees_sample",
+    "body_sha256",
+    "outcomes"
+  ],
+  "parts": [
+    {
+      "file": "linked-internal-qemu-01.jsonl",
+      "rows": 12957,
+      "bytes": 1399951,
+      "sha256": "074097188653e5da2dfe29d1e871be81f3715f62a7e6aa1cb86459b328602175"
+    },
+    {
+      "file": "linked-internal-qemu-02.jsonl",
+      "rows": 1274,
+      "bytes": 122703,
+      "sha256": "ef90ce82941b9cd4cfd0d230a9df51d251a1ae7145ae877f09050133d12743d5"
+    }
+  ]
+}

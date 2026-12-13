@@ -163,8 +163,8 @@ Grounded in [docs/map/coverage.toml](docs/map/coverage.toml) (current ledger: **
   - [x] Map the downstream DSP/DMA 4K consumer of `[r4+0x5ac]` (`F01`; `5` Thumb-2 consumers + `0x63d3dc88 -> 0x63dc6f52` Unicorn replay in `E9648`; physical capture open).
   - [ ] Verify live visual sharpening and CCNR output tuning (`F04`; `75` 3-bank writers mapped in `E9648`, physical IQ check open).
 
-- [ ] **3.3 `#libmpr` (`libmpr.so` — `M2B` / `M2D` / `M2E`) -> Native Non-16:9 MP4 Muxing & Portable Video Mods** *(offline contracts in `E9649`; runtime/playback gaps remain)*
-  - *Ledger verdict (`coverage.toml`):* `U-13`, `U-14` = **`partial`** (`E9649`: `tests/test_libmpr_non169_mp4.py` `2/2 OK` + 4-body PIC scan across `a6400 8.2.6.0/8.2.5.7`, `a7m3 4.04`, `a7c 2.03`).
+- [ ] **3.3 `#libmpr` (`libmpr.so` — `M2B` / `M2D` / `M2E`) -> Native Non-16:9 MP4 Muxing & Portable Video Mods** *(`E9660`: `86.09%` raw / `90.52%` curated, `27,762 SPEC_READY` fns; runtime/playback gaps remain)*
+  - *Ledger verdict (`coverage.toml`):* `U-13`, `U-14` = **`partial`** (`E9660` live QEMU + `im.elf` snapshot + `LIVE_DAG_CLOSED` `86.09%` raw / `90.52%` curated; `E9649` 4-body PIC scan).
   - *Unlocks:* Recording native 3:2 / 4:3 / anamorphic XAVC S MP4 files with correct playback aspect ratio without post-remuxing, plus portable bitrate/codec mods across every BIONZ X body.
   - [ ] Implement/verify runtime non-16:9 `tkhd`/`avc1` container patching (`F02`; Unicorn `gate_A` + `avc1_box` `3240x2160`/`1620x1080` verified in `E9649`, live muxing open).
   - [ ] Propagate `M2D` and `EncOpen Gates 1–6` across the remaining `CXD90045` bodies (`F05`; `a6400 8.2.5.7` identical, `a7m3` all 4 anchors matched, `a7c` `avc1`/`tkhd` matched).

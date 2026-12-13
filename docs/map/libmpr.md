@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two.
 - **Evidence span:** see record index; last reviewed 2026-12-06.
-- **Deep review:** 25 of 53 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 25 of 54 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -99,6 +99,7 @@ Current knowledge:
 - **MPR67** `OFFLINE` Cross-binary Unicorn IPC replay (libmpr.so + 16 DT_NEEDED + libosal_uipc.so + libosal_utm.so + av-cam.bin @ 0x635C6000) resolved 14/14 osal_* imports, executed /dev/uipc ioctls 0x80000006/0x80000007 and av-cam.bin UpmCtrl 0x00920277, and recorded live_qemu_bootable=false fail-closed on this host. ([E9657](../evidence/9657-libmpr-qemu-im-elf-avcam-ipc-and-abi-contracts.md))
 - **MPR68** `OFFLINE` Bottom-up symbolic call-DAG closure and stateful C++ object-graph Unicorn replay (linked-internal-dag-index.json) promoted 145 DECOMPILED exports and 12,570 M9R functions (11,567 D->S, 1,003 L->S) to SPEC_READY plus 97 M9R LOCATED->DECOMPILED. ([E9658](../evidence/9658-libmpr-symbolic-call-dag-and-stateful-cpp-replay.md))
 - **MPR69** `OFFLINE` SHA-256-pinned curation manifest curation_e9659.json separates 289 dead/absent-provider UND imports and 88 non-subsystem CLI/punctuation tags from the active denominator (preserving 18 E2752 imports) and promotes 411 Unicorn-verified tag consumers to SPEC_READY (raw 71.83%, curated 76.05%). ([E9659](../evidence/9659-libmpr-dead-import-and-cli-tag-curation.md))
+- **MPR70** `OFFLINE` Live sony-a6400 QEMU TCG coverage across boot_probe plus 4 scenarios (12,856 unique ASLR-normalized rel_pcs, 27,999 avcam_ipc + 1 avcam_upm hits), atomic /proc/<pid>/pagemap + QMP pmemsave im.elf RW/BSS/heap/2-hop snapshots, LiveSnapshotMachine replay (E0017 /dev/uipc ioctls, POSIX stdout/stderr write, 81/85 original logger inits, .rodata class vtables), and LIVE_DAG_CLOSED closure (linked-internal-qemu-index.json) promote 3 ABI items, 1,089 exports, 366 tags, and 13,769 M9R functions to SPEC_READY (preserving 18 E2752 imports LOCATED; raw 71.83% -> 86.09%, curated 76.05% -> 90.52%). ([E9660](../evidence/9660-libmpr-live-qemu-a6400-im-elf-ipc-and-coverage.md))
 
 Do not rely on:
 
@@ -139,6 +140,7 @@ Current knowledge:
 - **MPR66** `OFFLINE` Deep offline verification promoted 279 firmware-.so-resolved UND imports to SPEC_READY (18 E2752 out-of-process imports kept LOCATED), tkhd-stsd-writer-abi to SPEC_READY, 904 .rel.dyn subsystem tags to DECOMPILED, 663 exports to SPEC_READY, and 3171 M9R LOCATED functions to DECOMPILED via fixed TPIDRURO=0x08068800, lifting libmpr strict-bar maturity from 52.65% to 64.65%. ([E9655](../evidence/9655-libmpr-deep-abi-import-tag-and-tls-unicorn-replay.md))
 - **MPR68** `OFFLINE` Bottom-up symbolic call-DAG closure and stateful C++ object-graph Unicorn replay (linked-internal-dag-index.json) promoted 145 DECOMPILED exports and 12,570 M9R functions (11,567 D->S, 1,003 L->S) to SPEC_READY plus 97 M9R LOCATED->DECOMPILED. ([E9658](../evidence/9658-libmpr-symbolic-call-dag-and-stateful-cpp-replay.md))
 - **MPR69** `OFFLINE` SHA-256-pinned curation manifest curation_e9659.json separates 289 dead/absent-provider UND imports and 88 non-subsystem CLI/punctuation tags from the active denominator (preserving 18 E2752 imports) and promotes 411 Unicorn-verified tag consumers to SPEC_READY (raw 71.83%, curated 76.05%). ([E9659](../evidence/9659-libmpr-dead-import-and-cli-tag-curation.md))
+- **MPR70** `OFFLINE` Live sony-a6400 QEMU TCG coverage across boot_probe plus 4 scenarios (12,856 unique ASLR-normalized rel_pcs, 27,999 avcam_ipc + 1 avcam_upm hits), atomic /proc/<pid>/pagemap + QMP pmemsave im.elf RW/BSS/heap/2-hop snapshots, LiveSnapshotMachine replay (E0017 /dev/uipc ioctls, POSIX stdout/stderr write, 81/85 original logger inits, .rodata class vtables), and LIVE_DAG_CLOSED closure (linked-internal-qemu-index.json) promote 3 ABI items, 1,089 exports, 366 tags, and 13,769 M9R functions to SPEC_READY (preserving 18 E2752 imports LOCATED; raw 71.83% -> 86.09%, curated 76.05% -> 90.52%). ([E9660](../evidence/9660-libmpr-live-qemu-a6400-im-elf-ipc-and-coverage.md))
 
 Do not rely on:
 
@@ -335,6 +337,7 @@ Aliases: `im.elf`, `866729eb`, `dlopen 0x101`
 Current knowledge:
 
 - **MPR10** `OFFLINE` libmpr.so (40a86215...) reaches the im.elf process (866729eb...) only as a DT_NEEDED entry of libObj.so, which im.elf opens with dlopen at 0xb21c and mode 0x101 (RTLD_LAZY | RTLD_GLOBAL); the global scope has 45 objects, im.elf's own list followed by libObj.so's breadth-first list. Looking up all 586 imports there leaves the 279 closure providers unchanged and binds 18 more: 9 osal_* from libosal_uipc.so and 5 from libosal_utm.so in the global scope, and the 3 DmmAccess methods from libmprctrl.so plus date_time_add_seconds from libutil_date.so in libObj.so's list. The updater loader's original _dl_fixup matches 571/571 .rel.plt slots, and plt-rel-plt-abi reaches SPEC_READY. ([E2752](../evidence/2752-libmpr-im-elf-process-scope-import-providers.md), [E2741](../evidence/2741-libmpr-libobj-import-providers.md))
+- **MPR70** `OFFLINE` Live sony-a6400 QEMU TCG coverage across boot_probe plus 4 scenarios (12,856 unique ASLR-normalized rel_pcs, 27,999 avcam_ipc + 1 avcam_upm hits), atomic /proc/<pid>/pagemap + QMP pmemsave im.elf RW/BSS/heap/2-hop snapshots, LiveSnapshotMachine replay (E0017 /dev/uipc ioctls, POSIX stdout/stderr write, 81/85 original logger inits, .rodata class vtables), and LIVE_DAG_CLOSED closure (linked-internal-qemu-index.json) promote 3 ABI items, 1,089 exports, 366 tags, and 13,769 M9R functions to SPEC_READY (preserving 18 E2752 imports LOCATED; raw 71.83% -> 86.09%, curated 76.05% -> 90.52%). ([E9660](../evidence/9660-libmpr-live-qemu-a6400-im-elf-ipc-and-coverage.md))
 
 ### <a id="libmpr-mp4-trak-writer"></a>mp4lib trak/tkhd/stsd node constructor and emitter
 
@@ -403,7 +406,7 @@ Current knowledge:
 - **MPR29** `OFFLINE` In QEMU sony-a6400 with CODEC_LIMITS=1, XAVC S recording writes C0001.MP4 (12,586,585 B, 90 frames, tkhd 1920x1080, avc1 1920x1080) whose video stream bitrate (49,996,805 bps) matches the IMOLA ENC_START target_bps (50,000,000 bps, ratio 0.999936, size_follows_bitrate=true). ILCE-7C 2.03 libmpr.so (1ea528de...) matches M2D GetPictureSize (0x008a45a0), CnvRecQualityMBtoMPR (0x008dfa98), and EncOpen Gates 1-6 (Gate 6 at 0x00375fb0 selecting 0x1610/0x210/0x1520). ([E0865](../evidence/0865-libmpr-tkhd-clip-close-writer-enc-start-trace-and-a7c-m2d.md))
 - **MPR31** `OFFLINE` 5th-body ZV-E10 2.03 libmpr.so (e68436d1...) matches MprLibCore::GetPictureSize (0x008a4678, 15-entry tbb), MprLibCore::EncOpen (0x008a4930, Gates 1-6 with Gate 6 at 0x008a3f6c covering the 20 resolution/rate cases), and mxfIfo_CommonSequence::CnvRecQualityMBtoMPR (0x008dfb70). ([E0867](../evidence/0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md))
 
-## Record index (53 files)
+## Record index (54 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -462,3 +465,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E9657](../evidence/9657-libmpr-qemu-im-elf-avcam-ipc-and-abi-contracts.md) |  | 1. Inputs & Identities (ILCE-6400 2.00) |  |  |
 | [E9658](../evidence/9658-libmpr-symbolic-call-dag-and-stateful-cpp-replay.md) |  | libmpr.so Stateful C++ Object-Graph, Fixed TLS/Heap, and Bottom-Up Symbolic Call-DAG Closure |  |  |
 | [E9659](../evidence/9659-libmpr-dead-import-and-cli-tag-curation.md) | 2026-12-13 | `#libmpr` Dead-Import & CLI-Tag Denominator Curation + Unicorn Tag-Consumer Verification |  |  |
+| [E9660](../evidence/9660-libmpr-live-qemu-a6400-im-elf-ipc-and-coverage.md) | 2026-12-13 | `libmpr.so` Live `sony-a6400` QEMU IPC, Atomic `im.elf` Snapshot, & `LiveSnapshotMachine` Coverage Promotion |  |  |

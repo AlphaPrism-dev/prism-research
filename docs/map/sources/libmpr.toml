@@ -69,6 +69,8 @@ records = [
   "E9658",
 
   "E9659",
+
+  "E9660",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -777,3 +779,10 @@ entities = ["libmpr.so", "libmpr.shard-map"]
 status = "verified-offline"
 text = "SHA-256-pinned curation manifest curation_e9659.json separates 289 dead/absent-provider UND imports and 88 non-subsystem CLI/punctuation tags from the active denominator (preserving 18 E2752 imports) and promotes 411 Unicorn-verified tag consumers to SPEC_READY (raw 71.83%, curated 76.05%)."
 evidence = ["E9659"]
+
+[[claim]]
+id = "MPR70"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.im-elf-scope"]
+status = "verified-offline"
+text = "Live sony-a6400 QEMU TCG coverage across boot_probe plus 4 scenarios (12,856 unique ASLR-normalized rel_pcs, 27,999 avcam_ipc + 1 avcam_upm hits), atomic /proc/<pid>/pagemap + QMP pmemsave im.elf RW/BSS/heap/2-hop snapshots, LiveSnapshotMachine replay (E0017 /dev/uipc ioctls, POSIX stdout/stderr write, 81/85 original logger inits, .rodata class vtables), and LIVE_DAG_CLOSED closure (linked-internal-qemu-index.json) promote 3 ABI items, 1,089 exports, 366 tags, and 13,769 M9R functions to SPEC_READY (preserving 18 E2752 imports LOCATED; raw 71.83% -> 86.09%, curated 76.05% -> 90.52%)."
+evidence = ["E9660"]

@@ -221,17 +221,17 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-13",
     latest=EvidenceRef(
-        evidence_id="E9659",
-        path="docs/evidence/9659-libmpr-dead-import-and-cli-tag-curation.md",
+        evidence_id="E9660",
+        path="docs/evidence/9660-libmpr-live-qemu-a6400-im-elf-ipc-and-coverage.md",
         date="2026-12-13",
-        title="libmpr QEMU/Unicorn IPC, symbolic call-DAG replay, and denominator curation (E9657-E9659)",
+        title="libmpr live QEMU sony-a6400 im.elf snapshot, IPC trace, and LIVE_DAG_CLOSED coverage (E9660)",
         demonstrated=(
-            "Offline Capstone, Unicorn 2.1.4, and container-decode campaigns across #uxcscn (E9646: 183 a6400 + 206 a7m3 scenes, 0 UNMAPPED), #vcdcodec (E9647), #spica (E9648), #libmpr (E9649), #dmm-ko (E9650), libObj O2E/O2F (E9651), a7m3 2C/2F (E9652), and a6700 ISP/PIPE workpack (E9653)."
+            "Live sony-a6400 QEMU TCG capture (12,856 unique rel_pcs, 27,999 avcam_ipc + 1 avcam_upm), atomic pagemap+pmemsave im.elf RW/BSS/heap/2-hop snapshot replay (E0017 uipc, 81/85 logger inits, .rodata vtables), and LIVE_DAG_CLOSED closure lifting #libmpr to 86.09% raw / 90.52% curated (27,762 SPEC_READY fns)."
         ),
         boundary=(
-            "Offline static analysis and Unicorn 2.1.4 replay only; no physical camera contact, and absent binaries (ILCE-6100 raw dump, ILCE-6700 cpapp-b.bin) remain fail-closed with partial coverage verdicts."
+            "QEMU + Unicorn 2.1.4 replay only; no physical camera contact, 18 E2752 imports remain LOCATED, and runtime non-16:9 tkhd patching (F02) + remaining CXD90045 bodies (F05) stay open."
         ),
-        tier="OFFLINE STATIC ANALYSIS (TECHNICAL CONTRACT)",
+        tier="QEMU + UNICORN REPLAY (TECHNICAL CONTRACT)",
     ),
     headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
     cards=(

@@ -78,6 +78,10 @@ class ObjectReplayLedgerTests(unittest.TestCase):
         if dag_idx_path.exists():
             dag_doc = json.loads(dag_idx_path.read_text(encoding="utf-8"))
             deep_promoted += dag_doc.get("m9r_located_to_spec_ready", 0) + dag_doc.get("m9r_located_to_decompiled", 0)
+        qemu_idx_path = MAP_DIR / "linked-internal-qemu-index.json"
+        if qemu_idx_path.exists():
+            qemu_doc = json.loads(qemu_idx_path.read_text(encoding="utf-8"))
+            deep_promoted += qemu_doc.get("m9r_located_to_spec_ready", 0) + qemu_doc.get("m9r_located_to_decompiled", 0)
         self.assertEqual(
             shard["functions"]["located"],
             obj_idx["totals"]["LOCATED"] - deep_promoted,

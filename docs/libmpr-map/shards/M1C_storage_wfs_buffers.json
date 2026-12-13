@@ -26,11 +26,12 @@
       "vaddr": "0x001a5a34",
       "size": 112,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -64,11 +65,12 @@
       "vaddr": "0x001f60b4",
       "size": 432,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -76,11 +78,12 @@
       "vaddr": "0x001f6400",
       "size": 448,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -582,11 +585,12 @@
       "vaddr": "0x006179b8",
       "size": 2188,
       "cpp_class": "MxfWriterMetaManager",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -657,11 +661,12 @@
       "vaddr": "0x007c3918",
       "size": 20,
       "cpp_class": "MMgrDfsFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -669,11 +674,12 @@
       "vaddr": "0x007c392c",
       "size": 260,
       "cpp_class": "MMgrDfsFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -753,11 +759,12 @@
       "vaddr": "0x007c68c4",
       "size": 20,
       "cpp_class": "MMgrFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -791,11 +798,12 @@
       "vaddr": "0x007c69a0",
       "size": 112,
       "cpp_class": "MMgrFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -803,11 +811,12 @@
       "vaddr": "0x007c6a10",
       "size": 88,
       "cpp_class": "K18MMgrFileAccessCtrl9CanAccessEPKcNS_9CheckKindEPKNS_10CheckTableE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -825,11 +834,12 @@
       "vaddr": "0x007ca00c",
       "size": 80,
       "cpp_class": "MMgrWfsFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -837,11 +847,12 @@
       "vaddr": "0x007ca05c",
       "size": 188,
       "cpp_class": "MMgrWfsFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -892,11 +903,12 @@
       "vaddr": "0x007ca160",
       "size": 20,
       "cpp_class": "MMgrWfsFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -956,11 +968,12 @@
       "vaddr": "0x00880948",
       "size": 112,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -968,11 +981,12 @@
       "vaddr": "0x008809b8",
       "size": 68,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -3297,12 +3311,13 @@
       "tag": "DFB",
       "occurrences": 475,
       "sample_vaddr": "0x0099ee63",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E9655"
+        "E9655",
+        "E9660"
       ]
     },
     {
