@@ -46,14 +46,32 @@ class RenderError(RuntimeError):
 
 def render_block(map_dir: Path = DEFAULT_MAP_DIR) -> str:
     """Return the generated block's inner Markdown (without the markers)."""
-    base = dashboard.load_denominators(Path(map_dir))
-    shards = dashboard.load_shards(Path(map_dir))
+    map_path = Path(map_dir)
+    base = dashboard.load_denominators(map_path)
+    shards = dashboard.load_shards(map_path)
     dashboard.validate(shards, base)
-    result = dashboard.compute(shards)
+    curation = dashboard.load_curation(map_path)
+    if curation is not None:
+        dashboard.validate_curation(curation, base, shards, map_path)
+    result = dashboard.compute(shards, curation=curation)
     image = base.get("image", {})
+    if "curation" in result:
+        cur = result["curation"]
+        headline = (
+            f"**Phase-0 maturity: {result['overall'] * 100:.2f} % raw / "
+            f"{result['curated_overall'] * 100:.2f} % curated active** "
+            f"(raw {cur['raw_functions']:,} functions; curated active "
+            f"{cur['active_functions']:,} true functions excluding "
+            f"{cur['excluded_functions_total']:,} [O]-proven Phase-0 epilogue/delay-slot/BSS "
+            f"artifacts per {cur['evidence']})"
+        )
+    else:
+        headline = (
+            f"**Phase-0 maturity: {result['overall'] * 100:.2f} %** "
+            f"(denominators measured, evidence pending)"
+        )
     lines = [
-        f"**Phase-0 maturity: {result['overall'] * 100:.2f} %** "
-        f"(denominators measured, evidence pending)",
+        headline,
         "",
         f"Image `{Path(str(image.get('path', '?'))).name}`, SHA-256 "
         f"`{image.get('sha256')}`, {image.get('format')} base `{image.get('base')}`, "
@@ -68,6 +86,24 @@ def render_block(map_dir: Path = DEFAULT_MAP_DIR) -> str:
                            for state, count in sorted(metric["states"].items()))
         lines.append(f"| {label} | {metric['weight']:.0%} | "
                      f"{metric['score'] * 100:.2f} % | {metric['total']:,} | {states} |")
+    if "curation" in result:
+        lines += [
+            "",
+            f"Curated active denominator ({result['curation']['evidence']}):",
+            "",
+            "| Metric | Weight | Raw | Curated Active | Raw N | Excluded | Active N | Active States |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+        ]
+        for kind, label in LABELS:
+            cm = result["curated_metrics"][kind]
+            cstates = ", ".join(
+                f"{state}: {count:,}" for state, count in sorted(cm["states"].items())
+            )
+            lines.append(
+                f"| {label} | {cm['weight']:.0%} | {cm['raw_score'] * 100:.2f} % | "
+                f"{cm['score'] * 100:.2f} % | {cm['raw_total']:,} | "
+                f"{cm['excluded']:,} | {cm['active_total']:,} | {cstates} |"
+            )
     lines += [
         "",
         "| Shard | Phase | Milestone | Items | Maturity |",
@@ -118,7 +154,7 @@ def write(doc: Path = DEFAULT_DOC, map_dir: Path = DEFAULT_MAP_DIR) -> bool:
     expected = apply_block(current, render_block(map_dir))
     if expected == current:
         return False
-    path.write_text(expected, encoding="utf-8")
+    path.write_text(expected, encoding="utf-8", newline="\n")
     return True
 
 

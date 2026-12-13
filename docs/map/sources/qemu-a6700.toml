@@ -338,7 +338,7 @@ records = [
   # E9667 (gated cold co-sim boot e9718-g1, 2026-12-10): the kind-7 handler ran 7 times, six in the CP-internal OSD-pin connect handshake; the push precondition (claims C9326-C9327).
   "E9667",
   # E9668 (static + stored gate logs, 2026-12-10): the VEF SetPath leg is idle by construction (pump hardcodes kind 2, flag 3 via the NoMem out word) and the kind-1 re-arm / F004 chain never ran in the 15 s window (claims C9328-C9330).
-  "E9668",
+  "E9668:a6700",
   # E9669 (static + gate log e9703-g1, 2026-12-10): the 0x00C00695 send path hangs off a monitor command table and the MTG test-command family, 0 hits in window; 0x024B8001 is not MTG_TestCommand-only (claims C9331-C9332).
   "E9669",
   # E9670 (static + rung read + gate log e9710-g1, 2026-12-10): OsdPinHandshake14 terminal at f085-e81501, case 6 the only 0x9080003B-id post; AP-side exclusions with bounded scope (claims C9333-C9335).
@@ -6100,21 +6100,21 @@ id = "C9328"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9668 [O]: the per-frame WaitQueue pump 0x2137A4 builds its VEF::MsgAccessor wrapper with kind 2 (movs r2,#2 at 0x2137E6, ctor call 0x2137F2), so it can only select execute; the kind-1 wrapper is built at 0x210C2C (movs r2,#1 at 0x210C14), and a third ctor call 0x6EAB6A in fn 0x6EAB58 has no local kind and no direct caller [U]. SetPath item 0x01254808 has flag byte +0x11 = 3 in all 120 frames of e9683-g1 (set-1 site 0x6E6BD2 0 hits, skip 120) and fails the state-1 readiness compare cmp r0,#1 at 0x6E6D74. [I] 'unconditional PathProcessNoMem stamp' is weakened: NoMem writes out=1 (0x6D7ABC) unconditionally, but helper1 0x6E6EAA stamps 3 only when [sp+8] == 1 (0x6E6F04, 0x6E6F1E) else 2, and 'since boot' is only bracketed before epoch 35000."
-evidence = ["E9668", "E9663:a6700"]
+evidence = ["E9668:a6700", "E9663:a6700"]
 
 [[claim]]
 id = "C9329"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9668 [O]: SystemCmdInit execute 0x6ED1C4 is the only site in cpapp-b.bin that builds the record {0x2002, sub 1} (movs r0,#1 0x6ED20C, strh.w 0x6ED210..0x6ED21C, factory call 0x6ED22C), after {0x2002,0xF006} and {0x2002,0xF007}; its own key {0x2002,0xF004} is built elsewhere (0x6ECACC, factory call 0x6ECAE8). [I] 'the worker is armed only by SystemCmdInit' is weakened: the factory accessor 0x6EC726 has 13 call sites and several (0x6E9F52, 0x6EA020, 0x6DA8BC, the global record 0x010B2600) build records not decoded, so the exclusion holds for the sites that were read."
-evidence = ["E9668", "E9667"]
+evidence = ["E9668:a6700", "E9667"]
 
 [[claim]]
 id = "C9330"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9668 [O-neg, gated run e9696-g1, rung f085-e81501, window 81501..96501, binary f085-head-a87ceb01]: SystemCmdInit execute 0x6ED1C4 0 hits, WaitQueue enqueue 0x6EE93A 0 hits, AP libObj ProcessSeqMsg 0, F004 send site 0, pin connect 0, pin send 0, pin disconnect 0; controls CP SetPath 899, sys_ev_notify 1798, AP libObj memcpy 704. ObjAvAdjCtrl_Create has 0 importers and 1 exporter (lib/libObj.so) in usr_full (a6700_binsearch importers). [I] the pin bridge never woke because no object was created; the dlsym/monitor-command creation chain, the absence of libObj in every DT_NEEDED and the rung RAM scan (no ObjAvAdjCtrl vptr at epoch 81501) are the working notes' census and were not re-run."
-evidence = ["E9668"]
+evidence = ["E9668:a6700"]
 
 [[claim]]
 id = "C9331"
@@ -6198,7 +6198,7 @@ id = "C9342"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9737 [O from the notes, rung read at f085-e81501]: the VEF SetPath item 0x01254808 has header {0x2002,0x0001,len 0x14,1} at +0x20 and the process index 1 at +0x28; PathManager slot 8 0x6E9764 (entry and the leading wrapper vcall re-read) indexes the process table 0x10C581C with *(u16*)(item+0x28) via MsgAccessor slot 2 0x6E8924, where 1 = VEF::PathProcessNoMem (0x16E9C88, vptr 0xD07DBC) and 5 = VEF::PathProcessMap (0x124E1C0, vptr 0xD07C24). All four VdfOsdPinManager pending slots from 0x010B21B0 hold id 0xFFFFFFFF and mask 0, ring index byte +0x171 = 0. [I] the index is a per-item process kind. [U] the producer that writes index 1 versus 5 (no scalar store to item+0x28 in CP code, E9734)."
-evidence = ["E9737", "E9668"]
+evidence = ["E9737", "E9668:a6700"]
 
 [[claim]]
 id = "C9343"

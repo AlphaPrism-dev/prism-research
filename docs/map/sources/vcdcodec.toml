@@ -40,6 +40,7 @@ records = [
   "E9664:vcdcodec",
   "E9665:vcdcodec",
   "E9666:vcdcodec",
+  "E9668:vcdcodec",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -586,3 +587,10 @@ entities = ["vcdcodec.bin"]
 status = "verified-offline"
 text = "ZIMA SA5 192-bit 3-plane PE VLIW field partition (189/189 PE segments, 13,204 bundles, max 128/128 templates; inner ALU/M0/M1/shifter opcodes kept [U]), 32-bit PE instruction stream decoder (12/12 FIPS 180-4 SHA-256 constants verbatim in sa_aes_sha2.bin), 0x000a/0x0009 trampoline ABI, and 7-criteria dead-PE-stub proof + live ctx_init replays promote sa_bd_lpcmenc.bin and sa_zma_lpcmdec.bin to SPEC_READY (containers 66.21%, 9/58; overall vcdcodec 70.40%)."
 evidence = ["E9666:vcdcodec"]
+
+[[claim]]
+id = "VCD51"
+entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
+status = "verified-offline"
+text = "Curated active-denominator manifest curation_e9668.json (excluding 4,978 [O]-proven Phase-0 epilogue/delay-slot/BSS artifacts with 0 promoted overlap, raw 11,764 preserved), RTOS/heap/.sbss/vtable + explicit 392-register UCP hardware-bank Unicorn+Python replay (+367 functions: 2 CXD_RTOS_DAG, 14 REC_DAG_CLOSED D->S, 107 CXD_UCP_HW_REPLAY, 13 CXD_VTABLE_E9668, 231 CXD_RTOS_REPLAY; 0 mismatched rows), and live Unicorn CFG/delay-slot string verification (1,452/1,937 SPEC_READY, +378) lift vcdcodec to 73.16% raw / 80.09% curated active (functions 46.13% raw / 69.23% active; strings 80.39%)."
+evidence = ["E9668:vcdcodec"]

@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -56,6 +57,14 @@ STATE_FIELDS = ("unmapped", "located", "decompiled", "spec_ready")
 ADDRESS_RE = re.compile(r"0x[0-9a-fA-F]{8}")
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 EVIDENCE_TAGS = set(indexer.EVIDENCE_TAGS)
+CURATION_FILENAME = "curation_e9668.json"
+ARTIFACT_CATEGORIES = (
+    "pos_sp_jr_ra_delay_slot",
+    "pos_sp_inline_epilogue",
+    "pos_sp_other_branch_delay_slot",
+    "non_code_data_region",
+    "embedded_rtos_table",
+)
 
 
 class DashboardError(RuntimeError):
@@ -140,6 +149,173 @@ def load_shards(map_dir: Path) -> dict[str, dict]:
     if missing:
         raise DashboardError(f"missing shards: {', '.join(sorted(missing))}")
     return shards
+
+
+
+
+def load_curation(map_dir: Path) -> dict | None:
+    """Load optional fail-closed active-denominator curation manifest if present."""
+    path = Path(map_dir) / CURATION_FILENAME
+    if not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise DashboardError(f"{path.name}: failed to parse JSON: {exc}") from exc
+    if not isinstance(payload, dict):
+        raise DashboardError(f"{path.name}: manifest root must be a JSON object")
+    return payload
+
+
+def curation_problems(
+    curation: dict,
+    base: dict,
+    shards: dict[str, dict],
+    map_dir: Path | None = None,
+) -> list[str]:
+    """Fail-closed validation of ``curation_e9668.json`` and its artifact ledger."""
+    found: list[str] = []
+    if curation.get("schema_version") != SCHEMA_VERSION:
+        found.append("curation: unsupported schema_version")
+    if not _is_evidence(curation.get("evidence")):
+        found.append(f"curation: invalid evidence tag {curation.get('evidence')!r}")
+    img_sha = base.get("image", {}).get("sha256")
+    if curation.get("image_sha256") != img_sha:
+        found.append(
+            f"curation: image_sha256 {curation.get('image_sha256')!r} != {img_sha!r}"
+        )
+
+    raw_fn_denom = base.get("denominators", {}).get("functions")
+    raw_fn = curation.get("raw_functions")
+    act_fn = curation.get("active_functions")
+    excl_total = curation.get("excluded_functions_total")
+    if raw_fn != raw_fn_denom:
+        found.append(f"curation: raw_functions {raw_fn!r} != denominator {raw_fn_denom!r}")
+    if not isinstance(excl_total, int) or excl_total < 0:
+        found.append(f"curation: excluded_functions_total {excl_total!r} invalid")
+        excl_total = -1
+    if not isinstance(act_fn, int) or act_fn <= 0:
+        found.append(f"curation: active_functions {act_fn!r} must be positive")
+    elif isinstance(raw_fn, int) and excl_total >= 0 and act_fn != raw_fn - excl_total:
+        found.append(
+            f"curation: active_functions {act_fn} != raw_functions ({raw_fn}) - excluded ({excl_total})"
+        )
+
+    by_cat = curation.get("excluded_functions_by_category")
+    if not isinstance(by_cat, dict):
+        found.append("curation: missing excluded_functions_by_category object")
+    else:
+        cat_sum = 0
+        for cat, cnt in by_cat.items():
+            if cat not in ARTIFACT_CATEGORIES:
+                found.append(f"curation: unknown artifact category {cat!r}")
+            elif not isinstance(cnt, int) or cnt < 0:
+                found.append(f"curation: invalid count for category {cat!r}: {cnt!r}")
+            else:
+                cat_sum += cnt
+        if excl_total >= 0 and cat_sum != excl_total:
+            found.append(
+                f"curation: category counts sum to {cat_sum}, excluded_functions_total is {excl_total}"
+            )
+
+    by_state = curation.get("excluded_functions_by_state")
+    if not isinstance(by_state, dict):
+        found.append("curation: missing excluded_functions_by_state object")
+    else:
+        for fld in STATE_FIELDS:
+            val = by_state.get(fld)
+            if not isinstance(val, int) or val < 0:
+                found.append(f"curation: invalid excluded_functions_by_state.{fld}: {val!r}")
+        if by_state.get("decompiled", 0) != 0 or by_state.get("spec_ready", 0) != 0:
+            found.append(
+                "curation: fail-closed violation — promoted DECOMPILED/SPEC_READY functions cannot be excluded"
+            )
+        st_sum = sum(by_state.get(fld, 0) for fld in STATE_FIELDS if isinstance(by_state.get(fld), int))
+        if excl_total >= 0 and st_sum != excl_total:
+            found.append(
+                f"curation: state exclusions sum to {st_sum}, excluded_functions_total is {excl_total}"
+            )
+        raw_fn_agg: Counter = Counter()
+        for shard_id in indexer.SHARD_IDS:
+            if shard_id in shards:
+                raw_fn_agg.update(_counter_for(shards[shard_id], "functions"))
+        if isinstance(by_state.get("unmapped"), int) and by_state["unmapped"] > raw_fn_agg["UNMAPPED"]:
+            found.append(
+                f"curation: excluded unmapped ({by_state['unmapped']}) exceeds raw UNMAPPED ({raw_fn_agg['UNMAPPED']})"
+            )
+        if isinstance(by_state.get("located"), int) and by_state["located"] > raw_fn_agg["LOCATED"]:
+            found.append(
+                f"curation: excluded located ({by_state['located']}) exceeds raw LOCATED ({raw_fn_agg['LOCATED']})"
+            )
+
+    ledger = curation.get("excluded_ledger")
+    if ledger is not None:
+        if not isinstance(ledger, dict):
+            found.append("curation: excluded_ledger must be an object")
+        elif map_dir is not None:
+            rel_file = ledger.get("file")
+            if not isinstance(rel_file, str) or not rel_file:
+                found.append("curation: excluded_ledger.file missing")
+            else:
+                lpath = Path(map_dir) / rel_file
+                if not lpath.is_file():
+                    found.append(f"curation: missing excluded ledger {lpath.name}")
+                else:
+                    blob = lpath.read_bytes().replace(b"\r\n", b"\n")
+                    sha = hashlib.sha256(blob).hexdigest()
+                    if sha != ledger.get("sha256"):
+                        found.append(
+                            f"curation: ledger sha256 {sha} != {ledger.get('sha256')}"
+                        )
+                    if len(blob) != ledger.get("bytes"):
+                        found.append(
+                            f"curation: ledger bytes {len(blob)} != {ledger.get('bytes')}"
+                        )
+                    lines = [ln for ln in blob.decode("utf-8").splitlines() if ln.strip()]
+                    if len(lines) != ledger.get("rows") or (excl_total >= 0 and len(lines) != excl_total):
+                        found.append(
+                            f"curation: ledger row count {len(lines)} != {ledger.get('rows')}"
+                        )
+                    else:
+                        seen_vas: set[str] = set()
+                        ledger_cats: Counter = Counter()
+                        for idx, ln in enumerate(lines):
+                            try:
+                                row = json.loads(ln)
+                            except json.JSONDecodeError:
+                                found.append(f"curation: invalid JSON on ledger row {idx}")
+                                break
+                            if not isinstance(row, list) or len(row) < 2:
+                                found.append(f"curation: malformed ledger row {idx}")
+                                break
+                            va_s, cat = row[0], row[1]
+                            if not isinstance(va_s, str) or not ADDRESS_RE.fullmatch(va_s):
+                                found.append(f"curation: invalid VA {va_s!r} on ledger row {idx}")
+                                break
+                            if va_s in seen_vas:
+                                found.append(f"curation: duplicate excluded VA {va_s}")
+                                break
+                            seen_vas.add(va_s)
+                            ledger_cats[cat] += 1
+                        if isinstance(by_cat, dict) and not found:
+                            for cat in ARTIFACT_CATEGORIES:
+                                if ledger_cats.get(cat, 0) != by_cat.get(cat, 0):
+                                    found.append(
+                                        f"curation: ledger category {cat} count {ledger_cats.get(cat, 0)} "
+                                        f"!= manifest {by_cat.get(cat, 0)}"
+                                    )
+    return found
+
+
+def validate_curation(
+    curation: dict,
+    base: dict,
+    shards: dict[str, dict],
+    map_dir: Path | None = None,
+) -> None:
+    found = curation_problems(curation, base, shards, map_dir)
+    if found:
+        raise DashboardError("; ".join(found))
 
 
 def _is_evidence(value: object) -> bool:
@@ -300,7 +476,7 @@ def _score(counter: Counter) -> tuple[float, int]:
     return numerator / total, total
 
 
-def compute(shards: dict[str, dict]) -> dict:
+def compute(shards: dict[str, dict], curation: dict | None = None) -> dict:
     metrics: dict[str, dict] = {}
     for kind, weight in WEIGHTS:
         aggregate: Counter = Counter()
@@ -331,7 +507,50 @@ def compute(shards: dict[str, dict]) -> dict:
             "items": {kind: dict(_counter_for(shard, kind)) for kind in ENUM_KINDS},
             "coverage": {kind: dict(_counter_for(shard, kind)) for kind in COVERAGE_KINDS},
         })
-    return {"metrics": metrics, "overall": overall, "shards": per_shard}
+    out: dict = {"metrics": metrics, "overall": overall, "shards": per_shard}
+    if curation is not None:
+        by_state = curation["excluded_functions_by_state"]
+        curated_metrics: dict[str, dict] = {}
+        for kind, weight in WEIGHTS:
+            raw_m = metrics[kind]
+            cur_states = Counter(raw_m["states"])
+            excl = 0
+            if kind == "functions":
+                excl_u = int(by_state.get("unmapped", 0))
+                excl_l = int(by_state.get("located", 0))
+                excl = excl_u + excl_l
+                cur_states["UNMAPPED"] = cur_states.get("UNMAPPED", 0) - excl_u
+                cur_states["LOCATED"] = cur_states.get("LOCATED", 0) - excl_l
+                if cur_states["UNMAPPED"] <= 0:
+                    cur_states.pop("UNMAPPED", None)
+                if cur_states["LOCATED"] <= 0:
+                    cur_states.pop("LOCATED", None)
+            cur_score, active_total = _score(cur_states)
+            curated_metrics[kind] = {
+                "weight": weight,
+                "raw_total": raw_m["total"],
+                "excluded": excl,
+                "active_total": active_total,
+                "raw_score": raw_m["score"],
+                "score": cur_score,
+                "states": dict(cur_states),
+            }
+        curated_overall = sum(
+            curated_metrics[kind]["weight"] * curated_metrics[kind]["score"]
+            for kind, _ in WEIGHTS
+        )
+        out["curated_overall"] = curated_overall
+        out["curated_metrics"] = curated_metrics
+        out["curation"] = {
+            "evidence": curation.get("evidence", "E9668"),
+            "manifest": CURATION_FILENAME,
+            "raw_functions": curation["raw_functions"],
+            "active_functions": curation["active_functions"],
+            "excluded_functions_total": curation["excluded_functions_total"],
+            "excluded_functions_by_category": dict(curation["excluded_functions_by_category"]),
+            "excluded_functions_by_state": dict(by_state),
+        }
+    return out
 
 
 def render(result: dict, base: dict) -> str:
@@ -347,8 +566,17 @@ def render(result: dict, base: dict) -> str:
         f"{sabin.get('zma')} zma-named, {sabin.get('sa_avc')} sa_avc*, "
         f"{sabin.get('header_valid')} header-valid, {sabin.get('parse_fail')} parse failures",
         "",
-        f"**Overall maturity: {result['overall'] * 100:.2f} %** "
-        f"(infrastructure complete, evidence pending)",
+        (
+            f"**Overall maturity: {result['overall'] * 100:.2f} % raw / "
+            f"{result['curated_overall'] * 100:.2f} % curated active** "
+            f"(raw {result['curation']['raw_functions']:,} functions; active "
+            f"{result['curation']['active_functions']:,} true functions excluding "
+            f"{result['curation']['excluded_functions_total']:,} [O]-proven Phase-0 "
+            f"scanner artifacts per {result['curation']['evidence']})"
+            if "curation" in result
+            else f"**Overall maturity: {result['overall'] * 100:.2f} %** "
+                 f"(infrastructure complete, evidence pending)"
+        ),
         "",
         "| Metric | Weight | Maturity | Denominator | States |",
         "| --- | ---: | ---: | ---: | --- |",
@@ -366,6 +594,24 @@ def render(result: dict, base: dict) -> str:
                            for state, count in sorted(metric["states"].items()))
         lines.append(f"| {labels[kind]} | {weight:.0%} | {metric['score'] * 100:.2f} % "
                      f"| {metric['total']:,} | {states} |")
+    if "curation" in result:
+        lines += [
+            "",
+            f"## Curated Active Denominator ({result['curation']['evidence']})",
+            "",
+            "| Metric | Weight | Raw Maturity | Curated Maturity | Raw N | Excluded | Active N | Active States |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+        ]
+        for kind, weight in WEIGHTS:
+            cm = result["curated_metrics"][kind]
+            cstates = ", ".join(
+                f"{state}: {count:,}" for state, count in sorted(cm["states"].items())
+            )
+            lines.append(
+                f"| {labels[kind]} | {weight:.0%} | {cm['raw_score'] * 100:.2f} % | "
+                f"{cm['score'] * 100:.2f} % | {cm['raw_total']:,} | "
+                f"{cm['excluded']:,} | {cm['active_total']:,} | {cstates} |"
+            )
     lines += [
         "",
         "Formula: `0.15*A + 0.20*C + 0.15*Q + 0.30*F + 0.20*S`; an item is "
@@ -407,10 +653,15 @@ def write(map_dir: Path, progress_out: Path) -> dict:
     base = load_denominators(map_dir)
     shards = load_shards(map_dir)
     validate(shards, base)
-    result = compute(shards)
+    curation = load_curation(map_dir)
+    if curation is not None:
+        validate_curation(curation, base, shards, map_dir)
+    result = compute(shards, curation=curation)
     progress_out = Path(progress_out)
     progress_out.mkdir(parents=True, exist_ok=True)
-    (progress_out / "vcdcodec_progress.md").write_text(render(result, base), encoding="utf-8")
+    (progress_out / "vcdcodec_progress.md").write_text(
+        render(result, base), encoding="utf-8", newline="\n"
+    )
     payload = {
         "schema_version": SCHEMA_VERSION,
         "image": base.get("image"),
@@ -420,10 +671,22 @@ def write(map_dir: Path, progress_out: Path) -> dict:
         "metrics": result["metrics"],
         "shards": result["shards"],
     }
+    if "curation" in result:
+        payload["curated_overall"] = round(result["curated_overall"], 6)
+        payload["curated_metrics"] = result["curated_metrics"]
+        payload["curation"] = result["curation"]
     (progress_out / "vcdcodec_progress.json").write_text(
-        json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    print(f"overall maturity {result['overall'] * 100:.2f} % -> "
-          f"{progress_out / 'vcdcodec_progress.md'}")
+        json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    if "curation" in result:
+        print(
+            f"overall maturity {result['overall'] * 100:.2f} % raw / "
+            f"{result['curated_overall'] * 100:.2f} % curated active -> "
+            f"{progress_out / 'vcdcodec_progress.md'}"
+        )
+    else:
+        print(f"overall maturity {result['overall'] * 100:.2f} % -> "
+              f"{progress_out / 'vcdcodec_progress.md'}")
     return payload
 
 
@@ -433,33 +696,66 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--progress-out", type=Path,
                         default=Path("artifacts/analysis/vcdcodec-map"))
     parser.add_argument("--check", action="store_true",
-                        help="validate the shard set without writing a dashboard")
+                        help="validate the shard set (and curation manifest if present) without writing")
+    parser.add_argument("--curated", action="store_true",
+                        help="print opt-in curated active-denominator report (requires curation_e9668.json)")
     args = parser.parse_args(argv)
+    map_dir = Path(args.out)
     try:
-        base = load_denominators(Path(args.out))
-        shards = load_shards(Path(args.out))
+        base = load_denominators(map_dir)
+        shards = load_shards(map_dir)
+        curation = load_curation(map_dir)
     except DashboardError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     if args.check:
         found = problems(shards, base)
+        if curation is not None:
+            found.extend(curation_problems(curation, base, shards, map_dir))
+        elif args.curated:
+            found.append(f"curation: {CURATION_FILENAME} not found in {map_dir}")
         if found:
             print(f"{len(found)} shard problem(s):", file=sys.stderr)
             for problem in found:
                 print(f"- {problem}", file=sys.stderr)
             return 1
+        extra = ""
+        if curation is not None:
+            extra = (
+                f" (curated active: {curation['active_functions']} functions, "
+                f"-{curation['excluded_functions_total']} artifacts per {curation['evidence']})"
+            )
         print(f"shards cover {len(base['items']['anchors'])} anchors, "
               f"{len(base['items']['containers'])} SABIN containers, "
               f"{len(base['items']['questions'])} questions, "
               f"{base['denominators']['functions']} functions and "
-              f"{base['denominators']['strings']} strings")
+              f"{base['denominators']['strings']} strings{extra}")
         return 0
     try:
         validate(shards, base)
+        if curation is not None:
+            validate_curation(curation, base, shards, map_dir)
+        elif args.curated:
+            raise DashboardError(f"{CURATION_FILENAME} not found in {map_dir}")
     except DashboardError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
-    write(Path(args.out), Path(args.progress_out))
+    if args.curated:
+        result = compute(shards, curation=curation)
+        print(
+            f"raw overall: {result['overall'] * 100:.2f} % | "
+            f"curated active overall: {result['curated_overall'] * 100:.2f} % "
+            f"({result['curation']['active_functions']}/{result['curation']['raw_functions']} "
+            f"active functions, -{result['curation']['excluded_functions_total']} artifacts)"
+        )
+        for kind, _weight in WEIGHTS:
+            cm = result["curated_metrics"][kind]
+            print(
+                f"  {kind:10s}: raw={cm['raw_score'] * 100:6.2f}% (n={cm['raw_total']:,}) | "
+                f"curated={cm['score'] * 100:6.2f}% (n={cm['active_total']:,}, excl={cm['excluded']:,})"
+            )
+        return 0
+    write(map_dir, Path(args.progress_out))
     return 0
 
 
