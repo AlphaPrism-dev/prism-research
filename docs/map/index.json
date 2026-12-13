@@ -10596,7 +10596,8 @@
         "VCD51",
         "VCD52",
         "VCD53",
-        "VCD54"
+        "VCD54",
+        "VCD55"
       ],
       "inactive_claims": [
         "VCD35",
@@ -60694,6 +60695,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9893": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD55",
+        "file": "9893-vcdcodec-zima-audio-video-codec-pe-isa-and-replays.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -70732,6 +70742,9 @@
     ],
     "9892-libmpr-wave3-3hop-constream-zero-vtable-and-callback-promotion.md": [
       "libmpr"
+    ],
+    "9893-vcdcodec-zima-audio-video-codec-pe-isa-and-replays.md": [
+      "vcdcodec"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"
