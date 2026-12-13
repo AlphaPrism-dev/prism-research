@@ -4655,7 +4655,8 @@
         "MPR193",
         "MPR194",
         "MPR195",
-        "MPR196"
+        "MPR196",
+        "MPR197"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4754,7 +4755,8 @@
         "MPR193",
         "MPR194",
         "MPR195",
-        "MPR196"
+        "MPR196",
+        "MPR197"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4825,7 +4827,8 @@
         "MPR183",
         "MPR185",
         "MPR193",
-        "MPR196"
+        "MPR196",
+        "MPR197"
       ],
       "inactive_claims": [
         "MPR38",
@@ -5093,7 +5096,8 @@
         "MPR184",
         "MPR185",
         "MPR193",
-        "MPR196"
+        "MPR196",
+        "MPR197"
       ],
       "inactive_claims": []
     },
@@ -60660,6 +60664,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9892": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR197",
+        "file": "9892-libmpr-wave3-3hop-constream-zero-vtable-and-callback-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -70688,6 +70701,9 @@
       "libmpr"
     ],
     "9889-libmpr-retained-media-evidence-accounting.md": [
+      "libmpr"
+    ],
+    "9892-libmpr-wave3-3hop-constream-zero-vtable-and-callback-promotion.md": [
       "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

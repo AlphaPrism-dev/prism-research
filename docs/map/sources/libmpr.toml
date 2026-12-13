@@ -194,6 +194,7 @@ records = [
   "E9662",
   "E9669:libmpr",
   "E9670:libmpr",
+  "E9892",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -1880,3 +1881,10 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r
 status = "verified-offline"
 text = "Wave 2 fail-closed Unicorn replay (LiveSnapshotMachineV3: 1+2-hop ConStream warmup 142/231 + .init_array 711/711 -> R, 16 profiles combining acyclic split-vtable arenas, enum/size argument tuples, 3-level Fea-MMgr real-vtable chains via 0x00a5b6a0/0x00a5b898 slot +0x18, and real mp4lib_io_ops B 0x007e8bac callback tables with strict U/V/S/NULL-guard/POSIX-I/O rejection) plus strict Tarjan SCC closure (linked-internal-wave2-index.json, 2,788 rows, LF sha256:523894c3...) promote 116 exports (95 LIVE_VTABLE_V3_REPLAY, 21 REC_DAG_CLOSED_V3; 96.70% -> 98.24%, 2,887/3,020 SPEC_READY), 2,570 M9R functions (954 D->S, 1,616 L->S; +218 L->D), and 112 export-synced M1A..M2F functions to SPEC_READY."
 evidence = ["E9669:libmpr"]
+
+[[claim]]
+id = "MPR197"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "Wave 3 fail-closed Unicorn replay (LiveSnapshotMachineV4: 1+2+3-hop ConStream warmup 156/266 + .init_array 711/711 -> R, 25 profiles combining zero-member & 1-level split-vtable arenas, small-size/index argument tuples, 3rd Fea-MMgr real-vtable chain via 0x00a5bb18 slot +0x18, 4 additional clean 254-282 slot .rel.dyn vtables 0x00a0c9a0/0x009efcb0/0x009f0170/0x00b80a80, and 2/3-level real mp4lib_io_ops B 0x007e8bac callback tables with strict U/V/S/NULL-guard/POSIX_IO_BLOCKED_PLT rejection and 150k budget) plus strict Tarjan SCC closure (linked-internal-wave3-index.json, 548 rows, LF sha256:fae0ff54...) promote 35 exports (22 LIVE_VTABLE_V4_REPLAY, 13 REC_DAG_CLOSED_V4; 98.24% -> 98.70%, 2,922/3,020 SPEC_READY), 528 M9R functions (323 D->S, 205 L->S; +20 L->D), and 35 export-synced M1B..M2F functions to SPEC_READY (functions 96.56% -> 97.21%, 35,194/37,576 SPEC_READY; overall raw & curated 98.62% -> 98.90%), preserving exact VA-by-VA M9R shard parity and honestly retaining pthread_create/pthread_join, MprEvent::Wait, dead cca*/ff4_l_* imports, and POSIX/SVC functions."
+evidence = ["E9892"]

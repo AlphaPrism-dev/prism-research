@@ -50,11 +50,12 @@
       "vaddr": "0x007339c8",
       "size": 832,
       "cpp_class": "AviMMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9892"
       ]
     },
     {
@@ -189,11 +190,12 @@
       "vaddr": "0x0073e974",
       "size": 1116,
       "cpp_class": "AviMMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9892"
       ]
     },
     {
@@ -1939,11 +1941,12 @@
       "vaddr": "0x007807d4",
       "size": 172,
       "cpp_class": "AviMMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9892"
       ]
     },
     {
@@ -4799,8 +4802,8 @@
     "total": 396,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 14,
-    "spec_ready": 382,
+    "decompiled": 11,
+    "spec_ready": 385,
     "sample_entries": [
       {
         "vaddr": "0x007279c2",

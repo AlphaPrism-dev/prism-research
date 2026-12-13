@@ -907,11 +907,12 @@
       "vaddr": "0x003cb9e4",
       "size": 604,
       "cpp_class": "PlayStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9892"
       ]
     },
     {
@@ -2160,8 +2161,8 @@
     "total": 167,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 12,
-    "spec_ready": 155,
+    "decompiled": 11,
+    "spec_ready": 156,
     "sample_entries": [
       {
         "vaddr": "0x003750ac",

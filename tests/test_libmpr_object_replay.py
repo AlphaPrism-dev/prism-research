@@ -139,6 +139,7 @@ class ObjectReplayLedgerTests(unittest.TestCase):
             "linked-internal-qemu-index.json",
             "linked-internal-vtable-index.json",
             "linked-internal-wave2-index.json",
+            "linked-internal-wave3-index.json",
         ):
             ip = MAP_DIR / idx_name
             if not ip.exists():
@@ -177,6 +178,7 @@ class ObjectReplayLedgerTests(unittest.TestCase):
             "linked-internal-qemu-index.json",
             "linked-internal-vtable-index.json",
             "linked-internal-wave2-index.json",
+            "linked-internal-wave3-index.json",
         ):
             ip = MAP_DIR / idx_name
             if not ip.exists():
