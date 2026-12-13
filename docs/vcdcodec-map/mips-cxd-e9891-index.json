@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "evidence": "E9891",
+  "delta_by_shard": {
+    "C9R": {
+      "located": -298,
+      "decompiled": -119,
+      "spec_ready": 417
+    }
+  },
+  "vcd_sha256": "18b06ba859d7849c702b3d77c9e86c9141f29b70c0989aa036758dc8f1c09cb2",
+  "rows": 688,
+  "new_spec_ready_from_located": 27,
+  "new_spec_ready_from_decompiled": 390,
+  "new_decompiled_from_located": 271,
+  "unicorn_mismatches": 0,
+  "rodata_vtables_discovered": 287,
+  "ucp_observed_registers": 392,
+  "ucp_fifo_ready_registers": 34,
+  "method_counts": {
+    "CXD_CONCOLIC_REPLAY": 137,
+    "CXD_CONCOLIC_UCP": 128,
+    "CXD_CONCOLIC_VTABLE": 6,
+    "REC_DAG_V2_FALLTHROUGH_D_TO_S": 133,
+    "REC_DAG_V2_FALLTHROUGH_L_TO_S": 8,
+    "REC_DAG_V2_NORMAL_D_TO_S": 257,
+    "REC_DAG_V2_NORMAL_L_TO_S": 19
+  },
+  "parts": [
+    {
+      "file": "mips-cxd-e9891-01.jsonl",
+      "rows": 688,
+      "bytes": 129143,
+      "sha256": "cb96fb9cc67e8c3004febf4dd23c72a0da5de47513022c5e091284b9d9cc11d4"
+    }
+  ]
+}

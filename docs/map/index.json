@@ -10595,7 +10595,8 @@
         "VCD50",
         "VCD51",
         "VCD52",
-        "VCD53"
+        "VCD53",
+        "VCD54"
       ],
       "inactive_claims": [
         "VCD35",
@@ -10644,7 +10645,8 @@
         "VCD46",
         "VCD47",
         "VCD49",
-        "VCD51"
+        "VCD51",
+        "VCD54"
       ],
       "inactive_claims": [
         "VCD35",
@@ -60674,6 +60676,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9891": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD54",
+        "file": "9891-vcdcodec-concolic-vtable-ucp-fifo-and-fallthrough-dag.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9892": [
       {
         "area": "libmpr",
@@ -70714,6 +70725,9 @@
       "libmpr"
     ],
     "9890-vcdcodec-zima-pe-vliw-wave3-replays.md": [
+      "vcdcodec"
+    ],
+    "9891-vcdcodec-concolic-vtable-ucp-fifo-and-fallthrough-dag.md": [
       "vcdcodec"
     ],
     "9892-libmpr-wave3-3hop-constream-zero-vtable-and-callback-promotion.md": [

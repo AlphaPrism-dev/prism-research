@@ -742,16 +742,16 @@
     "functions": {
       "total": 10177,
       "unmapped": 2071,
-      "located": 3320,
-      "decompiled": 1614,
-      "spec_ready": 3172
+      "located": 3022,
+      "decompiled": 1495,
+      "spec_ready": 3589
     },
     "strings": {
       "total": 1541,
       "unmapped": 64,
-      "located": 421,
+      "located": 404,
       "decompiled": 0,
-      "spec_ready": 1056
+      "spec_ready": 1073
     }
   },
   "notes": [

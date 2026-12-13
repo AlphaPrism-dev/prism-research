@@ -536,6 +536,7 @@ class CxdCpuState:
     ic: int = 1
     ucp_regs: dict[int, int] = field(default_factory=dict)
     ucp_strict: bool = True
+    ucp_fifo_ready_regs: frozenset[int] = field(default_factory=frozenset)
     halted: bool = False
     ucp_reads: list[tuple[int, int]] = field(default_factory=list)
     ucp_writes: list[tuple[int, int]] = field(default_factory=list)
@@ -625,7 +626,10 @@ def execute_cxd_on_regs(
             state.ucp_blocked_reg = insn.imm
             return False
         val = (read_gpr(insn.rt) if insn.rt else 0) & MASK
-        state.ucp_regs[insn.imm] = val
+        if insn.imm in state.ucp_fifo_ready_regs:
+            state.ucp_regs[insn.imm] = 1
+        else:
+            state.ucp_regs[insn.imm] = val
         state.ucp_writes.append((insn.imm, val))
         return True
     if m == "ucp_wait":
@@ -653,6 +657,7 @@ def run_cxd_mips_py(
     ucp_regs: dict[int, int] | None = None,
     ucp_strict: bool = True,
     mem_writes: tuple[tuple[int, bytes], ...] = (),
+    ucp_fifo_ready_regs: frozenset[int] = frozenset(),
 ) -> dict[str, Any]:
     """Pure-Python CXD-MIPS32LE reference executor supporting all 10 custom instructions."""
     regs = [0] * 32
@@ -667,6 +672,7 @@ def run_cxd_mips_py(
         ic=1,
         ucp_regs=dict(ucp_regs) if ucp_regs else {},
         ucp_strict=ucp_strict,
+        ucp_fifo_ready_regs=ucp_fifo_ready_regs,
     )
     mem: dict[int, int] = {}
     touched_mmio = False
@@ -1302,6 +1308,7 @@ class UnicornCxdMipsRunner:
         mem_writes: tuple[tuple[int, bytes], ...] = (),
         ucp_regs: dict[int, int] | None = None,
         ucp_strict: bool = True,
+        ucp_fifo_ready_regs: frozenset[int] = frozenset(),
     ) -> tuple[bool, int, CxdCpuState]:
         """Execute a function at ``va`` in live Unicorn 2.1.4 with CXD custom-opcode support."""
         self._restore_dirty()
@@ -1327,6 +1334,7 @@ class UnicornCxdMipsRunner:
             ic=1,
             ucp_regs=dict(ucp_regs) if ucp_regs else {},
             ucp_strict=ucp_strict,
+            ucp_fifo_ready_regs=ucp_fifo_ready_regs,
         )
         self._steps = 0
         self._stop_reason = None

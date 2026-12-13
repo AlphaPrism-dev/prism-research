@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "evidence": "E9891",
+  "vcd_sha256": "18b06ba859d7849c702b3d77c9e86c9141f29b70c0989aa036758dc8f1c09cb2",
+  "rows": 17,
+  "total_live_verified_cumulative": 1469,
+  "method_counts": {
+    "BR_FALLTHROUGH_ADDIU": 17
+  },
+  "forensic_census": {
+    "total_strings": 1937,
+    "live_unicorn_verified_total": 1469,
+    "newly_verified_e9891": 17,
+    "remaining_unverified": 468,
+    "remaining_duplicate_of_verified_text": 425,
+    "remaining_in_text_coincidence": 4
+  },
+  "parts": [
+    {
+      "file": "strings-e9891-01.jsonl",
+      "rows": 17,
+      "bytes": 1445,
+      "sha256": "2b4a79d26a51fd672a305dbf2d5b7eee48b5fb02a93fbb7e4aa7c36c92bd3c6c"
+    }
+  ]
+}

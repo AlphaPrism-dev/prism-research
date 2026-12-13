@@ -43,6 +43,7 @@ records = [
   "E9667:vcdcodec",
   "E9668:vcdcodec",
   "E9890:vcdcodec",
+  "E9891:vcdcodec",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -610,3 +611,10 @@ entities = ["vcdcodec.bin"]
 status = "verified-offline"
 text = "ZIMA SA5 192-bit PE VLIW Wave 3 expansion (universal XBAR16 even/odd T0/T1 predicate banks, disambiguated L0:op4 cmp_hi_clrc + CTRL=0xE br_if_nt0_imm0, p1[56:51] lmem_op/m1_wsrc split, unified 4-pointer M0/M1 AGU, L4/L5 signed mul, op0 cmov, asr/clz/clo/min/max/abs_diff/cmp_ge/cmp_gt/sub_cmp_lt, CTRL=0x8/0xA; 0 unexecuted corpus [O] signatures; 2,955 -> 6,563/13,204 corpus bundles fully [O]-decoded, 8,676 zero-U) proves 100% live bit-exact primary-codebook execution across 9 unmodified SABINs (507 templates, 0 unknown ops): promoting 5 zero-nested-sub-image 100%-[O] containers (sa_fec_enc32 RS(N,N-32), sa_zphdefdet Bayer gather + 18-sample median, sa_dcv Q9 vertical FIR, sa_nlap 2-plane Bayer Nonlinear Laplacian, sa_cecil 2D affine EIS FP residual) to SPEC_READY (11 -> 16/58, containers 67.59% -> 71.03%) while honestly retaining 4 primary-replayed nested-overlay containers (sa_bayes_tracker, sa_bayes_tracker_edge, sa_aed, sa_sftfcs) at DECOMPILED."
 evidence = ["E9890:vcdcodec"]
+
+[[claim]]
+id = "VCD54"
+entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
+status = "verified-offline"
+text = "Concolic dual-engine Unicorn 2.1.4 + Python replay with opt-in [O] UCP FIFO-ready register split (34 READY_BIT0_UCP_REGS, ucp_strict=True), MMIO 0xbf072010=2, and real .rodata vtable patching (+271 LOCATED->DECOMPILED: 137 CXD_CONCOLIC_REPLAY, 128 CXD_CONCOLIC_UCP, 6 CXD_CONCOLIC_VTABLE; 0 Unicorn mismatches), strict ABI-balanced pure-CPU REC_DAG_V2 closure with hoisted prologues and fall-through thunks (+417 SPEC_READY: 390 D->S, 27 L->S; 0 disallowed ops), and live Unicorn fall-through string verification (+17 -> 1,469/1,937 SPEC_READY; 97.41% of 1,508 genuinely referenced strings excluding 425 unreferenced duplicate C++ header literals and 4 .text coincidences) lift vcdcodec to 74.26% raw / 81.69% curated active (functions 48.43% raw / 73.22% active; strings 81.05%)."
+evidence = ["E9891:vcdcodec"]
