@@ -3,13 +3,13 @@
 Compiled: 2026-12-12  
 Scope tags: `[bionz-x-research]` (this repository) | `[../emulators]` (sibling `AlphaPrism-dev/emulators` checkout per the 2026-12-09 split)
 
-> **Claim-discipline note:** Mass-research verdicts and open gaps below follow [docs/map/coverage.toml](docs/map/coverage.toml) and [docs/map/CLAIM_DISCIPLINE.md](docs/map/CLAIM_DISCIPLINE.md). Shard mapping percentage is not delivery; an outcome is only complete when its `coverage.toml` verdict reaches `delivered` and `python -m tools.research.claim_coverage --check` passes.
+> **Claim-discipline note:** Mass-research verdicts and open gaps below follow [docs/map/coverage.toml](map/coverage.toml) and [docs/map/CLAIM_DISCIPLINE.md](map/CLAIM_DISCIPLINE.md). Shard mapping percentage is not delivery; an outcome is only complete when its `coverage.toml` verdict reaches `delivered` and `python -m tools.research.claim_coverage --check` passes.
 
 ---
 
 ## 1. Cross-Platform Support & Development Capabilities
 
-Grounded in [docs/POSTMORTEM_2026-12-10_MLV2_FILMSIMS_MTF.md](docs/POSTMORTEM_2026-12-10_MLV2_FILMSIMS_MTF.md) and [docs/CROSS_PLATFORM_AUDIT_2026-12-08.md](docs/CROSS_PLATFORM_AUDIT_2026-12-08.md).
+Grounded in [docs/POSTMORTEM_2026-12-10_MLV2_FILMSIMS_MTF.md](POSTMORTEM_2026-12-10_MLV2_FILMSIMS_MTF.md) and [docs/HOST_SWITCHING.md](HOST_SWITCHING.md).
 
 > **Phase 1 status (2026-12-12, branch `feat/tier1-cross-platform-and-qemu`): implemented.**
 > 1.1 Mod Manager sub-build/core detection + Support Bundle, 1.2 TGT1 universal builds
@@ -38,7 +38,7 @@ Grounded in [docs/POSTMORTEM_2026-12-10_MLV2_FILMSIMS_MTF.md](docs/POSTMORTEM_20
 
 - [x] **1.1 Mod Manager live-camera sub-build & `mlv2` version check + 1-click Support Bundle** `[bionz-x-research]`
   - *Problem eliminated:* Users staging new `.mod`s onto an older `mlv2-layout-build-5` loader (`core_init 00000004`), ambiguity between `ILCE-6400 FW 2.00` sub-builds (`8.2.5.7` vs `8.2.6.0`), and manual log collection back-and-forth.
-  - [x] On connect in [src/a6400/mod_manager/camera_service.py](src/a6400/mod_manager/camera_service.py) and UI, read `/version.txt`, `oril_id`, and `/tmp_bt/mlv2/core.bin`.
+  - [x] On connect in [src/a6400/mod_manager/camera_service.py](../src/a6400/mod_manager/camera_service.py) and UI, read `/version.txt`, `oril_id`, and `/tmp_bt/mlv2/core.bin`.
   - [x] Display an explicit sub-build & loader status badge (e.g., `ILCE-6400 FW 2.00 · 8.2.5.7` and `build-5 -> Update to build-6` prompt).
   - [x] Auto-upgrade `core.bin` before staging `TGT1` mods when the installed core lacks `TGT1` capability.
   - [x] Add a **1-click Export Diagnostics / Support Bundle** action pulling `/tmp_bt/mods/mod_loader.log`, `/tmp_bt/mods/film_sim_live.log`, `/tmp_bt/mods/film_post.log`, `/version.txt`, and SHA-256 digests of `core.bin` + staged `*.mod` files.
@@ -50,7 +50,7 @@ Grounded in [docs/POSTMORTEM_2026-12-10_MLV2_FILMSIMS_MTF.md](docs/POSTMORTEM_20
 
 - [x] **1.3 Automated `mlv2` & Mod Integrity CI Gate (`test_mod_integrity_ci.py` + `release-mlv2.yml`)** `[bionz-x-research]`
   - *Problem eliminated:* Manual `mlv2` releases drifting behind `main`, stale `.mod` binaries after C source fixes (e.g., `ModsUI.mod`), and frozen `mod_manager.spec` bundling mismatched `.mod` targets.
-  - [x] Add fast offline CI gate `tests/test_mod_integrity_ci.py` (`< 2 s`) that parses every committed `.mod` via [src/a6400/mod_manager/smod.py](src/a6400/mod_manager/smod.py), cross-checks every [src/a6400/mod_manager/catalog.py](src/a6400/mod_manager/catalog.py) and [tools/mod_manager.spec](tools/mod_manager.spec) entry against expected target hooks/ORILs, validates `source_sha256` freshness, and enforces LF line endings + `mkdir -p` across all tracked `.sh` scripts.
+  - [x] Add fast offline CI gate `tests/test_mod_integrity_ci.py` (`< 2 s`) that parses every committed `.mod` via [src/a6400/mod_manager/smod.py](../src/a6400/mod_manager/smod.py), cross-checks every [src/a6400/mod_manager/catalog.py](../src/a6400/mod_manager/catalog.py) and [tools/mod_manager.spec](../tools/mod_manager.spec) entry against expected target hooks/ORILs, validates `source_sha256` freshness, and enforces LF line endings + `mkdir -p` across all tracked `.sh` scripts.
   - [x] Add `.github/workflows/release-mlv2.yml` to compile `mlv2` for all targets on Ubuntu ARM GCC, run `test_mlv2_unicorn.py`, and automatically publish `build.json` + `SHA256SUMS.txt`.
 
 ### Tier 2 — Cross-Host Developer Velocity (Windows/WSL <-> macOS <-> Linux)
@@ -63,7 +63,7 @@ Grounded in [docs/POSTMORTEM_2026-12-10_MLV2_FILMSIMS_MTF.md](docs/POSTMORTEM_20
 
 - [x] **1.5 Cross-Host Fast-Dev Loop (`flash_ram_fast.py` on macOS/Linux + `--watch`)** `[bionz-x-research]`
   - *Problem eliminated:* Fast 2.8 s hot-push (`flash_ram_fast.py` + Wi-Fi push) is Windows-heavy and encouraged Wi-Fi-only testing that missed USB-connected `ViewManager` regressions.
-  - [x] Verify and harden macOS + Linux USB MSC/PTP transport in [tools/native_camera/mlv2/flash_ram_fast.py](tools/native_camera/mlv2/flash_ram_fast.py).
+  - [x] Verify and harden macOS + Linux USB MSC/PTP transport in [tools/native_camera/mlv2/flash_ram_fast.py](../tools/native_camera/mlv2/flash_ram_fast.py).
   - [x] Auto-check and offer/run `core.bin` upgrade before pushing `TGT1` mods.
   - [x] Add `--watch` mode (`rebuild -> Unicorn verify -> push -> pull logs`) working identically on Windows, macOS, and Linux.
 
@@ -83,16 +83,18 @@ Grounded in [docs/POSTMORTEM_2026-12-10_MLV2_FILMSIMS_MTF.md](docs/POSTMORTEM_20
 
 ## 2. High-Impact QEMU Fixes
 
-Grounded in [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md), [docs/TCG_TRACE_WORKFLOW.md](docs/TCG_TRACE_WORKFLOW.md), [docs/evidence/0828-ilce-7c-203-sony-a7c-bringup-and-phase3-boundaries.md](docs/evidence/0828-ilce-7c-203-sony-a7c-bringup-and-phase3-boundaries.md), and [docs/a6700-cp/NEXT_SESSION.md](docs/a6700-cp/NEXT_SESSION.md).
+Grounded in [docs/CURRENT_STATE.md](CURRENT_STATE.md), [docs/TCG_TRACE_WORKFLOW.md](TCG_TRACE_WORKFLOW.md), [docs/evidence/0828-ilce-7c-203-sony-a7c-bringup-and-phase3-boundaries.md](evidence/0828-ilce-7c-203-sony-a7c-bringup-and-phase3-boundaries.md), and [docs/a6700-cp/NEXT_SESSION.md](a6700-cp/NEXT_SESSION.md).
 
 > **Repository split note (2026-12-09):** QEMU machine C sources and TCG plugins live in the sibling `../emulators` checkout (`AlphaPrism-dev/emulators`), while runners, snapshot orchestration, and E2E harnesses live in `bionz-x-research`.
 
 ### Tier 1 — Highest Leverage for Mod Development & Cross-Body Parity (`CXD90045` / BIONZ X)
 
+> **Status note:** **2.1** is implemented and offline-verified (`tools/research/qemu_mod_test.py`); **2.2**, **2.3**, and **2.4** (`[../emulators]`) remain open pending a local checkout of `AlphaPrism-dev/emulators`.
+
 - [x] **2.1 One-command warm-snapshot E2E mod harness (`python -m tools.research.qemu_mod_test`)** `[bionz-x-research]`
   - *Why it matters:* Synthetic Unicorn harnesses missed real Sony `ViewManager` stacks (USB/base views) and real `im.elf` timing. An automated warm-snapshot E2E harness would have caught all 3 recent user regressions before release.
   - [x] Implement `python -m tools.research.qemu_mod_test --body <id> --mod <file.mod>` resuming a saved snapshot in `< 2 s`.
-  - [ ] Stage `mlv2` + target `.mod`, toggle ON via virtual keys/touch, toggle `usb-vbus=true` to exercise real USB-connected `ViewManager` stacks, capture OSD PNGs, and assert zero `tgl_err`, `oril_mismatch`, or `vm_blk` entries in `/tmp_bt/mods/*.log`.
+  - [x] Stage `mlv2` + target `.mod`, toggle ON via virtual keys/touch, toggle `usb-vbus=true` to exercise real USB-connected `ViewManager` stacks, capture OSD PNGs, and assert zero `tgl_err`, `oril_mismatch`, or `vm_blk` entries in `/tmp_bt/mods/*.log` *(harness + mocked E2E verified in `tools/research/qemu_mod_test.py` and `tests/test_qemu_mod_test.py`; live-QEMU run requires `../emulators`)*.
 
 - [ ] **2.2 Fix `savevm`/`loadvm` VMState parity on `sony-a7c` (and all `SonyBodyProfile` bodies)** `[../emulators]`
   - *Why it matters:* Per `E0828 §3`, `LOADVM=liveview_ready` on `sony-a7c` faults at `0x6377ad8a` (`liro-kliro_101`), forcing ~80 s cold boots instead of `< 2 s` warm resumes.
@@ -114,7 +116,7 @@ Grounded in [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md), [docs/TCG_TRACE_WORK
 - [ ] **2.5 Prebuilt QEMU release binaries + deterministic `-icount` snapshot ladders for BIONZ X** `[../emulators + bionz-x-research]`
   - *Why it matters:* Compiling QEMU 11.1.x + `tcg_trace.so` from source on every dev machine is slow and fragile, and `E0789` retains a `1/6` pre-`CamPig1` timing flake.
   - [ ] Publish CI-built QEMU 11.1.x + `tcg_trace.so` binaries for Ubuntu/WSL `x86_64` and macOS `arm64`.
-  - [ ] Port the `E9463` `patch_icount_det.py` determinism fix and snapshot-identity pinning (`QEMU SHA + inputs SHA + -rtc base`) from `a6700` to `a6400` in [tools/research/qemu_snapshot.py](tools/research/qemu_snapshot.py).
+  - [ ] Port the `E9463` `patch_icount_det.py` determinism fix and snapshot-identity pinning (`QEMU SHA + inputs SHA + -rtc base`) from `a6700` to `a6400` in [tools/research/qemu_snapshot.py](../tools/research/qemu_snapshot.py).
   - [ ] Add a `qemu_doctor` validation check to `host_check.py`.
 
 - [ ] **2.6 Harden Windows/WSL <-> macOS path & socket handling in QEMU runners** `[bionz-x-research]`
@@ -141,7 +143,7 @@ Grounded in [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md), [docs/TCG_TRACE_WORK
 
 ## 3. High-Impact Mass Research Campaigns
 
-Grounded in [docs/map/coverage.toml](docs/map/coverage.toml) (current ledger: **2 of 14** Tier-1 outcomes `delivered`, **12 of 14** `partial`), [docs/mass_research_backlog.md](docs/mass_research_backlog.md), and [docs/UXCSCN_RESEARCH_MAP.md](docs/UXCSCN_RESEARCH_MAP.md). All six tracks are heavily parallelizable offline via Ghidra MCP + Unicorn + QEMU.
+Grounded in [docs/map/coverage.toml](map/coverage.toml) (current ledger: **2 of 14** Tier-1 outcomes `delivered`, **12 of 14** `partial`), [docs/mass_research_backlog.md](mass_research_backlog.md), and [docs/UXCSCN_RESEARCH_MAP.md](UXCSCN_RESEARCH_MAP.md). All six tracks are heavily parallelizable offline via Ghidra MCP + Unicorn + QEMU.
 
 - [ ] **3.1 `#vcdcodec` (`/usr/codec/vcd_firmware.bin`, MIPS32LE) -> 10-Bit, 4:2:2, Custom Bitrate/GOP/All-I Video**
   - *Ledger verdict (`coverage.toml`):* `U-01`, `U-02`, `U-03` = **`partial`** (~60% mapping maturity; not delivered).
@@ -170,7 +172,7 @@ Grounded in [docs/map/coverage.toml](docs/map/coverage.toml) (current ledger: **
   - [ ] Measure and validate Rule-0 / `/proc/udm/dmm_extents` headroom and safe dynamic pool resizing under active Open Gate, 10-bit, and UVC streaming (`F03`).
 
 - [ ] **3.5 `#uxcscn` (`.uxc` / `.uxd` Scene & Resource Containers — ~8.5% mapped) -> Automated Cross-Body Touch & Native UI Mods**
-  - *Current state:* `176` of `228` `0x7e` scene payloads remain **`UNMAPPED`** ([docs/UXCSCN_RESEARCH_MAP.md](docs/UXCSCN_RESEARCH_MAP.md)).
+  - *Current state:* `176` of `228` `0x7e` scene payloads remain **`UNMAPPED`** ([docs/UXCSCN_RESEARCH_MAP.md](UXCSCN_RESEARCH_MAP.md)).
   - *Unlocks:* Programmatic extraction of every menu rect, button, touch target, and HUD layout across Sony bodies — automating ports of `MenuTouchFull`, `ModsUI`, `AspectGuides`, and `LiveColorPad` and enabling native Sony-styled injected UI.
   - [ ] Decode the remaining `176` `0x7e` scene payloads and build an automated cross-body UI rect/touch-target extractor.
 
