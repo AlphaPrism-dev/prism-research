@@ -440,3 +440,17 @@ class LedgerNameTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PluginSuffixTest(unittest.TestCase):
+    def test_plugin_file_name_follows_the_platform(self):
+        from tempfile import TemporaryDirectory
+        from unittest import mock
+        with TemporaryDirectory() as d:
+            src = Path(d) / "window_trace.c"
+            src.write_text("int x;\n")
+            for platform, suffix in (("darwin", ".dylib"), ("linux", ".so")):
+                with mock.patch.object(tr.sys, "platform", platform), \
+                        mock.patch.object(tr, "plugin_source", return_value=src):
+                    self.assertEqual(tr.plugin_suffix(), suffix)
+                    self.assertEqual(tr.plugin_path({}, build=False).name, f"lib{tr.PLUGIN_NAME}{suffix}")

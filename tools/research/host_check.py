@@ -25,7 +25,8 @@ from project_paths import HOST_STATE_REL, PROJECT_ROOT, host_config, host_platfo
 
 GHIDRA_TCP_PORT = 8089
 _QEMU_RE = re.compile(r"qemu-system-(aarch64|arm)")
-_PINNED_KEYS = ("tools_root", "venv", "ghidra_home", "ghidra_projects", "qemu_build", "emulators")
+_PINNED_KEYS = ("tools_root", "venv", "ghidra_home", "ghidra_projects", "qemu_build", "a6700_qemu_build",
+                "emulators", "a6700_store")
 # Shown wherever a bootstrap is the fix; Windows uses the .ps1 twin.
 BOOTSTRAP_HINT = "scripts/bootstrap.ps1 (Windows) or scripts/bootstrap.sh (macOS/Linux)"
 # Same "pid etime command" shape as ``ps -axo pid=,etime=,command=`` on POSIX.

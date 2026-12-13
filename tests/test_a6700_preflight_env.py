@@ -46,7 +46,7 @@ class VenvPythonTests(unittest.TestCase):
 
 class AnalysisPythonTests(unittest.TestCase):
     def test_prefers_qemu_build_venv(self):
-        qemu = p.venv_python(Path.home() / "qemu-a6700-build" / "venv")
+        qemu = p.venv_python(Path(p.host_config()["a6700_qemu_build"]) / "venv")
         repo = p.venv_python(p.PROJECT_ROOT / "venv")
         self.assertEqual(p.analysis_python(exists=lambda path: path in {qemu, repo}), str(qemu))
 

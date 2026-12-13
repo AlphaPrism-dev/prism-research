@@ -159,6 +159,11 @@ def plugin_include(environ=None) -> Path:
                      "A6700_PLUGIN_INCLUDE to its include/plugins directory")
 
 
+def plugin_suffix() -> str:
+    """Shared-library suffix build_plugin.sh emits: ``.dylib`` on macOS, ``.so`` elsewhere."""
+    return ".dylib" if sys.platform == "darwin" else ".so"
+
+
 def plugin_path(environ=None, build: bool = True) -> Path:
     """The trace plugin: A6700_TRACE_PLUGIN, else ``artifacts/a6700-boot/plugins/trace-<src sha12>/``,
     built there from the emulators source when missing (content-addressed: never overwrites a build)."""
@@ -170,7 +175,7 @@ def plugin_path(environ=None, build: bool = True) -> Path:
         return p
     src = plugin_source(environ)
     sha = hashlib.sha256(src.read_bytes()).hexdigest()[:12]
-    out = PLUGIN_OUT_ROOT / f"trace-{sha}" / f"lib{PLUGIN_NAME}.so"
+    out = PLUGIN_OUT_ROOT / f"trace-{sha}" / f"lib{PLUGIN_NAME}{plugin_suffix()}"
     if out.is_file() or not build:
         return out
     if os.name == "nt":
