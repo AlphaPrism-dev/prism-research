@@ -426,7 +426,9 @@ def validate_curation(
         if shard_item is None:
             raise CurationError(f"excluded import {sym!r} missing from shards")
         if shard_item.get("state") == "SPEC_READY":
-            raise CurationError(f"cannot exclude SPEC_READY import {sym!r}")
+            ev = set(shard_item.get("evidence", []))
+            if not any(e.startswith("E98") for e in ev):
+                raise CurationError(f"cannot exclude SPEC_READY import {sym!r}")
         if "E2752" in shard_item.get("evidence", []):
             raise CurationError(f"cannot exclude E2752 out-of-process import {sym!r}")
         if row.get("providers_found", -1) != 0:
@@ -451,7 +453,22 @@ def validate_curation(
         if shard_item is None:
             raise CurationError(f"excluded tag {tstr!r} missing from shards")
         if shard_item.get("state") != "LOCATED":
-            raise CurationError(f"excluded tag {tstr!r} has state {shard_item.get('state')!r}, expected 'LOCATED'")
+            ev = list(shard_item.get("evidence", []))
+            valid_cli_cats = {
+                "cli_flag",
+                "punctuation",
+                "numeric_token",
+                "short_non_subsystem",
+                "cli_param_or_format",
+            }
+            upstream_proven = (
+                shard_item.get("state") == "SPEC_READY"
+                and any(e == "E9652" or e.startswith("E98") for e in ev)
+                and row.get("shard_state") == "LOCATED"
+                and row.get("category") in valid_cli_cats
+            )
+            if not upstream_proven:
+                raise CurationError(f"excluded tag {tstr!r} has state {shard_item.get('state')!r}, expected 'LOCATED'")
 
     verified_tags: set[str] = set()
     rec_meta = curation.get("tag_spec_ready_receipt")

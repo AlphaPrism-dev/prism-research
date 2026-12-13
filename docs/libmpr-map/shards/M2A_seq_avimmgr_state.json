@@ -2370,6 +2370,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9850",
         "E9655"
       ]
     },
@@ -2533,6 +2534,7 @@
       "cpp_class": "AviMMgrIf",
       "state": "DECOMPILED",
       "evidence": [
+        "E2933",
         "E0875",
         "E0882",
         "E0886"
@@ -2545,6 +2547,7 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
+        "E2933",
         "E0875",
         "E0882",
         "E0886",
@@ -2911,6 +2914,7 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
+        "E2933",
         "E0875",
         "E0882",
         "E0886",
@@ -3210,6 +3214,7 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
+        "E2933",
         "E0875",
         "E0882",
         "E0886",
@@ -3223,6 +3228,7 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
+        "E2909",
         "E0875",
         "E0882",
         "E0886",
@@ -3236,6 +3242,7 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
+        "E2909",
         "E0875",
         "E0882",
         "E0886",
@@ -3262,6 +3269,7 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
+        "E2909",
         "E0875",
         "E0882",
         "E0886",
@@ -4730,6 +4738,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9814",
         "E9655",
         "E9659"
       ]
@@ -4743,6 +4752,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9856",
         "E9655",
         "E9660"
       ]
@@ -4751,12 +4761,13 @@
       "tag": "MMGR",
       "occurrences": 1,
       "sample_vaddr": "0x00af532b",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9810"
       ]
     },
     {
@@ -4768,6 +4779,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9856",
         "E9655",
         "E9662"
       ]

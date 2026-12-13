@@ -34,7 +34,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-from project_paths import PROJECT_ROOT
+from project_paths import PROJECT_ROOT, long_path
+from tools.research import probe_fence
 
 MAP_DIR_REL = Path("docs") / "map"
 SOURCES_DIR_REL = MAP_DIR_REL / "sources"
@@ -51,6 +52,8 @@ INACTIVE_STATUSES = ("refuted", "retracted")
 CLAIM_STATUSES = frozenset(ACTIVE_STATUSES + INACTIVE_STATUSES)
 FRONTIER_STATES = frozenset({
     "blocked-on-user-go", "open", "in-progress", "not-started", "done",
+    # F-143: resolved for the blocker named in the frontier, with other rows still open.
+    "resolved",
 })
 STATUS_LABEL = {
     "verified-physical": "PHYSICAL",
@@ -91,7 +94,7 @@ def evidence_catalog(evidence_dir: Path) -> dict[str, list[str]]:
         if match:
             catalog.setdefault(f"E{match.group(1)}", []).append(path.name)
     for path in sorted(evidence_dir.glob("*/**/*")):
-        if not path.is_file() or "__pycache__" in path.parts:
+        if "__pycache__" in path.parts or not long_path(path).is_file():
             continue
         rel = path.relative_to(evidence_dir).as_posix()
         catalog[f"doc:{rel}"] = [rel]
@@ -294,7 +297,7 @@ def expand_records(entries, files: list[str], catalog: dict[str, list[str]]) -> 
 
 
 def _read_text(path: Path) -> str:
-    raw = path.read_bytes()
+    raw = long_path(path).read_bytes()  # F-003: records may exceed MAX_PATH
     try:
         return raw.decode("utf-8")
     except UnicodeDecodeError:
@@ -602,6 +605,38 @@ def _as_list(value) -> list:
     return list(value) if isinstance(value, list) else []
 
 
+_PROBE_CACHE: dict[str, bool] = {}
+_LEAD_CACHE: dict[str, bool] = {}
+
+
+def lead_record(ref: str, catalog: dict[str, list[str]], root: Path) -> bool:
+    """Gap 8: whether an evidence reference resolves to a record stamped as an a6700_symreach lead."""
+    probe_record(ref, catalog, root)
+    try:
+        rel = resolve_evidence(ref, catalog)
+    except LookupError:
+        return False
+    return _LEAD_CACHE.get(str(root / EVIDENCE_DIR_REL / rel), False)
+
+
+def probe_record(ref: str, catalog: dict[str, list[str]], root: Path) -> bool:
+    """Rec 4: whether an evidence reference resolves to a record stamped as a probe run."""
+    try:
+        rel = resolve_evidence(ref, catalog)
+    except LookupError:
+        return False
+    path = root / EVIDENCE_DIR_REL / rel
+    key = str(path)
+    if key not in _PROBE_CACHE:
+        try:
+            text = long_path(path).read_text(encoding="utf-8", errors="replace")
+            _PROBE_CACHE[key] = probe_fence.text_is_probe(text)
+            _LEAD_CACHE[key] = probe_fence.text_is_lead(text)
+        except OSError:
+            _PROBE_CACHE[key] = False
+    return _PROBE_CACHE[key]
+
+
 def validate_area(area: Area, catalog: dict[str, list[str]], root: Path) -> list[str]:
     problems: list[str] = []
     where = area.source.name
@@ -659,6 +694,14 @@ def validate_area(area: Area, catalog: dict[str, list[str]], root: Path) -> list
             problems.append(f"{where}: claim {cid} names no entity")
         check_entities(f"claim {cid}", claim.get("entities"))
         check_evidence(f"claim {cid}", claim.get("evidence"))
+        for ref in _as_list(claim.get("evidence")):
+            if lead_record(ref, catalog, root):
+                problems.append(f"{where}: claim {cid} cites {ref}, a symbolic lead ({probe_fence.LEAD_STAMP}); "
+                                "leads are [I] and back no claim (Gap 8)")
+            if probe_record(ref, catalog, root) and not probe_fence.claim_allowed(claim.get("text") or ""):
+                problems.append(
+                    f"{where}: claim {cid} cites {ref}, a probe-run record ({probe_fence.PROBE_STAMP}); a "
+                    "probe may back only 'forcing X is / is not sufficient for Y' (Rec 4)")
         successor = claim.get("superseded_by")
         if successor:
             if status in ACTIVE_STATUSES:
@@ -696,7 +739,7 @@ def validate_area(area: Area, catalog: dict[str, list[str]], root: Path) -> list
 
     for item in _as_list(data.get("drift")):
         doc = item.get("doc", "")
-        if not doc or not (root / doc).is_file():
+        if not doc or not long_path(root / doc).is_file():
             problems.append(f"{where}: drift entry names missing document {doc!r}")
 
     evidence_dir = root / EVIDENCE_DIR_REL
@@ -1055,12 +1098,61 @@ def stale_outputs(root: Path = PROJECT_ROOT) -> list[Path]:
 
 # -------------------------------------------------------------------- query
 
-def query(term: str, root: Path = PROJECT_ROOT) -> str:
-    """Return a plain-text answer for an entity, alias, address, word, or E-ID."""
+CPMAP_SHARDS_REL = Path("docs") / "a6700-cp" / "cp-map" / "shards"
+ADDR_FIELDS = ("entry", "record", "stack_addr", "addr", "address", "base", "key")
+
+
+def address_hits(value: int, root: Path = PROJECT_ROOT, limit: int = 20) -> list[str]:
+    """F-043: cp-map shard records and annotation ledger names that carry ``value`` (an
+    address term) in an address field (``entry``, ``record``, ``stack_addr``, ``key``, ...)."""
+    def as_int(text) -> int | None:
+        m = re.search(r"0x([0-9a-fA-F]+)$", str(text))
+        return int(m.group(1), 16) if m else None
+
+    lines: list[str] = []
+
+    def walk(node, shard: str) -> None:
+        if len(lines) >= limit:
+            return
+        if isinstance(node, dict):
+            fields = [k for k in ADDR_FIELDS if k in node and as_int(node[k]) == value]
+            if fields:
+                label = node.get("key") or node.get("id") or node.get("description", "")[:60]
+                lines.append(f"[cp-map {shard}] {label}: " + ", ".join(
+                    f"{k}={node[k]}" for k in ADDR_FIELDS if k in node))
+            for v in node.values():
+                if isinstance(v, (dict, list)):
+                    walk(v, shard)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v, shard)
+
+    for path in sorted((root / CPMAP_SHARDS_REL).glob("*.json")):
+        try:
+            walk(json.loads(path.read_text(encoding="utf-8")), path.stem)
+        except (OSError, ValueError):
+            continue
+    try:
+        from tools.research import annotations
+        for program, names in annotations.ledger_names(root).items():
+            for addr in (value, value & ~1):
+                if addr in names:
+                    lines.append(f"[ledger {program}] {addr:#x} {names[addr]}")
+                    break
+    except Exception:   # a ledger error is reported by `annotations check`, not here
+        pass
+    return lines[:limit]
+
+
+def query(term: str, root: Path = PROJECT_ROOT, *, short: bool = False, limit: int | None = None) -> str:
+    """Return a plain-text answer for an entity, alias, address, word, or E-ID.
+
+    ``short`` (F-098) prints per match only its header, the frontier ``State`` and record ids;
+    ``limit`` keeps the first N matches and says how many were left out."""
     catalog = evidence_catalog(root / EVIDENCE_DIR_REL)
     areas = load_areas(root / SOURCES_DIR_REL)
     needle = term.strip().lower()
-    lines: list[str] = []
+    blocks: list[list[str]] = []
     eid_match = re.fullmatch(r"e(\d{4})", needle)
     for area in areas:
         data = area.data
@@ -1071,13 +1163,18 @@ def query(term: str, root: Path = PROJECT_ROOT) -> str:
             haystack += _as_list(entity.get("aliases"))
             if not any(needle in str(h).lower() for h in haystack):
                 continue
-            lines.append(f"[{area.name}] {entity['name']} ({entity['id']}, {entity['kind']}"
-                         + (f", {entity['address']}" if entity.get("address") else "") + ")")
-            lines.append(f"  {_one_line(entity['summary'])}")
-            for claim in claims:
-                if entity["id"] in _as_list(claim.get("entities")):
-                    lines.append(_claim_line(claim, claim_by_id))
-            lines.append("")
+            block = [f"[{area.name}] {entity['name']} ({entity['id']}, {entity['kind']}"
+                     + (f", {entity['address']}" if entity.get("address") else "") + ")"]
+            linked = [c for c in claims if entity["id"] in _as_list(c.get("entities"))]
+            if short:
+                if linked:
+                    block.append("  claims: " + ", ".join(
+                        f"{c['id']} {STATUS_LABEL.get(c.get('status'), '?')}" for c in linked))
+            else:
+                block.append(f"  {_one_line(entity['summary'])}")
+                block += [_claim_line(c, claim_by_id) for c in linked]
+                block.append("")
+            blocks.append(block)
         for table in ("claim", "frontier", "hazard"):
             for item in _as_list(data.get(table)):
                 refs = [evidence_label(r).lower() for r in _as_list(item.get("evidence"))]
@@ -1086,16 +1183,35 @@ def query(term: str, root: Path = PROJECT_ROOT) -> str:
                 hit = (eid_match and needle in refs) or (not eid_match and needle in text_fields.lower())
                 if not hit:
                     continue
-                if table == "claim":
-                    lines.append(f"[{area.name}] " + _claim_line(item, claim_by_id).lstrip())
+                if table == "claim" and short:
+                    block = [f"[{area.name}] {item['id']} {STATUS_LABEL.get(item.get('status'), '?')} "
+                             f"[{', '.join(_as_list(item.get('evidence')))}]"]
+                elif table == "claim":
+                    block = [f"[{area.name}] " + _claim_line(item, claim_by_id).lstrip()]
                 else:
-                    lines.append(f"[{area.name}] {table} {item['id']}: {_one_line(item['title'])}")
-                    detail = item.get("next") or item.get("rule")
-                    if detail:
-                        lines.append(f"  {_one_line(detail)}")
+                    block = [f"[{area.name}] {table} {item['id']}: {_one_line(item['title'])}"]
+                    if short:
+                        if item.get("state"):
+                            block.append(f"  State: {_one_line(str(item['state']))}")
+                    else:
+                        detail = item.get("next") or item.get("rule")
+                        if detail:
+                            block.append(f"  {_one_line(detail)}")
+                blocks.append(block)
+    omitted = 0
+    if limit is not None and len(blocks) > limit:
+        omitted = len(blocks) - limit
+        blocks = blocks[:limit]
+    lines = [line for block in blocks for line in block]
+    if omitted:
+        lines.append(f"... {omitted} more match(es) left out (--limit {limit})")
     if eid_match:
         files = catalog.get(f"E{eid_match.group(1)}", [])
         lines.append("Evidence files: " + (", ".join(files) if files else "none"))
+    if re.fullmatch(r"0x[0-9a-f]+", needle):
+        extra = address_hits(int(needle, 16), root)
+        if extra:
+            lines += extra + ["(details: python -m tools.research.cpmap_query; a6700_refs who <addr>)"]
     if not lines:
         return f"No map entry for {term!r}. Areas mapped: {', '.join(a.name for a in areas)}.\n"
     return "\n".join(lines).rstrip() + "\n"
@@ -1469,6 +1585,71 @@ def debt_report(areas: list["Area"]) -> str:
     return "\n".join(lines) + "\n"
 
 
+# F-135/F-145: every place an E-id or run name is used. Names only, never file contents, so a
+# lookup stays fast. Runs live in WSL (``A6700_RUNS``, default ``~/a6700-runs``); a root that is
+# not visible from this host is reported, not guessed.
+NAME_EID_RE = re.compile(r"(?<![A-Za-z0-9])[eE](\d{4})(?!\d)")
+NOTES_DIR_REL = Path("artifacts") / "a6700-boot" / "analysis" / "notes"
+GATES_DIR_REL = Path("artifacts") / "a6700-boot" / "gates"
+
+
+def runs_root() -> Path:
+    return Path(os.path.expanduser(os.environ.get("A6700_RUNS") or "~/a6700-runs"))
+
+
+def id_places(root: Path = PROJECT_ROOT) -> dict[str, Path]:
+    return {"docs/evidence": root / EVIDENCE_DIR_REL, "gates": root / GATES_DIR_REL,
+            "notes": root / NOTES_DIR_REL, "runs": runs_root()}
+
+
+def used_eids(root: Path = PROJECT_ROOT, series: int = 9) -> dict[str, list[int]]:
+    """E-id numbers in ``series`` per place: record files, gate files, notes folders, run dirs."""
+    out: dict[str, list[int]] = {}
+    for label, base in id_places(root).items():
+        nums: list[int] = []
+        names = [f.name for f in base.iterdir()] if base.is_dir() else []
+        for name in names:
+            if label == "docs/evidence":
+                m = EVIDENCE_FILE_RE.match(name)
+                found = [m.group(1)] if m else []
+            else:
+                found = NAME_EID_RE.findall(name)
+            nums += [int(x) for x in found if int(x) // 1000 == series]
+        out[label if base.is_dir() else f"{label} (not visible here: set A6700_RUNS)"
+            if label == "runs" else label] = nums
+    return out
+
+
+def find_names(term: str, root: Path = PROJECT_ROOT, depth: int = 3) -> list[str]:
+    """Paths whose name contains ``term`` (an E-id like E9644 also matches 9644), names only."""
+    key = term.lower()
+    keys = {key, key[1:]} if re.fullmatch(r"e\d{4}", key) else {key}
+    places = dict(id_places(root))
+    places["artifacts/a6700-boot"] = root / "artifacts" / "a6700-boot"
+    hits: list[str] = []
+    seen: set[str] = set()
+    for label, base in places.items():
+        if not base.is_dir():
+            hits.append(f"[{label}] not visible on this host ({base.name})")
+            continue
+        stack = [(base, 0)]
+        while stack:
+            folder, level = stack.pop()
+            try:
+                entries = list(os.scandir(folder))
+            except OSError:
+                continue
+            for entry in entries:
+                if any(k in entry.name.lower() for k in keys):
+                    path = Path(entry.path).as_posix()
+                    if path not in seen:
+                        seen.add(path)
+                        hits.append(f"[{label}] {path}")
+                if entry.is_dir(follow_symlinks=False) and level + 1 < depth:
+                    stack.append((Path(entry.path), level + 1))
+    return hits
+
+
 def next_ids(area: str, series: int, root: Path = PROJECT_ROOT) -> str:
     """Next free evidence number in ``series`` (thousands block) and next claim in ``area``.
 
@@ -1476,15 +1657,16 @@ def next_ids(area: str, series: int, root: Path = PROJECT_ROOT) -> str:
     record counts.  It reserves nothing: two agents asking at once get the same answer,
     so the session owner still hands out ranges for parallel work.
     """
-    numbers = [int(m.group(1)) for f in (root / EVIDENCE_DIR_REL).iterdir()
-               if (m := EVIDENCE_FILE_RE.match(f.name)) and int(m.group(1)) // 1000 == series]
-    evidence = max(numbers, default=series * 1000 - 1) + 1
+    used = used_eids(root, series)
+    evidence = max((n for nums in used.values() for n in nums), default=series * 1000 - 1) + 1
     source = root / SOURCES_DIR_REL / f"{area}.toml"
     if not source.is_file():
         raise MapError([f"no map source {source.relative_to(root).as_posix()}"])
     claims = [int(n) for n in CLAIM_ID_RE.findall(source.read_text(encoding="utf-8"))]
     claim = f"C{max(claims) + 1}" if claims else "none yet (pick a range with the owner)"
-    return (f"next evidence: E{evidence:04d}  (series {series}xxx, docs/evidence)\n"
+    seen = "; ".join(f"{label} E{max(nums):04d}" if nums else f"{label} none"
+                     for label, nums in used.items())
+    return (f"next evidence: E{evidence:04d}  (series {series}xxx; highest per place: {seen})\n"
             f"next claim:    {claim}  (area {area})\n"
             "not a reservation: check again right before writing\n")
 
@@ -1498,6 +1680,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("check", help="validate sources and fail if outputs are stale")
     q = sub.add_parser("query", help="look up an entity, address, word, or E-ID")
     q.add_argument("term")
+    q.add_argument("--short", action="store_true",
+                   help="per match only the header, frontier State and record ids (F-098)")
+    q.add_argument("--limit", type=int, metavar="N", help="print only the first N matches")
     t = sub.add_parser("todo", help="list records still waiting for a deep review")
     t.add_argument("area", nargs="?", help="limit to one area")
     parser.add_argument("--no-cache", action="store_true",
@@ -1506,6 +1691,10 @@ def main(argv: list[str] | None = None) -> int:
     n.add_argument("--area", default="qemu-a6700", help="map source area (default qemu-a6700)")
     n.add_argument("--series", type=int, default=9,
                    help="evidence thousands block (default 9: the a6700 E9xxx records)")
+    fd = sub.add_parser("find", help="paths whose name holds an E-id or run name (records, gates, "
+                        "notes, runs, a6700-boot artifacts; names only, fast) (F-145)")
+    fd.add_argument("term")
+    fd.add_argument("--depth", type=int, default=3, help="folder depth per place (default 3)")
     d = sub.add_parser("debt", help="measure cross-area claim-ID reuse against the frozen baseline")
     d.add_argument("--write", action="store_true",
                    help="rewrite SHARED_CLAIM_IDS in this module from the measured sources")
@@ -1537,6 +1726,13 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "next-ids":
             sys.stdout.write(next_ids(args.area, args.series))
             return 0
+        if args.command == "find":
+            hits = find_names(args.term, depth=args.depth)
+            real = [h for h in hits if "not visible" not in h]
+            print("\n".join(hits) if hits else "")
+            if not real:
+                print(f"not found: {args.term}")
+            return 0 if real else 1
         if args.command == "debt":
             areas = load_areas(PROJECT_ROOT / SOURCES_DIR_REL)
             if args.write:
@@ -1549,7 +1745,7 @@ def main(argv: list[str] | None = None) -> int:
                       f"{len(frozen)} area sets")
             sys.stdout.write(debt_report(areas))
             return 0
-        sys.stdout.write(query(args.term))
+        sys.stdout.write(query(args.term, short=args.short, limit=args.limit))
         return 0
     except MapError as exc:
         for problem in exc.problems:

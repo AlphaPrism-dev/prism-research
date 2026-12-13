@@ -8,8 +8,9 @@ the git-ignored `artifacts/analysis/cpmap/`. Overview for readers: [docs/A6700_C
 
 This census **replaces** the Phase-0 Haiku leads (E9510 shards `M1..M7`, `B`, `C`, now in
 [`shards/legacy/`](shards/legacy/README.md), marked superseded). The old MMIO leads decoded data
-and misaligned code as Thumb (verifier precision 0-88 %); they are not read by any tool and are
-never promoted. Only `B` and `C` (verified 19/19 and 25/25) seed the new INTID and task items.
+and misaligned code as Thumb (verifier precision 0-88 %). The read-only `compare-legacy`
+command reads `M1..M7` to compare pages and poll loops. Only `B` and `C` (verified 19/19 and
+25/25) seed the new INTID and task items.
 
 | Item | Value |
 | --- | --- |

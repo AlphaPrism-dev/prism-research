@@ -120,6 +120,8 @@ Most claims outside the pilot were written from titles, lead paragraphs and cons
 documents. [CURATION_PLAN.md](CURATION_PLAN.md) is the long-term plan for contributors to read
 every record in full and verify it claim by claim. Progress is tracked per area in
 `meta.deep_reviewed` and shown by `python -m tools.research.knowledge_map todo`.
+Pass an area name, such as `todo l3-userspace`, to limit the report to that area.
+The [historical overview](OVERVIEW.md) preserves an earlier curation snapshot.
 
 ## Maintenance rules
 

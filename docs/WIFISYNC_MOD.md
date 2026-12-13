@@ -2,9 +2,13 @@
 
 Status: camera-side implementation complete for Phases 0–2 **offline**. On
 hardware there are owner's observations only, on one ILCE-6400 `8.2.5.7`: test
-builds brought the AP up on 36/80, and this revision's package synced photos (a
+builds brought the AP up on 36/80, and the package `3d9e46b3` synced photos (a
 RAW+JPG burst in full) and resumed after a power-save sleep, without `/status`
-or log lines ([mod README](../mods/wifisync/README.md)). The measured Phase 1/2
+or log lines; later builds (`09e59195`, `291add7a`) ran there too. This
+revision's committed package has not run on a camera; a `build_wsl.sh` build
+of this revision (`4b582710`) ran on one ILCE-6400 2.00 `8.2.6.0` on
+2026-12-10, with the AP on channel 36 at 20 MHz and photos synced
+([mod README](../mods/wifisync/README.md)). The measured Phase 1/2
 gates below remain open and are the next supervised session. The Android
 application is a separate workstream.
 
@@ -18,7 +22,7 @@ Related: [mod README](../mods/wifisync/README.md),
 
 ```text
 im.elf (ILCE-6400 2.00)
-├── WiFiSync.mod (SMOD v2, 85,936 B, 323,584 B bss, no hook record, 9 camera profiles)
+├── WiFiSync.mod (SMOD v2, 200,152 B, 589,824 B bss, no hook record, 10 camera profiles)
 │   ├── ConPutWriteStill hook ──► capture counter + timestamp (O(1))
 │   ├── HTTP :8765 ◄── worker thread (SYS_clone, 64 KiB mmap stack)
 │   │     ├── /status /events /manifest /file /ack /preview
@@ -258,15 +262,20 @@ hook".
 
 ## 7. Safety boundaries
 
-* No `/dev/mem`, no bulk physical reads, no flash reads/writes, no SD mount.
+* No bulk physical reads, no flash reads/writes, no SD mount. `/dev/mem` only
+  for the Live ISP routes on the ILCE-6400 2.00 `8.2.6.0`: `/isp/status` reads,
+  `/isp/matrix` and `/isp/reset` write only with `isp_write=1`. Never on
+  `8.2.5.7` or any other build.
 * WL_REG_ON uses `/dev/gpio` ioctl `0xC0104702` on the pin decided at ON (the camera
   profile's, compared with the one Sony's backup service gives; group 9, bit 18 on the
   ILCE-6400; mode 9 = high, 17 = low), the same contract as the physically verified
   `custom_os/launcher/wlan_gpio.c`; the mod does not use the helper binary. With no
   pin decided, nothing is driven.
 * Only `/tmp_bt/wifisync/` is written (script, config mirror, log, state,
-  leases, pid files, wpa config). The card is read-only via Fsys
-  (`A:/mods/wifisync.cfg`, optional `A:/mods/wifisync_ap.sh`).
+  leases, pid files, wpa config), except the station settings overlay
+  (`A:/mods/ws_sta.cfg`, else `A:/ws_sta.cfg`) that `POST /config` and BLE
+  provisioning write through Fsys. Otherwise the card is only read, via Fsys
+  (`A:/mods/wifisync.cfg`, optional `A:/mods/wifisync_ap.sh`, the photos).
 * `bcmdhd` is unloaded on OFF only when the mod created `/tmp_bt/wifisync/owned`;
   a Sony-owned Wi-Fi session makes `up` refuse with `busy Sony WiFi ON`.
 * The 5 GHz band gate: if `wl bands` has no `a`, the script logs

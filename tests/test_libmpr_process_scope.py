@@ -8,6 +8,7 @@ the ledger byte for byte, replays ``_dl_fixup`` and runs negative controls in me
 from __future__ import annotations
 
 import copy
+from collections import Counter
 import json
 from pathlib import Path
 import shutil
@@ -19,7 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 try:
+    from tools.research import libmpr_binding_contracts as contracts  # noqa: E402
+    from tools.research import libmpr_dynamic_relocations as dynamic  # noqa: E402
     from tools.research import libmpr_process_scope as ps  # noqa: E402
+    from tools.research import libmpr_unwind_dispatch as unwind  # noqa: E402
     from tools.research import elf_plt_providers as epp  # noqa: E402
     HAVE_TOOLS = True
 except ImportError:  # pragma: no cover - pyelftools missing
@@ -133,9 +137,8 @@ class Apply(unittest.TestCase):
         for path in self.shards.glob("M*.json"):     # restore the pre-E2752 states
             shard = json.loads(path.read_text())
             for item in shard["imports"]:
-                if ps.EVIDENCE in item["evidence"]:
+                if item["symbol"] in GAINED:
                     item["state"], item["evidence"] = "UNMAPPED", []
-                    item.pop("notes", None)
             for item in shard["abi_items"]:
                 if item["id"] == "plt-rel-plt-abi":
                     item["state"], item["evidence"] = "DECOMPILED", ["E2746"]
@@ -148,14 +151,25 @@ class Apply(unittest.TestCase):
     def test_apply_reproduces_the_committed_shards_and_is_idempotent(self):
         self.assertEqual(ps.apply(LEDGER, self.shards), {"imports": 18, "abi": 1})
         self.assertEqual(ps.apply(LEDGER, self.shards), {"imports": 0, "abi": 0})
+        self.assertEqual(contracts.apply(shard_dir=self.shards), 14)
+        self.assertEqual(contracts.apply(shard_dir=self.shards), 0)
+        self.assertEqual(dynamic.apply(shard_dir=self.shards), 4)
+        self.assertEqual(dynamic.apply(shard_dir=self.shards), 0)
+        self.assertEqual(ps.apply(LEDGER, self.shards), {"imports": 0, "abi": 0})
+        additive_evidence = {"E9662", "E9670"}
         for path in sorted((MAP / "shards").glob("M*.json")):
+            actual = json.loads((self.shards / path.name).read_text())
             expected = json.loads(path.read_text())
-            for item in expected["imports"]:
-                if item["state"] == "SPEC_READY" and item["evidence"] == [ps.EVIDENCE, "E9662"]:
-                    item["state"], item["evidence"] = "LOCATED", [ps.EVIDENCE]
-                    item.pop("notes", None)
-            self.assertEqual(json.loads((self.shards / path.name).read_text()),
-                             expected, path.name)
+            act_by_sym = {imp["symbol"]: imp for imp in actual.get("imports", [])}
+            for exp_imp in expected.get("imports", []):
+                sym = exp_imp["symbol"]
+                if sym in GAINED and sym in act_by_sym:
+                    act_ev = act_by_sym[sym]["evidence"]
+                    exp_ev = exp_imp["evidence"]
+                    self.assertEqual(exp_ev[:len(act_ev)], act_ev, f"{path.name}:{sym}")
+                    self.assertTrue(set(exp_ev[len(act_ev):]) <= additive_evidence, f"{path.name}:{sym}")
+                    exp_imp["evidence"] = list(act_ev)
+            self.assertEqual(actual, expected, path.name)
 
     def test_apply_refuses_an_unexpected_prior_state(self):
         path = self.shards / "M1A_elf_abi_osal_log.json"
@@ -220,13 +234,40 @@ class TrackedLedger(unittest.TestCase):
                 self.assertEqual(plt["state"], "SPEC_READY")
                 self.assertEqual(plt["evidence"], ["E2746", "E2752:M1A:process-scope"])
                 self.assertIn("283 of 571 bound", plt["notes"])
+        promoted = contracts.promotion_symbols()
+        relocated = dynamic.promotion_symbols(dynamic.LEDGER)
         for name in GAINED:
+            evidence = contracts.EVIDENCE if name in promoted else dynamic.EVIDENCE
+            self.assertTrue(name in promoted or name in relocated)
             self.assertIn(
                 states[name],
-                (("LOCATED", ["E2752"]), ("SPEC_READY", ["E2752", "E9662"])),
+                (("SPEC_READY", [ps.EVIDENCE, evidence]), ("SPEC_READY", [ps.EVIDENCE, evidence, "E9662"])),
                 name,
             )
-        self.assertEqual(sum(1 for _s, e in states.values() if "E2752" in e), 18)
+        self.assertEqual({name for name, (_, evidence) in states.items() if "E2752" in evidence}, set(GAINED))
+
+    def test_import_grades_match_the_verified_binding_cohorts(self):
+        supported = contracts.promotion_symbols()
+        relocated = dynamic.promotion_symbols(dynamic.LEDGER)
+        weak_init = {"__gmon_start__"}
+        compact_unwind = unwind.promotion_symbols()
+        timezone_data = {"__timezone"}
+        grades = {}
+        for path in (MAP / "shards").glob("M*.json"):
+            for item in json.loads(path.read_bytes())["imports"]:
+                grades[item["symbol"]] = (item["state"], item["evidence"])
+        self.assertEqual({name for name, (_, ids) in grades.items() if "E9803" in ids}, supported)
+        self.assertEqual({name for name, (_, ids) in grades.items() if "E9806" in ids}, relocated)
+        self.assertEqual({name for name, (_, ids) in grades.items() if "E9811" in ids}, weak_init)
+        self.assertEqual({name for name, (_, ids) in grades.items() if "E9849" in ids}, compact_unwind)
+        self.assertEqual({name for name, (_, ids) in grades.items() if "E9872" in ids}, timezone_data)
+        self.assertFalse(supported & relocated)
+        self.assertFalse(weak_init & (supported | relocated))
+        self.assertFalse(compact_unwind & (supported | relocated | weak_init))
+        self.assertFalse(timezone_data & (supported | relocated | weak_init | compact_unwind))
+        self.assertEqual({name for name, (grade, _) in grades.items() if grade == "SPEC_READY"},
+                         supported | relocated | weak_init | compact_unwind | timezone_data)
+        self.assertEqual(Counter(grade for grade, _ in grades.values()), {"SPEC_READY": 586})
 
 
 FIRMWARE = HAVE_TOOLS and all((ps.DEV / rel).exists() for rel, _ in ps.FILES.values())

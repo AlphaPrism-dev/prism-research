@@ -79,7 +79,7 @@ UNITS = {
               (1, 0, 5))],
             (0x0A000000, 0x980000)),
 }
-# Not promoted: the replay grants 0x324 at PA 0, which is not explained (see E2780).
+# Replay of 0x324 (E2780). Its PA 0 is root 0x45a's configured base; E2783 tests its path and promotes it.
 UNIT_0X324 = (0x324, (1, 0, 5), (0x0, 0x1800000))
 TBB_0X3AF = (0x63971D1E, 0x63971D22, 4)   # tbb [pc, r3] with r3 <= 3
 
@@ -167,7 +167,7 @@ class TestIdtdmmD2bAvcamPathGrants(unittest.TestCase):
             declared = {"__memzero", "memset", "memcpy", "hwtimer_read_clock_cpu", "_raw_spin_lock", "_raw_spin_unlock"}
             self.assertLessEqual(set(g["imports"]), declared, key)
 
-    def test_0x324_grant_is_recorded_not_promoted(self):
+    def test_0x324_grant_is_recorded(self):
         _unit, _args, granted = UNIT_0X324
         self.assertEqual(self.grant_324["ret"], 0)
         self.assertEqual(self.grant_324["extents"], [granted])

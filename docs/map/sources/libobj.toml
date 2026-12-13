@@ -26,7 +26,7 @@ records = [
   "E8536",
   "E8566",
 
-  "E9651",
+  "E9651:libobj",
 ]
 deep_reviewed = [
   "E0483",
@@ -312,4 +312,4 @@ id = "OBJ16"
 entities = ["libObj.so", "libobj.shard-map"]
 status = "verified-offline"
 text = "libObj.so O2E (2 imports, 4 tags) and O2F (3 exports, 74 imports, 18 tags) verified via .dynsym/.rodata and Unicorn Thumb-2 replay of 0x002c85a6, 0x0031643c, and 0x00855e1c, promoting all verified items to DECOMPILED."
-evidence = ["E9651"]
+evidence = ["E9651:libobj"]

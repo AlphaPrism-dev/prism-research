@@ -1,9 +1,12 @@
 """Tests for the E0885 object-buffer concrete replay and Capstone disassembly ledger."""
 from __future__ import annotations
 
+from contextlib import closing
+from copy import deepcopy
 import json
 from pathlib import Path
 import shutil
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -13,7 +16,18 @@ sys.path.insert(0, str(ROOT))
 
 from tools.research import elf_leaf_specs as specs  # noqa: E402
 from tools.research import elf_linked_specs as linked  # noqa: E402
+from tools.research import libmpr_ifo_accessor_contracts as ifo  # noqa: E402
+from tools.research import libmpr_m9r_pcode as pcode  # noqa: E402
+from tools.research import libmpr_m9r_pcode_continuation as continuation  # noqa: E402
+from tools.research import libmpr_m9r_unwind_entries as unwind_entries  # noqa: E402
+from tools.research import libmpr_m9r_entry_chains as entry_chains  # noqa: E402
+from tools.research import libmpr_m9r_arm_mode as arm_mode  # noqa: E402
+from tools.research import libmpr_m9r_guarded_tables as guarded_tables  # noqa: E402
+from tools.research import libmpr_m9r_vtable_entries as vtable_entries  # noqa: E402
+from tools.research import libmpr_m9r_alternate_flow as alternate_flow  # noqa: E402
+from tools.research import libmpr_m9r_contracts as contracts  # noqa: E402
 from tools.research import libmpr_object_replay as obj  # noqa: E402
+from tools.research import libmpr_xavc_record_callback as callback  # noqa: E402
 
 MAP_DIR = ROOT / "docs" / "libmpr-map"
 
@@ -69,27 +83,78 @@ class ObjectReplayLedgerTests(unittest.TestCase):
         linked.check_internal_shards(MAP_DIR, index_doc, lines)
         shard = json.loads((MAP_DIR / "shards" / "M9R_residue.json").read_text(encoding="utf-8"))
         self.assertEqual(shard["functions"]["unmapped"], 0)
-        obj_idx, _ = obj.read_ledger(MAP_DIR)
-        deep_idx_path = MAP_DIR / "linked-internal-deep-index.json"
-        deep_promoted = 0
-        if deep_idx_path.exists():
-            deep_promoted = json.loads(deep_idx_path.read_text(encoding="utf-8")).get("promoted_from_located", 0)
-        dag_idx_path = MAP_DIR / "linked-internal-dag-index.json"
-        if dag_idx_path.exists():
-            dag_doc = json.loads(dag_idx_path.read_text(encoding="utf-8"))
-            deep_promoted += dag_doc.get("m9r_located_to_spec_ready", 0) + dag_doc.get("m9r_located_to_decompiled", 0)
-        qemu_idx_path = MAP_DIR / "linked-internal-qemu-index.json"
-        if qemu_idx_path.exists():
-            qemu_doc = json.loads(qemu_idx_path.read_text(encoding="utf-8"))
-            deep_promoted += qemu_doc.get("m9r_located_to_spec_ready", 0) + qemu_doc.get("m9r_located_to_decompiled", 0)
-        vtable_idx_path = MAP_DIR / "linked-internal-vtable-index.json"
-        if vtable_idx_path.exists():
-            vt_doc = json.loads(vtable_idx_path.read_text(encoding="utf-8"))
-            deep_promoted += vt_doc.get("m9r_located_to_spec_ready", 0) + vt_doc.get("m9r_located_to_decompiled", 0)
-        self.assertEqual(
-            shard["functions"]["located"],
-            obj_idx["totals"]["LOCATED"] - deep_promoted,
-        )
+        obj_idx, historical_rows = obj.read_ledger(MAP_DIR)
+        promoted = pcode.graded_addresses(MAP_DIR, historical_rows)
+        additional = continuation.graded_addresses(MAP_DIR, historical_rows, promoted)
+        self.assertEqual(len(additional), 1066)
+        self.assertFalse(promoted & additional)
+        unwind = unwind_entries.graded_addresses(MAP_DIR, historical_rows)
+        self.assertEqual(len(unwind), 1156)
+        self.assertFalse(unwind & (promoted | additional))
+        chains = entry_chains.graded_addresses(MAP_DIR, historical_rows)
+        self.assertEqual(len(chains), 962)
+        self.assertEqual(len(entry_chains.recorded_addresses(MAP_DIR, historical_rows)), 964)
+        self.assertFalse(chains & (promoted | additional | unwind))
+        alternate_mode = arm_mode.graded_addresses(MAP_DIR, historical_rows)
+        self.assertEqual(len(alternate_mode), 120)
+        self.assertEqual(len(arm_mode.recorded_addresses(MAP_DIR, historical_rows)), 134)
+        self.assertFalse(alternate_mode & (promoted | additional | unwind | chains))
+        tables = guarded_tables.graded_addresses(MAP_DIR, historical_rows)
+        self.assertEqual(len(tables), 600)
+        self.assertFalse(tables & (promoted | additional | unwind | chains | alternate_mode))
+        typed = vtable_entries.graded_addresses(MAP_DIR, historical_rows)
+        self.assertEqual(len(typed), 101)
+        self.assertFalse(typed & (promoted | additional | unwind | chains | alternate_mode | tables))
+        total = obj.decompiled_overlay_count(MAP_DIR, historical_rows)
+        proven = contracts.promotion_counts(MAP_DIR, historical_rows)
+        self.assertEqual(sum(proven.values()), 241)
+        # Exact VA-by-VA union of upstream overlays + our deep/dag/qemu/vtable ledgers on E0885 LOCATED rows
+        hist_located = {
+            (int(r[0], 16) if isinstance(r[0], str) else int(r[0]))
+            for r in historical_rows
+            if r[1] == "L"
+        }
+        up_dec = set()
+        for raw_va in (
+            promoted | additional | unwind | chains | alternate_mode | tables | typed
+            | alternate_flow.proven_addresses(MAP_DIR, historical_rows)
+        ):
+            up_dec.add(int(raw_va, 16) if isinstance(raw_va, str) else int(raw_va))
+        up_spec = set()
+        for ln in (MAP_DIR / "original-m9r-contracts.jsonl").read_text(encoding="utf-8").splitlines():
+            if ln.strip():
+                rec = json.loads(ln)
+                if "schema" in rec and "rows" in rec:
+                    continue
+                raw_va = rec.get("vaddr") or rec.get("address") or rec.get("va")
+                if raw_va is not None:
+                    up_spec.add(int(raw_va, 16) if isinstance(raw_va, str) else int(raw_va))
+        for k_hex, info in shard["functions"].get("states", {}).items():
+            if info.get("state") in ("DECOMPILED", "SPEC_READY"):
+                up_spec.add(int(k_hex, 16))
+        our_graded = set()
+        for idx_name in (
+            "linked-internal-deep-index.json",
+            "linked-internal-dag-index.json",
+            "linked-internal-qemu-index.json",
+            "linked-internal-vtable-index.json",
+            "linked-internal-wave2-index.json",
+        ):
+            ip = MAP_DIR / idx_name
+            if not ip.exists():
+                continue
+            idoc = json.loads(ip.read_text(encoding="utf-8"))
+            for part in idoc.get("parts", []):
+                for ln in (MAP_DIR / part["file"]).read_text(encoding="utf-8").splitlines():
+                    if not ln.strip():
+                        continue
+                    row = json.loads(ln)
+                    if row[1] in ("S", "D"):
+                        our_graded.add(int(row[0], 16) if isinstance(row[0], str) else int(row[0]))
+        expected_located = len(hist_located - up_dec - up_spec - our_graded)
+        self.assertEqual(shard["functions"]["located"], expected_located)
+        self.assertGreaterEqual(shard["functions"]["decompiled"] + shard["functions"]["spec_ready"],
+                                obj_idx["totals"]["DECOMPILED"] + total)
 
     def test_tampered_index_or_part_fails_closed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -109,6 +174,74 @@ class ObjectReplayLedgerTests(unittest.TestCase):
             )
             with self.assertRaises(SystemExit):
                 specs.object_replay_rows(tmp_map)
+
+    def test_exact_alternate_flow_net_and_future_ownership_boundaries(self) -> None:
+        _, historical = obj.read_ledger(MAP_DIR)
+        earlier = obj.earlier_decompiled_overlays(MAP_DIR, historical)
+        located = alternate_flow.pre_promotion_population(MAP_DIR, historical, earlier)
+        update = alternate_flow.read_update(MAP_DIR, historical, earlier, located)
+        self.assertEqual((len(update.promoted), len(update.owners), len(update.withdrawn), update.net),
+                         (336, 45, 40, 296))
+        self.assertEqual(obj.decompiled_overlay_count(MAP_DIR, historical),
+                         sum(map(len, earlier.values())) + update.net)
+        self.assertEqual(len(update.withdrawn & earlier["E9651"]), 5)
+        self.assertEqual(len(update.withdrawn & earlier["E9823"]), 5)
+        prior_split = guarded_tables.withdrawn_addresses(MAP_DIR, "E9828")
+        disallowed = [min(update.promoted), min(update.owners - update.withdrawn),
+                      min(update.withdrawn), min(prior_split)]
+        for address in disallowed:
+            with self.subTest(address=address), self.assertRaises(ValueError):
+                obj.decompiled_overlay_count(MAP_DIR, historical, {"E9999": {address}})
+
+    def test_alternate_flow_reapplies_idempotently_without_earlier_recredit(self) -> None:
+        # Use a private copy so a regression cannot write to the real shard.
+        with tempfile.TemporaryDirectory() as tmp:
+            temp_map = Path(tmp) / "libmpr-map"
+            shutil.copytree(MAP_DIR, temp_map)
+            shard_path = temp_map / "shards" / pcode.SHARD
+            applied = json.loads(shard_path.read_bytes())
+            baseline = deepcopy(applied)
+            for accessor in ifo.ACCESSORS:
+                self.assertEqual(baseline["functions"]["states"].pop(f"{accessor.constructor:#010x}"), ifo.PROMOTED)
+            # Reconstruct the historical pre-E9844 aggregate independently of
+            # any replay cohorts added to the live shard after the callback.
+            baseline["functions"].update(located=3_618, decompiled=30_014,
+                                         spec_ready=baseline["functions"]["total"] - 3_618 - 30_014)
+            shard_path.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
+            self.assertEqual(alternate_flow.apply(temp_map), 296)
+            self.assertEqual(callback.apply_grade(temp_map), 1)
+            historical = json.loads(shard_path.read_bytes())
+            self.assertEqual(historical["functions"]["located"], 3_322)
+            self.assertEqual(historical["functions"]["decompiled"], 30_309)
+            for module in (pcode, continuation, unwind_entries, entry_chains, arm_mode,
+                           guarded_tables, vtable_entries, alternate_flow, contracts):
+                with self.subTest(module=module.__name__):
+                    self.assertEqual(module.apply(temp_map), 0)
+            self.assertEqual(callback.apply_grade(temp_map), 0)
+            self.assertEqual(json.loads(shard_path.read_bytes()), historical)
+
+            # M2E is already applied in this copy. Complete only the missing M9R side.
+            database = Path(tmp) / "ifo.sqlite"
+            with closing(sqlite3.connect(database)) as db, db:
+                db.execute("CREATE TABLE meta (key, value)")
+                db.execute("INSERT INTO meta VALUES (?, ?)", ("image_sha256", ifo.IMAGE))
+                db.execute("CREATE TABLE exports (symbol, vaddr, size, domain)")
+                db.execute("CREATE TABLE functions (vaddr, name, domain)")
+                for accessor in ifo.ACCESSORS:
+                    db.execute("INSERT INTO exports VALUES (?, ?, ?, ?)",
+                               (accessor.symbol, accessor.update, ifo.UPDATE_SIZE, "M2E"))
+                    db.execute("INSERT INTO functions VALUES (?, ?, ?)", (accessor.update, accessor.symbol, "M2E"))
+                    db.execute("INSERT INTO functions VALUES (?, ?, ?)", (accessor.constructor, None, "M9R"))
+            result = ifo.apply_grade(database, temp_map / "shards")
+            self.assertEqual(result["export_promotions"], [])
+            self.assertEqual(list(result["function_promotions"]), ["M9R"])
+            self.assertEqual(ifo.apply_grade(database, temp_map / "shards")["function_promotions"], {})
+            self.assertEqual(callback.apply_grade(temp_map), 0)
+            self.assertEqual(json.loads(shard_path.read_bytes())["functions"]["decompiled"], 30_307)
+            shard_path.write_text(json.dumps(applied, indent=2) + "\n", encoding="utf-8")
+            self.assertEqual(ifo.apply_grade(database, temp_map / "shards")["function_promotions"], {})
+            self.assertEqual(callback.apply_grade(temp_map), 0)
+            self.assertEqual(json.loads(shard_path.read_bytes()), applied)
 
 
 if __name__ == "__main__":

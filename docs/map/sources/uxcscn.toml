@@ -22,8 +22,9 @@ records = [
   "E8536",
   "E9572:uxcscn",
   "E9573",
-  "E9645",
-  "E9646",
+  "E9632:uxcscn",
+  "E9645:uxcscn",
+  "E9646:uxcscn",
 ]
 deep_reviewed = [
   "E0511",
@@ -34,8 +35,9 @@ deep_reviewed = [
   "E8536",
   "E9572:uxcscn",
   "E9573",
-  "E9645",
-  "E9646",
+  "E9632:uxcscn",
+  "E9645:uxcscn",
+  "E9646:uxcscn",
 ]
 
 [[entity]]
@@ -175,6 +177,18 @@ evidence = ["E9573"]
 
 [[claim]]
 id = "UXC08"
+entities = ["uxcscn.libobj-parser", "uxcscn.scene-records"]
+status = "verified-offline"
+text = """Original libObj.so mode-0 lookup at 0x0079d5a4 returns the expected
+pointers for 17 occupied slots and zero for 5 sparse slots and six first
+out-of-range indices across viewFinderFrameRate.uxc, viewSLogDispAssist.uxc,
+viewShootingInfoDisp.uxc, viewRecDriveMode.uxc, viewExposureCompensation.uxc,
+and viewDemoMoviePb.uxc in Unicorn. Static inspection decodes
+ViewShootingInfoDispToInstance (0x00163310) and its constructor (0x00163154)."""
+evidence = ["E9632:uxcscn"]
+
+[[claim]]
+id = "UXC09"
 entities = ["uxcscn.scene-body", "uxcscn.scene-records"]
 status = "verified-offline"
 text = """Across 1,539 0x7e scene records in 183 ILCE-6400 containers (all 228
@@ -183,10 +197,10 @@ starts with a zero word followed by [u8 A][u8 B][u16 big-endian C]. A spans
 0..83: 0 in 19 records, 1 in 202 and >=2 in 1,318; for every A>=1, B == 2*A+1
 exactly (1,520/1,520, not truncated to a byte). C == 2*A+0x2e in only 844
 records, so C is an independent field, not a derived size."""
-evidence = ["E9645"]
+evidence = ["E9645:uxcscn"]
 
 [[claim]]
-id = "UXC09"
+id = "UXC10"
 entities = ["uxcscn.scene-body", "uxcscn.libobj-parser"]
 status = "verified-offline"
 text = """For all 1,318 records with A>=2, C is inside the body (C+20 <= body
@@ -197,10 +211,10 @@ the node totals but not interpreted, and the type/instance labels are
 provisional. For A=1, C is out of the body in 190/202 records and the 12
 in-bounds cases carry neither a zero word3 nor a sane child count, so A=1 is not
 a node record."""
-evidence = ["E9645"]
+evidence = ["E9645:uxcscn"]
 
 [[claim]]
-id = "UXC10"
+id = "UXC11"
 entities = ["uxcscn.scene-body"]
 status = "verified-offline"
 text = """The 1,318 node headers carry 95 distinct word1 values and 280
@@ -210,10 +224,10 @@ most frequent word1 is 0x169a28b3 (534 nodes), then 0x5f07f17d (226),
 res_id words are rare in scene bodies: exactly 1 reference in 1,539 bodies
 (0x7e020001 at body offset 0x10); unaligned byte matches are not word
 references."""
-evidence = ["E9645"]
+evidence = ["E9645:uxcscn"]
 
 [[claim]]
-id = "UXC11"
+id = "UXC12"
 entities = ["uxcscn.scene-body", "uxcscn.scene-records"]
 status = "open"
 text = """The child stream after the node header, the meaning of the 59 node
@@ -222,11 +236,11 @@ are not decoded. A heuristic search for four consecutive big-endian u16 values
 inside 1024x768 finds 4,556 in-bounds tuples in 1,516 records, but no tuple is
 shown to be a rectangle. Cross-body comparison is not run: only the ILCE-6400
 extraction is populated in this worktree."""
-evidence = ["E9645"]
+evidence = ["E9645:uxcscn"]
 
 [[claim]]
-id = "UXC12"
+id = "UXC13"
 entities = ["uxcscn.scene-body", "uxcscn.scene-records", "uxcscn.libobj-parser"]
 status = "verified-offline"
 text = """libObj.so 0x005c24cc decodes 0x7e scene bodies as [u32 0][u8 A][u8 2A+1][u8 0][(A-1)*u16 LE node offsets relative to body+4] followed by A nodes ([u32 class_hash][u32 instance_hash][u32 style_hash][u8 sub_flags][u8 prop_count] + typed property stream). tools/research/uxc_scene_decode.py decodes 1,539/1,539 ILCE-6400 records (10,335 nodes, 9,131 widget rects, 0 errors; Unicorn 0x005c21f0 Q16.16->f32 4/4 PASS) and 1,619/1,619 ILCE-7M3 4.04 records (11,054 nodes, 9,815 rects, 0 errors; 176 shared containers, 127 identical), advancing #uxcscn from 9.90 % to 53.58 %."""
-evidence = ["E9646"]
+evidence = ["E9646:uxcscn"]

@@ -18,6 +18,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9876",
         "E9660"
       ]
     },
@@ -204,6 +205,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9870",
         "E9658"
       ]
     },
@@ -238,6 +240,7 @@
       "cpp_class": "MMgrAvcHdIfoAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2910",
         "E0875",
         "E0882",
         "E0886"
@@ -250,6 +253,7 @@
       "cpp_class": "MMgrAvcHdIfoAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2910",
         "E0875",
         "E0882",
         "E0886"
@@ -344,6 +348,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9870",
         "E9658"
       ]
     },
@@ -390,6 +395,7 @@
       "cpp_class": "MMgrM2psIfoAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2910",
         "E0875",
         "E0882",
         "E0886"
@@ -402,6 +408,7 @@
       "cpp_class": "MMgrM2psIfoAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2910",
         "E0875",
         "E0882",
         "E0886"
@@ -451,11 +458,12 @@
   "imports": [
     {
       "symbol": "_ZN27M2psContentCopyBufferFilterC1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     }
   ],
@@ -470,6 +478,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9810",
         "E9655",
         "E9659"
       ]
@@ -483,6 +492,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9856",
         "E9655",
         "E9660"
       ]
@@ -497,6 +507,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9810",
         "E9655",
         "E9659"
       ]
@@ -511,6 +522,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9810",
         "E9655",
         "E9659"
       ]

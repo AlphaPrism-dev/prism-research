@@ -111,6 +111,6 @@ python3 -I tools/research/predict_body.py --roots <roots> --hold-out a6600 ILCE-
 python3 -I tools/research/ipc_edges.py <a6400>/libObj.so --tsv
 ```
 
-Records behind it: E0477 (platform map), E0478 (Eye AF field), E0479 (UVC package delta), E0480
+Records behind it: E0477 (platform map), E0478 (Eye AF field), [E0479](evidence/0479-uvc-is-a-module-package-delta.md#1-observed-module-identities) (UVC package variants and digest caveat), E0480
 (offline kernel symbols), E0481 (changelogs), E0482 (three stubs filled), E0483 (IPC edges), E0484
 (indirect display), E0485 (held-out prediction), E0486 (writable surface), E0489 (update chain).

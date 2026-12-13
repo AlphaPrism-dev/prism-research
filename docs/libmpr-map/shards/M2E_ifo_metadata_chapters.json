@@ -15,6 +15,12 @@
         "E0795:M2E:nrtmeta",
         "E0882",
         "E0886",
+        "E9840",
+        "E9842",
+        "E9847",
+        "E9851",
+        "E9864",
+        "E9884",
         "E9662"
       ],
       "notes": "SPEC_READY (E0795/E9657/E9662): Unicorn replay verifies MMgrIfoAcsr::UpdateParams (0x7af210), MMgrMp4IfoAcsr::UpdateParams (0x7bba3c), and MMgrXavcIfoAcsr::UpdateParams (0x7c1430) returning cleanly with 0 unbound imports, anchored to pinned MEDIAPRO.XML (0xb6a704 M4ROOT -> 0x91b000, 0xb6acbc PXROOT -> 0x91b81c), <NonRealTimeMeta> (0xb67bb3 -> 0x90fa94, 0xb681d3 -> 0x911488), and xavcIfo_AVISequence vtable 0x00b75250. (E9662)"
@@ -203,6 +209,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9876",
         "E9660"
       ]
     },
@@ -253,6 +260,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9870",
         "E9655"
       ]
     },
@@ -266,6 +274,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9870",
         "E9655"
       ]
     },
@@ -292,6 +301,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9805",
         "E9655"
       ]
     },
@@ -463,6 +473,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9805",
         "E9658"
       ]
     },
@@ -476,6 +487,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9876",
         "E9658"
       ]
     },
@@ -688,6 +700,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9876",
         "E9660"
       ]
     },
@@ -751,6 +764,7 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
+        "E2905",
         "E0875",
         "E0882",
         "E0886",
@@ -764,6 +778,7 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
+        "E2905",
         "E0875",
         "E0882",
         "E0886",
@@ -777,6 +792,7 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
+        "E2905",
         "E0875",
         "E0882",
         "E0886",
@@ -1129,6 +1145,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9870",
         "E9658"
       ]
     },
@@ -1228,6 +1245,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9851",
         "E9658"
       ]
     },
@@ -1313,6 +1331,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9870",
         "E9658"
       ]
     },
@@ -1362,6 +1381,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9805",
         "E9658"
       ]
     },
@@ -1494,6 +1514,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9851",
         "E9658"
       ]
     },
@@ -1691,6 +1712,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9832",
         "E9660"
       ]
     },
@@ -1705,6 +1727,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9832",
         "E9660"
       ]
     },
@@ -1719,6 +1742,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9832",
         "E9655"
       ]
     },
@@ -1759,9 +1783,11 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2937",
         "E0875",
         "E0882",
         "E0886",
+        "E9881",
         "E9660"
       ]
     },
@@ -1772,9 +1798,11 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2937",
         "E0875",
         "E0882",
         "E0886",
+        "E9881",
         "E9661"
       ]
     },
@@ -1785,9 +1813,11 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2927",
         "E0875",
         "E0882",
         "E0886",
+        "E9812",
         "E9658"
       ]
     },
@@ -1798,10 +1828,12 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2927",
         "E2900",
         "E0875",
         "E0882",
         "E0886",
+        "E9812",
         "E9658"
       ]
     },
@@ -1812,10 +1844,12 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2926",
         "E2893",
         "E0875",
         "E0882",
         "E0886",
+        "E9812",
         "E9658"
       ]
     },
@@ -1826,9 +1860,11 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2924",
         "E0875",
         "E0882",
         "E0886",
+        "E9812",
         "E9658"
       ]
     },
@@ -1839,9 +1875,11 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2931",
         "E0875",
         "E0882",
         "E0886",
+        "E9812",
         "E9658"
       ]
     },
@@ -1852,9 +1890,11 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2931",
         "E0875",
         "E0882",
         "E0886",
+        "E9812",
         "E9658"
       ]
     },
@@ -1865,10 +1905,12 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2924",
         "E0875",
         "E0882",
         "E0886",
         "E2883",
+        "E9812",
         "E9658"
       ]
     },
@@ -1879,10 +1921,12 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2931",
         "E2900",
         "E0875",
         "E0882",
         "E0886",
+        "E9812",
         "E9658"
       ]
     },
@@ -1893,9 +1937,11 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2926",
         "E0875",
         "E0882",
         "E0886",
+        "E9812",
         "E9658"
       ]
     },
@@ -1909,6 +1955,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9881",
         "E9660"
       ]
     },
@@ -1922,6 +1969,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9870",
         "E9658"
       ]
     },
@@ -1932,9 +1980,11 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2924",
         "E0875",
         "E0882",
         "E0886",
+        "E9812",
         "E9658"
       ]
     },
@@ -1945,10 +1995,12 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2926",
         "E2893",
         "E0875",
         "E0882",
         "E0886",
+        "E9812",
         "E9658"
       ]
     },
@@ -1959,10 +2011,12 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2924",
         "E0875",
         "E0882",
         "E0886",
         "E2883",
+        "E9812",
         "E9658"
       ]
     },
@@ -1973,9 +2027,11 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2931",
         "E0875",
         "E0882",
         "E0886",
+        "E9812",
         "E9658"
       ]
     },
@@ -1986,9 +2042,11 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2937",
         "E0875",
         "E0882",
         "E0886",
+        "E9870",
         "E9658"
       ]
     },
@@ -1999,10 +2057,12 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2927",
         "E2900",
         "E0875",
         "E0882",
         "E0886",
+        "E9812",
         "E9658"
       ]
     },
@@ -2016,6 +2076,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9870",
         "E9658"
       ]
     },
@@ -2026,10 +2087,12 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2926",
         "E2893",
         "E0875",
         "E0882",
         "E0886",
+        "E9812",
         "E9658"
       ]
     },
@@ -2040,10 +2103,12 @@
       "cpp_class": "mxfIfo_CommonSequence",
       "state": "SPEC_READY",
       "evidence": [
+        "E2924",
         "E0875",
         "E0882",
         "E0886",
         "E2883",
+        "E9812",
         "E9658"
       ]
     },
@@ -2111,52 +2176,57 @@
   "imports": [
     {
       "symbol": "metaCtrlKlvPacketCheckClipTransit",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2872"
+        "E2872",
+        "E9803"
       ]
     },
     {
       "symbol": "metaCtrlKlvPacketCheckRecStartMark",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2872"
+        "E2872",
+        "E9803"
       ]
     },
     {
       "symbol": "metaRelatedToSet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2872"
+        "E2872",
+        "E9803"
       ]
     },
     {
       "symbol": "metaSetFirstPlayBackStreamNumberOfTake",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2872"
+        "E2872",
+        "E9803"
       ]
     },
     {
       "symbol": "metaTakeUmidRefGet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2872"
+        "E2872",
+        "E9803"
       ]
     }
   ],
@@ -2170,6 +2240,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9814",
         "E9655",
         "E9660"
       ]
@@ -2183,6 +2254,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9856",
         "E9655",
         "E9662"
       ]
@@ -2196,6 +2268,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9856",
         "E9655",
         "E9659"
       ]
@@ -2210,6 +2283,7 @@
         "E0885",
         "E0886",
         "E2756",
+        "E9814",
         "E9655",
         "E9662"
       ]
@@ -2323,6 +2397,19 @@
         "name": "_ZN10McfChpList24UpdateDubbingEndPositionEN3MPR5ErrCdEm"
       }
     ],
-    "states": {}
+    "states": {
+      "0x007bba3c": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9851"
+        ]
+      },
+      "0x007c1430": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E9851"
+        ]
+      }
+    }
   }
 }

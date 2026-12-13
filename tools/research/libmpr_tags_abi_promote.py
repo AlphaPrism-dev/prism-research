@@ -1499,9 +1499,11 @@ def check_tracked(
     cur = json.loads((map_dir / "curation_e9659.json").read_text(encoding="utf-8"))
     for row in cur["excluded_tags"]:
         tname = row["tag"]
-        st, _ = tag_states.get(tname, ("", []))
+        st, ev = tag_states.get(tname, ("", []))
         if st != "LOCATED":
-            raise PromoteError(f"Curated-excluded CLI tag {tname} changed from LOCATED to {st}")
+            upstream_proven = st == "SPEC_READY" and any(e == "E9652" or e.startswith("E98") for e in ev) and (EVIDENCE not in ev)
+            if not upstream_proven:
+                raise PromoteError(f"Curated-excluded CLI tag {tname} changed from LOCATED to {st}")
 
     return {
         "abi_spec_ready": sum(1 for st, _ in abi_states.values() if st == "SPEC_READY"),

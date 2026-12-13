@@ -35,20 +35,20 @@ records = [
   "E1931",
   "E2128",
   "E6004",
-  "E9631",
-  "E9632",
-  "E9633",
-  "E9634",
-  "E9635",
-  "E9636",
-  "E9637",
-  "E9638",
-  "E9639",
-  "E9640",
-  "E9641",
-  "E9642",
-  "E9643",
-  "E9644",
+  "E9631:avcam",
+  "E9632:avcam",
+  "E9633:avcam",
+  "E9634:avcam",
+  "E9635:avcam",
+  "E9636:avcam",
+  "E9637:avcam",
+  "E9638:avcam",
+  "E9639:avcam",
+  "E9640:avcam",
+  "E9641:avcam",
+  "E9642:avcam",
+  "E9643:avcam",
+  "E9644:avcam",
 
   "E9648",
 ]
@@ -66,20 +66,20 @@ deep_reviewed = [
   "E0886",
   "E1816",
   "E2128",
-  "E9631",
-  "E9632",
-  "E9633",
-  "E9634",
-  "E9635",
-  "E9636",
-  "E9637",
-  "E9638",
-  "E9639",
-  "E9640",
-  "E9641",
-  "E9642",
-  "E9643",
-  "E9644",
+  "E9631:avcam",
+  "E9632:avcam",
+  "E9633:avcam",
+  "E9634:avcam",
+  "E9635:avcam",
+  "E9636:avcam",
+  "E9637:avcam",
+  "E9638:avcam",
+  "E9639:avcam",
+  "E9640:avcam",
+  "E9641:avcam",
+  "E9642:avcam",
+  "E9643:avcam",
+  "E9644:avcam",
 ]
 
 [[entity]]
@@ -498,7 +498,7 @@ stripe mode-word anchors remain DECOMPILED (writer leaf and dispatcher replayed 
 E9641; channel-base provenance and encode-size field open), and the P2A mmio pages are
 held at DECOMPILED while those anchors are incomplete. Residual hardware questions are
 dispositioned in E9643. Map maturity 97.61% (63 SPEC_READY, 4 DECOMPILED, 0 LOCATED)."""
-evidence = ["E9631", "E9632", "E9633", "E9634", "E9635", "E9636", "E9637", "E9638", "E9639", "E9640", "E9641", "E9642", "E9643"]
+evidence = ["E9631:avcam", "E9632:avcam", "E9633:avcam", "E9634:avcam", "E9635:avcam", "E9636:avcam", "E9637:avcam", "E9638:avcam", "E9639:avcam", "E9640:avcam", "E9641:avcam", "E9642:avcam", "E9643:avcam"]
 
 [[frontier]]
 id = "F01"

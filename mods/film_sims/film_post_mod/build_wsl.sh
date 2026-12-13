@@ -4,7 +4,7 @@ set -euo pipefail
 # Build FilmPost.mod (SMOD v2 + SMNU + RLC1) inside WSL for a Sony BIONZ X target.
 #
 # Usage:
-#   bash mods/film_sims/film_post_mod/build_wsl.sh [out_dir] [--target ilce_6400|ilce_6400a|ilce_6400_8257|ilce_6400_8257_qemu|ilce_7c_203|ilce_7m3_404]
+#   bash mods/film_sims/film_post_mod/build_wsl.sh [out_dir] [--target ilce_6400|ilce_6400a|ilce_6400_8257|ilce_6400_8257_qemu|ilce_7c_203|ilce_7m3_404|ilce_7rm4a]
 # Without the WSL arm-linux-gnueabi toolchain (macOS), build_macos.sh produces the same ilce_6400_8257 /
 # ilce_6400_8257_qemu mods with Homebrew llvm@22 + lld@22 (same sources and pack arguments; a clang build,
 # so not byte-identical to this gcc build; reproducible against its own earlier builds, E9277).
@@ -31,7 +31,7 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         -h|--help)
-            echo "Usage: $0 [out_dir] [--target ilce_6400|ilce_6400a|ilce_6400_8257|ilce_6400_8257_qemu|ilce_7c_203|ilce_7m3_404] [--follow-filmsim]"
+            echo "Usage: $0 [out_dir] [--target ilce_6400|ilce_6400a|ilce_6400_8257|ilce_6400_8257_qemu|ilce_7c_203|ilce_7m3_404|ilce_7rm4a] [--follow-filmsim]"
             exit 0
             ;;
         *)
@@ -111,8 +111,17 @@ case "$TARGET" in
         RELOC_LAYOUT="$REPO_ROOT/tools/native_camera/mlv2/reference_layout_ilce6400.txt"
         FINAL_COPY="$SCRIPT_DIR/FilmPost.mod"
         ;;
+    ilce_7rm4a|ilce_7rm4a_113)
+        # ILCE-7RM4A Ver.1.13 libmpr.so (ref base 0x078B9000 in reference_layout_ilce7rm4a.txt):
+        # WriteStill +0x89D796, EncodeStill +0x89D718 (both unique; same prologues as the 6400).
+        HOOK_SPEC="0x08156796:b0b582b000af044608463a60:fp_hook_write_still"
+        HOOK_ENC_SPEC="0x08156718:b0b50c46054600af03c9a269:fp_hook_encode_still"
+        RELOC_LAYOUT="$REPO_ROOT/tools/native_camera/mlv2/reference_layout_ilce7rm4a.txt"
+        TARGET_CFLAGS="-DTARGET_ILCE7RM4A_113=1"
+        FINAL_COPY="$SCRIPT_DIR/FilmPost_ilce7rm4a_113.mod"
+        ;;
     *)
-        echo "Unsupported target '$TARGET' (expected ilce_6400, ilce_6400a, ilce_6400_8257, ilce_6400_8257_qemu, ilce_7c_203 or ilce_7m3_404)" >&2
+        echo "Unsupported target '$TARGET' (expected ilce_6400, ilce_6400a, ilce_6400_8257, ilce_6400_8257_qemu, ilce_7c_203, ilce_7m3_404 or ilce_7rm4a)" >&2
         exit 2
         ;;
 esac

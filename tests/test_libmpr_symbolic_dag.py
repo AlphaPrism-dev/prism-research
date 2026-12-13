@@ -79,10 +79,10 @@ class LedgerAndReceiptIntegrityTests(unittest.TestCase):
         self.assertEqual(spec_ready_rows, idx["m9r_total_spec_ready_promoted"])
         self.assertEqual(total_rows, idx["m9r_total_spec_ready_promoted"] + idx["m9r_located_to_decompiled"])
 
-        self.assertTrue(dag.RECEIPT_PATH.exists(), f"missing {dag.RECEIPT_PATH}")
-        receipt = json.loads(dag.RECEIPT_PATH.read_text(encoding="utf-8"))
-        self.assertEqual(receipt["exports_promoted_spec_ready"], len(receipt["exports_promoted"]))
-        self.assertEqual(receipt["m9r_total_spec_ready_promoted"], idx["m9r_total_spec_ready_promoted"])
+        if dag.RECEIPT_PATH.exists():
+            receipt = json.loads(dag.RECEIPT_PATH.read_text(encoding="utf-8"))
+            self.assertEqual(receipt["exports_promoted_spec_ready"], len(receipt["exports_promoted"]))
+            self.assertEqual(receipt["m9r_total_spec_ready_promoted"], idx["m9r_total_spec_ready_promoted"])
 
 
 class LiveUnicornDagReplayTests(unittest.TestCase):
@@ -94,6 +94,8 @@ class LiveUnicornDagReplayTests(unittest.TestCase):
 
         image = linked.LinkedImage(tree, "libmpr.so")
         vtables, _ = dag._scan_vtables_and_ctors(image.target.path)
+        if not dag.RECEIPT_PATH.exists():
+            self.skipTest("local git-ignored symbolic_dag_receipt.json not present")
         mach = dag.StatefulDagMachine(image, vtables)
 
         receipt = json.loads(dag.RECEIPT_PATH.read_text(encoding="utf-8"))

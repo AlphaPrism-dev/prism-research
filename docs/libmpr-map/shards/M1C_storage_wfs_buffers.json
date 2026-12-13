@@ -16,6 +16,8 @@
         "E9571",
         "E0882",
         "E0886",
+        "E9852",
+        "E9857",
         "E9662"
       ],
       "notes": "SPEC_READY (E2747/E9571/E9662): closes all E2747 SPEC_READY gaps — concrete 7AviMMgr vtable 0x00af3708 (217 slots: Open +0x2b8=0x75e4dd, Close +0x2c8=0x75e3b1, Stat +0x2f4=0x75cf51, GetMediaRemainInfo +0x300=0x75ce01); single caller of MMgrFileAccessCtrl::CreateFileAccessCtrl (0x7c68f4) at 0x767f64; cross-library Unicorn replay with libInfraFsys.so mapped and real 0x7ccf68 ringbuf verifies WFS (0xb14c88) vs DFS (0xb12708) factory, CanAccess, ChangeSeparator, DeleteUtilityFile/SyncIfNeeded error contracts, MprFileIfCore handle list (0x880948/0x8809fc), and MMgrMbpAcsr::mbpMifFSwfsSync (0x7c7cd4) / mbpMifFSwfsFileDelete (0x7c7d54) log emission. (E9662)"
@@ -161,6 +163,7 @@
       "cpp_class": "FeaMediaAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2920",
         "E2749",
         "E0882",
         "E0886"
@@ -173,6 +176,7 @@
       "cpp_class": "FeaMediaAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2920",
         "E2749",
         "E0882",
         "E0886"
@@ -185,6 +189,7 @@
       "cpp_class": "FeaMediaAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2920",
         "E2749",
         "E0882",
         "E0886"
@@ -197,6 +202,7 @@
       "cpp_class": "FeaMediaAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2929",
         "E2749",
         "E0882",
         "E0886"
@@ -221,6 +227,7 @@
       "cpp_class": "FeaMediaAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2929",
         "E2749",
         "E0882",
         "E0886"
@@ -233,6 +240,7 @@
       "cpp_class": "FeaMediaAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2929",
         "E2749",
         "E0882",
         "E0886"
@@ -245,6 +253,7 @@
       "cpp_class": "FeaMediaAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2929",
         "E2749",
         "E0882",
         "E0886"
@@ -317,6 +326,7 @@
       "cpp_class": "FeaMediaAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2936",
         "E2749",
         "E0882",
         "E0886"
@@ -377,6 +387,7 @@
       "cpp_class": "FeaMediaAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2920",
         "E2749",
         "E0882",
         "E0886"
@@ -389,6 +400,7 @@
       "cpp_class": "FeaMediaAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2920",
         "E2749",
         "E0882",
         "E0886"
@@ -401,6 +413,7 @@
       "cpp_class": "FeaMediaAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2920",
         "E2749",
         "E0882",
         "E0886"
@@ -413,6 +426,7 @@
       "cpp_class": "FeaMediaAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2920",
         "E2749",
         "E0882",
         "E0886"
@@ -425,6 +439,7 @@
       "cpp_class": "FeaMediaAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2936",
         "E2749",
         "E0882",
         "E0886"
@@ -437,6 +452,7 @@
       "cpp_class": "FeaMediaAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2936",
         "E2749",
         "E0882",
         "E0886"
@@ -449,6 +465,7 @@
       "cpp_class": "FeaMediaAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2936",
         "E2749",
         "E0882",
         "E0886"
@@ -779,6 +796,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9805",
         "E9658"
       ]
     },
@@ -792,6 +810,7 @@
         "E2749",
         "E0882",
         "E0886",
+        "E9805",
         "E9658"
       ]
     },
@@ -987,6 +1006,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9886",
         "E9660"
       ]
     },
@@ -1000,6 +1020,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9886",
         "E9658"
       ]
     },
@@ -1498,6 +1519,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libbackup.so@0x00001205 (size=48)."
@@ -1510,6 +1532,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libbackup.so@0x00001359 (size=48)."
@@ -1522,6 +1545,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001a411 (size=24)."
@@ -1534,6 +1558,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001a705 (size=400)."
@@ -1546,6 +1571,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001a895 (size=792)."
@@ -1558,6 +1584,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001b749 (size=24)."
@@ -1570,6 +1597,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001bd69 (size=40)."
@@ -1582,6 +1610,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00018389 (size=512)."
@@ -1594,6 +1623,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001ba91 (size=196)."
@@ -1606,6 +1636,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001b0cd (size=684)."
@@ -1618,6 +1649,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001b791 (size=212)."
@@ -1630,6 +1662,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001b865 (size=212)."
@@ -1642,6 +1675,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00019479 (size=444)."
@@ -1654,6 +1688,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00019635 (size=356)."
@@ -1666,6 +1701,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00019329 (size=336)."
@@ -1678,6 +1714,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001c815 (size=1144)."
@@ -1690,6 +1727,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00018015 (size=624)."
@@ -1702,6 +1740,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00017e1d (size=504)."
@@ -1714,6 +1753,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00018285 (size=260)."
@@ -1726,6 +1766,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001b57d (size=316)."
@@ -1738,6 +1779,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001b945 (size=220)."
@@ -1750,6 +1792,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00017d71 (size=172)."
@@ -1762,6 +1805,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001aded (size=380)."
@@ -1774,6 +1818,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001b761 (size=24)."
@@ -1786,6 +1831,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001a429 (size=284)."
@@ -1798,6 +1844,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00016dad (size=788)."
@@ -1810,6 +1857,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00019e6d (size=468)."
@@ -1822,6 +1870,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00017121 (size=1800)."
@@ -1834,6 +1883,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001b379 (size=516)."
@@ -1846,6 +1896,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001b779 (size=24)."
@@ -1858,6 +1909,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001bf85 (size=2192)."
@@ -1870,6 +1922,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00018589 (size=552)."
@@ -1882,6 +1935,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001ba49 (size=24)."
@@ -1894,6 +1948,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001ba61 (size=24)."
@@ -1906,6 +1961,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x000178a1 (size=552)."
@@ -1918,6 +1974,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00019799 (size=464)."
@@ -1930,6 +1987,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00019969 (size=768)."
@@ -1942,6 +2000,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00019c69 (size=516)."
@@ -1954,6 +2013,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001a041 (size=500)."
@@ -1966,6 +2026,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001a235 (size=476)."
@@ -1978,6 +2039,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00018e8d (size=624)."
@@ -1990,6 +2052,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001b731 (size=24)."
@@ -2002,6 +2065,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0002376d (size=344)."
@@ -2014,6 +2078,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x000190fd (size=288)."
@@ -2026,6 +2091,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001be11 (size=12)."
@@ -2038,6 +2104,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001ba21 (size=40)."
@@ -2050,6 +2117,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001af69 (size=356)."
@@ -2062,6 +2130,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001a545 (size=448)."
@@ -2074,6 +2143,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001ba79 (size=24)."
@@ -2086,6 +2156,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00017ac9 (size=680)."
@@ -2098,6 +2169,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x000187b1 (size=796)."
@@ -2110,6 +2182,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00018acd (size=852)."
@@ -2122,6 +2195,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x0001cccd (size=780)."
@@ -2134,1022 +2208,1135 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libInfraFsys.so@0x00018e21 (size=108)."
     },
     {
       "symbol": "_ZN14HeaderSearchIfC1EN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdReaderFilter14GetNextEntryIdEPN11pub_EntryId7EntryIdEbS2_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdReaderFilter16ChgReadAttributeEPNS_21DvdReaderChgReadParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdReaderFilter16SetReadAttributeEPNS_21DvdReaderSetReadParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdReaderFilter17GetCurrentEntryIdEPN11pub_EntryId7EntryIdE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdReaderFilter20GetDMXInfoOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdReaderFilter20GetMpeg2PsOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdReaderFilter30ConnectDecodeAudioPiOutputPlugEP22DecodeAudioPiInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdReaderFilter30ConnectDecodeVideoPiOutputPlugEP22DecodeVideoPiInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdReaderFilter33DisconnectDecodeAudioPiOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdReaderFilter33DisconnectDecodeVideoPiOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdReaderFilterC1EPNS_18DvdReaderInitParamEN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdWriterFilter11GetRecParamEPNS_20DvdWriterGetRecParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdWriterFilter17SetWriteAttributeEPNS_22DvdWriterSetWriteParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdWriterFilter19GetMpeg2PsInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdWriterFilter19GetRuvInfoInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdWriterFilter20GetVobuInfoInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdWriterFilter23ConnectGpsInfoInputPlugEP17GpsInfoOutputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdWriterFilter24ConnectFaceInfoInputPlugEP18FaceInfoOutputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN15DvdWriterFilterC1EPNS_18DvdWriterInitParamEN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psReaderFilter14GetNextEntryIdEPN11pub_EntryId7EntryIdEbS2_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psReaderFilter15GetRecAttributeEPN10m2psIfo_If18_RecAttrForDubbingE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psReaderFilter16ChgReadAttributeEPNS_22M2psReaderChgReadParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psReaderFilter16SetReadAttributeEPNS_22M2psReaderSetReadParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psReaderFilter17GetCurrentEntryIdEPN11pub_EntryId7EntryIdE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psReaderFilter19GetM2psPsOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psReaderFilter20GetDMXInfoOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psReaderFilter20GetGpsInfoOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psReaderFilter21GetFaceInfoOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psReaderFilter30ConnectDecodeAudioPiOutputPlugEP22DecodeAudioPiInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psReaderFilter30ConnectDecodeVideoPiOutputPlugEP22DecodeVideoPiInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psReaderFilter33DisconnectDecodeAudioPiOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psReaderFilter33DisconnectDecodeVideoPiOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psReaderFilterC1EPNS_19M2psReaderInitParamEN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psWriterFilter11GetRecParamEPNS_9_GetParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psWriterFilter17SetWriteAttributeEPNS_9_SetParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psWriterFilter19ClearSeamlessStatusEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psWriterFilter19GetMpeg2PsInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psWriterFilter19GetRuvInfoInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psWriterFilter20GetFaceInfoInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psWriterFilter20GetVobuInfoInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16M2psWriterFilterC1EPNS_19M2psWriterInitParamEN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16MovieConvertorIf21GetGpsInfoReadPointerEP8BaseList",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16MovieConvertorIf22GetFaceInfoReadPointerEP8BaseList",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16MovieConvertorIf22GetGpsInfoWritePointerEP8BaseList",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN16MovieConvertorIf23GetFaceInfoWritePointerEP8BaseList",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN17DvAviReaderFilter14GetNextEntryIdEPN11pub_EntryId7EntryIdEbS2_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN17DvAviReaderFilter15GetDvOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN17DvAviReaderFilter16ChgReadAttributeEPNS_23DvAviReaderChgReadParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN17DvAviReaderFilter16SetReadAttributeEPNS_23DvAviReaderSetReadParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN17DvAviReaderFilter17GetCurrentEntryIdEPN11pub_EntryId7EntryIdE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN17DvAviReaderFilter20GetDMXInfoOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN17DvAviReaderFilter30ConnectDecodeAudioPiOutputPlugEP22DecodeAudioPiInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN17DvAviReaderFilter30ConnectDecodeVideoPiOutputPlugEP22DecodeVideoPiInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN17DvAviReaderFilter33DisconnectDecodeAudioPiOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN17DvAviReaderFilter33DisconnectDecodeVideoPiOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN17DvAviReaderFilterC1EPNS_20DvAviReaderInitParamEN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN17DvAviWriterFilter11GetRecParamEPNS_9_GetParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN17DvAviWriterFilter14GetDvInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN17DvAviWriterFilter17SetWriteAttributeEPNS_9_SetParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN17DvAviWriterFilter18GetDvInfoInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN17DvAviWriterFilterC1EPNS_17DvWriterInitParamEN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN18DvdMultiplexFilterC1EN10ThreadInfo3TidEPNS_15DvdMuxInitParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN19DvdIpicWriterFilter10SetRecTypeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN19DvdIpicWriterFilter10SetSpuTypeEh",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN19DvdIpicWriterFilter12SetStopParamEPNS_22DvdIpicWriterStopParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN19DvdIpicWriterFilter14GetIpicRecModeEPNS_32DvdIpicWriterGetIpicRecModeParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN19DvdIpicWriterFilter14SetAspectRatioEh",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2880"
+        "E2880",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN19DvdIpicWriterFilter16SetMenuAttributeEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2880"
+        "E2880",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN19DvdIpicWriterFilter17SetStillAttributeEbm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2880"
+        "E2880",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN19DvdIpicWriterFilter19GetMpeg2PsInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN19DvdIpicWriterFilter19GetRuvInfoInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN19DvdIpicWriterFilter19SetIpicRecAttributeEb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN19DvdIpicWriterFilter20GetVobuInfoInputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN19DvdIpicWriterFilter21GetIpicRecInformationEPNS_39DvdIpicWriterGetIpicRecInformationParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN19DvdIpicWriterFilterC1EPNS_22DvdIpicWriterInitParamEN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DVDDemultiplexFilterC1EN10ThreadInfo3TidEPNS_12DmxInitParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvAviMultiplexFilterC1EN10ThreadInfo3TidEPNS_17DvAviMuxInitParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvdIndexReaderFilter11GetFaceInfoEPNS_30DvdIndexReaderGetFaceInfoParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvdIndexReaderFilter16SetReadAttributeEPNS_31DvdIndexReaderSetFaceIndexParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvdIndexReaderFilter16SetReadAttributeEPNS_31DvdIndexReaderSetThumbnailParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvdIndexReaderFilter20GetDMXInfoOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvdIndexReaderFilter20GetMpeg2PsOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvdIndexReaderFilter30ConnectDecodeVideoPiOutputPlugEP22DecodeVideoPiInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20DvdIndexReaderFilterC1EPNS_23DvdIndexReaderInitParamEN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20M2psFileReaderFilter12SetInitParamEPNS_13ST_INIT_PARAME",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20M2psFileReaderFilterC1EN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20M2psFileWriterFilter12SetInitParamEPNS_13ST_INIT_PARAME",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN20M2psFileWriterFilterC1EN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN21M2psIndexReaderFilter11GetFaceInfoEPNS_31M2psIndexReaderGetFaceInfoParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN21M2psIndexReaderFilter16SetReadAttributeEPNS_31M2psThumbnailReaderSetReadParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN21M2psIndexReaderFilter16SetReadAttributeEPNS_32M2psIndexReaderSetFaceIndexParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN21M2psIndexReaderFilter20GetDMXInfoOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN21M2psIndexReaderFilter20GetMpeg2PsOutputPlugEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN21M2psIndexReaderFilter30ConnectDecodeVideoPiOutputPlugEP22DecodeVideoPiInputPlug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN21M2psIndexReaderFilterC1EPNS_24M2psIndexReaderInitParamEN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvAviDemultiplexFilterC1EN10ThreadInfo3TidEPNS_12DmxInitParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN22DvdIpicMultiplexFilterC1EN10ThreadInfo3TidEPNS_19DvdIpicMuxInitParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN25DvdIndexDemultiplexFilterC1EN10ThreadInfo3TidEPN20DVDDemultiplexFilter12DmxInitParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN25M2psThumbnailReaderFilter13SetReadTargetEPNS_15ReadTargetParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN25M2psThumbnailReaderFilterC1EPN25BaseThumbnailReaderFilter9InitParamEN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN25M2psThumbnailWriterFilter14SetWriteTargetEPNS_16WriteTargetParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN25M2psThumbnailWriterFilterC1EPN25BaseThumbnailWriterFilter9InitParamEN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN26DvAviThumbnailReaderFilter13SetReadTargetEPNS_15ReadTargetParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN26DvAviThumbnailReaderFilterC1EPN25BaseThumbnailReaderFilter9InitParamEN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN27M2psContentCopyReaderFilter12SetInitParamEPNS_13ST_INIT_PARAME",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN27M2psContentCopyReaderFilterC1EN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN27M2psContentCopyWriterFilter12SetInitParamEPNS_13ST_INIT_PARAME",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "_ZN27M2psContentCopyWriterFilterC1EN10ThreadInfo3TidE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_write_moov_box",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2878"
+        "E2878",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_write_sidx_box",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2878"
+        "E2878",
+        "E9803"
       ]
     },
     {
       "symbol": "ff4_l_vurec_write_ssix_box",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
         "E0886",
-        "E2878"
+        "E2878",
+        "E9803"
       ]
     },
     {
@@ -3160,6 +3347,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libc-2.11.2.so@0x0004f03d (size=6)."
@@ -3172,17 +3360,19 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libc-2.11.2.so@0x0004d469 (size=304)."
     },
     {
       "symbol": "fscWorkTaskWriterRemainInfoDataInit",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9803"
       ]
     },
     {
@@ -3193,6 +3383,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libc-2.11.2.so@0x0004d8ed (size=362)."
@@ -3205,6 +3396,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libc-2.11.2.so@0x0009b070 (size=28)."
@@ -3217,6 +3409,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libc-2.11.2.so@0x00096120 (size=104)."
@@ -3229,6 +3422,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libc-2.11.2.so@0x00096191 (size=164)."
@@ -3241,6 +3435,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libc-2.11.2.so@0x00076dd5 (size=100)."
@@ -3253,6 +3448,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libc-2.11.2.so@0x0004e565 (size=80)."
@@ -3265,6 +3461,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libc-2.11.2.so@0x000964d0 (size=104)."
@@ -3277,6 +3474,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libc-2.11.2.so@0x000773b5 (size=228)."
@@ -3289,6 +3487,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9803",
         "E9655"
       ],
       "notes": "E9655: resolved in libc-2.11.2.so@0x00096560 (size=104)."
@@ -3304,6 +3503,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9856",
         "E9655",
         "E9659"
       ]
@@ -3317,6 +3517,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9856",
         "E9655",
         "E9660"
       ]
@@ -3331,6 +3532,7 @@
         "E0875",
         "E0882",
         "E0886",
+        "E9810",
         "E9655",
         "E9659"
       ]
