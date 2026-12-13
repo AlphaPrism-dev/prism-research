@@ -4654,7 +4654,8 @@
         "MPR192",
         "MPR193",
         "MPR194",
-        "MPR195"
+        "MPR195",
+        "MPR196"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4752,7 +4753,8 @@
         "MPR192",
         "MPR193",
         "MPR194",
-        "MPR195"
+        "MPR195",
+        "MPR196"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4822,7 +4824,8 @@
         "MPR181",
         "MPR183",
         "MPR185",
-        "MPR193"
+        "MPR193",
+        "MPR196"
       ],
       "inactive_claims": [
         "MPR38",
@@ -5089,7 +5092,8 @@
         "MPR183",
         "MPR184",
         "MPR185",
-        "MPR193"
+        "MPR193",
+        "MPR196"
       ],
       "inactive_claims": []
     },
@@ -58668,6 +58672,13 @@
     ],
     "E9669": [
       {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR196",
+        "file": "9669-libmpr-wave2-constream-mp4cb-and-vtable-promotion.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "qemu-a6700",
         "kind": "claim",
         "id": "C9331",
@@ -70388,6 +70399,9 @@
     ],
     "9669-a6700-the-0x00c00695-send-path-is-monitor-command-gated-and-0x024b8001-is-not-mtg-test-command-only.md": [
       "qemu-a6700"
+    ],
+    "9669-libmpr-wave2-constream-mp4cb-and-vtable-promotion.md": [
+      "libmpr"
     ],
     "9670-a6700-osd-pin-handshake-0x19d37c-is-terminal-at-f085-e81501-and-the-ap-side-exclusions-hold-with-bounded-scope.md": [
       "qemu-a6700"

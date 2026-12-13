@@ -317,11 +317,12 @@
       "vaddr": "0x00390b18",
       "size": 196,
       "cpp_class": "Finalizer",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -342,11 +343,12 @@
       "vaddr": "0x003916d0",
       "size": 120,
       "cpp_class": "FinDvdMenu",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -1754,11 +1756,12 @@
       "vaddr": "0x007a96a0",
       "size": 396,
       "cpp_class": "BgmMMgrIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -1873,11 +1876,12 @@
       "vaddr": "0x007b2cd8",
       "size": 172,
       "cpp_class": "MMgrAviAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -21885,9 +21889,9 @@
   "functions": {
     "total": 34848,
     "unmapped": 0,
-    "located": 575,
-    "decompiled": 4819,
-    "spec_ready": 29454,
+    "located": 327,
+    "decompiled": 2285,
+    "spec_ready": 32236,
     "sample_entries": [
       {
         "vaddr": "0x00193578",

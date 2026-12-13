@@ -192,6 +192,7 @@ records = [
   "E9660:libmpr",
   "E9661:libmpr",
   "E9662",
+  "E9669:libmpr",
   "E9670:libmpr",
 ]
 deep_reviewed = [
@@ -1872,3 +1873,10 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.osal-uipc"]
 status = "verified-offline"
 text = "Wave 2 Unicorn 2.1.4 replay (4 MiB object arena + real .rel.dyn vtables + authentic CLI (argc, argv) + /etc/localtime UTC fallback + LiveSnapshotMachineV2) promotes 34 of the remaining 42 DECOMPILED [TAG] subsystems to SPEC_READY (5 ringbuf-emitted incl. MODE and VIEW_0..3, 21 cross-lib consumers incl. EXT_MS and msec, 8 live-vtable replay incl. RECBUF and MMgrMbpAcsr; 902/910 active = 99.65% curated on Wave-1 baseline, merging into 998/998 = 100.00% combined with upstream E98xx; 8 honestly retained DECOMPILED incl. mbpMemMgr unbound import; 88 CLI tokens preserved) and attributes UIPC queue 0x00af816f (15/16 [O]) to libInfraMediaDetect.so (_ZN16InfraMediaDetectC2Ev 0x7f64 -> libMWF.so EventWrapper::RegisterCallBack 0x1d958 -> osal_reg_sync_msg_queue_cb), while exhaustively auditing 0x0055001f (CodecSnd/AVBBC) as 0 static server sites [U]."
 evidence = ["E9670:libmpr"]
+
+[[claim]]
+id = "MPR196"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "Wave 2 fail-closed Unicorn replay (LiveSnapshotMachineV3: 1+2-hop ConStream warmup 142/231 + .init_array 711/711 -> R, 16 profiles combining acyclic split-vtable arenas, enum/size argument tuples, 3-level Fea-MMgr real-vtable chains via 0x00a5b6a0/0x00a5b898 slot +0x18, and real mp4lib_io_ops B 0x007e8bac callback tables with strict U/V/S/NULL-guard/POSIX-I/O rejection) plus strict Tarjan SCC closure (linked-internal-wave2-index.json, 2,788 rows, LF sha256:523894c3...) promote 116 exports (95 LIVE_VTABLE_V3_REPLAY, 21 REC_DAG_CLOSED_V3; 96.70% -> 98.24%, 2,887/3,020 SPEC_READY), 2,570 M9R functions (954 D->S, 1,616 L->S; +218 L->D), and 112 export-synced M1A..M2F functions to SPEC_READY."
+evidence = ["E9669:libmpr"]

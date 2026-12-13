@@ -340,7 +340,7 @@ records = [
   # E9668 (static + stored gate logs, 2026-12-10): the VEF SetPath leg is idle by construction (pump hardcodes kind 2, flag 3 via the NoMem out word) and the kind-1 re-arm / F004 chain never ran in the 15 s window (claims C9328-C9330).
   "E9668:a6700",
   # E9669 (static + gate log e9703-g1, 2026-12-10): the 0x00C00695 send path hangs off a monitor command table and the MTG test-command family, 0 hits in window; 0x024B8001 is not MTG_TestCommand-only (claims C9331-C9332).
-  "E9669",
+  "E9669:a6700",
   # E9670 (static + rung read + gate log e9710-g1, 2026-12-10): OsdPinHandshake14 terminal at f085-e81501, case 6 the only 0x9080003B-id post; AP-side exclusions with bounded scope (claims C9333-C9335).
   "E9670:a6700",
   # E9671 (static, 2026-12-10): the ring push needs InfoNum and a nonzero per-pin handle; pins 0x8410/0x8411 hold zero after the boot Initialize burst (claims C9336-C9338).
@@ -6121,14 +6121,14 @@ id = "C9331"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9669 [O]: the 0x00C00695 feeders 0x6CB3A4 and 0x6CB434 (pointer words 0x6CB3A5 / 0x6CB435) are stored once each, in the table words 0x010C4B38 / 0x010C4B44, with no call, b.w, movw/movt or literal reference (a6700_refs who); the table is a CP monitor command table of {name, help, handler} triples ('pre' and 'post', 'clkctrlwrapper pre/post instruction.', per the notes). [O-neg] gated run e9703-g1 (rung f085-e81501, window 81501..96501): feeders, K send, branch, pass-through and both fan-out senders 0 hits, controls 899 and 1798. [I] debug-only: how a typed command reaches the handlers (the table consumer) is [U]."
-evidence = ["E9669", "E9663:a6700"]
+evidence = ["E9669:a6700", "E9663:a6700"]
 
 [[claim]]
 id = "C9332"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9669 [O]: the record word 0x024B8001 is built only by fn 0x6747D4 (movw 0x8001 / movt 0x24B), which has one caller (0x673994, fn 0x6738F2); fn 0x6738F2 has 29 direct callers: 19 inside MTG_TestCommand 0x1A25E0 and ten elsewhere (0x1A1DA0, 0x1A213C, 0x1B2E48, 0x1F9604, 0x4B1418 x2, 0x67436A, 0x674E1A, 0x675080, 0x6D36B4). The notes' 'only from MTG_TestCommand' is weakened; the arguments of the ten other callers are not examined [U]."
-evidence = ["E9669"]
+evidence = ["E9669:a6700"]
 
 [[claim]]
 id = "C9333"
