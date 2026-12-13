@@ -968,7 +968,8 @@
         "DMM39",
         "DMM44",
         "DMM2780A",
-        "DMM2782"
+        "DMM2782",
+        "DMM2783"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1008,7 +1009,8 @@
         "DMM39",
         "DMM44",
         "DMM2780A",
-        "DMM2782"
+        "DMM2782",
+        "DMM2783"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1050,7 +1052,8 @@
         "DMM2781COLD7C",
         "DMM2781SYNC7M3",
         "DMM2781FULL7M3",
-        "DMM2782"
+        "DMM2782",
+        "DMM2783"
       ],
       "inactive_claims": []
     },
@@ -4453,7 +4456,11 @@
         "MPR62",
         "MPR63",
         "MPR64",
-        "MPR65"
+        "MPR65",
+        "MPR66",
+        "MPR67",
+        "MPR68",
+        "MPR69"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4495,7 +4502,10 @@
         "MPR34",
         "MPR35",
         "MPR39",
-        "MPR41"
+        "MPR41",
+        "MPR66",
+        "MPR68",
+        "MPR69"
       ],
       "inactive_claims": [
         "MPR36",
@@ -9888,7 +9898,8 @@
         "VCD42",
         "VCD43",
         "VCD44",
-        "VCD45"
+        "VCD45",
+        "VCD46"
       ],
       "inactive_claims": [
         "VCD35",
@@ -9933,7 +9944,8 @@
         "VCD40",
         "VCD41",
         "VCD42",
-        "VCD43"
+        "VCD43",
+        "VCD46"
       ],
       "inactive_claims": [
         "VCD35",
@@ -55006,6 +55018,60 @@
         "status": "verified-offline"
       }
     ],
+    "E9654": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2783",
+        "file": "9654-idtdmm-d2b-mass-dmm-ko-grant-verification.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9655": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR66",
+        "file": "9655-libmpr-deep-abi-import-tag-and-tls-unicorn-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9656": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD46",
+        "file": "9656-vcdcodec-cxd-mips-custom-ops-and-deep-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9657": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR67",
+        "file": "9657-libmpr-qemu-im-elf-avcam-ipc-and-abi-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9658": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR68",
+        "file": "9658-libmpr-symbolic-call-dag-and-stateful-cpp-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9659": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR69",
+        "file": "9659-libmpr-dead-import-and-cli-tag-curation.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -64325,6 +64391,24 @@
     ],
     "9653-a6700-cp-isp-pipe-offline-workpack.md": [
       "a6700-cp"
+    ],
+    "9654-idtdmm-d2b-mass-dmm-ko-grant-verification.md": [
+      "dmm-idt"
+    ],
+    "9655-libmpr-deep-abi-import-tag-and-tls-unicorn-replay.md": [
+      "libmpr"
+    ],
+    "9656-vcdcodec-cxd-mips-custom-ops-and-deep-replay.md": [
+      "vcdcodec"
+    ],
+    "9657-libmpr-qemu-im-elf-avcam-ipc-and-abi-contracts.md": [
+      "libmpr"
+    ],
+    "9658-libmpr-symbolic-call-dag-and-stateful-cpp-replay.md": [
+      "libmpr"
+    ],
+    "9659-libmpr-dead-import-and-cli-tag-curation.md": [
+      "libmpr"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"

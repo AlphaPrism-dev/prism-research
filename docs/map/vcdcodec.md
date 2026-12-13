@@ -4,7 +4,7 @@
 
 - **Scope:** The codec CPU image /usr/codec/vcd_firmware.bin from the CXD90045 codec partition (nflasha15/codec): its identity across bodies, the statically verified VBB receive path and its BasebandConf.InputFormat 0..6 contract, the encoder start-parameter counterpart, the Phase 2B Unicorn replay of that contract, and the located VENC rate-target, HRD/VBV and GOP setter functions with their struct offsets and hard-coded limits. This is a separate MIPS32LE codec CPU, NOT the ARM av-cam image and not an ARM claim; the only body with a captured image here is the ILCE-6400 (CXD90045), with the PXW-Z90 as its CXD90045 sibling.
 - **Evidence span:** see record index; last reviewed 2026-12-07.
-- **Deep review:** 12 of 13 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 12 of 14 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Not covered here:** Any shard/function map of the 5,445,340-byte image, the IMOLA decoder playback path, the ARM side of the encoder start message beyond the shared format values, the QEMU IMOLA model layers, and any physical capture. No camera byte was read for this area.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
@@ -68,6 +68,7 @@ Current knowledge:
 - **VCD43** `OFFLINE` Unicorn MIPS32LE replay of VBB_RX 0x8000e6c0 maps InputFormat 1->2, 2->6, 3->4, 5->0 at 0xbf0751b0 and packs 1080<<16|1920 at 0xbf075114; VBB_validate 0x80118c98 returns 0x1 (a1=0) vs 0x301f (a1=1). ([E9647](../evidence/9647-vcdcodec-f01-vcd10-f03-f04-contracts.md))
 - **VCD44** `OFFLINE` All 90 /usr/sabin/*.bin files in ILCE-6400 2.00 unpacked partitions classify into 59 0x91130aaa/ZITT DSP microcode blobs, 3 ZIMA_0x3442 containers, 4 IMX0/IMX2 blobs, and 24 table blobs. ([E9647](../evidence/9647-vcdcodec-f01-vcd10-f03-f04-contracts.md))
 - **VCD45** `OFFLINE` av-cam.bin Thumb-2 0x63a71be8 validates ZIMA header magic and [r0,#4]==5 before 0x60-byte copy via 0x63d7e1ea; ILCE-6100 raw dump is absent on host so 3240x2160 ARM stride remains unverified. ([E9647](../evidence/9647-vcdcodec-f01-vcd10-f03-f04-contracts.md))
+- **VCD46** `OFFLINE` Live Unicorn MIPS32LE lui+addiu/ori verification promoted 204 strings to SPEC_READY and 982 to DECOMPILED (1186/1937 resolved), and KSEG1-MMIO-mapped Unicorn replay promoted 21 additional C9R functions to DECOMPILED, lifting vcdcodec strict-bar maturity from 60.21% to 63.75% (2071 custom-op functions and 58 ZIMA DSP containers remain fail-closed). ([E9656](../evidence/9656-vcdcodec-cxd-mips-custom-ops-and-deep-replay.md))
 
 Do not rely on:
 
@@ -107,6 +108,7 @@ Current knowledge:
 - **VCD41** `OFFLINE` E0887 executes Unicorn 2.1.4 MIPS32LE proofs for all 7/7 anchors and 12/12 questions (SPEC_READY), builds SHA-256-pinned mips-replay-index.json with 2,614 pure-DAG SPEC_READY + 660 DECOMPILED + 6,419 LOCATED + 2,071 UNMAPPED functions (16 Unicorn mismatches excluded fail-closed), resolves 711/1,499 exact CFG string consumers (DECOMPILED), and decodes 58/58 SABIN +0x200 ZIMA sub-image headers + av-cam.bin 0x63a71be8 validator (DECOMPILED; DSP microcode open), bringing #vcdcodec to 60.21% under the strict bar. ([E0887](../evidence/0887-vcdcodec-mips32-unicorn-replay-ledger-and-sabin-subimage-decode.md))
 - **VCD42** `OFFLINE` Unicorn MIPS32LE replay of 0x8007fedc initializes HRD fullness +0x0c=0, +0x1c/+0x24=800000000, +0x28=5400000; 0x80049ba4/0x8004a388 set +0x2d9/+0x2e0/+0x2e4 selector-range state. ([E9647](../evidence/9647-vcdcodec-f01-vcd10-f03-f04-contracts.md))
 - **VCD43** `OFFLINE` Unicorn MIPS32LE replay of VBB_RX 0x8000e6c0 maps InputFormat 1->2, 2->6, 3->4, 5->0 at 0xbf0751b0 and packs 1080<<16|1920 at 0xbf075114; VBB_validate 0x80118c98 returns 0x1 (a1=0) vs 0x301f (a1=1). ([E9647](../evidence/9647-vcdcodec-f01-vcd10-f03-f04-contracts.md))
+- **VCD46** `OFFLINE` Live Unicorn MIPS32LE lui+addiu/ori verification promoted 204 strings to SPEC_READY and 982 to DECOMPILED (1186/1937 resolved), and KSEG1-MMIO-mapped Unicorn replay promoted 21 additional C9R functions to DECOMPILED, lifting vcdcodec strict-bar maturity from 60.21% to 63.75% (2071 custom-op functions and 58 ZIMA DSP containers remain fail-closed). ([E9656](../evidence/9656-vcdcodec-cxd-mips-custom-ops-and-deep-replay.md))
 
 Do not rely on:
 
@@ -404,7 +406,7 @@ Current knowledge:
 - **VCD21** `OFFLINE` venc_ctrl_avc.cxx (0x8017ec38, 2 refs) maps to 0x8007d7a4 (calling E9566 rate-apply 0x80049ba4, 0x8004a6d0, 0x800544f8, 0x8005766c) and 0x8007e270, while venc_hrd_avc.cxx (0x8017f110, 6 refs) maps to the HRD/VBV functions 0x8007fd58, 0x8007ffe0, 0x80080ee8, 0x8008147c, and 0x800815c8. ([E0853](../evidence/0853-vcdcodec-c2c-avc-sps-pps-vui-and-venc-ctrl.md))
 - **VCD24** `OFFLINE` Concrete header_creator_avc vtables resolve slot +0x1c to 0x80071c38 (SPS NAL 7 in 0x8019933c: profile/level, width/height MBs, frame_cropping, VUI 0x800718f0), 0x80072108 (PPS NAL 8 in 0x80199314), and 0x80072840 (slice header in 0x801992ec). venc_ctrl_avc tail 0x80038104 dispatches hardware encode slots +0x40/+0x3c, and vcd_firmware.bin accesses three 0xbf0x MMIO apertures (0xbf070000, 0xbf040000, 0xbf050000). ([E0862](../evidence/0862-vcdcodec-enc-start-hrd-units-sps-serializer-and-3240-check.md))
 
-## Record index (13 files)
+## Record index (14 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -423,3 +425,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0887](../evidence/0887-vcdcodec-mips32-unicorn-replay-ledger-and-sabin-subimage-decode.md) | 2026-12-07 | `vcd_firmware.bin` MIPS32LE Unicorn Replay Ledger, Anchor/Question Proofs, String-CFG Consumers, and SABIN Sub-Image Decode | yes |  |
 | [E9566](../evidence/9566-vcdcodec-f01-bitrate-vbv-gop.md) | 2026-12-06 | vcd_firmware.bin F01: VENC rate, VBV and GOP limit setters located (no symbolic names) | yes | Map-first (`[O]`): `python -m tools.research.knowledge_map query 0x80049ba4` returned "No map entry"; `query vcdcodec` returned VCD01-VCD10 and the existing entities. No mapped claim was retracted or contradicted by this… |
 | [E9647](../evidence/9647-vcdcodec-f01-vcd10-f03-f04-contracts.md) |  | `#vcdcodec` F01, VCD10, F03, and F04 Offline Contracts |  |  |
+| [E9656](../evidence/9656-vcdcodec-cxd-mips-custom-ops-and-deep-replay.md) | 2026-12-13 | `#vcdcodec` Live Unicorn String-Consumer Proof & KSEG1-MMIO Function Replay |  |  |

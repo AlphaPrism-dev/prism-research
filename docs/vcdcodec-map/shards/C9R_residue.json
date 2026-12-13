@@ -702,15 +702,15 @@
     "functions": {
       "total": 10177,
       "unmapped": 2071,
-      "located": 4937,
-      "decompiled": 610,
+      "located": 4916,
+      "decompiled": 631,
       "spec_ready": 2559
     },
     "strings": {
       "total": 1541,
-      "unmapped": 356,
+      "unmapped": 64,
       "located": 687,
-      "decompiled": 498,
+      "decompiled": 790,
       "spec_ready": 0
     }
   },

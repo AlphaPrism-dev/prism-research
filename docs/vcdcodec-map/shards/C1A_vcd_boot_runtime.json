@@ -180,10 +180,10 @@
     },
     "strings": {
       "total": 7,
-      "unmapped": 1,
-      "located": 1,
-      "decompiled": 5,
-      "spec_ready": 0
+      "unmapped": 0,
+      "located": 0,
+      "decompiled": 0,
+      "spec_ready": 7
     }
   },
   "notes": [

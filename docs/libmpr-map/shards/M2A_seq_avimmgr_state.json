@@ -1405,11 +1405,12 @@
       "vaddr": "0x00776230",
       "size": 452,
       "cpp_class": "AviMMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -2221,11 +2222,12 @@
       "vaddr": "0x00798e50",
       "size": 32,
       "cpp_class": "MMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -4494,22 +4496,25 @@
       "tag": "AVI",
       "occurrences": 488,
       "sample_vaddr": "0x00962915",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655",
+        "E9659"
       ]
     },
     {
       "tag": "Avi",
       "occurrences": 157,
       "sample_vaddr": "0x00968eae",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -4528,11 +4533,12 @@
       "tag": "SEQ",
       "occurrences": 1168,
       "sample_vaddr": "0x00aaecf6",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     }
   ],

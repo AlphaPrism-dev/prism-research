@@ -34,6 +34,8 @@ records = [
   "E9566:f01-bitrate-vbv-gop",
 
   "E9647",
+
+  "E9656",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -546,3 +548,9 @@ entities = ["vcdcodec.bin"]
 status = "verified-offline"
 text = "av-cam.bin Thumb-2 0x63a71be8 validates ZIMA header magic and [r0,#4]==5 before 0x60-byte copy via 0x63d7e1ea; ILCE-6100 raw dump is absent on host so 3240x2160 ARM stride remains unverified."
 evidence = ["E9647"]
+[[claim]]
+id = "VCD46"
+entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
+status = "verified-offline"
+text = "Live Unicorn MIPS32LE lui+addiu/ori verification promoted 204 strings to SPEC_READY and 982 to DECOMPILED (1186/1937 resolved), and KSEG1-MMIO-mapped Unicorn replay promoted 21 additional C9R functions to DECOMPILED, lifting vcdcodec strict-bar maturity from 60.21% to 63.75% (2071 custom-op functions and 58 ZIMA DSP containers remain fail-closed)."
+evidence = ["E9656"]

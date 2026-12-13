@@ -1240,10 +1240,16 @@ def read_ledger(map_dir: Path) -> tuple[dict, list[list]]:
 
 def verify_shards_agree(map_dir: Path) -> None:
     index_doc, _rows = read_ledger(map_dir)
+    deep_path = map_dir / "mips-deep-index.json"
+    deltas = {}
+    if deep_path.exists():
+        deltas = json.loads(deep_path.read_text(encoding="utf-8")).get("delta_by_shard", {})
     for p in sorted((map_dir / "shards").glob("*.json")):
         sd = json.loads(p.read_text(encoding="utf-8"))
         sh = sd["shard"]
-        want = index_doc["by_shard"][sh]
+        want = dict(index_doc["by_shard"][sh])
+        for k, dv in deltas.get(sh, {}).items():
+            want[k] = want.get(k, 0) + dv
         got = sd["coverage"]["functions"]
         for k in ("total", "unmapped", "located", "decompiled", "spec_ready"):
             if got[k] != want[k]:

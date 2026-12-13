@@ -70,9 +70,17 @@ class ObjectReplayLedgerTests(unittest.TestCase):
         shard = json.loads((MAP_DIR / "shards" / "M9R_residue.json").read_text(encoding="utf-8"))
         self.assertEqual(shard["functions"]["unmapped"], 0)
         obj_idx, _ = obj.read_ledger(MAP_DIR)
+        deep_idx_path = MAP_DIR / "linked-internal-deep-index.json"
+        deep_promoted = 0
+        if deep_idx_path.exists():
+            deep_promoted = json.loads(deep_idx_path.read_text(encoding="utf-8")).get("promoted_from_located", 0)
+        dag_idx_path = MAP_DIR / "linked-internal-dag-index.json"
+        if dag_idx_path.exists():
+            dag_doc = json.loads(dag_idx_path.read_text(encoding="utf-8"))
+            deep_promoted += dag_doc.get("m9r_located_to_spec_ready", 0) + dag_doc.get("m9r_located_to_decompiled", 0)
         self.assertEqual(
             shard["functions"]["located"],
-            obj_idx["totals"]["LOCATED"],
+            obj_idx["totals"]["LOCATED"] - deep_promoted,
         )
 
     def test_tampered_index_or_part_fails_closed(self) -> None:

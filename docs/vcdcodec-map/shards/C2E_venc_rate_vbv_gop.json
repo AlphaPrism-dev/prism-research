@@ -26,9 +26,9 @@
     },
     "strings": {
       "total": 36,
-      "unmapped": 3,
-      "located": 8,
-      "decompiled": 25,
+      "unmapped": 0,
+      "located": 0,
+      "decompiled": 36,
       "spec_ready": 0
     }
   },

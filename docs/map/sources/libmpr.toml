@@ -61,6 +61,14 @@ records = [
   "E0886",
 
   "E9649",
+
+  "E9655",
+
+  "E9657",
+
+  "E9658",
+
+  "E9659",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -743,3 +751,29 @@ entities = ["libmpr.so", "libmpr.camera-build"]
 status = "verified-offline"
 text = "PIC signature scan across 4 bodies shows ILCE-6400 8.2.5.7 libmpr.so is byte-identical to 8.2.6.0, ILCE-7M3 4.04 matches all 4 anchors (0x85d798/0x26d8c8/0x84d130/0x817914), and ILCE-7C 2.03 matches avc1/tkhd (0x893490/0x85d2c4)."
 evidence = ["E9649"]
+[[claim]]
+id = "MPR66"
+entities = ["libmpr.so", "libmpr.shard-map"]
+status = "verified-offline"
+text = "Deep offline verification promoted 279 firmware-.so-resolved UND imports to SPEC_READY (18 E2752 out-of-process imports kept LOCATED), tkhd-stsd-writer-abi to SPEC_READY, 904 .rel.dyn subsystem tags to DECOMPILED, 663 exports to SPEC_READY, and 3171 M9R LOCATED functions to DECOMPILED via fixed TPIDRURO=0x08068800, lifting libmpr strict-bar maturity from 52.65% to 64.65%."
+evidence = ["E9655"]
+[[claim]]
+id = "MPR67"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Cross-binary Unicorn IPC replay (libmpr.so + 16 DT_NEEDED + libosal_uipc.so + libosal_utm.so + av-cam.bin @ 0x635C6000) resolved 14/14 osal_* imports, executed /dev/uipc ioctls 0x80000006/0x80000007 and av-cam.bin UpmCtrl 0x00920277, and recorded live_qemu_bootable=false fail-closed on this host."
+evidence = ["E9657"]
+
+[[claim]]
+id = "MPR68"
+entities = ["libmpr.so", "libmpr.shard-map"]
+status = "verified-offline"
+text = "Bottom-up symbolic call-DAG closure and stateful C++ object-graph Unicorn replay (linked-internal-dag-index.json) promoted 145 DECOMPILED exports and 12,570 M9R functions (11,567 D->S, 1,003 L->S) to SPEC_READY plus 97 M9R LOCATED->DECOMPILED."
+evidence = ["E9658"]
+
+[[claim]]
+id = "MPR69"
+entities = ["libmpr.so", "libmpr.shard-map"]
+status = "verified-offline"
+text = "SHA-256-pinned curation manifest curation_e9659.json separates 289 dead/absent-provider UND imports and 88 non-subsystem CLI/punctuation tags from the active denominator (preserving 18 E2752 imports) and promotes 411 Unicorn-verified tag consumers to SPEC_READY (raw 71.83%, curated 76.05%)."
+evidence = ["E9659"]

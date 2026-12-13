@@ -38,11 +38,12 @@
       "vaddr": "0x001b3e54",
       "size": 200,
       "cpp_class": "CS_AviAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -50,11 +51,12 @@
       "vaddr": "0x001b3fd8",
       "size": 200,
       "cpp_class": "CS_AviAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -554,11 +556,12 @@
       "vaddr": "0x00609270",
       "size": 80,
       "cpp_class": "MxfWriterCommandProcessorDivide",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9658"
       ]
     },
     {
@@ -566,11 +569,12 @@
       "vaddr": "0x00611694",
       "size": 32,
       "cpp_class": "MxfWriterMbpStateManager",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9658"
       ]
     },
     {
@@ -761,11 +765,12 @@
       "vaddr": "0x007c68d8",
       "size": 28,
       "cpp_class": "MMgrFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9658"
       ]
     },
     {
@@ -773,11 +778,12 @@
       "vaddr": "0x007c68d8",
       "size": 28,
       "cpp_class": "MMgrFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9658"
       ]
     },
     {
@@ -898,11 +904,12 @@
       "vaddr": "0x0088058c",
       "size": 192,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -910,11 +917,12 @@
       "vaddr": "0x0088064c",
       "size": 200,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -922,11 +930,12 @@
       "vaddr": "0x00880714",
       "size": 240,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -934,11 +943,12 @@
       "vaddr": "0x00880804",
       "size": 324,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -970,11 +980,12 @@
       "vaddr": "0x008809fc",
       "size": 80,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9658"
       ]
     },
     {
@@ -982,11 +993,12 @@
       "vaddr": "0x00880a4c",
       "size": 296,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -994,11 +1006,12 @@
       "vaddr": "0x00880b74",
       "size": 232,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9658"
       ]
     },
     {
@@ -1006,11 +1019,12 @@
       "vaddr": "0x00880c5c",
       "size": 84,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1018,11 +1032,12 @@
       "vaddr": "0x00880cb0",
       "size": 80,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1030,11 +1045,12 @@
       "vaddr": "0x00880d00",
       "size": 184,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1042,11 +1058,12 @@
       "vaddr": "0x00880db8",
       "size": 84,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1054,11 +1071,12 @@
       "vaddr": "0x00880e0c",
       "size": 80,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1066,11 +1084,12 @@
       "vaddr": "0x00880e5c",
       "size": 80,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1078,11 +1097,12 @@
       "vaddr": "0x00880eac",
       "size": 96,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1090,11 +1110,12 @@
       "vaddr": "0x00880f0c",
       "size": 124,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1102,11 +1123,12 @@
       "vaddr": "0x00880f88",
       "size": 84,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1114,11 +1136,12 @@
       "vaddr": "0x00880fdc",
       "size": 84,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1126,11 +1149,12 @@
       "vaddr": "0x00881030",
       "size": 184,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9658"
       ]
     },
     {
@@ -1138,12 +1162,13 @@
       "vaddr": "0x008810e8",
       "size": 100,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2885",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1151,12 +1176,13 @@
       "vaddr": "0x0088114c",
       "size": 100,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2885",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1164,12 +1190,13 @@
       "vaddr": "0x008811b0",
       "size": 108,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2885",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1177,12 +1204,13 @@
       "vaddr": "0x0088121c",
       "size": 100,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2899",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1190,12 +1218,13 @@
       "vaddr": "0x00881280",
       "size": 92,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2899",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1203,12 +1232,13 @@
       "vaddr": "0x008812dc",
       "size": 96,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2899",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1447,543 +1477,651 @@
   "imports": [
     {
       "symbol": "Backup_read",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libbackup.so@0x00001205 (size=48)."
     },
     {
       "symbol": "Backup_write",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libbackup.so@0x00001359 (size=48)."
     },
     {
       "symbol": "Fsys_Chdir",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001a411 (size=24)."
     },
     {
       "symbol": "Fsys_Chmod",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001a705 (size=400)."
     },
     {
       "symbol": "Fsys_ChmodAll",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001a895 (size=792)."
     },
     {
       "symbol": "Fsys_ClearCancelFlag",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b749 (size=24)."
     },
     {
       "symbol": "Fsys_ClearStreamArea",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001bd69 (size=40)."
     },
     {
       "symbol": "Fsys_Close",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00018389 (size=512)."
     },
     {
       "symbol": "Fsys_DestroyBackup",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001ba91 (size=196)."
     },
     {
       "symbol": "Fsys_Divide",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b0cd (size=684)."
     },
     {
       "symbol": "Fsys_EnterMovieRec",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b791 (size=212)."
     },
     {
       "symbol": "Fsys_ExitMovieRec",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b865 (size=212)."
     },
     {
       "symbol": "Fsys_FindFirst",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00019479 (size=444)."
     },
     {
       "symbol": "Fsys_FindNext",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00019635 (size=356)."
     },
     {
       "symbol": "Fsys_Flush",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00019329 (size=336)."
     },
     {
       "symbol": "Fsys_Format",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001c815 (size=1144)."
     },
     {
       "symbol": "Fsys_GetDeviceInfo",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00018015 (size=624)."
     },
     {
       "symbol": "Fsys_GetDriveInfo",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00017e1d (size=504)."
     },
     {
       "symbol": "Fsys_GetDriveLetter",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00018285 (size=260)."
     },
     {
       "symbol": "Fsys_GetEmptyEntries",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b57d (size=316)."
     },
     {
       "symbol": "Fsys_GetFormatTime",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b945 (size=220)."
     },
     {
       "symbol": "Fsys_GetMountDrives",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00017d71 (size=172)."
     },
     {
       "symbol": "Fsys_GetVolumeLabel",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001aded (size=380)."
     },
     {
       "symbol": "Fsys_GetWriteDataInfo",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b761 (size=24)."
     },
     {
       "symbol": "Fsys_Getwd",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001a429 (size=284)."
     },
     {
       "symbol": "Fsys_Init",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00016dad (size=788)."
     },
     {
       "symbol": "Fsys_Mkdir",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00019e6d (size=468)."
     },
     {
       "symbol": "Fsys_Mount",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00017121 (size=1800)."
     },
     {
       "symbol": "Fsys_Move",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b379 (size=516)."
     },
     {
       "symbol": "Fsys_MovieRecReady",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b779 (size=24)."
     },
     {
       "symbol": "Fsys_Open",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001bf85 (size=2192)."
     },
     {
       "symbol": "Fsys_Read",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00018589 (size=552)."
     },
     {
       "symbol": "Fsys_RemainGet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001ba49 (size=24)."
     },
     {
       "symbol": "Fsys_RemainSet",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001ba61 (size=24)."
     },
     {
       "symbol": "Fsys_Remount",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x000178a1 (size=552)."
     },
     {
       "symbol": "Fsys_Remove",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00019799 (size=464)."
     },
     {
       "symbol": "Fsys_RemoveAll",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00019969 (size=768)."
     },
     {
       "symbol": "Fsys_Rename",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00019c69 (size=516)."
     },
     {
       "symbol": "Fsys_Rmdir",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001a041 (size=500)."
     },
     {
       "symbol": "Fsys_RmdirRecursive",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001a235 (size=476)."
     },
     {
       "symbol": "Fsys_Seek",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00018e8d (size=624)."
     },
     {
       "symbol": "Fsys_SetCancelFlag",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b731 (size=24)."
     },
     {
       "symbol": "Fsys_SetDebug",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0002376d (size=344)."
     },
     {
       "symbol": "Fsys_SetFileTime",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x000190fd (size=288)."
     },
     {
       "symbol": "Fsys_SetFlashBackupFunctions",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001be11 (size=12)."
     },
     {
       "symbol": "Fsys_SetStreamArea",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001ba21 (size=40)."
     },
     {
       "symbol": "Fsys_SetVolumeLabel",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001af69 (size=356)."
     },
     {
       "symbol": "Fsys_Stat",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001a545 (size=448)."
     },
     {
       "symbol": "Fsys_StreamArea",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001ba79 (size=24)."
     },
     {
       "symbol": "Fsys_Unmount",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00017ac9 (size=680)."
     },
     {
       "symbol": "Fsys_Write",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x000187b1 (size=796)."
     },
     {
       "symbol": "Fsys_WriteAndFlush",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00018acd (size=852)."
     },
     {
       "symbol": "Fsys_WriteDirectFile",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001cccd (size=780)."
     },
     {
       "symbol": "Fsys_WriteDirectFileAsync",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00018e21 (size=108)."
     },
     {
       "symbol": "_ZN14HeaderSearchIfC1EN10ThreadInfo3TidE",
@@ -3001,23 +3139,27 @@
     },
     {
       "symbol": "fopen64",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x0004f03d (size=6)."
     },
     {
       "symbol": "fread",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x0004d469 (size=304)."
     },
     {
       "symbol": "fscWorkTaskWriterRemainInfoDataInit",
@@ -3030,93 +3172,111 @@
     },
     {
       "symbol": "fwrite",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x0004d8ed (size=362)."
     },
     {
       "symbol": "ioctl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x0009b070 (size=28)."
     },
     {
       "symbol": "open",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x00096120 (size=104)."
     },
     {
       "symbol": "open64",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x00096191 (size=164)."
     },
     {
       "symbol": "opendir",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x00076dd5 (size=100)."
     },
     {
       "symbol": "popen",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x0004e565 (size=80)."
     },
     {
       "symbol": "read",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x000964d0 (size=104)."
     },
     {
       "symbol": "readdir64",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x000773b5 (size=228)."
     },
     {
       "symbol": "write",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
         "E0875",
         "E0882",
-        "E0886"
-      ]
+        "E0886",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x00096560 (size=104)."
     }
   ],
   "tags": [
@@ -3124,34 +3284,39 @@
       "tag": "CPR",
       "occurrences": 144,
       "sample_vaddr": "0x00a648ac",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655",
+        "E9659"
       ]
     },
     {
       "tag": "DFB",
       "occurrences": 475,
       "sample_vaddr": "0x0099ee63",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
       "tag": "WFS",
       "occurrences": 2,
       "sample_vaddr": "0x00a1aaec",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655",
+        "E9659"
       ]
     }
   ],

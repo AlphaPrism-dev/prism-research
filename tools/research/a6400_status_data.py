@@ -221,10 +221,10 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-13",
     latest=EvidenceRef(
-        evidence_id="E9653",
-        path="docs/evidence/9653-a6700-cp-isp-pipe-offline-workpack.md",
+        evidence_id="E9659",
+        path="docs/evidence/9659-libmpr-dead-import-and-cli-tag-curation.md",
         date="2026-12-13",
-        title="Section 3 mass research campaigns offline contracts and workpacks (E9646-E9653)",
+        title="libmpr QEMU/Unicorn IPC, symbolic call-DAG replay, and denominator curation (E9657-E9659)",
         demonstrated=(
             "Offline Capstone, Unicorn 2.1.4, and container-decode campaigns across #uxcscn (E9646: 183 a6400 + 206 a7m3 scenes, 0 UNMAPPED), #vcdcodec (E9647), #spica (E9648), #libmpr (E9649), #dmm-ko (E9650), libObj O2E/O2F (E9651), a7m3 2C/2F (E9652), and a6700 ISP/PIPE workpack (E9653)."
         ),

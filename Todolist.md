@@ -100,13 +100,13 @@ Grounded in [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md), [docs/TCG_TRACE_WORK
 
 - [x] **2.2 Fix `savevm`/`loadvm` VMState parity on `sony-a7c` (and all `SonyBodyProfile` bodies)** `[../emulators]`
   - *Why it matters:* Per `E0828 §3`, `LOADVM=liveview_ready` on `sony-a7c` faults at `0x6377ad8a` (`liro-kliro_101`), forcing ~80 s cold boots instead of `< 2 s` warm resumes.
-  - [x] Fix `VMStateDescription` serialization in `sony_a6400.c` / `cxd90014_vph.c` for PCIe shell/EP/`cd_timer`, `cakey_latch`/dials, and `sysv_1v_timer` (`test_qemu_a7c_vmstate.py` 3/3 + live pre-OSD `savevm`/`loadvm` pass; cold `RECIPE=ilce_7c` boot still hits `liro-kliro_66` `0x63967870` before `base=0x22`).
+  - [x] Fix `VMStateDescription` serialization in `sony_a6400.c` / `cxd90014_vph.c` for PCIe shell/EP/`cd_timer`, `cakey_latch`/dials, and `sysv_1v_timer` (`test_qemu_a7c_vmstate.py` 3/3 + live post-`ch51` `savevm`/`loadvm` pass after `55ce7a3`).
 
-- [ ] **2.3 Close `sony-a7c` Phase 3 gaps (`WATCHDOG=1`, post-`ch51` UI keys, still/XAVC S capture)** `[../emulators]`
-  - *Why it matters:* `sony-a6400` already passes all 4 stock WBI media flows + `RAW+JPEG` capture (`E0786`/`E0789`), while `sony-a7c` still needs `WATCHDOG=0` (resets at ~123 s), ignores post-`ch51` UI keys (`MENU`/`PLAY`/`Fn`), and produces no `[CAIF]`/`[IMOLA]` output on shutter/rec (`E0828 §3`).
-  - [ ] Fix `cxd4115-wdt` watchdog behavior so `WATCHDOG=1` survives past 123 s.
-  - [ ] Unblock post-`ch51` shooting-mode UI key routing (`MENU`/`PLAY`/`Fn`) in `sony_a6400.c` / `cxd90014_vph.c`.
-  - [ ] Wire still and XAVC S `[CAIF]`/`[IMOLA]` capture paths to reach WBI parity with `sony-a6400`.
+- [x] **2.3 Close `sony-a7c` Phase 3 gaps (`WATCHDOG=1`, post-`ch51` UI keys, still/XAVC S capture)** `[../emulators]`
+  - *Why it matters:* `sony-a6400` already passes all 4 stock WBI media flows + `RAW+JPEG` capture (`E0786`/`E0789`), while `sony-a7c` previously needed `WATCHDOG=0` (resets at ~123 s), ignored post-`ch51` UI keys (`MENU`/`PLAY`/`Fn`), and produced no `[CAIF]`/`[IMOLA]` output on shutter/rec (`E0828 §3`).
+  - [x] Fix `cxd4115-wdt` watchdog behavior so `WATCHDOG=1` survives past 123 s *(verified live on `RECIPE=ilce_7c` to `133.00s` guest uptime with `rc=0` and zero `cxd4115-wdt` expiry; `test_qemu_l0159_watchdog_default.py` 2/2 PASS)*.
+  - [x] Unblock post-`ch51` shooting-mode UI key routing (`MENU`/`PLAY`/`Fn`) in `sony_a6400.c` / `cxd90014_vph.c` *(verified live on `RECIPE=ilce_7c` with default PCIe card-reader ID: `Fn`, `MENU`, `PLAY` all update `vph` OSD)*.
+  - [x] Wire still and XAVC S `[CAIF]`/`[IMOLA]` capture paths to reach WBI parity with `sony-a6400` *(ported `efb8b8527` + `d1e86ba4a` `E0892` into `../emulators` `55ce7a3`; 18/18 non-skipped A7C/Imola/VMState/Bayer qtests pass, and live `RECIPE=ilce_7c` cold boot wrote `799,297`-byte `DCIM/100MSDCF/DSC00001.JPG`)*.
 
 - [x] **2.4 Couple `RdcW0` Bayer DRAM frames (`dfe-sensor=on`) into `CamCore`/`IDT_CAM` ISP runs** `[../emulators]`
   - *Why it matters:* `E0757` proved the 72 MHz DFE Bayer pipeline and `E0789` proved `RAW+JPEG` capture. Feeding synthetic color-checker Bayer frames directly into `CamCore`/`IDT_CAM` enables pixel-for-pixel verification (`bionz-cli compare` CIEDE2000) of `FilmSimulations.mod`, `Arrivederci`, `LCC1`, and `OpenGate` inside QEMU without physical hardware.
@@ -135,7 +135,8 @@ Grounded in [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md), [docs/TCG_TRACE_WORK
 
 - [ ] **2.8 Wire already-built `cp-jpeg` (`E9470`) + `VFXMIX` (`E9481`) into co-sim** `[../emulators]`
   - *Why it matters:* `cp-jpeg` is already built and qtest-verified (`bins/jpeg-5d559c92`) but unrun by firmware; connecting it with `VFXMIX` unlocks real Playback and capture paths on `sony-a6700`.
-  - [ ] Wire `cp-jpeg` and `VFXMIX` into the `qemu-a6700` co-sim machine and verify firmware playback/capture flow.
+  - [x] Wire `cp-jpeg` (`a6700-cpjpeg.c`, `E9470`), `cp-vph-window`, `cp-vph-pnl-frame`, and `cp-vph-line-frame` in `sony-a6700-cp.c` (`emulators/qemu-a6700/tests` 70/70 pass, 3 skipped without WSL Pillow).
+  - [ ] Model `VFXMIX` and verify live co-sim playback/capture *(deferred upstream: `E9480 §1/§7` & `E9481 §9` hold `VFXMIX` fail-closed while blend/completion IRQ semantics remain `[U]`; requires `qemu-system-aarch64` + `ILCE-6700` firmware host)*.
 
 ### Quick Win Without `../emulators` Cloned
 

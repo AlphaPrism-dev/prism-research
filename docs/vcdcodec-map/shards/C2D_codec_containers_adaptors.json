@@ -444,9 +444,9 @@
     },
     "strings": {
       "total": 62,
-      "unmapped": 5,
-      "located": 18,
-      "decompiled": 39,
+      "unmapped": 0,
+      "located": 0,
+      "decompiled": 62,
       "spec_ready": 0
     }
   },

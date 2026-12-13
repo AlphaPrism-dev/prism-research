@@ -136,8 +136,8 @@
     "strings": {
       "total": 20,
       "unmapped": 0,
-      "located": 6,
-      "decompiled": 14,
+      "located": 0,
+      "decompiled": 20,
       "spec_ready": 0
     }
   },

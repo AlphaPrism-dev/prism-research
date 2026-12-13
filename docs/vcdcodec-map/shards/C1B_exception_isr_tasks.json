@@ -70,10 +70,10 @@
     },
     "strings": {
       "total": 79,
-      "unmapped": 25,
-      "located": 4,
-      "decompiled": 50,
-      "spec_ready": 0
+      "unmapped": 0,
+      "located": 0,
+      "decompiled": 0,
+      "spec_ready": 79
     }
   },
   "notes": [

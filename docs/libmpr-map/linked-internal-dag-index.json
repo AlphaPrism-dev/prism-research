@@ -1,0 +1,52 @@
+{
+  "evidence": "E9658",
+  "library": "libmpr",
+  "image_sha256": "40a86215a4a03d30be0f12a492739898c509a5eb221586e774478c545b09bb12",
+  "linked_set_sha256": "cd3000234aeb8f8b2b6e782d3993cb91f3fbde75d897023cb47b26bceb8797d7",
+  "exidx_total": 36842,
+  "static_dag_pure_count": 9367,
+  "static_dag_closed_count": 20418,
+  "targets_evaluated": 35491,
+  "exports_evaluated": 1795,
+  "exports_promoted_spec_ready": 136,
+  "m9r_evaluated": 33696,
+  "m9r_decompiled_to_spec_ready": 11567,
+  "m9r_located_to_spec_ready": 1003,
+  "m9r_total_spec_ready_promoted": 12570,
+  "m9r_located_to_decompiled": 97,
+  "proof_class_breakdown": {
+    "export:DAG_CLOSED": 34,
+    "export:DAG_PURE": 52,
+    "export:STATEFUL_REPLAY": 50,
+    "m9r:DAG_CLOSED": 3983,
+    "m9r:DAG_PURE": 5995,
+    "m9r:STATEFUL_REPLAY": 2592
+  },
+  "profiles": [
+    "args-zero",
+    "this-obj-zero",
+    "obj-zero",
+    "obj-ptr1",
+    "obj-vtable",
+    "stateful-cpp"
+  ],
+  "columns": [
+    "va",
+    "state",
+    "proof_class",
+    "size",
+    "insns",
+    "mode",
+    "callees_sample",
+    "body_sha256",
+    "outcomes"
+  ],
+  "parts": [
+    {
+      "file": "linked-internal-dag-01.jsonl",
+      "rows": 12667,
+      "bytes": 1091039,
+      "sha256": "a11150286f408b30076a9a8ff198c48eacaba33024c6e792f28b6c6097afb1bd"
+    }
+  ]
+}
