@@ -4653,7 +4653,8 @@
         "MPR191",
         "MPR192",
         "MPR193",
-        "MPR194"
+        "MPR194",
+        "MPR195"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4750,7 +4751,8 @@
         "MPR191",
         "MPR192",
         "MPR193",
-        "MPR194"
+        "MPR194",
+        "MPR195"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4993,7 +4995,8 @@
         "MPR129",
         "MPR161",
         "MPR167",
-        "MPR194"
+        "MPR194",
+        "MPR195"
       ],
       "inactive_claims": []
     },
@@ -58681,6 +58684,13 @@
     ],
     "E9670": [
       {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR195",
+        "file": "9670-libmpr-wave2-tag-replay-and-uipc-mediadetect-server.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "qemu-a6700",
         "kind": "claim",
         "id": "C9333",
@@ -70381,6 +70391,9 @@
     ],
     "9670-a6700-osd-pin-handshake-0x19d37c-is-terminal-at-f085-e81501-and-the-ap-side-exclusions-hold-with-bounded-scope.md": [
       "qemu-a6700"
+    ],
+    "9670-libmpr-wave2-tag-replay-and-uipc-mediadetect-server.md": [
+      "libmpr"
     ],
     "9671-a6700-kind-7-ring-push-needs-infonum-and-a-pin-handle-and-pins-0x8410-0x8411-hold-zero-after-the-boot-initialize-burst.md": [
       "qemu-a6700"

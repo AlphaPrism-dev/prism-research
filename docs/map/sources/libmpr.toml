@@ -192,6 +192,7 @@ records = [
   "E9660:libmpr",
   "E9661:libmpr",
   "E9662",
+  "E9670:libmpr",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -1864,3 +1865,10 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.osal-uipc", "libmpr.wfs-fil
 status = "verified-offline"
 text = "Cross-library Unicorn replay (libmpr.so + 16 DT_NEEDED + 4 E2752 process-scope libraries + real 0x7ccf68 print ringbuffer) promotes 220 remaining DECOMPILED [TAG] subsystems (45 ringbuf-emitted, 11 0x259718 table-returned, 47 table-consumer, 117 non-NULL direct-consumer; 42 honestly retained DECOMPILED, 88 CLI tokens preserved LOCATED), closes the 3 remaining DECOMPILED ABI items (M1C wfs-fsys-io-contract, M2B xavc-multiplex-abi, M2E ifo-metadata-abi -> 12/12 SPEC_READY), attributes 14/16 E2747 UIPC queues to exact firmware servers (incl. av-cam.bin 0x00930101 SacLib, dmm.ko 0x0061003c, upm.ko 0x00920277, udate.ko 0x0090013d, utimer.ko 0x00910040..42, osal_ulogio.ko 0x008f013a/313/139, libObj.so GPS, libInfraMetaSupplier.so, libmpr.so CodecRcv), verifies all 18 E2752 imports inside their real provider ELFs (SPEC_READY, 297/297 = 100.00% curated imports), and re-confirms 0 providers across 273 .so libraries for all 289 dead imports."
 evidence = ["E9662"]
+
+[[claim]]
+id = "MPR195"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.osal-uipc"]
+status = "verified-offline"
+text = "Wave 2 Unicorn 2.1.4 replay (4 MiB object arena + real .rel.dyn vtables + authentic CLI (argc, argv) + /etc/localtime UTC fallback + LiveSnapshotMachineV2) promotes 34 of the remaining 42 DECOMPILED [TAG] subsystems to SPEC_READY (5 ringbuf-emitted incl. MODE and VIEW_0..3, 21 cross-lib consumers incl. EXT_MS and msec, 8 live-vtable replay incl. RECBUF and MMgrMbpAcsr; 902/910 active = 99.65% curated on Wave-1 baseline, merging into 998/998 = 100.00% combined with upstream E98xx; 8 honestly retained DECOMPILED incl. mbpMemMgr unbound import; 88 CLI tokens preserved) and attributes UIPC queue 0x00af816f (15/16 [O]) to libInfraMediaDetect.so (_ZN16InfraMediaDetectC2Ev 0x7f64 -> libMWF.so EventWrapper::RegisterCallBack 0x1d958 -> osal_reg_sync_msg_queue_cb), while exhaustively auditing 0x0055001f (CodecSnd/AVBBC) as 0 static server sites [U]."
+evidence = ["E9670:libmpr"]

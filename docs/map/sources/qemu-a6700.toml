@@ -342,7 +342,7 @@ records = [
   # E9669 (static + gate log e9703-g1, 2026-12-10): the 0x00C00695 send path hangs off a monitor command table and the MTG test-command family, 0 hits in window; 0x024B8001 is not MTG_TestCommand-only (claims C9331-C9332).
   "E9669",
   # E9670 (static + rung read + gate log e9710-g1, 2026-12-10): OsdPinHandshake14 terminal at f085-e81501, case 6 the only 0x9080003B-id post; AP-side exclusions with bounded scope (claims C9333-C9335).
-  "E9670",
+  "E9670:a6700",
   # E9671 (static, 2026-12-10): the ring push needs InfoNum and a nonzero per-pin handle; pins 0x8410/0x8411 hold zero after the boot Initialize burst (claims C9336-C9338).
   "E9671",
   # E9737 (static + run e9732-g4, 2026-12-10): no PinSend reaches PinMemMgr at f085-e81501; OSD pin forward chain and VEF NoMem path (claims C9339-C9343).
@@ -6135,21 +6135,21 @@ id = "C9333"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9670 [O]: at rung f085-e81501 the VDFDisp object 0x01FEA460 has [+0x1104] = 0xD (the terminal case, epilogue), [+0x10F8] = 2, [+0x10FC] = 7, [+0x1100] = 0x11, [+0x1108] = [+0x110C] = 3 (a6700_ram read at 0x01FEB550..0x01FEB56C), so the OSD-pin handshake 0x19D37C is not stuck mid-state at that rung. [A] one sample of a completed sequence; when it finished, and whether case 6 ran, are not shown."
-evidence = ["E9670", "E9667"]
+evidence = ["E9670:a6700", "E9667"]
 
 [[claim]]
 id = "C9334"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9670 [O]: in OsdPinHandshake14 (0x19D3DE..0x19D88E) the only arm that loads r1 = sl (preload 0x9080003B, movw 0x19D3A2 / movt 0x19D3B4) before bl 0x19C1B4 is case 6 (mov r1,sl at 0x19D66C, bl 0x19D674, next state 7); sl is overwritten only on the arms at 0x19D464 and 0x19D5D6. [I] no arm builds a 0x102 sub type (the notes' per-arm table shows subs 0 and 1; not re-decoded arm by arm). Limits: the four 0x66E878 bulk posts are not decoded, and 0x19C1B4 routes to module queue 0x90BF0274 (E9663), so 0x9080003B is a logged target id."
-evidence = ["E9670", "E9663:a6700"]
+evidence = ["E9670:a6700", "E9663:a6700"]
 
 [[claim]]
 id = "C9335"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9670 [O]: 0x3ED0 and 0x3E6C are the st_name .dynstr offsets of .dynsym entries 43 and 599 of dataflowInfraFramework.so (C_DataflowInfra_StdData_OSD SetEntry_/GetEntry_OsdNotifyOutput); cpapp-b.bin holds neither as a dword. [O-neg] e9710-g1: DataflowInfraSender SendASync (rel 0x34060) and SendSync (rel 0x3458C) 0 hits with sig_miss=0 and base=- (the library mapping was never shown, so the zero is not proof the library was mapped), controls AP memcpy 696, CP matcher 14384, CP control 899. [I, weakened] no AP/CP circular wait (the AP wait list is the notes' static read of av-cam.bin) and no reader of the appFw +0x3AC0 table (six notes censuses, not re-run; computed access by register is the blind spot)."
-evidence = ["E9670"]
+evidence = ["E9670:a6700"]
 
 [[claim]]
 id = "C9336"

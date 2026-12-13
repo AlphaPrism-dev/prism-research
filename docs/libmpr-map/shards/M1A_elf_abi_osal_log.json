@@ -36,9 +36,10 @@
         "E0882",
         "E0886",
         "E9660",
-        "E9662"
+        "E9662",
+        "E9670"
       ],
-      "notes": "SPEC_READY (E2747/E9660/E9662): 14 osal_* imports, 128 call sites, 7 wrapper families; linked Unicorn replay of libmpr.so 0x718db0 through real libosal_uipc.so completes all 6 /dev/uipc ioctls (0x8000000c, 0x8000000a, 0x80000004, 0x80000007, 0x8000000b, 0x8000000c -> r0=0). 14/16 queues attributed to exact firmware servers: dmm.ko (0x61003c), av-cam.bin (0x930101 SacLib receiver 0x63a7880e/0x63a7884a), utimer.ko (0x910040..42), udate.ko (0x90013d), upm.ko (0x920277), osal_ulogio.ko (0x8f013a/0x8f0313/0x8f0139), libObj.so (0xa00214/0xa08216 GPS), libInfraMetaSupplier.so (0x19c0506), and libmpr.so (0xc70047 CodecRcv); 0x55001f and 0xaf816f consumers outside static ELF literals recorded as unknown. (E9662)"
+      "notes": "SPEC_READY (E2747/E9660/E9662/E9670): 14 osal_* imports, 128 call sites, 7 wrapper families; linked Unicorn replay of libmpr.so 0x718db0 through real libosal_uipc.so completes all 6 /dev/uipc ioctls (0x8000000c, 0x8000000a, 0x80000004, 0x80000007, 0x8000000b, 0x8000000c -> r0=0). 15/16 queues attributed [O] to exact firmware servers: dmm.ko (0x61003c), av-cam.bin (0x930101 SacLib receiver 0x63a7880e/0x63a7884a), utimer.ko (0x910040..42), udate.ko (0x90013d), upm.ko (0x920277), osal_ulogio.ko (0x8f013a/0x8f0313/0x8f0139), libObj.so (0xa00214/0xa08216 GPS), libInfraMetaSupplier.so (0x19c0506), libmpr.so (0xc70047 CodecRcv), and libInfraMediaDetect.so (0xaf816f MediaDetect: _ZN16InfraMediaDetectC2Ev 0x7f64 -> libMWF.so EventWrapper::RegisterCallBack 0x1d958 -> osal_reg_sync_msg_queue_cb); 0x55001f (CodecSnd / AVBBC family, 0 static server sites across av-cam.bin/vmlinux/bonobo/kmod/bin/lib) retained [U]. (E9662/E9670)"
     },
     {
       "id": "plt-rel-plt-abi",

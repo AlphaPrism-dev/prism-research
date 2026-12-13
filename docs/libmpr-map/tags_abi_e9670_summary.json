@@ -1,0 +1,111 @@
+{
+  "evidence": "E9670",
+  "image_sha256": "40a86215a4a03d30be0f12a492739898c509a5eb221586e774478c545b09bb12",
+  "uipc_queues_total": 16,
+  "uipc_queues_observed": 15,
+  "uipc_queues_unknown": 1,
+  "uipc_newly_attributed_0x00af816f": {
+    "status": "OBSERVED",
+    "name": "MediaDetect",
+    "server_binary": "nflasha15_unpacked/lib/libInfraMediaDetect.so",
+    "registration_fn": "_ZN16InfraMediaDetectC2Ev",
+    "registration_fn_va": "0x00007f04",
+    "registration_call_va": "0x00007f64",
+    "wrapper_binary": "nflasha15_unpacked/lib/libMWF.so",
+    "wrapper_fn": "_ZN3MWF12EventWrapper16RegisterCallBackEjPFvPviS1_jES1_",
+    "wrapper_fn_va": "0x0001d934",
+    "osal_call_va": "0x0001d958",
+    "osal_symbol": "osal_reg_sync_msg_queue_cb",
+    "debug_send_va": "0x00008eb4",
+    "client_binaries": [
+      "libmpr.so (0x007a0090 -> osal_snd_sync_msg msg 0x00011002)",
+      "libObj.so (0x0084d462, 0x008d397a, 0x008d3a86, 0x009c2608)",
+      "libInfraMediaDetect.so (0x00008eb4 debug SetSendId)",
+      "libJiritsu.so (0x000088b8)",
+      "libInfraIPTC.so (0x0001f076)"
+    ]
+  },
+  "uipc_remaining_unknown_0x0055001f": {
+    "status": "UNKNOWN",
+    "name": "CodecSnd (AVBBC family)",
+    "avcam_le32_hits": 0,
+    "vmlinux_le32_hits": 0,
+    "bonobo_le32_hits": 0,
+    "kmod_le32_hits": 0,
+    "bin_le32_hits": 0,
+    "lib_le32_hits": {
+      "libBizFw.so": 1,
+      "libmpr.so": 4,
+      "libObj.so": 26
+    },
+    "avbbc_table_anchor": "libBizFw.so .rodata 0x00047d50 -> (0x0055001f, 0x0b) alongside 0x0055011e..0x00550123",
+    "reason": "Client sends observed in libmpr.so (0x3571f0/0x35ae74/0x361150 -> osal_snd_msg 0x24B with CodecRcv 0x00c70047 reply ID), libObj.so (26 DataflowInfraSender/ObjAvbbcCmn sites), and libBizFw.so (.rodata AVBBC table 0x47d50); 0 static server registration sites across av-cam.bin, vmlinux.bin, bonobo.bin, kmod/*.ko, bin/*, and lib/*.so -> honestly retained [U]."
+  },
+  "pinned_new_inputs": {
+    "libInfraMediaDetect.so": "c983799c8a7647797c6f4072821dbe7c75aca81bcbcdfb41dd4a3ffbf46e7025",
+    "libMWF.so": "a79dc0d558e6454e31e57ea3b026364be924d0e78c1b6101015125a249f7e274",
+    "libBizFw.so": "f2e786235890bd008ea8212741dbcb45bd95979a75b045d23177ecf568dea332"
+  },
+  "tags_cohort_evaluated": 42,
+  "tags_promoted_count": 34,
+  "tags_remaining_decompiled_count": 8,
+  "tags_proof_classes": {
+    "TAG_CROSSLIB_CONSUMER_V2": 21,
+    "TAG_LIVE_VTABLE_REPLAY_V2": 8,
+    "TAG_RINGBUF_EMITTED_V2": 5
+  },
+  "promoted_tag_names": [
+    "AES",
+    "AInfo",
+    "BeforeLast",
+    "BitMap",
+    "Disc",
+    "DstCHP",
+    "DubbinbListPostProcess",
+    "EXT_MS",
+    "FileFullPath",
+    "Full_Frame",
+    "HEADER",
+    "MInfo",
+    "MMgrMbpAcsr",
+    "MODE",
+    "RECBUF",
+    "ResumeFlag",
+    "RootDirName",
+    "VES",
+    "VIEW_0",
+    "VIEW_1",
+    "VIEW_2",
+    "VIEW_3",
+    "VInfo",
+    "VOBU",
+    "YCbCr",
+    "cancelFlg",
+    "hasTakeInfo",
+    "lastFlag",
+    "msec",
+    "playType",
+    "powerScore",
+    "successCount",
+    "successFlg",
+    "take"
+  ],
+  "remaining_tag_names": [
+    "CNTWT",
+    "DubMgr",
+    "MakeWavContents",
+    "NoticeRecClipName",
+    "codecType",
+    "mbpMemMgr",
+    "nextPbFile",
+    "numOfSoundData-1"
+  ],
+  "receipt_relpath": "artifacts/analysis/libmpr/tags_abi_e9670_receipt.json",
+  "receipt_sha256": "49d385b21f971944ead75729d0a8ac740bb9a316dfef0a40a3edef997bddf4aa",
+  "metrics_after": {
+    "raw_overall_pct": 91.48,
+    "curated_overall_pct": 96.43,
+    "raw_tags_pct": 93.07,
+    "curated_tags_pct": 99.65
+  }
+}
