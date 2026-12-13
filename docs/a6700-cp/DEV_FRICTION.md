@@ -825,3 +825,18 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Occurrences:
   - 2026-12-12 storage retention: a brief called a run active that had finished 5 minutes earlier; no one-line command listed live QEMU runs with their run directory.
 - Idea: `a6700_gate_run --list-live` (pgrep of qemu-system, run directory, newest file mtime).
+
+### F-306 the deprecated A6700_REBIND_AP_OPTS env is silently not consumed on an exact-binary rung load
+- Type: tooling gap
+- Category: runs/rungs
+- Status: open
+- Occurrences:
+  - 2026-12-13 E6700001 r1: tap tokens (`display-scanout=on`, `scanout-dir=...`, `scanout-console=off`)
+    passed via `A6700_REBIND_AP_OPTS` were recorded in the run-spec rebind but never reached the AP
+    `-M`: the rebind consumption in `a6700_cosim_snapshot.py` runs only when the binary sha differs
+    (`env_ok`/`layout_ok`); the load was ACCEPTED via exact-binary, so the tokens were dropped with no
+    warning. ~12 min (19000 epochs) ran with the tap off before the gap was noticed.
+- Idea: warn or fail when `A6700_REBIND_*` tokens are recorded but the load decision is exact-binary
+  and the tokens are not applied; or route declared tokens through `ap_standins` unconditionally
+  (`a6700_runspec.py:366` appends `ap_standins` to `AP_MACHINE_OPTS`). The supported channel is
+  `--ap-opt` (diagnostic options are waived from pair identity, P-004).

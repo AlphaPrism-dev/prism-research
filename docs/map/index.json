@@ -8296,7 +8296,8 @@
         "C9503",
         "C9504",
         "C9505",
-        "C9506"
+        "C9506",
+        "C6700001"
       ],
       "inactive_claims": [
         "C49",
@@ -42516,6 +42517,15 @@
         "status": "verified-offline"
       }
     ],
+    "E6700001": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700001",
+        "file": "6700001-a6700-cp-first-cosim-frame-scanout-draws-follow-the-single-osd-post-and-go.md",
+        "status": "verified-offline"
+      }
+    ],
     "E7000": [
       {
         "area": "qemu-a6400",
@@ -62051,6 +62061,13 @@
         "id": "C9506",
         "file": "9883-a6700-cp-video-output-units-0xf1246000-7000-poll-a-ready-bit-cp-vout-ready-lets-the-first-osd-post-and-go-run.md",
         "status": "inference"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700001",
+        "file": "9883-a6700-cp-video-output-units-0xf1246000-7000-poll-a-ready-bit-cp-vout-ready-lets-the-first-osd-post-and-go-run.md",
+        "status": "verified-offline"
       }
     ],
     "E9884": [
@@ -69831,6 +69848,9 @@
     ],
     "6029-avcam-9r-s4-band-v20-depko-kuser-abs32-and-tailcall-upgrades.md": [
       "qemu-a6400"
+    ],
+    "6700001-a6700-cp-first-cosim-frame-scanout-draws-follow-the-single-osd-post-and-go.md": [
+      "qemu-a6700"
     ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"

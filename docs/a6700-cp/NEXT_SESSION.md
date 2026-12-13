@@ -1,4 +1,4 @@
-# ILCE-6700 AP/CP co-sim: next-session handoff (2026-12-11, current through E9804; sections below the frame-path blocker were consolidated 2026-12-09 through E9635 and extended per round)
+# ILCE-6700 AP/CP co-sim: next-session handoff (2026-12-13, current through E6700001; sections below the frame-path blocker were consolidated 2026-12-09 through E9635 and extended per round)
 
 **Read first:** [FINDINGS.md](FINDINGS.md) (the always-current hub: platform facts, opt-in table, milestone stop points,
 corrections, tooling rules, ranked open questions, E-ID index) and [INVENTORY.md](INVENTORY.md) (hardware/module table with
@@ -13,7 +13,25 @@ and maps. Edit emulator code only there, and split spanning work into two linked
 Strategy: two-process AP+CP co-sim with the critical path M0..M9 (FINDINGS section (c)). Progress metric: the M0 gate list and
 the scanout draw count, not the ring head.
 
-## Current frame-path blocker (set 2026-12-11, current through E9804; read this before the sections below)
+## Current state (set 2026-12-13, E6700001; read this before the sections below)
+
+**Milestone: the first co-sim frame.** Resume run `gate-e670001-h38-resume-r2` (rung `e9883c-e32000`,
+binary `e9883-vout-ready-c5911a99`, preset `e9883-head`, scanout tap via `--ap-opt`, epoch 60000) shows
+**25 non-clear firmware draws on two OSD surfaces** (guest 36.378-36.448 s) after the single OSD post
+`0xBA525A` x1 and GO `0xB44A36` x1, each with a pixel capture and sha256 (E6700001, C6700001). Both real
+firmwares are on the default path. F31-H38's "no scanout draw is shown" is refuted; the single post
+produces a frame [I]. The AP `sequence_display_setup::run()` completes for object `0x10c1780` on the
+mode-0 property-update path (`[this+0x1d0]=0`); `set_lcd_brightness` and `vdf_update_yuv` stay 0.
+
+**Open (F31-H38 continued):** name the sequence after `sequence_display_setup` and what the AP waits
+for after the GO; trace the GPE-command issuer to decide whether the draws are the AP UI stack coming
+alive (superseding the F31-H24 blocker below) or a CP-side boot display. **Open (F31-H37):** the 8
+`E9883_F481_*` late-dispatch gates fired 94 times this run (records exist; deref values not decoded).
+**Tooling:** the scanout tap records guest_time_ns only; add wall_ns per draw. The frame-path blocker
+section below is historical (set through E9804, corrections through E9870); the display path has since
+progressed via E9879-E9883 (panel-out, cp-vout-ready, first post+GO) and E6700001 (first draws).
+
+## Frame-path blocker (historical; set 2026-12-11 through E9804, corrections through E9870)
 
 **Blocker:** the co-sim AP UI stack is idle at the `/ #` prompt, so nothing ever delivers to the CP display
 update-request queue `0x902804B7` (row F31-H24; E9800 to E9802: no repository input constructs a send to
