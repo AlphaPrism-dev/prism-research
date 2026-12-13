@@ -153,8 +153,50 @@ class ObjectReplayLedgerTests(unittest.TestCase):
                         our_graded.add(int(row[0], 16) if isinstance(row[0], str) else int(row[0]))
         expected_located = len(hist_located - up_dec - up_spec - our_graded)
         self.assertEqual(shard["functions"]["located"], expected_located)
-        self.assertGreaterEqual(shard["functions"]["decompiled"] + shard["functions"]["spec_ready"],
-                                obj_idx["totals"]["DECOMPILED"] + total)
+        # Exact VA-by-VA SPEC_READY check across all unnamed M9R ledgers + baseline E2743/E2749 named M9R exports
+        base_named_spec = {
+            int(ex["vaddr"], 16)
+            for ex in shard.get("exports", [])
+            if ex.get("state") == "SPEC_READY" and "E0882" not in ex.get("evidence", [])
+        }
+        unnamed_spec = {
+            int(r["va"], 16)
+            for r in specs.internal_rows_of(MAP_DIR)
+            if r.get("shard") == "M9R" and r.get("state") == "SPEC_READY"
+        }
+        idx_2751 = json.loads((MAP_DIR / specs.LINKED_INTERNAL_INDEX).read_text(encoding="utf-8"))
+        for part in idx_2751["parts"]:
+            for ln in (MAP_DIR / part["file"]).read_text(encoding="utf-8").splitlines():
+                if ln.strip():
+                    row = json.loads(ln)
+                    if row[1] == "S":
+                        unnamed_spec.add(int(row[0], 16))
+        for idx_name in (
+            "linked-internal-deep-index.json",
+            "linked-internal-dag-index.json",
+            "linked-internal-qemu-index.json",
+            "linked-internal-vtable-index.json",
+            "linked-internal-wave2-index.json",
+        ):
+            ip = MAP_DIR / idx_name
+            if not ip.exists():
+                continue
+            idoc = json.loads(ip.read_text(encoding="utf-8"))
+            for part in idoc.get("parts", []):
+                for ln in (MAP_DIR / part["file"]).read_text(encoding="utf-8").splitlines():
+                    if ln.strip():
+                        row = json.loads(ln)
+                        if row[1] == "S":
+                            unnamed_spec.add(int(row[0], 16) if isinstance(row[0], str) else int(row[0]))
+        unnamed_spec |= up_spec
+        cb_path = MAP_DIR / callback.FUNCTION_GRADE
+        if cb_path.exists():
+            raw_cb = json.loads(cb_path.read_text(encoding="utf-8"))["address"]
+            unnamed_spec.add(int(raw_cb, 16) if isinstance(raw_cb, str) else int(raw_cb))
+        expected_spec_ready = len(unnamed_spec) + len(base_named_spec)
+        expected_decompiled = shard["functions"]["total"] - expected_located - expected_spec_ready
+        self.assertEqual(shard["functions"]["spec_ready"], expected_spec_ready)
+        self.assertEqual(shard["functions"]["decompiled"], expected_decompiled)
 
     def test_tampered_index_or_part_fails_closed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
