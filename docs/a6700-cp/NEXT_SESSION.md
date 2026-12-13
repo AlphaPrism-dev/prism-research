@@ -264,8 +264,8 @@ model / the inert C13 model anyway.
 
 - A fenced simulator probe (`--probe-poke`, run name `probe-*`, a fork from a snapshot rung, QEMU only): allowed
   without a per-probe owner yes (owner decision 2026-12-11); a lead only, never evidence, a model or a rung. A
-  probe never touches the real camera; the camera rules of the root `AGENTS.MD` are unchanged.
-- An opt-in stand-in named `standin-*` with a decoded message format: allowed (root `AGENTS.MD` section 4,
+  probe never touches the real camera; the camera rules of the root `AGENTS.md` are unchanged.
+- An opt-in stand-in named `standin-*` with a decoded message format: allowed (root `AGENTS.md` section 4,
   explicit opt-in policy), never default-on.
 - A default-on fabricated reply or wake: not allowed.
 
@@ -988,7 +988,7 @@ Not a next step: a further static sender search for `0x902804B7` (three records 
   A default-on fabricated wake or reply is not allowed. A fenced probe that
   forces the wake gates once is allowed (a lead only, never evidence). An
   opt-in `standin-*` delivery with the decoded message format is allowed
-  (root `AGENTS.MD` section 4), never default-on. Building a full osal
+  (root `AGENTS.md` section 4), never default-on. Building a full osal
   message on the host is costly (E9791), which is a cost and not a
   boundary: the probe pokes the gate bytes instead. The idle AP UI stack is
   the current frame-path blocker, not a different frontier (see "Current
@@ -1061,7 +1061,7 @@ The next emulator run made for any question also types `cat /proc/interrupts /pr
   go for everything. Just not for things on the real camera."** Every simulator-side action is
   pre-authorized without a per-incident yes: probes, runs, model contracts and model decisions in
   the emulators checkout, stand-ins, and the frontier chain work. **Real-camera access is
-  explicitly excluded** and keeps the root `AGENTS.MD` rules and the per-incident go-ahead
+  explicitly excluded** and keeps the root `AGENTS.md` rules and the per-incident go-ahead
   requirement of this section.
 - Never run the full test suite; focused test modules only.
 - **No real camera access without a new owner go-ahead recorded here with date and wording.** Each go-ahead covers one

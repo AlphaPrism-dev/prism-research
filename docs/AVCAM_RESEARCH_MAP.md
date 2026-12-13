@@ -1,6 +1,6 @@
 # `av-cam.bin` research map (Phase 0 output)
 
-![av-cam.bin deep-analysis progress](https://raw.githubusercontent.com/ivica00/bionz-x-research/status-assets/avcam-status.svg)
+![av-cam.bin deep-analysis progress](https://raw.githubusercontent.com/AlphaPrism-dev/prism-research/status-assets/avcam-status.svg)
 
 This page preserves the ILCE-6400 Phase 0 measurements and initial questions.
 For subsequent work see the [tracked shards](avcam-map/README.md) and

@@ -16,7 +16,7 @@ Connect original sensor frames to the already-confirmed UVC Bulk IN transport fo
 
 ## Required Reading
 
-1. `AGENTS.MD` for current hardware limits. E0144 is the baseline for this handover.
+1. `AGENTS.md` for current hardware limits. E0144 is the baseline for this handover.
 2. `docs/evidence/0144-native-jpeg-receiver-ownership-and-dma-allocation.md`.
 3. `docs/evidence/0143-uvc-720p-test-transport-and-30fps-verified.md`.
 4. For reference producer and earlier boundaries: E0134 and E0133.

@@ -1,8 +1,26 @@
-# Sony BIONZ X Mods & Camera Emulator
+# AlphaPrism Research (`prism-research`)
 
-Reversible mods for Sony **BIONZ X** cameras (a6400, a6400A, a6100, a6000, a5000, ZV-E10, a7C, a7 III, a7R IVA, RX100 VII), plus **BIONZ XR** (`ILCE-6700`) research and emulators that boot real camera firmware on a PC. Every claim below links to a dated evidence record.
+Reverse engineering, hardware contracts, dated evidence records, firmware maps, and clean-room analysis tools for Sony **BIONZ X** (`a6400`, `a6400A`, `a6100`, `a6000`, `a5000`, `ZV-E10`, `a7C`, `a7 III`, `a7R IVA`, `RX100 VII`) and **BIONZ XR** (`ILCE-6700`) cameras. Every claim below links to a dated evidence record.
 
-**[Install mods](#install-in-5-minutes)** · **[What works](#what-works-today)** · **[Is it safe?](#is-it-safe-how-do-i-undo-it)** · **[Help us test](#help-us-test)** · **[Developers](docs/DEVELOPERS.md)** · **[All docs](docs/INDEX.md)**
+**[AlphaPrism Ecosystem](#alphaprism-ecosystem--which-repo-do-i-need)** · **[What works](#what-works-today)** · **[Install mods](#install-in-5-minutes)** · **[Is it safe?](#is-it-safe-how-do-i-undo-it)** · **[Developers](docs/DEVELOPERS.md)** · **[All docs](docs/INDEX.md)**
+
+---
+
+## AlphaPrism Ecosystem — Which repo do I need?
+
+`AlphaPrism-dev` is split into focused repositories. **Please open issues and pull requests in the owning repository** (see [`CONTRIBUTING.md`](CONTRIBUTING.md)):
+
+| If you are looking for… | Repository |
+| :--- | :--- |
+| **Reverse engineering, evidence records, firmware maps, research tools** | [`AlphaPrism-dev/prism-research`](https://github.com/AlphaPrism-dev/prism-research) *(this repo)* |
+| **Camera mods, manifests, and mod releases** | [`AlphaPrism-dev/prism-mods`](https://github.com/AlphaPrism-dev/prism-mods) |
+| **Mod Manager desktop client & installer** | [`AlphaPrism-dev/prism-manager`](https://github.com/AlphaPrism-dev/prism-manager) |
+| **SD ELF Loader, payloads, hook tables, Mod Loader v2 SDK** | [`AlphaPrism-dev/prism-loader`](https://github.com/AlphaPrism-dev/prism-loader) |
+| **BIONZ Look Lab (desktop/Android) & LUT converter** | [`AlphaPrism-dev/look-lab`](https://github.com/AlphaPrism-dev/look-lab) |
+| **QEMU & software emulators (`sony-a6400`, `sony-a6700`, etc.)** | [`AlphaPrism-dev/emulators`](https://github.com/AlphaPrism-dev/emulators) |
+| **Sony camera firmware identity database & capabilities** | [`AlphaPrism-dev/devices`](https://github.com/AlphaPrism-dev/devices) |
+| **User guides, per-body support pages, mod catalogue** | [`AlphaPrism-dev/website`](https://github.com/AlphaPrism-dev/website) |
+| **Multi-repo developer/agent workspace (`repos.lock`)** | [`AlphaPrism-dev/workspace`](https://github.com/AlphaPrism-dev/workspace) |
 
 ---
 
@@ -73,7 +91,7 @@ Full guide: [Mod Manager](docs/MOD_MANAGER_GUI.md).
 - **Nothing is flashed.** Mods live in camera RAM through Mod Loader v2. Internal firmware partitions are never written.
 - **Power-off normally returns the camera to stock.** One exception: Sony saves some settings to its own backup at power-off. **Arrivederci's color matrix is one of them**, so turn Arrivederci **OFF** in `MENU → Mods` before you switch the camera off. A battery pull does not undo it. If you forget, follow the [verified recovery](mods/arri_isp/arrivederci/README.md#color-matrix-persistence-reversible-by-design): ON, OFF, a Color Mode round trip, then a normal power-off.
 - **Each camera and firmware build gets its own loader and mods.** Never copy `.mod` files between bodies.
-- **Read-only first.** Diagnostic tools read; anything that writes says so and asks first. Bulk `/dev/mem` scans that can reboot a camera are banned ([AGENTS.MD](AGENTS.MD)).
+- **Read-only first.** Diagnostic tools read; anything that writes says so and asks first. Bulk `/dev/mem` scans that can reboot a camera are banned ([AGENTS.md](AGENTS.md)).
 
 ---
 
@@ -93,7 +111,7 @@ If you have the camera:
 About 90 % of the work runs offline: a QEMU machine family that boots captured firmware to the real
 Sony menu ([`emulators/qemu-a6400/`](emulators/qemu-a6400/README.md)) and a fast Unicorn engine
 that checks mods and OS contracts in CI ([`src/a6400/`](src/a6400/README.md)). Start with
-the **[Interactive Contributor Portal](https://ivica00.github.io/bionz-x-research/)** or
+the **[Interactive Contributor Portal](https://alphaprism-dev.github.io/prism-research/)** or
 [docs/DEVELOPERS.md](docs/DEVELOPERS.md); USB video work is in [UVC / PTP](docs/CONTRIBUTING_UVC_PTP.md).
 
 ```bash
@@ -101,9 +119,9 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. Latest Tier 1 RE record: [`E9889`](docs/evidence/9889-libmpr-retained-media-evidence-accounting.md).
+The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. Latest Tier 1 RE record: [`E6700011`](docs/evidence/6700011-a6700-ap-darwin-sio-link-and-darwin-m3-machine.md).
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=783b4b7f8716)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=06232bedf99d)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 
@@ -111,9 +129,9 @@ The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAI
 
 | Folder | What's inside |
 | :--- | :--- |
-| [`mods/`](mods/README.md) | Camera mods and install guides |
-| [`apps/`](apps/README.md) | BIONZ Look Lab, LUT converter, Android clients, camera daemon |
-| [`emulators/`](emulators/README.md) | QEMU machines (`sony-a6400` family, a6700, a6000) |
+| [`mods/`](mods/README.md) | Frozen pre-split copy — active home: [`AlphaPrism-dev/prism-mods`](https://github.com/AlphaPrism-dev/prism-mods) |
+| [`apps/`](apps/README.md) | Frozen pre-split copy — active homes: [`look-lab`](https://github.com/AlphaPrism-dev/look-lab), [`prism-manager`](https://github.com/AlphaPrism-dev/prism-manager) |
+| [`emulators/`](emulators/README.md) | Frozen pre-split copy — active home: [`AlphaPrism-dev/emulators`](https://github.com/AlphaPrism-dev/emulators) |
 | `src/a6400/` | Python package: Unicorn engine, camera profiles, Mod Manager logic, USB debugger |
 | `tools/` | Research tools (`python -m tools.research.<tool>`), Mod Manager UI, native helpers |
 | `tests/` | Offline test suite |
@@ -134,4 +152,4 @@ Layout details: [docs/REPOSITORY.md](docs/REPOSITORY.md).
 - Everyone who sent physical test reports. More upstream work: [docs/RELATED_REPOSITORIES.md](docs/RELATED_REPOSITORIES.md).
 
 Independent research; not affiliated with or endorsed by Sony. Sony, a6400, ILCE-6400 and BIONZ X
-are trademarks of their respective owners. [Contributing](CONTRIBUTING.MD) · [Roadmap](docs/ROADMAP.md) · [Agent rules](AGENTS.MD)
+are trademarks of their respective owners. [Contributing](CONTRIBUTING.md) · [Roadmap](docs/ROADMAP.md) · [Agent rules](AGENTS.md)

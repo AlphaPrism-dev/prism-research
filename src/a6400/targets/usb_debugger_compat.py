@@ -64,7 +64,7 @@ DEFAULT_PAYLOAD_LAUNCHER = "devcrashday_a6400/hook/usb_debug_launcher.so"
 ZVE10_PAYLOAD_DAEMON = "artifacts/native/zve10-usb-debugger/zve10_usb_debugd.elf"
 ZVE10_PAYLOAD_LAUNCHER = "artifacts/native/zve10-usb-debugger/usb_debug_launcher.so"
 
-DEBUGGER_RELEASE_REPO = "ivica00/sony-a6400-research"
+DEBUGGER_RELEASE_REPO = "AlphaPrism-dev/prism-research"
 DEBUGGER_RELEASE_TAG = "usb-debugger-binaries-v1"
 PAYLOAD_ASSETS: Mapping[str, Mapping[str, object]] = {
     DEFAULT_PAYLOAD_DAEMON: {

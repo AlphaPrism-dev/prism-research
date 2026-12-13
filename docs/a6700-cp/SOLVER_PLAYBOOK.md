@@ -299,7 +299,7 @@ at the first item that applies:
 3. **The producer is software of the other processor that is idle in co-sim:** the blocker is that
    software. Open the row on that side ("what does the AP UI stack wait for") and work it now (section
    7.6); it is the frame path, not a different frontier to hand over.
-4. **Only when item 3 is out of scope:** build an opt-in stand-in named `standin-*` (root `AGENTS.MD`
+4. **Only when item 3 is out of scope:** build an opt-in stand-in named `standin-*` (root `AGENTS.md`
    section 4: contracts are added through explicit opt-in policies). Label its message format [O] from the
    receiver's decode and its trigger and timing [A]. It is never default-on, and it is not a hardware
    model. Rungs saved with it on belong to a stand-in lineage and are named so; a claim about firmware
@@ -515,7 +515,7 @@ Which kind of thing you are building decides the default:
 - Save rolling rungs (`--save-tag`, `--save-every`) and pin the one the next step continues from. Pin only
   a rung that was saved while both processors were healthy (section 10).
 - Do not run again to confirm. The next run is for the next blocker.
-- This does not conflict with the observer-free rule (root `AGENTS.MD` section 4, E9211). A log-only gate
+- This does not conflict with the observer-free rule (root `AGENTS.md` section 4, E9211). A log-only gate
   run (gate plugin, no gdbstub, no single-stepping) is observer-free, so the finding run itself is the
   control for a "stops here" claim. A second run is needed only when the stop was seen under gdb or
   single-stepping, or in a probe.
@@ -1079,7 +1079,7 @@ not apply), the probe run and the row on the other side that is worked next. A s
 **missing** row is not a boundary: the next step is the model.
 
 Stop and ask the owner only for: access to the real camera, a change of scope, a go-ahead the root
-`AGENTS.MD` requires, or a physical fact about the owner's device. For everything else, decide, label the
+`AGENTS.md` requires, or a physical fact about the owner's device. For everything else, decide, label the
 decision [A], record it and continue.
 
 On the boot tracks three more stops go to the owner, because the rules forbid deciding them alone

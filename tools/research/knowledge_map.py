@@ -1852,7 +1852,7 @@ RENUMBER_SUFFIXES = (".md", ".toml", ".MD")
 
 
 def _text_files(root: Path) -> list[Path]:
-    out = [p for p in (root / "README.md", root / "AGENTS.MD") if p.is_file()]
+    out = [p for p in (root / "README.md", root / "AGENTS.md") if p.is_file()]
     for folder, dirs, names in os.walk(root / "docs"):
         dirs[:] = [d for d in dirs if d != "__pycache__"]
         out += [Path(folder) / n for n in names if n.endswith(RENUMBER_SUFFIXES)]

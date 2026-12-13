@@ -1,6 +1,6 @@
 # `libObj.so` research map (Phase 0 output)
 
-![libObj.so deep-analysis progress](https://raw.githubusercontent.com/ivica00/bionz-x-research/status-assets/libobj-status.svg)
+![libObj.so deep-analysis progress](https://raw.githubusercontent.com/AlphaPrism-dev/prism-research/status-assets/libobj-status.svg)
 
 This page is the **Phase 0 map of the deep research required per area** of the
 ILCE-6400 `libObj.so` shared library (`DefRootView`, `ux`/`ViewBase`/`GEN_*`, `ModelCamera`,

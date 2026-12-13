@@ -134,8 +134,8 @@
     const copyBtn = $("#home-copy-btn");
     if (setupPre && copyBtn) {
       const snippets = {
-        unix: "git clone https://github.com/ivica00/bionz-x-research.git\ncd bionz-x-research\npip install -r requirements.txt\npython -m unittest discover -s tests -q",
-        win: "git clone https://github.com/ivica00/bionz-x-research.git\ncd bionz-x-research\npython -m pip install -r requirements.txt\npython -m unittest discover -s tests -q",
+        unix: "git clone https://github.com/AlphaPrism-dev/prism-research.git\ncd prism-research\npip install -r requirements.txt\npython -m unittest discover -s tests -q",
+        win: "git clone https://github.com/AlphaPrism-dev/prism-research.git\ncd prism-research\npython -m pip install -r requirements.txt\npython -m unittest discover -s tests -q",
       };
       $$("[data-home-os]").forEach((btn) => {
         btn.addEventListener("click", () => {

@@ -44,8 +44,8 @@ from tools.research import (
 
 DEFAULT_OUT_DIR = PROJECT_ROOT / "artifacts" / "pages-site"
 SITE_SOURCE_DIR = PROJECT_ROOT / "docs" / "site"
-DEFAULT_BASE_URL = "https://ivica00.github.io/bionz-x-research/"
-DEFAULT_REPO_URL = "https://github.com/ivica00/bionz-x-research"
+DEFAULT_BASE_URL = "https://alphaprism-dev.github.io/prism-research/"
+DEFAULT_REPO_URL = "https://github.com/AlphaPrism-dev/prism-research"
 
 SHARD_METRIC_LABELS: dict[str, dict[str, str]] = {
     "avcam": {

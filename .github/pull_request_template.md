@@ -1,3 +1,8 @@
+## Repository Scope
+
+- [ ] This PR belongs in **`prism-research`** (reverse engineering, evidence records, knowledge/binary maps, research tools, or Unicorn contracts) — not in `prism-mods`, `prism-loader`, `emulators`, `prism-manager`, `look-lab`, `devices`, or `website` (see [`CONTRIBUTING.md`](CONTRIBUTING.md))
+- [ ] This PR does not modify frozen pre-split copies under `mods/`, `apps/`, `emulators/`, or `installer/` (or has maintainer approval via `allow-legacy-split-path`)
+
 ## Summary
 
 <!-- Describe what changed and why. Link any relevant E0xxx evidence record or issue. -->
@@ -5,7 +10,7 @@
 
 ## Verification
 
-- [ ] `python -m tools.research.ci_check` passed locally
+- [ ] `python -m tools.research.ci_check --summary` passed locally
 - [ ] `python -m unittest discover -s tests -q` passed (or note hardware/firmware-gated skips)
 - [ ] If status or evidence changed, ran `python -m tools.research.render_research_status --write`, reviewed the diff and reran with `--check`
 

@@ -29,7 +29,7 @@ The probe is a **reader**, with three separate levels:
    `/dev/mem`, never writes anything except `--out`, and issues no ioctl.
 2. **Legacy `--devmem` option (disabled).** Its `read()` access is forbidden under
    [current policy](../../tools/devmem_policy.py), even for one page. Do not enable it.
-   See [AGENTS.MD](../../AGENTS.MD) and [E0314](../../docs/evidence/0314-gpes-bar-irq-contract-engine-model.md) for the bulk-read reboot.
+   See [AGENTS.md](../../AGENTS.md) and [E0314](../../docs/evidence/0314-gpes-bar-irq-contract-engine-model.md) for the bulk-read reboot.
 3. **`--poll-get-jpeg N`** â€” an opt-in *camera-side transaction*, see the
    authorization caveat below.
 
@@ -67,7 +67,7 @@ namespace, on a queue the application owns.
   sequence, or steal a frame the host PTP path is about to drain â€” has never
   been tested (`LIVEVIEW_DMA.md` Â§3.5).
 - **Explicit user authorization is required per hardware attempt.** The standing
-  read-only allowance in AGENTS.MD covers observations; this is a camera-side
+  read-only allowance in AGENTS.md covers observations; this is a camera-side
   transaction, so it is not covered by default.
 - If a reply reports `ready != 0`, the probe opens handle1, records the DMM
   `{phys,size}`, then runs the documented teardown

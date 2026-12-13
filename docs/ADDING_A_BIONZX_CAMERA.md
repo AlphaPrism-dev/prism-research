@@ -134,7 +134,7 @@ The probe is a **reader**. In default mode it opens nothing for I/O, never mmaps
 never issues an ioctl, and writes only its own report. Keep it that way:
 
 * **No bulk `/dev/mem` scans.** A 16 MiB chunk read dropped the USB link and rebooted the
-  a6400 (AGENTS.MD, E0454). Bounded single-page reads only, and prefer `/proc`/`/sys`.
+  a6400 (AGENTS.md, E0454). Bounded single-page reads only, and prefer `/proc`/`/sys`.
 * **No `--poll-get-jpeg`** during onboarding. That path is a camera-side transaction in the
   application's DataflowInfra namespace and needs per-attempt authorization; it is not a
   passive read.
@@ -237,7 +237,7 @@ Unsupported symbols, UIPC queues, or device nodes stop fail-closed with a `bound
 
 ## Step 5 — Open the pull request
 
-Open a draft pull request once you have a verified result, even if the profile is partial. Link the camera model's tracking issue and post any verified findings that others can use while the pull request is in progress. The [contribution policy](../CONTRIBUTING.MD#work-in-the-main-repository) explains how to coordinate shared work.
+Open a draft pull request once you have a verified result, even if the profile is partial. Link the camera model's tracking issue and post any verified findings that others can use while the pull request is in progress. The [contribution policy](../CONTRIBUTING.md#coordinating-research-in-prism-research) explains how to coordinate shared work.
 
 Include:
 

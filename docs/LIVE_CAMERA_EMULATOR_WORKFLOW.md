@@ -15,7 +15,7 @@ USB mode changes application state: the menu may disappear from the active tree.
 
 ## Preparation and Access
 
-1. Read the latest entry at the top of [AGENTS.MD](../AGENTS.MD), then the referenced evidence documents. Older instructions about waiting for experiments may be superseded by a newer completed capture. Do not launch an old observer just because it exists.
+1. Read the latest entry at the top of [AGENTS.md](../AGENTS.md), then the referenced evidence documents. Older instructions about waiting for experiments may be superseded by a newer completed capture. Do not launch an old observer just because it exists.
 2. Use the installed [native USB debugger](NATIVE_USB_DEBUGGER.md) in normal MSC mode via `tools/camera_debugger.py`. Do not repeat Senser bootstrap for routine reads. Use the existing host Python with the required USB/Crypto packages; do not assume the venv contains them.
 3. Determine PID, module mapping, version, and source identity. For every function, distinguish ELF address, runtime address, module offset, and Thumb bit.
 4. Prepare a narrow question: e.g., which object a lookup returns, which model belongs to a row, which fields change, or where an unsupported call appears.
@@ -46,7 +46,7 @@ Build, load, read-back compare, and verify the observer first so that it genuine
 
 After returning, **save all temporary logs first**, including the binary file and text status, and only then stop or clean up owned tools. Verify the end marker, result, record count, exact length, and hash. A log without END or with a truncated final object remains explicitly partial; do not fill in missing bytes. `/tmp_bt` in this research is a tmpfs of only 1 MiB.
 
-Delete old owned logs only after verifying equality with the complete local archive. Do not delete unrelated files. The physical SD card for the emulator remains read-only; authorization for camera SD modifications is described in AGENTS.MD.
+Delete old owned logs only after verifying equality with the complete local archive. Do not delete unrelated files. The physical SD card for the emulator remains read-only; authorization for camera SD modifications is described in AGENTS.md.
 
 ## Examples Proven Through This Cycle
 
@@ -74,6 +74,6 @@ python -m unittest discover -s tests -q
 
 ## What to Keep and What to Publish
 
-In `docs/evidence/`, record input identity, commands, experiment, results, deviations, remaining boundary, and observer state. Keep short continuation notes at the top of AGENTS.MD; update README, roadmap, and current status without rewriting old failed experiments as successes.
+In `docs/evidence/`, record input identity, commands, experiment, results, deviations, remaining boundary, and observer state. Keep short continuation notes at the top of AGENTS.md; update README, roadmap, and current status without rewriting old failed experiments as successes.
 
 Git tracks source tools, tests, documentation, and summary metadata. Firmware, proprietary ELFs, raw memory, SD contents, checkpoints, and large generated artifacts stay in the private local archive per `.gitignore`. A path to an artifact in a document does not mean its contents are publicly available or that a fresh clone alone can reproduce the experiment without required private inputs.

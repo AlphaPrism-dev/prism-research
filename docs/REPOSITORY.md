@@ -20,13 +20,13 @@ tools/       research tools (python -m tools.research.<tool>), Mod Manager UI, n
 
 | Entry | Purpose |
 | --- | --- |
-| `README.md`, `LICENSE`, `CONTRIBUTING.MD`, `AGENTS.MD` | Project, licence, contributor and agent instructions |
+| `README.md`, `LICENSE`, `CONTRIBUTING.md`, `AGENTS.md` | Project, licence, contributor and agent instructions |
 | `pyproject.toml`, `requirements*.txt` | Project metadata and the offline test, tool and GUI dependency sets |
 | `project_paths.py` | Single root path-resolution and host-config module (see below) |
 | `.stignore` | Syncthing ignore rules for a single checkout shared across devices ([HOST_SWITCHING.md](HOST_SWITCHING.md)) |
 | `.mcp.json.example` | Portable workspace MCP server template (copy to ignored `.mcp.json`) |
-| [`apps/`](../apps/README.md) | `isp-studio/` (BIONZ Look Lab), `lut-converter/`, `android/` (`bionz_look_lab`, `cinemahud`, `raw-usb-ref`), `camera-daemon/` |
-| [`emulators/`](../emulators/README.md) | `qemu-a6400/` (`CXD90045` machine family), `qemu-a6700/`, `a6000/` |
+| [`apps/`](../apps/README.md) | Frozen pre-split copy (active homes: [`look-lab`](https://github.com/AlphaPrism-dev/look-lab), [`prism-manager`](https://github.com/AlphaPrism-dev/prism-manager)) |
+| [`emulators/`](../emulators/README.md) | Frozen pre-split copy (active home: [`AlphaPrism-dev/emulators`](https://github.com/AlphaPrism-dev/emulators)) |
 | [`research/`](../research/README.md) | `legacy/`, `probes/`, `reports/`, `reference/` |
 | `firmware/`, `backups/`, `artifacts/`, `scratch/` | Local preserved inputs and generated results; ignored by Git |
 

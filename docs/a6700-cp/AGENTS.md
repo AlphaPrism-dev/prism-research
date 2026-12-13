@@ -8,6 +8,8 @@ conflict, the root file wins. Tool rules (repo split, Rust first, reproducible s
 blocker to the next (search set, gated run, contract, model, persist) is in
 [SOLVER_PLAYBOOK.md](SOLVER_PLAYBOOK.md).
 
+- **ILCE-6700 (`sony-a6700`) sessions:** run `python -m tools.research.a6700_preflight` first and follow [docs/A6700_SESSION_SETUP.md](../A6700_SESSION_SETUP.md) (shared Ghidra MCP, free gdb ports, probe and parallel-agent conventions).
+
 ## The loop
 
 1. **Orient.** Run `python -m tools.research.a6700_preflight`. Open the frontier table in
@@ -106,6 +108,19 @@ projects. A brief that says "Ghidra read-only" still allows the ledger: use
 `annotations add ... --no-apply` (validates and writes the ledger only); the coordinator runs
 `annotations apply cp` or `apply ap` afterwards. `add` prints the names already at that address
 (other kind, vtable slot impl); C types `uint`, `int`, `undefined4` map to `u32`/`i32`.
+
+## Simulator development tools
+
+The `sony-a6700` machine sources live in the `emulators` checkout; their agent rules are
+`emulators/qemu-a6700/AGENTS.md` there (contract rules: `emulators/qemu-a6700/hw/AGENTS.md`).
+The development tools in this repository, with the full index of every invocation in
+[A6700_TOOLS.md](../A6700_TOOLS.md):
+
+- Build and install (emulators checkout): `sh emulators/qemu-a6700/build_qemu.sh <qemu tree> [<private dir>]`,
+  `install_machine.sh`, `patch_icount_det.py` (deterministic builds, E9463); run the result with `QBIN=<path>`.
+- Run: `a6700_run` / `a6700_cp_run` (runctl runners), `a6700_link_harness` (lockstep co-sim),
+  `a6700_snapshot_ladder` (rungs).
+- Environment: `a6700_preflight` (session checks), `a6700_env` (interpreter, shell, run store).
 
 ## Hard rules
 

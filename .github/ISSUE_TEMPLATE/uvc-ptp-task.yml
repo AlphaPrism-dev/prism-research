@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thanks for helping with UVC/PTP mode. Read
-        [docs/CONTRIBUTING_UVC_PTP.md](https://github.com/ivica00/sony-a6400-research/blob/main/docs/CONTRIBUTING_UVC_PTP.md)
+        [docs/CONTRIBUTING_UVC_PTP.md](https://github.com/AlphaPrism-dev/prism-research/blob/main/docs/CONTRIBUTING_UVC_PTP.md)
         first. Do not paste proprietary firmware, dumps, serial numbers or
         credentials here; reference hashes instead.
   - type: dropdown
@@ -70,7 +70,7 @@ body:
     attributes:
       label: Contribution rules acknowledged
       options:
-        - label: I have read AGENTS.MD and docs/CONTRIBUTING_UVC_PTP.md.
+        - label: I have read AGENTS.md and docs/CONTRIBUTING_UVC_PTP.md.
           required: true
         - label: I will not include proprietary firmware, extracted binaries, dumps or credentials.
           required: true

@@ -10,6 +10,7 @@ from tools.research.ci_check import (
     check_forbidden_files,
     check_markdown_links,
     check_py_compile,
+    check_stale_repo_urls,
     check_test_discovery_guard,
     format_markdown_summary,
     iter_relative_markdown_links,
@@ -101,6 +102,30 @@ class TestCiCheck(unittest.TestCase):
             res_broken = check_markdown_links(root, [Path("BROKEN.md")])
             self.assertFalse(res_broken.passed)
             self.assertIn("docs/nope.md", res_broken.detail)
+
+    def test_stale_repo_urls_catches_legacy_refs_and_ignores_history(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "evidence").mkdir(parents=True)
+            (root / "docs" / "archives").mkdir(parents=True)
+            (root / "docs" / "guide.md").write_text("See https://github.com/AlphaPrism-dev/prism-research and AGENTS.md\n", encoding="utf-8")
+            (root / "docs" / "evidence" / "0001-old.md").write_text("https://github.com/ivica00/bionz-x-research\n", encoding="utf-8")
+            (root / "docs" / "archives" / "old.md").write_text("AGENTS.MD\n", encoding="utf-8")
+            res_ok = check_stale_repo_urls(
+                root,
+                [Path("docs/guide.md"), Path("docs/evidence/0001-old.md"), Path("docs/archives/old.md")],
+            )
+            self.assertTrue(res_ok.passed, res_ok.detail)
+
+            (root / "docs" / "bad_url.md").write_text("https://github.com/ivica00/bionz-x-research/issues\n", encoding="utf-8")
+            res_bad_url = check_stale_repo_urls(root, [Path("docs/bad_url.md")])
+            self.assertFalse(res_bad_url.passed)
+            self.assertIn("docs/bad_url.md", res_bad_url.detail)
+
+            (root / "docs" / "bad_case.md").write_text("Read AGENTS.MD first.\n", encoding="utf-8")
+            res_bad_case = check_stale_repo_urls(root, [Path("docs/bad_case.md")])
+            self.assertFalse(res_bad_case.passed)
+            self.assertIn("docs/bad_case.md", res_bad_case.detail)
 
     def test_format_markdown_summary_renders_table_and_overall_status(self) -> None:
         summary = format_markdown_summary(

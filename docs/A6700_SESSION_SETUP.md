@@ -2441,7 +2441,7 @@ that exists only in a git-ignored file does not survive a fresh checkout.
   machine default. The agent runs a simulator probe itself: no per-probe owner yes is needed
   (owner decision 2026-12-11; a fork from a snapshot rung, QEMU only, a lead and never evidence).
   A probe never touches the real camera (no USB, no `/dev/mem`, no reads); camera access keeps
-  the rules of the root `AGENTS.MD` and needs the owner's explicit per-incident go-ahead.
+  the rules of the root `AGENTS.md` and needs the owner's explicit per-incident go-ahead.
 - **Typed output.** Raw Thumb-2 vtable or C++ object code is read through typed decompiler
   output and the annotation ledger.
 - **Census frozen.** The CP map census and its maturity percentage are not a goal; decode device

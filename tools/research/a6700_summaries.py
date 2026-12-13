@@ -302,7 +302,7 @@ REGIONS = (
 
 
 def _agents_path(root: Path) -> Path:
-    for name in ("AGENTS.md", "AGENTS.MD"):
+    for name in ("AGENTS.md",):
         if (root / name).is_file():
             return root / name
     return root / "AGENTS.md"

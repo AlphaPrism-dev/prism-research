@@ -1,5 +1,9 @@
 # Emulators
 
+> [!WARNING]
+> **Active development has moved.** This directory is a frozen pre-split copy retained temporarily for legacy test compatibility.
+> Please open emulator issues and pull requests in **[`AlphaPrism-dev/emulators`](https://github.com/AlphaPrism-dev/emulators)**. See [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+
 Machines that boot captured Sony firmware on a PC. Firmware images and captures stay
 local and are never committed.
 

@@ -219,26 +219,22 @@ class StatusSnapshot:
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of="2026-12-11",
+    as_of="2026-12-13",
     latest=EvidenceRef(
-        evidence_id="E9889",
-        path="docs/evidence/9889-libmpr-retained-media-evidence-accounting.md",
-        date="2026-12-11",
-        title="Retained libmpr media evidence accounting",
+        evidence_id="E6700011",
+        path="docs/evidence/6700011-a6700-ap-darwin-sio-link-and-darwin-m3-machine.md",
+        date="2026-12-13",
+        title="ILCE-6700 Darwin sub-MCU model: the eMMC loader passes DwnCom:InitCom",
         demonstrated=(
-            "ILCE-6700 AP/CP co-sim and static decodes (E9767-E9772), cold run e9772-c1 to epoch 38000 with the models default on. "
-            "The AP starts the rec-still transition and the CP answers command 0x409D once the camera V event is modelled (cp-camv-sync, E9767). "
-            "Capcon request 0x3003 fails on six Backup items absent from map A; the camera's own values are added as overlay ms-lg (E9768). "
-            "The MTG clock change is scheduled once the reference V interrupts INTID 0xCA/0xCD are modelled (cp-mtg-ref-tick, E9770). "
-            "SYS_EVENT op 3 is sent by av-cam on the AP from its camera V interrupt (sysv-camv-irq, E9771); the time-stamp exchange runs. "
-            "Mode-sequencer module 3 answers command 0x23 only when the lens interface is idle; with the lens GPIO Backup items and the cp-lens-detect-open line model, LIF leaves state 0xF1 (E9772)."
+            "An opt-in AP SIO channel 0 device (a6700-sio, darwin-link) and a separate Cortex-M3 machine (sony-a6700-darwin) run the unmodified a6700 darwin_core.bin and exchange one real status frame with the AP. "
+            "Under the opt-in AP ROM boot (Mira ROM as a [W] stand-in, the live a6700 boot0 of E6700009), eMMC Loader 00.76 passes DwnCom:InitCom and Setup PCIe instead of stopping with fatal -305 (E6700004), also with the encrypted boot0 decrypted by the opt-in SPAcc engine (E6700010) in the same run."
         ),
         boundary=(
-            "Offline QEMU co-sim and static decodes; no camera, USB, SD or /dev/mem access. Live view is not reached: the lens interface parks in sub-state 0x13 because word 0x194FD18 stays 0xB instead of 8 (F31-H18, open). "
-            "The model frequencies rest on one contract each (cp-camv-sync at 27 MHz vs E9648 at 54 MHz is open); the Backup bytes are a derived input and are not published. "
-            "Fenced probes are sufficiency claims only, never evidence."
+            "QEMU emulation only; no camera access. The loader stops in Wake DDR polling the unmodelled DDR PHY 0xF105E400/0xF105F400. "
+            "The Darwin ADC inputs and the P5B level are assumptions inside the firmware's accept windows, not measurements; the Mira ROM is the A7 IV dump assumed identical. "
+            "All new options are default off; the default boot still reaches icount 145,058,138."
         ),
-        tier="OFFLINE QEMU + STATIC ANALYSIS (TECHNICAL CONTRACT)",
+        tier="EMULATOR REPORT",
     ),
     headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
     cards=(

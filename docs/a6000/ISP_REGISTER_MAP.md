@@ -11,9 +11,9 @@ Tools: `mods/a6000/look/gammamod` (`-F hwrd|hwdump|hwwr`), `mods/a6000/look/tool
 
 Credit: the CamCore (CC) ISP register layout this map is built on (the 96-word gamma at `+0x15300`, the Q10 colour matrix at
 `+0x1550c`, `+0x15480..+0x154b8`, the 3D-LUT bracket at `+0x15d40`, the 5x9x9 YCbCr delta LUT, rows summing to 1024) was first
-documented for the A6400 by [ivica00/bionz-x-research](https://github.com/ivica00/bionz-x-research) (MIT, (c) 2026 ivica00):
-[`docs/evidence/0505-av-cam-cc-3dlut-and-ec-gamma-pipeline.md`](https://github.com/ivica00/bionz-x-research/blob/main/docs/evidence/0505-av-cam-cc-3dlut-and-ec-gamma-pipeline.md),
-[`docs/ISP_TRANSFORM_CATALOG.md`](https://github.com/ivica00/bionz-x-research/blob/main/docs/ISP_TRANSFORM_CATALOG.md), the `arri_isp`
+documented for the A6400 by [AlphaPrism-dev/prism-research](https://github.com/AlphaPrism-dev/prism-research) (MIT, (c) 2026 ivica00):
+[`docs/evidence/0505-av-cam-cc-3dlut-and-ec-gamma-pipeline.md`](https://github.com/AlphaPrism-dev/prism-research/blob/main/docs/evidence/0505-av-cam-cc-3dlut-and-ec-gamma-pipeline.md),
+[`docs/ISP_TRANSFORM_CATALOG.md`](https://github.com/AlphaPrism-dev/prism-research/blob/main/docs/ISP_TRANSFORM_CATALOG.md), the `arri_isp`
 mod and `apps/lut-converter`. Everything marked **[V]** here was then checked on an A6000 (FW 3.21).
 
 ## 1. Access
