@@ -72,8 +72,8 @@
       "total": 1,
       "unmapped": 0,
       "located": 0,
-      "decompiled": 1,
-      "spec_ready": 0
+      "decompiled": 0,
+      "spec_ready": 1
     }
   },
   "notes": [

@@ -137,8 +137,8 @@
       "total": 20,
       "unmapped": 0,
       "located": 0,
-      "decompiled": 20,
-      "spec_ready": 0
+      "decompiled": 0,
+      "spec_ready": 20
     }
   },
   "notes": [
