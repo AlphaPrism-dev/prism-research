@@ -428,6 +428,16 @@ def prepare_mod_payload(
     return mod_name, raw
 
 
+def resolve_push_mod_list(mod_path: Path, target_id: str) -> list[Path]:
+    """Expand ``mod_path`` with any required dependency mods (dependencies first)."""
+    from src.a6400.mod_manager.catalog import resolve_required_mod_paths
+
+    paths, auto_deps = resolve_required_mod_paths([mod_path], target_id=target_id, deps_first=True)
+    for req_by, dep_path in auto_deps:
+        print(f"[deps] {req_by} requires {dep_path.name} -> flashing {dep_path} as well")
+    return paths
+
+
 def wifi_push_mod(
     mod_path: Path,
     host_spec: str,
@@ -526,7 +536,8 @@ def main(default_target: str = "a7c_203") -> None:
     if args.wifi is not None:
         if args.push_mod is None:
             raise RuntimeError("--wifi requires --push-mod <path>")
-        wifi_push_mod(args.push_mod, args.wifi, auto_on=not args.no_auto_on, use_gzip=args.gzip)
+        for m_path in resolve_push_mod_list(args.push_mod, cfg.target_id):
+            wifi_push_mod(m_path, args.wifi, auto_on=not args.no_auto_on, use_gzip=args.gzip)
         print("HOT-RELOAD QUEUED via Wi-Fi! Nudge MENU on the camera to activate.")
         return
 
@@ -552,7 +563,8 @@ def _run_flash_session(args, cfg, msc_pid, pc_remote_pid, stage_dir, default_mod
             if use_gzip and "gzip=1" not in receipt:
                 print(f"[{time.monotonic()-t0:.1f}s] Note: running watcher lacks gzip=1 marker; falling back to uncompressed hot-push.")
                 use_gzip = False
-            push_mod_via_watcher(sess, args.push_mod, t0, auto_on=not args.no_auto_on, use_gzip=use_gzip)
+            for m_path in resolve_push_mod_list(args.push_mod, cfg.target_id):
+                push_mod_via_watcher(sess, m_path, t0, auto_on=not args.no_auto_on, use_gzip=use_gzip)
             if args.arm_test:
                 payload = (args.arm_test.strip() + "\n").encode("ascii")
                 sess.j_write("/tmp/jiritsu/../../tmp_bt/mods/filmsim_test", payload)
@@ -678,7 +690,8 @@ def _run_flash_session(args, cfg, msc_pid, pc_remote_pid, stage_dir, default_mod
                 use_gz_def = args.gzip and ("gzip=1" in receipt)
                 if args.gzip and not use_gz_def:
                     print(f"[{time.monotonic()-t0:.1f}s] Note: running watcher lacks gzip=1 marker; falling back to uncompressed hot-push.")
-                push_mod_via_watcher(sess, default_mod, t0, auto_on=not args.no_auto_on, use_gzip=use_gz_def)
+                for m_path in resolve_push_mod_list(default_mod, cfg.target_id):
+                    push_mod_via_watcher(sess, m_path, t0, auto_on=not args.no_auto_on, use_gzip=use_gz_def)
             else:
                 print("Note: A7M3_RAM_WATCH_READY not in receipt; skipping hot-push.")
 

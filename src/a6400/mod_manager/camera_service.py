@@ -32,7 +32,7 @@ from tools.research.reload_mod import hook_bytes, parse_result, parse_smod_v2
 from tools.setup_usb_debugger import build_onboarding_bundle, detect_msc_camera
 
 from . import driver_broker, sd_sync, usb_driver
-from .catalog import RETIRED_MANAGED_MOD_FILENAMES
+from .catalog import RETIRED_MANAGED_MOD_FILENAMES, expand_runtime_selection
 from .ledger import KIND_DEBUGGER, KIND_SD_BOOT, KIND_TWEAK, CameraLedger, b64, unb64
 from .smod import parse_smod, validate_mod_filename
 from .tools_bundle import (
@@ -929,6 +929,26 @@ class CameraService:
         warnings: list[str] = []
         confirmation_items: list[dict[str, str]] = []
 
+        dep_res = expand_runtime_selection(runtime_sel, catalog)
+        runtime_sel = dep_res["selection"]
+        blocking_errors.extend(dep_res["blocking_errors"])
+        auto_added_ids: list[str] = list(dep_res["auto_added"])
+        required_by: dict[str, list[str]] = dict(dep_res["required_by"])
+        auto_included_mods = [
+            {
+                "id": dep_id,
+                "title": str(catalog_mods[dep_id]["title"]),
+                "filename": str(catalog_mods[dep_id]["filename"]),
+                "required_by": [
+                    str(catalog_mods[req_id]["title"])
+                    for req_id in required_by.get(dep_id, [])
+                    if req_id in catalog_mods
+                ],
+            }
+            for dep_id in auto_added_ids
+            if dep_id in catalog_mods
+        ]
+
         if not camera.get("connected"):
             blocking_errors.append("No Sony camera detected in USB Mass Storage mode.")
         elif camera.get("state") == "msc_blocked":
@@ -1239,6 +1259,8 @@ class CameraService:
             "has_changes": has_changes,
             "blocking_errors": blocking_errors,
             "warnings": warnings,
+            "auto_included_mods": auto_included_mods,
+            "required_by": required_by,
             "requires_confirmation": bool(confirmation_items),
             "confirmation_items": confirmation_items,
             "needs_debugger_bootstrap": needs_debugger_bootstrap,

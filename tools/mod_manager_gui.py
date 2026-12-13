@@ -30,6 +30,7 @@ from src.a6400.mod_manager.catalog import (
     SUPPORTED_CATALOG_TARGETS,
     build_catalog,
     custom_mods_dir,
+    expand_runtime_selection,
     import_custom_mod,
     import_custom_mod_bytes,
     remove_custom_mod,
@@ -420,11 +421,15 @@ class ModManagerApi:
 
     def _selected_mod_dicts(self, runtime_selection: dict[str, bool]) -> tuple[list[dict[str, Any]], set[str]]:
         catalog = self._catalog()
+        dep_res = expand_runtime_selection(runtime_selection or {}, catalog)
+        if dep_res["blocking_errors"]:
+            raise RuntimeError("; ".join(dep_res["blocking_errors"]))
+        effective_sel = dep_res["selection"]
         desired: list[dict[str, Any]] = []
         managed: set[str] = set()
         for mod in catalog["runtime_mods"]:
             managed.add(str(mod["filename"]))
-            if runtime_selection.get(str(mod["id"])) and mod.get("available"):
+            if effective_sel.get(str(mod["id"])) and mod.get("available"):
                 desired.append(mod)
         return desired, managed
 
