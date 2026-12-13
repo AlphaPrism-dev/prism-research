@@ -44,6 +44,10 @@ def build_mlv2_sd_package(
     for mod_path in mod_list:
         if mod_path.name == "SubmenuTest.mod":
             raise ValueError("Refusing to package Unicorn-only fixture SubmenuTest.mod for camera use (E0846)")
+    if mod_list:
+        from src.a6400.mod_manager.catalog import resolve_required_mod_paths
+
+        mod_list, _auto_deps = resolve_required_mod_paths(mod_list, target_id=norm_target)
     if mod_list or dir_list or slim:
         for mod_path in mod_list:
             members[mod_path.name] = mod_path.read_bytes()
