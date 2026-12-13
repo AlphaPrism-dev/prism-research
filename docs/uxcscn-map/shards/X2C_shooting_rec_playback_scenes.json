@@ -27,12 +27,13 @@
         "entry_count": 8,
         "valid_entries": 8,
         "first_res_id": "0x7e020000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (8 records, 93 nodes, 85 rects; 0 errors)."
       },
       {
         "name": "view3DPb.uxc",
@@ -44,12 +45,13 @@
         "entry_count": 6,
         "valid_entries": 6,
         "first_res_id": "0x7e06e000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (6 records, 4 nodes, 3 rects; 0 errors)."
       },
       {
         "name": "viewAfAdjustment.uxc",
@@ -61,12 +63,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e090000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 17 nodes, 15 rects; 0 errors)."
       },
       {
         "name": "viewAfTrackingSpeed.uxc",
@@ -78,12 +81,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e0dc000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 17 nodes, 11 rects; 0 errors)."
       },
       {
         "name": "viewAudioRecLevel_D.uxc",
@@ -95,13 +99,14 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e102000",
-        "state": "LOCATED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9573"
+          "E9573",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (1 records, 10 nodes, 8 rects; 0 errors)."
       },
       {
         "name": "viewAutoDualRec.uxc",
@@ -113,13 +118,14 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e0c6000",
-        "state": "LOCATED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9573"
+          "E9573",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 11 nodes, 10 rects; 0 errors)."
       },
       {
         "name": "viewAutoPlay.uxc",
@@ -131,12 +137,13 @@
         "entry_count": 8,
         "valid_entries": 3,
         "first_res_id": "0x7e074001",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 7 nodes, 7 rects; 0 errors)."
       },
       {
         "name": "viewAutoPlaySetting.uxc",
@@ -148,12 +155,13 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e00a000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 14 nodes, 14 rects; 0 errors)."
       },
       {
         "name": "viewAutoSelection.uxc",
@@ -165,12 +173,13 @@
         "entry_count": 3,
         "valid_entries": 2,
         "first_res_id": "0x7e0fc001",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 10 nodes, 8 rects; 0 errors)."
       },
       {
         "name": "viewBeautyEffect.uxc",
@@ -182,12 +191,13 @@
         "entry_count": 20,
         "valid_entries": 19,
         "first_res_id": "0x7e156001",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (19 records, 78 nodes, 78 rects; 0 errors)."
       },
       {
         "name": "viewCommonShootingSetting.uxc",
@@ -199,13 +209,14 @@
         "entry_count": 22,
         "valid_entries": 9,
         "first_res_id": "0x7e0fa002",
-        "state": "LOCATED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9573"
+          "E9573",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (9 records, 57 nodes, 54 rects; 0 errors)."
       },
       {
         "name": "viewContPbGroup.uxc",
@@ -217,12 +228,13 @@
         "entry_count": 17,
         "valid_entries": 14,
         "first_res_id": "0x7e0c4000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (14 records, 82 nodes, 65 rects; 0 errors)."
       },
       {
         "name": "viewContPriorityExpMode.uxc",
@@ -234,12 +246,13 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e0c2000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (1 records, 7 nodes, 6 rects; 0 errors)."
       },
       {
         "name": "viewCreateFolder.uxc",
@@ -251,12 +264,13 @@
         "entry_count": 3,
         "valid_entries": 2,
         "first_res_id": "0x7e0b4000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 4 nodes, 4 rects; 0 errors)."
       },
       {
         "name": "viewCreativeStyle.uxc",
@@ -268,12 +282,13 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e07e000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 16 nodes, 16 rects; 0 errors)."
       },
       {
         "name": "viewCustomWB.uxc",
@@ -285,12 +300,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e034000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 40 nodes, 38 rects; 0 errors)."
       },
       {
         "name": "viewCustomZebra.uxc",
@@ -302,12 +318,13 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e16a000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 18 nodes, 17 rects; 0 errors)."
       },
       {
         "name": "viewDeleteAllIn4Single.uxc",
@@ -319,12 +336,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e01c000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 11 nodes, 10 rects; 0 errors)."
       },
       {
         "name": "viewDeleteSelected4Index.uxc",
@@ -336,12 +354,13 @@
         "entry_count": 30,
         "valid_entries": 6,
         "first_res_id": "0x7e000018",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (6 records, 33 nodes, 15 rects; 0 errors)."
       },
       {
         "name": "viewDeleteSelected4Single.uxc",
@@ -353,12 +372,13 @@
         "entry_count": 13,
         "valid_entries": 12,
         "first_res_id": "0x7e048000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (12 records, 44 nodes, 29 rects; 0 errors)."
       },
       {
         "name": "viewDeleteThis4Index.uxc",
@@ -370,12 +390,13 @@
         "entry_count": 4,
         "valid_entries": 1,
         "first_res_id": "0x7e110003",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (1 records, 2 nodes, 2 rects; 0 errors)."
       },
       {
         "name": "viewDeleteThis4Single.uxc",
@@ -387,12 +408,13 @@
         "entry_count": 9,
         "valid_entries": 2,
         "first_res_id": "0x7e018002",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 3 nodes, 3 rects; 0 errors)."
       },
       {
         "name": "viewDeleteThisConfirm4Index.uxc",
@@ -404,12 +426,13 @@
         "entry_count": 7,
         "valid_entries": 1,
         "first_res_id": "0x7e10e006",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (1 records, 2 nodes, 2 rects; 0 errors)."
       },
       {
         "name": "viewDemoMoviePb.uxc",
@@ -421,12 +444,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e02c000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 6 nodes, 6 rects; 0 errors)."
       },
       {
         "name": "viewDgtlZoomSetting.uxc",
@@ -438,12 +462,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e0c0000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 25 nodes, 19 rects; 0 errors)."
       },
       {
         "name": "viewDpofCancelAll.uxc",
@@ -455,12 +480,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e06c000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 11 nodes, 10 rects; 0 errors)."
       },
       {
         "name": "viewDpofPhotoBookDatePrint.uxc",
@@ -472,12 +498,13 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e072000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 5 nodes, 5 rects; 0 errors)."
       },
       {
         "name": "viewDpofPhotoBookSelected4Index.uxc",
@@ -489,12 +516,13 @@
         "entry_count": 6,
         "valid_entries": 6,
         "first_res_id": "0x7e0aa000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (6 records, 33 nodes, 15 rects; 0 errors)."
       },
       {
         "name": "viewDpofPhotoBookSelected4Single.uxc",
@@ -506,12 +534,13 @@
         "entry_count": 12,
         "valid_entries": 12,
         "first_res_id": "0x7e022000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (12 records, 44 nodes, 29 rects; 0 errors)."
       },
       {
         "name": "viewDpofSetting.uxc",
@@ -523,12 +552,13 @@
         "entry_count": 4,
         "valid_entries": 3,
         "first_res_id": "0x7e0a8000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 13 nodes, 13 rects; 0 errors)."
       },
       {
         "name": "viewEvfAdjustment_D.uxc",
@@ -540,12 +570,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e0de000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 8 nodes, 7 rects; 0 errors)."
       },
       {
         "name": "viewEvfBrightness.uxc",
@@ -557,12 +588,13 @@
         "entry_count": 6,
         "valid_entries": 4,
         "first_res_id": "0x7e006002",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (4 records, 13 nodes, 12 rects; 0 errors)."
       },
       {
         "name": "viewExposureCompensation.uxc",
@@ -574,12 +606,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e012000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 19 nodes, 13 rects; 0 errors)."
       },
       {
         "name": "viewFaceDetection.uxc",
@@ -591,12 +624,13 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e056000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 14 nodes, 13 rects; 0 errors)."
       },
       {
         "name": "viewFinderFrameRate.uxc",
@@ -608,12 +642,13 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e170000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 9 nodes, 8 rects; 0 errors)."
       },
       {
         "name": "viewFlashLevel.uxc",
@@ -625,12 +660,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e070000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 18 nodes, 12 rects; 0 errors)."
       },
       {
         "name": "viewFocusArea.uxc",
@@ -642,12 +678,13 @@
         "entry_count": 5,
         "valid_entries": 5,
         "first_res_id": "0x7e038000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (5 records, 45 nodes, 26 rects; 0 errors)."
       },
       {
         "name": "viewFocusAreaLimitation.uxc",
@@ -659,12 +696,13 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e04a000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 66 nodes, 66 rects; 0 errors)."
       },
       {
         "name": "viewFocusArea_C.uxc",
@@ -676,12 +714,13 @@
         "entry_count": 7,
         "valid_entries": 5,
         "first_res_id": "0x7e0e2000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (5 records, 35 nodes, 34 rects; 0 errors)."
       },
       {
         "name": "viewFocusControl.uxc",
@@ -693,12 +732,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e100000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 18 nodes, 18 rects; 0 errors)."
       },
       {
         "name": "viewFocusMagnification.uxc",
@@ -710,12 +750,13 @@
         "entry_count": 10,
         "valid_entries": 7,
         "first_res_id": "0x7e010000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (7 records, 83 nodes, 74 rects; 0 errors)."
       },
       {
         "name": "viewFocusMagnificationMovie.uxc",
@@ -727,13 +768,14 @@
         "entry_count": 7,
         "valid_entries": 7,
         "first_res_id": "0x7e158000",
-        "state": "LOCATED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9572"
+          "E9572",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (7 records, 81 nodes, 76 rects; 0 errors)."
       },
       {
         "name": "viewFocusMode.uxc",
@@ -745,12 +787,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e082000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 13 nodes, 11 rects; 0 errors)."
       },
       {
         "name": "viewFocusRangeLimiter.uxc",
@@ -762,12 +805,13 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e1a0000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (1 records, 8 nodes, 8 rects; 0 errors)."
       },
       {
         "name": "viewFocusSet.uxc",
@@ -779,12 +823,13 @@
         "entry_count": 10,
         "valid_entries": 8,
         "first_res_id": "0x7e14a001",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (8 records, 64 nodes, 64 rects; 0 errors)."
       },
       {
         "name": "viewFormat.uxc",
@@ -796,12 +841,13 @@
         "entry_count": 6,
         "valid_entries": 6,
         "first_res_id": "0x7e09a000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (6 records, 10 nodes, 10 rects; 0 errors)."
       },
       {
         "name": "viewFtpExecution.uxc",
@@ -813,12 +859,13 @@
         "entry_count": 29,
         "valid_entries": 9,
         "first_res_id": "0x7e18c00d",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (9 records, 59 nodes, 58 rects; 0 errors)."
       },
       {
         "name": "viewFtpResult.uxc",
@@ -830,12 +877,13 @@
         "entry_count": 2,
         "valid_entries": 1,
         "first_res_id": "0x7e190001",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (1 records, 7 nodes, 7 rects; 0 errors)."
       },
       {
         "name": "viewFtpServer.uxc",
@@ -847,12 +895,13 @@
         "entry_count": 7,
         "valid_entries": 7,
         "first_res_id": "0x7e194000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (7 records, 43 nodes, 42 rects; 0 errors)."
       },
       {
         "name": "viewGroupSelectionCalendar.uxc",
@@ -864,12 +913,13 @@
         "entry_count": 12,
         "valid_entries": 9,
         "first_res_id": "0x7e114002",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (9 records, 58 nodes, 55 rects; 0 errors)."
       },
       {
         "name": "viewGroupSelectionFolder.uxc",
@@ -881,12 +931,13 @@
         "entry_count": 12,
         "valid_entries": 6,
         "first_res_id": "0x7e116004",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (6 records, 40 nodes, 27 rects; 0 errors)."
       },
       {
         "name": "viewIREditOne.uxc",
@@ -898,12 +949,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e0b0000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 216 nodes, 213 rects; 0 errors)."
       },
       {
         "name": "viewISORange.uxc",
@@ -915,12 +967,13 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e03e000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 13 nodes, 13 rects; 0 errors)."
       },
       {
         "name": "viewImageRotate.uxc",
@@ -932,12 +985,13 @@
         "entry_count": 4,
         "valid_entries": 4,
         "first_res_id": "0x7e042000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (4 records, 16 nodes, 8 rects; 0 errors)."
       },
       {
         "name": "viewIndexPb.uxc",
@@ -949,12 +1003,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e092000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 43 nodes, 23 rects; 0 errors)."
       },
       {
         "name": "viewIndividualRecognition.uxc",
@@ -966,12 +1021,13 @@
         "entry_count": 7,
         "valid_entries": 4,
         "first_res_id": "0x7e0ae000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (4 records, 23 nodes, 22 rects; 0 errors)."
       },
       {
         "name": "viewIntervalSetting.uxc",
@@ -983,12 +1039,13 @@
         "entry_count": 6,
         "valid_entries": 3,
         "first_res_id": "0x7e0d6003",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 31 nodes, 31 rects; 0 errors)."
       },
       {
         "name": "viewIsoAutoMinSS.uxc",
@@ -1000,12 +1057,13 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e166000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 7 nodes, 6 rects; 0 errors)."
       },
       {
         "name": "viewIsoSensitivity.uxc",
@@ -1017,12 +1075,13 @@
         "entry_count": 7,
         "valid_entries": 2,
         "first_res_id": "0x7e05a002",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 23 nodes, 22 rects; 0 errors)."
       },
       {
         "name": "viewLcdBrightness.uxc",
@@ -1034,12 +1093,13 @@
         "entry_count": 5,
         "valid_entries": 3,
         "first_res_id": "0x7e146000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 11 nodes, 9 rects; 0 errors)."
       },
       {
         "name": "viewLensRing.uxc",
@@ -1051,12 +1111,13 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e0d2000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 36 nodes, 36 rects; 0 errors)."
       },
       {
         "name": "viewManualControlDial_D.uxc",
@@ -1068,12 +1129,13 @@
         "entry_count": 23,
         "valid_entries": 20,
         "first_res_id": "0x7e0f6000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (20 records, 129 nodes, 125 rects; 0 errors)."
       },
       {
         "name": "viewMediaCopy.uxc",
@@ -1085,12 +1147,13 @@
         "entry_count": 6,
         "valid_entries": 6,
         "first_res_id": "0x7e0f4000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (6 records, 34 nodes, 31 rects; 0 errors)."
       },
       {
         "name": "viewMediaFileMgmt.uxc",
@@ -1102,12 +1165,13 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e0ba000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 19 nodes, 19 rects; 0 errors)."
       },
       {
         "name": "viewMonitorBrightness.uxc",
@@ -1119,12 +1183,13 @@
         "entry_count": 11,
         "valid_entries": 4,
         "first_res_id": "0x7e004002",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (4 records, 13 nodes, 12 rects; 0 errors)."
       },
       {
         "name": "viewMovieExpMode.uxc",
@@ -1136,13 +1201,14 @@
         "entry_count": 4,
         "valid_entries": 4,
         "first_res_id": "0x7e088000",
-        "state": "LOCATED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9572"
+          "E9572",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (4 records, 29 nodes, 27 rects; 0 errors)."
       },
       {
         "name": "viewMoviePb.uxc",
@@ -1154,12 +1220,13 @@
         "entry_count": 19,
         "valid_entries": 16,
         "first_res_id": "0x7e040002",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (16 records, 164 nodes, 159 rects; 0 errors)."
       },
       {
         "name": "viewMoviePreview.uxc",
@@ -1171,13 +1238,14 @@
         "entry_count": 5,
         "valid_entries": 5,
         "first_res_id": "0x7e118000",
-        "state": "LOCATED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9572"
+          "E9572",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (5 records, 35 nodes, 33 rects; 0 errors)."
       },
       {
         "name": "viewNoImage.uxc",
@@ -1189,12 +1257,13 @@
         "entry_count": 7,
         "valid_entries": 6,
         "first_res_id": "0x7e112001",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (6 records, 29 nodes, 26 rects; 0 errors)."
       },
       {
         "name": "viewObjectTracking.uxc",
@@ -1206,12 +1275,13 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e0ac000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 14 nodes, 13 rects; 0 errors)."
       },
       {
         "name": "viewObjecttrackingBase.uxc",
@@ -1223,12 +1293,13 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e0b8000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 13 nodes, 13 rects; 0 errors)."
       },
       {
         "name": "viewPanoramaPb.uxc",
@@ -1240,12 +1311,13 @@
         "entry_count": 16,
         "valid_entries": 9,
         "first_res_id": "0x7e030003",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (9 records, 33 nodes, 21 rects; 0 errors)."
       },
       {
         "name": "viewPanoramaStl.uxc",
@@ -1257,12 +1329,13 @@
         "entry_count": 46,
         "valid_entries": 37,
         "first_res_id": "0x7e058002",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (37 records, 573 nodes, 546 rects; 0 errors)."
       },
       {
         "name": "viewPhotoCapture.uxc",
@@ -1274,12 +1347,13 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e172000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (1 records, 5 nodes, 5 rects; 0 errors)."
       },
       {
         "name": "viewPictureEffectPb_C.uxc",
@@ -1291,12 +1365,13 @@
         "entry_count": 5,
         "valid_entries": 5,
         "first_res_id": "0x7e0ee000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (5 records, 27 nodes, 23 rects; 0 errors)."
       },
       {
         "name": "viewPictureProfile.uxc",
@@ -1308,12 +1383,13 @@
         "entry_count": 8,
         "valid_entries": 5,
         "first_res_id": "0x7e15e002",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (5 records, 13 nodes, 11 rects; 0 errors)."
       },
       {
         "name": "viewPlayingMedia_D.uxc",
@@ -1325,12 +1401,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e0f8000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 14 nodes, 13 rects; 0 errors)."
       },
       {
         "name": "viewProtectAll.uxc",
@@ -1342,12 +1419,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e05e000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 12 nodes, 11 rects; 0 errors)."
       },
       {
         "name": "viewProtectSelected4Index.uxc",
@@ -1359,12 +1437,13 @@
         "entry_count": 18,
         "valid_entries": 5,
         "first_res_id": "0x7e0a400d",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (5 records, 38 nodes, 14 rects; 0 errors)."
       },
       {
         "name": "viewProtectSelected4Single.uxc",
@@ -1376,12 +1455,13 @@
         "entry_count": 11,
         "valid_entries": 11,
         "first_res_id": "0x7e016000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (11 records, 35 nodes, 28 rects; 0 errors)."
       },
       {
         "name": "viewRating.uxc",
@@ -1393,12 +1473,13 @@
         "entry_count": 11,
         "valid_entries": 9,
         "first_res_id": "0x7e1a2001",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (9 records, 88 nodes, 71 rects; 0 errors)."
       },
       {
         "name": "viewRatingLimitSetting.uxc",
@@ -1410,12 +1491,13 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e1a4000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 26 nodes, 25 rects; 0 errors)."
       },
       {
         "name": "viewRecDriveMode.uxc",
@@ -1427,12 +1509,13 @@
         "entry_count": 9,
         "valid_entries": 5,
         "first_res_id": "0x7e08c003",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (5 records, 13 nodes, 12 rects; 0 errors)."
       },
       {
         "name": "viewRegisteredAfFrame.uxc",
@@ -1444,12 +1527,13 @@
         "entry_count": 3,
         "valid_entries": 1,
         "first_res_id": "0x7e198002",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (1 records, 7 nodes, 6 rects; 0 errors)."
       },
       {
         "name": "viewSLogDispAssist.uxc",
@@ -1461,12 +1545,13 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e16c000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 10 nodes, 9 rects; 0 errors)."
       },
       {
         "name": "viewScnSelection.uxc",
@@ -1478,12 +1563,13 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e02e000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (1 records, 6 nodes, 5 rects; 0 errors)."
       },
       {
         "name": "viewSelectContentType.uxc",
@@ -1495,12 +1581,13 @@
         "entry_count": 4,
         "valid_entries": 4,
         "first_res_id": "0x7e132000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (4 records, 15 nodes, 15 rects; 0 errors)."
       },
       {
         "name": "viewSelectFolder.uxc",
@@ -1512,12 +1599,13 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e0b6000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (1 records, 8 nodes, 8 rects; 0 errors)."
       },
       {
         "name": "viewSelectTransferType.uxc",
@@ -1529,12 +1617,13 @@
         "entry_count": 28,
         "valid_entries": 2,
         "first_res_id": "0x7e19e00b",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 13 nodes, 12 rects; 0 errors)."
       },
       {
         "name": "viewSelfTimerOnBracket.uxc",
@@ -1546,12 +1635,13 @@
         "entry_count": 3,
         "valid_entries": 2,
         "first_res_id": "0x7e168001",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 11 nodes, 10 rects; 0 errors)."
       },
       {
         "name": "viewSendSelected4Index.uxc",
@@ -1563,12 +1653,13 @@
         "entry_count": 7,
         "valid_entries": 5,
         "first_res_id": "0x7e136001",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (5 records, 35 nodes, 18 rects; 0 errors)."
       },
       {
         "name": "viewSendSelected4IndexFtp.uxc",
@@ -1580,12 +1671,13 @@
         "entry_count": 14,
         "valid_entries": 14,
         "first_res_id": "0x7e196000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (14 records, 120 nodes, 81 rects; 0 errors)."
       },
       {
         "name": "viewSendSelected4Single.uxc",
@@ -1597,12 +1689,13 @@
         "entry_count": 11,
         "valid_entries": 6,
         "first_res_id": "0x7e134003",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (6 records, 61 nodes, 36 rects; 0 errors)."
       },
       {
         "name": "viewSendSelected4SingleFtp.uxc",
@@ -1614,12 +1707,13 @@
         "entry_count": 20,
         "valid_entries": 20,
         "first_res_id": "0x7e192000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (20 records, 176 nodes, 140 rects; 0 errors)."
       },
       {
         "name": "viewSendToComputer.uxc",
@@ -1631,12 +1725,13 @@
         "entry_count": 14,
         "valid_entries": 13,
         "first_res_id": "0x7e12a000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (13 records, 56 nodes, 56 rects; 0 errors)."
       },
       {
         "name": "viewSendToSmartphone.uxc",
@@ -1648,12 +1743,13 @@
         "entry_count": 24,
         "valid_entries": 20,
         "first_res_id": "0x7e138002",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (20 records, 160 nodes, 150 rects; 0 errors)."
       },
       {
         "name": "viewShootingInfoDisp.uxc",
@@ -1665,12 +1761,13 @@
         "entry_count": 3,
         "valid_entries": 2,
         "first_res_id": "0x7e044000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 32 nodes, 31 rects; 0 errors)."
       },
       {
         "name": "viewShutterSpeed.uxc",
@@ -1682,12 +1779,13 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e186000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (1 records, 10 nodes, 8 rects; 0 errors)."
       },
       {
         "name": "viewSinglePb.uxc",
@@ -1699,12 +1797,13 @@
         "entry_count": 25,
         "valid_entries": 17,
         "first_res_id": "0x7e032000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (17 records, 102 nodes, 81 rects; 0 errors)."
       },
       {
         "name": "viewSinglePb4K.uxc",
@@ -1716,12 +1815,13 @@
         "entry_count": 6,
         "valid_entries": 5,
         "first_res_id": "0x7e142001",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (5 records, 32 nodes, 24 rects; 0 errors)."
       },
       {
         "name": "viewSmileShutter.uxc",
@@ -1733,12 +1833,13 @@
         "entry_count": 5,
         "valid_entries": 5,
         "first_res_id": "0x7e080000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (5 records, 16 nodes, 14 rects; 0 errors)."
       },
       {
         "name": "viewStlrec.uxc",
@@ -1750,12 +1851,13 @@
         "entry_count": 85,
         "valid_entries": 24,
         "first_res_id": "0x7e008000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (24 records, 400 nodes, 356 rects; 0 errors)."
       },
       {
         "name": "viewTriDial.uxc",
@@ -1767,12 +1869,13 @@
         "entry_count": 4,
         "valid_entries": 4,
         "first_res_id": "0x7e148000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (4 records, 39 nodes, 33 rects; 0 errors)."
       },
       {
         "name": "viewUsbAuto.uxc",
@@ -1784,12 +1887,13 @@
         "entry_count": 13,
         "valid_entries": 11,
         "first_res_id": "0x7e06a000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (11 records, 57 nodes, 57 rects; 0 errors)."
       },
       {
         "name": "viewUsbMTP.uxc",
@@ -1801,12 +1905,13 @@
         "entry_count": 11,
         "valid_entries": 9,
         "first_res_id": "0x7e03c000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (9 records, 60 nodes, 60 rects; 0 errors)."
       },
       {
         "name": "viewUsbMassStorage.uxc",
@@ -1818,12 +1923,13 @@
         "entry_count": 13,
         "valid_entries": 8,
         "first_res_id": "0x7e036000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (8 records, 60 nodes, 60 rects; 0 errors)."
       },
       {
         "name": "viewUsbRemotePc.uxc",
@@ -1835,12 +1941,13 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e0f2000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 8 nodes, 8 rects; 0 errors)."
       },
       {
         "name": "viewViewOnTVForConnect.uxc",
@@ -1852,12 +1959,13 @@
         "entry_count": 13,
         "valid_entries": 5,
         "first_res_id": "0x7e12e000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (5 records, 26 nodes, 26 rects; 0 errors)."
       },
       {
         "name": "viewViewOnTVForSinglePb.uxc",
@@ -1869,12 +1977,13 @@
         "entry_count": 9,
         "valid_entries": 3,
         "first_res_id": "0x7e130005",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 18 nodes, 15 rects; 0 errors)."
       },
       {
         "name": "viewViewOnTVForSlideShow.uxc",
@@ -1886,12 +1995,13 @@
         "entry_count": 6,
         "valid_entries": 3,
         "first_res_id": "0x7e128003",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 19 nodes, 16 rects; 0 errors)."
       },
       {
         "name": "viewViewOnTVForSlideShowSetting.uxc",
@@ -1903,12 +2013,13 @@
         "entry_count": 11,
         "valid_entries": 3,
         "first_res_id": "0x7e124007",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (3 records, 21 nodes, 21 rects; 0 errors)."
       },
       {
         "name": "viewVolume.uxc",
@@ -1920,12 +2031,13 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e10c000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (1 records, 6 nodes, 5 rects; 0 errors)."
       },
       {
         "name": "viewWhiteBalance.uxc",
@@ -1937,12 +2049,13 @@
         "entry_count": 8,
         "valid_entries": 6,
         "first_res_id": "0x7e068000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (6 records, 102 nodes, 97 rects; 0 errors)."
       },
       {
         "name": "viewZoomAssist.uxc",
@@ -1954,12 +2067,13 @@
         "entry_count": 3,
         "valid_entries": 2,
         "first_res_id": "0x7e174000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 47 nodes, 37 rects; 0 errors)."
       },
       {
         "name": "viewZoomPb.uxc",
@@ -1971,12 +2085,13 @@
         "entry_count": 4,
         "valid_entries": 4,
         "first_res_id": "0x7e00e000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (4 records, 29 nodes, 22 rects; 0 errors)."
       },
       {
         "name": "viewmovierecpatch.uxc",
@@ -1988,12 +2103,13 @@
         "entry_count": 109,
         "valid_entries": 34,
         "first_res_id": "0x7e03a006",
-        "state": "LOCATED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "map:uxcscn#UXC05"
+          "map:uxcscn#UXC05",
+          "E9646"
         ],
-        "note": "34/109 valid 0x7e03a0xx scene entries with 64-byte scene record headers verified."
+        "note": "Decoded 0x7e scene payload (34 records, 540 nodes, 474 rects; 0 errors)."
       },
       {
         "name": "viewresetRegisteredAfFrame.uxc",
@@ -2005,12 +2121,13 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e19a000",
-        "state": "UNMAPPED",
+        "state": "DECOMPILED",
         "evidence": [
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9646"
         ],
-        "note": "Outer header and offset table parsed; internal scene/widget payload unverified."
+        "note": "Decoded 0x7e scene payload (2 records, 12 nodes, 11 rects; 0 errors)."
       }
     ],
     "anchors": []

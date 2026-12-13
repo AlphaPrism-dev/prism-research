@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libObj.so shared library as a subject: its ELF32 ARM Thumb-2 build identity, the tracked ten-domain shard map (O1A-O1C, O2A-O2F, O9R) and its maturity, PLT/GOT dynamic-link providers, [TAG] string cross-references, exported leaf and internal tail-witness contracts, DefRootView/M_ROOT startup framework, WidgetLayouter/GEN_*/CmnViewMenuData UI layers, and InfMovieEncoder/MprAcsr/ObjMovieRecorder/audio-decoder movie bridges. Covers the updater nflasha15 build (60ffd2b0...) and notes the captured camera build (e88b7e0f...) where translated. Not covered: viewUnified2.so concrete DefRootView overrides, av-cam.bin RTOS producers (ObjPower), libmpr.so internal encoder implementation (see libmpr), and live camera execution.
 - **Evidence span:** see record index; last reviewed 2026-12-07.
-- **Deep review:** 15 of 15 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 15 of 16 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -54,6 +54,7 @@ Current knowledge:
 - **OBJ04** `OFFLINE` Unlike libmpr.so, libObj.so is predominantly PIC for .rodata [TAG] string loads (33,764 verified thumb_ldr_add_pc sites vs 591 thumb_ldr_literal_reloc sites), locating 1,505 of 1,548 [TAG] tokens in E2742 and leaving 28 tags UNMAPPED (6 data-reference-only, 22 unreached by flow decoding). ([E2742](../evidence/2742-libmpr-libobj-tag-string-xrefs.md))
 - **OBJ05** `OFFLINE` Bounded symbolic + Unicorn verification (E2743) proved complete load-base-independent contracts for 327 exported leaf function addresses (O1B 114, O1C 106, O2A 4, O2C 2, O2D 5, O2F 3, O9R 93) across 374 paths and 21,724 test cases with 126,430 memory accesses compared. ([E2743](../evidence/2743-libmpr-libobj-exported-leaf-function-contracts.md))
 - **OBJ15** `OFFLINE` The live-captured camera build of libObj.so (20,862,756 B, SHA-256 e88b7e0fc61b8c98ac06c1979e6ebdd3fa8a2a49384b3fd5ffc8d06da4174ef1) matches 79.89 % of matched dynamic symbols (1,518 of 1,900) identically against the updater build, with non-uniform clustered deltas (-0x78, -0x70, -0x80, 0, +0x940). ([E0795](../evidence/0795-a6400-libmpr-libobj-opengate-swarm.md))
+- **OBJ16** `OFFLINE` libObj.so O2E (2 imports, 4 tags) and O2F (3 exports, 74 imports, 18 tags) verified via .dynsym/.rodata and Unicorn Thumb-2 replay of 0x002c85a6, 0x0031643c, and 0x00855e1c, promoting all verified items to DECOMPILED. ([E9651](../evidence/9651-libobj-o2e-o2f-decode-and-unicorn-verification.md))
 
 Do not rely on:
 
@@ -84,6 +85,7 @@ Current knowledge:
 - **OBJ02** `OFFLINE` After E0858, the ten-domain libObj.so shard map (denominators: 10 ABI, 1,853 exports, 1,548 tags, 60,213 functions, 1,919 imports) validates at 39.90 % overall maturity: ABI 72.50 % (4 SPEC_READY, 5 DECOMPILED, 1 LOCATED), exports 56.16 %, tags 29.64 %, functions 20.22 %, and imports 36.40 %. ([E0858](../evidence/0858-libobj-o2b-movie-encoder-and-o1a-defroot-contracts.md), [E2741](../evidence/2741-libmpr-libobj-import-providers.md), [E2742](../evidence/2742-libmpr-libobj-tag-string-xrefs.md), [E2743](../evidence/2743-libmpr-libobj-exported-leaf-function-contracts.md), [E2748](../evidence/2748-libobj-defroot-boot-and-menu-data-abi.md), [E2754](../evidence/2754-libobj-tail-branch-entry-witnesses.md))
 - **OBJ04** `OFFLINE` Unlike libmpr.so, libObj.so is predominantly PIC for .rodata [TAG] string loads (33,764 verified thumb_ldr_add_pc sites vs 591 thumb_ldr_literal_reloc sites), locating 1,505 of 1,548 [TAG] tokens in E2742 and leaving 28 tags UNMAPPED (6 data-reference-only, 22 unreached by flow decoding). ([E2742](../evidence/2742-libmpr-libobj-tag-string-xrefs.md))
 - **OBJ06** `OFFLINE` Tail-branch and call closure over 16 levels (E2754) witnessed 4,725 previously unwitnessed O9R internal .ARM.exidx rows (2,432 tail, 2,293 call) and promoted 1,544 rows to DECOMPILED, leaving 41,393 O9R internal rows UNMAPPED. ([E2754](../evidence/2754-libobj-tail-branch-entry-witnesses.md))
+- **OBJ16** `OFFLINE` libObj.so O2E (2 imports, 4 tags) and O2F (3 exports, 74 imports, 18 tags) verified via .dynsym/.rodata and Unicorn Thumb-2 replay of 0x002c85a6, 0x0031643c, and 0x00855e1c, promoting all verified items to DECOMPILED. ([E9651](../evidence/9651-libobj-o2e-o2f-decode-and-unicorn-verification.md))
 
 ### <a id="libobj-o1a"></a>O1A ELF ABI, .init_array, OSAL/UIPC & DefRootView shard
 
@@ -259,7 +261,7 @@ Current knowledge:
 - **OBJ11** `OFFLINE` O2B movie exports (14 DECOMPILED) include ModelDemoMoviePbToInstance, ModelMediaDemoMovieToInstance, ModelMovieRecToInstance, ModelMovieRecManualSubToInstance, ObjMovieRecorder_Create/Destroy/Init, and three blogEventSequence overloads that pack 12/18-byte big-endian type-4 records to OSAL queue 0x008f013a (id 0x0083) via setBlogData 0x00847e68; audio playback requests in O2B (MprIf::AudioDecOpen/Start/Stop/Close/ChangeSpeed) pack speed as adjacent numerator/denominator bytes. ([E8530](../evidence/8530-libobj-o2b-blog-objmovierec.md), [E8566](../evidence/8566-libobj-audio-decoder.md), [E0795](../evidence/0795-a6400-libmpr-libobj-opengate-swarm.md))
 - **OBJ12** `OFFLINE` Static Capstone Thumb-2 audit E0858 promotes O2B tags InfMovieEncoder (413 occurrences, 460 code refs) and MprAcsr (244 occurrences, 280 code refs) plus all 431 LOCATED O2B imports (429 mapped to .rel.plt stubs with 983 direct Thumb call sites; 2 .rel.dyn STT_OBJECT pointers MprCtrl::mp_mprIf at 0x0136d72c and MprCtrl::mp_eventSwitcher at 0x01372948; 359 provided by libmpr.so, 66 by libmprctrl.so) to DECOMPILED, bringing O2B to 60.00 %. ([E0858](../evidence/0858-libobj-o2b-movie-encoder-and-o1a-defroot-contracts.md))
 
-## Record index (15 files)
+## Record index (16 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -280,3 +282,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E8535](../evidence/8535-libobj-o1b-widgetlayouter-move.md) | 2026-12-01 | libObj.so shard O1B: WidgetLayouter move, close and widget/animation getters | yes |  |
 | [E8536](../evidence/8536-libobj-o1b-widgetlayouter-register.md) | 2026-12-01 | libObj.so shard O1B: WidgetLayouter registration, the layout/animation converter paths | yes |  |
 | [E8566](../evidence/8566-libobj-audio-decoder.md) |  | Audio playback requests and speed ratios | yes |  |
+| [E9651](../evidence/9651-libobj-o2e-o2f-decode-and-unicorn-verification.md) |  | `libObj.so` `O2E` (Audio) & `O2F` (USB/PTP/Wi-Fi) Decode and Unicorn Verification |  |  |

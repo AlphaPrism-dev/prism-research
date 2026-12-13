@@ -371,7 +371,8 @@
       ],
       "anchor": "a6700-cp.md#cpapp-b-bin",
       "active_claims": [
-        "CPM01"
+        "CPM01",
+        "A6700CP_ISP_PIPE_WORKPACK"
       ],
       "inactive_claims": []
     },
@@ -388,7 +389,8 @@
       "anchor": "a6700-cp.md#cpmap-shard-map",
       "active_claims": [
         "CPM02",
-        "CPM03"
+        "CPM03",
+        "A6700CP_ISP_PIPE_WORKPACK"
       ],
       "inactive_claims": []
     },
@@ -610,7 +612,8 @@
       "anchor": "avcam.md#avcam-a7m3-404",
       "active_claims": [
         "AVC06",
-        "AVC07"
+        "AVC07",
+        "AVC08"
       ],
       "inactive_claims": []
     },
@@ -964,7 +967,8 @@
         "DMM38",
         "DMM39",
         "DMM44",
-        "DMM2780A"
+        "DMM2780A",
+        "DMM2782"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1003,7 +1007,8 @@
         "DMM37",
         "DMM39",
         "DMM44",
-        "DMM2780A"
+        "DMM2780A",
+        "DMM2782"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1044,7 +1049,8 @@
         "DMM2781VDF",
         "DMM2781COLD7C",
         "DMM2781SYNC7M3",
-        "DMM2781FULL7M3"
+        "DMM2781FULL7M3",
+        "DMM2782"
       ],
       "inactive_claims": []
     },
@@ -4445,7 +4451,9 @@
         "MPR59",
         "MPR60",
         "MPR62",
-        "MPR63"
+        "MPR63",
+        "MPR64",
+        "MPR65"
       ],
       "inactive_claims": [
         "MPR36",
@@ -4465,7 +4473,8 @@
       "anchor": "libmpr.md#libmpr-camera-build",
       "active_claims": [
         "MPR13",
-        "MPR14"
+        "MPR14",
+        "MPR65"
       ],
       "inactive_claims": []
     },
@@ -4831,7 +4840,8 @@
         "OBJ03",
         "OBJ04",
         "OBJ05",
-        "OBJ15"
+        "OBJ15",
+        "OBJ16"
       ],
       "inactive_claims": [
         "OBJ14"
@@ -4866,7 +4876,8 @@
       "active_claims": [
         "OBJ02",
         "OBJ04",
-        "OBJ06"
+        "OBJ06",
+        "OBJ16"
       ],
       "inactive_claims": []
     },
@@ -8972,7 +8983,8 @@
         "SPC26",
         "SPC28",
         "SPC30",
-        "SPC35"
+        "SPC35",
+        "SPC36"
       ],
       "inactive_claims": [
         "SPC14",
@@ -8999,7 +9011,8 @@
         "SPC20",
         "SPC21",
         "SPC22",
-        "SPC35"
+        "SPC35",
+        "SPC37"
       ],
       "inactive_claims": [
         "SPC32",
@@ -9761,7 +9774,9 @@
       "active_claims": [
         "UXC02",
         "UXC06",
-        "UXC07"
+        "UXC07",
+        "UXC09",
+        "UXC12"
       ],
       "inactive_claims": []
     },
@@ -9814,7 +9829,30 @@
       "active_claims": [
         "UXC05",
         "UXC06",
-        "UXC07"
+        "UXC07",
+        "UXC08",
+        "UXC11",
+        "UXC12"
+      ],
+      "inactive_claims": []
+    },
+    "uxcscn.scene-body": {
+      "area": "uxcscn",
+      "name": "0x7e scene body section word and node header",
+      "kind": "field",
+      "address": null,
+      "aliases": [
+        "[u8 A][u8 B][u16 BE C]",
+        "node header at body+C",
+        "body offset 0x38"
+      ],
+      "anchor": "uxcscn.md#uxcscn-scene-body",
+      "active_claims": [
+        "UXC08",
+        "UXC09",
+        "UXC10",
+        "UXC11",
+        "UXC12"
       ],
       "inactive_claims": []
     },
@@ -9846,7 +9884,11 @@
         "VCD37",
         "VCD38",
         "VCD40",
-        "VCD41"
+        "VCD41",
+        "VCD42",
+        "VCD43",
+        "VCD44",
+        "VCD45"
       ],
       "inactive_claims": [
         "VCD35",
@@ -9889,7 +9931,9 @@
         "VCD33",
         "VCD34",
         "VCD40",
-        "VCD41"
+        "VCD41",
+        "VCD42",
+        "VCD43"
       ],
       "inactive_claims": [
         "VCD35",
@@ -54825,6 +54869,143 @@
         "status": "verified-offline"
       }
     ],
+    "E9645": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC08",
+        "file": "9645-uxcscn-scene-body-section-and-node-headers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC09",
+        "file": "9645-uxcscn-scene-body-section-and-node-headers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC10",
+        "file": "9645-uxcscn-scene-body-section-and-node-headers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC11",
+        "file": "9645-uxcscn-scene-body-section-and-node-headers.md",
+        "status": "open"
+      }
+    ],
+    "E9646": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC12",
+        "file": "9646-uxcscn-scene-payload-decode-and-cross-body-extractor.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9647": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD42",
+        "file": "9647-vcdcodec-f01-vcd10-f03-f04-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD43",
+        "file": "9647-vcdcodec-f01-vcd10-f03-f04-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD44",
+        "file": "9647-vcdcodec-f01-vcd10-f03-f04-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD45",
+        "file": "9647-vcdcodec-f01-vcd10-f03-f04-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9648": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC36",
+        "file": "9648-spica-f03-f01-f04-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC37",
+        "file": "9648-spica-f03-f01-f04-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9649": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR64",
+        "file": "9649-libmpr-f02-non169-mp4-and-f05-cross-body-gates.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR65",
+        "file": "9649-libmpr-f02-non169-mp4-and-f05-cross-body-gates.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9650": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2782",
+        "file": "9650-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9651": [
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "OBJ16",
+        "file": "9651-libobj-o2e-o2f-decode-and-unicorn-verification.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9652": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "AVC08",
+        "file": "9652-a7m3-avcam-2c-2f-tags-and-unicorn-verification.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9653": [
+      {
+        "area": "a6700-cp",
+        "kind": "claim",
+        "id": "A6700CP_ISP_PIPE_WORKPACK",
+        "file": "9653-a6700-cp-isp-pipe-offline-workpack.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -64117,6 +64298,33 @@
     ],
     "9644-avcam-sysv-sync-byte-consumer.md": [
       "spica"
+    ],
+    "9645-uxcscn-scene-body-section-and-node-headers.md": [
+      "uxcscn"
+    ],
+    "9646-uxcscn-scene-payload-decode-and-cross-body-extractor.md": [
+      "uxcscn"
+    ],
+    "9647-vcdcodec-f01-vcd10-f03-f04-contracts.md": [
+      "vcdcodec"
+    ],
+    "9648-spica-f03-f01-f04-contracts.md": [
+      "spica"
+    ],
+    "9649-libmpr-f02-non169-mp4-and-f05-cross-body-gates.md": [
+      "libmpr"
+    ],
+    "9650-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
+      "dmm-idt"
+    ],
+    "9651-libobj-o2e-o2f-decode-and-unicorn-verification.md": [
+      "libobj"
+    ],
+    "9652-a7m3-avcam-2c-2f-tags-and-unicorn-verification.md": [
+      "avcam"
+    ],
+    "9653-a6700-cp-isp-pipe-offline-workpack.md": [
+      "a6700-cp"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"

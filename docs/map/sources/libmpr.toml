@@ -59,6 +59,8 @@ records = [
   "E0882",
   "E0885",
   "E0886",
+
+  "E9649",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -728,3 +730,16 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "The AVCHD and M2PS GPS getters pass a 24-byte stack copy of the entry ID and forward both caller output pointers. AVCHD reads the backend object at this+0x3C and calls 0x68300C. M2PS reads it at this+0x44 and calls 0x6ED0D0. Their folder-date getters likewise use different backends but the same conditional nine-byte copy into the date output."
 evidence = ["E2903"]
+[[claim]]
+id = "MPR64"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Unicorn Thumb-2 replay of libmpr.so +0x86F1EC serializes big-endian avc1 (3240, 2160) and (1620, 1080) cleanly; +0x87F6AC returns (1, 720, 480) for enum=5 and (0, 0, 0) for enum=13."
+evidence = ["E9649"]
+
+[[claim]]
+id = "MPR65"
+entities = ["libmpr.so", "libmpr.camera-build"]
+status = "verified-offline"
+text = "PIC signature scan across 4 bodies shows ILCE-6400 8.2.5.7 libmpr.so is byte-identical to 8.2.6.0, ILCE-7M3 4.04 matches all 4 anchors (0x85d798/0x26d8c8/0x84d130/0x817914), and ILCE-7C 2.03 matches avc1/tkhd (0x893490/0x85d2c4)."
+evidence = ["E9649"]

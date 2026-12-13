@@ -3,15 +3,15 @@
 - image `libObj.so` (`20,860,436` B)
 - sha256 `60ffd2b0f31f4bc139a7c13a4f62c25cdeb6a531ad5ef35df48471e6e36e88b1`
 
-**Overall maturity: 42.99 %**
+**Overall maturity: 43.36 %**
 
 | Metric | Weight | Maturity | Denominator |
 | --- | ---: | ---: | ---: |
 | ELF ABI & Init | 15% | 72.50 % | 10 |
-| Exported C++ API | 20% | 56.38 % | 1,853 |
-| `[TAG]` Subsystems | 15% | 30.61 % | 1,548 |
+| Exported C++ API | 20% | 56.44 % | 1,853 |
+| `[TAG]` Subsystems | 15% | 31.11 % | 1,548 |
 | `.ARM.exidx` Functions | 30% | 29.89 % | 60,213 |
-| External `UND` Imports | 20% | 36.40 % | 1,919 |
+| External `UND` Imports | 20% | 37.82 % | 1,919 |
 
 ## Domains
 
@@ -24,6 +24,6 @@
 | O2B InfMovieEncoder, MprAcsr & Movie/Open Gate | 2 | 14 | 14 | 442 | 9 | 1 | 60.00 % |
 | O2C ObjEffect, InfAVEFCT, InfDecoder & Still | 2 | 21 | 21 | 0 | 61 | 0 | 43.74 % |
 | O2D ObjRenderer, ObjDisplay & HighlightManager | 2 | 35 | 35 | 59 | 7 | 1 | 46.06 % |
-| O2E ObjSpeaker, AudioProcessor & ObjMixer | 2 | 14 | 14 | 2 | 12 | 0 | 55.00 % |
-| O2F USB, PTP, Network & External Interfaces | 2 | 48 | 48 | 74 | 18 | 0 | 42.77 % |
+| O2E ObjSpeaker, AudioProcessor & ObjMixer | 2 | 14 | 14 | 2 | 12 | 0 | 60.00 % |
+| O2F USB, PTP, Network & External Interfaces | 2 | 48 | 48 | 74 | 18 | 0 | 60.72 % |
 | O9R Residue: unclassified tags, exports, imports & functions | 2 | 58,992 | 630 | 1,247 | 1,363 | 0 | 29.56 % |

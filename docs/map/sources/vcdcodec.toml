@@ -32,6 +32,8 @@ records = [
   "E0886",
   "E0887",
   "E9566:f01-bitrate-vbv-gop",
+
+  "E9647",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -517,3 +519,30 @@ entities = ["vcdcodec.header-creator-avc", "vcdcodec.venc-ctrl-avc"]
 evidence = ["E0853", "E0873:vcdcodec"]
 next = "E0873 decoded slot +0x1c SPS (0x80071c38), VUI (0x800718f0), and host open-param populators (0x80099ac4, 0x8009c28c, 0x8009a77c). Remaining: trace the slice/macroblock encode submission loop below venc_ctrl_avc (0x8007d7a4)."
 read_in_result = "Slice/MB encode submission path below venc_ctrl_avc (0x8007d7a4)."
+[[claim]]
+id = "VCD42"
+entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
+status = "verified-offline"
+text = "Unicorn MIPS32LE replay of 0x8007fedc initializes HRD fullness +0x0c=0, +0x1c/+0x24=800000000, +0x28=5400000; 0x80049ba4/0x8004a388 set +0x2d9/+0x2e0/+0x2e4 selector-range state."
+evidence = ["E9647"]
+
+[[claim]]
+id = "VCD43"
+entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
+status = "verified-offline"
+text = "Unicorn MIPS32LE replay of VBB_RX 0x8000e6c0 maps InputFormat 1->2, 2->6, 3->4, 5->0 at 0xbf0751b0 and packs 1080<<16|1920 at 0xbf075114; VBB_validate 0x80118c98 returns 0x1 (a1=0) vs 0x301f (a1=1)."
+evidence = ["E9647"]
+
+[[claim]]
+id = "VCD44"
+entities = ["vcdcodec.bin"]
+status = "verified-offline"
+text = "All 90 /usr/sabin/*.bin files in ILCE-6400 2.00 unpacked partitions classify into 59 0x91130aaa/ZITT DSP microcode blobs, 3 ZIMA_0x3442 containers, 4 IMX0/IMX2 blobs, and 24 table blobs."
+evidence = ["E9647"]
+
+[[claim]]
+id = "VCD45"
+entities = ["vcdcodec.bin"]
+status = "verified-offline"
+text = "av-cam.bin Thumb-2 0x63a71be8 validates ZIMA header magic and [r0,#4]==5 before 0x60-byte copy via 0x63d7e1ea; ILCE-6100 raw dump is absent on host so 3240x2160 ARM stride remains unverified."
+evidence = ["E9647"]

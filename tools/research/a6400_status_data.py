@@ -219,25 +219,19 @@ class StatusSnapshot:
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of="2026-12-12",
+    as_of="2026-12-13",
     latest=EvidenceRef(
-        evidence_id="E9644",
-        path="docs/evidence/9644-avcam-sysv-sync-byte-consumer.md",
-        date="2026-12-12",
-        title="SYSV sync-byte consumer contract: what breaks when the latched byte is set",
+        evidence_id="E9653",
+        path="docs/evidence/9653-a6700-cp-isp-pipe-offline-workpack.md",
+        date="2026-12-13",
+        title="Section 3 mass research campaigns offline contracts and workpacks (E9646-E9653)",
         demonstrated=(
-            "Tier 1 execution across four tracks (E0862-E0885, plus E9566-E9572): vcdcodec 7/7 anchors, 12/12 questions, 58/58 SABIN (BK4 0x00bd), 9,693/11,764 fns + 1,499/1,937 strings SPEC_READY (90.20%, E0862, E0868, E0873, E0877, E0879, E0881); "
-            "spica 63 SPEC_READY / 4 DECOMPILED across P1A/P1B/P1C/P2A/P2B/P9R on original-code replays (97.61% dashboard-weighted maturity, E9631-E9644; per-item strict-bar disposition E9643 supersedes SPC34; SYSV sync-byte consumer contract E9644; live QEMU IRQ 74/75 per E0863); "
-            "dmm/idt 592/592 units (409 SPEC_READY, 213 DECOMPILED, 2 LOCATED, 0 UNMAPPED) via 4-body dmm.ko Unicorn budgets & 5-body consumers (86.11%, E0864, E0866, E0870-E0872, E0876, E0878, E0883, E0884); and "
-            "libmpr 100% ABI/exports/imports/TAGs, 37,576/37,576 fns mapped via object-replay ledger (85.33%, E0865, E0867, E0875, E0882, E0885)."
+            "Offline Capstone, Unicorn 2.1.4, and container-decode campaigns across #uxcscn (E9646: 183 a6400 + 206 a7m3 scenes, 0 UNMAPPED), #vcdcodec (E9647), #spica (E9648), #libmpr (E9649), #dmm-ko (E9650), libObj O2E/O2F (E9651), a7m3 2C/2F (E9652), and a6700 ISP/PIPE workpack (E9653)."
         ),
         boundary=(
-            "Offline original-code Unicorn replays and static disassembly; no camera, USB, SD, or /dev/mem access. "
-            "SPICA residual hardware questions (gating-byte writers, paired-QEMU ENC_WAIT_ENCODE correspondence, stripe "
-            "mode-word provenance, chroma location) remain open in docs/remaining_opens.md; claim coverage is tracked "
-            "fail-closed in docs/map/coverage.toml."
+            "Offline static analysis and Unicorn 2.1.4 replay only; no physical camera contact, and absent binaries (ILCE-6100 raw dump, ILCE-6700 cpapp-b.bin) remain fail-closed with partial coverage verdicts."
         ),
-        tier="OFFLINE RE + PACKAGED QEMU (TECHNICAL CONTRACT)",
+        tier="OFFLINE STATIC ANALYSIS (TECHNICAL CONTRACT)",
     ),
     headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
     cards=(

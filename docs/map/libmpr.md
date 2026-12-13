@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two.
 - **Evidence span:** see record index; last reviewed 2026-12-06.
-- **Deep review:** 25 of 48 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 25 of 49 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -93,6 +93,8 @@ Current knowledge:
 - **MPR60** `OFFLINE` DirectEngCnv maps MPR highlight statuses 0,1,2,3 to AVI playlist statuses 1,2,3,0. The reverse mapping is 3,0,1,2. Both return zero on those inputs. Above 3, each returns 0x88000009 and leaves the output word untouched. DubbingBase uses a separate error conversion with a 79-word table at 0x9B8CF0 and fallback 0x24000002. ([E2901](../evidence/2901-highlight-status-and-dubbing-errors.md))
 - **MPR62** `OFFLINE` The a6400 monitor has 32 distinct display-pointer entries for video quality (selectors 0..31), five for video color format (0..4), and four for still aspect (0..3). Each table contains distinct pointers and excludes the shared out-of-range pointer 0xAD01C4. The unsigned comparison in each method sends larger selectors to that fallback. ([E2902](../evidence/2902-monitor-quality-color-still-aspect.md))
 - **MPR63** `OFFLINE` The AVCHD and M2PS GPS getters pass a 24-byte stack copy of the entry ID and forward both caller output pointers. AVCHD reads the backend object at this+0x3C and calls 0x68300C. M2PS reads it at this+0x44 and calls 0x6ED0D0. Their folder-date getters likewise use different backends but the same conditional nine-byte copy into the date output. ([E2903](../evidence/2903-avchd-m2ps-date-gps-handoffs.md))
+- **MPR64** `OFFLINE` Unicorn Thumb-2 replay of libmpr.so +0x86F1EC serializes big-endian avc1 (3240, 2160) and (1620, 1080) cleanly; +0x87F6AC returns (1, 720, 480) for enum=5 and (0, 0, 0) for enum=13. ([E9649](../evidence/9649-libmpr-f02-non169-mp4-and-f05-cross-body-gates.md))
+- **MPR65** `OFFLINE` PIC signature scan across 4 bodies shows ILCE-6400 8.2.5.7 libmpr.so is byte-identical to 8.2.6.0, ILCE-7M3 4.04 matches all 4 anchors (0x85d798/0x26d8c8/0x84d130/0x817914), and ILCE-7C 2.03 matches avc1/tkhd (0x893490/0x85d2c4). ([E9649](../evidence/9649-libmpr-f02-non169-mp4-and-f05-cross-body-gates.md))
 
 Do not rely on:
 
@@ -112,6 +114,7 @@ Current knowledge:
 
 - **MPR13** `OFFLINE` All seven tkhd (0x746b6864) literal sites in libmpr.so are located and cross-translated from the updater to the captured build (-0xF480): the box builder +0x837238 (+0x827DB8) calls +0x836FA4 (+0x827B24), which copies the 0x60-byte descriptor body, writes 16.16 width from [r5+0x5C] and height from [r5+0x60] big-endian at matrix +0x24 and +0x28 (payload +0x4C/+0x50 in version 0, +0x58/+0x5C in version 1 on the updater), and has the unique 16-byte PIC prologue 2de9f04fb7b004af4ff000084ff00009. Unicorn execution of both builds with synthetic descriptors emits the 84-byte (0x54) payload with tails 0654000004380000 for 1620x1080 and 0ca8000008700000 for 3240x2160; the cross-translated callers are 0x7F9580 to 0x7EA100 and 0x83069C to 0x82121C, and 0x83FAF4 translates to 0x830674. E2891 identifies an avc1 comparison and metadata-property stores at the updater site; sample-entry serialization at this site is unverified. ([E0813](../evidence/0813-a6400-camera-lab-opengate-hd-m10-and-tkhd-writers.md), [E0814](../evidence/0814-a6400-opengate-longterm-hd32-10bit-and-tkhd-unicorn.md), [E2881](../evidence/2881-libmpr-tkhd-dimension-offsets.md), [E2891](../evidence/2891-avc1-ifo-field-direction.md))
 - **MPR14** `OFFLINE` Cross-build translation between the updater libmpr.so (40a86215..., 12,740,352 B) and the captured camera build (bb31351c..., 12,665,872 B) matches 3,124 dynamic symbols, 3,041 byte-identical (97.34 %), with a dominant -0xF480 delta (2,202 symbols) but no global delta: the AviSeqCommon lookup moves -0x1448 while its 216-byte table moves -0xF478, and libObj.so's deltas differ again. A captured address therefore needs per-site translation, and a hook pattern must be re-checked in the captured bytes. ([E0795](../evidence/0795-a6400-libmpr-libobj-opengate-swarm.md))
+- **MPR65** `OFFLINE` PIC signature scan across 4 bodies shows ILCE-6400 8.2.5.7 libmpr.so is byte-identical to 8.2.6.0, ILCE-7M3 4.04 matches all 4 anchors (0x85d798/0x26d8c8/0x84d130/0x817914), and ILCE-7C 2.03 matches avc1/tkhd (0x893490/0x85d2c4). ([E9649](../evidence/9649-libmpr-f02-non169-mp4-and-f05-cross-body-gates.md))
 
 ### <a id="libmpr-shard-map"></a>docs/libmpr-map shard map and dashboard
 
@@ -393,7 +396,7 @@ Current knowledge:
 - **MPR29** `OFFLINE` In QEMU sony-a6400 with CODEC_LIMITS=1, XAVC S recording writes C0001.MP4 (12,586,585 B, 90 frames, tkhd 1920x1080, avc1 1920x1080) whose video stream bitrate (49,996,805 bps) matches the IMOLA ENC_START target_bps (50,000,000 bps, ratio 0.999936, size_follows_bitrate=true). ILCE-7C 2.03 libmpr.so (1ea528de...) matches M2D GetPictureSize (0x008a45a0), CnvRecQualityMBtoMPR (0x008dfa98), and EncOpen Gates 1-6 (Gate 6 at 0x00375fb0 selecting 0x1610/0x210/0x1520). ([E0865](../evidence/0865-libmpr-tkhd-clip-close-writer-enc-start-trace-and-a7c-m2d.md))
 - **MPR31** `OFFLINE` 5th-body ZV-E10 2.03 libmpr.so (e68436d1...) matches MprLibCore::GetPictureSize (0x008a4678, 15-entry tbb), MprLibCore::EncOpen (0x008a4930, Gates 1-6 with Gate 6 at 0x008a3f6c covering the 20 resolution/rate cases), and mxfIfo_CommonSequence::CnvRecQualityMBtoMPR (0x008dfb70). ([E0867](../evidence/0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md))
 
-## Record index (48 files)
+## Record index (49 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -447,3 +450,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E9570](../evidence/9570-libmpr-encoder-picture-size-quality-encopen.md) | 2026-12-06 | libmpr.so M2D picture-size table, quality conversion table and EncOpen gates | yes |  |
 | [E9571](../evidence/9571-libmpr-m1c-handle-list-fileif-dispatch.md) | 2026-12-06 | libmpr.so M1C handle list, MprFileIf dispatch and 22-slot forwarder table | yes |  |
 | [E9572](../evidence/9572-libmpr-m2b-mp4filelib-localcache-codec-tags.md) | 2026-12-09 | libmpr.so M2B mp4FileLib, LocalCache, and MP4/CodecType tag decompile | yes |  |
+| [E9649](../evidence/9649-libmpr-f02-non169-mp4-and-f05-cross-body-gates.md) |  | `#libmpr` F02 Non-16:9 MP4 (`tkhd`/`avc1`) & F05 Cross-Body Gate Signatures |  |  |

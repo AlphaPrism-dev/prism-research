@@ -4,7 +4,7 @@
 
 - **Scope:** The Sony BIONZ X (CXD90045) av-cam.bin ORIL v4 flat RTOS image across ILCE-6400 2.00 (indexed updater build 90d515cf... at 96.07 % dashboard maturity and physical camera build dd8f8d0c... with cross-build translation, indirect call edges, and reverse-translated Open Gate findings) and ILCE-7M3 4.04 (e1b0f84e..., 322 commands, cc_buf_idx_pa and real-body mod validation, and S1C/S2A static decode reaching 64.50 % overall maturity).
 - **Evidence span:** see record index; last reviewed 2026-12-07.
-- **Deep review:** 9 of 9 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 9 of 10 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Not covered here:** DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland injection details (mods area), and live QEMU/physical-body av-cam boot loops (qemu-a6400 and hardware-live areas).
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
@@ -73,6 +73,7 @@ Current knowledge:
 
 - **AVC06** `PHYSICAL` ILCE-7M3 FW 4.04 av-cam.bin (e1b0f84e..., 322 commands) exposes cc_buf_idx_pa at PA 0x0468D498 (VA 0x6468D498) via getter 0x63ae887c..0x63ae8898 (bank stride 0x1144), verified by QEMU pmemsave ping-pong dumps (0 <-> 1) and physical ILCE-7M3 FW 4.04 body execution of mlv2 and mods (HelloA7M3, HelloAction, RearLcd60fps, SLog3Ext, MovieNR, BitrateBoost, MenuTouchFull, and FilmSimulations). ([E0842](../evidence/0842-a7m3-404-pa-to-va-and-cc-buf-idx.md), [E0843](../evidence/0843-ilce-7m3-404-real-body-mlv2-and-mods-validation.md))
 - **AVC07** `OFFLINE` Offline Capstone Thumb-2 audit on ILCE-7M3 4.04 av-cam.bin (e1b0f84e...) promotes 6 real S1C functions (0x635e2c28, 0x63a82f3c..0x63a83284; keeping 0x63853244 UNMAPPED as a literal-pool false-positive prologue) and all 3 MemAreaMSDebug_* tags to DECOMPILED (S1C 34.38 % -> 58.75 %), and promotes all 25 remaining S2A functions (22 STATECACHE cluster, Release, seq_brcEncode, seqSRotateCallBack) plus 5 tags (RESTART, rev_af_mode, seqClippingDecCallback, seqStitchCallBack, seq_panoramaClippingDecode) to DECOMPILED (S2A 30.48 % -> 53.56 %; overall avcam-map-a7m3 maturity 64.40 % -> 64.50 %). ([E0859](../evidence/0859-avcam-a7m3-s1c-dmm-and-s2a-sequencer-contracts.md))
+- **AVC08** `OFFLINE` ILCE-7M3 4.04 av-cam.bin (e1b0f84e...) Thumb-2 PIC consumer scan and Unicorn replay resolved 4 S2C tags (CC, CCNR, face_priority_tracking_mode, face_record_on) and 6 S2F tags (BLSeq, SPI, glee_reg, lens_chroma_aberr_data, lens_distortion_data, sio_hibiki), leaving 6 unreferenced tags UNMAPPED. ([E9652](../evidence/9652-a7m3-avcam-2c-2f-tags-and-unicorn-verification.md))
 
 ### <a id="avcam-oril-header"></a>ORIL v4 header, ARM stub, and service table
 
@@ -125,7 +126,7 @@ Current knowledge:
 
 - **AVC07** `OFFLINE` Offline Capstone Thumb-2 audit on ILCE-7M3 4.04 av-cam.bin (e1b0f84e...) promotes 6 real S1C functions (0x635e2c28, 0x63a82f3c..0x63a83284; keeping 0x63853244 UNMAPPED as a literal-pool false-positive prologue) and all 3 MemAreaMSDebug_* tags to DECOMPILED (S1C 34.38 % -> 58.75 %), and promotes all 25 remaining S2A functions (22 STATECACHE cluster, Release, seq_brcEncode, seqSRotateCallBack) plus 5 tags (RESTART, rev_af_mode, seqClippingDecCallback, seqStitchCallBack, seq_panoramaClippingDecode) to DECOMPILED (S2A 30.48 % -> 53.56 %; overall avcam-map-a7m3 maturity 64.40 % -> 64.50 %). ([E0859](../evidence/0859-avcam-a7m3-s1c-dmm-and-s2a-sequencer-contracts.md))
 
-## Record index (9 files)
+## Record index (10 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -140,3 +141,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1881](../evidence/1881-avcam-cross-build-address-translation.md) | 2026-11-29 | Address translation from the indexed av-cam build to the camera build | yes |  |
 | [E1882](../evidence/1882-avcam-indirect-call-edges-and-missed-function-starts.md) | 2026-11-29 | Indirect call edges in av-cam and the function starts that the catalogue misses | yes |  |
 | [E1883](../evidence/1883-avcam-reverse-translation-of-camera-build-findings.md) | 2026-11-29 | Reverse translation: camera-build findings carried into the av-cam map | yes |  |
+| [E9652](../evidence/9652-a7m3-avcam-2c-2f-tags-and-unicorn-verification.md) |  | `ILCE-7M3` `av-cam.bin` (`e1b0f84e...`) `2C` & `2F` Tag Decode and Unicorn Verification |  |  |

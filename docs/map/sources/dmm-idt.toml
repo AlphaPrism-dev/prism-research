@@ -77,6 +77,8 @@ records = [
   "E2782",
   "E9006",
   "external-a6000-emulator/*",
+
+  "E9650",
 ]
 # Read in full and checked claim by claim (see docs/map/CURATION_PLAN.md).
 deep_reviewed = [
@@ -646,3 +648,9 @@ title = "SET_PATH(OPEN) without an allocated DMM unit stalls the live camera for
 effect = "ScalarJpegOpen loops on AllocUnitNew(0x276) every 2000 ms, logs MEMORY SHORTAGE at 20 attempts and exits only beyond 15,000 attempts (over 8 hours). In Mass Storage/rule 0 that allocation always returns -3, so an unverified 0x8120 SET_PATH(OPEN) would wedge ScalarInfraAsyncMain."
 rule = "Do not send 0x8120 to a live camera before /proc/udm/dmm_rule shows rule 5 and AllocUnitNew(0x276) and (0x274) both succeed; free both handles and restore rule 0 afterwards, as in the E0148 sequence."
 evidence = ["E0146", "E0148"]
+[[claim]]
+id = "DMM2782"
+entities = ["dmm.ko", "dmm.config", "dmm.pool"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 (8.2.6.0/8.2.5.7) and ILCE-7M3 4.04 DmmConfig.bin share 22 identical primary 20-byte extent records (0x50..0x208, 1893.34 MiB); 8-bit 3264x2160 NV12 uses 10575360 B/frame (-15.0% vs 3840x2160) while 10-bit 2 Bpp uses 14100480 B/frame (+13.3%)."
+evidence = ["E9650"]
