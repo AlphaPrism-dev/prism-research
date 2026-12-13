@@ -702,9 +702,9 @@
     "functions": {
       "total": 10177,
       "unmapped": 2071,
-      "located": 4427,
-      "decompiled": 855,
-      "spec_ready": 2824
+      "located": 3673,
+      "decompiled": 1277,
+      "spec_ready": 3156
     },
     "strings": {
       "total": 1541,
