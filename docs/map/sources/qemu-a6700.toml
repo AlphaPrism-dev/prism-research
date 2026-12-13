@@ -336,7 +336,7 @@ records = [
   # E9666 (static + snapshot reads, 2026-12-10): OSD notify ring 0x026362E4, sole writer 0x56727C, write = read = 0x180 in every stored rung (claim C9325).
   "E9666:a6700",
   # E9667 (gated cold co-sim boot e9718-g1, 2026-12-10): the kind-7 handler ran 7 times, six in the CP-internal OSD-pin connect handshake; the push precondition (claims C9326-C9327).
-  "E9667",
+  "E9667:a6700",
   # E9668 (static + stored gate logs, 2026-12-10): the VEF SetPath leg is idle by construction (pump hardcodes kind 2, flag 3 via the NoMem out word) and the kind-1 re-arm / F004 chain never ran in the 15 s window (claims C9328-C9330).
   "E9668:a6700",
   # E9669 (static + gate log e9703-g1, 2026-12-10): the 0x00C00695 send path hangs off a monitor command table and the MTG test-command family, 0 hits in window; 0x024B8001 is not MTG_TestCommand-only (claims C9331-C9332).
@@ -6072,7 +6072,7 @@ id = "C9324"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9665 [O]: the {0x1000,0x102} header word is built at two sites, not one: 0x67887E/0x678886 in fn 0x678782 (table entry 8, 0x38-byte body) and 0x678A12/0x678A1A in fn 0x6789A8 (0x48-byte body, five callers: 0x6EC9C8, b.w 0x68EE5E, 0x68EE70, ...), both sending through helper 0x678F98 with [obj+4], [obj+0x14]. The 'only enqueue' reading is refuted. [U] whether 0x6789A8 targets entry 8 / queue 0x9080003B. In the cold co-sim e9718-g1 the second site ran 0 times, 0x67887E 1976 times (E9667)."
-evidence = ["E9665:a6700", "E9667"]
+evidence = ["E9665:a6700", "E9667:a6700"]
 
 [[claim]]
 id = "C9325"
@@ -6086,14 +6086,14 @@ id = "C9326"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9667 [O, gated cold co-sim e9718-g1, owner-approved cold start 2026-12-10, binary f085-head-a87ceb01, cp-vph-pnl-frame=on, stop epoch 33000]: the kind-7 handler 0x56727C ran 7 times: 4 from HandleReceivePinMsgInitialize (lr 0x566f1d, r1 0x8410..0x8413, four distinct r2 buffers 0x1007dd00..0x1007e000) and 3 from HandleReceivePinMsg (lr 0x566b6f, r2 = 0 forced by movs r2,#0 at 0x566b68), six at epochs ~348-373 and one at ~29995. The key writer 0x6C7A56 ran once (epoch 336; only that PC gated). The latch store 0x16AEB0 never ran; fbChange 0x16BB36 ran 3 times (epochs 382, 716, 30010); the second {0x1000,0x102} builder 0x678A12 ran 0 times. The boot kind-7 notifies are CP-internal. [U] V2b: 'no relevant AP send before epoch 4955' is not proven (first CP inbound hit ~4955 precedes the harness first AP publish at 5051; the inbound payload is not seen); what holds is no gated AP send before epoch 11476."
-evidence = ["E9667", "E9666:a6700"]
+evidence = ["E9667:a6700", "E9666:a6700"]
 
 [[claim]]
 id = "C9327"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9667 [O, host disassembly of 0x56727C]: the ring push at 0x5672F6 needs [sp+0x88] != 0 (0x5672c4; zero takes the error path 0x567450) and the halfword [sp+0x90] != 0 (0x5672cc; zero skips to 0x56745e), after a slot match [entry+4] == r1 in the scan 0x56729c..0x5672ae. The cold run left the write cursor at 0x100 (2 pushes) at e9718-e5000 and e9718-e30000, against 0x180 (3 pushes) in the older stored rungs: the push count is config-sensitive [O for the values, U for the cause]. [I] the late entry at ~29995 (r2 = 0) pushed nothing. [U] the origin of [sp+0x88]/[sp+0x90] after boot (what 0x6766F6 fills); the next static boundary."
-evidence = ["E9667", "E9666:a6700"]
+evidence = ["E9667:a6700", "E9666:a6700"]
 
 [[claim]]
 id = "C9328"
@@ -6107,7 +6107,7 @@ id = "C9329"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9668 [O]: SystemCmdInit execute 0x6ED1C4 is the only site in cpapp-b.bin that builds the record {0x2002, sub 1} (movs r0,#1 0x6ED20C, strh.w 0x6ED210..0x6ED21C, factory call 0x6ED22C), after {0x2002,0xF006} and {0x2002,0xF007}; its own key {0x2002,0xF004} is built elsewhere (0x6ECACC, factory call 0x6ECAE8). [I] 'the worker is armed only by SystemCmdInit' is weakened: the factory accessor 0x6EC726 has 13 call sites and several (0x6E9F52, 0x6EA020, 0x6DA8BC, the global record 0x010B2600) build records not decoded, so the exclusion holds for the sites that were read."
-evidence = ["E9668:a6700", "E9667"]
+evidence = ["E9668:a6700", "E9667:a6700"]
 
 [[claim]]
 id = "C9330"
@@ -6135,7 +6135,7 @@ id = "C9333"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9670 [O]: at rung f085-e81501 the VDFDisp object 0x01FEA460 has [+0x1104] = 0xD (the terminal case, epilogue), [+0x10F8] = 2, [+0x10FC] = 7, [+0x1100] = 0x11, [+0x1108] = [+0x110C] = 3 (a6700_ram read at 0x01FEB550..0x01FEB56C), so the OSD-pin handshake 0x19D37C is not stuck mid-state at that rung. [A] one sample of a completed sequence; when it finished, and whether case 6 ran, are not shown."
-evidence = ["E9670:a6700", "E9667"]
+evidence = ["E9670:a6700", "E9667:a6700"]
 
 [[claim]]
 id = "C9334"
@@ -6156,21 +6156,21 @@ id = "C9336"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9671 [O]: the ring push of the kind-7 handler 0x56727C needs the local word [sp+0x88] != 0 (0x5672C4..0x5672C8; zero branches to 0x567450, string 'Output Change Notify Error[Cause:InfoNum = 0]') and the halfword [sp+0x90] != 0 (0x5672CC..0x5672D2; zero branches to 0x56745E, string 'Output Change Notify Error[Cause:Initialize PIN Duplicate]'); the two locals are a 0x80-byte copy out of entry+0x34 made by 0x6766F6 (it copies out of the entry, correcting E9667's 'what 0x6766F6 fills'). [I] the halfword at entry+0x3C is a per-pin Initialize handle (the name is the notes' inference)."
-evidence = ["E9671", "E9667"]
+evidence = ["E9671", "E9667:a6700"]
 
 [[claim]]
 id = "C9337"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9671 [O]: HandleReceivePinMsg 0x566B08 reaches the kind-7 handler with r2 = 0 from a hardcoded movs r2,#0 at 0x566B68 (bl 0x56727C at 0x566B6A, observed lr 0x566B6F), not from a message field; the pre-connect HandleReceivePinMsgInitialize 0x566E84 takes the buffer from 0xBD57DC and translates it with 0x564200 (the four boot buffers 0x1007DD00..0x1007E000)."
-evidence = ["E9671", "E9667"]
+evidence = ["E9671", "E9667:a6700"]
 
 [[claim]]
 id = "C9338"
 entities = ["qemu.a6700-cp-vdf"]
 status = "verified-offline"
 text = "E9671 [O from the working notes, rungs e9718-e5000 / e10000 / e30000, byte-identical]: entry+0x34 word / entry+0x3C halfword are pin 0x8410 = 1 / 0, 0x8411 = 0 / 0, 0x8412 = 1 / 1, 0x8413 = 1 / 2. Since the word is tested first, a notify for 0x8410 takes the 'Initialize PIN Duplicate' skip and one for 0x8411 the 'InfoNum = 0' skip (corrects the notes' pairing of both pins with Duplicate); the only late notify (epoch ~29995) was for 0x8410; the drop is a static prediction from stored values, no log line was read. [I] the two pushes of the cold run correspond to 0x8412 and 0x8413. [U] why 0x8410/0x8411 get no handle: the instruction that wrote the nonzero values in epochs ~348..10000 is not identified (generic copy path, e9722 on it)."
-evidence = ["E9671", "E9667", "E9666:a6700"]
+evidence = ["E9671", "E9667:a6700", "E9666:a6700"]
 
 [[claim]]
 id = "C9339"

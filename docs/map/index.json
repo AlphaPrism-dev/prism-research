@@ -10589,7 +10589,8 @@
         "VCD48",
         "VCD49",
         "VCD50",
-        "VCD51"
+        "VCD51",
+        "VCD52"
       ],
       "inactive_claims": [
         "VCD35",
@@ -58631,6 +58632,13 @@
         "id": "C9338",
         "file": "9667-a6700-the-gated-cold-co-sim-boot-e9718-g1-ran-the-kind-7-handler-7-times-six-in-the-cp-internal-osd-pin-connect-handshake-and-the-ring-push-needs-nonzero-sp-0x88-and-halfword-sp-0x90.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD52",
+        "file": "9667-vcdcodec-zima-pe-vliw-isa-and-crypto-replay.md",
+        "status": "verified-offline"
       }
     ],
     "E9668": [
@@ -70390,6 +70398,9 @@
     ],
     "9667-a6700-the-gated-cold-co-sim-boot-e9718-g1-ran-the-kind-7-handler-7-times-six-in-the-cp-internal-osd-pin-connect-handshake-and-the-ring-push-needs-nonzero-sp-0x88-and-halfword-sp-0x90.md": [
       "qemu-a6700"
+    ],
+    "9667-vcdcodec-zima-pe-vliw-isa-and-crypto-replay.md": [
+      "vcdcodec"
     ],
     "9668-a6700-the-vef-setpath-leg-is-idle-by-construction-pump-kind-2-flag-3-and-no-kind-1-rearm-or-f004-chain-in-the-15-s-window.md": [
       "qemu-a6700"

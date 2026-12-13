@@ -457,9 +457,9 @@
         "header_name": "SA_ROT900x01",
         "size": 3972,
         "address": "0x62f2c744",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "goal": "Determine what this SABIN container implements and its command/data contract.",
-        "note": "SABIN v5 container (tag SA_ROT900x01, hdr 0x200, 1 sub-image(s): ROTATE900x01@0x200(3460B,ISA=0x3442)). BK4 RAM VA 0x62f2c744 (PA 0x02f2c744, CX62600_ALLLANG.bin 0x0ac744 in unit 0x00bd0000 slot 42, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x22195939, av-cam 0x63d7e1b4 walk, 2 DMA descriptors, 488 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (1 PE VLIW seg(s); embedded PE VLIW (slot0_p1=1, slot1_nop=1); 1 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]).",
+        "note": "SABIN v5 container (tag SA_ROT900x01, hdr 0x200, 1 sub-image(s): ROTATE900x01@0x200(3460B,ISA=0x3442)). BK4 RAM VA 0x62f2c744 (PA 0x02f2c744, CX62600_ALLLANG.bin 0x0ac744 in unit 0x00bd0000 slot 42, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x22195939, av-cam 0x63d7e1b4 walk, 2 DMA descriptors, 488 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (1 PE VLIW seg(s); embedded PE VLIW (slot0_p1=1, slot1_nop=1); 1 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]). E9667 promoted to SPEC_READY: decoded all 28/28 192-bit PE VLIW bundles (0 unknown PE ops, 0 non-O scalar CFG ops outside 0x019c/0x01b6 trampoline across 466 insns) and proved live bit-exact execution of all 4/4 UYVY 4:2:2 90-deg CW & 270-deg CCW tile rotation kernels (0x001c/0x007c 16x16, 0x00dc/0x013c 64x64; 17,408/17,408 bytes verified incl. chroma-averaging rounding edge cases; receipt pe_vliw_replay_receipt.json sha256=84d47361...).",
         "source": [
           "index/vcdcodec-scan",
           "E0881"
@@ -471,7 +471,8 @@
         "evidence": [
           "E0886",
           "E0887",
-          "E9664"
+          "E9664",
+          "E9667"
         ]
       },
       {
