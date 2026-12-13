@@ -68,7 +68,7 @@ Measured 2026-12-09: ad-hoc image scanners 1-7 s per call, `a6700_disasm xrefs` 
 - Numbering: ids are never reused. Take the number in the `Next free id` line below, write the
   entry, and increase that line by one in the same edit; re-check just before writing.
 
-Next free id: F-306
+Next free id: F-310
 
 Entry format:
 
@@ -840,3 +840,28 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
   and the tokens are not applied; or route declared tokens through `ap_standins` unconditionally
   (`a6700_runspec.py:366` appends `ap_standins` to `AP_MACHINE_OPTS`). The supported channel is
   `--ap-opt` (diagnostic options are waived from pair identity, P-004).
+
+### F-307 `a6700_run --unimp` leaves no unimp log in run-controller mode
+- Type: tooling gap
+- Category: runs/rungs
+- Status: open
+- Occurrences:
+  - 2026-12-13 E6700002 (AP SoC fixes): a cold AP boot with `--unimp` wrote no `unimp.log`, so the run could not show which SCU or TCA registers the guest touched after the new default-on models; the change stayed unconfirmed by register traffic.
+- Idea: make `--unimp` work in runctl mode (or refuse it there with a message naming the supported channel), and document it in setup section 3.0.
+
+### F-308 waiting for a private QEMU build needs a script plus a background wait
+- Type: improvement
+- Category: turn-sink
+- Status: open
+- Occurrences:
+  - 2026-12-13 E6700002: both implementer agents and the coordinator wrapped `build_qemu.sh` in a script file, launched it in the background and waited for the notification (`sleep` is blocked; Monitor cannot run `wsl.exe` inside an until-loop). 3-4 turns per build.
+- Steps: write launch script, run in background, wait, grep the build log for the `QBIN`/bin id (3-4 turns).
+- Tool sketch: `build_qemu.sh --freeze <id>` that blocks, prints only `bins/<id>-<sha8>` and the last error lines.
+
+### F-309 ad-hoc: finding the readers of one register offset in a kernel module
+- Type: improvement
+- Category: ad-hoc-tool
+- Status: open
+- Occurrences:
+  - 2026-12-13 E6700002: `hostver_scan.sh` (objdump of `emmc.ko`/`mmc_drv.ko`, grep for loads at `+0xFE` from the SDHCI base) and `rom_check.sh` (size + sha256 of a ROM file before mapping), scratchpad only.
+- Tool sketch: `a6700-binsearch kmod-reg <ko> --offset 0xFE [--width 2]` listing function, pc and access width of each load/store with that immediate offset.

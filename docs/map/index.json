@@ -8297,7 +8297,8 @@
         "C9504",
         "C9505",
         "C9506",
-        "C6700001"
+        "C6700001",
+        "C6700002"
       ],
       "inactive_claims": [
         "C49",
@@ -42526,6 +42527,15 @@
         "status": "verified-offline"
       }
     ],
+    "E6700002": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700002",
+        "file": "6700002-a6700-cp-mask-rom-nor-boot-and-a7iv-research-port.md",
+        "status": "verified-offline"
+      }
+    ],
     "E7000": [
       {
         "area": "qemu-a6400",
@@ -69850,6 +69860,9 @@
       "qemu-a6400"
     ],
     "6700001-a6700-cp-first-cosim-frame-scanout-draws-follow-the-single-osd-post-and-go.md": [
+      "qemu-a6700"
+    ],
+    "6700002-a6700-cp-mask-rom-nor-boot-and-a7iv-research-port.md": [
       "qemu-a6700"
     ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [

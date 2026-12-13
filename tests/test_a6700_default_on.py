@@ -36,6 +36,7 @@ AP_HW_ON = {
     "cp-link-bell-line",    # E9864
     "cp-link-icdt-dma", "cp-link-serve-pull", "cp-link-serve-pull-split",
     "gpio-key-idle-high",
+    "scu-decode", "tca", "xreset-req",    # E6700002: SCU per-offset decode, TCA ACK block, XRESET_REQ
     "sysv-camv-irq",    # E9771: camera V line of the SYSV block on INTID 32
 }
 # CP property name -> state field
@@ -67,6 +68,7 @@ CP_HW_ON = {
 # Default-on CP models kept in a file-scope variable (layout-neutral): property name -> its initialiser.
 CP_HW_ON_FILE_SCOPE = {
     "cp-lens-detect-open": "static bool cp_lens_detect_open = true;",   # E9772
+    "cp-uart": "static bool cp_uart_pl011 = true;",                     # E6700002
 }
 # Everything else stays opt-in.  Reason classes: stand-in (host-made reply or input), probe, debug,
 # alternative (mutually exclusive or boot mode), input-bound (needs a host file/drive), harness-managed.
@@ -102,6 +104,7 @@ CP_OPT_IN = {
     "cp-idt-sa": "stand-in",        # E9870 IDT SA null-SA job completion (fabricates a completion, unconfirmed IRQ)
     "cp-sio-peer-bonobo": "stand-in",  # E9873 Bonobo H8 peer on SIO ch 4 (reply values from the CP parsers, not H8 firmware; needs cp-sio-xfer)
     "cp-ospi-flash": "input-bound", "cp-pc-sample": "debug", "cp-link-snap": "harness-managed", "standin-wake-rewind": "stand-in",
+    "cp-ospi-nor": "alternative",   # E6700002 NOR boot mode for the mask ROM (needs cp-ospi-flash, excludes adam-stub)
 }
 # properties registered with the add_bool helper of a macro or through a non-bool type are out of scope
 AP_MODEL_DEFAULT_OFF_MUST_STAY = {"cp-stub", "cp-peer", "cp-front-key", "ap-send-trace",

@@ -132,7 +132,7 @@ tree and runs past the tool timeout (F-109).
    one build directory corrupt it, and installing your sources overwrites another agent's):
 
    ```sh
-   sh emulators/qemu-a6700/build_qemu.sh ~/qemu-a6700-build/qemu-11.1.4 ~/qemu-a6700-build/<id>
+   sh emulators/qemu-a6700/build_qemu.sh ~/qemu-a6700-build/q11.1.4/qemu-11.1.4 ~/qemu-a6700-build/<id>
    QBIN=~/qemu-a6700-build/<id>/qemu-11.1.4/build/qemu-system-aarch64 venv/bin/python -m tools.research.a6700_run ...
    ```
    `build_qemu.sh` finds the F-060 base tree itself (`A6700_BASE_TREE`, else `<build root>/{q11.1.4/,}qemu-11.1.4`)
@@ -2082,6 +2082,33 @@ python -m tools.research.a6700_trace setup
 ```
 
 `build_qemu.sh` also builds `libwindow_trace.so` next to every new `libpc_gate_trace.so`.
+
+### 3.4 CP mask-ROM boot and EXBL inputs (E6700002, opt-in)
+
+Boot-mode alternative for CP-only runs; the co-sim default (fixture stage preload) is unchanged.
+
+Inputs and setup: the A7IV Cetus ROM from DavidBuchanan314/ILCE-7M4-RE `38edb6da`, kept git-ignored in
+`artifacts/upstream/ilce-7m4-re-38edb6da/bootrom/` (clone the repo at that commit and copy it there); the update
+`artifacts/firmware/a6700-2.00/firmware.tar`; the CP folder `artifacts/a6700-boot/cp-fw/`.
+
+```sh
+venv/bin/python -m tools.research.a6700_cp_backup_overlay make-ldrbkup \
+  --firmware-tar artifacts/firmware/a6700-2.00/firmware.tar --out artifacts/a6700-boot/analysis/cp-exbl/LdrBkup.bin
+tools/native/a6700-cp-exbl/target/release/a6700-cp-exbl nor --firmware-tar artifacts/firmware/a6700-2.00/firmware.tar \
+  --fw artifacts/a6700-boot/cp-fw --ldrbkup artifacts/a6700-boot/analysis/cp-exbl/LdrBkup.bin \
+  --out artifacts/a6700-boot/analysis/cp-exbl/cp-nor.bin
+venv/bin/python -m tools.research.a6700_cp_run <rundir> --loader-exec --cp-ospi-flash <abs cp-nor.bin> --cp-ospi-nor \
+  --cp-bootrom <abs Cetus ROM> ...
+```
+
+- `--cp-bootrom` needs `--loader-exec`; `--cp-ospi-nor` needs `--cp-ospi-flash` and excludes `adam-stub`. Paths
+  must be absolute (QEMU runs in the run directory) and comma-free.
+- The ROM reaches `NOR Loader Ver.00.68` and stops in the loader (table A "SPI 1st" waits for the AP; table B
+  faults in "PCIe 1st"); the CP's real boot source is the AP over SPI [I], which is not modelled.
+- `a6700-cp-exbl stage --skip-ddr-training` builds an eSRAM stage for `--preload 0xFE040000`;
+  `A6700_CP_STAGE=exbl` makes `a6700_link_harness` use it instead of the fixture preloads.
+- `ap-bootrom=FILE` (AP machine, [param]) maps a 48 KiB Mira ROM at `0xFFFF0000`; `tools/native/a6700-emmc`
+  derives the eMMC key fingerprint from it and `crypt-emmc.ko` (no key bytes are printed).
 
 ## 4. Where the current state lives
 

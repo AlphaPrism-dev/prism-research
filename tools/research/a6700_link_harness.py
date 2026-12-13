@@ -165,7 +165,7 @@ CP_IMAGE = PROJECT_ROOT / "artifacts" / "a6700-boot" / "cp-fw" / "cpapp-b.bin"
 CP_TOMCO = PROJECT_ROOT / "artifacts" / "a6700-boot" / "cp-fw" / "tomco.txt"
 CP_BACKUP = (PROJECT_ROOT / "artifacts" / "a6700-boot" / "analysis"
              / "cp-preload-smoke" / "Backup-mapB.bin")
-CP_PRELOADS = (
+CP_PRELOADS_FIXTURE = (
     (0x09A08E00, PROJECT_ROOT / "artifacts" / "a6700-boot" / "cp-fw" / "DmmCfg.bin"),
     (0xFE040050, PROJECT_ROOT / "artifacts" / "a6700-boot" / "analysis"
                   / "cp-loader-exec" / "rec-table.bin"),
@@ -174,6 +174,20 @@ CP_PRELOADS = (
     (0xFE049000, PROJECT_ROOT / "artifacts" / "a6700-boot" / "cp-fw" / "loader_spi.bin"),
     (0xFE080000, PROJECT_ROOT / "artifacts" / "a6700-boot" / "cp-fw" / "MIS.bin"),
 )
+#: E6700002: the whole EXBL loader stage as one image (A7IV ``boot0`` header shape, the real
+#: DGU and PCIe PHY patch at their record addresses, DDR training skipped as a declared step).
+#: Built by ``tools/native/a6700-cp-exbl``: ``a6700-cp-exbl stage --skip-ddr-training --fw
+#: artifacts/a6700-boot/cp-fw --out artifacts/a6700-boot/analysis/cp-exbl/stage-0xFE040000-skipddr.bin``.
+#: Opt-in through ``A6700_CP_STAGE=exbl`` for new cold pairs: the preload list is part of the
+#: pair identity, so the default keeps every pinned rung valid.
+CP_STAGE_IMAGE = (PROJECT_ROOT / "artifacts" / "a6700-boot" / "analysis" / "cp-exbl"
+                  / "stage-0xFE040000-skipddr.bin")
+CP_PRELOADS_EXBL = (
+    (0x09A08E00, PROJECT_ROOT / "artifacts" / "a6700-boot" / "cp-fw" / "DmmCfg.bin"),
+    (0xFE040000, CP_STAGE_IMAGE),
+)
+CP_PRELOADS = (CP_PRELOADS_EXBL if os.environ.get("A6700_CP_STAGE", "fixture") == "exbl"
+               else CP_PRELOADS_FIXTURE)
 #: CP runner flags of the E9254 command (besides --cp-link/--cp-dmac-model),
 #: extended with the measured AIF window set (E9228/E9245/E9257) and the
 #: measured CamCore windows (E9258 F348, E9261 ZPD, E9263 CamTdl) so the CP
@@ -448,7 +462,10 @@ def _check_cp_inputs() -> None:
             raise HarnessError(f"{label} not found: {path}")
     for _, path in CP_PRELOADS:
         if not path.is_file():
-            raise HarnessError(f"CP preload not found: {path}")
+            hint = ("; build it with tools/native/a6700-cp-exbl: a6700-cp-exbl stage "
+                    "--skip-ddr-training --fw artifacts/a6700-boot/cp-fw --out " + str(path)
+                    if path == CP_STAGE_IMAGE else "")
+            raise HarnessError(f"CP preload not found: {path}{hint}")
 
 
 def build_plan(harness_dir, side: str = "ap", peer_mode: str = "fake",

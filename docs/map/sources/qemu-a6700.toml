@@ -566,6 +566,8 @@ records = [
   "E9883",
   # E6700001 (2026-12-13): first co-sim frame, scanout tap shows 25 firmware draws after the single OSD post and GO; AP display-setup run() completes on the mode-0 property path (C6700001).
   "E6700001",
+  # E6700002 (2026-12-13): CP mask-ROM NOR boot reaches loader_nor; NOR cold path faults in table B PCIe 1st; A7IV research port (a6700-cp-exbl, a6700-emmc) (C6700002).
+  "E6700002",
   # E9510 (static, CP census): swarm census of cpapp-b.bin: INTNO table 0x00E8B658 (194 INTIDs, 34 modelled), task table 0x00E9049C (280 tasks), MMIO page leads with verifier precision; ranked next-stop prediction (claims C8690-C8694).
   "E9510",
   # E9520/E9521 (static, CP census): cpmap tooling (claim C8710) and round 1 verified findings (C8711-C8713).
@@ -7550,3 +7552,10 @@ entities = ["qemu.a6700-cp-machine"]
 status = "verified-offline"
 text = 'E6700001 [O resume run gate-e6700001-h38-resume-r2 (rung e9883c-e32000, binary e9883-vout-ready-c5911a99, emulators 3e53b79, preset e9883-head, scanout tap via --ap-opt, 28000 epochs, 336 s, verdict reached); O static decode of appFw.so; I ordering; U trigger]: THE FIRST CO-SIM FRAME: the scanout tap shows 25 non-clear firmware draws on two OSD surfaces (A/B) at guest 36.378-36.448 s, after the single OSD post 0xBA525A x1 and GO 0xB44A36 x1; F31-H38 "no scanout draw is shown" is refuted and "the single post produces a frame" is confirmed. AP sequence_display_setup::run() (0x334dd84) completes for object 0x10c1780 on the mode-0 property-update path ([this+0x1d0]=0, DEREF data=00000000; run_after_update_display_output 0x334dc94 -> 0x35940c4); set_lcd_brightness (mode 1) and vdf_update_yuv are never called (x0). The draw burst follows the GO in wall time (GO wall_ns 53.63 s; draws about job+75 s) and guest time (GO about CP guest 27.8 s < 36.4 s); the ~8-20 s gap suggests drawing after pipeline-up plus scene init, not immediately. The GPE-command issuer is not correlated with the AP UI state [U]: whether the AP UI stack is alive (superseding F31-H24) or a CP-side boot display is unknown. The 8 E9883_F481_* gates fired 94 times (H37 late-dispatch records exist; deref not decoded this round).'
 evidence = ["E6700001", "E9883:a6700"]
+
+[[claim]]
+id = "C6700002"
+entities = ["qemu.a6700-cp-machine"]
+status = "verified-offline"
+text = 'E6700002 [O disassembly of the A7IV Cetus ROM (DavidBuchanan314/ILCE-7M4-RE 38edb6da, W input) and of the a6700 loader_nor.bin / crypt-emmc.ko; O bounded CP-only runs e6700002-rom1..rom8 (binary e6700002-cp-bootrom-a787d757); I boot path; A shared ROMs]: with the opt-in cp-bootrom (Cetus ROM at 0xFFFF0000) and cp-ospi-nor (Cadence STIG + indirect read + AHB trigger window 0xDFFE0000) the ROM reads the EXBL header and the 0x21800-byte awake region of a pformat-built NOR image (tools/native/a6700-cp-exbl nor) through the OSPI model and PL330 and starts the a6700 loader_nor ("NOR Loader Ver.00.68"). Table A stops at "SPI 1st" (err -310, needs the AP); table B (LdrBkup 0x51005C = 2) faults in "PCIe 1st": memcpy at 0xfe04bfa4 reads VA 0xB_FE0B0400 while TCR_EL3 is still T0SZ 32 (ESR 0x96000004, FAR 0xbfe0b0400); the 36-bit switch (0xfe05aec8) runs only in the later Wake DDR step. NOR cold boot is therefore not the a6700 CP boot path [I]; the CP likely boots from the AP over SPI (ROM SPI monitor, BOOTMODE 0xF1388F10 bit 2) [I/U]; next boundary: the AP SPI master to CP PL022 slave link. The a6700 crypt-emmc.ko key-index tables equal the A7IV loader table (key fingerprint 1d1b8d30f4bc2224 with the A7IV Mira pad, no key bytes stored); tools/native/a6700-emmc reproduces the upstream esram_0xfe040000.bin byte for byte. Defaults unchanged.'
+evidence = ["E6700002"]
