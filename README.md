@@ -89,9 +89,9 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. Latest evidence record: [`E9659`](docs/evidence/9659-libmpr-dead-import-and-cli-tag-curation.md).
+The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. Latest evidence record: [`E9666`](docs/evidence/9666-vcdcodec-zima-pe-vliw-and-handshake.md).
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=f6c17c08a0a1)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=d2a0f81429a9)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

@@ -1,4 +1,4 @@
-﻿"""Tests for tools.research.libmpr_qemu_ipc_trace (E9657)."""
+"""Tests for tools.research.libmpr_qemu_ipc_trace (E9657)."""
 from __future__ import annotations
 
 import unittest

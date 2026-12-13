@@ -221,12 +221,12 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-13",
     latest=EvidenceRef(
-        evidence_id="E9659",
-        path="docs/evidence/9659-libmpr-dead-import-and-cli-tag-curation.md",
+        evidence_id="E9666",
+        path="docs/evidence/9666-vcdcodec-zima-pe-vliw-and-handshake.md",
         date="2026-12-13",
-        title="libmpr QEMU/Unicorn IPC, symbolic call-DAG replay, and denominator curation (E9657-E9659)",
+        title="libmpr 96.21% curated (E9660-E9662) and vcdcodec CXD-MIPS32 + ZIMA SA5/PE VLIW ISA (E9663-E9666)",
         demonstrated=(
-            "Offline Capstone, Unicorn 2.1.4, and container-decode campaigns across #uxcscn (E9646: 183 a6400 + 206 a7m3 scenes, 0 UNMAPPED), #vcdcodec (E9647), #spica (E9648), #libmpr (E9649), #dmm-ko (E9650), libObj O2E/O2F (E9651), a7m3 2C/2F (E9652), and a6700 ISP/PIPE workpack (E9653)."
+            "Offline QEMU TCG, Unicorn 2.1.4, and ISA-decode campaigns pushing #libmpr to 91.27% raw / 96.21% curated (E9660-E9662: recursive CFG, ConsoleLog/ConStream warmup, 2-level vtable replay, cross-lib tag replay, 14/16 UIPC queue servers, 12/12 ABI, 18/18 E2752 imports) and #vcdcodec to 70.40% (E9663-E9666: 100% CXD-MIPS32 text decode, 11,764-candidate taxonomy, ZIMA SA5 16-bit scalar ISA and 192-bit 3-plane PE VLIW architecture)."
         ),
         boundary=(
             "Offline static analysis and Unicorn 2.1.4 replay only; no physical camera contact, and absent binaries (ILCE-6100 raw dump, ILCE-6700 cpapp-b.bin) remain fail-closed with partial coverage verdicts."
