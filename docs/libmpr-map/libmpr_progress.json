@@ -1,8 +1,8 @@
 {
   "image_sha256": "40a86215a4a03d30be0f12a492739898c509a5eb221586e774478c545b09bb12",
   "image_bytes": 12740352,
-  "overall_pct": 85.04640928319591,
-  "curated_overall_pct": 89.98325846067877,
+  "overall_pct": 91.27248947810705,
+  "curated_overall_pct": 96.2093386555899,
   "metrics": {
     "abi": {
       "weight": 0.15,
@@ -15,10 +15,10 @@
     "exports": {
       "weight": 0.2,
       "denominator": 3020,
-      "maturity_pct": 84.26490066225065,
+      "maturity_pct": 96.70198675496685,
       "states": {
-        "SPEC_READY": 1832,
-        "DECOMPILED": 1188
+        "SPEC_READY": 2771,
+        "DECOMPILED": 249
       }
     },
     "tags": {
@@ -34,12 +34,12 @@
     "functions": {
       "weight": 0.3,
       "denominator": 37576,
-      "maturity_pct": 78.02400468384076,
+      "maturity_pct": 90.48621460506706,
       "states": {
         "UNMAPPED": 0,
-        "LOCATED": 8726,
-        "DECOMPILED": 4283,
-        "SPEC_READY": 24567
+        "LOCATED": 3782,
+        "DECOMPILED": 1846,
+        "SPEC_READY": 31948
       }
     },
     "imports": {
@@ -71,12 +71,12 @@
       "raw_denominator": 3020,
       "excluded_count": 0,
       "active_denominator": 3020,
-      "raw_maturity_pct": 84.26490066225065,
-      "curated_maturity_pct": 84.26490066225065,
+      "raw_maturity_pct": 96.70198675496685,
+      "curated_maturity_pct": 96.70198675496685,
       "promoted_spec_ready": 0,
       "states": {
-        "SPEC_READY": 1832,
-        "DECOMPILED": 1188
+        "SPEC_READY": 2771,
+        "DECOMPILED": 249
       }
     },
     "tags": {
@@ -97,14 +97,14 @@
       "raw_denominator": 37576,
       "excluded_count": 0,
       "active_denominator": 37576,
-      "raw_maturity_pct": 78.02400468384076,
-      "curated_maturity_pct": 78.02400468384076,
+      "raw_maturity_pct": 90.48621460506706,
+      "curated_maturity_pct": 90.48621460506706,
       "promoted_spec_ready": 0,
       "states": {
         "UNMAPPED": 0,
-        "LOCATED": 8726,
-        "DECOMPILED": 4283,
-        "SPEC_READY": 24567
+        "LOCATED": 3782,
+        "DECOMPILED": 1846,
+        "SPEC_READY": 31948
       }
     },
     "imports": {
@@ -140,7 +140,7 @@
       "imports": 61,
       "tags": 4,
       "functions": 168,
-      "maturity_pct": 84.44987775061124
+      "maturity_pct": 97.84841075794623
     },
     {
       "id": "M1B",
@@ -152,7 +152,7 @@
       "imports": 0,
       "tags": 2,
       "functions": 1616,
-      "maturity_pct": 72.90920321185826
+      "maturity_pct": 98.22112415071028
     },
     {
       "id": "M1C",
@@ -164,7 +164,7 @@
       "imports": 178,
       "tags": 3,
       "functions": 120,
-      "maturity_pct": 78.68544600938955
+      "maturity_pct": 83.00469483568064
     },
     {
       "id": "M2A",
@@ -176,7 +176,7 @@
       "imports": 0,
       "tags": 4,
       "functions": 396,
-      "maturity_pct": 80.45854271356778
+      "maturity_pct": 97.49371859296483
     },
     {
       "id": "M2B",
@@ -188,7 +188,7 @@
       "imports": 3,
       "tags": 13,
       "functions": 10,
-      "maturity_pct": 92.82051282051283
+      "maturity_pct": 96.9230769230769
     },
     {
       "id": "M2C",
@@ -200,7 +200,7 @@
       "imports": 1,
       "tags": 4,
       "functions": 36,
-      "maturity_pct": 72.98701298701302
+      "maturity_pct": 83.89610389610392
     },
     {
       "id": "M2D",
@@ -212,7 +212,7 @@
       "imports": 11,
       "tags": 27,
       "functions": 45,
-      "maturity_pct": 85.11627906976744
+      "maturity_pct": 91.31782945736434
     },
     {
       "id": "M2E",
@@ -224,7 +224,7 @@
       "imports": 5,
       "tags": 4,
       "functions": 170,
-      "maturity_pct": 73.37142857142851
+      "maturity_pct": 86.8571428571428
     },
     {
       "id": "M2F",
@@ -236,7 +236,7 @@
       "imports": 0,
       "tags": 3,
       "functions": 167,
-      "maturity_pct": 76.63716814159288
+      "maturity_pct": 94.8082595870206
     },
     {
       "id": "M9R",
@@ -248,7 +248,7 @@
       "imports": 327,
       "tags": 934,
       "functions": 34848,
-      "maturity_pct": 79.30789524306796
+      "maturity_pct": 90.03421363598889
     }
   ]
 }

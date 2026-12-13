@@ -50,11 +50,12 @@
       "vaddr": "0x00378330",
       "size": 204,
       "cpp_class": "DubbingBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -157,11 +158,12 @@
       "vaddr": "0x003839d0",
       "size": 44,
       "cpp_class": "DubPlayRec",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -169,11 +171,12 @@
       "vaddr": "0x003839fc",
       "size": 104,
       "cpp_class": "DubPlayRec",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -269,11 +272,12 @@
       "vaddr": "0x003a7870",
       "size": 196,
       "cpp_class": "PlayJpegThum",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -294,11 +298,12 @@
       "vaddr": "0x003aaae0",
       "size": 816,
       "cpp_class": "MoviePlayerIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -306,11 +311,12 @@
       "vaddr": "0x003aae10",
       "size": 132,
       "cpp_class": "MoviePlayerIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -318,11 +324,12 @@
       "vaddr": "0x003aaee4",
       "size": 52,
       "cpp_class": "MoviePlayerIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -330,11 +337,12 @@
       "vaddr": "0x003aaf28",
       "size": 100,
       "cpp_class": "MoviePlayerIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -355,11 +363,12 @@
       "vaddr": "0x003ab446",
       "size": 202,
       "cpp_class": "MoviePlayer",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -367,12 +376,13 @@
       "vaddr": "0x003ab510",
       "size": 32,
       "cpp_class": "MoviePlayer",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2886",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -380,12 +390,13 @@
       "vaddr": "0x003ab590",
       "size": 32,
       "cpp_class": "MoviePlayer",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2886",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -393,12 +404,13 @@
       "vaddr": "0x003ab5d0",
       "size": 32,
       "cpp_class": "MoviePlayer",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2886",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -432,11 +444,12 @@
       "vaddr": "0x003b05b4",
       "size": 528,
       "cpp_class": "PlayMovieCam",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -444,11 +457,12 @@
       "vaddr": "0x003b05b4",
       "size": 528,
       "cpp_class": "PlayMovieCam",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -639,11 +653,12 @@
       "vaddr": "0x003c9638",
       "size": 376,
       "cpp_class": "PlayStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -651,11 +666,12 @@
       "vaddr": "0x003c985c",
       "size": 188,
       "cpp_class": "PlayStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -675,11 +691,12 @@
       "vaddr": "0x003c99d0",
       "size": 244,
       "cpp_class": "PlayStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -687,11 +704,12 @@
       "vaddr": "0x003c9ac4",
       "size": 156,
       "cpp_class": "PlayStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -699,11 +717,12 @@
       "vaddr": "0x003c9ba8",
       "size": 108,
       "cpp_class": "PlayStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -711,11 +730,12 @@
       "vaddr": "0x003c9c14",
       "size": 116,
       "cpp_class": "PlayStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -723,11 +743,12 @@
       "vaddr": "0x003c9cc4",
       "size": 116,
       "cpp_class": "PlayStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -735,11 +756,12 @@
       "vaddr": "0x003c9d38",
       "size": 160,
       "cpp_class": "PlayStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -747,11 +769,12 @@
       "vaddr": "0x003c9dd8",
       "size": 104,
       "cpp_class": "PlayStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -759,11 +782,12 @@
       "vaddr": "0x003c9e88",
       "size": 88,
       "cpp_class": "PlayStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -771,11 +795,12 @@
       "vaddr": "0x003c9ee0",
       "size": 80,
       "cpp_class": "PlayStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -783,11 +808,12 @@
       "vaddr": "0x003c9f30",
       "size": 84,
       "cpp_class": "PlayStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -795,11 +821,12 @@
       "vaddr": "0x003c9ff0",
       "size": 300,
       "cpp_class": "PlayStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -807,11 +834,12 @@
       "vaddr": "0x003cad38",
       "size": 184,
       "cpp_class": "PlayStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -819,11 +847,12 @@
       "vaddr": "0x003caee4",
       "size": 100,
       "cpp_class": "PlayStill",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1162,11 +1191,12 @@
       "vaddr": "0x004cfe20",
       "size": 224,
       "cpp_class": "DubLoadLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1213,11 +1243,12 @@
       "vaddr": "0x004d02ce",
       "size": 222,
       "cpp_class": "DubLoadLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1225,11 +1256,12 @@
       "vaddr": "0x004d1338",
       "size": 212,
       "cpp_class": "DubLoadLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1237,11 +1269,12 @@
       "vaddr": "0x004d140c",
       "size": 244,
       "cpp_class": "DubLoadLib",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1249,11 +1282,12 @@
       "vaddr": "0x004d1e74",
       "size": 212,
       "cpp_class": "DubMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1261,11 +1295,12 @@
       "vaddr": "0x004d3bd8",
       "size": 600,
       "cpp_class": "DubMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1273,11 +1308,12 @@
       "vaddr": "0x0051fdf8",
       "size": 52,
       "cpp_class": "DubMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1285,11 +1321,12 @@
       "vaddr": "0x0051fe2c",
       "size": 64,
       "cpp_class": "DubMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1345,11 +1382,12 @@
       "vaddr": "0x00526ed0",
       "size": 144,
       "cpp_class": "FeaHighlight",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1406,11 +1444,12 @@
       "vaddr": "0x00528998",
       "size": 212,
       "cpp_class": "FeaHighlight",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1418,11 +1457,12 @@
       "vaddr": "0x00528c34",
       "size": 64,
       "cpp_class": "FeaHighlight",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1443,11 +1483,12 @@
       "vaddr": "0x00528f6c",
       "size": 64,
       "cpp_class": "FeaHighlight",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1588,11 +1629,12 @@
       "vaddr": "0x0073e4c4",
       "size": 712,
       "cpp_class": "AviMMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1600,11 +1642,12 @@
       "vaddr": "0x0073e78c",
       "size": 452,
       "cpp_class": "AviMMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1650,11 +1693,12 @@
       "vaddr": "0x0077165c",
       "size": 240,
       "cpp_class": "AviMMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1662,11 +1706,12 @@
       "vaddr": "0x007718d8",
       "size": 240,
       "cpp_class": "AviMMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1724,11 +1769,12 @@
       "vaddr": "0x007a3450",
       "size": 140,
       "cpp_class": "AviMMgrIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1736,11 +1782,12 @@
       "vaddr": "0x007a459c",
       "size": 56,
       "cpp_class": "AviMMgrIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -1748,11 +1795,12 @@
       "vaddr": "0x007a4648",
       "size": 56,
       "cpp_class": "AviMMgrIf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -2081,8 +2129,8 @@
     "total": 167,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 128,
-    "spec_ready": 39,
+    "decompiled": 22,
+    "spec_ready": 145,
     "sample_entries": [
       {
         "vaddr": "0x003750ac",

@@ -380,8 +380,8 @@
     "total": 10,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 4,
-    "spec_ready": 6,
+    "decompiled": 0,
+    "spec_ready": 10,
     "sample_entries": [
       {
         "vaddr": "0x00386404",

@@ -88,11 +88,12 @@
       "vaddr": "0x00765ae8",
       "size": 332,
       "cpp_class": "AviMMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -113,11 +114,12 @@
       "vaddr": "0x00776c78",
       "size": 688,
       "cpp_class": "AviMMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -168,12 +170,13 @@
       "vaddr": "0x007af408",
       "size": 80,
       "cpp_class": "MMgrAvcHdIfoAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2903",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -181,12 +184,13 @@
       "vaddr": "0x007af63c",
       "size": 104,
       "cpp_class": "MMgrAvcHdIfoAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2903",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -256,11 +260,12 @@
       "vaddr": "0x007b1698",
       "size": 180,
       "cpp_class": "MMgrAvcHdIfoAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -305,12 +310,13 @@
       "vaddr": "0x007b995c",
       "size": 80,
       "cpp_class": "MMgrM2psIfoAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2903",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -318,12 +324,13 @@
       "vaddr": "0x007b9bbc",
       "size": 104,
       "cpp_class": "MMgrM2psIfoAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2903",
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -513,8 +520,8 @@
     "total": 36,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 29,
-    "spec_ready": 7,
+    "decompiled": 15,
+    "spec_ready": 21,
     "sample_entries": [
       {
         "vaddr": "0x00385744",

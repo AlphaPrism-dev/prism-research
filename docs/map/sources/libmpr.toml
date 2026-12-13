@@ -71,6 +71,7 @@ records = [
   "E9659",
 
   "E9660",
+  "E9661",
   "E9662",
 ]
 deep_reviewed = [
@@ -787,6 +788,13 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.im-elf-scope"]
 status = "verified-offline"
 text = "Live sony-a6400 QEMU TCG coverage across boot_probe plus 4 scenarios (movie/still/playback/menu; 12,856 unique ASLR-normalized rel_pcs, 27,999 avcam_ipc + 1 avcam_upm hits), im.elf /proc/<pid>/maps + RW/heap snapshots, LiveSnapshotMachine replay, and bottom-up Tarjan SCC LIVE_DAG_CLOSED closure (linked-internal-qemu-index.json) promote 3 ABI items, 475 exports, 237 tags, and 10,574 M9R functions to SPEC_READY (preserving 18 E2752 imports LOCATED; raw 71.83% -> 81.76%, curated 76.05% -> 86.12%)."
 evidence = ["E9660"]
+
+[[claim]]
+id = "MPR71"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "Recursive-descent CFG disassembly across all 37,576 libmpr.so functions (eliminating linear-sweep literal-pool SVC/indirect-branch false positives such as 0x0093aaa0), full im_snapshot overlay (exact rw-p 0x079be000, .bss 0x079e6000, im_heap_live, and 272 im_extra_pages runs), unmodified ConsoleLog::Init (0x007cbd80) + ConsoleLog::GlobalInit (0x007cc8ac) + 98/155 zero-arg ConStream initializers, verified libosal_uipc.so /dev/uipc ioctls (0x80000000..0x8000000f), 2-level real .rel.dyn vtable object-graph replay (731 vtables), and strict Tarjan SCC REC_DAG_CLOSED closure rejecting U/V/S and POSIX/device/thread I/O PLT callees (linked-internal-vtable-index.json) promote 935 unique export VAs (939 export rows; 84.26% -> 96.70%) and 5,381 M9R functions (+221 L->D) plus 2,000 M1A..M2F export-synced functions to SPEC_READY (78.02% -> 90.49%; overall raw 81.76% -> 87.99%, curated 86.12% -> 92.35%)."
+evidence = ["E9661"]
 
 [[claim]]
 id = "MPR72"

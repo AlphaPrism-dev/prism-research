@@ -4462,6 +4462,7 @@
         "MPR68",
         "MPR69",
         "MPR70",
+        "MPR71",
         "MPR72"
       ],
       "inactive_claims": [
@@ -4509,6 +4510,7 @@
         "MPR68",
         "MPR69",
         "MPR70",
+        "MPR71",
         "MPR72"
       ],
       "inactive_claims": [
@@ -4532,7 +4534,8 @@
         "MPR05",
         "MPR06",
         "MPR39",
-        "MPR41"
+        "MPR41",
+        "MPR71"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4720,7 +4723,8 @@
       "anchor": "libmpr.md#libmpr-function-rows",
       "active_claims": [
         "MPR05",
-        "MPR06"
+        "MPR06",
+        "MPR71"
       ],
       "inactive_claims": []
     },
@@ -55089,6 +55093,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9661": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR71",
+        "file": "9661-libmpr-recursive-cfg-console-warmup-and-vtable-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9662": [
       {
         "area": "libmpr",
@@ -64437,6 +64450,9 @@
       "libmpr"
     ],
     "9660-libmpr-live-qemu-a6400-im-elf-ipc-and-coverage.md": [
+      "libmpr"
+    ],
+    "9661-libmpr-recursive-cfg-console-warmup-and-vtable-promotion.md": [
       "libmpr"
     ],
     "9662-libmpr-tags-abi-uipc-peers-and-e2752-imports.md": [
