@@ -46,8 +46,10 @@ from tools.research.zima_dsp_isa import (
     run_binary_replay_proofs,
     run_e9667_pe_replay_proofs,
     extract_nested_sub_images,
+    E9901_TARGET_CONTAINERS,
     run_e9890_pe_replay_proofs,
     run_e9894_pe_replay_proofs,
+    run_e9901_pe_replay_proofs,
     scan_sabin_corpus,
 )
 
@@ -997,6 +999,106 @@ class TestCanonicalSabinCorpus(unittest.TestCase):
         unexecuted_o = sorted(corpus_keys - live_keys)
         self.assertEqual(unexecuted_o, [], f"Wave 4 corpus [O] signatures never executed: {unexecuted_o}")
 
+    def test_e9901_pe_vliw_wave5_11container_replays_and_receipt(self) -> None:
+        rep = run_e9901_pe_replay_proofs(self.sabin_dir)
+        self.assertEqual(rep["experiment"], "E9901")
+        self.assertEqual(rep["containers_verified"], 11)
+        self.assertEqual(tuple(rep["target_containers"]), E9901_TARGET_CONTAINERS)
+        self.assertEqual(rep["non_O_pe_bundles_total"], 0)
+        self.assertEqual(rep["non_O_scalar_insns_total"], 0)
+        self.assertEqual(rep["wave5_delta_tables"]["unexecuted_wave5_O_count"], 0)
+        self.assertEqual(rep["total_bundles_covered_all_codebooks"], 7815)
+        self.assertEqual(rep["total_scalar_cfg_insns_verified"], 77194)
+
+        cov = rep["corpus_pe_vliw_decode_coverage_wave5"]
+        self.assertEqual(cov["total_bundles"], 13204)
+        self.assertEqual(cov["fully_decoded_O_bundles"], 11760)
+        self.assertEqual(cov["zero_unknown_bundles"], 13194)
+
+        receipt = REPO_ROOT / "artifacts/tests/tier1-vcdcodec-e9901/pe_vliw_replay_receipt.json"
+        if receipt.is_file():
+            raw = receipt.read_bytes()
+            self.assertNotIn(b"\r", raw)
+            expected_raw = (json.dumps(rep, indent=2) + "\n").encode("utf-8")
+            self.assertEqual(raw, expected_raw)
+
+
+
+class TestZimaWave5OptInAndFailClosed(unittest.TestCase):
+    """Verify opt-in wave5=True scalar FPU/rotcr and PE VLIW semantics and fail-closed defaults."""
+
+    def test_scalar_fpu_and_rotcr_opt_in_and_fail_closed(self) -> None:
+        # Default (wave5=False): 0x34..0x39 are unknown [U] and 0x006n rotcr stays [I]; executor faults
+        for op8 in (0x34, 0x35, 0x36, 0x37, 0x38, 0x39):
+            hw = (op8 << 8) | 0x21  # rn=2, rd=1
+            self.assertEqual(decode_insn(hw).confidence, "U")
+            self.assertEqual(decode_insn(hw, wave5=True).confidence, "O")
+            emu_def = ZimaScalarEmulator()
+            emu_def.map_region(0, 16, struct.pack("<HH", hw, 0x0004))
+            with self.assertRaises(ZimaFault):
+                emu_def.run(0, max_steps=4)
+
+        self.assertEqual(decode_insn(0x0062).confidence, "I")
+        self.assertEqual(decode_insn(0x0062, wave5=True).confidence, "O")
+        emu_def_rot = ZimaScalarEmulator()
+        emu_def_rot.map_region(0, 16, struct.pack("<HH", 0x0062, 0x0004))
+        with self.assertRaises(ZimaFault):
+            emu_def_rot.run(0, max_steps=4)
+
+        # Opt-in wave5=True: execute itof -> fmul -> fadd -> fsub -> fdiv -> ftoi + 64-bit rotcr
+        prog = struct.pack(
+            "<HHHHHHHHHH",
+            0x3911,  # itof r1, r1 (10 -> 10.0)
+            0x3922,  # itof r2, r2 (4 -> 4.0)
+            0x3621,  # fmul r1, r2 (40.0)
+            0x3421,  # fadd r1, r2 (44.0)
+            0x3521,  # fsub r1, r2 (40.0)
+            0x3721,  # fdiv r1, r2 (10.0)
+            0x3813,  # ftoi r3, r1 (10)
+            0x0001,  # clrt
+            0x0065,  # rotcr r5 (hi=3 -> hi=1, T=1)
+            0x0064,  # rotcr r4 (lo=4 -> lo=0x80000002, T=0)
+        ) + struct.pack("<H", 0x0004)
+        emu = ZimaScalarEmulator(wave5=True)
+        emu.map_region(0, 64, prog)
+        emu.regs[1] = 10
+        emu.regs[2] = 4
+        emu.regs[4] = 4
+        emu.regs[5] = 3
+        self.assertEqual(emu.run(0, max_steps=32), "wait")
+        self.assertEqual(emu.regs[3], 10)
+        self.assertEqual(emu.regs[5], 1)
+        self.assertEqual(emu.regs[4], 0x80000002)
+        self.assertEqual(emu.t_flag, 0)
+
+    def test_pe_wave5_decoders_strict_opt_in_and_fail_closed(self) -> None:
+        # L0:op6 tstz, L0:op7 abs_diff, L2:op7 pack16_hi, L3:op4 shift_t0t1, L4:op2 fmul, L4:op4 range_acc
+        checks = [
+            (0, (0x6 << 9) | (2 << 5) | 3, "tstz_t0"),
+            (1, (0x6 << 9) | (2 << 5) | 3, "tstz_t1"),
+            (0, (0x7 << 9) | (4 << 5) | 0x17, "abs_diff"),
+            (2, (0x6 << 9) | (4 << 5) | 5, "sub_sat0"),
+            (4, (0x6 << 9) | (4 << 5) | 5, "sub_sat0"),
+            (2, (0x7 << 9) | (4 << 5) | 5, "pack16_hi"),
+            (3, (0x4 << 9) | (1 << 5) | 6, "shift_t0t1"),
+            (4, (0x2 << 9) | (4 << 5) | 5, "fmul"),
+            (4, (0x4 << 9) | (0 << 5) | 8, "range_acc"),
+        ]
+        for lane, w13, expected_mnem in checks:
+            self.assertEqual(decode_pe_alu_lane(lane, w13, wave4=True).confidence, "U")
+            op5 = decode_pe_alu_lane(lane, w13, wave5=True)
+            self.assertEqual(op5.confidence, "O")
+            self.assertEqual(op5.mnemonic, expected_mnem)
+
+        # M0 mode=0x1 (ld.sb), M1 wsrc=6 (M1 bypass), LMEM ptr_nop / delayed ld.w
+        self.assertEqual(decode_pe_m0(0x0AA, 0x1, 0, wave4=True).confidence, "U")
+        self.assertEqual(decode_pe_m0(0x0AA, 0x1, 0, wave5=True).mnemonic, "ld.sb")
+        self.assertEqual(decode_pe_m1(0x382, 0xA, (7 << 3) | 6, wave4=True).confidence, "U")
+        self.assertEqual(decode_pe_m1(0x382, 0xA, (7 << 3) | 6, wave5=True).confidence, "O")
+        self.assertEqual(decode_pe_lmem(3 << 3, 0x00, 0, wave4=True).confidence, "U")
+        self.assertEqual(decode_pe_lmem(3 << 3, 0x00, 0, wave5=True).mnemonic, "ptr_nop")
+        self.assertEqual(decode_pe_lmem(4 << 3, 0x00, 0, wave4=True).confidence, "U")
+        self.assertEqual(decode_pe_lmem(4 << 3, 0x00, 0, wave5=True).mnemonic, "ld.w_delay")
 
 if __name__ == "__main__":
     unittest.main()

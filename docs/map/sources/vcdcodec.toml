@@ -49,6 +49,7 @@ records = [
   "E9897:vcdcodec",
   "E9895:vcdcodec",
   "E9900:vcdcodec",
+  "E9901:vcdcodec",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -66,6 +67,7 @@ deep_reviewed = [
   "E9897:vcdcodec",
   "E9895:vcdcodec",
   "E9900:vcdcodec",
+  "E9901:vcdcodec",
 ]
 
 [[entity]]
@@ -661,3 +663,10 @@ entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
 status = "verified-offline"
 text = "Unmodified MBP (IMG2) boot warmup in live Unicorn 2.1.4 (0x804e0424 mbp_heap_init, 0x804e0484 mbp_ctors, 0x8052a914 mbp_atexit_init -> 4 MBP RAM words) + Concolic V5 dual-engine replay (UCP ready-bit0 0x370 proven at 0x80514830, MBP exit/_exit abort_vas, dual-operand CMP_PAIR taint, 0x802EC800 .sbss patch floor; +63 LOCATED->DECOMPILED strictly capped: 28 CP0, 20 MMIO, 15 UCP; 0 Unicorn mismatches), strict pure-CPU REC_DAG_V4 closure (+144 SPEC_READY: 25 CFG_PURE + 119 live-verified LIVE_ASSERT permitting GCC div0 break 0,7 [0x000001CD] and cold-block-only 0x8011b528; 0 disallowed ops; 4,040 active SPEC_READY), and live Unicorn 2.1.4 function-entry assert-path string verification (+16: 15 FN_ENTRY_ASSERT + 1 LUI_ADDIU_W64 -> 1,507/1,533 active = 98.30%, curation_e9895.json untouched) lift vcdcodec to 76.00% raw / 87.07% curated active on the E9895 base (functions 50.82% raw / 77.35% active; strings 82.73% raw / 98.30% active)."
 evidence = ["E9900:vcdcodec"]
+
+[[claim]]
+id = "VCD60"
+entities = ["vcdcodec.bin"]
+status = "verified-offline"
+text = "Opt-in ZIMA SA5 Wave 5 ISA extensions (tools/research/zima_dsp_isa.py wave5=True; wave4=False and wave4=True preserved bit-for-bit) add scalar IEEE-754 FPU 0x34..0x39 (fadd/fsub/fmul/fdiv/ftoi/itof) and 0x006n rotcr [O], unified pe_cfg[14] FPU (bit 1) and 11-cycle PE fdiv (bit 3) pipelines, bilateral L4/L5:op4 range_acc, L0/L1:op6 tstz, L2/L4/L5:op6 sub_sat0, L0:op7 abs_diff, L2/L3:op7 pack16_hi, L3:op4 shift_t0t1, M0/M1 ld.sb (mode 0x1), M1 wsrc=6 bypass, [ptr-delta] 0x200..0x21F, unified 6-bit LMEM with 3-cycle delayed ld.w/st.w and wsrc=6/7, pe_cfg[4] XBAR polarity, and predicated XBAR 0xE (0 unexecuted Wave 5 [O] signatures across 227 M0 / 141 M1 / 17 LMEM / 6 CMOV delta pairs; 58-container DMA corpus Wave 5 coverage 11,760/13,204 = 89.06% fully [O] and 13,194/13,204 = 99.92% zero-[U]; LF receipt sha256:bb858a443c87d67e34b98f4cabef05a07a46680ca90c4d5668a659851febcdac). Live unmodified binary replays with bit-exact independent reference checks across 11 containers (7,815 PE bundles and 77,194 scalar CFG insns, 0 non-[O]) promote 11 containers to SPEC_READY (C2D: sa_seg; C9R: sa_apollo, sa_bayes_tracker, sa_bayes_tracker_edge, sa_spica, sa_kknr, sa_bdro2_bdex, sa_sweep_panorama, sa_star, sa_drt, sa_udrt; 27 -> 38/58 SPEC_READY = 86.21%), lifting #vcdcodec from 77.51% -> 79.03% raw and 88.59% -> 90.11% curated active while honestly retaining all 4 HW JPEG VLD/VLE containers (pe_cfg[14]=0x10/0x20), all 10 partial codec containers, and 6 remaining C9R containers at DECOMPILED."
+evidence = ["E9901:vcdcodec"]

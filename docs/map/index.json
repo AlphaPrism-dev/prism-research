@@ -10625,7 +10625,8 @@
         "VCD56",
         "VCD58",
         "VCD57",
-        "VCD59"
+        "VCD59",
+        "VCD60"
       ],
       "inactive_claims": [
         "VCD35",
@@ -60827,6 +60828,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9901": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD60",
+        "file": "9901-vcdcodec-zima-pe-vliw-wave5-replays.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9902": [
       {
         "area": "viewunified2",
@@ -70915,6 +70925,9 @@
       "uxcscn"
     ],
     "9900-vcdcodec-mbp-boot-warmup-rec-dag-v4-and-hoisted-strings.md": [
+      "vcdcodec"
+    ],
+    "9901-vcdcodec-zima-pe-vliw-wave5-replays.md": [
       "vcdcodec"
     ],
     "9902-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [
