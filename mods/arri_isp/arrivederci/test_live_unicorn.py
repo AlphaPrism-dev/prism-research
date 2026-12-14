@@ -743,8 +743,7 @@ def main() -> int:
     assert bytes(m.mem_read(OSD_81_B, 0x78000)) == b"\x00" * 0x78000, "Mode 2 OK must wipe OSD_81_B"
     assert bytes(m.mem_read(OSD_81_A + 0x78000, tail_len_81)) == b"\x5a" * tail_len_81
     call_osd_draw(GFXENG_ADDR)
-    assert len(osd_stub_stats["invalidate_args"]) == prev_inv + 1
-    assert osd_stub_stats["osd"] == prev_osd + 1
+    assert read_u32_bss(OFF_FORCE_REDRAW) == 0 and any("rst" in ln for ln in logs[-2:])
 
     # Mode 2 S1 exit check
     call_life(1)
@@ -756,8 +755,7 @@ def main() -> int:
     assert bytes(m.mem_read(OSD_81_A, 0x78000)) == b"\x00" * 0x78000, "Mode 2 S1 must wipe OSD_81_A"
     assert bytes(m.mem_read(OSD_81_B, 0x78000)) == b"\x00" * 0x78000, "Mode 2 S1 must wipe OSD_81_B"
     call_osd_draw(GFXENG_ADDR)
-    assert len(osd_stub_stats["invalidate_args"]) == prev_inv + 1
-    assert osd_stub_stats["osd"] == prev_osd + 1
+    assert read_u32_bss(OFF_FORCE_REDRAW) == 0 and any("rst" in ln for ln in logs[-2:])
 
     # 8b. Mode 2b: Direct RenderTargetOGL -> BMP[0..1] ESRAM 532x400 discovery (no /dev/stream in maps)
     ctx_a = GFX_MOCK_BASE + 0x000
