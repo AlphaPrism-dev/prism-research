@@ -9,10 +9,11 @@
   "abi_items": [
     {
       "id": "gen-menu-data-abi",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "description": "GEN_* widget hierarchy and CmnViewMenuData menu binding",
       "evidence": [
-        "E2748:O1C:menu-gen"
+        "E2748:O1C:menu-gen",
+        "E9904"
       ]
     }
   ],
@@ -4473,324 +4474,360 @@
       "tag": "AddToCntListCmp",
       "occurrences": 1,
       "sample_vaddr": "0x01035ac2",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "AddToDubbingList",
       "occurrences": 1,
       "sample_vaddr": "0x01036cdf",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "AddToEditList",
       "occurrences": 1,
       "sample_vaddr": "0x0103d413",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "AddToEditListByUniqId",
       "occurrences": 1,
       "sample_vaddr": "0x0103d243",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "CallbackFuncRsrcCntList",
       "occurrences": 1,
       "sample_vaddr": "0x01035610",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "ChkDirectEditList",
       "occurrences": 1,
       "sample_vaddr": "0x0104f1d1",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "ClearSameListDubbing",
       "occurrences": 1,
       "sample_vaddr": "0x01032fef",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "CreateCntListCmp",
       "occurrences": 1,
       "sample_vaddr": "0x01035bfb",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "DelAllFromCntListCmp",
       "occurrences": 1,
       "sample_vaddr": "0x01035b1f",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "DelFromCntListCmp",
       "occurrences": 1,
       "sample_vaddr": "0x01035b05",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "DeleteAllFromDubbingList",
       "occurrences": 1,
       "sample_vaddr": "0x01036c5e",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "DeleteAllFromEditList",
       "occurrences": 1,
       "sample_vaddr": "0x0103cc5a",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "DeleteDubbingList",
       "occurrences": 1,
       "sample_vaddr": "0x01036cf8",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "DeleteEditList",
       "occurrences": 1,
       "sample_vaddr": "0x0103ce5b",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "DeleteFromDubbingList",
       "occurrences": 1,
       "sample_vaddr": "0x01036c7f",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "DeleteFromEditList",
       "occurrences": 1,
       "sample_vaddr": "0x0103cc78",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "DestroyCntListCmp",
       "occurrences": 1,
       "sample_vaddr": "0x01035ba3",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "GetEntryIdFromEditList",
       "occurrences": 1,
       "sample_vaddr": "0x0103cbd3",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "GetEntryIdOfCntListCmp",
       "occurrences": 1,
       "sample_vaddr": "0x010366f9",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "GetListId",
       "occurrences": 1,
       "sample_vaddr": "0x01035bbd",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "HandleCnvEntryIdList",
       "occurrences": 4,
       "sample_vaddr": "0x0105d12a",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "IsAddedToDubbingList",
       "occurrences": 1,
       "sample_vaddr": "0x01036c9d",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "IsAddedToEditList",
       "occurrences": 1,
       "sample_vaddr": "0x0103cd6d",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "IsAllCompleteTargetList",
       "occurrences": 2,
       "sample_vaddr": "0x0106408d",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "IsExistEntryOfCntListCmp",
       "occurrences": 1,
       "sample_vaddr": "0x01035b3c",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "ListID",
       "occurrences": 1,
       "sample_vaddr": "0x00fe6d74",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "NewDubbingList",
       "occurrences": 1,
       "sample_vaddr": "0x01036d12",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "NewEditList",
       "occurrences": 1,
       "sample_vaddr": "0x0103ce72",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "PARAMID_MEDIA_TYPE_LIST",
       "occurrences": 4,
       "sample_vaddr": "0x00f9dabc",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "ProcCbSetListCmp",
       "occurrences": 1,
       "sample_vaddr": "0x01032efd",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "SetListId",
       "occurrences": 1,
       "sample_vaddr": "0x01035bdc",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "SetListIdCount",
       "occurrences": 1,
       "sample_vaddr": "0x01035b7c",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "SetSameListToDubbingList",
       "occurrences": 1,
       "sample_vaddr": "0x01032db0",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "State_SetGridLineCmd",
       "occurrences": 4,
       "sample_vaddr": "0x00ea623d",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "UnSetListId",
       "occurrences": 1,
       "sample_vaddr": "0x0103c902",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "UniqueIdCnvEntryIdList",
       "occurrences": 8,
       "sample_vaddr": "0x0105d3ee",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     }
   ],

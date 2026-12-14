@@ -152,18 +152,20 @@
   "imports": [
     {
       "symbol": "_ZN5AVBIZ8UNIVERSE5AdfCh21PrcSetAudioOutpinMuteEjhb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5AVBIZ8UNIVERSE5AdfCh25PrcSetAudioOutpinMuteCompEjPKvPjb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     }
   ],
@@ -172,116 +174,128 @@
       "tag": "AudioProcessor",
       "occurrences": 1,
       "sample_vaddr": "0x00fa8f39",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8502"
+        "E8502",
+        "E9904"
       ]
     },
     {
       "tag": "ExecCmdStartSystemSound",
       "occurrences": 15,
       "sample_vaddr": "0x00eddacf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8502"
+        "E8502",
+        "E9904"
       ]
     },
     {
       "tag": "ObjAudioProcessor",
       "occurrences": 644,
       "sample_vaddr": "0x0114d606",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "ObjMixer",
       "occurrences": 307,
       "sample_vaddr": "0x00e88596",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "ObjSpeaker",
       "occurrences": 837,
       "sample_vaddr": "0x00ec0bf0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "ObjSpeakerRsrcMgrFactory",
       "occurrences": 3,
       "sample_vaddr": "0x00ec3226",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8502"
+        "E8502",
+        "E9904"
       ]
     },
     {
       "tag": "ObjSpeakerThread",
       "occurrences": 3,
       "sample_vaddr": "0x00ec3477",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8502"
+        "E8502",
+        "E9904"
       ]
     },
     {
       "tag": "ObjSystemSound",
       "occurrences": 726,
       "sample_vaddr": "0x00ed8bf2",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "ObjSystemSoundCallback",
       "occurrences": 1,
       "sample_vaddr": "0x00eda0c1",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8502"
+        "E8502",
+        "E9904"
       ]
     },
     {
       "tag": "ObjSystemSoundDebugIf",
       "occurrences": 3,
       "sample_vaddr": "0x00ed8bf2",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8502"
+        "E8502",
+        "E9904"
       ]
     },
     {
       "tag": "ObjSystemSoundThread",
       "occurrences": 3,
       "sample_vaddr": "0x00ed926d",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8502"
+        "E8502",
+        "E9904"
       ]
     },
     {
       "tag": "SeqSetSystemSoundVolInt",
       "occurrences": 13,
       "sample_vaddr": "0x00eddf66",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8502"
+        "E8502",
+        "E9904"
       ]
     }
   ],

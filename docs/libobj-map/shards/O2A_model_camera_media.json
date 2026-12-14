@@ -9,11 +9,12 @@
   "abi_items": [
     {
       "id": "model-camera-state",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "description": "ModelCamera / M_MEDIA readiness and mode transition contract",
       "evidence": [
         "E0795:O2A:carrier",
-        "E8509:O2A:model-camera"
+        "E8509:O2A:model-camera",
+        "E9904"
       ]
     }
   ],
@@ -1689,174 +1690,196 @@
       "tag": "CAMERA",
       "occurrences": 1,
       "sample_vaddr": "0x010740b8",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "CAMERA_MODE_BIGIMAGE",
       "occurrences": 1,
       "sample_vaddr": "0x0106cc90",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8508"
+        "E8508",
+        "E9904"
       ]
     },
     {
       "tag": "CAMERA_MODE_GOLFSHOT",
       "occurrences": 1,
       "sample_vaddr": "0x0106cd0b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8508"
+        "E8508",
+        "E9904"
       ]
     },
     {
       "tag": "CAMERA_MODE_MOVIE",
       "occurrences": 1,
       "sample_vaddr": "0x0106cccf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8508"
+        "E8508",
+        "E9904"
       ]
     },
     {
       "tag": "CAMERA_MODE_PANORAMA",
       "occurrences": 1,
       "sample_vaddr": "0x0106cc51",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8508"
+        "E8508",
+        "E9904"
       ]
     },
     {
       "tag": "CAMERA_MODE_STILL",
       "occurrences": 1,
       "sample_vaddr": "0x0106cc15",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8508"
+        "E8508",
+        "E9904"
       ]
     },
     {
       "tag": "CAMPRF_SRV",
       "occurrences": 7,
       "sample_vaddr": "0x00f24002",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "InfBase",
       "occurrences": 422,
       "sample_vaddr": "0x00eabf15",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9904"
+      ]
     },
     {
       "tag": "MSGID_CAM_INFO_EVT",
       "occurrences": 1,
       "sample_vaddr": "0x01052638",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "M_MEDIA",
       "occurrences": 466,
       "sample_vaddr": "0x00f9d1f7",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9904"
+      ]
     },
     {
       "tag": "M_MEDIA_EXT_DVD",
       "occurrences": 38,
       "sample_vaddr": "0x00fa3ff0",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "M_MEDIA_EXT_STORAGE",
       "occurrences": 7,
       "sample_vaddr": "0x00fa4803",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9630"
+        "E9630",
+        "E9904"
       ]
     },
     {
       "tag": "M_MEDIA_FINALIZE",
       "occurrences": 9,
       "sample_vaddr": "0x00fa6ff0",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9630"
+        "E9630",
+        "E9904"
       ]
     },
     {
       "tag": "M_MEDIA_IPTC",
       "occurrences": 9,
       "sample_vaddr": "0x00fa7231",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9630"
+        "E9630",
+        "E9904"
       ]
     },
     {
       "tag": "M_MEDIA_PMBP",
       "occurrences": 9,
       "sample_vaddr": "0x00fa7424",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9630"
+        "E9630",
+        "E9904"
       ]
     },
     {
       "tag": "M_REPAIR",
       "occurrences": 244,
       "sample_vaddr": "0x00fbce99",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9904"
+      ]
     },
     {
       "tag": "MakeCamInfoEvt",
       "occurrences": 1,
       "sample_vaddr": "0x010595bb",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "SendEvtCamInfo",
       "occurrences": 1,
       "sample_vaddr": "0x0104e9c4",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "workYcAMem",
       "occurrences": 1,
       "sample_vaddr": "0x00e45b1f",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     }
   ],

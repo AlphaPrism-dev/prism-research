@@ -9,9 +9,12 @@
   "abi_items": [
     {
       "id": "ux-viewbase-abi",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "description": "ux / ViewBase / InputService event dispatch and widget lifecycle",
-      "evidence": ["E8537"]
+      "evidence": [
+        "E8537",
+        "E9904"
+      ]
     }
   ],
   "exports": [
@@ -21,7 +24,9 @@
       "size": 92,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService32startResourceTpSettingsForWidgetEiii",
@@ -29,7 +34,9 @@
       "size": 32,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService31stopResourceTpSettingsForWidgetEiii",
@@ -37,7 +44,9 @@
       "size": 52,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService12setTpEventSwEb",
@@ -45,7 +54,9 @@
       "size": 28,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService20setDialEventIntervalEi",
@@ -53,7 +64,9 @@
       "size": 192,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService30setDialEventIntervalIndividualEiiii",
@@ -61,7 +74,9 @@
       "size": 150,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService26startOrientationRollNotifyEv",
@@ -69,7 +84,9 @@
       "size": 76,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService30startOrientationRollNotify_newEv",
@@ -77,7 +94,9 @@
       "size": 96,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService25stopOrientationRollNotifyEv",
@@ -85,7 +104,9 @@
       "size": 64,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService29stopOrientationRollNotify_newEv",
@@ -93,7 +114,9 @@
       "size": 64,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService23startDigitalLevelNotifyEv",
@@ -101,7 +124,9 @@
       "size": 80,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService22stopDigitalLevelNotifyEv",
@@ -109,7 +134,9 @@
       "size": 80,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService15setTpEnableAreaEiiii",
@@ -167,7 +194,9 @@
       "size": 40,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService15callback_tp_rawEiP16_InfraInputEvent",
@@ -185,7 +214,9 @@
       "size": 204,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService17startTimer_MSS_UIEv",
@@ -193,7 +224,9 @@
       "size": 284,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService18reloadTimer_MSS_UIEv",
@@ -221,7 +254,9 @@
       "size": 12,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService12SetKeyRepeatEibii",
@@ -249,7 +284,9 @@
       "size": 88,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService14getPrevKeymodeEiPi",
@@ -257,7 +294,9 @@
       "size": 96,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService15pushFilterEventEP5Event",
@@ -265,7 +304,9 @@
       "size": 124,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8511"]
+      "evidence": [
+        "E8511"
+      ]
     },
     {
       "symbol": "_ZN12InputService42callback_lens_dial_signed_speed_individualEiP16_InfraInputEvent",
@@ -393,7 +434,9 @@
       "size": 12,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8537"]
+      "evidence": [
+        "E8537"
+      ]
     },
     {
       "symbol": "_ZN12InputService8activateEbjm",
@@ -411,7 +454,9 @@
       "size": 608,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8537"]
+      "evidence": [
+        "E8537"
+      ]
     },
     {
       "symbol": "_ZN12InputService19getInputEventStatusEP9ParamListPKS0_",
@@ -419,7 +464,9 @@
       "size": 26,
       "cpp_class": "InputService",
       "state": "DECOMPILED",
-      "evidence": ["E8537"]
+      "evidence": [
+        "E8537"
+      ]
     },
     {
       "symbol": "_ZN12InputService17setPhysicalKeyInhEib",
@@ -477,7 +524,9 @@
       "size": 20,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8529"]
+      "evidence": [
+        "E8529"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase20transformToFuncEventEmR9ParamList",
@@ -485,7 +534,9 @@
       "size": 30,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8529"]
+      "evidence": [
+        "E8529"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase20transformToFuncEventEm",
@@ -493,7 +544,9 @@
       "size": 28,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8529"]
+      "evidence": [
+        "E8529"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase9setConfigEP11AppConfigIF",
@@ -541,7 +594,9 @@
       "size": 244,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8528"]
+      "evidence": [
+        "E8528"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase4ExitEv",
@@ -589,7 +644,9 @@
       "size": 70,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8528"]
+      "evidence": [
+        "E8528"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase11ConstructorEPi",
@@ -597,7 +654,9 @@
       "size": 48,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8528"]
+      "evidence": [
+        "E8528"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase10DestructorEv",
@@ -605,7 +664,9 @@
       "size": 24,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8528"]
+      "evidence": [
+        "E8528"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase14setCautionModeEt",
@@ -643,7 +704,9 @@
       "size": 70,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8529"]
+      "evidence": [
+        "E8529"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase17setCautionTriggerEttb",
@@ -651,7 +714,9 @@
       "size": 18,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8529"]
+      "evidence": [
+        "E8529"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase16setCautionFactorEtb",
@@ -659,7 +724,9 @@
       "size": 16,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8529"]
+      "evidence": [
+        "E8529"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase13enableCautionEtb",
@@ -667,7 +734,9 @@
       "size": 16,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8529"]
+      "evidence": [
+        "E8529"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase23attachCautionCloseEventEm",
@@ -675,7 +744,9 @@
       "size": 16,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8529"]
+      "evidence": [
+        "E8529"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase6onLoadEv",
@@ -693,7 +764,9 @@
       "size": 72,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8528"]
+      "evidence": [
+        "E8528"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase7suspendEv",
@@ -721,7 +794,9 @@
       "size": 72,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8528"]
+      "evidence": [
+        "E8528"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase22timerScheduleRepeatingEP10TimerEventmj",
@@ -729,7 +804,9 @@
       "size": 72,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8528"]
+      "evidence": [
+        "E8528"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase11timerCancelEP10TimerEvent",
@@ -737,7 +814,9 @@
       "size": 14,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8528"]
+      "evidence": [
+        "E8528"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase19requestModelExecuteEPKcmP9ParamList",
@@ -785,7 +864,9 @@
       "size": 312,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8528"]
+      "evidence": [
+        "E8528"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase12layoutChangeEv",
@@ -793,7 +874,9 @@
       "size": 260,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8528"]
+      "evidence": [
+        "E8528"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase17GetEventParameterEmm",
@@ -811,7 +894,9 @@
       "size": 52,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8528"]
+      "evidence": [
+        "E8528"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase15DetachInfoEventEPKcmim",
@@ -819,7 +904,9 @@
       "size": 52,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8528"]
+      "evidence": [
+        "E8528"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase15setNoBatchEventEPKcmi",
@@ -827,7 +914,9 @@
       "size": 26,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8528"]
+      "evidence": [
+        "E8528"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase15onLayoutChangedEN3AFW18ChangeLayoutStatusE",
@@ -835,7 +924,9 @@
       "size": 44,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8528"]
+      "evidence": [
+        "E8528"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase20ActivateModelPrepareEbi",
@@ -873,7 +964,9 @@
       "size": 212,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8520"]
+      "evidence": [
+        "E8520"
+      ]
     },
     {
       "symbol": "_ZN8ViewBaseC2EP11ViewManager",
@@ -881,7 +974,9 @@
       "size": 208,
       "cpp_class": "ViewBase",
       "state": "DECOMPILED",
-      "evidence": ["E8520"]
+      "evidence": [
+        "E8520"
+      ]
     },
     {
       "symbol": "_ZN8ViewBase4MainEPiS0_",
@@ -1679,7 +1774,9 @@
       "size": 208,
       "cpp_class": "LayoutableWidgetBase",
       "state": "DECOMPILED",
-      "evidence": ["E8520"]
+      "evidence": [
+        "E8520"
+      ]
     },
     {
       "symbol": "_ZN20LayoutableWidgetBaseC2Ev",
@@ -1687,7 +1784,9 @@
       "size": 184,
       "cpp_class": "LayoutableWidgetBase",
       "state": "DECOMPILED",
-      "evidence": ["E8520"]
+      "evidence": [
+        "E8520"
+      ]
     },
     {
       "symbol": "_ZN20LayoutableWidgetBase20sendLocalEventToSelfEmP5Event",
@@ -1805,7 +1904,9 @@
       "size": 24,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8536"]
+      "evidence": [
+        "E8536"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay23AnimationPartsConverter4initEv",
@@ -1813,7 +1914,9 @@
       "size": 26,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8536"]
+      "evidence": [
+        "E8536"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay5ValueD2Ev",
@@ -2261,7 +2364,9 @@
       "size": 46,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8536"]
+      "evidence": [
+        "E8536"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay15LayoutConverter23getLayoutMasterWidgetIDEjRj",
@@ -2269,7 +2374,9 @@
       "size": 38,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8536"]
+      "evidence": [
+        "E8536"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay15LayoutConverterC2Ev",
@@ -2457,7 +2564,9 @@
       "size": 64,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8534"]
+      "evidence": [
+        "E8534"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter8openLastENS_4core2IDEPFPNS0_20LayoutGroupConverterEvEjjPNS2_16TDoubleEndedListINS0_23AnimationPartsConverterENS2_13TLinkAccessorIS9_EEEE",
@@ -2465,7 +2574,9 @@
       "size": 66,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8534"]
+      "evidence": [
+        "E8534"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter10openBeforeENS_4core2IDEPFPNS0_20LayoutGroupConverterEvEjjjjPNS2_16TDoubleEndedListINS0_23AnimationPartsConverterENS2_13TLinkAccessorIS9_EEEE",
@@ -2473,7 +2584,9 @@
       "size": 78,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8534"]
+      "evidence": [
+        "E8534"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter9openAfterENS_4core2IDEPFPNS0_20LayoutGroupConverterEvEjjjjPNS2_16TDoubleEndedListINS0_23AnimationPartsConverterENS2_13TLinkAccessorIS9_EEEE",
@@ -2481,7 +2594,9 @@
       "size": 78,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8534"]
+      "evidence": [
+        "E8534"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter11switchFirstENS_4core2IDEPFPNS0_20LayoutGroupConverterEvEjjjjPNS2_16TDoubleEndedListINS0_23AnimationPartsConverterENS2_13TLinkAccessorIS9_EEEEjSD_",
@@ -2489,7 +2604,9 @@
       "size": 110,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8534"]
+      "evidence": [
+        "E8534"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter10switchLastENS_4core2IDEPFPNS0_20LayoutGroupConverterEvEjjjjPNS2_16TDoubleEndedListINS0_23AnimationPartsConverterENS2_13TLinkAccessorIS9_EEEEjSD_",
@@ -2497,7 +2614,9 @@
       "size": 110,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8534"]
+      "evidence": [
+        "E8534"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter12switchBeforeENS_4core2IDEPFPNS0_20LayoutGroupConverterEvEjjjjPNS2_16TDoubleEndedListINS0_23AnimationPartsConverterENS2_13TLinkAccessorIS9_EEEEjSD_",
@@ -2505,7 +2624,9 @@
       "size": 110,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8534"]
+      "evidence": [
+        "E8534"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter11switchAfterENS_4core2IDEPFPNS0_20LayoutGroupConverterEvEjjjjPNS2_16TDoubleEndedListINS0_23AnimationPartsConverterENS2_13TLinkAccessorIS9_EEEEjSD_",
@@ -2513,7 +2634,9 @@
       "size": 112,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8534"]
+      "evidence": [
+        "E8534"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter9moveFirstENS_4core2IDEjj",
@@ -2521,7 +2644,9 @@
       "size": 40,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8535"]
+      "evidence": [
+        "E8535"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter8moveLastENS_4core2IDEjj",
@@ -2529,7 +2654,9 @@
       "size": 42,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8535"]
+      "evidence": [
+        "E8535"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter10moveBeforeENS_4core2IDEjjjj",
@@ -2537,7 +2664,9 @@
       "size": 44,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8535"]
+      "evidence": [
+        "E8535"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter9moveAfterENS_4core2IDEjjjj",
@@ -2545,7 +2674,9 @@
       "size": 44,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8535"]
+      "evidence": [
+        "E8535"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter5closeEjjjPNS_4core16TDoubleEndedListINS0_23AnimationPartsConverterENS2_13TLinkAccessorIS4_EEEE",
@@ -2553,7 +2684,9 @@
       "size": 80,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8535"]
+      "evidence": [
+        "E8535"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter8closeAllENS_4core2IDEjPNS2_16TDoubleEndedListINS0_23AnimationPartsConverterENS2_13TLinkAccessorIS5_EEEE",
@@ -2561,7 +2694,9 @@
       "size": 30,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8535"]
+      "evidence": [
+        "E8535"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter9getWidgetEjjjRNS0_9ErrorCodeE",
@@ -2569,7 +2704,9 @@
       "size": 40,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8535"]
+      "evidence": [
+        "E8535"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter21startAnimationTriggerEjjjPNS_4core16TDoubleEndedListINS0_23AnimationPartsConverterENS2_13TLinkAccessorIS4_EEEE",
@@ -2577,7 +2714,9 @@
       "size": 62,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8535"]
+      "evidence": [
+        "E8535"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter20stopAnimationTriggerEjjjNS0_8StopTypeE",
@@ -2585,7 +2724,9 @@
       "size": 58,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8535"]
+      "evidence": [
+        "E8535"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter12getAnimationEjjjRNS0_9ErrorCodeE",
@@ -2593,7 +2734,9 @@
       "size": 40,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8535"]
+      "evidence": [
+        "E8535"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter25registerTemplateAnimationEPFPNS0_20LayoutGroupConverterEvE",
@@ -2601,7 +2744,9 @@
       "size": 188,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8536"]
+      "evidence": [
+        "E8536"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter19getWidgetList_debugEjjRNS_4core16TDoubleEndedListINS0_10WidgetInfoENS2_13TLinkAccessorIS4_EEEE",
@@ -2609,7 +2754,9 @@
       "size": 68,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8535"]
+      "evidence": [
+        "E8535"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter13getWidgetListEjjRNS_4core16TDoubleEndedListINS0_10WidgetInfoENS2_13TLinkAccessorIS4_EEEE",
@@ -2617,7 +2764,9 @@
       "size": 68,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8535"]
+      "evidence": [
+        "E8535"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter21getLayoutStatus_debugENS_4core2IDERNS2_16TDoubleEndedListINS0_12LayoutStatusENS2_13TLinkAccessorIS5_EEEE",
@@ -2625,7 +2774,9 @@
       "size": 56,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8535"]
+      "evidence": [
+        "E8535"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter15getLayoutStatusENS_4core2IDERNS2_16TDoubleEndedListINS0_12LayoutStatusENS2_13TLinkAccessorIS5_EEEE",
@@ -2633,7 +2784,9 @@
       "size": 56,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8535"]
+      "evidence": [
+        "E8535"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter23registerWidgetClassInfoEPNS0_15WidgetClassInfoE",
@@ -2641,7 +2794,9 @@
       "size": 136,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8536"]
+      "evidence": [
+        "E8536"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter29createAnimationPartsConverterEjj",
@@ -2649,7 +2804,9 @@
       "size": 24,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8536"]
+      "evidence": [
+        "E8536"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter26registerAnimationClassInfoEPNS0_18AnimationClassInfoE",
@@ -2657,7 +2814,9 @@
       "size": 140,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8536"]
+      "evidence": [
+        "E8536"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter14sys_initializeEv",
@@ -2665,7 +2824,9 @@
       "size": 68,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8536"]
+      "evidence": [
+        "E8536"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtlay14WidgetLayouter12sys_finalizeEv",
@@ -3069,7 +3230,9 @@
       "size": 52,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8520"]
+      "evidence": [
+        "E8520"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtsys6WidgetC1Ev",
@@ -3077,7 +3240,9 @@
       "size": 172,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8520"]
+      "evidence": [
+        "E8520"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtsys6Widget9setParentERNS0_10WidgetBaseE",
@@ -3225,7 +3390,9 @@
       "size": 14,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8540"]
+      "evidence": [
+        "E8540"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtsys5Layer8setClearEb",
@@ -3233,7 +3400,9 @@
       "size": 14,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8540"]
+      "evidence": [
+        "E8540"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtsys12WidgetSystem15sys_getInstanceEv",
@@ -3261,7 +3430,9 @@
       "size": 26,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8540"]
+      "evidence": [
+        "E8540"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtsys12WidgetSystem13postMouseMoveEhssNS_4core8MsecTimeE",
@@ -3269,7 +3440,9 @@
       "size": 144,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8540"]
+      "evidence": [
+        "E8540"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtsys12WidgetSystem14postMousePressEhhNS_4core8MsecTimeE",
@@ -3277,7 +3450,9 @@
       "size": 104,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8540"]
+      "evidence": [
+        "E8540"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtsys12WidgetSystem16postMouseReleaseEhhNS_4core8MsecTimeE",
@@ -3285,7 +3460,9 @@
       "size": 104,
       "cpp_class": "ux",
       "state": "DECOMPILED",
-      "evidence": ["E8540"]
+      "evidence": [
+        "E8540"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng19MultiLineTextSpriteC1Ev",
@@ -3862,118 +4039,131 @@
       "tag": "INFRAINPUT",
       "occurrences": 193,
       "sample_vaddr": "0x0100738a",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "INPUTSERVICE",
       "occurrences": 2,
       "sample_vaddr": "0x00f234e9",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "INPUT_YC_STD_DATA",
       "occurrences": 4,
       "sample_vaddr": "0x00f219bf",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "M_EXTERNAL_INPUT",
       "occurrences": 15,
       "sample_vaddr": "0x00f7fcef",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "RecReview",
       "occurrences": 3,
       "sample_vaddr": "0x00fa7b55",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "RetouchDetection",
       "occurrences": 1,
       "sample_vaddr": "0x00f6a6bd",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "RetouchDetectionComp",
       "occurrences": 1,
       "sample_vaddr": "0x00f6a5c5",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "State_ReqChgViewReso2Hd",
       "occurrences": 4,
       "sample_vaddr": "0x00e9a9ff",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "VIEWSYSTEM",
       "occurrences": 4,
       "sample_vaddr": "0x00fb2b2d",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "VIEWTP",
       "occurrences": 28,
       "sample_vaddr": "0x00faf9be",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "WRPPR_INPUT",
       "occurrences": 15,
       "sample_vaddr": "0x00faec89",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8516"
+        "E8516",
+        "E9904"
       ]
     },
     {
       "tag": "inputSdsMem",
       "occurrences": 2,
       "sample_vaddr": "0x00e44c27",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     },
     {
       "tag": "inputYcMem",
       "occurrences": 1,
       "sample_vaddr": "0x00e44be9",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2742"
+        "E2742",
+        "E9904"
       ]
     }
   ],

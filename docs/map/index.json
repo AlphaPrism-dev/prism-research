@@ -88,7 +88,7 @@
     "libobj": {
       "title": "libObj.so: the ILCE-6400 2.00 application, UI, and model library",
       "doc": "docs/map/libobj.md",
-      "reviewed": "2026-12-07",
+      "reviewed": "2026-12-14",
       "evidence_span": "see record index"
     },
     "menu-touch-ui": {
@@ -5279,7 +5279,8 @@
         "OBJ04",
         "OBJ05",
         "OBJ15",
-        "OBJ16"
+        "OBJ16",
+        "OBJ17"
       ],
       "inactive_claims": [
         "OBJ14"
@@ -5315,7 +5316,8 @@
         "OBJ02",
         "OBJ04",
         "OBJ06",
-        "OBJ16"
+        "OBJ16",
+        "OBJ17"
       ],
       "inactive_claims": []
     },
@@ -5333,7 +5335,8 @@
         "OBJ02",
         "OBJ03",
         "OBJ07",
-        "OBJ08"
+        "OBJ08",
+        "OBJ17"
       ],
       "inactive_claims": []
     },
@@ -5350,7 +5353,8 @@
       "active_claims": [
         "OBJ02",
         "OBJ05",
-        "OBJ09"
+        "OBJ09",
+        "OBJ17"
       ],
       "inactive_claims": []
     },
@@ -5367,7 +5371,8 @@
       "active_claims": [
         "OBJ02",
         "OBJ05",
-        "OBJ10"
+        "OBJ10",
+        "OBJ17"
       ],
       "inactive_claims": []
     },
@@ -5383,7 +5388,8 @@
       "anchor": "libobj.md#libobj-o2a",
       "active_claims": [
         "OBJ02",
-        "OBJ05"
+        "OBJ05",
+        "OBJ17"
       ],
       "inactive_claims": []
     },
@@ -5400,7 +5406,8 @@
       "active_claims": [
         "OBJ02",
         "OBJ11",
-        "OBJ12"
+        "OBJ12",
+        "OBJ17"
       ],
       "inactive_claims": []
     },
@@ -5433,7 +5440,8 @@
       "active_claims": [
         "OBJ02",
         "OBJ05",
-        "OBJ13"
+        "OBJ13",
+        "OBJ17"
       ],
       "inactive_claims": []
     },
@@ -5481,7 +5489,8 @@
       "active_claims": [
         "OBJ02",
         "OBJ05",
-        "OBJ06"
+        "OBJ06",
+        "OBJ17"
       ],
       "inactive_claims": []
     },
@@ -60813,6 +60822,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9904": [
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "OBJ17",
+        "file": "9904-libobj-abi-imports-and-tag-subsystems-verification.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -70875,6 +70893,9 @@
     ],
     "9900-vcdcodec-mbp-boot-warmup-rec-dag-v4-and-hoisted-strings.md": [
       "vcdcodec"
+    ],
+    "9904-libobj-abi-imports-and-tag-subsystems-verification.md": [
+      "libobj"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"
