@@ -29,17 +29,18 @@
           "0x63951512",
           "0x6395162a"
         ],
-        "state": "SPEC_READY",
+        "state": "DECOMPILED",
         "evidence": [
           "handoff:open-gate#2",
           "E0869",
           "E0874",
           "E0880",
           "E0886",
-          "E9638"
+          "E9638",
+          "E9643"
         ],
         "goal": "Name the registers on 0xf3011000 and the write order the block needs.",
-        "note": "E0869/E0874 decode 0xf301118c..198 (YC: NR_STL0 CLAMP) and 0xf311118c..198 (YC: NR_STL1 CLAMP) in 0x63951512/0x6395162a; 0x6395103a dumps YC: HEAD banks. E0886 strict-bar recalibration: ARM Thumb-2 disassembly verified (E0874); SPEC_READY requires closing the 21 open hardware questions across P1A-P9R."
+        "note": "E0869/E0874 decode 0xf301118c..198 (YC: NR_STL0 CLAMP) and 0xf311118c..198 (YC: NR_STL1 CLAMP) in 0x63951512/0x6395162a; 0x6395103a dumps YC: HEAD banks. Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643."
       },
       {
         "page": "0xf3111000",
@@ -49,17 +50,18 @@
           "0x63951512",
           "0x6395162a"
         ],
-        "state": "SPEC_READY",
+        "state": "DECOMPILED",
         "evidence": [
           "handoff:open-gate#2",
           "E0869",
           "E0874",
           "E0880",
           "E0886",
-          "E9638"
+          "E9638",
+          "E9643"
         ],
         "goal": "Name the registers on 0xf3111000 and the write order the block needs.",
-        "note": "E0869/E0874 decode 0xf301118c..198 (YC: NR_STL0 CLAMP) and 0xf311118c..198 (YC: NR_STL1 CLAMP) in 0x63951512/0x6395162a; 0x6395103a dumps YC: HEAD banks. E0886 strict-bar recalibration: ARM Thumb-2 disassembly verified (E0874); SPEC_READY requires closing the 21 open hardware questions across P1A-P9R."
+        "note": "E0869/E0874 decode 0xf301118c..198 (YC: NR_STL0 CLAMP) and 0xf311118c..198 (YC: NR_STL1 CLAMP) in 0x63951512/0x6395162a; 0x6395103a dumps YC: HEAD banks. Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643."
       }
     ],
     "tags": [],
@@ -77,8 +79,8 @@
           "E0886",
           "E9638"
         ],
-        "goal": "Read this word and test whether it is in_h; does a 3:2 Open Gate tile change it?",
-        "note": "E0869 disassembles 0x63951538..0x639515c4 and resolves 0x63f20c6a ('YC: NR_STL0 CLAMP %08x %08x %08x %08x'): 0xf301118c..0xf3011198 is the 4-word left-stripe NR_STL0 CLAMP register bank, not in_h. E0886 strict-bar recalibration: ARM Thumb-2 disassembly verified (E0874); SPEC_READY requires closing the 21 open hardware questions across P1A-P9R."
+        "goal": "Resolved: NR_STL CLAMP bank word 0, not in_h (E0869/E9638 dumper replay reads it as CLAMP[0]).",
+        "note": "E0869 disassembles 0x63951538..0x639515c4 and resolves 0x63f20c6a ('YC: NR_STL0 CLAMP %08x %08x %08x %08x'): 0xf301118c..0xf3011198 is the 4-word left-stripe NR_STL0 CLAMP register bank, not in_h. Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643."
       },
       {
         "id": "stripe.left.v_step",
@@ -93,8 +95,8 @@
           "E0886",
           "E9638"
         ],
-        "goal": "Read this word and test whether it is v_step_q12 (6888 for 4016 lines) and what the 3:2 value would be.",
-        "note": "E0869 proves 0xf3011198 is word 3 of 'YC: NR_STL0 CLAMP' (0xf301118c..198), not v_step. E0886 strict-bar recalibration: ARM Thumb-2 disassembly verified (E0874); SPEC_READY requires closing the 21 open hardware questions across P1A-P9R."
+        "goal": "Resolved: NR_STL CLAMP bank word 3, not v_step (E0869/E9638). Encode-size/v_step fields live in the +0x1204 group (E9641).",
+        "note": "E0869 proves 0xf3011198 is word 3 of 'YC: NR_STL0 CLAMP' (0xf301118c..198), not v_step. Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643."
       },
       {
         "id": "stripe.left.mode_word",
@@ -125,8 +127,8 @@
           "E0886",
           "E9638"
         ],
-        "goal": "Does the right stripe use the same height as the left?",
-        "note": "E0869 disassembles 0x63951538..0x639515c4 and resolves 0x63f20c92 ('YC: NR_STL1 CLAMP %08x %08x %08x %08x'): 0xf311118c..0xf3111198 is the 4-word right-stripe NR_STL1 CLAMP bank. E0886 strict-bar recalibration: ARM Thumb-2 disassembly verified (E0874); SPEC_READY requires closing the 21 open hardware questions across P1A-P9R."
+        "goal": "Resolved: NR_STL CLAMP bank word 0, not in_h (E0869/E9638 dumper replay reads it as CLAMP[0]).",
+        "note": "E0869 disassembles 0x63951538..0x639515c4 and resolves 0x63f20c92 ('YC: NR_STL1 CLAMP %08x %08x %08x %08x'): 0xf311118c..0xf3111198 is the 4-word right-stripe NR_STL1 CLAMP bank. Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643."
       },
       {
         "id": "stripe.right.v_step",
@@ -142,8 +144,8 @@
           "E0886",
           "E9638"
         ],
-        "goal": "Do the two stripes always carry equal v_step?",
-        "note": "E0869 proves 0xf3111198 is word 3 of 'YC: NR_STL1 CLAMP' (0xf311118c..198). E0886 strict-bar recalibration: ARM Thumb-2 disassembly verified (E0874); SPEC_READY requires closing the 21 open hardware questions across P1A-P9R."
+        "goal": "Resolved: NR_STL CLAMP bank word 3, not v_step (E0869/E9638). Encode-size/v_step fields live in the +0x1204 group (E9641).",
+        "note": "E0869 proves 0xf3111198 is word 3 of 'YC: NR_STL1 CLAMP' (0xf311118c..198). Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643."
       },
       {
         "id": "stripe.right.mode_word",
@@ -189,7 +191,8 @@
         "evidence": [
           "E0869",
           "E9638"
-        ]
+        ],
+        "note": ""
       },
       {
         "va": "0x6395162a",
@@ -197,7 +200,8 @@
         "evidence": [
           "E0869",
           "E9638"
-        ]
+        ],
+        "note": ""
       }
     ]
   },

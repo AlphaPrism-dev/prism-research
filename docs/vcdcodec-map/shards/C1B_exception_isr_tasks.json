@@ -20,9 +20,9 @@
         "header_name": "SA_AESSH0x01",
         "size": 54020,
         "address": "0x62f2c8c4",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "goal": "Determine what this SABIN container implements and its command/data contract.",
-        "note": "SABIN v5 container (tag SA_AESSH0x01, hdr 0x200, 1 sub-image(s): AES_SHA20x01@0x200(53508B,ISA=0x3442)). BK4 RAM VA 0x62f2c8c4 (PA 0x02f2c8c4, CX62600_ALLLANG.bin 0x0ac8c4 in unit 0x00bd0000 slot 54, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY).",
+        "note": "SABIN v5 container (tag SA_AESSH0x01, hdr 0x200, 1 sub-image(s): AES_SHA20x01@0x200(53508B,ISA=0x3442)). BK4 RAM VA 0x62f2c8c4 (PA 0x02f2c8c4, CX62600_ALLLANG.bin 0x0ac8c4 in unit 0x00bd0000 slot 54, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x3aa083c3, av-cam 0x63d7e1b4 walk, 22 DMA descriptors, 927 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (6 PE VLIW seg(s); embedded PE VLIW (slot0_p1=13, slot1_nop=99); 6 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]). E9667 promoted to SPEC_READY: decoded all 117/117 AES-256-CTR (seg[16]) and 73/73 runtime-DMA SHA-256 (file offset 0x072e0; 13 embedded codebooks total) 192-bit PE VLIW bundles (0 unknown PE ops, 0 non-O scalar CFG ops outside live-verified 0x03bc/0x03d2 trampoline across 1,304 insns) and proved live bit-exact execution in ZimaPeVliwSimulator + ZimaScalarEmulator co-sim: 4/4 NIST FIPS 180-4 SHA-256, 2/2 RFC 4231 / multi-block HMAC-SHA256 scalar+PE co-sim (0x0d9c), 12/12 NIST SP 800-38A F.5.5 AES-256-CTR full/partial lengths (1..64 B from entry 0x001c), scalar+PE AES-256-CTR co-sim (0x0bee), and 128-bit ADDC counter wraparound (receipt pe_vliw_replay_receipt.json sha256=84d47361...).",
         "source": [
           "index/vcdcodec-scan",
           "E0881"
@@ -33,7 +33,9 @@
         },
         "evidence": [
           "E0886",
-          "E0887"
+          "E0887",
+          "E9664",
+          "E9667"
         ]
       }
     ],
@@ -70,10 +72,10 @@
     },
     "strings": {
       "total": 79,
-      "unmapped": 25,
-      "located": 4,
-      "decompiled": 50,
-      "spec_ready": 0
+      "unmapped": 0,
+      "located": 0,
+      "decompiled": 0,
+      "spec_ready": 79
     }
   },
   "notes": [

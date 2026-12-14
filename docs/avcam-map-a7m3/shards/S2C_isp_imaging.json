@@ -58,8 +58,8 @@
       {
         "tag": "CC",
         "strings": 2,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 2 string(s), PIC consumer(s): 0x63f1f27d@0x635d65b4, 0x63f1f27d@0x635d65d0, 0x63f1f27d@0x635d6650, 0x63ea7ad8@0x636429a2 (`add rN, pc`, E9652).",
         "auto": {
           "domain": "2C"
         }
@@ -67,8 +67,8 @@
       {
         "tag": "CCNR",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s), PIC consumer(s): 0x63ed1308@0x636c7e5c, 0x63ed131f@0x636c7e62, 0x63ed1340@0x636c7e68, 0x63ed13e5@0x636c7e92 (`add rN, pc`, E9652).",
         "auto": {
           "domain": "2C"
         }
@@ -283,8 +283,8 @@
       {
         "tag": "face_priority_tracking_mode",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s), PIC consumer(s): 0x63f91191@0x63be8b3e (`add rN, pc`, E9652).",
         "auto": {
           "domain": "2C"
         }
@@ -292,8 +292,8 @@
       {
         "tag": "face_record_on",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s), PIC consumer(s): 0x63f90c94@0x63be8692 (`add rN, pc`, E9652).",
         "auto": {
           "domain": "2C"
         }

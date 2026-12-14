@@ -22,6 +22,11 @@ MAX_ACTIVE_RUNTIME_MODS = 12
 # while leaving unrelated user-placed .mod files untouched.
 RETIRED_MANAGED_MOD_FILENAMES: tuple[str, ...] = ("MovieFilmSims.mod",)
 
+# Hard runtime mod filename dependencies enforced across Mod Manager, SD sync, and CLI flashers.
+REQUIRED_MOD_FILENAME_DEPS: dict[str, tuple[str, ...]] = {
+    "filmsimulations.mod": ("MenuTouchFull.mod",),
+}
+
 # WiFiSync is one package for every body it has a camera profile for
 # (mods/wifisync/README.md, "Camera profiles"): the same file and texts on each target.
 _WIFISYNC_SUMMARY = (
@@ -61,6 +66,7 @@ class BuiltinModSpec:
     flagship: bool = False
     device_tested: bool = False
     author: str | None = None
+    requires_mods: tuple[str, ...] = ()
 
 
 BUILTIN_RUNTIME_MODS: tuple[BuiltinModSpec, ...] = (
@@ -269,6 +275,7 @@ BUILTIN_RUNTIME_MODS: tuple[BuiltinModSpec, ...] = (
         flagship=True,
         device_tested=True,
         author="taylptrsn",
+        requires_mods=("menu_touch_full",),
     ),
     BuiltinModSpec(
         id="film_post",
@@ -932,6 +939,7 @@ BUILTIN_RUNTIME_MODS_ILCE7C_203: tuple[BuiltinModSpec, ...] = (
         ),
         flagship=True,
         author="taylptrsn",
+        requires_mods=("menu_touch_full",),
     ),
     BuiltinModSpec(
         id="film_post",
@@ -1182,6 +1190,7 @@ BUILTIN_RUNTIME_MODS_ILCE7M3: tuple[BuiltinModSpec, ...] = (
         ),
         flagship=True,
         author="taylptrsn",
+        requires_mods=("menu_touch_full",),
     ),
     BuiltinModSpec(
         id="film_post",
@@ -1619,6 +1628,7 @@ def _custom_entry(path: Path, info) -> dict[str, object]:
         "flagship": False,
         "device_tested": False,
         "author": None,
+        "requires_mods": [],
         "available": True,
         "unavailable_reason": None,
         "path": str(path.resolve()),
@@ -1712,6 +1722,7 @@ def build_catalog(
                 "flagship": spec.flagship,
                 "device_tested": spec.device_tested,
                 "author": spec.author,
+                "requires_mods": list(spec.requires_mods),
                 "available": available,
                 "unavailable_reason": unavailable_reason,
                 "path": str(resolved) if resolved else None,
@@ -1769,3 +1780,149 @@ def build_catalog(
         "runtime_mods": runtime_mods,
         "pmca_tweaks": pmca_tweaks,
     }
+
+
+def _normalize_catalog_target(target_id: str | None) -> str:
+    """Normalize target aliases (including sub-build/CLI names) to a catalog target_id."""
+    if not target_id:
+        return "ilce_6400"
+    norm = str(target_id).strip().lower()
+    return {
+        "a6400": "ilce_6400",
+        "ilce_6400_8257": "ilce_6400",
+        "a6400a": "ilce_6400a",
+        "a6100": "ilce_6100",
+        "a7c": "ilce_7c",
+        "a7c_203": "ilce_7c_203",
+        "a7m3": "ilce_7m3",
+        "a7m3_404": "ilce_7m3",
+        "a7iii": "ilce_7m3",
+    }.get(norm, norm)
+
+
+def expand_runtime_selection(
+    runtime_selection: dict[str, bool],
+    catalog: dict[str, object],
+) -> dict[str, object]:
+    """Expand ``runtime_selection`` to include transitive ``requires_mods`` dependencies.
+
+    Returns ``{"selection": ..., "auto_added": [...], "required_by": {...}, "blocking_errors": [...]}``.
+    """
+    catalog_mods = {str(m["id"]): m for m in catalog.get("runtime_mods", [])}
+    effective: dict[str, bool] = {str(k): bool(v) for k, v in (runtime_selection or {}).items()}
+    auto_added: list[str] = []
+    required_by: dict[str, list[str]] = {}
+    blocking_errors: list[str] = []
+
+    changed = True
+    while changed:
+        changed = False
+        for mod_id, is_on in list(effective.items()):
+            if not is_on:
+                continue
+            mod = catalog_mods.get(mod_id)
+            if mod is None or not mod.get("available"):
+                continue
+            for dep_id in mod.get("requires_mods") or ():
+                dep_key = str(dep_id)
+                req_list = required_by.setdefault(dep_key, [])
+                if mod_id not in req_list:
+                    req_list.append(mod_id)
+                dep = catalog_mods.get(dep_key)
+                if dep is None:
+                    err = (
+                        f"{mod['title']} requires mod {dep_key!r}, which is not in the "
+                        f"{catalog.get('target_id', '')} catalog."
+                    )
+                    if err not in blocking_errors:
+                        blocking_errors.append(err)
+                elif not dep.get("available"):
+                    err = (
+                        f"{mod['title']} requires {dep['title']}, which is unavailable: "
+                        f"{dep.get('unavailable_reason') or 'missing binary'}"
+                    )
+                    if err not in blocking_errors:
+                        blocking_errors.append(err)
+                elif not effective.get(dep_key):
+                    effective[dep_key] = True
+                    if dep_key not in auto_added:
+                        auto_added.append(dep_key)
+                    changed = True
+
+    return {
+        "selection": effective,
+        "auto_added": auto_added,
+        "required_by": required_by,
+        "blocking_errors": blocking_errors,
+    }
+
+
+def resolve_required_mod_paths(
+    mod_paths: list[Path],
+    *,
+    target_id: str | None = None,
+    root: Path | None = None,
+    data_dir: Path | None = None,
+    bundle_dir: Path | None = None,
+    deps_first: bool = False,
+) -> tuple[list[Path], list[tuple[str, Path]]]:
+    """Ensure every mod in ``mod_paths`` has its ``REQUIRED_MOD_FILENAME_DEPS`` included.
+
+    Returns ``(ordered_paths, auto_added)`` where ``auto_added`` is a list of
+    ``(requiring_filename, resolved_dependency_path)`` pairs.
+    """
+    paths = [Path(p) for p in mod_paths]
+    if not paths:
+        return [], []
+
+    base_root = repo_root(root)
+    b_root = Path(bundle_dir).resolve() if bundle_dir is not None else bundle_root()
+    d_dir = user_data_dir(data_dir, root=base_root) if data_dir is not None else None
+
+    seen_names: set[str] = {p.name.lower() for p in paths}
+    added: list[tuple[str, Path]] = []
+    queue: list[Path] = list(paths)
+
+    while queue:
+        mod_path = queue.pop(0)
+        req_names = REQUIRED_MOD_FILENAME_DEPS.get(mod_path.name.lower(), ())
+        for req_name in req_names:
+            if req_name.lower() in seen_names:
+                continue
+            resolved_dep: Path | None = None
+            sibling = mod_path.parent / req_name
+            if sibling.is_file():
+                try:
+                    parse_smod(sibling.read_bytes(), filename=req_name)
+                    resolved_dep = sibling.resolve()
+                except SmodError:
+                    resolved_dep = None
+
+            norm_target = _normalize_catalog_target(target_id) if target_id else None
+            if norm_target is None:
+                parent_norm = _normalize_catalog_target(mod_path.parent.name)
+                norm_target = parent_norm if parent_norm in SUPPORTED_CATALOG_TARGETS else "ilce_6400"
+
+            if resolved_dep is None and norm_target in SUPPORTED_CATALOG_TARGETS:
+                spec = next(
+                    (s for s in _specs_for_target(norm_target) if s.filename.lower() == req_name.lower()),
+                    None,
+                )
+                if spec is not None:
+                    resolved_dep = _resolve_mod_candidate(
+                        spec, base_root, b_root, d_dir=d_dir, target_id=norm_target
+                    )
+
+            if resolved_dep is None:
+                raise ValueError(
+                    f"{mod_path.name} requires {req_name}, which was not provided and could not be "
+                    f"resolved for target {target_id or norm_target!r}."
+                )
+
+            seen_names.add(req_name.lower())
+            added.append((mod_path.name, resolved_dep))
+            queue.append(resolved_dep)
+
+    dep_paths = [p for _, p in added]
+    ordered = (dep_paths + paths) if deps_first else (paths + dep_paths)
+    return ordered, added

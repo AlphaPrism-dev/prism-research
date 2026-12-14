@@ -6,6 +6,7 @@ exercised on every host.
 import os
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from tools.research import host_check as hc
@@ -83,6 +84,29 @@ class RunningProcessTests(unittest.TestCase):
         self.assertTrue(hc.sync_safe(idle))
         self.assertEqual(hc.handoff_state(idle), "SAFE")
         self.assertEqual(hc.handoff_state(busy), "wait: stop QEMU/Ghidra first")
+
+
+class QemuDoctorTests(unittest.TestCase):
+    def test_reports_abi_and_emulators(self):
+        abi = {"binary": "/q/build/qemu-system-arm", "present": True,
+               "version": "QEMU emulator version 11.1.3", "pinned": "11.1.3", "ok": True}
+        with mock.patch.object(hc, "check_qemu_abi", return_value=abi), \
+                mock.patch.object(hc, "emulators_location", return_value=(Path("/emu"), "sibling")), \
+                mock.patch.object(hc, "toolchain_config", return_value={"qemu": {"version": "11.1.3"}}):
+            doctor = hc.qemu_doctor({"qemu_build": "/q"})
+        self.assertTrue(doctor["qemu"]["ok"])
+        self.assertEqual(doctor["emulators"], {"path": str(Path("/emu")), "kind": "sibling", "ok": True})
+
+    def test_missing_emulators_is_reported_not_raised(self):
+        with mock.patch.object(hc, "emulators_location", side_effect=FileNotFoundError("no emulators")), \
+                mock.patch.object(hc, "toolchain_config", return_value={"qemu": {"version": "11.1.3"}}), \
+                mock.patch.object(hc, "check_qemu_abi",
+                                  return_value={"binary": "", "present": False, "version": None,
+                                                "pinned": "11.1.3", "ok": False}):
+            doctor = hc.qemu_doctor({})
+        self.assertFalse(doctor["emulators"]["ok"])
+        self.assertEqual(doctor["emulators"]["kind"], "missing")
+        self.assertFalse(doctor["qemu"]["ok"])
 
 
 if __name__ == "__main__":

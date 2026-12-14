@@ -1,0 +1,111 @@
+{
+  "evidence": "E9903",
+  "library": "libobj",
+  "image_sha256": "60ffd2b0f31f4bc139a7c13a4f62c25cdeb6a531ad5ef35df48471e6e36e88b1",
+  "im_maps_sha256": "8129c35e7c3659fb6c1b62a1eca0c3a89e0560edc5c5e2676c58dd7733b8090f",
+  "im_heap_live_sha256": "81247ac40ae05a2965ccbe179b55a23c39809900c2b194775148ccd24d85a37f",
+  "im_extra_pages_sha256": "d390c28d85b05b1263e8d60c69f622e7b60c3b8ba42481dc34a74f1d3c86708c",
+  "total_functions_cfg": 60213,
+  "total_sccs": 60176,
+  "real_vtables_discovered": 3682,
+  "warmup": {
+    "console_init_va": "0x007cbd80",
+    "console_init_outcome": "R",
+    "console_global_init_va": "0x007cc8ac",
+    "console_global_init_outcome": "R",
+    "rx_ringbuf": "0x41800060",
+    "tx_ringbuf": "0x41800070",
+    "flush_threshold": "0xffffffff",
+    "libobj_base": "0x0598c000",
+    "libobj_init_array_total": 269,
+    "libobj_init_array_ok": 269,
+    "libobj_init_array_failed": 0,
+    "libobj_widget_layouter_sys_init_ok": 1,
+    "libobj_widget_layouter_sys_init_failed": 0
+  },
+  "candidates_tested": 57183,
+  "live_spec_ready_seeds": 38519,
+  "rec_dag_closed_total": 12390,
+  "blocked_posix_or_uvs": 1002,
+  "ledger_rows_written": 53285,
+  "function_transitions": {
+    "DECOMPILED->SPEC_READY": 14807,
+    "LOCATED->DECOMPILED": 482,
+    "LOCATED->SPEC_READY": 19914,
+    "UNMAPPED->DECOMPILED": 353,
+    "UNMAPPED->LOCATED": 1541,
+    "UNMAPPED->SPEC_READY": 16188
+  },
+  "export_transitions": {
+    "DECOMPILED->SPEC_READY": 721,
+    "LOCATED->DECOMPILED": 7,
+    "LOCATED->SPEC_READY": 537
+  },
+  "proof_class_breakdown": {
+    "LIVE_VTABLE_OBJ_PARTIAL": 835,
+    "LIVE_VTABLE_OBJ_REPLAY": 38519,
+    "REC_DAG_CLOSED_OBJ": 12390,
+    "STATIC_CFG_LOCATED": 1541
+  },
+  "profiles": [
+    "args-zero",
+    "this-obj-zero",
+    "obj-zero",
+    "self-all",
+    "vt-self-prim",
+    "vt-self-sec-n1",
+    "vt-zero-prim",
+    "vt-zero-sec-n1",
+    "vt-zero-cls-e1",
+    "1lvl-cls-ptrs",
+    "1lvl-sec-n16",
+    "2lvl-cls-ptrs",
+    "2lvl-cls-n4",
+    "2lvl-ter",
+    "vt-cb-2lvl",
+    "vt-cb-both"
+  ],
+  "columns": [
+    "va",
+    "state",
+    "proof_class",
+    "size",
+    "insns",
+    "mode",
+    "callees_sample",
+    "body_sha256",
+    "outcomes"
+  ],
+  "parts": [
+    {
+      "file": "linked-internal-wave5-01.jsonl",
+      "rows": 13205,
+      "bytes": 1349921,
+      "sha256": "22a2ea0410d016a2a1a26a8ec3ab90772081ccc5656034c5ae81a353d613049c"
+    },
+    {
+      "file": "linked-internal-wave5-02.jsonl",
+      "rows": 13024,
+      "bytes": 1349952,
+      "sha256": "4efb7865c753ebbf9b420715467e192472f987c9cd6b619af41712c71048eccb"
+    },
+    {
+      "file": "linked-internal-wave5-03.jsonl",
+      "rows": 13017,
+      "bytes": 1349941,
+      "sha256": "cb8cde37081da85edab3d49a905d6e5879493fc9070dc289be584eaa79711e70"
+    },
+    {
+      "file": "linked-internal-wave5-04.jsonl",
+      "rows": 12641,
+      "bytes": 1349992,
+      "sha256": "c1b38092126de2ec033cb7e8888b713c00a5a83833e054b2bd4832e9552bcc09"
+    },
+    {
+      "file": "linked-internal-wave5-05.jsonl",
+      "rows": 1398,
+      "bytes": 138854,
+      "sha256": "10c2719a51cac288582f7ffb28b9b55eb01bc34eaf8f40582e0788dbcfff1fb3"
+    }
+  ]
+}

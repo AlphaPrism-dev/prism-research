@@ -9,10 +9,11 @@
   "abi_items": [
     {
       "id": "inf-movie-encoder-abi",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "description": "InfMovieEncoder / MprAcsr bridge to libmpr.so (movie rec & Open Gate)",
       "evidence": [
-        "E0795:O2B:manifest"
+        "E0795:O2B:manifest",
+        "E9904"
       ]
     }
   ],
@@ -22,9 +23,10 @@
       "vaddr": "0x00527c6c",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8530"
+        "E8530",
+        "E9903"
       ]
     },
     {
@@ -32,9 +34,10 @@
       "vaddr": "0x005d9e24",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8530"
+        "E8530",
+        "E9903"
       ]
     },
     {
@@ -42,9 +45,10 @@
       "vaddr": "0x006190a4",
       "size": 36,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0795:O2B:entry"
+        "E0795:O2B:entry",
+        "E9903"
       ]
     },
     {
@@ -52,9 +56,10 @@
       "vaddr": "0x00639b78",
       "size": 36,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8530"
+        "E8530",
+        "E9903"
       ]
     },
     {
@@ -72,9 +77,10 @@
       "vaddr": "0x00847f5c",
       "size": 68,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8530"
+        "E8530",
+        "E9903"
       ]
     },
     {
@@ -82,9 +88,10 @@
       "vaddr": "0x00847fa0",
       "size": 134,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8530"
+        "E8530",
+        "E9903"
       ]
     },
     {
@@ -92,9 +99,10 @@
       "vaddr": "0x00848026",
       "size": 84,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8530"
+        "E8530",
+        "E9903"
       ]
     },
     {
@@ -102,9 +110,10 @@
       "vaddr": "0x008f8b54",
       "size": 38,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0795:O2B:entry"
+        "E0795:O2B:entry",
+        "E9903"
       ]
     },
     {
@@ -112,9 +121,10 @@
       "vaddr": "0x008f8b7a",
       "size": 14,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8530"
+        "E8530",
+        "E9903"
       ]
     },
     {
@@ -122,9 +132,10 @@
       "vaddr": "0x008f8b88",
       "size": 16,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8530"
+        "E8530",
+        "E9903"
       ]
     },
     {
@@ -132,9 +143,10 @@
       "vaddr": "0x008f8b98",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -142,9 +154,10 @@
       "vaddr": "0x008f8ba4",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -152,3182 +165,3625 @@
       "vaddr": "0x008f8bb0",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     }
   ],
   "imports": [
     {
       "symbol": "_ZN35C_DataflowInfra_Entry_ImageSizeInfo18SetData_YcCompressEh",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN3MWF9ParamDump4dumpEPNS_5ParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN3MWF9ParamDump4dumpEPvi",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5AVBIZ8UNIVERSE8UpmProxy28upm_set_battery_level_optionERNS0_2UcEP28tag_UPM_BATTERY_LEVEL_OPTIONb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf10CancelCopyEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf10CancelLoadEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf10CancelMoveEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf10DrawPixelsEmN3MPR9ColorModeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf10Dsys_MountEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf10FirstMountEmPNS_15FirstMountParamEPN3MPR14FirstMountInfoE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf10GetBgmInfoEmN3MPR7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf10WriteStillEPNS_15WriteStillParamEPN3MPR9StillInfoEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf11BeginImportEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf11DubbingLoadEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf11EncodeStillEPNS_16EncodeStillParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf11ExitDubbingEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf11ExitMoviePbEb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf11ExitStillPbEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf11GetDpofInfoEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf11GetFileInfoEmN3MPR14EntryConditionENS0_7EntryIdENS0_13StillFileTypeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf11PostRecStopEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf11PreRecStartEPNS_16PreRecStartParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf11SetExifInfoEbPN3MPR10BufferAreaE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12AudioDecOpenEPNS_17AudioDecOpenParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8566"
+        "E8566",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12AudioDecStopEPNS_17AudioDecStopParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8566"
+        "E8566",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12CancelDeleteEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12ChangeRatingEmN3MPR11ContentTypeEPNS0_7EntryIdEmPNS0_10RatingInfoEmbPNS0_10BufferAreaES7_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12CheckDubbingEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12Dsys_UnmountEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12DubbingStartEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12EndAviRepairEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12EnterDubbingEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12EnterMoviePbEmmPN3MPR10VMuteColorEmNS0_11MoviePbTypeENS0_19StillPlayOutputModeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12EnterStillPbEmmb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12GetGroupInfoEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12GetMediaInfoEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12SetRecAspectEPNS_12VAspectParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12SetRecSourceEPNS_14RecSourceParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12SetStillSizeEmPmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf12USBHostEntryEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13AudioDecCloseEPNS_18AudioDecCloseParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8566"
+        "E8566",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13AudioDecStartEPNS_18AudioDecStartParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8566"
+        "E8566",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13CancelProtectEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13CancelSuspendEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13ChangePbSpeedEN3MPR9PlaySpeedE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13ClearDpofFileEmN3MPR8DpofTypeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13DirectProtectEmN3MPR11ContentTypeEPNS0_7EntryIdEmPbmbPNS0_10BufferAreaE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13DubbingUnloadEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13GetDpofRemainEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13GetEventRangeEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13GetFolderDateEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13GetFormatTimeEmN3MPR7FmtTypeENS0_7FmtModeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13GetInhFactorsEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13GetRatingInfoEmN3MPR11ContentTypeEPNS0_11EntryNumberEmPNS0_29GetRatingInfoParamEntryNumberEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13GetRatingInfoEmN3MPR11ContentTypeEPNS0_7EntryIdEmPNS0_25GetRatingInfoParamEntryIdEmPNS0_10BufferAreaE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13GetRegionInfoEmPN3MPR10RegionInfoE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13GetRepairInfoEmN3MPR10RepairTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13PlayThumbnailEmPmPN3MPR7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13ReadSoundDataEmN3MPR14EntryConditionENS0_7EntryIdEmNS0_18SoundDataAreaWholeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13ReadThumbnailEmPN3MPR7EntryIdEPNS0_10BufferAreaE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13SetDateFolderEmbPN3MPR5T_LTME",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13SetRecQualityEPNS_13VQualityParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13SetRegionInfoEPN3MPR10RegionInfoEPm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf13WriteDpofFileEmN3MPR8DpofTypeEPNS_18WriteDpofFileParamEmS3_mNS0_20DpofDatePrintSettingEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf14BeginAviRepairEmN3MPR10RepairTypeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf14CancelPowerOffEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf14CancelRecStartEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf14GetContentInfoEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf14GetDcfFileInfoEmN3MPR14EntryConditionENS0_7EntryIdENS0_13StillFileTypeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf14GetDubbingTimeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf14GetFolderCountEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf14GetLastEntryIdEmN3MPR14EntryConditionENS0_7EntryIdE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf14GetMovieRemainEmN3MPR11ContentTypeENS0_9VPictSizeENS0_6VCodecES1_S2_NS0_8VQualityES3_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf14GetProtectInfoEmN3MPR11ContentTypeEPNS0_11EntryNumberEmPNS0_30GetProtectInfoParamEntryNumberEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf14GetProtectInfoEmN3MPR11ContentTypeEPNS0_7EntryIdEmPNS0_26GetProtectInfoParamEntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf14GetResumePointEPN3MPR8RSMPointE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf14NewDubbingListEmmmmmmN3MPR11DubbingTypeEbNS0_14FileSystemTypeEPNS0_15DownConRecParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf14PlayStillImageEmPNS_21PlayStillImageInParamEPNS_22PlayStillImageOutParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf14SetRecDateCodeEPNS_13DateCodeParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15CancelPlayMovieEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15CancelRepairAviEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15ClearRegionInfoEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15ClearRelayMediaEPNS_16RelayTargetParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15ClearStillCacheEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15DeleteDirectoryEmN3MPR7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15ExitHighlightPbEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15ExitThumbnailPbEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15FlushWriteStillEPNS_20FlushWriteStillParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15GetClusterIndexEmPN3MPR8RSMPointENS0_14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15GetContentFocusEmN3MPR14EntryConditionENS0_7EntryIdENS0_16EntryContentTypeEPbPS3_PS2_PNS0_8RSMPointE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15GetContentTypesEmN3MPR14EntryConditionENS0_7EntryIdEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15GetFirstEntryIdEmN3MPR14EntryConditionENS0_7EntryIdE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15GetGpsBasicInfoEmN3MPR14EntryConditionENS0_7EntryIdEmPNS0_12GpsBasicInfoEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15GetLastTimeCodeEmN3MPR11ContentTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15GetMovieInhInfoEmN3MPR11ContentTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15GetProxyProfileEmPcbPbPN3MPR16EntryContentTypeEPNS2_17ProxyMovieProfileE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15HighlightPbStopEb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15ParseStillImageEPNS_22ParseStillImageInParamEPNS_23ParseStillImageOutParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15PlayStillSingleEmN3MPR7EntryIdEmPNS_13PlayStillCtrlEPNS0_10BufferAreaEbPNS0_14RawDevelopInfoE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15PreChangeRatingEmN3MPR11ContentTypeENS0_11EntryNumberENS0_10RatingInfoE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15ReadStillSingleEN3MPR7EntryIdEmPNS_13ReadStillCtrlEPNS0_10BufferAreaE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15ReleaseClustersEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15SetContentFocusEmN3MPR14EntryConditionENS0_7EntryIdE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15SetMovieRecModeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15SetPreLoadStillEmN3MPR14EntryConditionENS0_7EntryIdEmNS0_9StillTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15SetRecAudioTypeEPNS_14AudioTypeParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15SetRecXvYccInfoEPNS_10XvYccParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15SetScenarioInfoEPvmmmN3MPR8PlayModeEmmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15SetStillCamInfoEbPN3MPR7CamInfoE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf15SetStillGpsInfoEbPN3MPR7GpsInfoE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16AddHighlightMarkEmN3MPR8MarkTypeENS0_11TriggerTypeEPNS0_8RSMPointE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16ChangeDeviceNameEmPKcS1_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16ChangeResumeInfoEmN3MPR14EntryConditionENS0_7EntryIdENS0_16EntryContentTypeEmPNS0_8RSMPointEPS2_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16Dsys_CancelMountEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16EnterHighlightPbEmmN3MPR8PlayModeEmPNS0_10VMuteColorEmNS0_11MoviePbTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16EnterThumbnailPbEmN3MPR11ContentTypeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16GetAVIndexFileIDEmPh",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16GetContentResumeEmN3MPR14EntryConditionENS0_7EntryIdENS0_16EntryContentTypeEPbPS3_PS2_PNS0_8RSMPointE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16GetContentsCountEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16GetDcfObjectInfoEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16GetEntryInfoListEmN3MPR14EntryConditionENS0_7EntryIdEmPNS0_9EntryInfoEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16GetExifCarryDataEPNS_23GetExifCarryDataInParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16GetSoundDataSizeEmN3MPR14EntryConditionENS0_7EntryIdEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16GetStillAttrInfoEN3MPR7EntryIdEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16PlayAviThumbnailEmPmPN3MPR7EntryIdEPNS_20PlayAviThumbnailCtrlE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16PlayHighlightBgmEN3MPR7EntryIdEPNS_20PlayHighlightBgmCtrlE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16PreDirectProtectEmN3MPR11ContentTypeENS0_11EntryNumberEb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16SetContentResumeEmN3MPR14EntryConditionENS0_7EntryIdE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16SetDcfFilePrefixEmbPc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16SetNumberingModeEmN3MPR9NumberingE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16SetRecDefinitionEPNS_16VResolutionParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16SetRecTvScanModeEPNS_11TvScanParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf16SnapShotBootInitEPNS_21SnapShotBootInitParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17CancelDubbingLoadEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17CheckDpofContentsEmN3MPR8DpofTypeENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17ClearContentFocusEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17ClearMovieRecModeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17DeleteDubbingListEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17DeleteHighlightPLEmN3MPR7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17GetDirectoryCountEmmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17GetDirectoryNamesEmmN3MPR7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17GetDubbingInhInfoEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17GetEditDivideInfoEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17GetEntryIdFromURIEmmmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17GetEventFromRangeEmN3MPR14EntryConditionENS0_7EntryIdERKNS0_5T_LTMES5_m",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17GetFolderDateSyncEmN3MPR14EntryConditionENS0_7EntryIdEPNS0_5T_LTME",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17GetFolderInfoListEmPN3MPR14FolderInfoListEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17GetIndexFilteringEmN3MPR14EntryConditionENS0_7EntryIdEmPNS_25GetIndexFilteringInfoListEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17GetMovieMediaInfoEmN3MPR11ContentTypeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17GetPlaylistRemainEmN3MPR11ContentTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17GetSkippedEntryIdEmN3MPR14EntryConditionENS0_7EntryIdElmbm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17GetStillMediaInfoEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17GetStillPixelInfoEN3MPR7EntryIdE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17PrepareRelayMediaEPNS_16RelayTargetParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17ReleaseMemSubAreaEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17SetRecLoopRecModeEPNS_16LoopRecModeParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17SetRecMediaTargetEPNS_13RecMediaParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf17SetRecOUCrankInfoEPNS_12OUCrankParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18AddMarkForMovieRecEN3MPR8MarkTypeENS0_11TriggerTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18CancelCheckDubbingEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18CancelDubbingStartEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18ChangeRecDirectoryEmN3MPR7EntryIdE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18ClearContentResumeEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18CreateAppStructureEmPh",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18CreateRecDirectoryEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18EndContentGroupingEPNS_23EndContentGroupingParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18ExitAviThumbnailPbEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18GetClusterLocationEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18GetConsistencyInfoEmN3MPR14EntryConditionENS0_7EntryIdENS0_20ConsistencyCheckModeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18GetCurrentRecDirNoEmPm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18GetDemoContentInfoEmN3MPR11ContentTypeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18GetEntryIdInPeriodEmN3MPR14EntryConditionENS0_7EntryIdENS0_5T_LTMES3_m",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18GetFolderCountSyncEmN3MPR14EntryConditionENS0_7EntryIdEPm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18GetGroupDetailInfoEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18GetLastEntryIdSyncEmN3MPR14EntryConditionENS0_7EntryIdEPS2_PNS0_16EntryContentTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18GetNextEntryIdSyncEmPN3MPR7EntryIdEPNS0_14EntryConditionEPbS2_mb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18GetPrevEntryIdSyncEmPN3MPR7EntryIdEPNS0_14EntryConditionEPbS2_mb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18HighlightBgmPbStopEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18IsNeedSalvageResetEmPb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18LoadHighlightMovieEmmN3MPR8PlayModeEmNS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18MakeHighlightMovieEmmN3MPR8PlayModeEmPNS_14HighlightParamEmmbPNS_17HighlightBgmParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18NotifyPullOutMediaEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18PlayHighlightMovieEmN3MPR7EntryIdEPNS_22PlayHighlightMovieCtrlE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18RegeneLastTimeCodeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18SaveHighlightMovieEN3MPR7EntryIdEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18SetAPP3ReserveModeEmbm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18SetDubbingDateCodeEN3MPR8DateCodeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18SetForceDecodeModeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18SetTargetStillSizeEmN3MPR12StillRecTypeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf18UpdateEntryNumbersEmN3MPR11EntryNumberEmPS1_Pm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19AudioDecChangeSpeedEPNS_24AudioDecChangeSpeedParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8566"
+        "E8566",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19CancelGetRepairInfoEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19CancelPlayThumbnailEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19CancelReadThumbnailEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19ChangeRotationAngleEmN3MPR7EntryIdENS0_13RelativeAngleEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19CheckMetaDataExistsEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19CheckMetaLimitCountEmPb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19ClearHighlightMovieEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19DeleteHighlightMarkEmN3MPR7EntryIdENS0_11TriggerTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19EnterAviThumbnailPbEmN3MPR11ContentTypeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19GetBgmContentsCountEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19GetContentCountSyncEmN3MPR7EntryIdENS0_14EntryConditionEPmS3_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19GetContentTypesSyncEmN3MPR14EntryConditionENS0_7EntryIdEmPmPNS0_16EntryContentTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19GetDcfContentExtentEmN3MPR14EntryConditionENS0_7EntryIdENS0_13StillFileTypeENS0_6ExtentEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19GetDpofContentsInfoEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19GetFirstEntryIdSyncEmN3MPR14EntryConditionENS0_7EntryIdEPS2_PNS0_16EntryContentTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19GetLastFocusedMediaEPmPN3MPR16EntryContentTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19GetLastResumedMediaEPmPN3MPR16EntryContentTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19MakeWriteStillImageEPNS_20WriteStillImageParamEPN3MPR9StillInfoE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19ReserveEntryNumbersEmmPN3MPR11EntryNumberE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19SetContentConditionEmN3MPR14EntryConditionENS0_14EntryGroupTypeENS0_17EntryCategoryTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19SetRecAriMnfiHiDataEPNS_9MnfiParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19SetRecLimitTimeInfoEPN3MPR16RecLimitTimeInfoE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf19StopDriveEventCheckEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf20BeginContentGroupingEPNS_25BeginContentGroupingParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf20ChangeHighlightEntryEN3MPR7EntryIdENS0_9PlaySpeedE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf20ClearForceDecodeModeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf20ConvEntryIdPostToPreEmN3MPR16EntryContentTypeENS0_7EntryIdENS0_14EntryConditionES2_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf20ConvEntryIdPreToPostEmN3MPR14EntryConditionENS0_7EntryIdE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf20DisposeRestoreStatusEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf20GetContentFocusPointEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf20GetContentsCountSyncEmN3MPR14EntryConditionENS0_7EntryIdEPm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf20GetDubbingResultInfoEPmS0_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf20GetEquivalentClusterEmN3MPR14EntryConditionES1_m",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf20GetPreFirstMountInfoEPN3MPR17PreFirstMountInfoEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf20GetRestoreStatusListEmPN3MPR11RestoreInfoEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf20SetContentFocusPointEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf20SetRecAutoDivideTimeEPNS_19AutoDivideTimeParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf20SetRecLoopRecRestartEPNS_19LoopRecRestartParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf20StartDriveEventCheckEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21CancelDeleteDirectoryEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21CancelPlayStillSingleEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21CancelReadStillSingleEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21ClearContentConditionEmN3MPR14EntryGroupTypeENS0_17EntryCategoryTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21GetContentProfileInfoEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21GetContentProtectInfoEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21GetContentResumePointEmN3MPR14EntryConditionENS0_7EntryIdENS0_16EntryContentTypeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21GetContentResumePointEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21GetDcfContentPropertyEmN3MPR14EntryConditionENS0_7EntryIdENS0_13StillFileTypeEPNS0_10BufferAreaEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21GetHighlightMovieInfoEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21GetHighlightSceneInfoEPN3MPR18HighlightSceneInfoE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21GetMovieContentExtentEmN3MPR14EntryConditionENS0_7EntryIdENS0_6ExtentEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21GetMovieContentsCountEmN3MPR11ContentTypeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21SetContentResumePointEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21SetDcfCompositeConfigEbPN3MPR14CompositConfigEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21SetGroupToDubbingListEN3MPR7EntryIdE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21SetMp4CompositeConfigEbPmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf21SetRemainCaptureCountEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf22CancelPlayAviThumbnailEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf22ChangeHighlightPbSpeedEN3MPR9PlaySpeedE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf22CheckAppStructureExistEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf22CheckEditHighlightMarkEmN3MPR14EntryConditionENS0_7EntryIdENS0_8MarkTypeENS0_11TriggerTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf22ClearContentFocusPointEmmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf22GetBurstShotGroupCountEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf22GetCurrentRecDirectoryEmPN3MPR7EntryIdE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf22GetDirectoryCreateTimeEmmN3MPR7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf22GetEntryIdPositionSyncEmN3MPR7EntryIdENS0_14EntryConditionEPmS3_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf22GetHighlightMovieCountEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf22GetStillContentsRemainEmN3MPR12StillRecTypeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf22GetStillContentsRemainEmN3MPR12StillRecTypeEmNS0_14RemainCalcModeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf22GetTotalPbTimeInFolderEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf22SetMediaSizeMarginSyncEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf22SetStillSizeMarginSyncEmmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf23AddContentToDubbingListEN3MPR7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf23ClearContentResumePointEmmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf23CreateRecDirectoryMultiEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf23GetLastFocusContentTypeEmPN3MPR16EntryContentTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf23GetMovieContentPropertyEmN3MPR14EntryConditionENS0_7EntryIdEPNS0_10BufferAreaEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf23SetDubbingAriMnfiHiDataEPh",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf24CancelLoadHighlightMovieEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf24CancelMakeHighlightMovieEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf24CancelPlayHighlightMovieEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf24CheckDifferenceOfContentEmN3MPR11ContentTypeENS0_10DeviceTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf24DeleteAllFromDubbingListEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf24GetContentsCountInFolderEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf24GetDcfContentExtentCountEmN3MPR14EntryConditionENS0_7EntryIdENS0_13StillFileTypeENS0_6ExtentEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf24GetLastResumeContentTypeEmPN3MPR16EntryContentTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf24NotifyDeviceDisconnectedEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf24PlayStillSingleByAddressEmPNS_24StillDecodeCtrlByAddressEN3MPR12RotateDegreeENS2_15StillColorSpaceES4_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf24SetCallbackForMprLibSyncEN3MPR16MprLibTargetFuncE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf24SetRecFaceDetectionParamEPNS_15FaceDetectParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf24SetRecLoopFragmentNumberEPNS_23LoopFragmentNumberParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf24SetRepresentativeContentEPNS_29SetRepresentativeContentParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf25CheckRequiredCountOfMediaEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf25ClearReservedEntryNumbersEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf25EndGetClustersInRectangleEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf25GetAVIndexContentInfoListEmmmmN3MPR14EntryConditionEPvm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf25GetAviContentSpecificInfoEmN3MPR14EntryConditionENS0_7EntryIdENS0_13StillFileTypeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf25GetBurstShotGroupInfoSyncEmN3MPR14EntryConditionENS0_7EntryIdEPNS0_18BurstShotGroupInfoE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf25GetGpsDataHeaderByteArrayEmN3MPR14EntryConditionENS0_7EntryIdEmPhm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf25GetGroupContentsCountListEmN3MPR14EntryConditionENS0_7EntryIdEmPNS0_20GrpContentsCountListEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf25GetHighlightMoviePropertyEmN3MPR7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf25PauseUpdateResumePositionEb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf25PauseUpdateResumePositionEmb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf25PreRegisterDcfContentSyncEmN3MPR5T_LTMENS0_10DcfObjInfoEttNS0_12CategoryTypeEmPb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf25SetArtistAndCopyRightTagsEbPN3MPR10BufferAreaEbS2_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf26ClearCallbackForMprLibSyncEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf26ExecGetClustersInRectangleEmN3MPR14EntryConditionENS0_7EntryIdEmPmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf26GetDirectoryCreateTimeSyncEmmN3MPR7EntryIdEPNS0_5T_LTME",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf26GetMovieContentExtentCountEmN3MPR14EntryConditionENS0_7EntryIdENS0_6ExtentEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf26SetDifferenceToDubbingListEN3MPR16EntryContentTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf27BeginGetClustersInRectangleEmN3MPR14EntryConditionENS0_7EntryIdENS0_12GeoRectangleEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf27CancelSetGroupToDubbingListEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf27ClearDifferenceDubbingPointEmN3MPR11ContentTypeENS0_10DeviceTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf27GetClusterContentsCountListEmN3MPR14EntryConditionENS0_7EntryIdEmPNS0_21GrpIndexContentsCountEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf27GetMp4AutoDividedGroupCountEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf27GetSkippedEntryIdInFileTypeEmN3MPR14EntryConditionENS0_7EntryIdElNS0_13StillFileTypeEb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf27SetStillRemainCalculateModeEmN3MPR24StillRemainCalculateModeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf28CheckSeveralMoviesRecordableEmN3MPR11ContentTypeENS0_9VPictSizeENS0_8VQualityENS0_9AudioTypeEmmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf28DeleteContentFromDubbingListEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf28GetAllGroupContentsCountListEmN3MPR14EntryConditionENS0_7EntryIdEmPNS0_20GrpContentsCountListEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf28GetHighlightMovieBgmPropertyEmN3MPR7EntryIdEPmmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf28GetProtectedContentCountSyncEmN3MPR11ContentTypeEPm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf28UpdateDifferenceDubbingPointEmN3MPR11ContentTypeENS0_10DeviceTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf30CancelCheckDifferenceOfContentEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf30GetLoopRecReservedContentCountEmN3MPR11ContentTypeEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf31CancelCheckRequiredCountOfMediaEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf31GetNextCreateRecDirectoryNumberEmPt",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf31SetAPP3ReserveModeSyncForMprLibEb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf32CancelSetDifferenceToDubbingListEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf32CheckRecordingEnableContentCountEmN3MPR11ContentTypeEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf32GetGpsDataHeaderByteArrayMaxSizeEmPm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf32GetLastPreRegisterDCFContentSyncEmN3MPR14EntryConditionENS0_7EntryIdEPbS3_PS2_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf33EndConvertBurstShotGrpToConditionEmN3MPR14EntryConditionENS0_7EntryIdEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf33RunConvertBurstShotGrpToConditionEmN3MPR14EntryConditionENS0_7EntryIdEmmmPS2_m",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf35BeginConvertBurstShotGrpToConditionEmN3MPR14EntryConditionENS0_7EntryIdEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf35GetProtectedContentCountInGroupSyncEmPN3MPR7EntryIdEPNS0_14EntryConditionEPm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf36GetNextCreateRecDirectoryNumberMultiEmmPt",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf37GetEntryIdFromDirectoryFileNumberSyncEmttN3MPR11ContentTypeENS0_14EntryConditionEPbPNS0_7EntryIdE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf38EndConvertMp4AutoDividedGrpToConditionEmN3MPR14EntryConditionENS0_7EntryIdEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf38RunConvertMp4AutoDividedGrpToConditionEmN3MPR14EntryConditionENS0_7EntryIdEmmmPS2_m",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf40BeginConvertMp4AutoDividedGrpToConditionEmN3MPR14EntryConditionENS0_7EntryIdEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf41SucceedSoundDataToStillImageSyncForMprLibERN3MPR16StillDataAreaDivERNS0_16SoundDataAreaAllEPS1_PS3_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf4CopyEmN3MPR11ContentTypeEPNS0_7EntryIdEmS2_m",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf4LoadEmN3MPR11ContentTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf4LoadEmN3MPR11ContentTypeEb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf4MoveEmN3MPR11ContentTypeEPNS0_7EntryIdEmS2_m",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf5EjectEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf5MountEmPNS_10MountParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf6DeleteEmN3MPR11ContentTypeEPNS0_7EntryIdEmPmmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf6DeleteEmN3MPR11ContentTypeEPNS0_7EntryIdEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf6DivideEmN3MPR11ContentTypeENS0_7EntryIdEPNS0_8RSMPointEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf6ImportEPKcS1_PKN3MPR5T_LTME",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf6PbStopEb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf6ResumeEbN3MPR8BootTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf6UnloadEmN3MPR11ContentTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf6UnloadEmN3MPR11ContentTypeEb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf7EncOpenEPNS_12EncOpenParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9559"
+        "E9559",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf7EncStopEPNS_12EncStopParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9559"
+        "E9559",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf7ExitRecEPNS_12ExitRecParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf7PowerOnEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf7ProtectEmN3MPR11ContentTypeEPNS0_7EntryIdEmbm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf7RecStopEPNS_14RecTargetParamEmb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9559"
+        "E9559",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf7RestoreEmmN3MPR11SalvageTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf7SalvageEmmN3MPR11SalvageTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf7SuspendEb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf7USBExitEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf7UnmountEmbbPN3MPR19ModelConfigFileDataEb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf8EncCloseEPNS_13EncCloseParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9559"
+        "E9559",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf8EncStartEPNS_13EncStartParamE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9559"
+        "E9559",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf8EnterRecEPNS_13EnterRecParamEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf8PowerOffEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf8RecStartEPNS_14RecTargetParamEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9559"
+        "E9559",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf8USBEntryEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf9EndImportEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf9GetRemainEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf9IsSpfFileEmN3MPR14EntryConditionENS0_7EntryIdEm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf9PlayMovieEmN3MPR7EntryIdEPNS0_8RSMPointEPNS_13PlayMovieCtrlE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN5MprIf9RepairAviEPhb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl10GetMediaIdEj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl10GetRecLineEjPj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl11GetTvSystemEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl11IsOledPanelEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl12AcquireEnterENS_9EnterTypeEPj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl12GetFixedAreaENS_13FixedAreaTypeEPPvPj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl12GetModelNameEPc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl12IsGpsSupportEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl12ReleaseEnterENS_9EnterTypeEPj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl13GetDeviceTypeEj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl13GetEnterCountENS_9EnterTypeEPj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl13GetRamMapTypeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl13IsTcUbSupportEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl14CreateMMgrExecEjNS_12CreateIfTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl14DeleteMMgrExecEjNS_12CreateIfTypeE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl14GetMediaIdListEjPjS0_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl14GetSystemColorENS_11SystemColorEPh",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl14ReleaseRecLineEj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl14SetAriMnfiDataEN3MPR11ContentTypeENS0_8VQualityEPh",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl15GetLine2MediaIdEjPj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl15GetModelVersionEPtS0_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl15GetRecLimitTimeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl15GetSerialNumberEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl15GetStillRecInfoEPN9DefStruct13StillSizeInfoEPiS3_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl15GetStillRecInfoEPN9DefStruct13StillSizeInfoEPiS3_Pj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl15IsMusashiKojiroEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl15SetVideoQualityEPcPN9DefStruct8VQualityE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl16GetAcBatteryInfoEPN10UpmWrapper9PowerTypeEPjPNS0_16BatteryCheckInfoENS0_14ThresholdValueE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl16GetStillDataInfoEiiiiiiPN12MprCtrlStill13StillDataInfoE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl16IsCaptureIdTableEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl16mp_eventSwitcherE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl17GetColorSpaceInfoEPc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl17GetStillDataTableEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl17GetStillSizeTableEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl17IsMultiRecSupportEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl19IsDfeSupportDualRecEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl19IsDualRecOver18MbpsEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl19IsStillCacheSupportEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl20GetStillDataTableNumEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl20IsRawPhysAddrSupportEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl20IsSoftwareTagSupportEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl22Get4KStillHdmiWaitTimeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl22GetDualRecCaptureCountEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl22GetMediaTransferRateDVEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl22GetSupportContentTypesEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl22IsNetworkWriteTestModeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl22UpdateMediaIdOfRecLineEjj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl24GetMediaTransferRateXAVCEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl24GetMonFltFlagObjImporterEPbS0_S0_",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl24GetStillCacheReleaseTypeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl24IsSerialNumberRecSupportEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl25GetCaptureIdTableMaxCountEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl25GetDualRecMovieMaxBitrateEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl26GetMaxDpofRegistContentNumEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl26IsStillPlayOnMemorySupportEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl27GetMediaTransferRate100MbpsEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl27IsAcceptChangeStillSizeInfoEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl27IsZoomContentsChangeSupportEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl28Get4kPlaybackRestrictionTypeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl28GetMaxSelectContentNumOnEditEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl28GetMediaTransferRateMultiRecEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl28IsStillRawDevelopmentSupportEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl31GetMaxSelectContentNumOnDubbingEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl8IsDvModeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl8mp_mprIfE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl9GetDsysIdEj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl9GetMMgrIdEj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN7MprCtrl9GetMonFltEj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN9MprFileIf13WriteAndFlushEPvPKvmPm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN9MprFileIf4OpenEPKcN3MPR8OpenModeEPPv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN9MprFileIf4StatEPKcPN3MPR4StatE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN9MprFileIf5CloseEPvb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN9MprFileIf6RemoveEPKc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     }
   ],
@@ -3336,88 +3792,97 @@
       "tag": "CallbackPointForMprAcsr",
       "occurrences": 1,
       "sample_vaddr": "0x0104d094",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8568"
+        "E8568",
+        "E9904"
       ]
     },
     {
       "tag": "InfMovieEncoder",
       "occurrences": 413,
       "sample_vaddr": "0x00eceb39",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "tag": "MP4",
       "occurrences": 9,
       "sample_vaddr": "0x01004e7e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8568"
+        "E8568",
+        "E9904"
       ]
     },
     {
       "tag": "MP4AVC",
       "occurrences": 1,
       "sample_vaddr": "0x01054328",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8568"
+        "E8568",
+        "E9904"
       ]
     },
     {
       "tag": "MprAcsr",
       "occurrences": 244,
       "sample_vaddr": "0x01025c6c",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E0858"
+        "E0858",
+        "E9904"
       ]
     },
     {
       "tag": "PARAMID_HAS_XAVC_ERROR",
       "occurrences": 1,
       "sample_vaddr": "0x00fa14d1",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8568"
+        "E8568",
+        "E9904"
       ]
     },
     {
       "tag": "PARAMID_XAVC_REPAIR",
       "occurrences": 3,
       "sample_vaddr": "0x00f9e56f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8546"
+        "E8546",
+        "E9904"
       ]
     },
     {
       "tag": "SetMp4CompositeConfig",
       "occurrences": 1,
       "sample_vaddr": "0x01042af1",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8568"
+        "E8568",
+        "E9904"
       ]
     },
     {
       "tag": "XAVC",
       "occurrences": 2,
       "sample_vaddr": "0x01004b45",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E8546"
+        "E8546",
+        "E9904"
       ]
     }
   ],
@@ -3425,8 +3890,8 @@
     "total": 14,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 14,
-    "spec_ready": 0,
+    "decompiled": 1,
+    "spec_ready": 13,
     "sample_entries": [
       {
         "vaddr": "0x00527c6c",

@@ -110,12 +110,14 @@ def main():
     ap.add_argument("--pid", type=int, default=None, help="explicit im.elf PID (default: auto-detect via /proc/*/comm)")
     ap.add_argument("--timeout", type=float, default=120.0)
     ap.add_argument("--auto-on", action="store_true", help="Set SMOD_V2_FLAG_AUTO_ON (0x08) in RAM upload")
+    ap.add_argument("--target", default=None, help="optional target id for dependency resolution")
     ap.add_argument("--transport", default="extcmd", choices=("extcmd", "tcp"), help="Debugger transport")
     a = ap.parse_args()
     raw_data = bytearray(a.mod.read_bytes())
     if a.auto_on and len(raw_data) >= 12 and raw_data[:4] == b"SMOD":
         fl = struct.unpack_from("<I", raw_data, 8)[0]
         struct.pack_into("<I", raw_data, 8, fl | 0x08)
+    from src.a6400.mod_manager.catalog import resolve_required_mod_paths
     from src.a6400.mod_manager.smod import parse_smod
     from tools.camera_debugger import OP_EXEC, OP_INFO, DebuggerError, connect
 
@@ -168,6 +170,19 @@ def main():
             if core is not None:
                 with timed_step(timings_ms, "push_core"):
                     R["steps"].append({"push": "core", **push_atomic(d, "/tmp_bt/mlv2/core.bin", core)})
+            _all_paths, auto_deps = resolve_required_mod_paths([a.mod], target_id=a.target, deps_first=True)
+            if auto_deps:
+                R["auto_included_mods"] = [
+                    {"required_by": req_by, "filename": p.name, "path": str(p)} for req_by, p in auto_deps
+                ]
+                for _req_by, dep_path in auto_deps:
+                    dep_bytes = dep_path.read_bytes()
+                    dep_meta = parse_smod(dep_bytes, filename=dep_path.name)
+                    if core is not None and (dep_meta.has_targets or dep_meta.has_excl) and b"oril_id" not in core:
+                        raise SystemExit(f"{dep_path.name} requires a TGT1/EXC1-capable core.bin (oril_id)")
+                    dep_dst = f"/tmp_bt/mods/{dep_path.name}"
+                    with timed_step(timings_ms, f"push_mod:{dep_path.name}"):
+                        R["steps"].append({"push": dep_path.name, **push_atomic(d, dep_dst, dep_bytes)})
             dst = f"/tmp_bt/mods/{name}"
             with timed_step(timings_ms, f"push_mod:{name}"):
                 R["steps"].append({"push": name, **push_atomic(d, dst, data)})

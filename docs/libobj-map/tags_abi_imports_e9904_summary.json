@@ -1,0 +1,193 @@
+{
+  "abi": {
+    "baseline_o1a_o1c_cases": 147,
+    "cross_lib_vu2_action_dummy_traced_va": "0x102a3e50",
+    "elf_table_checks": {
+      "arm_exidx_entries": 59614,
+      "init_array_ctors": 269,
+      "rel_plt_slots": 2547
+    },
+    "extra_abi_cases": 46,
+    "gen_rtti_classes": 71,
+    "promoted_ids": [
+      "def-root-view-boot",
+      "ux-viewbase-abi",
+      "gen-menu-data-abi",
+      "model-camera-state",
+      "inf-movie-encoder-abi",
+      "obj-display-renderer"
+    ],
+    "spec_ready": 10,
+    "total": 10,
+    "total_live_abi_cases": 194
+  },
+  "dashboard_metrics": {
+    "abi": {
+      "denominator": 10,
+      "maturity_pct": 100.0,
+      "states": {
+        "SPEC_READY": 10
+      }
+    },
+    "imports": {
+      "denominator": 1919,
+      "maturity_pct": 99.9792,
+      "states": {
+        "DECOMPILED": 1,
+        "SPEC_READY": 1918
+      }
+    },
+    "tags": {
+      "denominator": 1548,
+      "maturity_pct": 99.0698,
+      "states": {
+        "DECOMPILED": 36,
+        "SPEC_READY": 1512
+      }
+    }
+  },
+  "evidence": "E9904",
+  "image_sha256": "60ffd2b0f31f4bc139a7c13a4f62c25cdeb6a531ad5ef35df48471e6e36e88b1",
+  "imports": {
+    "closure_resolved": 1911,
+    "crt_and_thunk_replays": [
+      {
+        "case": "call_gmon_start(GOT=0)",
+        "entry": "0x104910",
+        "result": "return"
+      },
+      {
+        "case": "call_gmon_start(GOT!=0)",
+        "entry": "0x104910",
+        "result": "plt:__gmon_start__"
+      },
+      {
+        "case": "frame_dummy(JCR=0)",
+        "entry": "0x104968",
+        "result": "return"
+      },
+      {
+        "case": "arch_phys_to_cache_thunk(0x30ce7c)",
+        "entry": "0x30ce7c",
+        "r0_out": "0x80204000",
+        "result": "plt:arch_phys_to_cache"
+      }
+    ],
+    "decompiled": 1,
+    "global_scope_resolved": 5,
+    "kernel_only_unresolved": [
+      "arch_phys_to_cache"
+    ],
+    "provider_histogram": {
+      "dataflowInfraFramework.so": 138,
+      "libBizFw.so": 236,
+      "libBizFw2.so": 197,
+      "libGOConnectionManager.so": 25,
+      "libInfraCameraProfile.so": 1,
+      "libInfraFsys.so": 23,
+      "libInfraKikiLogGenerator.so": 2,
+      "libInfraMediaCommon.so": 37,
+      "libInfraRemote.so": 2,
+      "libMWF.so": 323,
+      "libNetCommon.so": 15,
+      "libNetContUtil.so": 27,
+      "libNetRemote.so": 25,
+      "libSysDef.so": 2,
+      "libUsbControl.so": 35,
+      "libbackup.so": 16,
+      "libc.so.6": 159,
+      "libcompassutil.so": 6,
+      "libdl.so.2": 4,
+      "libgcc_s.so.1": 2,
+      "libm.so.6": 27,
+      "libmpr.so": 370,
+      "libmprctrl.so": 93,
+      "libosal_uipc.so": 15,
+      "libosal_utm.so": 6,
+      "libpthread.so.0": 24,
+      "libpwinfo.so": 2,
+      "librt.so.1": 1,
+      "libsencore.so": 5,
+      "libstdc++.so.6": 93,
+      "libtestcmd.so": 2,
+      "libutil_date.so": 3
+    },
+    "spec_ready": 1918,
+    "total": 1919,
+    "weak_crt_hooks": [
+      "_Jv_RegisterClasses",
+      "__gmon_start__"
+    ]
+  },
+  "ld_sha256": "7c215cee6c4175079d69cb1433c6be90189e793f6e44f068ed6ac97621dd7a2c",
+  "overall_pct_at_e9904": 70.1115,
+  "tags": {
+    "decompiled": 36,
+    "proof_counts": {
+      "BB_CONSUMER_LIVE": 762,
+      "CODE_XREF_UNREACHED": 10,
+      "DATA_TABLE_NO_CODE_XREF": 26,
+      "FUNC_ENTRY_LIVE": 750
+    },
+    "retained_decompiled_tags": [
+      "0-3",
+      "0-A",
+      "1-8",
+      "BkupOpt",
+      "CropType",
+      "DimensionType",
+      "DualRecSize",
+      "ENG",
+      "FileFormat",
+      "GPS",
+      "INFRALANC",
+      "JpgQuqlity",
+      "MSGID_CAM_INFO_EVT",
+      "MSG_CLOSE_AND_FREE_COMP",
+      "MSG_FREE_COMP",
+      "MovieAspect",
+      "NUM",
+      "PARAMID_LENS_AF_C",
+      "PARAMID_LENS_INFO",
+      "PARAMID_LENS_PHASE_SHIFT",
+      "PARAMID_LENS_SIZE",
+      "PanoramaDirection",
+      "PanoramaSize",
+      "ParamId",
+      "PbCapSize",
+      "Rotate",
+      "RotateImageSize",
+      "RotateSize",
+      "StillAspect",
+      "StillSize",
+      "colorimetry",
+      "handle",
+      "itemNo",
+      "pbSpeed",
+      "rootHandle",
+      "value"
+    ],
+    "spec_ready": 1512,
+    "top_sinks": {
+      "_ZN17OBJAVBBCBASECLASS9BizPrintfEtiijPKcz": 266,
+      "_ZN6MonLib9ConPutStrEPKcb": 80,
+      "_ZNK7MonCtrl13ConPutMessageEPKc": 125,
+      "_ZNK7MonCtrl16ConPrintfMessageEPKcz": 632,
+      "_ZNK7MonCtrl19ConPutMessageHeaderEv": 55,
+      "_ZNK7MonCtrl7GetFlagEv": 54,
+      "_ZNK7MonCtrl9ConPrintfEPKcz": 7,
+      "_ZNK7MonCtrl9ConPutStrEPKc": 29,
+      "__assert_fail": 3,
+      "memset": 2,
+      "printf": 3,
+      "puts": 1,
+      "stella_print_log": 2,
+      "strcmp": 1,
+      "strncpy": 32,
+      "testmode_debugPrint": 192,
+      "vsnprintf": 28
+    },
+    "total": 1548
+  },
+  "viewunified2_sha256": "1e2867b6bff2d4fd4d3b93bacf8c7da0b9a86f266b4ba1763230e33badb6e7f2"
+}

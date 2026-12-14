@@ -60,6 +60,7 @@
 #define OP_RING_DUMP 11
 #define OP_RING_INFO 12
 #define OP_PING 13
+#define OP_STOP 255
 #define DBG_NODE "/dev/a6400_dbg"
 struct packet { uint32_t magic; uint16_t version, op; uint32_t id; int32_t status;
     uint32_t length, flags, arg0, arg1; unsigned char data[DATA]; };
@@ -576,7 +577,7 @@ static void dispatch(const struct packet *q,struct packet *r) {
             "PONG protocol=2 nonce=0x%08x pid=%d transport=%s\n",
             q->arg0,getpid(),g_tcp_active?"tcp":(g_dbg_active?"a6400_dbg":"usb_extcmd"));
         break;
-    case 255: stopping=1; break;
+    case OP_STOP: stopping=1; break; /* reply first (empty ok), main loop then exits */
     default: r->status=-ENOSYS; break;
     }
 }

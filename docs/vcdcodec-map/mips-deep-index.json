@@ -1,0 +1,21 @@
+{
+  "evidence": "E9656",
+  "image_sha256": "18b06ba859d7849c702b3d77c9e86c9141f29b70c0989aa036758dc8f1c09cb2",
+  "rows": 21,
+  "delta_by_shard": {
+    "C9R": {
+      "located": -21,
+      "unmapped": 0,
+      "decompiled": 21,
+      "spec_ready": 0
+    }
+  },
+  "parts": [
+    {
+      "file": "mips-deep-01.jsonl",
+      "rows": 21,
+      "bytes": 1188,
+      "sha256": "b62f094548dcca264fab0e77de7cd715e72ea2e8cf1366a7d8f74673c746b598"
+    }
+  ]
+}

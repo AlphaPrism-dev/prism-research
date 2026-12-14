@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from src.a6400.mod_manager.camera_service import TARGET_MLV2_LAYOUTS
+from src.a6400.mod_manager.catalog import resolve_required_mod_paths
 from src.a6400.mod_manager.smod import parse_smod
 from tools.camera_transport import (
     parse_mlv2_request,
@@ -95,6 +96,9 @@ def install_over_debugger(
             raise ValueError(
                 "Refusing to install SubmenuTest.mod (triggers known NULL-deref crash on camera; E0846)"
             )
+    auto_deps: list[tuple[str, Path]] = []
+    if mods:
+        mods, auto_deps = resolve_required_mod_paths(list(mods), target_id=resolved_target)
     tgt1_capable = b"oril_id" in core
     aux_capable = b"tgt_aux_nomatch" in core
     for m in (mods or []):
@@ -121,6 +125,9 @@ def install_over_debugger(
         "guard_sha256": sha(guard),
         "mods": {},
         "mods_unchanged": [],
+        "auto_included_mods": [
+            {"required_by": req_by, "filename": p.name, "path": str(p)} for req_by, p in auto_deps
+        ],
         "guard_skipped": False,
         "core_skipped": False,
         "shim_verified": False,

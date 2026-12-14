@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "evidence": "E9895",
+  "delta_by_shard": {
+    "C9R": {
+      "located": -253,
+      "decompiled": 2,
+      "spec_ready": 251
+    }
+  },
+  "vcd_sha256": "18b06ba859d7849c702b3d77c9e86c9141f29b70c0989aa036758dc8f1c09cb2",
+  "rows": 500,
+  "new_spec_ready_from_located": 4,
+  "new_spec_ready_from_decompiled": 247,
+  "new_decompiled_from_located": 249,
+  "unicorn_mismatches": 1,
+  "spu_boot_warmup_words": 164,
+  "rodata_vtables_discovered": 287,
+  "method_counts": {
+    "CXD_W4_BOOT_REPLAY": 124,
+    "CXD_W4_CP0_REPLAY": 116,
+    "CXD_W4_UCP_REPLAY": 9,
+    "REC_DAG_V3_CFG_D_TO_S": 72,
+    "REC_DAG_V3_CFG_L_TO_S": 4,
+    "REC_DAG_V3_LIVE_ASSERT_D_TO_S": 175
+  },
+  "parts": [
+    {
+      "file": "mips-cxd-e9895-01.jsonl",
+      "rows": 500,
+      "bytes": 98027,
+      "sha256": "c92dc6f383da91a393e80cdbb617c7457d464abe916b07bb51c50ac184fb0ea8"
+    }
+  ]
+}
