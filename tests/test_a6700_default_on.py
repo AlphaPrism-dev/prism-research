@@ -115,11 +115,12 @@ AP_FRONTIER_ON = {
     "cp-adf-img4023": "cp_adf_img4023", "cp-adf-img4084": "cp_adf_img4084", "cp-adf-img40fb": "cp_adf_img40fb",
     "cp-adf-svc909a-0127": "cp_adf_svc909a_0127", "cp-adf-svc0330": "cp_adf_svc0330",
     "cp-vdf-timecode": "cp_vdf_timecode",
-    # 2026-12-13 backlog session: DEFON2-tracked default-on models (bit in the 38..41 group)
+    # 2026-12-13 backlog session: DEFON2-tracked default-on models (bit in the 38..42 group)
     "gpio-absent-fault": "gpio_absent_fault",        # AP-03, drops with gpio-model=off
     "pcie-iatu-unrolled": "pcie_iatu_unrolled",     # AP-01, drops with pcie-ep=off
     "pcie-rc-caps-live": "pcie_rc_caps_live",       # AP-07, drops with pcie-ep=off
     "pcie-ep-caps-live": "pcie_ep_caps_live",       # AP-08, drops with pcie-ep=off
+    "gpio-seed-live": "gpio_seed_live",             # AP-13, drops with gpio-model=off
 }
 CP_FRONTIER_ON = {"cp-sio-window": "cp_sio_window", "cp-sio-xfer": "cp_sio_xfer",
                   "cp-sio-peer-bonobo": "cp_sio_peer_bonobo"}
