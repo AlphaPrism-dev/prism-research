@@ -126,6 +126,7 @@ AP_FRONTIER_ON = {
     "pcie-ep-caps-live": "pcie_ep_caps_live",       # AP-08, drops with pcie-ep=off
     "gpio-seed-live": "gpio_seed_live",             # AP-13, drops with gpio-model=off
     "pcie-phy-sram-ready": "pcie_phy_sram_ready",   # plan E stand-in: PHY +0x200AC SRAM init, drops with pcie-ep=off
+    "pcie-ob-aperture": "pcie_ob_aperture",         # plan I: outbound window 0xD8000000, drops with pcie-ep or pcie-iatu-unrolled off
 }
 CP_FRONTIER_ON = {"cp-sio-window": "cp_sio_window", "cp-sio-xfer": "cp_sio_xfer",
                   "cp-sio-peer-bonobo": "cp_sio_peer_bonobo"}
