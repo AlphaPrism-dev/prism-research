@@ -100,15 +100,21 @@ def install_over_debugger(
     if mods:
         mods, auto_deps = resolve_required_mod_paths(list(mods), target_id=resolved_target)
     tgt1_capable = b"oril_id" in core
+    excl_capable = (b"EXC1" in core) or (tgt1_capable and b"ctx_v4_migrated" in core)
     aux_capable = b"tgt_aux_nomatch" in core
+    bus_capable = b"BUS1" in core
     for m in (mods or []):
         m_bytes = m.read_bytes()
         if len(m_bytes) >= 68 and m_bytes[:4] == b"SMOD":
             smod_info = parse_smod(m_bytes, filename=m.name)
-            if (smod_info.has_targets or smod_info.has_excl) and not tgt1_capable:
-                raise SystemExit(f"{m.name} requires a TGT1/EXC1-capable core.bin (oril_id)")
+            if smod_info.has_targets and not tgt1_capable:
+                raise SystemExit(f"{m.name} requires a TGT1-capable core.bin (oril_id)")
+            if smod_info.has_excl and not excl_capable:
+                raise SystemExit(f"{m.name} requires an EXC1-capable core.bin (EXC1/ctx_v4_migrated)")
             if any(aux for _b8, _bc, aux in smod_info.target_orils) and not aux_capable:
                 raise SystemExit(f"{m.name} requires a TGT1-aux-capable core.bin (tgt_aux_nomatch)")
+            if smod_info.has_bus and not bus_capable:
+                raise SystemExit(f"{m.name} requires a BUS1-capable core.bin (BUS1)")
     if sha(core) != info["core"]["sha256"] or sha(req) != info["request"]["sha256"]:
         raise ValueError("build.json does not match core.bin / mlv2.req")
 

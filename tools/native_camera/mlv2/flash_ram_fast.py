@@ -531,14 +531,17 @@ def save_progress(data: dict, progress_file: Path = PROGRESS_FILE) -> None:
 
 
 def core_capability(core_bytes: bytes | None) -> dict[str, bool]:
-    """Capability markers baked into core.bin: TGT1/EXC1 needs `oril_id`; the TGT1 aux
-    appendix (ORIL +0x48 disambiguation) needs the `tgt_aux_nomatch` log string."""
+    """Capability markers baked into core.bin: TGT1 (`oril_id`), EXC1 (`EXC1` or
+    `oril_id`+`ctx_v4_migrated`), TGT1 aux (`tgt_aux_nomatch`), and BUS1 (`BUS1`)."""
     if not core_bytes:
-        return {"present": False, "tgt1": False, "aux": False}
+        return {"present": False, "tgt1": False, "aux": False, "excl": False, "bus": False}
+    tgt1 = b"oril_id" in core_bytes
     return {
         "present": True,
-        "tgt1": b"oril_id" in core_bytes,
+        "tgt1": tgt1,
         "aux": b"tgt_aux_nomatch" in core_bytes,
+        "excl": (b"EXC1" in core_bytes) or (tgt1 and b"ctx_v4_migrated" in core_bytes),
+        "bus": b"BUS1" in core_bytes,
     }
 
 
@@ -550,6 +553,7 @@ def mod_requirements(mod_path: Path) -> dict[str, bool]:
         "tgt1": info.has_targets,
         "excl": info.has_excl,
         "aux": any(aux != 0 for _b8, _bc, aux in info.target_orils),
+        "bus": info.has_bus,
     }
 
 
@@ -565,10 +569,14 @@ def check_core_gate(mod_path: Path, core_bytes: bytes | None, *, target: str = "
     req = mod_requirements(mod_path)
     cap = core_capability(core_bytes)
     missing: list[str] = []
-    if (req["tgt1"] or req["excl"]) and not cap["tgt1"]:
-        missing.append("TGT1/EXC1 (oril_id)")
+    if req["tgt1"] and not cap["tgt1"]:
+        missing.append("TGT1 (oril_id)")
+    if req["excl"] and not cap["excl"]:
+        missing.append("EXC1 (EXC1/ctx_v4_migrated)")
     if req["aux"] and not cap["aux"]:
         missing.append("TGT1 aux (tgt_aux_nomatch)")
+    if req["bus"] and not cap["bus"]:
+        missing.append("BUS1 (BUS1)")
     if not missing:
         return cap
     need = " + ".join(missing)
@@ -580,7 +588,12 @@ def check_core_gate(mod_path: Path, core_bytes: bytes | None, *, target: str = "
                   f"python -m tools.native_camera.mlv2.flash_ram_fast --target {target} --stage-dir <stage-dir>")
     if upgrade_core is not None:
         up_cap = core_capability(Path(upgrade_core).read_bytes())
-        if up_cap["tgt1"] and (not req["aux"] or up_cap["aux"]):
+        if (
+            (not req["tgt1"] or up_cap["tgt1"])
+            and (not req["excl"] or up_cap["excl"])
+            and (not req["aux"] or up_cap["aux"])
+            and (not req["bus"] or up_cap["bus"])
+        ):
             raise RuntimeError(
                 f"{mod_path.name} requires a core with {need}; verified upgrade core {upgrade_core} "
                 f"is capable -- re-run the push so it uploads via the watcher, or install it with "
@@ -588,7 +601,8 @@ def check_core_gate(mod_path: Path, core_bytes: bytes | None, *, target: str = "
             )
         raise RuntimeError(
             f"{mod_path.name} requires a core with {need}; upgrade core {upgrade_core} is NOT capable "
-            f"(tgt1={up_cap['tgt1']}, aux={up_cap['aux']}). Rebuild mlv2 from current source first: {stage_hint}"
+            f"(tgt1={up_cap['tgt1']}, excl={up_cap['excl']}, aux={up_cap['aux']}, bus={up_cap['bus']}). "
+            f"Rebuild mlv2 from current source first: {stage_hint}"
         )
     raise RuntimeError(
         f"{mod_path.name} requires a core with {need} (live core capability: {cap}); "
@@ -790,7 +804,12 @@ def upload_core_via_watcher(sess: SenserSession, core_path: Path, t0: float) -> 
 def _core_insufficient(mod_path: Path, core_bytes: bytes | None) -> bool:
     req = mod_requirements(mod_path)
     cap = core_capability(core_bytes)
-    return bool((req["tgt1"] or req["excl"]) and not cap["tgt1"]) or bool(req["aux"] and not cap["aux"])
+    return (
+        bool(req["tgt1"] and not cap["tgt1"])
+        or bool(req["excl"] and not cap["excl"])
+        or bool(req["aux"] and not cap["aux"])
+        or bool(req["bus"] and not cap["bus"])
+    )
 
 
 def wifi_push_core(core_path: Path, host_spec: str, *, timeout_s: float = 30.0) -> int:

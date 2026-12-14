@@ -23,6 +23,7 @@ SMOD_V2_FLAG_ACTION = 16
 SMOD_V2_FLAG_SUBMENU = 32
 SMOD_V2_FLAG_TARGETS = 64
 SMOD_V2_FLAG_EXCL = 128
+SMOD_V2_FLAG_BUS = 256
 
 SMOD_RELOC_MAGIC = 0x31434C52  # "RLC1"
 SMOD_RELOC_MAX_LIBS = 8
@@ -40,6 +41,7 @@ SMOD_MAX_TARGET_PATCHES = 8
 SMOD_TARGET_NO_BSS = 0xFFFFFFFF
 
 SMOD_EXCL_MAGIC = 0x31435845  # "EXC1"
+SMOD_BUS_MAGIC = 0x31535542  # "BUS1"
 
 _V1_HDR = struct.Struct("<III32s6I")
 _V1_HOOK = struct.Struct("<II16s16s")
@@ -109,6 +111,7 @@ class SmodInfo:
     has_targets: bool = False
     has_excl: bool = False
     excl_group: int = 0
+    has_bus: bool = False
     has_submenu: bool = False
     targets_count: int = 0
     # Per-target (oril_b8, oril_bc, oril_aux48) from the TGT1 trailer; aux is 0 when the
@@ -135,6 +138,7 @@ class SmodInfo:
             "has_targets": self.has_targets,
             "has_excl": self.has_excl,
             "excl_group": self.excl_group,
+            "has_bus": self.has_bus,
             "has_submenu": self.has_submenu,
             "targets_count": self.targets_count,
             "target_orils": [
@@ -429,6 +433,7 @@ def _parse_v2(data: bytes) -> SmodInfo:
         has_targets=has_targets,
         has_excl=has_excl,
         excl_group=excl_group,
+        has_bus=bool(flags & SMOD_V2_FLAG_BUS),
         has_submenu=bool(flags & SMOD_V2_FLAG_SUBMENU),
         targets_count=len(target_orils),
         target_orils=target_orils,

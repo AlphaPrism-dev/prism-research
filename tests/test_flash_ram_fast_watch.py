@@ -26,13 +26,13 @@ AUX_CORE = b"MLCR oril_id tgt_aux_nomatch"
 
 class TestCoreGate(unittest.TestCase):
     def test_capability_markers(self) -> None:
-        self.assertEqual(flash.core_capability(None), {"present": False, "tgt1": False, "aux": False})
-        self.assertEqual(flash.core_capability(OLD_CORE), {"present": True, "tgt1": True, "aux": False})
-        self.assertEqual(flash.core_capability(AUX_CORE), {"present": True, "tgt1": True, "aux": True})
+        self.assertEqual(flash.core_capability(None), {"present": False, "tgt1": False, "aux": False, "excl": False, "bus": False})
+        self.assertEqual(flash.core_capability(OLD_CORE), {"present": True, "tgt1": True, "aux": False, "excl": False, "bus": False})
+        self.assertEqual(flash.core_capability(AUX_CORE), {"present": True, "tgt1": True, "aux": True, "excl": False, "bus": False})
 
     def test_mod_requirements(self) -> None:
-        self.assertEqual(flash.mod_requirements(FILMSIMS), {"tgt1": True, "excl": False, "aux": True})
-        self.assertEqual(flash.mod_requirements(BITRATE), {"tgt1": True, "excl": False, "aux": False})
+        self.assertEqual(flash.mod_requirements(FILMSIMS), {"tgt1": True, "excl": False, "aux": True, "bus": False})
+        self.assertEqual(flash.mod_requirements(BITRATE), {"tgt1": True, "excl": False, "aux": False, "bus": False})
 
     def test_aux_mod_refused_on_old_core_with_remediation(self) -> None:
         with self.assertRaises(RuntimeError) as ctx:
