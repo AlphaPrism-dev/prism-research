@@ -1010,6 +1010,35 @@ def resolve_legacy(args: argparse.Namespace, ap: argparse.ArgumentParser) -> boo
     return legacy
 
 
+def apply_owner_defaults(args) -> list:
+    """Owner decision 2026-12-13: scanout tap and web-UI camera control are on by default.
+
+    Both stay off in snapshot save/load runs and in co-sim AP children (--cp-link) (their options are not yet waived in the snapshot
+    identity), when --machine-opts already sets the option, or on --no-scanout / --no-webui-control /
+    --no-webui / A6700_WEBUI=0. Returns the names of the defaults applied (for the notice line)."""
+    applied = []
+    opts = getattr(args, "machine_opts", "") or ""
+    snap = bool(getattr(args, "snapshot_on", None) or getattr(args, "snapshot_at", None) is not None
+                or getattr(args, "load_snapshot", None) or getattr(args, "require_snapshot", False)
+                or getattr(args, "from_rung", None)
+                # co-sim AP child (the link harness passes --cp-link): pair rungs and their identity are
+                # managed by the harness, which gets its own defaults separately
+                or getattr(args, "cp_link", None))
+    if not args.scanout and not args.no_scanout and not snap \
+            and "display-scanout" not in opts and "scanout-" not in opts:
+        args.scanout = True
+        applied.append("scanout")
+    if not args.webui_control and not args.no_webui_control and not snap \
+            and "ap-keys-live" not in opts \
+            and not a6700_webui_hook.disabled_reason(args.no_webui):
+        args.webui_control = True
+        applied.append("webui-control")
+    if applied:
+        print(f"a6700_run: owner defaults on: {', '.join(applied)} "
+              "(--no-scanout / --no-webui-control to turn off)", file=sys.stderr)
+    return applied
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n")[0],
@@ -1142,10 +1171,15 @@ def main(argv=None) -> int:
                     help="E6700008: camera control from the web UI: adds the opt-in ap-keys-live machine "
                          "property on a unix-socket chardev; applied keys go to <rundir>/keys.live.jsonl "
                          "(replay: the same lines as ap-keys). Blocks snapshots")
+    ap.add_argument("--no-scanout", action="store_true",
+                    help="owner decision 2026-12-13: the scanout tap is on by default; this turns it off")
+    ap.add_argument("--no-webui-control", action="store_true",
+                    help="owner decision 2026-12-13: web-UI camera control is on by default; this turns it off")
     ap.add_argument("--stall-kill", action="store_true",
                     help="head-freeze stop: end QEMU when a gate misses its guest-time deadline")
     args = ap.parse_args(argv)
     set_rtc_base(args.rtc_base)
+    apply_owner_defaults(args)
     if args.scanout_png and not args.scanout:
         ap.error("--scanout-png needs --scanout")
     args.legacy = resolve_legacy(args, ap)

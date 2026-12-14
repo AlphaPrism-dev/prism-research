@@ -973,15 +973,34 @@ def classify_run(run_dir: Path, *, launcher_rc: Optional[int], hung_reason: Opti
             "reason": f"clean exit without the stop epoch (harness verdict: {verdict or 'none'})"}
 
 
-# --- process tree (Linux /proc; only what this tool started) -------------------------------------------
+# --- process tree (Linux /proc; psutil where /proc is absent, e.g. macOS; only what this tool started) ---
+
+_HAS_PROC = Path("/proc/self/stat").is_file()
+
+
+def _psutil():
+    """macOS (no /proc): the same process facts through psutil, imported only there."""
+    import psutil  # noqa: PLC0415 - optional, non-Linux hosts only
+    return psutil
+
 
 def _proc_stat(pid: int) -> Optional[Tuple[str, int, str]]:
+    if _HAS_PROC:
+        try:
+            raw = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return None
+        fields = raw.rsplit(")", 1)[1].split()
+        return fields[0], int(fields[1]), fields[19]     # state, ppid, start time (clock ticks since boot)
+    psutil = _psutil()
     try:
-        raw = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
-    except OSError:
+        p = psutil.Process(pid)
+        with p.oneshot():
+            status, ppid, created = p.status(), p.ppid(), p.create_time()
+    except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
         return None
-    fields = raw.rsplit(")", 1)[1].split()
-    return fields[0], int(fields[1]), fields[19]     # state, ppid, start time (clock ticks since boot)
+    state = "Z" if status == psutil.STATUS_ZOMBIE else ("X" if status == psutil.STATUS_DEAD else "R")
+    return state, ppid, repr(created)
 
 
 def _alive(pid: int, start: str) -> bool:
@@ -990,6 +1009,12 @@ def _alive(pid: int, start: str) -> bool:
 
 
 def _descendants(root: int) -> List[int]:
+    if not _HAS_PROC:
+        psutil = _psutil()
+        try:
+            return [c.pid for c in psutil.Process(root).children(recursive=True)]
+        except psutil.NoSuchProcess:
+            return []
     children: Dict[int, List[int]] = {}
     for entry in Path("/proc").iterdir():
         if entry.name.isdigit():
@@ -2294,6 +2319,12 @@ def qemu_side(argv: List[str]) -> Optional[str]:
 
 
 def _cmdline(pid: int) -> List[str]:
+    if not _HAS_PROC:
+        psutil = _psutil()
+        try:
+            return psutil.Process(pid).cmdline()
+        except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+            return []
     try:
         raw = Path(f"/proc/{pid}/cmdline").read_bytes()
     except OSError:
@@ -2623,8 +2654,11 @@ def _launch_once(plan: Plan, *, hung_after: float, max_wall: float, poll_s: floa
 
 def run_plan(plan: Plan, *, hung_after: float, max_wall: float, poll_s: float = 2.0) -> dict:
     """Launch the cosim launcher, wait, kill on a hang or an early death, classify. Returns the summary dict."""
-    if not Path("/proc/self/stat").is_file():
-        raise GateRunError("this tool needs Linux /proc: run it on the WSL side")
+    if not _HAS_PROC:
+        try:
+            _psutil()
+        except ImportError:
+            raise GateRunError("this tool needs Linux /proc or the psutil package (pip install psutil)") from None
     runs = plan.runs
     runs.mkdir(parents=True, exist_ok=True)
     if plan.spec_file is not None and not plan.spec_file.exists():

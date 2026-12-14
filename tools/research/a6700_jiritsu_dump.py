@@ -25,6 +25,11 @@ Boundaries enforced here (see docs/evidence for the supporting record):
     ``mmc_block`` and therefore no ``force_ro`` attribute.
   * ``--exec`` runs extra commands only after ``validate_exec_command`` accepts them
     (read-only ``cat``/``ls``/``sha1sum`` of /proc, /sys and the boot nodes; fail closed).
+  * ``--wifi-shell-launch`` additionally uploads the Wi-Fi
+    diagnostic daemon into its own fresh ``/tmp_wbshd/a6700-wshd-<32 hex>`` directory, starts
+    it, and removes the helper files as usual; the daemon's own boundaries are documented in
+    ``tools/native_camera/a6700_wifi_shelld.c``. The client flags (``--wshd-*``) talk to the
+    running daemon over TCP only and never touch USB.
   * ``--dry-run`` prints every camera-side command and contacts nothing.
 Nothing here is imported by the emulator; it needs a camera, a libusb-1.0 route to
 054C:0E76 and 054C:0336 (WinUSB on Windows; on macOS root and ``--macos-detach-msc``
@@ -37,10 +42,13 @@ from __future__ import annotations
 import argparse
 import datetime
 import hashlib
+import hmac
 import json
 import os
 from pathlib import Path
 import re
+import secrets
+import socket
 import struct
 import subprocess
 import sys
@@ -353,6 +361,164 @@ def validate_exec_command(command: str) -> str:
         if not ok:
             raise ValueError(f"Exec path not allowed for {applet}: {path!r}")
     return command
+
+
+# ---------------------------------------------------------------------------
+# Wi-Fi diagnostic shell (plan PI-W).
+#
+# One launch per power cycle (H27): the Jiritsu helper uploads the daemon into its own
+# fresh tmpfs directory /tmp_wbshd/a6700-wshd-<32 hex>, starts it, and removes the two
+# helper files. The daemon binds only the IPv4 address of wlan0, authenticates with
+# HMAC-SHA256 (the token never crosses the network), and exits after --idle seconds or at
+# the --lifetime deadline (0 = no limit; the launcher default). The host client keeps the deny guard (section below).
+# ---------------------------------------------------------------------------
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+WSHD_MAX_BYTES = 65536
+WSHD_INSTALL_PART = 2048
+WSHD_INSTALL_PART_MAX = 3900  # keeps every printf job below Channel's 16000-byte cap
+WSHD_CONNECT_TIMEOUT_S = 5.0
+WSHD_READ_TIMEOUT_S = 330.0
+WSHD_INPUT_MODES = ("table", "get", "adc", "gpio", "front")
+WSHD_TOKEN_RE = re.compile(r"[0-9a-f]{64}")
+WSHD_DIR_RE = re.compile(re.escape(RAM_PARENT) + r"/a6700-wshd-[0-9a-f]{32}")
+WSHD_GREET_RE = re.compile(r"A6700-WSHD (\S+) CHALLENGE ([0-9a-f]{64})")
+WSHD_DAEMON_DEFAULT = REPO_ROOT / "artifacts/a6700-wifi-shell/build/a6700_wifi_shelld"
+
+
+def default_wshd_daemon() -> Path:
+    return WSHD_DAEMON_DEFAULT
+
+
+def wshd_token(root: Path) -> str:
+    """The shell HMAC token from ``<root>/.secrets/camera_a6700_shell.env`` (``TOKEN=<64 hex>``),
+    created with mode 0600 when absent (``.secrets`` 0700). The caller must never print or log
+    the result, and never put it into report.json, events or the dry-run output."""
+    secret_dir = root / ".secrets"
+    path = secret_dir / "camera_a6700_shell.env"
+    if path.is_file():
+        for line in path.read_text(encoding="ascii").splitlines():
+            line = line.strip()
+            if line.startswith("TOKEN="):
+                token = line[len("TOKEN="):]
+                if WSHD_TOKEN_RE.fullmatch(token) is None:
+                    raise ValueError(f"{path}: TOKEN= is not 64 lowercase hex")
+                return token
+        raise ValueError(f"{path}: no TOKEN= line")
+    token = secrets.token_hex(32)
+    if not secret_dir.exists():
+        secret_dir.mkdir(mode=0o700)
+        os.chmod(secret_dir, 0o700)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        os.write(fd, f"TOKEN={token}\n".encode("ascii"))
+    finally:
+        os.close(fd)
+    os.chmod(path, 0o600)
+    return token
+
+
+def wshd_dir() -> str:
+    """A fresh daemon directory matching the daemon's own rule
+    ``/tmp_wbshd/a6700-wshd-<32 lowercase hex>`` (wshd_dir_ok in the C policy unit)."""
+    path = f"{RAM_PARENT}/a6700-wshd-{uuid.uuid4().hex}"
+    if WSHD_DIR_RE.fullmatch(path) is None:
+        raise AssertionError("wshd directory does not match the daemon rule")
+    return path
+
+
+def wshd_escape_octal(data: bytes) -> bytes:
+    """Every byte as a 3-digit octal escape ``\\NNN`` for ``busybox printf``; nothing else may
+    sit between the quotes of the generated job."""
+    return b"".join(("\\%03o" % byte).encode("ascii") for byte in data)
+
+
+def wshd_install_jobs(binary: bytes, token: str, wdir: str, part: int = WSHD_INSTALL_PART,
+                      port: int = 4641, idle: int = 0, lifetime: int = 0) -> list[bytes]:
+    """The camera-side jobs of the Wi-Fi shell launch, in order, each a worker job script
+    (same shape as the other jobs passed to run_job). The token appears only in job 4."""
+    if WSHD_DIR_RE.fullmatch(wdir) is None:
+        raise ValueError("wshd directory must be /tmp_wbshd/a6700-wshd-<32 lowercase hex>")
+    if WSHD_TOKEN_RE.fullmatch(token) is None:
+        raise ValueError("token must be 64 lowercase hex")
+    if not binary:
+        raise ValueError("empty daemon binary")
+    if not 1 <= part <= WSHD_INSTALL_PART_MAX:
+        raise ValueError(f"part size must be 1..{WSHD_INSTALL_PART_MAX}")
+    if idle != 0 and not 60 <= idle <= 86400:
+        raise ValueError("idle must be 0 (unlimited) or 60..86400")
+    if lifetime != 0 and not 300 <= lifetime <= 86400:
+        raise ValueError("lifetime must be 0 (unlimited) or 300..86400")
+    jobs = [
+        # the camera's busybox has no df applet (live run 2026-12-13): read the mount line instead
+        (f"busybox mkdir -m 700 {wdir} && busybox cat /proc/mounts && "
+         "busybox cat /proc/meminfo\n").encode("ascii"),
+    ]
+    for offset in range(0, len(binary), part):
+        chunk = binary[offset:offset + part]
+        jobs.append(b"printf '" + wshd_escape_octal(chunk)
+                    + f"' >> {wdir}/d.part\n".encode("ascii"))
+    jobs.append((f"busybox mv {wdir}/d.part {wdir}/a6700_wifi_shelld && "
+                 f"busybox chmod 700 {wdir}/a6700_wifi_shelld && "
+                 f"busybox sha1sum {wdir}/a6700_wifi_shelld\n").encode("ascii"))
+    # 64 lowercase hex, so the single-quote wrapping is safe.
+    jobs.append((f"umask 077; printf '%s\\n' '{token}' > {wdir}/key\n").encode("ascii"))
+    jobs.append((f"cd {wdir} && ./a6700_wifi_shelld --dir {wdir} --port {port} --idle {idle} "
+                 f"--lifetime {lifetime}; busybox sleep 1; busybox cat {wdir}/status; "
+                 f"busybox ls -la {wdir}\n").encode("ascii"))
+    return jobs
+
+
+def launch_wifi_shell(channel, ram_dir: str, out: Path, report: dict, args) -> None:
+    """Upload the daemon into its own tmpfs directory, verify the camera SHA-1, write the key,
+    start it and record the READY status. On any failure the caller's normal cleanup runs."""
+    daemon = Path(getattr(args, "wifi_shell_daemon", None) or default_wshd_daemon())
+    if not daemon.is_file():
+        raise RuntimeError(f"Wi-Fi shell daemon not found: {daemon}; build it with "
+                           "tools/native_camera/build_a6700_wifi_shelld.sh")
+    binary = daemon.read_bytes()
+    if binary[:4] != b"\x7fELF" or binary[18:20] != b"\xb7\x00" or len(binary) > WSHD_MAX_BYTES:
+        raise ValueError(f"{daemon} is not an AArch64 ELF of at most {WSHD_MAX_BYTES} bytes")
+    token = wshd_token(REPO_ROOT)
+    wdir = wshd_dir()
+    port = int(getattr(args, "wifi_shell_port", 4641))
+    idle = int(getattr(args, "wifi_shell_idle", 0))
+    lifetime = int(getattr(args, "wifi_shell_lifetime", 0))
+    jobs = wshd_install_jobs(binary, token, wdir, WSHD_INSTALL_PART, port, idle, lifetime)
+    report["wifi_shell"] = {"wdir": wdir, "daemon": str(daemon), "binary_bytes": len(binary),
+                            "binary_sha256": hashlib.sha256(binary).hexdigest(),
+                            "jobs": len(jobs), "port": port, "idle_s": idle,
+                            "lifetime_s": lifetime}
+    report.setdefault("events", []).append(
+        {"t": now(), "event": "wifi shell preflight", "wdir": wdir})
+    preflight = run_job(channel, ram_dir, jobs[0])
+    (out / "wshd_preflight.txt").write_text(preflight, encoding="utf-8")
+    match = re.search(r"^MemFree:\s+(\d+) kB", preflight, re.M)
+    memfree = int(match.group(1)) if match else None
+    report["wifi_shell"]["memfree_kib"] = memfree
+    if memfree is None or memfree < MIN_MEMFREE_KIB:
+        raise RuntimeError(f"MemFree below guard: {memfree}")
+    part_count = (len(binary) + WSHD_INSTALL_PART - 1) // WSHD_INSTALL_PART
+    for job in jobs[1:1 + part_count]:
+        run_job(channel, ram_dir, job)
+    rename_result = run_job(channel, ram_dir, jobs[1 + part_count])
+    match = re.search(r"^([0-9a-f]{40})\s+\S+/a6700_wifi_shelld$", rename_result, re.M)
+    if match is None or "__RC__:0" not in rename_result:
+        raise RuntimeError(f"daemon rename/hash job failed: {rename_result[-200:]!r}")
+    host_sha1 = hashlib.sha1(binary).hexdigest()
+    if match.group(1) != host_sha1:
+        run_job(channel, ram_dir, f"busybox rm -rf {wdir}\n".encode("ascii"))
+        raise RuntimeError(f"camera SHA-1 {match.group(1)} != host SHA-1 {host_sha1}")
+    run_job(channel, ram_dir, jobs[2 + part_count])
+    status_text = run_job(channel, ram_dir, jobs[3 + part_count])
+    (out / "wshd_status.txt").write_text(status_text, encoding="utf-8")
+    ready = re.search(r"^READY (\d{1,3}(?:\.\d{1,3}){3}) (\d+) (\d+) (\S+)$", status_text, re.M)
+    if ready is None or "__RC__:0" not in status_text:
+        raise RuntimeError(f"daemon did not report READY: {status_text[-300:]!r}")
+    report["wifi_shell"].update({"addr": ready.group(1), "pid": int(ready.group(3)),
+                                 "uptime": ready.group(4),
+                                 "status_sha256": hashlib.sha256(
+                                     status_text.encode("utf-8")).hexdigest()})
 
 
 def user_pids(proc_stat_text: str) -> list[tuple[int, str]]:
@@ -678,6 +844,8 @@ def plan_selection(args) -> tuple[str, list[str], list[str]]:
     exec_commands = [validate_exec_command(c) for c in (getattr(args, "exec", None) or [])]
     if len(exec_commands) > EXEC_MAX_COMMANDS:
         raise ValueError(f"More than {EXEC_MAX_COMMANDS} exec commands")
+    if getattr(args, "wifi_shell_launch", False):
+        return "wifi-shell", [], []
     partitions = getattr(args, "partitions", None)
     if getattr(args, "state", False):
         return "state", [], exec_commands
@@ -748,6 +916,8 @@ def acquire(args, argv=None) -> int:
         report["info"] = info
         if info["memfree_kib"] is None or info["memfree_kib"] < MIN_MEMFREE_KIB:
             raise RuntimeError(f"MemFree below guard: {info['memfree_kib']}")
+        if getattr(args, "wifi_shell_launch", False):
+            launch_wifi_shell(channel, ram_dir, out, report, args)
         if state_mode:
             capture_state(channel, ram_dir, out, report,
                           input_modes=bool(getattr(args, "state_input_modes", False)))
@@ -1036,6 +1206,30 @@ def dry_run_plan(args, ram_dir: str | None = None) -> list[str]:
         lines.append(f"SET_FILE_PATH+SET_FILE2 {LOADER} (loader file not given or missing)")
     lines.append(f"poll GET_FILE {ram_dir}/ready (30 s)")
     lines += _job_lines("info", ram_dir, INFO_JOB)
+    if mode == "wifi-shell":
+        daemon = Path(getattr(args, "wifi_shell_daemon", None) or default_wshd_daemon())
+        wdir = f"{RAM_PARENT}/a6700-wshd-{'0' * 32}"
+        placeholder_token = "0" * 64
+        binary = daemon.read_bytes() if daemon.is_file() else None
+        if binary is None:
+            lines.append(f"WIFI SHELL: daemon {daemon} is missing; a live run would refuse")
+        else:
+            jobs = wshd_install_jobs(binary, placeholder_token, wdir, WSHD_INSTALL_PART,
+                                     int(getattr(args, "wifi_shell_port", 4641)),
+                                     int(getattr(args, "wifi_shell_idle", 0)),
+                                     int(getattr(args, "wifi_shell_lifetime", 0)))
+            part_count = (len(binary) + WSHD_INSTALL_PART - 1) // WSHD_INSTALL_PART
+            labels = (["wshd preflight"] + [f"wshd part {i:02d}" for i in range(part_count)]
+                      + ["wshd rename+hash", "wshd key", "wshd launch+status"])
+            lines.append(f"WIFI SHELL: upload {len(binary)} bytes (sha256 "
+                         f"{hashlib.sha256(binary).hexdigest()}) to {wdir}; the token comes from "
+                         ".secrets/camera_a6700_shell.env and is redacted as <token>; job kinds: "
+                         f"preflight {len(jobs[0])} B, {part_count} parts, rename+hash, key, "
+                         "launch+status")
+            for label, job in zip(labels, jobs):
+                if label == "wshd key":
+                    job = job.replace(placeholder_token.encode("ascii"), b"<token>")
+                lines += _job_lines(label, ram_dir, job)
     if mode == "state":
         lines.append("STATE: fixed STATE_QUERIES list (see --state), then per-pid reads")
     boot = [name for name in selected if name in BOOT_PARTITIONS]
@@ -1078,6 +1272,221 @@ def cleanup(channel, ram_dir, uploaded) -> dict:
     return result
 
 
+# ---------------------------------------------------------------------------
+# Wi-Fi shell client (plan PI-W W4). Talks to the running daemon over TCP only; it never
+# touches USB. The deny guard below is the host-side complement to the daemon's open root
+# shell (owner decision 2026-12-13). Best-effort tokenizing, not a shell parser.
+# ---------------------------------------------------------------------------
+
+_WSHD_GUARD_PROTECTED = ("/setting", "/etc", "/var", "/tmp/", "/usr")
+
+
+def wshd_guard(cmd: str) -> str | None:
+    """Return a refusal reason, or None when the command may be sent to the daemon."""
+    if not cmd or not cmd.isascii() or "\n" in cmd or "\r" in cmd:
+        return "command must be one non-empty ASCII line"
+    for literal in ("/dev/mem", "nflasha23", "/dev/stream"):
+        if literal in cmd:
+            return f"forbidden path {literal!r}"
+    if re.search(r"\bdd\b", cmd) and "of=" in cmd:
+        return "dd with of= writes; refused"
+    if re.search(r">{1,2}\s*/dev/", cmd):
+        return "redirect to /dev/ refused"
+    if re.search(r"\b(reboot|poweroff|halt)\b", cmd):
+        return "power control refused"
+    if re.search(r"\bmtd", cmd):
+        return "mtd refused"
+    if re.search(r"\b(flash_erase|flashcp|nandwrite|fw_setenv|mkfs[.\w]*|updater)\b", cmd):
+        return "flash/firmware tool refused"
+    if re.search(r"\b(u?mount)\b", cmd):
+        return "mount/umount refused"
+    if "sysrq" in cmd:
+        return "sysrq refused"
+    if re.search(r"\b(kill|killall|pkill|insmod|rmmod|modprobe|reboot|init|telinit)\b", cmd):
+        return "process/module control refused"
+    # Writes to /proc and /sys change kernel or hardware state; only the input.ko print mode is allowed.
+    for target in re.findall(r">{1,2}\s*[\"']?(/(?:proc|sys)/[^\s\"';|&]*)", cmd):
+        if target != "/proc/udm/input":
+            return f"write to {target} refused"
+    if re.search(r"\btee\b[^|;&]*?(/(?:proc|sys)/)", cmd):
+        return "tee onto /proc or /sys refused"
+    words = cmd.split()
+    if "rm" in words:
+        flags = words[words.index("rm") + 1:]
+        recursive = any(f == "--recursive" or (f.startswith("-") and not f.startswith("--")
+                                               and re.search(r"[rR]", f[1:])) for f in flags)
+        if recursive:
+            for token in flags:
+                if token.startswith("-") or token == "rm":
+                    continue
+                if not token.startswith(RAM_PARENT + "/a6700-"):
+                    return f"recursive rm outside {RAM_PARENT}/a6700- refused: {token!r}"
+    protected_re = "|".join(re.escape(p) for p in _WSHD_GUARD_PROTECTED)
+    if re.search(r">{1,2}\s*[\"']?(?:" + protected_re + r")", cmd):
+        return "redirect onto a flash mount refused"
+    if re.search(r"\btee\b[^|;&]*?[\"']?(?:" + protected_re + r")", cmd):
+        return "tee onto a flash mount refused"
+    for piece in re.split(r"[;|&]+", cmd):
+        piece_words = piece.split()
+        for i, word in enumerate(piece_words):
+            if word in ("cp", "mv"):
+                targets = [t for t in piece_words[i + 1:] if not t.startswith("-")]
+                if targets and targets[-1].startswith(_WSHD_GUARD_PROTECTED):
+                    return f"{word} target on a flash mount refused: {targets[-1]!r}"
+    return None
+
+
+def wshd_check_exec(cmd: str, owner_override: bool) -> str | None:
+    """The guard decision the client applies to every ``exec`` command. The one-line ASCII
+    hygiene check is protocol framing, not policy: it applies under --owner-override too."""
+    if not cmd or not cmd.isascii() or "\n" in cmd or "\r" in cmd:
+        return "command must be one non-empty ASCII line"
+    return None if owner_override else wshd_guard(cmd)
+
+
+def wshd_log(log_path: Path, entry: dict) -> None:
+    """Append one session-log line. The token is never logged: requests are the daemon's
+    command lines, which never carry it."""
+    with log_path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(entry) + "\n")
+
+
+class WshdConnection:
+    """One authenticated session: greeting, HMAC-SHA256 auth, one-line requests, D/E frames.
+
+    Protocol (matches session() in a6700_wifi_shelld.c): the server greets
+    ``A6700-WSHD <ver> CHALLENGE <64 hex>``; the client answers
+    ``AUTH <hex(HMAC-SHA256(key=token ASCII bytes, msg=bytes.fromhex(nonce)))>`` and expects
+    ``OK``. Replies are ``D <n>\n`` + n bytes frames repeated, ending ``E <rc> <word>\n``.
+    """
+
+    def __init__(self, sock, token: str, log_path: Path):
+        self.sock = sock
+        self.buf = b""
+        line = self._read_line()
+        greet = WSHD_GREET_RE.fullmatch(line)
+        if greet is None:
+            raise RuntimeError(f"unexpected greeting: {line!r}")
+        self.version = greet.group(1)
+        nonce = bytes.fromhex(greet.group(2))
+        mac = hmac.new(token.encode("ascii"), nonce, hashlib.sha256).digest()
+        sock.sendall(b"AUTH " + mac.hex().encode("ascii") + b"\n")
+        reply = self._read_line()
+        wshd_log(log_path, {"t": now(), "request": "AUTH", "rc": 0 if reply == "OK" else 1,
+                            "word": reply, "bytes": 0})
+        if reply != "OK":
+            raise RuntimeError(f"daemon refused the token: {reply!r}")
+
+    def _read_line(self) -> str:
+        while b"\n" not in self.buf:
+            chunk = self.sock.recv(4096)
+            if not chunk:
+                raise RuntimeError("daemon closed the connection")
+            self.buf += chunk
+        line, self.buf = self.buf.split(b"\n", 1)
+        return line.decode("ascii", "replace")
+
+    def _read_exact(self, n: int) -> bytes:
+        while len(self.buf) < n:
+            chunk = self.sock.recv(65536)
+            if not chunk:
+                raise RuntimeError("daemon closed the connection")
+            self.buf += chunk
+        data, self.buf = self.buf[:n], self.buf[n:]
+        return data
+
+    def request(self, request: str) -> tuple[bytes, int, str]:
+        self.sock.sendall((request + "\n").encode("ascii"))
+        data = b""
+        while True:
+            line = self._read_line()
+            if line.startswith("D "):
+                try:
+                    n = int(line[2:])
+                except ValueError:
+                    raise RuntimeError(f"bad data frame: {line!r}") from None
+                data += self._read_exact(n)
+            elif line.startswith("E "):
+                end = re.fullmatch(r"E (-?\d+) (\S*)", line)
+                if end is None:
+                    raise RuntimeError(f"bad end frame: {line!r}")
+                return data, int(end.group(1)), end.group(2)
+            else:
+                raise RuntimeError(f"unexpected reply line: {line!r}")
+
+    def close(self) -> None:
+        try:
+            self.sock.close()
+        except OSError:
+            pass
+
+
+def wshd_client(args) -> int:
+    """Client mode: exactly one action, no USB. Guard refusals exit 2."""
+    actions = (args.wshd_cmd, args.wshd_input, args.wshd_watch, args.wshd_status, args.wshd_shutdown)
+    if sum(1 for action in actions if action) != 1:
+        print("Refusing: exactly one of --wshd-cmd, --wshd-input, --wshd-watch, --wshd-status, "
+              "--wshd-shutdown is required", file=sys.stderr)
+        return 2
+    if not args.wshd_host:
+        print("Refusing: the client needs --wshd-host (the daemon's wlan0 address)", file=sys.stderr)
+        return 2
+    if args.wshd_input and args.wshd_input not in WSHD_INPUT_MODES:
+        print(f"Refusing: input mode {args.wshd_input!r} outside {WSHD_INPUT_MODES}",
+              file=sys.stderr)
+        return 2
+    if args.wshd_cmd:
+        for command in args.wshd_cmd:
+            reason = wshd_check_exec(command, args.owner_override)
+            if reason:
+                print(f"Refusing: {reason}: {command!r}", file=sys.stderr)
+                return 2
+    out = Path(args.output_dir) if args.output_dir else Path("tmp/wshd-client")
+    out.mkdir(parents=True, exist_ok=True)
+    log_path = out / "wshd_session.jsonl"
+    token = wshd_token(REPO_ROOT)
+    try:
+        sock = socket.create_connection((args.wshd_host, args.wshd_port),
+                                        timeout=WSHD_CONNECT_TIMEOUT_S)
+        sock.settimeout(WSHD_READ_TIMEOUT_S)
+    except OSError as error:
+        print(f"Refusing: connect to {args.wshd_host}:{args.wshd_port} failed: {error!r}",
+              file=sys.stderr)
+        return 1
+    conn = None
+    try:
+        conn = WshdConnection(sock, token, log_path)
+
+        def one(request: str) -> None:
+            data, rc, word = conn.request(request)
+            sys.stdout.buffer.write(data)
+            sys.stdout.buffer.flush()
+            wshd_log(log_path, {"t": now(), "request": request, "rc": rc, "word": word,
+                                "bytes": len(data)})
+
+        if args.wshd_status:
+            one("status")
+        elif args.wshd_shutdown:
+            one("shutdown")
+        else:
+            for command in args.wshd_cmd or []:
+                one(f"exec {command}")
+            if args.wshd_input:
+                one(f"input {args.wshd_input}")
+            if args.wshd_watch:
+                one(f"watch {args.wshd_watch}")
+            if args.wshd_input or args.wshd_watch:
+                one("input table")  # restore the print mode before quitting
+            one("quit")
+    except (OSError, RuntimeError) as error:
+        print(f"Wi-Fi shell session failed: {error!r}", file=sys.stderr)
+        return 1
+    finally:
+        if conn is not None:
+            conn.close()
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1118,7 +1527,45 @@ def main(argv=None) -> int:
                         help="Required with --state-input-modes: acknowledges the /proc/udm/input writes")
     parser.add_argument("--confirm-helper-upload", action="store_true",
                         help="Required: acknowledges the owned run.sh/libJit.so upload")
+    parser.add_argument("--wifi-shell-launch", action="store_true",
+                        help="Upload the Wi-Fi diagnostic daemon into its own fresh tmpfs "
+                             "directory and start it; reads no "
+                             "partition; the helper files are removed as usual")
+    parser.add_argument("--confirm-wifi-shell", action="store_true",
+                        help="Required with --wifi-shell-launch")
+    parser.add_argument("--wifi-shell-daemon", default=str(default_wshd_daemon()),
+                        help="built daemon binary (default: %(default)s)")
+    parser.add_argument("--wifi-shell-port", type=int, default=4641,
+                        help="daemon listen port (default 4641)")
+    parser.add_argument("--wifi-shell-idle", type=int, default=0,
+                        help="daemon idle exit in seconds, 60..86400; 0 = unlimited (default 0)")
+    parser.add_argument("--wifi-shell-lifetime", type=int, default=0,
+                        help="daemon lifetime in seconds, 300..86400; 0 = unlimited (default 0)")
+    parser.add_argument("--wshd-host",
+                        help="client mode: IPv4 address of the running daemon (its wlan0 "
+                             "address from the launch status); never touches USB")
+    parser.add_argument("--wshd-port", type=int, default=4641,
+                        help="client mode: daemon port (default 4641)")
+    parser.add_argument("--wshd-cmd", action="append", metavar="CMD",
+                        help="client mode: one exec command for the daemon (repeatable); the "
+                             "host deny guard applies unless --owner-override")
+    parser.add_argument("--wshd-input", metavar="MODE",
+                        help="client mode: one /proc/udm/input read "
+                             "(table|get|adc|gpio|front); 'table' is restored before quit")
+    parser.add_argument("--wshd-watch", metavar="SPEC",
+                        help="client mode: 'SECONDS INTERVAL_MS MODES' watch (comma-separated "
+                             "modes); 'table' is restored before quit")
+    parser.add_argument("--wshd-status", action="store_true",
+                        help="client mode: one daemon status read")
+    parser.add_argument("--wshd-shutdown", action="store_true",
+                        help="client mode: ask the daemon to exit and clean up")
+    parser.add_argument("--owner-override", action="store_true",
+                        help="client mode: skip the host deny guard for --wshd-cmd "
+                             "(owner decision 2026-12-13)")
     args = parser.parse_args(argv)
+    if (args.wshd_host or args.wshd_cmd or args.wshd_input or args.wshd_watch
+            or args.wshd_status or args.wshd_shutdown):
+        return wshd_client(args)
     if args.state and (args.partitions is not None or args.max_chunks is not None
                        or args.diagnose or args.diagnose_first or args.boot or args.exec):
         print("Refusing: --state reads no partition and takes no partition, boot, exec or "
@@ -1131,6 +1578,15 @@ def main(argv=None) -> int:
         return 2
     if args.boot_passes != BOOT_PASSES and not args.boot:
         print("Refusing: --boot-passes needs --boot", file=sys.stderr)
+        return 2
+    if args.wifi_shell_launch and (args.partitions is not None or args.boot or args.exec
+                                   or args.state or args.diagnose or args.diagnose_first
+                                   or args.max_chunks is not None):
+        print("Refusing: --wifi-shell-launch starts the daemon only and takes no partition, "
+              "boot, exec, state, max-chunks or diagnose option", file=sys.stderr)
+        return 2
+    if args.wifi_shell_launch and not args.confirm_wifi_shell:
+        print("Refusing: --wifi-shell-launch needs --confirm-wifi-shell", file=sys.stderr)
         return 2
     if args.dry_run:
         try:
