@@ -50,6 +50,20 @@ FRAME_KINDS = ("spi0", "sio")
 ZERO_COUNTS = {kind: {"tx": 0, "rx": 0} for kind in FRAME_KINDS}
 MACHINE_TYPE = {"dw": "sony-a6700-darwin", "cp": "sony-a6700-cp", "ap": "sony-a6700"}
 ICOUNT = {"dw": "shift=5,sleep=off", "cp": "shift=1,sleep=off", "ap": "shift=1,sleep=off"}
+
+
+def within_stop_grain(vclocks: dict[str, int]) -> bool:
+    """True when every member stopped at the same boundary up to its icount grain.
+
+    Under -icount shift=s a machine stops 0..(2**s - 1) ns after the boundary (one instruction is 2**s ns;
+    F-161, a6700_timebase.boundary_error); Darwin (shift=5) overshoots by up to 31 ns, AP/CP (shift=1) by 1 ns.
+    """
+    low = min(vclocks.values())
+    for name, ns in vclocks.items():
+        shift = int(ICOUNT[name].split("shift=")[1].split(",")[0])
+        if ns - low >= (1 << shift):
+            return False
+    return True
 RTC = "base=2026-01-01T00:00:00,clock=vm"
 ESRAM_BASE = 0xFE000000
 ESRAM_SIZE = 0x1000000
@@ -478,7 +492,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                 break
             skew = max(vclocks.values()) - min(vclocks.values())
             result["max_skew_ns"] = max(result["max_skew_ns"], skew)
-            if skew:
+            if not within_stop_grain(vclocks):
                 result["reason"], result["detail"] = "skew", f"virtual clocks differ at a boundary: {vclocks}"
                 break
             paused = {n: v[2] for n, v in seen.items() if v[2] != "paused"}
