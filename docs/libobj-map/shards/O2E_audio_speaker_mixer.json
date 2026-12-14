@@ -152,16 +152,18 @@
   "imports": [
     {
       "symbol": "_ZN5AVBIZ8UNIVERSE5AdfCh21PrcSetAudioOutpinMuteEjhb",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
-        "E2741"
+        "E2741",
+        "E9651"
       ]
     },
     {
       "symbol": "_ZN5AVBIZ8UNIVERSE5AdfCh25PrcSetAudioOutpinMuteCompEjPKvPjb",
-      "state": "LOCATED",
+      "state": "DECOMPILED",
       "evidence": [
-        "E2741"
+        "E2741",
+        "E9651"
       ]
     }
   ],
@@ -190,22 +192,28 @@
       "tag": "ObjAudioProcessor",
       "occurrences": 644,
       "sample_vaddr": "0x0114d606",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E9651"
+      ]
     },
     {
       "tag": "ObjMixer",
       "occurrences": 307,
       "sample_vaddr": "0x00e88596",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E9651"
+      ]
     },
     {
       "tag": "ObjSpeaker",
       "occurrences": 837,
       "sample_vaddr": "0x00ec0bf0",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E9651"
+      ]
     },
     {
       "tag": "ObjSpeakerRsrcMgrFactory",
@@ -231,8 +239,10 @@
       "tag": "ObjSystemSound",
       "occurrences": 726,
       "sample_vaddr": "0x00ed8bf2",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E9651"
+      ]
     },
     {
       "tag": "ObjSystemSoundCallback",

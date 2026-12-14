@@ -1,0 +1,118 @@
+{
+  "evidence": "E9892",
+  "library": "libmpr",
+  "image_sha256": "40a86215a4a03d30be0f12a492739898c509a5eb221586e774478c545b09bb12",
+  "im_maps_sha256": "8129c35e7c3659fb6c1b62a1eca0c3a89e0560edc5c5e2676c58dd7733b8090f",
+  "libmpr_rw_live_sha256": "cb7e0e51d1854e219f2994e36a080aa8cfe8e9223614fdf84f0ff49dd3b55d83",
+  "libmpr_bss_live_sha256": "6f2cff3abff20059041828c74a2a8071a7150cf3ecd4b34dc3a6f37dd33f9916",
+  "im_heap_live_sha256": "81247ac40ae05a2965ccbe179b55a23c39809900c2b194775148ccd24d85a37f",
+  "im_extra_pages_sha256": "d390c28d85b05b1263e8d60c69f622e7b60c3b8ba42481dc34a74f1d3c86708c",
+  "total_functions_cfg": 37576,
+  "real_vtables_discovered": 731,
+  "warmup": {
+    "console_init_va": "0x007cbd80",
+    "console_init_outcome": "R",
+    "console_global_init_va": "0x007cc8ac",
+    "console_global_init_outcome": "R",
+    "rx_ringbuf": "0x41800060",
+    "tx_ringbuf": "0x41800070",
+    "flush_threshold": "0xffffffff",
+    "constream_inits_total": 266,
+    "constream_inits_ok": 156,
+    "constream_inits_failed": 110,
+    "init_array_total": 711,
+    "init_array_ok": 711,
+    "init_array_failed": 0
+  },
+  "candidates_tested": 2734,
+  "exports_promoted_spec_ready": 35,
+  "m9r_decompiled_to_spec_ready": 323,
+  "m9r_located_to_spec_ready": 205,
+  "m9r_total_spec_ready_promoted": 528,
+  "m9r_located_to_decompiled": 20,
+  "domain_sync_spec_ready_added": 35,
+  "domain_sync_deltas": {
+    "M1B": {
+      "unmapped": 0,
+      "located": 0,
+      "decompiled": -25,
+      "spec_ready": 25
+    },
+    "M2A": {
+      "unmapped": 0,
+      "located": 0,
+      "decompiled": -3,
+      "spec_ready": 3
+    },
+    "M2C": {
+      "unmapped": 0,
+      "located": 0,
+      "decompiled": -1,
+      "spec_ready": 1
+    },
+    "M2E": {
+      "unmapped": 0,
+      "located": 0,
+      "decompiled": -5,
+      "spec_ready": 5
+    },
+    "M2F": {
+      "unmapped": 0,
+      "located": 0,
+      "decompiled": -1,
+      "spec_ready": 1
+    }
+  },
+  "proof_class_breakdown": {
+    "export:LIVE_VTABLE_V4_REPLAY": 22,
+    "export:REC_DAG_CLOSED_V4": 13,
+    "m9r:LIVE_VTABLE_V4_REPLAY": 478,
+    "m9r:REC_DAG_CLOSED_V4": 50
+  },
+  "profiles": [
+    "args-zero",
+    "this-obj-zero",
+    "obj-zero",
+    "vt-zero-prim",
+    "vt-zero-sec-n1",
+    "vt-zero-sec-n16",
+    "vt-zero-cls-e1",
+    "1lvl-cls-ptrs",
+    "1lvl-sec-n1",
+    "1lvl-sec-n16",
+    "acyc-cls-n4",
+    "acyc-cls-n64",
+    "acyc-sec-p1-n1",
+    "acyc-sec-e2",
+    "fea-chain-a",
+    "fea-chain-b",
+    "fea-chain-c",
+    "fea-chain-d",
+    "cb-mp4-3lvl",
+    "vt-cb-2lvl",
+    "vt-cb-both",
+    "alt-vt-a0c9a0",
+    "alt-vt-9efcb0",
+    "alt-vt-9f0170",
+    "alt-vt-b80a80"
+  ],
+  "columns": [
+    "va",
+    "state",
+    "proof_class",
+    "size",
+    "insns",
+    "mode",
+    "callees_sample",
+    "body_sha256",
+    "outcomes"
+  ],
+  "parts": [
+    {
+      "file": "linked-internal-wave3-01.jsonl",
+      "rows": 548,
+      "bytes": 75188,
+      "sha256": "fae0ff54fb537a26eae7fd6018b69a1989a45ca23d8c5ff818c5ba49c4f4c261"
+    }
+  ]
+}

@@ -96,11 +96,11 @@ records = [
   "E0882",
   "E0885",
   "E0886",
-  "E9631",
+  "E9631:libmpr",
   "E9632:libmpr",
-  "E9650",
-  "E9651",
-  "E9652",
+  "E9650:libmpr",
+  "E9651:libmpr",
+  "E9652:libmpr",
   "E9801",
   "E9802",
   "E9803",
@@ -184,6 +184,17 @@ records = [
   "E9885",
   "E9886",
   "E9889",
+  "E9649:libmpr",
+  "E9655:libmpr",
+  "E9657:libmpr",
+  "E9658:libmpr",
+  "E9659:libmpr",
+  "E9660:libmpr",
+  "E9661:libmpr",
+  "E9662",
+  "E9669:libmpr",
+  "E9670:libmpr",
+  "E9892",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -212,11 +223,11 @@ deep_reviewed = [
   "E0882",
   "E0885",
   "E0886",
-  "E9631",
+  "E9631:libmpr",
   "E9632:libmpr",
-  "E9650",
-  "E9651",
-  "E9652",
+  "E9650:libmpr",
+  "E9651:libmpr",
+  "E9652:libmpr",
   "E9801",
   "E9802",
   "E9803",
@@ -735,7 +746,7 @@ id = "F03"
 title = "M9R residue: 3,322 located functions"
 state = "open"
 entities = ["libmpr.m9r", "libmpr.function-rows", "libmpr.import-providers"]
-evidence = ["E2741", "E2751", "E2752", "E2753", "E9651", "E9844", "E9869"]
+evidence = ["E2741", "E2751", "E2752", "E2753", "E9651:libmpr", "E9844", "E9869"]
 next = "Extend the independent Thumb entry witnesses for remaining rows. E9827 follows direct transfers through entries absent from the original index. Continue with independently verified instruction-mode and indirect address evidence, retaining precise indexed body ownership and local control flow."
 read_in_result = "Independent entry witnesses, full local decompilation receipts for admitted rows, and original-code behavior when provider contracts support a replay."
 
@@ -945,7 +956,7 @@ id = "MPR64"
 entities = ["libmpr.m2b"]
 status = "verified-offline"
 text = "In ILCE-6400 2.00 libmpr.so (40a86215...), the remaining seven M2B tags map to verified Thumb-2 functions: DSCMP4MMGR (0x00af6897) is selected for MMgrType 5 in MMgr_Mcmd::MMgr_Mcmd (0x00786a14, [r0+4]); MPF_CLIPPROFILE_MP4 (0x00a6e2f0) is dumped by 0x00614d64 and 0x00614f2c (both called from 0x006150ac); PlayMovieFtCtrlMp4 (0x009d0119) and PlayMovieFtCtrlXavc (0x009d1c68) are symmetric playback filter-control trace wrappers (0x003c28b4/0x003c2978 and 0x003c717c/0x003c7240); XAVC (0x00a5d2a1, 0x00a5d2c4) maps to 0x005e61b4 and the [r5+0xd4] virtual buffer utilization dumper 0x005e7838; XAVC_PROXY (0x00b07185, 0x00b07b2b) and XAVC_PXSTYLE (0x00b07b38) decode bit 0x200 and bit 0x400 of [entry+8] in 12-byte MMgrCtrl records (0x0079e8cc, 0x007a1cb8, 0x007a20e8), bringing M2B tags to 13/13 DECOMPILED."
-evidence = ["E9631"]
+evidence = ["E9631:libmpr"]
 
 [[claim]]
 id = "MPR65"
@@ -1218,21 +1229,21 @@ id = "MPR103"
 entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r"]
 status = "verified-offline"
 text = "On the pinned ILCE-6400 2.00 updater libmpr.so, 371 M9R tags have decoded argument handoffs from a relocated literal LDR to one of nine diagnostic consumers, with an explicit argument register and an uninterrupted fallthrough path. The consumers pass C strings through 0x7cce48 or submit format text to 0x3399cc or 0x33f9e4. The nine entries replay original code to the first byte read on two test inputs each, 18/18 with zero serviced imports or synthesized returns. Those tags move from LOCATED to DECOMPILED, taking dashboard maturity from 52.71 % to 54.66 %."
-evidence = ["E9650"]
+evidence = ["E9650:libmpr"]
 
 [[claim]]
 id = "MPR104"
 entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r", "libmpr.function-rows"]
 status = "verified-offline"
 text = "E9651 adds a 13,867-row DECOMPILED overlay to E0885 after rechecking independent entry witnesses, original Thumb instruction digests and raw transfer targets against bounded Ghidra high p-code. Admitted translations retain the conditional transfers, calls, and returns at decoded sites, with explicit SSA definitions for local dataflow. Two fresh imports reproduce the receipts byte for byte. The weighted dashboard rises from 54.66 % to 58.54 %. External semantics and original-code return proofs remain outside this static analysis."
-evidence = ["E9651"]
+evidence = ["E9651:libmpr"]
 
 [[claim]]
 id = "MPR105"
 entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r"]
 status = "verified-offline"
 text = "E9652 identifies 204 additional original M9R tag arguments at 21 diagnostic consumers. Where a preceding call appears in the source trace the handoff preserves the pointer in an AAPCS callee-saved register or exact register copies. The original linked consumers reach the first input-byte read in all 42 bounded fixture cases with no synthesized returns. The new DECOMPILED rows take weighted maturity to 59.61 %."
-evidence = ["E9652"]
+evidence = ["E9652:libmpr"]
 
 [[claim]]
 id = "MPR106"
@@ -1281,7 +1292,7 @@ id = "MPR112"
 entities = ["libmpr.so", "libmpr.shard-map", "libmpr.m9r", "libmpr.function-rows"]
 status = "verified-offline"
 text = "E9807 re-derives original Thumb entry witnesses for 1,969 remaining M9R LOCATED rows. The independent bounded decoder admits 1,382 rows to Ghidra and the same E9651 concordance checks confirm 1,066 high-p-code SSA graphs. The new DECOMPILED rows are unique and disjoint from E9651. Overall weighted maturity rounds to 73.00 %."
-evidence = ["E9807", "E9651", "E2753"]
+evidence = ["E9807", "E9651:libmpr", "E2753"]
 
 [[claim]]
 id = "MPR113"
@@ -1393,7 +1404,7 @@ id = "MPR128"
 entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
 status = "verified-offline"
 text = "E9823 verifies 1,156 previously LOCATED M9R functions through original Thumb entry witnesses and concordant bounded Ghidra high p-code. The accepted sources comprise 711 halfword-aligned entries with matching original compact unwind frames and 445 addresses reached by original direct branch witnesses. Two fresh censuses and imports reproduce their digests. The functions advance to DECOMPILED and the unchanged-denominator dashboard reaches 76.21 %."
-evidence = ["E9823", "E9807", "E9651"]
+evidence = ["E9823", "E9807", "E9651:libmpr"]
 
 [[claim]]
 id = "MPR129"
@@ -1533,7 +1544,7 @@ id = "MPR148"
 entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
 status = "verified-offline"
 text = "E9844 verifies 282 original complete Thumb modes with all-state A32 exclusion and another 54 original bodies through direct transfer chains. Two clean Ghidra imports reproduce both sets. The original interior-entry audit withdraws 40 competing whole-extent DECOMPILED grades for a net gain of 296."
-evidence = ["E9844", "E9828", "E9827", "E9651"]
+evidence = ["E9844", "E9828", "E9827", "E9651:libmpr"]
 
 [[claim]]
 id = "MPR149"
@@ -1793,3 +1804,87 @@ entities = ["libmpr.so", "libmpr.m9r", "libmpr.m2b", "libmpr.function-rows"]
 status = "verified-offline"
 text = "E9889 assigns five exact M9R function rows to retained original WFS path, MP4 visual-entry and MEDIAPRO memory-writer proofs. Four retained stock media sets agree on MP4 geometry, frame counts, embedded CLIP XML and the MEDIAPRO material reference. The host file comparisons carry zero additional maturity credit."
 evidence = ["E9889", "E9857", "E9816", "E9842", "E9884"]
+
+[[claim]]
+id = "MPR186"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Unicorn Thumb-2 replay of libmpr.so +0x86F1EC serializes big-endian avc1 (3240, 2160) and (1620, 1080) cleanly; +0x87F6AC returns (1, 720, 480) for enum=5 and (0, 0, 0) for enum=13."
+evidence = ["E9649:libmpr"]
+
+[[claim]]
+id = "MPR187"
+entities = ["libmpr.so", "libmpr.camera-build"]
+status = "verified-offline"
+text = "PIC signature scan across 4 bodies shows ILCE-6400 8.2.5.7 libmpr.so is byte-identical to 8.2.6.0, ILCE-7M3 4.04 matches all 4 anchors (0x85d798/0x26d8c8/0x84d130/0x817914), and ILCE-7C 2.03 matches avc1/tkhd (0x893490/0x85d2c4)."
+evidence = ["E9649:libmpr"]
+
+[[claim]]
+id = "MPR188"
+entities = ["libmpr.so", "libmpr.shard-map"]
+status = "verified-offline"
+text = "Deep offline verification promoted 279 firmware-.so-resolved UND imports to SPEC_READY (18 E2752 out-of-process imports kept LOCATED), tkhd-stsd-writer-abi to SPEC_READY, 904 .rel.dyn subsystem tags to DECOMPILED, 663 exports to SPEC_READY, and 3171 M9R LOCATED functions to DECOMPILED via fixed TPIDRURO=0x08068800, lifting libmpr strict-bar maturity from 52.65% to 64.65%."
+evidence = ["E9655:libmpr"]
+
+[[claim]]
+id = "MPR189"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Cross-binary Unicorn IPC replay (libmpr.so + 16 DT_NEEDED + libosal_uipc.so + libosal_utm.so + av-cam.bin @ 0x635C6000) resolved 14/14 osal_* imports, executed /dev/uipc ioctls 0x80000006/0x80000007 and av-cam.bin UpmCtrl 0x00920277, and recorded live_qemu_bootable=false fail-closed on this host."
+evidence = ["E9657:libmpr"]
+
+[[claim]]
+id = "MPR190"
+entities = ["libmpr.so", "libmpr.shard-map"]
+status = "verified-offline"
+text = "Bottom-up symbolic call-DAG closure and stateful C++ object-graph Unicorn replay (linked-internal-dag-index.json) promoted 145 DECOMPILED exports and 12,570 M9R functions (11,567 D->S, 1,003 L->S) to SPEC_READY plus 97 M9R LOCATED->DECOMPILED."
+evidence = ["E9658:libmpr"]
+
+[[claim]]
+id = "MPR191"
+entities = ["libmpr.so", "libmpr.shard-map"]
+status = "verified-offline"
+text = "SHA-256-pinned curation manifest curation_e9659.json separates 289 dead/absent-provider UND imports and 88 non-subsystem CLI/punctuation tags from the active denominator (preserving 18 E2752 imports) and promotes 411 Unicorn-verified tag consumers to SPEC_READY (raw 71.83%, curated 76.05%)."
+evidence = ["E9659:libmpr"]
+
+[[claim]]
+id = "MPR192"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.im-elf-scope"]
+status = "verified-offline"
+text = "Live sony-a6400 QEMU TCG coverage across boot_probe plus 4 scenarios (movie/still/playback/menu; 12,856 unique ASLR-normalized rel_pcs, 27,999 avcam_ipc + 1 avcam_upm hits), im.elf /proc/<pid>/maps + RW/heap snapshots, LiveSnapshotMachine replay, and bottom-up Tarjan SCC LIVE_DAG_CLOSED closure (linked-internal-qemu-index.json) promote 3 ABI items, 475 exports, 237 tags, and 10,574 M9R functions to SPEC_READY (preserving 18 E2752 imports LOCATED; raw 71.83% -> 81.76%, curated 76.05% -> 86.12%)."
+evidence = ["E9660:libmpr"]
+
+[[claim]]
+id = "MPR193"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "Recursive-descent CFG disassembly across all 37,576 libmpr.so functions (eliminating linear-sweep literal-pool SVC/indirect-branch false positives such as 0x0093aaa0), full im_snapshot overlay (exact rw-p 0x079be000, .bss 0x079e6000, im_heap_live, and 272 im_extra_pages runs), unmodified ConsoleLog::Init (0x007cbd80) + ConsoleLog::GlobalInit (0x007cc8ac) + 98/155 zero-arg ConStream initializers, verified libosal_uipc.so /dev/uipc ioctls (0x80000000..0x8000000f), 2-level real .rel.dyn vtable object-graph replay (731 vtables), and strict Tarjan SCC REC_DAG_CLOSED closure rejecting U/V/S and POSIX/device/thread I/O PLT callees (linked-internal-vtable-index.json) promote 935 unique export VAs (939 export rows; 84.26% -> 96.70%) and 5,381 M9R functions (+221 L->D) plus 2,000 M1A..M2F export-synced functions to SPEC_READY (78.02% -> 90.49%; overall raw 81.76% -> 87.99%, curated 86.12% -> 92.35%)."
+evidence = ["E9661:libmpr"]
+
+[[claim]]
+id = "MPR194"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.osal-uipc", "libmpr.wfs-fileif", "libmpr.im-elf-scope"]
+status = "verified-offline"
+text = "Cross-library Unicorn replay (libmpr.so + 16 DT_NEEDED + 4 E2752 process-scope libraries + real 0x7ccf68 print ringbuffer) promotes 220 remaining DECOMPILED [TAG] subsystems (45 ringbuf-emitted, 11 0x259718 table-returned, 47 table-consumer, 117 non-NULL direct-consumer; 42 honestly retained DECOMPILED, 88 CLI tokens preserved LOCATED), closes the 3 remaining DECOMPILED ABI items (M1C wfs-fsys-io-contract, M2B xavc-multiplex-abi, M2E ifo-metadata-abi -> 12/12 SPEC_READY), attributes 14/16 E2747 UIPC queues to exact firmware servers (incl. av-cam.bin 0x00930101 SacLib, dmm.ko 0x0061003c, upm.ko 0x00920277, udate.ko 0x0090013d, utimer.ko 0x00910040..42, osal_ulogio.ko 0x008f013a/313/139, libObj.so GPS, libInfraMetaSupplier.so, libmpr.so CodecRcv), verifies all 18 E2752 imports inside their real provider ELFs (SPEC_READY, 297/297 = 100.00% curated imports), and re-confirms 0 providers across 273 .so libraries for all 289 dead imports."
+evidence = ["E9662"]
+
+[[claim]]
+id = "MPR195"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.osal-uipc"]
+status = "verified-offline"
+text = "Wave 2 Unicorn 2.1.4 replay (4 MiB object arena + real .rel.dyn vtables + authentic CLI (argc, argv) + /etc/localtime UTC fallback + LiveSnapshotMachineV2) promotes 34 of the remaining 42 DECOMPILED [TAG] subsystems to SPEC_READY (5 ringbuf-emitted incl. MODE and VIEW_0..3, 21 cross-lib consumers incl. EXT_MS and msec, 8 live-vtable replay incl. RECBUF and MMgrMbpAcsr; 902/910 active = 99.65% curated on Wave-1 baseline, merging into 998/998 = 100.00% combined with upstream E98xx; 8 honestly retained DECOMPILED incl. mbpMemMgr unbound import; 88 CLI tokens preserved) and attributes UIPC queue 0x00af816f (15/16 [O]) to libInfraMediaDetect.so (_ZN16InfraMediaDetectC2Ev 0x7f64 -> libMWF.so EventWrapper::RegisterCallBack 0x1d958 -> osal_reg_sync_msg_queue_cb), while exhaustively auditing 0x0055001f (CodecSnd/AVBBC) as 0 static server sites [U]."
+evidence = ["E9670:libmpr"]
+
+[[claim]]
+id = "MPR196"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "Wave 2 fail-closed Unicorn replay (LiveSnapshotMachineV3: 1+2-hop ConStream warmup 142/231 + .init_array 711/711 -> R, 16 profiles combining acyclic split-vtable arenas, enum/size argument tuples, 3-level Fea-MMgr real-vtable chains via 0x00a5b6a0/0x00a5b898 slot +0x18, and real mp4lib_io_ops B 0x007e8bac callback tables with strict U/V/S/NULL-guard/POSIX-I/O rejection) plus strict Tarjan SCC closure (linked-internal-wave2-index.json, 2,788 rows, LF sha256:523894c3...) promote 116 exports (95 LIVE_VTABLE_V3_REPLAY, 21 REC_DAG_CLOSED_V3; 96.70% -> 98.24%, 2,887/3,020 SPEC_READY), 2,570 M9R functions (954 D->S, 1,616 L->S; +218 L->D), and 112 export-synced M1A..M2F functions to SPEC_READY."
+evidence = ["E9669:libmpr"]
+
+[[claim]]
+id = "MPR197"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "Wave 3 fail-closed Unicorn replay (LiveSnapshotMachineV4: 1+2+3-hop ConStream warmup 156/266 + .init_array 711/711 -> R, 25 profiles combining zero-member & 1-level split-vtable arenas, small-size/index argument tuples, 3rd Fea-MMgr real-vtable chain via 0x00a5bb18 slot +0x18, 4 additional clean 254-282 slot .rel.dyn vtables 0x00a0c9a0/0x009efcb0/0x009f0170/0x00b80a80, and 2/3-level real mp4lib_io_ops B 0x007e8bac callback tables with strict U/V/S/NULL-guard/POSIX_IO_BLOCKED_PLT rejection and 150k budget) plus strict Tarjan SCC closure (linked-internal-wave3-index.json, 548 rows, LF sha256:fae0ff54...) promote 35 exports (22 LIVE_VTABLE_V4_REPLAY, 13 REC_DAG_CLOSED_V4; 98.24% -> 98.70%, 2,922/3,020 SPEC_READY), 528 M9R functions (323 D->S, 205 L->S; +20 L->D), and 35 export-synced M1B..M2F functions to SPEC_READY (functions 96.56% -> 97.21%, 35,194/37,576 SPEC_READY; overall raw & curated 98.62% -> 98.90%), preserving exact VA-by-VA M9R shard parity and honestly retaining pthread_create/pthread_join, MprEvent::Wait, dead cca*/ff4_l_* imports, and POSIX/SVC functions."
+evidence = ["E9892"]

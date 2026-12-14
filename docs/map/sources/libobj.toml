@@ -25,6 +25,8 @@ records = [
   "E8535",
   "E8536",
   "E8566",
+
+  "E9651:libobj",
 ]
 deep_reviewed = [
   "E0483",
@@ -305,3 +307,9 @@ title = "Static disassembly ceiling (DECOMPILED vs SPEC_READY)"
 effect = "Promoting static Capstone/Ghidra reads to SPEC_READY overstates verified behavior without executable replay."
 rule = "Never raise static disassembly above DECOMPILED; SPEC_READY requires replayable execution (e.g., Unicorn leaf/ABI replay)."
 evidence = ["E2743", "E8519", "E0858"]
+[[claim]]
+id = "OBJ16"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "libObj.so O2E (2 imports, 4 tags) and O2F (3 exports, 74 imports, 18 tags) verified via .dynsym/.rodata and Unicorn Thumb-2 replay of 0x002c85a6, 0x0031643c, and 0x00855e1c, promoting all verified items to DECOMPILED."
+evidence = ["E9651:libobj"]

@@ -9,7 +9,7 @@
   "abi_items": [
     {
       "id": "wfs-fsys-io-contract",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "description": "MMgrWfsFileAccessCtrl / MprFileIf WFS and SD media I/O contract",
       "evidence": [
         "E2747:M1C:wfs-fileif-replay",
@@ -17,9 +17,10 @@
         "E0882",
         "E0886",
         "E9852",
-        "E9857"
+        "E9857",
+        "E9662"
       ],
-      "notes": "E9852 verifies the stock MprFileIf/AviMMgr/DFS SD route and original lower provider guards. The original factory selects separate WFS and DFS objects. WFS pending sync/delete and the full storage lifecycle remain open. E9857 verifies stock owner initialization, original WFS accessor selection and descriptor construction. A stock successful WFS SYNC/DELETE provider remains unbound."
+      "notes": "SPEC_READY (E2747/E9571/E9662): closes all E2747 SPEC_READY gaps \u2014 concrete 7AviMMgr vtable 0x00af3708 (217 slots: Open +0x2b8=0x75e4dd, Close +0x2c8=0x75e3b1, Stat +0x2f4=0x75cf51, GetMediaRemainInfo +0x300=0x75ce01); single caller of MMgrFileAccessCtrl::CreateFileAccessCtrl (0x7c68f4) at 0x767f64; cross-library Unicorn replay with libInfraFsys.so mapped and real 0x7ccf68 ringbuf verifies WFS (0xb14c88) vs DFS (0xb12708) factory, CanAccess, ChangeSeparator, DeleteUtilityFile/SyncIfNeeded error contracts, MprFileIfCore handle list (0x880948/0x8809fc), and MMgrMbpAcsr::mbpMifFSwfsSync (0x7c7cd4) / mbpMifFSwfsFileDelete (0x7c7d54) log emission. (E9662)"
     }
   ],
   "exports": [
@@ -28,11 +29,12 @@
       "vaddr": "0x001a5a34",
       "size": 112,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -40,11 +42,12 @@
       "vaddr": "0x001b3e54",
       "size": 200,
       "cpp_class": "CS_AviAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -52,11 +55,12 @@
       "vaddr": "0x001b3fd8",
       "size": 200,
       "cpp_class": "CS_AviAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -64,11 +68,12 @@
       "vaddr": "0x001f60b4",
       "size": 432,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -76,11 +81,12 @@
       "vaddr": "0x001f6400",
       "size": 448,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -118,11 +124,12 @@
       "vaddr": "0x00497770",
       "size": 192,
       "cpp_class": "dfs_Fat",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -130,11 +137,12 @@
       "vaddr": "0x00499b54",
       "size": 38,
       "cpp_class": "dfs_If",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -154,12 +162,13 @@
       "vaddr": "0x00541314",
       "size": 38,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2920",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -167,12 +176,13 @@
       "vaddr": "0x0054135c",
       "size": 48,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2920",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -180,12 +190,13 @@
       "vaddr": "0x0054181a",
       "size": 36,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2920",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -193,12 +204,13 @@
       "vaddr": "0x0054183e",
       "size": 52,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2929",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -206,11 +218,12 @@
       "vaddr": "0x00541872",
       "size": 46,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -218,12 +231,13 @@
       "vaddr": "0x005419b4",
       "size": 36,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2929",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -231,12 +245,13 @@
       "vaddr": "0x005419d8",
       "size": 36,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2929",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -244,12 +259,13 @@
       "vaddr": "0x00541a60",
       "size": 40,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2929",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -257,11 +273,12 @@
       "vaddr": "0x00541a88",
       "size": 80,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -269,11 +286,12 @@
       "vaddr": "0x00541af8",
       "size": 82,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -281,11 +299,12 @@
       "vaddr": "0x00541b4a",
       "size": 50,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -293,11 +312,12 @@
       "vaddr": "0x00541b7c",
       "size": 82,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -305,11 +325,12 @@
       "vaddr": "0x00541c8a",
       "size": 58,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -317,12 +338,13 @@
       "vaddr": "0x00541ce4",
       "size": 42,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2936",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -330,11 +352,12 @@
       "vaddr": "0x00541d0e",
       "size": 80,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -342,11 +365,12 @@
       "vaddr": "0x00541d7e",
       "size": 76,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -354,11 +378,12 @@
       "vaddr": "0x00541dea",
       "size": 72,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -366,11 +391,12 @@
       "vaddr": "0x00541e32",
       "size": 90,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -378,12 +404,13 @@
       "vaddr": "0x00541f48",
       "size": 42,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2920",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -391,12 +418,13 @@
       "vaddr": "0x00541f72",
       "size": 46,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2920",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -404,12 +432,13 @@
       "vaddr": "0x00541fa0",
       "size": 42,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2920",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -417,12 +446,13 @@
       "vaddr": "0x00541fea",
       "size": 36,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2920",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -430,12 +460,13 @@
       "vaddr": "0x0054200e",
       "size": 40,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2936",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -443,12 +474,13 @@
       "vaddr": "0x00542036",
       "size": 46,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2936",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -456,12 +488,13 @@
       "vaddr": "0x00542064",
       "size": 36,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2936",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -469,11 +502,12 @@
       "vaddr": "0x005420a8",
       "size": 40,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -481,11 +515,12 @@
       "vaddr": "0x005420f0",
       "size": 50,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -493,11 +528,12 @@
       "vaddr": "0x00542122",
       "size": 72,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -505,11 +541,12 @@
       "vaddr": "0x0054216a",
       "size": 62,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -517,11 +554,12 @@
       "vaddr": "0x005421a8",
       "size": 42,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -529,11 +567,12 @@
       "vaddr": "0x005421d2",
       "size": 114,
       "cpp_class": "FeaMediaAcsr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -571,11 +610,12 @@
       "vaddr": "0x00609270",
       "size": 80,
       "cpp_class": "MxfWriterCommandProcessorDivide",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9658"
       ]
     },
     {
@@ -583,11 +623,12 @@
       "vaddr": "0x00611694",
       "size": 32,
       "cpp_class": "MxfWriterMbpStateManager",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9658"
       ]
     },
     {
@@ -595,11 +636,12 @@
       "vaddr": "0x006179b8",
       "size": 2188,
       "cpp_class": "MxfWriterMetaManager",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -670,11 +712,12 @@
       "vaddr": "0x007c3918",
       "size": 20,
       "cpp_class": "MMgrDfsFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -682,11 +725,12 @@
       "vaddr": "0x007c392c",
       "size": 260,
       "cpp_class": "MMgrDfsFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -766,11 +810,12 @@
       "vaddr": "0x007c68c4",
       "size": 20,
       "cpp_class": "MMgrFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -783,7 +828,8 @@
         "E2749",
         "E0882",
         "E0886",
-        "E9805"
+        "E9805",
+        "E9658"
       ]
     },
     {
@@ -796,7 +842,8 @@
         "E2749",
         "E0882",
         "E0886",
-        "E9805"
+        "E9805",
+        "E9658"
       ]
     },
     {
@@ -804,11 +851,12 @@
       "vaddr": "0x007c69a0",
       "size": 112,
       "cpp_class": "MMgrFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -816,11 +864,12 @@
       "vaddr": "0x007c6a10",
       "size": 88,
       "cpp_class": "K18MMgrFileAccessCtrl9CanAccessEPKcNS_9CheckKindEPKNS_10CheckTableE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -838,11 +887,12 @@
       "vaddr": "0x007ca00c",
       "size": 80,
       "cpp_class": "MMgrWfsFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9661"
       ]
     },
     {
@@ -850,11 +900,12 @@
       "vaddr": "0x007ca05c",
       "size": 188,
       "cpp_class": "MMgrWfsFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9669"
       ]
     },
     {
@@ -905,11 +956,12 @@
       "vaddr": "0x007ca160",
       "size": 20,
       "cpp_class": "MMgrWfsFileAccessCtrl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -917,11 +969,12 @@
       "vaddr": "0x0088058c",
       "size": 192,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -929,11 +982,12 @@
       "vaddr": "0x0088064c",
       "size": 200,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -941,11 +995,12 @@
       "vaddr": "0x00880714",
       "size": 240,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -953,11 +1008,12 @@
       "vaddr": "0x00880804",
       "size": 324,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -965,11 +1021,12 @@
       "vaddr": "0x00880948",
       "size": 112,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9660"
       ]
     },
     {
@@ -982,7 +1039,8 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9886"
+        "E9886",
+        "E9660"
       ]
     },
     {
@@ -995,7 +1053,8 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9886"
+        "E9886",
+        "E9658"
       ]
     },
     {
@@ -1003,11 +1062,12 @@
       "vaddr": "0x00880a4c",
       "size": 296,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1015,11 +1075,12 @@
       "vaddr": "0x00880b74",
       "size": 232,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9658"
       ]
     },
     {
@@ -1027,11 +1088,12 @@
       "vaddr": "0x00880c5c",
       "size": 84,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1039,11 +1101,12 @@
       "vaddr": "0x00880cb0",
       "size": 80,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1051,11 +1114,12 @@
       "vaddr": "0x00880d00",
       "size": 184,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1063,11 +1127,12 @@
       "vaddr": "0x00880db8",
       "size": 84,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1075,11 +1140,12 @@
       "vaddr": "0x00880e0c",
       "size": 80,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1087,11 +1153,12 @@
       "vaddr": "0x00880e5c",
       "size": 80,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1099,11 +1166,12 @@
       "vaddr": "0x00880eac",
       "size": 96,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1111,11 +1179,12 @@
       "vaddr": "0x00880f0c",
       "size": 124,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1123,11 +1192,12 @@
       "vaddr": "0x00880f88",
       "size": 84,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1135,11 +1205,12 @@
       "vaddr": "0x00880fdc",
       "size": 84,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1147,11 +1218,12 @@
       "vaddr": "0x00881030",
       "size": 184,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E0875",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9658"
       ]
     },
     {
@@ -1159,12 +1231,13 @@
       "vaddr": "0x008810e8",
       "size": 100,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2885",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1172,12 +1245,13 @@
       "vaddr": "0x0088114c",
       "size": 100,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2885",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1185,12 +1259,13 @@
       "vaddr": "0x008811b0",
       "size": 108,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2885",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1198,12 +1273,13 @@
       "vaddr": "0x0088121c",
       "size": 100,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2899",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1211,12 +1287,13 @@
       "vaddr": "0x00881280",
       "size": 92,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2899",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1224,12 +1301,13 @@
       "vaddr": "0x008812dc",
       "size": 96,
       "cpp_class": "MprFileIfCore",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2899",
         "E2749",
         "E0882",
-        "E0886"
+        "E0886",
+        "E9655"
       ]
     },
     {
@@ -1474,8 +1552,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libbackup.so@0x00001205 (size=48)."
     },
     {
       "symbol": "Backup_write",
@@ -1485,8 +1565,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libbackup.so@0x00001359 (size=48)."
     },
     {
       "symbol": "Fsys_Chdir",
@@ -1496,8 +1578,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001a411 (size=24)."
     },
     {
       "symbol": "Fsys_Chmod",
@@ -1507,8 +1591,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001a705 (size=400)."
     },
     {
       "symbol": "Fsys_ChmodAll",
@@ -1518,8 +1604,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001a895 (size=792)."
     },
     {
       "symbol": "Fsys_ClearCancelFlag",
@@ -1529,8 +1617,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b749 (size=24)."
     },
     {
       "symbol": "Fsys_ClearStreamArea",
@@ -1540,8 +1630,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001bd69 (size=40)."
     },
     {
       "symbol": "Fsys_Close",
@@ -1551,8 +1643,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00018389 (size=512)."
     },
     {
       "symbol": "Fsys_DestroyBackup",
@@ -1562,8 +1656,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001ba91 (size=196)."
     },
     {
       "symbol": "Fsys_Divide",
@@ -1573,8 +1669,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b0cd (size=684)."
     },
     {
       "symbol": "Fsys_EnterMovieRec",
@@ -1584,8 +1682,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b791 (size=212)."
     },
     {
       "symbol": "Fsys_ExitMovieRec",
@@ -1595,8 +1695,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b865 (size=212)."
     },
     {
       "symbol": "Fsys_FindFirst",
@@ -1606,8 +1708,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00019479 (size=444)."
     },
     {
       "symbol": "Fsys_FindNext",
@@ -1617,8 +1721,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00019635 (size=356)."
     },
     {
       "symbol": "Fsys_Flush",
@@ -1628,8 +1734,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00019329 (size=336)."
     },
     {
       "symbol": "Fsys_Format",
@@ -1639,8 +1747,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001c815 (size=1144)."
     },
     {
       "symbol": "Fsys_GetDeviceInfo",
@@ -1650,8 +1760,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00018015 (size=624)."
     },
     {
       "symbol": "Fsys_GetDriveInfo",
@@ -1661,8 +1773,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00017e1d (size=504)."
     },
     {
       "symbol": "Fsys_GetDriveLetter",
@@ -1672,8 +1786,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00018285 (size=260)."
     },
     {
       "symbol": "Fsys_GetEmptyEntries",
@@ -1683,8 +1799,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b57d (size=316)."
     },
     {
       "symbol": "Fsys_GetFormatTime",
@@ -1694,8 +1812,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b945 (size=220)."
     },
     {
       "symbol": "Fsys_GetMountDrives",
@@ -1705,8 +1825,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00017d71 (size=172)."
     },
     {
       "symbol": "Fsys_GetVolumeLabel",
@@ -1716,8 +1838,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001aded (size=380)."
     },
     {
       "symbol": "Fsys_GetWriteDataInfo",
@@ -1727,8 +1851,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b761 (size=24)."
     },
     {
       "symbol": "Fsys_Getwd",
@@ -1738,8 +1864,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001a429 (size=284)."
     },
     {
       "symbol": "Fsys_Init",
@@ -1749,8 +1877,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00016dad (size=788)."
     },
     {
       "symbol": "Fsys_Mkdir",
@@ -1760,8 +1890,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00019e6d (size=468)."
     },
     {
       "symbol": "Fsys_Mount",
@@ -1771,8 +1903,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00017121 (size=1800)."
     },
     {
       "symbol": "Fsys_Move",
@@ -1782,8 +1916,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b379 (size=516)."
     },
     {
       "symbol": "Fsys_MovieRecReady",
@@ -1793,8 +1929,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b779 (size=24)."
     },
     {
       "symbol": "Fsys_Open",
@@ -1804,8 +1942,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001bf85 (size=2192)."
     },
     {
       "symbol": "Fsys_Read",
@@ -1815,8 +1955,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00018589 (size=552)."
     },
     {
       "symbol": "Fsys_RemainGet",
@@ -1826,8 +1968,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001ba49 (size=24)."
     },
     {
       "symbol": "Fsys_RemainSet",
@@ -1837,8 +1981,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001ba61 (size=24)."
     },
     {
       "symbol": "Fsys_Remount",
@@ -1848,8 +1994,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x000178a1 (size=552)."
     },
     {
       "symbol": "Fsys_Remove",
@@ -1859,8 +2007,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00019799 (size=464)."
     },
     {
       "symbol": "Fsys_RemoveAll",
@@ -1870,8 +2020,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00019969 (size=768)."
     },
     {
       "symbol": "Fsys_Rename",
@@ -1881,8 +2033,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00019c69 (size=516)."
     },
     {
       "symbol": "Fsys_Rmdir",
@@ -1892,8 +2046,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001a041 (size=500)."
     },
     {
       "symbol": "Fsys_RmdirRecursive",
@@ -1903,8 +2059,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001a235 (size=476)."
     },
     {
       "symbol": "Fsys_Seek",
@@ -1914,8 +2072,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00018e8d (size=624)."
     },
     {
       "symbol": "Fsys_SetCancelFlag",
@@ -1925,8 +2085,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001b731 (size=24)."
     },
     {
       "symbol": "Fsys_SetDebug",
@@ -1936,8 +2098,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0002376d (size=344)."
     },
     {
       "symbol": "Fsys_SetFileTime",
@@ -1947,8 +2111,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x000190fd (size=288)."
     },
     {
       "symbol": "Fsys_SetFlashBackupFunctions",
@@ -1958,8 +2124,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001be11 (size=12)."
     },
     {
       "symbol": "Fsys_SetStreamArea",
@@ -1969,8 +2137,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001ba21 (size=40)."
     },
     {
       "symbol": "Fsys_SetVolumeLabel",
@@ -1980,8 +2150,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001af69 (size=356)."
     },
     {
       "symbol": "Fsys_Stat",
@@ -1991,8 +2163,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001a545 (size=448)."
     },
     {
       "symbol": "Fsys_StreamArea",
@@ -2002,8 +2176,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001ba79 (size=24)."
     },
     {
       "symbol": "Fsys_Unmount",
@@ -2013,8 +2189,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00017ac9 (size=680)."
     },
     {
       "symbol": "Fsys_Write",
@@ -2024,8 +2202,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x000187b1 (size=796)."
     },
     {
       "symbol": "Fsys_WriteAndFlush",
@@ -2035,8 +2215,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00018acd (size=852)."
     },
     {
       "symbol": "Fsys_WriteDirectFile",
@@ -2046,8 +2228,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x0001cccd (size=780)."
     },
     {
       "symbol": "Fsys_WriteDirectFileAsync",
@@ -2057,8 +2241,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libInfraFsys.so@0x00018e21 (size=108)."
     },
     {
       "symbol": "_ZN14HeaderSearchIfC1EN10ThreadInfo3TidE",
@@ -3194,8 +3380,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x0004f03d (size=6)."
     },
     {
       "symbol": "fread",
@@ -3205,8 +3393,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x0004d469 (size=304)."
     },
     {
       "symbol": "fscWorkTaskWriterRemainInfoDataInit",
@@ -3226,8 +3416,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x0004d8ed (size=362)."
     },
     {
       "symbol": "ioctl",
@@ -3237,8 +3429,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x0009b070 (size=28)."
     },
     {
       "symbol": "open",
@@ -3248,8 +3442,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x00096120 (size=104)."
     },
     {
       "symbol": "open64",
@@ -3259,8 +3455,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x00096191 (size=164)."
     },
     {
       "symbol": "opendir",
@@ -3270,8 +3468,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x00076dd5 (size=100)."
     },
     {
       "symbol": "popen",
@@ -3281,8 +3481,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x0004e565 (size=80)."
     },
     {
       "symbol": "read",
@@ -3292,8 +3494,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x000964d0 (size=104)."
     },
     {
       "symbol": "readdir64",
@@ -3303,8 +3507,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x000773b5 (size=228)."
     },
     {
       "symbol": "write",
@@ -3314,8 +3520,10 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9803"
-      ]
+        "E9803",
+        "E9655"
+      ],
+      "notes": "E9655: resolved in libc-2.11.2.so@0x00096560 (size=104)."
     }
   ],
   "tags": [
@@ -3328,7 +3536,9 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9856"
+        "E9856",
+        "E9655",
+        "E9659"
       ]
     },
     {
@@ -3340,7 +3550,9 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9856"
+        "E9856",
+        "E9655",
+        "E9660"
       ]
     },
     {
@@ -3353,7 +3565,9 @@
         "E0875",
         "E0882",
         "E0886",
-        "E9810"
+        "E9810",
+        "E9655",
+        "E9659"
       ]
     }
   ],
@@ -3361,8 +3575,8 @@
     "total": 120,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 74,
-    "spec_ready": 46,
+    "decompiled": 1,
+    "spec_ready": 119,
     "sample_entries": [
       {
         "vaddr": "0x001a5a34",

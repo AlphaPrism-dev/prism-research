@@ -1,0 +1,62 @@
+{
+  "schema": "vcdcodec-mips-cxd-dag-v1",
+  "evidence": "E9665",
+  "image_sha256": "18b06ba859d7849c702b3d77c9e86c9141f29b70c0989aa036758dc8f1c09cb2",
+  "rows": 784,
+  "unicorn_mismatches_excluded": 0,
+  "method_counts": {
+    "CXD_RICH_DAG": 97,
+    "CXD_RICH_REPLAY": 242,
+    "CXD_VTABLE_REPLAY": 210,
+    "REC_DAG_CLOSED_L_TO_S": 205,
+    "REC_DAG_CLOSED_D_TO_S": 30
+  },
+  "taxonomy": {
+    "total_candidates": 11764,
+    "true_executable_functions": 6786,
+    "phase0_scanner_artifacts_total": 4978,
+    "artifact_breakdown": {
+      "pos_sp_jr_ra_delay_slot": 4939,
+      "pos_sp_inline_epilogue": 22,
+      "pos_sp_other_branch_delay_slot": 4,
+      "non_code_data_region": 13,
+      "embedded_rtos_table": 0
+    },
+    "non_code_data_vas": [
+      "0x80302c28",
+      "0x80303030",
+      "0x80303038",
+      "0x80303430",
+      "0x80303830",
+      "0x80303838",
+      "0x80343030",
+      "0x80383c30",
+      "0x803c3430",
+      "0x80404430",
+      "0x80404840",
+      "0x80484c34",
+      "0x804c6884"
+    ]
+  },
+  "strings": {
+    "total": 1937,
+    "static_materialized": 1211,
+    "unicorn_spec_ready": 1074
+  },
+  "delta_by_shard": {
+    "C9R": {
+      "located": -754,
+      "unmapped": 0,
+      "decompiled": 422,
+      "spec_ready": 332
+    }
+  },
+  "parts": [
+    {
+      "file": "mips-cxd-dag-01.jsonl",
+      "rows": 784,
+      "bytes": 79852,
+      "sha256": "df9ce4cc9da44e94ae3a444adec5981c4d2a1172601a218fa60218f9e365a851"
+    }
+  ]
+}

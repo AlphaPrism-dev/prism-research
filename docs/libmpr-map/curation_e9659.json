@@ -1,0 +1,7114 @@
+{
+  "evidence": "E9659",
+  "image_sha256": "40a86215a4a03d30be0f12a492739898c509a5eb221586e774478c545b09bb12",
+  "image_bytes": 12740352,
+  "firmware_so_count": 273,
+  "firmware_elf_count": 455,
+  "e2752_preserved_imports": {
+    "count": 18,
+    "symbols": [
+      "_ZN9DmmAccess15DmmCloseAndFreeEt",
+      "_ZN9DmmAccess18DmmAllocateAndOpenEj",
+      "osal_create_waitable_thread",
+      "osal_dynamic_id",
+      "osal_exit_thread",
+      "osal_free_msg",
+      "osal_rcv_msg_tmo",
+      "osal_reg_msg_queue_cb",
+      "osal_set_cpu",
+      "osal_snd_msg",
+      "osal_snd_sync_direct",
+      "osal_snd_sync_msg",
+      "osal_thread_id",
+      "osal_unreg_msg_queue_cb",
+      "osal_valloc_msg_wait",
+      "osal_wait_thread_exit",
+      "_ZN9DmmAccess14AllocDmmMemoryEiPt",
+      "date_time_add_seconds"
+    ]
+  },
+  "excluded_imports_count": 289,
+  "excluded_imports_zero_plt_count": 11,
+  "excluded_imports_dead_linked_count": 278,
+  "excluded_imports": [
+    {
+      "symbol": "_ZN18DvdRecBufferFilter10PrintUsageEv",
+      "domain": "M1A",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019263c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x005dc878"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdRecBufferFilter9PrintInfoEv",
+      "domain": "M1A",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192308",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x005dc0a0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvAviRecBufferFilter10PrintUsageEv",
+      "domain": "M1A",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191ab4",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x005dc878"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_free_iseg",
+      "domain": "M1A",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193398",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007f97a8",
+        "0x007f982a"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_free_mseg",
+      "domain": "M1A",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001925f4",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007f97a8",
+        "0x007fb2ea"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_free_iseg",
+      "domain": "M1A",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001925d0",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fc3b0",
+        "0x007fc48a"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_free_moov",
+      "domain": "M1A",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191a90",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fc48a"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_free_moov_box",
+      "domain": "M1A",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193138",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fc6c4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_free_mseg",
+      "domain": "M1A",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193178",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fc3b0",
+        "0x007fd1a2"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_free_sidx",
+      "domain": "M1A",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2879"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192010",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd3e4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_free_sidx_ref",
+      "domain": "M1A",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2879"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191e10",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd4a0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_free_ssix",
+      "domain": "M1A",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2879"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001932f8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd6b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_free_ssix_range",
+      "domain": "M1A",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2879"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192530",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd7ea"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_free_ssix_subseg",
+      "domain": "M1A",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2879"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192198",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd740"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN14HeaderSearchIfC1EN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192d70",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00387388"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdReaderFilter14GetNextEntryIdEPN11pub_EntryId7EntryIdEbS2_",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191e34",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf838"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdReaderFilter16ChgReadAttributeEPNS_21DvdReaderChgReadParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192c4c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bfd84"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdReaderFilter16SetReadAttributeEPNS_21DvdReaderSetReadParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191ef8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bfc3c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdReaderFilter17GetCurrentEntryIdEPN11pub_EntryId7EntryIdE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019246c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf8d4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdReaderFilter20GetDMXInfoOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192cc4",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf6a0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdReaderFilter20GetMpeg2PsOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001928c0",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf6a0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdReaderFilter30ConnectDecodeAudioPiOutputPlugEP22DecodeAudioPiInputPlug",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192b4c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf6a0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdReaderFilter30ConnectDecodeVideoPiOutputPlugEP22DecodeVideoPiInputPlug",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192384",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf6a0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdReaderFilter33DisconnectDecodeAudioPiOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191d7c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf65c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdReaderFilter33DisconnectDecodeVideoPiOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192cb8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf65c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdReaderFilterC1EPNS_18DvdReaderInitParamEN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192b58",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf958"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdWriterFilter11GetRecParamEPNS_20DvdWriterGetRecParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001926a4",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b99c",
+        "0x00387ff8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdWriterFilter17SetWriteAttributeEPNS_22DvdWriterSetWriteParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191c74",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b834",
+        "0x00387c2c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdWriterFilter19GetMpeg2PsInputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192878",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x0038799c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdWriterFilter19GetRuvInfoInputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192d40",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x0038799c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdWriterFilter20GetVobuInfoInputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192648",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x0038799c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdWriterFilter23ConnectGpsInfoInputPlugEP17GpsInfoOutputPlug",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019206c",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x0038799c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdWriterFilter24ConnectFaceInfoInputPlugEP18FaceInfoOutputPlug",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192484",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x0038799c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN15DvdWriterFilterC1EPNS_18DvdWriterInitParamEN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191ff8",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037ad0c",
+        "0x003871f4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psReaderFilter14GetNextEntryIdEPN11pub_EntryId7EntryIdEbS2_",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191ba8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003c0dd8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psReaderFilter15GetRecAttributeEPN10m2psIfo_If18_RecAttrForDubbingE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192654",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00387d8c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psReaderFilter16ChgReadAttributeEPNS_22M2psReaderChgReadParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191c5c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003c13e4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psReaderFilter16SetReadAttributeEPNS_22M2psReaderSetReadParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192168",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00387894",
+        "0x003c1274"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psReaderFilter17GetCurrentEntryIdEPN11pub_EntryId7EntryIdE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191acc",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003c0e74"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psReaderFilter19GetM2psPsOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191b90",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0038799c",
+        "0x003c0c10"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psReaderFilter20GetDMXInfoOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191fac",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0038799c",
+        "0x003c0c10"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psReaderFilter20GetGpsInfoOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193328",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0038799c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psReaderFilter21GetFaceInfoOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191d94",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0038799c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psReaderFilter30ConnectDecodeAudioPiOutputPlugEP22DecodeAudioPiInputPlug",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191a9c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003c0c10"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psReaderFilter30ConnectDecodeVideoPiOutputPlugEP22DecodeVideoPiInputPlug",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192a80",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003c0c10"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psReaderFilter33DisconnectDecodeAudioPiOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192f04",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003c0bcc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psReaderFilter33DisconnectDecodeVideoPiOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191a30",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003c0bcc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psReaderFilterC1EPNS_19M2psReaderInitParamEN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001932a0",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00387458",
+        "0x003c0ef8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psWriterFilter11GetRecParamEPNS_9_GetParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019324c",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0038577c",
+        "0x003e1310"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psWriterFilter17SetWriteAttributeEPNS_9_SetParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019349c",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003857c4",
+        "0x003e1d58"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psWriterFilter19ClearSeamlessStatusEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019306c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e12e4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psWriterFilter19GetMpeg2PsInputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191d24",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00385d78",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psWriterFilter19GetRuvInfoInputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001929ac",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00385d78",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psWriterFilter20GetFaceInfoInputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192b7c",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00385d78",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psWriterFilter20GetVobuInfoInputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191afc",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00385d78",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16M2psWriterFilterC1EPNS_19M2psWriterInitParamEN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001931f8",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0038587c",
+        "0x003e1740"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16MovieConvertorIf21GetGpsInfoReadPointerEP8BaseList",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191e58",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00362130"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16MovieConvertorIf22GetFaceInfoReadPointerEP8BaseList",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001923b8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00362130"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16MovieConvertorIf22GetGpsInfoWritePointerEP8BaseList",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192a20",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00362130"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16MovieConvertorIf23GetFaceInfoWritePointerEP8BaseList",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001934b4",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00362130"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN17DvAviReaderFilter14GetNextEntryIdEPN11pub_EntryId7EntryIdEbS2_",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191fd0",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003beecc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN17DvAviReaderFilter15GetDvOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192ad4",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003becbc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN17DvAviReaderFilter16ChgReadAttributeEPNS_23DvAviReaderChgReadParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193270",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf4d0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN17DvAviReaderFilter16SetReadAttributeEPNS_23DvAviReaderSetReadParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191bfc",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf35c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN17DvAviReaderFilter17GetCurrentEntryIdEPN11pub_EntryId7EntryIdE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191c08",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bef68"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN17DvAviReaderFilter20GetDMXInfoOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193204",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003becbc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN17DvAviReaderFilter30ConnectDecodeAudioPiOutputPlugEP22DecodeAudioPiInputPlug",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192478",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003becbc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN17DvAviReaderFilter30ConnectDecodeVideoPiOutputPlugEP22DecodeVideoPiInputPlug",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191f34",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003becbc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN17DvAviReaderFilter33DisconnectDecodeAudioPiOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192da4",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bec70"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN17DvAviReaderFilter33DisconnectDecodeVideoPiOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001925ac",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bec70"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN17DvAviReaderFilterC1EPNS_20DvAviReaderInitParamEN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001930cc",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003befec"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN17DvAviWriterFilter11GetRecParamEPNS_9_GetParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193194",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e05b8",
+        "0x003e08bc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN17DvAviWriterFilter14GetDvInputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192400",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e0bc4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN17DvAviWriterFilter17SetWriteAttributeEPNS_9_SetParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192b34",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e1038"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN17DvAviWriterFilter18GetDvInfoInputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192e4c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e0bc4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN17DvAviWriterFilterC1EPNS_17DvWriterInitParamEN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001922c0",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e0ab8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdMultiplexFilterC1EN10ThreadInfo3TidEPNS_15DvdMuxInitParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191c80",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037ae1c",
+        "0x003859d8",
+        "0x00387304",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN19DvdIpicWriterFilter10SetRecTypeEm",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192f98",
+      "text_call_sites": 3,
+      "caller_function_count": 3,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00396164",
+        "0x00396340",
+        "0x00396c00"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN19DvdIpicWriterFilter10SetSpuTypeEh",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192360",
+      "text_call_sites": 3,
+      "caller_function_count": 3,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00396164",
+        "0x00396340",
+        "0x00396c00"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN19DvdIpicWriterFilter12SetStopParamEPNS_22DvdIpicWriterStopParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192b88",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003954b4",
+        "0x003955b0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN19DvdIpicWriterFilter14GetIpicRecModeEPNS_32DvdIpicWriterGetIpicRecModeParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019218c",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00396164",
+        "0x00396340"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN19DvdIpicWriterFilter14SetAspectRatioEh",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2880"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001920e8",
+      "text_call_sites": 3,
+      "caller_function_count": 3,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00396164",
+        "0x00396340",
+        "0x00396c00"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN19DvdIpicWriterFilter16SetMenuAttributeEmm",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2880"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019221c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00396c00"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN19DvdIpicWriterFilter17SetStillAttributeEbm",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2880"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192b64",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00396c00"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN19DvdIpicWriterFilter19GetMpeg2PsInputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191bd8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003910b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN19DvdIpicWriterFilter19GetRuvInfoInputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192958",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003910b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN19DvdIpicWriterFilter19SetIpicRecAttributeEb",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191bcc",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00396690",
+        "0x00396848"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN19DvdIpicWriterFilter20GetVobuInfoInputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191e40",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003910b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN19DvdIpicWriterFilter21GetIpicRecInformationEPNS_39DvdIpicWriterGetIpicRecInformationParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191f1c",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00396690",
+        "0x00396848"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN19DvdIpicWriterFilterC1EPNS_22DvdIpicWriterInitParamEN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019215c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003910b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DVDDemultiplexFilterC1EN10ThreadInfo3TidEPNS_12DmxInitParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001930fc",
+      "text_call_sites": 3,
+      "caller_function_count": 3,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003873d0",
+        "0x003bfa24",
+        "0x003c0fe8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvAviMultiplexFilterC1EN10ThreadInfo3TidEPNS_17DvAviMuxInitParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191c20",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e0bc4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvdIndexReaderFilter11GetFaceInfoEPNS_30DvdIndexReaderGetFaceInfoParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192b94",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a1cd4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvdIndexReaderFilter16SetReadAttributeEPNS_31DvdIndexReaderSetFaceIndexParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192490",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a2318",
+        "0x003a23c4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvdIndexReaderFilter16SetReadAttributeEPNS_31DvdIndexReaderSetThumbnailParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193014",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a2318",
+        "0x003a23c4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvdIndexReaderFilter20GetDMXInfoOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001931a0",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a18ec"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvdIndexReaderFilter20GetMpeg2PsOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192d34",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a18ec"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvdIndexReaderFilter30ConnectDecodeVideoPiOutputPlugEP22DecodeVideoPiInputPlug",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191be4",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a18ec"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvdIndexReaderFilterC1EPNS_23DvdIndexReaderInitParamEN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191f7c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a1110"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20M2psFileReaderFilter12SetInitParamEPNS_13ST_INIT_PARAME",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192228",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037d0fc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20M2psFileReaderFilterC1EN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192104",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037d0fc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20M2psFileWriterFilter12SetInitParamEPNS_13ST_INIT_PARAME",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001934e4",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037cfb0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20M2psFileWriterFilterC1EN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192794",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037cfb0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN21M2psIndexReaderFilter11GetFaceInfoEPNS_31M2psIndexReaderGetFaceInfoParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191d48",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a1dc8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN21M2psIndexReaderFilter16SetReadAttributeEPNS_31M2psThumbnailReaderSetReadParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019280c",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a26b8",
+        "0x003a2768"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN21M2psIndexReaderFilter16SetReadAttributeEPNS_32M2psIndexReaderSetFaceIndexParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191fc4",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a26b8",
+        "0x003a2768"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN21M2psIndexReaderFilter20GetDMXInfoOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192aa4",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a1984"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN21M2psIndexReaderFilter20GetMpeg2PsOutputPlugEv",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191a6c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a1984"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN21M2psIndexReaderFilter30ConnectDecodeVideoPiOutputPlugEP22DecodeVideoPiInputPlug",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192890",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a1984"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN21M2psIndexReaderFilterC1EPNS_24M2psIndexReaderInitParamEN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191e80",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a11fc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvAviDemultiplexFilterC1EN10ThreadInfo3TidEPNS_12DmxInitParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192c70",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf0c8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvdIpicMultiplexFilterC1EN10ThreadInfo3TidEPNS_19DvdIpicMuxInitParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192abc",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003910b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN25DvdIndexDemultiplexFilterC1EN10ThreadInfo3TidEPN20DVDDemultiplexFilter12DmxInitParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192180",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a14b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN25M2psThumbnailReaderFilter13SetReadTargetEPNS_15ReadTargetParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001933f4",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a93a0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN25M2psThumbnailReaderFilterC1EPN25BaseThumbnailReaderFilter9InitParamEN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192078",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a98e0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN25M2psThumbnailWriterFilter14SetWriteTargetEPNS_16WriteTargetParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019346c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x004165fc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN25M2psThumbnailWriterFilterC1EPN25BaseThumbnailWriterFilter9InitParamEN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191b78",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x004159c8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN26DvAviThumbnailReaderFilter13SetReadTargetEPNS_15ReadTargetParamE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192ae0",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a93a0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN26DvAviThumbnailReaderFilterC1EPN25BaseThumbnailReaderFilter9InitParamEN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192d58",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003a98e0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN27M2psContentCopyReaderFilter12SetInitParamEPNS_13ST_INIT_PARAME",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019250c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037d0aa"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN27M2psContentCopyReaderFilterC1EN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192f40",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037d0aa"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN27M2psContentCopyWriterFilter12SetInitParamEPNS_13ST_INIT_PARAME",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191d3c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037d012"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN27M2psContentCopyWriterFilterC1EN10ThreadInfo3TidE",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193048",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037d012"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_write_moov_box",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2878"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193448",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fc6c4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_write_sidx_box",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2878"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193060",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd5dc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_write_ssix_box",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2878"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193240",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd9b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "fscWorkTaskWriterRemainInfoDataInit",
+      "domain": "M1C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191ed4",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00616c40"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN19XavcMultiplexFilter17SetFillerAreaSizeEPvt",
+      "domain": "M2B",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0795:M2B:dead-import",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001924dc",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0059a33c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN19XavcMultiplexFilter23SetMetadataSetsAreaSizeEPvt",
+      "domain": "M2B",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0795:M2B:dead-import",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191fa0",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0059a33c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN19XavcMultiplexFilter43GetRealTimeMetadataSampleDataHeaderDataSizeEPvPt",
+      "domain": "M2B",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0795:M2B:dead-import",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001932b8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0059a33c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN27M2psContentCopyBufferFilterC1Ev",
+      "domain": "M2C",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192f74",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037d066"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN14HeaderSearchIf12EventHandlerEN8CodecDrv9IntFactorEPNS0_11PayloadDataE",
+      "domain": "M2D",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193160",
+      "text_call_sites": 0,
+      "caller_function_count": 0,
+      "exported_caller_count": 0,
+      "sample_callers": [],
+      "reason": "zero_providers_and_zero_plt_call_sites"
+    },
+    {
+      "symbol": "_ZN16MovieConvertorIf12EventHandlerEN8CodecDrv9IntFactorEPNS0_11PayloadDataE",
+      "domain": "M2D",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192748",
+      "text_call_sites": 0,
+      "caller_function_count": 0,
+      "exported_caller_count": 0,
+      "sample_callers": [],
+      "reason": "zero_providers_and_zero_plt_call_sites"
+    },
+    {
+      "symbol": "_ZN18DvdMultiplexFilter21ConnectAINFOInputPlugEP25EncodeAudioInfoOutputPlug",
+      "domain": "M2D",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2871"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192994",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x00385d78",
+        "0x0038799c",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdMultiplexFilter21ConnectVINFOInputPlugEP25EncodeVideoInfoOutputPlug",
+      "domain": "M2D",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2871"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191b60",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x00385d78",
+        "0x0038799c",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvAviMultiplexFilter21ConnectAINFOInputPlugEP25EncodeAudioInfoOutputPlug",
+      "domain": "M2D",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2871"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193350",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e0bc4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvAviMultiplexFilter21ConnectVINFOInputPlugEP25EncodeVideoInfoOutputPlug",
+      "domain": "M2D",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2871"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192cdc",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e0bc4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN21mxfIfo_CommonSequence14setCurrentTimeEv",
+      "domain": "M2D",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2873"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192f8c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x008c0894"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN21mxfIfo_CommonSequence17setContCreateTimeEmmmmmmm",
+      "domain": "M2D",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2873"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193144",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x008c0818"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN21mxfIfo_CommonSequence25setContTimeToRecAttributeEv",
+      "domain": "M2D",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2873"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191db8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x008c08f0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvdIpicMultiplexFilter21ConnectVINFOInputPlugEP25EncodeVideoInfoOutputPlug",
+      "domain": "M2D",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2871"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192ed4",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003910b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "metaEssenceMarkGet",
+      "domain": "M2D",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191f28",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 1,
+      "sample_callers": [
+        "0x005bea88"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "metaCtrlKlvPacketCheckClipTransit",
+      "domain": "M2E",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2872"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192f1c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 1,
+      "sample_callers": [
+        "0x005bea88"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "metaCtrlKlvPacketCheckRecStartMark",
+      "domain": "M2E",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2872"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019249c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 1,
+      "sample_callers": [
+        "0x005bea88"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "metaRelatedToSet",
+      "domain": "M2E",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2872"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192454",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 1,
+      "sample_callers": [
+        "0x0060f118"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "metaSetFirstPlayBackStreamNumberOfTake",
+      "domain": "M2E",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2872"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001924a8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 1,
+      "sample_callers": [
+        "0x005bea88"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "metaTakeUmidRefGet",
+      "domain": "M2E",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2872"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192378",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0061606c",
+        "0x006160a0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_Jv_RegisterClasses",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "evidence": [
+        "E0875",
+        "E0882:weak-crt-hook",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": false,
+      "in_rel_dyn": true,
+      "plt_stub_va": null,
+      "text_call_sites": 0,
+      "caller_function_count": 0,
+      "exported_caller_count": 0,
+      "sample_callers": [],
+      "reason": "zero_providers_and_zero_plt_call_sites"
+    },
+    {
+      "symbol": "_ZN14HeaderSearchIf11SetRunParamEPNS_9_RunParamE",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191cb4",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00387f0c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN14HeaderSearchIf13SetEnterParamEPNS_11_EnterParamE",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191a00",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003875b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN14HeaderSearchIf18CalcEnterFaceParamEmPmS0_Pj",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001922cc",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003875b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN14HeaderSearchIf9InitTableEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001921ec",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00387108"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16MovieConvertorIf10GetMdvDataEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192aec",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x004ece72"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16MovieConvertorIf11SetRunParamEPNS_8RunParamE",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192e34",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00362384",
+        "0x0037bbc8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16MovieConvertorIf13SetEnterParamEPNS_10EnterParamE",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192204",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00362384",
+        "0x0037aa74"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16MovieConvertorIf16GetGpsOptionDataEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192284",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x004ece72"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16MovieConvertorIf18GetMakerOptionDataEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192ce8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x004ece72"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16MovieConvertorIf26SetMovieConvertEtcCallbackEPFvmPvES0_",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192a74",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x004ecbc4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16MovieConvertorIf9InitTableEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192fd8",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0036255c",
+        "0x0037aa48"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN16MovieConvertorIfC1Ev",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192c94",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00362618",
+        "0x0037aebc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdMultiplexFilter19ConnectAESInputPlugEP17AudioEsOutputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001929f8",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x00385d78",
+        "0x0038799c",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdMultiplexFilter19ConnectVESInputPlugEP17VideoEsOutputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191dd0",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x00385d78",
+        "0x0038799c",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdMultiplexFilter24ConnectMpeg2PsOutputPlugEP16Mpeg2PsInputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193084",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x00385d78",
+        "0x0038799c",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdMultiplexFilter24ConnectRUVINFOOutputPlugEP16RuvInfoInputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191cfc",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x00385d78",
+        "0x0038799c",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdMultiplexFilter25ConnectVOBUINFOOutputPlugEP17VobuInfoInputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192c88",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x00385d78",
+        "0x0038799c",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdMultiplexFilter8SetParamEPNS_11DvdMuxParamE",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192cac",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037ba88",
+        "0x00386048",
+        "0x0038807c",
+        "0x003e1310"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdRecBufferFilter19GetMpeg2PsInputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192bf8",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x00385d78",
+        "0x0038799c",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdRecBufferFilter19GetRuvInfoInputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192390",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x00385d78",
+        "0x0038799c",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdRecBufferFilter20GetFaceInfoInputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191ac0",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00385d78",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdRecBufferFilter20GetVobuInfoInputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192f5c",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x00385d78",
+        "0x0038799c",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdRecBufferFilter24ConnectMpeg2PsOutputPlugEP16Mpeg2PsInputPlugm",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001926c8",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x00385d78",
+        "0x0038799c",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdRecBufferFilter24ConnectRuvInfoOutputPlugEP16RuvInfoInputPlugm",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191e04",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x00385d78",
+        "0x0038799c",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdRecBufferFilter25ConnectFaceInfoOutputPlugEP17FaceInfoInputPlugm",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192a98",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00385d78",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdRecBufferFilter25ConnectVobuInfoOutputPlugEP17VobuInfoInputPlugm",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191a84",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037b2d4",
+        "0x00385d78",
+        "0x0038799c",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN18DvdRecBufferFilterC1EPNS_18RecBufferInitParamE",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191f88",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0037adac",
+        "0x00385968",
+        "0x00387294",
+        "0x003e1850"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DVDDemultiplexFilter20ConnectAESOutputPlugEP13BaseInputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193090",
+      "text_call_sites": 5,
+      "caller_function_count": 5,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0038799c",
+        "0x003a18ec",
+        "0x003a1984",
+        "0x003bf6a0",
+        "0x003c0c10"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DVDDemultiplexFilter20ConnectVESOutputPlugEP13BaseInputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001925dc",
+      "text_call_sites": 5,
+      "caller_function_count": 5,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0038799c",
+        "0x003a18ec",
+        "0x003a1984",
+        "0x003bf6a0",
+        "0x003c0c10"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DVDDemultiplexFilter22ConnectAINFOOutputPlugEP13BaseInputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001925e8",
+      "text_call_sites": 5,
+      "caller_function_count": 5,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0038799c",
+        "0x003a18ec",
+        "0x003a1984",
+        "0x003bf6a0",
+        "0x003c0c10"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DVDDemultiplexFilter22ConnectVINFOOutputPlugEP13BaseInputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192c58",
+      "text_call_sites": 5,
+      "caller_function_count": 5,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0038799c",
+        "0x003a18ec",
+        "0x003a1984",
+        "0x003bf6a0",
+        "0x003c0c10"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DVDDemultiplexFilter23ConnectDMXInfoInputPlugEP14BaseOutputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192ddc",
+      "text_call_sites": 5,
+      "caller_function_count": 5,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0038799c",
+        "0x003a18ec",
+        "0x003a1984",
+        "0x003bf6a0",
+        "0x003c0c10"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DVDDemultiplexFilter23ConnectMpeg2PsInputPlugEP17Mpeg2PsOutputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191fdc",
+      "text_call_sites": 5,
+      "caller_function_count": 5,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0038799c",
+        "0x003a18ec",
+        "0x003a1984",
+        "0x003bf6a0",
+        "0x003c0c10"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DVDDemultiplexFilter23DisconnectAESOutputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001927ac",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf65c",
+        "0x003c0bcc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DVDDemultiplexFilter23DisconnectVESOutputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193054",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf65c",
+        "0x003c0bcc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DVDDemultiplexFilter25DisconnectAINFOOutputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192c10",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf65c",
+        "0x003c0bcc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DVDDemultiplexFilter25DisconnectVINFOOutputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192b04",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf65c",
+        "0x003c0bcc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DVDDemultiplexFilter26DisconnectDMXInfoInputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001930c0",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf65c",
+        "0x003c0bcc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DVDDemultiplexFilter26DisconnectMpeg2PsInputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192e98",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bf65c",
+        "0x003c0bcc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvAviMultiplexFilter19ConnectAESInputPlugEP17AudioEsOutputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193310",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e0bc4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvAviMultiplexFilter19ConnectDvOutputPlugEP11DvInputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192268",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e0bc4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvAviMultiplexFilter19ConnectVESInputPlugEP17VideoEsOutputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192c64",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e0bc4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvAviMultiplexFilter23ConnectDvInfoOutputPlugEP15DvInfoInputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001926b0",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e0bc4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvAviMultiplexFilter8SetParamEPNS_13DvAviMuxParamE",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192bec",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e05b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvAviRecBufferFilter11SetRecParamEPNS_17RecBufferRecParamE",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192ffc",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e08bc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvAviRecBufferFilter14GetDvInputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001934a8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e0bc4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvAviRecBufferFilter18GetDvInfoInputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191b9c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e0bc4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvAviRecBufferFilter19ConnectDvOutputPlugEP11DvInputPlugm",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192c04",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e0bc4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvAviRecBufferFilter23ConnectDvInfoOutputPlugEP15DvInfoInputPlugm",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001931ac",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e0bc4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN20DvAviRecBufferFilterC1EPNS_18RecBufferInitParamE",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001919d8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003e0bc4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvAviDemultiplexFilter18ConnectDvInputPlugEP12DvOutputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191ddc",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003becbc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvAviDemultiplexFilter20ConnectAESOutputPlugEP13BaseInputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192800",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003becbc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvAviDemultiplexFilter20ConnectVESOutputPlugEP13BaseInputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193460",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003becbc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvAviDemultiplexFilter21DisconnectDvInputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192918",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bec70"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvAviDemultiplexFilter22ConnectAINFOOutputPlugEP13BaseInputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192320",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003becbc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvAviDemultiplexFilter22ConnectVINFOOutputPlugEP13BaseInputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191ad8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003becbc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvAviDemultiplexFilter23ConnectDMXInfoInputPlugEP14BaseOutputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192314",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003becbc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvAviDemultiplexFilter23DisconnectAESOutputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192ac8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bec70"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvAviDemultiplexFilter23DisconnectVESOutputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001933a4",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bec70"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvAviDemultiplexFilter25DisconnectAINFOOutputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191b6c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bec70"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvAviDemultiplexFilter25DisconnectVINFOOutputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192c40",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bec70"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvAviDemultiplexFilter26DisconnectDMXInfoInputPlugEv",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019343c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003bec70"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvdIpicMultiplexFilter19ConnectVESInputPlugEP17VideoEsOutputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192c7c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003910b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvdIpicMultiplexFilter24ConnectMpeg2PsOutputPlugEP16Mpeg2PsInputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192860",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003910b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvdIpicMultiplexFilter24ConnectRUVINFOOutputPlugEP16RuvInfoInputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191c38",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003910b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvdIpicMultiplexFilter25ConnectVOBUINFOOutputPlugEP17VobuInfoInputPlug",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019302c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x003910b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "_ZN22DvdIpicMultiplexFilter8SetParamEPNS_15DvdIpicMuxParamE",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001931b8",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00396690",
+        "0x00396848"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "__gmon_start__",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "evidence": [
+        "E0875",
+        "E0882:weak-crt-hook",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": true,
+      "plt_stub_va": "0x001920f8",
+      "text_call_sites": 0,
+      "caller_function_count": 0,
+      "exported_caller_count": 0,
+      "sample_callers": [],
+      "reason": "zero_providers_and_zero_plt_call_sites"
+    },
+    {
+      "symbol": "ccaBasicKlvPacketGet",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192970",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x008b6ce8",
+        "0x008b6e8c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ccaClipMediaDataTypeGet",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191ca8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 1,
+      "sample_callers": [
+        "0x005be2f0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ccaClipStreamFileSizeGet",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019293c",
+      "text_call_sites": 3,
+      "caller_function_count": 3,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0060e020",
+        "0x0060e138",
+        "0x0060e258"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ccaDirectClipObjectIdGet",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192f28",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x005c1e28"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ccaIsBUSupport",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001934c0",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x005bf49c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ccaIsClipLocked",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192338",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 1,
+      "sample_callers": [
+        "0x005c21e4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ccaMultiplexInfoClear",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191e28",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00616bd4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ccaPrevClipGet",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191ce4",
+      "text_call_sites": 3,
+      "caller_function_count": 3,
+      "exported_caller_count": 2,
+      "sample_callers": [
+        "0x005be5d8",
+        "0x005c022c",
+        "0x005c2c64"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ccaTakeActualDurationGet",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001930d8",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 3,
+      "sample_callers": [
+        "0x005bfb34",
+        "0x005c02ac",
+        "0x005c0838",
+        "0x005c12b4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ccaTakeClipPreFinalizeForSlotChange",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001928cc",
+      "text_call_sites": 0,
+      "caller_function_count": 0,
+      "exported_caller_count": 0,
+      "sample_callers": [],
+      "reason": "zero_providers_and_zero_plt_call_sites"
+    },
+    {
+      "symbol": "ccaTakeContentsCountGet",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019312c",
+      "text_call_sites": 3,
+      "caller_function_count": 3,
+      "exported_caller_count": 1,
+      "sample_callers": [
+        "0x00616c5c",
+        "0x007c96c0",
+        "0x008c591c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ccaTakeFrameOffsetGet",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191f04",
+      "text_call_sites": 18,
+      "caller_function_count": 6,
+      "exported_caller_count": 4,
+      "sample_callers": [
+        "0x005bf2a8",
+        "0x005bf698",
+        "0x005c02ac",
+        "0x005c0508",
+        "0x005c0838",
+        "0x005c12b4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_check_state",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193008",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fbea2",
+        "0x007fc234",
+        "0x007fc29c",
+        "0x007fc31c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_del_iseg",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E2744",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192720",
+      "text_call_sites": 0,
+      "caller_function_count": 0,
+      "exported_caller_count": 0,
+      "sample_callers": [],
+      "reason": "zero_providers_and_zero_plt_call_sites"
+    },
+    {
+      "symbol": "ff4_l_vuplay_del_mseg",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E2744",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192570",
+      "text_call_sites": 0,
+      "caller_function_count": 0,
+      "exported_caller_count": 0,
+      "sample_callers": [],
+      "reason": "zero_providers_and_zero_plt_call_sites"
+    },
+    {
+      "symbol": "ff4_l_vuplay_get_leva_entry_num",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001934fc",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007f9900"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_get_moof_sbgp_info",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019260c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fbea2"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_get_pssh_num",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191bc0",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007f9900"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_get_sample_info",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191e74",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fb98e"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_get_sbgp_info",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193334",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fbaa4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_get_sbgp_num",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192ab0",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007f9900",
+        "0x007fbe54"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_get_sidx_entry",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2877"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192824",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fb70a"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_get_sidx_num",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2877"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192588",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fb4aa"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_get_ssix_num",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019266c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fb4aa"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_get_ssix_range",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001933b0",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fb8ca"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_get_subs_entry_info",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192234",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fc29c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_get_subs_info",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019335c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fc234"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_get_subs_subsample_info",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192600",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fc31c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_make_aux_inf_typ_tbl",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192f34",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fb2ea"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_psr_iseg_top",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192174",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007f982a"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_psr_mseg_top",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001925c4",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fb2ea"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_search_iseg",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191f10",
+      "text_call_sites": 31,
+      "caller_function_count": 25,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007f9900",
+        "0x007f9d30",
+        "0x007f9ed2",
+        "0x007f9f42",
+        "0x007fa1ba",
+        "0x007fa2e2",
+        "0x007fa3de",
+        "0x007fa452"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_search_leva_entry",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192a44",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007faf8a"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_search_mseg",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001934f0",
+      "text_call_sites": 19,
+      "caller_function_count": 17,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fb4aa",
+        "0x007fb590",
+        "0x007fb62e",
+        "0x007fb70a",
+        "0x007fb7d2",
+        "0x007fb840",
+        "0x007fb8ca",
+        "0x007fb98e"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_search_sidx",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2877"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019290c",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fb62e",
+        "0x007fb70a"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_search_ssix_by_index",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001932d4",
+      "text_call_sites": 3,
+      "caller_function_count": 3,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fb7d2",
+        "0x007fb840",
+        "0x007fb8ca"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_search_ssix_by_sidx_index",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192518",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fb62e"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vuplay_search_sync_sample",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191f64",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fba3c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_add_leva_entry",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193258",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007febca"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_add_pssh",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192710",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fcf5c",
+        "0x007fd004"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_add_sample",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191f70",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fda94"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_del_media_segment",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E2744",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193344",
+      "text_call_sites": 0,
+      "caller_function_count": 0,
+      "exported_caller_count": 0,
+      "sample_callers": [],
+      "reason": "zero_providers_and_zero_plt_call_sites"
+    },
+    {
+      "symbol": "ff4_l_vurec_del_segment",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E2744",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192e80",
+      "text_call_sites": 0,
+      "caller_function_count": 0,
+      "exported_caller_count": 0,
+      "sample_callers": [],
+      "reason": "zero_providers_and_zero_plt_call_sites"
+    },
+    {
+      "symbol": "ff4_l_vurec_get_sidx_num",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2876"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192a50",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd3e4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_get_ssix_num",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2875"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192e00",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd6b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_get_ssix_range_num",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2875"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192e8c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd7ea"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_get_ssix_subseg_num",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2875"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192ba0",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd740"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_get_subsegment_num",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2876"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192754",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fdb98"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_search_iseg",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001929ec",
+      "text_call_sites": 30,
+      "caller_function_count": 27,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fc5bc",
+        "0x007fc5fe",
+        "0x007fc6c4",
+        "0x007fc7b2",
+        "0x007fc8d0",
+        "0x007fc91c",
+        "0x007fcc90",
+        "0x007fcd92"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_search_mseg",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191c50",
+      "text_call_sites": 24,
+      "caller_function_count": 22,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd2da",
+        "0x007fd31c",
+        "0x007fd3e4",
+        "0x007fd4a0",
+        "0x007fd56e",
+        "0x007fd5dc",
+        "0x007fd6b8",
+        "0x007fd740"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_search_sidx",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2876"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192448",
+      "text_call_sites": 3,
+      "caller_function_count": 3,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd4a0",
+        "0x007fd56e",
+        "0x007fd5dc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_search_ssix",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2875"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191ea4",
+      "text_call_sites": 4,
+      "caller_function_count": 4,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd740",
+        "0x007fd7ea",
+        "0x007fd8d0",
+        "0x007fd9b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_search_ssix_range",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2875"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001931c4",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd8d0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_search_ssix_subseg",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2875"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192460",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd7ea",
+        "0x007fd8d0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_set_audio_track",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2874"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192b28",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fc7b2"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_set_cff_subtitle_info",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191ec8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fc91c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_set_cff_subtitle_track",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193368",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fc7b2"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_set_moof_box",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2874"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193538",
+      "text_call_sites": 2,
+      "caller_function_count": 2,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fdb98",
+        "0x007fe782"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_set_moov_box",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2874"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001931ec",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fc6c4"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_set_sidx_box",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2874"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192d0c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd5dc"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_set_ssix_box",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2874"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192770",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fd9b8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_set_video_track",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886",
+        "E2874"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192290",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fc7b2"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_smpl_add_sgpd",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191f94",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fdcfe"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_smpl_search_smpl",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001926e0",
+      "text_call_sites": 9,
+      "caller_function_count": 7,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fe01e",
+        "0x007fe0e8",
+        "0x007fe304",
+        "0x007fe3a6",
+        "0x007fe4b4",
+        "0x007fe782",
+        "0x007feb0c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "ff4_l_vurec_trak_add_sbgp_box",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192e1c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007fdee0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "mbpBufferSizeGet",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191ee0",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00596b28"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "mbpClearStreamArea",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E2744",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191d18",
+      "text_call_sites": 0,
+      "caller_function_count": 0,
+      "exported_caller_count": 0,
+      "sample_callers": [],
+      "reason": "zero_providers_and_zero_plt_call_sites"
+    },
+    {
+      "symbol": "mbpFileFormatTypeGet",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00191e8c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x00616c98"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "mbpFileFormatTypeSet",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x0019212c",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 1,
+      "sample_callers": [
+        "0x007c852c"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "mbpSbuffOneTimeBufferPollingStart",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192624",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x006157c8"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "mbpSetStreamArea",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E2744",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00192bb0",
+      "text_call_sites": 0,
+      "caller_function_count": 0,
+      "exported_caller_count": 0,
+      "sample_callers": [],
+      "reason": "zero_providers_and_zero_plt_call_sites"
+    },
+    {
+      "symbol": "mediaCpProxyCountGet",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x00193550",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x007c96c0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    },
+    {
+      "symbol": "sytmInheritanceDataTableGet",
+      "domain": "M9R",
+      "shard_state": "DECOMPILED",
+      "evidence": [
+        "E0875",
+        "E0882",
+        "E0886"
+      ],
+      "providers_found": 0,
+      "in_rel_plt": true,
+      "in_rel_dyn": false,
+      "plt_stub_va": "0x001926f8",
+      "text_call_sites": 1,
+      "caller_function_count": 1,
+      "exported_caller_count": 0,
+      "sample_callers": [
+        "0x0034e7c0"
+      ],
+      "reason": "zero_providers_across_all_firmware_elfs"
+    }
+  ],
+  "excluded_tags_count": 88,
+  "excluded_tags": [
+    {
+      "tag": "MMGR",
+      "domain": "M2A",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00af532b",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "1[MMGR]"
+    },
+    {
+      "tag": "----",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00a945b5",
+      "in_rel_dyn": true,
+      "category": "cli_flag",
+      "cstr_preview": " Clip Info[----] : "
+    },
+    {
+      "tag": "-c",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00a13d90",
+      "in_rel_dyn": false,
+      "category": "cli_flag",
+      "cstr_preview": "Copy File [-r] [-f] [-c] <Source> <Dest>"
+    },
+    {
+      "tag": "-f",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00a13d90",
+      "in_rel_dyn": false,
+      "category": "cli_flag",
+      "cstr_preview": "Copy File [-r] [-f] [-c] <Source> <Dest>"
+    },
+    {
+      "tag": "-options",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00a148f4",
+      "in_rel_dyn": false,
+      "category": "cli_flag",
+      "cstr_preview": "Open [-options] filename"
+    },
+    {
+      "tag": "-r",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00a13d90",
+      "in_rel_dyn": false,
+      "category": "cli_flag",
+      "cstr_preview": "Copy File [-r] [-f] [-c] <Source> <Dest>"
+    },
+    {
+      "tag": "10",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x009644cb",
+      "in_rel_dyn": true,
+      "category": "numeric_token",
+      "cstr_preview": "m_avIndexFileId12B[10]"
+    },
+    {
+      "tag": "11",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x009644e2",
+      "in_rel_dyn": true,
+      "category": "numeric_token",
+      "cstr_preview": "m_avIndexFileId12B[11]"
+    },
+    {
+      "tag": "12",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00ac9628",
+      "in_rel_dyn": true,
+      "category": "numeric_token",
+      "cstr_preview": "MP4: p_content_info->Data.mp4.mp4DubContentInfo.faceCommonInfo.faceDetectionEngineInfo[15],[14],"
+    },
+    {
+      "tag": "13",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00ac9628",
+      "in_rel_dyn": true,
+      "category": "numeric_token",
+      "cstr_preview": "MP4: p_content_info->Data.mp4.mp4DubContentInfo.faceCommonInfo.faceDetectionEngineInfo[15],[14],"
+    },
+    {
+      "tag": "14",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00ac9628",
+      "in_rel_dyn": true,
+      "category": "numeric_token",
+      "cstr_preview": "MP4: p_content_info->Data.mp4.mp4DubContentInfo.faceCommonInfo.faceDetectionEngineInfo[15],[14],"
+    },
+    {
+      "tag": "15",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00ac9628",
+      "in_rel_dyn": true,
+      "category": "numeric_token",
+      "cstr_preview": "MP4: p_content_info->Data.mp4.mp4DubContentInfo.faceCommonInfo.faceDetectionEngineInfo[15],[14],"
+    },
+    {
+      "tag": "17",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00a3f9ad",
+      "in_rel_dyn": true,
+      "category": "numeric_token",
+      "cstr_preview": "\u0006\u000e+4\u0004\u0001\u0001\u0006\u000e\u0006\u0004\u0001\u0001\u0001\u0007\u0001\u0006\u000e+4\u0004\u0001\u0001\u0006\u000e\u0006\u0004\u0001\u0001\u0001\u0007\u0002\u0006\u000e+4\u0004\u0001\u0001\u0006\u000e\u0006\u0004\u0001\u0001\u0001\u0007\u0003\u0006\u000e+4\u0004\u0001\u0001\u0006\u000e\u0006\u0004\u0001\u0001\u0001\u0007\u0004bool MetaConverterImpl::ConvertC"
+    },
+    {
+      "tag": "AccessPath",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00973fbd",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "GetEntryIDFromAccessPath [AccessPath][ContentType(0:DCF/1:MP4_MPEG4/2:MP4_AVC/3:AVCHD/4:M2PS/5:D"
+    },
+    {
+      "tag": "BK",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00ad99a6",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "[BK]"
+    },
+    {
+      "tag": "BgmNo01",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x009751cc",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "AddHighlightBgm [BgmSetCount][Valid01(\"true\"/\"false\")][BgmNo01]...[Valid08(\"true\"/\"false\")][BgmN"
+    },
+    {
+      "tag": "BgmNo08",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x009751cc",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "AddHighlightBgm [BgmSetCount][Valid01(\"true\"/\"false\")][BgmNo01]...[Valid08(\"true\"/\"false\")][BgmN"
+    },
+    {
+      "tag": "BgmSetCount",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x009751cc",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "AddHighlightBgm [BgmSetCount][Valid01(\"true\"/\"false\")][BgmNo01]...[Valid08(\"true\"/\"false\")][BgmN"
+    },
+    {
+      "tag": "CH",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00b852d0",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "SETRECATTRIBUTE [AAC/LPCM] [CH]"
+    },
+    {
+      "tag": "ContentId",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00974048",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "GetMp4PbInfoCmd [groupId] [ContentId]"
+    },
+    {
+      "tag": "DV",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x009dbdb4",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "[DV]"
+    },
+    {
+      "tag": "DeletNum",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x0097630d",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "DeleteWavContentCmd [Pattern] [DeletNum] [groupId] [contentId]"
+    },
+    {
+      "tag": "EF",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00a4acc8",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "[EF] Check Accumuration of ListCount(VideoInfoList)"
+    },
+    {
+      "tag": "EVENT",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00986cc5",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "[AVI][EVENT] "
+    },
+    {
+      "tag": "End",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00974355",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "SimpleRecStartMp4ContentCmd [Start] [End] [Pattern]"
+    },
+    {
+      "tag": "EntryOrder",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00973f65",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "GetDcfNumberFromContentId [ContentId(Hexadecimal)][EntryOrder]"
+    },
+    {
+      "tag": "Filenum",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00976413",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "MakeWavContentsCmd [Start] [End] [Pattern] [TimePattern] [pattern] [Filenum]"
+    },
+    {
+      "tag": "GP",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00b5dac4",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "GETPLAYCONTENTCNT [CAT(O/P/H/R)] [CntType(DCF/MP4M/MP4A/AVCHD/M2PS/DVD/DV)] [entType(PRE/POST)] "
+    },
+    {
+      "tag": "HD",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x009dbd96",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "[HD]"
+    },
+    {
+      "tag": "HS",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x009af3f8",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "DUMMYCALL : [MENC], [MDEC], [ADEC], [SENC], [SDEC], [HS], [CONV]"
+    },
+    {
+      "tag": "ID",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x009694c1",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "IdChange [ID]"
+    },
+    {
+      "tag": "IF",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00976b6b",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "[IF]       "
+    },
+    {
+      "tag": "IN",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00961dbb",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "[IN]isDiscBurnFileCreate"
+    },
+    {
+      "tag": "In",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00a5fce4",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "[In](*mpp_hdAvcIfo)->RegisterContent"
+    },
+    {
+      "tag": "Index",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00976797",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "SetRepresentativeCmd [Index]"
+    },
+    {
+      "tag": "IsInterrupt",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00975b0d",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "RegisterMp4DubbingContent [AccessPath][IsInterrupt][nAutoDividedGroupInfo(0-n)]"
+    },
+    {
+      "tag": "KB",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00b55230",
+      "in_rel_dyn": false,
+      "category": "short_non_subsystem",
+      "cstr_preview": "TARGET <n>, DEBUGSIZE, BRTP(BITRATETYPE) <n>, MGTP(MARGINTYP) <n>, SSM(Set Still Size Margin [ta"
+    },
+    {
+      "tag": "LENGTH",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x0099b64e",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "FlashRead  : avi flash Read [LENGTH] <HANDLE> "
+    },
+    {
+      "tag": "LOCATION",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x0098742b",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "[AVI][LOCATION] "
+    },
+    {
+      "tag": "MB",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00b31bdf",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": " [MB]"
+    },
+    {
+      "tag": "MS",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00ad9974",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "[MS]"
+    },
+    {
+      "tag": "MetaData",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00976026",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "RegisterXavcContentCmd [Start] [End] [MetaData] [Time pattern] [Relay 0:off, 1:1st media, 2:2nd "
+    },
+    {
+      "tag": "NO",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00a78f74",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "WRITE [INDEX/MOBJ/MPLS/CLPI] [NO]"
+    },
+    {
+      "tag": "No",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00aa467e",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "[No]: stcid  pts      t_offset    x/y    width/height thumbRef f_score  f_exp(Val:Stat)         "
+    },
+    {
+      "tag": "OK",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x009a1513",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "[OK]:"
+    },
+    {
+      "tag": "OM",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x0099cc0f",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "SetSMI [index] [SectorName(Hex)] [handle] [status] [OM]"
+    },
+    {
+      "tag": "Pattern",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00974355",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "SimpleRecStartMp4ContentCmd [Start] [End] [Pattern]"
+    },
+    {
+      "tag": "SD",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x009dbd9b",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "[SD]"
+    },
+    {
+      "tag": "Start",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00974355",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "SimpleRecStartMp4ContentCmd [Start] [End] [Pattern]"
+    },
+    {
+      "tag": "TimePattern",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00976223",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "RegisterWavContentCmd [Start] [End] [Pattern] [TimePattern] [pattern]"
+    },
+    {
+      "tag": "UMID",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00976026",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "RegisterXavcContentCmd [Start] [End] [MetaData] [Time pattern] [Relay 0:off, 1:1st media, 2:2nd "
+    },
+    {
+      "tag": "WP",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x0099ac38",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "avi flash SetWP [WP] <Handle> "
+    },
+    {
+      "tag": "bytes",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00a141c2",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "Make File  : MKFILE <FileName> [bytes] [options... ]"
+    },
+    {
+      "tag": "case",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00974507",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "Avc2Mp4OrderCmd [case] [size]"
+    },
+    {
+      "tag": "contentId",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x0097630d",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "DeleteWavContentCmd [Pattern] [DeletNum] [groupId] [contentId]"
+    },
+    {
+      "tag": "count",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00973ed6",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "SetUnwrittenDcfContentCount [count]"
+    },
+    {
+      "tag": "day",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x0097408e",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "PreRegisterDcfContentCmd [dirNumber(100-999)] [fileNumber(0001-9999)] [year] [month] [day] [hour"
+    },
+    {
+      "tag": "dirNum",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00a0e096",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "Notify create dir num. [ptr] [dirNum]"
+    },
+    {
+      "tag": "emType",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00974f36",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "AddHighlightScene [category(2)][groupId(1-n)][contentId(1-n)][bValid(\"true\"/\"false\")][emType][nT"
+    },
+    {
+      "tag": "end",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x0097453c",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "SimpleRecRegMp4Content [start] [end]"
+    },
+    {
+      "tag": "entryId.contentId",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00974577",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "RegisterJpegAttribute [entryId.groupId] [entryId.contentId]"
+    },
+    {
+      "tag": "entryId.groupId",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00974577",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "RegisterJpegAttribute [entryId.groupId] [entryId.contentId]"
+    },
+    {
+      "tag": "ep",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00a7b8a0",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "SETRSMATTR [0:real/1:vtl] [list] [item] [mark] [ttl] [chp] [ep] [F(0)/I(1)] [skip] [S(0)/C(1)/T("
+    },
+    {
+      "tag": "groupId",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00974048",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "GetMp4PbInfoCmd [groupId] [ContentId]"
+    },
+    {
+      "tag": "hour",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x0097408e",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "PreRegisterDcfContentCmd [dirNumber(100-999)] [fileNumber(0001-9999)] [year] [month] [day] [hour"
+    },
+    {
+      "tag": "id",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x0099a85a",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "avi flash IDchange [id]"
+    },
+    {
+      "tag": "month",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x0097408e",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "PreRegisterDcfContentCmd [dirNumber(100-999)] [fileNumber(0001-9999)] [year] [month] [day] [hour"
+    },
+    {
+      "tag": "ms",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x0096ca89",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "[AVI][MON] FLUSH_FILE_ORIGINAL : %ld [ms]"
+    },
+    {
+      "tag": "nEndHoldDuration",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00974f36",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "AddHighlightScene [category(2)][groupId(1-n)][contentId(1-n)][bValid(\"true\"/\"false\")][emType][nT"
+    },
+    {
+      "tag": "nEndTimeOffsetInContent",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00974f36",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "AddHighlightScene [category(2)][groupId(1-n)][contentId(1-n)][bValid(\"true\"/\"false\")][emType][nT"
+    },
+    {
+      "tag": "nGetCount",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00973d6f",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "GetDateContentsCountList [ContentType(0:DCF/1:M2PS/2:AVCHD/3:ALL)][nDateIndex(1-)][nGetCount]"
+    },
+    {
+      "tag": "nMarkingSetMaxCount",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00974c3c",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "InsertMarkingInfo [ContentType(0:AVCHD/1:M2PS/2:DCF/3:MP4/4:XAVC)][category(0-n)][groupId(1-n)]["
+    },
+    {
+      "tag": "nMixRateBgm",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00974e59",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "SetHighlightScenarioCommonInfo [nTimescale][bThemeValid(\"true\"/\"false\")]...[nMixRateBgm] (total "
+    },
+    {
+      "tag": "nSceneDuration",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00974f36",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "AddHighlightScene [category(2)][groupId(1-n)][contentId(1-n)][bValid(\"true\"/\"false\")][emType][nT"
+    },
+    {
+      "tag": "nTimescale",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00974c3c",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "InsertMarkingInfo [ContentType(0:AVCHD/1:M2PS/2:DCF/3:MP4/4:XAVC)][category(0-n)][groupId(1-n)]["
+    },
+    {
+      "tag": "no",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00a1f741",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "Select Logical Drive Monitor : Select [no]"
+    },
+    {
+      "tag": "non",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x009767bd",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "FlushAviCmd [non]"
+    },
+    {
+      "tag": "none",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00973e9d",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "GetRemainContentCount [none]"
+    },
+    {
+      "tag": "pattern",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00976223",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "RegisterWavContentCmd [Start] [End] [Pattern] [TimePattern] [pattern]"
+    },
+    {
+      "tag": "pointer",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x009eab6e",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "Pair off CommonDcfMsv pointer [pointer] [pointer]"
+    },
+    {
+      "tag": "ptr",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00a0e096",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "Notify create dir num. [ptr] [dirNum]"
+    },
+    {
+      "tag": "size",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00974507",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "Avc2Mp4OrderCmd [case] [size]"
+    },
+    {
+      "tag": "start",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x0097453c",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "SimpleRecRegMp4Content [start] [end]"
+    },
+    {
+      "tag": "writeChar",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00a1492b",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "Write [writeSize] [writeChar]"
+    },
+    {
+      "tag": "writeSize",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00a1492b",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "Write [writeSize] [writeChar]"
+    },
+    {
+      "tag": "xx",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00b337f1",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "ex) MPR STILL BURST [BST/BRK/MLT] [xx] [yy]"
+    },
+    {
+      "tag": "year",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x0097408e",
+      "in_rel_dyn": false,
+      "category": "cli_param_or_format",
+      "cstr_preview": "PreRegisterDcfContentCmd [dirNumber(100-999)] [fileNumber(0001-9999)] [year] [month] [day] [hour"
+    },
+    {
+      "tag": "yy",
+      "domain": "M9R",
+      "shard_state": "LOCATED",
+      "sample_vaddr": "0x00b337f1",
+      "in_rel_dyn": true,
+      "category": "short_non_subsystem",
+      "cstr_preview": "ex) MPR STILL BURST [BST/BRK/MLT] [xx] [yy]"
+    }
+  ],
+  "tag_spec_ready_receipt": {
+    "path": "artifacts/analysis/libmpr/tag_spec_ready_receipt.json",
+    "sha256": "9879d4d1730b61cc4d2aabb495c236522d646d9a2f0a8f81ee575e3154f83558",
+    "verified_count": 411
+  }
+}
