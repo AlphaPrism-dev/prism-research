@@ -44,6 +44,7 @@ AP_HW_ON = {
     "scu-seed", "scu-size-2k",          # AP-02: live SCU words + 2 KiB SCU window
     "pl330-abort-line",                 # AP-04: dedicated PL330 abort lines INTID 144/177
     "gic-live-targets",                 # AP-05: per-INTID SPI targets from live ITARGETSR
+    "pcie-phy-size-256k",               # AP-15: live 0x40000 pcie_i PHY window (same base decode)
 }
 # CP property name -> state field
 CP_HW_ON = {
@@ -70,6 +71,9 @@ CP_HW_ON = {
     "cp-vout-ready": "cp_vout_ready",          # E9883
     "cp-reg-store": "cp_reg_store",            # E9870
     "cp-evsel-u1": "cp_evsel_u1",              # E9870
+    # 2026-12-13 backlog session (CP items): live MMU window attributes
+    "cp-live-windows": "cp_live_windows",      # CP-02: 0xC0000000..0xD3FFFFFF live windows
+    "cp-memcfg4-device": "cp_memcfg4_device",  # CP-03: memcfg4 is Device live, not RAM
 }
 # Default-on CP models kept in a file-scope variable (layout-neutral): property name -> its initialiser.
 CP_HW_ON_FILE_SCOPE = {
