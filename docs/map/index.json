@@ -10609,7 +10609,8 @@
         "VCD52",
         "VCD53",
         "VCD54",
-        "VCD55"
+        "VCD55",
+        "VCD56"
       ],
       "inactive_claims": [
         "VCD35",
@@ -60716,6 +60717,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9894": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD56",
+        "file": "9894-vcdcodec-zima-pe-vliw-wave4-replays.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9896": [
       {
         "area": "uxcscn",
@@ -70811,6 +70821,9 @@
       "libmpr"
     ],
     "9893-vcdcodec-zima-audio-video-codec-pe-isa-and-replays.md": [
+      "vcdcodec"
+    ],
+    "9894-vcdcodec-zima-pe-vliw-wave4-replays.md": [
       "vcdcodec"
     ],
     "9896-uxcscn-phase1-parser-tables-and-uxd-atlas-verification.md": [

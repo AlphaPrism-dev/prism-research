@@ -43,9 +43,9 @@
         "header_name": "SA_SMOD_0x21",
         "size": 80516,
         "address": "0x62f2c984",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "goal": "Determine what this SABIN container implements and its command/data contract.",
-        "note": "SABIN v5 container (tag SA_SMOD_0x21, hdr 0x200, 1 sub-image(s): SMOD____0x21@0x200(80004B,ISA=0x3442)). BK4 RAM VA 0x62f2c984 (PA 0x02f2c984, CX62600_ALLLANG.bin 0x0ac984 in unit 0x00bd0000 slot 60, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0xc37634f9, av-cam 0x63d7e1b4 walk, 11 DMA descriptors, 99 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (6 PE VLIW seg(s); embedded PE VLIW (slot0_p1=26, slot1_nop=201); 6 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]).",
+        "note": "SABIN v5 container (tag SA_SMOD_0x21, hdr 0x200, 1 sub-image(s): SMOD____0x21@0x200(80004B,ISA=0x3442)). BK4 RAM VA 0x62f2c984 (PA 0x02f2c984, CX62600_ALLLANG.bin 0x0ac984 in unit 0x00bd0000 slot 60, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0xc37634f9, av-cam 0x63d7e1b4 walk, 11 DMA descriptors, 99 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (6 PE VLIW seg(s); embedded PE VLIW (slot0_p1=26, slot1_nop=201); 6 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]). E9894 Wave 4 strict-bar SPEC_READY: inline 0x50000000 scalar CFG verified (1,807 insns, 0 non-[O] outside 0x0009/0x000a trampoline); all 8 unique / 26 total embedded PE VLIW codebooks 100% [O]-decoded and live-executed bit-exact on unmodified binary (482/482 unique, 1,499/1,499 total bundles, 4,196 cycles, 0 unknown ops; bit-exact cb0 K4 memset16, cb3 K2 3x3 morphological dilation, cb3 K5 4x4 block splat; closes C1A containers to 6/6 = 100% SPEC_READY).",
         "source": [
           "index/vcdcodec-scan",
           "E0881"
@@ -57,7 +57,8 @@
         "evidence": [
           "E0886",
           "E0887",
-          "E9664"
+          "E9664",
+          "E9894"
         ]
       },
       {

@@ -2,6 +2,8 @@
 """Unit tests and canonical binary replay verification for tools.research.zima_dsp_isa."""
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 import struct
 import subprocess
@@ -43,7 +45,9 @@ from tools.research.zima_dsp_isa import (
     extract_pe_vliw_bundles,
     run_binary_replay_proofs,
     run_e9667_pe_replay_proofs,
+    extract_nested_sub_images,
     run_e9890_pe_replay_proofs,
+    run_e9894_pe_replay_proofs,
     scan_sabin_corpus,
 )
 
@@ -538,6 +542,98 @@ class TestPeVliwInnerIsaAndSimulator(unittest.TestCase):
         self.assertEqual(seen, [0x000A, 0x0009])
 
 
+    def test_wave4_opt_in_decoder_and_fail_closed(self) -> None:
+        # Baseline (wave4=False) retains E9890/E9893 strictness
+        self.assertEqual(decode_pe_alu_lane(3, (0x6 << 9) | (1 << 5) | 2).confidence, "U")
+        self.assertEqual(decode_pe_alu_lane(4, (0x5 << 9) | (1 << 5) | 2).confidence, "U")
+        self.assertEqual(decode_pe_alu_lane(2, (0x8 << 9) | (1 << 5) | 2).confidence, "U")
+        self.assertEqual(decode_pe_alu_lane(0, (0x0 << 9) | (0xF << 5) | 0x1B).confidence, "U")
+        self.assertEqual(decode_pe_m0(0x397, 0x6, 0).confidence, "U")
+
+        # Wave 4 (wave4=True) promotes live-verified E9894 ops to [O]
+        self.assertEqual(decode_pe_alu_lane(0, (0x0 << 9) | (0x8 << 5) | 0x12, wave4=True).mnemonic, "set_simd16")
+        self.assertEqual(decode_pe_alu_lane(2, (0x0 << 9) | (0x2 << 5) | 0x05, wave4=True).operands, "m1_ptr1")
+        self.assertEqual(decode_pe_alu_lane(0, (0x2 << 9) | (1 << 5) | 2, wave4=True).mnemonic, "cmp_hs_t0")
+        self.assertEqual(decode_pe_alu_lane(2, (0x3 << 9) | (0xF << 5) | 3, wave4=True).mnemonic, "neg")
+        self.assertEqual(decode_pe_alu_lane(1, (0x4 << 9) | (1 << 5) | 2, wave4=True).mnemonic, "cmp_hi_t1")
+        self.assertEqual(decode_pe_alu_lane(4, (0x5 << 9) | (1 << 5) | 2, wave4=True).mnemonic, "smuad")
+        self.assertEqual(decode_pe_alu_lane(3, (0x6 << 9) | (1 << 5) | 2, wave4=True).mnemonic, "sub_sat0")
+        self.assertEqual(decode_pe_alu_lane(2, (0x8 << 9) | (1 << 5) | 2, wave4=True).mnemonic, "clamp_asr")
+        self.assertEqual(decode_pe_alu_lane(3, (0x9 << 9) | (1 << 5) | 2, wave4=True).mnemonic, "pack16")
+        self.assertEqual(decode_pe_alu_lane(4, (0xA << 9) | (1 << 5) | 2, wave4=True).mnemonic, "sel_t0")
+        self.assertEqual(decode_pe_m0(0x397, 0x6, 0, wave4=True).mnemonic, "ld.2sh")
+        self.assertEqual(decode_pe_m1(0x387, 0xA, (7 << 3) | 7, wave4=True).operands, "[ptr0+=4], M0")
+        self.assertEqual(decode_pe_lmem(0x00, 0x11, 0, wave4=True).operands, "[R2+imm_c]")
+
+        # Unproven FPU (L1 op4 ra=0xF) and unproven M0 wsrc=7 / M1 wsrc=6 stay fail-closed [U]
+        self.assertEqual(decode_pe_alu_lane(1, (0x4 << 9) | (0xF << 5) | 2, wave4=True).confidence, "U")
+        self.assertEqual(decode_pe_m0(0x387, 0xA, 7, wave4=True).confidence, "U")
+        self.assertEqual(decode_pe_m1(0x387, 0xA, (7 << 3) | 6, wave4=True).confidence, "U")
+
+    def test_wave4_simulator_packed_clamp_smuad_shift_and_fail_closed(self) -> None:
+        slot0 = decode_pe_vliw_bundle(*(int.from_bytes(p, "little") for p in PE_SLOT0_PLANES), index=0)
+        slot1 = decode_pe_vliw_bundle(*(int.from_bytes(p, "little") for p in PE_SLOT1_NOP_PLANES), index=1)
+
+        def _pack_bnd(idx: int, lanes: dict[int, int], wb: dict[int, int], ctrl: int = PE_CTRL_NORMAL):
+            w = 0
+            for li in range(6):
+                lv = lanes.get(li, PE_LANE_NOP)
+                w |= (lv & 0x1FFF) << (13 * li)
+            w |= (PE_M_NOP & 0x3FF) << 78
+            w |= (PE_M_NOP & 0x3FF) << 88
+            p1_hi = (
+                ((PE_LMEM_RD_NOP & 0x3F) << 34)
+                | (0xF << 40)
+                | (0xF << 47)
+                | ((PE_LMEM_WR_NOP & 0x3F) << 51)
+                | ((wb.get(0, PE_XBAR_NOP) & 0xF) << 60)
+            )
+            w |= (p1_hi >> 34) << 98
+            for r in range(1, 16):
+                w |= (wb.get(r, PE_XBAR_NOP) & 0xF) << (128 + 4 * (r - 1))
+            w |= (ctrl & 0xF) << 188
+            return decode_pe_vliw_bundle(w & ((1 << 64) - 1), (w >> 64) & ((1 << 64) - 1), (w >> 128) & ((1 << 64) - 1), index=idx)
+
+        # b2: L5 agu_cfg r0, R0 (pe_cfg[0]=0xFF80007F -> [-128,+127]); L4 smuad R1, R2 -> R5; L3 sub_sat0 R3, R4 -> R6
+        b2 = _pack_bnd(
+            2,
+            {
+                5: (0x9 << 9) | (0 << 5) | 0,
+                4: (0x5 << 9) | (1 << 5) | 2,
+                3: (0x6 << 9) | (3 << 5) | 4,
+            },
+            {5: 4, 6: 3},
+        )
+        # b3: L2 clamp_asr R7, #0 -> R8 (clamps -200 -> -128); L3 lsr R9, #32 -> R10 (saturates to 0)
+        b3 = _pack_bnd(
+            3,
+            {
+                2: (0x8 << 9) | (7 << 5) | 0x17,
+                3: (0xC << 9) | (9 << 5) | 0x12,
+            },
+            {8: 2, 10: 3},
+        )
+        stream = struct.pack("<6I", 2 << 24, (3 << 24) | (32 << 16), 0, 1 << 24, 1 << 24, 1 << 24)
+        sim = ZimaPeVliwSimulator(wave4=True)
+        sim.regs[0] = 0xFF80007F
+        sim.regs[1] = ((-3 & 0xFFFF) << 16) | (4 & 0xFFFF)
+        sim.regs[2] = ((5 & 0xFFFF) << 16) | (6 & 0xFFFF)
+        sim.regs[3] = 5
+        sim.regs[4] = 12
+        sim.regs[7] = (-200) & 0xFFFFFFFF
+        sim.regs[9] = 0x12345678
+        sim.run(stream, (slot0, slot1, b2, b3), 0, bytearray(0x100))
+        self.assertEqual(sim.regs[5], (4 * 6 + (-3) * 5) & 0xFFFFFFFF)  # 9
+        self.assertEqual(sim.regs[6], 0)  # max(0, 5 - 12) == 0
+        self.assertEqual(sim.regs[8], (-128) & 0xFFFFFFFF)  # clamp(-200, -128, 127)
+        self.assertEqual(sim.regs[10], 0)  # lsr by 32 saturates to 0
+
+        # Same stream MUST fault fail-closed when wave4=False!
+        sim_base = ZimaPeVliwSimulator(wave4=False)
+        with self.assertRaises(ZimaFault):
+            sim_base.run(stream, (slot0, slot1, b2, b3), 0, bytearray(0x100))
+
+
 class TestCanonicalSabinCorpus(unittest.TestCase):
     def setUp(self) -> None:
         self.sabin_dir = _locate_canonical_sabin_dir()
@@ -776,6 +872,130 @@ class TestCanonicalSabinCorpus(unittest.TestCase):
 
         unexecuted_o = sorted(corpus_keys - live_keys)
         self.assertEqual(unexecuted_o, [], f"Corpus [O] signatures never executed in live replays: {unexecuted_o}")
+
+
+    def test_e9894_pe_vliw_wave4_8container_replays(self) -> None:
+        rep = run_e9894_pe_replay_proofs(self.sabin_dir)
+        self.assertEqual(rep["evidence"], "E9894")
+        self.assertEqual(rep["containers_verified"], 8)
+        self.assertTrue(rep["c1a_containers_closed_100pct"])
+        self.assertEqual(
+            rep["promoted_spec_ready_containers"],
+            [
+                "sa_defect.bin",
+                "sa_frc2.bin",
+                "sa_lfnr_minna0.bin",
+                "sa_lfnr_minna1.bin",
+                "sa_lfnr_zma0.bin",
+                "sa_sftfcs.bin",
+                "sa_smod.bin",
+                "sa_tbox.bin",
+            ],
+        )
+        self.assertEqual(rep["total_sub_images_verified"], 15)
+        self.assertEqual(rep["total_codebooks_verified"], 56)
+        self.assertEqual(rep["total_bundles_executed_unique"], 2415)
+        self.assertEqual(rep["total_bundles_covered_all_codebooks"], 3557)
+        self.assertEqual(rep["total_scalar_cfg_insns_verified"], 24923)
+        self.assertEqual(rep["total_scalar_cfg_non_O_outside_trampoline"], 0)
+        self.assertEqual(rep["corpus_nested_overlays_discovered"], 97)
+        self.assertEqual(rep["wave4_delta_O_counts"]["unexecuted_wave4_O_count"], 0)
+
+        for fn, entry in rep["containers"].items():
+            self.assertEqual(entry["bundles_executed_unique"], entry["bundles_unique"], fn)
+            self.assertEqual(entry["scalar_cfg_non_O_outside_trampoline"], 0, fn)
+
+        cov = rep["corpus_pe_vliw_decode_coverage_wave4"]
+        self.assertEqual(cov["total_bundles"], 13204)
+        self.assertEqual(cov["fully_decoded_O_bundles"], 9461)
+        self.assertEqual(cov["zero_unknown_bundles"], 11663)
+
+        receipt = REPO_ROOT / "artifacts/tests/tier1-vcdcodec-e9894/pe_vliw_replay_receipt.json"
+        if receipt.is_file():
+            raw = receipt.read_bytes()
+            self.assertNotIn(b"\r", raw)
+            expected_raw = (json.dumps(rep, indent=2) + "\n").encode("utf-8")
+            self.assertEqual(raw, expected_raw)
+
+    def test_e9894_every_wave4_corpus_O_signature_is_live_executed(self) -> None:
+        def _raw_o_keys_w4(bundle):
+            db = disassemble_pe_bundle(bundle, wave4=True)
+            keys = set()
+            if db.ctrl_op.confidence == "O":
+                keys.add(("CTRL", bundle.is_slot0_return, bundle.ctrl))
+            if not bundle.is_slot0_return and not bundle.is_slot1_nop:
+                for li, lv in enumerate(bundle.alu_lanes):
+                    if lv != PE_LANE_NOP:
+                        op = next(o for o in db.alu_ops if o.unit == f"L{li}")
+                        if op.confidence == "O":
+                            op4 = (lv >> 9) & 0xF
+                            ra = (lv >> 5) & 0xF
+                            if op4 == 0 and 4 <= ra <= 7:
+                                keys.add(("ALU", li, 0, "cmov", ra))
+                            elif op4 == 0 and ((li == 0 and ra == 8) or (li == 2 and ra == 2)):
+                                keys.add(("ALU", li, 0, ra))
+                            elif op4 == 3 and li == 3 and ra in (0, 1):
+                                keys.add(("ALU", 3, 3, ra))
+                            else:
+                                keys.add(("ALU", li, op4))
+            if db.m0_op is not None and db.m0_op.confidence == "O":
+                keys.add(("M0", bundle.m0, bundle.m0_mode))
+            if db.m1_op is not None and db.m1_op.confidence == "O":
+                keys.add(("M1", bundle.m1, bundle.m1_mode))
+            if db.lmem_op is not None and db.lmem_op.confidence == "O":
+                keys.add(("LMEM", bundle.lmem_op, bundle.lmem_rd))
+            if not bundle.is_slot0_return and not bundle.is_slot1_nop:
+                for r, xv in enumerate(bundle.xbar16):
+                    if xv != PE_XBAR_NOP:
+                        op = next(o for o in db.xbar_ops if o.unit == f"R{r}")
+                        if op.confidence == "O":
+                            if 8 <= xv <= 13:
+                                keys.add(("XBAR", xv, r & 1))
+                            else:
+                                keys.add(("XBAR", xv))
+            return keys
+
+        live_files_e9667_e9890 = (
+            "sa_aes_sha2.bin", "sa_rotate90.bin", "sa_fec_enc32.bin", "sa_zphdefdet.bin",
+            "sa_dcv.bin", "sa_bayes_tracker.bin", "sa_bayes_tracker_edge.bin",
+            "sa_aed.bin", "sa_sftfcs.bin", "sa_nlap.bin", "sa_cecil.bin",
+        )
+        live_files_e9894 = (
+            "sa_lfnr_minna0.bin", "sa_lfnr_minna1.bin", "sa_lfnr_zma0.bin",
+            "sa_defect.bin", "sa_sftfcs.bin", "sa_smod.bin", "sa_tbox.bin", "sa_frc2.bin",
+        )
+        live_keys = set()
+        for fn in live_files_e9667_e9890:
+            raw_l = (self.sabin_dir / fn).read_bytes()
+            sub_l = parse_sabin_container(raw_l, fn).sub_images[0]
+            seg_l = next(s for s in sub_l.segments if s.pe_bundle_count is not None)
+            for b in extract_pe_vliw_bundles(raw_l, sub_l, seg_l):
+                live_keys |= _raw_o_keys_w4(b)
+            if fn == "sa_aes_sha2.bin":
+                b_sha = next(b for _, b in extract_embedded_pe_codebooks(raw_l) if len(b) == 73)
+                for b in b_sha:
+                    live_keys |= _raw_o_keys_w4(b)
+        for fn in live_files_e9894:
+            raw_l = (self.sabin_dir / fn).read_bytes()
+            for _, bnds in extract_embedded_pe_codebooks(raw_l):
+                for b in bnds:
+                    live_keys |= _raw_o_keys_w4(b)
+
+        corpus_keys = set()
+        for path in sorted(self.sabin_dir.glob("*.bin")):
+            raw = path.read_bytes()
+            if len(raw) < 4 or struct.unpack_from("<I", raw, 0)[0] != SABIN_MAGIC:
+                continue
+            c = parse_sabin_container(raw, path.name)
+            for sub in c.sub_images:
+                for seg in sub.segments:
+                    if seg.pe_bundle_count is None:
+                        continue
+                    for b in extract_pe_vliw_bundles(raw, sub, seg):
+                        corpus_keys |= _raw_o_keys_w4(b)
+
+        unexecuted_o = sorted(corpus_keys - live_keys)
+        self.assertEqual(unexecuted_o, [], f"Wave 4 corpus [O] signatures never executed: {unexecuted_o}")
 
 
 if __name__ == "__main__":
