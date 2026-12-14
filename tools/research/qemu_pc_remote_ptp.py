@@ -45,6 +45,8 @@ from tools.research.qemu_headless_receipt import (
 from tools.research.qemu_ptp_device_info import parse_device_info, still_image_endpoints
 from tools.research.qemu_wbi_media_flows import _load_rear_panel, build_wbi_env, count_nonblack_pixels
 from tools.research.sony_ptp_controls import FORMATS, parse_properties
+from tools.research.qemu_runtime import socket_tempdir
+from tools.research.qemu_runtime import require_qemu_run_script
 
 IDT_CAM_SHA256 = 'd21e2c0b6b87f49f70ccf451781093037db8093b5a378587ec0029a16dcaef92'
 DWC3_REGISTERS = {'GCTL': 0xF020C110, 'GEVNTCOUNT0': 0xF020C40C, 'DCFG': 0xF020C700,
@@ -319,7 +321,7 @@ def run(args) -> dict:
                                'Packaged inputs with a stand-in ulogio.bin, NFC_RFDET_IDLE=1, no lens, '
                                'no SD card, HDMI unplugged.'])
     rear_panel = _load_rear_panel()
-    with tempfile.TemporaryDirectory(prefix='a6400-pcremote-') as temp:
+    with socket_tempdir('a6400-pcremote') as temp:
         scratch = Path(temp)
         qmp_path, usb_path = scratch / 'qmp', scratch / 'usbhost'
         env = build_wbi_env(run_dir=scratch / 'run', sd_image=Path(), sd_sha256='', qmp_sock=qmp_path,
@@ -345,7 +347,7 @@ def run(args) -> dict:
             report['events'].append(dict(t=round(time.monotonic() - started, 1), kind=kind, **data))
 
         log = (report_dir / 'console.log').open('wb')
-        proc = subprocess.Popen(['bash', str(PROJECT_ROOT / 'emulators/qemu-a6400/run.sh')], cwd=PROJECT_ROOT,
+        proc = subprocess.Popen(['bash', str(require_qemu_run_script())], cwd=PROJECT_ROOT,
                                 env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                                 start_new_session=True)
         qmp = host_socket = None

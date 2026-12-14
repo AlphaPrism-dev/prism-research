@@ -15,6 +15,8 @@ import time
 from tools.research.qemu_boot_probe import Qmp
 from tools.research.qemu_usb_host_probe import read_registers
 from tools.research.qemu_ep0_host import Ep0Host
+from tools.research.qemu_runtime import socket_tempdir
+from tools.research.qemu_runtime import require_qemu_run_script
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'emulators/qemu-a6400/tools'))
@@ -108,7 +110,7 @@ def main():
     ]:
         report['inputs'][name] = {'path': str(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
 
-    with tempfile.TemporaryDirectory(prefix='qemu-uvc-smoke-') as temp:
+    with socket_tempdir('qemu-uvc-smoke') as temp:
         scratch = Path(temp)
         for name in ('mlv2_guard_arm', 'mlv2.req'):
             shutil.copy(args.loader / name, scratch / name)
@@ -146,7 +148,7 @@ def main():
         started = time.monotonic()
         with (out / 'console.log').open('wb') as log:
             proc = subprocess.Popen(
-                ['bash', str(ROOT / 'emulators/qemu-a6400/run.sh')],
+                ['bash', str(require_qemu_run_script())],
                 env=env, stdout=log, stderr=log, start_new_session=True,
             )
             try:

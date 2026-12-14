@@ -33,11 +33,14 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import socket
 import subprocess
 import tempfile
 import time
 from pathlib import Path
+
+from tools.research.qemu_runtime import socket_dir
 
 ROOT = Path(__file__).resolve().parents[2]
 DWC3 = 0xF020C000
@@ -190,8 +193,8 @@ class CompositeCase:
     def __init__(self, qemu: Path, report: dict, out: Path):
         self.out = out
         self.report = report
-        self.scratch = tempfile.TemporaryDirectory(prefix="dwc3-composite-")
-        root = Path(self.scratch.name)
+        self.scratch = socket_dir("dwc3-composite")
+        root = Path(self.scratch)
         self.qtest_path = root / "qtest"
         self.host_path = root / "host"
         command = [
@@ -204,7 +207,12 @@ class CompositeCase:
             "-qtest", f"unix:{self.qtest_path},server=on,wait=off",
         ]
         self.log = (out / "qemu.log").open("wb")
-        self.proc = subprocess.Popen(command, stdout=self.log, stderr=subprocess.STDOUT)
+        try:
+            self.proc = subprocess.Popen(command, stdout=self.log, stderr=subprocess.STDOUT)
+        except BaseException:
+            self.log.close()
+            shutil.rmtree(self.scratch, ignore_errors=True)
+            raise
         self.qt = QTest(self.qtest_path)
         self.host = Host(self.host_path)
         self.checks = []
@@ -546,7 +554,7 @@ class CompositeCase:
             self.proc.kill()
             self.proc.wait(10)
         self.log.close()
-        self.scratch.cleanup()
+        shutil.rmtree(self.scratch, ignore_errors=True)
 
 
 def digest(path: Path) -> str:

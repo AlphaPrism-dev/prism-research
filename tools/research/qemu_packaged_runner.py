@@ -68,6 +68,8 @@ from tools.research.qemu_wbi_media_flows import (
     count_nonblack_pixels,
     export_sd_tree,
 )
+from tools.research.qemu_runtime import socket_dir
+from tools.research.qemu_runtime import require_qemu_run_script
 
 TOOLS_DIR = PROJECT_ROOT / "emulators/qemu-a6400/tools"
 DATA_DIR = PROJECT_ROOT / "emulators/qemu-a6400/data"
@@ -289,7 +291,7 @@ class PackagedSession:
     def __enter__(self) -> "PackagedSession":
         rear_panel, moddev = load_frontends()
         self.out.mkdir(parents=True, exist_ok=True)
-        self.sock_dir = Path(tempfile.mkdtemp(prefix="a6400-packaged-"))
+        self.sock_dir = socket_dir("a6400-packaged")
         qmp_sock = self.sock_dir / "qmp.sock"
         ser_sock = self.sock_dir / "serial.sock"
         sd = self.sd
@@ -343,7 +345,7 @@ class PackagedSession:
         log = open(self.driver_log, "wb")
         self._log = log
         self.proc = subprocess.Popen(
-            ["bash", str(PROJECT_ROOT / "emulators/qemu-a6400/run.sh")],
+            ["bash", str(require_qemu_run_script())],
             cwd=str(PROJECT_ROOT), env=self.env, stdout=log, stderr=subprocess.STDOUT,
             start_new_session=True)
         self.qmp = rear_panel.Qmp(qmp_sock, self.proc)
@@ -697,8 +699,8 @@ def build_parser() -> argparse.ArgumentParser:
                     help="receipt directory (must not be inside the packaged data dir)")
     ap.add_argument("--packaged", action="store_true",
                     help="fix the packaged input preset (emulators/qemu-a6400/data)")
-    ap.add_argument("--data-dir", type=Path, default=None,
-                    help="use this packaged directory instead of --packaged's default")
+    ap.add_argument("--data-dir", "--inputs", dest="data_dir", type=Path, default=None,
+                    help="use this packaged directory instead of --packaged's default (alias: --inputs)")
     ap.add_argument("--mode", choices=("boot", "capture"), default="boot")
     ap.add_argument("--mod", type=Path, default=None, help="mod to stage and load")
     ap.add_argument("--extra-mod", dest="extra_mods", action="append", type=Path, default=[],
@@ -727,7 +729,7 @@ def build_parser() -> argparse.ArgumentParser:
                     help="copy the saved qcow2 here (default: <out>/snapshot-<TAG>.qcow2)")
     ap.add_argument("--loadvm", metavar="TAG", default=None)
     ap.add_argument("--snapshot-overlay", type=Path, default=None)
-    ap.add_argument("--timeout", type=float, default=600.0)
+    ap.add_argument("--timeout", "--seconds", dest="timeout", type=float, default=600.0)
     return ap
 
 

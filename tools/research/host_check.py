@@ -5,8 +5,9 @@
   python -m tools.research.host_check --write-config
 
 Prints how the checkout resolves its per-host paths (interpreter, tool roots,
-Ghidra, QEMU build, transient state) and whether heavy processes are running that
-would make a machine hand-off unsafe. It starts, stops and modifies nothing except
+Ghidra, QEMU build, transient state), runs a read-only QEMU doctor check
+(binary version against the toolchain pin, emulator checkout location), and
+whether heavy processes are running that would make a machine hand-off unsafe. It starts, stops and modifies nothing except
 ``--write-config``, which pins the resolved paths to
 ``artifacts/.host-state/<platform>/hostconfig.json`` for this host only. The file is never
 synced (see ``docs/HOST_SWITCHING.md``).
@@ -21,7 +22,9 @@ import re
 import socket
 import subprocess
 
-from project_paths import HOST_STATE_REL, PROJECT_ROOT, host_config, host_platform
+from project_paths import HOST_STATE_REL, PROJECT_ROOT, emulators_location, host_config, host_platform
+from tools.research.qemu_runtime import check_qemu_abi
+from tools.research.toolchain import toolchain_config
 
 GHIDRA_TCP_PORT = 8089
 _QEMU_RE = re.compile(r"qemu-system-(aarch64|arm)")
@@ -99,8 +102,8 @@ def running_heavy_processes() -> dict:
     qemu, ghidra = [], []
     for line in text.splitlines():
         parts = line.split(None, 2)
-        if len(parts) < 3:
-            continue
+        if len(parts) < 3 or not parts[0].isdigit():
+            continue  # a wrapped CommandLine continuation, not a process entry
         pid, command = int(parts[0]), parts[2]
         if _QEMU_RE.search(command):
             qemu.append(pid)
@@ -119,6 +122,25 @@ def write_config(config: dict, destination: Path) -> Path:
     return destination
 
 
+def qemu_doctor(config: dict | None = None) -> dict:
+    """Validate the local QEMU build against the toolchain pin and locate the emulators.
+
+    Read-only: runs ``qemu-system-arm --version`` when the binary exists and resolves
+    the emulator checkout (pinned / sibling / in-tree). Never raises.
+    """
+    config = config if config is not None else host_config()
+    pinned = toolchain_config()["qemu"]["version"]
+    qemu_value = config.get("qemu_build") or ""
+    abi = (check_qemu_abi(Path(qemu_value), pinned) if qemu_value else
+           {"binary": "", "present": False, "version": None, "pinned": pinned, "ok": False})
+    try:
+        directory, kind = emulators_location()
+        emulators = {"path": str(directory), "kind": kind, "ok": True}
+    except FileNotFoundError as exc:
+        emulators = {"path": "", "kind": "missing", "ok": False, "error": str(exc)}
+    return {"qemu": abi, "emulators": emulators}
+
+
 def collect(root=PROJECT_ROOT) -> dict:
     config = host_config(root)
     processes = running_heavy_processes()
@@ -132,6 +154,7 @@ def collect(root=PROJECT_ROOT) -> dict:
             "qemu_build": path_state(config["qemu_build"], expect_dir=True),
             "emulators": path_state(config["emulators"], expect_dir=True),
         },
+        "qemu_doctor": qemu_doctor(config),
         "processes": processes,
         "ghidra_port_free": port_is_free(GHIDRA_TCP_PORT),
     }
@@ -168,6 +191,12 @@ def format_report(report: dict) -> str:
         value = config.get(key) or "(unset)"
         lines.append(f"{key:<11} {value}  [{report['paths'][key]}]")
     procs = report["processes"]
+    doctor = report.get("qemu_doctor")
+    if doctor:
+        q, e = doctor["qemu"], doctor["emulators"]
+        lines.append(f"qemu doctor {q['binary'] or '(unset)'}  "
+                     f"[{q['version'] or 'missing'}; pin {q['pinned']}; {'ok' if q['ok'] else 'MISMATCH'}]")
+        lines.append(f"emulators   {e['path'] or '(missing)'}  [{e['kind']}]")
     lines.append(f"qemu procs  {_listing(procs['qemu'])}")
     lines.append(f"ghidra      {_listing(procs['ghidra'])}")
     lines.append(f"port {GHIDRA_TCP_PORT}  {'free' if report['ghidra_port_free'] else 'in use'}")

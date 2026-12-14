@@ -7,6 +7,7 @@ import socket
 import subprocess
 import tempfile
 import time
+from tools.research.qemu_runtime import socket_tempdir
 
 ROOT=Path(__file__).resolve().parents[2]
 
@@ -21,7 +22,7 @@ def main():
     out.mkdir(parents=True,exist_ok=False)
     binary=args.qemu_dir.resolve()/'build/qemu-system-arm'
     checks=[]
-    with tempfile.TemporaryDirectory(prefix='strict-ep0-qtest-') as temp:
+    with socket_tempdir('strict-ep0-qtest') as temp:
         scratch=Path(temp);qp=scratch/'qtest';hp=scratch/'host'
         command=[str(binary),'-M','sony-a6400,dwc3-gadget=on','-accel','qtest','-display','none',
                  '-qtest',f'unix:{qp},server=on,wait=off',
