@@ -693,6 +693,16 @@ records = [
   "E9554",
   # E9555 (contract change + boots): 0x0429 raw[8] is the stored last_recformat_freq (key 0x02cf1118); opt-in cp-adf-st5-freq10 row ST5b; settings boot reaches the E9418 0x020b head without probes (claim C8864).
   "E9555",
+  # E6700012..E6700018 (2026-12-13, live read-only captures of the ILCE-6700 AP and CP, offline consolidation): AP hardware map, PCIe RC and CP endpoint, CP MMU and DRAM extent, CP timebase and frame clock, CP debug shell gate, AP input path, CP stamp-freeze incident (claims C6700012-C6700018).
+  "E6700012",
+  "E6700013",
+  "E6700014",
+  "E6700015",
+  "E6700016",
+  "E6700017",
+  "E6700018",
+  # E6700019 (2026-12-14): emulator backlog session audit AP-01..AP-18, CP-01..CP-06 (default-on models with =off controls).
+  "E6700019",
 ]
 
 [[entity]]
@@ -805,7 +815,7 @@ id = "qemu.a6700-pcie-ep"
 kind = "device"
 name = "Opt-in PCIe root port + 1556:1100 endpoint storage"
 aliases = ["pcie-ep", "0xF7000000", "0xDFFC0000", "0xF11E0000", "pci_ep_cp", "DBI+0x104"]
-summary = "pcie-ep=on: DBI/ctrl storage at 0xF7000000 (guest writes read back, clearing 'outbound iATU is not being enabled'; +0x104 is a W1C error latch), an iATU-owned config window at 0xDFFC0000 serving one static type-0 endpoint 0000:01:00.0 (no BAR, no IRQ), and a PHY link-up page at 0xF11E0000. The root port is dev 0; pci_ep_cp's probe then runs."
+summary = "pcie-ep=on: DBI/ctrl storage at 0xF7000000 (guest writes read back, clearing 'outbound iATU is not being enabled'; +0x104 is a W1C error latch), an iATU-owned config window at 0xDFFC0000 serving one static type-0 endpoint 0000:01:00.0 (no IRQ; the real endpoint has one 64-bit memory BAR at BAR2/BAR3, unassigned in the 2026-12-13 read, per E6700013; the model still has no BAR), and a PHY link-up page at 0xF11E0000. The root port is dev 0; pci_ep_cp's probe then runs."
 
 [[entity]]
 id = "qemu.a6700-pciedma"
@@ -7034,17 +7044,20 @@ evidence = ["E9816:a6700"]
 [[claim]]
 id = "C9427"
 entities = ["qemu.a6700-cp-machine"]
-status = "verified-offline"
+status = "retracted"
 text = "E9817 [O run + model change, 2026-12-11]: the SECOND-fire stand-in extension was built (emulators checkout, standin-wake-cmd2, default 0 = off, never set by a preset: at guest ms N2 > N1, compute mode only, cp_standin_wake_fire2 re-arms the wake-guard byte pair 0x01A17846/0x01A17847 to 1 with BYTE writes - exactly the B7 receiver 0x731962 success shape decoded in E9816 - and re-enters the proven E9815 tail-driven producer for ONE more slot; the vcom peer that would post B7 is absent in co-sim, so the re-arm forces the state the missing producer would produce, playbook 2c item 1 forcing inside the item 4 lineage) and run as gate-standin-e9817-wake-c1 (binary cc1e9159..., rung e9772c-e36004, verdict reached, epoch 60000, CONTROL 5752 identical to E9815/E9816 = deterministic). [O] Fire 1 (guest 16000ms, epoch 36004) is identical to E9815/E9816 (full chain RXPOST -> WAKE_SLOT -> WAKE_ENTRY -> GUARD_PASS -> ALLOC_OK -> POST_TRY -> POST_OK -> RCV_RET -> RCV_OK -> DISPATCH -> DISP_T0). Fire 2 (guest 17000ms): the producer side was EXACT - the not-idle warning proves the HIGH head word +0x2000 still read 26 (the rung value) at fire time although the first slot had been consumed a second earlier, i.e. CONSUMPTION NEVER ADVANCES THE HIGH HEAD; the stand-in injected tail 27 -> n 28, slot at 0x03F82000 + f(28) = 0x3f82c80 exactly as predicted, tail advanced to 28, flag +0x3CE8 published, doorbell raised; the guard re-arm completed without fault. But the guest NEVER consumed the second slot: no chain hit after seq 12 through epoch 60000 (final: RXPOST 2, B7_POLL 1, every wake/daemon gate 1 = fire 1 only; MONITOR/DISP_T2/DAEMON_ENTRY/DAEMON_EXIT/ALLOC_FAIL/POST_FAIL 0). New facts: (a) the B7 receiver 0x731962 IS called once in the window (icount 294314, epoch 36010, after fire 1 chain) - a poll cadence exists, partial answer to E9816 [U]; the poll RESULT was not gated; (b) RXPOST hit a SECOND time (icount 143917, seq 11) - the receive thread posted one more message that is NOT the wake path (WAKE_SLOT/WAKE_ENTRY stayed 1); identity unresolved, destination/ring index not gated. [I] A second wake via ring injection is INVISIBLE to the guest unless the head-advance mechanism is replicated: the consumer scan position is pinned at n = head+1 = 27 (already consumed, flag cleared) and never looks at f(28); the repeat protocol of E9240 section 5.4 needs its head-advance (or receive-index +0x3CE4-driven) consumption mechanism named before a repeat stand-in can deliver. E9816 [U] 'daemon state after the first dispatch' stays open (the second wake was never delivered; table[1] never reached). F31-H28 stays open; the E9816 first-hop result stands unchanged. [U] RXPOST#2 identity; the B7 poll result; the end-of-run ring state (no rung save from this run); whether the scan 0xBD25AE ran at fire 2 doorbell (SCAN not in the gate file). Next (E9818): a6700_binsearch construction sites of the 0x03F82000 pattern + typed decode of the ack path 0x55F5AA..0x55F5B6 / scan call sites 0x55F558/0x55FC6C / empty path 0x55FC86; gated run with SCAN + rung save to read back head/tail/receive-index/flag. Stand-in lineage: format [O], timing [A]; fabricating the wake on B6 stays rejected (E9791)."
 evidence = ["E9817:a6700"]
+superseded_by = "C9429"
+note = "Retracted 2026-12-14 (coordinator decision, consolidation phase 2): the record headline is withdrawn by E9819 (C9429); record status layer: superseded."
 
 [[claim]]
 id = "C9428"
 entities = ["qemu.a6700-cp-machine"]
-status = "verified-offline"
+status = "retracted"
 text = "E9818 [O static pass + E9817 receipt re-analysis, 2026-12-11]: THE HEAD-ADVANCE MECHANISM IS NAMED AS NON-EXISTENT ON THE CP SIDE. The full typed decode of the CP receive thread 0x55F42C..~0x560160 (1300 instructions, dump kept under notes/e9818), the helpers 0xBD2E8C/0xBD2288/0xBD22F0, the scan wrappers 0xBD2620/0xBD265C (the E9814-noted extra scan callers, read-only queries selecting table 0x016ADE20 mode-0 / 0x016ADED0 mode-1, ring_state = idx*0x58+table+0x2c) and the second ring consumer family 0x55EF6C (b.w 0x55F140 in fn 0x55F07C, b.w 0x55E8A2 in fn 0x55E86C; polls idx0/mode0 via 0xBD2160, reads slot bytes, dispatches via 0x61B660) contain NO store to the scan first index [0x03F82000]: no movw #0x2000 in the function; every absolute store enumerated (thread state word 0x019CA550 writes of 1; per-slot result stamp at slot+0x14 - success writes 0 at 0x55FAC2..0x55FAD2, fail writes the code at 0x55F8DC..0x55F8EC; stack buffers; message descriptors). The only ring words written: the recv-index ack bytes at [ctx+0x28]+0x3CE4..0x3CE7 (0x55F5A0..0x55F5B6). E9240 [U] 'no write found in any decoded CP path' strengthened from one scan to five functions plus helpers. [O] reply frame mechanism named from the E9817 receipt (cp/stderr.log lines 32-65): per processed slot the guest DMAC runs bank B body fetch (peer shadow 0x1e000 -> local 0x01e07a00/0x01e07880 len 0x14, pcs 0xBD2F5E/0xBD2F66/0xBD2F94) then bank A echo (slot -> shadow: f(27)->0xc60, f(28)->0xc80; recv-index +0x3CE4 -> shadow+0x4; HIGH const +0x3CE0 -> shadow+0x1ce8; pc 0xBD2F44) and the link WRITE frame delivers the 3 parts to the AP PAGE (0x403f80c60/0x403f80004/0x403f81ce8 frame #3244; 0x403f80c80/... frame #3245), then CP->AP BELL (gpio18 latch -> 0xc4, doorbell P18.3 -> BELL ch 0, sent 1694): the CP acks its consumption position to the AP-page LOW tail +0x4. [O] fire2 slot f(28) WAS DMAC-processed (echo frame #3245 after fire2) - the ring machinery saw the new slot - but the wake message chain never fired on it (WAKE_SLOT/WAKE_ENTRY/DISPATCH/DISP_T0 stayed 1); RXPOST#2 (icount 143917, epoch 36004) precedes fire2 (guest ~16002 ms vs 17000 ms, epoch scale 2.25/ms anchored by fire1) so it is not f(28) post. [O] record layout (rung e9772c-e36004): mode-0 record 0x016ADE20 idx0 +0x30 = 0x03F82000 (the scan base IS the HIGH head word), +0x50 = 0x03F83CE8 (flag pointer); mode-1 record base 0x03FA2000 idle (0/0); rung HIGH head/tail 26/26, recv-index 26, const 1, flag 0, LOW head/tail 54/54. [O] AP page bookkeeping active in-run (ap/model.log: ch0 head=54 tail=47/60 flag transitions, ch1 head=3 tail=3); the 54 family matches the CP-page LOW words - distinct index sets; no protected-word refusal ever logged (neither side attempted a CP-page +0x2000 write). [I] There is no head-advance on the CP side; the consumer position tracker is the recv-index acked to the AP page; a repeat injection is invisible to the message chain because the scan is pinned at f([0x03F82000]+1) while the DMAC echo path did process f(28); the repeat stand-in must write the scan first index itself (head = n-1) or E9819 must first name the rung-26 writer. [U] the head=26 writer (candidates: ring init/registration writing record+0x30, doorbell ISR INTID 290, DMAC-done ISR INTID 403 / pc-0x560D74 family - fire1 doorbell did NOT write head); RXPOST#2 identity (stale re-post hypothesis unproven); echo-frame vs consumption correspondence; LOW-vs-HIGH-vs-AP-page index-set relations. Next (E9819): decode the three writer candidates + gated run with SCAN 0xBD25AE / DMAC issue pcs 0xBD2F44/0xBD2F5E / second consumer 0x55EF6C gates and a rung save (--save-tag/--save-from ~epoch 40000) + full ring-word readback. F31-H28 stays open; E9817 first-hop result stands. No new run this round; the E9817 receipt (stand-in lineage, playbook 2c item 4) backs the re-analysis."
 evidence = ["E9818:a6700"]
-
+superseded_by = "C9429"
+note = "Retracted 2026-12-14 (coordinator decision, consolidation phase 2): the record headline is withdrawn by E9819 (C9429); record status layer: superseded."
 
 [[claim]]
 id = "C9429"
@@ -7098,9 +7111,11 @@ evidence = ["E9829:a6700"]
 [[claim]]
 id = "C9436"
 entities = ["qemu.a6700-cp-machine"]
-status = "verified-offline"
+status = "retracted"
 text = "E9830 [O run gate-e9830-resume-e9644-opts, 2026-12-11]: THE RENDERING OPTS (gpe-draw-spc, pl330-dmaend-flush) BREAK AP GUEST EXECUTION ON THE CO-SIM RESUME PATH - THE 'CO-SIM + RENDERING OPTS -> CONTENT DRAWS' HYPOTHESIS (E9827 s13/s14) IS REFUTED. [O] gate-e9830-resume-e9644-opts (rebind to acf6d1a6 via A6700_REBIND_QEMU=3387daa2 + QBIN=bins/e9644-acf6d1a6, e9644-m2's exact CP rebind config + A6700_REBIND_AP_OPTS=gpe-draw-spc=on,pl330-dmaend-flush=on, --rung e9590 --cp-backup 6cB --epoch 40000; --dry-run validated first: rung load ACCEPTED via declared-in-spec, added_ap_opts applied; exit 0, verdict reached, epoch 32900..40000 in 40.1 s, 5.64 ms/epoch, skew 0): the AP guest DID NOT EXECUTE - ap/uart0.log = 0 bytes at both run paths (e9644-m2: 892 bytes with Linux resume timestamps 32.95 s and screen transitions scr0039_boot->rep_boot->rep_shooting->scr0132_0001), a6700-gpe0 doorbells 0 (e9644-m2: 'gpe0: CMF doorbell' x30), no rep_shooting, no screen transition; the machine's link/pciedma activity still ran to epoch 39349 (ap/run.out 37.5 KB vs e9644-m2's 304 KB) then 'chardev closed' (the same normal end as e9644-m2), epoch rate normal throughout - the CP advanced the epoch alone (same signature as the 1075b4b1 resume hang). [O] Single variable: the only difference from e9644-m2 is A6700_REBIND_AP_OPTS. [O] Full 2x2 (single variable: AP rendering opts): 1075b4b1+opts -> AP hangs, uart 0 (E9827 probe gate-e9827-draw-c2, its added_ap_opts confirmed applied); 1075b4b1+no-opts -> AP hangs, uart 0 (E9829 gate-e9829-resume-draw); acf6d1a6+opts -> AP guest does not run (this run); acf6d1a6+no-opts -> AP guest runs (e9644-m2: uart 892, GPE 30, rep_shooting). The only configuration whose AP guest executes is acf6d1a6 + no opts. [I] The rendering opts independently break AP guest execution on resume - demonstrated on acf6d1a6, where resume works without them. The 'co-sim + rendering opts -> content draws' hypothesis is refuted: the opts do not enable content draws, they stop the AP before it can draw. [I] This refines E9829: 'the 1075b4b1 hang is binary-caused' stays true (it hangs with or without opts), but E9829's evidence table lacked the acf6d1a6+opts cell - the opts are independently harmful to resume on any binary. [I] The co-sim draw gap (30 boot-level vs AP-only 110-1766) is not closable via rendering opts on the resume path; e9644-m2's uart shows the UI WAS transitioning screens inside the resume window, so the gap is a content-draw scarcity within that window/config, not a wholly idle UI. [U] the mechanism by which the opts break resume (gpe-draw-spc vs pl330-dmaend-flush singly or together; crash vs stall vs never-start after resume); whether the AP-only content-draw runs (nav14-r1 1078, menu3-r1 1766) were cold or resume (this finding is scoped strictly to the co-sim resume path); whether the 30 GPE draws are window-limited or activity-limited. Next: extend the working resume (acf6d1a6+no-opts) to --epoch 50000 and count a6700-gpe0 (window-limited vs activity-limited); or the cold media-detection link exchange (E9828 s15); or the F31-H28 owner decision (frame path). F31 open rows (H7/H25/H28/H31) unchanged - this refutes an E9827 hypothesis and refines E9829, not a frontier row. [CORRECTED by E9831/C9437: the 2x2 collapses - the no-opts cell differs from the silent cells by launch configuration (env-file path + plugin set), not only by opts; gate-e9831/gate-e9832 (acf6d1a6, no opts) are silent identically to the 1075b4b1 runs. The opts are neither proven nor exonerated for the resume path; this record's refutation of 'co-sim + rendering opts -> content draws' loses its support (the gate-e9830 silent cell is configuration-driven).]"
 evidence = ["E9830:a6700"]
+superseded_by = "C9437"
+note = "Retracted 2026-12-14 (coordinator decision, consolidation phase 2): the record headline is withdrawn by E9831 (C9437); record status layer: superseded."
 
 [[claim]]
 id = "C9437"
@@ -7259,16 +7274,20 @@ evidence = ["E9852:a6700"]
 [[claim]]
 id = "C9459"
 entities = ["qemu.a6700-cp-machine"]
-status = "verified-offline"
+status = "retracted"
 text = "E9853 [O run e9853-m2-keys-130k (clean, exit 0) + offline receipt analysis, 2026-12-12]: THE 1000 MS DENSIFICATION STEP LIFTS THE CO-SIM DRAW CENSUS TO 4244 ACCEPTED DRAWS (+12.0 % OVER E9852) AS THE SCANOUT ACCEPTANCE RATE COLLAPSES TO 44.5 % - the density lever nears its floor. Owner decision (d), the draw lever, densification step 4. SCHEDULE (host input config, artifacts/a6700-boot/keys/ap-keys-e9853.txt generated by notes/e9853/scripts/gen_schedule.py, git-ignored local fixture): 88 press/release pairs at 1000 ms over 40000..127000 guest ms (last release 127300; the ~1715 ms max observed draw lag keeps every draw inside the 130000-epoch window), key cycle enter/left/down/up/right/custom, 300 ms press-to-release, MAP-A keys only (front keys excluded, E9806). SINGLE-VARIABLE change vs E9852 (59 pairs @ 1500 ms): ONLY the press spacing differs. NO MACHINE-CODE CHANGE - same binary (e9846-spcdefon-58e42ff4, gpe-draw-spc default-on since E9846), same rung (3387daa2 / e9590), same 64-frame tap; env verified like-for-like (after normalizing e9853->e9852 IDENTICAL to e9852's env). CORRECTED LAUNCH RECIPE (E9852 form, fixes F-239/F-240): NAME without the RUNPFX prefix + --stop-at-epoch 130000 present - run exit 0, wall 868.8 s, single-prefix rundir, stopped AT the window. VERIFICATION: harness.json verdict PASS (ended_by stop-epoch, epochs 130000, name reached, exit_code 0, content-checks 10/10 ok, failed [], failures []); ap/gates.json = SECOND live verification of the E9850 co-sim gate track (kernel-boot 38.031902, app-first-screen 38.032040, rep-shooting 38.235939, verdict 'all gates reached'; guest_time 40.155753 = the last timestamped uart line - consistent, not a stall); scanout tap complete (64 .raw + 64 .json). DRAW CENSUS vs E9852 (like-for-like): 4244 accepted draws (the metric, FINDINGS section (c) M9: accepted = tap records into the latched 640x480 rgba4444 windows; blit16-spc 3980, fill16 194, fill16-blend 36, blit8to16-spc 32, blit32 2; 4205 changed, 1468 distinct window hashes) vs E9852 3788 = +456 (+12.0 %), +92.6 % over E9847 2203; ALL draws in-window (first/last 41646/127124 ms; the window filter epoch<=130000 is a NO-OP). DENSITY CURVE (accepted draws): 1177 (13 @ ~7000) -> 2203 (26 @ 3500, +87.2 %) -> 2961 (45 @ 2000, +34.4 %) -> 3788 (59 @ 1500, +27.9 %) -> 4244 (88 @ 1000, +12.0 %): the STEP INCREMENT IS SHRINKING. PER-PAIR YIELD: 90.5 -> 84.7 -> 65.8 -> 64.2 -> 48.2 - dropped 25 % at this step after being flat at 2000->1500. NEW OBSERVATION - THE ACCEPTANCE RATE COLLAPSED: the guest-issued draw_count (the cumulative GPE draw-issue counter, E9838 precedent 1452 accepted / 1488 draw_count) reached 9547 (2.42x E9852's 3933) while the tap accepted only 4244 = 44.5 %, versus 96-98 % at every lower density. Reading [I]: at 1000 ms spacing the presses arrive while the UI is mid-redraw / mid-transition, so the camera app issues many intermediate / animation draws that never reach the final latched scanout surface and are coalesced or skipped; the accepted count (final, distinct frames) still grows but the guest churns far faster than the display pipeline can present - the SATURATION SIGNATURE of the density lever: the UI's genuine frame output, not the key count, becomes the binding constraint. M0 GATE LIST: the co-sim track reached all three milestones live again (see above). VERDICT: the density lever still moves the metric (+12.0 %, 3788 -> 4244 accepted) but is NEARING ITS FLOOR - per-pair yield -25 %, acceptance rate 96.3 % -> 44.5 %; the camera-app key-density floor is located near 1000 ms. Next steps: the 500 ms step is predicted diminishing (low value); a richer / overlapping key set (event-based schedule, overlaps expressible) is the untested dimension that could raise the UI's genuine frame output; the frontier peers (F31-H28/H31) remain a technical boundary (peers absent from every image, fabrication forbidden, E9825 SIO model inert for the draw metric). Details: evidence 9853, notes/e9853."
 evidence = ["E9853:a6700"]
+superseded_by = "C9461"
+note = "Retracted 2026-12-14 (coordinator decision, consolidation phase 2): the record headline is withdrawn by E9855 (C9461); record status layer: retracted."
 
 [[claim]]
 id = "C9460"
 entities = ["qemu.a6700-cp-machine"]
-status = "verified-offline"
+status = "retracted"
 text = "E9854 [O static analysis of the ap-keys model code + quantitative analysis, 2026-12-12, NO run]: CLEAN BOUNDARY - THE AP-KEYS DRAW LEVER IS EXHAUSTED within the co-sim's hardware contract. HARDWARE CONTRACT ([O] from emulators/qemu-a6700/hw/arm/sony-a6700.c, a6700_ap_key_names[] / a6700_ap_keys_load / a6700_ap_keys_fire, E9448 comment): the five ADC keys enter/up/left/down/right ALL SHARE ONE ADC PORT adc0.0 (unit 0 port 0), each driving a distinct level band (enter 0x000..0x05B, up 0x05C..0x111, left 0x112..0x1B7, down 0x1B8..0x257, right 0x258..0x304); a6700_adc_set_key_level sets ONE level per port - a resistor-ladder key matrix (one ADC key-scan line), exactly the real camera's topology. CONSEQUENCE: two ADC keys CANNOT be pressed simultaneously (a second press overwrites the first level; input.ko's 10 ms scan reads one ADC level = ONE key) - overlapping ADC keys are PHYSICALLY INEXPRESSIBLE, not a modeling gap. custom is the only independent line (GPIO 17.18, active low). Front keys menu/play/power are type-4 FRONT keys served by the cp-front-key stand-in, which NEEDS cp-peer and is MUTUALLY EXCLUSIVE with cp-link (E9806) - co-sim uses cp-link (real CP), so front keys are UNAVAILABLE in co-sim; their real-firmware producer is the CP key-state producer behind 0x90280132 - [U], the blocked frontier (F31-H28/H31; peer absent from every image, fabrication forbidden; E9841/E9842/E9844/E9849). The expressible key-set is FIXED at 6 keys (5 ADC on the shared port + 1 GPIO custom), already exercised by E9847/E9851/E9852/E9853. CHORD DIMENSION (custom+ADC, the only expressible chord) is QUANTITATIVELY NEGLIGIBLE: at 2000 ms over 45 pairs there are ~7-8 custom slots, chording every 3rd yields ~2-3 chords/run, <= ~6 frames = < 0.2 % of the 2961 baseline; E9853 showed the binding constraint is the UI's genuine frame output (guest issued 9547 draws, tap accepted 44.5 %) - a handful of chords cannot raise the distinct-frame output; the UI response to a custom+arrow chord is [U] (no contract for input.ko's multi-source scan). Designed (notes/e9854/scripts/gen_schedule.py) but NOT run - predicted null (< 0.2 %) = motion, not advance. SEQUENCE DIMENSION lacks a UI-state-graph contract (the cycle already repeats all 6 keys; no contract for which sequences reach which submenu). VERDICT: density at floor (E9853: 4244 accepted draws, acceptance collapse 44.5 %, step increment shrinking +87.2 -> +34.4 -> +27.9 -> +12.0 %), key-set hardware-bounded, chord negligible, sequence lacks contract -> THE DRAW LEVER IS EXHAUSTED; the remaining lever (richer key-set via front keys) COLLAPSES INTO THE BLOCKED FRONTIER (F31-H28/H31). The co-sim has reached 4244 accepted draws / 9547 guest-issued / all three M0 co-sim gates on the identical binary (e9846-spcdefon-58e42ff4, no probe token). HAND-OVER: owner input needed for the frontier (peer absent, fabrication forbidden), or accept the boundary (the autonomous metric lever is exhausted). Details: evidence 9854, notes/e9854."
 evidence = ["E9854:a6700"]
+superseded_by = "C9461"
+note = "Retracted 2026-12-14 (coordinator decision, consolidation phase 2): the record headline is withdrawn by E9855 (C9461); record status layer: retracted."
 
 [[claim]]
 id = "C9461"
@@ -7294,9 +7313,11 @@ evidence = ["E9857:a6700"]
 [[claim]]
 id = "C9464"
 entities = ["qemu.a6700-cp-machine"]
-status = "verified-offline"
+status = "retracted"
 text = "E9858 [O run e9858-m2-keys700-long-250k (clean, exit 0, verdict pass, wall 1909.7 s) + offline receipt analysis, 2026-12-12]: THE DURATION PROBE AT THE PEAK 700 ms DENSITY REACHES 18634 ACCEPTED DRAWS (+83.9 % over E9856's 10135 - NEW CENSUS PEAK) AT 2.42x THE BASELINE KEY SPAN, AND SHOWS THE ISSUANCE PLATEAU IS PHASE-STRUCTURED, NOT STATIONARY: a HIGH phase (guest 40..150 s, 14588 draws at 134.7/s, 10 s bins 62..187 peaking at 186.7/s, 3126 distinct frame hashes, varied nonzero content) then a FLOOR phase (150..247 s, 4046 draws at 41.9/s, SUSTAINED 97 s with no recovery, only 332 distinct hashes - top reused 137x - at median=max nonzero_pixels 307200 = full 640x480 screens); first half 134.6/s vs second half 47.3/s (ratio 0.35), overall 90.9/s. DESIGN (single-variable vs E9856, the peak run): only the DURATION differs - keys 40000..246500 (296 pairs = 592 events <= the 1024-event cap raised by E9857; the old 256 cap would have refused at startup), stop-epoch 250000; SAME spacing (700 ms peak density)/key cycle/300 ms hold/rung (e9581-e38000, layout_rebind None)/tap (64)/binary lineage (e9857-keycap-7a58bcbc = E9855 twin fix + cap raise, inert at the baseline window - the 40..127 s region reproduces E9856's profile). RECEIPTS: 592/592 key events fired (scheduled==guest at every event, last #592 at 246.800 s = 'left release'); all 10 content checks ok (606618 AP->CP WRITE frames, bridge clean, AP+CP peer-stop); all three M0 gates reached (kernel-boot 38.031902 / app-first-screen 38.032040 / rep-shooting 38.235939, 'all gates reached' - 6th live E9850 gate-track verification). CENSUS: 18634 accepted, guest draw_count 21615, acceptance 86.2 %, yield/pair 63.0, buffers ~50/50 (A 0x38fb4100 9463 / B 0x37216100 9171, the E9855 twin fix holds), all draws in-window (41701..246596), 3397 distinct frame hashes. FLOOR INTERPRETATION [I]: the floor is UI-CONTENT EXHAUSTION - the fixed key cycle drives the guest app into a state where presses land against a small near-fixed vocabulary of full-screen frames at ~39/s; it is guest-APP content behavior, NOT a hardware-model gap and NOT a missing INVENTORY row (the hardware path stays healthy at 86 % acceptance through the floor; section 2d missing-model check: no hardware model would change the floor). VERDICT: the pre-run threshold (15k-20k = partial decay) places 18634 in the partial-decay band, but the floor probe REFINES the pre-run rule with mechanism (recorded transparently): the high phase is the entire window value and E9858 already captured it; an extension round would add only floor-phase repetitions (~39/s, near-fixed content) = number-padding without new information, so it is NOT scheduled. THE DENSITY/DURATION LEVER IS EXHAUSTED WITH RECEIPTS (spacing ladder E9846-E9857 + duration ladder E9858 + phase characterization); the census peak STANDS at 18634. NEXT (E9859, named not scheduled): (1) owner-directed floor extension (~400k epoch, 510 pairs = 1020 events, ~50 min, ~+9k floor repetitions -> ~28k) only if the owner wants the metric number; (2) the next real frontier is hardware-model gaps - display-path modelling (scanout pages A36/VPH/VFXMIX, M6-coupled) or the CP-JPEG codec device model (playback), both needing section 2d treatment first; (3) a 700 ms reproducibility re-run on the cap-raised binary (error bars + <= 256-event inertness check, open from E9857). Details: evidence 9858, notes/e9858."
 evidence = ["E9858:a6700"]
+superseded_by = "C9467"
+note = "Retracted 2026-12-14 (coordinator decision, consolidation phase 2): the record headline is withdrawn by E9861 (C9467); record status layer: superseded."
 
 [[claim]]
 id = "C9465"
@@ -7678,3 +7699,256 @@ entities = ["qemu.a6700-darwin", "qemu.a6700-ap-rom-boot", "qemu.a6700-board"]
 status = "verified-offline"
 text = 'E6700011 [O static decode of the a6700 loader primitive 0xFE04DD3C and darwin_core.bin e4b4b5f1; O harness Unicorn trace (lead); O bounded runs dw-solo1..5, dw-neg-adc, dw-neg-p5b, dw-ctl, dw-ctl2, dw-rom0..3 on wt-darwin (final c026f9a3, worktree ilce7m4re/darwin, merged into the emulators working tree uncommitted 2026-12-13 per merge2_report.md, build 254fe841); A ADC inputs and P5B level; I FM3 peripheral semantics]: the a6700 AP eMMC loader reads Darwin over AP SIO ch0 0xF1005000 with 128-byte frames (CRC-16/CCITT-FALSE at +0x7E, InitCom TX {0x11, 0x06}, expected reply command 0x10, 3 s), polling +0x00 bit 29 to 0. With the opt-in AP darwin-link (a6700-sio, START blocks with AP time frozen until the peer answers; no peer leaves BUSY set) and the opt-in machine sony-a6700-darwin running the unmodified darwin_core.bin (armed at icount 64807; unmodelled accesses refuse, shown by two negative controls), one exchange (AP 0x11, Darwin 0x10, CRC field 0x8d36) passes DwnCom:InitCom and Setup PCIe; the loader then stops in step 8 Wake DDR (core 0 0xFE042508, step entry 0xFE06A0C0 on the stack) polling the unmodelled DDR PHY status 0xF105E400 and 0xF105F400 (run dw-rom2). Failed receipts dw-solo1 (flash-store rule), dw-solo2 (SFCLR) and dw-rom1 (8-byte ldp refused, -307) are kept. With darwin-link unset the AP is unchanged (boot-uart icount 145,058,138; mg-rom11 end state). Next boundary: the DDR controller/PHY contract 0xF105E000..0xF1061FFF, where the CP SPI-push track (E6700003) also stops after eFuse.'
 evidence = ["E6700011", "E6700004", "E6700006", "E6700003"]
+
+# --- stream LIVE-13 (E6700012..E6700018), 2026-12-13: live read-only captures, offline consolidation ---
+[[claim]]
+id = "C6700012"
+entities = ["qemu.a6700-board", "qemu.a6700-gpio", "qemu.a6700-timer"]
+status = "verified-physical"
+text = 'E6700012 [O live captures: udm_devices, /proc/iomem, mmio_gicd_f13a1000.bin, clk_clk_summary, mmio_scu_f1388000.bin, gpio_f101d000.bin, live DT; I where marked]: THE AP HARDWARE MAP AS LIVE AND STATIC: udm blocks at a static iomap 0xF0000000..0xFFFFFFFF (no ioremap line); GIC-400 288 INTIDs, 4 CPUs, GICD_CTLR 0x1, 79 non-SGI enables; SPI targets CPU0 128, CPU1 51, CPU2 14, CPU3 2 (not CPUs 1-3); GPIO base 0xF101D000 with 0x1000 per port, DIR +0x00, RDATA +0x10, IEN +0x20, PORT +0x30, WDATA +0x40; ports 9, 14, 15, 16 raise SIGBUS; hwtimer0-3 at 0xF1042000..0xF1045000 (INTID 232-235); SCU words all below 0xF70, bootmode +0xF10 = 0x171; DT memory 512 MiB (boot) versus 8 GiB (live) disagrees, initrd disagrees, which is authoritative is unknown.'
+evidence = ["E6700012"]
+
+[[claim]]
+id = "C6700013"
+entities = ["qemu.a6700-pcie-ep", "qemu.a6700-cp-link"]
+status = "verified-physical"
+text = 'E6700013 [O mmio_pcie_i_dbi_f7000000.bin, mmio_pcie_i_iatu_f7300000.bin, atu.txt snapshots, cpcfg.bin, cp_pcie_* fetches vs cp_ram_va0_1GiB.bin; I where marked]: THE PCIE LINK IS RC pcie_i (DBI 0xF7000000, unrolled iATU 0xF7300000) LINKED AT 2.5 GT/s x4 WITH THE CP ENDPOINT 1556:1100 ON BUS 1: OB0 MEM window 0xDFFE0000 is the identity target (PCIe address = CP address), OB1 CFG0 at 0xDFFC0000, IB1 disabled; endpoint capability chain PM 0x40, MSI 0x50, PCIe 0x70 (LNKCAP 0x00466C43, LNKSTA 0x1041), MSI-X 0xB0; one 64-bit memory BAR at BAR2/BAR3, unassigned at read time, size unprobed; PCIe 0x60000000 mirrors 0x20000000 in 63 of 64 samples; the read scripts add 0x108000 to CP addresses, which is the firmware file offset, not a PCIe offset (fix pending; not edited here).'
+evidence = ["E6700013"]
+
+[[claim]]
+id = "C6700014"
+entities = ["qemu.a6700-cp-machine"]
+status = "verified-physical"
+text = 'E6700014 [O cp_ram_va0_1GiB.bin and cpapp-b.bin (TTBCR written once as 0 at 0x108328; TTBR0 word 0x00108F1C = 0x01AD4000; DACR 0x55); I where marked]: THE CP LIVE MMU IS ONE SHORT-DESCRIPTOR TABLE: L1 at 0x01AD4000 (4077 sections, 8 coarse pointers, 11 faults), executable only 0x00128000 + 0xAEB000 (XN elsewhere), table pages Device-mapped; SECOND IMAGE at 0x01097000..0x010B2000 (file offset 0xF8F000, 98.1 percent of bytes equal the live RAM) with its own L1 at 0x010A3000 entered by the setter at 0x010A8000 with TTBR0 0xC000 and DACR 0x55; THIRD TABLE at 0x13C58000 is stale or unfinished [U as an ADAM context]; DRAM: WB RAM mapped to 0x1B7FFFFF, first GiB readable, 2 GiB inferred [I] from the memcfg sum, extent above 1 GiB open; the emulator default cp.dram 256 MiB under-covers the live map.'
+evidence = ["E6700014"]
+
+[[claim]]
+id = "C6700015"
+entities = ["qemu.a6700-cp-machine", "qemu.a6700-timer"]
+status = "verified-physical"
+text = 'E6700015 [O cpsnap and st_* snapshots, OS tick base 0x016C08C8 over 51.17 s and 121.69 s; frame word 0x010B1578 at 59.93 per second; I where marked]: CP CNTPCT (mrrc p15 c14) RUNS AT 2,000,000 Hz (both intervals 1.99934 and 2.00081 MHz); THE 60 HZ FRAME IS 16.683 MS (33,366.67 ticks), CONSISTENT WITH 900,900 CLOCKS AT 54 MHz [I]; the 29.97 Hz camV class is 27 MHz / 900,900 (E9794); the 2.07 MHz reading was an aged event stamp; hot variables for modelling: 0x010AF9C8, 0x010B1578, 0x010B25F8, 0x010DF0A8 (60 Hz), FIFO at 0x010AF9B8 (20 slots of 0x90), VDF stamp 0x010B1B90 (1 MHz).'
+evidence = ["E6700015"]
+
+[[claim]]
+id = "C6700016"
+entities = ["qemu.a6700-cp-machine"]
+status = "verified-physical"
+text = 'E6700016 [O cpapp-b.bin static decode (shell_init 0x5F3C1C, command table 0x011C709C, handler d 0x6005CC, w 0x600698, boot gate 0x5F5880 reading [0x019DBB64]); O live RAM [0x019DBB64] = 0 and UART off; O tomco.txt console_enable=N; O klog ring 0x000E0000 GOLK readable as /proc/klog]: THE CP TOPPERS SHELL EXISTS BUT NEVER STARTS ON THE CAMERA (console_enable=N leaves the gate at 0), its only input is UART0 via rcv_dtq(5) and no AP path feeds it; OUTPUT IS THE KLOG RING, THE ONLY AP-READABLE CP DEBUG CHANNEL; the AP command path sndcmd.elf sends OSAL messages only (no peek or poke); CP console activation with console_enable=Y is [U] on this build.'
+evidence = ["E6700016"]
+
+[[claim]]
+id = "C6700017"
+entities = ["qemu.a6700-adc", "qemu.a6700-gpio"]
+status = "verified-physical"
+text = 'E6700017 [O udm_input KeyConfig, gpio_f101d000.bin, idle_hw_live.md, keymap_live.md rounds E to I, round captures roundA2 roundB roundD]: THE WHEEL ADC THRESHOLDS ARE RAW 10-BIT CODES (centre 0x000-0x05B, up 0x05C-0x111, left 0x112-0x1B7, down 0x1B8-0x257, right 0x258-0x304, released above 0x304, idle about 0x3F8), NOT VOLTAGES; C1 IS GPIO 17.18 ACTIVE LOW; THE FRONT WORD bit 4 = S1 and AF-ON, bit 1 = PLAY, bit 2 = MENU; KEY MESSAGES ON AP QUEUE 0x807A0020 (20 bytes, source 0x410025) INCLUDE THE MODE DIAL 0x71CA and PHOTO/VIDEO SWITCH 0x71C9 (correcting keypath_pi 2.3 and 2.6); PRODUCERS OF S2, MOVIE, C2, C3, Fn AND THE DIAL CODES ARE UNKNOWN.'
+evidence = ["E6700017"]
+
+[[claim]]
+id = "C6700018"
+entities = ["qemu.a6700-uipc", "qemu.a6700-cp-machine"]
+status = "open"
+text = 'E6700018 [O dmesg_hung.txt and uipc_stat_kernel.txt (OOM qid 0x806800F5 at about 8359 s), st_s2_play and st_s9_hung CP words (identical FIFO header, stamp and 60 Hz words between 8399.8 s and 8521.5 s while the OS tick base and frame words advance); U the 8376 s freeze time (user report); I the cause; A the OB0 retarget hypothesis]: AN INCIDENT DURING A CP-OVER-PCIE SNAPSHOT SERIES TOOK THE UI DOWN AND FROZE THE CP PRODUCER STAMPS WHILE THE CP CLOCK RAN; THE AP SHELL KEPT ANSWERING UNTIL 8528 S; CAUSE UNRESOLVED; THE OWNER DECISION ON THE 21:49-21:58 UTC READS IS OPEN AND IS NOT RECORDED AS ANY AUTHORISATION.'
+evidence = ["E6700018"]
+
+# ---------------------------------------------------------------- record status layer
+# Owner decision 2026-12-14 (consolidation phase 2): the evidence records are immutable; their
+# status lives here (docs/map/README.md "Record status"; checked by knowledge_map check, rendered in
+# the record index of qemu-a6700.md, printed by `knowledge_map query E<id>`).
+# Derivation of 2026-12-14 (rules, not a full re-read of every record):
+#   superseded / retracted: the record's headline conclusion is withdrawn by a later record that says
+#     so in its own text, or every map claim of the record is retracted with a successor claim;
+#   current: cited by docs/a6700-cp/FINDINGS.md, NEXT_SESSION.md or INVENTORY.md, or by an open
+#     F31 row (evidence_for); recompute when those files change;
+#   historical: at least one active map claim (any area), no record-level withdrawal, not current;
+#   unreviewed: no map claim and no other signal; decide when the record is next read;
+#   corrected_in_part: sections corrected by later records (the record's own correction notes,
+#     the archived FINDINGS (d) table, map claims retracted with a successor); the status is unchanged.
+[record_status]
+reviewed = "2026-12-14"
+scope = ["9[2-8]??-a6700-*.md", "67?????-a6700-*.md"]
+current = [
+  "E9202", "E9208", "E9211-E9212", "E9228", "E9231", "E9239", "E9245:a6700", "E9247:a6700", "E9283:a6700",
+  "E9311", "E9344", "E9349", "E9351", "E9358-E9359", "E9362", "E9364-E9365", "E9393", "E9395-E9399", "E9406",
+  "E9409-E9413", "E9417", "E9419", "E9421-E9425", "E9428-E9429", "E9431-E9432", "E9440-E9441", "E9443-E9448",
+  "E9451-E9452", "E9461-E9462", "E9464-E9470", "E9480-E9481", "E9493", "E9498", "E9502-E9503", "E9507",
+  "E9513", "E9550-E9551", "E9566:a6700", "E9580", "E9607", "E9619", "E9625", "E9644", "E9647", "E9663",
+  "E9767-E9768", "E9770-E9772", "E9797", "E9804-E9805", "E9808:a6700", "E9813-E9816", "E9819-E9823",
+  "E9836-E9840", "E9846:a6700", "E9848:a6700", "E9855:a6700", "E9861-E9868", "E9870:a6700", "E9872-E9873",
+  "E9876-E9877", "E9880:a6700", "E9882-E9883", "E6700001-E6700019",
+]
+historical = [
+  "E9200-E9201", "E9205-E9207", "E9209-E9210", "E9213-E9216", "E9218-E9221", "E9223-E9227", "E9229", "E9233",
+  "E9235", "E9238", "E9240", "E9244", "E9246:a6700", "E9248-E9249", "E9251-E9258", "E9260-E9265",
+  "E9267-E9282", "E9284-E9304", "E9309-E9310", "E9312-E9319", "E9321-E9331", "E9334-E9335", "E9337",
+  "E9339-E9343", "E9345-E9348", "E9350", "E9352-E9357", "E9360-E9361", "E9363", "E9368-E9392", "E9394",
+  "E9401-E9405", "E9407-E9408", "E9414-E9416", "E9418", "E9420", "E9426-E9427", "E9430", "E9433-E9439",
+  "E9442", "E9449-E9450", "E9453-E9460", "E9463", "E9478", "E9485-E9492", "E9495", "E9500-E9501", "E9505",
+  "E9510", "E9516", "E9518-E9526", "E9552-E9565", "E9567-E9579", "E9581-E9606", "E9608-E9618", "E9620-E9624",
+  "E9626-E9643", "E9645-E9646", "E9653-E9661", "E9664-E9755", "E9769", "E9773-E9786", "E9788-E9796",
+  "E9798-E9803", "E9806-E9807", "E9809-E9812", "E9828-E9829", "E9831-E9835", "E9841-E9845", "E9847:a6700",
+  "E9849-E9852", "E9856-E9857", "E9859-E9860", "E9869:a6700", "E9871:a6700", "E9875", "E9879", "E9881:a6700",
+]
+unreviewed = [
+  "E9230", "E9232", "E9234", "E9236-E9237", "E9241-E9243", "E9266:a6700", "E9305-E9308", "E9320",
+  "E9332-E9333", "E9336", "E9338", "E9787",
+]
+
+[record_status.superseded]
+"E9217" = "E9218"
+"E9222" = "E9223"
+"E9250:a6700" = "E9252:a6700"
+"E9259:a6700" = "E9285:a6700"
+"E9517" = "E9518"
+"E9817:a6700" = "E9819:a6700"
+"E9818:a6700" = "E9819:a6700"
+"E9830:a6700" = "E9831:a6700"
+"E9858:a6700" = "E9861:a6700"
+
+[record_status.retracted]
+"E9853:a6700" = "E9855:a6700"
+"E9854:a6700" = "E9855:a6700"
+
+[record_status.corrected_in_part]
+"E9207" = ["E9208"]
+"E9209" = ["E9210"]
+"E9210" = ["E9211"]
+"E9212" = ["E9448"]
+"E9213" = ["E9444"]
+"E9214" = ["E9215"]
+"E9217" = ["E9218"]
+"E9219" = ["E9220"]
+"E9221" = ["E9224"]
+"E9222" = ["E9223"]
+"E9237" = ["E9262:a6700"]
+"E9239" = ["E9510", "E9521", "E9526"]
+"E9244" = ["E6700002"]
+"E9248:a6700" = ["E9249:a6700"]
+"E9250:a6700" = ["E9252:a6700"]
+"E9256:a6700" = ["E9293", "E9600"]
+"E9259:a6700" = ["E9285:a6700"]
+"E9273:a6700" = ["E9275:a6700"]
+"E9281:a6700" = ["E9285:a6700"]
+"E9287:a6700" = ["E9392", "E9425"]
+"E9334" = ["E9337"]
+"E9339" = ["E9341"]
+"E9341" = ["E9347"]
+"E9350" = ["E9358"]
+"E9351" = ["E9353"]
+"E9353" = ["E9355"]
+"E9354" = ["E9356"]
+"E9355" = ["E9409"]
+"E9356" = ["E9416", "E9420", "E9428"]
+"E9357" = ["E9409", "E9428"]
+"E9359" = ["E9373"]
+"E9362" = ["E9315", "E9368", "E9372"]
+"E9363" = ["E9315", "E9368", "E9372"]
+"E9368" = ["E9397"]
+"E9372" = ["E9397"]
+"E9373" = ["E9409"]
+"E9395" = ["E9406", "E9411"]
+"E9396" = ["E9413"]
+"E9402" = ["E9399"]
+"E9404" = ["E9405", "E9414"]
+"E9405" = ["E9419", "E9551", "E9553"]
+"E9409" = ["E9423"]
+"E9410" = ["E9411"]
+"E9411" = ["E9412", "E9417"]
+"E9412" = ["E9413", "E9422"]
+"E9415" = ["E9418", "E9419", "E9420", "E9551", "E9553"]
+"E9418" = ["E9419"]
+"E9419" = ["E9420"]
+"E9420" = ["E9419", "E9551", "E9553"]
+"E9422" = ["E9424"]
+"E9423" = ["E9428"]
+"E9424" = ["E9437"]
+"E9425" = ["E9437", "E9446", "E9485"]
+"E9426" = ["E9567", "E9572:a6700"]
+"E9428" = ["E9432"]
+"E9429" = ["E9433"]
+"E9430" = ["E9431", "E9460"]
+"E9437" = ["E9465", "E9495", "E9507", "E9510"]
+"E9438" = ["E9439"]
+"E9442" = ["E9443"]
+"E9444" = ["E9445"]
+"E9453" = ["E9465", "E9485", "E9495", "E9507", "E9510"]
+"E9462" = ["E9464"]
+"E9463" = ["E9493", "E9498"]
+"E9464" = ["E9470", "E9480"]
+"E9465" = ["E9495", "E9507", "E9510", "E9513"]
+"E9478" = ["E9493", "E9498"]
+"E9480" = ["E9481"]
+"E9485" = ["E9446", "E9465", "E9495", "E9507", "E9510", "E9812:a6700"]
+"E9492" = ["E9495", "E9502"]
+"E9502" = ["E9492", "E9495"]
+"E9510" = ["E9520", "E9521", "E9522", "E9523", "E9525", "E9526", "E9562"]
+"E9513" = ["E9517", "E9551"]
+"E9516" = ["E9517", "E9551", "E9567", "E9572:a6700"]
+"E9517" = ["E9518"]
+"E9518" = ["E9519", "E9551"]
+"E9519" = ["E9550", "E9625"]
+"E9521" = ["E9523"]
+"E9522" = ["E9596", "E9598"]
+"E9525" = ["E9526"]
+"E9550" = ["E9625", "E9769"]
+"E9551" = ["E9552"]
+"E9567" = ["E9557", "E9572:a6700"]
+"E9581" = ["E9585", "E9586", "E9591", "E9593"]
+"E9585" = ["E9581", "E9586", "E9591", "E9593"]
+"E9586" = ["E9587", "E9588", "E9589", "E9593", "E9596"]
+"E9587" = ["E9588", "E9589"]
+"E9588" = ["E9589"]
+"E9589" = ["E9620", "E9622", "E9623"]
+"E9596" = ["E9598", "E9620", "E9622", "E9623"]
+"E9597" = ["E9598", "E9614", "E9620", "E9622", "E9623"]
+"E9607" = ["E9609"]
+"E9609" = ["E9612", "E9613"]
+"E9611" = ["E9612", "E9613"]
+"E9612" = ["E9615", "E9621", "E9624", "E9625"]
+"E9614" = ["E9615", "E9616"]
+"E9615" = ["E9620", "E9622", "E9623"]
+"E9616" = ["E9615", "E9620", "E9622", "E9623"]
+"E9620" = ["E9621", "E9622", "E9623", "E9624", "E9625", "E9635:a6700", "E9637:a6700"]
+"E9622" = ["E9623", "E9635:a6700"]
+"E9623" = ["E9625", "E9626"]
+"E9624" = ["E9625"]
+"E9625" = ["E9626"]
+"E9626" = ["E9627", "E9644"]
+"E9629" = ["E9637:a6700"]
+"E9632:a6700" = ["E9633:a6700"]
+"E9633:a6700" = ["E9638:a6700"]
+"E9634:a6700" = ["E9635:a6700"]
+"E9635:a6700" = ["E9636:a6700"]
+"E9637:a6700" = ["E9635:a6700", "E9638:a6700"]
+"E9638:a6700" = ["E9632:a6700", "E9633:a6700", "E9635:a6700"]
+"E9639:a6700" = ["E9640:a6700"]
+"E9641:a6700" = ["E9643"]
+"E9643" = ["E9798"]
+"E9646" = ["E9647"]
+"E9647" = ["E9863:a6700"]
+"E9655" = ["E9663"]
+"E9659" = ["E9660", "E9661"]
+"E9667" = ["E9671"]
+"E9767" = ["E9768"]
+"E9769" = ["E9770"]
+"E9770" = ["E9771"]
+"E9771" = ["E9772"]
+"E9772" = ["E9773"]
+"E9775" = ["E9776"]
+"E9784" = ["E9786"]
+"E9787" = ["E9790", "E9839:a6700"]
+"E9791" = ["E9801:a6700"]
+"E9802:a6700" = ["E9820"]
+"E9804:a6700" = ["E9836:a6700"]
+"E9808:a6700" = ["E9862:a6700"]
+"E9810:a6700" = ["E9862:a6700"]
+"E9817:a6700" = ["E9819:a6700"]
+"E9818:a6700" = ["E9819:a6700"]
+"E9819:a6700" = ["E9820"]
+"E9829:a6700" = ["E9831:a6700"]
+"E9853:a6700" = ["E9855:a6700"]
+"E9854:a6700" = ["E9855:a6700", "E9856:a6700", "E9857:a6700"]
+"E9858:a6700" = ["E9861:a6700"]
+"E9863:a6700" = ["E9868:a6700"]
+"E9870:a6700" = ["E9871:a6700"]
+"E9872:a6700" = ["E9873:a6700"]
+"E9877:a6700" = ["E9879"]
