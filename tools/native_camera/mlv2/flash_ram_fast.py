@@ -14,6 +14,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import os
 import re
 import socket
 import struct
@@ -21,6 +22,7 @@ import subprocess
 import sys
 import time
 import types
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -170,6 +172,110 @@ def _find_msc_device(msc_pid: int | None):
         if d is not None:
             return d
     return None
+
+
+@contextmanager
+def temporary_msc_winusb_swap(
+    msc_pid: int | None,
+    *,
+    data_dir: Path | None = None,
+    enabled: bool = True,
+    broker_factory=None,
+    usb_driver_mod=None,
+    senser_present_fn=None,
+):
+    """Temporarily bind WinUSB to a USBSTOR Sony MSC device for Senser entry, then restore USBSTOR.
+
+    No-op (zero UAC prompts) when ``enabled=False``, on non-Windows hosts, when ``054C:0336`` is
+    already connected, or when the MSC device is already bound to WinUSB/libusbK.
+    """
+    state: dict[str, object] = {"swapped": [], "restored": []}
+    if not enabled or (os.name != "nt" and usb_driver_mod is None):
+        yield state
+        return
+
+    already_senser = (
+        senser_present_fn()
+        if senser_present_fn is not None
+        else (usb is not None and usb.core.find(idVendor=0x054C, idProduct=0x0336) is not None)
+    )
+    if already_senser:
+        state["reason"] = "senser_already_present"
+        yield state
+        return
+
+    if usb_driver_mod is None:
+        from src.a6400.mod_manager import driver_broker, usb_driver as ud
+    else:
+        from src.a6400.mod_manager import driver_broker
+        ud = usb_driver_mod
+
+    records = ud.scan_sony_usb()
+    target_pids = {int(msc_pid)} if msc_pid is not None else set(KNOWN_MSC_PIDS)
+    swap_pids = sorted(
+        {
+            int(c["pid"])
+            for c in (ud.classify_device(r) for r in records)
+            if int(c["pid"]) in target_pids
+            and c["role"] == "mass_storage"
+            and c["needs_driver"]
+            and c["eligible"]
+        }
+    )
+    if not swap_pids:
+        state["reason"] = "no_usbstor_msc"
+        yield state
+        return
+
+    helper = ud.helper_status()
+    if not helper.get("verified"):
+        pids_str = ", ".join(f"054C:{p:04X}" for p in swap_pids)
+        print(
+            f"[driver-swap] {pids_str} is on Windows USBSTOR, and bundled_tools/libwdi/wdi-simple.exe "
+            f"is unavailable ({helper.get('detail')}); skipping automatic swap."
+        )
+        state["error"] = helper.get("detail")
+        yield state
+        return
+
+    swap_data_dir = Path(data_dir) if data_dir is not None else (ROOT / "artifacts" / "mod-manager" / "flash-driver-swap")
+    swap_data_dir.mkdir(parents=True, exist_ok=True)
+    broker = (broker_factory or driver_broker.BrokerClient)(swap_data_dir)
+    bound: list[int] = []
+    try:
+        try:
+            for pid in swap_pids:
+                broker.call("bind", pid=pid)
+                bound.append(pid)
+                state["swapped"] = list(bound)
+                print(f"[driver-swap] Temporarily bound WinUSB to 054C:{pid:04X} (will restore USBSTOR automatically)...")
+        except driver_broker.BrokerUnavailable as exc:
+            print(f"[driver-swap] Elevated driver broker unavailable ({exc}); continuing without swap.")
+            state["error"] = str(exc)
+            yield state
+            return
+        except Exception:
+            for pid in bound:
+                try:
+                    broker.call("restore", pid=pid)
+                    state["restored"] = [*state["restored"], pid]  # type: ignore[misc]
+                except Exception as rest_exc:
+                    state["restore_error"] = f"{type(rest_exc).__name__}: {rest_exc}"
+            raise
+
+        try:
+            yield state
+        finally:
+            for pid in bound:
+                try:
+                    broker.call("restore", pid=pid)
+                    state["restored"] = [*state["restored"], pid]  # type: ignore[misc]
+                    print(f"[driver-swap] Restored Windows USBSTOR driver on 054C:{pid:04X}.")
+                except Exception as rest_exc:
+                    state["restore_error"] = f"{type(rest_exc).__name__}: {rest_exc}"
+                    print(f"[driver-swap] WARNING: failed to restore USBSTOR on 054C:{pid:04X}: {rest_exc}")
+    finally:
+        broker.close()
 
 
 def enter_senser_child(msc_pid: int | None = None) -> None:
@@ -523,6 +629,7 @@ def main(default_target: str = "a7c_203") -> None:
     ap.add_argument("--no-wait-pc-remote", action="store_true", help="Do not wait for PC Remote enumeration after --auto-pc-remote")
     ap.add_argument("--stage-dir", type=Path, default=None, help="Override staging directory holding libJit.so and MLV2.TAR")
     ap.add_argument("--usb-switch-bin", type=Path, default=None, help="Override path to usb_pc_remote_arm helper binary")
+    ap.add_argument("--no-driver-swap", action="store_true", help="Do not temporarily swap Windows USBSTOR->WinUSB on the MSC PID")
     args = ap.parse_args()
 
     cfg = resolve_flash_config(args.target)
@@ -544,7 +651,8 @@ def main(default_target: str = "a7c_203") -> None:
     from tools.camera_debugger import host_lock
     t0 = time.monotonic()
     with host_lock():
-        _run_flash_session(args, cfg, msc_pid, pc_remote_pid, stage_dir, default_mod, usb_switch_bin, t0)
+        with temporary_msc_winusb_swap(msc_pid, enabled=not args.no_driver_swap):
+            _run_flash_session(args, cfg, msc_pid, pc_remote_pid, stage_dir, default_mod, usb_switch_bin, t0)
 
 
 def _run_flash_session(args, cfg, msc_pid, pc_remote_pid, stage_dir, default_mod, usb_switch_bin, t0):
