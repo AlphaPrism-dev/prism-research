@@ -10496,7 +10496,8 @@
       ],
       "anchor": "uxcscn.md#uxcscn-container-format",
       "active_claims": [
-        "UXC01"
+        "UXC01",
+        "UXC22"
       ],
       "inactive_claims": []
     },
@@ -10524,7 +10525,9 @@
         "UXC17",
         "UXC18",
         "UXC19",
-        "UXC20"
+        "UXC20",
+        "UXC21",
+        "UXC22"
       ],
       "inactive_claims": []
     },
@@ -10585,7 +10588,8 @@
         "UXC12",
         "UXC13",
         "UXC17",
-        "UXC18"
+        "UXC18",
+        "UXC21"
       ],
       "inactive_claims": []
     },
@@ -61032,6 +61036,22 @@
         "status": "verified-offline"
       }
     ],
+    "E9905": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC21",
+        "file": "9905-uxc-runtime-loading-and-native-widget-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC22",
+        "file": "9905-uxc-runtime-loading-and-native-widget-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -71222,6 +71242,9 @@
     ],
     "9904-libobj-abi-imports-and-tag-subsystems-verification.md": [
       "libobj"
+    ],
+    "9905-uxc-runtime-loading-and-native-widget-contracts.md": [
+      "uxcscn"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"
