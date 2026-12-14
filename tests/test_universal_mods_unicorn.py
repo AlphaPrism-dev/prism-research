@@ -55,7 +55,7 @@ def _extract_tgt1(mod: bytes) -> tuple[int, list[dict[str, object]], bytearray, 
 
 
 class TestUniversalModsUnicorn(unittest.TestCase):
-    def test_all_seven_universal_mods_parse_and_have_unique_orils(self) -> None:
+    def test_all_eight_universal_mods_parse_and_have_unique_orils(self) -> None:
         expected = [
             ("mods/menu_touch_full/MenuTouchFull.mod", 6, False, False),
             ("mods/mods_tab_look/ModsTabLook.mod", 6, False, False),
@@ -64,6 +64,7 @@ class TestUniversalModsUnicorn(unittest.TestCase):
             ("mods/slog3_ext/SLog3Ext.mod", 6, False, True),
             ("mods/movie_nr/MovieNR.mod", 5, True, False),
             ("mods/cine422/Cine422.mod", 5, True, False),
+            ("mods/dcv_soft/DcvSoft.mod", 6, False, False),
         ]
         for rel, n_tgt, want_smnu, want_excl in expected:
             data = (PROJECT_ROOT / rel).read_bytes()

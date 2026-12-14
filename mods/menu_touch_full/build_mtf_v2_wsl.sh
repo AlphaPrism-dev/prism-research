@@ -123,6 +123,12 @@ for lfile, ob8, obc, h_rel, h_prs, h_tp in SPECS:
         word_patches.append({"symbol": "mt_resume_tp_set_word", "lib": "libObj.so", "value": (h_tp - lo_b) + 12 + 1})
     targets.append({"oril_b8": ob8, "oril_bc": obc, "hooks": hooks, "word_patches": word_patches})
 
+# ILCE-6400 8.2.6.0 ORIL +0x48 aux word (E9106): ILCE-6100 1.00 shares the B8/BC words
+# above but differs at +0x48 and in per-target menu constants, so entry 0 must not
+# match it on aux-aware loaders (single-target build serves ILCE-6100). Mirrors
+# mods/menu_touch_full/targets.json used by tools.build_mod.
+targets[0]["oril_aux"] = 0xFA005A12
+
 out_json.write_text(json.dumps({"bss_idx_off": 644, "targets": targets}, indent=2) + "\n")
 PYEOF
   python3 -m tools.research.pack_mod_v2 --elf "$OUT/mtf.elf" --name "Menu Touch Full" \

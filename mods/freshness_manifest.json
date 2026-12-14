@@ -3,13 +3,14 @@
   "mods": [
     {
       "mod_path": "mods/menu_touch_full/MenuTouchFull.mod",
-      "mod_sha256": "02b7cb84fb70bce6ab2e6004e8eb08703d7e780e858f2b3c0c971111527693b6",
+      "mod_sha256": "01e64ae70e8ae82ad8fa87ef6db35abdb86203891de3e211b2d43d149352c821",
       "sources": {
         "mods/menu_touch_full/menu_touch_full.c": "39a7a31286e66e2caca31be530e87379cefda2fb2e4c4f32c60d8dc98d32d7df",
         "mods/menu_touch_full/menu_touch_full_trampoline.S": "896c525e9e681345143a606ec59bb9d02a3e516bca8234fa5b44a5233c2ba638",
-        "mods/menu_touch_full/build_mtf_v2_wsl.sh": "21e0a170227023a3e46b50fb767f74fa8f121aa1b1ca74ad107a4bd8902a3126"
+        "mods/menu_touch_full/build_mtf_v2_wsl.sh": "0019c0ca010ce1180054076fdf720d58805005ec6831fe2c2ffecae8c498dbdd",
+        "mods/menu_touch_full/targets.json": "2e624a080e901e4de61e0c5dfac0990dcbcfe8296aca998e51f6cd10dbb361fe"
       },
-      "rebuild_cmd": "bash mods/menu_touch_full/build_mtf_v2_wsl.sh <out> --target universal"
+      "rebuild_cmd": "python -m tools.build_mod menu_touch_full --target universal --install"
     },
     {
       "mod_path": "mods/mods_tab_look/ModsTabLook.mod",
@@ -97,6 +98,50 @@
         "mods/dcv_soft/targets.json": "90247bd676d7007f290b27e43dc24971ca5c69b55d96af64392a6cee1c23918f"
       },
       "rebuild_cmd": "python -m tools.build_mod dcv_soft --target universal --install"
+    },
+    {
+      "mod_path": "mods/mods_ui/ModsUI.mod",
+      "mod_sha256": "62e3a6a6eb2c0b3429451e7b6753c773dd42eb55d54883931a6d6db9f4ea4722",
+      "sources": {
+        "mods/mods_ui/mods_ui.c": "ddc4ee6497479fd2f9599fe8588b546a41859830dd387c1a81f88cf832bb83d8",
+        "mods/mods_ui/mods_ui_trampoline.S": "0ebb2e22e0ecbe4dbbea492fea5d8bd56442a7e01f078611b8ed36bf754ceced",
+        "mods/mods_ui/modsui_font.h": "44c9803091b7a864c1286a448218682e58b8844ae9bacf22b4995e0090781b3b",
+        "mods/mods_ui/targets.json": "3729e1834ca23a42c9e91b52cea0d4682d279c2f59b0398a99f7988ca55ea856"
+      },
+      "rebuild_cmd": "python -m tools.build_mod mods_ui --target ilce_6400 --install"
+    },
+    {
+      "mod_path": "mods/ilce_6400_8257/ModsUI.mod",
+      "mod_sha256": "ec1cef2eb9504bb37887186aa0c2e71d0ade65b37f51f0694a056a907d93620e",
+      "sources": {
+        "mods/mods_ui/mods_ui.c": "ddc4ee6497479fd2f9599fe8588b546a41859830dd387c1a81f88cf832bb83d8",
+        "mods/mods_ui/mods_ui_trampoline.S": "0ebb2e22e0ecbe4dbbea492fea5d8bd56442a7e01f078611b8ed36bf754ceced",
+        "mods/mods_ui/modsui_font.h": "44c9803091b7a864c1286a448218682e58b8844ae9bacf22b4995e0090781b3b",
+        "mods/mods_ui/targets.json": "3729e1834ca23a42c9e91b52cea0d4682d279c2f59b0398a99f7988ca55ea856"
+      },
+      "rebuild_cmd": "python -m tools.build_mod mods_ui --target ilce_6400_8257 --install"
+    },
+    {
+      "mod_path": "mods/ilce_7c_203/ModsUI.mod",
+      "mod_sha256": "89400b9180b66f7772178e04633c65696f0b5f3d973c4fbfac26aa0af04720a1",
+      "sources": {
+        "mods/mods_ui/mods_ui.c": "ddc4ee6497479fd2f9599fe8588b546a41859830dd387c1a81f88cf832bb83d8",
+        "mods/mods_ui/mods_ui_trampoline.S": "0ebb2e22e0ecbe4dbbea492fea5d8bd56442a7e01f078611b8ed36bf754ceced",
+        "mods/mods_ui/modsui_font.h": "44c9803091b7a864c1286a448218682e58b8844ae9bacf22b4995e0090781b3b",
+        "mods/mods_ui/targets.json": "3729e1834ca23a42c9e91b52cea0d4682d279c2f59b0398a99f7988ca55ea856"
+      },
+      "rebuild_cmd": "python -m tools.build_mod mods_ui --target ilce_7c_203 --install"
+    },
+    {
+      "mod_path": "mods/ilce_7rm4a/ModsUI.mod",
+      "mod_sha256": "32dfbc78c73d4037e2dcfe6050f6bc71730effa2c902daa3d5b25e9871c9203e",
+      "sources": {
+        "mods/mods_ui/mods_ui.c": "ddc4ee6497479fd2f9599fe8588b546a41859830dd387c1a81f88cf832bb83d8",
+        "mods/mods_ui/mods_ui_trampoline.S": "0ebb2e22e0ecbe4dbbea492fea5d8bd56442a7e01f078611b8ed36bf754ceced",
+        "mods/mods_ui/modsui_font.h": "44c9803091b7a864c1286a448218682e58b8844ae9bacf22b4995e0090781b3b",
+        "mods/mods_ui/targets.json": "3729e1834ca23a42c9e91b52cea0d4682d279c2f59b0398a99f7988ca55ea856"
+      },
+      "rebuild_cmd": "python -m tools.build_mod mods_ui --target ilce_7rm4a --install"
     }
   ]
 }

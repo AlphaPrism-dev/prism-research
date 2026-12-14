@@ -755,16 +755,17 @@ BUILTIN_RUNTIME_MODS_ILCE6100: tuple[BuiltinModSpec, ...] = (
         filename="MenuTouchFull.mod",
         summary="Full touch navigation across Sony's menu tabs, page dots, popups, and swipe paging.",
         details=(
-            "Requires ILCE-6100 (FW 1.00) menu hook offsets before it can be loaded (E9103)."
+            "Single-target SMOD v2 build for ILCE-6100 FW 1.00 (mods/ilce_6100/MenuTouchFull.mod). "
+            "Hook VAs 0x06309d48/0x06309e54 and original bytes are verified against the captured "
+            "ILCE-6100 libObj.so by tests/test_rea_ilce6100_ui.py (runs where artifacts/a6100-dump/ "
+            "is present; E9103). The TGT1 universal build does not serve ILCE-6100: its per-target "
+            "menu constants differ from ILCE-6400 8.2.6.0 despite the shared ORIL words (E9106)."
         ),
         status="experimental",
-        target_note="ILCE-6100 (FW 1.00) · Port Pending",
+        target_note="ILCE-6100 (FW 1.00) · single-target build, hooks dump-verified",
         candidate_paths=(
             "bundled_mods/ilce_6100/MenuTouchFull.mod",
             "mods/ilce_6100/MenuTouchFull.mod",
-        ),
-        unavailable_reason=(
-            "MenuTouchFull.mod for ILCE-6100 (FW 1.00) is not ported/built yet (see E9103)."
         ),
     ),
     BuiltinModSpec(
