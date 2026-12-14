@@ -21,9 +21,7 @@ COMMON=(-mthumb -mcpu=cortex-a5 -mfloat-abi=softfp -mgeneral-regs-only -Os
         -fomit-frame-pointer -Wall -Wextra -Werror -fpie -fvisibility=hidden -I"$OUT")
 
 arm-linux-gnueabi-gcc "${COMMON[@]}" -c mods/arri_isp/arrivederci/arrivederci_live.c -o "$OUT/arri_live.o"
-arm-linux-gnueabi-gcc "${COMMON[@]}" -c mods/arri_isp/arrivederci/arrivederci_live_trampoline.S -o "$OUT/arri_tramp.o"
-
-for o in "$OUT/arri_live.o" "$OUT/arri_tramp.o"; do
+for o in "$OUT/arri_live.o"; do
   if arm-linux-gnueabi-readelf -rW "$o" | grep -E "R_ARM_(ABS32|GOT|TARGET1|PLT32|JUMP_SLOT|GLOB_DAT)"; then
     echo "$o has absolute or GOT relocations" >&2
     exit 1
@@ -31,7 +29,7 @@ for o in "$OUT/arri_live.o" "$OUT/arri_tramp.o"; do
 done
 
 arm-linux-gnueabi-ld --build-id=none -T tools/native_camera/mlv2/mod_v2.ld \
-  "$OUT/arri_live.o" "$OUT/arri_tramp.o" -o "$OUT/arri_live.elf"
+  "$OUT/arri_live.o" -o "$OUT/arri_live.elf"
 arm-linux-gnueabi-nm -n "$OUT/arri_live.elf" > "$OUT/arri_live.sym"
 
 # Verify zero libgcc / external undefined symbols
@@ -72,10 +70,24 @@ python3 -m tools.research.pack_mod_v2 \
   --elf "$OUT/arri_live.elf" \
   --name "Arrivederci" \
   --on arri_live_life \
+  --off arri_live_life \
   --bss 192 \
   --action \
-  --hook "0x0655a528:2de9f04184b0044602af0846:arri_event_push" \
-  --hook "0x0630b400:b0b5044682b000af4bf03cf8:arri_osd_draw_hook" \
   --reloc-layout tools/native_camera/mlv2/reference_layout_ilce6400.txt \
   "${DATA_SYMS[@]}" \
-  --out "$OUT/Arrivederci.mod" | tee "$OUT/pack.json"
+  --out "$OUT/ArrivederciLive.mod" | tee "$OUT/pack.json"
+
+# Set SMOD_V2_FLAG_BUS (256) in SmodV2Header.flags and verify zero direct hooks
+python3 - "$OUT/ArrivederciLive.mod" <<'PYEOF'
+import struct, sys
+from pathlib import Path
+
+p = Path(sys.argv[1])
+raw = bytearray(p.read_bytes())
+flags = struct.unpack_from("<I", raw, 8)[0] | 256
+struct.pack_into("<I", raw, 8, flags)
+p.write_bytes(bytes(raw))
+magic, ver, flg, _nm, csz, _fnv, bss, _on, _off, nh = struct.unpack_from("<III32s6I", raw)
+assert magic == 0x444F4D53 and ver == 2 and (flg & 256) and nh == 0
+print(f"Verified {p.name}: flags=0x{flg:x} has_bus=True hooks={nh} bss={bss} size={len(raw)} B")
+PYEOF

@@ -40,6 +40,7 @@ ORIG_REL = bytes.fromhex("2de9f04788b04ff014080122")
 ORIG_PRS = bytes.fromhex("2de9f04788b04ff014090122")
 PHYSICAL_SYSTEM = 0x956F0
 STACK, STOP, MSG, LIVE_CB = 0x50000000, 0x5F000000, 0x52000000, 0x54000000
+TESTCMD, SHIM_PAGE, BUS_PAGE, BUS_TOUCH_FN = 0x55000000, 0x55010000, 0x55020000, 0x55030000
 STATE_BYTES = 644 if (IS_A7M3 or IS_A7C_203) else 636
 
 
@@ -83,6 +84,9 @@ class Loaded:
         self.live_cb_bytes = None
         self.live_cb_pos = 0
         self.cb_ret = 0
+        self.maps_bytes = None
+        self.maps_pos = 0
+        self.bus_ret = 0
         m = self.m = uc.Uc(uc.UC_ARCH_ARM, uc.UC_MODE_THUMB)
         m.mem_map(base, (code_size + bss + 0x1FFF) & ~0xFFF)
         m.mem_write(base, code)
@@ -110,6 +114,11 @@ class Loaded:
         m.mem_map(MSG, 0x1000)
         m.mem_map(LIVE_CB, 0x1000)
         m.mem_write(LIVE_CB, b"\x70\x47")  # bx lr
+        m.mem_map(TESTCMD, 0x4000)
+        m.mem_map(SHIM_PAGE, 0x1000)
+        m.mem_map(BUS_PAGE, 0x1000)
+        m.mem_map(BUS_TOUCH_FN, 0x1000)
+        m.mem_write(BUS_TOUCH_FN, b"\x70\x47")  # bx lr
         m.hook_add(uc.UC_HOOK_CODE, self.code)
         m.hook_add(uc.UC_HOOK_INTR, self.intr)
         m.hook_add(uc.UC_HOOK_MEM_UNMAPPED, self.unmapped)
@@ -127,6 +136,9 @@ class Loaded:
             if self.live_cb_bytes is not None and path == b"/tmp_bt/mods/.live_touch_cb":
                 self.live_cb_pos = 0
                 m.reg_write(A.UC_ARM_REG_R0, 42)
+            elif self.maps_bytes is not None and path == b"/proc/self/maps":
+                self.maps_pos = 0
+                m.reg_write(A.UC_ARM_REG_R0, 43)
             else:
                 m.reg_write(A.UC_ARM_REG_R0, 0xFFFFFFFE)  # -ENOENT
         elif n == 3:  # SYS_read
@@ -135,6 +147,11 @@ class Loaded:
                 chunk = self.live_cb_bytes[self.live_cb_pos:self.live_cb_pos + count]
                 m.mem_write(buf, chunk)
                 self.live_cb_pos += len(chunk)
+                m.reg_write(A.UC_ARM_REG_R0, len(chunk))
+            elif fd == 43 and self.maps_bytes is not None:
+                chunk = self.maps_bytes[self.maps_pos:self.maps_pos + count]
+                m.mem_write(buf, chunk)
+                self.maps_pos += len(chunk)
                 m.reg_write(A.UC_ARM_REG_R0, len(chunk))
             else:
                 m.reg_write(A.UC_ARM_REG_R0, 0xFFFFFFF7)  # -EBADF
@@ -173,6 +190,15 @@ class Loaded:
                 return v - 0x100000000 if v >= 0x80000000 else v
             self.calls.append(("live_cb", act, s16(px), s16(py), s16(rx), ry))
             m.reg_write(A.UC_ARM_REG_R0, self.cb_ret)
+            m.reg_write(A.UC_ARM_REG_PC, m.reg_read(A.UC_ARM_REG_LR))
+        elif pc == BUS_TOUCH_FN:
+            act, px, py, rx = (m.reg_read(r) for r in (A.UC_ARM_REG_R0, A.UC_ARM_REG_R1, A.UC_ARM_REG_R2, A.UC_ARM_REG_R3))
+            sp = m.reg_read(A.UC_ARM_REG_SP)
+            ry = struct.unpack("<i", bytes(m.mem_read(sp, 4)))[0]
+            def s16(v):
+                return v - 0x100000000 if v >= 0x80000000 else v
+            self.calls.append(("bus_touch", act, s16(px), s16(py), s16(rx), ry))
+            m.reg_write(A.UC_ARM_REG_R0, self.bus_ret)
             m.reg_write(A.UC_ARM_REG_PC, m.reg_read(A.UC_ARM_REG_LR))
         elif FW <= pc < FW + 0x1000 and not (HOOK_REL <= pc < HOOK_REL + 20 or HOOK_PRS <= pc < HOOK_PRS + 20):
             raise AssertionError(f"unexpected firmware call {pc:#x}")
@@ -291,6 +317,40 @@ for base, system in ((0x40000000, PHYSICAL_SYSTEM), (0x48123000, 0x28AC8)):
     check(L.run(HOOK_PRS, system, L.message(1)) == 0x6B and L.calls[0] == ("get_pos", system, 1)
           and L.calls[1] == ("live_cb", 0, 200, 150, 200, 150) and ("orig_prs", True) in L.calls,
           "live touch outside ribbon forwards to Sony Touch-AF")
+    L.run(base + off_off, 0)
+
+    # MlBusApi::touch_dispatch (in-memory BUS1 path without .live_touch_cb file)
+    L.live_cb_bytes = None
+    L.maps_bytes = f"{TESTCMD:08x}-{TESTCMD + 0x4000:08x} r-xp 00000000 00:00 0 /usr/lib/libtestcmd.so\n".encode("ascii")
+    L.m.mem_write(TESTCMD + 0x2800, struct.pack("<I", SHIM_PAGE))
+    L.m.mem_write(SHIM_PAGE + 0x00, struct.pack("<I", 0x4853324D))  # MLV2_SHIM_MAGIC ("M2SH")
+    L.m.mem_write(SHIM_PAGE + 0x34, struct.pack("<II", 0x31535542, BUS_PAGE))  # bus_api_magic="BUS1", bus_api
+    L.m.mem_write(BUS_PAGE + 0x00, struct.pack("<IIII", 0x31535542, 1, 8, 0))  # magic="BUS1", ver=1, caps=TOUCH(8)
+    L.m.mem_write(BUS_PAGE + 0x34, struct.pack("<I", BUS_TOUCH_FN | 1))  # MlBusApi.touch_dispatch
+    L.run(base + on_off, 1)
+    L.bus_ret = 1
+    L.pos = (310, 410)
+    L.calls.clear()
+    check(L.run(HOOK_PRS, system, L.message(1)) == 0, "BUS1 touch_dispatch press consumed returns 0 in memory")
+    st, _ = L.state()
+    check(st["press_valid"] == 2 and L.calls == [("get_pos", system, 1), ("bus_touch", 0, 310, 410, 310, 410)],
+          "BUS1 touch_dispatch press sets press_valid=2 without .live_touch_cb")
+    L.pos = (314, 412)
+    L.calls.clear()
+    check(L.run(HOOK_REL, system, L.message(1)) == 0, "BUS1 touch_dispatch release consumed returns 0 in memory")
+    check(L.calls == [("get_pos", system, 1), ("bus_touch", 1, 310, 410, 314, 412)],
+          "BUS1 touch_dispatch release routes directly to bus->touch_dispatch")
+    L.run(base + off_off, 0)
+
+    # Fallback to .live_touch_cb when BUS1 lacks MLV2_BUS_CAP_TOUCH
+    L.m.mem_write(BUS_PAGE + 0x08, struct.pack("<I", 0))  # caps = 0 (no TOUCH)
+    L.live_cb_bytes = hdr + struct.pack("<I", fnv_cb)
+    L.cb_ret = 1
+    L.run(base + on_off, 1)
+    L.pos = (330, 420)
+    L.calls.clear()
+    check(L.run(HOOK_PRS, system, L.message(1)) == 0 and L.calls == [("get_pos", system, 1), ("live_cb", 0, 330, 420, 330, 420)],
+          "BUS1 without TOUCH cap falls back gracefully to .live_touch_cb")
     L.run(base + off_off, 0)
 
 print("ALL MTF v2 CHECKS PASSED")

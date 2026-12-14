@@ -9,6 +9,7 @@
  * initializes it after the hooks are applied and clears it before they are reverted.
  */
 #include <stdint.h>
+#include "../../tools/native_camera/mlv2/mlv2.h"
 
 #define MT_FULL_MAGIC 0x4d544632u /* "MTF2" */
 #define MT_FULL_VERSION 2u
@@ -1323,15 +1324,80 @@ static live_touch_cb_t read_live_touch_cb(void) {
  * re-ON. The cache is cleared in mt_life and re-resolved on the next touch if FilmSimulations
  * loads after us. The legacy fixed-address variant (no MT_SMOD_V2) keeps the per-touch read:
  * its state lives in camera memory at an exact size, with no room for the cache field. */
+static uint32_t find_testcmd_base(void) {
+    int fd = (int)mtf_sc3(5, (long)"/proc/self/maps", 0, 0);
+    if (fd < 0) return 0u;
+    char buf[512];
+    char line[256];
+    uint32_t lpos = 0u;
+    uint32_t found = 0u;
+    for (int rounds = 0; rounds < 512 && !found; rounds++) {
+        long n = mtf_sc3(3, fd, (long)buf, (long)sizeof(buf));
+        if (n == -4) continue; /* retry -EINTR */
+        if (n <= 0) break;
+        for (long i = 0; i < n; i++) {
+            char c = buf[i];
+            if (c == '\n') {
+                line[lpos] = '\0';
+                /* Check if line contains "libtestcmd.so" */
+                int hit = 0;
+                const char *needle = "libtestcmd.so";
+                for (uint32_t k = 0u; k + 13u <= lpos; k++) {
+                    uint32_t j = 0u;
+                    while (j < 13u && line[k + j] == needle[j]) j++;
+                    if (j == 13u) { hit = 1; break; }
+                }
+                if (hit) {
+                    uint32_t addr = 0u;
+                    for (uint32_t k = 0u; k < lpos; k++) {
+                        char ch = line[k];
+                        if (ch >= '0' && ch <= '9') addr = (addr << 4) | (uint32_t)(ch - '0');
+                        else if (ch >= 'a' && ch <= 'f') addr = (addr << 4) | (uint32_t)(ch - 'a' + 10);
+                        else if (ch >= 'A' && ch <= 'F') addr = (addr << 4) | (uint32_t)(ch - 'A' + 10);
+                        else break;
+                    }
+                    if (addr >= 0x00100000u) {
+                        found = addr;
+                        break;
+                    }
+                }
+                lpos = 0u;
+            } else if (lpos + 1u < sizeof(line)) {
+                line[lpos++] = c;
+            }
+        }
+    }
+    mtf_sc3(6, fd, 0, 0);
+    return found;
+}
+
+static live_touch_cb_t resolve_bus_touch_dispatch(void) {
+    uint32_t tc_base = find_testcmd_base();
+    if (!tc_base) return (live_touch_cb_t)0;
+    const ShimState *sh = *(ShimState *const volatile *)(uintptr_t)(tc_base + 0x2800u);
+    if (!sh || (uintptr_t)sh < 0x00100000u) return (live_touch_cb_t)0;
+    if (sh->magic != MLV2_SHIM_MAGIC || sh->bus_api_magic != MLV2_BUS_API_MAGIC) {
+        return (live_touch_cb_t)0;
+    }
+    const MlBusApi *bus = (const MlBusApi *)sh->bus_api;
+    if (!bus || (uintptr_t)bus < 0x00100000u) return (live_touch_cb_t)0;
+    if (bus->magic != MLV2_BUS_API_MAGIC || (bus->caps & MLV2_BUS_CAP_TOUCH) == 0u) {
+        return (live_touch_cb_t)0;
+    }
+    return (live_touch_cb_t)bus->touch_dispatch;
+}
+
 static live_touch_cb_t get_live_touch_cb(volatile struct mt_full_state *s) {
 #ifdef MT_SMOD_V2
     if (s->touch_cb) return (live_touch_cb_t)(uintptr_t)s->touch_cb;
-    live_touch_cb_t cb = read_live_touch_cb();
+    live_touch_cb_t cb = resolve_bus_touch_dispatch();
+    if (!cb) cb = read_live_touch_cb();
     if (cb) s->touch_cb = (uint32_t)(uintptr_t)cb;
     return cb;
 #else
     (void)s;
-    return read_live_touch_cb();
+    live_touch_cb_t cb = resolve_bus_touch_dispatch();
+    return cb ? cb : read_live_touch_cb();
 #endif
 }
 
