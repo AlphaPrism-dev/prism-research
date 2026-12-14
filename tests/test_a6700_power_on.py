@@ -1,8 +1,9 @@
 """ROM-boot power-on launcher (tools/research/a6700.py): the pure parts only, no QEMU.
 
 Covers the vmdk descriptor, the input labels and the start line, the ROM-path argv of each machine,
-the step-record parser on a synthetic eSRAM blob, the loader-log failure scan, and the ROM input set
-of tools/research/a6700_inputs.py on constructed files under a temporary root.
+the step-record parser on a synthetic eSRAM blob, the loader-log ring (a slice of the eSRAM dump) and
+its failure scan, and the ROM input set of tools/research/a6700_inputs.py on constructed files under a
+temporary root.
 """
 
 import hashlib
@@ -190,6 +191,25 @@ class StepRecordTest(unittest.TestCase):
     def test_log_strings_keep_printable_runs_of_four_or_more(self):
         blob = b"\x00ab\x01DwnCom:InitCom\x00\xff Init\x00"
         self.assertEqual(a6700.log_strings(blob), ["DwnCom:InitCom", " Init"])
+
+
+class LoaderLogRingTest(unittest.TestCase):
+    def test_ring_is_the_esram_slice_at_0xfe20c000_with_its_header_words(self):
+        start = a6700.LOG_WINDOW[0] - a6700.ESRAM_BASE
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            dump = bytearray(start + a6700.LOG_WINDOW[1])
+            dump[0x100:0x100 + 12] = b"Outside ring"              # before the ring: must not be read
+            struct.pack_into("<10I", dump, start, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0)  # [+8] = 1: suppressed ring
+            dump[start + 0x100:start + 0x100 + 14] = b"DwnCom:InitCom"
+            (run / "ap-esram-end.bin").write_bytes(bytes(dump))
+            report = a6700.loader_report(run)
+            self.assertEqual(report["log_lines"], 1)
+            self.assertEqual(report["log_tail"], ["DwnCom:InitCom"])
+            self.assertEqual((run / "ap-log-window.bin").read_bytes(), bytes(dump[start:]))
+            self.assertEqual(report["ring_at"], "0xfe20c000")
+            self.assertEqual(report["ring_header"][2], "0x00000001")
+            self.assertEqual(len(report["ring_header"]), 10)
 
 
 class InputsTest(unittest.TestCase):

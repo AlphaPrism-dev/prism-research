@@ -53,8 +53,10 @@ ESRAM_SIZE = 0x1000000
 STEP_TABLE_OFF = 0xFE069428 - ESRAM_BASE
 STEP_REC = 32
 STEP_MAX = 64
-#: AP loader log window [A] (E6700004), read at stop from the AP address space.
-LOG_WINDOW = (0x20C000, 0x8000)
+#: AP loader log ring [A] (E6700004): VA 0xFE20C000 in eSRAM, cut from the eSRAM dump (ap-esram-end.bin).
+LOG_WINDOW = (0xFE20C000, 0x8000)
+#: Ring header words recorded in summary.json loader{} (a suppressed ring shows [+8] = 1).
+RING_HEADER_BYTES = 0x28
 DW_SRAM = (0x20000000, 0x4000)
 #: E6700011 run values [A] (docs/A6700_SESSION_SETUP.md, Darwin machine).
 DARWIN_ADC = "0.0:0x800/0.1:0x800/0.2:0x800/0.3:0x800/1.4:0xE00"
@@ -449,8 +451,6 @@ def collect_stop(clients: dict, run: Path, errors: list[str]) -> dict:
     # QMP pmemsave (val, size, filename): the HMP form would read the unquoted path as an expression.
     dumps = {
         "ap": [("pmemsave", {"val": ESRAM_BASE, "size": ESRAM_SIZE, "filename": str(run / "ap-esram-end.bin")}, None),
-               ("pmemsave", {"val": LOG_WINDOW[0], "size": LOG_WINDOW[1],
-                             "filename": str(run / "ap-log-window.bin")}, None),
                ("human-monitor-command", {"command-line": "info registers -a"}, run / "ap-regs.txt")],
         "cp": [("human-monitor-command", {"command-line": "info registers -a"}, run / "cp-regs.txt")],
         "dw": [("pmemsave", {"val": DW_SRAM[0], "size": DW_SRAM[1], "filename": str(run / "dw-sram.bin")}, None)],
@@ -468,14 +468,23 @@ def collect_stop(clients: dict, run: Path, errors: list[str]) -> dict:
 
 def loader_report(run: Path) -> dict:
     report = {"step_table": "step table not populated", "table_stop": None, "table_at": None, "steps": [],
-              "failure": None, "log_lines": 0, "log_tail": []}
+              "failure": None, "log_lines": 0, "log_tail": [], "ring_at": "0x%08x" % LOG_WINDOW[0],
+              "ring_header": None}
     esram = run / "ap-esram-end.bin"
+    window = b""
     if esram.is_file():
-        parsed = parse_steps(esram.read_bytes())
+        dump = esram.read_bytes()
+        parsed = parse_steps(dump)
         report.update(step_table=parsed["status"], table_stop=parsed["stop"], steps=parsed["steps"],
                       table_at=parsed["table_at"])
-    window = run / "ap-log-window.bin"
-    lines = log_strings(window.read_bytes()) if window.is_file() else []
+        # The log ring is a slice of the eSRAM dump (no separate pmemsave); ap-log-window.bin keeps its name.
+        start = LOG_WINDOW[0] - ESRAM_BASE
+        window = dump[start:start + LOG_WINDOW[1]]
+        (run / "ap-log-window.bin").write_bytes(window)
+        if len(dump) >= start + RING_HEADER_BYTES:
+            words = struct.unpack_from("<%dI" % (RING_HEADER_BYTES // 4), dump, start)
+            report["ring_header"] = ["0x%08x" % word for word in words]
+    lines = log_strings(window)
     (run / "loader-log.txt").write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
     report["log_lines"] = len(lines)
     report["log_tail"] = lines[-40:]
