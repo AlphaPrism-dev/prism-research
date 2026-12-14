@@ -113,6 +113,13 @@ LOG_WINDOW = (0xFE20C000, 0x8000)
 #: Ring header words recorded in summary.json loader{} (a suppressed ring shows [+8] = 1).
 RING_HEADER_BYTES = 0x28
 DW_SRAM = (0x20000000, 0x4000)
+#: The camera kernel's klog ring in AP DRAM (plan M, [O] m2-dram): "klog" at +0, u32 LE text length at +4 [I],
+#: the printk text from +0xC. Read at the stop (ap-klog.bin); the DRAM dump is QMP pmemsave in the emulator only.
+KLOG_RING = 0x400040000
+KLOG_SIZE = 0x20000
+KLOG_HEADER_BYTES = 0xC
+KLOG_TAIL_LINES = 20
+KLOG_TS_RE = re.compile(r"^\[\s*(\d+\.\d+)\]")
 #: E6700011 run values [A] (docs/A6700_SESSION_SETUP.md, Darwin machine).
 DARWIN_ADC = "0.0:0x800/0.1:0x800/0.2:0x800/0.3:0x800/1.4:0xE00"
 DARWIN_PINS = "P5B:1"
@@ -648,7 +655,8 @@ def collect_stop(clients: dict, run: Path, errors: list[str]) -> dict:
     # QMP pmemsave (val, size, filename): the HMP form would read the unquoted path as an expression.
     dumps = {
         "ap": [("pmemsave", {"val": ESRAM_BASE, "size": ESRAM_SIZE, "filename": str(run / "ap-esram-end.bin")}, None),
-               ("human-monitor-command", {"command-line": "info registers -a"}, run / "ap-regs.txt")],
+               ("human-monitor-command", {"command-line": "info registers -a"}, run / "ap-regs.txt"),
+               ("pmemsave", {"val": KLOG_RING, "size": KLOG_SIZE, "filename": str(run / "ap-klog.bin")}, None)],
         "cp": [("human-monitor-command", {"command-line": "info registers -a"}, run / "cp-regs.txt")],
         "dw": [("pmemsave", {"val": DW_SRAM[0], "size": DW_SRAM[1], "filename": str(run / "dw-sram.bin")}, None)],
     }
@@ -687,6 +695,47 @@ def loader_report(run: Path) -> dict:
     report["log_tail"] = lines[-40:]
     report["failure"] = first_failure(lines, report["steps"])
     return report
+
+
+def kernel_log_report(run: Path) -> dict:
+    """The camera kernel's klog ring from ap-klog.bin (plan M). "empty" with a reason when there is no log:
+    no-dump (the pmemsave failed), bad-dump (short file), all-zero (the ring was never written), no-klog-magic
+    (a wrong ring address or the kernel has not started) or no-text (the header length is 0). A wrong address
+    is therefore not reported as a plain empty log."""
+    ring_at = "0x%x" % KLOG_RING
+    dump_file = run / "ap-klog.bin"
+    if not dump_file.is_file():
+        return {"status": "empty", "reason": "no-dump", "ring_at": ring_at}
+    blob = dump_file.read_bytes()
+    if len(blob) != KLOG_SIZE:
+        return {"status": "empty", "reason": "bad-dump", "ring_at": ring_at, "bytes_read": len(blob)}
+    header = ["0x%08x" % word for word in struct.unpack_from("<3I", blob, 0)]
+    if not any(blob):
+        return {"status": "empty", "reason": "all-zero", "ring_at": ring_at, "header": header}
+    if blob[:4] != b"klog":
+        return {"status": "empty", "reason": "no-klog-magic", "ring_at": ring_at, "header": header}
+    length = struct.unpack_from("<I", blob, 4)[0]
+    data = blob[KLOG_HEADER_BYTES:]
+    # A length beyond the data area means the ring has wrapped; its line order is then rotated [U], so the whole
+    # data area is kept as-is.
+    wrapped = length > len(data)
+    text_bytes = data if wrapped else data[:length]
+    nul = data.find(b"\0")
+    # Latin-1 maps every byte to one character, so writing it back as latin-1 restores the ring bytes exactly.
+    decoded = text_bytes.decode("latin-1")
+    (run / "ap-klog.txt").write_text(decoded, encoding="latin-1")
+    lines = [ln for ln in (s.replace("\0", "") for s in decoded.splitlines()) if ln]
+    last_ts = None
+    for ln in reversed(lines):
+        match = KLOG_TS_RE.match(ln)
+        if match:
+            last_ts = float(match.group(1))
+            break
+    if not lines:
+        return {"status": "empty", "reason": "no-text", "ring_at": ring_at, "header": header}
+    return {"status": "ok", "ring_at": ring_at, "header": header, "bytes": len(text_bytes), "lines": len(lines),
+            "last_timestamp_s": last_ts, "tail": lines[-KLOG_TAIL_LINES:], "wrapped": wrapped,
+            "length_field": length, "text_to_first_nul": len(data) if nul < 0 else nul}
 
 
 def recheck_inputs(inputs: list[dict]) -> dict:
@@ -860,6 +909,7 @@ def cmd_power_on(args: argparse.Namespace) -> int:
         errors.append("input changed during the run: "
                       + ", ".join(c["name"] for c in summary["input_recheck"]["changed"]))
     summary["loader"] = loader_report(run)
+    summary["kernel_log"] = kernel_log_report(run)
     # Plan C RPMB caveat: the AP runs with -trace sdcard_rpmb_*; the log backend writes the trace to the -D file
     # (ap-unimp.log), so both logs are read. Any RPMB block access is an OPEN FINDING (the model has no RPMB key).
     rpmb_lines: list[str] = []
@@ -895,6 +945,12 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     else:
         print("first failure: none in the loader log (last recorded step: "
               f"{names[-1] if names else 'none'})")
+    kl = summary["kernel_log"]
+    if kl["status"] == "ok":
+        # the last line is printed as it is: a printk line already starts with its own [timestamp]
+        print(f"kernel log: {kl['lines']} lines, last {kl['tail'][-1][:160]}")
+    else:
+        print(f"kernel log: empty ({kl['reason']})")
     for err in errors:
         print(f"error: {err[:200]}", file=sys.stderr)
     print(f"summary: {run / 'summary.json'}")

@@ -2,7 +2,8 @@
 
 Covers the vmdk descriptor, the input labels and the start line, the ROM-path argv of each machine,
 the step-record parser on a synthetic eSRAM blob, the loader-log ring (a slice of the eSRAM dump) and
-its failure scan, and the ROM input set of tools/research/a6700_inputs.py on constructed files under a
+its failure scan, the kernel klog ring (constructed AP DRAM blobs) and the stop dumps when a pmemsave fails,
+and the ROM input set of tools/research/a6700_inputs.py on constructed files under a
 temporary root.
 """
 
@@ -252,6 +253,143 @@ class LoaderLogRingTest(unittest.TestCase):
             self.assertEqual(report["ring_at"], "0xfe20c000")
             self.assertEqual(report["ring_header"][2], "0x00000001")
             self.assertEqual(len(report["ring_header"]), 10)
+
+
+def _klog_dump(text: bytes, length: int | None = None) -> bytes:
+    """A constructed klog ring: "klog", the u32 text length, the reserved word, then the text and zeros."""
+    blob = bytearray(a6700.KLOG_SIZE)
+    blob[:4] = b"klog"
+    struct.pack_into("<2I", blob, 4, len(text) if length is None else length, 0)
+    blob[a6700.KLOG_HEADER_BYTES:a6700.KLOG_HEADER_BYTES + len(text)] = text
+    return bytes(blob)
+
+
+def _fill(pattern: bytes, size: int) -> bytes:
+    """``pattern`` repeated and cut to exactly ``size`` bytes (a text that fills the data area)."""
+    return (pattern * (size // len(pattern) + 1))[:size]
+
+
+class _FakeClient:
+    """A QMP client stand-in for collect_stop: pmemsave of the klog ring can be made to fail."""
+
+    def __init__(self, fail_klog: bool = False):
+        self.fail_klog = fail_klog
+        self.calls: list[tuple[str, dict]] = []
+
+    def status(self) -> dict:
+        return {"status": "paused"}
+
+    def icount(self) -> int:
+        return 0
+
+    def command(self, command: str, args: dict) -> str:
+        self.calls.append((command, args))
+        if command == "pmemsave" and args["val"] == a6700.KLOG_RING and self.fail_klog:
+            raise OSError("pmemsave: address unmapped")
+        return ""
+
+
+class KernelLogTest(unittest.TestCase):
+    TEXT = (b"[    0.000000] Linux version 4.9.186-scel\n"
+            b"[    0.094996] Booting Linux on physical CPU 0x0\n"
+            b"[    0.210000] Brought up 4 CPUs\n")
+    DATA = a6700.KLOG_SIZE - a6700.KLOG_HEADER_BYTES
+
+    def _report(self, blob: bytes | None) -> tuple[Path, dict]:
+        """The report of a run dir whose ap-klog.bin is ``blob`` (no file when None)."""
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        run = Path(tmp.name)
+        if blob is not None:
+            (run / "ap-klog.bin").write_bytes(blob)
+        return run, a6700.kernel_log_report(run)
+
+    def test_header_text_and_zeros(self):
+        run, report = self._report(_klog_dump(self.TEXT))
+        self.assertEqual(report["status"], "ok")
+        self.assertEqual(report["ring_at"], "0x400040000")
+        self.assertEqual(report["header"], ["0x676f6c6b", "0x%08x" % len(self.TEXT), "0x00000000"])
+        self.assertEqual(report["lines"], 3)
+        self.assertEqual(report["bytes"], len(self.TEXT))
+        self.assertEqual(report["last_timestamp_s"], 0.21)
+        self.assertEqual(report["tail"], self.TEXT.decode("latin-1").splitlines())
+        self.assertFalse(report["wrapped"])
+        self.assertEqual(report["length_field"], len(self.TEXT))
+        self.assertEqual(report["text_to_first_nul"], len(self.TEXT))
+        self.assertEqual((run / "ap-klog.txt").read_bytes(), self.TEXT)
+
+    def test_text_that_fills_the_data_area_is_not_wrapped(self):
+        text = _fill(b"[    2.500000] tick\n", self.DATA)
+        run, report = self._report(_klog_dump(text))
+        self.assertEqual(report["status"], "ok")
+        self.assertFalse(report["wrapped"])
+        self.assertEqual(report["bytes"], self.DATA)
+        self.assertEqual(report["length_field"], self.DATA)
+        self.assertEqual(report["text_to_first_nul"], self.DATA)   # no NUL inside the data area
+        self.assertEqual((run / "ap-klog.txt").read_bytes(), text)
+
+    def test_length_past_the_data_area_is_wrapped(self):
+        text = _fill(b"[    2.500000] tick\n", self.DATA)
+        run, report = self._report(_klog_dump(text, length=self.DATA + 1))
+        self.assertEqual(report["status"], "ok")
+        self.assertTrue(report["wrapped"])
+        self.assertEqual(report["length_field"], self.DATA + 1)
+        self.assertEqual(report["bytes"], self.DATA)               # the whole data area, as-is
+        self.assertEqual(report["text_to_first_nul"], self.DATA)
+        self.assertEqual((run / "ap-klog.txt").read_bytes(), text)
+
+    def test_all_zero_ring_is_empty_all_zero(self):
+        _, report = self._report(bytes(a6700.KLOG_SIZE))
+        self.assertEqual(report, {"status": "empty", "reason": "all-zero", "ring_at": "0x400040000",
+                                  "header": ["0x00000000"] * 3})
+
+    def test_other_bytes_without_the_magic_are_no_klog_magic(self):
+        # a wrong ring address reads other memory: it must not be reported as an empty log
+        blob = bytearray(a6700.KLOG_SIZE)
+        blob[0x1000:0x100E] = b"Booting Linux\n"
+        _, report = self._report(bytes(blob))
+        self.assertEqual(report["status"], "empty")
+        self.assertEqual(report["reason"], "no-klog-magic")
+        self.assertEqual(report["header"], ["0x00000000"] * 3)
+
+    def test_zero_length_is_empty_no_text(self):
+        _, report = self._report(_klog_dump(b""))
+        self.assertEqual(report["status"], "empty")
+        self.assertEqual(report["reason"], "no-text")
+
+    def test_missing_or_short_dump_is_its_own_reason(self):
+        _, report = self._report(None)
+        self.assertEqual(report, {"status": "empty", "reason": "no-dump", "ring_at": "0x400040000"})
+        _, report = self._report(b"klog" * 2)
+        self.assertEqual(report["reason"], "bad-dump")
+        self.assertEqual(report["bytes_read"], 8)
+
+    def test_collect_stop_requests_the_klog_ring_from_the_ap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            clients = {name: _FakeClient() for name in a6700.MACHINES}
+            errors: list[str] = []
+            a6700.collect_stop(clients, run, errors)
+            self.assertEqual(errors, [])
+            self.assertIn(("pmemsave", {"val": 0x400040000, "size": 0x20000,
+                                        "filename": str(run / "ap-klog.bin")}), clients["ap"].calls)
+
+    def test_failing_pmemsave_is_an_errors_entry_and_the_run_goes_on(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            clients = {name: _FakeClient(fail_klog=(name == "ap")) for name in a6700.MACHINES}
+            errors: list[str] = []
+            state = a6700.collect_stop(clients, run, errors)
+            self.assertEqual(len(errors), 1)
+            self.assertIn("ap pmemsave", errors[0])
+            self.assertEqual(set(state), set(a6700.MACHINES))
+            # the other dumps of the AP and the Darwin SRAM were still requested after the failure
+            self.assertIn(("pmemsave", {"val": a6700.ESRAM_BASE, "size": a6700.ESRAM_SIZE,
+                                        "filename": str(run / "ap-esram-end.bin")}), clients["ap"].calls)
+            self.assertIn(("pmemsave", {"val": a6700.DW_SRAM[0], "size": a6700.DW_SRAM[1],
+                                        "filename": str(run / "dw-sram.bin")}), clients["dw"].calls)
+            self.assertTrue((run / "ap-regs.txt").is_file())
+            self.assertEqual(a6700.kernel_log_report(run)["reason"], "no-dump")
 
 
 class InputsTest(unittest.TestCase):
