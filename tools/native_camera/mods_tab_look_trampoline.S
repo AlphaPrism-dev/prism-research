@@ -33,7 +33,16 @@ mtl_hook:
     ldr.w ip, 3f
     bx ip
 .align 2
-#if defined(MLV2_TARGET_ILCE6400A) || defined(TARGET_ILCE6400A)
+#ifdef MTL_UNIVERSAL
+.global mtl_orig_call_word
+.hidden mtl_orig_call_word
+mtl_orig_call_word:
+2:  .word 0
+.global mtl_resume_word
+.hidden mtl_resume_word
+mtl_resume_word:
+3:  .word 0
+#elif defined(MLV2_TARGET_ILCE6400A) || defined(TARGET_ILCE6400A)
 2:  .word 0x067a85ff  /* libObj+0x7e65fe (Thumb) */
 3:  .word 0x067a863b  /* resume at libObj+0x7e663a (Thumb) */
 #elif defined(TARGET_ILCE7RM4A)

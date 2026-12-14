@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two.
 - **Evidence span:** see record index; last reviewed 2026-12-11.
-- **Deep review:** 114 of 185 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 114 of 202 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -757,7 +757,7 @@ Current knowledge:
 - **MPR29** `OFFLINE` In QEMU sony-a6400 with CODEC_LIMITS=1, XAVC S recording writes C0001.MP4 (12,586,585 B, 90 frames, tkhd 1920x1080, avc1 1920x1080) whose video stream bitrate (49,996,805 bps) matches the IMOLA ENC_START target_bps (50,000,000 bps, ratio 0.999936, size_follows_bitrate=true). ILCE-7C 2.03 libmpr.so (1ea528de...) matches M2D GetPictureSize (0x008a45a0), CnvRecQualityMBtoMPR (0x008dfa98), and EncOpen Gates 1-6 (Gate 6 at 0x00375fb0 selecting 0x1610/0x210/0x1520). ([E0865](../evidence/0865-libmpr-tkhd-clip-close-writer-enc-start-trace-and-a7c-m2d.md))
 - **MPR31** `OFFLINE` 5th-body ZV-E10 2.03 libmpr.so (e68436d1...) matches MprLibCore::GetPictureSize (0x008a4678, 15-entry tbb), MprLibCore::EncOpen (0x008a4930, Gates 1-6 with Gate 6 at 0x008a3f6c covering the 20 resolution/rate cases), and mxfIfo_CommonSequence::CnvRecQualityMBtoMPR (0x008dfb70). ([E0867](../evidence/0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md))
 
-## Record index (185 files)
+## Record index (202 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -848,6 +848,22 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2938](../evidence/2938-encoder-lifecycle-status-routing.md) | 2026-12-10 | Trace encoder lifecycle status notifications and return values |  |  |
 | [E2939](../evidence/2939-gamma-primaries-selector-domains.md) | 2026-12-10 | Verify capture gamma and color primaries across all 16-bit inputs |  |  |
 | [E2940](../evidence/2940-codec-still-monitor-selectors.md) | 2026-12-10 | Verify codec and still image monitor selector tables |  |  |
+| [E2941](../evidence/2941-clip-mark-protection-rating.md) | 2026-12-11 | Trace mark, protection and rating dispatch arguments |  |  |
+| [E2942](../evidence/2942-still-recording-capacity-media-handles.md) | 2026-12-11 | Trace still recording capacity updates across media handles |  |  |
+| [E2944](../evidence/2944-chapter-recovery-child-recording.md) | 2026-12-11 | Trace chapter recovery callbacks and child recording parameters |  |  |
+| [E2945](../evidence/2945-flash-initial-value-status.md) | 2026-12-11 | Verify FlashLib initial-value scans and status propagation |  |  |
+| [E2946](../evidence/2946-mp4-xavc-gps-date-validity.md) | 2026-12-11 | Verify MP4 and XAVC GPS requests and folder date validity |  |  |
+| [E2947](../evidence/2947-proxy-table-content-codec.md) | 2026-12-11 | Trace proxy encoder table selection and content codec overrides |  |  |
+| [E2948](../evidence/2948-still-playback-metadata-outputs.md) | 2026-12-11 | Verify still playback file type, image count and color outputs |  |  |
+| [E2949](../evidence/2949-folder-query-entry-id-layout.md) | 2026-12-11 | Trace folder entry IDs and return statuses across three queries |  |  |
+| [E2950](../evidence/2950-audio-decoder-lifecycle-notifications.md) | 2026-12-11 | Trace FeaCore audio decoder lifecycle error notifications |  |  |
+| [E2951](../evidence/2951-avchd-m2ps-folder-date-inputs.md) | 2026-12-11 | Verify AVCHD and M2PS GPS and folder date inputs |  |  |
+| [E2952](../evidence/2952-chapter-dubbing-end-position-flags.md) | 2026-12-11 | Verify chapter dubbing end-position status flags |  |  |
+| [E2953](../evidence/2953-capacity-query-dispatch-slots.md) | 2026-12-11 | Trace capacity queries to their virtual dispatch slots |  |  |
+| [E2954](../evidence/2954-movie-capacity-geometry-forwarding.md) | 2026-12-11 | Trace movie capacity geometry arguments and still mode selection |  |  |
+| [E2955](../evidence/2955-dual-record-cache-capacity-slots.md) | 2026-12-11 | Verify the dual-record cache and six remaining-capacity slots |  |  |
+| [E2956](../evidence/2956-dubbing-callback-status-payload.md) | 2026-12-11 | Trace dubbing callbacks and their four-byte status payload |  |  |
+| [E2957](../evidence/2957-folder-creation-date-lookups.md) | 2026-12-11 | Verify MP4 XAVC and DCF folder creation date lookups |  |  |
 | [E9568](../evidence/9568-libmpr-mp4-box-writer-chain.md) | 2026-12-06 | libmpr.so mp4lib box-writer chain, fourcc literals and relocation negatives | yes |  |
 | [E9569](../evidence/9569-libmpr-m2ps-resolution-numbering.md) | 2026-12-06 | libmpr.so M2C resolution category mapping and M2PS numbering mode | yes |  |
 | [E9570](../evidence/9570-libmpr-encoder-picture-size-quality-encopen.md) | 2026-12-06 | libmpr.so M2D picture-size table, quality conversion table and EncOpen gates | yes |  |
@@ -947,4 +963,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E9885](../evidence/9885-libmpr-original-record-filter-fields.md) | 2026-12-11 | Original recording buffer frame rates and filter fields | yes |  |
 | [E9886](../evidence/9886-libmpr-original-fileif-handle-list.md) | 2026-12-11 | Original FileIf handle lookup and unlink | yes |  |
 | [E9889](../evidence/9889-libmpr-retained-media-evidence-accounting.md) | 2026-12-11 | Retained libmpr media evidence accounting | yes |  |
+| [E9890](../evidence/9890-libmpr-retained-avc-count-and-media-timelines.md) | 2026-12-11 | Retained AVC sizing and MP4 timelines |  |  |
 | [E9892](../evidence/9892-libmpr-wave3-3hop-constream-zero-vtable-and-callback-promotion.md) | 2026-12-13 | `libmpr.so` Wave 3: 3-Hop `ConStream` Warmup, Zero-Member & 1-Level Split-Vtable, `Fea-MMgr` Chain C (`0x00a5bb18`), 254–282 Slot `.rel.dyn` Vtables, and Multi-Level Callback Replay |  |  |

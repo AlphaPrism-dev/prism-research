@@ -4,7 +4,7 @@
 
 - **Scope:** DMM memory-pool configuration and service: dmm.ko's reading of setting/DmmConfig.bin into extent and unit tables, the 64 AllocRule activation bytes per extent, the AllocUnitNew/Share/Free/Open/Close/GetUnitHandle/SetAllocRule protocol on OSAL queue 0x0061003c, the /proc/udm/dmm_* diagnostics, rule 5 and the unit allocation observed on a live ILCE-6400, the A6400A 1.01 metadata and share-lifetime controls, the captured OSD A/B unit 0x4092e, the ILCE-7M3 4.04 config parse and its ERR_DMM 0xe0b00 loop, the six-body package extent/rule matrix including ILCE-6400A 1.01 and ILCE-7C 2.03, the static AllocNew caller scan on the ILCE-6400 and ILCE-7C av-cam images, the sabin/idt_cam.bin preload and the 0xF3030000 IDT/RCRAW read-back that couples to that allocation failure, and the ILCE-6000 synthetic DmmConfig.bin rebuild. Not covered: the semantic meanings of idt_cam.bin's +0x20..+0x7C header words and 37 section payloads beyond structural header/directory layout (E0849), av-cam's allocation consumers that are not statically resolved here (the 4.04 call site is not imaged on this host), GRM allocator internals (see the l3-userspace area), DMM code on the CXD90057 (BIONZ XR) bodies, the /setting writer or any DmmConfig.bin serializer, and the sensor/live-view models themselves.
 - **Evidence span:** see record index; last reviewed 2026-12-09.
-- **Deep review:** 24 of 60 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 24 of 68 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Not covered here:** The ILCE-6700 (CXD90057) AP/CP work reads a different 167,312-byte sabin/idt_cam.bin as a CP preload; that is the bionz-xr area's subject and its hashes do not transfer here. The 0x20200000 GRM-facing extents are mapped in l3-userspace, and the a7m3 live-view chain (front-end models, VPH scan-out) belongs to qemu-a6400.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
@@ -376,7 +376,7 @@ Current knowledge:
 - **DMM2781SYNC7M3** `OFFLINE` Two ILCE-7M3 4.04 shutter trials on native Slot 2 independently recorded and reopened a new 6000x4000 JPEG. All 1863 and 1818 target-unit allocations acquired through guest sync later reached successful final Free. Subsequent allocations made after sync leave the full power-lever traces at 1892/1893 and 1845/1847. ([E2781](../evidence/2781-idtdmm-d2b-avcam-table-and-mode-grants-replay.md))
 - **DMM2781FULL7M3** `OFFLINE` On ILCE-7M3 4.04 with native Slot 2, the opt-in I2C completion model, HDMI/CEC and sub-micro memory, two shutter-to-power-down traces pair every 0xE0B00 allocation: 1542/1542 and 1914/1914. Both produced a new 6000x4000 JPEG on the closed card and named snapshot. Both final releases preceded dmm_pre_suspend. ([E2781](../evidence/2781-idtdmm-d2b-avcam-table-and-mode-grants-replay.md))
 
-## Record index (60 files)
+## Record index (68 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -438,6 +438,14 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2798](../evidence/2798-idtdmm-d2b-libmprctrl-unit-tables-message-replay.md) | 2026-12-10 | libmprctrl.so's per-mode unit tables, replayed as the same AllocUnitNew message: 53 units (D2B) |  |  |
 | [E2799](../evidence/2799-idtdmm-d2b-libobj-libinframakescenario-dmmaccess-grants.md) | 2026-12-10 | libObj.so and libInfraMakeScenario.so units requested through libmprctrl's DmmAccess: 18 units (D2B) |  |  |
 | [E2800](../evidence/2800-idtdmm-d2b-userspace-own-builder-grants.md) | 2026-12-10 | User-space libraries with their own AllocUnitNew builders: 6 units (D2B) |  |  |
+| [E2801](../evidence/2801-idtdmm-d2b-avcam-sync-allocnew-builders-0x63c16054-0x63c13d48.md) | 2026-12-11 | Two more av-cam synchronous AllocUnitNew builders (0x63c16054, 0x63c13d48): 8 units (D2B) |  |  |
+| [E2802](../evidence/2802-idtdmm-d2b-avcam-direct-allocnewwait-grants.md) | 2026-12-11 | Two direct AllocNewWait call sites: 0x278 and 0x174f60 (D2B) |  |  |
+| [E2803](../evidence/2803-idtdmm-d2b-avcam-rendezvous-grants.md) | 2026-12-11 | AllocUnitRendezvous requests through 0x63940c50: 0x293, 0x20221c and 0x6190e (D2B) |  |  |
+| [E2804](../evidence/2804-idtdmm-d2b-avcam-unit-switch-grants.md) | 2026-12-11 | The av-cam id → unit switch 0x636c9004 and its request: 37 units granted, 6 refused (D2B) |  |  |
+| [E2805](../evidence/2805-idtdmm-d2b-libobj-allocunit-builder-grants.md) | 2026-12-11 | libObj.so's own AllocUnitNew builder 0x9640c8: eight units granted (D2B) |  |  |
+| [E2806](../evidence/2806-idtdmm-d2b-libobj-chain-grants.md) | 2026-12-11 | Eight more libObj.so units, through a second own builder and two call chains (D2B) |  |  |
+| [E2807](../evidence/2807-idtdmm-d2b-avcam-register-site-grants.md) | 2026-12-11 | Five av-cam sites whose unit, mode or count reaches the request through a register (D2B) |  |  |
+| [E2808](../evidence/2808-idtdmm-d2b-missed-userspace-builder-grants.md) | 2026-12-11 | Three user-space AllocUnitNew builders that E2771 missed: four units granted (D2B) |  |  |
 | [E9006](../evidence/9006-captured-dmm-unit-4092e-authentic-osd-surface.md) | 2026-11-21 | Captured DMM unit 0x4092e is OSD A/B; an opt-in mapping opens the authentic 640x480 surface | yes |  |
 | [E9650](../evidence/9650-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md) |  | `#dmm-ko` & `#idtdmm` F03 Rule-0 Headroom and Dynamic Pool Resizing |  |  |
 | [E9654](../evidence/9654-idtdmm-d2b-mass-dmm-ko-grant-verification.md) | 2026-12-13 | `#dmm-ko` & `#idtdmm` `D2B` Mass Firmware Reference + Original `dmm.ko` Unicorn Grant Verification |  |  |

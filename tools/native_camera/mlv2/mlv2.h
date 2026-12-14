@@ -227,7 +227,14 @@ typedef struct __attribute__((packed)) {
  * Code follows the hooks; bss_size zero bytes follow the code in the same RWX mapping.
  * on_off / off_off are Thumb entry offsets (bit 0 set) or 0 for "none".
  * Hook: the core copies tmpl into the target. If fixup_off < patch_size - 3, the 32-bit word
- * at tmpl[fixup_off] is an offset into the mod and is replaced by (base + offset). */
+ * at tmpl[fixup_off] is an offset into the mod and is replaced by (base + offset).
+ *
+ * SmodV2Hook.pad[0] is a loader convention for ASLR targets, used by the a5000 (CXD90014) loader
+ * mods/a5000/mods_loader and ignored elsewhere: 0 = target_addr is absolute (the default; the
+ * CXD90045 bodies load libraries at fixed addresses), 1 = target_addr is an offset into
+ * viewUnified2.so, 2 = an offset into CautionConfig.so. When non-zero, the loader resolves the
+ * library's runtime base from /proc/self/maps and patches base + target_addr. pad[0] = 0 keeps the
+ * existing absolute behaviour byte-for-byte, so CXD90045 mods are unaffected. */
 #define SMOD_V2_NO_FIXUP      0xffu
 /* flags bit 2: a relocation table follows the code in the file (not loaded):
  *   u32 "RLC1", u16 nlib, u16 nrel,
@@ -265,7 +272,13 @@ typedef struct __attribute__((packed)) {
 /* flags bit 6: a multi-target descriptor table ("TGT1") follows the code (and RLC1/SMNU if set):
  *   SmodTargetHeader (16 bytes) + target_count x (SmodTargetEntry + hooks + word_patches) + fnv1a_32.
  * Each entry carries (oril_b8, oril_bc), library-relative hooks, and optional 32-bit word patches
- * applied after the code FNV check. Requires SmodV2Header.hook_count == 0. */
+ * applied after the code FNV check. Requires SmodV2Header.hook_count == 0.
+ * SmodTargetHeader.aux_off (formerly reserved) is the offset from the TGT1 start of an optional
+ * aux appendix immediately after the table fnv1a_32: u32 count, count u32 expected ORIL header
+ * words at +0x48 (0 = don't care), u32 fnv1a_32 of the appendix words before it. It disambiguates
+ * entries sharing (oril_b8, oril_bc) -- ILCE-6100 1.00 and ILCE-6400 8.2.6.0 share those words but
+ * differ at +0x48 (E9106). Loaders built before aux support ignore the appendix (first ORIL match
+ * wins, the pre-aux behaviour); aux-aware loaders require an exact aux match where aux != 0. */
 #define SMOD_V2_FLAG_TARGETS      64u
 #define SMOD_TARGET_MAGIC         0x31544754u   /* "TGT1" */
 #define SMOD_MAX_TARGETS          16u
@@ -309,7 +322,7 @@ typedef struct __attribute__((packed)) {
 typedef struct __attribute__((packed)) {
     uint32_t magic;
     uint16_t target_count, flags;
-    uint32_t bss_idx_off, reserved;
+    uint32_t bss_idx_off, aux_off;   /* aux_off: TGT1-relative aux appendix offset, 0 = none */
 } SmodTargetHeader;
 typedef struct __attribute__((packed)) {
     uint32_t oril_b8, oril_bc;

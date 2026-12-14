@@ -37,6 +37,14 @@ any DmmConfig.bin serializer, and the sensor/live-view models themselves."""
 evidence_span = "see record index"
 reviewed = "2026-12-09"
 records = [
+  "E2801",
+  "E2802",
+  "E2803",
+  "E2804",
+  "E2805",
+  "E2806",
+  "E2807",
+  "E2808",
   "E0035",
   "E0047",
   "E0146",

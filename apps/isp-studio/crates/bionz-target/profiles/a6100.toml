@@ -10,3 +10,9 @@ color_b2_pa = 0x0444B178
 cc_tuning_pa = 0x0444A1AE
 refadr0_pa = 0x044ACD37
 color_mode_va = 0
+# ORIL header words at PA 0x035C6000 + 0xB8 / 0xBC / 0x48 (E9106). The B8/BC words are
+# identical to ILCE-6400 8.2.6.0 captured; the +0x48 word differs and is the TGT1 aux
+# disambiguator between the two bodies.
+oril_b8 = 0x644F1000
+oril_bc = 0x000D0798
+oril_aux48 = 0xFA005A0E

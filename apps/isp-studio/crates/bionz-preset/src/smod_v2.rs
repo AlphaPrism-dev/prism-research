@@ -1717,7 +1717,7 @@ pub fn emit_universal_live_smod_v2_with_movie(
     let mut profiles = Vec::with_capacity(targets.len());
     let mut bank_indices = Vec::with_capacity(targets.len());
     let mut banks: Vec<&Vec<(String, CompiledTables)>> = Vec::new();
-    let mut seen_oril: Vec<(u32, u32)> = Vec::with_capacity(targets.len());
+    let mut seen_oril: Vec<(u32, u32, u32)> = Vec::with_capacity(targets.len());
 
     for t in targets {
         let profile = known_target(t.target).ok_or_else(|| err(format!("unknown target {:?}", t.target)))?;
@@ -1725,13 +1725,19 @@ pub fn emit_universal_live_smod_v2_with_movie(
         if profile.oril_b8 == 0 && profile.oril_bc == 0 {
             return Err(err(format!("target {:?} has (0, 0) ORIL signature", t.target)));
         }
-        if seen_oril.contains(&(profile.oril_b8, profile.oril_bc)) {
+        // Two entries may share (oril_b8, oril_bc) only when both carry distinct non-zero
+        // oril_aux48 words (ILCE-6400 8.2.6.0 vs ILCE-6100 1.00, E9106); anything else is
+        // ambiguous because the loader matches the first entry whose ORIL (+aux) fits.
+        if seen_oril.iter().any(|&(b8, bc, aux)| {
+            b8 == profile.oril_b8 && bc == profile.oril_bc
+                && (aux == profile.oril_aux48 || aux == 0 || profile.oril_aux48 == 0)
+        }) {
             return Err(err(format!(
                 "target {:?} duplicates ORIL signature ({:#010x}, {:#010x})",
                 t.target, profile.oril_b8, profile.oril_bc
             )));
         }
-        seen_oril.push((profile.oril_b8, profile.oril_bc));
+        seen_oril.push((profile.oril_b8, profile.oril_bc, profile.oril_aux48));
         if profile.event_push_orig_bytes.is_empty() {
             return Err(err(format!("target {:?} has no 12-byte EventManager::push prologue", t.target)));
         }
@@ -1932,12 +1938,10 @@ pub fn emit_universal_live_smod_v2_with_movie(
     out.extend_from_slice(&code);
 
     // Build TGT1 trailer.
-    let mut tgt = Vec::new();
-    tgt.extend_from_slice(&TARGET_MAGIC.to_le_bytes());
-    tgt.extend_from_slice(&(profiles.len() as u16).to_le_bytes());
-    tgt.extend_from_slice(&0u16.to_le_bytes());
-    tgt.extend_from_slice(&LIVE_TARGET_IDX_BSS_OFF.to_le_bytes());
-    tgt.extend_from_slice(&0u32.to_le_bytes());
+    // Entries first: the aux appendix offset (right after the table checksum) must be
+    // known before the header is sealed. Mods without any aux word keep aux_off = 0
+    // and stay byte-identical to pre-aux trailers.
+    let mut entries: Vec<u8> = Vec::new();
     let mut lib_name = [0u8; 24];
     lib_name[..9].copy_from_slice(b"libObj.so");
     for p in &profiles {
@@ -1962,85 +1966,104 @@ pub fn emit_universal_live_smod_v2_with_movie(
             && layout.id_gen_get_offset != 0;
         let n_hooks: u8 = 1 + if has_render { 1 } else { 0 } + if has_ppf { 1 } else { 0 };
         let n_patches: u8 = n_hooks + if has_ppf { 1 } else { 0 } + if has_view_mgr { 2 } else { 0 };
-        tgt.extend_from_slice(&p.oril_b8.to_le_bytes());
-        tgt.extend_from_slice(&p.oril_bc.to_le_bytes());
-        tgt.push(n_hooks); // hook_count
-        tgt.push(n_patches); // patch_count
-        tgt.extend_from_slice(&0u16.to_le_bytes());
+        entries.extend_from_slice(&p.oril_b8.to_le_bytes());
+        entries.extend_from_slice(&p.oril_bc.to_le_bytes());
+        entries.push(n_hooks); // hook_count
+        entries.push(n_patches); // patch_count
+        entries.extend_from_slice(&0u16.to_le_bytes());
         // SmodTargetHook 0 (64 B): EventManager::push
-        tgt.extend_from_slice(&lib_name);
-        tgt.extend_from_slice(&lib_off.to_le_bytes());
-        tgt.push(12);
-        tgt.push(fix);
-        tgt.extend_from_slice(&0u16.to_le_bytes());
-        tgt.extend_from_slice(&layout.hook_orig_bytes);
-        tgt.extend_from_slice(&[0u8; 4]);
-        tgt.extend_from_slice(&tmpl);
+        entries.extend_from_slice(&lib_name);
+        entries.extend_from_slice(&lib_off.to_le_bytes());
+        entries.push(12);
+        entries.push(fix);
+        entries.extend_from_slice(&0u16.to_le_bytes());
+        entries.extend_from_slice(&layout.hook_orig_bytes);
+        entries.extend_from_slice(&[0u8; 4]);
+        entries.extend_from_slice(&tmpl);
         if has_render {
             let r_off = p.render_end_va - REF_LIBOBJ_BASE;
             let r_orig = decode_hex_bytes(p.render_end_orig_bytes, 12)?;
             let (r_tmpl, r_fix) = thumb_abs_template(r_off, layout.render_hook_offset, 12)?;
             // SmodTargetHook 1 (64 B): InternalCmdUpdate::set_data
-            tgt.extend_from_slice(&lib_name);
-            tgt.extend_from_slice(&r_off.to_le_bytes());
-            tgt.push(12);
-            tgt.push(r_fix);
-            tgt.extend_from_slice(&0u16.to_le_bytes());
-            tgt.extend_from_slice(&r_orig);
-            tgt.extend_from_slice(&[0u8; 4]);
-            tgt.extend_from_slice(&r_tmpl);
+            entries.extend_from_slice(&lib_name);
+            entries.extend_from_slice(&r_off.to_le_bytes());
+            entries.push(12);
+            entries.push(r_fix);
+            entries.extend_from_slice(&0u16.to_le_bytes());
+            entries.extend_from_slice(&r_orig);
+            entries.extend_from_slice(&[0u8; 4]);
+            entries.extend_from_slice(&r_tmpl);
         }
         if has_ppf {
             let ppf_off = p.ppf_submit_va - REF_LIBOBJ_BASE;
             let ppf_orig = decode_hex_bytes(p.ppf_submit_orig_bytes, 12)?;
             let (ppf_tmpl, ppf_fix) = thumb_abs_template(ppf_off, layout.ppf_submit_hook_offset, 12)?;
             // SmodTargetHook 2 (64 B): Sugilite PPF display-transfer submit (offscreen tiled overlay)
-            tgt.extend_from_slice(&lib_name);
-            tgt.extend_from_slice(&ppf_off.to_le_bytes());
-            tgt.push(12);
-            tgt.push(ppf_fix);
-            tgt.extend_from_slice(&0u16.to_le_bytes());
-            tgt.extend_from_slice(&ppf_orig);
-            tgt.extend_from_slice(&[0u8; 4]);
-            tgt.extend_from_slice(&ppf_tmpl);
+            entries.extend_from_slice(&lib_name);
+            entries.extend_from_slice(&ppf_off.to_le_bytes());
+            entries.push(12);
+            entries.push(ppf_fix);
+            entries.extend_from_slice(&0u16.to_le_bytes());
+            entries.extend_from_slice(&ppf_orig);
+            entries.extend_from_slice(&[0u8; 4]);
+            entries.extend_from_slice(&ppf_tmpl);
         }
         // SmodTargetWord 0 (32 B): patch live_resume_event_push
-        tgt.extend_from_slice(&(layout.resume_event_push_offset as u32).to_le_bytes());
-        tgt.extend_from_slice(&lib_name);
-        tgt.extend_from_slice(&resume_off.to_le_bytes());
+        entries.extend_from_slice(&(layout.resume_event_push_offset as u32).to_le_bytes());
+        entries.extend_from_slice(&lib_name);
+        entries.extend_from_slice(&resume_off.to_le_bytes());
         if has_render {
             let r_resume_off = p.render_end_resume_va - REF_LIBOBJ_BASE;
             // SmodTargetWord 1 (32 B): patch live_resume_render_end
-            tgt.extend_from_slice(&(layout.resume_render_end_offset as u32).to_le_bytes());
-            tgt.extend_from_slice(&lib_name);
-            tgt.extend_from_slice(&r_resume_off.to_le_bytes());
+            entries.extend_from_slice(&(layout.resume_render_end_offset as u32).to_le_bytes());
+            entries.extend_from_slice(&lib_name);
+            entries.extend_from_slice(&r_resume_off.to_le_bytes());
         }
         if has_ppf {
             let ppf_resume_off = p.ppf_submit_resume_va - REF_LIBOBJ_BASE;
             let pa_to_va_off = p.pa_to_va_va - REF_LIBOBJ_BASE;
             // SmodTargetWord (32 B): patch live_resume_ppf_submit
-            tgt.extend_from_slice(&(layout.resume_ppf_submit_offset as u32).to_le_bytes());
-            tgt.extend_from_slice(&lib_name);
-            tgt.extend_from_slice(&ppf_resume_off.to_le_bytes());
+            entries.extend_from_slice(&(layout.resume_ppf_submit_offset as u32).to_le_bytes());
+            entries.extend_from_slice(&lib_name);
+            entries.extend_from_slice(&ppf_resume_off.to_le_bytes());
             // SmodTargetWord (32 B): patch live_pa_to_va_slot
-            tgt.extend_from_slice(&(layout.pa_to_va_offset as u32).to_le_bytes());
-            tgt.extend_from_slice(&lib_name);
-            tgt.extend_from_slice(&pa_to_va_off.to_le_bytes());
+            entries.extend_from_slice(&(layout.pa_to_va_offset as u32).to_le_bytes());
+            entries.extend_from_slice(&lib_name);
+            entries.extend_from_slice(&pa_to_va_off.to_le_bytes());
         }
         if has_view_mgr {
             let vm_off = p.view_mgr_va - REF_LIBOBJ_BASE;
             let idg_off = p.id_gen_get_va - REF_LIBOBJ_BASE;
             // SmodTargetWord 2 (32 B): patch live_p_view_mgr_slot
-            tgt.extend_from_slice(&(layout.p_view_mgr_offset as u32).to_le_bytes());
-            tgt.extend_from_slice(&lib_name);
-            tgt.extend_from_slice(&vm_off.to_le_bytes());
+            entries.extend_from_slice(&(layout.p_view_mgr_offset as u32).to_le_bytes());
+            entries.extend_from_slice(&lib_name);
+            entries.extend_from_slice(&vm_off.to_le_bytes());
             // SmodTargetWord 3 (32 B): patch live_id_gen_get_slot
-            tgt.extend_from_slice(&(layout.id_gen_get_offset as u32).to_le_bytes());
-            tgt.extend_from_slice(&lib_name);
-            tgt.extend_from_slice(&idg_off.to_le_bytes());
+            entries.extend_from_slice(&(layout.id_gen_get_offset as u32).to_le_bytes());
+            entries.extend_from_slice(&lib_name);
+            entries.extend_from_slice(&idg_off.to_le_bytes());
         }
     }
+    let has_aux = profiles.iter().any(|p| p.oril_aux48 != 0);
+    let aux_off: u32 = if has_aux { (16 + entries.len() + 4) as u32 } else { 0 };
+    let mut tgt = Vec::new();
+    tgt.extend_from_slice(&TARGET_MAGIC.to_le_bytes());
+    tgt.extend_from_slice(&(profiles.len() as u16).to_le_bytes());
+    tgt.extend_from_slice(&0u16.to_le_bytes());
+    tgt.extend_from_slice(&LIVE_TARGET_IDX_BSS_OFF.to_le_bytes());
+    tgt.extend_from_slice(&aux_off.to_le_bytes());
+    tgt.extend_from_slice(&entries);
     tgt.extend_from_slice(&fnv1a_32(&tgt).to_le_bytes());
+    if has_aux {
+        // Aux appendix: u32 count, one expected ORIL +0x48 word per entry (0 = don't care), fnv.
+        let mut appendix = Vec::new();
+        appendix.extend_from_slice(&(profiles.len() as u32).to_le_bytes());
+        for p in &profiles {
+            appendix.extend_from_slice(&p.oril_aux48.to_le_bytes());
+        }
+        appendix.extend_from_slice(&fnv1a_32(&appendix).to_le_bytes());
+        tgt.extend_from_slice(&appendix);
+    }
     out.extend_from_slice(&tgt);
     Ok(out)
 }
@@ -2538,8 +2561,20 @@ mod tests {
         assert_eq!(u32::from_le_bytes(tgt[0..4].try_into().unwrap()), TARGET_MAGIC);
         assert_eq!(u16::from_le_bytes(tgt[4..6].try_into().unwrap()), 2);
         assert_eq!(u32::from_le_bytes(tgt[8..12].try_into().unwrap()), 48);
-        let tgt_fnv = u32::from_le_bytes(tgt[tgt.len() - 4..].try_into().unwrap());
-        assert_eq!(fnv1a_32(&tgt[..tgt.len() - 4]), tgt_fnv);
+        // a6400 carries an oril_aux48, so the aux appendix follows the table checksum.
+        let aux_off = u32::from_le_bytes(tgt[12..16].try_into().unwrap()) as usize;
+        assert!(aux_off > 16, "expected aux appendix offset, got {aux_off}");
+        let tgt_fnv = u32::from_le_bytes(tgt[aux_off - 4..aux_off].try_into().unwrap());
+        assert_eq!(fnv1a_32(&tgt[..aux_off - 4]), tgt_fnv);
+        let appendix = &tgt[aux_off..];
+        assert_eq!(u32::from_le_bytes(appendix[0..4].try_into().unwrap()), 2);
+        assert_eq!(u32::from_le_bytes(appendix[4..8].try_into().unwrap()), 0xFA00_5A12);
+        assert_eq!(u32::from_le_bytes(appendix[8..12].try_into().unwrap()), 0);
+        assert_eq!(
+            u32::from_le_bytes(appendix[12..16].try_into().unwrap()),
+            fnv1a_32(&appendix[..12])
+        );
+        assert_eq!(appendix.len(), 16);
 
         // Multi-sensor bank test: differing stock matrix creates bank 1 of 37,532 B
         let mut alt_looks = looks.clone();
@@ -2568,9 +2603,25 @@ mod tests {
             1
         );
 
-        // Refuses target without ORIL signature
-        let bad = [UniversalTargetLooks { target: "a6100", looks: shipped_looks("a6400") }];
+        // Refuses target without verified addresses (a7c stub profile)
+        let bad = [UniversalTargetLooks { target: "a7c", looks: shipped_looks("a6400") }];
         assert!(emit_universal_live_smod_v2(&bad).is_err());
+
+        // a6400 and a6100 share (oril_b8, oril_bc) but carry distinct oril_aux48 words
+        // (E9106): both entries pack, told apart by the aux appendix.
+        let shared = [
+            UniversalTargetLooks { target: "a6400", looks: shipped_looks("a6400") },
+            UniversalTargetLooks { target: "a6100", looks: shipped_looks("a6100") },
+        ];
+        let blob3 = emit_universal_live_smod_v2(&shared).unwrap();
+        let (_, _, _, _, code_size3, _, _, _, _, _) = header(&blob3);
+        let tgt3 = &blob3[HEADER_LEN + code_size3 as usize..];
+        assert_eq!(u16::from_le_bytes(tgt3[4..6].try_into().unwrap()), 2);
+        let aux_off3 = u32::from_le_bytes(tgt3[12..16].try_into().unwrap()) as usize;
+        let appendix3 = &tgt3[aux_off3..];
+        assert_eq!(u32::from_le_bytes(appendix3[0..4].try_into().unwrap()), 2);
+        assert_eq!(u32::from_le_bytes(appendix3[4..8].try_into().unwrap()), 0xFA00_5A12);
+        assert_eq!(u32::from_le_bytes(appendix3[8..12].try_into().unwrap()), 0xFA00_5A0E);
 
         // Refuses duplicate ORIL target
         let dup = [

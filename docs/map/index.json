@@ -2229,7 +2229,8 @@
         "C2665",
         "C2666",
         "C2667",
-        "C2669"
+        "C2669",
+        "C8169"
       ],
       "inactive_claims": [
         "C7940"
@@ -3013,7 +3014,6 @@
         "C482",
         "C486",
         "C0894",
-        "C0895",
         "C0896",
         "C0897",
         "C0898",
@@ -3043,9 +3043,13 @@
         "C8165",
         "C8166",
         "C8167",
-        "C8168"
+        "C8168",
+        "C8170",
+        "C8171"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "C0895"
+      ]
     },
     "img.rcraw": {
       "area": "imaging-pipeline",
@@ -3906,7 +3910,6 @@
       "active_claims": [
         "C0893",
         "C0894",
-        "C0895",
         "C0896",
         "C0897",
         "C0898",
@@ -3921,9 +3924,13 @@
         "C492",
         "C0813-2",
         "C8106",
-        "C8162"
+        "C8162",
+        "C8170",
+        "C8171"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "C0895"
+      ]
     },
     "img.s2c-mif-and-pqd-overlay": {
       "area": "imaging-pipeline",
@@ -5595,13 +5602,16 @@
       ],
       "anchor": "menu-touch-ui.md#ui-uxc-menu",
       "active_claims": [
-        "C06",
+        "C0515",
+        "I0515",
         "C07",
         "C09",
         "C17",
         "C29"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "C06"
+      ]
     },
     "mod.mtf2-touch": {
       "area": "menu-touch-ui",
@@ -6044,6 +6054,24 @@
       ],
       "inactive_claims": []
     },
+    "mod.a5000-mods-menu": {
+      "area": "mods",
+      "name": "ILCE-5000 Mods menu rows (Application tab)",
+      "kind": "module",
+      "address": null,
+      "aliases": [
+        "mods/a5000/mods_menu",
+        "ILCE-5000",
+        "a5000",
+        "viewUnified2 +0x414f70",
+        "viewUnified2 +0x4823ec"
+      ],
+      "anchor": "mods.md#mod-a5000-mods-menu",
+      "active_claims": [
+        "C9383"
+      ],
+      "inactive_claims": []
+    },
     "mod.a6000-photonbin": {
       "area": "mods",
       "name": "PhotonBin 6MP for the ILCE-6000",
@@ -6224,7 +6252,7 @@
       ],
       "anchor": "platform-multidevice.md#platform-bodies",
       "active_claims": [
-        "C01",
+        "C0477",
         "C04",
         "C05",
         "C08",
@@ -6233,7 +6261,9 @@
         "C14",
         "C9106"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "C01"
+      ]
     },
     "platform.command-table": {
       "area": "platform-multidevice",
@@ -10015,7 +10045,7 @@
       "active_claims": [
         "C04",
         "C09",
-        "C10",
+        "C0268",
         "C17",
         "C20",
         "C27",
@@ -10024,6 +10054,7 @@
         "C30"
       ],
       "inactive_claims": [
+        "C10",
         "R02"
       ]
     },
@@ -14337,6 +14368,13 @@
         "kind": "claim",
         "id": "C10",
         "file": "0260-liveview-dispatch-and-wpd-selection.md",
+        "status": "retracted"
+      },
+      {
+        "area": "usb-composite",
+        "kind": "claim",
+        "id": "C0268",
+        "file": "0260-liveview-dispatch-and-wpd-selection.md",
         "status": "verified-offline"
       }
     ],
@@ -14364,6 +14402,13 @@
         "kind": "claim",
         "id": "C10",
         "file": "0263-infraremoteusb-ptp-queue-registration.md",
+        "status": "retracted"
+      },
+      {
+        "area": "usb-composite",
+        "kind": "claim",
+        "id": "C0268",
+        "file": "0263-infraremoteusb-ptp-queue-registration.md",
         "status": "verified-offline"
       }
     ],
@@ -14382,6 +14427,13 @@
         "kind": "claim",
         "id": "C10",
         "file": "0265-ptp-queue-callback-forwards-to-fsm.md",
+        "status": "retracted"
+      },
+      {
+        "area": "usb-composite",
+        "kind": "claim",
+        "id": "C0268",
+        "file": "0265-ptp-queue-callback-forwards-to-fsm.md",
         "status": "verified-offline"
       }
     ],
@@ -14398,6 +14450,13 @@
       {
         "area": "usb-composite",
         "kind": "claim",
+        "id": "C0268",
+        "file": "0267-dispatcher-switch-and-liveview-case.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "usb-composite",
+        "kind": "claim",
         "id": "C28",
         "file": "0267-dispatcher-switch-and-liveview-case.md",
         "status": "verified-offline"
@@ -14409,7 +14468,7 @@
         "kind": "claim",
         "id": "C10",
         "file": "0268-dispatcher-event-table-liveview-17.md",
-        "status": "verified-offline"
+        "status": "retracted"
       }
     ],
     "E0269": [
@@ -14417,6 +14476,13 @@
         "area": "usb-composite",
         "kind": "claim",
         "id": "C10",
+        "file": "0269-liveview-gate-flag.md",
+        "status": "retracted"
+      },
+      {
+        "area": "usb-composite",
+        "kind": "claim",
+        "id": "C0268",
         "file": "0269-liveview-gate-flag.md",
         "status": "verified-offline"
       }
@@ -14426,6 +14492,13 @@
         "area": "usb-composite",
         "kind": "claim",
         "id": "C10",
+        "file": "0270-liveview-flag-internal-param.md",
+        "status": "retracted"
+      },
+      {
+        "area": "usb-composite",
+        "kind": "claim",
+        "id": "C0268",
         "file": "0270-liveview-flag-internal-param.md",
         "status": "verified-offline"
       }
@@ -17862,6 +17935,13 @@
         "kind": "claim",
         "id": "C01",
         "file": "0477-bionz-x-platform-map-13-updaters.md",
+        "status": "retracted"
+      },
+      {
+        "area": "platform-multidevice",
+        "kind": "claim",
+        "id": "C0477",
+        "file": "0477-bionz-x-platform-map-13-updaters.md",
         "status": "verified-offline"
       },
       {
@@ -17901,6 +17981,13 @@
         "area": "platform-multidevice",
         "kind": "claim",
         "id": "C01",
+        "file": "0480-ten-bodies-gain-kernel-symbols-offline.md",
+        "status": "retracted"
+      },
+      {
+        "area": "platform-multidevice",
+        "kind": "claim",
+        "id": "C0477",
         "file": "0480-ten-bodies-gain-kernel-symbols-offline.md",
         "status": "verified-offline"
       }
@@ -18303,6 +18390,13 @@
         "kind": "claim",
         "id": "C06",
         "file": "0511-viewsettingmenu-uxc-and-node-architecture.md",
+        "status": "retracted"
+      },
+      {
+        "area": "menu-touch-ui",
+        "kind": "claim",
+        "id": "C0515",
+        "file": "0511-viewsettingmenu-uxc-and-node-architecture.md",
         "status": "verified-offline"
       },
       {
@@ -18319,6 +18413,13 @@
         "kind": "claim",
         "id": "C06",
         "file": "0512-cmnviewsettingproperties-and-setting-node-layout.md",
+        "status": "retracted"
+      },
+      {
+        "area": "menu-touch-ui",
+        "kind": "claim",
+        "id": "C0515",
+        "file": "0512-cmnviewsettingproperties-and-setting-node-layout.md",
         "status": "verified-offline"
       }
     ],
@@ -18327,6 +18428,13 @@
         "area": "menu-touch-ui",
         "kind": "claim",
         "id": "C06",
+        "file": "0513-uxc-container-and-string-resource-resolution.md",
+        "status": "retracted"
+      },
+      {
+        "area": "menu-touch-ui",
+        "kind": "claim",
+        "id": "C0515",
         "file": "0513-uxc-container-and-string-resource-resolution.md",
         "status": "verified-offline"
       },
@@ -18351,6 +18459,13 @@
         "kind": "claim",
         "id": "C06",
         "file": "0514-viewsettingmenu-node-tree-reconstruction.md",
+        "status": "retracted"
+      },
+      {
+        "area": "menu-touch-ui",
+        "kind": "claim",
+        "id": "C0515",
+        "file": "0514-viewsettingmenu-node-tree-reconstruction.md",
         "status": "verified-offline"
       }
     ],
@@ -18360,7 +18475,21 @@
         "kind": "claim",
         "id": "C06",
         "file": "0515-complete-menu-tree-modes-and-modification-contracts.md",
+        "status": "retracted"
+      },
+      {
+        "area": "menu-touch-ui",
+        "kind": "claim",
+        "id": "C0515",
+        "file": "0515-complete-menu-tree-modes-and-modification-contracts.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "menu-touch-ui",
+        "kind": "claim",
+        "id": "I0515",
+        "file": "0515-complete-menu-tree-modes-and-modification-contracts.md",
+        "status": "inference"
       }
     ],
     "E0516": [
@@ -24714,7 +24843,7 @@
         "kind": "claim",
         "id": "C0895",
         "file": "0894-a6400-opengate-v3-unified-smod-qemu-e2e.md",
-        "status": "verified-physical"
+        "status": "retracted"
       },
       {
         "area": "libmpr",
@@ -24750,7 +24879,7 @@
         "kind": "claim",
         "id": "C0895",
         "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
-        "status": "verified-physical"
+        "status": "retracted"
       },
       {
         "area": "imaging-pipeline",
@@ -24758,6 +24887,20 @@
         "id": "C0896",
         "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
         "status": "verified-physical"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C8170",
+        "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C8171",
+        "file": "0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md",
+        "status": "verified-offline"
       },
       {
         "area": "libmpr",
@@ -24801,6 +24944,13 @@
         "id": "C0897",
         "file": "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md",
         "status": "verified-physical"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C8171",
+        "file": "0896-a6400-opengate-v3-6k-vmax-and-lcd-desqueeze.md",
+        "status": "verified-offline"
       },
       {
         "area": "libmpr",
@@ -24875,6 +25025,24 @@
         "kind": "claim",
         "id": "C7R4A_07",
         "file": "0899-ilce-7rm4a-113-card-route-run-installer-and-qemu-revalidation.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0900": [
+      {
+        "area": "usb-composite",
+        "kind": "claim",
+        "id": "C0268",
+        "file": "0900-infraremote-live-view-dispatcher-slot.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E0902": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C8169",
+        "file": "0902-zve10-chroma-grid-entry-and-tables.md",
         "status": "verified-offline"
       }
     ],
@@ -61190,6 +61358,13 @@
       {
         "area": "mods",
         "kind": "claim",
+        "id": "C9383",
+        "file": "external-a5000-mods/README.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "mods",
+        "kind": "claim",
         "id": "C33",
         "file": "external-a6000-mods/README.md",
         "status": "verified-physical"
@@ -61440,6 +61615,13 @@
         "area": "platform-multidevice",
         "kind": "claim",
         "id": "C01",
+        "file": "cross_model/platform.tsv",
+        "status": "retracted"
+      },
+      {
+        "area": "platform-multidevice",
+        "kind": "claim",
+        "id": "C0477",
         "file": "cross_model/platform.tsv",
         "status": "verified-offline"
       },
@@ -64419,6 +64601,33 @@
       "mods"
     ],
     "0899-ilce-7rm4a-113-card-route-run-installer-and-qemu-revalidation.md": [
+      "mods"
+    ],
+    "0900-ilce-7rm4a-113-physical-run-probe-ok-card-read-eio.md": [
+      "mods"
+    ],
+    "0900-infraremote-live-view-dispatcher-slot.md": [
+      "usb-composite"
+    ],
+    "0901-ilce-7rm4a-113-usb-chunk-route-replaces-card-route.md": [
+      "mods"
+    ],
+    "0901-yc-clamp-diagnostic-arguments.md": [
+      "spica"
+    ],
+    "0902-ilce-7rm4a-113-usb-chunk-route-physical-install-ok.md": [
+      "mods"
+    ],
+    "0902-zve10-chroma-grid-entry-and-tables.md": [
+      "imaging-pipeline"
+    ],
+    "0903-ilce-7rm4a-113-modstablook-first-ported-mod-on-hardware.md": [
+      "mods"
+    ],
+    "0904-filmsim-hardware/filmsimulations-velvia-ilce7rm4a.jpg": [
+      "mods"
+    ],
+    "0904-ilce-7rm4a-113-filmsimulations-on-hardware.md": [
       "mods"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
@@ -67829,6 +68038,30 @@
     "2800-idtdmm-d2b-userspace-own-builder-grants.md": [
       "dmm-idt"
     ],
+    "2801-idtdmm-d2b-avcam-sync-allocnew-builders-0x63c16054-0x63c13d48.md": [
+      "dmm-idt"
+    ],
+    "2802-idtdmm-d2b-avcam-direct-allocnewwait-grants.md": [
+      "dmm-idt"
+    ],
+    "2803-idtdmm-d2b-avcam-rendezvous-grants.md": [
+      "dmm-idt"
+    ],
+    "2804-idtdmm-d2b-avcam-unit-switch-grants.md": [
+      "dmm-idt"
+    ],
+    "2805-idtdmm-d2b-libobj-allocunit-builder-grants.md": [
+      "dmm-idt"
+    ],
+    "2806-idtdmm-d2b-libobj-chain-grants.md": [
+      "dmm-idt"
+    ],
+    "2807-idtdmm-d2b-avcam-register-site-grants.md": [
+      "dmm-idt"
+    ],
+    "2808-idtdmm-d2b-missed-userspace-builder-grants.md": [
+      "dmm-idt"
+    ],
     "2810-avcam-2e-audioip-9e64-span-and-page-coverage.md": [
       "qemu-a6400"
     ],
@@ -68064,6 +68297,54 @@
       "libmpr"
     ],
     "2940-codec-still-monitor-selectors.md": [
+      "libmpr"
+    ],
+    "2941-clip-mark-protection-rating.md": [
+      "libmpr"
+    ],
+    "2942-still-recording-capacity-media-handles.md": [
+      "libmpr"
+    ],
+    "2944-chapter-recovery-child-recording.md": [
+      "libmpr"
+    ],
+    "2945-flash-initial-value-status.md": [
+      "libmpr"
+    ],
+    "2946-mp4-xavc-gps-date-validity.md": [
+      "libmpr"
+    ],
+    "2947-proxy-table-content-codec.md": [
+      "libmpr"
+    ],
+    "2948-still-playback-metadata-outputs.md": [
+      "libmpr"
+    ],
+    "2949-folder-query-entry-id-layout.md": [
+      "libmpr"
+    ],
+    "2950-audio-decoder-lifecycle-notifications.md": [
+      "libmpr"
+    ],
+    "2951-avchd-m2ps-folder-date-inputs.md": [
+      "libmpr"
+    ],
+    "2952-chapter-dubbing-end-position-flags.md": [
+      "libmpr"
+    ],
+    "2953-capacity-query-dispatch-slots.md": [
+      "libmpr"
+    ],
+    "2954-movie-capacity-geometry-forwarding.md": [
+      "libmpr"
+    ],
+    "2955-dual-record-cache-capacity-slots.md": [
+      "libmpr"
+    ],
+    "2956-dubbing-callback-status-payload.md": [
+      "libmpr"
+    ],
+    "2957-folder-creation-date-lookups.md": [
       "libmpr"
     ],
     "3000-avcam-dma-coherency-abi-closure.md": [
@@ -70894,6 +71175,9 @@
     "9889-libmpr-retained-media-evidence-accounting.md": [
       "libmpr"
     ],
+    "9890-libmpr-retained-avc-count-and-media-timelines.md": [
+      "libmpr"
+    ],
     "9890-vcdcodec-zima-pe-vliw-wave3-replays.md": [
       "vcdcodec"
     ],
@@ -70980,6 +71264,9 @@
     ],
     "cross_model/uvc-modules.tsv": [
       "platform-multidevice"
+    ],
+    "external-a5000-mods/README.md": [
+      "mods"
     ],
     "external-a5100-kernel-bringup/README.md": [
       "a6000-emulator"

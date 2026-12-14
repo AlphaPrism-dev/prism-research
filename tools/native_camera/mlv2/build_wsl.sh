@@ -46,7 +46,7 @@ elif [[ "$TARGET" == "a7m3" || "$TARGET" == "a7iii" ]]; then
 elif [[ "$TARGET" == "zve10" || "$TARGET" == "zv-e10" ]]; then
     TARGET="zv_e10"
 fi
-mkdir "$OUT"
+mkdir -p "$OUT"
 D=tools/native_camera/mlv2
 # WSL path only: this gcc/glibc line does not produce the shipped artifact. The guard in
 # artifacts/tests/mlv2-fw200-build-1/ is the zig/musl build (resolved by artifact evidence: its six-argument
@@ -195,9 +195,13 @@ if [[ "${CI_SKIP_SYSROOT:-0}" != "1" && "$TARGET" != "a7c" && "$TARGET" != "a7c_
             -Wl,-e,_start,--build-id=none,-z,max-page-size=4096 \
             "$D/card_read.c" -lgcc -o "$OUT/companion/mlv2_card_read.elf"
         arm-linux-gnueabi-strip -s "$OUT/companion/mlv2_card_read.elf"
+        hook_defs=("${target_defs[@]}")
+        if [[ "$TARGET" == "ilce_6400" ]]; then
+            hook_defs+=(-DMLV2_TARGET_ILCE6400_STANDALONE=1)
+        fi
         "$CC" -O2 -ffreestanding -fno-builtin -fno-tree-loop-distribute-patterns \
             -Wall -Wextra -Werror -march=armv7-a -mfloat-abi=softfp -nostdlib -fPIC -shared \
-            "${target_defs[@]}" \
+            "${hook_defs[@]}" \
             -Wl,-soname,mlv2_sd_boot_hook.so,-Bsymbolic,-z,defs,-z,noexecstack,--build-id=none,-z,max-page-size=4096,--hash-style=both \
             "$D/sd_boot_hook.c" -lgcc -o "$OUT/companion/mlv2_sd_boot_hook.so"
         arm-linux-gnueabi-strip -s "$OUT/companion/mlv2_sd_boot_hook.so"

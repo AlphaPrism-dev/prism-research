@@ -30,6 +30,7 @@
     pick_mlv2_folder: [],
     run_debugger_check_only: [],
     collect_onboarding: [],
+    export_support_bundle: [],
     open_folder: ["which"],
     poll_events: ["after_seq"],
     enter_practice_mode: [],
@@ -245,7 +246,11 @@
     titleEl.textContent = `${cam.model_name || "Sony Camera"}${fw}`;
     if (cam.state === "debugger_ready") {
       const stagedCount = (cam.staged_mods || []).length;
-      subEl.textContent = `USB Debugger Ready · MLv2: ${cam.mlv2_hook_state || "unknown"} · ${stagedCount} staged`;
+      const subLabel = cam.subbuild_id ? ` · ${cam.subbuild_id}` : (cam.oril_id_hex ? ` · ORIL ${cam.oril_id_hex}` : "");
+      const loaderTag = cam.needs_core_upgrade
+        ? " · Upgrade MLv2 core.bin!"
+        : (cam.loader_label ? ` · ${cam.loader_label}` : "");
+      subEl.textContent = `USB Debugger Ready${subLabel} · MLv2: ${cam.mlv2_hook_state || "unknown"}${loaderTag} · ${stagedCount} staged`;
     } else if (cam.state === "msc_verified") {
       subEl.textContent = "Mass Storage Ready · 1-Click will bootstrap debugger";
     } else if (cam.state === "msc_sd_boot") {
@@ -278,6 +283,18 @@
   function renderMlv2Banner() {
     const banner = document.getElementById("mlv2-banner");
     const mlv2 = state.toolchain?.mlv2;
+    const cam = state.camera;
+    if (mlv2 && mlv2.available && cam && cam.connected && cam.needs_core_upgrade) {
+      const loaderLabel = cam.loader_label || "pre-TGT1 Mod Loader v2";
+      banner.innerHTML = `
+        <div>
+          <strong>Camera Mod Loader v2 update recommended:</strong>
+          <span>Camera is running <code>${esc(loaderLabel)}</code>. Sync / Install will upgrade <code>core.bin</code> to TGT1-capable build-6 before staging mods.</span>
+        </div>
+      `;
+      banner.classList.remove("hidden");
+      return;
+    }
     if (!mlv2 || mlv2.available) {
       banner.classList.add("hidden");
       return;
@@ -335,9 +352,11 @@
       const verStr = smod.version ? `SMOD v${smod.version}` : "Unavailable";
       const shaShort = smod.sha256 ? `${smod.sha256.slice(0, 12)}...` : "N/A";
       const sizeStr = smod.file_size ? `${smod.file_size} B` : "N/A";
-      const releasePill = mod.release_version === "v5"
-        ? `<span class="pill pill-verified">v5</span>`
-        : (mod.update_available ? `<span class="pill pill-flash" title="${esc(mod.update_available)}">Update: v5</span>` : "");
+      const releasePill = mod.release_version === "live-v3"
+        ? `<span class="pill pill-verified">Live v3</span>`
+        : (mod.release_version === "v5"
+          ? `<span class="pill pill-verified">v5</span>`
+          : (mod.update_available ? `<span class="pill pill-flash" title="${esc(mod.update_available)}">Update: v5</span>` : ""));
       const flagshipPill = mod.flagship ? `<span class="pill pill-flagship">Flagship</span>` : "";
       const deviceTestedPill = mod.device_tested ? `<span class="pill pill-verified">Device Tested</span>` : "";
       const authorPill = mod.author ? `<span class="pill pill-muted">by ${esc(mod.author)}</span>` : "";
@@ -1415,6 +1434,20 @@
       try {
         const res = await apiCall("run_debugger_check_only");
         out.textContent = JSON.stringify(res, null, 2);
+      } catch (err) {
+        out.textContent = `Error: ${err.message}`;
+        handleMaybeDriverError(err);
+      }
+    });
+
+    document.getElementById("btn-export-support-bundle")?.addEventListener("click", async () => {
+      const out = document.getElementById("diag-output");
+      out.classList.remove("hidden");
+      out.textContent = "Collecting read-only support bundle (logs, /version.txt, core & mod hashes)...";
+      try {
+        const res = await apiCall("export_support_bundle");
+        out.textContent = JSON.stringify(res, null, 2);
+        toast(`Support bundle saved: ${res.filename || "support-bundle.zip"}`, "ok");
       } catch (err) {
         out.textContent = `Error: ${err.message}`;
         handleMaybeDriverError(err);

@@ -85,7 +85,7 @@ def build_mlv2_sd_package(
         if not icon.is_file():
             icon = PROJECT_ROOT / "mods/mods_tab_look/mods_tab_icon.rle"
         verified_assets = (
-            ("MenuTouchFull.mod", touch, "128881e4e274d7aeb5865250594064d90f773ce3f8e6620fce0e1f675ee6edfa"),
+            ("MenuTouchFull.mod", touch, "02b7cb84fb70bce6ab2e6004e8eb08703d7e780e858f2b3c0c971111527693b6"),
             ("ModsTabIcon.rle", icon, "1690720dce59a39505284190f049425e8fcceef3c6c302288c19b3ff17ae0fc6"),
         )
         for member_name, path, expected in verified_assets:
@@ -112,11 +112,13 @@ def build_mlv2_sd_package(
     elif norm_target in ("ilce_6400a", "ilce_6100", "ilce_7c", "ilce_7c_203"):
         sh_template = "tools/native_camera/mlv2/sd_boot_ilce6400a.sh"
     else:
-        sh_template = "tools/native_camera/mlv2/sd_boot.sh"
+        sh_template = "tools/native_camera/mlv2/sd_boot_ilce6400.sh"
     body = (PROJECT_ROOT / sh_template).read_text(encoding="ascii")
     header, body = body.split("\n", 1)
     digest = hashlib.sha256(payload).hexdigest()
-    script_text = f"{header}\nset -- {digest}\n{body}"
+    # ILCE-6400 FW 2.00 (8.2.6.0) ships BusyBox v1.13.4 which has sha1sum (no sha256sum).
+    script_digest = hashlib.sha1(payload).hexdigest() if norm_target == "ilce_6400" else digest
+    script_text = f"{header}\nset -- {script_digest}\n{body}"
 
     dest_tar = card_out if card_out is not None else (build / "card/MLV2.TAR")
     dest_sh = script_out if script_out is not None else (build / "companion/mlv2_sd_boot.sh")

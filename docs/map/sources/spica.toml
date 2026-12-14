@@ -17,6 +17,7 @@ does not state."""
 evidence_span = "see record index"
 reviewed = "2026-12-06"
 records = [
+  "E0901:yc-clamp",
   "E0602:sabin",
   "E0603",
   "E0604",

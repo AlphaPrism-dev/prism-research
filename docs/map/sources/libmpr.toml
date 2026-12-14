@@ -10,6 +10,23 @@ The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build ide
 evidence_span = "see record index"
 reviewed = "2026-12-11"
 records = [
+  "E2941",
+  "E2942",
+  "E2944",
+  "E2945",
+  "E2946",
+  "E2947",
+  "E2948",
+  "E2949",
+  "E2950",
+  "E2951",
+  "E2952",
+  "E2953",
+  "E2954",
+  "E2955",
+  "E2956",
+  "E2957",
+  "E9890:libmpr",
   "E2917",
   "E2918",
   "E2919",

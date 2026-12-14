@@ -591,6 +591,9 @@ pub struct TargetAddrs {
     /// `ORIL` header words at PA 0x035C6000 + 0xB8/0xBC; 0 when not verified.
     pub oril_b8: u32,
     pub oril_bc: u32,
+    /// `ORIL` header word at PA 0x035C6000 + 0x48; TGT1 aux disambiguator for entries sharing
+    /// (oril_b8, oril_bc) (ILCE-6100 1.00 vs ILCE-6400 8.2.6.0, E9106); 0 = no disambiguator.
+    pub oril_aux48: u32,
     /// Framebuffer mapping bases the Live Picker banner searches for, 0 when unknown.
     pub osd_a_pa: u32,
     pub osd_b_pa: u32,
@@ -685,8 +688,11 @@ pub fn known_target(key: &str) -> Option<TargetAddrs> {
             view_mgr_va: 0x0713D7EC,
             id_gen_get_va: 0x0611AD3D,
             // Verified ORIL header words at PA 0x035C6000 + 0xB8 / 0xBC (open_gate.c:159-160).
+            // +0x48 word of the captured dd8f8d0c image (E9106) disambiguates this ORIL from
+            // ILCE-6100 1.00, which shares the +0xB8/+0xBC words.
             oril_b8: 0x644F1000,
             oril_bc: 0x000D0798,
+            oril_aux48: 0xFA005A12,
             osd_a_pa: 0x23A80000,
             osd_b_pa: 0x23B16000,
             // Movie addresses are not recorded in the bundled a6400 profile yet.
@@ -730,8 +736,11 @@ pub fn known_target(key: &str) -> Option<TargetAddrs> {
             pa_to_va_va: 0,
             view_mgr_va: 0,
             id_gen_get_va: 0,
-            oril_b8: 0,
-            oril_bc: 0,
+            // ORIL +0xB8/+0xBC/+0x48 of ILCE-6100 1.00 (58b2118d..., E9106): the B8/BC words are
+            // identical to ILCE-6400 8.2.6.0 captured, so the +0x48 word is the disambiguator.
+            oril_b8: 0x644F1000,
+            oril_bc: 0x000D0798,
+            oril_aux48: 0xFA005A0E,
             osd_a_pa: 0x23A80000,
             osd_b_pa: 0x23B16000,
             record31_ec_pa: 0,
@@ -784,6 +793,7 @@ pub fn known_target(key: &str) -> Option<TargetAddrs> {
             id_gen_get_va: 0x0611ADB5,
             oril_b8: 0x644D3380,
             oril_bc: 0x000CEE64,
+            oril_aux48: 0,
             // VPH ch53 scanout bases in the packaged 8.2.5.7 boot (E9256, E0535).
             osd_a_pa: 0x23A80000,
             osd_b_pa: 0x23B16000,
@@ -835,6 +845,7 @@ pub fn known_target(key: &str) -> Option<TargetAddrs> {
             id_gen_get_va: 0,
             oril_b8: 0,
             oril_bc: 0,
+            oril_aux48: 0,
             osd_a_pa: 0,
             osd_b_pa: 0,
             record31_ec_pa: 0,
@@ -881,6 +892,7 @@ pub fn known_target(key: &str) -> Option<TargetAddrs> {
             id_gen_get_va: 0x05E6993B,
             oril_b8: 0x64588400,
             oril_bc: 0x000CA5C4,
+            oril_aux48: 0,
             osd_a_pa: 0x22AB2000,
             osd_b_pa: 0x22B48000,
             record31_ec_pa: 0x03EBF190,
@@ -928,6 +940,7 @@ pub fn known_target(key: &str) -> Option<TargetAddrs> {
             id_gen_get_va: 0x05E5D18D,
             oril_b8: 0x64696C80,
             oril_bc: 0x000BCC34,
+            oril_aux48: 0,
             osd_a_pa: 0x22A80000,
             osd_b_pa: 0x22B16000,
             record31_ec_pa: 0x03E7D90C,
@@ -975,6 +988,7 @@ pub fn known_target(key: &str) -> Option<TargetAddrs> {
             id_gen_get_va: 0x05E6A7E7,
             oril_b8: 0x645B1A00,
             oril_bc: 0x000C8B1C,
+            oril_aux48: 0,
             osd_a_pa: 0x22A87000,
             osd_b_pa: 0x22B1D000,
             record31_ec_pa: 0x03EB41FC,

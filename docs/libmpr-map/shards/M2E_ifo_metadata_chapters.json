@@ -145,6 +145,7 @@
       "cpp_class": "BaseChpList",
       "state": "SPEC_READY",
       "evidence": [
+        "E2944",
         "E2749",
         "E0882",
         "E0886",
@@ -158,6 +159,7 @@
       "cpp_class": "BaseChpList",
       "state": "DECOMPILED",
       "evidence": [
+        "E2944",
         "E0875",
         "E0882",
         "E0886"
@@ -196,6 +198,7 @@
       "cpp_class": "CompositChpList",
       "state": "SPEC_READY",
       "evidence": [
+        "E2944",
         "E2749",
         "E0882",
         "E0886",
@@ -223,6 +226,7 @@
       "cpp_class": "DcfChpList",
       "state": "SPEC_READY",
       "evidence": [
+        "E2952",
         "E2749",
         "E0882",
         "E0886",
@@ -338,6 +342,7 @@
       "cpp_class": "McfChpList",
       "state": "SPEC_READY",
       "evidence": [
+        "E2952",
         "E2749",
         "E0882",
         "E0886",
@@ -400,6 +405,7 @@
       "cpp_class": "XavcChpList",
       "state": "SPEC_READY",
       "evidence": [
+        "E2952",
         "E2749",
         "E0882",
         "E0886",
@@ -976,6 +982,7 @@
       "cpp_class": "MMgrDcfIfoAcsr",
       "state": "SPEC_READY",
       "evidence": [
+        "E2957",
         "E0875",
         "E0882",
         "E0886",
@@ -1237,6 +1244,7 @@
       "cpp_class": "MMgrMp4IfoAcsr",
       "state": "SPEC_READY",
       "evidence": [
+        "E2946",
         "E0875",
         "E0882",
         "E0886",
@@ -1250,6 +1258,7 @@
       "cpp_class": "MMgrMp4IfoAcsr",
       "state": "SPEC_READY",
       "evidence": [
+        "E2946",
         "E0875",
         "E0882",
         "E0886",
@@ -1289,6 +1298,7 @@
       "cpp_class": "MMgrMp4IfoAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2957",
         "E0875",
         "E0882",
         "E0886"
@@ -1516,6 +1526,7 @@
       "cpp_class": "MMgrXavcIfoAcsr",
       "state": "SPEC_READY",
       "evidence": [
+        "E2946",
         "E0875",
         "E0882",
         "E0886",
@@ -1529,6 +1540,7 @@
       "cpp_class": "MMgrXavcIfoAcsr",
       "state": "SPEC_READY",
       "evidence": [
+        "E2946",
         "E0875",
         "E0882",
         "E0886",
@@ -1618,6 +1630,7 @@
       "cpp_class": "MMgrXavcIfoAcsr",
       "state": "SPEC_READY",
       "evidence": [
+        "E2957",
         "E0875",
         "E0882",
         "E0886",

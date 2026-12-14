@@ -5,6 +5,9 @@ avcam_sha256 = "dd8f8d0cc74ad4b70100e5728cf8b159b5155e7fb50eaf1147b99c9054740209
 # ORIL header words at PA 0x035C6000 + 0xB8 / 0xBC (mods/open_gate/open_gate.c:159-160).
 oril_b8 = 0x644F1000
 oril_bc = 0x000D0798
+# ORIL header word at +0x48 of the captured dd8f8d0c image (E9106): distinguishes this
+# entry from ILCE-6100 1.00, which shares the +0xB8/+0xBC words above.
+oril_aux48 = 0xFA005A12
 ec_gamma_pa = 0x03E55330
 fc_gamma_pa = 0x03E8F154
 color_a0_pa = 0x0444A244
