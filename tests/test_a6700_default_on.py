@@ -46,6 +46,7 @@ AP_HW_ON = {
     "gic-live-targets",                 # AP-05: per-INTID SPI targets from live ITARGETSR
     "pcie-phy-size-256k",               # AP-15: live 0x40000 pcie_i PHY window (same base decode)
     "i2c-designware",                   # AP-09: two DW_apb_i2c masters at 0xF1012000/0xF1013000
+    "ddr-phy",                          # 2026-12-14: DDRC latches, DDR PHY 0xF105E000 and eFuse 0xF13B8000
 }
 # CP property name -> state field
 CP_HW_ON = {
@@ -81,6 +82,7 @@ CP_HW_ON_FILE_SCOPE = {
     "cp-lens-detect-open": "static bool cp_lens_detect_open = true;",   # E9772
     "cp-uart": "static bool cp_uart_pl011 = true;",                     # E6700002
     "cp-scu-straps": "static bool cp_scu_straps = true;",               # E6700005
+    "cp-ddr-phy": "static bool cp_ddr_phy = true;",                     # 2026-12-14 DDR PHY/eFuse/DDRC
 }
 # Everything else stays opt-in.  Reason classes: stand-in (host-made reply or input), probe, debug,
 # alternative (mutually exclusive or boot mode), input-bound (needs a host file/drive), harness-managed.
