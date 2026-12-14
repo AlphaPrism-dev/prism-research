@@ -10611,7 +10611,8 @@
         "VCD54",
         "VCD55",
         "VCD56",
-        "VCD58"
+        "VCD58",
+        "VCD57"
       ],
       "inactive_claims": [
         "VCD35",
@@ -10661,7 +10662,8 @@
         "VCD47",
         "VCD49",
         "VCD51",
-        "VCD54"
+        "VCD54",
+        "VCD57"
       ],
       "inactive_claims": [
         "VCD35",
@@ -60727,6 +60729,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9895": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD57",
+        "file": "9895-vcdcodec-boot-warmup-rec-dag-v3-and-curated-strings.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9896": [
       {
         "area": "uxcscn",
@@ -70834,6 +70845,9 @@
       "vcdcodec"
     ],
     "9894-vcdcodec-zima-pe-vliw-wave4-replays.md": [
+      "vcdcodec"
+    ],
+    "9895-vcdcodec-boot-warmup-rec-dag-v3-and-curated-strings.md": [
       "vcdcodec"
     ],
     "9896-uxcscn-phase1-parser-tables-and-uxd-atlas-verification.md": [

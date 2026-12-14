@@ -47,6 +47,7 @@ records = [
   "E9893:vcdcodec",
   "E9894:vcdcodec",
   "E9897:vcdcodec",
+  "E9895:vcdcodec",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -62,6 +63,7 @@ deep_reviewed = [
   "E0887",
   "E9566:f01-bitrate-vbv-gop",
   "E9897:vcdcodec",
+  "E9895:vcdcodec",
 ]
 
 [[entity]]
@@ -643,3 +645,10 @@ entities = ["vcdcodec.bin"]
 status = "verified-offline"
 text = "ZIMA SA5 Audio/Video-Codec PE VLIW Wave 4 ISA completion (tools/research/zima_codec_pe.py: pe_cfg[4] XBAR16 predicate polarity control, predicated XBAR 0xB/0xE, L0/L1:op4 itof, L0:opA bitwise OR, unified signed L0/L1:op5 cmp_gt_t0/t1 correcting E9893 sa_avce_* cb[1] from argmin to 2D 2x2 argmax, unified 4-delay-slot CTRL=0x8 jmp_rel + flushing 0-delay-slot CTRL=0xC/0xE/0xF, 1-cycle delayed-address LMEM read pipeline 0x20->0x38/0x01, and 156/156 live-executed E9897 [O] keys with 0 unexecuted declared or corpus keys; 13-container fully-[O] bundles 3,718 -> 8,009 / 13,767; LF receipt sha256:aafa3363bfaed6c8dcd86dd3de4f816b133e63e1c9133b664aa0aac856c51a92) proves 31 live unmodified binary replays at 100% template coverage across 11/13 codec containers, including unmodified AC-3 scalar table-init (0x5fe0969c / 0x5fe0a5d8, 4,993 steps) and 100% active codebook verification against independent ISO/IEC 13818-7 (AAC-LC PCM, TNS, PNS, 1024-IMDCT+512-IFFT, InvQuant) and ATSC A/52 (AC-3 downmix, 0/253 bit-exact 7.2.2 bit allocation, 0-ULP bap6..15 mantissa+dither+-600 error, 0-LSB 4-way Kaiser-Bessel window+OLA+PCM16, end-to-end S5->S6->S4 long-512 & short-256x2 IMDCT) references, promoting +3 100%-[O] single-sub-image audio decoders (sa_aaclcdec.bin 367/367, sa_ac3dec.bin 574/574, sa_integdec.bin 939/939) to SPEC_READY (containers 16 -> 19/58, 71.03% -> 73.10%; #vcdcodec 75.36% raw / 82.80% curated active on Wave 3 base) while honestly retaining all 10 partial/multi-sub-image encoder & AVC containers at DECOMPILED."
 evidence = ["E9897:vcdcodec"]
+
+[[claim]]
+id = "VCD57"
+entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
+status = "verified-offline"
+text = "Fail-closed curated string denominator curation_e9895.json (excluding 404 [O]-proven unreferenced artifacts across w<=4096: 400 duplicate compiled-out C++ header literals + 4 executable .text instruction-byte coincidences with 0 overlap against verified strings and conservative pigeonhole state accounting [382 LOCATED + 22 UNMAPPED], raw 1,937 preserved) + live Unicorn 2.1.4 string verification (+22: 15 STRIDE16_TABLE_CALL via 0x800b0ab0/0x800b0ad4 + 7 LUI_ADDIU_W64 -> 1,491/1,533 active = 97.26%), unmodified 6-function SPU boot warmup (crt0/rtos_init/SharedMem/MsgLib/PerCpu, 164 RAM words) + opt-in CP0 Unicorn parity concolic dual-engine replay (+249 LOCATED->DECOMPILED: 124 CXD_W4_BOOT_REPLAY, 116 CXD_W4_CP0_REPLAY, 9 CXD_W4_UCP_REPLAY; 0 mismatched rows committed), and strict pure-CPU REC_DAG_V3 closure (+251 SPEC_READY: 72 CFG D->S, 4 CFG L->S, 175 live-verified cold-assert/break7 D->S; 0 UCP/MMIO/CP0/jalr/jr!=ra/mtic/mfic/halt/sdbbp/syscall) lift vcdcodec to 75.60% raw / 86.46% curated active (functions 50.04% raw / 76.01% active; strings 81.91% raw / 97.26% active)."
+evidence = ["E9895:vcdcodec"]

@@ -51,20 +51,33 @@ def render_block(map_dir: Path = DEFAULT_MAP_DIR) -> str:
     shards = dashboard.load_shards(map_path)
     dashboard.validate(shards, base)
     curation = dashboard.load_curation(map_path)
+    str_curation = dashboard.load_string_curation(map_path)
     if curation is not None:
         dashboard.validate_curation(curation, base, shards, map_path)
-    result = dashboard.compute(shards, curation=curation)
+    if str_curation is not None:
+        dashboard.validate_string_curation(str_curation, base, shards, map_path)
+    result = dashboard.compute(shards, curation=curation, string_curation=str_curation)
     image = base.get("image", {})
     if "curation" in result:
         cur = result["curation"]
-        headline = (
-            f"**Phase-0 maturity: {result['overall'] * 100:.2f} % raw / "
-            f"{result['curated_overall'] * 100:.2f} % curated active** "
-            f"(raw {cur['raw_functions']:,} functions; curated active "
-            f"{cur['active_functions']:,} true functions excluding "
-            f"{cur['excluded_functions_total']:,} [O]-proven Phase-0 epilogue/delay-slot/BSS "
-            f"artifacts per {cur['evidence']})"
-        )
+        if "active_strings" in cur:
+            headline = (
+                f"**Phase-0 maturity: {result['overall'] * 100:.2f} % raw / "
+                f"{result['curated_overall'] * 100:.2f} % curated active** "
+                f"(raw {cur['raw_functions']:,} functions / {cur['raw_strings']:,} strings; "
+                f"curated active {cur['active_functions']:,} true functions [-{cur['excluded_functions_total']:,} per E9668] "
+                f"/ {cur['active_strings']:,} active strings [-{cur['excluded_strings_total']:,} unreferenced duplicate/.text "
+                f"artifacts per {cur['string_evidence']}])"
+            )
+        else:
+            headline = (
+                f"**Phase-0 maturity: {result['overall'] * 100:.2f} % raw / "
+                f"{result['curated_overall'] * 100:.2f} % curated active** "
+                f"(raw {cur['raw_functions']:,} functions; curated active "
+                f"{cur['active_functions']:,} true functions excluding "
+                f"{cur['excluded_functions_total']:,} [O]-proven Phase-0 epilogue/delay-slot/BSS "
+                f"artifacts per {cur['evidence']})"
+            )
     else:
         headline = (
             f"**Phase-0 maturity: {result['overall'] * 100:.2f} %** "

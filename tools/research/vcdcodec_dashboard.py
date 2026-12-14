@@ -58,6 +58,11 @@ ADDRESS_RE = re.compile(r"0x[0-9a-fA-F]{8}")
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 EVIDENCE_TAGS = set(indexer.EVIDENCE_TAGS)
 CURATION_FILENAME = "curation_e9668.json"
+STRING_CURATION_FILENAME = "curation_e9895.json"
+STRING_ARTIFACT_CATEGORIES = (
+    "unreferenced_duplicate_header_literal",
+    "in_text_instruction_coincidence",
+)
 ARTIFACT_CATEGORIES = (
     "pos_sp_jr_ra_delay_slot",
     "pos_sp_inline_epilogue",
@@ -318,6 +323,171 @@ def validate_curation(
         raise DashboardError("; ".join(found))
 
 
+def load_string_curation(map_dir: Path) -> dict | None:
+    """Load optional fail-closed active-string curation manifest if present."""
+    path = Path(map_dir) / STRING_CURATION_FILENAME
+    if not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise DashboardError(f"{path.name}: failed to parse JSON: {exc}") from exc
+    if not isinstance(payload, dict):
+        raise DashboardError(f"{path.name}: manifest root must be a JSON object")
+    return payload
+
+
+def string_curation_problems(
+    str_curation: dict,
+    base: dict,
+    shards: dict[str, dict],
+    map_dir: Path | None = None,
+) -> list[str]:
+    """Fail-closed validation of ``curation_e9895.json`` and its string artifact ledger."""
+    found: list[str] = []
+    if str_curation.get("schema_version") != SCHEMA_VERSION:
+        found.append("string_curation: unsupported schema_version")
+    if not _is_evidence(str_curation.get("evidence")):
+        found.append(f"string_curation: invalid evidence tag {str_curation.get('evidence')!r}")
+    img_sha = base.get("image", {}).get("sha256")
+    if str_curation.get("image_sha256") != img_sha:
+        found.append(
+            f"string_curation: image_sha256 {str_curation.get('image_sha256')!r} != {img_sha!r}"
+        )
+
+    raw_str_denom = base.get("denominators", {}).get("strings")
+    raw_str = str_curation.get("raw_strings")
+    act_str = str_curation.get("active_strings")
+    excl_total = str_curation.get("excluded_strings_total")
+    if raw_str != raw_str_denom:
+        found.append(f"string_curation: raw_strings {raw_str!r} != denominator {raw_str_denom!r}")
+    if not isinstance(excl_total, int) or excl_total < 0:
+        found.append(f"string_curation: excluded_strings_total {excl_total!r} invalid")
+        excl_total = -1
+    if not isinstance(act_str, int) or act_str <= 0:
+        found.append(f"string_curation: active_strings {act_str!r} must be positive")
+    elif isinstance(raw_str, int) and excl_total >= 0 and act_str != raw_str - excl_total:
+        found.append(
+            f"string_curation: active_strings {act_str} != raw_strings ({raw_str}) - excluded ({excl_total})"
+        )
+
+    by_cat = str_curation.get("excluded_strings_by_category")
+    if not isinstance(by_cat, dict):
+        found.append("string_curation: missing excluded_strings_by_category object")
+    else:
+        cat_sum = 0
+        for cat, cnt in by_cat.items():
+            if cat not in STRING_ARTIFACT_CATEGORIES:
+                found.append(f"string_curation: unknown string artifact category {cat!r}")
+            elif not isinstance(cnt, int) or cnt < 0:
+                found.append(f"string_curation: invalid count for category {cat!r}: {cnt!r}")
+            else:
+                cat_sum += cnt
+        if excl_total >= 0 and cat_sum != excl_total:
+            found.append(
+                f"string_curation: category counts sum to {cat_sum}, excluded_strings_total is {excl_total}"
+            )
+
+    by_state = str_curation.get("excluded_strings_by_state")
+    if not isinstance(by_state, dict):
+        found.append("string_curation: missing excluded_strings_by_state object")
+    else:
+        for fld in STATE_FIELDS:
+            val = by_state.get(fld)
+            if not isinstance(val, int) or val < 0:
+                found.append(f"string_curation: invalid excluded_strings_by_state.{fld}: {val!r}")
+        if by_state.get("decompiled", 0) != 0 or by_state.get("spec_ready", 0) != 0:
+            found.append(
+                "string_curation: fail-closed violation -- promoted DECOMPILED/SPEC_READY strings cannot be excluded"
+            )
+        st_sum = sum(by_state.get(fld, 0) for fld in STATE_FIELDS if isinstance(by_state.get(fld), int))
+        if excl_total >= 0 and st_sum != excl_total:
+            found.append(
+                f"string_curation: state exclusions sum to {st_sum}, excluded_strings_total is {excl_total}"
+            )
+        raw_str_agg: Counter = Counter()
+        for shard_id in indexer.SHARD_IDS:
+            if shard_id in shards:
+                raw_str_agg.update(_counter_for(shards[shard_id], "strings"))
+        if isinstance(by_state.get("unmapped"), int) and by_state["unmapped"] > raw_str_agg["UNMAPPED"]:
+            found.append(
+                f"string_curation: excluded unmapped ({by_state['unmapped']}) exceeds raw UNMAPPED ({raw_str_agg['UNMAPPED']})"
+            )
+        if isinstance(by_state.get("located"), int) and by_state["located"] > raw_str_agg["LOCATED"]:
+            found.append(
+                f"string_curation: excluded located ({by_state['located']}) exceeds raw LOCATED ({raw_str_agg['LOCATED']})"
+            )
+
+    ledger = str_curation.get("excluded_ledger")
+    if ledger is not None:
+        if not isinstance(ledger, dict):
+            found.append("string_curation: excluded_ledger must be an object")
+        elif map_dir is not None:
+            rel_file = ledger.get("file")
+            if not isinstance(rel_file, str) or not rel_file:
+                found.append("string_curation: excluded_ledger.file missing")
+            else:
+                lpath = Path(map_dir) / rel_file
+                if not lpath.is_file():
+                    found.append(f"string_curation: missing excluded ledger {lpath.name}")
+                else:
+                    blob = lpath.read_bytes().replace(b"\r\n", b"\n")
+                    sha = hashlib.sha256(blob).hexdigest()
+                    if sha != ledger.get("sha256"):
+                        found.append(
+                            f"string_curation: ledger sha256 {sha} != {ledger.get('sha256')}"
+                        )
+                    if len(blob) != ledger.get("bytes"):
+                        found.append(
+                            f"string_curation: ledger bytes {len(blob)} != {ledger.get('bytes')}"
+                        )
+                    lines = [ln for ln in blob.decode("utf-8").splitlines() if ln.strip()]
+                    if len(lines) != ledger.get("rows") or (excl_total >= 0 and len(lines) != excl_total):
+                        found.append(
+                            f"string_curation: ledger row count {len(lines)} != {ledger.get('rows')}"
+                        )
+                    else:
+                        seen_vas: set[str] = set()
+                        ledger_cats: Counter = Counter()
+                        for idx, ln in enumerate(lines):
+                            try:
+                                row = json.loads(ln)
+                            except json.JSONDecodeError:
+                                found.append(f"string_curation: invalid JSON on ledger row {idx}")
+                                break
+                            if not isinstance(row, list) or len(row) < 2:
+                                found.append(f"string_curation: malformed ledger row {idx}")
+                                break
+                            va_s, cat = row[0], row[1]
+                            if not isinstance(va_s, str) or not ADDRESS_RE.fullmatch(va_s):
+                                found.append(f"string_curation: invalid VA {va_s!r} on ledger row {idx}")
+                                break
+                            if va_s in seen_vas:
+                                found.append(f"string_curation: duplicate excluded VA {va_s}")
+                                break
+                            seen_vas.add(va_s)
+                            ledger_cats[cat] += 1
+                        if isinstance(by_cat, dict) and not found:
+                            for cat in STRING_ARTIFACT_CATEGORIES:
+                                if ledger_cats.get(cat, 0) != by_cat.get(cat, 0):
+                                    found.append(
+                                        f"string_curation: ledger category {cat} count {ledger_cats.get(cat, 0)} "
+                                        f"!= manifest {by_cat.get(cat, 0)}"
+                                    )
+    return found
+
+
+def validate_string_curation(
+    str_curation: dict,
+    base: dict,
+    shards: dict[str, dict],
+    map_dir: Path | None = None,
+) -> None:
+    found = string_curation_problems(str_curation, base, shards, map_dir)
+    if found:
+        raise DashboardError("; ".join(found))
+
+
 def _is_evidence(value: object) -> bool:
     return isinstance(value, str) and (value in EVIDENCE_TAGS or re.fullmatch(r"E\d{4}", value)
                                        is not None)
@@ -476,7 +646,11 @@ def _score(counter: Counter) -> tuple[float, int]:
     return numerator / total, total
 
 
-def compute(shards: dict[str, dict], curation: dict | None = None) -> dict:
+def compute(
+    shards: dict[str, dict],
+    curation: dict | None = None,
+    string_curation: dict | None = None,
+) -> dict:
     metrics: dict[str, dict] = {}
     for kind, weight in WEIGHTS:
         aggregate: Counter = Counter()
@@ -510,6 +684,11 @@ def compute(shards: dict[str, dict], curation: dict | None = None) -> dict:
     out: dict = {"metrics": metrics, "overall": overall, "shards": per_shard}
     if curation is not None:
         by_state = curation["excluded_functions_by_state"]
+        str_by_state = (
+            string_curation["excluded_strings_by_state"]
+            if string_curation is not None
+            else None
+        )
         curated_metrics: dict[str, dict] = {}
         for kind, weight in WEIGHTS:
             raw_m = metrics[kind]
@@ -518,6 +697,16 @@ def compute(shards: dict[str, dict], curation: dict | None = None) -> dict:
             if kind == "functions":
                 excl_u = int(by_state.get("unmapped", 0))
                 excl_l = int(by_state.get("located", 0))
+                excl = excl_u + excl_l
+                cur_states["UNMAPPED"] = cur_states.get("UNMAPPED", 0) - excl_u
+                cur_states["LOCATED"] = cur_states.get("LOCATED", 0) - excl_l
+                if cur_states["UNMAPPED"] <= 0:
+                    cur_states.pop("UNMAPPED", None)
+                if cur_states["LOCATED"] <= 0:
+                    cur_states.pop("LOCATED", None)
+            elif kind == "strings" and str_by_state is not None:
+                excl_u = int(str_by_state.get("unmapped", 0))
+                excl_l = int(str_by_state.get("located", 0))
                 excl = excl_u + excl_l
                 cur_states["UNMAPPED"] = cur_states.get("UNMAPPED", 0) - excl_u
                 cur_states["LOCATED"] = cur_states.get("LOCATED", 0) - excl_l
@@ -541,8 +730,9 @@ def compute(shards: dict[str, dict], curation: dict | None = None) -> dict:
         )
         out["curated_overall"] = curated_overall
         out["curated_metrics"] = curated_metrics
-        out["curation"] = {
-            "evidence": curation.get("evidence", "E9668"),
+        ev_label = curation.get("evidence", "E9668")
+        cur_info: dict = {
+            "evidence": ev_label,
             "manifest": CURATION_FILENAME,
             "raw_functions": curation["raw_functions"],
             "active_functions": curation["active_functions"],
@@ -550,6 +740,19 @@ def compute(shards: dict[str, dict], curation: dict | None = None) -> dict:
             "excluded_functions_by_category": dict(curation["excluded_functions_by_category"]),
             "excluded_functions_by_state": dict(by_state),
         }
+        if string_curation is not None:
+            str_ev = string_curation.get("evidence", "E9895")
+            cur_info["evidence"] = f"{ev_label} + {str_ev}"
+            cur_info["string_evidence"] = str_ev
+            cur_info["string_manifest"] = STRING_CURATION_FILENAME
+            cur_info["raw_strings"] = string_curation["raw_strings"]
+            cur_info["active_strings"] = string_curation["active_strings"]
+            cur_info["excluded_strings_total"] = string_curation["excluded_strings_total"]
+            cur_info["excluded_strings_by_category"] = dict(
+                string_curation["excluded_strings_by_category"]
+            )
+            cur_info["excluded_strings_by_state"] = dict(str_by_state)
+        out["curation"] = cur_info
     return out
 
 
@@ -654,9 +857,12 @@ def write(map_dir: Path, progress_out: Path) -> dict:
     shards = load_shards(map_dir)
     validate(shards, base)
     curation = load_curation(map_dir)
+    str_curation = load_string_curation(map_dir)
     if curation is not None:
         validate_curation(curation, base, shards, map_dir)
-    result = compute(shards, curation=curation)
+    if str_curation is not None:
+        validate_string_curation(str_curation, base, shards, map_dir)
+    result = compute(shards, curation=curation, string_curation=str_curation)
     progress_out = Path(progress_out)
     progress_out.mkdir(parents=True, exist_ok=True)
     (progress_out / "vcdcodec_progress.md").write_text(
@@ -705,6 +911,7 @@ def main(argv: list[str] | None = None) -> int:
         base = load_denominators(map_dir)
         shards = load_shards(map_dir)
         curation = load_curation(map_dir)
+        str_curation = load_string_curation(map_dir)
     except DashboardError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -714,6 +921,8 @@ def main(argv: list[str] | None = None) -> int:
             found.extend(curation_problems(curation, base, shards, map_dir))
         elif args.curated:
             found.append(f"curation: {CURATION_FILENAME} not found in {map_dir}")
+        if str_curation is not None:
+            found.extend(string_curation_problems(str_curation, base, shards, map_dir))
         if found:
             print(f"{len(found)} shard problem(s):", file=sys.stderr)
             for problem in found:
@@ -721,10 +930,18 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         extra = ""
         if curation is not None:
-            extra = (
-                f" (curated active: {curation['active_functions']} functions, "
-                f"-{curation['excluded_functions_total']} artifacts per {curation['evidence']})"
-            )
+            if str_curation is not None:
+                extra = (
+                    f" (curated active: {curation['active_functions']} functions "
+                    f"[-{curation['excluded_functions_total']} per {curation['evidence']}], "
+                    f"{str_curation['active_strings']} strings "
+                    f"[-{str_curation['excluded_strings_total']} per {str_curation['evidence']}])"
+                )
+            else:
+                extra = (
+                    f" (curated active: {curation['active_functions']} functions, "
+                    f"-{curation['excluded_functions_total']} artifacts per {curation['evidence']})"
+                )
         print(f"shards cover {len(base['items']['anchors'])} anchors, "
               f"{len(base['items']['containers'])} SABIN containers, "
               f"{len(base['items']['questions'])} questions, "
@@ -737,11 +954,13 @@ def main(argv: list[str] | None = None) -> int:
             validate_curation(curation, base, shards, map_dir)
         elif args.curated:
             raise DashboardError(f"{CURATION_FILENAME} not found in {map_dir}")
+        if str_curation is not None:
+            validate_string_curation(str_curation, base, shards, map_dir)
     except DashboardError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     if args.curated:
-        result = compute(shards, curation=curation)
+        result = compute(shards, curation=curation, string_curation=str_curation)
         print(
             f"raw overall: {result['overall'] * 100:.2f} % | "
             f"curated active overall: {result['curated_overall'] * 100:.2f} % "

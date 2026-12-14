@@ -658,6 +658,7 @@ def run_cxd_mips_py(
     ucp_strict: bool = True,
     mem_writes: tuple[tuple[int, bytes], ...] = (),
     ucp_fifo_ready_regs: frozenset[int] = frozenset(),
+    cp0_unicorn_parity: bool = False,
 ) -> dict[str, Any]:
     """Pure-Python CXD-MIPS32LE reference executor supporting all 10 custom instructions."""
     regs = [0] * 32
@@ -676,7 +677,9 @@ def run_cxd_mips_py(
     )
     mem: dict[int, int] = {}
     touched_mmio = False
+    touched_cp0 = False
     used_jalr = False
+    cp0_regs: dict[tuple[int, int], int] = {(12, 0): 0x20400004}
 
     def rd_word(addr: int) -> int | None:
         nonlocal touched_mmio
@@ -752,6 +755,7 @@ def run_cxd_mips_py(
             "custom_counts": dict(state.custom_counts),
             "touched_mmio": touched_mmio,
             "touched_ucp": state.touched_ucp,
+            "touched_cp0": touched_cp0,
             "used_jalr": used_jalr,
             "ucp_blocked_reg": state.ucp_blocked_reg,
         }
@@ -947,12 +951,18 @@ def run_cxd_mips_py(
         elif op == 15:
             regs[rt] = (imm << 16) & MASK
         elif op == 16:
+            sel = w & 7
+            touched_cp0 = True
             if rs == 0:
-                regs[rt] = 0x10400001 if rd == 12 else 0
+                if cp0_unicorn_parity:
+                    regs[rt] = cp0_regs.get((rd, sel), 0)
+                else:
+                    regs[rt] = 0x10400001 if rd == 12 else 0
             elif rs == 4:
-                pass
+                if cp0_unicorn_parity:
+                    cp0_regs[(rd, sel)] = regs[rt]
             elif rs == 11 and rd == 12:
-                regs[rt] = 0x10400001
+                regs[rt] = cp0_regs.get((12, 0), 0x20400004) if cp0_unicorn_parity else 0x10400001
             else:
                 return _result("UNK", step)
         elif op in (20, 21, 22, 23):
