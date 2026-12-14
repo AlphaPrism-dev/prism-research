@@ -1693,7 +1693,9 @@ def build_catalog(
                     f"SHA-256 {ARRIVEDERCI_V5_ASSET['sha256'][:8]}...). "
                     "Runs RAM-only through Mod Loader v2; toggle OFF before power-off."
                 )
-            elif (int(smod_dict.get("flags", 0)) & 16) != 0 and int(smod_dict.get("hook_count", 0)) >= 2:
+            elif (int(smod_dict.get("flags", 0)) & 16) != 0 and (
+                int(smod_dict.get("hook_count", 0)) >= 2 or (int(smod_dict.get("flags", 0)) & 256) != 0
+            ):
                 release_version = "live-v3"
                 status = "verified"
                 update_available = None

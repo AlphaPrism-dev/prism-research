@@ -281,6 +281,90 @@ class TestMlBusCoexistenceE2E(unittest.TestCase):
     def test_three_mod_coexistence_a7c_203(self) -> None:
         self._run_three_mod_coexistence("a7c_203")
 
+    def test_shipped_mods_zero_hook_collision(self) -> None:
+        """Audit real shipped FilmSimulations, ArrivederciLive, and MenuTouchFull .mod binaries."""
+        from src.a6400.mod_manager.smod import parse_smod
+
+        root = Path(__file__).resolve().parents[1]
+        v2_hdr = struct.Struct("<III32s6I")
+        v2_hook = struct.Struct("<IBB2s16s16s")
+        tgt_hdr = struct.Struct("<IHHII")
+        tgt_entry = struct.Struct("<IIBBH")
+        tgt_hook = struct.Struct("<24sIBBH16s16s")
+
+        def extract_direct_hooks(data: bytes) -> list[tuple[str, int]]:
+            magic, ver, flags, _, code_size, _, _, _, _, hook_count = v2_hdr.unpack_from(data, 0)
+            self.assertEqual(magic, 0x444F4D53)
+            self.assertEqual(ver, 2)
+            hooks: list[tuple[str, int]] = []
+            pos = v2_hdr.size
+            for _ in range(hook_count):
+                t_addr = v2_hook.unpack_from(data, pos)[0]
+                hooks.append(("abs", t_addr))
+                pos += v2_hook.size
+            pos += code_size
+            if flags & 4:
+                _, nlib, nrel = struct.unpack_from("<IHH", data, pos)
+                pos += 8 + nlib * 32 + nrel * 4 + 4
+            if flags & 32:
+                _, nitems, _, _, _ = struct.unpack_from("<IBBHI", data, pos)
+                pos += 12 + nitems * 136 + 4
+            if flags & 64:
+                t_magic, t_cnt, _, _, _ = tgt_hdr.unpack_from(data, pos)
+                self.assertEqual(t_magic, 0x31544754)
+                pos += tgt_hdr.size
+                for _ in range(t_cnt):
+                    oril_b8, oril_bc, hc, pc, _ = tgt_entry.unpack_from(data, pos)
+                    pos += tgt_entry.size
+                    for _ in range(hc):
+                        lib_raw, lib_off = tgt_hook.unpack_from(data, pos)[:2]
+                        lib_name = lib_raw.split(b"\x00", 1)[0].decode("ascii", errors="replace")
+                        hooks.append((f"tgt:{oril_b8:08x}:{oril_bc:08x}:{lib_name}", lib_off))
+                        pos += tgt_hook.size
+                    pos += pc * 32
+            return hooks
+
+        bus_zero_hook_mods = [
+            "mods/film_sims/FilmSimulations.mod",
+            "mods/ilce_7c_203/FilmSimulations.mod",
+            "mods/ilce_7m3/FilmSimulations.mod",
+            "mods/arri_isp/arrivederci/ArrivederciLive.mod",
+        ]
+        mtf_variants = [
+            "mods/menu_touch_full/MenuTouchFull.mod",
+            "mods/ilce_6400_8257/MenuTouchFull.mod",
+            "mods/ilce_6400a/MenuTouchFull.mod",
+            "mods/ilce_6100/MenuTouchFull.mod",
+            "mods/ilce_7c_203/MenuTouchFull.mod",
+            "mods/ilce_7m3/MenuTouchFull.mod",
+        ]
+
+        bus_hooks_union: set[tuple[str, int]] = set()
+        for rel in bus_zero_hook_mods:
+            mp = root / rel
+            self.assertTrue(mp.is_file(), f"Missing shipped mod: {rel}")
+            raw = mp.read_bytes()
+            info = parse_smod(raw, filename=mp.name)
+            self.assertTrue(info.has_bus, f"{rel} must set SMOD_V2_FLAG_BUS")
+            self.assertEqual(info.hook_count, 0, f"{rel} must have 0 header hooks")
+            direct = extract_direct_hooks(raw)
+            self.assertEqual(direct, [], f"{rel} must have 0 direct/TGT1 firmware hooks")
+            bus_hooks_union.update(direct)
+
+        for rel in mtf_variants:
+            mp = root / rel
+            self.assertTrue(mp.is_file(), f"Missing MenuTouchFull variant: {rel}")
+            raw = mp.read_bytes()
+            info = parse_smod(raw, filename=mp.name)
+            self.assertFalse(info.has_bus, f"{rel} must keep build-6 compatibility (has_bus=False)")
+            mtf_hooks = set(extract_direct_hooks(raw))
+            self.assertGreater(len(mtf_hooks), 0, f"{rel} should carry its touch hooks")
+            self.assertEqual(
+                mtf_hooks & bus_hooks_union,
+                set(),
+                f"{rel} shares a direct firmware hook with BUS1 mods",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

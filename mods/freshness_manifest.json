@@ -3,9 +3,9 @@
   "mods": [
     {
       "mod_path": "mods/menu_touch_full/MenuTouchFull.mod",
-      "mod_sha256": "01e64ae70e8ae82ad8fa87ef6db35abdb86203891de3e211b2d43d149352c821",
+      "mod_sha256": "436dd617452093467de32b74304cca6e025ae7c7e5c059b2e29f817e29263249",
       "sources": {
-        "mods/menu_touch_full/menu_touch_full.c": "39a7a31286e66e2caca31be530e87379cefda2fb2e4c4f32c60d8dc98d32d7df",
+        "mods/menu_touch_full/menu_touch_full.c": "bf04c5405607367e31fb818906211def116f913d019cf0b663d8459056c237b2",
         "mods/menu_touch_full/menu_touch_full_trampoline.S": "896c525e9e681345143a606ec59bb9d02a3e516bca8234fa5b44a5233c2ba638",
         "mods/menu_touch_full/build_mtf_v2_wsl.sh": "0019c0ca010ce1180054076fdf720d58805005ec6831fe2c2ffecae8c498dbdd",
         "mods/menu_touch_full/targets.json": "2e624a080e901e4de61e0c5dfac0990dcbcfe8296aca998e51f6cd10dbb361fe"
@@ -70,12 +70,12 @@
     },
     {
       "mod_path": "mods/film_sims/FilmSimulations.mod",
-      "mod_sha256": "77156d52307be7262d0a1a05372b76c87a44b052edc88fcf3a5d0e002c9d6fee",
+      "mod_sha256": "d5e2d9cf00acb8e0f6163353b6afe089a78844f979e4e97b659cd48f2a6faaaf",
       "sources": {
-        "mods/film_sims/live_picker/film_sim_live_template.c": "1e2df19b6c6e8d92889cd6cb4c3f808f6b060f4f126aba782269660da40e7809",
+        "mods/film_sims/live_picker/film_sim_live_template.c": "93dbe6a1150eccd0297b99c5491ad69849fa2313229668c99f537187ac8ead22",
         "mods/film_sims/live_picker/film_sim_live_trampoline.S": "f8412a8b6db014b5784a04c57af3ad412fa2c79c134cfed63fb6338538b6d789",
-        "apps/isp-studio/crates/bionz-preset/src/lib.rs": "e74fae03be60684524d048a6552cf0bb4626283bec086b8a061540fbb6e79c79",
-        "apps/isp-studio/crates/bionz-preset/src/smod_v2.rs": "ce98b69994a00c95f657650471f07e93699a389c15b06defe2363e858a1920e9",
+        "apps/isp-studio/crates/bionz-preset/src/lib.rs": "ec4987ede1d1c78c2cbf76a7819398432d77206d9270c14a906ed2465daa1923",
+        "apps/isp-studio/crates/bionz-preset/src/smod_v2.rs": "42de2846927c62463f269d940bee97e68255264793f2c4d42244c358eaf90717",
         "apps/isp-studio/crates/bionz-cli/src/main.rs": "474557e76d7d486993f87e206a5da037751593c69c1c57646968fa5a921478cb"
       },
       "rebuild_cmd": "cargo run --release --manifest-path apps/isp-studio/Cargo.toml -p bionz-cli -- live-mod mods/film_sims/presets --target a6400 --targets a6400,a6400_8257,a7c_203,a7m3_404,a7rm4a_113,a6100 -o mods/film_sims/FilmSimulations.mod"

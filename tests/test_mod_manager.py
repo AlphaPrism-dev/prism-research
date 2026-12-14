@@ -2983,7 +2983,7 @@ class TestAuditP0P1Fixes(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             prepare_mod_payload(fs_mod, auto_on=False, use_gzip=False, core_bytes=b"old_core_without_tgt1")
         name, payload = prepare_mod_payload(
-            fs_mod, auto_on=False, use_gzip=False, core_bytes=b"oril_id tgt_aux_nomatch"
+            fs_mod, auto_on=False, use_gzip=False, core_bytes=b"oril_id tgt_aux_nomatch BUS1"
         )
         self.assertEqual(name, "FilmSimulations.mod")
         self.assertGreater(len(payload), 0)
@@ -3217,7 +3217,7 @@ class TestFilmSimRequiresTouchRule(unittest.TestCase):
             from src.a6400.mod_manager.camera_service import TARGET_MLV2_LAYOUTS
 
             req_bytes, _ = _make_mlv2_req(version=2)
-            core_bytes = b"MLCRoril_id" + b"\x00" * 16
+            core_bytes = b"MLCRoril_idBUS1" + b"\x00" * 16
             guard_bytes = b"GUARD"
             (bdir / "core.bin").write_bytes(core_bytes)
             (bdir / "mlv2.req").write_bytes(req_bytes)

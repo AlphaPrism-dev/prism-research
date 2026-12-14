@@ -22,6 +22,7 @@ FILMSIMS = ROOT / "mods/film_sims/FilmSimulations.mod"
 BITRATE = ROOT / "mods/bitrate_boost/BitrateBoost.mod"
 OLD_CORE = b"MLCR oril_id present but no aux support"
 AUX_CORE = b"MLCR oril_id tgt_aux_nomatch"
+BUS_CORE = b"MLCR oril_id tgt_aux_nomatch BUS1"
 
 
 class TestCoreGate(unittest.TestCase):
@@ -31,7 +32,7 @@ class TestCoreGate(unittest.TestCase):
         self.assertEqual(flash.core_capability(AUX_CORE), {"present": True, "tgt1": True, "aux": True, "excl": False, "bus": False})
 
     def test_mod_requirements(self) -> None:
-        self.assertEqual(flash.mod_requirements(FILMSIMS), {"tgt1": True, "excl": False, "aux": True, "bus": False})
+        self.assertEqual(flash.mod_requirements(FILMSIMS), {"tgt1": True, "excl": False, "aux": True, "bus": True})
         self.assertEqual(flash.mod_requirements(BITRATE), {"tgt1": True, "excl": False, "aux": False, "bus": False})
 
     def test_aux_mod_refused_on_old_core_with_remediation(self) -> None:
@@ -43,7 +44,7 @@ class TestCoreGate(unittest.TestCase):
         self.assertIn("--stage-dir", msg)
 
     def test_aux_mod_allowed_on_aux_core_and_with_allow_old(self) -> None:
-        self.assertTrue(flash.check_core_gate(FILMSIMS, AUX_CORE)["aux"])
+        self.assertTrue(flash.check_core_gate(FILMSIMS, BUS_CORE)["bus"])
         self.assertTrue(flash.check_core_gate(FILMSIMS, OLD_CORE, allow_old_core=True)["tgt1"])
 
     def test_tgt1_mod_refused_without_oril_id(self) -> None:
@@ -53,7 +54,7 @@ class TestCoreGate(unittest.TestCase):
     def test_upgrade_core_verified_then_refused_with_install_command(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             up = Path(td) / "core.bin"
-            up.write_bytes(AUX_CORE)
+            up.write_bytes(BUS_CORE)
             with self.assertRaises(RuntimeError) as ctx:
                 flash.check_core_gate(FILMSIMS, OLD_CORE, upgrade_core=up)
             self.assertIn("verified upgrade core", str(ctx.exception))
@@ -67,7 +68,7 @@ class TestCoreGate(unittest.TestCase):
     def test_prepare_payload_enforces_gate(self) -> None:
         with self.assertRaises(RuntimeError):
             flash.prepare_mod_payload(FILMSIMS, core_bytes=OLD_CORE)
-        name, payload = flash.prepare_mod_payload(FILMSIMS, core_bytes=AUX_CORE, use_gzip=False)
+        name, payload = flash.prepare_mod_payload(FILMSIMS, core_bytes=BUS_CORE, use_gzip=False)
         self.assertEqual(name, "FilmSimulations.mod")
         self.assertTrue(payload.startswith(b"SMOD"))
 
@@ -226,7 +227,7 @@ class TestPushGatePreverify(unittest.TestCase):
         self.assertEqual(sess.writes, [])
 
     def test_capable_upgrade_uploads_cleans_stale_chunks_then_pushes(self) -> None:
-        aux_core = b"oril_id tgt_aux_nomatch " + b"x" * 32
+        aux_core = b"oril_id tgt_aux_nomatch BUS1 " + b"x" * 32
         with tempfile.TemporaryDirectory() as td:
             up = Path(td) / "core.bin"
             up.write_bytes(aux_core)
