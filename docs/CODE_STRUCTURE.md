@@ -26,7 +26,7 @@ Every code path, emulator contract, and mod build traces back to dated evidence 
 
 | Order | File | Why |
 | --- | --- | --- |
-| 1 | `AGENTS.MD` | Agent rules: scope, hardware safety authorizations, evidence invariants, required workflows. Uppercase `.MD` on disk (docs often write `AGENTS.md`). |
+| 1 | `AGENTS.md` | Agent rules: scope, hardware safety authorizations, evidence invariants, required workflows. |
 | 2 | `docs/INDEX.md` | Canonical human documentation index, grouped by topic. |
 | 3 | `docs/CURRENT_STATE.md` | Current checkpoint per workstream with the latest E-IDs. |
 | 4 | `docs/map/README.md` | How the subject knowledge map works. Query it before reading evidence. |
@@ -79,7 +79,7 @@ Git-ignored data per the `.stignore` whitelist. See `docs/HOST_SWITCHING.md`.
 
 ## 4. Documentation system (the mass research corpus)
 
-`docs/` alone holds 3,152 Markdown files, 2,910 of them under `docs/evidence/` (live count at PR refresh).
+`docs/` alone holds 3,148 Markdown files, 2,900 of them under `docs/evidence/` (live count at PR refresh).
 Because older evidence records are **never rewritten in place** when later disproven,
 always follow this **mandatory lookup sequence** before acting on any research claim:
 
@@ -99,9 +99,9 @@ Never act on a claim the map marks `retracted` or `refuted`.
 
 ### 4.1 `docs/evidence/` - one record per claim
 
-Measured at PR refresh: **2,910 Markdown files** (**2,878 files** at the top
-level [2,873 numbered records] plus 32 files in subdirectories). Numeric IDs run `0001`-`9900`; there are **2,706
-distinct IDs**, **156 IDs shared by 2-5 records**.
+Measured at PR refresh: **2,900 Markdown files** (**2,867 numbered records** at the top
+level plus 33 files in subdirectories). Numeric IDs run `0001`-`9890`; there are **2,722
+distinct IDs**, **133 IDs shared by 2-4 records**.
 
 - Naming: `<ID>-<kebab-case-slug>.md`, e.g.
   `0657-unicorn-l3-allocator-gles-init-and-sugilite-gpu.md`.
@@ -116,16 +116,16 @@ distinct IDs**, **156 IDs shared by 2-5 records**.
 
   | Band | Records | Dominant topics |
   | --- | ---: | --- |
-  | `0000-0999` | 954 | Platform/userspace bring-up, QEMU, kernel, USB, menu, mods, Tier-1 consolidations (`0861`-`0887`) |
+  | `0000-0999` | 962 | Platform/userspace bring-up, QEMU, kernel, USB, menu, mods, Tier-1 consolidations (`0861`-`0887`) |
   | `1000-1999` | 217 | av-cam.bin analysis |
-  | `2000-2999` | 789 | av-cam.bin deep function contracts; libmpr/libObj/IDT/DMM slices (`2756`-`2880`) |
+  | `2000-2999` | 809 | av-cam.bin deep function contracts; libmpr/libObj/IDT/DMM slices (`2756`-`2880`) |
   | `3000-3999` | 29 | av-cam shard batches |
   | `4000-4999` | 57 | av-cam shard batches |
   | `5000-5999` | 21 | av-cam shard batches |
   | `6000-6999` | 30 | av-cam replay batches |
   | `7000-7999` | 57 | av-cam call-DAG / linked-function batches (`7055`-`7058`) |
   | `8000-8999` | 131 | DFE output path (`81xx`), libObj shards (`85xx`) |
-  | `9000-9999` | 592 | ILCE-6100 (`91xx`), ILCE-6700 AP/CP (`92xx-98xx`), Tier-1/libmpr (`9566`+) |
+  | `9000-9999` | 554 | ILCE-6100 (`91xx`), ILCE-6700 AP/CP (`92xx-98xx`), Tier-1/libmpr (`9566`+) |
 
 - Subdirectories:
   - `0904-filmsim-hardware/` - FilmSimulations hardware-run receipts.
@@ -214,11 +214,11 @@ the full record index. The **31** area pages at indexing time:
 | `viewunified2` | `viewUnified2.so` (`ILCE-6400` 2.00) unified view/aspect/playback library (`#viewunified2`) |
 | `a6700-cp` | `cpapp-b.bin` (`ILCE-6700` CP) static census |
 
-Measured across those 31 sources at PR refresh: **3,012 record specs, 399 entities,
-3,742 claims, 90 frontiers, 87 hazards, 1 drift entry**. Claims concentrate in
-`qemu-a6400` (1,091), `qemu-a6700` (751), `imaging-pipeline` (750), `libmpr` (197),
+Measured across those 31 sources at PR refresh: **2,998 record specs, 399 entities,
+3,729 claims, 90 frontiers, 87 hazards, 1 drift entry**. Claims concentrate in
+`qemu-a6400` (1,091), `qemu-a6700` (751), `imaging-pipeline` (750), `libmpr` (204),
 `l3-userspace` (170), `mods` (89), `dmm-idt` (79), `usb-ep0` (70), `hardware-live` (68),
-`l2-kernel-boot` (57) and `vcdcodec` (59). The committed `OVERVIEW.md` reflects
+`l2-kernel-boot` (57) and `vcdcodec` (41). The committed `OVERVIEW.md` reflects
 an older 15-area snapshot while `index.json` and `sources/` carry all 31 areas.
 
 ### 4.3 Per-image research maps (large static-analysis programs)
@@ -250,9 +250,9 @@ Cross-track planning, strict-bar calibration, and delivery ledgers: `docs/mass_r
 Inside each data dir: `shards/` (one editable JSON per analysis shard),
 `denominators.json`, `*_progress.json` + `*_progress.md` (fail-closed dashboards),
 and per-topic `*.jsonl` ledgers (function specs, site ledgers, consumers, MIPS/Unicorn replays).
-Across the 11 map dirs there are **372 JSONL ledgers** (concentrated in `docs/avcam-map/` `202`,
-`docs/libmpr-map/` `81`, `docs/libobj-map/` `70`, `docs/vcdcodec-map/` `14`, `docs/avcam-map-a7m3/` `3`, and 1 each in
-`dfeout-map`, `viewunified2-map`). The `denominators.json` +
+Across the 11 map dirs there are **353 JSONL ledgers** (concentrated in `docs/avcam-map/` `202`,
+`docs/libmpr-map/` `75`, `docs/libobj-map/` `70`, `docs/avcam-map-a7m3/` `3`, and 1 each in
+`dfeout-map`, `vcdcodec-map`, `viewunified2-map`). The `denominators.json` +
 `*_progress.json` pair is the dashboard input; the JSONL files are the auditable detail.
 Shard prefixes encode the subject: `S*` (`av-cam`), `O*` (`DFE` & `libObj`), `C*` (`vcdcodec`),
 `P*` (`spica`), `D*` (`dmm-idt`), `X*` (`uxcscn`), `M*` (`libmpr`), `V*` (`viewUnified2`).
@@ -384,7 +384,7 @@ module imported by 100+ modules; keep it there.
 Run first-party tools as modules from the repository root:
 `python -m tools.research.<tool>`.
 
-### 6.1 `tools/research/` (765 Python modules / 785 entries)
+### 6.1 `tools/research/` (742 Python modules / 762 entries)
 
 One-purpose research, analysis, probe and replay modules. Family prefixes:
 
@@ -536,8 +536,8 @@ Preserved prototypes and probes; nothing here is needed to install mods.
 
 ## 11. Tests: `tests/`
 
-- Flat `tests/test_*.py` (`753` top-level `test_*.py` files / `761` directory entries,
-  `781` `TestCase` modules discovered across subdirectories via `ci_check`
+- Flat `tests/test_*.py` (`740` top-level `test_*.py` files / `749` directory entries,
+  `772` `TestCase` modules discovered across subdirectories via `ci_check`
   `test_discovery_guard`) mirroring tool/module names:
   `tools/research/avcam_image.py` -> `tests/test_avcam_image.py` (incl. `test_vcdcodec_*`,
   `test_spica_*`, `test_idtdmm_*`, `test_dmm_*`, `test_idt_*`, `test_uxcscn_*`,
@@ -558,7 +558,7 @@ Preserved prototypes and probes; nothing here is needed to install mods.
 
 | Pattern | Meaning |
 | --- | --- |
-| `E####` (E0001-E9900) | Evidence record ID. Not globally unique (`156` shared IDs) - qualify with a filename fragment. |
+| `E####` (E0001-E9890) | Evidence record ID. Not globally unique (`133` shared IDs) - qualify with a filename fragment. |
 | `C###` | Claim ID across all 31 knowledge-map TOML areas (e.g. `[platform-multidevice] C16`, `[qemu-a6400] C935`) and ILCE-6700 evidence. |
 | `U-01`..`U-14` | Tier-1 backlog outcome rows in `docs/map/coverage.toml` (`delivered` / `partial` / `untouched` / `blocked`). |
 | `S*`/`O*`/`C*`/`P*`/`D*`/`X*`/`M*`/`V*` | Per-image research-map shard prefixes (`av-cam`, `DFE`/`libObj`, `vcdcodec`, `spica`, `dmm-idt`, `uxcscn`, `libmpr`, `viewUnified2`). |
@@ -567,7 +567,7 @@ Preserved prototypes and probes; nothing here is needed to install mods.
 | `verified-physical`, `verified-offline`, `inference`, `open`, `refuted`, `retracted` | Knowledge-map claim statuses. |
 | `--qemu-peripherals`, `cp-mtg-recv-tick`, `ap-keys`, `pcie-link-gen3`, `dfe-sensor=on` | Opt-in emulator features (default off unless documented). |
 | `054C:0322`, `054C:0CAA` | Sony USB vendor/product IDs discussed in USB work. |
-| `.MD` | Instruction/contributor files are uppercase on disk: `AGENTS.MD`, `CONTRIBUTING.MD`. |
+| `.md` | Instruction/contributor files are lowercase on disk: `AGENTS.md`, `CONTRIBUTING.md`. |
 
 ---
 
@@ -643,7 +643,7 @@ Rules that save time here:
 | Test standards | `tests/README.md`, `docs/TESTING_STANDARD.md`, `docs/VALIDATION.md`. |
 | Related upstream work | `docs/RELATED_REPOSITORIES.md`. |
 | Host setup / cross-machine | `docs/HOST_SWITCHING.md`, `scripts/bootstrap.ps1`/`.sh`, `project_paths.py`. |
-| Safe camera access | `AGENTS.MD` §2, `tools/devmem_policy.py`, `docs/NATIVE_USB_DEBUGGER.md`. |
+| Safe camera access | `AGENTS.md` §2, `tools/devmem_policy.py`, `docs/NATIVE_USB_DEBUGGER.md`. |
 
 ---
 

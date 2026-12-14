@@ -18,5 +18,5 @@ it detaches before returning. Guarded touch candidates are historical experiment
 not a working touch implementation and not automatically deployed by a build.
 
 Follow [the research workflow](../../docs/LIVE_CAMERA_EMULATOR_WORKFLOW.md) and
-latest AGENTS.MD/evidence status before any physical interaction. A source file
+latest AGENTS.md/evidence status before any physical interaction. A source file
 being present does not mean its observer is armed or that a test is requested.

@@ -219,26 +219,22 @@ class StatusSnapshot:
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of="2026-12-11",
+    as_of="2026-12-13",
     latest=EvidenceRef(
-        evidence_id="E9889",
-        path="docs/evidence/9889-libmpr-retained-media-evidence-accounting.md",
-        date="2026-12-11",
-        title="Retained libmpr media evidence accounting",
+        evidence_id="E9905",
+        path="docs/evidence/9905-uxc-runtime-loading-and-native-widget-contracts.md",
+        date="2026-12-13",
+        title="UXC runtime loading, 8-slot LRU cache, and cross-body native widget contracts",
         demonstrated=(
-            "ILCE-6700 AP/CP co-sim and static decodes (E9767-E9772), cold run e9772-c1 to epoch 38000 with the models default on. "
-            "The AP starts the rec-still transition and the CP answers command 0x409D once the camera V event is modelled (cp-camv-sync, E9767). "
-            "Capcon request 0x3003 fails on six Backup items absent from map A; the camera's own values are added as overlay ms-lg (E9768). "
-            "The MTG clock change is scheduled once the reference V interrupts INTID 0xCA/0xCD are modelled (cp-mtg-ref-tick, E9770). "
-            "SYS_EVENT op 3 is sent by av-cam on the AP from its camera V interrupt (sysv-camv-irq, E9771); the time-stamp exchange runs. "
-            "Mode-sequencer module 3 answers command 0x23 only when the lens interface is idle; with the lens GPIO Backup items and the cp-lens-detect-open line model, LIF leaves state 0xF1 (E9772)."
+            "Verifies ResourceManager::setDatabase (global.xdb, 189 entries) and libra::getArchive 8-slot LRU caching (+0x4a0/+0x4a8), "
+            "pins cross-body WidgetLayouter::getWidget(grp, lay, wgt, &err_out), GEN_Panel (0x43c8f9bb), and GEN_Label (0x76f0b37a, +0x1d8) contracts, "
+            "and pairs them with MlBusApi (BUS1, CTX_VERSION 7) zero-collision mod coexistence and declarative .uxc/.uxd HUD patching."
         ),
         boundary=(
-            "Offline QEMU co-sim and static decodes; no camera, USB, SD or /dev/mem access. Live view is not reached: the lens interface parks in sub-state 0x13 because word 0x194FD18 stays 0xB instead of 8 (F31-H18, open). "
-            "The model frequencies rest on one contract each (cp-camv-sync at 27 MHz vs E9648 at 54 MHz is open); the Backup bytes are a derived input and are not published. "
-            "Fenced probes are sufficiency claims only, never evidence."
+            "Offline static disassembly and Unicorn 2.1.4 replay across ILCE-6400 and ILCE-7C 2.03; "
+            "no physical camera write or live hardware test run."
         ),
-        tier="OFFLINE QEMU + STATIC ANALYSIS (TECHNICAL CONTRACT)",
+        tier="OFFLINE STATIC ANALYSIS",
     ),
     headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
     cards=(
@@ -1174,7 +1170,7 @@ CELL_BOUNDARY = "boundary"
 CELL_UNMAPPED = "unmapped"
 CELL_STATES = (CELL_VERIFIED, CELL_DECODED, CELL_BOUNDARY, CELL_UNMAPPED)
 
-EVIDENCE_RECORD_RE = re.compile(r"^(\d{4})-[^/]+\.md$")
+EVIDENCE_RECORD_RE = re.compile(r"^([1-9]\d{6}|\d{4})-[^/]+\.md$")
 
 
 def status_categories() -> dict[str, "Category"]:

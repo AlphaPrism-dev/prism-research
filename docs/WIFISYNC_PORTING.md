@@ -527,7 +527,7 @@ Commit only `mods/wifisync/camera_profiles/<id>.json` and the regenerated
 `mods/wifisync/wifisync_camera_profiles.h`. In the description, paste the tool's report (it
 has addresses and hashes only), the commands of steps 4 to 6 with their last lines, and the
 log lines of step 7. Never attach `im.elf`, a dump or a library. The project's other rules
-are in [CONTRIBUTING.MD](../CONTRIBUTING.MD).
+are in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Part 2: porting WiFiSync to a new body
 

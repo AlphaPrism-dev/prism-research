@@ -8,6 +8,10 @@ own sequence state make a *pair rung*; a later run loads both machines (``-loadv
 reconnects the link without a HELLO (the endpoints keep their sequence numbers, machine property
 ``cp-link-snap=on``), restores the bridge peers and resumes the lockstep at the saved epoch.
 
+Epoch unit (F-021): one epoch is one lockstep quantum of guest time, ``guest_ns = epoch * quantum``.
+``a6700_cosim.sh`` runs with ``--quantum-us 1000``, so there one epoch = 1 ms of guest time (epoch
+32900 = guest 32.9 s); divide ``guest_ns`` by 1e6, not 1e9.
+
 Quiescence proof (all must hold, :func:`quiescence`):
   * both clocks are exactly ``epoch * quantum`` (a boundary; no warp in the stop path);
   * each machine endpoint reports ``quiescent`` (open, ready, not failed, no partial inbound frame,
@@ -41,7 +45,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Iterable, Optional
 
-from project_paths import PROJECT_ROOT
+from project_paths import PROJECT_ROOT, a6700_pair_root, check_rung_write_root, RungRootError
 from tools.research import a6700_snapshot as snapshots
 
 SCHEMA = "a6700-cosim-pair-manifest"
@@ -49,8 +53,7 @@ SCHEMA_VERSION = 1
 #: Pair rung root.  ``A6700_PAIR_ROOT`` moves it off the checkout (E9583: keep the multi-GB rungs on the
 #: runner host's native filesystem, e.g. WSL ext4, instead of a 9P-mounted Windows drive); rung loads
 #: resolve every file from this root, never from the paths recorded in a manifest.
-PAIR_ROOT = Path(os.environ.get("A6700_PAIR_ROOT")
-                 or PROJECT_ROOT / "artifacts" / "a6700-boot" / "snapshots" / "cosim").expanduser()
+PAIR_ROOT = a6700_pair_root()   # A6700_PAIR_ROOT, else <store>/cosim when it exists, else the checkout
 PAIR_MANIFEST = "pair.manifest.json"
 CP_DRIVE_NAME = "cp-snap.qcow2"
 #: Boundaries the saver waits for a quiescent link after the requested point before it refuses.
@@ -71,7 +74,7 @@ DROP_FLAG = frozenset({"--keep-big-logs", "--no-compress-logs", "--qmp-external"
 #: rung saved observer-free serves gated runs, as the AP snapshot layer already allows
 #: (``a6700_snapshot.compare_identity``: a plugin is compared only when both sides have one; the AP
 #: runner still refuses a rung saved with a different plugin build).  Dropped from the pair identity.
-OBSERVER_WITH_VALUE = frozenset({"--gates", "--pc-gates", "--pc-gate-plugin"})
+OBSERVER_WITH_VALUE = frozenset({"--gates", "--pc-gates", "--pc-gate-plugin", "--loop-watch-plugin"})
 #: AP snapshot identity keys that name the observer plugin and gate list (blanked in the digest).
 OBSERVER_IDENTITY_KEYS = ("plugin", "gates_source")
 
@@ -84,6 +87,26 @@ def _sha256_file(path: Path) -> str:
     return snapshots.sha256_file(path)
 
 
+def drop_trace_plugin(args: list) -> list:
+    """Rec 1 / F-107: the log-only window_trace plugin (``--qemu-arg=-plugin --qemu-arg=...libwindow_trace...``)
+    never changes guest state, so it is not part of the pair identity (like pc_gate_trace, E9517)."""
+    out: list = []
+    i = 0
+    while i < len(args):
+        if args[i] == "--qemu-arg=-plugin" and i + 1 < len(args) and "libwindow_trace" in args[i + 1]:
+            i += 2
+            continue
+        if args[i].startswith("--trace-plugin=") and "libwindow_trace" in args[i]:      # AP runner form
+            i += 1
+            continue
+        if args[i] == "--trace-plugin" and i + 1 < len(args) and "libwindow_trace" in args[i + 1]:
+            i += 2
+            continue
+        out.append(args[i])
+        i += 1
+    return out
+
+
 def runner_identity_args(cmd: Iterable[str]) -> list:
     """The guest-relevant part of a runner command: interpreter, module and rundir dropped, then
     every :data:`DROP_WITH_VALUE` option with its value and every :data:`DROP_FLAG`."""
@@ -91,13 +114,23 @@ def runner_identity_args(cmd: Iterable[str]) -> list:
     if "-m" in args:
         i = args.index("-m")
         args = args[i + 3:]          # skip "-m <module> <rundir>"
+    args = drop_trace_plugin(args)
     out: list = []
     skip = False
-    for a in args:
+    for i, a in enumerate(args):
         if skip:
             skip = False
             continue
+        # Rec 4: the probe_poke plugin pokes only after the load point, so a probe run may load a
+        # rung; it can never save one (the harness refuses --pair-save on a probe run).
+        if a == "--qemu-arg=-plugin" and i + 1 < len(args) and "probe_poke" in args[i + 1]:
+            skip = True
+            continue
         key = a.split("=", 1)[0]
+        # F-075: the log-only loop_watch spin detector (optional SPEC value) is an observer too
+        if key == "--loop-watch":
+            skip = "=" not in a and i + 1 < len(args) and not args[i + 1].startswith("-")
+            continue
         if key in DROP_WITH_VALUE or key in OBSERVER_WITH_VALUE:
             skip = "=" not in a
             continue
@@ -141,11 +174,17 @@ def pair_identity(*, qemu_sha256: str, quantum_ns: int, ap_runner: list, cp_runn
 
 def observer_free_identity(ap_identity: dict) -> dict:
     """``ap_identity`` with the observer keys blanked (``None``, as in a run without gates), so a
-    gate-free run keeps the digest it had before E9517 and a gated run gets the same digest."""
+    gate-free run keeps the digest it had before E9517 and a gated run gets the same digest; and
+    without diagnostic machine options (P-004), so an added diagnostic keeps the digest too."""
+    from tools.research import a6700_layout
     out = dict(ap_identity)
     for key in OBSERVER_IDENTITY_KEYS:
         if key in out:
             out[key] = None
+    # P-004: diagnostic machine options are not part of the digest; the pair identity still lists
+    # every AP machine option in ``ap_args`` (a diagnostic the rung recorded stays strict there).
+    if isinstance(out.get("machine_opts"), list):
+        out["machine_opts"], _ = a6700_layout.waive_added_diagnostic_opts([], out["machine_opts"])
     return out
 
 
@@ -192,18 +231,74 @@ def _without_tokens(tokens: list, dropped: list) -> list:
     return out
 
 
-def identity_diff(recorded: dict, current: dict) -> list:
+def _real_token(tok):
+    """``tok`` with an existing absolute path (plain or the value of ``ADDR=path``) replaced by its
+    real path, so a checkout reached through a symlink or junction (the 2026-12-09 relocation)
+    compares equal to its target.  Tokens that do not name an existing file are unchanged."""
+    if not isinstance(tok, str) or not ("/" in tok or "\\" in tok):
+        return tok
+    is_abs = tok.startswith("/") or (len(tok) > 2 and tok[1] == ":" and tok[2] in "\\/")
+    head, sep, tail = tok.partition("=") if not is_abs else ("", "", tok)
+    cand = tail if (sep or not head) else tok
+    if not (cand.startswith("/") or (len(cand) > 2 and cand[1] == ":" and cand[2] in "\\/")):
+        return tok
+    real = os.path.realpath(cand) if os.path.exists(cand) else cand
+    real = _checkout_relative(real)
+    return f"{head}{sep}{real}" if sep else real
+
+
+#: F-068: path segments that start the checkout-relative part of a runner path.  A path under
+#: one of them compares as ``<checkout>/<rest>``, so a rung saved from another checkout (another
+#: user, drive, ``git archive`` tree or WSL mount) has the same identity; file hashes stay strict.
+CHECKOUT_ANCHORS = ("/artifacts/", "/qemu-a6700/", "/tools/")
+
+
+def _checkout_relative(path: str) -> str:
+    norm = path.replace("\\", "/")
+    hits = [norm.find(a) for a in CHECKOUT_ANCHORS if norm.find(a) >= 0]
+    return "<checkout>" + norm[min(hits):] if hits else path
+
+
+def _real_paths(identity: dict) -> dict:
+    """Identity with every existing path in the runner args and file tables canonicalised by
+    :func:`_real_token`.  File hashes are kept and still compared, so only the spelling of a path
+    is waived, never its content."""
+    out = dict(identity)
+    for key in ("ap_args", "cp_args"):
+        if isinstance(out.get(key), list):
+            out[key] = [_real_token(t) for t in out[key]]
+    for key in ("ap_files", "cp_files"):
+        if isinstance(out.get(key), dict):
+            out[key] = dict(sorted((_real_token(k), v) for k, v in out[key].items()))
+    return out
+
+
+def identity_diff(recorded: dict, current: dict, *, rebind=None) -> list:
     """Differences between a rung identity and the current run.  With the E9551 recorded rebind
     (``A6700_REBIND_QEMU`` = the rung's binary hash) the binary hash, the AP identity digest that
     contains it and the declared added CP runner tokens (``A6700_REBIND_CP_ARGS``) are waived;
-    every other key stays strict."""
-    import os
+    a rung's recorded layout rebind ``rebind`` (:func:`tools.research.a6700_layout.rung_rebind`,
+    accepted by :func:`verify_pair_for_load`) waives the binary hash, the digest and the recorded
+    default tokens the same way, without the environment.  Diagnostic-group options the current
+    run adds (and the rung never recorded) are waived on both sides (P-004).  Every other key stays
+    strict."""
     import shlex
+    from tools.research import a6700_layout
     ignore: set = set()
+    canon_rec, canon_cur = _real_paths(recorded), _real_paths(current)
+    if canon_rec != recorded or canon_cur != current:
+        print("a6700-cosim-snapshot: NOTICE: runner paths compared checkout-relative (F-068: "
+              "symlinked, relocated or other checkout); file hashes stay strict", file=sys.stderr)
+    recorded, current = canon_rec, canon_cur
     cur = dict(current)
     waive = snapshots.rebind_qemu_sha()
-    if waive and recorded.get("qemu_sha256") == waive:
+    env_ok = bool(waive) and recorded.get("qemu_sha256") == waive
+    layout_ok = (not env_ok and rebind is not None
+                 and rebind.rung_qemu_sha256 == recorded.get("qemu_sha256")
+                 and rebind.current_qemu_sha256 == current.get("qemu_sha256"))
+    if env_ok or layout_ok:
         ignore |= {"qemu_sha256", "ap_identity_sha256"}
+        # F-137: declared added opt-in tokens are honoured under the layout rebind too
         added = shlex.split(os.environ.get(snapshots.REBIND_CP_ARGS_ENV, ""))
         if added:
             cur["cp_args"] = _without_run(list(current.get("cp_args") or []), added)
@@ -212,24 +307,54 @@ def identity_diff(recorded: dict, current: dict) -> list:
             cur["ap_args"] = _without_machine_opts(list(current.get("ap_args") or []), ap_added)
         # E9605: tokens the rung recorded explicitly that the rebuilt binary now defaults on
         rec = dict(recorded)
-        drop_ap = snapshots.rebind_dropped_opts()
+        if env_ok:
+            drop_ap = snapshots.rebind_dropped_opts()
+            drop_cp = shlex.split(os.environ.get(snapshots.REBIND_DROPPED_CP_ARGS_ENV, ""))
+        else:
+            drop_ap, drop_cp = list(rebind.dropped_ap_opts), list(rebind.dropped_cp_args)
         if drop_ap:
             rec["ap_args"] = _without_machine_opts(list(recorded.get("ap_args") or []), drop_ap)
-        drop_cp = shlex.split(os.environ.get(snapshots.REBIND_DROPPED_CP_ARGS_ENV, ""))
         if drop_cp:
             rec["cp_args"] = _without_tokens(list(recorded.get("cp_args") or []), drop_cp)
         if drop_ap or drop_cp:
             print(f"a6700-cosim-snapshot: NOTICE: recorded AP machine options {drop_ap} and CP "
-                  f"runner tokens {drop_cp} are defaults of the rebuilt binary (recorded rebind)",
-                  file=sys.stderr)
+                  f"runner tokens {drop_cp} are defaults of the rebuilt binary (recorded rebind"
+                  f"{'' if env_ok else ' in ' + rebind.record})", file=sys.stderr)
         recorded = rec
-        print(f"a6700-cosim-snapshot: NOTICE: {snapshots.REBIND_ENV}: qemu {waive[:16]}.. -> "
-              f"{str(current.get('qemu_sha256'))[:16]}.. and CP runner tokens {added} and AP "
-              f"machine options {ap_added} accepted for this load (recorded rebind; all other "
-              "pair identity keys stay strict)", file=sys.stderr)
+        if env_ok:
+            print(f"a6700-cosim-snapshot: NOTICE: {snapshots.REBIND_ENV}: qemu {waive[:16]}.. -> "
+                  f"{str(current.get('qemu_sha256'))[:16]}.. and CP runner tokens {added} and AP "
+                  f"machine options {ap_added} accepted for this load (recorded rebind; all other "
+                  "pair identity keys stay strict)", file=sys.stderr)
+        else:
+            print(f"a6700-cosim-snapshot: NOTICE: qemu {str(recorded.get('qemu_sha256'))[:16]}.. -> "
+                  f"{str(current.get('qemu_sha256'))[:16]}.. accepted without {snapshots.REBIND_ENV}: "
+                  f"{rebind.reason}; declared CP runner tokens {added} and AP machine options "
+                  f"{ap_added} accepted; all other pair identity keys stay strict", file=sys.stderr)
+    waived: list = []
+    for key in ("ap_args", "cp_args"):
+        if isinstance(cur.get(key), list):
+            cur[key], w = a6700_layout.waive_added_diagnostic_args(recorded.get(key) or [], cur[key])
+            waived += w
+    if waived:
+        print(f"a6700-cosim-snapshot: NOTICE: added diagnostic options {waived} are not part of the "
+              "pair identity (option group 'diagnostic', P-004)", file=sys.stderr)
     return [f"{k}: {recorded.get(k)!r} -> {current.get(k)!r}"
             for k in sorted(set(recorded) | set(current))
             if k not in ignore and recorded.get(k) != cur.get(k)]
+
+
+def layout_rebind_for(rung: Path, recorded: dict, current: dict, qbin=None) -> tuple:
+    """(RungRebind or None, reasons): a rung's recorded layout rebind for the current binary, only
+    when the binary differs, no environment rebind names the rung's binary and the rung holds a
+    ``layout-rebind.json``.  ``qbin`` defaults to ``$QBIN``; its hash must be the identity's."""
+    from tools.research import a6700_layout
+    rec_sha, cur_sha = recorded.get("qemu_sha256"), current.get("qemu_sha256")
+    if not rec_sha or rec_sha == cur_sha or snapshots.rebind_qemu_sha() == rec_sha:
+        return None, []
+    if not (Path(rung) / a6700_layout.RECORD).is_file():
+        return None, []
+    return a6700_layout.rung_rebind(rung, rec_sha, qbin or os.environ.get("QBIN"), qbin_sha=cur_sha)
 
 
 # --- quiescence ------------------------------------------------------------------------------
@@ -464,6 +589,16 @@ def finalize_rung(*, record: dict, root: Path, ap_overlay: Path, cp_drive: Path,
                   now: Optional[datetime] = None) -> Path:
     """Write the rung after both QEMUs exited: clones, the AP manifest, the pair manifest."""
     tag = record["tag"]
+    from tools.research import probe_fence
+    for src in (ap_overlay, cp_drive):
+        try:
+            probe_fence.refuse_probe(src, "pair rung save")
+        except probe_fence.ProbeFenceError as exc:
+            raise PairSnapshotError(str(exc)) from None
+    try:
+        check_rung_write_root(root)
+    except RungRootError as exc:
+        raise PairSnapshotError(str(exc)) from None
     rung = rung_dir(root, tag)
     if rung.exists():
         raise PairSnapshotError(f"{rung} exists; refusing to overwrite a pair rung")
@@ -521,12 +656,57 @@ def read_pair_manifest(rung: Path) -> dict:
     return data
 
 
+def _flatten(value, prefix: str = "") -> dict:
+    if isinstance(value, dict):
+        out: dict = {}
+        for k, v in value.items():
+            out.update(_flatten(v, f"{prefix}/{k}" if prefix else str(k)))
+        return out
+    return {prefix: value}
+
+
+def ap_identity_diff_lines(recorded: dict, current: dict, *, width: int = 80) -> list:
+    """F-175: diagnostic lines naming the flattened AP identity keys that differ (recorded ->
+    current, values truncated), plus the ``A6700_EMMC`` hint when a ``backing/*`` key differs.
+    Output only; it never decides acceptance."""
+    rec, cur = _flatten(recorded), _flatten(current)
+
+    def short(v) -> str:
+        s = repr(v)
+        return s if len(s) <= width else s[:width - 3] + "..."
+
+    keys = [k for k in sorted(set(rec) | set(cur)) if rec.get(k) != cur.get(k)]
+    lines = [f"ap identity {k}: {short(rec.get(k))} -> {short(cur.get(k))}" for k in keys]
+    backing = [k for k in keys if k.startswith("backing/")]
+    if backing:
+        path = rec.get("backing/path")
+        lines.append("hint: the eMMC base differs; set A6700_EMMC=" +
+                     (str(path) if path else "<recorded backing/path>"))
+    return lines
+
+
+def _ap_identity_explanation(rung: Path, manifest: dict, ap_identity: dict) -> list:
+    try:
+        ap_manifest = snapshots.read_manifest(Path(rung) / "ap", manifest["tag"])
+        return ap_identity_diff_lines(ap_manifest["identity"], ap_identity)
+    except Exception as exc:   # diagnostic only
+        return [f"ap identity detail unavailable: {exc}"]
+
+
 def verify_pair_for_load(rung: Path, identity: dict, *,
-                         info_fn: Optional[Callable[[Path], dict]] = None) -> dict:
-    """Manifest + both qcow2 entries against the current run; the manifest or a refusal."""
+                         info_fn: Optional[Callable[[Path], dict]] = None, qbin=None,
+                         ap_identity: Optional[dict] = None) -> dict:
+    """Manifest + both qcow2 entries against the current run; the manifest or a refusal.  A load
+    accepted through the rung's recorded layout rebind returns the manifest with a
+    ``layout_rebind`` receipt entry (reason, both binary hashes, record path)."""
     rung = Path(rung)
     manifest = read_pair_manifest(rung)
-    problems = identity_diff(manifest["identity"], identity)
+    rebind, layout_reasons = layout_rebind_for(rung, manifest["identity"], identity, qbin)
+    problems = identity_diff(manifest["identity"], identity, rebind=rebind)
+    if problems and layout_reasons:
+        problems += [f"layout rebind not accepted: {r}" for r in layout_reasons]
+    if ap_identity is not None and any(p.startswith("ap_identity_sha256:") for p in problems):
+        problems += _ap_identity_explanation(rung, manifest, ap_identity)
     info_fn = info_fn or snapshots.qcow2_info
     for name, rel in (("ap", Path("ap") / snapshots.OVERLAY_NAME), ("cp", Path("cp") / CP_DRIVE_NAME)):
         q = rung / rel
@@ -540,6 +720,8 @@ def verify_pair_for_load(rung: Path, identity: dict, *,
     if problems:
         raise PairSnapshotError(f"pair rung {rung} does not match this run; refusing to load:\n  - "
                                 + "\n  - ".join(problems))
+    if rebind is not None:
+        manifest = dict(manifest, layout_rebind=rebind.receipt())
     return manifest
 
 
@@ -585,8 +767,11 @@ def select_rung(root: Path, identity: dict, *, budget_ns: Optional[int] = None,
     for m in list_rungs(root):
         tag = m.get("tag")
         if m.get("identity_sha256") != want:
-            reasons.append(f"{tag}: other identity ({'; '.join(identity_diff(m['identity'], identity))[:300]})")
-            continue
+            rebind, _ = layout_rebind_for(rung_dir(root, tag), m["identity"], identity)
+            diff = identity_diff(m["identity"], identity, rebind=rebind)
+            if diff:
+                reasons.append(f"{tag}: other identity ({'; '.join(diff)[:300]})")
+                continue
         if stop_epoch is not None and m["epoch"] >= stop_epoch:
             reasons.append(f"{tag}: epoch {m['epoch']} is not before --stop-at-epoch {stop_epoch}")
             continue

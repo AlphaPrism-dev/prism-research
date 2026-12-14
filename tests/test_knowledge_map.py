@@ -4,13 +4,17 @@ The whole-repository checks (sources valid, outputs current, every evidence file
 generated links resolve) are slow and depend on other agents' in-flight evidence files, so
 they run only as ``python -m tools.research.knowledge_map check`` in the guardrail job.
 """
+import os
 import shutil
+import json
 import tempfile
 import textwrap
 import unittest
 from pathlib import Path
 
+from project_paths import PROJECT_ROOT, RECORD_PATH_MAX, long_path
 from tools.research import knowledge_map as km
+from tests.doc_pins import doc_pin  # doc/source-text pins run with PRISM_DOC_TESTS=1
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -528,6 +532,7 @@ class CrossAreaClaimTest(unittest.TestCase):
         measured = km.baseline_from_shared(km.shared_claim_ids(areas))
         self.assertEqual(dict(km.SHARED_CLAIM_IDS), measured)
 
+    @doc_pin
     def test_baseline_roundtrip_is_idempotent(self):
         areas = km.load_areas(ROOT / "docs" / "map" / "sources")
         frozen = km.baseline_from_shared(km.shared_claim_ids(areas))
@@ -562,6 +567,7 @@ class OddBacktickLintTest(unittest.TestCase):
         self.assertEqual(1, len(km.odd_backtick_problems(
             [(self.PAGE, text)], baseline={self.PAGE: [1]})))
 
+    @doc_pin
     def test_repository_baseline_is_empty_and_true(self):
         """Every rendered page is balanced today, so nothing is frozen."""
         self.assertEqual({}, dict(km.ODD_BACKTICK_BASELINE))
@@ -569,6 +575,7 @@ class OddBacktickLintTest(unittest.TestCase):
         rendered = [(f"docs/map/{p.name}", p.read_text(encoding="utf-8")) for p in pages]
         self.assertEqual([], km.odd_backtick_problems(rendered))
 
+    @doc_pin
     def test_generate_wires_the_lint(self):
         """``generate`` routes rendered pages through the lint (fail-closed on a bad row)."""
         source = (ROOT / "tools" / "research" / "knowledge_map.py").read_text(encoding="utf-8")
@@ -610,6 +617,7 @@ class RebaseNoteLinksTest(unittest.TestCase):
                 text = f"[x]({target})"
                 self.assertEqual(text, km._rebase_note_links(text, "notes/record.md"))
 
+    @doc_pin
     def test_repository_render_links_all_resolve(self):
         """Every note link in the rendered pages must exist on disk."""
         missing = []
@@ -621,10 +629,62 @@ class RebaseNoteLinksTest(unittest.TestCase):
                     target = match.group(1)
                     if not target.startswith("../evidence/"):
                         continue
-                    if not (page.parent / target.split("#")[0]).exists():
+                    if not long_path(page.parent / target.split("#")[0]).exists():
                         missing.append(f"{page.name}:{number}: {target}")
         self.assertEqual([], missing)
 
 
+class RecordPathLengthTest(unittest.TestCase):
+    def test_evidence_record_paths_fit_windows_limit(self):
+        """F-003: a record path over RECORD_PATH_MAX from the repo root breaks Windows checkouts."""
+        long = [p.relative_to(PROJECT_ROOT).as_posix() for p in (PROJECT_ROOT / "docs" / "evidence").rglob("*")
+                if len(p.relative_to(PROJECT_ROOT).as_posix()) > RECORD_PATH_MAX]
+        self.assertEqual([], long)
+
+
+class AddressQueryTest(unittest.TestCase):   # F-043
+    def test_address_term_finds_cpmap_shard_record(self):
+        root = Path(tempfile.mkdtemp(prefix="kmap-"))
+        self.addCleanup(shutil.rmtree, root)
+        shards = root / "docs" / "a6700-cp" / "cp-map" / "shards"
+        shards.mkdir(parents=True)
+        (shards / "RES.json").write_text(json.dumps({"items": [
+            {"key": "task:0xce", "entry": "0x00bd74e6", "record": "0x00e90104"}]}), encoding="utf-8")
+        hits = km.address_hits(0xE90104, root)
+        self.assertEqual(len(hits), 1)
+        self.assertIn("task:0xce", hits[0])
+        self.assertIn("[cp-map RES]", hits[0])
+        self.assertEqual(km.address_hits(0x1234, root), [])
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class IdPlacesTest(unittest.TestCase):
+    """F-135/F-145: next E-id covers records, gates, e-prefixed notes and runs; find by name."""
+
+    def test_used_eids_and_find(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "evidence").mkdir(parents=True)
+            (root / "docs" / "evidence" / "9640-x.md").write_text("x", encoding="utf-8")
+            (root / km.GATES_DIR_REL).mkdir(parents=True)
+            (root / km.GATES_DIR_REL / "e9641_cp_gates.txt").write_text("", encoding="utf-8")
+            (root / km.NOTES_DIR_REL / "e9644").mkdir(parents=True)
+            runs = root / "runs"
+            (runs / "e9642-m1").mkdir(parents=True)
+            old = os.environ.get("A6700_RUNS")
+            os.environ["A6700_RUNS"] = str(runs)
+            try:
+                used = km.used_eids(root, 9)
+                self.assertEqual(max(n for v in used.values() for n in v), 9644)
+                hits = km.find_names("E9642", root)
+                self.assertTrue(any(h.startswith("[runs]") and h.endswith("e9642-m1") for h in hits))
+                self.assertFalse([h for h in km.find_names("e9999", root) if "not visible" not in h])
+            finally:
+                if old is None:
+                    os.environ.pop("A6700_RUNS", None)
+                else:
+                    os.environ["A6700_RUNS"] = old

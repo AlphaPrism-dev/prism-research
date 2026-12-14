@@ -9,6 +9,7 @@ import re
 import unittest
 from pathlib import Path
 
+from tests.doc_pins import doc_pin  # doc/source-text pins run with PRISM_DOC_TESTS=1
 from project_paths import emulator_dir, emulators_location
 
 if emulators_location()[1] == "in-tree":
@@ -25,6 +26,7 @@ def _body(signature: str) -> str:
     return CP[start:CP.index("\n}\n", start)]
 
 
+@doc_pin
 class VphSyncTests(unittest.TestCase):
     def test_default_on_and_needs_the_vph_window(self):
         self.assertIn("bool vph_sync;", CP)
@@ -40,12 +42,16 @@ class VphSyncTests(unittest.TestCase):
         self.assertIn("if (!m) {\n        return;\n    }", _body("static void cp_vph_written("))
 
     def test_period_and_clock_come_from_the_register(self):
-        self.assertIn("#define CP_VPHS_CLK_HZ          27000000ULL /* [A] */", CP)
+        # E9648 (emulators ce9b5f2): the MTG and VPHS clocks are 54 MHz [I] (were 27 MHz [A])
+        self.assertIn("#define CP_VPHS_CLK_HZ          54000000ULL /* [I] E9648", CP)
+        self.assertIn("#define CP_MTG_CLK_HZ           54000000ULL /* [I] E9648", CP)
         self.assertIn("& 0x3FFFFFF) + 1", _body("static uint32_t cp_vphs_period_ns("))
         self.assertIn("BIT(31)", _body("static bool cp_vphs_enabled("))
 
     def test_pulse_sets_only_status_bits_of_matching_enabled_channels(self):
-        body = _body("static void cp_vphs_event(")
+        # E9634 moved the matching loop from cp_vphs_event into the shared helper cp_vphs_set_status
+        self.assertIn("cp_vphs_set_status(m, in)", _body("static void cp_vphs_event("))
+        body = _body("static uint32_t cp_vphs_set_status(")
         self.assertIn("m->u2[0x10 >> 2] & BIT(ch)", body)
         self.assertIn("m->u2[(0x40 >> 2) + ch] == in", body)
         self.assertIn("m->u2[(0x60 >> 2) + in] != 0", body)

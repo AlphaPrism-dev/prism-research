@@ -2,7 +2,7 @@
 
 Start with the knowledge map, existing captures and firmware evidence. The physical capture
 sequence in section 3 is historical. Service-mode entry and persistent changes require explicit
-scope under [AGENTS.MD](../AGENTS.MD#2-standing-authorizations-and-hardware-safety-boundaries).
+scope under [AGENTS.md](../AGENTS.md#2-hardware-safety-boundaries).
 
 ---
 

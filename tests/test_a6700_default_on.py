@@ -29,12 +29,14 @@ CP = (emulator_dir("qemu-a6700") / "hw/arm/sony-a6700-cp.c").read_text(encoding=
 
 # --- classification -----------------------------------------------------------------------------
 AP_HW_ON = {
-    "gpe-execute", "sfifo-complete", "gpe-draw", "hwtimer-irq", "adc-complete", "sysv-clock",
+    "gpe-execute", "sfifo-complete", "gpe-draw", "gpe-draw-spc", "hwtimer-irq", "adc-complete", "sysv-clock",
     "gpio-model", "ldec", "crypt-window-wait", "pl330-dmaend-flush", "pcie-ep", "pciedma",
-    "pciedma-irq-mask", "pciedma-strict", "cp-link-bell", "cp-link-pull", "cp-link-pull-defer",
+    "pciedma-irq-mask", "pciedma-strict", "cp-link-bell", "cp-link-pull", "cp-link-pull-defer", "cp-link-pull-slots",
     "cp-link-defer-all", "cp-link-bell-latch", "cp-link-bell-pulse", "cp-link-bell-ch1-pin",
+    "cp-link-bell-line",    # E9864
     "cp-link-icdt-dma", "cp-link-serve-pull", "cp-link-serve-pull-split",
     "gpio-key-idle-high",
+    "sysv-camv-irq",    # E9771: camera V line of the SYSV block on INTID 32
 }
 # CP property name -> state field
 CP_HW_ON = {
@@ -47,6 +49,24 @@ CP_HW_ON = {
     "cp-dmac-model": "dmac_model", "cp-link-bell-out": "cp_link_bell_out",
     "cp-link-peer-pull": "cp_link_peer_pull", "cp-link-peer-pull-split": "cp_link_peer_pull_split",
     "cp-link-dram-write": "cp_link_dram_write", "cp-mtg-status": "mtg_status",
+    # owner decision 2026-12-10: models are integrated default on from one firmware-derived contract
+    "cp-vph-pnl-frame": "vph_pnl_frame",    # E9644
+    "cp-vph-line-frame": "vph_line_frame",  # E9797
+    "cp-camv-sync": "camv_sync",            # E9767
+    "cp-mtg-ref-tick": "mtg_ref_tick",      # E9770
+    "cp-vph-ext-window": "cp_vph_ext_window",  # E9863
+    "cp-vph-u2-compare": "vph_u2_compare",     # E9866
+    "cp-vph-sync-frame": "vph_sync_frame",     # E9866
+    "cp-adc": "cp_adc",                        # E9870
+    "cp-tpu": "cp_tpu",                        # E9870
+    "cp-disp-latch": "cp_disp_latch",          # E9882
+    "cp-vout-ready": "cp_vout_ready",          # E9883
+    "cp-reg-store": "cp_reg_store",            # E9870
+    "cp-evsel-u1": "cp_evsel_u1",              # E9870
+}
+# Default-on CP models kept in a file-scope variable (layout-neutral): property name -> its initialiser.
+CP_HW_ON_FILE_SCOPE = {
+    "cp-lens-detect-open": "static bool cp_lens_detect_open = true;",   # E9772
 }
 # Everything else stays opt-in.  Reason classes: stand-in (host-made reply or input), probe, debug,
 # alternative (mutually exclusive or boot mode), input-bound (needs a host file/drive), harness-managed.
@@ -67,7 +87,7 @@ AP_OPT_IN = {
     "cp-adf-img4028": "stand-in", "cp-adf-img4022": "stand-in", "cp-adf-img4023": "stand-in",
     "cp-adf-img4084": "stand-in", "cp-adf-svc909a-0127": "stand-in", "cp-adf-img40fb": "stand-in",
     "cp-adf-img409c": "stand-in", "cp-dmatx": "stand-in",
-    "gpe-draw-spc": "probe", "ap-send-trace": "debug", "display-scanout": "debug",
+    "ap-send-trace": "debug", "display-scanout": "debug",
     "dwc3-gadget": "alternative", "pcie-rtsta-w1c": "alternative",
     "pcie-link-gen3": "alternative", "sd-slot": "input-bound", "sd-card-detect": "input-bound",
     "cp-link-snap": "harness-managed",
@@ -77,10 +97,14 @@ AP_UNCHANGED_ON = {"scanout-console"}
 CP_OPT_IN = {
     "cp-loader": "alternative", "cp-loader-exec": "alternative", "mmio-stop": "alternative",
     "mmio-trace": "debug", "cp-dma330": "alternative", "adam-stub": "alternative",
-    "cp-ospi-flash": "input-bound", "cp-pc-sample": "debug", "cp-link-snap": "harness-managed",
+    "cp-sio-window": "alternative",  # E9848 inert SIO register window (C13)
+    "cp-sio-xfer": "alternative",   # E9865 SIO transfer completion, default off (needs cp-sio-window)
+    "cp-idt-sa": "stand-in",        # E9870 IDT SA null-SA job completion (fabricates a completion, unconfirmed IRQ)
+    "cp-sio-peer-bonobo": "stand-in",  # E9873 Bonobo H8 peer on SIO ch 4 (reply values from the CP parsers, not H8 firmware; needs cp-sio-xfer)
+    "cp-ospi-flash": "input-bound", "cp-pc-sample": "debug", "cp-link-snap": "harness-managed", "standin-wake-rewind": "stand-in",
 }
 # properties registered with the add_bool helper of a macro or through a non-bool type are out of scope
-AP_MODEL_DEFAULT_OFF_MUST_STAY = {"cp-stub", "cp-peer", "cp-front-key", "gpe-draw-spc", "ap-send-trace",
+AP_MODEL_DEFAULT_OFF_MUST_STAY = {"cp-stub", "cp-peer", "cp-front-key", "ap-send-trace",
                                   "cp-link-snap", "dwc3-gadget", "sd-slot"}
 
 
@@ -100,7 +124,7 @@ class ClassificationTests(unittest.TestCase):
         self.assertEqual(sorted(known - _registered_bools(AP)), [], "classified but not registered")
 
     def test_every_cp_bool_property_is_classified(self):
-        known = set(CP_HW_ON) | set(CP_OPT_IN)
+        known = set(CP_HW_ON) | set(CP_OPT_IN) | set(CP_HW_ON_FILE_SCOPE)
         cp_props = _registered_bools(CP)
         # CP_GAP_PROP and the timebase/runctl helpers register through macros or other files
         cp_props |= set(re.findall(r'object_class_property_add_bool\(oc, "([^"]+)", cp_get_gap', CP))
@@ -129,6 +153,9 @@ class ClassificationTests(unittest.TestCase):
         for prop, field in sorted(CP_HW_ON.items()):
             with self.subTest(prop):
                 self.assertRegex(body, rf"\)->{field} = true;")
+        for prop, init in sorted(CP_HW_ON_FILE_SCOPE.items()):
+            with self.subTest(prop):
+                self.assertIn(init, CP)
         self.assertIn('->cp_gpe = g_strdup("sync");', body)
         self.assertIn("->aif_family = 9;", body)
         self.assertIn("->tdlaif_ports = 3;", body)
@@ -153,7 +180,8 @@ class DependencyTests(unittest.TestCase):
         self.assertLess(AP.index("    a6700_defon_resolve(ms);"),
                         AP.index('error_report("cp-peer requires cp-stub=on'))
         self.assertIn("cp_defon_resolve(SONY_A6700_CP_MACHINE(machine));", CP)
-        for bit in ("A6700_DEFON_PCIEDMA", "A6700_DEFON_ICDT_DMA", "A6700_DEFON_SERVE_PULL_SPLIT"):
+        for bit in ("A6700_DEFON_PCIEDMA", "A6700_DEFON_ICDT_DMA", "A6700_DEFON_SERVE_PULL_SPLIT",
+                    "A6700_DEFON_GPE_DRAW_SPC"):
             self.assertIn(f"defon_explicit |= {bit};", AP)
         for bit in ("CP_DEFON_VPH_SYNC", "CP_DEFON_PEER_PULL", "CP_DEFON_DRAM_WRITE"):
             self.assertIn(f"defon_explicit |= {bit};", CP)

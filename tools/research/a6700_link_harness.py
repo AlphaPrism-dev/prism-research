@@ -86,6 +86,7 @@ import json
 import os
 import re
 import select
+import secrets
 import signal
 import socket
 import struct
@@ -97,9 +98,10 @@ import traceback
 from pathlib import Path
 from typing import Callable, Optional
 
-from project_paths import PROJECT_ROOT
+from project_paths import PROJECT_ROOT, check_rung_write_root, RungRootError
 from tools.research import a6700_cosim_snapshot as pairsnap
 from tools.research import a6700_cp_run
+from tools.research import a6700_layout
 from tools.research import a6700_link as link
 from tools.research import a6700_run
 from tools.research import a6700_timebase as tbase
@@ -352,6 +354,12 @@ class HarnessPlan:
     #: E9413 pair snapshots (lockstep only): {"cp_drive", "save": {...} | None,
     #: "load": {"tag", "rung", "epoch"} | None, "stop_epoch": X | None}.
     pair: Optional[dict] = None
+    #: P-003 item 1: lockstep stops at the next boundary once this file exists (a6700_gate_run
+    #: ``--until-hit``); the run is then an exact prefix of the full run.
+    stop_request: Optional[Path] = None
+    #: P-003b ``--machine-barrier``: boundaries without link frames resume inside the machines
+    #: (emulators 60d1eab); the harness sees only held boundaries and merges the logged rows.
+    machine_barrier: bool = False
 
     @property
     def sides(self) -> list:
@@ -457,7 +465,8 @@ def build_plan(harness_dir, side: str = "ap", peer_mode: str = "fake",
                cp_until: tuple = (), fault_on: tuple = (), ap_fault_on: tuple = (),
                cp_fault_on: tuple = (), pair_save: Optional[dict] = None,
                pair_load: Optional[dict] = None,
-               stop_epoch: Optional[int] = None) -> HarnessPlan:
+               stop_epoch: Optional[int] = None,
+               machine_barrier: bool = False) -> HarnessPlan:
     """Validate the configuration and build every command, starting nothing.
 
     Raises :class:`HarnessError` (pre-flight refusal, exit 2) for an
@@ -500,6 +509,10 @@ def build_plan(harness_dir, side: str = "ap", peer_mode: str = "fake",
         raise HarnessError("--pair-save with --load-pair needs --snapshot-at-epoch after the "
                            f"loaded rung epoch {pair_load['epoch']}")
     if pair_save is not None:
+        from tools.research import probe_fence
+        if probe_fence.argv_is_probe(tuple(cp_extra) + tuple(ap_extra)):
+            raise HarnessError("FENCE (Rec 4): --pair-save on a probe run (probe_poke plugin) is refused; "
+                               "a probe run never makes a rung")
         if pair_save.get("at_epoch") is None and pair_save.get("on_event") is None:
             raise HarnessError("--pair-save needs --snapshot-at-epoch N or --snapshot-on EVENT")
         if pair_save.get("on_event") is not None and pair_save["on_event"] not in CROSS_EVENTS:
@@ -508,6 +521,18 @@ def build_plan(harness_dir, side: str = "ap", peer_mode: str = "fake",
         if stop_epoch is not None and pair_save.get("at_epoch") is not None \
                 and stop_epoch <= pair_save["at_epoch"]:
             raise HarnessError("--stop-at-epoch must lie after --snapshot-at-epoch")
+    if machine_barrier:
+        # P-003b: the machine barrier holds only at frames, runctl stops and one hold epoch (the
+        # stop epoch); anything that needs the harness at other boundaries is refused.
+        if timebase != "lockstep" or stop_epoch is None:
+            raise HarnessError("--machine-barrier needs --timebase lockstep and --stop-at-epoch "
+                               "(the stop epoch is the machines' hold epoch)")
+        if pair_save is not None:
+            raise HarnessError("--machine-barrier with a pair save is refused: a save boundary "
+                               "would not hold (the machines hold only at the stop epoch)")
+        if any(n.startswith("link-") for n in split_event_names(until)):
+            raise HarnessError("--machine-barrier with a cross-event target (--until link-*) is "
+                               "refused: cross events are checked only at held boundaries")
     if pair_load is not None and stop_epoch is not None and stop_epoch <= pair_load["epoch"]:
         raise HarnessError(f"--stop-at-epoch {stop_epoch} is not after the rung epoch "
                            f"{pair_load['epoch']}")
@@ -685,7 +710,7 @@ def build_plan(harness_dir, side: str = "ap", peer_mode: str = "fake",
         log_path=harness_dir / "harness.log",
         receipt_path=harness_dir / "harness.json",
         timebase=timebase, quantum_ns=quantum_ns if timebase == "lockstep" else 0,
-        runctl=runctl_cfg, pair=pair_cfg)
+        runctl=runctl_cfg, pair=pair_cfg, machine_barrier=machine_barrier)
 
 
 # ---------------------------------------------------------------------------
@@ -851,6 +876,15 @@ RE_BELL = re.compile(
     r"a6700-cp-link: BELL ch (\d+) kind (\d+) level (\d+)")
 RE_LINK_ERROR = re.compile(r"a6700-cp-link: ERROR: (.*)$")
 RE_CHARDEV_CLOSED = re.compile(r"a6700-cp-link: chardev closed")
+#: F-130 / F-103: the lockstep epoch the AP machine appends to its lines (`` epoch=N``).
+RE_EPOCH_TAIL = re.compile(r" epoch=(\d+)\s*$")
+
+
+def split_epoch(line: str) -> tuple:
+    """(line without a trailing `` epoch=N``, N or None).  Lines of runs without the lockstep time base,
+    and logs from binaries before F-130, carry no stamp."""
+    m = RE_EPOCH_TAIL.search(line)
+    return (line[:m.start()], int(m.group(1))) if m else (line, None)
 
 
 def parse_ap_model_log(text: str) -> dict:
@@ -859,12 +893,14 @@ def parse_ap_model_log(text: str) -> dict:
     The line formats are the recorded [O] formats of E9225 4.1/4.2 and the
     fail-closed probe of E9225 5 (run-cp-link-5 / run-cp-link-bad-3).  The
     ``part`` lines always follow their ``WRITE #N to peer`` line directly;
-    any other line ends that block.
+    any other line ends that block.  Publishes, applied writes, bells and errors carry the line's
+    ``epoch`` (F-130; None when the line has no stamp).
     """
     out = {"hello_sent": None, "handshake_open": None, "publishes": [], "applied": [],
            "bells": [], "errors": [], "chardev_closed": False}
     current_publish = None
-    for line in text.splitlines():
+    for raw in text.splitlines():
+        line, epoch = split_epoch(raw)
         m = RE_HELLO_SENT.search(line)
         if m:
             out["hello_sent"] = int(m.group(1))
@@ -876,7 +912,7 @@ def parse_ap_model_log(text: str) -> dict:
         m = RE_BELL.search(line)
         if m:
             out["bells"].append({"ch": int(m.group(1)), "kind": int(m.group(2)),
-                                 "level": int(m.group(3))})
+                                 "level": int(m.group(3)), "epoch": epoch})
             continue
         m = RE_LINK_ERROR.search(line)
         if m:
@@ -891,11 +927,11 @@ def parse_ap_model_log(text: str) -> dict:
                      for pa, n in RE_APPLIED_PART.findall(m.group(3))]
             first = RE_FIRST_BYTES.search(m.group(3))
             out["applied"].append({"seq": int(m.group(1)), "parts": parts,
-                                   "first_bytes": first.group(1) if first else None})
+                                   "first_bytes": first.group(1) if first else None, "epoch": epoch})
             continue
         m = RE_PUBLISH.search(line)
         if m:
-            current_publish = {"seq": int(m.group(1)), "parts": []}
+            current_publish = {"seq": int(m.group(1)), "parts": [], "epoch": epoch}
             out["publishes"].append(current_publish)
             continue
         m = RE_PART.search(line)
@@ -1407,9 +1443,12 @@ class BridgeRouter:
     """
 
     def __init__(self, ap_endpoint, cp_endpoint,
-                 log: Optional[Callable[[str], None]] = None):
+                 log: Optional[Callable[[str], None]] = None,
+                 epoch_fn: Optional[Callable[[], Optional[int]]] = None):
         self.endpoints = {"ap": ap_endpoint, "cp": cp_endpoint}
         self._log = log or (lambda message: None)
+        # F-103: the lockstep epoch at which a frame was received (None without a clock)
+        self._epoch = epoch_fn or (lambda: None)
         self.pending_reads: dict = {}
         # E9422 section 4: CP READ_REQs in space AP_DRAM (own id space).
         self.pending_cp_reads: dict = {}
@@ -1429,7 +1468,11 @@ class BridgeRouter:
 
     def _record(self, decision: RouteDecision) -> None:
         if len(self.decisions) < FRAME_LOG_CAP:
-            self.decisions.append(dataclasses.asdict(decision))
+            rec = dataclasses.asdict(decision)
+            epoch = self._epoch()
+            if epoch is not None:
+                rec["epoch"] = epoch
+            self.decisions.append(rec)
 
     def unserved_reads(self) -> list:
         return ([{"request_id": rid, **info}
@@ -1489,8 +1532,10 @@ class BridgeRouter:
             return decision
         self.counters["frames_out"][decision.target] += 1
         self._record(decision)
+        epoch = self._epoch()
         self._log(f"bridge {source}->{decision.target}: {decision.kind} "
-                  f"({decision.translation or decision.reason})")
+                  f"({decision.translation or decision.reason})"
+                  + (f" epoch={epoch}" if epoch is not None else ""))
         return decision
 
 
@@ -1660,9 +1705,10 @@ class BridgeSession:
 
     def __init__(self, ap_sock: socket.socket, cp_sock: socket.socket,
                  deadline: float, log: Callable[[str], None], clock=None, cross=None,
-                 stop_epoch: Optional[int] = None):
+                 stop_epoch: Optional[int] = None, stop_request: Optional[Path] = None):
         self.cross = cross  # P3 CrossEvents (runctl mode) or None
         self.stop_epoch = stop_epoch   # E9413: end the lockstep co-sim at this boundary
+        self.stop_request = str(stop_request) if stop_request else None   # P-003 early stop
         self.saver = None              # E9413: a6700_cosim_snapshot.PairSaver (boundary hook)
         self.resume_state: Optional[dict] = None   # E9413: bridge state of a loaded pair rung
         self.clock = clock  # M1 a6700_timebase.LockstepClock (None: no clock, frames at once)
@@ -1679,9 +1725,11 @@ class BridgeSession:
             # Lockstep: the router forwards into queues; the clock releases them at a boundary.
             self.deferred = {"ap": tbase.DeferredEndpoint(self.ap, "ap"),
                              "cp": tbase.DeferredEndpoint(self.cp, "cp")}
-            self.router = BridgeRouter(self.deferred["ap"], self.deferred["cp"], log)
+            self.router = BridgeRouter(self.deferred["ap"], self.deferred["cp"], log,
+                                       epoch_fn=lambda: clock.epochs)
         else:
-            self.router = BridgeRouter(self.ap, self.cp, log)
+            self.router = BridgeRouter(self.ap, self.cp, log,
+                                       epoch_fn=(lambda: clock.epochs) if clock is not None else None)
         self.summary = {
             "mode": "bridge",
             "connected": True,
@@ -1763,6 +1811,19 @@ class BridgeSession:
             self.summary["stop_epoch"] = self.clock.epochs
             self._log(f"--stop-at-epoch {self.stop_epoch}: co-sim ends at epoch {self.clock.epochs}")
             return True
+        if self.stop_request is not None and os.path.exists(self.stop_request):
+            epoch = self.clock.epochs
+            try:
+                with open(self.stop_request, encoding="utf-8") as fh:
+                    reason = fh.read(2000).strip()
+            except OSError as exc:
+                reason = f"(unreadable: {exc})"
+            self.summary["closed_by"]["stop-request"] = epoch
+            self.summary["stop_epoch"] = epoch
+            self.summary["stop_request"] = {"path": self.stop_request, "epoch": epoch,
+                                            "reason": reason}
+            self._log(f"stop request {self.stop_request}: co-sim ends at epoch {epoch} ({reason})")
+            return True
         return False
 
     def _service(self, socks: dict, ready: list) -> bool:
@@ -1807,6 +1868,12 @@ class BridgeSession:
                     self._log(f"{name} machine closed the link")
                 return False
         return True
+
+    def link_expect(self) -> dict:
+        """Per machine, the link counters it must report once delivery is complete: ``rx_seq`` =
+        frames the bridge wrote to it, ``tx_seq`` = frames the bridge read from it."""
+        return {"ap": {"rx_seq": self.ap.next_send_sequence, "tx_seq": self.ap.next_recv_sequence},
+                "cp": {"rx_seq": self.cp.next_send_sequence, "tx_seq": self.cp.next_recv_sequence}}
 
     def _held(self) -> int:
         return sum(d.held for d in self.deferred.values()) if self.deferred else 0
@@ -1868,7 +1935,8 @@ class BridgeSession:
                             self.summary["closed_by"]["runctl"] = "terminal runctl verdict"
                             return
                         stop = (self._stop_check if self.cross is not None
-                                or self.stop_epoch is not None else None)
+                                or self.stop_epoch is not None
+                                or self.stop_request is not None else None)
                         if clock.advance(self._drain_links, self._flush_held, stop,
                                          on_boundary=self._on_boundary if self.saver else None):
                             return
@@ -1978,10 +2046,15 @@ def input_identities(plan: HarnessPlan) -> dict:
         "emmc_bytes": emmc.stat().st_size if emmc.is_file() else None,
     }
     if plan.cp is not None:
+        # F-197: the runner takes the LAST --backup (the run spec's cp_backup arrives through --cp-extra);
+        # the receipt records that file, not the harness default.
+        cmd = list(plan.cp.runner_command)
+        backup = Path(next((cmd[i + 1] for i in range(len(cmd) - 2, -1, -1) if cmd[i] == "--backup"),
+                           str(CP_BACKUP)))
         out["cp_inputs"] = {
             "image": str(CP_IMAGE), "image_sha256": _sha256(CP_IMAGE),
             "tomco": str(CP_TOMCO), "tomco_sha256": _sha256(CP_TOMCO),
-            "backup": str(CP_BACKUP), "backup_sha256": _sha256(CP_BACKUP),
+            "backup": str(backup), "backup_sha256": _sha256(backup),
             "preloads": [{"addr": f"{addr:#x}", "path": str(path),
                           "sha256": _sha256(path)}
                          for addr, path in CP_PRELOADS],
@@ -2030,8 +2103,9 @@ def collect_ap_side(plan: HarnessPlan) -> dict:
         out["summary_error"] = "summary.json missing (the runner did not complete)"
     model_path = rundir / "model.log"   # the runner may have gzipped it (log_store)
     out["model_log_present"] = log_store.log_exists(model_path)
-    out["model_log"] = parse_ap_model_log(
-        log_store.read_log_text(model_path) if log_store.log_exists(model_path) else "")
+    text = log_store.read_log_text(model_path) if log_store.log_exists(model_path) else ""
+    out["model_log"] = parse_ap_model_log(text)
+    out["effective_options"] = a6700_layout.parse_effective_options(text)   # P-004 E1
     uart_path = rundir / "uart0.log"
     out["uart_transfer_fail"] = (log_store.read_log_text(uart_path)
                                  .count("PCIeDMAC transfer fail")
@@ -2053,8 +2127,9 @@ def collect_cp_side(plan: HarnessPlan) -> dict:
         out["summary_error"] = "summary.json missing (the runner did not complete)"
     log_path = rundir / "stderr.log"   # the runner may have gzipped it (log_store)
     out["model_log_present"] = log_store.log_exists(log_path)
-    out["model_log"] = parse_cp_model_log(
-        log_store.read_log_text(log_path) if log_store.log_exists(log_path) else "")
+    text = log_store.read_log_text(log_path) if log_store.log_exists(log_path) else ""
+    out["model_log"] = parse_cp_model_log(text)
+    out["effective_options"] = a6700_layout.parse_effective_options(text)   # P-004 E1
     uart_path = rundir / "cp-uart.log"
     out["cp_uart_present"] = log_store.log_exists(uart_path)
     return out
@@ -2301,6 +2376,14 @@ def harness_verdict(plan: HarnessPlan, receipt: dict, clock=None, cross=None) ->
         hit = cross.target_hit
         out.update(name="reached", source="bridge", ended_by="cross-event", event=dict(hit),
                    reason=f"cross-machine event {hit['name']}")
+    elif bridge.get("stop_request") is not None:
+        req = bridge["stop_request"]
+        n = req["epoch"]
+        out.update(name="reached", source="bridge", ended_by="stop-request",
+                   event={"name": f"epoch {n}", "epoch": n,
+                          "guest_ns": n * plan.quantum_ns if plan.quantum_ns else None},
+                   stop_request=dict(req),
+                   reason=f"stop request at epoch {n}: {req.get('reason')}")
     elif bridge.get("stop_epoch") is not None:
         n = bridge["stop_epoch"]
         out.update(name="reached", source="bridge", ended_by="stop-epoch",
@@ -2462,6 +2545,7 @@ def run_harness(plan: HarnessPlan) -> dict:
         "peer_mode": plan.peer_mode,
         "effective_peer": plan.effective_peer,
         "harness_dir": str(plan.harness_dir),
+        "run_spec": RUN_SPEC_INFO,
         "socket_path": str(plan.socket_path),
         "socket_cp": str(plan.socket_cp) if plan.socket_cp else None,
         "machine_opts": plan.machine_opts,
@@ -2523,6 +2607,7 @@ def run_harness(plan: HarnessPlan) -> dict:
         receipt["start"] = f"pair:{pair['load']['tag']}"
     else:
         receipt["start"] = "cold"
+    receipt["layout_rebind"] = start.get("layout_rebind")
     receipt["start_reason"] = start.get("reason") or (
         "no lockstep timebase: pair snapshots need the epoch barrier" if not plan.pair
         else "cold co-sim")
@@ -2638,11 +2723,24 @@ def run_harness(plan: HarnessPlan) -> dict:
                     clock.skew.sink = open(plan.harness_dir / "timebase-samples.jsonl", "w")
                     clock.read_verdicts = plan.runctl is not None
                     clock.connect(connect_deadline)
+                    if plan.machine_barrier:
+                        if not pair.get("load"):
+                            raise tbase.TimebaseError(
+                                "--machine-barrier needs a pair rung start (--load-pair): the "
+                                "barrier is armed while both loaded machines are paused")
+                        clock.machine_barrier = tbase.MachineBarrier(
+                            plan.harness_dir, pair["stop_epoch"],
+                            f"/tmp/a6700mb-{os.getpid()}-{secrets.token_hex(3)}.sock")
                     log(f"timebase {plan.timebase}: QMP connected to both machines")
                 if plan.runctl is not None:
                     cross = CrossEvents(plan.runctl.get("cross_targets") or ())
                 bridge = BridgeSession(ap_sock, cp_sock, end_deadline, log, clock, cross,
-                                       stop_epoch=pair.get("stop_epoch"))
+                                       stop_epoch=pair.get("stop_epoch"),
+                                       stop_request=plan.stop_request)
+                if clock is not None and clock.lockstep:
+                    # Delivery barrier (2026-12-09): a boundary ends only when both machines'
+                    # link counters acknowledge every released frame (see delivery_lag).
+                    clock.delivery = bridge.link_expect
                 after_resume = None
                 if pair.get("save"):
                     sv = pair["save"]
@@ -2680,6 +2778,8 @@ def run_harness(plan: HarnessPlan) -> dict:
                                 {"what": "QMP quit", "reason": "machine did not close after quit",
                                  "outcomes": outcomes_q})
                     receipt["timebase"] = clock.summary(plan.timebase)
+                    if clock.machine_barrier is not None:
+                        clock.machine_barrier.close()
                     if clock.skew.sink is not None:
                         clock.skew.sink.close()
                     clock.close()
@@ -2739,16 +2839,59 @@ def run_harness(plan: HarnessPlan) -> dict:
         if plan.runctl is not None and not plan.dry_run:
             try:
                 receipt["run_verdict"] = harness_verdict(plan, receipt, clock, cross)
+                cause = qemu_failure_cause(plan.sides)
+                if cause and receipt["run_verdict"].get("name") not in ("reached", "pass"):
+                    # F-070: the QMP traceback alone hides why a machine went away.
+                    receipt["run_verdict"]["qemu_cause"] = cause
+                    receipt["run_verdict"]["reason"] = (f"{receipt['run_verdict'].get('reason')}; "
+                                                        "QEMU: " + " | ".join(cause))
                 log(f"harness verdict: {receipt['run_verdict']['name']} "
                     f"({receipt['run_verdict']['reason']})")
             except Exception:   # a verdict bug must not lose the receipt
                 receipt["run_verdict"] = {"name": "error", "exit_code": verdicts.exit_code("error"),
                                           "reason": "harness verdict failed:\n" + traceback.format_exc(limit=4)}
         log_fh.close()
+        # P-004 E1: the effective option set each machine printed at start, one record per side.
+        receipt["effective_options"] = {side: (receipt.get(side) or {}).get("effective_options")
+                                        for side in ("ap", "cp")}
         receipt["finished_epoch"] = time.time()
         receipt["wall_seconds"] = round(receipt["finished_epoch"] - t0_wall, 1)
         write_receipt(plan.receipt_path, receipt)
+        if (receipt.get("pair_snapshot") or {}).get("rung") and not plan.dry_run:
+            # F-161: a saving run records how its own binary loads the rung it saved, once, when clean.
+            try:
+                rows = a6700_layout.bind_saved_rungs(plan.harness_dir)
+            except Exception as exc:   # never lose the receipt over the sidecar
+                rows = [{"tag": None, "rung": None, "status": "refused", "reason": f"{type(exc).__name__}: {exc}"}]
+            receipt["layout_sidecar"] = rows
+            for row in rows:
+                msg = (f"layout sidecar {row['status']}: rung {row['tag']} {row['reason']}".rstrip()
+                       if row["status"] != "written" else f"layout sidecar written: rung {row['tag']}")
+                print("a6700-link-harness: " + msg, file=sys.stderr)
+            write_receipt(plan.receipt_path, receipt)
     return receipt
+
+
+#: F-070: QEMU stderr lines that explain a machine exit (load failures, fatal errors).
+QEMU_CAUSE_RE = re.compile(r"^(qemu-system-\S+:|rom: )|Cannot allocate memory|could not load|"
+                           r"Failed to read|cannot read", re.IGNORECASE)
+
+
+def qemu_failure_cause(sides, files=("stderr.log", "run.out", "stdout.log"), keep: int = 2) -> list:
+    """The last QEMU error lines per side (``SIDE: line``), read from its runner output files."""
+    out = []
+    for side in sides:
+        for name in files:
+            path = Path(side.rundir) / name
+            try:
+                lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+            except OSError:
+                continue
+            hits = [ln.strip() for ln in lines if QEMU_CAUSE_RE.search(ln)]
+            if hits:
+                out += [f"{side.name.upper()}: {ln[:300]}" for ln in hits[-keep:]]
+                break
+    return out
 
 
 def _flag_values(cmd: list, flag: str) -> list:
@@ -2791,7 +2934,7 @@ def choose_pair_start(plan: HarnessPlan, kwargs: dict, args) -> HarnessPlan:
         rung = pairsnap.rung_dir(root, args.load_pair)
         try:
             manifest = (pairsnap.read_pair_manifest(rung) if identity is None
-                        else pairsnap.verify_pair_for_load(rung, identity))
+                        else pairsnap.verify_pair_for_load(rung, identity, ap_identity=ap_identity))
         except pairsnap.PairSnapshotError as exc:
             raise HarnessError(str(exc)) from exc
         hit = [t for t in rc.get("cross_targets") or ()
@@ -2830,11 +2973,17 @@ def choose_pair_start(plan: HarnessPlan, kwargs: dict, args) -> HarnessPlan:
                 "icount": manifest["icount"]}
         plan = build_plan(plan.harness_dir, **dict(kwargs, pair_load=load))
         start["start"] = f"pair:{manifest['tag']}"
+        start["layout_rebind"] = manifest.get("layout_rebind")
     plan.pair.update(start=start, identity=identity, ap_identity=ap_identity)
     return plan
 
 
+#: P-004 R2: ``--run-spec`` verified and recorded (path, sha256, strict flag) in the receipt; None without it.
+RUN_SPEC_INFO = None
+
+
 def main(argv=None) -> int:
+    global RUN_SPEC_INFO
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("harness_dir",
                     help="fresh run directory the harness owns (refused if it exists)")
@@ -2924,6 +3073,13 @@ def main(argv=None) -> int:
                     help="directory of the pair rungs (default artifacts/a6700-boot/snapshots/cosim)")
     ap.add_argument("--stop-at-epoch", type=int, default=None, metavar="X",
                     help="lockstep: end the co-sim at boundary X (verdict reached, exit 0)")
+    ap.add_argument("--machine-barrier", action="store_true",
+                    help="P-003b opt-in: boundaries without link frames resume inside the machines "
+                         "(needs a QEMU with timebase-barrier, emulators 60d1eab; --load-pair and "
+                         "--stop-at-epoch; refused with pair saves and link-* targets)")
+    ap.add_argument("--stop-request", metavar="FILE", default=None,
+                    help="lockstep: end the co-sim at the first boundary after FILE exists (its text "
+                         "is the recorded reason; verdict reached, ended_by stop-request; P-003)")
     ap.add_argument("--cold", metavar="REASON", default=None,
                     help="boot both machines cold although a matching pair rung exists")
     ap.add_argument("--require-snapshot", action="store_true",
@@ -2932,8 +3088,22 @@ def main(argv=None) -> int:
                     help="guest RTC base date of both machines (-rtc base=ISO,clock=vm; exported as "
                          "A6700_RTC_BASE to both runners; default %s; part of the pair identity, E9463)"
                          % a6700_run.RTC_BASE_DEFAULT)
+    ap.add_argument("--run-spec", metavar="FILE", default=None,
+                    help="P-004 R2: the typed run spec this run was launched with (a6700_runspec); the "
+                         "harness refuses to start when its process environment or QEMU binary differs "
+                         "from what the spec names, and records the spec hash in the receipt")
     args = ap.parse_args(argv)
     a6700_run.set_rtc_base(args.rtc_base)
+    if args.run_spec:
+        from tools.research import a6700_runspec
+        try:
+            info = a6700_runspec.verify_in_harness(args.run_spec, dict(os.environ), a6700_run.QBIN)
+        except a6700_runspec.SpecError as exc:
+            print(f"a6700-link-harness: {exc}", file=sys.stderr)
+            return 2
+        RUN_SPEC_INFO = {"path": info["path"], "sha256": info["sha256"],
+                         "strict_identity": info["spec"]["strict_identity"],
+                         "rebind": info["spec"]["rebind"]}
     try:
         import shlex
         no_gz = ("--no-compress-logs",) if args.no_compress_logs else ()
@@ -2943,6 +3113,10 @@ def main(argv=None) -> int:
             qemu_timeout = RUNCTL_GUARD_S if runctl else DEFAULT_QEMU_TIMEOUT
         pair_save = None
         if args.pair_save:
+            try:
+                check_rung_write_root(Path(args.pair_root))
+            except RungRootError as exc:
+                raise HarnessError(f"--pair-save: {exc}") from exc
             try:
                 tag = pairsnap.snapshots.validate_tag(args.pair_save)
             except pairsnap.snapshots.SnapshotError as exc:
@@ -2975,12 +3149,17 @@ def main(argv=None) -> int:
                       until=tuple(args.until), ap_until=tuple(args.ap_until),
                       cp_until=tuple(args.cp_until), fault_on=tuple(args.fault_on),
                       ap_fault_on=tuple(args.ap_fault_on), cp_fault_on=tuple(args.cp_fault_on),
-                      pair_save=pair_save, stop_epoch=args.stop_at_epoch)
+                      pair_save=pair_save, stop_epoch=args.stop_at_epoch,
+                      machine_barrier=args.machine_barrier)
         plan = build_plan(Path(args.harness_dir), **kwargs)
         if plan.pair is not None:
             plan = choose_pair_start(plan, kwargs, args)
         elif args.load_pair or args.require_snapshot:
             raise HarnessError("--load-pair/--require-snapshot need --timebase lockstep")
+        if args.stop_request and args.timebase != "lockstep":
+            raise HarnessError("--stop-request needs --timebase lockstep")
+        if args.stop_request:
+            plan = dataclasses.replace(plan, stop_request=Path(args.stop_request))
     except HarnessError as exc:
         print(f"a6700-link-harness: {exc}", file=sys.stderr)
         return 2

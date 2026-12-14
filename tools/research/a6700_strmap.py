@@ -24,7 +24,8 @@ Identity: every result names its program as a label. Ghidra strmaps are labelled
 ``<project>:<program path>`` (for example ``a6700-cp:/cpapp-b.bin``), so the three ``cpapp-b.bin``
 copies (two bases, two languages) stay distinct. Legacy strmaps are labelled ``legacy:<input path>``.
 ``--program`` accepts a label, a file name, a program path or a bare name; a bare name that matches
-more than one strmap is refused with the list of labels, never resolved by guess.
+more than one strmap is refused with the list of labels, never resolved by guess, except that one
+Ghidra strmap among legacy copies of the same name is taken (stderr note; F-047).
 
 Addresses: a Ghidra strmap's addresses are Ghidra addresses; a legacy strmap's are ELF virtual
 addresses. Each hit is converted with ``tools.research.a6700_address_map`` only when the program is in
@@ -218,7 +219,14 @@ def select(programs: list[Program], text: str | None) -> list[Program]:
     wanted = text.strip().lower()
     hits = [p for p in programs if any(s.lower() == wanted for s in p.selectors)]
     if not hits:
-        raise StrmapError(f"no strmap matches {text!r}; run `programs` to list labels")
+        raise StrmapError(f"no strmap matches {text!r}; known: "
+                          + ", ".join(sorted(p.label for p in programs)) + " (see `programs`)")
+    ghidra = [p for p in hits if p.kind == "ghidra"]
+    if len(hits) > 1 and len(ghidra) == 1:
+        # F-047: one Ghidra strmap (project identity) and legacy copies of the same binary
+        print(f"note: {text!r} -> {ghidra[0].label} (the only Ghidra strmap; legacy: "
+              f"{', '.join(p.label for p in hits if p is not ghidra[0])})", file=sys.stderr)
+        return ghidra
     if len(hits) > 1:
         labels = ", ".join(p.label for p in hits)
         raise StrmapError(f"{text!r} matches {len(hits)} strmaps ({labels}); pass the full label")
@@ -798,6 +806,9 @@ def main(argv=None) -> int:
             hits, truncated = search(select(programs, args.program), args.pattern, regex=args.regex,
                                      ignore_case=args.ignore_case, limit=args.limit)
             print(format_hits(hits, compact=args.compact, truncated=truncated, limit=args.limit, kind="string"))
+            if not hits and not args.regex:
+                # F-185: an alternation or ".*" pattern silently matched nothing
+                print("note: search is plain text unless --regex is given", file=sys.stderr)
         elif args.cmd == "func":
             print(format_funcs(func(select(programs, args.program), args.query, limit=args.limit),
                                compact=args.compact))

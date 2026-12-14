@@ -16,7 +16,7 @@ Rules:
 - **One label per build unless the exception above applies.** "Verified on camera" for `ILCE-6400` 2.00 says nothing about `ILCE-6400A` 1.01; give each build its own label.
 - **Downgrade, never stretch.** If a later run fails, change the label in the same change that records the failure, and keep the failed report linked.
 - **Known issues and untested items stay visible.** A "Verified on camera" row still lists what was not tested (frame rates, formats, power-switch behavior).
-- **Host-written behavior is not a status.** Something a PC or emulator draws or decides on the firmware's behalf never earns a label (see `AGENTS.MD`).
+- **Host-written behavior is not a status.** Something a PC or emulator draws or decides on the firmware's behalf never earns a label (see `AGENTS.md`).
 
 ## Mod README header
 

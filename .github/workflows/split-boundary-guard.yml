@@ -1,0 +1,120 @@
+name: Split-Boundary Guard
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  check-split-paths:
+    name: Enforce AlphaPrism Multi-Repo Boundaries
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check changed files against frozen pre-split paths
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const labels = (pr.labels || []).map(l => l.name);
+            const hasOverride = labels.includes('allow-legacy-split-path');
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number,
+              per_page: 100,
+            });
+
+            const rules = [
+              { prefix: 'mods/', target: 'AlphaPrism-dev/prism-mods', note: 'Camera mods & manifests (or AlphaPrism-dev/prism-loader for MLv2 SDK)' },
+              { prefix: 'emulators/', target: 'AlphaPrism-dev/emulators', note: 'QEMU machine sources, overlays & TCG plugins' },
+              { prefix: 'apps/isp-studio/', target: 'AlphaPrism-dev/look-lab', note: 'BIONZ Look Lab desktop studio' },
+              { prefix: 'apps/lut-converter/', target: 'AlphaPrism-dev/look-lab', note: 'LUT converter' },
+              { prefix: 'apps/android/', target: 'AlphaPrism-dev/look-lab', note: 'Android apps' },
+              { prefix: 'apps/', target: 'AlphaPrism-dev/prism-manager', note: 'Apps (or AlphaPrism-dev/look-lab)' },
+              { prefix: 'installer/', target: 'AlphaPrism-dev/prism-manager', note: 'Desktop installer & packaging' },
+            ];
+
+            const hits = [];
+            for (const f of files) {
+              const matched = rules.find(r => f.filename.startsWith(r.prefix));
+              if (matched) {
+                hits.push({ filename: f.filename, target: matched.target, note: matched.note });
+              }
+            }
+
+            if (hits.length === 0) {
+              core.info('All changed files are within prism-research scope.');
+              return;
+            }
+
+            if (hasOverride) {
+              core.info(`Override label "allow-legacy-split-path" present; allowing ${hits.length} frozen-path file(s).`);
+              return;
+            }
+
+            const marker = '<!-- alphaprism-split-boundary-guard -->';
+            const grouped = new Map();
+            for (const h of hits) {
+              if (!grouped.has(h.target)) grouped.set(h.target, []);
+              grouped.get(h.target).push(h.filename);
+            }
+
+            const rows = [];
+            for (const [target, list] of grouped.entries()) {
+              const sample = list.slice(0, 5).map(p => '`' + p + '`').join(', ');
+              const extra = list.length > 5 ? ` (+${list.length - 5} more)` : '';
+              rows.push(`| [\`${target}\`](https://github.com/${target}) | ${sample}${extra} |`);
+            }
+
+            const body = [
+              marker,
+              '### Multi-Repo Boundary Notice',
+              '',
+              'This pull request modifies frozen pre-split directory copy(ies) in `prism-research`. Active development for those components has moved to dedicated repositories under `AlphaPrism-dev`:',
+              '',
+              '| Target Repository | Files Touched Here |',
+              '| :--- | :--- |',
+              ...rows,
+              '',
+              'Please reopen this change in the owning repository above (see [`CONTRIBUTING.md`](https://github.com/AlphaPrism-dev/prism-research/blob/main/CONTRIBUTING.md) and [`AlphaPrism-dev/workspace`](https://github.com/AlphaPrism-dev/workspace) for cross-repo work).',
+              '',
+              '*Maintainers: if this PR intentionally updates a legacy/frozen path (e.g., Phase 2 cleanup), add the `allow-legacy-split-path` label to bypass this guard.*',
+            ].join('\n');
+
+            // Only attempt to comment when token has write access (same-repo PRs); fork PRs still get the clear failure annotation.
+            try {
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr.number,
+                per_page: 100,
+              });
+              const existing = comments.find(c => c.body && c.body.includes(marker));
+              if (existing) {
+                await github.rest.issues.updateComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  comment_id: existing.id,
+                  body,
+                });
+              } else {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: pr.number,
+                  body,
+                });
+              }
+            } catch (err) {
+              core.warning(`Could not post PR comment (likely a fork PR with read-only token): ${err.message}`);
+            }
+
+            core.setFailed(
+              `PR modifies ${hits.length} file(s) in frozen pre-split paths (${[...grouped.keys()].join(', ')}). ` +
+              'Route changes to the owning AlphaPrism-dev repository or apply label "allow-legacy-split-path".'
+            );

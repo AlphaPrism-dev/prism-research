@@ -1,11 +1,32 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
+  - name: Camera Mods & Requests (AlphaPrism-dev/prism-mods)
+    url: https://github.com/AlphaPrism-dev/prism-mods/issues/new/choose
+    about: Bug reports, feature requests, and PRs for Sony camera mods and mod releases.
+  - name: Mod Manager App & Installer (AlphaPrism-dev/prism-manager)
+    url: https://github.com/AlphaPrism-dev/prism-manager/issues/new/choose
+    about: Issues with the desktop Mod Manager client, 1-click install, or packaging.
+  - name: Mod Loader v2 & SD ELF Loader (AlphaPrism-dev/prism-loader)
+    url: https://github.com/AlphaPrism-dev/prism-loader/issues/new/choose
+    about: Loader boot issues, platform payloads, hook tables, and the MLv2 SDK.
+  - name: BIONZ Look Lab & LUT Converter (AlphaPrism-dev/look-lab)
+    url: https://github.com/AlphaPrism-dev/look-lab/issues/new/choose
+    about: Issues with the desktop or Android BIONZ Look Lab apps and LUT tools.
+  - name: QEMU & Software Emulators (AlphaPrism-dev/emulators)
+    url: https://github.com/AlphaPrism-dev/emulators/issues/new/choose
+    about: QEMU machine models, C peripheral code, overlays, and TCG plugins.
+  - name: Camera Firmware Identity Database (AlphaPrism-dev/devices)
+    url: https://github.com/AlphaPrism-dev/devices/issues/new/choose
+    about: Adding or updating canonical Sony camera firmware identities and capabilities.
+  - name: User Guides & Website (AlphaPrism-dev/website)
+    url: https://github.com/AlphaPrism-dev/website/issues/new/choose
+    about: User documentation, per-body support pages, and the mod catalogue website.
   - name: UVC/PTP contributor guide
-    url: https://github.com/ivica00/sony-a6400-research/blob/main/docs/CONTRIBUTING_UVC_PTP.md
-    about: Status, open workstreams and the rules for UVC/PTP contributions.
+    url: https://github.com/AlphaPrism-dev/prism-research/blob/main/docs/CONTRIBUTING_UVC_PTP.md
+    about: Status, open workstreams, and rules for UVC/PTP research contributions.
   - name: Consolidated UVC/PTP status
-    url: https://github.com/ivica00/sony-a6400-research/blob/main/docs/UVC_PTP_STATUS.md
+    url: https://github.com/AlphaPrism-dev/prism-research/blob/main/docs/UVC_PTP_STATUS.md
     about: Closeness matrix and remaining boundaries, with evidence links.
   - name: Evidence record format
-    url: https://github.com/ivica00/sony-a6400-research/blob/main/docs/evidence/README.md
-    about: How to record a claim with inputs, method, observation and limits.
+    url: https://github.com/AlphaPrism-dev/prism-research/blob/main/docs/evidence/README.md
+    about: How to record a research claim with inputs, method, observation, and limits.

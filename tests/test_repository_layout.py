@@ -10,6 +10,7 @@ Standard-library only so it can run in CI without the emulation dependencies.
 import re
 import unittest
 from pathlib import Path
+from tests.doc_pins import doc_pin  # doc/source-text pins run with PRISM_DOC_TESTS=1
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -45,8 +46,9 @@ ALLOWED_ROOT_FILES = (
     ".gitignore",
     ".mcp.json.example",
     ".stignore",
-    "AGENTS.MD",
-    "CONTRIBUTING.MD",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "CONTRIBUTING.md",
     "LICENSE",
     "README.md",
     "project_paths.py",
@@ -93,10 +95,16 @@ class TestRootDirectory(unittest.TestCase):
     def test_project_paths_stays_at_root(self):
         self.assertTrue((ROOT / "project_paths.py").is_file())
 
+    @doc_pin
     def test_standard_project_files_exist(self):
-        for name in ("README.md", "LICENSE", "CONTRIBUTING.MD", "AGENTS.MD", "pyproject.toml",
+        for name in ("README.md", "LICENSE", "CONTRIBUTING.md", "AGENTS.md", "pyproject.toml",
                      "requirements.txt", ".gitignore"):
             self.assertTrue((ROOT / name).is_file(), f"missing standard root file: {name}")
+        for exact in ("AGENTS.md", "CONTRIBUTING.md"):
+            self.assertTrue(
+                self._tracked_under(exact),
+                f"{exact} must be tracked with exact lowercase .md extension",
+            )
 
     def test_core_directories_exist(self):
         for name in TOP_LEVEL_DIRECTORIES:
@@ -211,6 +219,7 @@ class TestNoBareShimImports(unittest.TestCase):
 
 
 class TestDocumentationEntryPoints(unittest.TestCase):
+    @doc_pin
     def test_contributor_guides_exist(self):
         for relative in (
             "docs/ADDING_A_BIONZX_CAMERA.md",
@@ -221,6 +230,7 @@ class TestDocumentationEntryPoints(unittest.TestCase):
         ):
             self.assertTrue((ROOT / relative).is_file(), f"missing contributor document: {relative}")
 
+    @doc_pin
     def test_readme_links_the_multi_device_guide(self):
         readme = _read(ROOT / "README.md")
         self.assertIn("docs/ADDING_A_BIONZX_CAMERA.md", readme)
@@ -241,6 +251,7 @@ class TestDocumentationEntryPoints(unittest.TestCase):
         ):
             self.assertIn(test_module, ci_runner)
 
+    @doc_pin
     def test_ci_templates_and_runner_exist(self):
         for relative in (
             "tools/research/ci_check.py",

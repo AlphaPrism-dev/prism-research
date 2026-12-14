@@ -56,7 +56,7 @@ MLV2_RELEASE_ASSETS: dict[str, dict[str, object]] = {
         "url": f"{MLV2_RELEASE_BASE_URL}/shim.bin",
     },
 }
-ARRIVEDERCI_V5_RELEASE_REPO = "ivica00/bionz-x-research"
+ARRIVEDERCI_V5_RELEASE_REPO = "AlphaPrism-dev/prism-research"
 ARRIVEDERCI_V5_RELEASE_TAG = "mlv2-layout-build-5"
 ARRIVEDERCI_V5_ASSET: dict[str, object] = {
     "filename": "Arrivederci.mod",

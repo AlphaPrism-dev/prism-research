@@ -20,7 +20,7 @@
  *   opt-ins, performs ONE decisive foreign GET_JPEG poll sequence.
  *
  * SAFETY BOUNDARIES (see research/probes/README.md)
- *   - No bulk /dev/mem scan, ever.  AGENTS.MD records that a 16 MiB /dev/mem chunk
+ *   - No bulk /dev/mem scan, ever.  AGENTS.md records that a 16 MiB /dev/mem chunk
  *     read dropped USB and rebooted the camera (E0454).  This build refuses
  *     --devmem unless compiled with PROBE_ENABLE_DEVMEM=1, and even then accepts at
  *     most ONE read of at most 4096 bytes (no loop, no scan).
@@ -2451,7 +2451,7 @@ int probe_main(int argc, char **argv) {
     g_rep.bnd.bulk_scan = 0;
     g_rep.bnd.opened_device_node = 0;
 
-    add_note("read-only diagnostic; no bulk /dev/mem scan (AGENTS.MD E0454)");
+    add_note("read-only diagnostic; no bulk /dev/mem scan (AGENTS.md E0454)");
     add_note("probe authored offline; the authoring task did not run it on hardware");
     add_note("every read and directory walk is capped; caps are in bounds");
 

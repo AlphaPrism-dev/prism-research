@@ -26,6 +26,8 @@ import re
 import tomllib
 from pathlib import Path
 
+from tools.research.probe_fence import LEAD_STAMP, PROBE_STAMP
+
 ROOT = Path(__file__).resolve().parents[2]
 LEDGER_PATH = ROOT / "docs" / "map" / "coverage.toml"
 SOURCES_DIR = ROOT / "docs" / "map" / "sources"
@@ -45,7 +47,8 @@ OUTCOME_KEYS = (
     "gap",
 )
 ID_RE = re.compile(r"^U-[0-9]{2}$")
-EVIDENCE_RE = re.compile(r"^E([0-9]{4})(?::[A-Za-z0-9._-]+)?$")
+# Legacy four-digit ids and seven-digit lane ids (tools/research/record_ids.py).
+EVIDENCE_RE = re.compile(r"^E([1-9][0-9]{6}|[0-9]{4})(?::[A-Za-z0-9._-]+)?$")
 SECTION_21_RE = re.compile(r"(?ms)^###\s+2\.1\b.*?(?=^###\s|\Z)")
 EXPECTED_OUTCOME_IDS = tuple(f"U-{index:02d}" for index in range(1, 15))
 
@@ -112,6 +115,34 @@ def evidence_resolves(evidence_id: str, evidence_dir: Path = EVIDENCE_DIR) -> bo
     if match is None:
         return False
     return any(evidence_dir.glob(f"{match.group(1)}-*.md"))
+
+
+def evidence_is_probe(evidence_id: str, evidence_dir: Path = EVIDENCE_DIR) -> bool:
+    """R10 (Rec 4): whether the record carries the probe stamp (a forced what-if run)."""
+    match = EVIDENCE_RE.match(evidence_id)
+    if match is None:
+        return False
+    for path in evidence_dir.glob(f"{match.group(1)}-*.md"):
+        try:
+            if PROBE_STAMP in path.read_text(encoding="utf-8", errors="replace"):
+                return True
+        except OSError:
+            continue
+    return False
+
+
+def evidence_is_lead(evidence_id: str, evidence_dir: Path = EVIDENCE_DIR) -> bool:
+    """Gap 8: whether the record carries the a6700_symreach lead stamp."""
+    match = EVIDENCE_RE.match(evidence_id)
+    if match is None:
+        return False
+    for path in evidence_dir.glob(f"{match.group(1)}-*.md"):
+        try:
+            if LEAD_STAMP in path.read_text(encoding="utf-8", errors="replace"):
+                return True
+        except OSError:
+            continue
+    return False
 
 
 def validate(
@@ -267,6 +298,12 @@ def validate(
         for item in evidence:
             if not evidence_resolves(item, evidence_dir):
                 fail(label, f"{rule}: evidence id {item!r} does not resolve")
+            elif evidence_is_lead(item, evidence_dir):
+                fail(label, f"R10: evidence id {item!r} is a symbolic lead ({LEAD_STAMP}); leads are [I], never "
+                            "evidence (Gap 8)")
+            elif evidence_is_probe(item, evidence_dir):
+                fail(label, f"R10: evidence id {item!r} reports a probe run ({PROBE_STAMP}); a forced "
+                            "run is never delivery evidence (Rec 4)")
 
         if verdict == "delivered":
             if not resolved:
@@ -419,9 +456,12 @@ def _mutate_r6(ledger: dict) -> None:
 
 
 def _mutate_r7(ledger: dict) -> None:
-    row = _first_verdict(ledger, "untouched")
-    if row is None:
-        raise LookupError("no untouched row to strip")
+    row = _first_verdict(ledger, "untouched") or _first_verdict(ledger, "blocked")
+    if row is None:      # the ledger has no untouched row left: demote a partial row
+        row = _first_verdict(ledger, "partial")
+        if row is None:
+            raise LookupError("no row to demote to untouched")
+        row["verdict"] = "untouched"
     row["gap"] = ""
 
 
@@ -436,6 +476,25 @@ def _mutate_r8(ledger: dict) -> None:
 
 def _mutate_r9(ledger: dict) -> None:
     ledger["summary"]["delivered"] = 8
+
+
+#: Evidence id of the constructed stamped record the R10 mutations cite (written to a temporary
+#: evidence directory, never to docs/evidence).
+STAMPED_ID = "E9999"
+
+
+def _mutate_r10(ledger: dict) -> None:
+    row = _first_verdict(ledger, "partial")
+    if row is None:
+        raise LookupError("no partial row to cite a stamped record")
+    row["evidence"] = [STAMPED_ID]
+
+
+#: R10 mutations: (rule, description, mutation, stamp written into the constructed record).
+STAMP_MUTATIONS = (
+    ("R10", "evidence record carries the probe stamp", _mutate_r10, PROBE_STAMP),
+    ("R10", "evidence record carries the symreach lead stamp", _mutate_r10, LEAD_STAMP),
+)
 
 
 MUTATIONS = (
@@ -478,7 +537,25 @@ def run_self_test(ledger_text: str, areas: dict[str, dict]) -> int:
             passed += 1
         print(f"{'PASS' if tripped else 'FAIL'} {rule} {description}")
 
-    total = len(MUTATIONS)
+    import tempfile
+    for rule, description, mutate, stamp in STAMP_MUTATIONS:
+        candidate = tomllib.loads(ledger_text)
+        try:
+            mutate(candidate)
+            with tempfile.TemporaryDirectory() as tmp:
+                number = STAMPED_ID[1:]
+                (Path(tmp) / f"{number}-self-test.md").write_text(
+                    f"# E{number} self-test record\n\n{stamp}\n", encoding="utf-8")
+                violations, _, _ = validate(candidate, backlog_text, areas, evidence_dir=Path(tmp))
+            tripped = any(reason.startswith(f"{rule}:") and repr(STAMPED_ID) in reason
+                          for _, reason in violations)
+        except Exception:  # noqa: BLE001 - a broken mutation is a failed mutation
+            tripped = False
+        if tripped:
+            passed += 1
+        print(f"{'PASS' if tripped else 'FAIL'} {rule} {description}")
+
+    total = len(MUTATIONS) + len(STAMP_MUTATIONS)
     all_ok = clean_ok and passed == total
     print(f"{'OK' if all_ok else 'FAIL'} {passed}/{total} mutations trip; clean ledger {'passes' if clean_ok else 'fails'}")
     return 0 if all_ok else 1

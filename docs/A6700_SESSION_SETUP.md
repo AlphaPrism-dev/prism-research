@@ -88,16 +88,12 @@ resolver and skip when only the frozen pre-split copy is available, so run this 
 workspace layout after an emulator change and before either pull request. Decompiled output and raw
 evidence never go to the emulators repository.
 
-**Reproducing from inputs.** [REPRODUCE_A6700.md](REPRODUCE_A6700.md) lists the
-input identities and the host bootstrap steps. Check the inputs separately.
-
-**Tool availability.** This guide also records workflows from research checkouts
-with additional tools. This tree lacks `a6700_gate_run`, `a6700_runspec`, `a6700_trace`,
-`a6700_refs`, `a6700_cp_waits`, `a6700_symreach`, `a6700_binsearch`, `a6700_layout`,
-`a6700_ram`, `derived_ghidra` and `annotations`. Treat examples using those modules
-as historical. Check `tools/research/` and the installed module’s `--help` before
-using a recorded command. The tracked `a6700_cosim.sh` calls `a6700_link_harness`
-directly and does not implement the run-spec workflow in section 3.2.
+**Reproducing from inputs.** Inputs, their identities and the one bootstrap command:
+[REPRODUCE_A6700.md](REPRODUCE_A6700.md). `scripts/bootstrap` ends with
+`python -m tools.research.a6700_setup` (flags: `--list`, `--only <steps>`, `--skip <steps>`,
+`--verify`; env `BOOTSTRAP_SKIP_SETUP`, `BOOTSTRAP_SETUP_ARGS`), which runs each tool's
+`ensure_ready()` in dependency order. `python -m tools.research.a6700_inputs [--verify]` checks the
+inputs against `tools/research/a6700_inputs.toml`.
 
 ## 1. Checklist
 
@@ -139,6 +135,10 @@ tree and runs past the tool timeout (F-109).
    sh emulators/qemu-a6700/build_qemu.sh ~/qemu-a6700-build/qemu-11.1.4 ~/qemu-a6700-build/<id>
    QBIN=~/qemu-a6700-build/<id>/qemu-11.1.4/build/qemu-system-aarch64 venv/bin/python -m tools.research.a6700_run ...
    ```
+   `build_qemu.sh` finds the F-060 base tree itself (`A6700_BASE_TREE`, else `<build root>/{q11.1.4/,}qemu-11.1.4`)
+   and lists the trees it sees when the path argument is wrong (F-193).
+   Reuse one working tree for every experiment (section 3.2.1): a new private tree is a 1.4 GB clone, and
+   `a6700_store_gc --trees` deletes the old ones.
 
    **WSL host (2026-12-09, F-060, F-085):** the canonical base tree is
    `~/qemu-a6700-build/q11.1.4/qemu-11.1.4`. Since F-085 it holds the E9613 core patches
@@ -207,8 +207,21 @@ guard. `status --all` prints `guard on` or `guard OFF` per port; a server starte
 existed shows `guard OFF` until it is restarted at a time no one else uses it. The unix socket of
 the Java process is not guarded; the pinned bridges use TCP only. `--writable` is refused on 8089-8092
 and is meant for a private server on another port. Annotations go to the derived projects
-(`tools.research.annotations`), never to the shared ones. On 8089 the `ghidra` MCP tool list has no
+(`tools.research.annotations`), never to the shared ones. `start --port <shared port> --allow-scripts`
+enables `run_script_inline` and `run_ghidra_script` on that server and forwards them through the
+guard (off by default; restart the server to switch). It is for query scripts (batch xrefs, listings,
+bulk name lookups): the save and edit tools stay refused, but a script that edits changes the program
+in the server's memory until the restart, and a script that saves would change the project, so a
+script on a shared port never edits and never saves. On 8089 the `ghidra` MCP tool list has no
 `get_xrefs_to`; call the HTTP endpoint (section 2.4 examples) or use `get_functions fields=callers`.
+
+**Ghidra fallback chain and MCP envelope (F-226).** Many CP functions (vtable-only methods, for example
+`0xBF2EF2`) have no Ghidra function entry: `disassemble_function` and `force_decompile` answer 404 and that is
+not a negative result. Fall back in this order: `force_decompile` -> `disassemble_bytes` (a range) ->
+`a6700_disasm disasm cp --addr A --count N` (CP VAs need `--cp` or `--space ghidra`; the default file space
+mis-decodes them). `get_functions` needs `program` when several programs are open. The MCP wrapper returns
+`{content:[{type:"text", text:"<json>"}]}`: parse `JSON.parse(r.content[0].text)` (for example `.decompiled`);
+slicing the object as a string shows `[object Object]`.
 
 ### 2.1 Calling it
 
@@ -264,6 +277,9 @@ slides and drift check are in [A6700_ADDRESS_MAP.md](A6700_ADDRESS_MAP.md).
 appFw.so sites are Ghidra - `0x100000`). The `xrefs` header names the space; add
 `--print-space ghidra` to get a Ghidra column per site (for example `xrefs appFw.so 0x34bca4c
 --space vaddr --print-space ghidra` prints `ghidra 0x03593dec  vaddr 0x03493dec`).
+An `xrefs` call with no `--space` that finds nothing says so when the address may be a Ghidra address (F-188:
+`a6700_strmap callers` prints Ghidra addresses, so `xrefs appFw.so 0x35D2190` reads another function; add
+`--space ghidra`).
 For an AArch64 ELF, calls into the PLT print the import (`bl #0x28a0  ; <osal_lock@plt>`), named
 from `.rela.plt` through each `adrp x16 / ldr x17 / br x17` stub (F-101).
 
@@ -717,6 +733,37 @@ python -m tools.research.a6700_refs find 'dmm_module'     # strings by regex and
 python -m tools.research.a6700_refs build                 # rebuild and print row counts and timing
 ```
 
+- Friction batch B (F-182, F-195, F-212, F-225): `who` and `strings` take several addresses in
+  one call (`who 0x4CAB38 0x4CDF60`; the index needs no Ghidra function, so handler entries that
+  Ghidra lacks still answer; a single address keeps the old JSON shape, several give
+  `{"multi": [...]}`). A pointer word inside a run of consecutive code pointers that is not a
+  vtable prints `code-pointer table BASE slot N of M`. `writes --json` always carries the base
+  and value provenance (`base_src`, `value_src`) and a numeric `value` for constants. `--built`
+  stops after `--budget SECONDS` (default 120, 0 = unlimited), prints a progress line to stderr
+  every 500 candidates and says `partial` in the result (`built_progress`) when it was cut.
+- `a6700_disasm disasm --cp` now defaults to `--resync` (undecodable units become `.data` rows);
+  `--no-resync` restores the stop (F-186).
+- `annotations add ... label --data` accepts data tables and RAM objects whose address the code
+  index calls `undecodable`, `mid-instruction` or `outside-image` (F-189); a note is printed.
+- **`a6700-xref` (F-214, F-215, F-229; Rust crate, no Python wrapper).** Who references an address
+  without a linear sweep, so data blocks cannot desynchronise it. Build:
+  `cargo build --release --manifest-path tools/native/a6700-xref/Cargo.toml`; test with
+  `cargo test --manifest-path ...`. Inputs: a flat image file and its load base.
+  `a6700-xref thumb --image <cpapp-b.bin> --base 0x108000 --addr 0x11C6BD0 [--span 0x20]` lists
+  aligned words (struct holders with neighbouring words), `ldr rt,[pc]` literals, `adr.w` and
+  `movw`+`movt` pairs whose value is in `[addr, addr+span)`. `a6700-xref a64 --image <av-cam.bin>
+  --base <ORIL base> --addr A` lists `bl`/`b`, `adr`, `adrp`+`add`, `adrp`+`ldr/str`, `ldr xt,=lit`
+  and 8-byte words (arm64 LIRO images). Hits are independent decodes and may fall in data; the
+  raw encoding site is printed. It is a static census: "who touched this RAM word at run time"
+  stays with `a6700_trace` and rung reads (F-229).
+- **Register-built field accesses (F-198).** `a6700-xref field --image <cpapp-b.bin> --base 0x108000 --offset 0x64
+  [--window 12]` (Rust, same crate as above) lists Thumb `movw`/`movs rX,#OFF` followed by `ldr/str{b,h} rt,[rB,rX]` (no
+  shift) and `add{w} rD,rN,#K` followed by `[rD,#OFF-K]`, within the window and with no branch or call in between, over the
+  whole image in milliseconds. `a6700_refs writes/reads` now runs it by default whenever the binary is built (build line above;
+  `A6700_XREF_BIN` overrides the path): each hit is confirmed by a Capstone decode from the builder (same function, no branch,
+  the register not rewritten) and printed in the "register-built [I]" list, so `strb r,[base,rOff]` stores show up without
+  `--built` (about 0.5 s for `writes --offset 0x64 --width 1` on `cpapp-b.bin`). `--no-built` skips the pass; without the
+  binary `--built` keeps the slow Python pass and its `--budget`. Leads only [I]: no data flow past the window.
 - `writes`/`reads` at offset 0 print which `[rN]` forms are indexed (F-096): immediate forms with
   offset 0, stm/ldm register 0 and post-indexed `[rN],#imm` (form `post`); register-offset and
   helper stores (memset, setters) are not, so 0 sites is not a negative. A recorded window answers
@@ -738,6 +785,9 @@ python -m tools.research.a6700_ram --store '\\wsl.localhost\Debian\home\<user>\a
 # F-141: CP MMIO words of a plain-storage register window (cp-regs section) at the rung, no run;
 # stored values only (a model that derives a bit on read is not applied)
 python3 -m tools.research.a6700_ram --rung e9590 --cp 0xF5411400 --len 0x10 --words --mmio
+# raw bytes of one range to a file (up to 0x4000000 bytes; refused when a page is not in the stream),
+# e.g. a 640x480 RGBA8888 OSD buffer for a6700_fbdump
+python3 -m tools.research.a6700_ram --rung e9883c-e60000 --ap 0x438FB4100 --len 0x12C000 --out osdA.bin
 python -m tools.research.evidence_digest E9572..E9625 [--sections title,result,corrections,next]
 python -m tools.research.a6700_dump_summary artifacts/dumps/<state-2> artifacts/dumps/<state-3>
 ```
@@ -953,6 +1003,7 @@ sites with a constant id, and the interrupts the GIC has enabled at the rung.
 ```sh
 python3 -m tools.research.a6700_cp_waits --setup --rung e9590   # prepare and check the inputs
 python3 -m tools.research.a6700_cp_waits --rung e9590 [--all] [--json]
+python3 -m tools.research.a6700_cp_waits --rung e9590 --runnable   # only runnable and running tasks
 python3 -m tools.research.a6700_cp_waits --rung e9590 --coverage cov.json   # {"functions": [...], "irqs": [...]}
 python3 -m tools.research.a6700_cp_waits --rung e9590 --run RUN  # via tools.research.a6700_trace.coverage(run), when present
 ```
@@ -1080,13 +1131,50 @@ python -m tools.research.a6700_binsearch qid 0x003E014D [--window 8] [--json]   
   register in the window" (F-159). A64 partials have no `implied` key. A MOVT of the high half whose
   low half no move builds in the window is also a partial (`"anchor": "high"`, text `(MOVT)`): the
   census to use when the low half is loaded or computed. The scan reads raw encodings, so data blocks
-  cannot hide a site (a Capstone sweep census can); text mode prints 25 partials per file, `--json` all.
+  cannot hide a site (a Capstone sweep census can). Text mode only counts the partials per file; add
+  `--partial` to list them (25 per file; `--json` has all). `--within LO:HI[,LO:HI...]` keeps only sites
+  inside those address ranges (a function's bounds), so a common small immediate does not flood (F-179).
+  Cost (F-216, F-212): `--cp` or `--file` answers in seconds. The whole-tree scan (native engine) lists
+  the tree, opens each file once and scans on all cores (`--jobs N` limits the threads; progress lines go
+  to stderr every 5 s): about 1 s with a warm file cache and tens of seconds cold on the 50k-file
+  `usr_full` tree (it was I/O bound: two opens per file in series, plus a third Python pass for the
+  skip count, which the engine now reports itself). `--engine python` is the slow reference (minutes;
+  background it). The tree mode skips non-ELF images, so `cpapp-b.bin`/`av-cam.bin` need `--cp` or
+  `--file PATH --arch ...`; a positional path or a raw file without `--arch` fails at once with that spelling.
   Example: `a6700_binsearch consts 0x19DA1B8 --cp`.
 - **Raw image helpers (Rust only, F-205).** Build: `cargo build --release --manifest-path
   tools/native/a6700-binsearch/Cargo.toml`; run the binary directly (no Python wrapper):
   `a6700-binsearch ptr FILE VALUE... [--base B] [--json]` lists every little-endian 64-bit
   occurrence (any alignment) with file offset and VA; `a6700-binsearch table FILE --off O --size S
   --count N [--base B] [--json]` dumps fixed-size records as 32-bit words.
+- **Raw-image dump, table, string and signature helper (Rust only, F-187, F-199, F-221).** Inputs and
+  setup: `cpapp-b.bin` under `artifacts/a6700-boot/cp-fw/` (or `A6700_CP_IMAGE`; base `0x108000`),
+  `cargo` for `cargo build --release --manifest-path tools/native/a6700-cpdump/Cargo.toml`; tests:
+  `cargo test` in the crate. Run the binary directly; addresses are Ghidra addresses, hex.
+  `a6700-cpdump words LO HI [--cols 4]` word dump of a literal cluster, with string peeks for words that
+  point at a printable string; `rows ADDR --stride B --count N` table rows; `find VALUE [--range LO:HI]`
+  aligned words equal to VALUE (rows holding a pointer); `ptrs LO HI [--range LO:HI]` aligned words in
+  [LO,HI); `strings SUBSTR [--refs]` strings containing SUBSTR (+ words that point at them);
+  `sig ADDR... [--name N] [--mod M] [--file ELF] [--delta D] [--elf-va]` shortest byte window (4..32 bytes,
+  walking forward up to 256 bytes) that is unique in the file, printed as a `rel` gate line. ADDR is a Ghidra
+  address; for an ELF `--file` the tool maps it to the ELF VA by the ELF type (the table of
+  [A6700_ADDRESS_MAP.md](A6700_ADDRESS_MAP.md): `.so` +0x100000, `ET_EXEC` such as `im.elf` +0), no `--delta`
+  needed (`--elf-va`: ADDR is already an ELF VA; `--delta` overrides). A `.ko` (ET_REL) has no ELF VAs and is
+  refused with the pointer to `a6700-ap-tasks --gate`. One call from the launcher (F-187):
+  `a6700_gate_run --signature LIB GHIDRA_ADDR NAME [--sig-mod MOD]` runs `a6700-cpdump sig` and prints the gate line
+  (needs the built `a6700-cpdump`; `--rel-gate` stays the fixed-length variant). The `a6700_trace`
+  address-range filter and the register-name views of F-192 (`--cp-view evr|mtg`) are not part of it.
+- **Typed C from the Ghidra servers (Rust only, F-200).** `cargo build --release --manifest-path
+  tools/native/a6700-decomp/Cargo.toml`; `a6700-decomp ADDR... [--out DIR] [--ports 8093,8091,8089,8090]
+  [--program P] [--print]` asks `force_decompile` of each running server in turn (derived project
+  first; port 8089 needs `--program`) and writes one `<addr>_<name>.c` per function, or says what each
+  server answered. It never starts or changes a server (`ghidra_mcp status --all`).
+- **Link log filter (Rust only, F-205).** `cargo build --release --manifest-path
+  tools/native/a6700-linklog/Cargo.toml`; `a6700-linklog RUN_DIR_OR_FILE... [--queue 0x80C2019F]
+  [--len 0x10] [--epoch A..B] [--ext out,log,txt]` prints the log lines naming a queue id (whole hex
+  token) and/or a length, with the epoch of the line (`~N` = carried from an earlier line). The match is
+  format-agnostic over the model log shapes. The kernel-callers part (every OSAL send/receive of each
+  `.ko` with its constant queue id) is not built; it belongs to the F-201 queue-id tool.
 - Engines: the Rust crate `tools/native/a6700-binsearch` (built on first use; `--engine auto`, the
   default) and the pure-Python reference (`--engine python`), which give the same JSON
   (`tests/test_a6700_rootfs_index.py` compares them).
@@ -1211,7 +1299,7 @@ records the verdict as `verdict` and `verdict_reason` in `summary.json` and `sum
 | `--stall-after S` | `stall` | no new uart bytes for S seconds (off by default) |
 | `--stall-kill` | `head-freeze` | a gate-table milestone missed its guest-time deadline |
 | `--max-wall S` | `max-wall` | backstop, default 120 s (`--timeout` is the old name) |
-| (log size) | `log-cap` | `uart0.log` or `run.out` above 64 MiB |
+| (log size) | `log-cap` | `uart0.log`, `run.out` or the CP `stderr.log` above 256 MiB (override: env `A6700_LOG_CAP_BYTES`, bytes) |
 | (QEMU exits) | `exited` | QEMU stopped on its own; the status is in the reason |
 
 The gates read only `uart0.log`, `run.out` and the process state, so they are observer-free.
@@ -1368,6 +1456,24 @@ Rules from the friction log:
   `CP_MORE`: the tool builds the runner tokens and the rebind declaration, prints every env key it passes
   (empty ones flagged), and exits 60 (`option-missing`) right after launch when a requested option is not
   on the started QEMU command line (F-061).
+- **Plan-time option preflight (F-224).** Before any launch the plan refuses a machine-option set the
+  machine would refuse at startup: mutually exclusive options (`cp-front-key`, `cp-peer`, `cp-link`
+  pairwise; `=off` values do not count) and options that are not a property of the pinned QEMU binary
+  (a string scan of the binary; `--sd-card` adds `cp-front-media`, and the message names it as the source).
+  The check makes no claim for a binary that does not look like the a6700 build.
+- **`--qemu-arg SIDE:TOKEN` (F-217).** One raw QEMU argument word for the `cp` or `ap` QEMU per use, in
+  order (`--qemu-arg cp:-drive --qemu-arg cp:if=sd,index=1,file=PATH`). Appended to the side's runner
+  word list as `--qemu-arg=TOKEN`; CP words are also declared in the rebind. `-machine`/`-M` are refused:
+  machine options stay on `--cp-opt`/`--ap-opt`.
+- **`--send SIDE:ADDR` and `--module-gate` (F-211).** `--send ap:ADDR` (repeatable, single lowercase hex
+  token) adds `send=ADDR` to the trace plugin of that side (`sends.bin`; needs `--trace`/`--watch` on that
+  side). `--module-gate FILE.ko SYMBOL[+OFF] --rung R` prints the `K_<MODULE>_<SYMBOL> abs 0x...` gate line of a
+  kernel-module symbol on that rung (runs `a6700-ap-tasks --modules --gate`, build it on this side first;
+  [I]) and exits; use the address in an AP gate file or with `--send ap:ADDR`.
+- **`--find-option NAME` (F-220).** Lists the presets that pass the machine option and the CP option string
+  each produces, plus the launcher lines that name it.
+- **`--watch` and gate-file forms (F-219).** `--watch cp:ADDR+LEN:r|w|rw`: ADDR hex (0x optional), LEN decimal
+  or `0x`-hex (a bare hex LEN such as `1D0` is rejected). Gate-file addresses are one lowercase hex token.
 - Write gate files only with `--new-gates PATH` (stdin, refuses an existing file) or under
   `set -o noclobber` (F-062).
 - **`rel` gate line (F-104):** `--rel-gate LIB ELFVA NAME [--sig-len 16]` prints `NAME rel ELFVA SIG
@@ -1391,7 +1497,8 @@ Rules from the friction log:
   of the full run (`p003a-until1`: 6771 sample rows byte-identical to the full runs). A zero-hit row of
   an answered run only covers epochs up to the stop.
 - **AP processes, threads and VMAs of a rung (F-171):** `tools/native/a6700-ap-tasks` (Rust, build like the
-  index: `cargo build --release --manifest-path tools/native/a6700-ap-tasks/Cargo.toml`; run from the
+  index: `cargo build --release --manifest-path tools/native/a6700-ap-tasks/Cargo.toml`; `target/` is git-ignored,
+  so rebuild after every pull that touches `src/` (F-223: a stale binary lacks newer options such as `--modules`); run from the
   repository root in WSL): `a6700-ap-tasks --rung R --store ~/a6700-store [--pid N] [--threads]
   [--show-offsets] [--json] [--kallsyms FILE] [--raw FILE --raw-base PA]`. Lists tasks with state, syscall
   hint (futex address) and kernel frames; `--pid` adds that process's VMA table. It reads through
@@ -1401,6 +1508,16 @@ Rules from the friction log:
   [--regs x0,x30] [--context N]` compares the HIT sequence (label plus the chosen registers) of two
   runs and prints the first divergence; `a6700-gatelog any-reg RUN VALUE [--side ap|cp]` lists every
   hit, of any label, whose logged registers hold VALUE. RUN is a run directory or a log file.
+- **CP ring-scan diagnostic (F-232, default off).** No plugin or machine change: the existing
+  `pc_gate_trace` `regs`/`deref`/`deref2` gates already express it. Pass the preset
+  `tools/research/gate_presets/cp_ring_scan.gates.txt` as `--gates-cp` (alone, or merged into your CP gate
+  file). It gates the ring scan `0xBD25AE` (`r0` = ring_state; `deref=r0+0x4:4` is the runtime ring base,
+  `deref2=+0x0:8` the index pair `[base+0]`/`[base+4]`) and `0xBD2616` (`str r2,[r1]`, the slot address the
+  firmware stored). Log-only, so a run without the file is unchanged. Decode with
+  `a6700-gatelog ring RUN [--side cp]`: per scan it prints base, A, B, empty/ready, `scatter(A+1)`
+  (`slot = base + (((t<<2 & 0x07FFFFE0) | (t & 7)) << 5)`, `t = A+1`; the `movt r4,#0x7ff` at `0xBD2604`
+  makes the mask `0x07FFFFE0`, not the `0x7FFE0` of the E9813 text) and the logged slot, and flags a
+  mismatch. Hits past the gate's `max=` carry no values.
 - **One label's hits (F-093, F-092):** `python -m tools.research.a6700_gate_hits RUN LABEL
   [--comp ap|cp] [--deref] [--group-by REG] [--maps FILE]` prints the count, first/last icount and
   ~epoch, an epoch histogram and the distinct values per register. The log (plain or `.gz`) is
@@ -1444,6 +1561,14 @@ Rules from the friction log:
   (`tx_seq`); bytes left in a machine's own outbound queue end the run. The old sync (two `query-status`
   round trips) was not a delivery proof and diverged under parallel load. `harness.json`
   `timebase.barrier_polls` counts boundaries by polls needed.
+- **One-command boundary sample (E9880):** binaries from emulators `d39046a` on have the read-only
+  machine property `timebase-boundary` (run state, `vclock-ns`, icount and `cp-link-status` as one
+  JSON object). The harness probes it at the first boundary, checks that reading against the four
+  commands (`query-status`, `qom-get vclock-ns`, `query-replay`, `qom-get cp-link-status`) and then
+  sends one QMP command per poll instead of four; an older binary keeps the four commands. A QMP
+  command costs 0.26 to 0.5 ms per machine on the WSL host, so a poll drops from about 1.8 ms to
+  about 0.7 ms. `harness.json` `timebase.boundary_sample` names the path (`timebase-boundary` or
+  `four-commands`); `A6700_TB_BOUNDARY_PROP=0` forces the four commands (the A/B control).
 - **Doorbell counters (F-149):** an AP machine started with `cp-link` prints one line at exit,
   `a6700-cp-counters: pulses .. raises .. latched .. reraised .. latch_clear .. bell_in .. bell_out ..
   bell_out_dropped ..` (log only, emulators commit named F-149). The `bell pulse` and `doorbell P17.4
@@ -1500,7 +1625,7 @@ Rules from the friction log:
   saved with it; with the default those rungs are refused by name with a message that points at `--cp-backup 6cB`
   (history) or the current lineage. A named Backup that exists must match its pin; a missing one is a launch
   error that prints the rebuild command. The deprecated `CP_BACKUP` variable still overrides, with a notice.
-  The earlier `a6700_setup` step `cp-backup` verified the pin and rebuilt `ms` from the pinned `6cB`
+  The `a6700_setup` step `cp-backup` (run by bootstrap) verifies the pin and rebuilds `ms` from the pinned `6cB`
   file with `a6700_cp_backup_overlay make-mapb --base <...-6cB.bin> --ids 300a5,300a6,300a7,300a8,30101,3015e
   --grow-block0` (reproduces the pin byte for byte); `6cB` itself comes from `repin-mapb` (E9513). The Backup bytes
   are proprietary and never committed.
@@ -1519,8 +1644,9 @@ Rules from the friction log:
   (`A6700_REBIND_QEMU=<rung qemu sha256>` in the environment; the report then says `ACCEPTED via declared-in-spec`).
   `e9772-head` = binary `bins/lensdet-1521a1ee` (emulators `e072020`, `cp-lens-detect-open` default on) with the
   named CP Backup `ms-lg` (`ms` plus the map-B lens GPIO items `0xF90AA0`, `0xF90AA3..0xF90AAF`, E9772; pinned in
-  `a6700_runspec.BACKUPS`; the default since the owner decision of 2026-12-10, so `ms` rungs e9768k-*, e9770r-*
-  and e9771r-* need their preset or `--cp-backup ms`), for the cold lineage `e9772c-e34002` / `e9772c-e36004`:
+  `a6700_runspec.BACKUPS`; selectable with `--cp-backup ms-lg`; the default is now `ms-lg-ring`, the slot-ring layout
+  of `ms-lg`, since the coordinator decision of 2026-12-12 (E9872, preset `e9871-head`), so `ms` and `ms-lg` rungs
+  (e9768k-*, e9770r-*, e9771r-*, e9772c-*) need their preset or `--cp-backup ms` / `ms-lg`), for the cold lineage `e9772c-e34002` / `e9772c-e36004`:
   `python -m tools.research.a6700_gate_run --preset e9772-head --rung e9772c-e34002 --name <n> --gates-cp <file>`.
 - **Value chain walk (Rust, F-207).** `a6700-trace chain <run>/cp/trace 0xADDR --rung e9772c-e34002 --symbols cp-symbols.nm [--depth 8]`
   (from the repository root; `--ap` for AP RAM, `--raw FILE --raw-base PA` for a flat image; `--symbols` is an nm-style
@@ -1529,9 +1655,16 @@ Rules from the friction log:
   (`--copy NAMES`, default the memcpy family, or `--copy-pc`) and `insn.bin` has its call, destination, source and length are
   `r0..r2` at its entry and the next hop is `src + (ADDR - dst)`. It ends, with the reason printed, at an `mmio.bin` address,
   a writer named `Backup` / `rcv_msg` (or pc `0xBCCE8C`; `--stop-fn`, `--stop-pc`), a writer that computes the value (then use
-  `a6700_trace slice`), a missing table, or the depth. Not done: disassembly of the getter that returns the object (use
-  `a6700_disasm`), the Backup item id and the message queue id at the stop (read them at the call site). [I] until run on a
-  real rung and trace: tested on constructed tables only.
+  `a6700_trace slice`), a missing table, or the depth. At a `Backup` / `rcv_msg` stop it prints `r0..r3` at the last entry
+  of the stop function before the writer's icount (the Backup item id or receive queue id is one of them; which one follows
+  from the callee's signature, [I]); that needs `insn.bin` (`--trace-insn`), else the line says so.
+  **Getter hop (F-207):** with `--code FILE --code-base HEX` (a flat Thumb image such as `cpapp-b.bin`, base `0x108000`) and
+  `--symbols`, a last writer that is not a copy routine is decoded back from its store (at most 10 instructions, through
+  plain `mov`s). When the stored register came from `bl G` and `G` is `movw`/`movt`/`bx lr` or `ldr r0,[pc]`/`bx lr` returning
+  the stored value, the walk continues at that object address [I]; otherwise the line says why not. Run on the real rung
+  `e9772c-e34002` and trace `e9772-c1/cp/trace` (store pc `0x6b11f6` after `bl 0x6b98fc`: object `0x10C3AB0`, then its vtable
+  word `0xD04838`); the constructed-table tests stay in `cargo test`. A writer pc that no decode from the function start or a
+  resync within 40 bytes reaches is reported as such, not guessed.
 - **Layout check before a model build (Rust, F-206).** `a6700-layout-src check-source [--tree <emulators>/qemu-a6700] [--base REV]`
   compares the working tree with REV (default HEAD) for the machine sources `build_info.py` hashes and reports changed or
   removed `struct`/`union` definitions (rung identity), changed `DEFINE_PROP_*` entries (qdev field list) and changed `VMSTATE_*`
@@ -1544,6 +1677,58 @@ Rules from the friction log:
   did not record kernel code shows empty module rows instead of a wrong attribution. `a6700-trace writers DIR LO HI [BEFORE_IC]`
   groups every watched store in the range by (pc, size, address) with counts and first/last value, next to the `lastw` row.
   [I] until run on a real AP trace: tested on constructed tables only.
+- **Trace queries added for the friction batch C (F-190, F-198, F-199, F-201, F-204, F-208, F-213, F-218).**
+  - *Address ranges (F-190, F-199).* `a6700_trace mmio --addr LO-HI` (or `--range LO-HI`; for `watch`, `--range N` stays the watch
+    range index) keeps the registers in the range; `who-wrote LO-HI` takes a hex range as well as `ADDR+LEN`. A `watch` on a run
+    without `watch.bin` now says that the file exists only when the run started with `a6700_gate_run --watch SIDE:ADDR+LEN:r|w|rw`.
+  - *Value and icount filters (F-213).* `a6700_trace who-wrote ADDR[+LEN] --value V[,V...]` keeps the `lastw` rows whose last value
+    is V and the `watch` stores of value V (watch keeps every store, `lastw` only the last). `a6700_trace sends --ic LO..HI`
+    (plugin icounts; also `a6700-trace sends|senders|qid ... ic=LO..HI`) keeps the send records inside the window (the retry
+    window). Edge coverage: `edges.bin` holds INDIRECT branches only (`blx rM`, `bx rM`, `ldr pc`, `tbb/tbh`, AArch64 `blr/br`);
+    a direct `bl` to a helper never appears in `callers`. For direct callers use `a6700_refs who`; to learn whether a helper ran,
+    `a6700_trace never-ran`; extending the plugin to direct `bl` targets was not done.
+  - *Distinct writers (F-208, F-198).* The plugin option `writers=on` writes `writers.bin` (kind `writers`, version 2, 48-byte
+    records: word address, pc, last value, first ic, last ic, count u32, size u8, byte offset u8, pad) with up to 8 distinct writers
+    per last-writer word (`writers_cap=N` words, default 2000000; overflow is counted in `meta.json` `lastw.writers_overflow`).
+    `lastw.bin` is unchanged (so old readers and old runs keep working; `writers.bin` is optional everywhere). Enable it for a
+    gate run with `A6700_TRACE_WRITERS=1` in the environment of `a6700_gate_run`. `a6700-trace writers DIR LO HI` and
+    `a6700_trace who-wrote` print the rows that overlap the asked bytes, so a byte field (`strb`) is told from its neighbours;
+    `who-wrote` also warns when the single last store of a word does not cover the asked byte. The refs-index half of F-198 (a
+    `movw #imm` plus register-offset `strb`) is not part of `a6700-trace`; it stays with `a6700_refs`.
+  - *AP last-writer table (F-204).* `lastw=` is a virtual range sized for CP DRAM; for the AP the plugin option
+    `lastw_phys=LO-HI` keys the table by the physical RAM address of each access (`qemu_plugin_hwaddr_phys_addr`), which covers
+    kernel, module and `av-cam.bin` stores. Set `A6700_TRACE_AP_LASTW_PHYS=LO-HI` (hex) for `a6700_gate_run --trace ap`; the
+    AP trace then also records memory callbacks (cost: every AP RAM access). `lastw.bin` `addr` is then PHYSICAL (`meta.json`
+    `lastw.phys` is true); `a6700_trace diff --side ap` and `who-wrote --side ap` work with it. `sends.bin` on the AP needs
+    `a6700_gate_run --send ap:ADDR` (F-211) with the kernel VAs from `a6700-ap-tasks --modules --gate`. [A] the physical
+    address of RAM is `mr->addr + offset` of the RAM block (QEMU 11.1 plugin API); the plugin compiles, an AP recording
+    with it has not been run.
+  - *Who sends on queue X (F-218).* `a6700-trace senders <run>/cp/trace [--queue 0xID] [--ic LO..HI] [--symbols NM] [--limit N]`
+    groups `sends.bin` by CALLER FUNCTION (the return address mapped through an nm-style symbol file): sends, return sites,
+    ids and send entries per function. Without `--symbols` the rows are keyed by return address.
+  - *Queue id owner (F-201, F-205).* `a6700-trace qid [ID...] [--kernel-callers] [--rung R [--store DIR] [--python CMD] |
+    --waits-json FILE] [--no-auto] [--root DIR] [--repo DIR] [--thumb FILE[@BASE]]... [--a64 FILE[@BASE]]... [--symbols NM]
+    [--cp DIR] [--ap DIR] [--ic LO..HI] [--limit N]` decodes the id (bit 31 / bits 30..28: peer processor or local, [I]
+    from the `osal_snd_msg` decompile, E9770) and scans for the construction site (Thumb-2 `movw`/`movt`, AArch64
+    `movz`/`movk`, raw pattern search so the linear-sweep desync of F-214 cannot hide a hit). **The image set is
+    automatic**: every AArch64 ELF of `artifacts/a6700-boot/analysis/usr_full` (user space, libraries, the 120 kernel
+    modules), `vmlinux.bin`, `av-cam.bin` (flat, `0xffffffc001000000`) and the CP image (`cpapp-b.bin`, Thumb-2 at
+    `0x108000`, or `A6700_CP_IMAGE`); a missing input stops the tool with its path (E9771: an id built only in an image
+    that was not searched is invisible). `--root` changes the rootfs tree, `--thumb`/`--a64` add images, `--no-auto`
+    turns the automatic set off. Sites in ELF files print `ELF VA`, in kernel modules `section+off in function+off`.
+    A cold run over the whole set reads about 700 MB of rootfs (about 1 minute over `/mnt/c`, several seconds warm).
+    **Waiting task (F-201):** `--rung R` runs `python -m tools.research.a6700_cp_waits --rung R --all --no-signals
+    --json` from the repository root (use `--python` for the interpreter that has the rung store, e.g. the WSL venv;
+    `--waits-json FILE` takes a saved report) and joins the CP OSAL queue at index `id & 0xFFFF` to its waiting
+    tasks (task id, entry, name, state, saved pc, return candidates) [O, rung RAM]. The AP side has no queue
+    directory decoder: AP waiters are not joined (the CP match is a lead, not proof which processor owns the id).
+    **Kernel callers (F-205):** `--kernel-callers` lists every OSAL send (`osal_snd_msg`, `osal_snd_sync_msg`,
+    `osal_snd_sync_direct`), receive (`osal_rcv_msg_tmo`) and register (`osal_reg_msg_queue_cb`,
+    `osal_reg_sync_msg_queue_cb`) call of each kernel module in the set with its constant queue id (x0), from the
+    `R_AARCH64_CALL26` relocations plus a backward `movz`/`movk` scan in the enclosing function; with ids, only the
+    calls with those ids. Sites whose x0 is loaded, computed or passed in print `not constant` with the reason. [I]:
+    static, ignores conditional-branch joins; modules have no local symbols, so many sites show "(no symbol)" and a
+    bounded prologue guess. Tested on constructed instruction bytes and on the real `codec_drv.ko`/`dmm.ko`.
 - **Kernel module gates without hand work (Rust, F-203).** In WSL from the repository root:
   `a6700-ap-tasks --rung R --modules --gate path/osal_uipc.ko osal_snd_msg --gate path/osal_uipc.ko osal_rcv_msg_tmo+0x10
   --write-maps RUN/ap/maps.txt --avcam artifacts/a6700-boot/av-cam.bin` prints the loaded modules (name, core base, size; the
@@ -1657,6 +1842,65 @@ cp = "../artifacts/a6700-boot/gates/e9637_cp_gates.txt"
 ap = "../artifacts/a6700-boot/gates/e9637_ap_gates.txt"
 ```
 
+### 3.2.1 Storage retention (`a6700_store_gc`, automatic before every run)
+
+Inputs and setup: none beyond the store (`~/a6700-store/cosim`, `~/a6700-runs`, `~/qemu-a6700-build` in WSL;
+`A6700_STORE`, `A6700_PAIR_ROOT`, `A6700_RUNS`, `A6700_QEMU_BUILD` override). Python reason: filesystem policy glue
+called by the Python harness.
+
+Where rungs go. `project_paths.a6700_pair_root()` resolves `A6700_PAIR_ROOT`, else `<store>/cosim` when that
+directory exists (a cold run without `--like` included), else the checkout's `artifacts/a6700-boot/snapshots/cosim`.
+Saving a rung under the checkout on a Windows drive (native or `/mnt/<letter>/`) is refused with one message
+(`a6700_link_harness --pair-save`, `finalize_rung`); `A6700_ALLOW_REPO_RUNGS=1` overrides it on purpose.
+
+```sh
+venv/bin/python -m tools.research.a6700_store_gc            # dry run, all defaults, sizes are APPARENT
+venv/bin/python -m tools.research.a6700_store_gc --apply    # delete; prints the real free-space delta per filesystem
+venv/bin/python -m tools.research.a6700_store_gc --trees    # also the private QEMU build trees (add --apply)
+```
+
+Defaults and rules (dry run unless `--apply`; every decision is printed):
+
+| Object | Rule | Never deleted |
+|---|---|---|
+| Run directory | big files (`*.qcow2`, `*.bin` of 1 MiB or more: overlays, `lastw.bin`, `irq.bin`, `sends.bin`) of all but the newest `--keep-run-disks 10` runs | every small file (run spec, logs, gate logs, summaries, receipts); runs that saved a rung named in `PINNED` or in a preset, or that `PINNED`/a preset names; runs with a file written in the last 30 minutes. Pinned runs take no slot |
+| Pair rung | per family (tag without `-e<epoch>`) the newest `--keep-rungs 3`; the whole family of the newest rung | tags in `<root>/PINNED` or `--pin`; rungs named by a preset of `a6700_gate_run.PRESETS` (tag or `<family>-e..`); rungs another kept rung's `layout-rebind.json` / `pair.manifest.json` names; rungs written in the last 30 minutes or saved by a live run |
+| Build tree | everything not listed here | `bins/`, base trees (`src`, `q<ver>`), the newest tree by mtime, the tree named by the newest frozen binary's `tree.json` and by presets of that binary, trees named in `docs/a6700-cp/NEXT_SESSION.md`, `--keep-tree`, trees built in the last 30 minutes |
+
+`a6700_gate_run` calls `store_gc.auto_retention` before it starts or detaches a run. It acts when the filesystem of
+the run or rung root, or the host drive under the WSL disk (`/mnt/c`; `A6700_HOST_FREE_PATH` overrides), has less
+than `A6700_FREE_GB` free (default 100). It applies the run and rung rules (never the tree rule), prints one line
+(`store retention ...: removed N run files and M rungs ...; store free X -> Y GB (+Z GB real)`) and never fails the
+run (`A6700_AUTO_GC=0` disables it). When the host drive is still below the threshold it adds the hint
+`compact the WSL disk: scripts/compact_wsl_disk.ps1`.
+
+Apparent versus real. The run root and the store are one xfs reflink image: a copy-on-write rung counts fully in a
+dry run but frees only its own blocks. Read the real gain from the `--apply` free-space delta, not from the dry run.
+The image (`/var/lib/a6700-store.xfs`) is mounted with `discard`, so deletes punch holes in it at once. The WSL root
+(`ext4`, also `discard`) holds the build trees. `ext4.vhdx` returns space by itself when it is a sparse VHD
+(`wsl --manage <distro> --set-sparse true`, distro stopped; the NTFS attribute `SparseFile` on `ext4.vhdx` shows it);
+otherwise run `scripts/compact_wsl_disk.ps1` from an elevated PowerShell (it refuses while `qemu-system` runs in WSL
+unless `-Force`, shuts WSL down, compacts with `Optimize-VHD` or `diskpart` `compact vdisk`, prints the size before
+and after).
+
+Build trees. A frozen binary under `bins/` does not read its build tree: it is a single executable, its probe and
+trace plugins are prebuilt under `artifacts/a6700-boot/plugins/<tag>`. Deleting a tree costs rebuild time only
+(a clone of `q11.1.4` is a plain 1.4 GB copy on ext4, and its first build is a full build) and one convenience: a probe or trace plugin *rebuild*
+for a binary whose `tree.json` names a deleted tree falls back to any kept tree with the same `qemu-plugin.h`
+SHA-256 (the manifest records it); binaries frozen before `tree.json` need `A6700_QEMU_TREE=<tree>` for that.
+Reuse trees: keep one long-lived incremental tree and rebuild it per experiment
+
+```sh
+A6700_BIN_ID=<id> sh emulators/qemu-a6700/build_qemu.sh ~/qemu-a6700-build/q11.1.4/qemu-11.1.4 ~/qemu-a6700-build/<working-tree>
+```
+
+with the same `<working-tree>` directory every time (`ninja` rebuilds only what changed and `A6700_BIN_ID` freezes each
+result under `bins/`). Clone a new tree only for a reason that needs a second binary tree at the same time (parallel
+agents building concurrently, an older machine base); name it after the owner and delete it when done.
+
+By hand: `du -sh ~/a6700-xfs/* ~/qemu-a6700-build/bins ~/qemu-a6700-build`, then the dry run above; `--pin <tag>` or a
+line in `PINNED` protects a rung; `df /mnt/c` shows the host drive.
+
 ### 3.3 Fenced what-if forks (`a6700_gate_run --probe-poke`, RE pipeline review Recommendation 4)
 
 **Purpose.** A probe tests whether a hypothesis is *sufficient* and shows the next blocker. Example: "if
@@ -1736,6 +1980,8 @@ python -m tools.research.a6700_trace insn --pc 0x1E396C [--limit 20] --run e9641
 python -m tools.research.a6700_trace slice r0 --at 0x1E396C --run e9641-w1                # full chain
 python -m tools.research.a6700_trace callers 0x1E396C --run e9641-w1      # observed indirect edges
 python -m tools.research.a6700_trace never-ran 0x754CAA 0x75D890-0x75D900 [--file fns.txt] --run e9641-w1
+# a hit lists the translated blocks behind it (F-191): "block start here xN" = runs that entered AT the address;
+# "inside block VA+SIZE xN" = a block that only contains it (the address ran only when that block ran from its start)
 python -m tools.research.a6700_trace read-never-written --top 50 --run e9641-w1
 python -m tools.research.a6700_trace irqs --enabled-never-raised --run e9641-w1 [--rung R] [--window-only]
 python -m tools.research.a6700_trace watch --limit 100 --run e9641-w1
@@ -1848,13 +2094,14 @@ Tracked:
 - [emulators/qemu-a6700/README.md](https://github.com/AlphaPrism-dev/emulators/blob/main/emulators/qemu-a6700/README.md)
   in the emulators checkout (section 0): machine build and device-model options.
 
-**Generated summaries.** Preserve the update and index between `<!-- generated:... -->` markers in
-[a6700-cp/FINDINGS.md](a6700-cp/FINDINGS.md) and the related checkpoint text in
-AGENTS and [CURRENT_STATE.md](CURRENT_STATE.md). Do not edit them by hand. The recorded generator
-`a6700_summaries` is absent from this tree. Its parameters are in
-[a6700-cp/summary.toml](a6700-cp/summary.toml). For changes to map sources,
-run `python -m tools.research.knowledge_map build` and `check`. The map builder
-does not regenerate those summaries.
+Generated summaries: the a6700 update and index blocks of
+[a6700-cp/FINDINGS.md](a6700-cp/FINDINGS.md), the AGENTS.md checkpoint line and the
+[CURRENT_STATE.md](CURRENT_STATE.md) a6700 paragraph sit between `<!-- generated:... -->`
+markers and are rendered from the evidence records (title, date) and the map sources (claims,
+frontier items). Do not edit them by hand; edit the record or `docs/map/sources/*.toml`, then
+run `python -m tools.research.a6700_summaries --write` (CI runs `--check`). The few hand-set
+parameters (first record of the current batch, frontier ids, checkpoint wording) are in
+[a6700-cp/summary.toml](a6700-cp/summary.toml).
 
 Two record tiers:
 
@@ -1867,17 +2114,14 @@ Two record tiers:
   write a full record citing its receipt.
 
 Test loop: the default `python -m unittest discover -s tests -q` skips doc and source-text
-pin tests (`@doc_pin`, `tests/doc_pins.py`). Before committing doc changes, run
+pin tests (`@doc_pin`, `tests/doc_pins.py`). Before committing doc changes, and in CI, run
 them with `PRISM_DOC_TESTS=1` (PowerShell: `$env:PRISM_DOC_TESTS = "1"`).
 
-Run the tracked ILCE-6700 and CP tests from the repository root. Include the
-separate status module to exercise the doc pins.
-
-```sh
-python -m unittest discover -s tests -p "test_a6700_*.py" -q
-python -m unittest discover -s tests -p "test_cp_*.py" -q
-PRISM_DOC_TESTS=1 python -m unittest tests.test_research_status_sync -q
-```
+a6700 behaviour subset: `python -m tools.research.a6700_tests` runs `tests/test_a6700_*.py`,
+`tests/test_cp_*.py` and `tests/test_frontier_check.py` with the pins skipped (`--with-pins`
+runs them too, `--list` prints the files). Only pins on emulator-source text are tagged in
+that subset; pins that protect a safety property (for example the loader source in
+`test_a6700_jiritsu_dump.py`) or a policy classification stay untagged and always run.
 
 Git-ignored (local only, under `artifacts/a6700-boot/analysis/`; the preflight lists the
 newest five):
@@ -1936,7 +2180,7 @@ that exists only in a git-ignored file does not survive a fresh checkout.
   become a proposal at 3 occurrences and go to an implementer at 5 (see the promotion rule in that file).
 
 - **Briefs are posed against the frontier's hypothesis table** (`docs/a6700-cp/frontier/<F-id>.toml`,
-  review rows manually here because `frontier_check` is absent). The
+  checked by `python -m tools.research.frontier_check`; RE pipeline review recommendation 5). The
   coordinator owns the table, picks the next task by cheapest discriminator first, and each brief
   names the row ids it should support, refute or split. A record that confirms or refutes a row
   updates its status and evidence in the same change; a refuted row keeps its line.
@@ -1950,8 +2194,11 @@ that exists only in a git-ignored file does not survive a fresh checkout.
   what never ran and which enabled interrupts never fired (`a6700-trace never-ran`,
   `irqs --enabled-never-raised`), and answers writer questions from a recorded window
   (`a6700-trace who-wrote`). A static writer chase (`a6700_refs writes`) only confirms a named
-  candidate. Sufficiency is tested in a fenced probe-poke fork (owner yes per probe), never by a
-  machine default.
+  candidate. Sufficiency is tested in a fenced probe-poke fork, never by a
+  machine default. The agent runs a simulator probe itself: no per-probe owner yes is needed
+  (owner decision 2026-12-11; a fork from a snapshot rung, QEMU only, a lead and never evidence).
+  A probe never touches the real camera (no USB, no `/dev/mem`, no reads); camera access keeps
+  the rules of the root `AGENTS.md` and needs the owner's explicit per-incident go-ahead.
 - **Typed output.** Raw Thumb-2 vtable or C++ object code is read through typed decompiler
   output and the annotation ledger.
 - **Census frozen.** The CP map census and its maturity percentage are not a goal; decode device
@@ -1966,9 +2213,12 @@ that exists only in a git-ignored file does not survive a fresh checkout.
 E-id: gate files `gates/eNNNN_{cp,ap}[_gK]_gates.txt`, runs `eNNNN-gK`, notes `notes/eNNNN/`.
 Do not start a separate counter for gate sets or runs; mismatched numbers (run `e9633-g1`
 belonging to record E9637) made cross-reading error-prone.
-The coordinator allocates the E-id before the brief: take the highest id used anywhere
+The coordinator allocates the E-id before the brief with `python -m tools.research.knowledge_map
+next-ids`: a lane id `E67NNNNN` (names `e67NNNNN...`), one past the highest lane number used anywhere
 (`docs/evidence/`, `artifacts/a6700-boot/gates/`, `artifacts/a6700-boot/analysis/notes/` and the WSL
-run directory `~/a6700-runs/`) plus 1. Implementer and test runs use their own prefixes
+run directory `~/a6700-runs/`). Do not continue the four-digit numbers (`E9884`): `knowledge_map
+check` refuses a new one ([docs/map/README.md](map/README.md#ids)). Names of existing runs, gates
+and notes (`e9883-*`) stay as they are. Implementer and test runs use their own prefixes
 (`det-*`, `mb-*`, `lay-*`, `p003*`), never a bare E-id (F-089).
 
 ### 5.1 Agent rules moved from `emulators/qemu-a6700/AGENTS.md` (full text; the AGENTS file links here)

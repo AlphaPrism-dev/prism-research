@@ -1,5 +1,9 @@
 # Camera Mods & Installation Guide
 
+> [!WARNING]
+> **Active development has moved.** This directory is a frozen pre-split copy retained temporarily for legacy test compatibility.
+> Please open mod issues and pull requests in **[`AlphaPrism-dev/prism-mods`](https://github.com/AlphaPrism-dev/prism-mods)** (or **[`AlphaPrism-dev/prism-loader`](https://github.com/AlphaPrism-dev/prism-loader)** for Mod Loader v2 / SDK). See [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+
 Runtime mods for Sony **BIONZ X (`CXD90045`)** cameras load through a guarded RAM-only loader (`Mods` tab 7 in the Sony menu). The loader does not write firmware to flash. Sony can still save settings that a mod changes, as with the Arrivederci color matrix.
 
 > [!TIP]

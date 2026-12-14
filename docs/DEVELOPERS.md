@@ -2,7 +2,9 @@
 
 About 90 % of development runs offline, in Python and C, on two complementary emulators.
 Camera dumps and private artifacts stay local and are excluded from Git.
-Browse open engineering tasks, binary shard progress, and the searchable knowledge map in the **[Interactive Contributor Portal](https://ivica00.github.io/bionz-x-research/)** ([source](site/README.md)).
+Browse open engineering tasks, binary shard progress, and the searchable knowledge map in the **[Interactive Contributor Portal](https://alphaprism-dev.github.io/prism-research/)** ([source](site/README.md)).
+
+> **Multi-repo workspace:** `AlphaPrism-dev` is split into dedicated repositories (`prism-research`, `emulators`, `prism-mods`, `prism-loader`, `prism-manager`, `look-lab`, `devices`, `website`). For cross-repo work, bootstrap sibling clones via [`AlphaPrism-dev/workspace`](https://github.com/AlphaPrism-dev/workspace); see [`CONTRIBUTING.md`](../CONTRIBUTING.md) for PR routing.
 
 ## Quick start
 
@@ -55,7 +57,7 @@ Other machines: [`emulators/`](../emulators/README.md) (`ILCE-6700` research mac
   cleanly instead of faking success.
 - **Safe hardware inspection.** Read-only probes are allowed; bulk `/dev/mem` sweeps that can reboot
   the camera are banned. Every `/dev/mem` access goes through `tools/devmem_policy.py`
-  ([AGENTS.MD](../AGENTS.MD)).
+  ([AGENTS.md](../AGENTS.md)).
 
 ## Where to go next
 

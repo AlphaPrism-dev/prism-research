@@ -1,9 +1,26 @@
-# Sony BIONZ X Mods & Camera Emulator
+# AlphaPrism Research (`prism-research`)
 
-Reversible mods for Sony **BIONZ X** cameras (a6400, a6400A, a6100, ZV-E10), and emulators
-that boot the real camera firmware on a PC. Every claim below links to a dated evidence record.
+Reverse engineering, hardware contracts, dated evidence records, firmware maps, and clean-room analysis tools for Sony **BIONZ X** (`a6400`, `a6400A`, `a6100`, `a6000`, `a5000`, `ZV-E10`, `a7C`, `a7 III`, `a7R IVA`, `RX100 VII`) and **BIONZ XR** (`ILCE-6700`) cameras. Every claim below links to a dated evidence record.
 
-**[Install mods](#install-in-5-minutes)** · **[What works](#what-works-today)** · **[Is it safe?](#is-it-safe-how-do-i-undo-it)** · **[Help us test](#help-us-test)** · **[Developers](docs/DEVELOPERS.md)** · **[All docs](docs/INDEX.md)**
+**[AlphaPrism Ecosystem](#alphaprism-ecosystem--which-repo-do-i-need)** · **[What works](#what-works-today)** · **[Install mods](#install-in-5-minutes)** · **[Is it safe?](#is-it-safe-how-do-i-undo-it)** · **[Developers](docs/DEVELOPERS.md)** · **[All docs](docs/INDEX.md)**
+
+---
+
+## AlphaPrism Ecosystem — Which repo do I need?
+
+`AlphaPrism-dev` is split into focused repositories. **Please open issues and pull requests in the owning repository** (see [`CONTRIBUTING.md`](CONTRIBUTING.md)):
+
+| If you are looking for… | Repository |
+| :--- | :--- |
+| **Reverse engineering, evidence records, firmware maps, research tools** | [`AlphaPrism-dev/prism-research`](https://github.com/AlphaPrism-dev/prism-research) *(this repo)* |
+| **Camera mods, manifests, and mod releases** | [`AlphaPrism-dev/prism-mods`](https://github.com/AlphaPrism-dev/prism-mods) |
+| **Mod Manager desktop client & installer** | [`AlphaPrism-dev/prism-manager`](https://github.com/AlphaPrism-dev/prism-manager) |
+| **SD ELF Loader, payloads, hook tables, Mod Loader v2 SDK** | [`AlphaPrism-dev/prism-loader`](https://github.com/AlphaPrism-dev/prism-loader) |
+| **BIONZ Look Lab (desktop/Android) & LUT converter** | [`AlphaPrism-dev/look-lab`](https://github.com/AlphaPrism-dev/look-lab) |
+| **QEMU & software emulators (`sony-a6400`, `sony-a6700`, etc.)** | [`AlphaPrism-dev/emulators`](https://github.com/AlphaPrism-dev/emulators) |
+| **Sony camera firmware identity database & capabilities** | [`AlphaPrism-dev/devices`](https://github.com/AlphaPrism-dev/devices) |
+| **User guides, per-body support pages, mod catalogue** | [`AlphaPrism-dev/website`](https://github.com/AlphaPrism-dev/website) |
+| **Multi-repo developer/agent workspace (`repos.lock`)** | [`AlphaPrism-dev/workspace`](https://github.com/AlphaPrism-dev/workspace) |
 
 ---
 
@@ -29,14 +46,18 @@ More mods, formats and per-build notes: [mods/README.md](mods/README.md).
 
 | Camera | Level |
 | :--- | :--- |
-| `ILCE-6400` | Mods and SD auto-boot verified on camera; full-system QEMU + user-space Unicorn emulation (HLE codecs, synthetic sensor data) |
-| `ILCE-6400A` | Mods and SD auto-boot verified in QEMU ([`mods/ilce_6400a/`](mods/ilce_6400a/README.md)) |
-| `ILCE-6100` | PhotonBin 6MP and Mod Loader v2 SD boot verified on camera |
-| `DSC-RX100M7` | Firmware 1.00, build `29110_03.2021050601`. The build CLI selects the original Phase B menu core. Verified offline against the owner's release. [Target guide](docs/evidence/mods/rx100m7-phase-b-core.md) |
-| `ZV-E10` | Touch menu by direct RAM injection verified on camera; Mod Loader untested |
-| `ILCE-7C` | Experimental `sony-a7c` QEMU machine and `mlv2 --target a7c` port ([E9203](docs/evidence/9203-ilce-7c-qemu-and-mlv2-port.md), [E9204](docs/evidence/9204-ilce-7c-menu-after-liveview-and-focus-bracket.md), [E9317](docs/evidence/9317-ilce-7c-camcore-sequence-errors-and-s-ele-refresh-assert.md), [E9318](docs/evidence/9318-ilce-7c-mod-loader-core-load-cpu-pin-and-menu-relayout.md)) |
-| `ILCE-6600` · `ILCE-7M3` · `ILCE-7RM4A` | Reference profiles: symbols and USB IDs mapped offline, waiting for testers |
-| `ILCE-6700` (BIONZ XR) | Research only: the AP machine boots the camera-derived kernel through userspace, reaches the first GPE draw and answers the CP-bound reply chain through the icdt `0x2a` resolve; the standalone CP machine runs the real AArch64 EL3 loader, the unit-config/registry path, the full `tsk_init` sequence, a fail-closed PCIe DMAC model, the mapped AIF/AIC and CamCore register windows and the CP side of the typed link, and the co-simulation harness bridges both machines' link endpoints, and the CP's first bank-A publish now reaches the link as WRITE frames (E9295). The AP display head now walks to idx 30 through the ADF service rows `0x909C015B`, `0x909A015A` and `0x92840747` `0x0161` (E9302-E9304), the counted RdcL0 groups move the CP stop to `0xF3820158` (E9299), and the CAM_INIT `0x6C` overlay passes both gates while `0x00FA007B` still aborts without a derivable value (E9300, E9301). The retail BK4 volume carries the all-ones sentinel in map A and the real pointer `0x8_09139000` in map B (E9311); that address holds the preload `sabin/idt_cam.bin`, whose first halfword is the required `0x003D`, so the derived `0x6C`+`0x7B` overlay removes the NULL read but CAM_INIT still does not complete (E9312, E9313), and the `0x90040193` pid `0x4037` still-unlock row is decoded as send-only with the head now freezing on an unmodelled `0x90030001` pid `0x4022` row (E9314). Preloading the found `sabin/idt_cam.bin` block at `0x09139000` together with the `0x6C`+`0x7B` overlay opens the IDT TOP gate `0x17AF0D8` and clears the `0x002F95A6` NULL read, with a fail-closed no-preload control (E9315). An observer-free CAM_INIT rerun to 180 s and 300 s still does not complete (E9342), and an opt-in PCIe-spec root-status model moves the F28 boot one line past its PME stall without a verified completion (E9344). Static decodes of the F28 `/proc/osal/uipc` path (E9345, E9346) and of the CP cmd `0x0330` SET_VOLUME handler (E9347) feed an opt-in ack of that row: the CP ring head moves 27 -> 28 and stops on an undecoded `0x9059000E` row (E9348). A decoded AP link-speed contract (`pcie_set_link`) gives an opt-in `pcie-link-gen3` model that removes its 104 speed errors, and the boot still stops at the same UART line (E9349). An opt-in CP `mmio-trace` logs the catch-all accesses of an observer-free run: a sustained poll of `0xF1054000` and a 13 s zero-clear of an unmapped span are observed, while the device behind the poll and the boot-log anchor remain open (E9350). A log-only AP send trace names the `0x9059000E` row's sender as the boot sequence's VDF set_timecode, which waits for a reply; an opt-in constant status-0 reply moves the CP ring head 27 -> 28, where a `0x92840747` cmd `0x033F` row is refused (E9352). Details: [CP reports](docs/a6700-cp/README.md), [qemu-a6700 map](docs/map/qemu-a6700.md); the technical reports are numbered evidence E9230-E9553 ([E9376](docs/evidence/9376-a6700-f17-cp-link-bell-ap-doorbell-wired.md): the opt-in cp-link-bell wires the AP doorbell, 36 CP INTID 290 bells; [E9372](docs/evidence/9372-a6700-cp-abort-input-matrix-link-not-the-trigger.md): the CP abort follows missing CP inputs, not the link; [E9363](docs/evidence/9363-a6700-cp-bell-latched-then-data-abort-and-exception-halt.md): the INTID 290 bell is latched but not taken, and a publish plus bell gives a NULL data abort on the CP; [E9362](docs/evidence/9362-a6700-f12-head28-0x033f-system-sound-address-opt-in-head-29.md): the opt-in `cp-adf-svc033f` answers the head-28 row 0x033F and the ring head moves 28 -> 29) ([E9359](docs/evidence/9359-a6700-cp-idle-producers-log-sink-and-link-attach.md) (the idle CP is timer-paced and waits for AP input; its milestone text is queued to a log channel, and with the AP link attached it sends only HELLO), [E9358](docs/evidence/9358-a6700-cp-store-loop-window-overrun-and-idle.md) (the store loop is a memset past the model DRAM; [E9357](docs/evidence/9357-a6700-cp-ospi-flash-stig-rdid-sweep.md) (an opt-in CP OSPI flash model on a constructed NOR image answers the controller init's RDSR, RDID and PHY-ready polls; the boot then runs a memset past the model's DRAM, and an opt-in window backing removes that overrun; the boot then idles with no UART milestone ([E9358](docs/evidence/9358-a6700-cp-store-loop-window-overrun-and-idle.md)), and no run reads the flash data yet), [E9352](docs/evidence/9352-a6700-f12-vdf-set-timecode-sender-trace-and-opt-in.md), and [E9353](docs/evidence/9353-a6700-cp-ospi-readback-and-status-refusal.md) (the CP OSPI read-back waits pass with plain storage; the boot is refused at the undecoded command status `+0x90`), and [E9354](docs/evidence/9354-a6700-f12-head28-0x033f-sender-and-trace-filter.md) (the head-28 `0x033F` row's AP sender is not identified at the send and its data-returning reply gets no opt-in; a log-only `ap-send-trace-dst-w0` filter and the flag-off / flag-on controls are recorded), and [E9355](docs/evidence/9355-a6700-cp-stig-status-data-source-boundary.md) (the OSPI STIG label is corrected; no flash data source is declared, so the `+0x90` status stays refused and no device model is built), and [E9356](docs/evidence/9356-a6700-f12-head28-0x033f-system-sound-address-identity.md) (the head-28 `0x033F` row is the system-sound address query, whose reply is a runtime resource lookup, so no opt-in; the E9354 `adf_get_func` guess is superseded)). Latest ([E9553](docs/evidence/9553-a6700-cosim-ap-ui-thread-stall-is-the-process-event-std-function-handler-scr0039-boot-controller-process-power-on-for-type-3-event-0x01000081-not-model-future-wait-last-ungated-wait-open.md)): in AP+CP co-sim with an assumed map-A Backup value (the camera's own map-B `0x8_09000000` for item `0x00FA006C`) the real CP capidtbl server and `mpr::Init` pass (E9513); the AP then blocked in `init_hdmi` because the CP ADF readiness callbacks wait for a SYS_EVENT class-5 tick (E9516-E9519); CP INTID `0xFB` is the MTG RECV sync tick (E9550), and the opt-in, default-off `cp-mtg-recv-tick` model (period read from the guest-written register) lets the AP leave `init_hdmi`, reach the first screen request, the boot presenter, the redraw and the OSD present (E9551). The next open boundary is the AP UI thread stalled in `process_power_on` for event `0x01000081` on a not yet gated blocking primitive (E9553; the Icdt PCIe DMA refusal is a side effect, E9552). AP-only probes render the firmware OSD and navigate the MENU with stand-in CP replies (E9452); playback needs the unmodelled CP JPEG codec and VPH/VFXMIX display path (E9464, E9470, E9480, E9481). CP static census: 41.31 % after local-model batches 1-10 ([E9556](docs/evidence/9556-a6700-cp-static-census-local-model-batch-1-pipe-bit17-16-setter-functions-unicorn-verified.md)-[E9565](docs/evidence/9565-a6700-cp-static-census-local-model-batch-10-read-only-field-accessor-unicorn-verified.md); Unicorn-verified). Milestones: [docs/a6700-cp/MILESTONES.md](docs/a6700-cp/MILESTONES.md). |
+| `ILCE-6400` | Mods (`FilmSimulations`, `FilmPost`, `Arrivederci`, `OpenGate v3`, `Cine422`, `MenuTouchFull`, `SilentShutterUnlock`, `ModsTabLook`) and SD auto-boot verified on camera; full-system QEMU + user-space Unicorn emulation |
+| `ILCE-6400A` | Mods (`11` `SMOD v2` ports) and standalone SD auto-boot verified in QEMU ([`mods/ilce_6400a/`](mods/ilce_6400a/README.md)) |
+| `ILCE-6100` | `PhotonBin 6MP` and Mod Loader v2 SD boot verified on camera; `PPUnlock` & `FocusBracket` offline |
+| `ILCE-6000` | `Look` (LogC3/S-Log2/B&W/Classic Chrome), `Mods menu` and `PhotonBin 6MP` verified on camera ([receipt](docs/evidence/external-a6000-mods/README.md)); QEMU machine available |
+| `ILCE-5000` | Mods menu, `LD_PRELOAD` SD autostart and `SMOD v2` loader verified in emulator ([receipt](docs/evidence/external-a5000-mods/README.md)) |
+| `DSC-RX100M7` | Firmware 1.00 (`29110_03.2021050601`): Phase B menu core verified offline against owner's dump ([target guide](docs/evidence/mods/rx100m7-phase-b-core.md)) |
+| `ZV-E10` | `MenuTouchFull` (direct RAM injection) and `ISO Min SS` verified on camera; `mlv2 --target zv_e10` offline ([E2770](docs/evidence/2770-zve10-202-mod-loader-v2-target-and-two-hand-resolved-sites.md)) |
+| `ILCE-7C` | `FilmSimulations` (`LCC1` Photo + Movie `PP Off`/`PP8`) & `ModsTabLook` verified on camera ([E0888](docs/evidence/0888-ilce-7c-203-automated-filmsims-verification.md)); `sony-a7c` QEMU machine ([E9203](docs/evidence/9203-ilce-7c-qemu-and-mlv2-port.md)) |
+| `ILCE-7M3` | `FilmSimulations` (`LCC1` stills) verified on camera via Jiritsu RAM launch ([notes](docs/evidence/notes/2026-12-08-multibody-liro-cc-and-zerotouch-learnings.md)); `FilmPost` offline |
+| `ILCE-7RM4A` | Volatile USB-chunk MLv2 install, `ModsTabLook`, and `FilmSimulations` (`13` looks) verified on camera ([E0900](docs/evidence/0900-ilce-7rm4a-113-physical-run-probe-ok-card-read-eio.md)–[E0904](docs/evidence/0904-ilce-7rm4a-113-filmsimulations-on-hardware.md)); `sony-a7rm4a` QEMU |
+| `ILCE-6600` | Reference profile: symbols and USB IDs mapped offline, waiting for testers |
+| `ILCE-6700` (BIONZ XR) | Research only: AP boots kernel through userspace & first GPE draw; standalone CP AArch64 EL3 loader + `tsk_init` + co-sim link, first OSD post and GO in co-sim (`E9230`–`E9883`). Details: [CP reports](docs/a6700-cp/README.md), [qemu-a6700 map](docs/map/qemu-a6700.md), [milestones](docs/a6700-cp/MILESTONES.md) |
 
 Another Sony body? See [Adding a BIONZ X camera](docs/ADDING_A_BIONZX_CAMERA.md).
 
@@ -61,7 +82,7 @@ Full guide: [Mod Manager](docs/MOD_MANAGER_GUI.md).
 - **Nothing is flashed.** Mods live in camera RAM through Mod Loader v2. Internal firmware partitions are never written.
 - **Power-off normally returns the camera to stock.** One exception: Sony saves some settings to its own backup at power-off. **Arrivederci's color matrix is one of them**, so turn Arrivederci **OFF** in `MENU → Mods` before you switch the camera off. A battery pull does not undo it. If you forget, follow the [verified recovery](mods/arri_isp/arrivederci/README.md#color-matrix-persistence-reversible-by-design): ON, OFF, a Color Mode round trip, then a normal power-off.
 - **Each camera and firmware build gets its own loader and mods.** Never copy `.mod` files between bodies.
-- **Read-only first.** Diagnostic tools read; anything that writes says so and asks first. Bulk `/dev/mem` scans that can reboot a camera are banned ([AGENTS.MD](AGENTS.MD)).
+- **Read-only first.** Diagnostic tools read; anything that writes says so and asks first. Bulk `/dev/mem` scans that can reboot a camera are banned ([AGENTS.md](AGENTS.md)).
 
 ---
 
@@ -81,7 +102,7 @@ If you have the camera:
 About 90 % of the work runs offline: a QEMU machine family that boots captured firmware to the real
 Sony menu ([`emulators/qemu-a6400/`](emulators/qemu-a6400/README.md)) and a fast Unicorn engine
 that checks mods and OS contracts in CI ([`src/a6400/`](src/a6400/README.md)). Start with
-the **[Interactive Contributor Portal](https://ivica00.github.io/bionz-x-research/)** or
+the **[Interactive Contributor Portal](https://alphaprism-dev.github.io/prism-research/)** or
 [docs/DEVELOPERS.md](docs/DEVELOPERS.md); USB video work is in [UVC / PTP](docs/CONTRIBUTING_UVC_PTP.md).
 
 ```bash
@@ -89,9 +110,9 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. Latest Tier 1 RE record: [`E9889`](docs/evidence/9889-libmpr-retained-media-evidence-accounting.md).
+The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. Latest Tier 1 RE record: [`E9905`](docs/evidence/9905-uxc-runtime-loading-and-native-widget-contracts.md).
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=30d7fd5073b3)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=fb5c634830ce)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 
@@ -99,9 +120,9 @@ The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAI
 
 | Folder | What's inside |
 | :--- | :--- |
-| [`mods/`](mods/README.md) | Camera mods and install guides |
-| [`apps/`](apps/README.md) | BIONZ Look Lab, LUT converter, Android clients, camera daemon |
-| [`emulators/`](emulators/README.md) | QEMU machines (`sony-a6400` family, a6700, a6000) |
+| [`mods/`](mods/README.md) | Frozen pre-split copy — active home: [`AlphaPrism-dev/prism-mods`](https://github.com/AlphaPrism-dev/prism-mods) |
+| [`apps/`](apps/README.md) | Frozen pre-split copy — active homes: [`look-lab`](https://github.com/AlphaPrism-dev/look-lab), [`prism-manager`](https://github.com/AlphaPrism-dev/prism-manager) |
+| [`emulators/`](emulators/README.md) | Frozen pre-split copy — active home: [`AlphaPrism-dev/emulators`](https://github.com/AlphaPrism-dev/emulators) |
 | `src/a6400/` | Python package: Unicorn engine, camera profiles, Mod Manager logic, USB debugger |
 | `tools/` | Research tools (`python -m tools.research.<tool>`), Mod Manager UI, native helpers |
 | `tests/` | Offline test suite |
@@ -122,4 +143,4 @@ Layout details: [docs/REPOSITORY.md](docs/REPOSITORY.md).
 - Everyone who sent physical test reports. More upstream work: [docs/RELATED_REPOSITORIES.md](docs/RELATED_REPOSITORIES.md).
 
 Independent research; not affiliated with or endorsed by Sony. Sony, a6400, ILCE-6400 and BIONZ X
-are trademarks of their respective owners. [Contributing](CONTRIBUTING.MD) · [Roadmap](docs/ROADMAP.md) · [Agent rules](AGENTS.MD)
+are trademarks of their respective owners. [Contributing](CONTRIBUTING.md) · [Roadmap](docs/ROADMAP.md) · [Agent rules](AGENTS.md)

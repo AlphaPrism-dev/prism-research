@@ -23,9 +23,11 @@ an inventory the map summarises and never set an outcome's status.
 
 ## Run notes
 
-[ILCE-6700 run notes](../a6700-cp/RUN_NOTES.md) narrow open questions.
-They have no evidence ID and cannot support a map claim or a delivery verdict.
-If a run changes a claim, write a full evidence record citing the original receipt.
+A run note ([`docs/a6700-cp/RUN_NOTES.md`](../a6700-cp/RUN_NOTES.md)) records a run that only
+narrows an open question. It is not an evidence record: it has no `E` number, lives outside
+`docs/evidence/`, and cannot back a claim of any status, a frontier state or a coverage row.
+A conclusion drawn from a run note becomes citable only through a full evidence record that
+names the note's receipt.
 
 ## Reporting
 

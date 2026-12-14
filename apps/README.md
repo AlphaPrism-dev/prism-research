@@ -1,5 +1,9 @@
 # Apps
 
+> [!WARNING]
+> **Active development has moved.** This directory is a frozen pre-split copy retained temporarily for legacy test compatibility.
+> Please open issues and pull requests in **[`AlphaPrism-dev/look-lab`](https://github.com/AlphaPrism-dev/look-lab)** (BIONZ Look Lab desktop/Android & LUT converter) or **[`AlphaPrism-dev/prism-manager`](https://github.com/AlphaPrism-dev/prism-manager)** (Mod Manager). See [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+
 Programs people run on a PC, a phone or the camera. Use the linked guides for each app.
 
 | Folder | What it is |

@@ -8,6 +8,8 @@ conflict, the root file wins. Tool rules (repo split, Rust first, reproducible s
 blocker to the next (search set, gated run, contract, model, persist) is in
 [SOLVER_PLAYBOOK.md](SOLVER_PLAYBOOK.md).
 
+- **ILCE-6700 (`sony-a6700`) sessions:** run `python -m tools.research.a6700_preflight` first and follow [docs/A6700_SESSION_SETUP.md](../A6700_SESSION_SETUP.md) (shared Ghidra MCP, free gdb ports, probe and parallel-agent conventions).
+
 ## The loop
 
 1. **Orient.** Run `python -m tools.research.a6700_preflight`. Open the frontier table in
@@ -22,18 +24,19 @@ blocker to the next (search set, gated run, contract, model, persist) is in
    - No verification runs and no cold boots.
    - A log-only plugin run without gdb counts as observer-free (E9211).
    - When forcing a value is the cheapest sufficiency test, use a fenced probe
-     (`--probe-poke`, run names `probe-*`). A probe is never evidence, a rung or a model.
+     (`--probe-poke`, run names `probe-*`, QEMU only). The agent runs it without a per-probe owner yes
+     (owner decision 2026-12-11). A probe is never evidence, a rung or a model, and never touches the real camera.
 5. **Record.**
    - Confirmed names, structs and slots go in through `annotations add`.
-   - Check the hypothesis row and its evidence manually when `frontier_check` is unavailable.
+   - Update the hypothesis row and keep `frontier_check` passing.
    - Write a full evidence record only when a claim changes the map or a hypothesis is decided
      or a new blocker is found.
    - A run that only narrows a question gets a run note in [RUN_NOTES.md](RUN_NOTES.md): one
      paragraph with run id, gate file sha256, verdict, receipt path and frontier row. A run note
      is not a material record and cannot back a claim.
-   - Run the [ILCE-6700 and CP test subsets](../A6700_SESSION_SETUP.md#4-where-the-current-state-lives)
-     and the separate status tests with `PRISM_DOC_TESTS=1` before a doc commit.
-   - Preserve generated summaries until `a6700_summaries --write` is available.
+   - Test code changes with `python -m tools.research.a6700_tests` (a6700 and CP behaviour
+     tests; doc and source-text pins skipped). Add `--with-pins` before a doc commit.
+   - Regenerate FINDINGS, AGENTS and CURRENT_STATE with `a6700_summaries --write`.
    - Persist every decoding a research agent makes (owner rule, 2026-12-10). Names, structs, slots,
      fields, message formats and refuted leads all count. They go into the ledger, a record, a run
      note or a frontier row. A note under `notes/eNNNN/` alone is not durable. The coordinator
@@ -43,6 +46,10 @@ blocker to the next (search set, gated run, contract, model, persist) is in
 7. **Model missing hardware.** A missing hardware model becomes a `[model]` option in the
    emulators repo.
    - Every value comes from a contract with evidence.
+   - Before a stand-in, a boundary or an "external peer" conclusion, run the missing-model check
+     ([SOLVER_PLAYBOOK.md section 2d](SOLVER_PLAYBOOK.md)): a sync send that returns by timeout, a
+     driver entry that never runs, unmodelled MMIO polls or a never-raised enabled IRQ, matched
+     against the **missing** rows of [INVENTORY.md](INVENTORY.md), is a model to build.
    - **Low bar, integrated directly (owner decision 2026-12-10, early-development phase).** A
      hardware model may be implemented as soon as one firmware-derived contract names its
      registers and values. It does not need repeated proof or extra verification runs first.
@@ -55,9 +62,7 @@ blocker to the next (search set, gated run, contract, model, persist) is in
 
 ## Which tool answers which question
 
-Check [tool availability](../A6700_SESSION_SETUP.md#0-repository-layout-split-of-2026-12-09)
-first. Several workflows below require tools absent from this checkout.
-Invoke tracked Python modules as `python -m tools.research.<tool>` from the repository root.
+All commands are `python -m tools.research.<tool>`.
 
 | Question | Tool |
 |---|---|
@@ -83,8 +88,10 @@ Invoke tracked Python modules as `python -m tools.research.<tool>` from the repo
 | Does a machine source change alter the snapshot layout (every pinned rung would refuse)? Before the build | `a6700-layout-src check-source [--base REV]` (Rust; exit 1 = layout-changing) |
 | Walk a value backwards: rung content, writers, copy source, next hop, until MMIO / Backup / receive | `a6700-trace chain DIR ADDR --rung R --symbols NM [--depth N]` (Rust) |
 | Gates, traces, watches, probes | `a6700_gate_run` (setup sections 3.2 and 3.3) |
+| Does an edited pi extension still load (outside the host process)? | `pi-ext-check EXT_FILE` (Rust, `tools/native/pi-ext-check`; F-222) |
 | Which kernel module / `av-cam.bin` ran in a window; what differs between two AP runs by module (needs `cov.bin` only) | `a6700-trace cov-modules DIR MAPS`, `a6700-trace cov-diff DIR_A DIR_B MAPS` (Rust; MAPS from `a6700-ap-tasks --modules --write-maps`) |
-| Every distinct writer (pc, size, byte) of a word range, not only first and last | `a6700-trace writers DIR LO HI` (Rust; reads `watch.bin`, so the range must have been watched) |
+| Every distinct writer (pc, size, byte) of a word range, not only first and last | `a6700-trace writers DIR LO HI` (Rust; reads `writers.bin` (record with `A6700_TRACE_WRITERS=1`) and `watch.bin`) |
+| Which caller functions send on queue X; who owns a queue id (decode, construction sites in every code image, senders) | `a6700-trace senders DIR --queue ID --symbols NM`, `a6700-trace qid ID [--rung R] [--kernel-callers] [--cp DIR] [--ap DIR]` (Rust; automatic image set, waiting CP task, kernel-module callers; F-218, F-201, F-205) |
 | Loaded kernel modules of a rung (base, size); `abs` gate line for a kernel-module symbol; `maps.txt` that names kernel `x30` | `a6700-ap-tasks --rung R --modules [--gate FILE.ko SYMBOL[+OFF]] [--write-maps RUN/ap/maps.txt --avcam av-cam.bin]` (Rust) |
 | Run any `tools.research` CLI that needs WSL (rung RAM, trace) from the Windows shell, no script file | `a6700-wsl a6700_ram --rung R ...` (Rust; paths are converted) |
 | First difference between two runs' gate hit sequences | `a6700-gatelog diff RUN_A RUN_B --side ap --regs x0,x30` (Rust) |
@@ -101,6 +108,19 @@ projects. A brief that says "Ghidra read-only" still allows the ledger: use
 `annotations add ... --no-apply` (validates and writes the ledger only); the coordinator runs
 `annotations apply cp` or `apply ap` afterwards. `add` prints the names already at that address
 (other kind, vtable slot impl); C types `uint`, `int`, `undefined4` map to `u32`/`i32`.
+
+## Simulator development tools
+
+The `sony-a6700` machine sources live in the `emulators` checkout; their agent rules are
+`emulators/qemu-a6700/AGENTS.md` there (contract rules: `emulators/qemu-a6700/hw/AGENTS.md`).
+The development tools in this repository, with the full index of every invocation in
+[A6700_TOOLS.md](../A6700_TOOLS.md):
+
+- Build and install (emulators checkout): `sh emulators/qemu-a6700/build_qemu.sh <qemu tree> [<private dir>]`,
+  `install_machine.sh`, `patch_icount_det.py` (deterministic builds, E9463); run the result with `QBIN=<path>`.
+- Run: `a6700_run` / `a6700_cp_run` (runctl runners), `a6700_link_harness` (lockstep co-sim),
+  `a6700_snapshot_ladder` (rungs).
+- Environment: `a6700_preflight` (session checks), `a6700_env` (interpreter, shell, run store).
 
 ## Hard rules
 
@@ -128,8 +148,13 @@ projects. A brief that says "Ghidra read-only" still allows the ledger: use
 - A ledger comment or note that says a branch is taken ("logs the error and returns 0") cites a
   `a6700_trace never-ran` or run count for that branch; without one, write it as [I] and say the
   branch was not checked (F-150).
-- E-ids are allocated centrally (one session per round): `knowledge_map next-ids` prints the next
-  number after the highest one used in `docs/evidence`, the gates, the `eNNNN` notes and the runs
+- New E-ids and C-ids are lane ids: `knowledge_map next-ids` prints them (`E67NNNNN`, file
+  `docs/evidence/67NNNNN-a6700-<slug>.md`, claim `C67NNNNN`; lane 67 is the `qemu-a6700` map area,
+  [docs/map/README.md](../map/README.md#ids)). Never continue the old four-digit numbers
+  (`E9884`, `C9508`): `knowledge_map check` refuses them and `knowledge_map renumber` converts
+  them. Records up to E9883 and claims up to C9507 keep their ids. Inside this area ids are still
+  allocated centrally (one session per round): the printed number is one past the highest lane
+  number used in `docs/evidence`, the gates, the `eNNNNNNN` notes and the runs
   (`A6700_RUNS`, default `~/a6700-runs`; run it in WSL or set it). `knowledge_map find <E-id|run>`
   lists every receipt, gate file, note and run whose name holds the id (names only, seconds).
 - A note that cites a receipt names its path; check it with `knowledge_map find` before a record
@@ -138,9 +163,23 @@ projects. A brief that says "Ghidra read-only" still allows the ledger: use
   by rewriting history.
 - Probe runs get their own record (E9645 pattern): the probe stamp fences the whole file, so a
   record with static claims must not also describe probes.
+- Ledger TOML patches (`docs/map/sources/qemu-a6700.toml`, `frontier/F*.toml`): claims are
+  `[[claim]]` array-of-tables with `entities`/`status`/`text`/`evidence`; keep raw `"` out of
+  basic strings (use single-quoted literal strings or rephrase); re-run `knowledge_map check` and
+  `frontier_check` right after the patch (F-227).
+- `frontier_check` forms (F-230, F-231): a row status is one of `open`, `supported`, `refuted`, `superseded`,
+  `not-reached`, `implausible` (a decided, answered row is `supported`; `resolved` is a frontier status only).
+  A `refuted` row needs `evidence_against` whose every `E` id already has `docs/evidence/<id>-*.md`: write the
+  evidence record first, then cite it. A map claim in `docs/map/sources/*.toml` has the fields `entities`,
+  `status`, `text`, `evidence` (not `records`).
+- Interpreter and store per shell (F-228): `python -m tools.research.a6700_env` prints the interpreter, the shell
+  kind (Windows or WSL) and the run-store root to use. The Windows venv python run from WSL interop resolves
+  paths Windows-side and fails with "QEMU binary not found"; in WSL use the WSL venv python (the `python` field of
+  any `*.runspec.json`). `a6700_ram --store` takes the TARGET root of a symlinked store (the tool appends
+  `cosim` itself).
 - Hypothesis rows use `not-reached` (zero hits in every run) or `implausible` (an [I] argument
   against) with a `reason` and `evidence_against`; a frontier's status and title come from its
-  table. Record status changes in `frontier/F<n>.toml` and follow the summary rules above.
+  table, so a status change edits only `frontier/F<n>.toml` (then `a6700_summaries --write`).
 
 ## Host shell rules (Windows host)
 

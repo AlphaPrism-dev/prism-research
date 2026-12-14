@@ -1,6 +1,6 @@
 # DFE output-path research map (Phase 0 output)
 
-![DFE output-path progress](https://raw.githubusercontent.com/ivica00/bionz-x-research/status-assets/dfeout-status.svg)
+![DFE output-path progress](https://raw.githubusercontent.com/AlphaPrism-dev/prism-research/status-assets/dfeout-status.svg)
 
 This page is the **Phase 0 map** of a static mass-research project on the ILCE-6400
 2.00 `av-cam.bin`. It covers the DFE sensor front-end and formatter output path:

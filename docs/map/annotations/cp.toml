@@ -1833,3 +1833,667 @@ evidence = ["E9772"]
 addr = 0x3FD7BC
 text = "E9772: LIF state word 0x194FD10, sub-state 0x194FD18. Event 1 in states 0x13/0x17/0xF1 moves on only when 0x194FD18 == 8 and 0x194FD49 == 1 (then 0x3FE3C0 == 2 gives state 0 or 0xF2). [U] writer of 0x194FD18 (F31-H18)."
 evidence = ["E9772"]
+
+[[function]]
+addr = 0x3FE3C0
+name = "LIF_SubState_Machine"
+comment = "LIF sub-state machine (owner of 0x194FD18); single call site 0x3FDE22 (caseD_2 of LIF::StateMachine). Detach: sub 0 -> teardown -> 0xB; sub 0xB -> FUN_004001B4(0) (CA power request via queue 0x92870849, notify flag 0x1A64467 from queue 0x928708A9); on 1: FDA4=0, FD18=8; else retry cap 100 -> TIME OUT log 0xF61E74."
+evidence = ["E9773"]
+
+[[function]]
+addr = 0x504018
+name = "SYS_EVENT_Dispatcher_Task"
+comment = "SYS_EVENT dispatcher task ('SYS_EVENT START' 0x504090): receives events via FUN_005E15D0(queue,buf,-1) and calls the registered handler indirectly (blx r3 at 0x50408C). Indirect call site of LIF::StateMachine for codes 1/2/8/9/10 arg 0xFF - invisible to the static caller census."
+evidence = ["E9773"]
+
+[[function]]
+addr = 0x503F14
+name = "SysEvent_PostMessage"
+comment = "SYS_EVENT post helper: copies 5 message words from the caller buffer (stm.w at 0x503f32) and sends via the task queue [task+0x18] (blx 0x5e07bc). The LIF retry posts (101x, ic 1172.9e6..1179.5e6 in e9773-h19b) ran through it; 20697 calls run-wide."
+evidence = ["E9774"]
+
+[[function]]
+addr = 0xA7AC44
+name = "LIF_PostSysEvent"
+comment = "LIF post-sys-event: builds the message {wrapper 0xa7acb3, 0, 0x3fd7bd (StateMachine|1), code, arg} and calls SysEvent_PostMessage(&0x194febc, msg, code, arg) -> self queue id 0x29 -> SYS_EVENT_Dispatcher_Task. The producer of the LIF SYS_EVENT codes (E9774)."
+evidence = ["E9774"]
+
+[[function]]
+addr = 0x400CC0
+name = "LIF_Init"
+comment = "LIF_Init (string 'LIF_Init'): GPIO load from Backup, board-type reads, posts event 2 once (stub 0xA7967E) and ends with LIF_PostSysEvent(6|8, 0xff); starts the LIF state machinery when 0x10D6AE4 == 1."
+evidence = ["E9774"]
+
+[[function]]
+addr = 0xBF17DE
+name = "Board_Config_Load"
+comment = "Board config load: reads Backup items 0x2800xx/0x5100xx into the 0x1ACDxxx block, checks FUN_00BF2BD2 against table 0xE81CA4, ends with Board_Event_Post(0,1,0,0,0,0) when the board word says so. Caller FUN_0058CA84 = the E9437 boot chain (tsk_init 0xE0 -> 0x670172 -> 0x66D87E -> 0x58CA84 -> 0xBFD6EE)."
+evidence = ["E9775"]
+
+[[function]]
+addr = 0xBF2A46
+name = "Board_Event_Post"
+comment = "Board-event poster (80 callers): guard [0x19D7184]==1, op mask from config blob word 0x11C6BD4 (bits 0..4), board word bit [0x1ACDD88].1; type-2 send on CP queue 0x008F013A via FUN_00558AC4 (movw/movt 0xBF2AEA), release type 0xF on queue 0x008F0312. The producer path of the CA-notify chain (E9775)."
+evidence = ["E9775"]
+
+[[function]]
+addr = 0xBF3C4A
+name = "Board_PinState_Handler"
+comment = "Board pin-state handler (table entry 0xE82454, siblings 0xBF3B9A/0xBF2EF2): reads pin index [msg+0x184], pin byte [msg+0x185+idx*2], gated by [msg+0x186]==1; shifts into 0x19D718C, diffs against snapshot 0x1A69195..99 (FUN_00BF3C10); on change posts the nullified 20-byte message to CP queue 0x928708A9 (the LIF CA-notify) and re-posts (2,0,0x12,0x6D) to its own poster."
+evidence = ["E9775"]
+
+[[function]]
+addr = 0xA78B50
+name = "LIF_State_Clear_Init"
+comment = "LIF init branch (caller FUN_00A75756 <- LIF_Init 0x400CC0): zeroes the 0x194FD10/0x1A6444x region; FD4A=(item 0x51003A != 0), FD4C, FD4B=FD4A; FD49 from item 0x1250007 (map-B retail = 1); FD60/64/68 from FUN_00628C46; FD56 from item 0x92001B; FD59 from queue 0x92A2482F probe."
+evidence = ["E9775"]
+
+[[function]]
+addr = 0x558AC4
+name = "osal_snd_msg"
+comment = "osal_snd_msg (string 0x558CA0, 636 callers): queue id = 16-bit local QID (param and 0xFFFF) plus domain bits; 0x9xxxxxxx-pattern ids route through the hook [0x19CA468] (UIPC strings). 0x008F013A -> local QID 0x013A, the busiest queue of the co-sim run (E9776)."
+evidence = ["E9776"]
+
+[[function]]
+addr = 0x559334
+name = "osal_rcv_msg_tmo"
+comment = "osal_rcv_msg_tmo (string 0x559584 in its literal pool, 251 callers). No caller in the 0xBF board region: the board handlers are not osal-registered (E9776)."
+evidence = ["E9776"]
+
+[[function]]
+addr = 0x670F6C
+name = "Status_Record_Send"
+comment = "Typed status-record sender to QID 0x013A (class 0xC0, 0x18-byte payload); 17 siblings at 0x6708B4..0x67103C. Part of the telemetry family that makes QID 0x013A the busiest queue of the run (E9776)."
+evidence = ["E9776"]
+
+[[function]]
+addr = 0xB7ED80
+name = "Status_Snapshot_Send"
+comment = "Sends the 12-byte status snapshot (params parked at 0x16ABC08..10) to QID 0x013A as class 0x289; telemetry family (E9776)."
+evidence = ["E9776"]
+
+[[function]]
+addr = 0xBF2288
+name = "Board_Services_Register"
+comment = "Board-daemon service-queue registration: ~17 queues via osal_reg_sync_msg_queue_cb (0x558884) plus one plain reg (0x5586A4 at 0xBF23E0); pattern r0=queue id, r1=buffer 0x1ACExxx, r2=handler 0xBFxxxx|1. Includes 0x92870849 (CA power) -> handler FUN_00BF1E0A with buffer 0x1ACEB0C (site 0xBF248C). Twin: Board_Services_Unregister 0xBF2596."
+evidence = ["E9776"]
+
+[[function]]
+addr = 0xBF2596
+name = "Board_Services_Unregister"
+comment = "Board-daemon unregistration twin of 0xBF2288: per queue ldr r1,[0x1ACExxx] then bl 0x5589AC (osal_unreg_msg_queue_cb); includes queue 0x92870849 at 0xBF270C."
+evidence = ["E9776"]
+
+[[function]]
+addr = 0xBF1E0A
+name = "CA_Power_Request_Handler"
+comment = "Registered handler of CP queue 0x92870849 (CA power request; buffer 0x1ACEB0C, registration site 0xBF248C in Board_Services_Register). E9772's chain hop: FUN_004001B4 send -> 0x92870849 -> this -> FUN_00730C30 -> queue 0x901502C7."
+evidence = ["E9776"]
+
+[[function]]
+addr = 0xBF3D9E
+name = "CA_Notify_Send"
+comment = "Sends the 26-byte CA-notify {word0=2, byte3=value>>24, byte4=op} from buffer 0x1ACEB30 to the LIF notify queue 0x928708A9 via 0x559190, commits via 0xBCFBBC, mirrors board telemetry 0x12/0x6E-0x71 via Board_Event_Post. Fed by Board_PinState_Handler 0xBF3C4A and CA_Accumulator_Notify 0xBF3E5A."
+evidence = ["E9777"]
+
+[[function]]
+addr = 0xBF3E5A
+name = "CA_Accumulator_Notify"
+comment = "Sets 0x19D7198=1, shifts the byte into the second pin accumulator 0x19D7194 (sibling of 0xBF3C4A's 0x19D718C), calls CA_Notify_Send(acc, 1). Single caller CA_Task_Board_Handler 0x73225C."
+evidence = ["E9777"]
+
+[[function]]
+addr = 0x73225C
+name = "CA_Task_Board_Handler"
+comment = "CA task body step: receives 4 B on queue 0x901502C7 (0x506B1C); on success diffs board word [0x16EFD14+7] bit 1 vs 0x1A17858/59 and on change calls CA_Accumulator_Notify 0xBF3E5A; fills lens table 0x16EFD08 from 0x16EF8D0 descriptors via 0x612240. Called by CA_Task_Loop 0x732136."
+evidence = ["E9777"]
+
+[[function]]
+addr = 0x732136
+name = "CA_Task_Loop"
+comment = "Registered CA task body (caller_count 0, indirect): per iteration CA_Task_Board_Handler 0x73225C then dispatches pending command slot 0x1258BE8 via FUN_00233E00 (ops 0x10-0x16)."
+evidence = ["E9777"]
+
+[[function]]
+addr = 0x730C30
+name = "CA_Power_Request_Send"
+comment = "Sole caller CA_Power_Request_Handler 0xBF1E0A; sends the CA power request into CP queue 0x901502C7 (E9772 chain hop confirmed)."
+evidence = ["E9777"]
+
+[[function]]
+addr = 0x2341EC
+name = "Board_Command_Loop"
+comment = "0x23 module task loop: polls FUN_007308F8 (state step, always 0xFF), blocking recv FUN_00559334(0x901502C7, -1), 20-byte messages dispatched via FUN_00234768 (fills lens block 0x16EF8D0), exits on op byte 0xF8."
+evidence = ["E9777"]
+
+[[function]]
+addr = 0x72FAB8
+name = "CA_Command_Send_A"
+comment = "Sender into CP queue 0x901502C7: takes a 0x14-byte slot via 0x506B1C, fills [0]=op/[4..8]=0, sends via 0x558AC4. Callers FUN_0072FAA0/FUN_0072FB56 from FUN_00465978 (0x46/0x49 AP-command family). Twin FUN_0072FBDC (CA_Command_Send_B) fed by the 0x23 receive dispatch and an indirect handler."
+evidence = ["E9777"]
+
+[[function]]
+addr = 0x72FBDC
+name = "CA_Command_Send_B"
+comment = "Twin of CA_Command_Send_A into queue 0x901502C7 (slot 0x14, op at [0], send 0x558AC4); callers FUN_00233F4C (0x23 receive dispatch) and FUN_0072FC7A (indirect handler)."
+evidence = ["E9777"]
+
+[[function]]
+addr = 0x465978
+name = "CA_Command_Dispatch"
+comment = "CA command dispatcher: 17 callers (14 registered 0x49 handlers 0x4914D8..0x492700 + 3 0xAF-family 0xAFC7C4/0xAFCA52/0xAFCC92); calls CA_Command_Send_A/B (0x72FAA0/0x72FB56) and the 0x72Exx helpers, posting into CP queue 0x901502C7."
+evidence = ["E9778"]
+
+[[function]]
+addr = 0x5903D4
+name = "Front_Key_Relay_Loop"
+comment = "CP-side front-key relay receive loop (sole 0x902808AD construction, site 0x5903DE): blocking osal_rcv_msg_tmo(0x902808AD, -1), sub-command from msg[0x20], payload copy via 0x612240, telemetry only via Board_Event_Post(0,1,0x25,0xB3/0xB4). No send to 0x901502C7."
+evidence = ["E9778"]
+
+[[function]]
+addr = 0xAF7E88
+name = "CA_Service_Vtable_Build"
+comment = "Service vtable builder: stores handler pointers (0x4774Dx/0x47779x/0x477C1x/0x47815x/0x4775Fx/0xAFxxxx/0x4777Dx) into slots +0xD0..+0x13C of the 0xAF service module (disasm 0xAF8160..0xAF81D2)."
+evidence = ["E9778"]
+
+[[function]]
+addr = 0xBF21C6
+name = "Front_SubCmd1_Handler"
+comment = "Registered handler of front sub-command queue 0x902808C1 (registration r8 built at 0xBF22E8, buffer 0x1ACEB70); calls FUN_0058BCB0, Board_Event_Post, 0xBFC69E, 0xBFCB92/98."
+evidence = ["E9778"]
+
+[[function]]
+addr = 0x6A7FE0
+name = "Unit2_Router_Record_Init"
+comment = "Static initializer of the unit-2 router record table: six 0x14-byte records at 0x16E7038..0x16E709C with 5-word headers {record_ptr, A, B, C, 1}; record 0x16E7074 (input 15) -> VDF_SysEventNotifyIsr(0)"
+evidence = ["E9779"]
+
+[[function]]
+addr = 0x6A78A6
+name = "Unit2_Router_Record_Arm"
+comment = "Walker arming the six router records via FUN_00795736(A,B); caller FUN_001E3258 (VDF region)"
+evidence = ["E9779"]
+
+[[function]]
+addr = 0x795698
+name = "Unit2_Irq_Controller_Program"
+comment = "Programs the unit-2 interrupt controller via DAT_00D4E3EC[port]: channel select/enable writers + mask clear +0xc / enable set +0x10 (bit 1<<ch)"
+evidence = ["E9779"]
+
+[[function]]
+addr = 0x270E00
+name = "Frc_Channel_Select_Write"
+comment = "Switch table: writes DAT_00D4E3EC[port]+0x40+4*ch (channel input select, 8 cases)"
+evidence = ["E9779"]
+
+[[function]]
+addr = 0x270E94
+name = "Frc_Input_Enable_Write"
+comment = "Switch table: writes DAT_00D4E3EC[port]+0x60+4*sel (input enable, 32 cases)"
+evidence = ["E9779"]
+
+[[function]]
+addr = 0x58BCB0
+name = "Front_RM_Hold_Dispatch"
+comment = "RM-hold dispatcher inside Front_SubCmd1_Handler 0xBF21C6 (lock 0xBFCB92/unlock 0xBFCB98 around it): switch on msg[1] (hold kind 0..3), writes hold bits into [Front_Resource_State_Block+0x14], calls Front_Event_Slot_Set(7/8/9); default sets error status 2"
+evidence = ["E9781"]
+
+[[function]]
+addr = 0xBFC6FA
+name = "Front_Resource_State_Block"
+comment = "Accessor returning &0x10B9E88 (front/RM state block; state bytes +0x10..+0x14); 24 callers in the 0xBF/0x58 front-resource family. Name descriptive."
+evidence = ["E9781"]
+
+[[function]]
+addr = 0xBFC9EE
+name = "Front_Event_Slot_Set"
+comment = "Event slot setter on the 0x16B2150 array (0x42 entries of 0x10 bytes): +0 := 1 when +2 == 0 and n < 0x42; 20 callers across the front-resource family (RM-hold uses 7/8/9)"
+evidence = ["E9781"]
+
+[[function]]
+addr = 0xBF2A22
+name = "Front_SubCmd2_Handler"
+comment = "Queue 0x902808C2 handler (Board_Services_Register table 0xBF2288): mode 1 -> lock 0xBFCB92 -> FUN_00BFBCF2 (a Front_Event_Slot_Set caller) -> unlock; status [2]=0"
+evidence = ["E9782"]
+
+[[function]]
+addr = 0xBF1D7A
+name = "Front_SubCmd3_Handler"
+comment = "Queue 0x902808C3 handler, shared with 0x90280312 (param2 = registration flag): mode 0/sub 1 -> 0xBF3AF0; mode 1/sub 1 -> 0xBF3A82 (+0xBF3AAA when param2=1); on success Board_Event_Post(2,0,3,0xB,{p2,msg[3]},2)"
+evidence = ["E9782"]
+
+[[function]]
+addr = 0xBF219E
+name = "Front_SubCmd4_Handler"
+comment = "Queue 0x902808C4 handler: mode 1 -> lock -> FUN_00BFA258 (a Front_Event_Slot_Set caller) -> unlock; status [2]=1 for other modes"
+evidence = ["E9782"]
+
+[[function]]
+addr = 0xBF2066
+name = "Front_ADC_Query_Handler"
+comment = "Queue 0x902802CB handler: ADC dispatcher on msg[1] (0/1/0x20/0x40/0x80 x mode 0/1); state bytes 0xBFC69E/0xBFC6FA +0x136..+0x13A; mode-1 branches 0xBF4976/49F8/4A1A/4A8E (all Front_Event_Slot_Set callers)"
+evidence = ["E9782"]
+
+[[function]]
+addr = 0xBFACAC
+name = "Front_Media_Notify_Send"
+comment = "Front-media notify sender (the emulator comment's 'FUN_00af2cac' mislabels it): 7 bytes {2,0,0,b3..b6} to AP queue 0x8028017C via osal_snd_msg 0x558AC4, then Board_Event_Post op 0x13; last notify pointer 0x19D71C8"
+evidence = ["E9783"]
+
+[[function]]
+addr = 0xBFABAA
+name = "Front_Media_Event_Handler"
+comment = "Media event handler (zero static callers - registered callback, board/pin family): copies msg[0x10..0x13] (EnFlag, rm1..rm3 hold/port_state/RemoveCnt) into media state 0x19D71D4..DA, switches on the slot-family event state (FUN_00BFCC66, 1/2/3), sends Front_Media_Notify_Send and clears the slot"
+evidence = ["E9783"]
+
+[[function]]
+addr = 0xBFCC66
+name = "Front_Slot_State_Reader"
+comment = "Reads slot[n*0x10+0x16B215D] = byte +0x0D of entry n of the 0x16B2150 slot array (the event state 1/2/3 consumed by Front_Media_Event_Handler and the pin family; 9 callers)"
+evidence = ["E9784"]
+
+[[function]]
+addr = 0xBF1120
+name = "Board_Event_Poster_B"
+comment = "Second board poster beside Board_Event_Post 0xBF2A46: gate (1<<op & [0x11C6BD0] & 0x1F) on mask word +0x00, queue label word 0x2A2, queue 0x8F013A via osal_snd_msg"
+evidence = ["E9784"]
+
+[[function]]
+addr = 0xBF12CA
+name = "Board_State_Query_Service"
+comment = "Board-state query SERVICE on sync mailbox 0x92A2482F (registered at 0x58B48C via osal_reg_sync_msg_queue_cb, ctx 0x19D7168): descriptor-pointer commands 0x920111 (full 40 B from board state 0x1ACDD3C..), 0x920114 (partial + FUN_005DA9C4(0x2D)), 0x920125 (single word); copies FROM board state INTO the response buffer. Corrected by E9786: E9784 read the movw/movt tags as 0x9200111-family queue tags and the copy direction reversed (was named Board_Front_Transport_Copier)."
+evidence = ["E9786"]
+
+[[function]]
+addr = 0x58C2B0
+name = "Board_Input_Scan"
+comment = "Board input scan/diff machine (called by Board_Monitor_Task with the 0xE820A0 pair table): current input words 0x1A11E08../0x1A11E44..59 vs previous words 0x1A11F5E../0x1A11F60..90; on change FUN_00BFCAA4 (clear) / FUN_00BFCBC2 (set) on the slot family + Board_Event_Post codes 0x95..0x9A; guard (_DAT_01ACDD9C & 3) selects the mount variant; pair dispatch over 0xE820A0 (guard 0xBFCB1C, loop 1..0x39)."
+evidence = ["E9787"]
+
+[[function]]
+addr = 0xBFC306
+name = "Board_Dispatch_Route_A"
+comment = "Board dispatch route A over the 0xE82270 pair table (8-byte pairs {h0,h1}): guard FUN_00BFCA2E(i), handler at pair word +0, call (i, state, 0x1A11DF4); NULL posts (0,1,0x1B,0x94) or (0,1,0x1B,0x96,i); entries 0xBFA37A(2) 0xBFA3A0(3) 0xBF8B18(4) 0xBFA9C0(7) 0xBFA9E8(8) 0xBFAA0C(9) 0xBF96AC(10)..."
+evidence = ["E9787"]
+
+[[function]]
+addr = 0xBFC644
+name = "Board_Dispatch_Route_B"
+comment = "Board dispatch route B over the 0xE82270 pair table: guard FUN_00BFCC1A(i) (slot-family checker), handler at pair word +4, call (i, &0x10BA3B0); NULL posts (0,1,0x1C,0x9E); entries 0xBF8C92(5), Front_Media_Event_Handler 0xBFABAB(6), 0xBF92EC(11), 0xBF6686(12), 0xBF796E(13)..."
+evidence = ["E9787"]
+
+[[function]]
+addr = 0xBFCAC8
+name = "Input_State_Reader"
+comment = "Reads input state byte +0 of the 0x16B2570 record (stride 8, cap 0x3a); the input-scan diff machine compares these against the previous words 0x1A11Exx."
+evidence = ["E9788"]
+
+[[function]]
+addr = 0xBFCAA4
+name = "Input_Clear_Gate"
+comment = "Clears input state byte +0 of record i (0x16B2570+i*8) only when the clear-gate byte +1 == 0; returns whether it cleared."
+evidence = ["E9788"]
+
+[[function]]
+addr = 0xBFCBC2
+name = "Slot_Retry_Clear"
+comment = "Clears slot retry byte +0x0C of slot i (0x16B2150+i*0x10, cap 0x42)."
+evidence = ["E9788"]
+
+[[function]]
+addr = 0xBFCB9E
+name = "Slot_Retry_Increment"
+comment = "Saturating increment of slot retry byte +0x0C (0x16B2150+i*0x10) up to cap param_2; called by dispatch route A after each handler call."
+evidence = ["E9788"]
+
+[[function]]
+addr = 0xBFCA2E
+name = "Route_A_Guard"
+comment = "Route-A dispatch guard: reads slot byte +1 (0x16B2151+i*0x10, cap 0x42); used by Board_Dispatch_Route_A 0xBFC306."
+evidence = ["E9788"]
+
+[[function]]
+addr = 0xBFCC1A
+name = "Route_B_Guard"
+comment = "Route-B dispatch guard: reads slot byte +3 (0x16B2153+i*0x10, cap 0x42); used by Board_Dispatch_Route_B 0xBFC644; media handler pair index 6 -> guard byte 0x16B21B3."
+evidence = ["E9788"]
+
+[[function]]
+addr = 0xBFCB1C
+name = "Input_Enable_Reader"
+comment = "Reads input enable byte +2 of the 0x16B2570 record (stride 8, cap 0x3a); used as the input-scan pair-dispatch guard in Board_Input_Scan 0x58C2B0."
+evidence = ["E9788"]
+
+[[function]]
+addr = 0x590784
+name = "Hw_Resource_Mode_Set"
+comment = "HW-resource mode switch (mode 0..5): record groups from table 0xE827C8 (stride 0xC), register specs from 0x1A12250-2; current mode word = blob+0x18 (0x11C6BE8); strings ResHW__NmlBwlimitSel get/set/restore_err; sole caller FUN_004D8004. The blob's 7 records are mode records, not a slot mapping."
+evidence = ["E9788"]
+
+[[function]]
+addr = 0x58CA84
+name = "Board_Daemon_Init"
+comment = "Board daemon init (called on the boot chain): posts Board_Event_Post(2,0,0x1D,0x9F), registers via 0x58BBF0(0,&0x50), Board_Config_Load 0xBF17DE, 0x58C9C8, 0xBFD84E, 0x58C8A4, Board_Services_Register 0xBF2288, 0xBFCE40, 0xBFB6BC, 0xBFDB40, blx to the undecodable 0x58FD38 region (task-creation candidate for the monitor task), 0xBFD6EE, 0xBFDABE, posts (2,0,0x1D,0xA0), tail-call 0x58BBF0(1,&0x50). Run e9789-c1 coverage: executed (Config_Load x1, Services_Register x1, Event_Post x12 at boot)."
+evidence = ["E9789"]
+
+[[function]]
+addr = 0x58FD94
+name = "Board_Daemon_Task"
+comment = "Board daemon task (static task-table entry 0xE906CC in table 0xE9049C): posts Board_Event_Post(2,0,0x22,0xAC) at start, clears 0x16B28BC/0x16B28C4, state gate [0x19D7244]<=2, then loops osal_rcv_msg_tmo(0x902804B6, buf, -1); per message posts (0x22,0xAD), picks the mount variant from ([0x1ACDD9C]&3) (slot base 0x16B29D0/0x16B28D0), copies/releases, and dispatches the state machine: state word 0x19D7244 indexes the 16-entry table 0xE82790 (blx r0 with (0x1ACDD88, buf)); return <=1 becomes the next state, else the 0xBFD7B4 snapshot copy. Timestamp/counter maintenance over 0x19D724C/0x19D7258/0x19D725C/0x19D7264 and 0x16B28B8/0x16B28C8. Run e9789-c1: executed once, one cycle (boot info message -> service #0 panel update), then blocked again."
+evidence = ["E9790"]
+
+[[function]]
+addr = 0x73218C
+name = "Display_Info_Msg_Send"
+comment = "Sole producer for daemon queue 0x902804B6: gate 0x1A17847==1; alloc 0x100 (0x559190), copy from *_DAT_016EF8D0 (pointer; vcom init 0x2343E8 defaults it to 0x19EA380), osal_snd_msg 0x558AC4; success clears the gate; error paths post (0x1E/0x1F, 2, code) via 0x72FCC8(0x10,...). Callers: vcom init 0x2343E8 (one boot info message), 0x730BBA (interface slot 1 of table 0xD324B0), 0x731F68 (callback slot 56 of table 0x10C77DC; sets 0x16EFDB=3). Run e9789-c1: executed once (the boot message)."
+evidence = ["E9790"]
+
+[[function]]
+addr = 0xBFC908
+name = "Board_Monitor_Task"
+comment = "Board monitor service #1 of the daemon state machine (NOT an independently scheduled task - E9790 corrects the E9787 reading; entry 0xBFC909 = slot 1 of the 16-entry state-to-handler table 0xE82790, dispatched by Board_Daemon_Task 0x58FD94 when a wake message arrives on queue 0x902804B6 while state word 0x19D7244 == 1): FUN_00BFD7F2 tick; once (flag 0x1A69416) Board_Event_Post(2,0,0x1E,0xA3); then input scan Board_Input_Scan 0x58C2B0(&blob+8=0xE820A0) and dispatch routes B 0xBFC644/A 0xBFC306 over the pair table 0xE82270 (blob+0x10); panel updates 0xBFC416/0xBFC4CE over buffer 0x19D71E4 (0x100 B, checksums via 0xBFCF10). Run e9789-c1: never executed - no wake arrived after the single boot message."
+evidence = ["E9790"]
+
+[[function]]
+addr = 0xBFC9B8
+name = "Input_Record_Template_Install"
+comment = "Copies the firmware templates into the board RAM tables at boot: memcpy(0x16B2150, 0xCE0E80, 0x420) = slot array, memcpy(0x16B2570, 0xCE12A0, 0x1D0) = input records (0x3a entries x 8). Called by Board_Records_Install 0xBFCE40 from Board_Daemon_Init 0x58CA84 (bl 0x58CABE). E9792 watch receipt: the template bytes match the observed stores byte-exact (entry 00 = 00 01 00 01; entries 11/13/50 = 01 01 00 00; entry 50 = 0x32 = the GPIO port-1 input). The input state writer [U] of E9788 is resolved for boot: the array is template-initialized, not hardware-written; the runtime writer (setter family 0xBFCADE/0xBFCB34) never ran in the co-sim boot (0 gate hits over 34800 epochs)."
+evidence = ["E9792"]
+
+[[function]]
+addr = 0xBFCE40
+name = "Board_Records_Install"
+comment = "Board RAM-table installer called by Board_Daemon_Init 0x58CA84 (bl 0x58CABE): runs Input_Record_Template_Install 0xBFC9B8 (template copies) then Input_Record_Commit 0xBFBD54 (E9792)."
+evidence = ["E9792"]
+
+[[function]]
+addr = 0xBFBD54
+name = "Input_Record_Commit"
+comment = "Post-install commit: copies 0x100 bytes to 0x19D71E4 (0x612934), XOR checksum family over 0x16B1FF0..FF8, reads ExtFlMeterFeetDisp/ExtFlBacklight strings via 0xBCCB2E/0xBCCC92 into 0x19D71E8/EC. Called by Board_Records_Install 0xBFCE40 right after the template install (E9792, ic 165006313..165006389)."
+evidence = ["E9792"]
+
+[[function]]
+addr = 0xB0B682
+name = "Camera_V_Period_Mode_Table"
+comment = "Per-mode camera V period constant table: default mode returns 33366 us (= 900,900 clocks / 27 MHz); modes 1/2/3 return 40000 / 41708 / 41666 us. E9794."
+evidence = ["E9794"]
+
+[[function]]
+addr = 0xB0B746
+name = "Camera_V_Timing_Record_Init"
+comment = "Timing record initialiser: stores the camera V period from FUN_00b0b682 (Camera_V_Period_Mode_Table) at record +0x2C and derives +0x30 = period>>2 and +0x34 = period>>3 (default mode 33366 / 8341 / 4170 us, record 0x1695970). E9794."
+evidence = ["E9794"]
+
+[[function]]
+addr = 0x234768
+name = "Board_Cmd_Dispatch_Tbb"
+comment = "Dispatcher of the 0x23 module: copies five message words into the global buffer 0x01258C00, guards via 0x73098E/0x73001C, tbb-switches on byte [0x1258C00] (50 cases, 0..0x31; >0x31 -> the 0xF8 exit comparison at 0x234812). One case is the resolver 0x2347CE: index bytes [0x16EFDDE]/[0x16EFDFB] into the multi-level handler table 0x00D324CC (display vtable pointers at the level-1 base, interface entry 0x730BBB at 0xD324B4), blx handler. Sole caller: Board_Command_Loop 0x2341EC at 0x23423C."
+evidence = ["E9801"]
+
+[[function]]
+addr = 0x731962
+name = "Display_Update_Req_Poll"
+comment = "Display update-request poller for queue 0x902804B7 (timeout 0; called from display vtable 0x10C77DC slots 35/54/64 = 0x731466/0x731D52): on a message sets gates 0x1A17846=1 and 0x1A17847=1 (strb #1 at 0x731998/0x7319A2; the Display_Info_Msg_Send 0x73218C gate), copies the payload to *_DAT_016EFC0, releases. No static sender of 0x902804B7 exists - the sender side comes from the IPC/UI layer (E9791 wake boundary). E9804 probe gate-probe-f31h24-wake: hits=0 over epoch 36004->60000 (control 0x1E396C 4314 hits) - in co-sim the poll is on no periodic schedule and never executes without AP-side activity; the gate-byte poke anchored here is unreachable (claim C9414, lead only)."
+evidence = ["E9804"]
+
+[[function]]
+addr = 0x731F68
+name = "Display_Wake_Slot_Handler"
+comment = "CA id-1 wake slot for the display descriptor vtable (DDA=4 row 2 byte0=1, LE32[0x10C78BC]=0x731F69): calls Display_Info_Msg_Send 0x73218C, then writes the descriptor index [0x16EFDDB]:=3 (strb r1,#3,[r0,#0xf], r0=0x016EFdcc at 0x731F7A) - advancing the display state row 2->3 - and conditionally clears gate byte 0x01A17841. One-shot per display state: after the advance, id-1 in row 3 routes to the default handler 0x730D80 (E9820). The only constant writer of the DDB pair besides this handler is the display re-init 0x7308F8 (writes (4,1))."
+evidence = ["E9820"]
+
+[[function]]
+addr = 0x730D80
+name = "Display_Cmd_Default_Handler"
+comment = "Default/unsupported-command handler of the display descriptor vtable (0x730D81 filler appears in ~10 slots; rows 0/1/3 byte0=1 and row 3 other columns route here): reads the message context via 0x73098E, reports unsupported-command id 0x15E via 0x72FCC8, returns 0xFF. E9820: the CA id-1 stand-in fire2 (after the wake handler advanced DDB 2->3) is routed here instead of the wake slot 0x731F68 - the second wake is firmware one-shot semantics, not a model defect."
+evidence = ["E9820"]
+
+[[function]]
+addr = 0x558884
+name = "Osal_RegSyncMsgQueueCb"
+comment = "Sync service register: allocates a record (0x55847C), sets +8 = dispatcher 0xBCF7D5, +0x14 handler, +0x18 arg3, stores the record ptr at [r1], inserts KEY into radix 0xBCEF53A, counter [0x1A6A308] += 1. Registers service 0x740017 (r0=0x740017, r1=0x19CC890, r2=0x5795C5) from Sio_Service_Register 0xBDC424 (E9822; registration ran in co-sim, hit=30)."
+evidence = ["E9822"]
+
+[[function]]
+addr = 0x5795C4
+name = "Sio_Service_Handler"
+comment = "The [SIO] service handler for 0x740017 (strings '[SIO]osal_valloc_msg/snd_msg/free_msg'; span 0x5795C4..0x579740). msg[0] type 0..5 (>=6 -> status 4 at msg[1]); msg[0x10]==1 -> reply path (valloc/snd to entry+0xC of table 0xE7EF64); else copy 0x30 B to context slot 0x19CC894+type*0x40, msg[0x38] -> [0x19CCA14+type*4], post outbound queue entry+4 via 0x557294, free msg, ret 2. Called 702x in co-sim (gate-e9822-xfer-cold), all via radix dispatcher 0xBCF7F3, incl. the id-4 display request. E9822."
+evidence = ["E9822"]
+
+[[function]]
+addr = 0x578C14
+name = "Pbl_Sio_Start"
+comment = "SIO start API (table entry at 0x11A7E2C, no direct reference): registers 6 channels (0xBDC212(6, fp)) + interrupt enables via 0x5F99A8; touches 0xF1005000 at 0x578C74. Never invoked in co-sim (0 hits over 42000 epochs, E9821). E9822."
+evidence = ["E9822"]
+
+[[function]]
+addr = 0x57A42C
+name = "Sio_Packet_Send_Wait"
+comment = "SIO transfer function: '[SIO_DEBUG] send sio packet' (0x57A444), 'callback wait' (0x57A47A), 'ch%d timeout' (0x57A4F6/0x57A560), 'ret (%d) response %llu[us]' (0x57A512); no MMIO inside (RAM structures/queues). The consumer that would drain the outbound queues 0x74007F..83; never runs in co-sim. E9822."
+evidence = ["E9822"]
+
+[[function]]
+addr = 0xBDC424
+name = "Sio_Service_Register"
+comment = "Static init that registers the 0x740017 SIO service: builds (0x740017, 0x19CC890, 0x5795C5, 0) at 0xBDC46E..0xBDC486 and calls Osal_RegSyncMsgQueueCb 0x558884. E9841 refines E9822 'no direct references': a direct bl caller exists - Service_Init_Walk 0x153354 at 0x1533EA (service index 0x92; refs flags the site capstone-undecodable, clean disasm at Ghidra-vaddr discipline confirms bl #0xbdc424); indirect chain = record-table record 0xE91700 (stride-0x14 {ptr|1,-4,1,..} class, cf. daemon task table 0xE9049C) -> fn 0x153354 -> this bl; walker unindexed (OSAL mechanism, [U]), execution receipt-proven (E9822 hit=30)."
+evidence = ["E9822", "E9841"]
+
+[[function]]
+addr = 0x153354
+name = "Service_Init_Walk"
+comment = "Sequential service-init walk: prologue push {r4,r6,r7,lr}; repeating pattern movs r0,#N + bl 0x1535bc + bl <service_init> for indices 0x80, 0x91..0x9c+ (SIO service = index 0x92, bl 0xBDC424 at 0x1533EA); 0x1535bc builds a 0x40-byte stack buffer via OSAL primitives 0x612934/0x612c9c ([I] message/record builder-poster). Materialized through record-table record 0xE91700 (stride-0x14 {ptr|1,-4,1,..} class, cf. daemon task table 0xE9049C); walker unindexed OSAL mechanism [U]; execution receipt-proven (E9822: registration ran, hit=30 at 0x558884). E9841."
+evidence = ["E9841", "C9447"]
+
+[[function]]
+addr = 0x72FCC8
+name = "Error_Msg_Post"
+comment = "Bounded error-message post: dest arg (0x10 from the display paths), validated dest>>4 <= 0x18, FIFO table 0xD30F4C (stride 12 -> slot 0xD3100C for dest 0x10), per-slot count byte, capacity bound count+2 <= 0x14 (20). Error posts: Display_Info_Msg_Send 0x73218C posts (0x1E/0x1F, 2, code) (E9820); Display_Id4_SioRequest_Handler 0x731D52 posts {0xE, 2, status} on SIO send failure and {0xF, 2, status} (= the 0x20F report) on a non-zero status byte (E9842). Consumer NOT indexed: reads 0xD30F4C width 4 = 0 sites; owner fn 0xD30950 indirect (pointer word 0xD2FA88, 0 direct calls) [U]. E9842."
+evidence = ["E9820", "E9842"]
+
+[[function]]
+addr = 0x731D52
+name = "Display_Id4_SioRequest_Handler"
+comment = "Display-table id-4 handler (rows 1/3 of DDA=4): polls B7 (0x731962), builds a request for service 0x740017 (callback 0x731C3D), sends it synchronously via 0xBCFBBC (0x731EEA), reports status byte !=0 as 0x20F, frees the message and writes DDB [0x16EFDDB]=2 (0x731F62). The completion callback 0x731C3C is the id-1 producer for the wake slot 0x731F68. E9821. E9842 (timeout-handler decode): the post-send is ONE-SHOT per wake event - send FAILURE (non-zero status) posts {0xE, 2, status} via 0x72FCC8(0x10,...) + frees + returns 0xFF (NO retry; receipt E9822: id-4 send x1 over 12000 epochs, each send blocking ~5000 epochs); non-zero status byte posts {0xF, 2, status} (= 0x20F); clean success frees + DDB=2 only; single epilogue 0x731E2E returns 0xFF on every path (the return value does not distinguish outcomes). HARD boundary: recovery needs a new wake event (SIO peer response via wake slot 0x731F68 -> 0x73218C, or a UI post to 0x902804B7), both blocked. E9841/E9842."
+evidence = ["E9821", "E9841", "E9842"]
+
+[[function]]
+addr = 0xBCCEDA
+name = "config_lookup_backup_map_a"
+prototype = "int64_t cfg_get_u64(uint32_t key)"
+comment = "Config DB lookup of a 64-bit value by key (module = key>>16 mutex; BK4 map A via 0xBCD466/0xBCD4FC size 8/0xBCD530; not found 0xBCCF18 returns 0)"
+evidence = ["E9871"]
+
+[[function]]
+addr = 0xA50832
+name = "bonobo_sio_frame_build"
+prototype = "void bonobo_sio_frame_build(uint8_t *src, void *hdr, uint32_t words)"
+comment = "Bonobo SIO data frame builder: bytes 39 0F, copies words*4 bytes, two XOR parity bytes, 16-bit sum in 0x1A0A7F0; not a checksum verifier"
+evidence = ["E9871"]
+
+[[function]]
+addr = 0x3E8728
+name = "Bnb_DwnldReq_segment_switch"
+prototype = "void Bnb_DwnldReq_segment_switch(int segment)"
+comment = "Bnb_DwnldReq segment switch (case 0..5): key 0xFA0009 -> window table 0xCD0960 -> image base r5"
+evidence = ["E9871"]
+
+[[function]]
+addr = 0xA502BA
+name = "bonobo_dwnld_base_override_set"
+prototype = "void bonobo_dwnld_base_override_set(uint32_t base)"
+comment = "Sets [0x1944130] bonobo image base override; called from debug job job_tc_set_Debug_Bonobo_dynamic_update; effective only if byte 0x193EDB5 != 0"
+evidence = ["E9871"]
+
+[[function]]
+addr = 0x411A64
+name = "bonobo_link_status_notifier"
+comment = "Per-sensor-frame Bonobo link/mode notifier called from SyncTask_HS_Main; builds the status code (bit 0x40 when Bonobo state >= 5) and holds the 120-frame watchdog whose expiry is the deliberate NULL store at 0x411FD2 [I]"
+evidence = ["E9873"]
+
+[[function]]
+addr = 0xA50490
+name = "bonobo_reply_handler"
+comment = "Bonobo SIO download reply handler: reads RX bytes 3..5 only, W = b4<<8|b5 running peer word sum, compares [A7F4] with the CP sum [A7F0] after the last packet; match -> 0x3E80E4, else restart/state 6 [I]"
+evidence = ["E9873"]
+
+[[function]]
+addr = 0xA50318
+name = "bonobo_packet_build"
+comment = "Bonobo SIO packet sender for packet n=[0x1A0A7FA]: header 39 0E, data 39 0F (via 0xA50832), trailer 39 0D [I]"
+evidence = ["E9873"]
+
+[[function]]
+addr = 0xA50922
+name = "bonobo_cmd_ack_handler"
+comment = "Bonobo command-ack handler: requires (RX3 ^ ([A62366]<<4)) & 0x7F == 0, i.e. RX3 = cmd<<4; 30 failures -> state 7 [I]"
+evidence = ["E9873"]
+
+[[function]]
+addr = 0x3E80E4
+name = "bonobo_init_sequencer"
+comment = "Bonobo init sequencer: 51-case tbh at 0x3E8144 on state byte [0x1A6235A]; issues Bnb_DwnldReq and 0x0D command frames [I]"
+evidence = ["E9873"]
+
+[[function]]
+addr = 0xA50152
+name = "bonobo_dwnld_state_get"
+comment = "Returns the Bonobo download state [0x1944100] (0 idle, 1/2 in progress, 3 ok, 5 timeouts, 6 retried, 7 cmd-ack failure) [I]"
+evidence = ["E9873"]
+
+[[function]]
+addr = 0x38E3EC
+name = "CetusSlvsecMphy::initialize"
+comment = "SLVS-EC M-PHY init for units 0xF1248000/0xF1248100 (table 0xDC7900); polls bit 25 of [unit+8] up to 10001 reads then logs (3)timeout and continues [I]"
+evidence = ["E9877"]
+
+[[function]]
+addr = 0x6B9968
+name = "VDF::IsOutSelForDeviceClass"
+comment = "Maps device class r0 (1,2,0x20 -> IsOutSel(0x100); 4 -> IsOutSel(1); 0x40,0x80 -> IsOutSel(0x400); else 0) and returns the vtable +0x40C result; tests bits of [[this+8]+0x70] [I]"
+evidence = ["E9877"]
+
+[[function]]
+addr = 0x6CFA8C
+name = "VDF::SubsystemAccessor::SetOutSel"
+comment = "SetOutSel(v): r0=[this+8]; if (v & 0xFF00) [r0+0x70] |= v else [r0+0x70] = v; vtable 0xD06C04 slot 258 (+0x408), no direct caller [O]"
+evidence = ["E9877"]
+
+[[function]]
+addr = 0x57996C
+name = "sio_channel_worker"
+comment = "Per-channel SIO task worker (wrappers 0xBDC4C2..0xBDC520); copies the 0x40-byte request into the descriptor array at 0x19CC894 and calls 0xBDC556; string SYS_EVENT_START [I]"
+evidence = ["E9875"]
+
+[[function]]
+addr = 0x579C28
+name = "sys_sio_start"
+comment = "Enables the channel interrupt, configures the block, copies TX into the window and sets start bit 29; called from 0xBDC556 and from the completion ISR path 0xBDC5E6 at 0xBDC65E; string sys_sio_start [O]"
+evidence = ["E9875"]
+
+[[function]]
+addr = 0x216FA8
+name = "glee_drv_initialize"
+comment = "AVIO Glee driver init; calls 0x701EC6 at 0x21704E; string [AVIO][glee_drv]glee_drv_initialize(): Error:0x%x, Line:%d [O]"
+evidence = ["E9875"]
+
+[[function]]
+addr = 0x701EC6
+name = "glee_sio_register_callback"
+comment = "Registers the SIO channel 1 completion callback 0x7020A6 (r0 = 0x7020A7 at 0x701FA6); called from glee_drv_initialize and 0x6F90DE [I]"
+evidence = ["E9875"]
+
+[[function]]
+addr = 0x7020A6
+name = "glee_sio_complete_cb"
+comment = "SIO channel 1 (Glee) completion callback: clamps status >= 5 to 6 and calls an indirect function; never reads RX data; ran 3575 times in gate-e9873-cold [I]"
+evidence = ["E9875"]
+
+[[function]]
+addr = 0x1B605C
+name = "SendVDF_SetPanelOut"
+comment = "SendVdfUtility.cpp: logs [DISP]:panel/evf/projector..., builds {0x2001,0x0100,len 0x10}, sends to DataflowInfra 0x9059000E via DFWRAP 0x69A72E, then waits synchronously (timeout -1) for a 12-byte reply; status 0 ok, 1 -> 0x1B644A, other -> -1 [O]"
+evidence = ["E9879"]
+
+[[function]]
+addr = 0x6B3FFA
+name = "VdfDisplayCmdSetPanelOut::Activate"
+comment = "Phase-1 handler of the SetPanelOut record (vtable 0xD03DC0 slot 4); sets record +8 := 0xB and emits a DevCmd type via vt+0x3C (0x11/0x21/0x31/0x41); emits 0x90 (decide at Execute) when the queued same-class record count 0x6B42E0 is non-zero [O/I]"
+evidence = ["E9879"]
+
+[[function]]
+addr = 0x1F2838
+name = "VdfDisplayCmdSetPanelOut::Execute"
+comment = "Phase-2 handler (vtable 0xD03DC0 slot 5); for type 0x90 re-decides the final type 0x11/0x31/0x41, then dispatches (0x6B47E0, 0x6B4A94, 0x6B4D16, 0x6B4EE0, sequencer 0x1F98C8); runs only from walkPoolByTag phase 2 [I]"
+evidence = ["E9879"]
+
+[[function]]
+addr = 0x6BFA1E
+name = "VDF::DevCmdSetPanelOutSequencer::HandleType21"
+comment = "Sub-step of sequencer 0x1F98C8 (type index 1): type 0x21 -> SetOutSel(0) then SetOutSel(5) (5 is a constant here); type 0x22 -> 0x6BFAC8 [O]"
+evidence = ["E9879"]
+
+[[function]]
+addr = 0x1D9A84
+name = "channel_driver_task_body"
+comment = "Generic channel driver task body of the five PanelEvf channels (tasks 0x2C..0x30): 7-state event machine, 10-event table 0xCF7710, receive step 0x1D93AC, per-channel device flag obj+0x138; touches no MMIO itself [O/I]"
+evidence = ["E9882"]
+
+[[function]]
+addr = 0x1D9558
+name = "channel_driver_vdds_notify_handler"
+comment = "Device-event handler of a channel driver: case 0x30000001 sets the device-flag bit by payload (1 -> 0x40, 4 -> 0x8) through SetFlag 0x69C0F6 (set_flg 0x5DD46C); called from the vph_dds notify 0x5452A0 via 0x69BD62 [O]"
+evidence = ["E9882"]
+
+[[function]]
+addr = 0x72494E
+name = "display_mode_change"
+comment = "Display output block 0xF1250000 mode change: copies register rows, writes +0x004 := 1, polls +0x0B0 bit 0 (10 reads, timeout returns 1) then bit 2 (timeout returns 2), RMW +0x094, returns 0; called by mode manager task 0x49 case 3 [O]"
+evidence = ["E9882"]
+
+[[function]]
+addr = 0x1FE578
+name = "VDF::PanelEvfInfraCmdComp::Execute"
+comment = "Execute of PanelEvfInfraCmdComp {0x2001,0xF015} (vtable 0xD069D8): payload +4 == 0x10000000 walks pool tag 0x2F, == 0x20000000 tag 0x30; 0 hits before cp-disp-latch, x4 after [O]"
+evidence = ["E9881", "E9882"]
+
+[[function]]
+addr = 0xBAE05A
+name = "vdds_notify_channel"
+comment = "vph_dds device layer notify: posts 0x30000001 {payload} for a DDS channel through 0x5452A0 and 0x69BD62 (direct call); runs when the DDS bring-up state machine 0x02268F7C reaches 7 or when 0xBADF48 sees state pair 4/3 [O/I]"
+evidence = ["E9882"]
+
+[[function]]
+addr = 0x724028
+name = "video_output_unit_enable"
+comment = "Video output unit enable: +0x000 |= 1, 2-tick delay, +0x000 |= 2, polls +0x010 bit 0 (up to 10 reads, 10 ticks apart; unit 1 0xF1246000, unit 2 0xF1247000, mode 3 both); success: delay 0x51, +0x00C |= 0x2000000, return 0; timeout returns 4. Called via 0x72367A in step 2 of the DDS stepper [O]"
+evidence = ["E9883"]
+
+[[function]]
+addr = 0x546A18
+name = "dds_channel_bringup_stepper"
+comment = "vph_dds channel bring-up stepper for DDS type 8 (0x10 uses 0x02268F84): loops on global state word 0x02268F80 (1 -> step 1 -> 3 -> step 2 -> 5 -> step 3 -> 7), transition table 0xE7A370 read by 0xBAEC86; state 7 calls 0xBAE05A (cac := 2); a failed step (global even) leaves cac at 1 [O]"
+evidence = ["E9883"]
+
+[[function]]
+addr = 0xBADF48
+name = "dds_channel_state_poll"
+comment = "vph_dds channel state poll (task 0x54F828 via 0xBA8852): posts notify payload 4 through 0xBAE05A only when the channel record state pair (+0x6C, +0x70) at 0x2268C40 + ch*0xA8 is (4, 3), payload 3 when cac >= 3 and cb0 == 2 [O]"
+evidence = ["E9883"]
+
+[[function]]
+addr = 0xBE6714
+name = "transfer_engine_worker_loop"
+comment = "Worker loop of a layered transfer engine (request list +0x14, current item index +0x4, mutex +0x30); per item 0xBE6848 dispatches on the request type word through the 15-entry handler table 0xE7F80C; result mapping 0x583B08 (retry up to 0x14 times); reaches the page 0xF4810000 only through the bulk register service [O]"
+evidence = ["E9883"]
+
+[[function]]
+addr = 0xBEF4D8
+name = "bulk_register_read_service"
+comment = "Bulk register read service: list items {width kind, word index, count}, copy helpers 0xBEF612..0xBEF630 chosen by the table 0xE81B50; called from the class method 0xBE59E6 (vtable 0xE7F7E0 slot 7) and the register worker 0xBEF226; byte loads through 0xBEF618 [O]"
+evidence = ["E9883"]
+
+[[function]]
+addr = 0xBEF59A
+name = "bulk_register_write_service"
+comment = "Bulk register write service: counterpart of 0xBEF4D8 (same item format and helper table 0xE81B50); called from the class method 0xBE5A3A (vtable 0xE7F7E0 slot 8) and the register worker 0xBEF226 [O]"
+evidence = ["E9883"]

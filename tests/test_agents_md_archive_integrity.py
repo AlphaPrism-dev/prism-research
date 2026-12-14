@@ -1,39 +1,61 @@
-"""Verify AGENTS.md stays concise and no historical evidence/hashes were lost."""
+"""Verify AGENTS.md meets AlphaPrism-dev standards v1 and preserves safety/archive records."""
 import re
+import subprocess
 import unittest
 from pathlib import Path
+from tests.doc_pins import doc_pin  # doc/source-text pins run with PRISM_DOC_TESTS=1
 
 ROOT = Path(__file__).resolve().parents[1]
-# The tracked file is AGENTS.MD; accept either casing so case-sensitive filesystems
-# (Linux, containers) and case-insensitive ones (macOS, Windows) check the same file.
-AGENTS_CANDIDATES = ("AGENTS.md", "AGENTS.MD")
+AGENTS_MD = ROOT / "AGENTS.md"
 ARCHIVE_MD = ROOT / "docs" / "archives" / "agent-notes-2026-11-13-e0210-to-e0476.md"
 
 EVIDENCE_RE = re.compile(r"\bE0\d{3}\b")
 SHA256_RE = re.compile(r"\b[0-9a-f]{64}\b")
 
 
-def agents_md_path() -> Path | None:
-    """The first existing candidate spelling, or None (the test then fails, never skips)."""
-    for name in AGENTS_CANDIDATES:
-        if (ROOT / name).is_file():
-            return ROOT / name
-    return None
-
-
 class TestAgentsMdArchiveIntegrity(unittest.TestCase):
     def setUp(self):
-        self.agents_md = agents_md_path()
-        self.assertIsNotNone(self.agents_md, f"neither {' nor '.join(AGENTS_CANDIDATES)} exists in {ROOT}")
+        self.assertTrue(AGENTS_MD.is_file(), f"missing root {AGENTS_MD.name} in {ROOT}")
 
-    def test_agents_md_is_concise(self):
-        size = self.agents_md.stat().st_size
-        self.assertLess(size, 12_288, f"{self.agents_md.name} grew too large ({size} bytes); keep historical logs in docs/archives/")
+    def test_agents_md_exact_lowercase_name_in_git(self):
+        proc = subprocess.run(
+            ["git", "ls-files", "--", "AGENTS.md", "AGENTS.MD"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if proc.returncode != 0:
+            self.skipTest("git ls-files unavailable")
+        tracked = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+        self.assertEqual(
+            tracked,
+            ["AGENTS.md"],
+            f"Root agent instructions must be tracked as lowercase AGENTS.md (found: {tracked})",
+        )
 
+    def test_agents_md_standards_v1(self):
+        size = AGENTS_MD.stat().st_size
+        self.assertLess(
+            size,
+            10_240,
+            f"AGENTS.md grew too large ({size} bytes); keep volatile status in docs/CURRENT_STATE.md and logs in docs/archives/",
+        )
+        text = AGENTS_MD.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        self.assertLessEqual(
+            len(lines),
+            150,
+            f"AGENTS.md exceeds AlphaPrism-dev/.github/standards v1 limit ({len(lines)} > 150 lines)",
+        )
+        self.assertIn("AlphaPrism-dev/.github/standards v1", text)
+        self.assertIn("AlphaPrism-dev/workspace", text)
+
+    @doc_pin
     def test_archive_exists_and_preserves_all_historical_records(self):
         self.assertTrue(ARCHIVE_MD.is_file(), f"missing archive {ARCHIVE_MD}")
         archive_text = ARCHIVE_MD.read_text(encoding="utf-8")
-        agents_text = self.agents_md.read_text(encoding="utf-8")
+        agents_text = AGENTS_MD.read_text(encoding="utf-8")
         combined = agents_text + "\n" + archive_text
 
         # Every key milestone E-ID from the pre-reorg AGENTS.md must remain present
@@ -49,7 +71,7 @@ class TestAgentsMdArchiveIntegrity(unittest.TestCase):
         ):
             self.assertIn(eid, combined, f"lost evidence reference {eid}")
 
-        # Critical safety notes must remain in the agents file itself.
+        # Critical safety notes must remain in AGENTS.md itself.
         self.assertIn("E0454", agents_text)
         self.assertIn("E0297", agents_text)
         self.assertIn("A:/dev/mmca", agents_text)

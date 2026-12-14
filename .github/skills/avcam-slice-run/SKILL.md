@@ -21,7 +21,7 @@ curl -fL -o "$installer" \
 
 ## Procedure
 
-1. Read `AGENTS.MD`, `docs/map/README.md` and `docs/AVCAM_RESEARCH_MAP.md`.
+1. Read `AGENTS.md`, `docs/map/README.md` and `docs/AVCAM_RESEARCH_MAP.md`.
    Run `python3 -m tools.research.knowledge_map query <term>` before reading evidence.
    Keep the work in English and never commit firmware or local artifacts.
 

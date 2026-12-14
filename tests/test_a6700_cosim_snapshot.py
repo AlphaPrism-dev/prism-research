@@ -5,6 +5,7 @@ Pure tests: no QEMU, no sockets to a machine.  QMP clients, qemu-img and clones 
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import tempfile
 import unittest
@@ -91,6 +92,41 @@ class RebindTests(unittest.TestCase):
         rec, cur = self._ids(added=self.ADD)
         env = {"A6700_REBIND_QEMU": "", "A6700_REBIND_CP_ARGS": ""}
         self.assertTrue(any(d.startswith("qemu_sha256") for d in self._diff(env, rec, cur)))
+
+    @unittest.skipUnless(os.name == "posix", "POSIX symlink paths (the WSL runner)")
+    def test_relocated_checkout_compares_by_real_path_with_strict_hashes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            real = Path(tmp) / "real"
+            real.mkdir()
+            (real / "cp.bin").write_bytes(b"cp")
+            link_dir = Path(tmp) / "old"
+            link_dir.symlink_to(real, target_is_directory=True)
+            old, new = str(link_dir / "cp.bin"), str((real / "cp.bin").resolve())
+            rec = {"cp_args": ["--image", old, "--preload", f"0x10={old}"], "cp_files": {old: "a" * 64}}
+            cur = {"cp_args": ["--image", new, "--preload", f"0x10={new}"], "cp_files": {new: "a" * 64}}
+            self.assertEqual(ps.identity_diff(rec, cur), [])
+            # the content hash stays strict, and a path that does not exist is not rewritten
+            self.assertTrue(ps.identity_diff(rec, dict(cur, cp_files={new: "b" * 64})))
+            gone = dict(rec, cp_args=["--image", str(link_dir / "missing.bin")])
+            self.assertTrue(ps.identity_diff(gone, cur))
+
+    def test_loop_watch_is_an_observer(self):
+        # F-075: --loop-watch [SPEC] and its plugin path are not part of the pair identity
+        base = ["py", "-m", "mod", "rd", "--k", "1"]
+        self.assertEqual(ps.runner_identity_args(base + ["--loop-watch", "--x"]), ["--k", "1", "--x"])
+        self.assertEqual(ps.runner_identity_args(base + ["--loop-watch", "n=5", "--loop-watch-plugin", "/p"]),
+                         ["--k", "1"])
+
+    def test_other_checkout_compares_checkout_relative_with_strict_hashes(self):
+        # F-068: a rung saved from another checkout (Windows path) loads in a git-archive tree
+        a = "C:\\x\\research\\artifacts\\a6700-boot\\cp.bin"
+        b = "/home/u/tree/artifacts/a6700-boot/cp.bin"
+        rec = {"cp_args": ["--image", a, "--preload", f"0x10={a}"], "cp_files": {a: "a" * 64}}
+        cur = {"cp_args": ["--image", b, "--preload", f"0x10={b}"], "cp_files": {b: "a" * 64}}
+        self.assertEqual(ps.identity_diff(rec, cur), [])
+        self.assertTrue(ps.identity_diff(rec, dict(cur, cp_files={b: "b" * 64})))
+        c = "/home/u/tree/artifacts/a6700-boot/other.bin"
+        self.assertTrue(ps.identity_diff(rec, dict(cur, cp_args=["--image", c, "--preload", f"0x10={b}"])))
 
     def test_rebind_waives_only_the_named_binary_and_added_tokens(self):
         rec, cur = self._ids(added=self.ADD)

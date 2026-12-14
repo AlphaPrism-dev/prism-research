@@ -127,6 +127,14 @@ class TableTests(unittest.TestCase):
         self.assertEqual(p.overall(checks + [p.Check("x", "FAIL", "")]), "FAIL")
         self.assertEqual(p.overall([]), "PASS")
 
+    def test_windows_qemu_rows_are_info_when_wsl_is_the_run_path(self):
+        win = [p.Check("qemu binary", "FAIL", "missing"), p.Check("qemu-img", "FAIL", "not on PATH")]
+        rows = p.wsl_run_path_checks(win, (True, "binary: /q"))
+        self.assertEqual([r.status for r in rows], ["INFO", "INFO", "PASS"])
+        self.assertEqual(p.overall(rows), "PASS")
+        self.assertEqual(p.overall(p.wsl_run_path_checks(win, (False, "missing"))), "FAIL")
+        self.assertEqual(p.overall(p.wsl_run_path_checks(win, None)), "FAIL")
+
     def test_human(self):
         self.assertEqual(p.human(3 * p.GIB), "3.0 GiB")
         self.assertEqual(p.human(5 * 1024 ** 2), "5 MiB")
@@ -135,6 +143,23 @@ class TableTests(unittest.TestCase):
         from pathlib import Path
         self.assertEqual(p.rel("/r/a/b.md", Path("/r")), "a/b.md")
         self.assertEqual(p.rel("/elsewhere/x", Path("/r")), "/elsewhere/x")
+
+
+class DerivedLineTest(unittest.TestCase):
+    def test_latest_off_and_stale(self):
+        import json, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertIn("not built", p.derived_line(lambda port: None, root)[0])
+            (root / "artifacts" / "ghidra-derived").mkdir(parents=True)
+            (root / "artifacts" / "ghidra-derived" / "cp.latest.json").write_text(
+                json.dumps({"project_name": "cp-annot-new"}))
+            self.assertEqual(p.derived_line(lambda port: {"project": "cp-annot-new"}, root)[1], "PASS")
+            self.assertEqual(p.derived_line(lambda port: None, root)[1], "WARN")
+            line, status = p.derived_line(lambda port: {"project": "cp-annot-old"}, root)
+            self.assertEqual(status, "WARN")
+            self.assertIn("STALE", line)
 
 
 if __name__ == "__main__":

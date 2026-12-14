@@ -8,8 +8,8 @@ import urllib.request
 
 from .tools_bundle import bundle_root
 
-RELEASES_API = "https://api.github.com/repos/ivica00/bionz-x-research/releases?per_page=30"
-RELEASES_PAGE = "https://github.com/ivica00/bionz-x-research/releases"
+RELEASES_API = "https://api.github.com/repos/AlphaPrism-dev/prism-research/releases?per_page=30"
+RELEASES_PAGE = "https://github.com/AlphaPrism-dev/prism-research/releases"
 TAG_RE = re.compile(r"^mod-manager-v(\d+)\.(\d+)\.(\d+)$")
 VERSION_FILE = "app_version.txt"
 

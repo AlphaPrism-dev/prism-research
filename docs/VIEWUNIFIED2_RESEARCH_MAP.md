@@ -1,6 +1,6 @@
 # `viewUnified2.so` research map (Phase 0 output)
 
-![viewUnified2.so deep-analysis progress](https://raw.githubusercontent.com/ivica00/bionz-x-research/status-assets/viewunified2-status.svg)
+![viewUnified2.so deep-analysis progress](https://raw.githubusercontent.com/AlphaPrism-dev/prism-research/status-assets/viewunified2-status.svg)
 
 This page is the **Phase 0 map of the deep research required per area** of the
 ILCE-6400 `viewUnified2.so` shared library (`ViewBaseProduct` / `PAS_*` / `CmnPanelCommonPattern` /

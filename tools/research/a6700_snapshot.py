@@ -213,43 +213,85 @@ def rebind_qemu_sha() -> str | None:
     return value
 
 
-def compare_identity(recorded: dict, current: dict, *, plugin_strict: bool = True) -> list[str]:
+#: Log-only observer plugins (file names): they never write guest state, so a rebuild of one that comes
+#: with a rebound qemu binary is not an identity change (F-127).  ``probe_poke`` is not log-only.
+LOG_ONLY_PLUGINS = frozenset({"libpc_gate_trace.so", "libpc_gate_trace.dylib",
+                              "libwindow_trace.so", "libwindow_trace.dylib"})
+
+
+def log_only_plugin_rebuild(recorded: dict, current: dict) -> bool:
+    """True when both entries name the same log-only plugin (by file name), each with a SHA-256."""
+    rn = Path(str(recorded.get("path") or "")).name
+    cn = Path(str(current.get("path") or "")).name
+    return (rn == cn and cn in LOG_ONLY_PLUGINS and bool(recorded.get("sha256"))
+            and bool(current.get("sha256")))
+
+
+def compare_identity(recorded: dict, current: dict, *, plugin_strict: bool = True,
+                     rebind=None) -> list[str]:
     """List of human-readable differences (empty = the snapshot matches the current run).
 
     QEMU binary, machine, machine options, icount mode, RTC base, inputs, generated inputs and the raw backing
     image are strict.  The plugin library is compared only when both sides have one (``plugin_strict``
     False skips it): a rung may be built with gates and loaded without, which does not change guest
     state; two different plugin builds are a refusal because they change TB slicing under icount.
+
+    Waivers (each printed as a NOTICE): the E9551 recorded rebind from the environment
+    (``A6700_REBIND_QEMU`` and companions); a rung's recorded layout rebind ``rebind``
+    (:class:`tools.research.a6700_layout.RungRebind`, accepted by :func:`verify_for_load` when the
+    current binary has the rung's recorded snapshot layout); and machine options of the
+    ``diagnostic`` group that the current run adds and the rung never recorded (P-004).
     """
+    from tools.research import a6700_layout
     out: list[str] = []
     for key in ("machine", "icount", "rtc"):
         if recorded.get(key) != current.get(key):
             out.append(f"{key}: {recorded.get(key)!r} -> {current.get(key)!r}")
     rt, ct = recorded.get("machine_opts", []), current.get("machine_opts", [])
-    waive_opts = rebind_ap_opts() if rebind_qemu_sha() and \
-        (recorded.get("qemu") or {}).get("sha256") == rebind_qemu_sha() else []
-    dropped = rebind_dropped_opts() if waive_opts_ok(recorded) else []
+    rec_sha = (recorded.get("qemu") or {}).get("sha256")
+    env_ok = bool(rebind_qemu_sha()) and rec_sha == rebind_qemu_sha()
+    layout_ok = (not env_ok and rebind is not None and rebind.rung_qemu_sha256 == rec_sha
+                 and rebind.current_qemu_sha256 == (current.get("qemu") or {}).get("sha256"))
+    waive_opts = rebind_ap_opts() if (env_ok or layout_ok) else []   # F-137: layout rebind too
+    dropped = rebind_dropped_opts() if env_ok else (list(rebind.dropped_ap_opts) if layout_ok else [])
     if dropped and all(t in rt for t in dropped):
         rt = [t for t in rt if t not in dropped]
-        print(f"a6700-snapshot: NOTICE: {REBIND_DROPPED_OPTS_ENV}: recorded machine options {dropped} "
-              "are defaults of the rebuilt binary (recorded rebind)", file=sys.stderr)
+        print(f"a6700-snapshot: NOTICE: {REBIND_DROPPED_OPTS_ENV if env_ok else 'layout rebind'}: "
+              f"recorded machine options {dropped} are defaults of the rebuilt binary (recorded rebind)",
+              file=sys.stderr)
     if waive_opts and all(t in ct for t in waive_opts):
         ct = [t for t in ct if t not in waive_opts]
         print(f"a6700-snapshot: NOTICE: {REBIND_AP_OPTS_ENV}: added machine options {waive_opts} "
               "accepted for this load (recorded rebind)", file=sys.stderr)
+    ct, diag = a6700_layout.waive_added_diagnostic_opts(rt, ct)
+    if diag:
+        print(f"a6700-snapshot: NOTICE: added diagnostic machine options {diag} are not part of the "
+              "rung identity (option group 'diagnostic', P-004)", file=sys.stderr)
     if rt != ct:
         gone = [t for t in rt if t not in ct]
         new = [t for t in ct if t not in rt]
         out.append(f"machine_opts: recorded-only {gone}, current-only {new}")
-    waive = rebind_qemu_sha()
-    if waive and (recorded.get("qemu") or {}).get("sha256") == waive:
+    if env_ok:
+        waive = rebind_qemu_sha()
         print(f"a6700-snapshot: NOTICE: {REBIND_ENV}: qemu binary {waive[:16]}.. -> "
               f"{(current.get('qemu') or {}).get('sha256', '?')[:16]}.. accepted for this load "
               "(recorded rebind; all other identity keys stay strict)", file=sys.stderr)
+    elif layout_ok:
+        print(f"a6700-snapshot: NOTICE: qemu binary {str(rec_sha)[:16]}.. -> "
+              f"{rebind.current_qemu_sha256[:16]}.. accepted without {REBIND_ENV}: {rebind.reason} "
+              f"({rebind.record}); all other identity keys stay strict", file=sys.stderr)
     else:
         _entry_diff("qemu binary", recorded.get("qemu"), current.get("qemu"), out)
     if plugin_strict and recorded.get("plugin") and current.get("plugin"):
-        _entry_diff("plugin", recorded["plugin"], current["plugin"], out)
+        if (env_ok or layout_ok) and log_only_plugin_rebuild(recorded["plugin"], current["plugin"]):
+            # F-127: a rebound binary comes with its own build of the log-only gate plugin (E9516/E9517:
+            # gated and observer-free runs end byte-identical; the pair layer drops it already).  The
+            # plugin build stays pinned: same binary = same plugin, and the caller pins the new build.
+            print(f"a6700-snapshot: NOTICE: log-only plugin {Path(str(current['plugin'].get('path'))).name} "
+                  f"{str(recorded['plugin'].get('sha256'))[:16]}.. -> {str(current['plugin'].get('sha256'))[:16]}.. "
+                  "accepted with the rebound qemu binary (F-127)", file=sys.stderr)
+        else:
+            _entry_diff("plugin", recorded["plugin"], current["plugin"], out)
     _entry_diff("backing image", recorded.get("backing"), current.get("backing"), out)
     ri, ci = recorded.get("inputs", {}), current.get("inputs", {})
     for name in sorted(set(ri) | set(ci)):
@@ -354,7 +396,10 @@ def verify_for_load(snapdir: Path | str, tag: str, current: dict, *,
     """
     snapdir = Path(snapdir)
     manifest = read_manifest(snapdir, tag)
-    mismatches = compare_identity(manifest["identity"], current)
+    rebind, layout_reasons = layout_rebind_for(snapdir.parent, manifest["identity"], current)
+    mismatches = compare_identity(manifest["identity"], current, rebind=rebind)
+    if mismatches and layout_reasons:
+        mismatches += [f"layout rebind not accepted: {r}" for r in layout_reasons]
     overlay = snapdir / OVERLAY_NAME
     if not overlay.is_file():
         raise SnapshotError(f"snapshot overlay {overlay} is missing (manifest {manifest_path(snapdir, tag)})")
@@ -370,7 +415,22 @@ def verify_for_load(snapdir: Path | str, tag: str, current: dict, *,
         raise SnapshotMismatch(
             f"snapshot {tag!r} in {snapdir} does not match this run; refusing to load it:\n  - "
             + "\n  - ".join(mismatches), mismatches)
+    if rebind is not None:
+        manifest = dict(manifest, layout_rebind=rebind.receipt())
     return manifest
+
+
+def layout_rebind_for(rung_dir: Path | str, recorded: dict, current: dict) -> tuple:
+    """(RungRebind or None, reasons) for an AP manifest identity: only when the binary differs, no
+    environment rebind names the rung's binary and ``rung_dir`` holds a recorded layout rebind."""
+    from tools.research import a6700_layout
+    rec_sha = (recorded.get("qemu") or {}).get("sha256")
+    cur = current.get("qemu") or {}
+    if not rec_sha or rec_sha == cur.get("sha256") or rebind_qemu_sha() == rec_sha:
+        return None, []
+    if not (Path(rung_dir) / a6700_layout.RECORD).is_file():
+        return None, []
+    return a6700_layout.rung_rebind(rung_dir, rec_sha, cur.get("path"), qbin_sha=cur.get("sha256"))
 
 
 # --- savevm over QMP -------------------------------------------------------------------------

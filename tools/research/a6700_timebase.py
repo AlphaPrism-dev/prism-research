@@ -15,7 +15,8 @@ declared time bases (``--timebase`` of ``a6700_link_harness``):
               the harness holds every link frame during an epoch and releases it at the
               boundary while both machines are stopped, then resumes both with QMP ``cont``.
               Frame delivery is then a function of guest time only, and the AP/CP skew is zero
-              at every boundary by construction (and checked, not assumed).
+              at every boundary by construction up to the instruction granularity (F-161:
+              each machine stops 0..2**shift-1 ns after the boundary; checked, not assumed).
 
 Everything here is host tooling: no camera, no firmware write.  QMP is used only through
 ``qom-get``, ``query-replay``, ``query-status`` and ``cont`` on a Unix socket the harness
@@ -28,13 +29,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import select
 import socket
 import time
-from typing import Callable, Optional
+from typing import Callable, Optional, Tuple
 
 __all__ = [
     "ICOUNT_SPEC", "MODES", "DEFAULT_QUANTUM_NS", "MAX_BOUNDARY_ROUNDS",
+    "ICOUNT_SHIFT", "BOUNDARY_OVERSHOOT_NS", "boundary_error", "recheck_run", "superseded_failures",
     "TimebaseError", "QmpClosed", "QmpClient", "DeferredEndpoint", "SkewRecorder", "LockstepClock",
     "describe_mode",
 ]
@@ -45,6 +48,17 @@ ICOUNT_SPEC = "shift=1,sleep=off"
 
 MODES = ("host", "icount", "lockstep")
 
+#: ``shift`` of :data:`ICOUNT_SPEC`: one guest instruction is ``2 ** ICOUNT_SHIFT`` virtual ns.
+ICOUNT_SHIFT = int(ICOUNT_SPEC.split(",")[0].split("=")[1])
+
+#: Largest overshoot of a boundary that the clock arithmetic allows (F-161).  The barrier timer
+#: fires at ``epoch * quantum``; QEMU turns that deadline into an instruction budget rounded UP
+#: (``icount_round``), so a machine whose virtual clock has an odd ns offset stops at the first
+#: instruction end after the boundary: 0 .. ``2 ** shift - 1`` ns late, never earlier.  The offset
+#: becomes odd when an idle ``sleep=off`` warp lands on a timer deadline that is an odd ns count
+#: (a 54 MHz counter period such as 900900 clocks = 16683333 ns; at 27 MHz it was 33366666 ns).
+BOUNDARY_OVERSHOOT_NS = (1 << ICOUNT_SHIFT) - 1
+
 #: Default barrier quantum: 1 ms of guest time.  A frame is delivered at the next boundary,
 #: so a one-way link latency is 0..quantum and a READ_REQ/READ_RESP pair settles inside one
 #: boundary (see ``LockstepClock.advance``).
@@ -53,6 +67,21 @@ DEFAULT_QUANTUM_NS = 1_000_000
 #: A boundary re-delivers held frames until none is left (a READ_REQ released at a boundary
 #: is answered while the machines are paused).  Bound so a ping-pong cannot hang the run.
 MAX_BOUNDARY_ROUNDS = 64
+
+#: Delivery barrier (``LockstepClock.delivery``): how many link-status polls one boundary may take
+#: before the harness gives up.  Each poll is one QMP round trip that ends on the machines' replies;
+#: the bound only stops a machine that never applies a frame it was sent.
+MAX_BARRIER_POLLS = 1000
+
+#: The link endpoint counters of a machine (``hw/arm/sony-a6700*.c`` ``*_link_status_json``).
+LINK_STATUS_CMD = ("qom-get", {"path": "/machine", "property": "cp-link-status"})
+#: E9880: the whole boundary sample (run state, vclock-ns, icount, cp-link-status) as one read-only
+#: JSON property, one QMP command instead of four (each command is a 0.26..0.5 ms round trip per
+#: machine on the WSL host).  Machine binaries from emulators E9880 on have it; older ones answer
+#: with an error and the four-command path stays in use.
+BOUNDARY_CMD = ("qom-get", {"path": "/machine", "property": "timebase-boundary"})
+#: ``A6700_TB_BOUNDARY_PROP=0`` keeps the four-command boundary sample (the A/B control).
+BOUNDARY_PROP_ENV = "A6700_TB_BOUNDARY_PROP"
 
 #: Upper bound for one QMP reply wait.  A reply is waited for with select() on the socket
 #: (it wakes on the reply, not on a timer); this only bounds a machine that hangs.
@@ -183,13 +212,22 @@ class QmpClient:
             if remaining <= 0 or not self._recv_some(remaining):
                 raise TimebaseError(f"{self.name}: QMP read timed out")
 
+    #: Events that are only counted, never queued: one RESUME arrives per ``cont``.
+    COUNT_ONLY_EVENTS = frozenset({"RESUME"})
+
     def _absorb(self, msg: dict) -> bool:
         """Queue an event, or discard the reply of a fire-and-forget command.
 
         True when the message was consumed here; False when it is a reply the caller wants.
         """
         if "event" in msg:
-            self.events.append(msg)
+            if msg.get("event") in self.COUNT_ONLY_EVENTS:
+                # Nothing takes these; storing one per cont made every later scan of the queue
+                # grow with the run length (quadratic harness time, runtime analysis 2026-12-09).
+                name = msg["event"]
+                self.event_counts[name] = self.event_counts.get(name, 0) + 1
+            else:
+                self.events.append(msg)
             return True
         if self.pending_replies > 0 and ("return" in msg or "error" in msg):
             self.pending_replies -= 1
@@ -256,10 +294,11 @@ class QmpClient:
 
     def take_events(self, name: str) -> int:
         """Drop and count queued events called ``name``."""
-        hits = [e for e in self.events if e.get("event") == name]
-        self.event_counts[name] = self.event_counts.get(name, 0) + len(hits)
-        self.events = [e for e in self.events if e.get("event") != name]
-        return len(hits)
+        keep = [e for e in self.events if e.get("event") != name]
+        hits = len(self.events) - len(keep)
+        self.event_counts[name] = self.event_counts.get(name, 0) + hits
+        self.events = keep
+        return hits
 
     # Typed reads used by the skew record.
     def vclock_ns(self) -> int:
@@ -318,6 +357,58 @@ class DeferredEndpoint:
         return len(queue)
 
 
+def boundary_error(epoch: int, quantum_ns: int, ap_ns: int, cp_ns: int) -> Optional[str]:
+    """Why a lockstep boundary sample breaks the clock contract (None = ok).
+
+    Contract: each machine's ``vclock-ns`` is ``epoch * quantum_ns`` plus 0 .. ``BOUNDARY_OVERSHOOT_NS``
+    (the instruction granularity, see there).  The AP/CP skew then lies within
+    +-``BOUNDARY_OVERSHOOT_NS`` (1 ns for ``shift=1``); anything else, and any early stop, is an error.
+    """
+    due = epoch * quantum_ns
+    late = {name: ns - due for name, ns in (("ap", ap_ns), ("cp", cp_ns))}
+    bad = {n: v for n, v in late.items() if not 0 <= v <= BOUNDARY_OVERSHOOT_NS}
+    if not bad:
+        return None
+    return (f"epoch {epoch}: boundary at {due} ns missed by "
+            + ", ".join(f"{n} {v:+d} ns" for n, v in sorted(bad.items()))
+            + f" (allowed 0..{BOUNDARY_OVERSHOOT_NS} ns, one instruction at shift={ICOUNT_SHIFT}); "
+              f"skew {ap_ns - cp_ns} ns")
+
+
+def recheck_run(run_dir) -> Optional[list]:
+    """Re-judge a finished run's full sample stream under the current boundary contract (F-160).
+
+    Returns the contract errors (``[]`` = clean), or None when the run has no ``timebase-samples.jsonl``
+    or no recorded quantum.  Runs before F-161 demanded skew 0 and failed on a 1 ns overshoot; their
+    receipts stay as written, this is how a later reader supersedes those rows with a reason.
+    """
+    from pathlib import Path
+    run_dir = Path(run_dir)
+    try:
+        receipt = json.loads((run_dir / "harness.json").read_text(encoding="utf-8"))
+        quantum = int((receipt.get("timebase") or {})["quantum_ns"])
+        lines = (run_dir / "timebase-samples.jsonl").read_text(encoding="utf-8").splitlines()
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    errors = []
+    for line in lines:
+        row = json.loads(line)
+        err = boundary_error(row["epoch"], quantum, row["ap_vclock_ns"], row["cp_vclock_ns"])
+        if err:
+            errors.append(err)
+    return errors
+
+
+def superseded_failures(run_dir, failures: list) -> list:
+    """The ``timebase: epoch N: skew ... (expected 0)`` rows of ``failures`` that the current contract
+    clears (all of them, or none: one real contract error keeps every row)."""
+    legacy = [f for f in failures if isinstance(f, str) and f.startswith("timebase: epoch ")
+              and "(expected 0)" in f]
+    if not legacy:
+        return []
+    return legacy if recheck_run(run_dir) == [] else []
+
+
 class SkewRecorder:
     """AP/CP guest-time skew samples, bounded in the receipt, digested in full.
 
@@ -370,6 +461,152 @@ class SkewRecorder:
         }
 
 
+def delivery_lag(status: dict, expected: dict) -> list:
+    """Why a boundary is not delivered yet ([] = delivered), from both machines' ``cp-link-status``.
+
+    ``expected`` is the bridge's view per machine: ``rx_seq`` = frames the bridge has written to
+    that machine (its next send sequence), ``tx_seq`` = frames the bridge has read from it (its
+    next receive sequence).  Delivered means: the machine has applied every frame it was sent
+    (``rx_seq`` equal, no partial frame in its receive buffer) and the bridge has read every frame
+    the machine sent (``tx_seq`` equal).  A failed endpoint raises.  Bytes parked in the machine's
+    own outbound queue (``txq_len``) are lag, not an error (F-142, emulators ``a6700_link_txq``
+    POLLOUT watch): the machine drains that queue from a main-loop watch that runs while it is
+    paused, as the bridge reads, so the boundary waits for it.  The frames were all sent inside
+    the epoch (``tx_seq`` already counts them); only their bytes are still in transit.  A machine
+    binary without the watch never drains it, and the poll bound then fails the boundary.
+    """
+    lag = []
+    for name, exp in expected.items():
+        st = status.get(name)
+        if not isinstance(st, dict) or not st.get("link"):
+            raise TimebaseError(f"{name}: no link endpoint status at a boundary: {st!r}")
+        if st.get("failed"):
+            raise TimebaseError(f"{name}: link endpoint failed: {st}")
+        if st.get("txq_len"):
+            lag.append(f"{name} has {st['txq_len']} outbound link bytes queued in the machine")
+        if st.get("rx_seq") != exp["rx_seq"] or st.get("rx_len"):
+            lag.append(f"{name} applied {st.get('rx_seq')} of {exp['rx_seq']} frames "
+                       f"({st.get('rx_len')} bytes buffered)")
+        if st.get("tx_seq") != exp["tx_seq"]:
+            lag.append(f"{name} sent {st.get('tx_seq')} frames, bridge read {exp['tx_seq']}")
+    return lag
+
+
+#: QOM properties of the machine-side barrier (emulators 60d1eab, ``hw/arm/a6700-tbbarrier.h``).
+BARRIER_PROPS = ("timebase-barrier", "timebase-barrier-log", "timebase-barrier-hold-epoch",
+                 "timebase-barrier-stats")
+
+
+class MachineBarrier:
+    """Opt-in direct AP/CP epoch barrier (P-003b, ``--machine-barrier``).
+
+    Both machines quiesce at every boundary and exchange one message over a private unix socket;
+    boundaries with no link frame on either side and no hold resume without the harness.  Each
+    machine logs ``<epoch> <vclock_ns> <icount>`` per boundary to ``barrier-{ap,cp}.log``.  At the
+    next held boundary :meth:`merge` adds the skipped boundaries' rows to the skew record in epoch
+    order (the stream equals the M1 path's), and :meth:`check_held` compares the held boundary's
+    log row with the QMP sample.  ``hold_epoch`` (the stop epoch) always holds.
+    """
+
+    def __init__(self, rundir, hold_epoch: int, socket_path: str):
+        if hold_epoch <= 0:
+            raise TimebaseError("--machine-barrier needs a stop epoch (the hold epoch)")
+        self.rundir = str(rundir)
+        self.hold_epoch = hold_epoch
+        self.socket_path = socket_path
+        self.files: dict = {}
+        self.buf = {"ap": "", "cp": ""}
+        self.rows: dict = {"ap": {}, "cp": {}}
+        self.held_row: Optional[tuple] = None
+        self.holds = 0
+        self.skipped = 0
+        self.row_mismatch = 0
+        self.enabled = False
+
+    def log_path(self, name: str) -> str:
+        return f"{self.rundir}/barrier-{name}.log"
+
+    def enable(self, clock: "LockstepClock") -> None:
+        """Both machines paused after the load: check the binary, then arm (CP listens first)."""
+        got = clock._both([("qom-get", {"path": "/machine", "property": "timebase-barrier-stats"})])
+        for name, (reply,) in got.items():
+            if isinstance(reply, TimebaseError):
+                raise TimebaseError(
+                    f"{name}: --machine-barrier: the QEMU binary has no timebase-barrier properties "
+                    f"(it predates emulators 60d1eab): {reply}")
+        for name in ("cp", "ap"):
+            client = clock.clients[name]
+            spec = ("listen:" if name == "cp" else "connect:") + self.socket_path
+            for prop, value in (("timebase-barrier-log", self.log_path(name)),
+                                ("timebase-barrier-hold-epoch", self.hold_epoch),
+                                ("timebase-barrier", spec)):
+                try:
+                    client.command("qom-set", {"path": "/machine", "property": prop, "value": value})
+                except TimebaseError as exc:
+                    raise TimebaseError(f"{name}: --machine-barrier: qom-set {prop}: {exc}") from exc
+            self.files[name] = open(self.log_path(name), encoding="ascii")
+        self.enabled = True
+        clock._log(f"machine barrier on: socket {self.socket_path}, hold epoch {self.hold_epoch}")
+
+    def _read(self, name: str) -> None:
+        data = self.buf[name] + self.files[name].read()
+        lines = data.split("\n")
+        self.buf[name] = lines.pop()
+        for line in lines:
+            parts = line.split()
+            if len(parts) != 3:
+                raise TimebaseError(f"{name}: bad barrier log row {line!r}")
+            epoch, ns, icount = (int(x) for x in parts)
+            self.rows[name][epoch] = (ns, icount)
+
+    def merge(self, clock: "LockstepClock") -> int:
+        """At a held boundary (both paused): record the skipped boundaries, return the held epoch."""
+        for name in ("ap", "cp"):
+            self._read(name)
+        ra, rc = self.rows["ap"], self.rows["cp"]
+        held_ap = max(ra) if ra else None
+        held_cp = max(rc) if rc else None
+        if held_ap is None or held_ap != held_cp or held_ap <= clock.epochs:
+            raise TimebaseError(f"machine barrier: held epoch differs or did not advance "
+                                f"(ap {held_ap}, cp {held_cp}, harness at {clock.epochs})")
+        held = held_ap
+        for epoch in range(clock.epochs + 1, held):
+            if epoch not in ra or epoch not in rc:
+                raise TimebaseError(f"machine barrier: no log row for skipped epoch {epoch}")
+            (ans, aic), (cns, cic) = ra.pop(epoch), rc.pop(epoch)
+            row = clock.skew.add(epoch, ans, cns, aic, cic)
+            err = boundary_error(epoch, clock.quantum_ns, ans, cns)
+            if err:
+                clock.errors.append(err)
+            self.skipped += 1
+        stale = [e for e in list(ra) + list(rc) if e < held]
+        if stale:
+            raise TimebaseError(f"machine barrier: log rows before the harness epoch: {sorted(stale)[:4]}")
+        self.held_row = (ra.pop(held), rc.pop(held))
+        clock.epochs = held - 1
+        self.holds += 1
+        return held
+
+    def check_held(self, clock: "LockstepClock", row: dict) -> None:
+        """The QMP sample of the held boundary must equal both machines' log rows."""
+        if self.held_row is None:
+            return
+        (ap, cp), self.held_row = self.held_row, None
+        if (row["ap_vclock_ns"], row["ap_icount"]) != ap or (row["cp_vclock_ns"], row["cp_icount"]) != cp:
+            self.row_mismatch += 1
+            clock.errors.append(f"epoch {row['epoch']}: barrier log row {ap}/{cp} differs from the "
+                                f"QMP sample {row}")
+
+    def close(self) -> None:
+        for f in self.files.values():
+            f.close()
+
+    def summary(self) -> dict:
+        return {"enabled": self.enabled, "hold_epoch": self.hold_epoch, "holds": self.holds,
+                "skipped": self.skipped, "row_mismatch": self.row_mismatch,
+                "logs": {n: self.log_path(n) for n in ("ap", "cp")}}
+
+
 class LockstepClock:
     """Boundary driver for two QMP-attached machines (lockstep) or a sampler (icount)."""
 
@@ -402,6 +639,19 @@ class LockstepClock:
         self.verdicts: dict = {}        # machine -> last parsed runctl-verdict (final ones only)
         self.terminal: Optional[dict] = None   # first terminal verdict of the co-sim
         self.mid_quantum_stops = 0      # terminal stops that were not an epoch boundary
+        #: Delivery barrier: a callable giving the bridge's expected link counters per machine
+        #: (see :func:`delivery_lag`).  Set by the link harness; None keeps the old sync (two
+        #: ``query-status`` round trips after a release), which is not a delivery proof.
+        self.delivery: Optional[Callable[[], dict]] = None
+        #: boundaries by the number of link-status polls they needed (1 = delivered at once)
+        self.barrier_polls: dict = {}
+        #: Opt-in machine-side barrier (:class:`MachineBarrier`); armed by the first ``cont_all``.
+        self.machine_barrier: Optional[MachineBarrier] = None
+        #: E9880: None = not probed yet; True = both machines have ``timebase-boundary`` and its
+        #: first reading equalled the four-command sample; False = four commands per poll.
+        self.boundary_prop: Optional[bool] = (
+            False if os.environ.get(BOUNDARY_PROP_ENV, "").strip().lower() in ("0", "off", "no", "false")
+            else None)
 
     def _note_stop(self, name: str, count: int) -> None:
         if count:
@@ -543,16 +793,85 @@ class LockstepClock:
             client.send_requests(cmds)
         return {name: client.gather(len(cmds)) for name, client in self.clients.items()}
 
+    SAMPLE_CMDS = [("query-status", None),
+                   ("qom-get", {"path": "/machine", "property": "vclock-ns"}),
+                   ("query-replay", None)]
+
     def sample(self, epoch: Optional[int] = None) -> dict:
         """Read both clocks and the run state in one pipelined round trip.
 
         The machines are paused in lockstep; a machine that is not paused here is an error
         (a boundary is only valid while both are stopped).
         """
-        cmds = [("query-status", None),
-                ("qom-get", {"path": "/machine", "property": "vclock-ns"}),
-                ("query-replay", None)]
-        got = self._both(cmds)
+        return self._add_sample(self._both(self.SAMPLE_CMDS), epoch)
+
+    @staticmethod
+    def _split_boundary(name: str, raw) -> Tuple[list, dict]:
+        """``timebase-boundary`` JSON -> (the three sample replies in their QMP shape, link status)."""
+        try:
+            obj = json.loads(raw) if isinstance(raw, str) else raw
+            replies = [{"status": obj["status"]}, int(obj["vclock_ns"]), {"icount": int(obj["icount"])}]
+            link = obj["link"]
+        except (TypeError, ValueError, KeyError) as exc:
+            raise TimebaseError(f"{name}: timebase-boundary is not the expected JSON: {raw!r}") from exc
+        return replies, link
+
+    def _probe_boundary_prop(self) -> bool:
+        """Once per run, both machines paused: read ``timebase-boundary`` and the four commands and
+        compare them (run state, clock and icount by value, the link object by its fields).  An
+        error reply means an older binary (four commands stay); a reading that differs from the
+        four commands is a machine defect and fails the run."""
+        new = self._both([BOUNDARY_CMD])
+        if any(isinstance(replies[0], TimebaseError) for replies in new.values()):
+            self._log("boundary sample: four QMP commands per poll (no timebase-boundary property "
+                      "on this binary)")
+            return False
+        old = self._both(self.SAMPLE_CMDS + [LINK_STATUS_CMD])
+        for name in self.clients:
+            replies, link = self._split_boundary(name, new[name][0])
+            ref = old[name]
+            if any(isinstance(item, TimebaseError) for item in ref):
+                raise TimebaseError(f"{name}: boundary sample commands failed in the property check: {ref}")
+            ref_link = json.loads(ref[3]) if isinstance(ref[3], str) else ref[3]
+            # The link counters may move between the two readings (a frame released just before
+            # is applied by the paused machine's main loop), so the link object is compared by its
+            # fields; run state, clock and icount cannot move while paused and must be equal.
+            same = (replies[0]["status"] == ref[0].get("status") and replies[1] == int(ref[1])
+                    and replies[2]["icount"] == int(ref[2]["icount"])
+                    and isinstance(link, dict) and isinstance(ref_link, dict)
+                    and set(link) == set(ref_link))
+            if not same:
+                raise TimebaseError(f"{name}: timebase-boundary {new[name][0]!r} differs from the "
+                                    f"four-command sample {ref!r}")
+        self._log("boundary sample: one QMP command per poll (timebase-boundary; first reading checked "
+                  "against the four-command sample on both machines)")
+        return True
+
+    def _read_boundary(self) -> Tuple[dict, dict]:
+        """One round trip: the sample commands plus ``cp-link-status`` of both machines (E9880: as
+        the single ``timebase-boundary`` property where both machines have it)."""
+        if self.boundary_prop is None:
+            self.boundary_prop = self._probe_boundary_prop()
+        if self.boundary_prop:
+            got, status = {}, {}
+            for name, replies in self._both([BOUNDARY_CMD]).items():
+                if isinstance(replies[0], TimebaseError):
+                    raise replies[0]
+                got[name], status[name] = self._split_boundary(name, replies[0])
+            return got, status
+        got = self._both(self.SAMPLE_CMDS + [LINK_STATUS_CMD])
+        status = {}
+        for name, replies in got.items():
+            raw = replies.pop()
+            if isinstance(raw, TimebaseError):
+                raise raw
+            try:
+                status[name] = json.loads(raw) if isinstance(raw, str) else raw
+            except ValueError as exc:
+                raise TimebaseError(f"{name}: cp-link-status is not JSON: {raw!r}") from exc
+        return got, status
+
+    def _add_sample(self, got: dict, epoch: Optional[int]) -> dict:
         values = {}
         for name, replies in got.items():
             status, clock, replay = replies
@@ -614,6 +933,9 @@ class LockstepClock:
 
     def cont_all(self) -> None:
         """Resume both machines (fire-and-forget ``cont``, as at a boundary)."""
+        mb = self.machine_barrier
+        if mb is not None and not mb.enabled:
+            mb.enable(self)
         for name, client in self.clients.items():
             self.paused[name] = False
             client.send_requests([("cont", None)], expect_reply=False)
@@ -641,32 +963,60 @@ class LockstepClock:
         t0 = pc()
         if self._t_cont is not None:
             self.wall["run"] += t0 - self._t_cont
+        mb = self.machine_barrier
+        if mb is not None and mb.enabled:
+            mb.merge(self)   # skipped boundaries -> skew record; epochs = held - 1
         rounds = 0
+        polls = 0
+        got = None
         while True:
             t = pc()
             held = drain()
             self.wall["drain"] += pc() - t
-            if not held:
+            if held:
+                rounds += 1
+                if rounds > MAX_BOUNDARY_ROUNDS:
+                    raise TimebaseError(
+                        f"boundary {self.epochs + 1}: link traffic did not settle in "
+                        f"{MAX_BOUNDARY_ROUNDS} rounds")
+                t = pc()
+                flush()
+                self.wall["flush"] += pc() - t
+            if self.delivery is None:
+                if not held:
+                    break
+                t = pc()
+                for _ in range(2):  # legacy sync: two main-loop turns, not a delivery proof
+                    self._both([("query-status", None)])
+                self.wall["sync"] += pc() - t
+                continue
+            # Delivery barrier: read both endpoints' link counters (with the boundary sample,
+            # one round trip).  The boundary is done only when this pass released nothing and
+            # every frame released so far is applied by its receiver and every frame a machine
+            # sent is in the bridge; otherwise drain and poll again.  Nothing here waits on time.
+            t = pc()
+            got, status = self._read_boundary()
+            lag = delivery_lag(status, self.delivery())
+            self.wall["sync" if (held or lag) else "sample"] += pc() - t
+            polls += 1
+            if not held and not lag:
                 break
-            rounds += 1
-            if rounds > MAX_BOUNDARY_ROUNDS:
-                raise TimebaseError(
-                    f"boundary {self.epochs + 1}: link traffic did not settle in "
-                    f"{MAX_BOUNDARY_ROUNDS} rounds")
-            t = pc()
-            flush()
-            self.wall["flush"] += pc() - t
-            t = pc()
-            for _ in range(2):  # main loop has consumed what we wrote (poll + dispatch)
-                self._both([("query-status", None)])
-            self.wall["sync"] += pc() - t
+            got = None
+            if polls > MAX_BARRIER_POLLS:
+                raise TimebaseError(f"boundary {self.epochs + 1}: link delivery not acknowledged "
+                                    f"after {MAX_BARRIER_POLLS} polls: {lag}")
         self.rounds_max = max(self.rounds_max, rounds)
+        if polls:
+            self.barrier_polls[polls] = self.barrier_polls.get(polls, 0) + 1
         self.epochs += 1
         t = pc()
-        row = self.sample(self.epochs)
+        row = self._add_sample(got, self.epochs) if got is not None else self.sample(self.epochs)
         self.wall["sample"] += pc() - t
-        if row["skew_ns"] != 0:
-            self.errors.append(f"epoch {self.epochs}: skew {row['skew_ns']} ns (expected 0)")
+        if mb is not None and mb.enabled:
+            mb.check_held(self, row)
+        err = boundary_error(self.epochs, self.quantum_ns, row["ap_vclock_ns"], row["cp_vclock_ns"])
+        if err:
+            self.errors.append(err)
         if on_boundary is not None:   # E9413: the pair snapshot runs here, both machines paused
             on_boundary(self.epochs)
         if stop_check is not None and stop_check():
@@ -690,6 +1040,9 @@ class LockstepClock:
             "quantum_ns": self.quantum_ns if self.lockstep else None,
             "epochs": self.epochs,
             "boundary_rounds_max": self.rounds_max,
+            "delivery_barrier": self.delivery is not None,
+            "boundary_sample": ("timebase-boundary" if self.boundary_prop else "four-commands"),
+            "barrier_polls": {str(k): v for k, v in sorted(self.barrier_polls.items())},
             "errors": list(self.errors) + [
                 f"{n}: deferred QMP error {e}" for n, c in self.clients.items()
                 for e in c.deferred_errors],
@@ -700,6 +1053,8 @@ class LockstepClock:
         if self.read_verdicts:
             out["runctl"] = {"verdicts_read": True, "mid_quantum_stops": self.mid_quantum_stops,
                              "terminal_machine": (self.terminal or {}).get("machine")}
+        if self.machine_barrier is not None:
+            out["machine_barrier"] = self.machine_barrier.summary()
         if self.quit_outcomes is not None:
             out["quit_outcomes"] = dict(self.quit_outcomes)
         out.update(self.skew.summary())

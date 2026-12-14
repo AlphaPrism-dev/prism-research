@@ -436,15 +436,28 @@ class ModelLogTests(unittest.TestCase):
         self.assertEqual(len(parsed["publishes"]), 2)
         self.assertEqual(parsed["publishes"][0],
                          {"seq": 1, "parts": [[0x3F82020, 32], [0x3F82004, 4],
-                                              [0x3F83CE8, 4]]})
+                                              [0x3F83CE8, 4]], "epoch": None})
         self.assertEqual(parsed["publishes"][1]["parts"][0], [0x3F82040, 32])
         self.assertEqual(parsed["applied"][0]["parts"],
                          [[0x403F80020, 32], [0x403F80004, 4], [0x403F81CE8, 4]])
         self.assertTrue(parsed["applied"][0]["first_bytes"].startswith("c0 f8 1f 08"))
         self.assertEqual(parsed["bells"],
-                         [{"ch": 0, "kind": 1, "level": 1}])
+                         [{"ch": 0, "kind": 1, "level": 1, "epoch": None}])
         self.assertEqual(parsed["errors"], [])
         self.assertFalse(parsed["chardev_closed"])
+
+    def test_epoch_stamped_lines_f130(self):
+        """F-130: a lockstep AP machine appends `` epoch=N``; the parser reads it and keeps the fields."""
+        stamped = "\n".join(f"{ln} epoch={1000 + i}" if ln.startswith("a6700-") else ln
+                             for i, ln in enumerate(MODEL_LOG_TEXT.splitlines()))
+        plain, parsed = h.parse_ap_model_log(MODEL_LOG_TEXT), h.parse_ap_model_log(stamped)
+        self.assertEqual([dict(p, epoch=None) for p in parsed["publishes"]], plain["publishes"])
+        self.assertTrue(all(isinstance(p["epoch"], int) for p in parsed["publishes"]))
+        self.assertEqual(parsed["applied"][0]["first_bytes"], plain["applied"][0]["first_bytes"])
+        self.assertEqual(parsed["applied"][0]["parts"], plain["applied"][0]["parts"])
+        self.assertEqual(h.split_epoch("a6700-cp-link: ERROR: x epoch=7"), ("a6700-cp-link: ERROR: x", 7))
+        bad = h.parse_ap_model_log("a6700-cp-link: ERROR: bad PA epoch=9")
+        self.assertEqual(bad["errors"], ["bad PA"])
 
     def test_parse_the_fail_closed_probe(self):
         parsed = h.parse_ap_model_log(MODEL_LOG_BAD_TEXT)
@@ -453,6 +466,29 @@ class ModelLogTests(unittest.TestCase):
         self.assertTrue(parsed["chardev_closed"])
         self.assertEqual(parsed["publishes"], [])
 
+
+
+class EffectiveOptionsTests(unittest.TestCase):
+    """P-004 E1: the effective option line of each machine log lands in the side record."""
+
+    LINE = ('a6700-options: {"schema":"a6700-effective-options","version":1,"machine":"m",'
+            '"models":"verified","model_on":["ldec"],"model_off":[],"stand_in_on":[],"stand_in_off":[],'
+            '"diagnostic_on":[],"harness_set":[],"params":{"log-level":"summary"}}')
+
+    def test_both_sides_record_the_line(self):
+        import types
+        with tempfile.TemporaryDirectory() as tmp:
+            ap, cp = Path(tmp) / "ap", Path(tmp) / "cp"
+            ap.mkdir()
+            cp.mkdir()
+            (ap / "model.log").write_text("boot\n" + self.LINE + "\n", encoding="utf-8")
+            (cp / "stderr.log").write_text(self.LINE + "\n", encoding="utf-8")
+            plan = types.SimpleNamespace(ap=types.SimpleNamespace(rundir=ap), cp=types.SimpleNamespace(rundir=cp))
+            for out in (h.collect_ap_side(plan), h.collect_cp_side(plan)):
+                self.assertEqual(out["effective_options"]["models"], "verified")
+                self.assertEqual(out["effective_options"]["model_on"], ["ldec"])
+            (ap / "model.log").write_text("no line\n", encoding="utf-8")
+            self.assertIsNone(h.collect_ap_side(plan)["effective_options"])
 
 
 class GeometryTests(unittest.TestCase):

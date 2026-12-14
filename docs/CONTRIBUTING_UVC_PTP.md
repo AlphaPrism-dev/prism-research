@@ -1,8 +1,8 @@
 # Contributing to UVC / PTP mode
 
 This is the focused entry point for work on **UVC video** and **PTP (PC Remote) mode**
-for the Sony ILCE-6400. Read the top-level [CONTRIBUTING.MD](../CONTRIBUTING.MD)
-and [AGENTS.MD](../AGENTS.MD) first; they define the scientific and physical
+for the Sony ILCE-6400. Read the top-level [CONTRIBUTING.md](../CONTRIBUTING.md)
+and [AGENTS.md](../AGENTS.md) first; they define the scientific and physical
 safety rules. This page explains where the UVC/PTP work actually stands, what is
 missing, and how to claim a piece.
 
@@ -179,9 +179,9 @@ and documentation in a plain Python environment for most items.
 ## Where to start
 
 - Browse issues labeled
-  [`uvc`](https://github.com/ivica00/sony-a6400-research/issues?q=label%3Auvc)
+  [`uvc`](https://github.com/AlphaPrism-dev/prism-research/issues?q=label%3Auvc)
   and
-  [`good first issue`](https://github.com/ivica00/sony-a6400-research/issues?q=label%3A%22good+first+issue%22).
+  [`good first issue`](https://github.com/AlphaPrism-dev/prism-research/issues?q=label%3A%22good+first+issue%22).
 - Read [`docs/UVC_PTP_STATUS.md`](UVC_PTP_STATUS.md) for the consolidated
   closeness matrix and remaining boundaries.
 - If you are unsure where a question belongs, open a discussion or a

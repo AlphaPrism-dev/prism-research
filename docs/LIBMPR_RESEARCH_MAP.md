@@ -1,6 +1,6 @@
 # `libmpr.so` research map (Phase 0 output)
 
-![libmpr.so deep-analysis progress](https://raw.githubusercontent.com/ivica00/bionz-x-research/status-assets/libmpr-status.svg)
+![libmpr.so deep-analysis progress](https://raw.githubusercontent.com/AlphaPrism-dev/prism-research/status-assets/libmpr-status.svg)
 
 This page tracks the **deep research required per area** of the
 ILCE-6400 `libmpr.so` shared library (`MprIf` / `FeaCore` / `AviMMgr` / `XavcMRecFltMgr` /

@@ -62,7 +62,7 @@ control semantics, so the host app does not fork when B lands.
 
 ## 2. Mission constraints that shaped the design
 
-| Constraint (from the brief and `AGENTS.MD`) | Consequence in this architecture |
+| Constraint (from the brief and `AGENTS.md`) | Consequence in this architecture |
 | --- | --- |
 | **RAM-only; battery pull restores stock** | Everything camera-side lives in `/tmp_bt` (1 MiB tmpfs). No flash partition, bootloader, `/etc` preload or SD change. Track A deploys **nothing** to the camera. |
 | **Never crash `scalar`/`im.elf`** | Track A touches only stock PTP property/GetObject operations. Track B keeps the entry-hook publish/retire and verified-stop attestation protocol; USB mode is never switched while an overlay is active (E0340 reboot hazard). |

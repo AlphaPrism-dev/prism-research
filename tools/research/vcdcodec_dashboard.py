@@ -489,7 +489,7 @@ def validate_string_curation(
 
 
 def _is_evidence(value: object) -> bool:
-    return isinstance(value, str) and (value in EVIDENCE_TAGS or re.fullmatch(r"E\d{4}", value)
+    return isinstance(value, str) and (value in EVIDENCE_TAGS or re.fullmatch(r"E(?:[1-9]\d{6}|\d{4})", value)
                                        is not None)
 
 

@@ -35,6 +35,7 @@ GUARDRAIL_TEST_MODULES = (
     "tests.test_research_status_dashboard",
     "tests.test_agents_md_archive_integrity",
     "tests.test_knowledge_map",
+    "tests.test_record_ids",
     "tests.test_host_env",
     "tests.test_pages_site",
     "tests.test_mod_integrity_ci",
@@ -42,6 +43,33 @@ GUARDRAIL_TEST_MODULES = (
 
 MARKDOWN_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 FENCE_RE = re.compile(r"^\s*```")
+
+STALE_REPO_REF_PATTERNS = (
+    ("ivica00/sony-a6400-research", re.compile(r"ivica00/sony-a6400-research")),
+    ("ivica00/bionz-x-research", re.compile(r"ivica00/bionz-x-research")),
+    ("ivica00.github.io/bionz-x-research", re.compile(r"ivica00\.github\.io/bionz-x-research")),
+    ("AGENTS.MD", re.compile(r"\bAGENTS\.MD\b")),
+    ("CONTRIBUTING.MD", re.compile(r"\bCONTRIBUTING\.MD\b")),
+)
+STALE_URL_EXCLUDED_PREFIXES = (
+    "docs/archives/",
+    "docs/evidence/",
+    "docs/map/",
+    "apps/",
+    "mods/",
+    "emulators/",
+    "installer/",
+    "research/zve10/",
+)
+STALE_URL_EXCLUDED_FILES = {
+    "docs/TOOLCHAIN.md",
+    "docs/a6000/PICTURE_PROFILE_ISP_PLAN.md",
+    "docs/porting/zv-e10/zv-e10-firmware-dump.md",
+    "tools/research/ci_check.py",
+    "tests/test_ci_check.py",
+    "tests/test_agents_md_archive_integrity.py",
+}
+STALE_URL_TEXT_SUFFIXES = {".md", ".yml", ".yaml", ".py", ".html", ".js", ".sh", ".ps1", ".bat", ".c", ".h"}
 
 
 @dataclass
@@ -297,12 +325,41 @@ def check_markdown_links(root: Path, files: list[Path] | None = None) -> CheckRe
     )
 
 
+def check_stale_repo_urls(root: Path, files: list[Path] | None = None) -> CheckResult:
+    """Reject pre-transfer ivica00/ repo URLs and uppercase AGENTS.MD/CONTRIBUTING.MD in active files."""
+    rel_files = files if files is not None else tracked_files(root)
+    violations: list[str] = []
+    checked = 0
+    for rel in rel_files:
+        posix = rel.as_posix()
+        if posix in STALE_URL_EXCLUDED_FILES or posix.startswith(STALE_URL_EXCLUDED_PREFIXES):
+            continue
+        if rel.suffix.lower() not in STALE_URL_TEXT_SUFFIXES:
+            continue
+        full = root / rel
+        if not full.is_file():
+            continue
+        checked += 1
+        text = full.read_text(encoding="utf-8", errors="replace")
+        for label, pattern in STALE_REPO_REF_PATTERNS:
+            if pattern.search(text):
+                violations.append(f"{posix} ({label})")
+                break
+    if violations:
+        return CheckResult("stale_repo_urls", False, "; ".join(violations[:5]))
+    return CheckResult(
+        "stale_repo_urls", True, f"Verified {checked} active files free of stale repo URLs and uppercase .MD refs"
+    )
+
+
 def check_guardrail_tests(root: Path, include_self: bool = True) -> CheckResult:
     """Run stdlib-only structural, profile, archive, and status-sync tests."""
     modules = list(GUARDRAIL_TEST_MODULES)
     if include_self:
         modules.append("tests.test_ci_check")
 
+    # Guardrails include doc/source-text pins (tests/doc_pins.py); always run them here.
+    os.environ["PRISM_DOC_TESTS"] = "1"
     loader = unittest.TestLoader()
     suite = unittest.TestSuite()
     for mod in modules:
@@ -377,6 +434,7 @@ def run_all_checks(root: Path = PROJECT_ROOT, include_self: bool = True) -> list
         check_test_discovery_guard(root, files),
         check_forbidden_files(root, files),
         check_markdown_links(root, files),
+        check_stale_repo_urls(root, files),
         check_status_svg_sync(root),
         check_guardrail_tests(root, include_self=include_self),
     ]
