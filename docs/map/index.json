@@ -10610,7 +10610,8 @@
         "VCD53",
         "VCD54",
         "VCD55",
-        "VCD56"
+        "VCD56",
+        "VCD58"
       ],
       "inactive_claims": [
         "VCD35",
@@ -60749,6 +60750,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9897": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD58",
+        "file": "9897-vcdcodec-zima-audio-codec-full-pe-isa-and-spec-ready.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9898": [
       {
         "area": "uxcscn",
@@ -70828,6 +70838,9 @@
     ],
     "9896-uxcscn-phase1-parser-tables-and-uxd-atlas-verification.md": [
       "uxcscn"
+    ],
+    "9897-vcdcodec-zima-audio-codec-full-pe-isa-and-spec-ready.md": [
+      "vcdcodec"
     ],
     "9898-uxcscn-phase2-scene-roundtrip-section2-and-sys-init-verification.md": [
       "uxcscn"

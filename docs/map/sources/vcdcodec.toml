@@ -46,6 +46,7 @@ records = [
   "E9891:vcdcodec",
   "E9893:vcdcodec",
   "E9894:vcdcodec",
+  "E9897:vcdcodec",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -60,6 +61,7 @@ deep_reviewed = [
   "E0886",
   "E0887",
   "E9566:f01-bitrate-vbv-gop",
+  "E9897:vcdcodec",
 ]
 
 [[entity]]
@@ -634,3 +636,10 @@ entities = ["vcdcodec.bin"]
 status = "verified-offline"
 text = "ZIMA SA5 nested-overlay sub-image dispatch (97 overlays discovered across 58 SABINs: w6/w7 offset tables and concatenated 0x003D/0x0682 overlays across ISA classes 0x3442/0x3452/0x3453) and opt-in Wave 4 192-bit PE VLIW ISA expansion (set_simd16 packed 2x16-bit SIMD, L2 get_agu_ptr, clamp_asr with packed pe_cfg[0] min16|max16 e.g. 0xFF80007F, cmp_hs/cmp_hi_t1/neg/smuad/sub_sat0/sel_t0/L3 pack16, shift>=32 saturation, srcB 0x16/0x1B/0x1C/0x1F, CTRL 0x9/0xA override priority + 0xC/0xD low-priority + 0xF imm0 [13,204/13,204 = 100% CTRL O], unified 3-bit M0/M1 delta across [Rn+-delta]/0x200/0x205, ld.2sh, direct M0->M1 wsrc=7 bypass, pe_cfg[8]&2 odd-bank T1 invert, 8 LMEM reads; 0 unexecuted corpus [O] signatures; 9,461/13,204 = 71.65% corpus bundles fully [O]-decoded, 11,663 zero-U) prove 100% live bit-exact execution across all 15 sub-images, 56 codebooks (2,415 unique / 3,557 total bundles), and 24,923 scalar CFG insns (0 non-[O] outside trampoline) of 8 unmodified SABINs (sa_smod closing C1A containers to 6/6 = 100% SPEC_READY, plus sa_lfnr_minna0, sa_lfnr_minna1, sa_lfnr_zma0, sa_defect, sa_sftfcs, sa_tbox, sa_frc2 in C9R), lifting vcdcodec containers from 16/58 (71.03%) to 24/58 SPEC_READY (76.55%)."
 evidence = ["E9894:vcdcodec"]
+
+[[claim]]
+id = "VCD58"
+entities = ["vcdcodec.bin"]
+status = "verified-offline"
+text = "ZIMA SA5 Audio/Video-Codec PE VLIW Wave 4 ISA completion (tools/research/zima_codec_pe.py: pe_cfg[4] XBAR16 predicate polarity control, predicated XBAR 0xB/0xE, L0/L1:op4 itof, L0:opA bitwise OR, unified signed L0/L1:op5 cmp_gt_t0/t1 correcting E9893 sa_avce_* cb[1] from argmin to 2D 2x2 argmax, unified 4-delay-slot CTRL=0x8 jmp_rel + flushing 0-delay-slot CTRL=0xC/0xE/0xF, 1-cycle delayed-address LMEM read pipeline 0x20->0x38/0x01, and 156/156 live-executed E9897 [O] keys with 0 unexecuted declared or corpus keys; 13-container fully-[O] bundles 3,718 -> 8,009 / 13,767; LF receipt sha256:aafa3363bfaed6c8dcd86dd3de4f816b133e63e1c9133b664aa0aac856c51a92) proves 31 live unmodified binary replays at 100% template coverage across 11/13 codec containers, including unmodified AC-3 scalar table-init (0x5fe0969c / 0x5fe0a5d8, 4,993 steps) and 100% active codebook verification against independent ISO/IEC 13818-7 (AAC-LC PCM, TNS, PNS, 1024-IMDCT+512-IFFT, InvQuant) and ATSC A/52 (AC-3 downmix, 0/253 bit-exact 7.2.2 bit allocation, 0-ULP bap6..15 mantissa+dither+-600 error, 0-LSB 4-way Kaiser-Bessel window+OLA+PCM16, end-to-end S5->S6->S4 long-512 & short-256x2 IMDCT) references, promoting +3 100%-[O] single-sub-image audio decoders (sa_aaclcdec.bin 367/367, sa_ac3dec.bin 574/574, sa_integdec.bin 939/939) to SPEC_READY (containers 16 -> 19/58, 71.03% -> 73.10%; #vcdcodec 75.36% raw / 82.80% curated active on Wave 3 base) while honestly retaining all 10 partial/multi-sub-image encoder & AVC containers at DECOMPILED."
+evidence = ["E9897:vcdcodec"]
