@@ -5,7 +5,7 @@
   "phase": 2,
   "summary": "`LayoutMaster_Menu.uxc`, `viewBaseMenu.uxc`, `viewGlobalMenu.uxc`, `viewSettingMenu.uxc`, `viewFnMenu.uxc`, `viewQuickNavi.uxc`, `viewCaution.uxc`, `viewRichHelpGuide.uxc`, keyboard, confirm dialogs, and menu-reset/save scenes.",
   "owner": "unassigned",
-  "status": "UNMAPPED",
+  "status": "SPEC_READY",
   "questions": [
     "How do `LayoutMaster_Menu.uxc` and `viewSettingMenu.uxc` bind `PAS_MenuListTab` (`0xa056f604`) and `PAS_MenuListCategorizedItem` (`0xdabd8bcb`)?",
     "How are `CautionConfig.so` caution IDs mapped into `viewCaution.uxc` and `viewRichHelpGuide.uxc`?"
@@ -27,14 +27,15 @@
         "entry_count": 15,
         "valid_entries": 15,
         "first_res_id": "0x7e11e000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0511",
           "E0857",
           "map:uxcscn#UXC05",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (15 records, 34 nodes, 32 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (16 slots, 30 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (15 scenes, 34 nodes, 32 rects); bound to viewUnified2.so LG_layoutmaster_menu::MyLayoutGroupConverter (15 Layout* subclasses)."
       },
       {
         "name": "viewBaseMenu.uxc",
@@ -46,13 +47,14 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e11a000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0511",
           "E0857",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (1 records, 0 nodes, 0 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (2 slots, 0 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 0 0x005c21f0 Q16.16) + 100% byte-exact round-trip (1 scenes, 0 nodes, 0 rects); bound to viewUnified2.so LG_viewbasemenu::MyLayoutGroupConverter (1 Layout* subclasses)."
       },
       {
         "name": "viewCaution.uxc",
@@ -64,14 +66,15 @@
         "entry_count": 21,
         "valid_entries": 19,
         "first_res_id": "0x7e0a6001",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
           "E9573",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (19 records, 80 nodes, 74 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (22 slots, 38 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (19 scenes, 80 nodes, 74 rects); bound to viewUnified2.so LG_viewcaution::MyLayoutGroupConverter (19 Layout* subclasses)."
       },
       {
         "name": "viewCommonDedicatedScreenBase.uxc",
@@ -83,13 +86,14 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e17e000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (1 records, 1 nodes, 1 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (2 slots, 2 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (1 scenes, 1 nodes, 1 rects); bound to viewUnified4.so LG_viewcommondedicatedscreenbase::MyLayoutGroupConverter (1 Layout* subclasses)."
       },
       {
         "name": "viewCommonDedicatedScreenFunc.uxc",
@@ -101,13 +105,14 @@
         "entry_count": 6,
         "valid_entries": 4,
         "first_res_id": "0x7e17c000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (4 records, 13 nodes, 12 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (7 slots, 8 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (4 scenes, 13 nodes, 12 rects); bound to viewUnified4.so LG_viewcommondedicatedscreenfunc::MyLayoutGroupConverter (4 Layout* subclasses)."
       },
       {
         "name": "viewCopyrightInformation.uxc",
@@ -119,13 +124,14 @@
         "entry_count": 4,
         "valid_entries": 2,
         "first_res_id": "0x7e08a001",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (2 records, 10 nodes, 9 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (5 slots, 4 0x005c31a8 props, 1 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (2 scenes, 10 nodes, 9 rects, 5 Sec-2 override groups (11 targets)); bound to viewUnified4.so LG_viewcopyrightinformation::MyLayoutGroupConverter (2 Layout* subclasses)."
       },
       {
         "name": "viewEditPrefixFileName.uxc",
@@ -137,13 +143,14 @@
         "entry_count": 2,
         "valid_entries": 1,
         "first_res_id": "0x7e16e000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (1 records, 12 nodes, 12 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (3 slots, 2 0x005c31a8 props, 2 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (1 scenes, 12 nodes, 12 rects, 3 Sec-2 override groups (6 targets)); bound to viewUnified3.so LG_vieweditprefixfilename::MyLayoutGroupConverter (1 Layout* subclasses)."
       },
       {
         "name": "viewExecuteConfirmDlg.uxc",
@@ -155,13 +162,14 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e17a000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (1 records, 8 nodes, 7 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (2 slots, 2 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (1 scenes, 8 nodes, 7 rects); bound to viewUnified6.so LG_viewexecuteconfirmdlg::MyLayoutGroupConverter (1 Layout* subclasses)."
       },
       {
         "name": "viewFnMenu.uxc",
@@ -173,13 +181,14 @@
         "entry_count": 17,
         "valid_entries": 12,
         "first_res_id": "0x7e078000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0511",
           "E0857",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (12 records, 99 nodes, 90 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (18 slots, 24 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (12 scenes, 99 nodes, 90 rects, 1 Sec-2 override groups (1 targets)); bound to viewUnified4.so LG_viewfnmenu::MyLayoutGroupConverter (12 Layout* subclasses)."
       },
       {
         "name": "viewGenKeyboard.uxc",
@@ -191,13 +200,14 @@
         "entry_count": 8,
         "valid_entries": 7,
         "first_res_id": "0x7e15c000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (7 records, 112 nodes, 110 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (9 slots, 14 0x005c31a8 props, 2 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (7 scenes, 112 nodes, 110 rects, 2 Sec-2 override groups (2 targets)); bound to viewUnified4.so LG_viewgenkeyboard::MyLayoutGroupConverter (7 Layout* subclasses)."
       },
       {
         "name": "viewGlobalMenu.uxc",
@@ -209,13 +219,14 @@
         "entry_count": 5,
         "valid_entries": 5,
         "first_res_id": "0x7e11c000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0511",
           "E0857",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (5 records, 33 nodes, 33 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (6 slots, 10 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (5 scenes, 33 nodes, 33 rects, 3 Sec-2 override groups (6 targets)); bound to viewUnified2.so LG_viewglobalmenu::MyLayoutGroupConverter (5 Layout* subclasses)."
       },
       {
         "name": "viewKeyboard.uxc",
@@ -227,13 +238,14 @@
         "entry_count": 18,
         "valid_entries": 7,
         "first_res_id": "0x7e13a001",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (7 records, 128 nodes, 127 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (19 slots, 14 0x005c31a8 props, 1 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (7 scenes, 128 nodes, 127 rects, 1 Sec-2 override groups (1 targets)); bound to viewUnified4.so LG_viewkeyboard::MyLayoutGroupConverter (7 Layout* subclasses)."
       },
       {
         "name": "viewModeDialGuide.uxc",
@@ -245,13 +257,14 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e046000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (2 records, 16 nodes, 14 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (3 slots, 4 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (2 scenes, 16 nodes, 14 rects); bound to viewUnified8.so LG_viewmodedialguide::MyLayoutGroupConverter (2 Layout* subclasses)."
       },
       {
         "name": "viewQuickNavi.uxc",
@@ -263,14 +276,15 @@
         "entry_count": 7,
         "valid_entries": 4,
         "first_res_id": "0x7e0ec002",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
           "E9573",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (4 records, 144 nodes, 143 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (8 slots, 8 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (4 scenes, 144 nodes, 143 rects, 2 Sec-2 override groups (6 targets)); bound to viewUnified4.so LG_viewquicknavi::MyLayoutGroupConverter (4 Layout* subclasses)."
       },
       {
         "name": "viewRecCustomReset.uxc",
@@ -282,13 +296,14 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e0be000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (1 records, 2 nodes, 2 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (2 slots, 2 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (1 scenes, 2 nodes, 2 rects); bound to viewUnified8.so LG_viewreccustomreset::MyLayoutGroupConverter (1 Layout* subclasses)."
       },
       {
         "name": "viewRecallShootSet.uxc",
@@ -300,13 +315,14 @@
         "entry_count": 4,
         "valid_entries": 4,
         "first_res_id": "0x7e19c000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (4 records, 35 nodes, 33 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (5 slots, 8 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (4 scenes, 35 nodes, 33 rects); bound to viewUnified4.so LG_viewrecallshootset::MyLayoutGroupConverter (4 Layout* subclasses)."
       },
       {
         "name": "viewRichHelpGuide.uxc",
@@ -318,14 +334,15 @@
         "entry_count": 3,
         "valid_entries": 3,
         "first_res_id": "0x7e01e000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
           "E9573",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (3 records, 34 nodes, 31 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (4 slots, 6 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (3 scenes, 34 nodes, 31 rects); bound to viewUnified6.so LG_viewrichhelpguide::MyLayoutGroupConverter (3 Layout* subclasses)."
       },
       {
         "name": "viewSettingMenu.uxc",
@@ -337,13 +354,14 @@
         "entry_count": 17,
         "valid_entries": 17,
         "first_res_id": "0x7e098000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0511",
           "E0857",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (17 records, 180 nodes, 159 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (18 slots, 34 0x005c31a8 props, 3 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (17 scenes, 180 nodes, 159 rects, 2 Sec-2 override groups (7 targets)); bound to viewUnified2.so LG_viewsettingmenu::MyLayoutGroupConverter (17 Layout* subclasses)."
       },
       {
         "name": "viewSettingReset.uxc",
@@ -355,13 +373,14 @@
         "entry_count": 7,
         "valid_entries": 6,
         "first_res_id": "0x7e064000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (6 records, 18 nodes, 17 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (8 slots, 12 0x005c31a8 props, 1 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (6 scenes, 18 nodes, 17 rects, 4 Sec-2 override groups (7 targets)); bound to viewUnified6.so LG_viewsettingreset::MyLayoutGroupConverter (6 Layout* subclasses)."
       },
       {
         "name": "viewSettingSave.uxc",
@@ -373,13 +392,14 @@
         "entry_count": 6,
         "valid_entries": 6,
         "first_res_id": "0x7e024000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (6 records, 104 nodes, 103 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (7 slots, 12 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (6 scenes, 104 nodes, 103 rects); bound to viewUnified7.so LG_viewsettingsave::MyLayoutGroupConverter (6 Layout* subclasses)."
       },
       {
         "name": "viewSettingSaveRemote.uxc",
@@ -391,13 +411,14 @@
         "entry_count": 2,
         "valid_entries": 1,
         "first_res_id": "0x7e0a2001",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (1 records, 1 nodes, 1 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (3 slots, 2 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (1 scenes, 1 nodes, 1 rects); bound to viewUnified7.so LG_viewsettingsaveremote::MyLayoutGroupConverter (1 Layout* subclasses)."
       }
     ],
     "anchors": []

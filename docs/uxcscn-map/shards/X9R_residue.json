@@ -5,7 +5,7 @@
   "phase": 2,
   "summary": "Specialized `0x7e` `.uxc` scenes not yet assigned to core boot, menu, or shooting/playback flows (e.g., remote camera control, Wi-Fi/BT/LAN setup, GPS/EPO, timecode, motion/waterproof).",
   "owner": "unassigned",
-  "status": "UNMAPPED",
+  "status": "SPEC_READY",
   "questions": [
     "Which residue `.uxc` scenes are active on ILCE-6400 vs shared CXD90045 platform leftovers?"
   ],
@@ -26,13 +26,14 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e120000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (1 records, 9 nodes, 8 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (2 slots, 2 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (1 scenes, 9 nodes, 8 rects); bound to viewUnified3.so LG_view24pmode::MyLayoutGroupConverter (1 Layout* subclasses)."
       },
       {
         "name": "viewAccessPoint.uxc",
@@ -44,13 +45,14 @@
         "entry_count": 47,
         "valid_entries": 36,
         "first_res_id": "0x7e13e000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (36 records, 247 nodes, 247 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (48 slots, 72 0x005c31a8 props, 204 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (36 scenes, 247 nodes, 247 rects, 98 Sec-2 override groups (375 targets)); bound to viewUnified4.so LG_viewaccesspoint::MyLayoutGroupConverter (36 Layout* subclasses)."
       },
       {
         "name": "viewAnimation360.uxc",
@@ -62,13 +64,14 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e150000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (2 records, 5 nodes, 5 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (3 slots, 4 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (2 scenes, 5 nodes, 5 rects); bound to viewUnified4.so LG_viewanimation360::MyLayoutGroupConverter (2 Layout* subclasses)."
       },
       {
         "name": "viewBluetoothPairing.uxc",
@@ -80,13 +83,14 @@
         "entry_count": 7,
         "valid_entries": 7,
         "first_res_id": "0x7e180000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (7 records, 56 nodes, 56 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (8 slots, 14 0x005c31a8 props, 7 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (7 scenes, 56 nodes, 56 rects, 21 Sec-2 override groups (48 targets)); bound to viewUnified5.so LG_viewbluetoothpairing::MyLayoutGroupConverter (7 Layout* subclasses)."
       },
       {
         "name": "viewEpo.uxc",
@@ -98,13 +102,14 @@
         "entry_count": 4,
         "valid_entries": 4,
         "first_res_id": "0x7e054000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (4 records, 29 nodes, 28 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (5 slots, 8 0x005c31a8 props, 1 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (4 scenes, 29 nodes, 28 rects, 1 Sec-2 override groups (1 targets)); bound to viewUnified4.so LG_viewepo::MyLayoutGroupConverter (4 Layout* subclasses)."
       },
       {
         "name": "viewGenLockSyncScreen.uxc",
@@ -116,13 +121,14 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e1a6000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (1 records, 4 nodes, 4 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (2 slots, 2 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (1 scenes, 4 nodes, 4 rects); bound to viewUnified4.so LG_viewgenlocksyncscreen::MyLayoutGroupConverter (1 Layout* subclasses)."
       },
       {
         "name": "viewGpsInfo.uxc",
@@ -134,13 +140,14 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e0bc000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (1 records, 56 nodes, 56 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (2 slots, 2 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (1 scenes, 56 nodes, 56 rects); bound to viewUnified8.so LG_viewgpsinfo::MyLayoutGroupConverter (1 Layout* subclasses)."
       },
       {
         "name": "viewGpsTracker.uxc",
@@ -152,13 +159,14 @@
         "entry_count": 21,
         "valid_entries": 6,
         "first_res_id": "0x7e14e00e",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (6 records, 44 nodes, 39 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (22 slots, 12 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (6 scenes, 44 nodes, 39 rects); bound to viewUnified4.so LG_viewgpstracker::MyLayoutGroupConverter (6 Layout* subclasses)."
       },
       {
         "name": "viewIroiroCon.uxc",
@@ -170,13 +178,14 @@
         "entry_count": 51,
         "valid_entries": 29,
         "first_res_id": "0x7e0da000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (29 records, 279 nodes, 272 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (52 slots, 58 0x005c31a8 props, 169 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (29 scenes, 279 nodes, 272 rects, 56 Sec-2 override groups (305 targets)); bound to viewUnified4.so LG_viewiroirocon::MyLayoutGroupConverter (29 Layout* subclasses)."
       },
       {
         "name": "viewMotionAdjustment.uxc",
@@ -188,13 +197,14 @@
         "entry_count": 6,
         "valid_entries": 2,
         "first_res_id": "0x7e154004",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (2 records, 20 nodes, 19 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (7 slots, 4 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (2 scenes, 20 nodes, 19 rects); bound to viewUnified4.so LG_viewmotionadjustment::MyLayoutGroupConverter (2 Layout* subclasses)."
       },
       {
         "name": "viewMotionVideo.uxc",
@@ -206,13 +216,14 @@
         "entry_count": 5,
         "valid_entries": 5,
         "first_res_id": "0x7e152000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (5 records, 46 nodes, 44 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (6 slots, 10 0x005c31a8 props, 9 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (5 scenes, 46 nodes, 44 rects, 4 Sec-2 override groups (10 targets)); bound to viewUnified4.so LG_viewmotionvideo::MyLayoutGroupConverter (5 Layout* subclasses)."
       },
       {
         "name": "viewMultiConnectionClient.uxc",
@@ -224,13 +235,14 @@
         "entry_count": 4,
         "valid_entries": 2,
         "first_res_id": "0x7e08e001",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (2 records, 15 nodes, 15 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (5 slots, 4 0x005c31a8 props, 9 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (2 scenes, 15 nodes, 15 rects, 7 Sec-2 override groups (16 targets)); bound to viewUnified4.so LG_viewmulticonnectionclient::MyLayoutGroupConverter (2 Layout* subclasses)."
       },
       {
         "name": "viewRemoteCameraControl.uxc",
@@ -242,13 +254,14 @@
         "entry_count": 61,
         "valid_entries": 18,
         "first_res_id": "0x7e144023",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (18 records, 150 nodes, 138 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (62 slots, 36 0x005c31a8 props, 38 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (18 scenes, 150 nodes, 138 rects, 43 Sec-2 override groups (89 targets)); bound to viewUnified4.so LG_viewremotecameracontrol::MyLayoutGroupConverter (18 Layout* subclasses)."
       },
       {
         "name": "viewRemoteCameraControlMulti.uxc",
@@ -260,13 +273,14 @@
         "entry_count": 18,
         "valid_entries": 18,
         "first_res_id": "0x7e0a0000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (18 records, 154 nodes, 141 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (19 slots, 36 0x005c31a8 props, 38 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (18 scenes, 154 nodes, 141 rects, 40 Sec-2 override groups (87 targets)); bound to viewUnified4.so LG_viewremotecameracontrolmulti::MyLayoutGroupConverter (18 Layout* subclasses)."
       },
       {
         "name": "viewTcPreset.uxc",
@@ -278,13 +292,14 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e160000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (1 records, 11 nodes, 11 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (2 slots, 2 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (1 scenes, 11 nodes, 11 rects, 2 Sec-2 override groups (2 targets)); bound to viewUnified4.so LG_viewtcpreset::MyLayoutGroupConverter (1 Layout* subclasses)."
       },
       {
         "name": "viewTcUbReset.uxc",
@@ -296,13 +311,14 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e182000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (1 records, 1 nodes, 1 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (2 slots, 2 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (1 scenes, 1 nodes, 1 rects, 1 Sec-2 override groups (2 targets)); bound to viewUnified4.so LG_viewtcubreset::MyLayoutGroupConverter (1 Layout* subclasses)."
       },
       {
         "name": "viewUbPreset.uxc",
@@ -314,13 +330,14 @@
         "entry_count": 1,
         "valid_entries": 1,
         "first_res_id": "0x7e162000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (1 records, 8 nodes, 8 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (2 slots, 2 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (1 scenes, 8 nodes, 8 rects, 2 Sec-2 override groups (2 targets)); bound to viewUnified4.so LG_viewubpreset::MyLayoutGroupConverter (1 Layout* subclasses)."
       },
       {
         "name": "viewWaterProof.uxc",
@@ -332,13 +349,14 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x7e14c000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (2 records, 13 nodes, 11 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (3 slots, 4 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (2 scenes, 13 nodes, 11 rects); bound to viewUnified6.so LG_viewwaterproof::MyLayoutGroupConverter (2 Layout* subclasses)."
       },
       {
         "name": "viewWiredLanSetting.uxc",
@@ -350,13 +368,14 @@
         "entry_count": 8,
         "valid_entries": 6,
         "first_res_id": "0x7e18a000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (6 records, 52 nodes, 52 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (9 slots, 12 0x005c31a8 props, 33 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (6 scenes, 52 nodes, 52 rects, 10 Sec-2 override groups (47 targets)); bound to viewUnified3.so LG_viewwiredlansetting::MyLayoutGroupConverter (6 Layout* subclasses)."
       },
       {
         "name": "viewWlanTest.uxc",
@@ -368,13 +387,14 @@
         "entry_count": 2,
         "valid_entries": 1,
         "first_res_id": "0x7e140001",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (1 records, 23 nodes, 23 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (3 slots, 2 0x005c31a8 props, 0 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (1 scenes, 23 nodes, 23 rects); bound to viewUnified4.so LG_viewwlantest::MyLayoutGroupConverter (1 Layout* subclasses)."
       },
       {
         "name": "viewWpsMultiAp.uxc",
@@ -386,13 +406,14 @@
         "entry_count": 11,
         "valid_entries": 6,
         "first_res_id": "0x7e050002",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "index:uxcscn_map",
-          "E9646"
+          "E9646",
+          "E9898"
         ],
-        "note": "Decoded 0x7e scene payload (6 records, 43 nodes, 43 rects; 0 errors)."
+        "note": "Live Unicorn 2.1.4 verified (12 slots, 12 0x005c31a8 props, 16 0x005c3300 Sec-2 targets, 4 0x005c21f0 Q16.16) + 100% byte-exact round-trip (6 scenes, 43 nodes, 43 rects, 15 Sec-2 override groups (31 targets)); bound to viewUnified4.so LG_viewwpsmultiap::MyLayoutGroupConverter (6 Layout* subclasses)."
       }
     ],
     "anchors": []

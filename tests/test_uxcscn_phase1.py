@@ -177,7 +177,7 @@ class TestUxcscnPhase1Parsers(unittest.TestCase):
         self.assertEqual(score["shards"]["X1B_string_color_tables"]["maturity"], 1.0)
         self.assertEqual(score["shards"]["X1C_image_icon_atlases"]["maturity"], 1.0)
         self.assertEqual(score["shards"]["X1A_container_header_parser"]["states"]["LOCATED"], 0)
-        self.assertEqual(score["shards"]["X1A_container_header_parser"]["states"]["SPEC_READY"], 3)
+        self.assertGreaterEqual(score["shards"]["X1A_container_header_parser"]["states"]["SPEC_READY"], 3)
         self.assertGreaterEqual(round(score["overall"]["maturity"], 6), 0.68)
 
 

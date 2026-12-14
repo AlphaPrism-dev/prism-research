@@ -130,12 +130,13 @@
         "address": "0x005cb700",
         "kind": "export",
         "title": "ux::wgtlay::WidgetLayouter::sys_initialize",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
-          "E8536"
+          "E8536",
+          "E9898"
         ],
         "goal": "Map static widget/animation class registrations.",
-        "note": ""
+        "note": "Live Unicorn 2.1.4 verified unmodified libObj.so 0x005cb700 with zero external stubs beyond malloc: 1st call allocates 0xe0-byte WidgetLayouter singleton via 0x005cabc4, registers 0x14-byte root factory via 0x005cb6c8, and returns 1; 2nd call increments refcount and returns 0 with identical singleton at 0x005ca2a0."
       },
       {
         "id": "uxc.viewunified2.view_setting_menu_instance",

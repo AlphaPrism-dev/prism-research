@@ -10477,7 +10477,10 @@
         "UXC13",
         "UXC14",
         "UXC15",
-        "UXC16"
+        "UXC16",
+        "UXC17",
+        "UXC18",
+        "UXC19"
       ],
       "inactive_claims": []
     },
@@ -10536,7 +10539,9 @@
         "UXC08",
         "UXC09",
         "UXC12",
-        "UXC13"
+        "UXC13",
+        "UXC17",
+        "UXC18"
       ],
       "inactive_claims": []
     },
@@ -10556,7 +10561,8 @@
         "UXC10",
         "UXC11",
         "UXC12",
-        "UXC13"
+        "UXC13",
+        "UXC17"
       ],
       "inactive_claims": []
     },
@@ -60732,6 +60738,29 @@
         "status": "verified-offline"
       }
     ],
+    "E9898": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC17",
+        "file": "9898-uxcscn-phase2-scene-roundtrip-section2-and-sys-init-verification.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC18",
+        "file": "9898-uxcscn-phase2-scene-roundtrip-section2-and-sys-init-verification.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC19",
+        "file": "9898-uxcscn-phase2-scene-roundtrip-section2-and-sys-init-verification.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -70775,6 +70804,9 @@
       "vcdcodec"
     ],
     "9896-uxcscn-phase1-parser-tables-and-uxd-atlas-verification.md": [
+      "uxcscn"
+    ],
+    "9898-uxcscn-phase2-scene-roundtrip-section2-and-sys-init-verification.md": [
       "uxcscn"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [

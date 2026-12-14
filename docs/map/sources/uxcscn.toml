@@ -26,6 +26,7 @@ records = [
   "E9645:uxcscn",
   "E9646:uxcscn",
   "E9896",
+  "E9898",
 ]
 deep_reviewed = [
   "E0511",
@@ -40,6 +41,7 @@ deep_reviewed = [
   "E9645:uxcscn",
   "E9646:uxcscn",
   "E9896",
+  "E9898",
 ]
 
 [[entity]]
@@ -267,3 +269,24 @@ entities = ["uxcscn.image-atlases", "uxcscn.libobj-parser"]
 status = "verified-offline"
 text = """All 8 uxd\\x07 X1C image atlases (11,650 valid descriptors) pass live Unicorn 2.1.4 verification of libObj.so 0x0079dc9c, 0x0079d5e2, 0x0079d5a4, and descriptor getters 0x007a2696..0x007a272c (229 Unicorn calls) plus 100% payload verification (0 errors), refining UXC04: 11,527 0xe0000000 + 11 0x60000000 standard LDEC descriptors (20 B) and 110 0xe8000000 9-patch LDEC descriptors (bit27=1, 40 B, (comp_sz, doff) at desc + (n_slices<<3) + 0xc per 0x007a272c) all decompress via ldec_lz77_decode to exact align_up(w,8)*align_up(h,8)*2 bytes, and 2 0x80000000 entries in image_cmn_o_direct_169.uxc match 512B-aligned raw 640x480x2 frames. #uxcscn advances from 53.58 % to 68.00 % (X1A 70.00 %, X1B 100.00 %, X1C 100.00 %)."""
 evidence = ["E9896"]
+
+[[claim]]
+id = "UXC17"
+entities = ["uxcscn.scene-body", "uxcscn.scene-records", "uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """Every byte of all 1,539 0x7e scene records across all 183 ILCE-6400 scene containers (X2A 24, X2B 21, X2C 117, X9R 21) decodes and re-serializes byte-for-byte identically (0 unparsed bytes, 0 round-trip mismatches): 64-byte header (+0x1c=0x38, +0x20=sec2_rel from record+4, +0x24=+0x28=sec2_end_rel from record+4), Section 1 widget nodes (10,335 nodes, 9,131 rects), Section 2 state-override group table consumed by libObj.so 0x005c341c->0x005c33a4->0x005c3300->0x005c31a8->0x005c24cc (538 non-empty tables, 1,259 groups, 4,055 targets, 5,234 override properties; 1,001 empty 0x00 tables), and Section 3 alignment tail (4 - (sec2_end % 4) zero bytes)."""
+evidence = ["E9898"]
+
+[[claim]]
+id = "UXC18"
+entities = ["uxcscn.scene-records", "uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """Live Unicorn 2.1.4 execution of unmodified libObj.so (60ffd2b0...) across all 183 scene containers passes 2,339 0x0079d5a4 slot lookups, 3,034 0x005c31a8 (parse_property skip_apply=1) calls, 1,954 0x005c3300 (Section-2 target-override parser) calls, and 728 0x005c21f0 (Q16.16->f32) calls with 0 mismatches and 0 unexpected external calls. Scanning viewUnified2.so..viewUnified8.so matches 183/183 (100%) scene containers to exact C++ LG_<name>::MyLayoutGroupConverter RTTI classes."""
+evidence = ["E9898"]
+
+[[claim]]
+id = "UXC19"
+entities = ["uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """Live Unicorn 2.1.4 execution of unmodified libObj.so WidgetLayouter::sys_initialize (0x005cb700) with only standard malloc bound (0 unexpected external calls) allocates the 0xe0-byte WidgetLayouter singleton via 0x005cabc4, registers the 0x14-byte root factory via 0x005cb6c8, and returns 1 on 1st call and 0 (refcount increment, identical singleton at 0x005ca2a0) on 2nd call. #uxcscn advances from 68.00 % to 98.67 % (228/228 containers SPEC_READY, 4/12 X1A anchors SPEC_READY, 8 runtime-manager X1A anchors DECOMPILED)."""
+evidence = ["E9898"]
