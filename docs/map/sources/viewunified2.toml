@@ -6,7 +6,7 @@
 area = "viewunified2"
 title = "viewUnified2.so: the ILCE-6400 2.00 unified view and UI library"
 scope = """
-The ILCE-6400 firmware 2.00 viewUnified2.so shared library as a subject: its build identity and ELF shape, the ten-domain shard map (V1A-V1C, V2A-V2F, V9R) and its maturity (85.31 %), the im.elf process-scope import providers, the V2A panel/aspect/display-device contracts, the V2B Movie REC 16:9 layout and ACT_HLG/MovieRecView consumers, the V2C still/drive/WB/ISO predicates, and the V2F BT remote and network UI contracts. Not covered: libObj.so internals (see l3-userspace), av-cam.bin or kernel-side behaviour, and runtime camera execution."""
+The ILCE-6400 firmware 2.00 viewUnified2.so shared library as a subject: its build identity and ELF shape, the ten-domain shard map (V1A-V1C, V2A-V2F, V9R) and its maturity (97.33 %), the im.elf process-scope import providers, the V2A panel/aspect/display-device contracts, the V2B Movie REC 16:9 layout and ACT_HLG/MovieRecView consumers, the V2C still/drive/WB/ISO predicates, and the V2F BT remote and network UI contracts. Not covered: libObj.so internals (see l3-userspace), av-cam.bin or kernel-side behaviour, and runtime camera execution."""
 evidence_span = "see record index"
 reviewed = "2026-12-07"
 records = [
@@ -18,6 +18,7 @@ records = [
   "E9401:viewunified2",
   "E9558:viewunified2",
   "E9560:viewunified2",
+  "E9902:viewunified2",
 ]
 deep_reviewed = [
   "E0860",
@@ -28,6 +29,7 @@ deep_reviewed = [
   "E9401:viewunified2",
   "E9558:viewunified2",
   "E9560:viewunified2",
+  "E9902:viewunified2",
 ]
 
 [[entity]]
@@ -42,7 +44,7 @@ id = "viewunified2.shard-map"
 kind = "source"
 name = "docs/viewunified2-map shard map and dashboard"
 aliases = ["viewunified2-map", "viewunified2_dashboard", "viewunified2_progress.json"]
-summary = "The Git-tracked ten-domain map (V1A-V1C, V2A-V2F, V9R) and its validated dashboard: 85.31 % overall, from 10 ABI items (100.00 %), 1,951 exports (75.44 %), 42 tags (100.00 %), 31,062 functions (67.40 %), and 1,639 imports (100.00 %)."
+summary = "The Git-tracked ten-domain map (V1A-V1C, V2A-V2F, V9R) and its validated dashboard: 97.33 % overall, from 10 ABI items (100.00 %), 1,951 exports (96.41 %), 42 tags (100.00 %), 31,062 functions (93.49 %), and 1,639 imports (100.00 %)."
 
 [[entity]]
 id = "viewunified2.v2a"
@@ -120,3 +122,10 @@ entities = ["viewunified2.v2f", "viewunified2.v2a"]
 status = "verified-offline"
 text = "All 10 non-layout DECOMPILED exports in V2F (CmnViewBTRemoteCtrlUtil BT/IR/GPS wrappers over model/REMOTE_ASYNC, @M09C, @M048, @M126, and Bkup_Read 0x01071C55; CmnViewNetworkStatusViewer::setStatus; Check_ACT_IconBluetooth) and 8 key V2A panel/display/aspect exports (including CmnViewModelWrpCameraFocusCheckExpansion::getOutputType returning 0..5 via isPanelAspect16_9 and TARGET_SETS_val+0x86, getAspectRatioAct, getLineOutType, osdAreaDisplay, and setCameraDispResolutionEEFrameRate*) are semantically decoded; all V2F and V2A shard items were already at DECOMPILED or SPEC_READY, leaving overall maturity at 85.31 %."
 evidence = ["E0860"]
+
+[[claim]]
+id = "VWU08"
+entities = ["viewunified2.shard-map", "viewunified2.so"]
+status = "verified-offline"
+text = "Live im.elf snapshot replay in Unicorn 2.1.4 (55 im_snapshot SOs + CautionConfig.so @ 0x12000000 + viewUnified2.so @ 0x10000000, 249,474 R_ARM_ABS32 with addends + 87,693 PLT/GLOB_DAT relocs; unmodified warmup of 269/269 libObj.so .init_array + 5/5 libObj.so subsystem initializers + 1,427/1,429 viewUnified2.so .init_array; 4,821 real .rel.dyn vtables across 10 fail-closed profiles rejecting U/V/S, NULL-guard-only baselines, POSIX_IO_BLOCKED_PLT, and insns==0) plus recursive-descent ARM/Thumb-2 CFG and strict Tarjan SCC REC_DAG_CLOSED prove 26,001 SPEC_READY functions (17,346 LIVE_VTABLE_REPLAY + 8,655 REC_DAG_CLOSED) and +1,023 SPEC_READY exports across V1A-V9R, lifting viewUnified2.so from 85.31 % to 97.33 % overall (exports 96.41 % [1,777 S / 173 D / 1 L], functions 93.49 % [26,006 S / 5,056 D]; V2F 100.00 %)."
+evidence = ["E9902:viewunified2"]

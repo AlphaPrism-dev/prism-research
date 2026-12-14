@@ -407,9 +407,9 @@
         "header_name": "SA_SEG__0x01",
         "size": 53252,
         "address": "0x62f2c764",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "goal": "Determine what this SABIN container implements and its command/data contract.",
-        "note": "SABIN v5 container (tag SA_SEG__0x01, hdr 0x200, 1 sub-image(s): SEG_____0x01@0x200(52740B,ISA=0x3442)). BK4 RAM VA 0x62f2c764 (PA 0x02f2c764, CX62600_ALLLANG.bin 0x0ac764 in unit 0x00bd0000 slot 43, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x3938c536, av-cam 0x63d7e1b4 walk, 0 DMA descriptors, 208 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (3 trailing nested sub-image(s); embedded PE VLIW (slot0_p1=2, slot1_nop=19); 2 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]).",
+        "note": "SABIN v5 container (tag SA_SEG__0x01, hdr 0x200, 1 sub-image(s): SEG_____0x01@0x200(52740B,ISA=0x3442)). BK4 RAM VA 0x62f2c764 (PA 0x02f2c764, CX62600_ALLLANG.bin 0x0ac764 in unit 0x00bd0000 slot 43, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x3938c536, av-cam 0x63d7e1b4 walk, 0 DMA descriptors, 208 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (3 trailing nested sub-image(s); embedded PE VLIW (slot0_p1=2, slot1_nop=19); 2 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]). E9901 Wave 5 live unmodified replay (wave5=True): full scalar+PE co-sim of nested[0] 4-connected BFS YCbCr 4:2:2 segmentation (124/124 templates, IEEE-754 11-cycle PE fdiv via pe_cfg[14]=0x0A, 2 regions), nested[1] 2D bbox+centroid accumulator (28/28 templates, bit-exact sums/bboxes), and unmodified scalar FPU (0x34..0x39 itof/fdiv/fmul/fadd/ftoi/fsub at 0x03b0 & 0x0676); 100% [O] across all 2 embedded codebooks (152/152 PE bundles) and 1,683 scalar CFG insns (0 non-O).",
         "source": [
           "index/vcdcodec-scan",
           "E0881"
@@ -421,7 +421,8 @@
         "evidence": [
           "E0886",
           "E0887",
-          "E9664"
+          "E9664",
+          "E9901"
         ]
       },
       {

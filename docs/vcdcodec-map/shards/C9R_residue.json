@@ -44,9 +44,9 @@
         "header_name": "APOLLO_50x0B",
         "size": 241412,
         "address": "0x62f2c684",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "goal": "Determine what this SABIN container implements and its command/data contract.",
-        "note": "SABIN v5 container (tag APOLLO_50x0B, hdr 0x200, 1 sub-image(s): APOLLO_50x0B@0x200(240900B,ISA=0x3442)). BK4 RAM VA 0x62f2c684 (PA 0x02f2c684, CX62600_ALLLANG.bin 0x0ac684 in unit 0x00bd0000 slot 36, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x43936a87, av-cam 0x63d7e1b4 walk, 1 DMA descriptors, 412 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (14 trailing nested sub-image(s); embedded PE VLIW (slot0_p1=13, slot1_nop=94); 33 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]).",
+        "note": "SABIN v5 container (tag APOLLO_50x0B, hdr 0x200, 1 sub-image(s): APOLLO_50x0B@0x200(240900B,ISA=0x3442)). BK4 RAM VA 0x62f2c684 (PA 0x02f2c684, CX62600_ALLLANG.bin 0x0ac684 in unit 0x00bd0000 slot 36, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x43936a87, av-cam 0x63d7e1b4 walk, 1 DMA descriptors, 412 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (14 trailing nested sub-image(s); embedded PE VLIW (slot0_p1=13, slot1_nop=94); 33 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]). E9901 Wave 5 live unmodified replay (wave5=True): nested[0] 2D 16-bit interleaved tile unpack/transpose (24/24 templates), nested[2] 96-bit extended-precision FP norm/mul(1.5,2.5)=3.75/div(3.75,1.5)=2.5 (76/76 templates, L2:sub_sat0), and nested[3] fp96_neg normal + INT64_MIN overflow clamp (L0/L1:tstz); 100% [O] across all 13 embedded codebooks (0 non-O PE/scalar).",
         "source": [
           "index/vcdcodec-scan",
           "E0881"
@@ -58,7 +58,8 @@
         "evidence": [
           "E0886",
           "E0887",
-          "E9664"
+          "E9664",
+          "E9901"
         ]
       },
       {
@@ -67,9 +68,9 @@
         "header_name": "SABT____0x07",
         "size": 71044,
         "address": "0x62f2cb04",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "goal": "Determine what this SABIN container implements and its command/data contract.",
-        "note": "SABIN v5 container (tag SABT____0x07, hdr 0x200, 1 sub-image(s): SABT____0x07@0x200(70532B,ISA=0x3442)). BK4 RAM VA 0x62f2cb04 (PA 0x02f2cb04, CX62600_ALLLANG.bin 0x0acb04 in unit 0x00bd0000 slot 72, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x84106da4, av-cam 0x63d7e1b4 walk, 2 DMA descriptors, 295 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (1 PE VLIW seg(s); 4 trailing nested sub-image(s); embedded PE VLIW (slot0_p1=12, slot1_nop=65); 12 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]). E9890 primary PE VLIW kernel live-verified (19/19 [O] templates bit-exact: 4-to-2 UYVY nibble packer across all 3 %12 tail cases); honestly retained at DECOMPILED because 4 trailing nested overlay sub-images carry 12 embedded codebooks (475/758 [O], 145 [U]).",
+        "note": "SABIN v5 container (tag SABT____0x07, hdr 0x200, 1 sub-image(s): SABT____0x07@0x200(70532B,ISA=0x3442)). BK4 RAM VA 0x62f2cb04 (PA 0x02f2cb04, CX62600_ALLLANG.bin 0x0acb04 in unit 0x00bd0000 slot 72, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x84106da4, av-cam 0x63d7e1b4 walk, 2 DMA descriptors, 295 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (1 PE VLIW seg(s); 4 trailing nested sub-image(s); embedded PE VLIW (slot0_p1=12, slot1_nop=65); 12 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]). E9890 primary PE VLIW kernel live-verified (19/19 [O] templates bit-exact: 4-to-2 UYVY nibble packer across all 3 %12 tail cases); honestly retained at DECOMPILED because 4 trailing nested overlay sub-images carry 12 embedded codebooks (475/758 [O], 145 [U]). E9901 Wave 5 live unmodified replay (wave5=True): all 7 unique codebooks across nested[0..2] (incl. PE IEEE-754 FPU 2nd-moment covariance var_xx=49.750, var_yy=54.500, cov_xy=-29.250); 100% [O] across all 12 embedded codebooks and all scalar CFG insns (0 non-O).",
         "source": [
           "index/vcdcodec-scan",
           "E0881"
@@ -82,7 +83,8 @@
           "E0886",
           "E0887",
           "E9664",
-          "E9890"
+          "E9890",
+          "E9901"
         ]
       },
       {
@@ -91,9 +93,9 @@
         "header_name": "SABTEDGE0x01",
         "size": 98180,
         "address": "0x62f2c7e4",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "goal": "Determine what this SABIN container implements and its command/data contract.",
-        "note": "SABIN v5 container (tag SABTEDGE0x01, hdr 0x200, 1 sub-image(s): SABTEDGE0x01@0x200(97668B,ISA=0x3442)). BK4 RAM VA 0x62f2c7e4 (PA 0x02f2c7e4, CX62600_ALLLANG.bin 0x0ac7e4 in unit 0x00bd0000 slot 47, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0xed61bdc6, av-cam 0x63d7e1b4 walk, 2 DMA descriptors, 329 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (1 PE VLIW seg(s); 5 trailing nested sub-image(s); embedded PE VLIW (slot0_p1=14, slot1_nop=79); 18 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]). E9890 primary PE VLIW kernel live-verified (19/19 [O] templates bit-exact: 4-to-2 UYVY nibble packer across all 3 %12 tail cases); honestly retained at DECOMPILED because 5 trailing nested overlay sub-images carry 14 embedded codebooks (526/842 [O], 152 [U]).",
+        "note": "SABIN v5 container (tag SABTEDGE0x01, hdr 0x200, 1 sub-image(s): SABTEDGE0x01@0x200(97668B,ISA=0x3442)). BK4 RAM VA 0x62f2c7e4 (PA 0x02f2c7e4, CX62600_ALLLANG.bin 0x0ac7e4 in unit 0x00bd0000 slot 47, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0xed61bdc6, av-cam 0x63d7e1b4 walk, 2 DMA descriptors, 329 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (1 PE VLIW seg(s); 5 trailing nested sub-image(s); embedded PE VLIW (slot0_p1=14, slot1_nop=79); 18 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]). E9890 primary PE VLIW kernel live-verified (19/19 [O] templates bit-exact: 4-to-2 UYVY nibble packer across all 3 %12 tail cases); honestly retained at DECOMPILED because 5 trailing nested overlay sub-images carry 14 embedded codebooks (526/842 [O], 152 [U]). E9901 Wave 5 live unmodified replay (wave5=True): all 9 unique codebooks across nested[0..4] (incl. nested[4] PE0 edge-orientation histogram count=64 and PE1 3x3 separable Sobel gradient + orientation LUT); 100% [O] across all 14 embedded codebooks and all scalar CFG insns (0 non-O).",
         "source": [
           "index/vcdcodec-scan",
           "E0881"
@@ -106,7 +108,8 @@
           "E0886",
           "E0887",
           "E9664",
-          "E9890"
+          "E9890",
+          "E9901"
         ]
       },
       {
@@ -115,9 +118,9 @@
         "header_name": "SA_BDRO20x01",
         "size": 53508,
         "address": "0x62f2c864",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "goal": "Determine what this SABIN container implements and its command/data contract.",
-        "note": "SABIN v5 container (tag SA_BDRO20x01, hdr 0x580, 3 sub-image(s): BDEX_0__0x00@0x580(27008B,ISA=0x3442), BDEX_1__0x00@0x6f00(15488B,ISA=0x3442), BDEX_2__0x00@0xab80(9604B,ISA=0x3442)). BK4 RAM VA 0x62f2c864 (PA 0x02f2c864, CX62600_ALLLANG.bin 0x0ac864 in unit 0x00bd0000 slot 51, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0xc1963192, av-cam 0x63d7e1b4 walk, 33 DMA descriptors, 9376 ZIMA SA5 16-bit scalar CFG insns (I=0, U=1); retained at DECOMPILED (12 PE VLIW seg(s); embedded PE VLIW (slot0_p1=3, slot1_nop=26); 12 0x000a/0x0009 PE trampoline(s); U=1 scalar opcode(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]).",
+        "note": "SABIN v5 container (tag SA_BDRO20x01, hdr 0x580, 3 sub-image(s): BDEX_0__0x00@0x580(27008B,ISA=0x3442), BDEX_1__0x00@0x6f00(15488B,ISA=0x3442), BDEX_2__0x00@0xab80(9604B,ISA=0x3442)). BK4 RAM VA 0x62f2c864 (PA 0x02f2c864, CX62600_ALLLANG.bin 0x0ac864 in unit 0x00bd0000 slot 51, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0xc1963192, av-cam 0x63d7e1b4 walk, 33 DMA descriptors, 9376 ZIMA SA5 16-bit scalar CFG insns (I=0, U=1); retained at DECOMPILED (12 PE VLIW seg(s); embedded PE VLIW (slot0_p1=3, slot1_nop=26); 12 0x000a/0x0009 PE trampoline(s); U=1 scalar opcode(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]). E9901 Wave 5 live unmodified replay (wave5=True): s0 (128/128 templates, 9x9 bilateral L4/L5:range_acc + predicated XBAR 0xE), s1 (121/121 templates), and s2 (24/24 templates); 100% [O] across all 3 embedded codebooks and all scalar CFG insns (0 non-O).",
         "source": [
           "index/vcdcodec-scan",
           "E0881"
@@ -129,7 +132,8 @@
         "evidence": [
           "E0886",
           "E0887",
-          "E9664"
+          "E9664",
+          "E9901"
         ]
       },
       {
@@ -233,9 +237,9 @@
         "header_name": "SA_DRT__0x05",
         "size": 113284,
         "address": "0x62f2cc44",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "goal": "Determine what this SABIN container implements and its command/data contract.",
-        "note": "SABIN v5 container (tag SA_DRT__0x05, hdr 0x200, 1 sub-image(s): DRT_____0x05@0x200(112772B,ISA=0x3442)). BK4 RAM VA 0x62f2cc44 (PA 0x02f2cc44, CX62600_ALLLANG.bin 0x0acc44 in unit 0x00bd0000 slot 82, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x7531852c, av-cam 0x63d7e1b4 walk, 0 DMA descriptors, 246 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (3 trailing nested sub-image(s); embedded PE VLIW (slot0_p1=22, slot1_nop=166); 18 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]).",
+        "note": "SABIN v5 container (tag SA_DRT__0x05, hdr 0x200, 1 sub-image(s): DRT_____0x05@0x200(112772B,ISA=0x3442)). BK4 RAM VA 0x62f2cc44 (PA 0x02f2cc44, CX62600_ALLLANG.bin 0x0acc44 in unit 0x00bd0000 slot 82, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x7531852c, av-cam 0x63d7e1b4 walk, 0 DMA descriptors, 246 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (3 trailing nested sub-image(s); embedded PE VLIW (slot0_p1=22, slot1_nop=166); 18 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]). E9901 Wave 5 live unmodified replay (wave5=True): all 3 nested sub-images and runtime PE overlays (n[0] 124/124, n[1] 62b/43b/123b/50b/69b incl. LMEM wsrc=6, ld.sb mode 0x1, L0:abs_diff, n[2] 104b/41b/42b/37b); 100% [O] across all 22 embedded codebooks and all scalar CFG insns (0 non-O).",
         "source": [
           "index/vcdcodec-scan",
           "E0881"
@@ -247,7 +251,8 @@
         "evidence": [
           "E0886",
           "E0887",
-          "E9664"
+          "E9664",
+          "E9901"
         ]
       },
       {
@@ -327,9 +332,9 @@
         "header_name": "DRECKKNR0x00",
         "size": 66308,
         "address": "0x62f2c844",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "goal": "Determine what this SABIN container implements and its command/data contract.",
-        "note": "SABIN v5 container (tag DRECKKNR0x00, hdr 0x900, 5 sub-image(s): KKNR_PRE0x00@0x900(6784B,ISA=0x3442), KKNR_KK10x00@0x2380(17280B,ISA=0x3442), KKNR_KK20x00@0x6700(20608B,ISA=0x3442), KKNR_KK30x00@0xb780(13312B,ISA=0x3442), KKNR_PST0x00@0xeb80(6020B,ISA=0x3442)). BK4 RAM VA 0x62f2c844 (PA 0x02f2c844, CX62600_ALLLANG.bin 0x0ac844 in unit 0x00bd0000 slot 50, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x1f004489, av-cam 0x63d7e1b4 walk, 43 DMA descriptors, 8988 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (13 PE VLIW seg(s); embedded PE VLIW (slot0_p1=6, slot1_nop=51); 13 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]).",
+        "note": "SABIN v5 container (tag DRECKKNR0x00, hdr 0x900, 5 sub-image(s): KKNR_PRE0x00@0x900(6784B,ISA=0x3442), KKNR_KK10x00@0x2380(17280B,ISA=0x3442), KKNR_KK20x00@0x6700(20608B,ISA=0x3442), KKNR_KK30x00@0xb780(13312B,ISA=0x3442), KKNR_PST0x00@0xeb80(6020B,ISA=0x3442)). BK4 RAM VA 0x62f2c844 (PA 0x02f2c844, CX62600_ALLLANG.bin 0x0ac844 in unit 0x00bd0000 slot 50, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x1f004489, av-cam 0x63d7e1b4 walk, 43 DMA descriptors, 8988 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (13 PE VLIW seg(s); embedded PE VLIW (slot0_p1=6, slot1_nop=51); 13 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]). E9901 Wave 5 live unmodified replay (wave5=True): bit-exact s0<->s4 UYVY<->Y/Cb/Cr round-trip (13/13 & 15/15), s1 (31/31), s2 3-channel bilateral range filter (109/109 PE0 + 73/73 PE1, L4/L5:range_acc, pe_cfg[4]=0, L0/L1:tstz, L2/L4/L5:sub_sat0), and s3 (73/73); 100% [O] across all 6 embedded codebooks and all scalar CFG insns (0 non-O).",
         "source": [
           "index/vcdcodec-scan",
           "E0881"
@@ -341,7 +346,8 @@
         "evidence": [
           "E0886",
           "E0887",
-          "E9664"
+          "E9664",
+          "E9901"
         ]
       },
       {
@@ -541,9 +547,9 @@
         "header_name": "SA_SPICA0x00",
         "size": 23428,
         "address": "0x62f2c924",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "goal": "Determine what this SABIN container implements and its command/data contract.",
-        "note": "SABIN v5 container (tag SA_SPICA0x00, hdr 0x580, 3 sub-image(s): SPC_PRE_0x00@0x580(3584B,ISA=0x3442), SPC_MAP_0x00@0x1380(14976B,ISA=0x3442), SPC_POST0x00@0x4e00(3460B,ISA=0x3442)). BK4 RAM VA 0x62f2c924 (PA 0x02f2c924, CX62600_ALLLANG.bin 0x0ac924 in unit 0x00bd0000 slot 57, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x88e21c25, av-cam 0x63d7e1b4 walk, 16 DMA descriptors, 2016 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (8 PE VLIW seg(s); embedded PE VLIW (slot0_p1=3, slot1_nop=7); 8 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]).",
+        "note": "SABIN v5 container (tag SA_SPICA0x00, hdr 0x580, 3 sub-image(s): SPC_PRE_0x00@0x580(3584B,ISA=0x3442), SPC_MAP_0x00@0x1380(14976B,ISA=0x3442), SPC_POST0x00@0x4e00(3460B,ISA=0x3442)). BK4 RAM VA 0x62f2c924 (PA 0x02f2c924, CX62600_ALLLANG.bin 0x0ac924 in unit 0x00bd0000 slot 57, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x88e21c25, av-cam 0x63d7e1b4 walk, 16 DMA descriptors, 2016 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (8 PE VLIW seg(s); embedded PE VLIW (slot0_p1=3, slot1_nop=7); 8 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]). E9901 Wave 5 live unmodified replay (wave5=True): bit-exact s0<->s2 progressive (0x1c) and interlaced (0x70<->0x68, L2/L3:pack16_hi + 3-cycle delayed LMEM ld.w) UYVY<->YUV422P round-trips (36/36 & 35/35 templates) plus s1 3x3 Census/LBP NR filter (88/88 templates, L3:shift_t0t1); 100% [O] across all 3 embedded codebooks and all scalar CFG insns (0 non-O).",
         "source": [
           "index/vcdcodec-scan",
           "E0881"
@@ -555,7 +561,8 @@
         "evidence": [
           "E0886",
           "E0887",
-          "E9664"
+          "E9664",
+          "E9901"
         ]
       },
       {
@@ -587,9 +594,9 @@
         "header_name": "SA_STAR_0x00",
         "size": 471940,
         "address": "0x62f2c9a4",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "goal": "Determine what this SABIN container implements and its command/data contract.",
-        "note": "SABIN v5 container (tag SA_STAR_0x00, hdr 0x200, 1 sub-image(s): STAR____0x00@0x200(471428B,ISA=0x3442)). BK4 RAM VA 0x62f2c9a4 (PA 0x02f2c9a4, CX62600_ALLLANG.bin 0x0ac9a4 in unit 0x00bd0000 slot 61, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x588dda8f, av-cam 0x63d7e1b4 walk, 0 DMA descriptors, 110 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (8 trailing nested sub-image(s); embedded PE VLIW (slot0_p1=10, slot1_nop=144); 48 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]).",
+        "note": "SABIN v5 container (tag SA_STAR_0x00, hdr 0x200, 1 sub-image(s): STAR____0x00@0x200(471428B,ISA=0x3442)). BK4 RAM VA 0x62f2c9a4 (PA 0x02f2c9a4, CX62600_ALLLANG.bin 0x0ac9a4 in unit 0x00bd0000 slot 61, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x588dda8f, av-cam 0x63d7e1b4 walk, 0 DMA descriptors, 110 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (8 trailing nested sub-image(s); embedded PE VLIW (slot0_p1=10, slot1_nop=144); 48 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]). E9901 Wave 5 live unmodified replay (wave5=True): all 8 nested sub-images / 10 PE codebooks (incl. n[2] 127/127 and M1 wsrc=6 bypass) plus live unmodified scalar 0x006n rotcr 64-bit sticky shift right at n[0] 0x28a0; 100% [O] across all 10 embedded codebooks and all scalar CFG insns (0 non-O).",
         "source": [
           "index/vcdcodec-scan",
           "E0881"
@@ -601,7 +608,8 @@
         "evidence": [
           "E0886",
           "E0887",
-          "E9664"
+          "E9664",
+          "E9901"
         ]
       },
       {
@@ -610,9 +618,9 @@
         "header_name": "SAPANORM0x00",
         "size": 19076,
         "address": "0x62f2c7a4",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "goal": "Determine what this SABIN container implements and its command/data contract.",
-        "note": "SABIN v5 container (tag SAPANORM0x00, hdr 0x400, 2 sub-image(s): STITCH__0x00@0x400(12928B,ISA=0x3442), SROTATE_0x00@0x3680(5124B,ISA=0x3442)). BK4 RAM VA 0x62f2c7a4 (PA 0x02f2c7a4, CX62600_ALLLANG.bin 0x0ac7a4 in unit 0x00bd0000 slot 45, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x9241c6a8, av-cam 0x63d7e1b4 walk, 18 DMA descriptors, 1056 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (9 PE VLIW seg(s); embedded PE VLIW (slot0_p1=2, slot1_nop=13); 9 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]).",
+        "note": "SABIN v5 container (tag SAPANORM0x00, hdr 0x400, 2 sub-image(s): STITCH__0x00@0x400(12928B,ISA=0x3442), SROTATE_0x00@0x3680(5124B,ISA=0x3442)). BK4 RAM VA 0x62f2c7a4 (PA 0x02f2c7a4, CX62600_ALLLANG.bin 0x0ac7a4 in unit 0x00bd0000 slot 45, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x9241c6a8, av-cam 0x63d7e1b4 walk, 18 DMA descriptors, 1056 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (9 PE VLIW seg(s); embedded PE VLIW (slot0_p1=2, slot1_nop=13); 9 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]). E9901 Wave 5 live unmodified replay (wave5=True): s0 (91/91 templates across all 4 warp/blend modes, M0/M1 [ptr-LMEM] 0x201) and s1 (25/25 templates, bit-exact 2D s16 matrix transpose); 100% [O] across both embedded codebooks and all scalar CFG insns (0 non-O).",
         "source": [
           "index/vcdcodec-scan",
           "E0881"
@@ -624,7 +632,8 @@
         "evidence": [
           "E0886",
           "E0887",
-          "E9664"
+          "E9664",
+          "E9901"
         ]
       },
       {
@@ -657,9 +666,9 @@
         "header_name": "SA_UDRT_0x04",
         "size": 114564,
         "address": "0x62f2cd64",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "goal": "Determine what this SABIN container implements and its command/data contract.",
-        "note": "SABIN v5 container (tag SA_UDRT_0x04, hdr 0x200, 1 sub-image(s): UDRT____0x04@0x200(114052B,ISA=0x3442)). BK4 RAM VA 0x62f2cd64 (PA 0x02f2cd64, CX62600_ALLLANG.bin 0x0acd64 in unit 0x00bd0000 slot 91, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x21224c72, av-cam 0x63d7e1b4 walk, 0 DMA descriptors, 248 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (3 trailing nested sub-image(s); embedded PE VLIW (slot0_p1=22, slot1_nop=166); 18 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]).",
+        "note": "SABIN v5 container (tag SA_UDRT_0x04, hdr 0x200, 1 sub-image(s): UDRT____0x04@0x200(114052B,ISA=0x3442)). BK4 RAM VA 0x62f2cd64 (PA 0x02f2cd64, CX62600_ALLLANG.bin 0x0acd64 in unit 0x00bd0000 slot 91, arch_phys_to_cache 0x02e80000+0x60000000); /usr/sabin/ prefix in 0x00bd0001; av-cam.bin validator 0x63a71be8. E0886 strict-bar recalibration: BK4 0x00bd RAM address & SABIN v5 header decoded (E0881); inner ZIMA DSP (0x3442/0x3453) microcode & command/data contract still open. E0887 decoded +0x200 ZIMA sub-image headers (core_mask/text/data/bss) + av-cam.bin 0x63a71be8 SABIN v5 validator; inner ZIMA DSP microcode remains open (not SPEC_READY). E9664 verified SUM32=0x21224c72, av-cam 0x63d7e1b4 walk, 0 DMA descriptors, 248 ZIMA SA5 16-bit scalar CFG insns (I=0, U=0); retained at DECOMPILED (3 trailing nested sub-image(s); embedded PE VLIW (slot0_p1=22, slot1_nop=166); 18 0x000a/0x0009 PE trampoline(s); inner PE VLIW / 0x0009-0x000a HW semantics [U]). E9901 Wave 5 live unmodified replay (wave5=True): all 3 nested sub-images and runtime PE overlays (byte-identical 22 PE codebooks to sa_drt.bin, n[0] 124/124, n[1] 62b/43b/123b/50b/69b, n[2] 104b/41b/42b/37b); 100% [O] across all 22 embedded codebooks and all scalar CFG insns (0 non-O).",
         "source": [
           "index/vcdcodec-scan",
           "E0881"
@@ -671,7 +680,8 @@
         "evidence": [
           "E0886",
           "E0887",
-          "E9664"
+          "E9664",
+          "E9901"
         ]
       },
       {

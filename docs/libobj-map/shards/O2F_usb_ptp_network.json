@@ -13,9 +13,10 @@
       "vaddr": "0x002b705a",
       "size": 30,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8514"
+        "E8514",
+        "E9903"
       ]
     },
     {
@@ -23,9 +24,10 @@
       "vaddr": "0x002b80f0",
       "size": 150,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8514"
+        "E8514",
+        "E9903"
       ]
     },
     {
@@ -33,9 +35,10 @@
       "vaddr": "0x002c8560",
       "size": 56,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8514"
+        "E8514",
+        "E9903"
       ]
     },
     {
@@ -43,9 +46,10 @@
       "vaddr": "0x002c8598",
       "size": 14,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8514"
+        "E8514",
+        "E9903"
       ]
     },
     {
@@ -53,9 +57,10 @@
       "vaddr": "0x002c85a6",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9651"
+        "E9651",
+        "E9903"
       ]
     },
     {
@@ -63,9 +68,10 @@
       "vaddr": "0x002c85b2",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -73,9 +79,10 @@
       "vaddr": "0x002c85be",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -83,9 +90,10 @@
       "vaddr": "0x002c85ca",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -93,9 +101,10 @@
       "vaddr": "0x002dc198",
       "size": 48,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8514"
+        "E8514",
+        "E9903"
       ]
     },
     {
@@ -103,9 +112,10 @@
       "vaddr": "0x002dc384",
       "size": 194,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8514"
+        "E8514",
+        "E9903"
       ]
     },
     {
@@ -113,9 +123,10 @@
       "vaddr": "0x002f4998",
       "size": 14,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8514"
+        "E8514",
+        "E9903"
       ]
     },
     {
@@ -143,9 +154,10 @@
       "vaddr": "0x002f4a04",
       "size": 54,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8514"
+        "E8514",
+        "E9903"
       ]
     },
     {
@@ -153,9 +165,10 @@
       "vaddr": "0x003163f8",
       "size": 54,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8514"
+        "E8514",
+        "E9903"
       ]
     },
     {
@@ -163,9 +176,10 @@
       "vaddr": "0x0031642e",
       "size": 14,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8514"
+        "E8514",
+        "E9903"
       ]
     },
     {
@@ -173,9 +187,10 @@
       "vaddr": "0x0031643c",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9651"
+        "E9651",
+        "E9903"
       ]
     },
     {
@@ -183,9 +198,10 @@
       "vaddr": "0x00316448",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -193,9 +209,10 @@
       "vaddr": "0x00316454",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -203,9 +220,10 @@
       "vaddr": "0x00316460",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -213,9 +231,10 @@
       "vaddr": "0x003aea64",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -223,9 +242,10 @@
       "vaddr": "0x003e5cb8",
       "size": 44,
       "cpp_class": "LkmWIFI",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8514"
+        "E8514",
+        "E9903"
       ]
     },
     {
@@ -233,9 +253,10 @@
       "vaddr": "0x003e5cf8",
       "size": 84,
       "cpp_class": "LkmWIFI",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8514"
+        "E8514",
+        "E9903"
       ]
     },
     {
@@ -243,9 +264,10 @@
       "vaddr": "0x003e5d80",
       "size": 20,
       "cpp_class": "LkmWIFI",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8514"
+        "E8514",
+        "E9903"
       ]
     },
     {
@@ -283,9 +305,10 @@
       "vaddr": "0x0058c2ec",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -293,9 +316,10 @@
       "vaddr": "0x0063c7f0",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -303,9 +327,10 @@
       "vaddr": "0x0064a294",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -313,9 +338,10 @@
       "vaddr": "0x0064dec8",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -323,9 +349,10 @@
       "vaddr": "0x006508f4",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -333,9 +360,10 @@
       "vaddr": "0x00651044",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -343,9 +371,10 @@
       "vaddr": "0x00655920",
       "size": 36,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -353,9 +382,10 @@
       "vaddr": "0x00659f9c",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -363,9 +393,10 @@
       "vaddr": "0x0065a92c",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -373,9 +404,10 @@
       "vaddr": "0x0065aba0",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -383,9 +415,10 @@
       "vaddr": "0x0065add0",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -393,9 +426,10 @@
       "vaddr": "0x00717ed4",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -403,9 +437,10 @@
       "vaddr": "0x00719bc0",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -413,9 +448,10 @@
       "vaddr": "0x0071a588",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -423,9 +459,10 @@
       "vaddr": "0x0071a85c",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -433,9 +470,10 @@
       "vaddr": "0x0071c3dc",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -443,9 +481,10 @@
       "vaddr": "0x0071e0dc",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -453,9 +492,10 @@
       "vaddr": "0x00721d58",
       "size": 36,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -463,9 +503,10 @@
       "vaddr": "0x00723800",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -473,9 +514,10 @@
       "vaddr": "0x0072781c",
       "size": 36,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8517"
+        "E8517",
+        "E9903"
       ]
     },
     {
@@ -483,601 +525,676 @@
       "vaddr": "0x00855e1c",
       "size": 1944,
       "cpp_class": "InfraTp",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9651"
+        "E9651",
+        "E9903"
       ]
     }
   ],
   "imports": [
     {
       "symbol": "_ZN11NetContUtil14NetContentDataC1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil14NetContentInfoC1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil16MediaRsrcWrapper11GetIdOffsetEj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil16MediaRsrcWrapperC1EtPvPFvS1_N3MWF6ObjMsgEEPFvS1_S3_N7DefRsrc8AcsrId_tEE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil16MediaRsrcWrapperD1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil20NetContentForOneDateC1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil27NetContentForContShootGroupC1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf10copyHandleEjb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf13destroyHandleEjb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf13getContListIdEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf14getContentTypeEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf16addContentToListEPN3MWF6ObjMsgEjjb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf16createRootHandleEN3MWF17ParamStd_TemplateIjLNS1_5Param4TypeE8EEES5_bb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf17createChildHandleEjjb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf17getExtentByUniqIdEjjjjhN9DefStruct11DcfFileTypeEjPcPx",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf18createContentsListEN3MWF17ParamStd_TemplateIjLNS1_5Param4TypeE8EEEb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf19destroyContentsListEb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf20getBGMContentProfileEPbPN16DefInfraDatabase7BgmInfoEjjb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf20isAddedCmdToAsyncMsgEjj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf21deleteContentFromListEPN3MWF6ObjMsgEjjb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf22createGrandChildHandleEjjjjb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf25getFocusedContentPositionEPjS1_jj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf26getContentsListFromAVIndexEPjjjjjjb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf29registerNotifyTargetForUniqIdEj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIf31unregisterNotifyTargetForUniqIdEj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIfC1Et",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11NetContUtil7NetDbIfD1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11ObjAvbbcCmn13ConvertResMidEttPtPh",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN11ObjAvbbcCmn21ConvertResMidFromMmgrEtPtPh",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN14InfraRemoteUsbC1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN14InfraRemoteUsbD1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetCommonLibrary_32NetServiceWrapperForApConnection11FinalizeCmdEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetCommonLibrary_32NetServiceWrapperForApConnection15eventProcessingEjPN3MWF6ObjMsgE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetCommonLibrary_32NetServiceWrapperForApConnection30RegisterToNetConnectionManagerEN23DefNetConnectionManager7TP_TYPEE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetCommonLibrary_32NetServiceWrapperForApConnection34UnregisterFromNetConnectionManagerEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetCommonLibrary_32NetServiceWrapperForApConnection7InitCmdEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetCommonLibrary_32NetServiceWrapperForApConnection7StopCmdEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetCommonLibrary_32NetServiceWrapperForApConnection8StartCmdEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetCommonLibrary_32NetServiceWrapperForApConnectionC1EtPN3MWF11EventSenderEPNS0_19stEvtObjMessageInfoEt",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetCommonLibrary_32NetServiceWrapperForApConnectionD1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetCommonLibrary_7StatMgr11ChangeStateEjjPvj",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetCommonLibrary_7StatMgr15GetCurrentStateEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetCommonLibrary_7StatMgr8AddEntryEjPNS0_10_FuncEntryE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetCommonLibrary_7StatMgrC1EPKcPvjb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_14InfraSSWrapper11FinalizeCmdEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_14InfraSSWrapper14SetPictureInfoEPN23DefInfraStreamingServer18SetPictureInfo_defE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_14InfraSSWrapper15eventProcessingEjPN3MWF6ObjMsgE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_14InfraSSWrapper16createAppIconUrlEPN23DefInfraStreamingServer23create_app_icon_url_defE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_14InfraSSWrapper16createContentUrlEPN23DefInfraStreamingServer22create_content_url_defE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_14InfraSSWrapper17DeletePictureInfoEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_14InfraSSWrapper7InitCmdEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_14InfraSSWrapper7StopCmdEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_14InfraSSWrapper8StartCmdEPc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_14InfraSSWrapperC1EtPN3MWF11EventSenderEPNS0_20stCompObjMessageInfoEt",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_17InfraRCNetWrapper10GcmLostCmdEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_17InfraRCNetWrapper11FinalizeCmdEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_17InfraRCNetWrapper13SetCamInfoCmdEPv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_17InfraRCNetWrapper14PlaybackApiCmdEPvPN24DefInfraRemoteControlNet23ST_PLAYBACK_WEBAPI_DATAE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_17InfraRCNetWrapper14StopRemoconCmdEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_17InfraRCNetWrapper15StartRemoconCmdEPcN24DefInfraRemoteControlNet12EN_SSDP_TYPEE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_17InfraRCNetWrapper15eventProcessingEjPN3MWF6ObjMsgE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_17InfraRCNetWrapper18SetShootPictURICmdEPN24DefInfraRemoteControlNet28ST_SET_SHOOT_PICTURE_URI_CMDE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_17InfraRCNetWrapper29StartRemoconCmdAvoidAdvertiseEPcN24DefInfraRemoteControlNet12EN_SSDP_TYPEE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_17InfraRCNetWrapper4LoadEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_17InfraRCNetWrapper6UnloadEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_17InfraRCNetWrapper7InitCmdEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_17InfraRCNetWrapper8ClearCmdEv",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_17InfraRCNetWrapperC1EtPN3MWF11EventSenderES3_PNS0_20stCompObjMessageInfoEt",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17NetRemoteLibrary_17InfraRCNetWrapperD1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17OBJAVBBCBASECLASS6HdmiCh11getTCOutputERN10HDMI_INFRA27HDMI_PRM_GET_TC_OUTPUT_COMPE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17OBJAVBBCBASECLASS6HdmiCh13setDefinitionERKN10HDMI_INFRA23HDMI_PRM_SET_DEFINITIONEPNS1_8HDMI_ERRE",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17OBJAVBBCBASECLASS6HdmiChC1Et",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN17OBJAVBBCBASECLASS6HdmiChD1Ev",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "symbol": "_ZN9DmmAccess7DmmOpenEt",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2741",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     }
   ],
@@ -1086,189 +1203,207 @@
       "tag": "CheckHdmiInh",
       "occurrences": 1,
       "sample_vaddr": "0x0104b309",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "M_NETINFO",
       "occurrences": 11,
       "sample_vaddr": "0x00fac6a4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "M_NETSETTING",
       "occurrences": 45,
       "sample_vaddr": "0x00facaef",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "M_NETWORKSETTING",
       "occurrences": 17,
       "sample_vaddr": "0x00fad9e5",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "M_NET_BROWSE",
       "occurrences": 4,
       "sample_vaddr": "0x00faa80a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "M_NET_HIGHLIGHT_SAVE",
       "occurrences": 3,
       "sample_vaddr": "0x00fac3d4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "M_NET_INFO",
       "occurrences": 5,
       "sample_vaddr": "0x00fac5ea",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "M_NET_STREAMING",
       "occurrences": 11,
       "sample_vaddr": "0x00fad6e3",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "M_NetSETTING",
       "occurrences": 1,
       "sample_vaddr": "0x00fad062",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "M_USBHOST",
       "occurrences": 15,
       "sample_vaddr": "0x00fdab58",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "M_USBMASS",
       "occurrences": 1,
       "sample_vaddr": "0x00fdae83",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "M_USB_AUTO",
       "occurrences": 39,
       "sample_vaddr": "0x00fda5a4",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "M_USB_MASS",
       "occurrences": 35,
       "sample_vaddr": "0x00fdae5f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "M_USB_MTP",
       "occurrences": 37,
       "sample_vaddr": "0x00fdb406",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "M_WIFIINFO",
       "occurrences": 24,
       "sample_vaddr": "0x00f7eb4a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "M_WIFISETTING",
       "occurrences": 42,
       "sample_vaddr": "0x00fdc68a",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "SequenceHdmiAudioOutput",
       "occurrences": 2,
       "sample_vaddr": "0x00ec8180",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     },
     {
       "tag": "WRPPR_NET_SVC",
       "occurrences": 23,
       "sample_vaddr": "0x00f10c82",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2742",
-        "E9651"
+        "E9651",
+        "E9904"
       ]
     }
   ],
   "functions": {
     "total": 48,
     "unmapped": 0,
-    "located": 3,
-    "decompiled": 42,
-    "spec_ready": 3,
+    "located": 0,
+    "decompiled": 2,
+    "spec_ready": 46,
     "sample_entries": [
       {
         "vaddr": "0x002b705a",
