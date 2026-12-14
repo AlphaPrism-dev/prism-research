@@ -8,6 +8,7 @@ import socket
 import subprocess
 import tempfile
 import time
+from tools.research.qemu_runtime import socket_tempdir
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -51,7 +52,7 @@ def main():
               'upstream_writes': False, 'checks': []}
     for captured, gate in ((False, False), (True, False), (False, True), (True, True)):
         values = expected if captured else legacy
-        with tempfile.TemporaryDirectory(prefix='dwc3-identity-qtest-') as scratch:
+        with socket_tempdir('dwc3-identity-qtest') as scratch:
             path = Path(scratch) / 'qtest'
             command = [str(build / 'qemu-system-arm'), '-M', 'sony-a6400,dwc3-gadget=on',
                        '-accel', 'qtest', '-display', 'none', '-qtest', f'unix:{path},server=on,wait=off']
