@@ -140,3 +140,6 @@ capstone-5.0.9-py3-none-macosx_11_0_arm64.whl
 
 # Local workspace agent skills (kept out of the repo root allowlist)
 /.agents/
+
+# Local downloaded/built libwdi helper (e.g. wdi-simple.exe)
+/bundled_tools/
