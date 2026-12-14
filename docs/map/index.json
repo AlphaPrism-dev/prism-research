@@ -166,7 +166,7 @@
     "uxcscn": {
       "title": "BIONZ X .uxc/.uxd UI containers, offset-table parser, and scene records",
       "doc": "docs/map/uxcscn.md",
-      "reviewed": "2026-12-07",
+      "reviewed": "2026-12-13",
       "evidence_span": "see record index"
     },
     "vcdcodec": {
@@ -10474,7 +10474,10 @@
         "UXC07",
         "UXC08",
         "UXC10",
-        "UXC13"
+        "UXC13",
+        "UXC14",
+        "UXC15",
+        "UXC16"
       ],
       "inactive_claims": []
     },
@@ -10492,7 +10495,8 @@
       "anchor": "uxcscn.md#uxcscn-resource-tables",
       "active_claims": [
         "UXC03",
-        "UXC04"
+        "UXC04",
+        "UXC15"
       ],
       "inactive_claims": []
     },
@@ -10508,7 +10512,8 @@
       ],
       "anchor": "uxcscn.md#uxcscn-image-atlases",
       "active_claims": [
-        "UXC04"
+        "UXC04",
+        "UXC16"
       ],
       "inactive_claims": []
     },
@@ -60704,6 +60709,29 @@
         "status": "verified-offline"
       }
     ],
+    "E9896": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC14",
+        "file": "9896-uxcscn-phase1-parser-tables-and-uxd-atlas-verification.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC15",
+        "file": "9896-uxcscn-phase1-parser-tables-and-uxd-atlas-verification.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC16",
+        "file": "9896-uxcscn-phase1-parser-tables-and-uxd-atlas-verification.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -70745,6 +70773,9 @@
     ],
     "9893-vcdcodec-zima-audio-video-codec-pe-isa-and-replays.md": [
       "vcdcodec"
+    ],
+    "9896-uxcscn-phase1-parser-tables-and-uxd-atlas-verification.md": [
+      "uxcscn"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"

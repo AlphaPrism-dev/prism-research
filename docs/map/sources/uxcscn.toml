@@ -12,7 +12,7 @@ points, and ViewSettingMenu layout bindings. Not covered: CmnViewSettingNode tre
 inside CautionConfig.so (separate menu-logic layer) or full Sugilite P3D/PPF GPU
 shader execution."""
 evidence_span = "see record index"
-reviewed = "2026-12-07"
+reviewed = "2026-12-13"
 records = [
   "E0511",
   "E0513",
@@ -25,6 +25,7 @@ records = [
   "E9632:uxcscn",
   "E9645:uxcscn",
   "E9646:uxcscn",
+  "E9896",
 ]
 deep_reviewed = [
   "E0511",
@@ -38,6 +39,7 @@ deep_reviewed = [
   "E9632:uxcscn",
   "E9645:uxcscn",
   "E9646:uxcscn",
+  "E9896",
 ]
 
 [[entity]]
@@ -65,8 +67,8 @@ kind = "source"
 name = "String, color, font-language, and style .uxc tables"
 aliases = ["string_english.uxc", "color_cmn.uxc", "lang_cmn.uxc", "style_cmn.uxc"]
 summary = """Non-scene 'uxc\\x07' resource tables: 34 string_*.uxc (0x1e, UTF-8),
-color_cmn.uxc (0x3a, 8-byte RGBA8888), lang_cmn.uxc (0x36, font names), and
-style_cmn.uxc (0x26, 36-byte style records)."""
+color_cmn.uxc (0x3a, 8-byte RGBA8888), lang_cmn.uxc (mixed 0x36 font names + 0x26 language attributes), and
+style_cmn.uxc (0x26, 24-byte mask=0x0006 and 36-byte mask=0x0008 style records)."""
 
 [[entity]]
 id = "uxcscn.image-atlases"
@@ -74,8 +76,8 @@ kind = "source"
 name = "uxd\\x07 image and icon atlases"
 aliases = ["image_cmn_169.uxc", "image_EVF.uxc", "image_cmn_o_direct_169.uxc"]
 summary = """8 'uxd\\x07' containers (0x1a namespace) whose valid entries start with
-a 20-byte descriptor (res_id, flags, width, height, uncompressed_size, data_offset)
-backing /dev/ldec decompression and GPU textures."""
+a 20-byte descriptor (bit27=0) or 40-byte 9-patch descriptor (bit27=1, 0xe8000000)
+backing /dev/ldec decompression (11,648 entries) or O_DIRECT raw frames (2 entries)."""
 
 [[entity]]
 id = "uxcscn.scene-records"
@@ -244,3 +246,24 @@ entities = ["uxcscn.scene-body", "uxcscn.scene-records", "uxcscn.libobj-parser"]
 status = "verified-offline"
 text = """libObj.so 0x005c24cc decodes 0x7e scene bodies as [u32 0][u8 A][u8 2A+1][u8 0][(A-1)*u16 LE node offsets relative to body+4] followed by A nodes ([u32 class_hash][u32 instance_hash][u32 style_hash][u8 sub_flags][u8 prop_count] + typed property stream). tools/research/uxc_scene_decode.py decodes 1,539/1,539 ILCE-6400 records (10,335 nodes, 9,131 widget rects, 0 errors; Unicorn 0x005c21f0 Q16.16->f32 4/4 PASS) and 1,619/1,619 ILCE-7M3 4.04 records (11,054 nodes, 9,815 rects, 0 errors; 176 shared containers, 127 identical), advancing #uxcscn from 9.90 % to 53.58 %."""
 evidence = ["E9646:uxcscn"]
+
+[[claim]]
+id = "UXC14"
+entities = ["uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """Live Unicorn 2.1.4 execution of unmodified libObj.so (60ffd2b0...) verifies all 11 inner-header/mode-0/1/3 lookup functions (0x0079d4b4..0x0079d5a4) and outer magic/flag checks (0x0079dc40, 0x0079dc9c, 0x0079d5c4..0x0079d5e2). bit7 (0x0079d4b4) gates on-demand cache/load callers (0x0079daac/0x0079dd06/0x0079de2a/0x0079de9e) using r0+1 (0x0079d4be); u8[1] (0x0079d4de) is checked at 0x0079db14/0x0079db2c (0x00 in all 228 files); outer_flags bit26 (0x0079d5e2) marks O_DIRECT external frames (set only on image_cmn_o_direct_169.uxc). Live Unicorn execution of unmodified viewUnified2.so (1e2867b6...) factory_fn 0x00204fb4 (GOT 0x0094d2b8) and 0x002321f0/0x00231688 verifies LG_viewsettingmenu::MyLayoutGroupConverter (vtable 0x008e15e0+8, 0xaadca2c7, 17 concrete Layout* subclasses) and LG_viewrootpowersw::MyLayoutGroupConverter (vtable 0x008e28d8+8, 0xfb002cb9, 8 concrete Layout* subclasses)."""
+evidence = ["E9896"]
+
+[[claim]]
+id = "UXC15"
+entities = ["uxcscn.resource-tables", "uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """All 37 X1B resource tables pass live Unicorn 2.1.4 verification via unmodified libObj.so 0x0079d5a4 (16,054 slot calls, 0 mismatches) and 100% fail-closed record decoding: 34 string_*.uxc tables (264,452 slots, 245,344 valid UTF-8 NUL-terminated entries; string_canadianfrench.uxc uses mode=0 because its 254,360 B payload fits the 262,136 B 0xfffe*4 limit, whereas the other 33 span 299,552..778,872 B and use mode=3), color_cmn.uxc (28/35 RGBA8888 records), lang_cmn.uxc (refining UXC04: mixed 5 0x36 ASCII font names + 42 0x26 20-byte alcor::FontAttribute language/alignment records verified via 0x00789876/0x00789884), and style_cmn.uxc (refining UXC04: 33 24-byte mask=0x0006 + 26 36-byte mask=0x0008 alcor::FontAttribute records verified via 0x00789876..0x0078991c)."""
+evidence = ["E9896"]
+
+[[claim]]
+id = "UXC16"
+entities = ["uxcscn.image-atlases", "uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """All 8 uxd\\x07 X1C image atlases (11,650 valid descriptors) pass live Unicorn 2.1.4 verification of libObj.so 0x0079dc9c, 0x0079d5e2, 0x0079d5a4, and descriptor getters 0x007a2696..0x007a272c (229 Unicorn calls) plus 100% payload verification (0 errors), refining UXC04: 11,527 0xe0000000 + 11 0x60000000 standard LDEC descriptors (20 B) and 110 0xe8000000 9-patch LDEC descriptors (bit27=1, 40 B, (comp_sz, doff) at desc + (n_slices<<3) + 0xc per 0x007a272c) all decompress via ldec_lz77_decode to exact align_up(w,8)*align_up(h,8)*2 bytes, and 2 0x80000000 entries in image_cmn_o_direct_169.uxc match 512B-aligned raw 640x480x2 frames. #uxcscn advances from 53.58 % to 68.00 % (X1A 70.00 %, X1B 100.00 %, X1C 100.00 %)."""
+evidence = ["E9896"]
