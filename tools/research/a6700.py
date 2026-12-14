@@ -41,12 +41,13 @@ QUANTUM_NS = 1_000_000
 Q_MAX_NS = 100_000_000
 #: Start order: Darwin (SIO chardev server), CP (SPI0 chardev server), then the AP (chardev clients).
 MACHINES = ("dw", "cp", "ap")
-#: The lockstep barrier covers AP and CP only. Darwin runs free: its SIO master in the AP is synchronous
-#: (hw/misc/a6700-sio.c, START blocks under the BQL until Darwin answers), so pausing Darwin deadlocks.
-LOCKSTEP = ("cp", "ap")
-DARWIN_LOCKSTEP_NOTE = ("outside the barrier: the AP SIO master (hw/misc/a6700-sio.c) blocks under the BQL "
-                        "until Darwin answers, which assumes a running Darwin (E6700011 ran it with -icount "
-                        "shift=5 outside lockstep); Darwin has no timebase quantum and is stopped at the end")
+#: The lockstep barrier covers all three machines (J.3). The AP's SIO master answers only when Darwin has
+#: answered (hw/misc/a6700-sio.c), so Darwin must sit at the same boundaries as AP and CP. Driven only by this
+#: QMP path: the direct two-machine barrier (timebase-barrier) stays unset on all three.
+LOCKSTEP = ("dw", "cp", "ap")
+#: Frame counters that drive the drift guard, per member, from each boundary sample (a6700-timebase.h).
+FRAME_KINDS = ("spi0", "sio")
+ZERO_COUNTS = {kind: {"tx": 0, "rx": 0} for kind in FRAME_KINDS}
 MACHINE_TYPE = {"dw": "sony-a6700-darwin", "cp": "sony-a6700-cp", "ap": "sony-a6700"}
 ICOUNT = {"dw": "shift=5,sleep=off", "cp": "shift=1,sleep=off", "ap": "shift=1,sleep=off"}
 RTC = "base=2026-01-01T00:00:00,clock=vm"
@@ -151,12 +152,11 @@ def start_line(c12: str, build_id: str, inputs: list[dict], run: Path,
 def rom_props(paths: dict[str, str]) -> dict[str, dict[str, str]]:
     """Every ROM-path option per machine, explicit on the argv (no machine default is changed).
 
-    Darwin gets no timebase quantum: its SIO master is synchronous (hw/misc/a6700-sio.c blocks under the
-    BQL until Darwin answers), so Darwin runs free and only AP and CP form the barrier (LOCKSTEP)."""
+    Every member carries the timebase quantum: the three form the barrier (LOCKSTEP, J.3)."""
     tb = {"timebase-quantum-ns": str(QUANTUM_NS)}
     return {
         "dw": {"darwin-image": paths["darwin_fw"], "darwin-link": "dw", "darwin-adc": DARWIN_ADC,
-               "darwin-pins": DARWIN_PINS},
+               "darwin-pins": DARWIN_PINS, **tb},
         "cp": {"cp-bootrom": paths["cp_bootrom"], "cp-loader": "on", "cp-loader-exec": "on",
                "cp-scu-straps": "on", "cp-bootmode": "0x4", "cp-spi0-slave": "on",
                "cp-spi0-link": "spi0", **tb},
@@ -300,19 +300,36 @@ def next_quantum_ns(current_ns: int, traffic: bool, q_min_ns: int, q_max_ns: int
     return min(2 * current_ns, q_max_ns)
 
 
-def spi0_from_boundary(text: str) -> dict | None:
-    """The SPI0 frame counters {"tx", "rx"} of one timebase-boundary sample, or None when the machine has none
-    (a binary built before the counters): the lockstep then keeps the fixed quantum and says so."""
-    spi0 = json.loads(text).get("spi0")
-    if isinstance(spi0, dict) and "tx" in spi0 and "rx" in spi0:
-        return {"tx": int(spi0["tx"]), "rx": int(spi0["rx"])}
-    return None
+def frame_counts_from_boundary(text: str) -> dict | None:
+    """The frame counters {"spi0": {"tx", "rx"}, "sio": {"tx", "rx"}} of one timebase-boundary sample, or None
+    when the machine lacks either pair (a binary built before the counters): the lockstep then keeps the fixed
+    quantum and says so."""
+    sample = json.loads(text)
+    counts = {}
+    for kind in FRAME_KINDS:
+        pair = sample.get(kind)
+        if not (isinstance(pair, dict) and "tx" in pair and "rx" in pair):
+            return None
+        counts[kind] = {"tx": int(pair["tx"]), "rx": int(pair["rx"])}
+    return counts
 
 
 def link_crossed(previous: dict, current: dict) -> bool:
-    """True when a frame crossed the SPI0 link since the previous boundary: the counters of either machine
-    ({machine: {"tx", "rx"}}) changed."""
+    """True when a frame crossed a link since the previous boundary: the SPI0 or the SIO counters of any member
+    ({machine: {"spi0": {"tx", "rx"}, "sio": {"tx", "rx"}}}) changed."""
     return previous != current
+
+
+#: J.2: a stop of the AP's SIO link (hw/misc/a6700-sio.c). Each is fail-closed: the VM is stopped and the run
+#: reports stop.reason "sio-timeout" (SIO-TIMEOUT: no answer within the host budget; SIO-PEER-CLOSED: the
+#: Darwin side closed the link; LINK-REFUSE: a protocol error).
+SIO_STOP_RE = re.compile(r"^a6700-sio(?: ch\d+)?: (?:SIO-TIMEOUT|SIO-PEER-CLOSED|LINK-REFUSE)\b.*$", re.MULTILINE)
+
+
+def sio_stop_line(text: str) -> str | None:
+    """The first SIO link stop line of an AP log, or None."""
+    match = SIO_STOP_RE.search(text)
+    return match.group(0) if match else None
 
 
 # ---- binary and inputs -----------------------------------------------------------------------------
@@ -423,10 +440,10 @@ def stop_machine(proc: subprocess.Popen) -> None:
         proc.wait()
 
 
-def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags: dict) -> dict:
-    """Run AP and CP in lockstep until the AP reaches budget_ns; fail closed on skew. Darwin is outside the
-    barrier (it runs free, see LOCKSTEP and DARWIN_LOCKSTEP_NOTE); the loop only watches that it stays alive.
-    The quantum follows the SPI0 traffic (next_quantum_ns); a binary without the counters keeps QUANTUM_NS."""
+def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags: dict, run: Path) -> dict:
+    """Run Darwin, CP and AP in lockstep until the AP reaches budget_ns; fail closed on skew. A member that exits
+    before its boundary ends the run as "machine"; an AP SIO link stop (J.2) ends it as "sio-timeout".
+    The quantum follows the SPI0 and SIO traffic (next_quantum_ns); a binary without the counters keeps QUANTUM_NS."""
     names = list(LOCKSTEP)
     for name in names:
         clients[name].pump()
@@ -435,10 +452,10 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
         clients[name].command("cont")
     result = {"reason": None, "detail": "", "boundaries": 0, "max_skew_ns": 0, "epoch": 0,
               "vclock_ns": {}, "history": [], "drift_policy": "adaptive", "quantum_ns": QUANTUM_NS,
-              "epochs_by_quantum": {}}
+              "epochs_by_quantum": {}, "frame_counts": {}}
     quantum = QUANTUM_NS
     last_epoch = 0
-    last_counts = {n: {"tx": 0, "rx": 0} for n in names}  # the counters start at zero with the processes
+    last_counts = {n: dict(ZERO_COUNTS) for n in names}  # the counters start at zero with the processes
     try:
         while True:
             if flags["signal"]:
@@ -446,10 +463,6 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                 break
             if time.monotonic() > end_wall:
                 result["reason"] = "wall"
-                break
-            if procs["dw"].poll() is not None:
-                result["reason"] = "machine"
-                result["detail"] = f"dw (free-running Darwin) exited with status {procs['dw'].returncode}"
                 break
             for name in names:
                 wait_stop(clients[name], procs[name], name, time.monotonic() + STALL_S)
@@ -480,14 +493,16 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                 result["reason"] = "budget"
                 break
             if result["drift_policy"] == "adaptive":
-                # Both machines are paused here, so the new quantum is set before cont and applies from the
+                # All machines are paused here, so the new quantum is set before cont and applies from the
                 # next epoch (a6700-timebase.h, timebase-quantum-ns setter).
-                counts = {n: spi0_from_boundary(clients[n].command("qom-get", BOUNDARY_GET)) for n in names}
+                counts = {n: frame_counts_from_boundary(clients[n].command("qom-get", BOUNDARY_GET))
+                          for n in names}
                 if None in counts.values():
                     result["drift_policy"] = "fixed-fallback"
-                    result["drift_note"] = ("timebase-boundary has no spi0 counters (a binary before G.1): "
-                                            f"the fixed quantum {QUANTUM_NS} ns is kept")
+                    result["drift_note"] = ("timebase-boundary has no spi0/sio counters (a binary before "
+                                            f"J.2): the fixed quantum {QUANTUM_NS} ns is kept")
                 else:
+                    result["frame_counts"] = counts
                     nxt = next_quantum_ns(quantum, link_crossed(last_counts, counts), QUANTUM_NS, Q_MAX_NS)
                     last_counts = counts
                     if nxt != quantum:
@@ -500,6 +515,15 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                 clients[name].send_requests([("cont", None)], expect_reply=False)
     except (TimebaseError, QmpClosed, MachineExit, OSError) as exc:
         result["reason"], result["detail"] = "machine", str(exc)
+        # J.2: the AP's SIO master stops the VM on a link failure; its log names the stop, so it is not a
+        # timebase or machine fault.
+        try:
+            ap_log = (run / "ap.log").read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            ap_log = ""
+        sio_line = sio_stop_line(ap_log)
+        if sio_line:
+            result["reason"], result["detail"] = "sio-timeout", sio_line
     return result
 
 
@@ -659,13 +683,11 @@ def cmd_power_on(args: argparse.Namespace) -> int:
             clients[name] = QmpClient(run / f"qmp-{name}.sock", name)
             clients[name].connect(time.monotonic() + CONNECT_S)
         end_wall = time.monotonic() + args.max_wall
-        clients["dw"].command("cont")  # Darwin runs free, outside the barrier (DARWIN_LOCKSTEP_NOTE)
-        result = lockstep(clients, procs, int(args.budget * 1_000_000_000), end_wall, flags)
+        result = lockstep(clients, procs, int(args.budget * 1_000_000_000), end_wall, flags, run)
         print(f"lockstep: reason={result['reason']} epoch={result.get('epoch')} "
               f"detail={result.get('detail', '')}", file=sys.stderr, flush=True)
-        # AP and CP are paused at a boundary when the barrier ended on the budget; anything else pauses them now.
-        # Darwin is always paused here, since it is not paused by the barrier.
-        to_stop = ("dw",) if result["reason"] == "budget" else MACHINES
+        # Every member is paused at a boundary when the barrier ended on the budget; anything else pauses them now.
+        to_stop = () if result["reason"] == "budget" else MACHINES
         for name in to_stop:
             try:
                 clients[name].command("stop")
@@ -707,7 +729,7 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                                             "so the application time depends on host scheduling; runs are not "
                                             "bit-identical across host loads",
                            "lockstep_members": list(LOCKSTEP),
-                           "darwin": {"lockstep": False, "reason": DARWIN_LOCKSTEP_NOTE},
+                           "frame_counts_at_stop": result.get("frame_counts", {}),
                            "boundaries": result.get("boundaries", 0),
                            "max_skew_ns": result.get("max_skew_ns", 0), "epoch": result.get("epoch", 0)}
     if "drift_note" in result:

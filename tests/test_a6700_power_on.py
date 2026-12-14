@@ -111,9 +111,9 @@ class RomArgvTest(unittest.TestCase):
         self.assertIn("-nodefaults", dw)
         self.assertNotIn("-rtc", dw)
 
-    def test_every_machine_is_paused_with_qmp_and_only_the_barrier_has_a_quantum(self):
+    def test_every_machine_is_paused_with_qmp_and_is_in_the_barrier(self):
         props = a6700.rom_props(self.PATHS)
-        self.assertEqual(a6700.LOCKSTEP, ("cp", "ap"))
+        self.assertEqual(a6700.LOCKSTEP, ("dw", "cp", "ap"))
         for name in a6700.MACHINES:
             argv = a6700.machine_argv("/bin/qemu", name, Path("/r"), props[name])
             self.assertIn("-S", argv)
@@ -276,17 +276,54 @@ class DriftGuardTest(unittest.TestCase):
         self.assertEqual(seen, [2_000_000, 4_000_000, 8_000_000, 16_000_000, 32_000_000, 64_000_000,
                                 self.HI, self.HI])
 
-    def test_a_frame_on_either_side_is_traffic(self):
-        quiet = {"ap": {"tx": 4, "rx": 2}, "cp": {"tx": 2, "rx": 4}}
-        self.assertFalse(a6700.link_crossed(quiet, dict(quiet)))
-        self.assertTrue(a6700.link_crossed(quiet, {"ap": {"tx": 5, "rx": 2}, "cp": {"tx": 2, "rx": 4}}))
-        self.assertTrue(a6700.link_crossed(quiet, {"ap": {"tx": 4, "rx": 2}, "cp": {"tx": 2, "rx": 5}}))
+    @staticmethod
+    def _counts(dw_sio=(0, 0), ap_sio=(0, 0), cp_sio=(0, 0), spi0=(0, 0, 0, 0)):
+        """Frame counters of the three members: {machine: {"spi0": {tx, rx}, "sio": {tx, rx}}}."""
+        ap_spi0 = {"tx": spi0[0], "rx": spi0[1]}
+        cp_spi0 = {"tx": spi0[2], "rx": spi0[3]}
+        return {
+            "dw": {"spi0": {"tx": 0, "rx": 0}, "sio": {"tx": dw_sio[0], "rx": dw_sio[1]}},
+            "cp": {"spi0": cp_spi0, "sio": {"tx": cp_sio[0], "rx": cp_sio[1]}},
+            "ap": {"spi0": ap_spi0, "sio": {"tx": ap_sio[0], "rx": ap_sio[1]}},
+        }
 
-    def test_boundary_sample_reads_the_spi0_counters_or_reports_none(self):
-        sample = '{"status":"paused","vclock_ns":0,"icount":0,"link":null,"spi0":{"tx":3,"rx":7}}'
-        self.assertEqual(a6700.spi0_from_boundary(sample), {"tx": 3, "rx": 7})
-        older = '{"status":"paused","vclock_ns":0,"icount":0,"link":null}'
-        self.assertIsNone(a6700.spi0_from_boundary(older))
+    def test_a_frame_on_any_member_or_link_is_traffic(self):
+        quiet = self._counts(dw_sio=(3, 3), ap_sio=(3, 3), spi0=(4, 2, 2, 4))
+        self.assertFalse(a6700.link_crossed(quiet, dict(quiet)))
+        self.assertTrue(a6700.link_crossed(quiet, self._counts(dw_sio=(3, 3), ap_sio=(3, 3), spi0=(5, 2, 2, 4))))
+        self.assertTrue(a6700.link_crossed(quiet, self._counts(dw_sio=(3, 3), ap_sio=(3, 3), spi0=(4, 2, 2, 5))))
+
+    def test_sio_frames_on_darwin_or_the_ap_are_traffic_without_spi0(self):
+        quiet = self._counts(dw_sio=(3, 3), ap_sio=(3, 3), spi0=(4, 2, 2, 4))
+        xfer_sent = self._counts(dw_sio=(3, 3), ap_sio=(4, 3), spi0=(4, 2, 2, 4))  # AP XFER sent
+        resp_sent = self._counts(dw_sio=(4, 4), ap_sio=(3, 3), spi0=(4, 2, 2, 4))  # Darwin answered
+        self.assertTrue(a6700.link_crossed(quiet, xfer_sent))
+        self.assertTrue(a6700.link_crossed(quiet, resp_sent))
+        # the predicate drives the quantum schedule: traffic returns it to the minimum, a quiet epoch doubles it
+        self.assertEqual(a6700.next_quantum_ns(a6700.Q_MAX_NS, a6700.link_crossed(quiet, xfer_sent),
+                                               self.LO, self.HI), self.LO)
+        self.assertEqual(a6700.next_quantum_ns(self.LO, a6700.link_crossed(quiet, dict(quiet)),
+                                               self.LO, self.HI), 2 * self.LO)
+
+    def test_boundary_sample_reads_the_spi0_and_sio_counters_or_reports_none(self):
+        sample = ('{"status":"paused","vclock_ns":0,"icount":0,"link":null,"spi0":{"tx":3,"rx":7},'
+                  '"sio":{"tx":2,"rx":1}}')
+        self.assertEqual(a6700.frame_counts_from_boundary(sample),
+                         {"spi0": {"tx": 3, "rx": 7}, "sio": {"tx": 2, "rx": 1}})
+        older = '{"status":"paused","vclock_ns":0,"icount":0,"link":null,"spi0":{"tx":3,"rx":7}}'
+        self.assertIsNone(a6700.frame_counts_from_boundary(older))
+
+    def test_an_sio_link_stop_is_named_and_a_clean_log_is_not(self):
+        log = ("a6700-sio: AP SIO ch0 at 0xf1005000 on chardev 'dw', IRQ SPI 0xe5\n"
+               "a6700-sio ch0: XFER #3 128 bytes: AP byte0 0x11, Darwin byte0 0x10\n"
+               "a6700-sio: SIO-TIMEOUT: Darwin did not answer XFER #4 within 10 s (host-side safety, not a "
+               "hardware behaviour); BUSY stays set, the VM is stopped\n")
+        self.assertEqual(a6700.sio_stop_line(log), log.splitlines()[2])
+        peer = "a6700-sio: SIO-PEER-CLOSED: the Darwin side closed the link (or its socket failed) during XFER #1\n"
+        self.assertEqual(a6700.sio_stop_line(peer), peer.rstrip("\n"))
+        refuse = "a6700-sio ch0: LINK-REFUSE bad frame magic or length from the Darwin side; BUSY stays set\n"
+        self.assertEqual(a6700.sio_stop_line(refuse), refuse.rstrip("\n"))
+        self.assertIsNone(a6700.sio_stop_line(log.splitlines()[0] + "\n" + log.splitlines()[1] + "\n"))
 
 
 if __name__ == "__main__":
