@@ -5,7 +5,7 @@
 | **Status** | FilmSimulations has camera results on three bodies. FilmPost Follow mode was tested on ILCE-6400 `8.2.5.7`. See [Supported Targets](#supported-targets) for the tested builds and modes. |
 | **Tested on** | ILCE-6400 2.00 (`8.2.5.7`), ILCE-7C 2.03 and ILCE-7M3 4.04 (stills only for LCC1) |
 | **Author** | [taylptrsn](https://github.com/taylptrsn) |
-| **Known issues** | Enabling a second `EventManager::push` hook alongside `FilmSimulations.mod` gives `tgl_err 2`. Live-view checks do not establish recorded MP4 color parity. |
+| **Known issues** | Legacy pre-`BUS1` builds give `tgl_err 2` if a second `EventManager::push` hook is enabled alongside `FilmSimulations.mod`; v3 eliminates hook collisions via `MlBusApi` (`BUS1`, `CTX_VERSION 7`). Live-view checks do not establish recorded MP4 color parity. |
 | **Not tested yet** | Physical runs on ILCE-6400 `8.2.6.0`, ILCE-6400A 1.01 and ILCE-6100 1.00. The ILCE-7M3 LCC1 movie path remains open. |
 | **How to revert** | Toggle OFF in `MENU → Mods`, or power off (RAM-only; automatically restores stock Photo `COLOR_A0_PA` and Movie tables on `OFF` and `KEY_POWER_OFF`, hazard H01) |
 | **What to send back** | Camera model/firmware, `/tmp_bt/mods/film_sim_live.log` (and `film_post.log`), and paired Stock vs Look `.ARW`/`.JPG` captures via a [physical test report](../../.github/ISSUE_TEMPLATE/physical-test-report.yml) |
@@ -40,10 +40,34 @@ These results apply to the builds in the cited records. The current 103,144-byte
 | `ILCE-7M3` 4.04 | `mods/ilce_7m3/FilmSimulations.mod` · `mods/film_sims/film_post_mod/FilmPost.mod` | **FilmSimulations on camera** for LCC1 stills only ([multi-body results §6](../../docs/evidence/notes/2026-12-08-multibody-liro-cc-and-zerotouch-learnings.md#6-remaining-open-items)). Movie LCC1 remains open. FilmPost has offline checks ([E0833](../../docs/evidence/0833-a7c-203-and-a7m3-404-filmsim-filmpost-and-video-mod-ports.md)). |
 | `ILCE-7RM4A` 1.13 | ISP Studio `--targets a7rm4a_113` (with `MenuTouchFull`) | **Verified on camera (device tested):** all 13 looks selectable in live view over the USB-chunk volatile route ([E0904](../../docs/evidence/0904-ilce-7rm4a-113-filmsimulations-on-hardware.md)) |
 
+## v3 Architecture (`BUS1` Coexistence, Hybrid Native `.uxc` HUD Badge & DSP Calibration)
+
+- **Zero-collision coexistence (`MlBusApi` / `BUS1`):** `FilmSimulations` v3 sets
+  `SMOD_V2_FLAG_BUS` (`256`) and subscribes to the Mod Loader v2 shared event, render,
+  touch, and view buses (`CTX_VERSION >= 7`, `mlv2-layout-build-7` / `"BUS1"` `core.bin`)
+  instead of patching raw `EventManager::push` or `dmpNative` prologues directly. This
+  allows `FilmSimulations.mod`, `MenuTouchFull.mod`, and `ArrivederciLive.mod` to run
+  concurrently with zero `tgl_err 2` hook conflicts while preserving the H01
+  `KEY_POWER_OFF` (`0x15010012`) unswallowable restore guarantee.
+- **Hybrid native `.uxc` HUD badge with software fallback:** Offline tooling
+  (`src/a6400/uxc_codec.py`, `tools/uxc_patcher.py`, and
+  `mods/film_sims/uxc/filmsim_hud_patch.json`) injects declarative native HUD widgets
+  (`FS_BADGE_PANEL` `0x53460001` / `GEN_Panel` `0x43c8f9bb` and `FS_BADGE_LABEL`
+  `0x53460002` / `GEN_Label` `0x76f0b37a`) into `viewStlrec.uxc` (`grp=0x0004`,
+  `lay=0x7e008000`) and `viewmovierecpatch.uxc` (`grp=0x001d`, `lay=0x7e03a006`). When
+  staged under `/tmp_bt/mods/uxc/` (bind-mounted RAM-only before `im.elf` starts by
+  `sd_boot*.sh`, per [E9905](../../docs/evidence/9905-uxc-runtime-loading-and-native-widget-contracts.md)),
+  `FilmSimulations` updates the native badge via `MlBusApi::get_widget` /
+  `set_label_text` / `set_widget_mode`; when `.uxc` overrides are not staged, it falls back
+  cleanly to its existing software OSD badge.
+- **DSP texture & preset calibration:** Offline film-grain, halation, and tonal-curve
+  calibration uses `tools/research/film_texture_dsp.py` alongside the `bionz-preset`
+  pipeline in [BIONZ Look Lab](../../docs/BIONZ_LOOK_LAB.md).
+
 ## Install & Usage
 
 1. Use the [Mod Manager](../../docs/MOD_MANAGER_GUI.md) (`scripts/launch_mod_manager.bat` / `scripts/launch_mod_manager.sh`) or stage `FilmSimulations.mod` and `FilmPost.mod` via Mod Loader v2 (`E:\mods\` or `/tmp_bt/mods/`).
-   **Loader requirement:** the shipped universal `FilmSimulations.mod` needs a TGT1-capable Mod Loader v2 core (current Mod Manager builds). After enabling it, `mod_loader.log` should contain an `oril_id` line (`644f1000` = ILCE-6400 8.2.6.0 build, `644d3380` = 8.2.5.7); if that line is absent the loader predates target selection and the mod cannot arm or draw correctly — update the loader. Diagnostics are in `/tmp_bt/mods/film_sim_live.log` (an `oril_mismatch` line there carries the ORIL word actually read from your camera).
+   **Loader requirement:** v3 `FilmSimulations.mod` sets `SMOD_V2_FLAG_BUS` (`256`) and requires a `"BUS1"`-capable Mod Loader v2 `core.bin` (`CTX_VERSION 7`, e.g. `mlv2-layout-build-7`; `mod_loader.log` reports `core_init 7` and `bus_init <caps>`). Earlier universal builds need at least a TGT1-capable Mod Loader v2 core (current Mod Manager builds). After enabling it, `mod_loader.log` should contain an `oril_id` line (`644f1000` = ILCE-6400 8.2.6.0 build, `644d3380` = 8.2.5.7); if that line is absent the loader predates target selection and the mod cannot arm or draw correctly — update the loader. Diagnostics are in `/tmp_bt/mods/film_sim_live.log` (an `oril_mismatch` line there carries the ORIL word actually read from your camera).
 2. In `MENU → Mods`, toggle **Fujifilm Film Simulations (Photo & Movie)** **ON** (and optionally **Film Post (Grain, Chrome & Clarity)** **ON**).
 3. In Live View, open the collapsed badge (`FS` / `P8`) to cycle looks with the D-pad or touch ribbon; press `ENTER` to lock or `MENU` to disarm.
 4. Toggle **OFF** in `MENU → Mods` or power off normally (`KEY_POWER_OFF`) to restore all stock ISP tables cleanly.
