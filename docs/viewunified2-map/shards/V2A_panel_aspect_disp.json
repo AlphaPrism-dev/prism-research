@@ -23,9 +23,10 @@
       "vaddr": "0x00163310",
       "size": 36,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9319"
+        "E9319",
+        "E9902"
       ]
     },
     {
@@ -33,9 +34,10 @@
       "vaddr": "0x002bf758",
       "size": 112,
       "cpp_class": "CmnPanelCommonPattern",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9319"
+        "E9319",
+        "E9902"
       ]
     },
     {
@@ -43,9 +45,10 @@
       "vaddr": "0x002bf8ec",
       "size": 384,
       "cpp_class": "CmnPanelCommonPattern",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9319"
+        "E9319",
+        "E9902"
       ]
     },
     {
@@ -73,9 +76,10 @@
       "vaddr": "0x002ca5a0",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraSteadyShotHigh",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -83,9 +87,10 @@
       "vaddr": "0x002ca5f0",
       "size": 84,
       "cpp_class": "CmnViewModelWrpCameraSteadyShotHigh",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -93,9 +98,10 @@
       "vaddr": "0x002ca7e4",
       "size": 84,
       "cpp_class": "CmnViewModelWrpCameraLensId",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -103,9 +109,10 @@
       "vaddr": "0x002ca88c",
       "size": 52,
       "cpp_class": "CmnViewPbOpenUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -113,9 +120,10 @@
       "vaddr": "0x002cc7e4",
       "size": 24,
       "cpp_class": "CmnViewFocus",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -123,9 +131,10 @@
       "vaddr": "0x002d34d8",
       "size": 232,
       "cpp_class": "CmnViewModelWrpCamAfMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -133,9 +142,10 @@
       "vaddr": "0x002d35c0",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCamAfMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -143,9 +153,10 @@
       "vaddr": "0x002d36cc",
       "size": 92,
       "cpp_class": "CmnViewModelWrpCamAfMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -153,9 +164,10 @@
       "vaddr": "0x002d3df4",
       "size": 96,
       "cpp_class": "CmnViewModelWrpCamAfMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -163,9 +175,10 @@
       "vaddr": "0x002d43e8",
       "size": 24,
       "cpp_class": "CmnViewModelWrpStlRecBracketCount",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -173,9 +186,10 @@
       "vaddr": "0x002d4780",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraTouchFunc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -183,9 +197,10 @@
       "vaddr": "0x002d4f96",
       "size": 24,
       "cpp_class": "CmnViewModelWrpStlRecStrobe",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -193,9 +208,10 @@
       "vaddr": "0x002d4ffa",
       "size": 82,
       "cpp_class": "CmnViewModelWrpStlRecStrobe",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -203,9 +219,10 @@
       "vaddr": "0x002d504c",
       "size": 80,
       "cpp_class": "CmnViewModelWrpStlRecStrobe",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -213,9 +230,10 @@
       "vaddr": "0x002d50f0",
       "size": 120,
       "cpp_class": "CmnViewModelWrpStlRecStrobe",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -223,9 +241,10 @@
       "vaddr": "0x002d52b4",
       "size": 84,
       "cpp_class": "CmnViewModelWrpRemote",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -233,9 +252,10 @@
       "vaddr": "0x002d5308",
       "size": 80,
       "cpp_class": "CmnViewModelWrpRemote",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -243,9 +263,10 @@
       "vaddr": "0x002d5400",
       "size": 84,
       "cpp_class": "CmnViewModelWrpRemote",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -253,9 +274,10 @@
       "vaddr": "0x002d5454",
       "size": 76,
       "cpp_class": "CmnViewModelWrpRemote",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -263,9 +285,10 @@
       "vaddr": "0x002d5598",
       "size": 160,
       "cpp_class": "CmnViewModelWrpRemote",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -273,9 +296,10 @@
       "vaddr": "0x002d5720",
       "size": 76,
       "cpp_class": "CmnViewModelWrpRemote",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -283,9 +307,10 @@
       "vaddr": "0x002dbefc",
       "size": 96,
       "cpp_class": "CmnViewModelWrpUpdateDisplay",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -293,9 +318,10 @@
       "vaddr": "0x002dc094",
       "size": 156,
       "cpp_class": "CmnViewModelWrpUpdateDisplay",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -303,9 +329,10 @@
       "vaddr": "0x002dc130",
       "size": 144,
       "cpp_class": "CmnViewModelWrpUpdateDisplay",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -313,9 +340,10 @@
       "vaddr": "0x002dc6c0",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraEvStep",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -323,9 +351,10 @@
       "vaddr": "0x002e34bc",
       "size": 120,
       "cpp_class": "CmnViewModelWrpStlRecImageFormat",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -333,9 +362,10 @@
       "vaddr": "0x002e35fc",
       "size": 82,
       "cpp_class": "CmnViewModelWrpStlRecShooting",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -343,9 +373,10 @@
       "vaddr": "0x002e38d2",
       "size": 84,
       "cpp_class": "CmnViewModelWrpStlRecShooting",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -353,9 +384,10 @@
       "vaddr": "0x002ecd50",
       "size": 108,
       "cpp_class": "CmnViewModelWrpCameraWPHFocusDrive",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -363,9 +395,10 @@
       "vaddr": "0x002ece98",
       "size": 78,
       "cpp_class": "CmnViewModelWrpStlRecCapture",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -373,9 +406,10 @@
       "vaddr": "0x002ecee6",
       "size": 102,
       "cpp_class": "CmnViewModelWrpStlRecCapture",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -383,9 +417,10 @@
       "vaddr": "0x002ed020",
       "size": 104,
       "cpp_class": "CmnViewModelWrpStlRecCapture",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -393,9 +428,10 @@
       "vaddr": "0x002ed188",
       "size": 80,
       "cpp_class": "CmnViewModelWrpStlRecCapture",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -403,9 +439,10 @@
       "vaddr": "0x002ed228",
       "size": 102,
       "cpp_class": "CmnViewModelWrpStlRecCapture",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -413,9 +450,10 @@
       "vaddr": "0x002ed28e",
       "size": 102,
       "cpp_class": "CmnViewModelWrpStlRecCapture",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -423,9 +461,10 @@
       "vaddr": "0x002ed3ce",
       "size": 80,
       "cpp_class": "CmnViewModelWrpStlRecSmileShutter",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -433,9 +472,10 @@
       "vaddr": "0x002ef254",
       "size": 100,
       "cpp_class": "CmnViewModelWrpStlRecIntervalShoot",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -443,9 +483,10 @@
       "vaddr": "0x002ef2b8",
       "size": 124,
       "cpp_class": "CmnViewModelWrpStlRecIntervalShoot",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -453,9 +494,10 @@
       "vaddr": "0x002ef334",
       "size": 196,
       "cpp_class": "CmnViewModelWrpStlRecIntervalShoot",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -463,9 +505,10 @@
       "vaddr": "0x002ef3f8",
       "size": 200,
       "cpp_class": "CmnViewModelWrpStlRecIntervalShoot",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -473,9 +516,10 @@
       "vaddr": "0x002ef4c0",
       "size": 196,
       "cpp_class": "CmnViewModelWrpStlRecIntervalShoot",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -483,9 +527,10 @@
       "vaddr": "0x002ef584",
       "size": 200,
       "cpp_class": "CmnViewModelWrpStlRecIntervalShoot",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -493,9 +538,10 @@
       "vaddr": "0x002ef7d0",
       "size": 112,
       "cpp_class": "CmnViewModelWrpStlRecIntervalShoot",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -503,9 +549,10 @@
       "vaddr": "0x002ef8bc",
       "size": 32,
       "cpp_class": "CmnViewModelWrpStlRecIntervalShoot",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -513,9 +560,10 @@
       "vaddr": "0x002f33c4",
       "size": 188,
       "cpp_class": "CmnViewModelWrpCameraExposureBias",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -523,9 +571,10 @@
       "vaddr": "0x002f3480",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraExposureBias",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -533,9 +582,10 @@
       "vaddr": "0x002f3558",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraExposureBias",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -543,9 +593,10 @@
       "vaddr": "0x002f36c4",
       "size": 420,
       "cpp_class": "CmnViewModelWrpCameraExposureBias",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -553,9 +604,10 @@
       "vaddr": "0x002f3a70",
       "size": 152,
       "cpp_class": "CmnViewModelWrpInhData",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -583,9 +635,10 @@
       "vaddr": "0x002f970c",
       "size": 4768,
       "cpp_class": "CmnShootingInfoMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -614,9 +667,10 @@
       "vaddr": "0x002fc568",
       "size": 104,
       "cpp_class": "CmnViewModelWrpTcUb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -624,9 +678,10 @@
       "vaddr": "0x002fc5d0",
       "size": 104,
       "cpp_class": "CmnViewModelWrpTcUb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -634,9 +689,10 @@
       "vaddr": "0x0030b13c",
       "size": 108,
       "cpp_class": "CmnViewModelWrpHistogram",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -644,9 +700,10 @@
       "vaddr": "0x00316348",
       "size": 112,
       "cpp_class": "CmnViewModelWrpCameraCustomMR",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -654,9 +711,10 @@
       "vaddr": "0x00317036",
       "size": 52,
       "cpp_class": "CmnViewModelWrpCameraCustomMR",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -664,9 +722,10 @@
       "vaddr": "0x0031706a",
       "size": 96,
       "cpp_class": "CmnViewModelWrpCameraCustomMR",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -674,9 +733,10 @@
       "vaddr": "0x00317384",
       "size": 188,
       "cpp_class": "CmnViewModelWrpCameraCustomMR",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -684,9 +744,10 @@
       "vaddr": "0x003175ec",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraFocus",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -694,9 +755,10 @@
       "vaddr": "0x0031768c",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraFocus",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -704,9 +766,10 @@
       "vaddr": "0x00317798",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraFocus",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -714,9 +777,10 @@
       "vaddr": "0x003177e8",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraFocus",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -724,9 +788,10 @@
       "vaddr": "0x00317918",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraFocus",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -734,9 +799,10 @@
       "vaddr": "0x003179e8",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraFocus",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -744,9 +810,10 @@
       "vaddr": "0x00317b60",
       "size": 22,
       "cpp_class": "CmnViewModelWrpCameraFocus",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -754,9 +821,10 @@
       "vaddr": "0x00317bc8",
       "size": 148,
       "cpp_class": "CmnViewModelWrpCameraFocus",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -764,9 +832,10 @@
       "vaddr": "0x0031b2a4",
       "size": 88,
       "cpp_class": "CmnViewModelWrpMediaType",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -774,9 +843,10 @@
       "vaddr": "0x0031b2fc",
       "size": 148,
       "cpp_class": "CmnViewModelWrpMediaType",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -784,9 +854,10 @@
       "vaddr": "0x0031b52c",
       "size": 52,
       "cpp_class": "CmnViewModelWrpMediaType",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -794,9 +865,10 @@
       "vaddr": "0x00322ca4",
       "size": 80,
       "cpp_class": "CmnViewModelWrpPowerState",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -804,9 +876,10 @@
       "vaddr": "0x00322cf4",
       "size": 92,
       "cpp_class": "CmnViewModelWrpPowerState",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -814,9 +887,10 @@
       "vaddr": "0x00322ed0",
       "size": 104,
       "cpp_class": "CmnViewModelWrpCameraZoom",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -824,9 +898,10 @@
       "vaddr": "0x00322f88",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraZoom",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -834,9 +909,10 @@
       "vaddr": "0x00322fd8",
       "size": 152,
       "cpp_class": "CmnViewModelWrpCameraZoom",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -844,9 +920,10 @@
       "vaddr": "0x0034f830",
       "size": 24,
       "cpp_class": "CmnViewModelWrpStlRecAutoReview",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -874,9 +951,10 @@
       "vaddr": "0x003504c8",
       "size": 412,
       "cpp_class": "CmnViewViewMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -904,9 +982,10 @@
       "vaddr": "0x003509b0",
       "size": 144,
       "cpp_class": "CmnViewViewMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -924,9 +1003,10 @@
       "vaddr": "0x00351592",
       "size": 82,
       "cpp_class": "CmnViewModelWrpStlRecSelfTimer",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -934,9 +1014,10 @@
       "vaddr": "0x003515e4",
       "size": 140,
       "cpp_class": "CmnViewModelWrpStlRecSelfTimer",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -984,9 +1065,10 @@
       "vaddr": "0x00354350",
       "size": 80,
       "cpp_class": "CmnViewFocusMagnificationCoordinateMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -994,9 +1076,10 @@
       "vaddr": "0x003543a0",
       "size": 80,
       "cpp_class": "CmnViewFocusMagnificationCoordinateMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1004,9 +1087,10 @@
       "vaddr": "0x00356608",
       "size": 84,
       "cpp_class": "CmnViewModelWrpDisplayLineOut",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1014,9 +1098,10 @@
       "vaddr": "0x00356760",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCamTracking",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1024,9 +1109,10 @@
       "vaddr": "0x003567b0",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCamTracking",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1034,9 +1120,10 @@
       "vaddr": "0x00356800",
       "size": 84,
       "cpp_class": "CmnViewModelWrpCamTracking",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1044,9 +1131,10 @@
       "vaddr": "0x003568a4",
       "size": 248,
       "cpp_class": "CmnViewModelWrpCamTracking",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1054,9 +1142,10 @@
       "vaddr": "0x003a6d7c",
       "size": 36,
       "cpp_class": "LG_master_browser",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1064,9 +1153,10 @@
       "vaddr": "0x003a6da0",
       "size": 36,
       "cpp_class": "LG_master_browser",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1074,9 +1164,10 @@
       "vaddr": "0x003a6dc4",
       "size": 36,
       "cpp_class": "LG_master_browser",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1084,9 +1175,10 @@
       "vaddr": "0x003a6de8",
       "size": 36,
       "cpp_class": "LG_master_browser",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1094,9 +1186,10 @@
       "vaddr": "0x003a6ee4",
       "size": 36,
       "cpp_class": "LG_master_browser",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1104,9 +1197,10 @@
       "vaddr": "0x003a6f2c",
       "size": 36,
       "cpp_class": "LG_master_browser",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1114,9 +1208,10 @@
       "vaddr": "0x003a6f50",
       "size": 36,
       "cpp_class": "LG_master_browser",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1124,9 +1219,10 @@
       "vaddr": "0x003a6fbc",
       "size": 36,
       "cpp_class": "LG_master_browser",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1134,9 +1230,10 @@
       "vaddr": "0x003a6fe0",
       "size": 36,
       "cpp_class": "LG_master_browser",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1144,9 +1241,10 @@
       "vaddr": "0x003ad004",
       "size": 36,
       "cpp_class": "LG_master_other",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1154,9 +1252,10 @@
       "vaddr": "0x003aebe8",
       "size": 36,
       "cpp_class": "LG_master_network",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1164,9 +1263,10 @@
       "vaddr": "0x003aecc0",
       "size": 36,
       "cpp_class": "LG_master_network",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1174,9 +1274,10 @@
       "vaddr": "0x003f43a0",
       "size": 24,
       "cpp_class": "CmnViewModelWrpCameraTouchMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1184,9 +1285,10 @@
       "vaddr": "0x003f9248",
       "size": 84,
       "cpp_class": "CmnViewModelWrpCameraToggleOperation",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1194,9 +1296,10 @@
       "vaddr": "0x003f92f0",
       "size": 172,
       "cpp_class": "CmnViewModelWrpCameraToggleOperation",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1204,9 +1307,10 @@
       "vaddr": "0x003fa158",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraShutter",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1214,9 +1318,10 @@
       "vaddr": "0x003fa1a8",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraShutter",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1224,9 +1329,10 @@
       "vaddr": "0x003fd340",
       "size": 80,
       "cpp_class": "CmnViewModelWrpStlRecDriveMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1234,9 +1340,10 @@
       "vaddr": "0x003fdc54",
       "size": 392,
       "cpp_class": "CmnViewModelWrpStlRecDriveMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1244,9 +1351,10 @@
       "vaddr": "0x003ff454",
       "size": 152,
       "cpp_class": "CmnViewModelWrpStlRecExtStrobe",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1254,9 +1362,10 @@
       "vaddr": "0x00401708",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraAel",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1264,9 +1373,10 @@
       "vaddr": "0x00401758",
       "size": 84,
       "cpp_class": "CmnViewModelWrpCameraAel",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1274,9 +1384,10 @@
       "vaddr": "0x00402554",
       "size": 268,
       "cpp_class": "CmnViewPbContGroup",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1284,9 +1395,10 @@
       "vaddr": "0x004026a4",
       "size": 104,
       "cpp_class": "CmnViewPbContGroup",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1294,9 +1406,10 @@
       "vaddr": "0x004029a0",
       "size": 260,
       "cpp_class": "CmnViewModelWrpCameraEeStatus",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1304,9 +1417,10 @@
       "vaddr": "0x00402aa4",
       "size": 288,
       "cpp_class": "CmnViewModelWrpCameraEeStatus",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1314,9 +1428,10 @@
       "vaddr": "0x00405898",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraExposureMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1324,9 +1439,10 @@
       "vaddr": "0x004059fc",
       "size": 84,
       "cpp_class": "CmnViewModelWrpTouchPanel",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1334,9 +1450,10 @@
       "vaddr": "0x00405a50",
       "size": 80,
       "cpp_class": "CmnViewModelWrpTouchPanel",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1344,9 +1461,10 @@
       "vaddr": "0x00405f90",
       "size": 80,
       "cpp_class": "CmnViewModelWrpUsbPowerSupplyType",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1354,9 +1472,10 @@
       "vaddr": "0x004064d8",
       "size": 132,
       "cpp_class": "CmnViewModelWrpCameraTouchAf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1364,9 +1483,10 @@
       "vaddr": "0x00406670",
       "size": 76,
       "cpp_class": "CmnViewModelWrpCameraTouchAf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1374,9 +1494,10 @@
       "vaddr": "0x004066bc",
       "size": 80,
       "cpp_class": "CmnViewModelWrpCameraTouchAf",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1384,9 +1505,10 @@
       "vaddr": "0x00406a64",
       "size": 240,
       "cpp_class": "CmnViewModelWrpStlRecFlashComp",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1394,9 +1516,10 @@
       "vaddr": "0x00406b54",
       "size": 40,
       "cpp_class": "CmnViewModelWrpStlRecFlashComp",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1404,9 +1527,10 @@
       "vaddr": "0x00406c2e",
       "size": 76,
       "cpp_class": "CmnViewModelWrpStlRecFlashComp",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1414,9 +1538,10 @@
       "vaddr": "0x00409e2c",
       "size": 96,
       "cpp_class": "CmnViewDisplayDeviceControl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9400"
+        "E9400",
+        "E9902"
       ]
     },
     {
@@ -1424,9 +1549,10 @@
       "vaddr": "0x0040a188",
       "size": 42,
       "cpp_class": "CmnViewDisplayDeviceControl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9400"
+        "E9400",
+        "E9902"
       ]
     },
     {
@@ -1434,9 +1560,10 @@
       "vaddr": "0x0040a2f0",
       "size": 50,
       "cpp_class": "CmnViewDisplayDeviceControl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9400"
+        "E9400",
+        "E9902"
       ]
     },
     {
@@ -1474,9 +1601,10 @@
       "vaddr": "0x0040b83c",
       "size": 84,
       "cpp_class": "CmnViewModelWrpCameraHighSensLiveView",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1484,9 +1612,10 @@
       "vaddr": "0x0040b890",
       "size": 84,
       "cpp_class": "CmnViewModelWrpCameraHighSensLiveView",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1494,9 +1623,10 @@
       "vaddr": "0x0040f4f8",
       "size": 132,
       "cpp_class": "CmnViewModelWrpDisplayOsdArea",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1504,9 +1634,10 @@
       "vaddr": "0x0040f5d0",
       "size": 132,
       "cpp_class": "CmnViewModelWrpDisplayOsdArea",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1564,9 +1695,10 @@
       "vaddr": "0x0043afb2",
       "size": 114,
       "cpp_class": "CmnViewModelWrpCameraFocusCheckExpansion",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1574,9 +1706,10 @@
       "vaddr": "0x0043b640",
       "size": 128,
       "cpp_class": "CmnViewModelWrpCameraFocusCheckExpansion",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1614,9 +1747,10 @@
       "vaddr": "0x004c90ac",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1674,9 +1808,10 @@
       "vaddr": "0x004e9694",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1704,9 +1839,10 @@
       "vaddr": "0x00506860",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1744,9 +1880,10 @@
       "vaddr": "0x0050fb9c",
       "size": 16,
       "cpp_class": "ACT_ManageShootingInfo",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1814,9 +1951,10 @@
       "vaddr": "0x00559c14",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1824,9 +1962,10 @@
       "vaddr": "0x005c6644",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     }
   ],
@@ -1874,8 +2013,8 @@
     "total": 181,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 145,
-    "spec_ready": 36,
+    "decompiled": 6,
+    "spec_ready": 175,
     "sample_entries": [
       {
         "vaddr": "0x00163310",

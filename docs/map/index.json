@@ -11048,7 +11048,8 @@
       "active_claims": [
         "VWU01",
         "VWU02",
-        "VWU03"
+        "VWU03",
+        "VWU08"
       ],
       "inactive_claims": []
     },
@@ -11064,7 +11065,8 @@
       ],
       "anchor": "viewunified2.md#viewunified2-shard-map",
       "active_claims": [
-        "VWU02"
+        "VWU02",
+        "VWU08"
       ],
       "inactive_claims": []
     },
@@ -60825,6 +60827,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9902": [
+      {
+        "area": "viewunified2",
+        "kind": "claim",
+        "id": "VWU08",
+        "file": "9902-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9903": [
       {
         "area": "libobj",
@@ -70905,6 +70916,9 @@
     ],
     "9900-vcdcodec-mbp-boot-warmup-rec-dag-v4-and-hoisted-strings.md": [
       "vcdcodec"
+    ],
+    "9902-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [
+      "viewunified2"
     ],
     "9903-libobj-wave5-live-vtable-cfg-and-tarjan-scc-promotion.md": [
       "libobj"
