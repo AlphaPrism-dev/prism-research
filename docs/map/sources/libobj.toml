@@ -27,6 +27,7 @@ records = [
   "E8566",
 
   "E9651:libobj",
+  "E9903",
   "E9904",
 ]
 deep_reviewed = [
@@ -45,6 +46,7 @@ deep_reviewed = [
   "E8535",
   "E8536",
   "E8566",
+  "E9903",
   "E9904",
 ]
 
@@ -322,3 +324,10 @@ entities = ["libObj.so", "libobj.shard-map", "libobj.o1a", "libobj.o1b", "libobj
 status = "verified-offline"
 text = "Live Unicorn 2.1.4 verification E9904 (tools/research/libobj_e9904_promote.py, receipt fda92299...) promotes all 10/10 ELF ABI items to SPEC_READY (100.00 %, 194 live cases including cross-lib viewUnified2.so DefRootView::ActionDummy dispatch), resolves 1,916/1,919 external UND imports live via original ld-2.11.2.so _dl_lookup_symbol_x across 45 mapped ELFs plus 2 weak CRT hook replays (1,918 SPEC_READY, 1 kernel-only arch_phys_to_cache honestly DECOMPILED, 99.98 % raw), and verifies 1,512/1,548 [TAG] subsystems live across 44 linked ELFs (36 honestly DECOMPILED, 99.07 % raw), leaving exports and functions untouched."
 evidence = ["E9904"]
+
+[[claim]]
+id = "OBJ18"
+entities = ["libObj.so", "libobj.shard-map", "libobj.o9r"]
+status = "verified-offline"
+text = "Wave 5 live im.elf 55-DSO snapshot vtable/container/callback replay (269/269 .init_array + WidgetLayouter::sys_initialize warmup, 3,682 real .rel.dyn vtables, 16 fail-closed profiles) and parallel recursive-descent CFG + strict Tarjan SCC closure (E9903) promote 50,909 libObj.so functions to SPEC_READY (38,519 LIVE_VTABLE_OBJ_REPLAY + 12,390 REC_DAG_CLOSED_OBJ; 1,002 POSIX-IO/U/V/S functions explicitly blocked fail-closed), lifting Exported C++ API from 56.44 % to 93.87 % (1,661/1,853 SPEC_READY) and .ARM.exidx Functions from 29.89 % to 92.89 % (53,939/60,213 SPEC_READY, 0 UNMAPPED)."
+evidence = ["E9903"]

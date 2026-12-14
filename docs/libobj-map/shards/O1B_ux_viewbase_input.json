@@ -23,9 +23,10 @@
       "vaddr": "0x003cf150",
       "size": 92,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -33,9 +34,10 @@
       "vaddr": "0x003cf1ac",
       "size": 32,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -43,9 +45,10 @@
       "vaddr": "0x003cf1cc",
       "size": 52,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -53,9 +56,10 @@
       "vaddr": "0x003cf200",
       "size": 28,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -63,9 +67,10 @@
       "vaddr": "0x003cf21c",
       "size": 192,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -73,9 +78,10 @@
       "vaddr": "0x003cf2dc",
       "size": 150,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -83,9 +89,10 @@
       "vaddr": "0x003cf374",
       "size": 76,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -93,9 +100,10 @@
       "vaddr": "0x003cf3c0",
       "size": 96,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -103,9 +111,10 @@
       "vaddr": "0x003cf420",
       "size": 64,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -113,9 +122,10 @@
       "vaddr": "0x003cf460",
       "size": 64,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -123,9 +133,10 @@
       "vaddr": "0x003cf4a0",
       "size": 80,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -133,9 +144,10 @@
       "vaddr": "0x003cf4f0",
       "size": 80,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -143,9 +155,10 @@
       "vaddr": "0x003cf55c",
       "size": 28,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -193,9 +206,10 @@
       "vaddr": "0x003cf94a",
       "size": 40,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -203,9 +217,10 @@
       "vaddr": "0x003cfc24",
       "size": 188,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -213,9 +228,10 @@
       "vaddr": "0x003cfcfc",
       "size": 204,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -223,9 +239,10 @@
       "vaddr": "0x003cfe50",
       "size": 284,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -233,9 +250,10 @@
       "vaddr": "0x003cff6c",
       "size": 256,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -243,9 +261,10 @@
       "vaddr": "0x003d01fc",
       "size": 12,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -253,9 +272,10 @@
       "vaddr": "0x003d0240",
       "size": 12,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -263,9 +283,10 @@
       "vaddr": "0x003d024c",
       "size": 64,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -273,9 +294,10 @@
       "vaddr": "0x003d028c",
       "size": 44,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -283,9 +305,10 @@
       "vaddr": "0x003d05ec",
       "size": 88,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -293,9 +316,10 @@
       "vaddr": "0x003d0f34",
       "size": 96,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E9903"
       ]
     },
     {
@@ -313,9 +337,10 @@
       "vaddr": "0x003d1938",
       "size": 532,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8512"
+        "E8512",
+        "E9903"
       ]
     },
     {
@@ -323,9 +348,10 @@
       "vaddr": "0x003d1b4c",
       "size": 424,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8512"
+        "E8512",
+        "E9903"
       ]
     },
     {
@@ -333,9 +359,10 @@
       "vaddr": "0x003d1cf4",
       "size": 256,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8512"
+        "E8512",
+        "E9903"
       ]
     },
     {
@@ -353,9 +380,10 @@
       "vaddr": "0x003d22ec",
       "size": 264,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8512"
+        "E8512",
+        "E9903"
       ]
     },
     {
@@ -363,9 +391,10 @@
       "vaddr": "0x003d2954",
       "size": 160,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8512"
+        "E8512",
+        "E9903"
       ]
     },
     {
@@ -373,9 +402,10 @@
       "vaddr": "0x003d2aa0",
       "size": 220,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8512"
+        "E8512",
+        "E9903"
       ]
     },
     {
@@ -403,9 +433,10 @@
       "vaddr": "0x003d2e10",
       "size": 16,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8512"
+        "E8512",
+        "E9903"
       ]
     },
     {
@@ -413,9 +444,10 @@
       "vaddr": "0x003d2e20",
       "size": 388,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8512"
+        "E8512",
+        "E9903"
       ]
     },
     {
@@ -423,9 +455,10 @@
       "vaddr": "0x003d3284",
       "size": 44,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8512"
+        "E8512",
+        "E9903"
       ]
     },
     {
@@ -433,9 +466,10 @@
       "vaddr": "0x003d3930",
       "size": 12,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8537"
+        "E8537",
+        "E9903"
       ]
     },
     {
@@ -443,9 +477,10 @@
       "vaddr": "0x003d4574",
       "size": 88,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -463,9 +498,10 @@
       "vaddr": "0x003d56bc",
       "size": 26,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8537"
+        "E8537",
+        "E9903"
       ]
     },
     {
@@ -473,9 +509,10 @@
       "vaddr": "0x003d5a28",
       "size": 128,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -483,9 +520,10 @@
       "vaddr": "0x003d5b24",
       "size": 240,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -493,9 +531,10 @@
       "vaddr": "0x003ebaea",
       "size": 14,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8527"
+        "E8527",
+        "E9903"
       ]
     },
     {
@@ -513,9 +552,10 @@
       "vaddr": "0x003ebb08",
       "size": 66,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8527"
+        "E8527",
+        "E9903"
       ]
     },
     {
@@ -563,9 +603,10 @@
       "vaddr": "0x003ebc50",
       "size": 72,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -573,9 +614,10 @@
       "vaddr": "0x003ebc98",
       "size": 52,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -583,9 +625,10 @@
       "vaddr": "0x003ebccc",
       "size": 76,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -603,9 +646,10 @@
       "vaddr": "0x003ebef2",
       "size": 30,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8527"
+        "E8527",
+        "E9903"
       ]
     },
     {
@@ -613,9 +657,10 @@
       "vaddr": "0x003ebf68",
       "size": 36,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8527"
+        "E8527",
+        "E9903"
       ]
     },
     {
@@ -623,9 +668,10 @@
       "vaddr": "0x003ebfbe",
       "size": 30,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8527"
+        "E8527",
+        "E9903"
       ]
     },
     {
@@ -643,9 +689,10 @@
       "vaddr": "0x003ebfe6",
       "size": 70,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8528"
+        "E8528",
+        "E9903"
       ]
     },
     {
@@ -673,9 +720,10 @@
       "vaddr": "0x003ec11c",
       "size": 38,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -683,9 +731,10 @@
       "vaddr": "0x003ec142",
       "size": 46,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -693,9 +742,10 @@
       "vaddr": "0x003ec170",
       "size": 54,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -713,9 +763,10 @@
       "vaddr": "0x003ec1ec",
       "size": 18,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8529"
+        "E8529",
+        "E9903"
       ]
     },
     {
@@ -723,9 +774,10 @@
       "vaddr": "0x003ec1fe",
       "size": 16,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8529"
+        "E8529",
+        "E9903"
       ]
     },
     {
@@ -743,9 +795,10 @@
       "vaddr": "0x003ec2a8",
       "size": 16,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8529"
+        "E8529",
+        "E9903"
       ]
     },
     {
@@ -763,9 +816,10 @@
       "vaddr": "0x003ec398",
       "size": 72,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8528"
+        "E8528",
+        "E9903"
       ]
     },
     {
@@ -773,9 +827,10 @@
       "vaddr": "0x003ec3e0",
       "size": 52,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8527"
+        "E8527",
+        "E9903"
       ]
     },
     {
@@ -783,9 +838,10 @@
       "vaddr": "0x003ec414",
       "size": 52,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8527"
+        "E8527",
+        "E9903"
       ]
     },
     {
@@ -793,9 +849,10 @@
       "vaddr": "0x003ec448",
       "size": 72,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8528"
+        "E8528",
+        "E9903"
       ]
     },
     {
@@ -803,9 +860,10 @@
       "vaddr": "0x003ec490",
       "size": 72,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8528"
+        "E8528",
+        "E9903"
       ]
     },
     {
@@ -813,9 +871,10 @@
       "vaddr": "0x003ec4d8",
       "size": 14,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8528"
+        "E8528",
+        "E9903"
       ]
     },
     {
@@ -823,9 +882,10 @@
       "vaddr": "0x003ec4e6",
       "size": 58,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8501"
+        "E8501",
+        "E9903"
       ]
     },
     {
@@ -833,9 +893,10 @@
       "vaddr": "0x003ec520",
       "size": 66,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8501"
+        "E8501",
+        "E9903"
       ]
     },
     {
@@ -843,9 +904,10 @@
       "vaddr": "0x003ec564",
       "size": 96,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8501"
+        "E8501",
+        "E9903"
       ]
     },
     {
@@ -863,9 +925,10 @@
       "vaddr": "0x003ec67c",
       "size": 312,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8528"
+        "E8528",
+        "E9903"
       ]
     },
     {
@@ -883,9 +946,10 @@
       "vaddr": "0x003ed092",
       "size": 18,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -893,9 +957,10 @@
       "vaddr": "0x003ed25e",
       "size": 52,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8528"
+        "E8528",
+        "E9903"
       ]
     },
     {
@@ -903,9 +968,10 @@
       "vaddr": "0x003ed292",
       "size": 52,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8528"
+        "E8528",
+        "E9903"
       ]
     },
     {
@@ -913,9 +979,10 @@
       "vaddr": "0x003ed32e",
       "size": 26,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8528"
+        "E8528",
+        "E9903"
       ]
     },
     {
@@ -923,9 +990,10 @@
       "vaddr": "0x003ed510",
       "size": 44,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8528"
+        "E8528",
+        "E9903"
       ]
     },
     {
@@ -933,9 +1001,10 @@
       "vaddr": "0x003ed69e",
       "size": 78,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8501"
+        "E8501",
+        "E9903"
       ]
     },
     {
@@ -943,9 +1012,10 @@
       "vaddr": "0x003ed6ec",
       "size": 26,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8501"
+        "E8501",
+        "E9903"
       ]
     },
     {
@@ -953,9 +1023,10 @@
       "vaddr": "0x003ed9fe",
       "size": 96,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -963,9 +1034,10 @@
       "vaddr": "0x003edab4",
       "size": 212,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8520"
+        "E8520",
+        "E9903"
       ]
     },
     {
@@ -973,9 +1045,10 @@
       "vaddr": "0x003edbac",
       "size": 208,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8520"
+        "E8520",
+        "E9903"
       ]
     },
     {
@@ -993,9 +1066,10 @@
       "vaddr": "0x003ede5c",
       "size": 196,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8527"
+        "E8527",
+        "E9903"
       ]
     },
     {
@@ -1003,9 +1077,10 @@
       "vaddr": "0x003edf20",
       "size": 220,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8527"
+        "E8527",
+        "E9903"
       ]
     },
     {
@@ -1013,9 +1088,10 @@
       "vaddr": "0x003edffc",
       "size": 16,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8527"
+        "E8527",
+        "E9903"
       ]
     },
     {
@@ -1023,9 +1099,10 @@
       "vaddr": "0x003ee1e4",
       "size": 98,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8501"
+        "E8501",
+        "E9903"
       ]
     },
     {
@@ -1033,9 +1110,10 @@
       "vaddr": "0x003ee462",
       "size": 12,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1043,9 +1121,10 @@
       "vaddr": "0x003ee5c8",
       "size": 36,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8501"
+        "E8501",
+        "E9903"
       ]
     },
     {
@@ -1053,9 +1132,10 @@
       "vaddr": "0x003ee622",
       "size": 74,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8501"
+        "E8501",
+        "E9903"
       ]
     },
     {
@@ -1063,9 +1143,10 @@
       "vaddr": "0x003ee66c",
       "size": 74,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8501"
+        "E8501",
+        "E9903"
       ]
     },
     {
@@ -1163,9 +1244,10 @@
       "vaddr": "0x003fe860",
       "size": 14,
       "cpp_class": "AppWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8532"
+        "E8532",
+        "E9903"
       ]
     },
     {
@@ -1213,9 +1295,10 @@
       "vaddr": "0x003fe88e",
       "size": 22,
       "cpp_class": "AppWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1223,9 +1306,10 @@
       "vaddr": "0x003fe97c",
       "size": 14,
       "cpp_class": "AppWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8532"
+        "E8532",
+        "E9903"
       ]
     },
     {
@@ -1233,9 +1317,10 @@
       "vaddr": "0x003fe98c",
       "size": 132,
       "cpp_class": "AppWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8532"
+        "E8532",
+        "E9903"
       ]
     },
     {
@@ -1263,9 +1348,10 @@
       "vaddr": "0x003feaa8",
       "size": 32,
       "cpp_class": "AppWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1273,9 +1359,10 @@
       "vaddr": "0x003feae0",
       "size": 32,
       "cpp_class": "AppWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1283,9 +1370,10 @@
       "vaddr": "0x003feb9c",
       "size": 96,
       "cpp_class": "AppWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8532"
+        "E8532",
+        "E9903"
       ]
     },
     {
@@ -1313,9 +1401,10 @@
       "vaddr": "0x003fee90",
       "size": 16,
       "cpp_class": "AppWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1323,9 +1412,10 @@
       "vaddr": "0x003fef44",
       "size": 32,
       "cpp_class": "AppWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1333,9 +1423,10 @@
       "vaddr": "0x003fef92",
       "size": 38,
       "cpp_class": "AppWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8532"
+        "E8532",
+        "E9903"
       ]
     },
     {
@@ -1393,9 +1484,10 @@
       "vaddr": "0x004123e0",
       "size": 24,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1513,9 +1605,10 @@
       "vaddr": "0x00412470",
       "size": 28,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1523,9 +1616,10 @@
       "vaddr": "0x0041248c",
       "size": 44,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1533,9 +1627,10 @@
       "vaddr": "0x004124b8",
       "size": 26,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1543,9 +1638,10 @@
       "vaddr": "0x004124d2",
       "size": 42,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1553,9 +1649,10 @@
       "vaddr": "0x004124fc",
       "size": 18,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1563,9 +1660,10 @@
       "vaddr": "0x0041250e",
       "size": 34,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1573,9 +1671,10 @@
       "vaddr": "0x00412530",
       "size": 40,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1583,9 +1682,10 @@
       "vaddr": "0x00412558",
       "size": 84,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1603,9 +1703,10 @@
       "vaddr": "0x0041260a",
       "size": 46,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1613,9 +1714,10 @@
       "vaddr": "0x00412638",
       "size": 48,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1633,9 +1735,10 @@
       "vaddr": "0x00412680",
       "size": 38,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1643,9 +1746,10 @@
       "vaddr": "0x004126a6",
       "size": 50,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1653,9 +1757,10 @@
       "vaddr": "0x004127c8",
       "size": 38,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1663,9 +1768,10 @@
       "vaddr": "0x0041283c",
       "size": 20,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1673,9 +1779,10 @@
       "vaddr": "0x004128c0",
       "size": 76,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1693,9 +1800,10 @@
       "vaddr": "0x00412940",
       "size": 84,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1713,9 +1821,10 @@
       "vaddr": "0x004129ae",
       "size": 42,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1723,9 +1832,10 @@
       "vaddr": "0x00412a2a",
       "size": 68,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1733,9 +1843,10 @@
       "vaddr": "0x00412ad2",
       "size": 48,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1743,9 +1854,10 @@
       "vaddr": "0x00412d84",
       "size": 276,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1753,9 +1865,10 @@
       "vaddr": "0x00412eea",
       "size": 96,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1783,9 +1896,10 @@
       "vaddr": "0x00413280",
       "size": 184,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8520"
+        "E8520",
+        "E9903"
       ]
     },
     {
@@ -1793,9 +1907,10 @@
       "vaddr": "0x00413684",
       "size": 60,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1803,9 +1918,10 @@
       "vaddr": "0x004136c0",
       "size": 96,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1813,9 +1929,10 @@
       "vaddr": "0x004138a0",
       "size": 100,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E9903"
       ]
     },
     {
@@ -1823,9 +1940,10 @@
       "vaddr": "0x005c4170",
       "size": 40,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1843,9 +1961,10 @@
       "vaddr": "0x005c42e4",
       "size": 40,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1853,9 +1972,10 @@
       "vaddr": "0x005c43c4",
       "size": 14,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1863,9 +1983,10 @@
       "vaddr": "0x005c4458",
       "size": 44,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1883,9 +2004,10 @@
       "vaddr": "0x005c44c0",
       "size": 36,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1893,9 +2015,10 @@
       "vaddr": "0x005c44f4",
       "size": 40,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1903,9 +2026,10 @@
       "vaddr": "0x005c4538",
       "size": 24,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8536"
+        "E8536",
+        "E9903"
       ]
     },
     {
@@ -1913,9 +2037,10 @@
       "vaddr": "0x005c4550",
       "size": 26,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8536"
+        "E8536",
+        "E9903"
       ]
     },
     {
@@ -1923,9 +2048,10 @@
       "vaddr": "0x005c82bc",
       "size": 36,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1933,9 +2059,10 @@
       "vaddr": "0x005c8318",
       "size": 40,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1983,9 +2110,10 @@
       "vaddr": "0x005c848c",
       "size": 92,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2073,9 +2201,10 @@
       "vaddr": "0x005c8a3c",
       "size": 92,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2123,9 +2252,10 @@
       "vaddr": "0x005c8cc0",
       "size": 92,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2363,9 +2493,10 @@
       "vaddr": "0x005c8f20",
       "size": 46,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8536"
+        "E8536",
+        "E9903"
       ]
     },
     {
@@ -2373,9 +2504,10 @@
       "vaddr": "0x005c8f4e",
       "size": 38,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8536"
+        "E8536",
+        "E9903"
       ]
     },
     {
@@ -2383,9 +2515,10 @@
       "vaddr": "0x005c8f90",
       "size": 40,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2393,9 +2526,10 @@
       "vaddr": "0x005c8fb8",
       "size": 28,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2403,9 +2537,10 @@
       "vaddr": "0x005c9200",
       "size": 28,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2453,9 +2588,10 @@
       "vaddr": "0x005c98d4",
       "size": 68,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2463,9 +2599,10 @@
       "vaddr": "0x005c9b1e",
       "size": 14,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2473,9 +2610,10 @@
       "vaddr": "0x005c9b86",
       "size": 20,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2483,9 +2621,10 @@
       "vaddr": "0x005c9c44",
       "size": 40,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2503,9 +2642,10 @@
       "vaddr": "0x005c9d38",
       "size": 40,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2553,9 +2693,10 @@
       "vaddr": "0x005c9e80",
       "size": 140,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2643,9 +2784,10 @@
       "vaddr": "0x005ca73e",
       "size": 40,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8535"
+        "E8535",
+        "E9903"
       ]
     },
     {
@@ -2653,9 +2795,10 @@
       "vaddr": "0x005ca766",
       "size": 42,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8535"
+        "E8535",
+        "E9903"
       ]
     },
     {
@@ -2663,9 +2806,10 @@
       "vaddr": "0x005ca790",
       "size": 44,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8535"
+        "E8535",
+        "E9903"
       ]
     },
     {
@@ -2673,9 +2817,10 @@
       "vaddr": "0x005ca7bc",
       "size": 44,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8535"
+        "E8535",
+        "E9903"
       ]
     },
     {
@@ -2683,9 +2828,10 @@
       "vaddr": "0x005ca7e8",
       "size": 80,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8535"
+        "E8535",
+        "E9903"
       ]
     },
     {
@@ -2693,9 +2839,10 @@
       "vaddr": "0x005ca838",
       "size": 30,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8535"
+        "E8535",
+        "E9903"
       ]
     },
     {
@@ -2703,9 +2850,10 @@
       "vaddr": "0x005ca856",
       "size": 40,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8535"
+        "E8535",
+        "E9903"
       ]
     },
     {
@@ -2713,9 +2861,10 @@
       "vaddr": "0x005ca8da",
       "size": 62,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8535"
+        "E8535",
+        "E9903"
       ]
     },
     {
@@ -2723,9 +2872,10 @@
       "vaddr": "0x005ca918",
       "size": 58,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8535"
+        "E8535",
+        "E9903"
       ]
     },
     {
@@ -2733,9 +2883,10 @@
       "vaddr": "0x005ca952",
       "size": 40,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8535"
+        "E8535",
+        "E9903"
       ]
     },
     {
@@ -2743,9 +2894,10 @@
       "vaddr": "0x005cada8",
       "size": 188,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8536"
+        "E8536",
+        "E9903"
       ]
     },
     {
@@ -2753,9 +2905,10 @@
       "vaddr": "0x005cae9c",
       "size": 68,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8535"
+        "E8535",
+        "E9903"
       ]
     },
     {
@@ -2763,9 +2916,10 @@
       "vaddr": "0x005caee0",
       "size": 68,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8535"
+        "E8535",
+        "E9903"
       ]
     },
     {
@@ -2773,9 +2927,10 @@
       "vaddr": "0x005caf24",
       "size": 56,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8535"
+        "E8535",
+        "E9903"
       ]
     },
     {
@@ -2783,9 +2938,10 @@
       "vaddr": "0x005caf5c",
       "size": 56,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8535"
+        "E8535",
+        "E9903"
       ]
     },
     {
@@ -2793,9 +2949,10 @@
       "vaddr": "0x005cb28c",
       "size": 136,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8536"
+        "E8536",
+        "E9903"
       ]
     },
     {
@@ -2803,9 +2960,10 @@
       "vaddr": "0x005cb43e",
       "size": 24,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8536"
+        "E8536",
+        "E9903"
       ]
     },
     {
@@ -2813,9 +2971,10 @@
       "vaddr": "0x005cb63c",
       "size": 140,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8536"
+        "E8536",
+        "E9903"
       ]
     },
     {
@@ -2823,9 +2982,10 @@
       "vaddr": "0x005cb700",
       "size": 68,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8536"
+        "E8536",
+        "E9903"
       ]
     },
     {
@@ -2833,9 +2993,10 @@
       "vaddr": "0x005cb80c",
       "size": 56,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2843,17 +3004,20 @@
       "vaddr": "0x005e9e94",
       "size": 44,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6resmgr15ResourceManager15sys_getInstanceEv",
       "vaddr": "0x005e9fdc",
       "size": 28,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2861,25 +3025,30 @@
       "vaddr": "0x005ea0dc",
       "size": 24,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6resmgr15ResourceManager28sys_setFontNameWithNamespaceEt",
       "vaddr": "0x005ea19c",
       "size": 24,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6resmgr15ResourceManager20loadResidentResourceEPjhh",
       "vaddr": "0x005ea210",
       "size": 32,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2887,9 +3056,10 @@
       "vaddr": "0x005ea230",
       "size": 28,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2897,9 +3067,10 @@
       "vaddr": "0x005ea24c",
       "size": 32,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2907,65 +3078,80 @@
       "vaddr": "0x005ea2dc",
       "size": 32,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6resmgr15ResourceManager21syncPrefetchTextImageEPjhtPN5libra10DictionaryERKN5alcor15LayoutAttributeEjh",
       "vaddr": "0x005ea334",
       "size": 56,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6resmgr15ResourceManager7requestEjPFvPvPN5libra9ImageDataEES2_S5_h",
       "vaddr": "0x005ea36c",
       "size": 48,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6resmgr15ResourceManager10createFontERKN5alcor13FontAttributeERN5libra9RecordPtrE",
       "vaddr": "0x005ea580",
       "size": 28,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6resmgr15ResourceManager11createImageERKN5libra16CreateImageParamEPNS2_9ImageDataE",
       "vaddr": "0x005ea5f0",
       "size": 28,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6resmgr15ResourceManager12getImageSizeEjRtS2_",
       "vaddr": "0x005ea8d4",
       "size": 32,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng15ResourceUpdater5visitERN9andromeda8NodeBaseE",
       "vaddr": "0x005ebfcc",
       "size": 18,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng15ResourceUpdaterD1Ev",
       "vaddr": "0x005ebfe0",
       "size": 36,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2973,9 +3159,10 @@
       "vaddr": "0x005ebfe0",
       "size": 36,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2983,17 +3170,20 @@
       "vaddr": "0x005ec004",
       "size": 20,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng14GraphicsEngine15sys_getInstanceEv",
       "vaddr": "0x005ec060",
       "size": 24,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3001,9 +3191,10 @@
       "vaddr": "0x005ec090",
       "size": 40,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3011,9 +3202,10 @@
       "vaddr": "0x005ec090",
       "size": 40,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3119,9 +3311,10 @@
       "vaddr": "0x005ed1d4",
       "size": 148,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E9903"
       ]
     },
     {
@@ -3139,9 +3332,10 @@
       "vaddr": "0x005ed2c8",
       "size": 152,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E9903"
       ]
     },
     {
@@ -3149,9 +3343,10 @@
       "vaddr": "0x005ed360",
       "size": 84,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E9903"
       ]
     },
     {
@@ -3159,9 +3354,10 @@
       "vaddr": "0x005ed3b4",
       "size": 128,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E9903"
       ]
     },
     {
@@ -3169,9 +3365,10 @@
       "vaddr": "0x005ed4d4",
       "size": 14,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E9903"
       ]
     },
     {
@@ -3179,9 +3376,10 @@
       "vaddr": "0x005ed4f0",
       "size": 14,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3189,9 +3387,10 @@
       "vaddr": "0x005ed50c",
       "size": 14,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E9903"
       ]
     },
     {
@@ -3199,9 +3398,10 @@
       "vaddr": "0x005ed528",
       "size": 14,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E9903"
       ]
     },
     {
@@ -3209,9 +3409,10 @@
       "vaddr": "0x005ed544",
       "size": 64,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3229,9 +3430,10 @@
       "vaddr": "0x005ed5e0",
       "size": 52,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8520"
+        "E8520",
+        "E9903"
       ]
     },
     {
@@ -3239,9 +3441,10 @@
       "vaddr": "0x005ed624",
       "size": 172,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8520"
+        "E8520",
+        "E9903"
       ]
     },
     {
@@ -3249,9 +3452,10 @@
       "vaddr": "0x005ed7fa",
       "size": 44,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E9903"
       ]
     },
     {
@@ -3259,9 +3463,10 @@
       "vaddr": "0x005ed8d2",
       "size": 40,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3269,9 +3474,10 @@
       "vaddr": "0x005ed8fa",
       "size": 66,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3289,9 +3495,10 @@
       "vaddr": "0x005edaa0",
       "size": 52,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E9903"
       ]
     },
     {
@@ -3299,9 +3506,10 @@
       "vaddr": "0x005edb30",
       "size": 50,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E9903"
       ]
     },
     {
@@ -3319,9 +3527,10 @@
       "vaddr": "0x005edbe8",
       "size": 20,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E9903"
       ]
     },
     {
@@ -3339,9 +3548,10 @@
       "vaddr": "0x005edc38",
       "size": 74,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E9903"
       ]
     },
     {
@@ -3349,9 +3559,10 @@
       "vaddr": "0x005edc82",
       "size": 54,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E9903"
       ]
     },
     {
@@ -3359,9 +3570,10 @@
       "vaddr": "0x005edcb8",
       "size": 200,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E9903"
       ]
     },
     {
@@ -3399,9 +3611,10 @@
       "vaddr": "0x005ef1d0",
       "size": 14,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8540"
+        "E8540",
+        "E9903"
       ]
     },
     {
@@ -3409,9 +3622,10 @@
       "vaddr": "0x005f0da8",
       "size": 24,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3439,9 +3653,10 @@
       "vaddr": "0x005f2150",
       "size": 144,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8540"
+        "E8540",
+        "E9903"
       ]
     },
     {
@@ -3449,9 +3664,10 @@
       "vaddr": "0x005f21e0",
       "size": 104,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8540"
+        "E8540",
+        "E9903"
       ]
     },
     {
@@ -3459,9 +3675,10 @@
       "vaddr": "0x005f2248",
       "size": 104,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8540"
+        "E8540",
+        "E9903"
       ]
     },
     {
@@ -3469,33 +3686,40 @@
       "vaddr": "0x005f9c88",
       "size": 176,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng19MultiLineTextSpriteD1Ev",
       "vaddr": "0x005fa3dc",
       "size": 124,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng19MultiLineTextSprite9setOriginERNS_4core7Vector2E",
       "vaddr": "0x005fab54",
       "size": 46,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng19MultiLineTextSprite13setScrollableEb",
       "vaddr": "0x005fabb0",
       "size": 114,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3503,16 +3727,20 @@
       "vaddr": "0x005fbb76",
       "size": 58,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng25AreaCheckExtensionManager10setLogPathEPKc",
       "vaddr": "0x005fbf3a",
       "size": 64,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng10TextSprite11getRotationEv",
@@ -3529,9 +3757,10 @@
       "vaddr": "0x005ff602",
       "size": 34,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3539,32 +3768,40 @@
       "vaddr": "0x006002f8",
       "size": 40,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng10TextSprite7setFontEPjh",
       "vaddr": "0x006003ec",
       "size": 78,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng10TextSprite9setStringEPKc",
       "vaddr": "0x00600490",
       "size": 116,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng10TextSprite8drawTextEv",
       "vaddr": "0x006007a2",
       "size": 76,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtsys6Action15sys_setActionIDERKNS_4core2IDE",
@@ -3609,9 +3846,10 @@
       "vaddr": "0x00601768",
       "size": 46,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3619,16 +3857,20 @@
       "vaddr": "0x00601c40",
       "size": 32,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux7animeng9Animation16addEventCallbackEPvPFvRKNS0_17EventCallbackDataEEj",
       "vaddr": "0x006036c0",
       "size": 84,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6wgtsys15GestureAnalyzer9setConfigENS1_13GestureConfigEt",
@@ -3645,9 +3887,10 @@
       "vaddr": "0x00603f4c",
       "size": 24,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3655,16 +3898,20 @@
       "vaddr": "0x00605058",
       "size": 52,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng6SpriteC1Ev",
       "vaddr": "0x00605e8c",
       "size": 72,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng6Sprite13setCurRectNumEt",
@@ -3711,9 +3958,10 @@
       "vaddr": "0x00606608",
       "size": 18,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3821,9 +4069,10 @@
       "vaddr": "0x006068fc",
       "size": 88,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8542"
+        "E8542",
+        "E9903"
       ]
     },
     {
@@ -3831,9 +4080,10 @@
       "vaddr": "0x006069c8",
       "size": 80,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8542"
+        "E8542",
+        "E9903"
       ]
     },
     {
@@ -3841,9 +4091,10 @@
       "vaddr": "0x00606a18",
       "size": 52,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8542"
+        "E8542",
+        "E9903"
       ]
     },
     {
@@ -3851,9 +4102,10 @@
       "vaddr": "0x00606a4c",
       "size": 36,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8542"
+        "E8542",
+        "E9903"
       ]
     },
     {
@@ -3861,9 +4113,10 @@
       "vaddr": "0x00606ba4",
       "size": 12,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8542"
+        "E8542",
+        "E9903"
       ]
     },
     {
@@ -3881,9 +4134,10 @@
       "vaddr": "0x0063dd50",
       "size": 52,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3937,9 +4191,10 @@
       "vaddr": "0x0063ec10",
       "size": 38,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3947,9 +4202,10 @@
       "vaddr": "0x0063ec7e",
       "size": 38,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3977,17 +4233,20 @@
       "vaddr": "0x0063fd24",
       "size": 84,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux4core13GraphicsImage5clearEPvRKN6stella6CColorEssss",
       "vaddr": "0x00641d02",
       "size": 32,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3995,33 +4254,40 @@
       "vaddr": "0x0064203a",
       "size": 16,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux4core13GraphicsImage4copyEPvssS2_ssss",
       "vaddr": "0x00642118",
       "size": 50,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux4core13GraphicsImage4copyEPvssS2_ssssNS1_9BlendModeE",
       "vaddr": "0x0064214a",
       "size": 54,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN2ux4core13GraphicsImage21sys_getInternalObjectEPv",
       "vaddr": "0x006422e0",
       "size": 52,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4029,8 +4295,10 @@
       "vaddr": "0x00647b18",
       "size": 34,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     }
   ],
   "imports": [],
@@ -4170,9 +4438,9 @@
   "functions": {
     "total": 407,
     "unmapped": 0,
-    "located": 213,
-    "decompiled": 75,
-    "spec_ready": 119,
+    "located": 9,
+    "decompiled": 42,
+    "spec_ready": 356,
     "sample_entries": [
       {
         "vaddr": "0x003cf150",

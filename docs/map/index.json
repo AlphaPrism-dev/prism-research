@@ -5280,7 +5280,8 @@
         "OBJ05",
         "OBJ15",
         "OBJ16",
-        "OBJ17"
+        "OBJ17",
+        "OBJ18"
       ],
       "inactive_claims": [
         "OBJ14"
@@ -5317,7 +5318,8 @@
         "OBJ04",
         "OBJ06",
         "OBJ16",
-        "OBJ17"
+        "OBJ17",
+        "OBJ18"
       ],
       "inactive_claims": []
     },
@@ -5490,7 +5492,8 @@
         "OBJ02",
         "OBJ05",
         "OBJ06",
-        "OBJ17"
+        "OBJ17",
+        "OBJ18"
       ],
       "inactive_claims": []
     },
@@ -60822,6 +60825,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9903": [
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "OBJ18",
+        "file": "9903-libobj-wave5-live-vtable-cfg-and-tarjan-scc-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9904": [
       {
         "area": "libobj",
@@ -70893,6 +70905,9 @@
     ],
     "9900-vcdcodec-mbp-boot-warmup-rec-dag-v4-and-hoisted-strings.md": [
       "vcdcodec"
+    ],
+    "9903-libobj-wave5-live-vtable-cfg-and-tarjan-scc-promotion.md": [
+      "libobj"
     ],
     "9904-libobj-abi-imports-and-tag-subsystems-verification.md": [
       "libobj"

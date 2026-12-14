@@ -23,9 +23,10 @@
       "vaddr": "0x001c44e6",
       "size": 14,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8502"
+        "E8502",
+        "E9903"
       ]
     },
     {
@@ -43,9 +44,10 @@
       "vaddr": "0x002610e4",
       "size": 14,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8502"
+        "E8502",
+        "E9903"
       ]
     },
     {
@@ -53,9 +55,10 @@
       "vaddr": "0x00261152",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -63,9 +66,10 @@
       "vaddr": "0x0026115e",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -83,9 +87,10 @@
       "vaddr": "0x002941e4",
       "size": 14,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8502"
+        "E8502",
+        "E9903"
       ]
     },
     {
@@ -93,9 +98,10 @@
       "vaddr": "0x003af6e4",
       "size": 46,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8502"
+        "E8502",
+        "E9903"
       ]
     },
     {
@@ -103,9 +109,10 @@
       "vaddr": "0x006c8a44",
       "size": 34,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8502"
+        "E8502",
+        "E9903"
       ]
     },
     {
@@ -113,9 +120,10 @@
       "vaddr": "0x00d87c58",
       "size": 42,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8502"
+        "E8502",
+        "E9903"
       ]
     },
     {
@@ -123,9 +131,10 @@
       "vaddr": "0x00d87c82",
       "size": 14,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8502"
+        "E8502",
+        "E9903"
       ]
     },
     {
@@ -133,9 +142,10 @@
       "vaddr": "0x00d87cf0",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -143,9 +153,10 @@
       "vaddr": "0x00d87cfc",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     }
   ],
@@ -303,8 +314,8 @@
     "total": 14,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 14,
-    "spec_ready": 0,
+    "decompiled": 3,
+    "spec_ready": 11,
     "sample_entries": [
       {
         "vaddr": "0x001c44bc",

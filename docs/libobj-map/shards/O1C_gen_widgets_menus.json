@@ -23,9 +23,10 @@
       "vaddr": "0x003c7812",
       "size": 12,
       "cpp_class": "GEN_IconBalloon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8543"
+        "E8543",
+        "E9903"
       ]
     },
     {
@@ -33,9 +34,10 @@
       "vaddr": "0x003c7820",
       "size": 52,
       "cpp_class": "GEN_IconBalloon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8543"
+        "E8543",
+        "E9903"
       ]
     },
     {
@@ -93,9 +95,10 @@
       "vaddr": "0x003c7b70",
       "size": 240,
       "cpp_class": "GEN_IconBalloon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8543"
+        "E8543",
+        "E9903"
       ]
     },
     {
@@ -113,9 +116,10 @@
       "vaddr": "0x003c7d12",
       "size": 22,
       "cpp_class": "GEN_IconBalloon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -144,9 +148,10 @@
       "vaddr": "0x003c812a",
       "size": 14,
       "cpp_class": "GEN_IconBalloon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -154,9 +159,10 @@
       "vaddr": "0x003c81d6",
       "size": 126,
       "cpp_class": "GEN_IconBalloon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8543"
+        "E8543",
+        "E9903"
       ]
     },
     {
@@ -164,9 +170,10 @@
       "vaddr": "0x003c82c4",
       "size": 124,
       "cpp_class": "GEN_PanoramaSweepPosition",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8543"
+        "E8543",
+        "E9903"
       ]
     },
     {
@@ -174,9 +181,10 @@
       "vaddr": "0x003c835c",
       "size": 180,
       "cpp_class": "GEN_PanoramaSweepPosition",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8543"
+        "E8543",
+        "E9903"
       ]
     },
     {
@@ -184,9 +192,10 @@
       "vaddr": "0x003c841a",
       "size": 156,
       "cpp_class": "GEN_PanoramaSweepPosition",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -194,9 +203,10 @@
       "vaddr": "0x003c84b6",
       "size": 402,
       "cpp_class": "GEN_PanoramaSweepPosition",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -224,9 +234,10 @@
       "vaddr": "0x003c87b4",
       "size": 40,
       "cpp_class": "GEN_Label",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8544"
+        "E8544",
+        "E9903"
       ]
     },
     {
@@ -234,9 +245,10 @@
       "vaddr": "0x003c88ec",
       "size": 62,
       "cpp_class": "GEN_Label",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8544"
+        "E8544",
+        "E9903"
       ]
     },
     {
@@ -244,9 +256,10 @@
       "vaddr": "0x003c892a",
       "size": 28,
       "cpp_class": "GEN_Label",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -254,9 +267,10 @@
       "vaddr": "0x003c8946",
       "size": 50,
       "cpp_class": "GEN_Label",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8544"
+        "E8544",
+        "E9903"
       ]
     },
     {
@@ -264,9 +278,10 @@
       "vaddr": "0x003c8978",
       "size": 22,
       "cpp_class": "GEN_Label",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -274,9 +289,10 @@
       "vaddr": "0x003c898e",
       "size": 38,
       "cpp_class": "GEN_Label",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8544"
+        "E8544",
+        "E9903"
       ]
     },
     {
@@ -284,9 +300,10 @@
       "vaddr": "0x003c89b4",
       "size": 38,
       "cpp_class": "GEN_Label",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8544"
+        "E8544",
+        "E9903"
       ]
     },
     {
@@ -294,9 +311,10 @@
       "vaddr": "0x003c89da",
       "size": 38,
       "cpp_class": "GEN_Label",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8544"
+        "E8544",
+        "E9903"
       ]
     },
     {
@@ -304,9 +322,10 @@
       "vaddr": "0x003c8a00",
       "size": 38,
       "cpp_class": "GEN_Label",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8544"
+        "E8544",
+        "E9903"
       ]
     },
     {
@@ -314,17 +333,20 @@
       "vaddr": "0x003c8a26",
       "size": 38,
       "cpp_class": "GEN_Label",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_Label10setLineGapEh",
       "vaddr": "0x003c8ad8",
       "size": 42,
       "cpp_class": "GEN_Label",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -332,9 +354,10 @@
       "vaddr": "0x003c8b02",
       "size": 120,
       "cpp_class": "GEN_Label",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -342,9 +365,10 @@
       "vaddr": "0x003c8db8",
       "size": 220,
       "cpp_class": "GEN_Label",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8521"
+        "E8521",
+        "E9903"
       ]
     },
     {
@@ -352,9 +376,10 @@
       "vaddr": "0x003c8f70",
       "size": 24,
       "cpp_class": "GEN_Label",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -362,8 +387,10 @@
       "vaddr": "0x003c8f88",
       "size": 62,
       "cpp_class": "GEN_Label",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_Label13setTruncationEb",
@@ -378,17 +405,20 @@
       "vaddr": "0x003c911c",
       "size": 92,
       "cpp_class": "GEN_Label",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_Label20setImageLoadCallbackEPFvPN2ux6gfxeng10TextSpriteEPN5libra9ImageDataEPvES7_",
       "vaddr": "0x003c9178",
       "size": 22,
       "cpp_class": "GEN_Label",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -396,17 +426,20 @@
       "vaddr": "0x003c918e",
       "size": 16,
       "cpp_class": "GEN_Label",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_Label12isZeroLengthEv",
       "vaddr": "0x003c91e8",
       "size": 58,
       "cpp_class": "GEN_Label",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -422,25 +455,30 @@
       "vaddr": "0x003c973c",
       "size": 64,
       "cpp_class": "GEN_Label",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_Label7setTextEj",
       "vaddr": "0x003c977c",
       "size": 106,
       "cpp_class": "GEN_Label",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_LabelD1Ev",
       "vaddr": "0x003c97e8",
       "size": 120,
       "cpp_class": "GEN_Label",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8521"
+        "E8521",
+        "E9903"
       ]
     },
     {
@@ -458,9 +496,10 @@
       "vaddr": "0x003cc550",
       "size": 60,
       "cpp_class": "GEN_BarScroll",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -488,25 +527,30 @@
       "vaddr": "0x003cc69c",
       "size": 160,
       "cpp_class": "GEN_BarScroll",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN13GEN_BarScrollC1Ev",
       "vaddr": "0x003cc9ec",
       "size": 336,
       "cpp_class": "GEN_BarScroll",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN13GEN_BarScroll11setBarParamEN12GEN_BarImage13DirectionTypeENS0_8BarParamES2_N2ux4core7Vector2Eb",
       "vaddr": "0x003ccb3c",
       "size": 108,
       "cpp_class": "GEN_BarScroll",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -544,9 +588,10 @@
       "vaddr": "0x003d6662",
       "size": 20,
       "cpp_class": "GEN_Balloon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -554,17 +599,20 @@
       "vaddr": "0x003d6676",
       "size": 20,
       "cpp_class": "GEN_Balloon",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_Balloon10setLineGapEh",
       "vaddr": "0x003d668a",
       "size": 20,
       "cpp_class": "GEN_Balloon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -572,9 +620,10 @@
       "vaddr": "0x003d669e",
       "size": 20,
       "cpp_class": "GEN_Balloon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -582,40 +631,50 @@
       "vaddr": "0x003d66da",
       "size": 20,
       "cpp_class": "GEN_Balloon",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_Balloon12setFontStyleEj",
       "vaddr": "0x003d66ee",
       "size": 20,
       "cpp_class": "GEN_Balloon",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_Balloon11setFontSizeEj",
       "vaddr": "0x003d6702",
       "size": 20,
       "cpp_class": "GEN_Balloon",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_Balloon7setFontEj",
       "vaddr": "0x003d6716",
       "size": 20,
       "cpp_class": "GEN_Balloon",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_BalloonD1Ev",
       "vaddr": "0x003d674c",
       "size": 52,
       "cpp_class": "GEN_Balloon",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_Balloon23getBalloonPointWorldPosEv",
@@ -672,8 +731,10 @@
       "vaddr": "0x003d6a8c",
       "size": 256,
       "cpp_class": "GEN_Balloon",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_Balloon21setBalloonAnimeEnableEb",
@@ -700,9 +761,10 @@
       "vaddr": "0x003d6c88",
       "size": 14,
       "cpp_class": "GEN_Balloon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -710,9 +772,10 @@
       "vaddr": "0x003d6c96",
       "size": 22,
       "cpp_class": "GEN_Balloon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -731,8 +794,10 @@
       "vaddr": "0x003d6ee2",
       "size": 94,
       "cpp_class": "GEN_Balloon",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_Balloon23setBalloonPointWorldPosEN2ux4core7Vector2E",
@@ -747,24 +812,30 @@
       "vaddr": "0x003daac6",
       "size": 12,
       "cpp_class": "GEN_Histogram",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN13GEN_HistogramD1Ev",
       "vaddr": "0x003daad4",
       "size": 72,
       "cpp_class": "GEN_Histogram",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN13GEN_HistogramC1Ev",
       "vaddr": "0x003dab2c",
       "size": 140,
       "cpp_class": "GEN_Histogram",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN13GEN_Histogram12setHistoSizeEt",
@@ -779,9 +850,10 @@
       "vaddr": "0x003dabe4",
       "size": 50,
       "cpp_class": "GEN_Histogram",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -819,8 +891,10 @@
       "vaddr": "0x003dacd0",
       "size": 624,
       "cpp_class": "GEN_Histogram",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN15GEN_ImageString8InitInfoC1Ev",
@@ -855,16 +929,20 @@
       "vaddr": "0x003df464",
       "size": 92,
       "cpp_class": "GEN_QRCode",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN10GEN_QRCodeC1Ev",
       "vaddr": "0x003df4d0",
       "size": 136,
       "cpp_class": "GEN_QRCode",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN10GEN_QRCode14setQRCodeImageEPc",
@@ -1079,9 +1157,10 @@
       "vaddr": "0x003e0d28",
       "size": 132,
       "cpp_class": "GEN_Calendar",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1089,17 +1168,20 @@
       "vaddr": "0x003e0dac",
       "size": 106,
       "cpp_class": "GEN_Calendar",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN12GEN_Calendar18restartItemRequestEv",
       "vaddr": "0x003e0e16",
       "size": 26,
       "cpp_class": "GEN_Calendar",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1107,8 +1189,10 @@
       "vaddr": "0x003e0e30",
       "size": 16,
       "cpp_class": "GEN_Calendar",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN12GEN_Calendar24setListItemFactoryMethodEPFP13AppWidgetBasevE",
@@ -1125,8 +1209,10 @@
       "vaddr": "0x003e0e50",
       "size": 16,
       "cpp_class": "GEN_Calendar",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN12GEN_Calendar15setItemStepLineEtt",
@@ -1143,8 +1229,10 @@
       "vaddr": "0x003e0ef8",
       "size": 32,
       "cpp_class": "GEN_Calendar",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN12GEN_CalendarD1Ev",
@@ -1159,33 +1247,40 @@
       "vaddr": "0x003e0fdc",
       "size": 224,
       "cpp_class": "GEN_Calendar",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN12GEN_Calendar12reqPlayThumbENS_9contentIDE",
       "vaddr": "0x003e10bc",
       "size": 220,
       "cpp_class": "GEN_Calendar",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN12GEN_Calendar19setCacheConfigParamEP12PrmDimensionS1_P7PrmBoolS1_",
       "vaddr": "0x003e1198",
       "size": 182,
       "cpp_class": "GEN_Calendar",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN12GEN_Calendar15getCacheInsDataENS_9contentIDER9ParamListS2_RNS_9CacheInfoE",
       "vaddr": "0x003e127e",
       "size": 280,
       "cpp_class": "GEN_Calendar",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1193,8 +1288,10 @@
       "vaddr": "0x003e1396",
       "size": 30,
       "cpp_class": "GEN_Calendar",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN8GEN_Icon16setContentMarginEtttt",
@@ -1252,9 +1349,10 @@
       "vaddr": "0x003e1768",
       "size": 58,
       "cpp_class": "GEN_Icon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1262,9 +1360,10 @@
       "vaddr": "0x003e18ac",
       "size": 104,
       "cpp_class": "GEN_Icon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1280,9 +1379,10 @@
       "vaddr": "0x003e196c",
       "size": 28,
       "cpp_class": "GEN_Icon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1290,9 +1390,10 @@
       "vaddr": "0x003e1988",
       "size": 16,
       "cpp_class": "GEN_Icon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1300,9 +1401,10 @@
       "vaddr": "0x003e19b8",
       "size": 50,
       "cpp_class": "GEN_Icon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1310,17 +1412,20 @@
       "vaddr": "0x003e19ea",
       "size": 18,
       "cpp_class": "GEN_Icon",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN8GEN_IconD1Ev",
       "vaddr": "0x003e19fc",
       "size": 56,
       "cpp_class": "GEN_Icon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8521"
+        "E8521",
+        "E9903"
       ]
     },
     {
@@ -1328,9 +1433,10 @@
       "vaddr": "0x003e1a8c",
       "size": 188,
       "cpp_class": "GEN_Icon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8521"
+        "E8521",
+        "E9903"
       ]
     },
     {
@@ -1346,40 +1452,50 @@
       "vaddr": "0x003e26dc",
       "size": 120,
       "cpp_class": "GEN_Icon",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN8GEN_Icon10startBlinkE10WGT_Period",
       "vaddr": "0x003e2788",
       "size": 120,
       "cpp_class": "GEN_Icon",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN18GEN_AudioLvMeterBI7setSizeEff",
       "vaddr": "0x003e6d62",
       "size": 12,
       "cpp_class": "GEN_AudioLvMeterBI",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN18GEN_AudioLvMeterBID1Ev",
       "vaddr": "0x003e6d70",
       "size": 256,
       "cpp_class": "GEN_AudioLvMeterBI",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN18GEN_AudioLvMeterBIC1Ev",
       "vaddr": "0x003e6e80",
       "size": 572,
       "cpp_class": "GEN_AudioLvMeterBI",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN18GEN_AudioLvMeterBI11setLevelNumEt",
@@ -1426,24 +1542,30 @@
       "vaddr": "0x003e7f3c",
       "size": 88,
       "cpp_class": "GEN_IconLoop",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN12GEN_IconLoopC1Ev",
       "vaddr": "0x003e7fa4",
       "size": 108,
       "cpp_class": "GEN_IconLoop",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN12GEN_IconLoop10setSiftPosEs",
       "vaddr": "0x003e8010",
       "size": 282,
       "cpp_class": "GEN_IconLoop",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN12GEN_IconLoop10getSiftPosEv",
@@ -1696,9 +1818,10 @@
       "vaddr": "0x003e8abc",
       "size": 14,
       "cpp_class": "GEN_GridList",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1794,9 +1917,10 @@
       "vaddr": "0x003ea17a",
       "size": 178,
       "cpp_class": "GEN_GridList",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1804,9 +1928,10 @@
       "vaddr": "0x003ea22c",
       "size": 248,
       "cpp_class": "GEN_GridList",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1814,17 +1939,20 @@
       "vaddr": "0x003ea494",
       "size": 164,
       "cpp_class": "GEN_GridList",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN12GEN_GridListC1Ev",
       "vaddr": "0x003ea610",
       "size": 536,
       "cpp_class": "GEN_GridList",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8521"
+        "E8521",
+        "E9903"
       ]
     },
     {
@@ -1880,9 +2008,10 @@
       "vaddr": "0x003eb28c",
       "size": 128,
       "cpp_class": "GEN_GridList",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1890,9 +2019,10 @@
       "vaddr": "0x003eb30c",
       "size": 116,
       "cpp_class": "GEN_GridList",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8521"
+        "E8521",
+        "E9903"
       ]
     },
     {
@@ -1928,8 +2058,10 @@
       "vaddr": "0x003f5ea8",
       "size": 12,
       "cpp_class": "GEN_IconLevelBar",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN16GEN_IconLevelBar16setDirectionTypeENS_13DirectionTypeE",
@@ -1956,17 +2088,20 @@
       "vaddr": "0x003f5f3c",
       "size": 144,
       "cpp_class": "GEN_IconLevelBar",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN16GEN_IconLevelBar8setLevelEh",
       "vaddr": "0x003f601c",
       "size": 692,
       "cpp_class": "GEN_IconLevelBar",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1974,17 +2109,20 @@
       "vaddr": "0x003f62d0",
       "size": 152,
       "cpp_class": "GEN_IconLevelBar",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN16GEN_IconLevelBar12openLevelBarEh",
       "vaddr": "0x003f6368",
       "size": 42,
       "cpp_class": "GEN_IconLevelBar",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -1992,17 +2130,20 @@
       "vaddr": "0x003f63f4",
       "size": 88,
       "cpp_class": "GEN_IconLevelBar",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN16GEN_IconLevelBar10setDispNumEh",
       "vaddr": "0x003f64f8",
       "size": 16,
       "cpp_class": "GEN_IconLevelBar",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2010,33 +2151,40 @@
       "vaddr": "0x003f71c4",
       "size": 100,
       "cpp_class": "GEN_EditBox",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_EditBoxD1Ev",
       "vaddr": "0x003f7228",
       "size": 88,
       "cpp_class": "GEN_EditBox",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_EditBoxC1Ev",
       "vaddr": "0x003f7434",
       "size": 244,
       "cpp_class": "GEN_EditBox",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_EditBox19getDispAreaFirstPosEv",
       "vaddr": "0x003f7568",
       "size": 84,
       "cpp_class": "GEN_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2044,9 +2192,10 @@
       "vaddr": "0x003f75ce",
       "size": 84,
       "cpp_class": "GEN_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2054,9 +2203,10 @@
       "vaddr": "0x003f7630",
       "size": 16,
       "cpp_class": "GEN_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2064,8 +2214,10 @@
       "vaddr": "0x003f7650",
       "size": 16,
       "cpp_class": "GEN_EditBox",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_EditBox19getDispCharacterNumEv",
@@ -2110,9 +2262,10 @@
       "vaddr": "0x003f76dc",
       "size": 210,
       "cpp_class": "GEN_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2120,9 +2273,10 @@
       "vaddr": "0x003f77bc",
       "size": 108,
       "cpp_class": "GEN_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2130,9 +2284,10 @@
       "vaddr": "0x003f7828",
       "size": 254,
       "cpp_class": "GEN_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2140,17 +2295,20 @@
       "vaddr": "0x003f7b34",
       "size": 14,
       "cpp_class": "GEN_EditBox",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_EditBox7insCharEN15GEN_ImageString8TextInfoENS_15CharacterStatusEb",
       "vaddr": "0x003f7b42",
       "size": 170,
       "cpp_class": "GEN_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2158,9 +2316,10 @@
       "vaddr": "0x003f7bec",
       "size": 72,
       "cpp_class": "GEN_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2168,17 +2327,20 @@
       "vaddr": "0x003f7c7a",
       "size": 42,
       "cpp_class": "GEN_EditBox",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_EditBox7insTextEN15GEN_ImageString8TextInfoEb",
       "vaddr": "0x003f7ca4",
       "size": 150,
       "cpp_class": "GEN_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2196,8 +2358,10 @@
       "vaddr": "0x003f8620",
       "size": 12,
       "cpp_class": "GEN_Button",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN10GEN_Button14isRepeatEnableEv",
@@ -2224,9 +2388,10 @@
       "vaddr": "0x003f89f4",
       "size": 38,
       "cpp_class": "GEN_Button",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2234,9 +2399,10 @@
       "vaddr": "0x003f8a1a",
       "size": 38,
       "cpp_class": "GEN_Button",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2244,9 +2410,10 @@
       "vaddr": "0x003f8a40",
       "size": 38,
       "cpp_class": "GEN_Button",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2254,8 +2421,10 @@
       "vaddr": "0x003f8bb2",
       "size": 30,
       "cpp_class": "GEN_Button",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "DECOMPILED",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN10GEN_Button11setWidgetIDEj",
@@ -2272,16 +2441,20 @@
       "vaddr": "0x003f8c76",
       "size": 30,
       "cpp_class": "GEN_Button",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN10GEN_Button14setEventEnableENS_11ButtonEventEb",
       "vaddr": "0x003f8cb4",
       "size": 30,
       "cpp_class": "GEN_Button",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN10GEN_Button18setLongPressEnableEb",
@@ -2308,9 +2481,10 @@
       "vaddr": "0x003f8d16",
       "size": 16,
       "cpp_class": "GEN_Button",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2318,9 +2492,10 @@
       "vaddr": "0x003f8d26",
       "size": 16,
       "cpp_class": "GEN_Button",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2328,9 +2503,10 @@
       "vaddr": "0x003f8d36",
       "size": 16,
       "cpp_class": "GEN_Button",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2348,8 +2524,10 @@
       "vaddr": "0x003f8d50",
       "size": 16,
       "cpp_class": "GEN_Button",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN10GEN_Button18getBtnSubDispStateEv",
@@ -2386,25 +2564,30 @@
       "vaddr": "0x003f904c",
       "size": 576,
       "cpp_class": "GEN_Button",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN10GEN_Button12calcWorldPosEN2ux4core7Vector2E",
       "vaddr": "0x003f9334",
       "size": 30,
       "cpp_class": "GEN_Button",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN10GEN_Button9calcAlphaEhh",
       "vaddr": "0x003f9400",
       "size": 22,
       "cpp_class": "GEN_Button",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2412,8 +2595,10 @@
       "vaddr": "0x003f95b8",
       "size": 112,
       "cpp_class": "GEN_Button",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN10GEN_Button18calcWorldPosForTapEv",
@@ -2430,9 +2615,10 @@
       "vaddr": "0x003f988a",
       "size": 24,
       "cpp_class": "GEN_Button",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2440,17 +2626,20 @@
       "vaddr": "0x003f99f8",
       "size": 78,
       "cpp_class": "GEN_Button",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN10GEN_Button13setPopupStateEb",
       "vaddr": "0x003f9b2a",
       "size": 46,
       "cpp_class": "GEN_Button",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2458,9 +2647,10 @@
       "vaddr": "0x003f9b58",
       "size": 46,
       "cpp_class": "GEN_Button",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2468,33 +2658,40 @@
       "vaddr": "0x003f9b86",
       "size": 126,
       "cpp_class": "GEN_Button",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_IndexD1Ev",
       "vaddr": "0x003faf20",
       "size": 52,
       "cpp_class": "GEN_Index",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_IndexC1Ev",
       "vaddr": "0x003fafec",
       "size": 104,
       "cpp_class": "GEN_Index",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_Index24setIsDispTopGrpSeparatorEb",
       "vaddr": "0x003fb054",
       "size": 16,
       "cpp_class": "GEN_Index",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2502,9 +2699,10 @@
       "vaddr": "0x003fb064",
       "size": 16,
       "cpp_class": "GEN_Index",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2512,9 +2710,10 @@
       "vaddr": "0x003fb074",
       "size": 16,
       "cpp_class": "GEN_Index",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2522,9 +2721,10 @@
       "vaddr": "0x003fb084",
       "size": 16,
       "cpp_class": "GEN_Index",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2532,8 +2732,10 @@
       "vaddr": "0x003fb094",
       "size": 12,
       "cpp_class": "GEN_Index",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_Index14setIndexLayoutEii",
@@ -2548,8 +2750,10 @@
       "vaddr": "0x003fb152",
       "size": 28,
       "cpp_class": "GEN_Index",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_Index23setThumnailReleaseEventEj",
@@ -2584,17 +2788,20 @@
       "vaddr": "0x003fb206",
       "size": 50,
       "cpp_class": "GEN_Index",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_Index19pushScrollStopEventEv",
       "vaddr": "0x003fb26a",
       "size": 208,
       "cpp_class": "GEN_Index",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2602,25 +2809,30 @@
       "vaddr": "0x003fb33a",
       "size": 164,
       "cpp_class": "GEN_Index",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_Index13reqLineScrollE17WGT_MoveDirectiont",
       "vaddr": "0x003fb3de",
       "size": 148,
       "cpp_class": "GEN_Index",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_Index26checkGridListNoIsSeparatorEi",
       "vaddr": "0x003fb472",
       "size": 46,
       "cpp_class": "GEN_Index",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2636,9 +2848,10 @@
       "vaddr": "0x003fb530",
       "size": 24,
       "cpp_class": "GEN_Index",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2646,9 +2859,10 @@
       "vaddr": "0x003fb548",
       "size": 16,
       "cpp_class": "GEN_Index",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2656,25 +2870,30 @@
       "vaddr": "0x003fb828",
       "size": 72,
       "cpp_class": "GEN_BarImage",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN12GEN_BarImageC1Ev",
       "vaddr": "0x003fb880",
       "size": 164,
       "cpp_class": "GEN_BarImage",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN12GEN_BarImage12setOffsetTopEt",
       "vaddr": "0x003fb9c8",
       "size": 118,
       "cpp_class": "GEN_BarImage",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2682,9 +2901,10 @@
       "vaddr": "0x003fbc34",
       "size": 322,
       "cpp_class": "GEN_BarImage",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2692,8 +2912,10 @@
       "vaddr": "0x003fbd76",
       "size": 206,
       "cpp_class": "GEN_BarImage",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN12GEN_BarImage12setLengthTopEtbb",
@@ -2718,8 +2940,10 @@
       "vaddr": "0x003fbfe8",
       "size": 166,
       "cpp_class": "GEN_BarImage",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN12GEN_BarImage20setProgressIndicatorEt",
@@ -2734,8 +2958,10 @@
       "vaddr": "0x003fc0da",
       "size": 128,
       "cpp_class": "GEN_BarImage",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN20GEN_ContentsListBase25convGridListNo2DispAreaNoEi",
@@ -2816,17 +3042,20 @@
       "vaddr": "0x004009c2",
       "size": 60,
       "cpp_class": "GEN_ContentsListBase",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN20GEN_ContentsListBase17setStartGroupInfoEP14PrmCntInfoList",
       "vaddr": "0x004009fe",
       "size": 44,
       "cpp_class": "GEN_ContentsListBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2834,17 +3063,20 @@
       "vaddr": "0x00400c00",
       "size": 16,
       "cpp_class": "GEN_ContentsListBase",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN20GEN_ContentsListBase18setCntListReqEventEm",
       "vaddr": "0x00400c10",
       "size": 16,
       "cpp_class": "GEN_ContentsListBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2852,9 +3084,10 @@
       "vaddr": "0x00400c20",
       "size": 16,
       "cpp_class": "GEN_ContentsListBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2862,8 +3095,10 @@
       "vaddr": "0x00400d94",
       "size": 104,
       "cpp_class": "GEN_ContentsListBase",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN19GEN_GridListContent25convGridListNo2DispAreaNoEi",
@@ -2923,9 +3158,10 @@
       "vaddr": "0x004010c8",
       "size": 18,
       "cpp_class": "GEN_GridListContent",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8581"
+        "E8581",
+        "E9903"
       ]
     },
     {
@@ -2933,10 +3169,11 @@
       "vaddr": "0x004010da",
       "size": 88,
       "cpp_class": "GEN_GridListContent",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
-        "E8581"
+        "E8581",
+        "E9903"
       ]
     },
     {
@@ -2955,9 +3192,10 @@
       "vaddr": "0x0040121e",
       "size": 44,
       "cpp_class": "GEN_GridListContent",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2965,17 +3203,20 @@
       "vaddr": "0x0040124a",
       "size": 16,
       "cpp_class": "GEN_GridListContent",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN19GEN_GridListContent17setGetGroupDataCbEPFviPiPvES1_",
       "vaddr": "0x0040125a",
       "size": 16,
       "cpp_class": "GEN_GridListContent",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -2983,8 +3224,10 @@
       "vaddr": "0x004013d0",
       "size": 104,
       "cpp_class": "GEN_GridListContent",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_IndexTp17reqContLineScrollE17WGT_MoveDirectionb",
@@ -3007,9 +3250,10 @@
       "vaddr": "0x00401614",
       "size": 206,
       "cpp_class": "GEN_IndexTp",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3017,9 +3261,10 @@
       "vaddr": "0x00401766",
       "size": 46,
       "cpp_class": "GEN_IndexTp",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3027,9 +3272,10 @@
       "vaddr": "0x00401794",
       "size": 16,
       "cpp_class": "GEN_IndexTp",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3037,9 +3283,10 @@
       "vaddr": "0x004017a4",
       "size": 16,
       "cpp_class": "GEN_IndexTp",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3047,41 +3294,50 @@
       "vaddr": "0x004018a0",
       "size": 180,
       "cpp_class": "GEN_IndexTp",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_IndexTp13reqPageScrollE17WGT_MoveDirection",
       "vaddr": "0x00401954",
       "size": 172,
       "cpp_class": "GEN_IndexTp",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_IndexTp24reqSingleGroupLineScrollE17WGT_MoveDirection",
       "vaddr": "0x00401a00",
       "size": 162,
       "cpp_class": "GEN_IndexTp",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_IndexTp13reqLineScrollE17WGT_MoveDirection",
       "vaddr": "0x00401aa2",
       "size": 156,
       "cpp_class": "GEN_IndexTp",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_IndexTp18reqContGroupScrollE17WGT_MoveDirection",
       "vaddr": "0x00401b3e",
       "size": 54,
       "cpp_class": "GEN_IndexTp",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3089,9 +3345,10 @@
       "vaddr": "0x00401b74",
       "size": 130,
       "cpp_class": "GEN_IndexTp",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3099,9 +3356,10 @@
       "vaddr": "0x00401bf6",
       "size": 80,
       "cpp_class": "GEN_IndexTp",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3117,24 +3375,30 @@
       "vaddr": "0x00401e34",
       "size": 52,
       "cpp_class": "GEN_IndexTp",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_IndexTpC1Ev",
       "vaddr": "0x00401ef4",
       "size": 148,
       "cpp_class": "GEN_IndexTp",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_IndexTp10startIndexEb",
       "vaddr": "0x00401fae",
       "size": 38,
       "cpp_class": "GEN_IndexTp",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN15GEN_CacheInsImg15isCacheInsExistEv",
@@ -3217,8 +3481,10 @@
       "vaddr": "0x00403616",
       "size": 238,
       "cpp_class": "GEN_CacheInsImg",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN15GEN_CacheInsImg7setSizeEff",
@@ -3233,9 +3499,10 @@
       "vaddr": "0x00403770",
       "size": 334,
       "cpp_class": "GEN_CacheInsImg",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3243,9 +3510,10 @@
       "vaddr": "0x00403b04",
       "size": 16,
       "cpp_class": "GEN_CacheInsImg",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3253,16 +3521,20 @@
       "vaddr": "0x00403b14",
       "size": 144,
       "cpp_class": "GEN_CacheInsImg",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN15GEN_CacheInsImgC1Ev",
       "vaddr": "0x00403bb4",
       "size": 144,
       "cpp_class": "GEN_CacheInsImg",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN15GEN_CacheInsImg5resetEv",
@@ -3287,9 +3559,10 @@
       "vaddr": "0x00404100",
       "size": 76,
       "cpp_class": "GEN_CacheInsImg",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3367,17 +3640,20 @@
       "vaddr": "0x004072c0",
       "size": 36,
       "cpp_class": "GEN_CalcHltInfo",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN15GEN_CalcHltInfo15calcNextPageTopEjjPj",
       "vaddr": "0x004075ac",
       "size": 48,
       "cpp_class": "GEN_CalcHltInfo",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3393,16 +3669,20 @@
       "vaddr": "0x00407700",
       "size": 92,
       "cpp_class": "GEN_CalcHltInfo",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN18GEN_IconSizeChangeC1Ev",
       "vaddr": "0x004083dc",
       "size": 120,
       "cpp_class": "GEN_IconSizeChange",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN18GEN_IconSizeChange8setImageEj",
@@ -3419,9 +3699,10 @@
       "vaddr": "0x00408460",
       "size": 72,
       "cpp_class": "GEN_IconSizeChange",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3429,8 +3710,10 @@
       "vaddr": "0x004084a8",
       "size": 76,
       "cpp_class": "GEN_IconSizeChange",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN18GEN_IconSizeChange13setAnimeFrameEl",
@@ -3467,17 +3750,20 @@
       "vaddr": "0x004085da",
       "size": 56,
       "cpp_class": "GEN_IconSizeChange",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN18GEN_IconSizeChange13setImageIndexEh",
       "vaddr": "0x00408626",
       "size": 132,
       "cpp_class": "GEN_IconSizeChange",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3485,9 +3771,10 @@
       "vaddr": "0x004086ac",
       "size": 80,
       "cpp_class": "GEN_IconSizeChange",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3495,9 +3782,10 @@
       "vaddr": "0x004086fc",
       "size": 116,
       "cpp_class": "GEN_IconSizeChange",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3505,8 +3793,10 @@
       "vaddr": "0x00408770",
       "size": 88,
       "cpp_class": "GEN_IconSizeChange",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN15CmnViewMenuData5getIdEPK21CmnViewMenuItemStruct",
@@ -3575,10 +3865,11 @@
       "vaddr": "0x0040b7ee",
       "size": 40,
       "cpp_class": "CmnViewMenuData",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
-        "E8565"
+        "E8565",
+        "E9903"
       ]
     },
     {
@@ -3586,10 +3877,11 @@
       "vaddr": "0x0040b84a",
       "size": 40,
       "cpp_class": "CmnViewMenuData",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
-        "E8565"
+        "E8565",
+        "E9903"
       ]
     },
     {
@@ -3597,10 +3889,11 @@
       "vaddr": "0x0040b8d0",
       "size": 50,
       "cpp_class": "CmnViewMenuData",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
         "E2749",
-        "E8565"
+        "E8565",
+        "E9903"
       ]
     },
     {
@@ -3630,9 +3923,10 @@
       "vaddr": "0x0040bd1c",
       "size": 72,
       "cpp_class": "CmnViewMenuData",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3738,9 +4032,10 @@
       "vaddr": "0x0040d95e",
       "size": 18,
       "cpp_class": "CmnViewMenuData",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3748,33 +4043,40 @@
       "vaddr": "0x0040d9b0",
       "size": 88,
       "cpp_class": "GEN_BarZoom",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_BarZoomC1Ev",
       "vaddr": "0x0040da18",
       "size": 128,
       "cpp_class": "GEN_BarZoom",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_BarZoom11initBarZoomENS_9ParamInfoE",
       "vaddr": "0x0040da98",
       "size": 396,
       "cpp_class": "GEN_BarZoom",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN11GEN_BarZoom11setProgressEtNS_4AreaE",
       "vaddr": "0x0040dc24",
       "size": 130,
       "cpp_class": "GEN_BarZoom",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3782,9 +4084,10 @@
       "vaddr": "0x0040dca6",
       "size": 124,
       "cpp_class": "GEN_BarZoom",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3792,9 +4095,10 @@
       "vaddr": "0x004140c0",
       "size": 64,
       "cpp_class": "GEN_IconMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3802,9 +4106,10 @@
       "vaddr": "0x00414100",
       "size": 72,
       "cpp_class": "GEN_IconMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3812,17 +4117,20 @@
       "vaddr": "0x00414160",
       "size": 104,
       "cpp_class": "GEN_IconMulti",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN13GEN_IconMulti9getEnableEh",
       "vaddr": "0x004141ea",
       "size": 40,
       "cpp_class": "GEN_IconMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3830,9 +4138,10 @@
       "vaddr": "0x00414212",
       "size": 42,
       "cpp_class": "GEN_IconMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3840,9 +4149,10 @@
       "vaddr": "0x004143d8",
       "size": 34,
       "cpp_class": "GEN_IconMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3850,9 +4160,10 @@
       "vaddr": "0x0041440e",
       "size": 174,
       "cpp_class": "GEN_IconMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3860,9 +4171,10 @@
       "vaddr": "0x004144bc",
       "size": 80,
       "cpp_class": "GEN_IconMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3870,9 +4182,10 @@
       "vaddr": "0x0041450c",
       "size": 88,
       "cpp_class": "GEN_IconMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3880,9 +4193,10 @@
       "vaddr": "0x00414632",
       "size": 46,
       "cpp_class": "GEN_IconMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3890,9 +4204,10 @@
       "vaddr": "0x00414660",
       "size": 60,
       "cpp_class": "GEN_IconMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3900,9 +4215,10 @@
       "vaddr": "0x0041469c",
       "size": 66,
       "cpp_class": "GEN_IconMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3910,17 +4226,20 @@
       "vaddr": "0x00414740",
       "size": 68,
       "cpp_class": "GEN_IconMulti",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN13GEN_IconMulti7setModeENS_9ArrayModeEh",
       "vaddr": "0x00414868",
       "size": 34,
       "cpp_class": "GEN_IconMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -3960,16 +4279,20 @@
       "vaddr": "0x00414994",
       "size": 56,
       "cpp_class": "GEN_Panel",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_PanelC1Ev",
       "vaddr": "0x00414a24",
       "size": 136,
       "cpp_class": "GEN_Panel",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_Panel12getEdgeWidthEv",
@@ -3996,9 +4319,10 @@
       "vaddr": "0x00414b70",
       "size": 16,
       "cpp_class": "GEN_Panel",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4014,8 +4338,10 @@
       "vaddr": "0x00414e66",
       "size": 20,
       "cpp_class": "GEN_Panel",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN14GEN_ButtonDrag12setHitMarginEssss",
@@ -4032,8 +4358,10 @@
       "vaddr": "0x004167f4",
       "size": 32,
       "cpp_class": "GEN_ButtonDrag",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN14GEN_ButtonDrag19setScaleChangeEventEm",
@@ -4110,9 +4438,10 @@
       "vaddr": "0x0041718c",
       "size": 242,
       "cpp_class": "GEN_ButtonDrag",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4120,9 +4449,10 @@
       "vaddr": "0x004175d8",
       "size": 204,
       "cpp_class": "GEN_ButtonDrag",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4130,9 +4460,10 @@
       "vaddr": "0x004176b0",
       "size": 86,
       "cpp_class": "GEN_ButtonDrag",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4140,9 +4471,10 @@
       "vaddr": "0x004177b6",
       "size": 38,
       "cpp_class": "GEN_ButtonDrag",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4150,25 +4482,30 @@
       "vaddr": "0x004177ec",
       "size": 136,
       "cpp_class": "GEN_ButtonDrag",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN14GEN_ButtonDragC1Ev",
       "vaddr": "0x00417884",
       "size": 484,
       "cpp_class": "GEN_ButtonDrag",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN14GEN_ButtonDrag12initScalePosEtPttb",
       "vaddr": "0x00417a68",
       "size": 148,
       "cpp_class": "GEN_ButtonDrag",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4226,9 +4563,10 @@
       "vaddr": "0x00419c40",
       "size": 80,
       "cpp_class": "GEN_CacheInsBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8521"
+        "E8521",
+        "E9903"
       ]
     },
     {
@@ -4236,17 +4574,20 @@
       "vaddr": "0x00419c90",
       "size": 254,
       "cpp_class": "GEN_CacheInsBase",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN16GEN_CacheInsBase15getCacheInsDataENS_9contentIDER9ParamListS2_RNS_9CacheInfoE",
       "vaddr": "0x00419d8e",
       "size": 320,
       "cpp_class": "GEN_CacheInsBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4254,17 +4595,20 @@
       "vaddr": "0x00419ece",
       "size": 228,
       "cpp_class": "GEN_CacheInsBase",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN16GEN_CacheInsBase19getOutCacheInstanceER9ParamListPNS_9CacheInfoEi",
       "vaddr": "0x0041a026",
       "size": 50,
       "cpp_class": "GEN_CacheInsBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4272,17 +4616,20 @@
       "vaddr": "0x0041a058",
       "size": 246,
       "cpp_class": "GEN_CacheInsBase",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN16GEN_CacheInsBase15getCacheInsDataER14PrmCntInfoListR9ParamListS3_S1_",
       "vaddr": "0x0041a176",
       "size": 258,
       "cpp_class": "GEN_CacheInsBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4300,16 +4647,20 @@
       "vaddr": "0x0041a39c",
       "size": 192,
       "cpp_class": "GEN_FlexItemMove",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN16GEN_FlexItemMove14createListItemEv",
       "vaddr": "0x0041a45c",
       "size": 96,
       "cpp_class": "GEN_FlexItemMove",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN16GEN_FlexItemMove11getListItemEv",
@@ -4326,16 +4677,20 @@
       "vaddr": "0x0041a4c6",
       "size": 182,
       "cpp_class": "GEN_FlexItemMove",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN16GEN_FlexItemMove16requestAnimationENS_13StandardPointEffff",
       "vaddr": "0x0041a640",
       "size": 90,
       "cpp_class": "GEN_FlexItemMove",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN16GEN_FlexItemMove11isAnimationEv",
@@ -4352,9 +4707,10 @@
       "vaddr": "0x0041a856",
       "size": 34,
       "cpp_class": "GEN_FlexItemMove",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4362,9 +4718,10 @@
       "vaddr": "0x0041a878",
       "size": 26,
       "cpp_class": "GEN_FlexItemMove",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4372,9 +4729,10 @@
       "vaddr": "0x0041a892",
       "size": 54,
       "cpp_class": "GEN_FlexItemMove",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4382,9 +4740,10 @@
       "vaddr": "0x0041a8c8",
       "size": 144,
       "cpp_class": "GEN_FlexItemMove",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4392,9 +4751,10 @@
       "vaddr": "0x0041a958",
       "size": 204,
       "cpp_class": "GEN_FlexItemMove",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4402,17 +4762,20 @@
       "vaddr": "0x0041ab08",
       "size": 88,
       "cpp_class": "GEN_FlexItemMove",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_Lines8drawLineEhN2ux4core7Vector2Eff",
       "vaddr": "0x0041b1e4",
       "size": 140,
       "cpp_class": "GEN_Lines",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4420,17 +4783,20 @@
       "vaddr": "0x0041b270",
       "size": 12,
       "cpp_class": "GEN_Lines",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_Lines8setColorEj",
       "vaddr": "0x0041b27c",
       "size": 44,
       "cpp_class": "GEN_Lines",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4438,9 +4804,10 @@
       "vaddr": "0x0041b2a8",
       "size": 44,
       "cpp_class": "GEN_Lines",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E9903"
       ]
     },
     {
@@ -4448,16 +4815,20 @@
       "vaddr": "0x0041b2d4",
       "size": 56,
       "cpp_class": "GEN_Lines",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_LinesC1Ev",
       "vaddr": "0x0041b31c",
       "size": 80,
       "cpp_class": "GEN_Lines",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E9903"
+      ]
     },
     {
       "symbol": "_ZN9GEN_Lines10setLineNumEh",
@@ -4834,9 +5205,9 @@
   "functions": {
     "total": 472,
     "unmapped": 0,
-    "located": 186,
-    "decompiled": 169,
-    "spec_ready": 117,
+    "located": 37,
+    "decompiled": 17,
+    "spec_ready": 418,
     "sample_entries": [
       {
         "vaddr": "0x003c7812",
