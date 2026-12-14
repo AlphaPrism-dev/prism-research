@@ -749,16 +749,16 @@
     "functions": {
       "total": 10177,
       "unmapped": 2071,
-      "located": 2769,
-      "decompiled": 1497,
-      "spec_ready": 3840
+      "located": 2672,
+      "decompiled": 1450,
+      "spec_ready": 3984
     },
     "strings": {
       "total": 1541,
-      "unmapped": 64,
+      "unmapped": 48,
       "located": 382,
       "decompiled": 0,
-      "spec_ready": 1095
+      "spec_ready": 1111
     }
   },
   "notes": [

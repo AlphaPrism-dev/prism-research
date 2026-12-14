@@ -48,6 +48,7 @@ records = [
   "E9894:vcdcodec",
   "E9897:vcdcodec",
   "E9895:vcdcodec",
+  "E9900:vcdcodec",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -64,6 +65,7 @@ deep_reviewed = [
   "E9566:f01-bitrate-vbv-gop",
   "E9897:vcdcodec",
   "E9895:vcdcodec",
+  "E9900:vcdcodec",
 ]
 
 [[entity]]
@@ -652,3 +654,10 @@ entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
 status = "verified-offline"
 text = "Fail-closed curated string denominator curation_e9895.json (excluding 404 [O]-proven unreferenced artifacts across w<=4096: 400 duplicate compiled-out C++ header literals + 4 executable .text instruction-byte coincidences with 0 overlap against verified strings and conservative pigeonhole state accounting [382 LOCATED + 22 UNMAPPED], raw 1,937 preserved) + live Unicorn 2.1.4 string verification (+22: 15 STRIDE16_TABLE_CALL via 0x800b0ab0/0x800b0ad4 + 7 LUI_ADDIU_W64 -> 1,491/1,533 active = 97.26%), unmodified 6-function SPU boot warmup (crt0/rtos_init/SharedMem/MsgLib/PerCpu, 164 RAM words) + opt-in CP0 Unicorn parity concolic dual-engine replay (+249 LOCATED->DECOMPILED: 124 CXD_W4_BOOT_REPLAY, 116 CXD_W4_CP0_REPLAY, 9 CXD_W4_UCP_REPLAY; 0 mismatched rows committed), and strict pure-CPU REC_DAG_V3 closure (+251 SPEC_READY: 72 CFG D->S, 4 CFG L->S, 175 live-verified cold-assert/break7 D->S; 0 UCP/MMIO/CP0/jalr/jr!=ra/mtic/mfic/halt/sdbbp/syscall) lift vcdcodec to 75.60% raw / 86.46% curated active (functions 50.04% raw / 76.01% active; strings 81.91% raw / 97.26% active)."
 evidence = ["E9895:vcdcodec"]
+
+[[claim]]
+id = "VCD59"
+entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
+status = "verified-offline"
+text = "Unmodified MBP (IMG2) boot warmup in live Unicorn 2.1.4 (0x804e0424 mbp_heap_init, 0x804e0484 mbp_ctors, 0x8052a914 mbp_atexit_init -> 4 MBP RAM words) + Concolic V5 dual-engine replay (UCP ready-bit0 0x370 proven at 0x80514830, MBP exit/_exit abort_vas, dual-operand CMP_PAIR taint, 0x802EC800 .sbss patch floor; +63 LOCATED->DECOMPILED strictly capped: 28 CP0, 20 MMIO, 15 UCP; 0 Unicorn mismatches), strict pure-CPU REC_DAG_V4 closure (+144 SPEC_READY: 25 CFG_PURE + 119 live-verified LIVE_ASSERT permitting GCC div0 break 0,7 [0x000001CD] and cold-block-only 0x8011b528; 0 disallowed ops; 4,040 active SPEC_READY), and live Unicorn 2.1.4 function-entry assert-path string verification (+16: 15 FN_ENTRY_ASSERT + 1 LUI_ADDIU_W64 -> 1,507/1,533 active = 98.30%, curation_e9895.json untouched) lift vcdcodec to 76.00% raw / 87.07% curated active on the E9895 base (functions 50.82% raw / 77.35% active; strings 82.73% raw / 98.30% active)."
+evidence = ["E9900:vcdcodec"]

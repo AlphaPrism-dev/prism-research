@@ -10612,7 +10612,8 @@
         "VCD55",
         "VCD56",
         "VCD58",
-        "VCD57"
+        "VCD57",
+        "VCD59"
       ],
       "inactive_claims": [
         "VCD35",
@@ -10663,7 +10664,8 @@
         "VCD49",
         "VCD51",
         "VCD54",
-        "VCD57"
+        "VCD57",
+        "VCD59"
       ],
       "inactive_claims": [
         "VCD35",
@@ -60802,6 +60804,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9900": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD59",
+        "file": "9900-vcdcodec-mbp-boot-warmup-rec-dag-v4-and-hoisted-strings.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -70861,6 +70872,9 @@
     ],
     "9899-uxcscn-phase3-x1a-runtime-anchor-boundary-and-getwidget-verification.md": [
       "uxcscn"
+    ],
+    "9900-vcdcodec-mbp-boot-warmup-rec-dag-v4-and-hoisted-strings.md": [
+      "vcdcodec"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"
