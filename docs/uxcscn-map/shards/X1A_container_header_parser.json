@@ -57,10 +57,11 @@
         "evidence": [
           "E0513",
           "E9573",
-          "E9896"
+          "E9896",
+          "E9899"
         ],
         "goal": "Decompile database mount/registration wrapper into 0x0079ec10+.",
-        "note": "Tail-calls internal ResourceManager DB mount at 0x0079ec10 (decompiled; depends on runtime ResourceManager singleton)."
+        "note": "Tail-calls internal ResourceManager DB mount at 0x0079ec10; live Unicorn confirms hard runtime wall at 0x0079ec14 (uninitialized ResourceManager singleton)."
       },
       {
         "id": "uxc.libobj.resmgr_sync_prefetch",
@@ -71,10 +72,11 @@
         "evidence": [
           "E0513",
           "E9573",
-          "E9896"
+          "E9896",
+          "E9899"
         ],
         "goal": "Decompile synchronous text/image prefetch path into 0x007a1a68+.",
-        "note": "Forwards 8-arg prefetch tuple to internal 0x007a1a68 (decompiled; depends on runtime ResourceManager singleton and alcor::LayoutAttribute)."
+        "note": "Forwards 8-arg prefetch tuple to internal 0x007a1a68; live Unicorn confirms hard runtime wall at 0x007a1a70 (uninitialized ResourceManager singleton)."
       },
       {
         "id": "uxc.libobj.layouter_open",
@@ -83,10 +85,11 @@
         "title": "ux::wgtlay::LayoutGroupManager::open()",
         "state": "DECOMPILED",
         "evidence": [
-          "E8534"
+          "E8534",
+          "E9899"
         ],
         "goal": "Verify Layout/LayoutGroup virtual slots beyond +0x18/+0x20/+0x2c.",
-        "note": "Called by WidgetLayouter::openFirst/openLast/openBefore/openAfter."
+        "note": "Live Unicorn 2.1.4 verified factory dispatch + NULL converter (ret=3) and bad type (ret=0xe); full Layout open/trigger (0x25->0x27) honestly blocked at WidgetSystem 0x005f1504."
       },
       {
         "id": "uxc.libobj.layouter_switch",
@@ -95,10 +98,11 @@
         "title": "ux::wgtlay::LayoutGroupManager::switchLayout()",
         "state": "DECOMPILED",
         "evidence": [
-          "E8534"
+          "E8534",
+          "E9899"
         ],
         "goal": "Verify closing/opening trigger and status code 0x25..0x29 contracts.",
-        "note": "Called by WidgetLayouter::switchFirst/switchLast/switchBefore/switchAfter."
+        "note": "Live Unicorn 2.1.4 verified same-layout guard (ret=3), NULL converter (ret=3), and bad type (ret=0xe); distinct-layout creation honestly blocked at WidgetSystem 0x005f1504."
       },
       {
         "id": "uxc.libobj.layouter_open_layout",
@@ -107,23 +111,25 @@
         "title": "ux::wgtlay::LayoutGroupManager::openLayout()",
         "state": "DECOMPILED",
         "evidence": [
-          "E8534"
+          "E8534",
+          "E9899"
         ],
         "goal": "Map LayoutGroup map lookup and converter ID verification.",
-        "note": ""
+        "note": "Live Unicorn 2.1.4 verified error/validation contracts (NULL->3, id mismatch->3, type>1->0xe after real LayoutGroup insertion); full Layout::Layout (0x005c4bb4) honestly blocked at uninitialized WidgetSystem singleton 0x005f1504."
       },
       {
         "id": "uxc.libobj.layout_converter_get_widget",
         "address": "0x005c8f20",
         "kind": "export",
         "title": "ux::wgtlay::LayoutConverter::getWidget",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E8536",
-          "E9896"
+          "E9896",
+          "E9899"
         ],
         "goal": "Identify concrete LayoutConverter subclasses for .uxc scenes.",
-        "note": "Dispatches vtable[+0x8] (group) and vtable[+0xc] (layout_id) into PLT 0x00100794; concrete LayoutConverter RTTI subclasses mapped for viewRootPowerSw.uxc (8 classes under LG_viewrootpowersw) and viewSettingMenu.uxc (17 classes under LG_viewsettingmenu)."
+        "note": "Live Unicorn 2.1.4 verified 100% of straight-line body (0x005c8f20..0x005c8f4c) against initialized WidgetLayouter singleton (0x005cb700) via real WidgetLayouter::getWidget (0x005ca856): returns 0 with err=0x2 (ERR_GROUP_NOT_FOUND) before LayoutGroup insertion and err=0x3 (ERR_LAYOUT_NOT_FOUND) after real LayoutGroup(0x1111) creation; 183/183 concrete LG_*::MyLayoutGroupConverter subclasses mapped across viewUnified2..8.so."
       },
       {
         "id": "uxc.libobj.widget_layouter_sys_init",
@@ -146,10 +152,11 @@
         "state": "DECOMPILED",
         "evidence": [
           "E0511",
-          "E9573"
+          "E9573",
+          "E9899"
         ],
         "goal": "Decompile ViewSettingMenu lifecycle and layout factory binding.",
-        "note": ""
+        "note": "Allocates ViewSettingMenu and calls ViewBase::ViewBase(ViewManager*); live Unicorn confirms hard external-DSO wall at _ZN8ViewBaseC2EP11ViewManager (libAppFw.so)."
       },
       {
         "id": "uxc.viewunified2.view_setting_menu_layout_info",
@@ -172,10 +179,11 @@
         "state": "DECOMPILED",
         "evidence": [
           "E0511",
-          "E9896"
+          "E9896",
+          "E9899"
         ],
         "goal": "Decompile state 1..4 widget transitions.",
-        "note": "Decompiled state machine on [this+0x14c]: states 1..2 query widget 0xa056f604 (-> 0x5ab424/0x207c4a/0x5ac044) transitioning between 1 and 2; states 3..4 query widget 0xdabd8bcb (-> 0x562b18/0x20c39c/0x562f26 + 0x2122b8/0x211bbc/0x209294/0x209248) transitioning between 3 and 4; out-of-range guard paths (0, 5) live-verified in Unicorn."
+        "note": "Decompiled state machine on [this+0x14c] (1..2 -> widget 0xa056f604, 3..4 -> widget 0xdabd8bcb; guard states 0/5 live-verified in E9896); active states 1..4 hit hard external-DSO wall at _ZN8ViewBase9getWidgetEj (libAppFw.so)."
       }
     ]
   },

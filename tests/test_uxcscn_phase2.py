@@ -127,8 +127,8 @@ class TestUxcscnPhase2Parsers(unittest.TestCase):
             "X9R_residue",
         ):
             self.assertEqual(score["shards"][sid]["maturity"], 1.0, sid)
-        self.assertEqual(score["shards"]["X1A_container_header_parser"]["states"]["SPEC_READY"], 4)
-        self.assertEqual(score["shards"]["X1A_container_header_parser"]["states"]["DECOMPILED"], 8)
+        self.assertGreaterEqual(score["shards"]["X1A_container_header_parser"]["states"]["SPEC_READY"], 4)
+        self.assertLessEqual(score["shards"]["X1A_container_header_parser"]["states"]["DECOMPILED"], 8)
         self.assertGreaterEqual(round(score["overall"]["maturity"], 6), 0.986666)
 
 

@@ -27,6 +27,7 @@ records = [
   "E9646:uxcscn",
   "E9896",
   "E9898",
+  "E9899",
 ]
 deep_reviewed = [
   "E0511",
@@ -42,6 +43,7 @@ deep_reviewed = [
   "E9646:uxcscn",
   "E9896",
   "E9898",
+  "E9899",
 ]
 
 [[entity]]
@@ -290,3 +292,10 @@ entities = ["uxcscn.libobj-parser"]
 status = "verified-offline"
 text = """Live Unicorn 2.1.4 execution of unmodified libObj.so WidgetLayouter::sys_initialize (0x005cb700) with only standard malloc bound (0 unexpected external calls) allocates the 0xe0-byte WidgetLayouter singleton via 0x005cabc4, registers the 0x14-byte root factory via 0x005cb6c8, and returns 1 on 1st call and 0 (refcount increment, identical singleton at 0x005ca2a0) on 2nd call. #uxcscn advances from 68.00 % to 98.67 % (228/228 containers SPEC_READY, 4/12 X1A anchors SPEC_READY, 8 runtime-manager X1A anchors DECOMPILED)."""
 evidence = ["E9898"]
+
+[[claim]]
+id = "UXC20"
+entities = ["uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """Phase-3 Unicorn 2.1.4 audit of the final 8 DECOMPILED X1A anchors (pure C/POSIX runtime, zero fabricated Sony returns) promotes uxc.libobj.layout_converter_get_widget (0x005c8f20) to SPEC_READY (100% straight-line body executed live via WidgetLayouter::getWidget 0x005ca856, transitioning err 0x2 -> 0x3 after real LayoutGroup insertion) and pins exact hard runtime walls for the 7 anchors honestly retained at DECOMPILED: LayoutGroupManager openLayout/switchLayout/open (error/guard paths ret=3/0xe live-verified; valid Layout::Layout blocked at WidgetSystem 0x005f1504), ResourceManager setDatabase/syncPrefetchTextImage (uninitialized singleton at 0x0079ec14/0x007a1a70), and ViewSettingMenuToInstance/Action1 (external libAppFw.so ViewBase imports). #uxcscn advances to 98.83 % (233/240 SPEC_READY, 7 DECOMPILED)."""
+evidence = ["E9899"]

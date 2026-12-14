@@ -10480,7 +10480,8 @@
         "UXC16",
         "UXC17",
         "UXC18",
-        "UXC19"
+        "UXC19",
+        "UXC20"
       ],
       "inactive_claims": []
     },
@@ -60761,6 +60762,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9899": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC20",
+        "file": "9899-uxcscn-phase3-x1a-runtime-anchor-boundary-and-getwidget-verification.md",
+        "status": "verified-offline"
+      }
+    ],
     "README": [
       {
         "area": "a6000-emulator",
@@ -70807,6 +70817,9 @@
       "uxcscn"
     ],
     "9898-uxcscn-phase2-scene-roundtrip-section2-and-sys-init-verification.md": [
+      "uxcscn"
+    ],
+    "9899-uxcscn-phase3-x1a-runtime-anchor-boundary-and-getwidget-verification.md": [
       "uxcscn"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
