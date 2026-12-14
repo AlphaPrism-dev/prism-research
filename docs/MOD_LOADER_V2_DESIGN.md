@@ -615,3 +615,74 @@ helper staging, page-table walks or region sweeps were performed. The next
 qualification is paired survival of the call-site and owned executable module
 mapping, or re-arming before LIRO resumes with a verified lifetime under both
 retained and restored memory.
+
+## Core shared hook, widget & UXC bus (`MlBusApi` / `BUS1`, `CTX_VERSION 7`)
+
+To allow multiple SMOD v2 mods (`FilmSimulations`, `MenuTouchFull`, `ArrivederciLive`, and
+future overlays) to coexist without colliding on the same `EventManager::push`, `dmpNative`
+render-end, or Sugilite PPF detours (`tgl_err 2`), `core.bin` (`CTX_VERSION 7`,
+`tools/native_camera/mlv2/mlv2.h` and `core.c`) publishes a versioned shared bus ABI
+(`MlBusApi`, magic `0x31535542` / `"BUS1"`, version `1`).
+
+### Zero-shim-rebuild publication and live `CTX` migration
+
+- `ShimState` appends two fields at the end of its existing 4 KiB page (`uint32_t bus_api_magic;`
+  and `void *bus_api;`, checked by `_Static_assert(sizeof(ShimState) <= 4096u)`). Existing
+  installed shims do not require rebuilding or reflashing; upgrading `core.bin` alone
+  publishes `MlBusApi`.
+- `core_init()` migrates live `Ctx` versions `2`, `4`, and `6` to `CTX_VERSION 7` in place,
+  logs `core_init 7`, initializes the bus, and logs `bus_init <caps>` (hex capability bitmask).
+- On `mod_off` and `reload_mod`, the core automatically calls `cleanup_owner(m->addr)` and
+  logs `bus_cleanup <removed>` whenever lingering subscriptions are detached.
+
+### `SMOD_V2_FLAG_BUS` and fail-closed host/loader capability gates
+
+- `SMOD_V2_FLAG_BUS` (`256` / `0x100`) marks a mod that requires a `"BUS1"`-capable `core.bin`
+  (`CTX_VERSION >= 7`). It is distinct from `SMOD_V2_FLAG_EXCL` (`128`, `"EXC1"` mutual
+  exclusion).
+- Host tooling (`src/a6400/mod_manager/smod.py`, `tools_bundle.py`, `camera_service.py`,
+  `tools/research/install_mlv2.py`, `tools/research/reload_mod.py`, and
+  `tools/native_camera/mlv2/flash_ram_fast.py`) scans `core.bin` `.rodata` for `"BUS1"`
+  (separately from `"EXC1"`) and refuses to stage or hot-reload any `SMOD_V2_FLAG_BUS` mod
+  against a pre-`BUS1` core.
+
+### `MlBusApi` v1 contract and H01 `KEY_POWER_OFF` invariant
+
+`MlBusApi.caps` reports which buses are qualified for the running target (bit `0` means
+fail-closed / unavailable; subscription returns a negative error rather than fabricating
+success):
+
+| Bit | Constant | Contract |
+| --- | --- | --- |
+| `1` (`1<<0`) | `MLV2_BUS_CAP_EV` | Lazy single-detour `EventManager::push` bus (`ev_subscribe`/`ev_unsubscribe`) + `push_event` |
+| `2` (`1<<1`) | `MLV2_BUS_CAP_RENDER` | Lazy single-detour `dmpNative` render-end bus (`MLV2_RENDER_BEFORE` / `MLV2_RENDER_AFTER`) |
+| `4` (`1<<2`) | `MLV2_BUS_CAP_PPF` | Lazy single-detour Sugilite PPF display-transfer bus (`ppf_subscribe`/`ppf_unsubscribe`, fail-closed on unverified bodies) |
+| `8` (`1<<3`) | `MLV2_BUS_CAP_TOUCH` | In-memory priority-ordered touch dispatch bus (`touch_subscribe`/`touch_dispatch`, replacing `/tmp_bt/mods/.live_touch_cb`) |
+| `16` (`1<<4`) | `MLV2_BUS_CAP_VIEW` | Cached ORIL header (`get_oril_info`), topmost-category-wins `query_live_view`, static 4-arg `get_widget(grp, lay, wgt, &err_out)`, `set_label_text`, `set_widget_mode` |
+| `32` (`1<<5`) | `MLV2_BUS_CAP_UXC` | Runtime `.uxc` override registration slot (`uxc_register_override`/`uxc_unregister_override`) |
+
+- **Priority ordering:** All priority-ordered buses (`EV`, `RENDER`, `PPF`, `TOUCH`) hold up
+  to `MLV2_BUS_MAX_SUBS` (`16`) subscribers sorted by signed `int8_t prio` (`-128` highest,
+  `0` normal, `+127` lowest), breaking ties FIFO.
+- **H01 `KEY_POWER_OFF` invariant:** `ev_subscribe` callbacks return `MLV2_EVT_PASS` (`0`) or
+  `MLV2_EVT_SWALLOW` (`1`). For `MLV2_KEY_POWER_OFF` (`0x15010012`), the dispatcher **never**
+  honors `MLV2_EVT_SWALLOW`: every subscriber is invoked (so mods restore RAM/ISP state before
+  shutdown) and the event is unconditionally forwarded to firmware `EventManager::push`.
+
+### RAM-only `.uxc` bind-mount staging and `libra` 8-slot LRU cache (`E9905`)
+
+See [E9905](evidence/9905-uxc-runtime-loading-and-native-widget-contracts.md) for the
+reverse-engineered `libObj.so` / `viewUnified2.so` runtime loading contract:
+
+- `ResourceManager::setDatabase` loads only `global.xdb` (`189` entries). Individual `.uxc`
+  scene archives are opened on demand by `libra::getArchive` and cached in an active list
+  (`+0x4a8`) plus an 8-slot LRU cache (`+0x4a0`, `cmp r3, #7; bls`).
+- All five SD boot scripts (`tools/native_camera/mlv2/sd_boot*.sh`) run a bounded
+  `bind_uxc_overrides` helper **before** `im.elf` starts: it iterates at most `16` regular
+  `*.uxc` files under `/tmp_bt/mods/uxc/`, rejects hidden or path-traversal names, verifies
+  that a matching stock `/usr/share/app/<name>` exists, checks the 4-byte container magic
+  (`uxc` or `uxd`), and mounts each file RAM-only via `mount -o bind`. Internal flash
+  is never written.
+- Pre-`im.elf` bind-mounts cover every `.uxc` scene cleanly. Post-boot hot-reload of an
+  already-cached `.uxc` view requires the `MlBusApi::uxc_register_override` hook path because
+  `libra::getArchive` serves subsequent opens from its 8-slot LRU cache.

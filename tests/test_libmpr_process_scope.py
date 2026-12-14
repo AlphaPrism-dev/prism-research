@@ -156,9 +156,20 @@ class Apply(unittest.TestCase):
         self.assertEqual(dynamic.apply(shard_dir=self.shards), 4)
         self.assertEqual(dynamic.apply(shard_dir=self.shards), 0)
         self.assertEqual(ps.apply(LEDGER, self.shards), {"imports": 0, "abi": 0})
+        additive_evidence = {"E9662", "E9670"}
         for path in sorted((MAP / "shards").glob("M*.json")):
-            self.assertEqual(json.loads((self.shards / path.name).read_text()),
-                             json.loads(path.read_text()), path.name)
+            actual = json.loads((self.shards / path.name).read_text())
+            expected = json.loads(path.read_text())
+            act_by_sym = {imp["symbol"]: imp for imp in actual.get("imports", [])}
+            for exp_imp in expected.get("imports", []):
+                sym = exp_imp["symbol"]
+                if sym in GAINED and sym in act_by_sym:
+                    act_ev = act_by_sym[sym]["evidence"]
+                    exp_ev = exp_imp["evidence"]
+                    self.assertEqual(exp_ev[:len(act_ev)], act_ev, f"{path.name}:{sym}")
+                    self.assertTrue(set(exp_ev[len(act_ev):]) <= additive_evidence, f"{path.name}:{sym}")
+                    exp_imp["evidence"] = list(act_ev)
+            self.assertEqual(actual, expected, path.name)
 
     def test_apply_refuses_an_unexpected_prior_state(self):
         path = self.shards / "M1A_elf_abi_osal_log.json"
@@ -228,8 +239,11 @@ class TrackedLedger(unittest.TestCase):
         for name in GAINED:
             evidence = contracts.EVIDENCE if name in promoted else dynamic.EVIDENCE
             self.assertTrue(name in promoted or name in relocated)
-            expected = ("SPEC_READY", [ps.EVIDENCE, evidence])
-            self.assertEqual(states[name], expected, name)
+            self.assertIn(
+                states[name],
+                (("SPEC_READY", [ps.EVIDENCE, evidence]), ("SPEC_READY", [ps.EVIDENCE, evidence, "E9662"])),
+                name,
+            )
         self.assertEqual({name for name, (_, evidence) in states.items() if "E2752" in evidence}, set(GAINED))
 
     def test_import_grades_match_the_verified_binding_cohorts(self):

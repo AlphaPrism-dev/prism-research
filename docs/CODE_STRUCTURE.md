@@ -373,7 +373,7 @@ The Python package that tools and tests import. Package responsibilities
 | `mod_manager/` | Mod Manager logic (GUI in `tools/`). |
 | `testing/` | Standard-library-only helpers for the six-tier BIONZ Verification & Test Standard (`docs/TESTING_STANDARD.md`). |
 
-Root modules: `usb_debug_descriptors.py`, `usb_debug_ring.py`, `winusb_transport.py`.
+Root modules: `usb_debug_descriptors.py`, `usb_debug_ring.py`, `winusb_transport.py`, `uxc_codec.py` (stdlib `.uxc`/`.uxd` container codec).
 `project_paths.py` at the repo root is the single path-resolution and per-host config
 module imported by 100+ modules; keep it there.
 
@@ -396,7 +396,7 @@ One-purpose research, analysis, probe and replay modules. Family prefixes:
 | `avcam_` | av-cam.bin indexing, shards, domains, xrefs, spec engines (`linked_v12..v14`), dashboard, Ghidra import, cross-build translation. |
 | `dfeout_` | DFE output-path indexing, shards, domains, scans, dashboard. |
 | `dmm_`, `idt_`, `idtdmm_` | `idt_cam.bin` container decode, `DmmConfig` multi-body budgets (`dmm_bodies`), DMM unit consumer scans, dashboard. |
-| `spica_`, `uxcscn_`, `vcdcodec_` | SPICA/CCNR, `.uxc`/`.uxd` scene containers, and MIPS32LE VCD codec indexers, Unicorn replays (`vcdcodec_mips_replay`), dashboards. |
+| `spica_`, `uxcscn_`, `uxc_`, `vcdcodec_` | SPICA/CCNR, `.uxc`/`.uxd` scene containers & native widget overlay probes (`uxc_overlay_probe.py`, `E9905`), film-texture DSP calibration (`film_texture_dsp.py`), and MIPS32LE VCD codec indexers/replays/dashboards. |
 | `libmpr_`, `libobj_`, `viewunified2_` | Per-library image indexing, process scope, shards, Unicorn object replay (`libmpr_object_replay`), tail witnesses, dashboard. |
 | `elf_` | Generic ELF inventory, `[TAG]` tables, entry-witness locator, ABI tables, symbols, DAG/leaf/linked specs. |
 | `render_` | Tier-1, per-track, and knowledge-map status SVG / Markdown renderers (`render_tier1_svg.py`, `render_idtdmm_status.py`, `render_spica_status.py`, `render_uxcscn_status.py`, `render_vcdcodec_status.py`, `render_research_status.py`). |
@@ -429,6 +429,7 @@ any `/dev/mem` access).
 | `tools/mod_manager_gui.py` | Desktop GUI entry point (logic in `src/a6400/mod_manager/`). |
 | `tools/camera_debugger.py`, `camera_link.py`, `camera_shell.py`, `usb_*.py` | Camera connection, native USB/TCP debugger (`info`, `ps`, `read`, `exec`, `mem`, `push`, `dmesg`, `dump-ring`, `usb-state`, `recover`), and terminal entry points. |
 | `tools/research/install_mlv2.py`, `reload_mod.py`, `package_mlv2_sd.py`, `upgrade_usb_debugger.py` | RAM-only Mod Loader v2 install, hot-reload, SD-boot `MLV2.TAR` packager, and zero-Senser v1->v2 debugger upgrade. |
+| `tools/uxc_patcher.py` | Declarative `.uxc`/`.uxd` native HUD widget patcher (built on `src/a6400/uxc_codec.py`) with Unicorn verification (`E9905`). |
 | `tools/toolchain.json` | Qualified local toolchain pins. |
 
 ---
@@ -465,8 +466,9 @@ Runtime camera mods (RAM-only; no firmware flashing). Two organizing axes:
   `wifisync/`, `bitrate_boost/`, `movie_nr/`, `dcv_soft/`, `slog3_ext/`, `mods_tab_look/`,
   `mods_ui/`, `remote_keypad/`, `liveview_quality/`, `rear_lcd_60fps/`, `hd_comp0/`,
   `iso_min_ss/`, `perf_fix/`, `focus_bracket_a6100/`, `focus_bracket_a7c/`, ...
-  (`mlv2.h`/`core.c` support `EXC1` mutual exclusion; `Cine422`/`BitrateBoost`/`DcvSoft` are
-  composable).
+  (`mlv2.h`/`core.c` support `EXC1` mutual exclusion and the `MlBusApi` `"BUS1"` shared
+  event/render/PPF/touch/widget/UXC bus (`CTX_VERSION 7`, `SMOD_V2_FLAG_BUS = 256`, `E9905`);
+  `Cine422`/`BitrateBoost`/`DcvSoft` are composable).
 - **Per body:** `mods/<body>/` - packages/targets for one camera build:
   `ilce_6400_8257/`, `ilce_6400a/`, `ilce_6100/` (11-mod FW 1.00 parity + REA Unicorn suites),
   `ilce_7m3/` (incl. `color/` `FilmSims3D`/`RecipeLab`/`banner` & `pack_v4/` Color-folder

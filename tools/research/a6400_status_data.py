@@ -219,20 +219,20 @@ class StatusSnapshot:
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of="2026-12-11",
+    as_of="2026-12-13",
     latest=EvidenceRef(
-        evidence_id="E9890",
-        path="docs/evidence/9890-libmpr-retained-avc-count-and-media-timelines.md",
-        date="2026-12-11",
-        title="Retained AVC sizing and MP4 timelines",
+        evidence_id="E9905",
+        path="docs/evidence/9905-uxc-runtime-loading-and-native-widget-contracts.md",
+        date="2026-12-13",
+        title="UXC runtime loading, 8-slot LRU cache, and cross-body native widget contracts",
         demonstrated=(
-            "Accounts for one original avcC sizing dependency from retained E9826 results: the branchless M9R row 0x00859060 reads the 32-bit SPS/PPS count at vector +4, stores it through the output pointer and returns zero; both direct call sites obtain the counts before the length loops and the retained E9826 size and byte checks cover the count pairs 0/0, 1/1, 2/2 and 1/2. "
-            "The row moves from DECOMPILED to SPEC_READY. A host audit reconciles the sample tables and edit lists of 21 retained stock XAVC S clips: all agree on 1920 x 1080 H.264 with a 60,000-tick clock and 1,001 ticks per sample, reconstructed extents lie within mdat and match the demuxer packet positions, the stss list matches keyframe flags, and the legacy-generated.mp4 fixture shares one SHA-256 with both exported MAH00001.MP4 copies."
+            "Verifies ResourceManager::setDatabase (global.xdb, 189 entries) and libra::getArchive 8-slot LRU caching (+0x4a0/+0x4a8), "
+            "pins cross-body WidgetLayouter::getWidget(grp, lay, wgt, &err_out), GEN_Panel (0x43c8f9bb), and GEN_Label (0x76f0b37a, +0x1d8) contracts, "
+            "and pairs them with MlBusApi (BUS1, CTX_VERSION 7) zero-collision mod coexistence and declarative .uxc/.uxd HUD patching."
         ),
         boundary=(
-            "Static decoding of the retained ILCE-6400 v2.00 libmpr.so and host-side media inspection; no camera, USB, SD or /dev/mem access and no QEMU run. "
-            "The two host comparisons carry zero maturity credit; native generation of legacy MP4 and file-facing IFO behavior still require original ownership evidence. "
-            "The neighboring lookup miss and out-of-range returns and the vector-append capacity-growth and error branches are untested."
+            "Offline static disassembly and Unicorn 2.1.4 replay across ILCE-6400 and ILCE-7C 2.03; "
+            "no physical camera write or live hardware test run."
         ),
         tier="OFFLINE STATIC ANALYSIS",
     ),

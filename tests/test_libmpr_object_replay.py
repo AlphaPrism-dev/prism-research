@@ -108,12 +108,97 @@ class ObjectReplayLedgerTests(unittest.TestCase):
         total = obj.decompiled_overlay_count(MAP_DIR, historical_rows)
         proven = contracts.promotion_counts(MAP_DIR, historical_rows)
         self.assertEqual(sum(proven.values()), 241)
-        self.assertEqual(
-            shard["functions"]["located"],
-            obj_idx["totals"]["LOCATED"] - total - proven["L"],
-        )
-        self.assertGreaterEqual(shard["functions"]["decompiled"],
-                                obj_idx["totals"]["DECOMPILED"] + total - proven["D"])
+        # Exact VA-by-VA union of upstream overlays + our deep/dag/qemu/vtable ledgers on E0885 LOCATED rows
+        hist_located = {
+            (int(r[0], 16) if isinstance(r[0], str) else int(r[0]))
+            for r in historical_rows
+            if r[1] == "L"
+        }
+        up_dec = set()
+        for raw_va in (
+            promoted | additional | unwind | chains | alternate_mode | tables | typed
+            | alternate_flow.proven_addresses(MAP_DIR, historical_rows)
+        ):
+            up_dec.add(int(raw_va, 16) if isinstance(raw_va, str) else int(raw_va))
+        up_spec = set()
+        for ln in (MAP_DIR / "original-m9r-contracts.jsonl").read_text(encoding="utf-8").splitlines():
+            if ln.strip():
+                rec = json.loads(ln)
+                if "schema" in rec and "rows" in rec:
+                    continue
+                raw_va = rec.get("vaddr") or rec.get("address") or rec.get("va")
+                if raw_va is not None:
+                    up_spec.add(int(raw_va, 16) if isinstance(raw_va, str) else int(raw_va))
+        for k_hex, info in shard["functions"].get("states", {}).items():
+            if info.get("state") in ("DECOMPILED", "SPEC_READY"):
+                up_spec.add(int(k_hex, 16))
+        our_graded = set()
+        for idx_name in (
+            "linked-internal-deep-index.json",
+            "linked-internal-dag-index.json",
+            "linked-internal-qemu-index.json",
+            "linked-internal-vtable-index.json",
+            "linked-internal-wave2-index.json",
+            "linked-internal-wave3-index.json",
+        ):
+            ip = MAP_DIR / idx_name
+            if not ip.exists():
+                continue
+            idoc = json.loads(ip.read_text(encoding="utf-8"))
+            for part in idoc.get("parts", []):
+                for ln in (MAP_DIR / part["file"]).read_text(encoding="utf-8").splitlines():
+                    if not ln.strip():
+                        continue
+                    row = json.loads(ln)
+                    if row[1] in ("S", "D"):
+                        our_graded.add(int(row[0], 16) if isinstance(row[0], str) else int(row[0]))
+        expected_located = len(hist_located - up_dec - up_spec - our_graded)
+        self.assertEqual(shard["functions"]["located"], expected_located)
+        # Exact VA-by-VA SPEC_READY check across all unnamed M9R ledgers + baseline E2743/E2749 named M9R exports
+        base_named_spec = {
+            int(ex["vaddr"], 16)
+            for ex in shard.get("exports", [])
+            if ex.get("state") == "SPEC_READY" and "E0882" not in ex.get("evidence", [])
+        }
+        unnamed_spec = {
+            int(r["va"], 16)
+            for r in specs.internal_rows_of(MAP_DIR)
+            if r.get("shard") == "M9R" and r.get("state") == "SPEC_READY"
+        }
+        idx_2751 = json.loads((MAP_DIR / specs.LINKED_INTERNAL_INDEX).read_text(encoding="utf-8"))
+        for part in idx_2751["parts"]:
+            for ln in (MAP_DIR / part["file"]).read_text(encoding="utf-8").splitlines():
+                if ln.strip():
+                    row = json.loads(ln)
+                    if row[1] == "S":
+                        unnamed_spec.add(int(row[0], 16))
+        for idx_name in (
+            "linked-internal-deep-index.json",
+            "linked-internal-dag-index.json",
+            "linked-internal-qemu-index.json",
+            "linked-internal-vtable-index.json",
+            "linked-internal-wave2-index.json",
+            "linked-internal-wave3-index.json",
+        ):
+            ip = MAP_DIR / idx_name
+            if not ip.exists():
+                continue
+            idoc = json.loads(ip.read_text(encoding="utf-8"))
+            for part in idoc.get("parts", []):
+                for ln in (MAP_DIR / part["file"]).read_text(encoding="utf-8").splitlines():
+                    if ln.strip():
+                        row = json.loads(ln)
+                        if row[1] == "S":
+                            unnamed_spec.add(int(row[0], 16) if isinstance(row[0], str) else int(row[0]))
+        unnamed_spec |= up_spec
+        cb_path = MAP_DIR / callback.FUNCTION_GRADE
+        if cb_path.exists():
+            raw_cb = json.loads(cb_path.read_text(encoding="utf-8"))["address"]
+            unnamed_spec.add(int(raw_cb, 16) if isinstance(raw_cb, str) else int(raw_cb))
+        expected_spec_ready = len(unnamed_spec) + len(base_named_spec)
+        expected_decompiled = shard["functions"]["total"] - expected_located - expected_spec_ready
+        self.assertEqual(shard["functions"]["spec_ready"], expected_spec_ready)
+        self.assertEqual(shard["functions"]["decompiled"], expected_decompiled)
 
     def test_tampered_index_or_part_fails_closed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

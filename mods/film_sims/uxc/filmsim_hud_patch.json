@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "mod": "film_sims",
+  "description": "Declarative FilmSimulations HUD badge overlay (FS_BADGE_PANEL 0x53460001 GEN_Panel 0x43c8f9bb + FS_BADGE_LABEL 0x53460002 GEN_Label 0x76f0b37a) for viewStlrec.uxc and viewmovierecpatch.uxc.",
+  "widgets": {
+    "FS_BADGE_PANEL": "0x53460001",
+    "FS_BADGE_LABEL": "0x53460002"
+  },
+  "operations": [
+    {
+      "op": "inject_widget",
+      "target": "viewStlrec.uxc",
+      "slot": 0,
+      "class_hash": "0x43c8f9bb",
+      "instance_hash": "0x53460001",
+      "style_hash": "0x00000000",
+      "sub_flags": 0,
+      "props": [
+        {
+          "prop_id": "0x0422571b",
+          "args": [
+            {
+              "kind": "vec2",
+              "val": [
+                {
+                  "kind": "q16",
+                  "val": 16.0
+                },
+                {
+                  "kind": "q16",
+                  "val": 428.0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "prop_id": "0x5580021f",
+          "args": [
+            {
+              "kind": "q16",
+              "val": 140.0
+            },
+            {
+              "kind": "q16",
+              "val": 28.0
+            }
+          ]
+        },
+        {
+          "prop_id": "0xa7394cc3",
+          "args": [
+            {
+              "kind": "u8",
+              "val": 1,
+              "tag": "0x11"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "inject_widget",
+      "target": "viewStlrec.uxc",
+      "slot": 0,
+      "class_hash": "0x76f0b37a",
+      "instance_hash": "0x53460002",
+      "style_hash": "0x00000000",
+      "sub_flags": 0,
+      "props": [
+        {
+          "prop_id": "0x0422571b",
+          "args": [
+            {
+              "kind": "vec2",
+              "val": [
+                {
+                  "kind": "q16",
+                  "val": 24.0
+                },
+                {
+                  "kind": "q16",
+                  "val": 432.0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "prop_id": "0x5580021f",
+          "args": [
+            {
+              "kind": "q16",
+              "val": 124.0
+            },
+            {
+              "kind": "q16",
+              "val": 20.0
+            }
+          ]
+        },
+        {
+          "prop_id": "0xa7394cc3",
+          "args": [
+            {
+              "kind": "u8",
+              "val": 1,
+              "tag": "0x11"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "inject_widget",
+      "target": "viewmovierecpatch.uxc",
+      "slot": 6,
+      "class_hash": "0x43c8f9bb",
+      "instance_hash": "0x53460001",
+      "style_hash": "0x00000000",
+      "sub_flags": 0,
+      "props": [
+        {
+          "prop_id": "0x0422571b",
+          "args": [
+            {
+              "kind": "vec2",
+              "val": [
+                {
+                  "kind": "q16",
+                  "val": 16.0
+                },
+                {
+                  "kind": "q16",
+                  "val": 428.0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "prop_id": "0x5580021f",
+          "args": [
+            {
+              "kind": "q16",
+              "val": 140.0
+            },
+            {
+              "kind": "q16",
+              "val": 28.0
+            }
+          ]
+        },
+        {
+          "prop_id": "0xa7394cc3",
+          "args": [
+            {
+              "kind": "u8",
+              "val": 1,
+              "tag": "0x11"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "inject_widget",
+      "target": "viewmovierecpatch.uxc",
+      "slot": 6,
+      "class_hash": "0x76f0b37a",
+      "instance_hash": "0x53460002",
+      "style_hash": "0x00000000",
+      "sub_flags": 0,
+      "props": [
+        {
+          "prop_id": "0x0422571b",
+          "args": [
+            {
+              "kind": "vec2",
+              "val": [
+                {
+                  "kind": "q16",
+                  "val": 24.0
+                },
+                {
+                  "kind": "q16",
+                  "val": 432.0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "prop_id": "0x5580021f",
+          "args": [
+            {
+              "kind": "q16",
+              "val": 124.0
+            },
+            {
+              "kind": "q16",
+              "val": 20.0
+            }
+          ]
+        },
+        {
+          "prop_id": "0xa7394cc3",
+          "args": [
+            {
+              "kind": "u8",
+              "val": 1,
+              "tag": "0x11"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

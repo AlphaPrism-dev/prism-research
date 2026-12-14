@@ -43,9 +43,10 @@
       "vaddr": "0x002cd7d8",
       "size": 120,
       "cpp_class": "CmnViewFocus",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -73,9 +74,10 @@
       "vaddr": "0x003a6e0c",
       "size": 36,
       "cpp_class": "LG_master_browser",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -83,9 +85,10 @@
       "vaddr": "0x003a6e30",
       "size": 36,
       "cpp_class": "LG_master_browser",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -93,9 +96,10 @@
       "vaddr": "0x003a6f08",
       "size": 36,
       "cpp_class": "LG_master_browser",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -103,9 +107,10 @@
       "vaddr": "0x003a6f98",
       "size": 36,
       "cpp_class": "LG_master_browser",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -113,9 +118,10 @@
       "vaddr": "0x003aece4",
       "size": 36,
       "cpp_class": "LG_master_network",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -123,9 +129,10 @@
       "vaddr": "0x004002a0",
       "size": 36,
       "cpp_class": "CmnFor4kMoviePb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -133,9 +140,10 @@
       "vaddr": "0x004002c4",
       "size": 96,
       "cpp_class": "CmnFor4kMoviePb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -143,9 +151,10 @@
       "vaddr": "0x00400324",
       "size": 66,
       "cpp_class": "CmnFor4kMoviePb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -213,9 +222,10 @@
       "vaddr": "0x0041952a",
       "size": 22,
       "cpp_class": "CmnViewBigModelUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -273,9 +283,10 @@
       "vaddr": "0x004b0a9c",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -353,9 +364,10 @@
       "vaddr": "0x0050aa2c",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -433,9 +445,10 @@
       "vaddr": "0x00531974",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -503,9 +516,10 @@
       "vaddr": "0x00575278",
       "size": 40,
       "cpp_class": "PAS_TcUbCombo",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -513,9 +527,10 @@
       "vaddr": "0x005752ac",
       "size": 176,
       "cpp_class": "PAS_TcUbCombo",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -523,9 +538,10 @@
       "vaddr": "0x0057535c",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -563,9 +579,10 @@
       "vaddr": "0x00575a80",
       "size": 22,
       "cpp_class": "PAS_TcUbCombo",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -583,9 +600,10 @@
       "vaddr": "0x005c6154",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -603,9 +621,10 @@
       "vaddr": "0x005e13a8",
       "size": 36,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -613,9 +632,10 @@
       "vaddr": "0x006271b8",
       "size": 36,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     }
   ],
@@ -672,8 +692,8 @@
     "total": 60,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 23,
-    "spec_ready": 37,
+    "decompiled": 3,
+    "spec_ready": 57,
     "sample_entries": [
       {
         "vaddr": "0x002ca86c",

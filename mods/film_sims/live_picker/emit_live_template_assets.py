@@ -86,8 +86,8 @@ def main() -> None:
         raise SystemExit(f"{args.mod}: the live skeleton needs FLAG_ACTION and FLAG_RELOC, flags={flags:#x}")
     if hooks != 1:
         raise SystemExit(f"{args.mod}: expected exactly one hook, got {hooks}")
-    if bss_size != 320:
-        raise SystemExit(f"{args.mod}: expected 320 bytes of bss, got {bss_size}")
+    if bss_size != 384:
+        raise SystemExit(f"{args.mod}: expected 384 bytes of bss, got {bss_size}")
     if not on_off & 1:
         raise SystemExit(f"{args.mod}: lifecycle entry {on_off:#x} is not Thumb")
     code_off = SMOD_HEADER_SIZE + hooks * SMOD_HOOK_SIZE
@@ -190,6 +190,20 @@ def main() -> None:
     pa_to_va_off = syms.get("live_pa_to_va_slot", -1)
     if pa_to_va_off < 0 or (pa_to_va_off % 4) != 0 or pa_to_va_off + 4 > code_len:
         raise SystemExit(f"live_pa_to_va_slot offset invalid (got {pa_to_va_off:#x})")
+    if (ppf_submit_entry & ~1) >= 0x1000:
+        raise SystemExit(f"live_ppf_hook must lie in page 0 for live_mod_base() (got {ppf_submit_entry:#x})")
+    bus_ev_cb = syms.get("live_bus_ev_cb", 0)
+    bus_render_cb = syms.get("live_bus_render_cb", 0)
+    bus_ppf_cb = syms.get("live_bus_ppf_cb", 0)
+    bus_touch_cb = syms.get("live_bus_touch_cb", 0)
+    for bname, boff in (
+        ("live_bus_ev_cb", bus_ev_cb),
+        ("live_bus_render_cb", bus_render_cb),
+        ("live_bus_ppf_cb", bus_ppf_cb),
+        ("live_bus_touch_cb", bus_touch_cb),
+    ):
+        if not boff & 1 or boff >= code_len:
+            raise SystemExit(f"{bname} is not a Thumb entry inside the code (got {boff:#x})")
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     (args.out_dir / "film_sim_live_template.mod").write_bytes(blob)
@@ -222,6 +236,10 @@ def main() -> None:
         "pa_to_va_offset": f"{pa_to_va_off:#x}",
         "p_view_mgr_offset": f"{p_view_mgr_off:#x}",
         "id_gen_get_offset": f"{id_gen_get_off:#x}",
+        "bus_ev_cb_offset": f"{bus_ev_cb:#x}",
+        "bus_render_cb_offset": f"{bus_render_cb:#x}",
+        "bus_ppf_cb_offset": f"{bus_ppf_cb:#x}",
+        "bus_touch_cb_offset": f"{bus_touch_cb:#x}",
         "payload": {
             "magic": f"{PAYLOAD_MAGIC:#010x}",
             "offset": payload_off,
@@ -229,7 +247,7 @@ def main() -> None:
             "fields": {name: value for name, value in fields.items() if name != "size"},
         },
     }
-    (args.out_dir / "film_sim_live_template.json").write_text(json.dumps(record, indent=2) + "\n")
+    (args.out_dir / "film_sim_live_template.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({"mod_bytes": len(blob), "code_len": code_len, "payload_offset": payload_off,
                       "payload_size": size, "on_off": record["on_off"], "reloc_words": nrel}))
 

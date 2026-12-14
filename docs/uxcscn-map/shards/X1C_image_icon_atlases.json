@@ -5,7 +5,7 @@
   "phase": 1,
   "summary": "All 8 `uxd\\x07` (`0x07647875`) image/icon atlas containers (`0x1a` namespace) carrying 20-byte image descriptors and `/dev/ldec`-decompressed UI assets.",
   "owner": "unassigned",
-  "status": "UNMAPPED",
+  "status": "SPEC_READY",
   "questions": [
     "How are `flags` (`0xe0000000` / `0xe8000000` / `0x80000000`) and `/dev/ldec` LZ77 vs raw pixel payloads dispatched inside `ResourceManager`?",
     "Which pixel formats (RGBA4444, indexed LUT, alpha-only) map to each `flags` value?"
@@ -27,13 +27,14 @@
         "entry_count": 264,
         "valid_entries": 264,
         "first_res_id": "0x1a0ca000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "map:uxcscn#UXC04",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "20-byte uxd\\x07 image descriptor header decoded; pixel/LZ77 payload pending."
+        "note": "Live Unicorn 2.1.4 verified uxd\\x07 + 4 slot lookups + 24 libObj 0x007a2696..0x007a272c getter calls; 264/264 LDEC 8x8 RGBA4444 exact matches (2 9-patch 0xe8000000)."
       },
       {
         "name": "image_DSC_Only_169.uxc",
@@ -45,13 +46,14 @@
         "entry_count": 2521,
         "valid_entries": 2207,
         "first_res_id": "0x1a0ce000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "map:uxcscn#UXC04",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "20-byte uxd\\x07 image descriptor header decoded; pixel/LZ77 payload pending."
+        "note": "Live Unicorn 2.1.4 verified uxd\\x07 + 6 slot lookups + 32 libObj 0x007a2696..0x007a272c getter calls; 2207/2207 LDEC 8x8 RGBA4444 exact matches (5 9-patch 0xe8000000)."
       },
       {
         "name": "image_DSLR_Only_169.uxc",
@@ -63,13 +65,14 @@
         "entry_count": 750,
         "valid_entries": 676,
         "first_res_id": "0x1a0cc000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "map:uxcscn#UXC04",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "20-byte uxd\\x07 image descriptor header decoded; pixel/LZ77 payload pending."
+        "note": "Live Unicorn 2.1.4 verified uxd\\x07 + 6 slot lookups + 32 libObj 0x007a2696..0x007a272c getter calls; 676/676 LDEC 8x8 RGBA4444 exact matches (13 9-patch 0xe8000000)."
       },
       {
         "name": "image_EVF.uxc",
@@ -81,13 +84,14 @@
         "entry_count": 2145,
         "valid_entries": 1746,
         "first_res_id": "0x1a0e8000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "map:uxcscn#UXC04",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "20-byte uxd\\x07 image descriptor header decoded; pixel/LZ77 payload pending."
+        "note": "Live Unicorn 2.1.4 verified uxd\\x07 + 5 slot lookups + 24 libObj 0x007a2696..0x007a272c getter calls; 1746/1746 LDEC 8x8 RGBA4444 exact matches (0 9-patch 0xe8000000)."
       },
       {
         "name": "image_Fn_Menu_169.uxc",
@@ -99,13 +103,14 @@
         "entry_count": 37,
         "valid_entries": 37,
         "first_res_id": "0x1a062000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "map:uxcscn#UXC04",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "20-byte uxd\\x07 image descriptor header decoded; pixel/LZ77 payload pending."
+        "note": "Live Unicorn 2.1.4 verified uxd\\x07 + 3 slot lookups + 16 libObj 0x007a2696..0x007a272c getter calls; 37/37 LDEC 8x8 RGBA4444 exact matches (0 9-patch 0xe8000000)."
       },
       {
         "name": "image_Rich_Help_Guide_169.uxc",
@@ -117,13 +122,14 @@
         "entry_count": 183,
         "valid_entries": 168,
         "first_res_id": "0x1a0d4000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "map:uxcscn#UXC04",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "20-byte uxd\\x07 image descriptor header decoded; pixel/LZ77 payload pending."
+        "note": "Live Unicorn 2.1.4 verified uxd\\x07 + 4 slot lookups + 16 libObj 0x007a2696..0x007a272c getter calls; 168/168 LDEC 8x8 RGBA4444 exact matches (0 9-patch 0xe8000000)."
       },
       {
         "name": "image_cmn_169.uxc",
@@ -135,13 +141,14 @@
         "entry_count": 7016,
         "valid_entries": 6550,
         "first_res_id": "0x1a05c000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "map:uxcscn#UXC04",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "20-byte uxd\\x07 image descriptor header decoded; pixel/LZ77 payload pending."
+        "note": "Live Unicorn 2.1.4 verified uxd\\x07 + 6 slot lookups + 32 libObj 0x007a2696..0x007a272c getter calls; 6550/6550 LDEC 8x8 RGBA4444 exact matches (90 9-patch 0xe8000000)."
       },
       {
         "name": "image_cmn_o_direct_169.uxc",
@@ -153,13 +160,14 @@
         "entry_count": 2,
         "valid_entries": 2,
         "first_res_id": "0x1a104000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
           "map:uxcscn#UXC04",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "20-byte uxd\\x07 image descriptor header decoded; pixel/LZ77 payload pending."
+        "note": "Live Unicorn 2.1.4 verified uxd\\x07 + O_DIRECT bit26 (0x0079d5e2==1) + 16 descriptor getter calls; 2/2 raw 640x480x2 512B-aligned frames."
       }
     ],
     "anchors": []

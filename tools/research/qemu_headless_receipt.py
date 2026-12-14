@@ -23,6 +23,8 @@ from pathlib import Path
 
 from project_paths import PROJECT_ROOT
 from tools.research.inventory import digest
+from tools.research.qemu_runtime import socket_tempdir
+from tools.research.qemu_runtime import require_qemu_run_script
 
 AVCAM_LOAD_VA = 0x635C6000
 STARTUP_TABLE_SIG = struct.pack("<7H", 0x0105, 0x0285, 0x0320, 0x0400, 0x0500, 0x0600, 0x0780)
@@ -122,7 +124,7 @@ def _qmp_screendump(sock_path: Path, out_ppm: Path) -> bool:
 def _qmp_read_sequencer(sock_path: Path, table_va: int) -> dict | None:
     if not sock_path.exists():
         return None
-    with tempfile.TemporaryDirectory(prefix="qmp-seq-") as tmp:
+    with socket_tempdir("qmp-seq") as tmp:
         dump = Path(tmp) / "bss.bin"
         sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         sock.settimeout(10.0)
@@ -190,7 +192,7 @@ def parse_logs(serial_text: str, stdout_text: str, *, d_unimp: bool = False) -> 
 
 
 def run_headless(args: argparse.Namespace) -> dict:
-    run_sh = PROJECT_ROOT / "emulators/qemu-a6400" / "run.sh"
+    run_sh = require_qemu_run_script()
     toolchain = json.loads((PROJECT_ROOT / "tools" / "toolchain.json").read_text(encoding="utf-8"))
     qemu_dir = Path(args.qemu_dir or os.environ.get("A6400_QEMU_DIR")
                     or Path.home() / f"sony-a6400-qemu-{toolchain['qemu']['version']}")
@@ -207,7 +209,7 @@ def run_headless(args: argparse.Namespace) -> dict:
         except ValueError:
             table_va = None
 
-    with tempfile.TemporaryDirectory(prefix="qemu-headless-") as tmpdir:
+    with socket_tempdir("qemu-headless") as tmpdir:
         tmp = Path(tmpdir)
         serial_log = tmp / "serial.log"
         stdout_log = tmp / "stdout.log"

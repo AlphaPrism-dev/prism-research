@@ -103,6 +103,27 @@ def resolve_im_pid(exec_fn, explicit_pid: int | None = None) -> tuple[int | None
     return pids[0], "im.elf"
 
 
+def validate_reload_capabilities(mod_metas: list[tuple[str, object]], core_bytes: bytes | None) -> None:
+    """Fail-closed capability gate for reload_mod (runs before connecting or pushing core.bin)."""
+    if core_bytes is None:
+        return
+    if CORE_MARKER not in core_bytes:
+        raise SystemExit("--core does not contain the reload request path; it is not reload-capable")
+    tgt1_cap = b"oril_id" in core_bytes
+    excl_cap = (b"EXC1" in core_bytes) or (tgt1_cap and b"ctx_v4_migrated" in core_bytes)
+    aux_cap = b"tgt_aux_nomatch" in core_bytes
+    bus_cap = b"BUS1" in core_bytes
+    for mod_name, meta in mod_metas:
+        if getattr(meta, "has_targets", False) and not tgt1_cap:
+            raise SystemExit(f"{mod_name} requires a TGT1/EXC1-capable core.bin (oril_id)")
+        if getattr(meta, "has_excl", False) and not excl_cap:
+            raise SystemExit(f"{mod_name} requires an EXC1-capable core.bin (EXC1/ctx_v4_migrated)")
+        if any(aux for _b8, _bc, aux in getattr(meta, "target_orils", ())) and not aux_cap:
+            raise SystemExit(f"{mod_name} requires a TGT1-aux-capable core.bin (tgt_aux_nomatch)")
+        if getattr(meta, "has_bus", False) and not bus_cap:
+            raise SystemExit(f"{mod_name} requires a BUS1-capable core.bin (BUS1)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mod", required=True, type=Path)
@@ -110,12 +131,14 @@ def main():
     ap.add_argument("--pid", type=int, default=None, help="explicit im.elf PID (default: auto-detect via /proc/*/comm)")
     ap.add_argument("--timeout", type=float, default=120.0)
     ap.add_argument("--auto-on", action="store_true", help="Set SMOD_V2_FLAG_AUTO_ON (0x08) in RAM upload")
+    ap.add_argument("--target", default=None, help="optional target id for dependency resolution")
     ap.add_argument("--transport", default="extcmd", choices=("extcmd", "tcp"), help="Debugger transport")
     a = ap.parse_args()
     raw_data = bytearray(a.mod.read_bytes())
     if a.auto_on and len(raw_data) >= 12 and raw_data[:4] == b"SMOD":
         fl = struct.unpack_from("<I", raw_data, 8)[0]
         struct.pack_into("<I", raw_data, 8, fl | 0x08)
+    from src.a6400.mod_manager.catalog import resolve_required_mod_paths
     from src.a6400.mod_manager.smod import parse_smod
     from tools.camera_debugger import OP_EXEC, OP_INFO, DebuggerError, connect
 
@@ -126,10 +149,17 @@ def main():
     if not name.endswith(".mod") or "/" in name or len(name) > 47:
         raise SystemExit("mod file name must be NAME.mod, at most 47 characters")
     core = a.core.read_bytes() if a.core else None
-    if core is not None and CORE_MARKER not in core:
-        raise SystemExit("--core does not contain the reload request path; it is not reload-capable")
-    if core is not None and (smod_meta.has_targets or smod_meta.has_excl) and b"oril_id" not in core:
-        raise SystemExit(f"{a.mod.name} requires a TGT1/EXC1-capable core.bin (oril_id)")
+    _all_paths, auto_deps = resolve_required_mod_paths([a.mod], target_id=a.target, deps_first=True)
+    dep_payloads: list[tuple[str, Path, bytes, object]] = []
+    for req_by, dep_path in auto_deps:
+        dep_bytes = dep_path.read_bytes()
+        dep_meta = parse_smod(dep_bytes, filename=dep_path.name)
+        dep_payloads.append((req_by, dep_path, dep_bytes, dep_meta))
+    # P0-1: validate ALL mods (primary + auto-deps) BEFORE connecting or pushing core.bin!
+    validate_reload_capabilities(
+        [(a.mod.name, smod_meta), *((dp.name, dm) for _rb, dp, _db, dm in dep_payloads)],
+        core,
+    )
 
     from tools.camera_debugger import OP_EXEC, connect
     from tools.camera_transport import push_atomic, timed_step
@@ -166,6 +196,15 @@ def main():
             if core is not None:
                 with timed_step(timings_ms, "push_core"):
                     R["steps"].append({"push": "core", **push_atomic(d, "/tmp_bt/mlv2/core.bin", core)})
+            if dep_payloads:
+                R["auto_included_mods"] = [
+                    {"required_by": req_by, "filename": dp.name, "path": str(dp)}
+                    for req_by, dp, _db, _dm in dep_payloads
+                ]
+                for _req_by, dep_path, dep_bytes, _dep_meta in dep_payloads:
+                    dep_dst = f"/tmp_bt/mods/{dep_path.name}"
+                    with timed_step(timings_ms, f"push_mod:{dep_path.name}"):
+                        R["steps"].append({"push": dep_path.name, **push_atomic(d, dep_dst, dep_bytes)})
             dst = f"/tmp_bt/mods/{name}"
             with timed_step(timings_ms, f"push_mod:{name}"):
                 R["steps"].append({"push": name, **push_atomic(d, dst, data)})

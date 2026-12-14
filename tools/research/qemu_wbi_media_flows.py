@@ -33,6 +33,8 @@ from tools.research.qemu_media import (
     verify_photo,
     verify_playback,
 )
+from tools.research.qemu_runtime import socket_dir
+from tools.research.qemu_runtime import require_qemu_run_script
 
 DEFAULT_SUBMICRO_SHA = '7dfdd07a5b9292ec20187c934663f39bc470718372d33a4d9e2a7872fbc664c2'
 _REAR_PANEL_MOD = None
@@ -331,7 +333,7 @@ class WbiQemuSession:
     def __enter__(self) -> 'WbiQemuSession':
         rear_panel = _load_rear_panel()
         self._rear_panel = rear_panel
-        self.sock_dir = Path(tempfile.mkdtemp(prefix='a6400-f01-'))
+        self.sock_dir = socket_dir('a6400-f01')
         self.qmp_sock = self.sock_dir / 'qmp.sock'
         self.ser_sock = self.sock_dir / 'ser.sock'
 
@@ -350,7 +352,7 @@ class WbiQemuSession:
             self._stdout_f = open(self.out_dir / 'stdout.log', 'wb')
             self._stderr_f = open(self.out_dir / 'stderr.log', 'wb')
             self.proc = subprocess.Popen(
-                ['bash', str(PROJECT_ROOT / 'emulators/qemu-a6400/run.sh')],
+                ['bash', str(require_qemu_run_script())],
                 env=env,
                 stdout=self._stdout_f,
                 stderr=self._stderr_f,

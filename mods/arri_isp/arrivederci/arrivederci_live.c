@@ -32,6 +32,7 @@
  */
 #include <stdint.h>
 #include "arrivederci_live_data.h"
+#include "../../../tools/native_camera/mlv2/mlv2.h"
 
 #define LIVE_MAGIC      0x41524c38u /* "ARL8" */
 
@@ -163,7 +164,10 @@ struct arri_live_state {
     int32_t  drawer_h;           /* +148: vertical drawer height (Q8 px) */
     uint32_t scratch_va;         /* +152: offscreen band buffer (mmap2) */
     uint32_t scratch_bytes;      /* +156: offscreen band buffer size */
-    uint32_t _pad[8];            /* +160..+191 */
+    uint32_t bus_api;            /* +160: MlBusApi * resolved from ShimState */
+    int32_t  ev_handle;          /* +164: bus->ev_subscribe handle (-1 = none) */
+    int32_t  render_handle;      /* +168: bus->render_subscribe handle (-1 = none) */
+    uint32_t _pad[5];            /* +172..+191 */
 };
 _Static_assert(sizeof(struct arri_live_state) <= 192u, "arri_live_state exceeds 192B bss");
 
@@ -1660,196 +1664,255 @@ static int start_thread(volatile struct arri_live_state *s) {
     return 1;
 }
 
-/* ---------------- Hook 2: ux::gfxeng::GraphicsEngine::renderFrame ---------------- */
+/* ---------------- MlBusApi ("BUS1") Discovery & Callbacks ---------------- */
 
-__attribute__((visibility("default")))
-void arri_osd_draw_hook(void *gfxeng) {
-    volatile struct arri_live_state *s = ST;
-    if (s->magic == LIVE_MAGIC) {
-        /* Capture live active OSD geometry & VA directly from RenderTargetOGL -> BMP[0..1] */
-        int probed = probe_gfx_osd(s);
-        if (probed == 2 && s->state == STATE_ARMED) {
-            s->need_full_clear = 1u;
-            s->dirty = 1u;
-            __sync_synchronize();
-        }
-        /* Strict Fail-Safe: NEVER suppress stock renderFrame unless a valid OSD surface is mapped */
-        if (s->hud_suppressed && has_valid_osd(s)) {
-            s->sup_hits++;
-            return;
-        }
-        if (s->force_stock_redraw) {
-            s->force_stock_redraw = 0u;
-            __sync_synchronize();
-            if (s->libobj_base && gfxeng) {
-                typedef void (*inv_all_fn)(void *);
-                inv_all_fn inv_all = (inv_all_fn)(s->libobj_base + LIBOBJ_OFF_INVALIDATE);
-                inv_all((uint8_t *)gfxeng + 0x94u);
+static MlBusApi *resolve_bus_api(void) {
+    int fd = (int)sc3(5, (long)"/proc/self/maps", 0, 0);
+    if (fd < 0) return (MlBusApi *)0;
+    char buf[512];
+    char line[256];
+    uint32_t lpos = 0u;
+    uint32_t tc_base = 0u;
+    for (int rounds = 0; rounds < 512 && !tc_base; rounds++) {
+        long n = sc3(3, fd, (long)buf, (long)sizeof(buf));
+        if (n == -4) continue; /* retry -EINTR */
+        if (n <= 0) break;
+        for (long i = 0; i < n; i++) {
+            char c = buf[i];
+            if (c == '\n') {
+                line[lpos] = '\0';
+                int hit = 0;
+                const char *needle = "libtestcmd.so";
+                for (uint32_t k = 0u; k + 13u <= lpos; k++) {
+                    uint32_t j = 0u;
+                    while (j < 13u && line[k + j] == needle[j]) j++;
+                    if (j == 13u) { hit = 1; break; }
+                }
+                if (hit) {
+                    uint32_t addr = 0u;
+                    for (uint32_t k = 0u; k < lpos; k++) {
+                        char ch = line[k];
+                        if (ch >= '0' && ch <= '9') addr = (addr << 4) | (uint32_t)(ch - '0');
+                        else if (ch >= 'a' && ch <= 'f') addr = (addr << 4) | (uint32_t)(ch - 'a' + 10);
+                        else if (ch >= 'A' && ch <= 'F') addr = (addr << 4) | (uint32_t)(ch - 'A' + 10);
+                        else break;
+                    }
+                    if (addr >= 0x00100000u) {
+                        tc_base = addr;
+                        break;
+                    }
+                }
+                lpos = 0u;
+            } else if (lpos + 1u < sizeof(line)) {
+                line[lpos++] = c;
             }
-            log_evt("rst", s->idx, '-', '-', '-', '-');
         }
     }
-    arri_original_osd_draw(gfxeng);
+    sc3(6, fd, 0, 0);
+    if (!tc_base) return (MlBusApi *)0;
+    const ShimState *sh = *(ShimState *const volatile *)(uintptr_t)(tc_base + 0x2800u);
+    if (!sh || (uintptr_t)sh < 0x00100000u) return (MlBusApi *)0;
+    if (sh->magic != MLV2_SHIM_MAGIC || sh->bus_api_magic != MLV2_BUS_API_MAGIC) {
+        return (MlBusApi *)0;
+    }
+    MlBusApi *bus = (MlBusApi *)sh->bus_api;
+    if (!bus || (uintptr_t)bus < 0x00100000u || bus->magic != MLV2_BUS_API_MAGIC) {
+        return (MlBusApi *)0;
+    }
+    return bus;
 }
 
-/* ---------------- Hook 1: EventManager::push ---------------- */
+__attribute__((visibility("default")))
+void arri_bus_render_cb(void *cmd, const void *records, int count, uint32_t phase, void *user) {
+    (void)cmd; (void)records; (void)count; (void)phase; (void)user;
+    volatile struct arri_live_state *s = ST;
+    if (s->magic != LIVE_MAGIC) return;
+    int probed = probe_gfx_osd(s);
+    if (probed == 2 && s->state == STATE_ARMED) {
+        s->need_full_clear = 1u;
+        s->dirty = 1u;
+        __sync_synchronize();
+    }
+    if (s->hud_suppressed && has_valid_osd(s)) {
+        s->sup_hits++;
+        if (s->state == STATE_ARMED && !s->thread_running) {
+            render_ui_frame(s, 0);
+        }
+    }
+    if (s->force_stock_redraw) {
+        s->force_stock_redraw = 0u;
+        __sync_synchronize();
+        log_evt("rst", s->idx, '-', '-', '-', '-');
+    }
+}
 
-static uint32_t rewrite_menu_to_s1(volatile struct arri_live_state *s,
-                                   void *mgr, void *ev, uint32_t notify) {
-    /* Rewrite core.c's synthetic KEY_MENU_EVENT in-place to KEY_S1_PRESS (0x15010022)
-     * and follow immediately with KEY_S1_REL (0x15010021). ViewSettingMenu handles S1
-     * directly via ActionOpenRecMode -> straight to Live View even when MENU was opened
-     * from Gallery/Playback (zero intermediate return to Playback). */
+static int rewrite_menu_to_s1(volatile struct arri_live_state *s, void *ev) {
     s->skip_first_menu = 0u;
     s->in_playback = 0u;
-    *(volatile uint32_t *)((uintptr_t)ev + 4u) = KEY_S1_PRESS;
-    __sync_synchronize();
-    uint32_t rc = arri_original_event_push(mgr, ev, notify);
+    if (ev) {
+        *(volatile uint32_t *)((uintptr_t)ev + 4u) = KEY_S1_PRESS;
+        __sync_synchronize();
+    }
     s->skip_synth_s1 = 1u;
     __sync_synchronize();
-    post_libobj_event(s, KEY_S1_REL);
+    MlBusApi *bus = (MlBusApi *)(uintptr_t)s->bus_api;
+    if (bus && bus->push_event) {
+        bus->push_event(KEY_S1_REL, 0u, 0u);
+    } else {
+        post_libobj_event(s, KEY_S1_REL);
+    }
     s->skip_synth_s1 = 0u;
     s->synth_s1_stage = 2u;
     __sync_synchronize();
     log_evt("s1", s->idx, '-', '-', '-', '-');
-    return rc;
+    return MLV2_EVT_PASS;
 }
 
 __attribute__((visibility("default")))
-uint32_t arri_event_push(void *mgr, void *ev, uint32_t notify) {
+int arri_bus_event_cb(uint32_t id, void *mgr, void *ev, uint32_t notify, void *user) {
+    (void)mgr; (void)notify; (void)user;
     volatile struct arri_live_state *s = ST;
-    if (s->magic == LIVE_MAGIC && ev) {
-        uint32_t id = *(const volatile uint32_t *)((uintptr_t)ev + 4u);
-        uint32_t st = s->state;
+    if (s->magic != LIVE_MAGIC) return MLV2_EVT_PASS;
 
-        if (st == STATE_IDLE) {
-            if (s->swallow_enter_rel && id == KEY_ENTER_REL) {
-                s->swallow_enter_rel = 0u;
-                return 0u;
-            }
-            if (id == KEY_PLAY_PRESS) {
-                s->in_playback ^= 1u;
-            } else if (id == KEY_S1_PRESS || id == KEY_S2_PRESS || id == KEY_MOVIE_PRESS) {
-                s->in_playback = 0u;
-            }
-            return arri_original_event_push(mgr, ev, notify);
+    /* H01 safety invariant: KEY_POWER_OFF is NEVER swallowed; disarm cleanly and pass through. */
+    if (id == MLV2_KEY_POWER_OFF) {
+        if (s->state != STATE_IDLE) {
+            disarm_and_restore(s, "power_off");
         }
+        return MLV2_EVT_PASS;
+    }
 
-        if (st == STATE_ENTERING_LV) {
-            if (id == KEY_MENU_EVENT && s->skip_first_menu) {
-                return rewrite_menu_to_s1(s, mgr, ev, notify);
-            }
-            if ((id == KEY_S1_PRESS || id == KEY_S1_REL ||
-                 id == KEY_PLAY_PRESS || id == KEY_PLAY_REL ||
-                 id == KEY_USB_CONN || id == KEY_USB_DISC) && s->skip_synth_s1 > 0u) {
-                s->skip_synth_s1--;
-                return arri_original_event_push(mgr, ev, notify);
-            }
-            if (id == KEY_S1_PRESS || id == KEY_S2_PRESS || id == KEY_USB_CONN ||
-                id == KEY_MOVIE_PRESS || id == KEY_PLAY_PRESS) {
-                if (id == KEY_PLAY_PRESS) s->in_playback = 1u;
-                else s->in_playback = 0u;
-                disarm_and_restore(s, "cancel_lv");
-                return arri_original_event_push(mgr, ev, notify);
-            }
-            return arri_original_event_push(mgr, ev, notify);
+    uint32_t st = s->state;
+    if (st == STATE_IDLE) {
+        if (s->swallow_enter_rel && id == KEY_ENTER_REL) {
+            s->swallow_enter_rel = 0u;
+            return MLV2_EVT_SWALLOW;
         }
+        if (id == KEY_PLAY_PRESS) {
+            s->in_playback ^= 1u;
+        } else if (id == KEY_S1_PRESS || id == KEY_S2_PRESS || id == KEY_MOVIE_PRESS) {
+            s->in_playback = 0u;
+        }
+        return MLV2_EVT_PASS;
+    }
 
-        /* STATE_ARMED */
+    if (st == STATE_ENTERING_LV) {
+        if (id == KEY_MENU_EVENT && s->skip_first_menu) {
+            return rewrite_menu_to_s1(s, ev);
+        }
         if ((id == KEY_S1_PRESS || id == KEY_S1_REL ||
              id == KEY_PLAY_PRESS || id == KEY_PLAY_REL ||
              id == KEY_USB_CONN || id == KEY_USB_DISC) && s->skip_synth_s1 > 0u) {
             s->skip_synth_s1--;
-            return arri_original_event_push(mgr, ev, notify);
-        }
-        if (id == KEY_MENU_EVENT) {
-            if (s->skip_first_menu) {
-                return rewrite_menu_to_s1(s, mgr, ev, notify);
-            }
-            disarm_and_restore(s, "menu_exit");
-            return arri_original_event_push(mgr, ev, notify);
-        }
-        if (id == KEY_LEFT_PRESS || id == KEY_WHEEL_CCW || id == KEY_DIAL_CCW) {
-            s->skip_first_menu = 0u;
-            uint32_t cat = (s->cat_idx == 0u) ? (ARRI_N_CATS - 1u) : (s->cat_idx - 1u);
-            s->cat_idx = cat;
-            s->idx = cat_to_preset(s, cat);
-            apply_preset(s, s->idx, "prev");
-            if (s->thread_running) {
-                s->anim_x = -140 * 256;
-                s->dirty = 1u;
-                __sync_synchronize();
-            } else {
-                s->anim_x = 0;
-                s->anim_y = 0;
-                s->drawer_h = (ARRI_CAT_COUNT[cat] > 1u) ? (int32_t)(DRAWER_MAX_H << 8) : 0;
-                render_ui_frame(s, 1);
-            }
-            return 0u;
-        }
-        if (id == KEY_RIGHT_PRESS || id == KEY_WHEEL_CW || id == KEY_DIAL_CW) {
-            s->skip_first_menu = 0u;
-            uint32_t cat = (s->cat_idx + 1u >= ARRI_N_CATS) ? 0u : (s->cat_idx + 1u);
-            s->cat_idx = cat;
-            s->idx = cat_to_preset(s, cat);
-            apply_preset(s, s->idx, "next");
-            if (s->thread_running) {
-                s->anim_x = 140 * 256;
-                s->dirty = 1u;
-                __sync_synchronize();
-            } else {
-                s->anim_x = 0;
-                s->anim_y = 0;
-                s->drawer_h = (ARRI_CAT_COUNT[cat] > 1u) ? (int32_t)(DRAWER_MAX_H << 8) : 0;
-                render_ui_frame(s, 1);
-            }
-            return 0u;
-        }
-        if (id == KEY_UP_PRESS || id == KEY_DOWN_PRESS) {
-            s->skip_first_menu = 0u;
-            uint32_t cat = s->cat_idx;
-            if (cat < ARRI_N_CATS && ARRI_CAT_COUNT[cat] > 1u) {
-                uint32_t cnt = ARRI_CAT_COUNT[cat];
-                uint32_t sub = s->cat_sub[cat];
-                if (id == KEY_UP_PRESS) sub = (sub == 0u) ? (cnt - 1u) : (sub - 1u);
-                else sub = (sub + 1u >= cnt) ? 0u : (sub + 1u);
-                s->cat_sub[cat] = (uint8_t)sub;
-                s->idx = cat_to_preset(s, cat);
-                apply_preset(s, s->idx, (id == KEY_UP_PRESS) ? "sub_u" : "sub_d");
-                if (s->thread_running) {
-                    s->anim_y = (id == KEY_UP_PRESS) ? (-22 * 256) : (22 * 256);
-                    s->dirty = 1u;
-                    __sync_synchronize();
-                } else {
-                    s->anim_x = 0;
-                    s->anim_y = 0;
-                    s->drawer_h = (int32_t)(DRAWER_MAX_H << 8);
-                    render_ui_frame(s, 1);
-                }
-            }
-            return 0u;
-        }
-        if (id == KEY_LEFT_REL || id == KEY_RIGHT_REL ||
-            id == KEY_UP_REL || id == KEY_DOWN_REL) {
-            return 0u;
-        }
-        if (id == KEY_ENTER_PRESS) {
-            s->swallow_enter_rel = 1u;
-            disarm_and_restore(s, "lock");
-            /* Wake Sony's UI loop with a harmless key-release so renderFrame runs
-             * immediately and restores the full stock Live View HUD via force_stock_redraw. */
-            post_libobj_event(s, KEY_UP_REL);
-            return 0u;
+            return MLV2_EVT_PASS;
         }
         if (id == KEY_S1_PRESS || id == KEY_S2_PRESS || id == KEY_USB_CONN ||
             id == KEY_MOVIE_PRESS || id == KEY_PLAY_PRESS) {
             if (id == KEY_PLAY_PRESS) s->in_playback = 1u;
             else s->in_playback = 0u;
-            disarm_and_restore(s, "mode_exit");
-            return arri_original_event_push(mgr, ev, notify);
+            disarm_and_restore(s, "cancel_lv");
+            return MLV2_EVT_PASS;
         }
+        return MLV2_EVT_PASS;
     }
-    return arri_original_event_push(mgr, ev, notify);
+
+    /* STATE_ARMED */
+    if ((id == KEY_S1_PRESS || id == KEY_S1_REL ||
+         id == KEY_PLAY_PRESS || id == KEY_PLAY_REL ||
+         id == KEY_USB_CONN || id == KEY_USB_DISC) && s->skip_synth_s1 > 0u) {
+        s->skip_synth_s1--;
+        return MLV2_EVT_PASS;
+    }
+    if (id == KEY_MENU_EVENT) {
+        if (s->skip_first_menu) {
+            return rewrite_menu_to_s1(s, ev);
+        }
+        disarm_and_restore(s, "menu_exit");
+        return MLV2_EVT_PASS;
+    }
+    if (id == KEY_LEFT_PRESS || id == KEY_WHEEL_CCW || id == KEY_DIAL_CCW) {
+        s->skip_first_menu = 0u;
+        uint32_t cat = (s->cat_idx == 0u) ? (ARRI_N_CATS - 1u) : (s->cat_idx - 1u);
+        s->cat_idx = cat;
+        s->idx = cat_to_preset(s, cat);
+        apply_preset(s, s->idx, "prev");
+        if (s->thread_running) {
+            s->anim_x = -140 * 256;
+            s->dirty = 1u;
+            __sync_synchronize();
+        } else {
+            s->anim_x = 0;
+            s->anim_y = 0;
+            s->drawer_h = (ARRI_CAT_COUNT[cat] > 1u) ? (int32_t)(DRAWER_MAX_H << 8) : 0;
+            render_ui_frame(s, 1);
+        }
+        return MLV2_EVT_SWALLOW;
+    }
+    if (id == KEY_RIGHT_PRESS || id == KEY_WHEEL_CW || id == KEY_DIAL_CW) {
+        s->skip_first_menu = 0u;
+        uint32_t cat = (s->cat_idx + 1u >= ARRI_N_CATS) ? 0u : (s->cat_idx + 1u);
+        s->cat_idx = cat;
+        s->idx = cat_to_preset(s, cat);
+        apply_preset(s, s->idx, "next");
+        if (s->thread_running) {
+            s->anim_x = 140 * 256;
+            s->dirty = 1u;
+            __sync_synchronize();
+        } else {
+            s->anim_x = 0;
+            s->anim_y = 0;
+            s->drawer_h = (ARRI_CAT_COUNT[cat] > 1u) ? (int32_t)(DRAWER_MAX_H << 8) : 0;
+            render_ui_frame(s, 1);
+        }
+        return MLV2_EVT_SWALLOW;
+    }
+    if (id == KEY_UP_PRESS || id == KEY_DOWN_PRESS) {
+        s->skip_first_menu = 0u;
+        uint32_t cat = s->cat_idx;
+        if (cat < ARRI_N_CATS && ARRI_CAT_COUNT[cat] > 1u) {
+            uint32_t cnt = ARRI_CAT_COUNT[cat];
+            uint32_t sub = s->cat_sub[cat];
+            if (id == KEY_UP_PRESS) sub = (sub == 0u) ? (cnt - 1u) : (sub - 1u);
+            else sub = (sub + 1u >= cnt) ? 0u : (sub + 1u);
+            s->cat_sub[cat] = (uint8_t)sub;
+            s->idx = cat_to_preset(s, cat);
+            apply_preset(s, s->idx, (id == KEY_UP_PRESS) ? "sub_u" : "sub_d");
+            if (s->thread_running) {
+                s->anim_y = (id == KEY_UP_PRESS) ? (-22 * 256) : (22 * 256);
+                s->dirty = 1u;
+                __sync_synchronize();
+            } else {
+                s->anim_x = 0;
+                s->anim_y = 0;
+                s->drawer_h = (int32_t)(DRAWER_MAX_H << 8);
+                render_ui_frame(s, 1);
+            }
+        }
+        return MLV2_EVT_SWALLOW;
+    }
+    if (id == KEY_LEFT_REL || id == KEY_RIGHT_REL ||
+        id == KEY_UP_REL || id == KEY_DOWN_REL) {
+        return MLV2_EVT_SWALLOW;
+    }
+    if (id == KEY_ENTER_PRESS) {
+        s->swallow_enter_rel = 1u;
+        disarm_and_restore(s, "lock");
+        MlBusApi *bus = (MlBusApi *)(uintptr_t)s->bus_api;
+        if (bus && bus->push_event) {
+            bus->push_event(KEY_UP_REL, 0u, 0u);
+        } else {
+            post_libobj_event(s, KEY_UP_REL);
+        }
+        return MLV2_EVT_SWALLOW;
+    }
+    if (id == KEY_S1_PRESS || id == KEY_S2_PRESS || id == KEY_USB_CONN ||
+        id == KEY_MOVIE_PRESS || id == KEY_PLAY_PRESS) {
+        if (id == KEY_PLAY_PRESS) s->in_playback = 1u;
+        else s->in_playback = 0u;
+        disarm_and_restore(s, "mode_exit");
+        return MLV2_EVT_PASS;
+    }
+    return MLV2_EVT_PASS;
 }
 
 /* ---------------- Mod Loader v2 Action Entrypoint ---------------- */
@@ -1859,6 +1922,18 @@ void arri_live_life(int on) {
     volatile struct arri_live_state *s = ST;
     if (!on) {
         if (s->magic == LIVE_MAGIC) {
+            MlBusApi *bus = (MlBusApi *)(uintptr_t)s->bus_api;
+            if (bus && bus->magic == MLV2_BUS_API_MAGIC) {
+                if (s->ev_handle >= 0 && bus->ev_unsubscribe) {
+                    bus->ev_unsubscribe(s->ev_handle);
+                }
+                if (s->render_handle >= 0 && bus->render_unsubscribe) {
+                    bus->render_unsubscribe(s->render_handle);
+                }
+            }
+            s->ev_handle = -1;
+            s->render_handle = -1;
+            s->bus_api = 0u;
             s->thread_gen++;
             disarm_and_restore(s, "off");
         }
@@ -1870,12 +1945,35 @@ void arri_live_life(int on) {
     uint32_t was_sabin = was_valid ? s->sabin_mounted : 0u;
     uint32_t was_running = was_valid ? s->thread_running : 0u;
     uint32_t was_seq = was_valid ? s->enter_seq : 0u;
+    int32_t prev_ev = was_valid ? s->ev_handle : -1;
+    int32_t prev_rnd = was_valid ? s->render_handle : -1;
+
+    MlBusApi *bus = resolve_bus_api();
+    if (!bus || (bus->caps & MLV2_BUS_CAP_EV) == 0u || !bus->ev_subscribe) {
+        log_evt("bus_miss", 0u, '-', '-', '-', '-');
+        s->magic = 0u;
+        s->bus_api = 0u;
+        s->ev_handle = -1;
+        s->render_handle = -1;
+        return;
+    }
 
     if (!was_valid) {
         s->magic = 0u;
         s->thread_gen = 0u;
         s->thread_running = 0u;
+        s->ev_handle = -1;
+        s->render_handle = -1;
         __sync_synchronize();
+    }
+
+    s->bus_api = (uint32_t)(uintptr_t)bus;
+    uint32_t owner = ((uint32_t)(uintptr_t)__smod_bss) & ~0xFFFu;
+    if (prev_ev < 0) {
+        s->ev_handle = bus->ev_subscribe(owner, 0, arri_bus_event_cb, (void *)(uintptr_t)s);
+    }
+    if (prev_rnd < 0 && (bus->caps & MLV2_BUS_CAP_RENDER) && bus->render_subscribe) {
+        s->render_handle = bus->render_subscribe(owner, MLV2_RENDER_AFTER, 0, arri_bus_render_cb, (void *)(uintptr_t)s);
     }
 
     s->state = STATE_ENTERING_LV;
@@ -1903,8 +2001,6 @@ void arri_live_life(int on) {
 
     if (!was_running) {
         if (!start_thread(s)) {
-            /* Fallback when clone() is unavailable (e.g. single-threaded Unicorn harness):
-             * enter STATE_ARMED immediately; only suppress stock HUD if valid OSD is mapped. */
             int ok = has_valid_osd(s);
             s->hud_suppressed = ok ? 1u : 0u;
             s->state = STATE_ARMED;
@@ -1913,7 +2009,7 @@ void arri_live_life(int on) {
             }
             s->dirty = 0u;
             s->need_full_clear = 0u;
-            __sync_synchronize();
         }
     }
+    __sync_synchronize();
 }

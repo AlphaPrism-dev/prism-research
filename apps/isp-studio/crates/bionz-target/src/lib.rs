@@ -35,6 +35,10 @@ pub struct TargetFile {
     pub oril_b8: u32,
     #[serde(default)]
     pub oril_bc: u32,
+    /// `ORIL` header word at PA 0x035C6000 + 0x48; TGT1 aux disambiguator for entries sharing
+    /// (oril_b8, oril_bc) (ILCE-6100 1.00 vs ILCE-6400 8.2.6.0, E9106); 0 = none.
+    #[serde(default)]
+    pub oril_aux48: u32,
     /// `libObj.so` `EventManager::push(Event*, bool)` VA and its 12-byte prologue (lowercase hex).
     #[serde(default)]
     pub event_push_va: u32,
@@ -244,7 +248,10 @@ mod tests {
         assert_eq!(t.record31_ec_pa, 0);
         assert_eq!(t.pp_mode_pa, None);
         let a6100 = get("a6100").unwrap();
-        assert_eq!(a6100.oril_b8, 0);
+        assert_eq!(a6100.oril_b8, 0x644F_1000);
+        assert_eq!(a6100.oril_bc, 0x000D_0798);
+        assert_eq!(a6100.oril_aux48, 0xFA00_5A0E);
+        assert_eq!(t.oril_aux48, 0xFA00_5A12);
         assert_eq!(a6100.event_push_orig_bytes, None);
         assert_eq!(a6100.event_push_resume_va, 0);
         assert_eq!(a6100.record31_ec_pa, 0);

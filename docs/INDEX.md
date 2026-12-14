@@ -33,6 +33,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | [LIBMPR_RESEARCH_MAP.md](LIBMPR_RESEARCH_MAP.md) | `libmpr.so` (`ILCE-6400` 2.00) static mass research: 10 domain shards (`M1A`–`M9R`), ELF ABI/imports/exports/tags/functions, with a fail-closed dashboard |
 | [LIBOBJ_RESEARCH_MAP.md](LIBOBJ_RESEARCH_MAP.md) | `libObj.so` (`ILCE-6400` 2.00) static mass research: 10 domain shards (`O1A`–`O9R`), `DefRootView`, `WidgetLayouter`, `InfMovieEncoder`, with a fail-closed dashboard |
 | [UXCSCN_RESEARCH_MAP.md](UXCSCN_RESEARCH_MAP.md) | `.uxc` / `.uxd` UI scene & resource containers (`#uxcscn`): 7 domain shards (`X1A`–`X9R`) over 228 containers and 12 `libObj.so`/`viewUnified2.so` anchors, with a fail-closed dashboard |
+| [UXC runtime loading & native widget contracts (E9905)](evidence/9905-uxc-runtime-loading-and-native-widget-contracts.md) | `ResourceManager::setDatabase` (`global.xdb`), `libra::getArchive` 8-slot LRU cache, cross-body `WidgetLayouter::getWidget` / `GEN_Panel` / `GEN_Label` contracts, `src/a6400/uxc_codec.py`, `tools/uxc_patcher.py`, `tools/research/uxc_overlay_probe.py`, and `tools/research/film_texture_dsp.py` |
 | [VIEWUNIFIED2_RESEARCH_MAP.md](VIEWUNIFIED2_RESEARCH_MAP.md) | `viewUnified2.so` (`ILCE-6400` 2.00) static mass research: 10 domain shards (`V1A`–`V9R`), panel aspect, Movie REC, and external UI, with a fail-closed dashboard |
 | [avcam-map-a7m3/](avcam-map-a7m3/) | `ILCE-7M3` FW 4.04 `av-cam.bin` 10-shard cross-body static census and progress dashboards |
 | [mass_research_backlog.md](mass_research_backlog.md) | Tier 1–4 mass-research backlog, 12-row binary maturity dashboard, and per-shard backlog breakdown |
@@ -58,7 +59,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | [External ILCE-6000 emulator receipt](evidence/external-a6000-emulator/README.md) | `sony-a6000` (CXD90014) machine, observations against the source build and boundaries; not an a6400 milestone |
 | [LIVE_CAMERA_EMULATOR_WORKFLOW.md](LIVE_CAMERA_EMULATOR_WORKFLOW.md) | Safe read-only live camera observation and emulator handoff workflow |
 | [NATIVE_USB_DEBUGGER.md](NATIVE_USB_DEBUGGER.md) | Native USB debugger protocol, per-body qualification and safety rules |
-| [MOD_LOADER_V2_DESIGN.md](MOD_LOADER_V2_DESIGN.md) | Mod Loader v2 guard, `ML2Q` v2 ASLR relocations, `core.bin`, and `SMOD v2` runtime specification |
+| [MOD_LOADER_V2_DESIGN.md](MOD_LOADER_V2_DESIGN.md) | Mod Loader v2 guard, `ML2Q` v2 ASLR relocations, `core.bin` (`CTX_VERSION 7` / `MlBusApi` `BUS1`), RAM-only `.uxc` bind-mounts, and `SMOD v2` runtime specification |
 | [MOD_MANAGER_GUI.md](MOD_MANAGER_GUI.md) | Desktop/Web Mod Manager GUI, 1-click USB / SD-Boot install flows, and ledger restore |
 | [ILCE7C_FAST_DEV.md](ILCE7C_FAST_DEV.md) | Fast build, flash, hot-reload, and hardware-test workflow for `ILCE-7C` FW 2.03 |
 | [ILCE-7C automated FilmSimulations verification (E0888)](evidence/0888-ilce-7c-203-automated-filmsims-verification.md) | Physical `ILCE-7C` FW 2.03 single-cable `PC Remote` lockstep (`focus-awbl`), touchless `PP Off <-> PP8` suite, fail-closed view hardening, and Stage 2 `.ARW` parity tooling ([plan](plans/film-sims-automated-testing-plan.md)) |

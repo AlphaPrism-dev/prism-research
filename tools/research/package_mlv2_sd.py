@@ -44,6 +44,10 @@ def build_mlv2_sd_package(
     for mod_path in mod_list:
         if mod_path.name == "SubmenuTest.mod":
             raise ValueError("Refusing to package Unicorn-only fixture SubmenuTest.mod for camera use (E0846)")
+    if mod_list:
+        from src.a6400.mod_manager.catalog import resolve_required_mod_paths
+
+        mod_list, _auto_deps = resolve_required_mod_paths(mod_list, target_id=norm_target)
     if mod_list or dir_list or slim:
         for mod_path in mod_list:
             members[mod_path.name] = mod_path.read_bytes()
@@ -81,7 +85,7 @@ def build_mlv2_sd_package(
         if not icon.is_file():
             icon = PROJECT_ROOT / "mods/mods_tab_look/mods_tab_icon.rle"
         verified_assets = (
-            ("MenuTouchFull.mod", touch, "128881e4e274d7aeb5865250594064d90f773ce3f8e6620fce0e1f675ee6edfa"),
+            ("MenuTouchFull.mod", touch, "02b7cb84fb70bce6ab2e6004e8eb08703d7e780e858f2b3c0c971111527693b6"),
             ("ModsTabIcon.rle", icon, "1690720dce59a39505284190f049425e8fcceef3c6c302288c19b3ff17ae0fc6"),
         )
         for member_name, path, expected in verified_assets:

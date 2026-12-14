@@ -22,6 +22,8 @@ records = [
   "E1881",
   "E1882",
   "E1883",
+
+  "E9652:a7m3",
 ]
 deep_reviewed = [
   "E0759",
@@ -162,3 +164,9 @@ severity = "high"
 effect = "Reading 90d515cf... map VAs directly from physical ILCE-6400 /dev/mem lands on unrelated static data or shifted code."
 rule = "Translate 90d515cf... VAs to dd8f8d0c... via tools.research.avcam_xbuild before live reads, and read only on function-exact, function-aligned, data-anchor, or data-bracketed + bytes-equal."
 evidence = ["E1880", "E1881", "E1883"]
+[[claim]]
+id = "AVC08"
+entities = ["avcam.a7m3_404"]
+status = "verified-offline"
+text = "ILCE-7M3 4.04 av-cam.bin (e1b0f84e...) Thumb-2 PIC consumer scan and Unicorn replay resolved 4 S2C tags (CC, CCNR, face_priority_tracking_mode, face_record_on) and 6 S2F tags (BLSeq, SPI, glee_reg, lens_chroma_aberr_data, lens_distortion_data, sio_hibiki), leaving 6 unreferenced tags UNMAPPED."
+evidence = ["E9652:a7m3"]

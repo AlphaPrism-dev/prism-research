@@ -290,5 +290,108 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(err["error_code"], "driver_missing")
 
 
+
+
+class TestFlashRamFastDriverSwap(unittest.TestCase):
+    def _fake_usb_driver(self, records, *, verified=True):
+        ud = mock.Mock()
+        ud.scan_sony_usb.return_value = records
+        ud.classify_device.side_effect = usb_driver.classify_device
+        ud.helper_status.return_value = (
+            {"verified": True, "path": "wdi-simple.exe"}
+            if verified
+            else {"verified": False, "detail": "wdi-simple.exe missing"}
+        )
+        return ud
+
+    def test_swaps_usbstor_msc_to_winusb_and_restores_on_exit_and_error(self):
+        from tools.native_camera.mlv2.flash_ram_fast import temporary_msc_winusb_swap
+
+        a7c_msc = UsbDeviceRecord(r"USB\VID_054C&PID_0D29\1", 0x054C, 0x0D29, None, "USBSTOR", "ILCE-7C")
+        calls = []
+
+        class _FakeBroker:
+            def __init__(self, data_dir):
+                calls.append(("init", Path(data_dir)))
+
+            def call(self, cmd, **kw):
+                calls.append((cmd, kw))
+                return {"status": "bound"}
+
+            def close(self):
+                calls.append(("close",))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ud = self._fake_usb_driver([a7c_msc], verified=True)
+            with temporary_msc_winusb_swap(
+                0x0D29,
+                data_dir=Path(tmp),
+                broker_factory=_FakeBroker,
+                usb_driver_mod=ud,
+                senser_present_fn=lambda: False,
+            ) as st:
+                self.assertEqual(st["swapped"], [0x0D29])
+                self.assertEqual(calls[1], ("bind", {"pid": 0x0D29}))
+            self.assertEqual(st["restored"], [0x0D29])
+            self.assertEqual(calls[-2:], [("restore", {"pid": 0x0D29}), ("close",)])
+
+            # Exception inside the session must still restore USBSTOR and close broker.
+            calls.clear()
+            with self.assertRaises(RuntimeError):
+                with temporary_msc_winusb_swap(
+                    0x0D29,
+                    data_dir=Path(tmp),
+                    broker_factory=_FakeBroker,
+                    usb_driver_mod=ud,
+                    senser_present_fn=lambda: False,
+                ):
+                    raise RuntimeError("flash aborted")
+            self.assertIn(("restore", {"pid": 0x0D29}), calls)
+            self.assertEqual(calls[-1], ("close",))
+
+    def test_noop_when_disabled_senser_present_already_winusb_or_unverified(self):
+        from tools.native_camera.mlv2.flash_ram_fast import temporary_msc_winusb_swap
+
+        a7c_msc = UsbDeviceRecord(r"USB\VID_054C&PID_0D29\1", 0x054C, 0x0D29, None, "USBSTOR", "ILCE-7C")
+        a7c_winusb = UsbDeviceRecord(r"USB\VID_054C&PID_0D29\1", 0x054C, 0x0D29, None, "WinUSB", "ILCE-7C")
+        broker_factory = mock.Mock()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with temporary_msc_winusb_swap(
+                0x0D29,
+                data_dir=Path(tmp),
+                enabled=False,
+                broker_factory=broker_factory,
+                usb_driver_mod=self._fake_usb_driver([a7c_msc]),
+                senser_present_fn=lambda: False,
+            ):
+                pass
+            with temporary_msc_winusb_swap(
+                0x0D29,
+                data_dir=Path(tmp),
+                broker_factory=broker_factory,
+                usb_driver_mod=self._fake_usb_driver([a7c_msc]),
+                senser_present_fn=lambda: True,
+            ):
+                pass
+            with temporary_msc_winusb_swap(
+                0x0D29,
+                data_dir=Path(tmp),
+                broker_factory=broker_factory,
+                usb_driver_mod=self._fake_usb_driver([a7c_winusb]),
+                senser_present_fn=lambda: False,
+            ):
+                pass
+            with temporary_msc_winusb_swap(
+                0x0D29,
+                data_dir=Path(tmp),
+                broker_factory=broker_factory,
+                usb_driver_mod=self._fake_usb_driver([a7c_msc], verified=False),
+                senser_present_fn=lambda: False,
+            ):
+                pass
+        broker_factory.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

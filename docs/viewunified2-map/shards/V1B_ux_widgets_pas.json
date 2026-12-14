@@ -23,9 +23,10 @@
       "vaddr": "0x00409630",
       "size": 44,
       "cpp_class": "CmnViewInputServiceWrapper",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -33,9 +34,10 @@
       "vaddr": "0x0040965c",
       "size": 40,
       "cpp_class": "CmnViewInputServiceWrapper",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -63,9 +65,10 @@
       "vaddr": "0x0055c160",
       "size": 644,
       "cpp_class": "PAS_DialZoom",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -73,9 +76,10 @@
       "vaddr": "0x0055c3e8",
       "size": 168,
       "cpp_class": "PAS_DialZoom",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -143,9 +147,10 @@
       "vaddr": "0x00565610",
       "size": 332,
       "cpp_class": "PAS_DialScale",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -153,9 +158,10 @@
       "vaddr": "0x00565760",
       "size": 176,
       "cpp_class": "PAS_DialScale",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -193,9 +199,10 @@
       "vaddr": "0x00567e78",
       "size": 54,
       "cpp_class": "PAS_DialSelect",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -223,9 +230,10 @@
       "vaddr": "0x00569128",
       "size": 16,
       "cpp_class": "PAS_CheckBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -283,9 +291,10 @@
       "vaddr": "0x00570110",
       "size": 152,
       "cpp_class": "PAS_2WayButton",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -293,9 +302,10 @@
       "vaddr": "0x005701a8",
       "size": 156,
       "cpp_class": "PAS_2WayButton",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -323,9 +333,10 @@
       "vaddr": "0x00570af4",
       "size": 444,
       "cpp_class": "PAS_ExposureCompensationIconNum",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -383,9 +394,10 @@
       "vaddr": "0x00573f8c",
       "size": 228,
       "cpp_class": "PAS_ModeDial",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -393,9 +405,10 @@
       "vaddr": "0x0057449c",
       "size": 16,
       "cpp_class": "PAS_ModeDial",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -413,9 +426,10 @@
       "vaddr": "0x00575cf0",
       "size": 68,
       "cpp_class": "PAS_Icon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -423,9 +437,10 @@
       "vaddr": "0x00575d44",
       "size": 108,
       "cpp_class": "PAS_Icon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -433,9 +448,10 @@
       "vaddr": "0x00575e1e",
       "size": 24,
       "cpp_class": "PAS_Icon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -473,9 +489,10 @@
       "vaddr": "0x00577240",
       "size": 44,
       "cpp_class": "PAS_FaceFrame",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -523,9 +540,10 @@
       "vaddr": "0x00579f06",
       "size": 122,
       "cpp_class": "PAS_LabelScrollMultiStr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -553,9 +571,10 @@
       "vaddr": "0x0057b4c4",
       "size": 28,
       "cpp_class": "PAS_ValueEV",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -563,9 +582,10 @@
       "vaddr": "0x0057b4e0",
       "size": 144,
       "cpp_class": "PAS_ValueEV",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -573,9 +593,10 @@
       "vaddr": "0x0057b570",
       "size": 72,
       "cpp_class": "PAS_ValueEV",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -583,9 +604,10 @@
       "vaddr": "0x0057b5b8",
       "size": 128,
       "cpp_class": "PAS_ValueEV",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -633,9 +655,10 @@
       "vaddr": "0x0057cef4",
       "size": 244,
       "cpp_class": "PAS_FlashCompensation",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -643,9 +666,10 @@
       "vaddr": "0x0057cfe8",
       "size": 152,
       "cpp_class": "PAS_FlashCompensation",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -663,9 +687,10 @@
       "vaddr": "0x0057d1b8",
       "size": 68,
       "cpp_class": "PAS_BarScroll",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -673,9 +698,10 @@
       "vaddr": "0x0057d20c",
       "size": 84,
       "cpp_class": "PAS_BarScroll",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -683,9 +709,10 @@
       "vaddr": "0x0057d484",
       "size": 26,
       "cpp_class": "PAS_BarScroll",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -763,9 +790,10 @@
       "vaddr": "0x00583d4c",
       "size": 108,
       "cpp_class": "PAS_FocusWindow",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -863,9 +891,10 @@
       "vaddr": "0x0058854c",
       "size": 122,
       "cpp_class": "PAS_BtnComboBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -933,9 +962,10 @@
       "vaddr": "0x005920b0",
       "size": 2072,
       "cpp_class": "PAS_BarScale",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -943,9 +973,10 @@
       "vaddr": "0x005928c8",
       "size": 48,
       "cpp_class": "PAS_BarScale",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -973,9 +1004,10 @@
       "vaddr": "0x005930f8",
       "size": 88,
       "cpp_class": "PAS_BarScale",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -983,9 +1015,10 @@
       "vaddr": "0x005933bc",
       "size": 18,
       "cpp_class": "PAS_BarScale",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1013,9 +1046,10 @@
       "vaddr": "0x0059683c",
       "size": 16,
       "cpp_class": "PAS_IconMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1023,9 +1057,10 @@
       "vaddr": "0x0059689c",
       "size": 16,
       "cpp_class": "PAS_IconMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1033,9 +1068,10 @@
       "vaddr": "0x005968ac",
       "size": 16,
       "cpp_class": "PAS_IconMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1043,9 +1079,10 @@
       "vaddr": "0x005968cc",
       "size": 16,
       "cpp_class": "PAS_IconMulti",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1073,9 +1110,10 @@
       "vaddr": "0x00599412",
       "size": 24,
       "cpp_class": "PAS_BtnImage",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1083,9 +1121,10 @@
       "vaddr": "0x0059948c",
       "size": 30,
       "cpp_class": "PAS_BtnImage",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1113,9 +1152,10 @@
       "vaddr": "0x0059a560",
       "size": 424,
       "cpp_class": "PAS_BtnComboLabel",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1163,9 +1203,10 @@
       "vaddr": "0x0059d548",
       "size": 16,
       "cpp_class": "PAS_LabelNorm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1173,9 +1214,10 @@
       "vaddr": "0x0059d558",
       "size": 16,
       "cpp_class": "PAS_LabelNorm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1213,9 +1255,10 @@
       "vaddr": "0x005a20e4",
       "size": 24,
       "cpp_class": "PAS_BtnPopup",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1223,9 +1266,10 @@
       "vaddr": "0x005a2114",
       "size": 24,
       "cpp_class": "PAS_BtnPopup",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1243,9 +1287,10 @@
       "vaddr": "0x005a2988",
       "size": 28,
       "cpp_class": "PAS_BtnImageString",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1253,9 +1298,10 @@
       "vaddr": "0x005a29c0",
       "size": 24,
       "cpp_class": "PAS_BtnImageString",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1263,9 +1309,10 @@
       "vaddr": "0x005a2af0",
       "size": 30,
       "cpp_class": "PAS_BtnImageString",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1273,9 +1320,10 @@
       "vaddr": "0x005a2b10",
       "size": 24,
       "cpp_class": "PAS_BtnImageString",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1303,9 +1351,10 @@
       "vaddr": "0x005a3e06",
       "size": 16,
       "cpp_class": "PAS_IconLevelBarAndSetting",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1313,9 +1362,10 @@
       "vaddr": "0x005a3e16",
       "size": 16,
       "cpp_class": "PAS_IconLevelBarAndSetting",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1353,9 +1403,10 @@
       "vaddr": "0x005a413c",
       "size": 106,
       "cpp_class": "PAS_IconLevelBarAndSetting",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1373,9 +1424,10 @@
       "vaddr": "0x005a42fc",
       "size": 164,
       "cpp_class": "PAS_IconLevelBarAndSetting",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1393,9 +1445,10 @@
       "vaddr": "0x005a45cc",
       "size": 36,
       "cpp_class": "PAS_IconLevelBarAndSetting",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1403,9 +1456,10 @@
       "vaddr": "0x005a45fc",
       "size": 152,
       "cpp_class": "PAS_IconLevelBarAndSetting",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1423,9 +1477,10 @@
       "vaddr": "0x005a47ec",
       "size": 16,
       "cpp_class": "PAS_WorldMap",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1473,9 +1528,10 @@
       "vaddr": "0x005a4d12",
       "size": 12,
       "cpp_class": "PAS_BtnImageTpBalloon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1503,9 +1559,10 @@
       "vaddr": "0x005a7b6e",
       "size": 16,
       "cpp_class": "PAS_LabelWithMultiText",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1513,9 +1570,10 @@
       "vaddr": "0x005a7dec",
       "size": 30,
       "cpp_class": "PAS_LabelWithMultiText",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1533,9 +1591,10 @@
       "vaddr": "0x005a8548",
       "size": 26,
       "cpp_class": "PAS_LabelAutoLine",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1563,9 +1622,10 @@
       "vaddr": "0x005a95ac",
       "size": 68,
       "cpp_class": "PAS_BarZoom_C",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1573,9 +1633,10 @@
       "vaddr": "0x005a9778",
       "size": 100,
       "cpp_class": "PAS_BarZoom_C",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1603,9 +1664,10 @@
       "vaddr": "0x005ad298",
       "size": 22,
       "cpp_class": "PAS_PanoramaHorizGuide",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1623,9 +1685,10 @@
       "vaddr": "0x005ad434",
       "size": 16,
       "cpp_class": "PAS_QRCode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1683,9 +1746,10 @@
       "vaddr": "0x005b1a98",
       "size": 132,
       "cpp_class": "PAS_DialDouble",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1693,9 +1757,10 @@
       "vaddr": "0x005b1b1c",
       "size": 192,
       "cpp_class": "PAS_DialDouble",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1723,9 +1788,10 @@
       "vaddr": "0x005b323c",
       "size": 22,
       "cpp_class": "PAS_PanoramaVertGuide",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1743,9 +1809,10 @@
       "vaddr": "0x005b34c2",
       "size": 36,
       "cpp_class": "PAS_BarSlide",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1763,9 +1830,10 @@
       "vaddr": "0x005b7b0c",
       "size": 50,
       "cpp_class": "PAS_FolderSelection",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1813,9 +1881,10 @@
       "vaddr": "0x005b863c",
       "size": 26,
       "cpp_class": "PAS_BarCtrlDial",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1823,9 +1892,10 @@
       "vaddr": "0x005b885e",
       "size": 16,
       "cpp_class": "PAS_BarCtrlDial",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1843,9 +1913,10 @@
       "vaddr": "0x005b899c",
       "size": 58,
       "cpp_class": "PAS_BarCtrlDial",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1853,9 +1924,10 @@
       "vaddr": "0x005b8a58",
       "size": 100,
       "cpp_class": "PAS_BarCtrlDial",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1863,9 +1935,10 @@
       "vaddr": "0x005b9220",
       "size": 138,
       "cpp_class": "PAS_BarCtrlDial",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1873,9 +1946,10 @@
       "vaddr": "0x005b97b4",
       "size": 172,
       "cpp_class": "PAS_BarCtrlDial",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1913,9 +1987,10 @@
       "vaddr": "0x005b9e0e",
       "size": 16,
       "cpp_class": "PAS_LabelDate",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1923,9 +1998,10 @@
       "vaddr": "0x005ba01c",
       "size": 560,
       "cpp_class": "PAS_LabelDate",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1933,9 +2009,10 @@
       "vaddr": "0x005ba24c",
       "size": 86,
       "cpp_class": "PAS_LabelDate",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1973,9 +2050,10 @@
       "vaddr": "0x005bab88",
       "size": 1202,
       "cpp_class": "PAS_ZoneArea_C",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1993,9 +2071,10 @@
       "vaddr": "0x005bb34a",
       "size": 1202,
       "cpp_class": "PAS_ZoneArea_C",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2043,9 +2122,10 @@
       "vaddr": "0x005bd228",
       "size": 456,
       "cpp_class": "PAS_AfTrackingSpeed",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2073,9 +2153,10 @@
       "vaddr": "0x005be52e",
       "size": 44,
       "cpp_class": "PAS_WaterLeveling",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2103,9 +2184,10 @@
       "vaddr": "0x005c47e4",
       "size": 40,
       "cpp_class": "PAS_BarProgress",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2223,9 +2305,10 @@
       "vaddr": "0x005cc9fa",
       "size": 24,
       "cpp_class": "PAS_IconTransmission",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -9832,8 +9915,8 @@
     "total": 223,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 97,
-    "spec_ready": 126,
+    "decompiled": 14,
+    "spec_ready": 209,
     "sample_entries": [
       {
         "vaddr": "0x0040129c",

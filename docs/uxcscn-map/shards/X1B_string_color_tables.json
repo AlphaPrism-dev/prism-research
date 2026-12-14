@@ -5,7 +5,7 @@
   "phase": 1,
   "summary": "All 34 `string_*.uxc` UTF-8 localization tables (`0x1e` namespace), `color_cmn.uxc` (`0x3a` RGBA8888), `lang_cmn.uxc` (`0x36` font names), and `style_cmn.uxc` (`0x26` text/widget styles).",
   "owner": "unassigned",
-  "status": "UNMAPPED",
+  "status": "SPEC_READY",
   "questions": [
     "What are the remaining fields of the 36-byte `style_cmn.uxc` records beyond `res_id`, `0x08`, and foreground RGBA8888?",
     "Why does `string_canadianfrench.uxc` use `table_mode=0` while the other 33 `string_*.uxc` files use `table_mode=3`?"
@@ -27,12 +27,13 @@
         "entry_count": 35,
         "valid_entries": 28,
         "first_res_id": "0x3a094000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
-          "map:uxcscn#UXC04"
+          "map:uxcscn#UXC04",
+          "E9896"
         ],
-        "note": "8-byte (u32 res_id 0x3a094000|idx, u32 rgba8888) record structure decoded."
+        "note": "Live Unicorn 2.1.4 verified all 36 slots via libObj.so 0x0079d5a4; 28/35 valid 0x3a RGBA8888 records matching libObj.so 0x0079e666."
       },
       {
         "name": "lang_cmn.uxc",
@@ -44,12 +45,13 @@
         "entry_count": 47,
         "valid_entries": 47,
         "first_res_id": "0x36066000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
-          "map:uxcscn#UXC04"
+          "map:uxcscn#UXC04",
+          "E9896"
         ],
-        "note": "(u32 res_id 0x36066000|idx, NUL-terminated ASCII font name) record structure decoded."
+        "note": "Live Unicorn 2.1.4 verified all 48 slots + 78 alcor::FontAttribute getter calls (0x00789876/0x00789884); mixed 5 0x36 ASCII font names + 42 0x26 language/alignment records."
       },
       {
         "name": "string_arabic.uxc",
@@ -61,13 +63,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 458880 UTF-8 B); mode=3 thresh=1809 (payload 506436 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_brazilianportuguese.uxc",
@@ -79,13 +82,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 327565 UTF-8 B); mode=3 thresh=2484 (payload 374988 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_bulgarian.uxc",
@@ -97,13 +101,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 535342 UTF-8 B); mode=3 thresh=1623 (payload 582656 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_canadianfrench.uxc",
@@ -115,13 +120,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (full 7779-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 203608 UTF-8 B); mode=0 (payload 254360 B <= 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_croatian.uxc",
@@ -133,13 +139,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 312235 UTF-8 B); mode=3 thresh=2564 (payload 359536 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_czech.uxc",
@@ -151,13 +158,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 326223 UTF-8 B); mode=3 thresh=2511 (payload 373596 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_danish.uxc",
@@ -169,13 +177,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 307992 UTF-8 B); mode=3 thresh=2600 (payload 355192 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_dutch.uxc",
@@ -187,13 +196,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 325034 UTF-8 B); mode=3 thresh=2541 (payload 372272 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_english.uxc",
@@ -205,13 +215,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "DECOMPILED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "map:uxcscn#UXC03"
+          "map:uxcscn#UXC03",
+          "E9896"
         ],
-        "note": "Mode-3 offset table and (u32 res_id, UTF-8 NUL-terminated string) schema verified against CautionConfig.so."
+        "note": "Live Unicorn 2.1.4 (full 7779-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 302802 UTF-8 B); mode=3 thresh=2825 (payload 349676 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_finnish.uxc",
@@ -223,13 +234,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 304762 UTF-8 B); mode=3 thresh=2605 (payload 352112 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_french.uxc",
@@ -241,13 +253,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 354681 UTF-8 B); mode=3 thresh=2389 (payload 401956 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_german.uxc",
@@ -259,13 +272,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 334523 UTF-8 B); mode=3 thresh=2475 (payload 381652 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_greek.uxc",
@@ -277,13 +291,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 582725 UTF-8 B); mode=3 thresh=1574 (payload 630100 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_hindi.uxc",
@@ -295,13 +310,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 731531 UTF-8 B); mode=3 thresh=1199 (payload 778872 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_hungarian.uxc",
@@ -313,13 +329,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 342829 UTF-8 B); mode=3 thresh=2413 (payload 390108 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_indonesia.uxc",
@@ -331,13 +348,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 304982 UTF-8 B); mode=3 thresh=2586 (payload 352372 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_italian.uxc",
@@ -349,13 +367,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 347796 UTF-8 B); mode=3 thresh=2406 (payload 395080 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_japanese.uxc",
@@ -367,13 +386,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 385647 UTF-8 B); mode=3 thresh=2311 (payload 432356 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_korean.uxc",
@@ -385,13 +405,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 348324 UTF-8 B); mode=3 thresh=2393 (payload 395528 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_malay.uxc",
@@ -403,13 +424,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 302718 UTF-8 B); mode=3 thresh=2605 (payload 349900 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_norwegian.uxc",
@@ -421,13 +443,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 298207 UTF-8 B); mode=3 thresh=2623 (payload 345628 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_persian.uxc",
@@ -439,13 +462,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 504029 UTF-8 B); mode=3 thresh=1758 (payload 551584 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_polish.uxc",
@@ -457,13 +481,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 327936 UTF-8 B); mode=3 thresh=2504 (payload 375180 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_portuguese.uxc",
@@ -475,13 +500,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 323233 UTF-8 B); mode=3 thresh=2523 (payload 370428 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_romanian.uxc",
@@ -493,13 +519,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 342131 UTF-8 B); mode=3 thresh=2422 (payload 389644 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_russian.uxc",
@@ -511,13 +538,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 552402 UTF-8 B); mode=3 thresh=1630 (payload 599748 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_simplifiedchinese.uxc",
@@ -529,13 +557,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 252270 UTF-8 B); mode=3 thresh=3191 (payload 299552 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_spanish.uxc",
@@ -547,13 +576,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 335370 UTF-8 B); mode=3 thresh=2470 (payload 382600 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_swedish.uxc",
@@ -565,13 +595,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 302085 UTF-8 B); mode=3 thresh=2650 (payload 349304 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_thai.uxc",
@@ -583,13 +614,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 700439 UTF-8 B); mode=3 thresh=1348 (payload 747880 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_traditionalchinese.uxc",
@@ -601,13 +633,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 254492 UTF-8 B); mode=3 thresh=3163 (payload 301760 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_turkish.uxc",
@@ -619,13 +652,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 318415 UTF-8 B); mode=3 thresh=2530 (payload 365468 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_ukrainian.uxc",
@@ -637,13 +671,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 549781 UTF-8 B); mode=3 thresh=1609 (payload 597080 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "string_vietnamese.uxc",
@@ -655,13 +690,14 @@
         "entry_count": 7778,
         "valid_entries": 7216,
         "first_res_id": "0x1e04e000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0513",
           "E0857",
-          "index:uxcscn_map"
+          "index:uxcscn_map",
+          "E9896"
         ],
-        "note": "String table header and offset table verified; UTF-8 records match string_english.uxc."
+        "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 381567 UTF-8 B); mode=3 thresh=2203 (payload 428936 B > 262,136 B max mode-0 offset)."
       },
       {
         "name": "style_cmn.uxc",
@@ -673,12 +709,13 @@
         "entry_count": 59,
         "valid_entries": 59,
         "first_res_id": "0x2607a000",
-        "state": "LOCATED",
+        "state": "SPEC_READY",
         "evidence": [
           "E0857",
-          "map:uxcscn#UXC04"
+          "map:uxcscn#UXC04",
+          "E9896"
         ],
-        "note": "36-byte style records with 0x2607a000|idx and RGBA8888 color located; remaining style fields unverified."
+        "note": "Live Unicorn 2.1.4 verified all 60 slots + 302 alcor::FontAttribute getter calls (0x00789876..0x0078991c); 33 mask=0x0006 (24 B) + 26 mask=0x0008 (36 B) records."
       }
     ],
     "anchors": []

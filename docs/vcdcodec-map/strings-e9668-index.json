@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "evidence": "E9668",
+  "vcd_sha256": "18b06ba859d7849c702b3d77c9e86c9141f29b70c0989aa036758dc8f1c09cb2",
+  "rows": 1452,
+  "method_counts": {
+    "BR_DS_JAL_DS_ADDIU": 22,
+    "BR_DS_LUI_ADDIU": 353,
+    "GP_ADDIU": 4,
+    "JAL_DS_ADDIU": 9,
+    "LUI_ADDIU": 1064
+  },
+  "parts": [
+    {
+      "file": "strings-e9668-01.jsonl",
+      "rows": 1452,
+      "bytes": 109805,
+      "sha256": "6dee302400a5080d4eb91816feec9ae30a71adac1e995dc2bfde793fcc003a65"
+    }
+  ]
+}

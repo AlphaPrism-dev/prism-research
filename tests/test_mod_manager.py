@@ -80,9 +80,17 @@ def _make_smod_v2(
     return bytes(blob) + code
 
 
-def _create_fake_mlv2_dir(path: Path, *, reload_capable: bool = True, corrupt: bool = False) -> dict[str, object]:
+def _create_fake_mlv2_dir(
+    path: Path,
+    *,
+    reload_capable: bool = True,
+    tgt1_capable: bool = True,
+    corrupt: bool = False,
+) -> dict[str, object]:
     path.mkdir(parents=True, exist_ok=True)
     core = b"MLCR" + (b"/tmp_bt/mlv2/reload\x00" if reload_capable else b"\x00" * 24)
+    if tgt1_capable:
+        core += b"oril_id\x00ctx_v4_migrated\x00tgt_aux_nomatch\x00"
     entries = (0x05662A19, 0x05662A69, 0x05662A79)
     req = struct.pack("<4I3I2I", 0x5132484D, 2, 0x05662760, 912, *entries, 0x12345678, 0)
     guard = b"GUARDARM"
@@ -1108,7 +1116,7 @@ class TestGuiBridgeAndWebServer(unittest.TestCase):
 
 def _create_fake_mlv2_a6400a_dir(path: Path) -> dict[str, object]:
     path.mkdir(parents=True, exist_ok=True)
-    core = b"MLCR/tmp_bt/mlv2/reload\x00A6400A"
+    core = b"MLCR/tmp_bt/mlv2/reload\x00A6400A" + b"oril_id\x00ctx_v4_migrated\x00tgt_aux_nomatch\x00"
     entries = (0x05D76B15, 0x05D76B65, 0x05D76B75)
     req = struct.pack("<4I3I2I", 0x5132484D, 2, 0x05D76800, 1028, *entries, 0x707BBA7F, 0)
     (path / "core.bin").write_bytes(core)
@@ -1380,11 +1388,11 @@ class TestRearLcd60fpsMod(unittest.TestCase):
         info_6400a = parse_smod(mod_6400a, filename="RearLcd60fps.mod")
         self.assertEqual(info_6400.name, "Rear LCD 60fps")
         self.assertEqual(info_6400a.name, "Rear LCD 60fps")
-        self.assertEqual(info_6400.bss_size, 32)
+        self.assertEqual(info_6400.bss_size, 36)
+        self.assertTrue(info_6400.has_targets)
+        self.assertEqual(info_6400.hook_count, 0)
         self.assertEqual(info_6400a.bss_size, 32)
-        self.assertEqual(info_6400.hooks[0]["target"], "0x0401f204")
         self.assertEqual(info_6400a.hooks[0]["target"], "0x0405c204")
-        self.assertEqual(info_6400.hooks[0]["orig_hex"], ORIG_BACKUP_READ_14B.hex())
         self.assertEqual(info_6400a.hooks[0]["orig_hex"], ORIG_BACKUP_READ_14B.hex())
 
         libb_a = (
@@ -2634,8 +2642,9 @@ class TestIlce7cTargets(unittest.TestCase):
             ):
                 self.assertTrue(by_id_203[mod_id]["available"], f"a7c_203 {mod_id} should be available")
                 self.assertEqual(by_id_203[mod_id]["smod"]["version"], 2, mod_id)
-            self.assertEqual(by_id_203["menu_touch_full"]["smod"]["hook_count"], 3)
-            self.assertEqual(by_id_203["rear_lcd_60fps"]["smod"]["hook_count"], 1)
+            self.assertTrue(by_id_203["menu_touch_full"]["smod"]["has_targets"])
+            self.assertEqual(by_id_203["menu_touch_full"]["smod"]["hook_count"], 0)
+            self.assertTrue(by_id_203["rear_lcd_60fps"]["smod"]["has_targets"])
             self.assertTrue(by_id_203["mods_tab_look"]["default_enabled"])
             for fuji_id in ("film_simulations", "film_post"):
                 self.assertTrue(by_id_203[fuji_id]["flagship"])
@@ -2714,8 +2723,9 @@ class TestIlce7m3Target(unittest.TestCase):
             for mod_id, entry in by_id.items():
                 self.assertTrue(entry["available"], f"{mod_id} should be available")
                 self.assertEqual(entry["smod"]["version"], 2, mod_id)
-            self.assertEqual(by_id["menu_touch_full"]["smod"]["hook_count"], 3)
-            self.assertEqual(by_id["rear_lcd_60fps"]["smod"]["hook_count"], 1)
+            self.assertTrue(by_id["menu_touch_full"]["smod"]["has_targets"])
+            self.assertEqual(by_id["menu_touch_full"]["smod"]["hook_count"], 0)
+            self.assertTrue(by_id["rear_lcd_60fps"]["smod"]["has_targets"])
             self.assertTrue(by_id["mods_tab_look"]["default_enabled"])
             for fuji_id in ("film_simulations", "film_post"):
                 self.assertTrue(by_id[fuji_id]["flagship"])
@@ -2849,10 +2859,13 @@ class TestIlce7m3Target(unittest.TestCase):
             self.assertEqual(len(called), 1)
             self.assertEqual(called[0]["target_id"], "ilce_7m3")
             self.assertTrue(called[0]["poll_receipt"])
+            expected_members = ["core.bin", "guard", "mlv2.req", str(avail_mod["filename"])]
+            if avail_mod["id"] == "film_simulations":
+                expected_members.append("MenuTouchFull.mod")
             with tarfile.open(called[0]["archive_path"], "r") as tf:
                 self.assertEqual(
                     sorted(tf.getnames()),
-                    sorted(["core.bin", "guard", "mlv2.req", str(avail_mod["filename"])]),
+                    sorted(expected_members),
                 )
 
 
@@ -2910,7 +2923,7 @@ class TestAuditP0P1Fixes(unittest.TestCase):
             art_dir = root / "artifacts" / "tests" / "mlv2-layout-build-6"
             for d, core_bytes in (
                 (cache_dir, b"MLCR" + b"\x00" * 64),
-                (art_dir, b"MLCR" + b"oril_id\x00ctx_v4_migrated\x00" + b"\x00" * 40),
+                (art_dir, b"MLCR" + b"oril_id\x00ctx_v4_migrated\x00tgt_aux_nomatch\x00" + b"\x00" * 40),
             ):
                 d.mkdir(parents=True)
                 req = struct.pack("<4I3I", 0x5132484D, 2, 0x05662800, 1024, 0x05662801, 0x05662805, 0x05662809) + b"\x00" * 8
@@ -2939,7 +2952,7 @@ class TestAuditP0P1Fixes(unittest.TestCase):
             by_id = {m["id"]: m for m in cat["runtime_mods"]}
             self.assertTrue(by_id["mods_tab_look"]["available"])
             self.assertEqual(by_id["menu_touch_full"]["smod"]["version"], 2)
-            self.assertTrue(by_id["menu_touch_full"]["smod"]["has_reloc"])
+            self.assertTrue(by_id["menu_touch_full"]["smod"]["has_targets"])
             self.assertTrue(by_id["film_post"]["smod"]["has_targets"])
 
     def test_frozen_bundled_mods_prefers_target_scoped_over_flat(self) -> None:
@@ -2970,7 +2983,7 @@ class TestAuditP0P1Fixes(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             prepare_mod_payload(fs_mod, auto_on=False, use_gzip=False, core_bytes=b"old_core_without_tgt1")
         name, payload = prepare_mod_payload(
-            fs_mod, auto_on=False, use_gzip=False, core_bytes=b"oril_id"
+            fs_mod, auto_on=False, use_gzip=False, core_bytes=b"oril_id tgt_aux_nomatch BUS1"
         )
         self.assertEqual(name, "FilmSimulations.mod")
         self.assertGreater(len(payload), 0)
@@ -2986,3 +2999,268 @@ class TestAuditP0P1Fixes(unittest.TestCase):
                 with self.assertRaises(SystemExit) as ctx:
                     reload_mod.main()
             self.assertIn("TGT1/EXC1-capable", str(ctx.exception))
+
+
+class TestFilmSimRequiresTouchRule(unittest.TestCase):
+    def test_film_simulations_requires_menu_touch_full_in_catalog(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for target_id in ("ilce_6400", "ilce_7c_203", "ilce_7m3"):
+                cat = build_catalog(root=PROJECT_ROOT, data_dir=Path(tmp), target_id=target_id)
+                by_id = {m["id"]: m for m in cat["runtime_mods"]}
+                self.assertEqual(by_id["film_simulations"]["requires_mods"], ["menu_touch_full"])
+                self.assertTrue(by_id["menu_touch_full"]["available"])
+
+    def test_expand_runtime_selection_enforces_required_deps_and_fails_closed(self) -> None:
+        from src.a6400.mod_manager.catalog import expand_runtime_selection
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cat = build_catalog(root=PROJECT_ROOT, data_dir=Path(tmp), target_id="ilce_6400")
+            res = expand_runtime_selection({"film_simulations": True, "menu_touch_full": False}, cat)
+            self.assertEqual(res["blocking_errors"], [])
+            self.assertTrue(res["selection"]["menu_touch_full"])
+            self.assertEqual(res["auto_added"], ["menu_touch_full"])
+            self.assertEqual(res["required_by"], {"menu_touch_full": ["film_simulations"]})
+
+            res2 = expand_runtime_selection({"film_simulations": True, "menu_touch_full": True}, cat)
+            self.assertEqual(res2["blocking_errors"], [])
+            self.assertEqual(res2["auto_added"], [])
+
+            broken_cat = {
+                **cat,
+                "runtime_mods": [
+                    {**m, "available": False, "unavailable_reason": "Missing MenuTouchFull.mod"}
+                    if m["id"] == "menu_touch_full"
+                    else m
+                    for m in cat["runtime_mods"]
+                ],
+            }
+            res_fail = expand_runtime_selection({"film_simulations": True}, broken_cat)
+            self.assertTrue(any("Menu Touch Full" in e for e in res_fail["blocking_errors"]))
+
+    def test_plan_install_forces_menu_touch_full_for_film_simulations(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            data_dir = tmp_path / "data"
+            bdir = tmp_path / "mlv2"
+            bdir.mkdir()
+            (bdir / "core.bin").write_bytes(b"COREoril_id")
+            (bdir / "mlv2.req").write_bytes(b"REQ")
+            (bdir / "mlv2_guard_arm").write_bytes(b"GUARD")
+
+            # Debugger-ready ILCE-6400: even with menu_touch_full=False, it must be added and not removed.
+            cat_6400 = build_catalog(root=PROJECT_ROOT, data_dir=data_dir, target_id="ilce_6400")
+            mtf_6400 = next(m for m in cat_6400["runtime_mods"] if m["id"] == "menu_touch_full")
+            cam_6400 = {
+                "connected": True,
+                "state": "debugger_ready",
+                "model_name": "ILCE-6400",
+                "firmware_version": "2.00",
+                "bootstrap_mode": "senser_ff01",
+                "debugger_active": True,
+                "mlv2_hook_state": "v2",
+                "staged_mods": [
+                    {
+                        "filename": "MenuTouchFull.mod",
+                        "remote_path": "/tmp_bt/mods/MenuTouchFull.mod",
+                        "sha256": mtf_6400["smod"]["sha256"],
+                    }
+                ],
+            }
+            svc = CameraService(root=tmp_path, data_dir=data_dir, transport=_FakeTransport())
+            mlv2_6400 = {"target_id": "ilce_6400", "available": True, "path": str(bdir)}
+            plan_6400 = svc.plan_install(
+                {"runtime_mods": {"film_simulations": True, "menu_touch_full": False}, "pmca_tweaks": {}},
+                cat_6400,
+                cam_6400,
+                mlv2_6400,
+            )
+            self.assertEqual(plan_6400["blocking_errors"], [])
+            self.assertEqual([m["filename"] for m in plan_6400["mods_to_add"]], ["FilmSimulations.mod"])
+            self.assertEqual([m["filename"] for m in plan_6400["mods_to_keep"]], ["MenuTouchFull.mod"])
+            self.assertEqual(plan_6400["mods_to_remove"], [])
+            self.assertEqual([m["id"] for m in plan_6400["auto_included_mods"]], ["menu_touch_full"])
+
+            # SD-Boot ILCE-7C 2.03
+            cat_203 = build_catalog(root=PROJECT_ROOT, data_dir=data_dir, target_id="ilce_7c_203")
+            sd_root = tmp_path / "sd"
+            (sd_root / "DCIM").mkdir(parents=True)
+            comp = bdir / "companion"
+            comp.mkdir(exist_ok=True)
+            (comp / "mlv2_sd_boot_hook.so").write_bytes(b"HOOK")
+            (comp / "mlv2_card_read.elf").write_bytes(b"READ")
+            (comp / "mlv2_sd_boot.sh").write_text("#!/bin/sh\n", encoding="ascii")
+            cam_203 = {
+                "connected": True,
+                "state": "msc_sd_boot",
+                "model_name": "ILCE-7C",
+                "firmware_version": "2.03",
+                "bootstrap_mode": "sd_boot_only",
+                "debugger_active": False,
+                "staged_mods": [],
+            }
+            mlv2_203 = {"target_id": "ilce_7c_203", "available": True, "path": str(bdir)}
+            with mock.patch(
+                "src.a6400.mod_manager.camera_service.sd_sync.list_sd_drives",
+                return_value=[{"root": str(sd_root), "looks_like_sony_sd": True}],
+            ):
+                plan_203 = svc.plan_install(
+                    {"runtime_mods": {"film_simulations": True, "menu_touch_full": False}, "pmca_tweaks": {}},
+                    cat_203,
+                    cam_203,
+                    mlv2_203,
+                )
+            self.assertEqual(plan_203["blocking_errors"], [])
+            self.assertEqual(
+                sorted(m["filename"] for m in plan_203["sd_boot_mods"]),
+                ["FilmSimulations.mod", "MenuTouchFull.mod"],
+            )
+
+            # Jiritsu RAM ILCE-7M3
+            cat_7m3 = build_catalog(root=PROJECT_ROOT, data_dir=data_dir, target_id="ilce_7m3")
+            (bdir / "libJit.so").write_bytes(b"\x7fELF" + b"J" * 256)
+            cam_7m3 = {
+                "connected": True,
+                "state": "msc_jiritsu_ram",
+                "model_name": "ILCE-7M3",
+                "firmware_version": "4.04",
+                "bootstrap_mode": "jiritsu_ram_only",
+                "debugger_active": False,
+                "staged_mods": [],
+            }
+            mlv2_7m3 = {"target_id": "ilce_7m3", "available": True, "path": str(bdir)}
+            plan_7m3 = svc.plan_install(
+                {"runtime_mods": {"film_simulations": True, "menu_touch_full": False}, "pmca_tweaks": {}},
+                cat_7m3,
+                cam_7m3,
+                mlv2_7m3,
+            )
+            self.assertEqual(plan_7m3["blocking_errors"], [])
+            self.assertEqual(
+                sorted(m["filename"] for m in plan_7m3["sd_boot_mods"]),
+                ["FilmSimulations.mod", "MenuTouchFull.mod"],
+            )
+
+    def test_sd_sync_and_sd_boot_tar_force_menu_touch_full_for_film_simulations(self) -> None:
+        from tools.mod_manager_gui import ModManagerApi
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            data_dir = tmp_path / "data"
+            sd_root = tmp_path / "sd"
+            (sd_root / "DCIM").mkdir(parents=True)
+            bdir = tmp_path / "mlv2"
+            _create_fake_mlv2_dir(bdir)
+            comp = bdir / "companion"
+            comp.mkdir(parents=True)
+            (comp / "mlv2_guard_compact.elf").write_bytes(b"GUARD")
+            (comp / "mlv2_sd_boot_hook.so").write_bytes(b"HOOK")
+            (comp / "mlv2_card_read.elf").write_bytes(b"READ")
+
+            api = ModManagerApi(root=PROJECT_ROOT, data_dir=data_dir)
+            api.set_mlv2_folder(str(bdir))
+            prev = api.preview_sd_sync(str(sd_root), {"film_simulations": True, "menu_touch_full": False})
+            self.assertEqual(
+                sorted(i["filename"] for i in prev["plan"]["to_add"]),
+                ["FilmSimulations.mod", "MenuTouchFull.mod"],
+            )
+
+            exported = api.export_sd_boot_tar(str(sd_root), {"film_simulations": True, "menu_touch_full": False})
+            self.assertIn("FilmSimulations.mod", exported["receipt"]["members"])
+            self.assertIn("MenuTouchFull.mod", exported["receipt"]["members"])
+
+    def test_cli_flashers_and_packager_force_menu_touch_full_for_film_simulations(self) -> None:
+        from src.a6400.mod_manager.catalog import resolve_required_mod_paths
+        from tools.native_camera.mlv2.flash_ram_fast import resolve_push_mod_list
+        from tools.research.install_mlv2 import install_over_debugger
+        from tools.research.package_mlv2_sd import build_mlv2_sd_package
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            bdir = tmp_path / "mlv2"
+            bdir.mkdir()
+            (bdir / "core.bin").write_bytes(b"COREoril_id")
+            (bdir / "mlv2.req").write_bytes(b"REQ")
+            (bdir / "mlv2_guard_arm").write_bytes(b"GUARD")
+
+            for target_id, fs_rel in (
+                ("ilce_6400", "mods/film_sims/FilmSimulations.mod"),
+                ("ilce_7c_203", "mods/ilce_7c_203/FilmSimulations.mod"),
+                ("ilce_7m3", "mods/ilce_7m3/FilmSimulations.mod"),
+            ):
+                pkg = build_mlv2_sd_package(
+                    bdir,
+                    target=target_id,
+                    slim=True,
+                    mods=[PROJECT_ROOT / fs_rel],
+                    card_out=tmp_path / f"{target_id}.tar",
+                    script_out=tmp_path / f"{target_id}.sh",
+                )
+                self.assertIn("FilmSimulations.mod", pkg["members"])
+                self.assertIn("MenuTouchFull.mod", pkg["members"])
+
+            for cli_target, fs_rel in (
+                ("ilce_6400", "mods/film_sims/FilmSimulations.mod"),
+                ("a7c_203", "mods/ilce_7c_203/FilmSimulations.mod"),
+                ("ilce_7m3", "mods/ilce_7m3/FilmSimulations.mod"),
+            ):
+                ordered = resolve_push_mod_list(PROJECT_ROOT / fs_rel, cli_target)
+                self.assertEqual([p.name for p in ordered], ["MenuTouchFull.mod", "FilmSimulations.mod"])
+
+            with self.assertRaises(ValueError):
+                resolve_required_mod_paths(
+                    [PROJECT_ROOT / "mods" / "film_sims" / "FilmSimulations.mod"],
+                    target_id="ilce_7c",
+                )
+
+            # Verify install_over_debugger auto-includes MenuTouchFull.mod for FilmSimulations.mod
+            from tests.test_install_mlv2 import _InstallSimCamera, _make_mlv2_req
+            from src.a6400.mod_manager.camera_service import TARGET_MLV2_LAYOUTS
+
+            req_bytes, _ = _make_mlv2_req(version=2)
+            core_bytes = b"MLCRoril_idBUS1" + b"\x00" * 16
+            guard_bytes = b"GUARD"
+            (bdir / "core.bin").write_bytes(core_bytes)
+            (bdir / "mlv2.req").write_bytes(req_bytes)
+            (bdir / "mlv2_guard_arm").write_bytes(guard_bytes)
+            (bdir / "build.json").write_text(
+                json.dumps(
+                    {
+                        "target": "ilce_7c_203",
+                        "core": {"sha256": hashlib.sha256(core_bytes).hexdigest()},
+                        "request": {"sha256": hashlib.sha256(req_bytes).hexdigest()},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            spec = TARGET_MLV2_LAYOUTS["ilce_7c_203"]
+            cam = _InstallSimCamera(
+                target_id="ilce_7c_203",
+                im_pid=162,
+                view_base=int(spec["ref_view_base"]),
+                testcmd_base=int(spec["ref_testcmd_base"]),
+                req_bytes=req_bytes,
+            )
+            r = install_over_debugger(
+                cam,
+                bdir,
+                target_id="ilce_7c_203",
+                mods=[PROJECT_ROOT / "mods" / "ilce_7c_203" / "FilmSimulations.mod"],
+            )
+            self.assertIn("FilmSimulations.mod", r["mods"])
+            self.assertIn("MenuTouchFull.mod", r["mods"])
+            self.assertEqual(r["auto_included_mods"][0]["filename"], "MenuTouchFull.mod")
+
+    def test_mod_manager_ui_dependency_lock_hooks(self) -> None:
+        app_js = (PROJECT_ROOT / "tools" / "mod_manager_ui" / "app.js").read_text(encoding="utf-8")
+        styles_css = (PROJECT_ROOT / "tools" / "mod_manager_ui" / "styles.css").read_text(encoding="utf-8")
+        for token in (
+            "enforceRuntimeDependencies",
+            "getRequiredByEnabled",
+            "expandModsWithDeps",
+            "is-dep-locked",
+            "pill-dep-locked",
+            "auto_included_mods",
+        ):
+            self.assertIn(token, app_js)
+        self.assertIn(".pill-dep-locked", styles_css)
+        self.assertIn(".mod-dep-note", styles_css)

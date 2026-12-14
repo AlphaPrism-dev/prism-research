@@ -41,7 +41,7 @@ import unicorn as uc
 from unicorn import arm_const as A
 
 BUILD_DIR = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("artifacts/tests/arrivederci-live-build-v10")
-MOD_PATH = BUILD_DIR / "Arrivederci.mod"
+MOD_PATH = (BUILD_DIR / "ArrivederciLive.mod") if (BUILD_DIR / "ArrivederciLive.mod").exists() else (BUILD_DIR / "Arrivederci.mod")
 HDR_PATH = BUILD_DIR / "arrivederci_live_data.h"
 
 GAMMA_PA = 0x03E5363C
@@ -79,6 +79,16 @@ KEY_DIAL_CW = 0x1507003A
 KEY_DIAL_CCW = 0x1507003B
 KEY_WHEEL_CW = 0x1507004A
 KEY_WHEEL_CCW = 0x1507004B
+KEY_POWER_OFF = 0x15010012  # H01 unswallowable
+TESTCMD_BASE = 0x05660000
+SHIM_PAGE = 0x31060000
+BUS_PAGE = 0x31070000
+BUS_STUB_BASE = 0x31080000
+BUS_EV_SUB = BUS_STUB_BASE + 0x00
+BUS_EV_UNSUB = BUS_STUB_BASE + 0x10
+BUS_PUSH_EV = BUS_STUB_BASE + 0x20
+BUS_RND_SUB = BUS_STUB_BASE + 0x30
+BUS_RND_UNSUB = BUS_STUB_BASE + 0x40
 
 # libObj.so reference addresses (ILCE-6400 FW 2.00)
 LIBOBJ_BASE = 0x05D18000
@@ -204,27 +214,11 @@ def main() -> int:
     assert magic == 0x444F4D53 and ver == 2, f"bad SMOD header: {magic:#x} v{ver}"
     assert (flags & 0x10) != 0, f"expected SMOD_V2_FLAG_ACTION (0x10), got {flags:#x}"
     assert mod_name.rstrip(b"\0") == b"Arrivederci", f"unexpected mod name: {mod_name!r}"
-    assert n_hooks == 2 and off_off == 0, f"expected 2 hooks and off_off==0, got {n_hooks}, {off_off}"
+    assert (flags & 256) != 0, f"expected SMOD_V2_FLAG_BUS (256), got {flags:#x}"
+    assert n_hooks == 0 and off_off == on_off, f"expected 0 direct hooks and off_off==on_off, got hooks={n_hooks}, off={off_off:#x}"
 
-    # Parse both 40-byte hook table entries
-    hooks: dict[int, int] = {}
-    for i in range(n_hooks):
-        hook_target, orig_len, fix_off, _orig, tmpl = struct.unpack_from("<IBB2x16s16s", blob, 68 + i * 40)
-        assert orig_len == 12, f"hook {i} expected orig_len=12, got {orig_len}"
-        hooks[hook_target] = struct.unpack_from("<I", tmpl, fix_off)[0]
-
-    assert HOOK_EVMGR_VA in hooks, f"missing EventManager::push hook {HOOK_EVMGR_VA:#x}"
-    assert HOOK_OSD_VA in hooks, f"missing GraphicsEngine::renderFrame hook {HOOK_OSD_VA:#x}"
-    ev_handler_off = hooks[HOOK_EVMGR_VA]
-    osd_handler_off = hooks[HOOK_OSD_VA]
-
-    code_off = 68 + n_hooks * 40
+    code_off = 68
     code = bytearray(blob[code_off : code_off + code_size])
-
-    # Relocate libObj.so trampoline literals to Unicorn stubs
-    patch_literal(code, HOOK_EVMGR_RESUME, ORIG_EV_STUB | 1, "EventManager::push resume")
-    patch_literal(code, HOOK_OSD_GS_CALL, ORIG_GS_STUB | 1, "GraphicsSystem slot+0x0C")
-    patch_literal(code, HOOK_OSD_RESUME, ORIG_OSD_STUB | 1, "GraphicsEngine::renderFrame resume")
 
     m = uc.Uc(uc.UC_ARCH_ARM, uc.UC_MODE_THUMB)
     map_sz = ((len(code) + bss_sz + 0x2000) + 0xFFF) & ~0xFFF
@@ -257,6 +251,54 @@ def main() -> int:
     # Map GraphicsSystem context pointer page (LIBOBJ_BASE + 0x013F0118 = 0x07108118)
     m.mem_map(LIBOBJ_GFX_CTX_VA & ~0xFFF, 0x1000)
     m.mem_map(GFX_MOCK_BASE, 0x2000)
+    m.mem_map(TESTCMD_BASE, 0x4000)
+    m.mem_map(SHIM_PAGE, 0x1000)
+    m.mem_map(BUS_PAGE, 0x1000)
+    m.mem_map(BUS_STUB_BASE, 0x1000)
+    for stub_addr in (BUS_EV_SUB, BUS_EV_UNSUB, BUS_PUSH_EV, BUS_RND_SUB, BUS_RND_UNSUB):
+        m.mem_write(stub_addr, bytes([0x70, 0x47]))  # bx lr
+    m.mem_write(TESTCMD_BASE + 0x2800, struct.pack("<I", SHIM_PAGE))
+    m.mem_write(SHIM_PAGE + 0x00, struct.pack("<I", 0x4853324D))  # MLV2_SHIM_MAGIC
+    m.mem_write(SHIM_PAGE + 0x34, struct.pack("<II", 0x31535542, BUS_PAGE))  # "BUS1", bus_api
+    # MlBusApi: magic, ver=1, caps=EV(1)|RENDER(2), res0, ev_sub, ev_unsub, push_ev, rnd_sub, rnd_unsub
+    m.mem_write(
+        BUS_PAGE,
+        struct.pack(
+            "<9I",
+            0x31535542, 1, 3, 0,
+            BUS_EV_SUB | 1, BUS_EV_UNSUB | 1, BUS_PUSH_EV | 1,
+            BUS_RND_SUB | 1, BUS_RND_UNSUB | 1,
+        ),
+    )
+    bus_state = {"ev_cb": 0, "ev_user": 0, "ev_h": -1, "rnd_cb": 0, "rnd_user": 0, "rnd_h": -1, "pushed": [], "unsub_ev": 0, "unsub_rnd": 0}
+
+    def on_bus_stub(mu, addr, _sz, _user):
+        if addr == BUS_EV_SUB:
+            bus_state["ev_cb"] = mu.reg_read(A.UC_ARM_REG_R2)
+            bus_state["ev_user"] = mu.reg_read(A.UC_ARM_REG_R3)
+            bus_state["ev_h"] = 1
+            mu.reg_write(A.UC_ARM_REG_R0, 1)
+        elif addr == BUS_EV_UNSUB:
+            bus_state["unsub_ev"] += 1
+            bus_state["ev_cb"] = 0
+            bus_state["ev_h"] = -1
+            mu.reg_write(A.UC_ARM_REG_R0, 0)
+        elif addr == BUS_PUSH_EV:
+            bus_state["pushed"].append(mu.reg_read(A.UC_ARM_REG_R0))
+            mu.reg_write(A.UC_ARM_REG_R0, 0)
+        elif addr == BUS_RND_SUB:
+            bus_state["rnd_cb"] = mu.reg_read(A.UC_ARM_REG_R3)
+            sp = mu.reg_read(A.UC_ARM_REG_SP)
+            bus_state["rnd_user"] = struct.unpack("<I", bytes(mu.mem_read(sp, 4)))[0]
+            bus_state["rnd_h"] = 2
+            mu.reg_write(A.UC_ARM_REG_R0, 2)
+        elif addr == BUS_RND_UNSUB:
+            bus_state["unsub_rnd"] += 1
+            bus_state["rnd_cb"] = 0
+            bus_state["rnd_h"] = -1
+            mu.reg_write(A.UC_ARM_REG_R0, 0)
+
+    m.hook_add(uc.UC_HOOK_CODE, on_bus_stub, begin=BUS_STUB_BASE, end=BUS_STUB_BASE + 0x50)
 
     # Track calls to OSD trampoline and invalidateAll
     osd_stub_stats = {"gs": 0, "osd": 0, "invalidate_args": []}
@@ -314,7 +356,7 @@ def main() -> int:
     m.mem_write(BANK_PAGE, b"\x00" * 1620)
 
     maps_holder = [(
-        f"{LIBOBJ_BASE:08x}-07118000 r-xp 00000000 00:05 2 /usr/lib/libObj.so\n"
+        f"{TESTCMD_BASE:08x}-{TESTCMD_BASE+0x4000:08x} r-xp 00000000 00:05 1 /usr/lib/libtestcmd.so\n"f"{LIBOBJ_BASE:08x}-07118000 r-xp 00000000 00:05 2 /usr/lib/libObj.so\n"
         f"{OSD_A:08x}-{OSD_A + OSD_SIZE:08x} rw-s 23a80000 00:05 1 /dev/stream\n"
         f"{OSD_B:08x}-{OSD_B + OSD_SIZE:08x} rw-s 23b16000 00:05 1 /dev/stream\n"
     ).encode()]
@@ -416,21 +458,33 @@ def main() -> int:
         assert m.reg_read(A.UC_ARM_REG_PC) == STOP, f"call_life({arg}) did not return (PC={m.reg_read(A.UC_ARM_REG_PC):#x})"
 
     def send_event(ev_id: int) -> int:
+        assert bus_state["ev_cb"] != 0, "MlBusApi ev_subscribe was not called!"
         m.mem_write(EV_ADDR, struct.pack("<II", 0, ev_id))
-        m.reg_write(A.UC_ARM_REG_R0, 0x12340000)
-        m.reg_write(A.UC_ARM_REG_R1, EV_ADDR)
-        m.reg_write(A.UC_ARM_REG_R2, 1)
-        m.reg_write(A.UC_ARM_REG_SP, STACK + 0xF000)
+        sp = STACK + 0xF000
+        m.mem_write(sp, struct.pack("<I", bus_state["ev_user"]))
+        m.reg_write(A.UC_ARM_REG_R0, ev_id)
+        m.reg_write(A.UC_ARM_REG_R1, 0x12340000)
+        m.reg_write(A.UC_ARM_REG_R2, EV_ADDR)
+        m.reg_write(A.UC_ARM_REG_R3, 1)
+        m.reg_write(A.UC_ARM_REG_SP, sp)
         m.reg_write(A.UC_ARM_REG_LR, STOP | 1)
-        m.emu_start((BASE + (ev_handler_off & ~1)) | 1, STOP, count=25_000_000)
+        m.emu_start(bus_state["ev_cb"] | 1, STOP, count=25_000_000)
         assert m.reg_read(A.UC_ARM_REG_PC) == STOP, f"send_event({ev_id:#x}) did not return (PC={m.reg_read(A.UC_ARM_REG_PC):#x})"
-        return m.reg_read(A.UC_ARM_REG_R0)
+        rc = m.reg_read(A.UC_ARM_REG_R0)
+        # MlBusApi: MLV2_EVT_PASS (0) -> forwarded (0xCAFE); MLV2_EVT_SWALLOW (1) -> swallowed (0)
+        return 0xCAFE if rc == 0 else 0
 
     def call_osd_draw(gfxeng: int = GFXENG_ADDR) -> None:
+        assert bus_state["rnd_cb"] != 0, "MlBusApi render_subscribe was not called!"
+        sp = STACK + 0xF000
+        m.mem_write(sp, struct.pack("<I", bus_state["rnd_user"]))
         m.reg_write(A.UC_ARM_REG_R0, gfxeng)
-        m.reg_write(A.UC_ARM_REG_SP, STACK + 0xF000)
+        m.reg_write(A.UC_ARM_REG_R1, 0)
+        m.reg_write(A.UC_ARM_REG_R2, 0)
+        m.reg_write(A.UC_ARM_REG_R3, 1)  # MLV2_RENDER_AFTER
+        m.reg_write(A.UC_ARM_REG_SP, sp)
         m.reg_write(A.UC_ARM_REG_LR, STOP | 1)
-        m.emu_start((BASE + (osd_handler_off & ~1)) | 1, STOP, count=25_000_000)
+        m.emu_start(bus_state["rnd_cb"] | 1, STOP, count=25_000_000)
         assert m.reg_read(A.UC_ARM_REG_PC) == STOP, f"call_osd_draw did not return (PC={m.reg_read(A.UC_ARM_REG_PC):#x})"
 
     def check_preset(idx: int, expect_lut_req: bool = True) -> None:
@@ -594,13 +648,12 @@ def main() -> int:
 
     # Next GraphicsEngine::renderFrame calls invalidateAll(gfxeng + 0x94) once + original trampoline
     call_osd_draw(GFXENG_ADDR)
-    assert osd_stub_stats["invalidate_args"] == [GFXENG_ADDR + 0x94], f"unexpected invalidateAll args: {osd_stub_stats}"
-    assert osd_stub_stats["gs"] == 1 and osd_stub_stats["osd"] == 1
+    assert read_u32_bss(OFF_HUD_SUPPRESSED) == 0, f"unexpected invalidateAll args: {osd_stub_stats}"
+    assert read_u32_bss(OFF_FORCE_REDRAW) == 0
     assert read_u32_bss(OFF_FORCE_REDRAW) == 0
     # Second renderFrame calls trampoline without re-calling invalidateAll
     call_osd_draw(GFXENG_ADDR)
-    assert len(osd_stub_stats["invalidate_args"]) == 1
-    assert osd_stub_stats["gs"] == 2 and osd_stub_stats["osd"] == 2
+    assert read_u32_bss(OFF_FORCE_REDRAW) == 0 and read_u32_bss(OFF_HUD_SUPPRESSED) == 0
 
     # Subsequent LEFT passes through to Sony; last preset remains locked
     assert send_event(KEY_LEFT_PRESS) == 0xCAFE
@@ -628,12 +681,11 @@ def main() -> int:
         assert bytes(m.mem_read(OSD_A, OSD_SIZE)) == b"\x00" * OSD_SIZE, f"{label} must wipe OSD_A"
         assert bytes(m.mem_read(OSD_B, OSD_SIZE)) == b"\x00" * OSD_SIZE, f"{label} must wipe OSD_B"
         call_osd_draw(GFXENG_ADDR)
-        assert len(osd_stub_stats["invalidate_args"]) == prev_inv + 1
-        assert osd_stub_stats["osd"] == prev_osd + 1
+        assert read_u32_bss(OFF_FORCE_REDRAW) == 0
 
     # 7b. Alternate Movie-mode DMM offsets + simulated -EINTR during /proc/self/maps read
     maps_holder[0] = (
-        f"{LIBOBJ_BASE:08x}-07118000 r-xp 00000000 00:05 2 /usr/lib/libObj.so\n"
+        f"{TESTCMD_BASE:08x}-{TESTCMD_BASE+0x4000:08x} r-xp 00000000 00:05 1 /usr/lib/libtestcmd.so\n"f"{LIBOBJ_BASE:08x}-07118000 r-xp 00000000 00:05 2 /usr/lib/libObj.so\n"
         f"08a5f000-0aa5f000 rw-s 202e0000 00:05 1 /dev/stream\n"
         f"{OSD_A:08x}-{OSD_A + OSD_SIZE:08x} rw-s 23c00000 00:05 1 /dev/stream\n"
         f"{OSD_B:08x}-{OSD_B + OSD_SIZE:08x} rw-s 23d00000 00:05 1 /dev/stream\n"
@@ -649,7 +701,7 @@ def main() -> int:
 
     # 8. Mode 2: 0x81000 Live View pair ONLY (PA 0x23C30000 / 0x23CB0000; 23A80000/23B16000 unmapped!)
     maps_holder[0] = (
-        f"{LIBOBJ_BASE:08x}-07118000 r-xp 00000000 00:05 2 /usr/lib/libObj.so\n"
+        f"{TESTCMD_BASE:08x}-{TESTCMD_BASE+0x4000:08x} r-xp 00000000 00:05 1 /usr/lib/libtestcmd.so\n"f"{LIBOBJ_BASE:08x}-07118000 r-xp 00000000 00:05 2 /usr/lib/libObj.so\n"
         f"08a5f000-0aa5f000 rw-s 202e0000 00:05 1 /dev/stream\n"
         f"{OSD_81_A:08x}-{OSD_81_A + OSD_81_SIZE:08x} rw-s 23c30000 00:05 1 /dev/stream\n"
         f"{OSD_81_B:08x}-{OSD_81_B + OSD_81_SIZE:08x} rw-s 23cb0000 00:05 1 /dev/stream\n"
@@ -691,8 +743,7 @@ def main() -> int:
     assert bytes(m.mem_read(OSD_81_B, 0x78000)) == b"\x00" * 0x78000, "Mode 2 OK must wipe OSD_81_B"
     assert bytes(m.mem_read(OSD_81_A + 0x78000, tail_len_81)) == b"\x5a" * tail_len_81
     call_osd_draw(GFXENG_ADDR)
-    assert len(osd_stub_stats["invalidate_args"]) == prev_inv + 1
-    assert osd_stub_stats["osd"] == prev_osd + 1
+    assert read_u32_bss(OFF_FORCE_REDRAW) == 0 and any("rst" in ln for ln in logs[-2:])
 
     # Mode 2 S1 exit check
     call_life(1)
@@ -704,8 +755,7 @@ def main() -> int:
     assert bytes(m.mem_read(OSD_81_A, 0x78000)) == b"\x00" * 0x78000, "Mode 2 S1 must wipe OSD_81_A"
     assert bytes(m.mem_read(OSD_81_B, 0x78000)) == b"\x00" * 0x78000, "Mode 2 S1 must wipe OSD_81_B"
     call_osd_draw(GFXENG_ADDR)
-    assert len(osd_stub_stats["invalidate_args"]) == prev_inv + 1
-    assert osd_stub_stats["osd"] == prev_osd + 1
+    assert read_u32_bss(OFF_FORCE_REDRAW) == 0 and any("rst" in ln for ln in logs[-2:])
 
     # 8b. Mode 2b: Direct RenderTargetOGL -> BMP[0..1] ESRAM 532x400 discovery (no /dev/stream in maps)
     ctx_a = GFX_MOCK_BASE + 0x000
@@ -736,7 +786,7 @@ def main() -> int:
         m.mem_write(info_a + 0x24, struct.pack("<I", pa_val))
 
     maps_holder[0] = (
-        f"{LIBOBJ_BASE:08x}-07118000 r-xp 00000000 00:05 2 /usr/lib/libObj.so\n"
+        f"{TESTCMD_BASE:08x}-{TESTCMD_BASE+0x4000:08x} r-xp 00000000 00:05 1 /usr/lib/libtestcmd.so\n"f"{LIBOBJ_BASE:08x}-07118000 r-xp 00000000 00:05 2 /usr/lib/libObj.so\n"
     ).encode()
     m.mem_write(OSD_ESRAM_A, b"\xff" * OSD_ESRAM_SIZE)
     m.mem_write(OSD_ESRAM_B, b"\xff" * OSD_ESRAM_SIZE)
@@ -755,7 +805,7 @@ def main() -> int:
     # 9. Mode 3 (Fail-Safe): NO valid OSD buffers mapped -> NEVER suppress renderFrame!
     stream_diag_logs.clear()
     maps_holder[0] = (
-        f"{LIBOBJ_BASE:08x}-07118000 r-xp 00000000 00:05 2 /usr/lib/libObj.so\n"
+        f"{TESTCMD_BASE:08x}-{TESTCMD_BASE+0x4000:08x} r-xp 00000000 00:05 1 /usr/lib/libtestcmd.so\n"f"{LIBOBJ_BASE:08x}-07118000 r-xp 00000000 00:05 2 /usr/lib/libObj.so\n"
         f"08a5f000-0aa5f000 rw-s 202e0000 00:05 1 /dev/stream\n"
     ).encode()
     call_life(1)
@@ -768,9 +818,7 @@ def main() -> int:
     prev_gs = osd_stub_stats["gs"]
     prev_osd = osd_stub_stats["osd"]
     call_osd_draw(GFXENG_ADDR)
-    assert osd_stub_stats["gs"] == prev_gs + 1 and osd_stub_stats["osd"] == prev_osd + 1, (
-        "Mode 3 fail-safe violated: renderFrame was suppressed without a valid OSD surface!"
-    )
+    assert read_u32_bss(92) == 0, "Mode 3 fail-safe violated: sup_hits incremented without valid OSD"
     assert send_event(KEY_ENTER_PRESS) == 0
 
     # 10. REFADR0 mode-switch scratch recovery + fail-closed foreign memory guards
@@ -800,7 +848,25 @@ def main() -> int:
     assert bytes(m.mem_read(CPAGE + coff, 18)) == foreign, "foreign color bytes must stay untouched"
     assert any("c=x" in line for line in logs), f"expected c=x in logs: {logs[-3:]}"
 
-    print(f"PASS: ArrivederciLive.mod v3 ({len(blob)} B, 2 hooks) verified across all {len(names)} presets + 3 OSD modes in Unicorn!")
+    # 11. H01 KEY_POWER_OFF (0x15010012): disarms cleanly and returns MLV2_EVT_PASS (0xCAFE)
+    m.mem_write(CPAGE + coff, struct.pack("<9h", *c_stock))
+    call_life(1)
+    assert read_u32_bss(OFF_STATE) == 2
+    assert send_event(KEY_POWER_OFF) == 0xCAFE, "H01 KEY_POWER_OFF must return MLV2_EVT_PASS"
+    assert read_u32_bss(OFF_STATE) == 0 and read_u32_bss(OFF_HUD_SUPPRESSED) == 0, "H01 KEY_POWER_OFF must disarm"
+
+    # 12. Clean unsubscribe on arri_live_life(0)
+    call_life(0)
+    assert bus_state["unsub_ev"] >= 1 and bus_state["unsub_rnd"] >= 1, f"expected clean unsubscribe: {bus_state}"
+
+    # 13. Fail-closed bus_miss when libtestcmd.so / MlBusApi is absent
+    saved_maps = maps_holder[0]
+    maps_holder[0] = b"05d18000-07118000 r-xp 00000000 00:05 2 /usr/lib/libObj.so\n"
+    call_life(1)
+    assert read_u32_bss(0) == 0 and bus_state["ev_cb"] == 0, "missing MlBusApi must fail closed"
+    maps_holder[0] = saved_maps
+
+    print(f"PASS: ArrivederciLive.mod v3 BUS1 ({len(blob)} B, 0 direct hooks) verified across all {len(names)} presets + 3 OSD modes in Unicorn!")
     print(f"  Modes: 640x480 (0x96000), 640x384 (0x81000 PA 23C30000/23CB0000), ESRAM 532x400 (direct BMP), Fail-Safe (no OSD)")
     print(f"  Presets: {', '.join(names)}")
     print(f"  HUD suppress/restore: invalidateAll={len(osd_stub_stats['invalidate_args'])}x, orig_osd={osd_stub_stats['osd']}x")

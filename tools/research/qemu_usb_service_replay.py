@@ -14,6 +14,8 @@ import time
 from tools.research.qemu_boot_probe import Qmp
 from tools.research.qemu_usb_host_probe import read_registers
 from tools.research.qemu_ep0_host import Ep0Host
+from tools.research.qemu_runtime import socket_tempdir
+from tools.research.qemu_runtime import require_qemu_run_script
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'emulators/qemu-a6400/tools'))
@@ -60,7 +62,7 @@ def main():
                       ('mod',args.mod),('core',args.loader/'core.bin'),('guard',args.loader/'mlv2_guard_arm'),
                       ('request',args.loader/'mlv2.req')]:
         report['inputs'][name]={'path':str(path),'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
-    with tempfile.TemporaryDirectory(prefix='qemu-usb-service-') as temp:
+    with socket_tempdir('qemu-usb-service') as temp:
         scratch=Path(temp)
         plugin=None
         if args.plugin:
@@ -85,7 +87,7 @@ def main():
         if args.strict_ep0:env['QEMU_EXTRA']+=' -global cxd90045-dwc3.strict-ep0=on'
         qmp=None;console=None;started=time.monotonic()
         with (out/'console.log').open('wb') as log:
-            proc=subprocess.Popen(['bash',str(ROOT/'emulators/qemu-a6400/run.sh')],env=env,stdout=log,stderr=log,
+            proc=subprocess.Popen(['bash',str(require_qemu_run_script())],env=env,stdout=log,stderr=log,
                                   start_new_session=True)
             try:
                 for _ in range(300):

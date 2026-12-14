@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": "E9668",
+  "image_sha256": "18b06ba859d7849c702b3d77c9e86c9141f29b70c0989aa036758dc8f1c09cb2",
+  "image_bytes": 5445340,
+  "raw_functions": 11764,
+  "active_functions": 6786,
+  "excluded_functions_total": 4978,
+  "excluded_functions_by_category": {
+    "pos_sp_jr_ra_delay_slot": 4939,
+    "pos_sp_inline_epilogue": 22,
+    "pos_sp_other_branch_delay_slot": 4,
+    "non_code_data_region": 13,
+    "embedded_rtos_table": 0
+  },
+  "excluded_functions_by_state": {
+    "unmapped": 2062,
+    "located": 2916,
+    "decompiled": 0,
+    "spec_ready": 0
+  },
+  "excluded_ledger": {
+    "file": "curation-e9668-artifacts.jsonl",
+    "rows": 4978,
+    "bytes": 333493,
+    "sha256": "6cb011de265d539fc8c5a334903456f61d01fc0f78bc325c9f01ddb2fa886130"
+  },
+  "notes": [
+    "Raw function denominator (11,764) is preserved unchanged in all shards and dashboards.",
+    "All 4,978 excluded entries are [O]-proven Phase-0 prologue-scanner artifacts (4,939 pos_sp_jr_ra_delay_slot, 22 pos_sp_inline_epilogue, 4 pos_sp_other_branch_delay_slot, 13 non_code_data_region) with 0 overlap against all promoted ledgers (E0887..E9668).",
+    "State split uses E0879's measured 2,062 non-prologue UNMAPPED artifacts + 2,916 LOCATED epilogue artifacts, retaining 9 genuine UNMAPPED true-prologue functions in the active denominator."
+  ]
+}
