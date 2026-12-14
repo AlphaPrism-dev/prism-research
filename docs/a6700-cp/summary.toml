@@ -10,9 +10,9 @@ update_from = "E6700001"
 # compact: show the frontier title and only its open rows (decided rows as an id list).
 compact = true
 # Frontier items (map ids) shown in the FINDINGS update, the AGENTS checkpoint and CURRENT_STATE.
-# Keep this the open frontier(s) only (F29 is resolved by E9644; F31 is open). Status and title come
-# from docs/a6700-cp/frontier/<id>.toml.
-frontiers = ["F31"]
+# Keep this the open frontier(s) only (F29 is resolved by E9644; F31 is open; F32 opened by E6700025). Status and
+# title come from docs/a6700-cp/frontier/<id>.toml.
+frontiers = ["F31", "F32"]
 # The generated record list of FINDINGS.md: with index_status, every ILCE-6700 record whose status in
 # the [record_status] layer of docs/map/sources/qemu-a6700.toml is that value; index_from is the
 # fallback (every record from that number on) when index_status is absent.

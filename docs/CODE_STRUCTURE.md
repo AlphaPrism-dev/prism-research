@@ -296,7 +296,7 @@ models, tools, or camera mods, enforce four translation rules:
 
 ### 4.4 ILCE-6700 (BIONZ XR, `sony-a6700`) hub
 
-`docs/a6700-cp/` is self-contained (46 Markdown files, 81 files total):
+`docs/a6700-cp/` is self-contained (48 Markdown files, 84 files total):
 
 | File | Purpose |
 | --- | --- |

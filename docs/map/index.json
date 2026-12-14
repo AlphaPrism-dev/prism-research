@@ -8310,7 +8310,8 @@
         "C6700014",
         "C6700015",
         "C6700016",
-        "C6700018"
+        "C6700018",
+        "C6700024"
       ],
       "inactive_claims": [
         "C49",
@@ -8571,7 +8572,8 @@
       "anchor": "qemu-a6700.md#qemu-a6700-crypt-window",
       "active_claims": [
         "C29",
-        "C6700004"
+        "C6700004",
+        "C6700019"
       ],
       "inactive_claims": []
     },
@@ -8803,7 +8805,8 @@
       "active_claims": [
         "C35",
         "C9188",
-        "C6700013"
+        "C6700013",
+        "C6700020"
       ],
       "inactive_claims": []
     },
@@ -9730,7 +9733,8 @@
       ],
       "anchor": "qemu-a6700.md#qemu-a6700-spi0",
       "active_claims": [
-        "C6700003"
+        "C6700003",
+        "C6700021"
       ],
       "inactive_claims": []
     },
@@ -9766,7 +9770,14 @@
       "active_claims": [
         "C6700004",
         "C6700010",
-        "C6700011"
+        "C6700011",
+        "C6700019",
+        "C6700020",
+        "C6700021",
+        "C6700022",
+        "C6700023",
+        "C6700024",
+        "C6700025"
       ],
       "inactive_claims": []
     },
@@ -9816,7 +9827,10 @@
       ],
       "anchor": "qemu-a6700.md#qemu-a6700-darwin",
       "active_claims": [
-        "C6700011"
+        "C6700011",
+        "C6700021",
+        "C6700022",
+        "C6700024"
       ],
       "inactive_claims": []
     },
@@ -42952,6 +42966,103 @@
         "status": "open"
       }
     ],
+    "E6700020": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700019",
+        "file": "6700020-a6700-rom-path-emmc-hs200-tuning-crypt-output-fifo-and-dma330-request.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F32",
+        "file": "6700020-a6700-rom-path-emmc-hs200-tuning-crypt-output-fifo-and-dma330-request.md"
+      }
+    ],
+    "E6700021": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700020",
+        "file": "6700021-a6700-rom-path-pcie-phy-sram-init-status-and-outbound-config-aperture-for-the-loader-scan-plans-e-i.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F32",
+        "file": "6700021-a6700-rom-path-pcie-phy-sram-init-status-and-outbound-config-aperture-for-the-loader-scan-plans-e-i.md"
+      }
+    ],
+    "E6700022": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700021",
+        "file": "6700022-a6700-power-on-sync-traffic-adaptive-drift-guard-and-ap-darwin-sio-without-process-wide-blocking-plans-g-j.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F32",
+        "file": "6700022-a6700-power-on-sync-traffic-adaptive-drift-guard-and-ap-darwin-sio-without-process-wide-blocking-plans-g-j.md"
+      }
+    ],
+    "E6700023": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700022",
+        "file": "6700023-a6700-power-on-order-darwin-first-then-ap-and-cp-at-darwin-seton-with-darwin-mfs3-i2c-and-0x6b-stand-in-plan-k.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F32",
+        "file": "6700023-a6700-power-on-order-darwin-first-then-ap-and-cp-at-darwin-seton-with-darwin-mfs3-i2c-and-0x6b-stand-in-plan-k.md"
+      }
+    ],
+    "E6700024": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700023",
+        "file": "6700024-a6700-ap-cpus-see-dram-at-its-32-bit-bus-address-for-the-loader-secondary-release-ap-dram-lo-alias-plan-l.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F32",
+        "file": "6700024-a6700-ap-cpus-see-dram-at-its-32-bit-bus-address-for-the-loader-secondary-release-ap-dram-lo-alias-plan-l.md"
+      }
+    ],
+    "E6700025": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700024",
+        "file": "6700025-a6700-rom-only-power-on-runs-the-camera-loader-kernel-and-modules-to-the-squashfs-root-mount-with-four-cpus-up-in-the-emulator-userspace-start-not-observed-frontier-f32.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700025",
+        "file": "6700025-a6700-rom-only-power-on-runs-the-camera-loader-kernel-and-modules-to-the-squashfs-root-mount-with-four-cpus-up-in-the-emulator-userspace-start-not-observed-frontier-f32.md",
+        "status": "open"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F32",
+        "file": "6700025-a6700-rom-only-power-on-runs-the-camera-loader-kernel-and-modules-to-the-squashfs-root-mount-with-four-cpus-up-in-the-emulator-userspace-start-not-observed-frontier-f32.md"
+      }
+    ],
     "E7000": [
       {
         "area": "qemu-a6400",
@@ -70346,6 +70457,24 @@
     "6700019-a6700-emulator-backlog-session-audit-ap01-ap18-cp01-cp06-default-on-models-per-dump-coverage.md": [
       "qemu-a6700"
     ],
+    "6700020-a6700-rom-path-emmc-hs200-tuning-crypt-output-fifo-and-dma330-request.md": [
+      "qemu-a6700"
+    ],
+    "6700021-a6700-rom-path-pcie-phy-sram-init-status-and-outbound-config-aperture-for-the-loader-scan-plans-e-i.md": [
+      "qemu-a6700"
+    ],
+    "6700022-a6700-power-on-sync-traffic-adaptive-drift-guard-and-ap-darwin-sio-without-process-wide-blocking-plans-g-j.md": [
+      "qemu-a6700"
+    ],
+    "6700023-a6700-power-on-order-darwin-first-then-ap-and-cp-at-darwin-seton-with-darwin-mfs3-i2c-and-0x6b-stand-in-plan-k.md": [
+      "qemu-a6700"
+    ],
+    "6700024-a6700-ap-cpus-see-dram-at-its-32-bit-bus-address-for-the-loader-secondary-release-ap-dram-lo-alias-plan-l.md": [
+      "qemu-a6700"
+    ],
+    "6700025-a6700-rom-only-power-on-runs-the-camera-loader-kernel-and-modules-to-the-squashfs-root-mount-with-four-cpus-up-in-the-emulator-userspace-start-not-observed-frontier-f32.md": [
+      "qemu-a6700"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -73267,6 +73396,30 @@
       "status": "current"
     },
     "6700019-a6700-emulator-backlog-session-audit-ap01-ap18-cp01-cp06-default-on-models-per-dump-coverage.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700020-a6700-rom-path-emmc-hs200-tuning-crypt-output-fifo-and-dma330-request.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700021-a6700-rom-path-pcie-phy-sram-init-status-and-outbound-config-aperture-for-the-loader-scan-plans-e-i.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700022-a6700-power-on-sync-traffic-adaptive-drift-guard-and-ap-darwin-sio-without-process-wide-blocking-plans-g-j.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700023-a6700-power-on-order-darwin-first-then-ap-and-cp-at-darwin-seton-with-darwin-mfs3-i2c-and-0x6b-stand-in-plan-k.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700024-a6700-ap-cpus-see-dram-at-its-32-bit-bus-address-for-the-loader-secondary-release-ap-dram-lo-alias-plan-l.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700025-a6700-rom-only-power-on-runs-the-camera-loader-kernel-and-modules-to-the-squashfs-root-mount-with-four-cpus-up-in-the-emulator-userspace-start-not-observed-frontier-f32.md": {
       "area": "qemu-a6700",
       "status": "current"
     },

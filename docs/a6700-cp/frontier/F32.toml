@@ -1,0 +1,112 @@
+# Hypothesis table for frontier F32 (format: review recommendation 5; checker:
+# python -m tools.research.frontier_check). One row per candidate explanation; a refuted
+# or superseded row keeps its line. Evidence: E1234 = record, C1234 = map claim,
+# note:E1234 = research note whose record is pending.
+# Discriminator kinds: static | symbolic (a6700_symreach, [I] lead only) | trace-query |
+# probe-run | camera (camera needs the owner's go-ahead, AGENTS section 2).
+# Opened by E6700025 (ROM-only power-on, run m2-dram) from the 2026-12-14 session fact sheet.
+# F31 (live-view path) stays open; F32 supersedes the preload path as the focus for boot work.
+
+[frontier]
+id = "F32"
+title = "ROM-only power-on to Linux userspace: the camera's loader, kernel and modules run from the ROM with nothing preloaded; the root mount and four CPUs are reached (E6700025); a userspace start is not observed."
+statement = "With zero flags the power-on boots the camera's own chain: Darwin first, AP and CP powered at Darwin's Seton (gate [A]), the AP boot ROM, the eMMC loader through all 27 steps (E6700020, E6700021, E6700023), the camera's kernel with four CPUs (E6700024) and the squashfs root with the Sony modules (run m2-dram, E6700025). Open: whether PID 1 starts and any userspace process runs (F32-H2); the DWC3 and SPI1-4 kernel probes (F32-H3, F32-H4); the eMMC host mode after tuning (F32-H5); the loader ring suppression and the skipped loader steps (F32-H6); the Darwin SIO re-arm timing (F32-H9). Camera-side inputs stay [A] until an owner go-ahead (F32-H7, F32-H8)."
+updated = "2026-12-14"
+facts = ["E6700020", "E6700021", "E6700022", "E6700023", "E6700024", "E6700025", "C6700019", "C6700020", "C6700021", "C6700022", "C6700023", "C6700024", "C6700025"]
+
+[[hypothesis]]
+id = "F32-H1"
+statement = "The ROM-only power-on runs the camera's own loader, kernel and modules to the squashfs root mount with four CPUs up, with nothing preloaded and the Darwin-first order, in the emulator (run m2-dram: 27 loader steps, Linux 4.9.186-scel, Brought up 4 CPUs, Mounted root squashfs at 1.04 s, Sony modules loaded by 1.16 s)."
+status = "supported"
+evidence_for = ["E6700020", "E6700021", "E6700022", "E6700023", "E6700024", "E6700025", "C6700024"]
+evidence_against = []
+owner_note = "[O] in the emulator only. The camera is not run (no go-ahead). The userspace start is a separate row (F32-H2) and is not part of this support."
+
+[[hypothesis]]
+id = "F32-H2"
+statement = "PID 1 (/sbin/init from the squashfs root) starts after the kernel frees its init memory (1.04 s) and runs userspace, which writes nothing to the console the model exposes (klog0 and ttynull0, no UART)."
+status = "open"
+
+[hypothesis.discriminator]
+kind = "trace-query"
+tool = "a6700_trace on a power-on run with the AP trace on the exec of /sbin/init (the init path and its first syscalls); a6700-ap-tasks for the userspace task list at the stop"
+text = "Does an execve of /sbin/init appear after the kernel's init free (1.04 s), and does any userspace task run in the AP task list at the stop? A run without a userspace exec would fix the kernel-only boundary of F32-H1. Read only; no camera."
+
+[[hypothesis]]
+id = "F32-H3"
+statement = "The kernel's refusal `dwc3 f10c0000.usb: not a DesignWare USB3 DRD Core` comes from the model's DWC3 identity at the core base (0xF10C0000, the opt-in dwc3-gadget page), which does not present the core identity the camera's dwc3 driver checks (INVENTORY A21)."
+status = "open"
+owner_note = "[O] the message and 'failed to initialize core' in the m2-dram kernel log. [U] the identity value the camera's core reports; no live capture of that word is cited here."
+
+[hypothesis.discriminator]
+kind = "static"
+tool = "kernel dwc3 probe identity check (vmlinux-kallsyms.elf in artifacts/a6700-boot) against the model's read at 0xF10C0000 (sony-a6700.c, opt-in dwc3-gadget)"
+text = "Decode which register the dwc3 probe reads for its core identity and the value it requires; compare with what the model returns at that offset. A mismatch names the register to model. No run needed for the decode."
+
+[[hypothesis]]
+id = "F32-H4"
+statement = "The amba_device_add -19 for spi1..spi4 (0xF1018000..0xF101B000) comes from the PrimeCell identity words, which the model does not present for those blocks (AP-16, deferred), so the amba probe rejects the four blocks."
+status = "open"
+owner_note = "[O] the four -19 lines in the m2-dram kernel log. Whether rejecting them blocks any later step is [U]; the loader and the milestone do not need the SPI1-4 blocks."
+
+[hypothesis.discriminator]
+kind = "static"
+tool = "kernel amba probe (vmlinux-kallsyms.elf) and the model's catch-all reads at 0xF1018000..0xF101B000; INVENTORY A5 and the AP-16 row"
+text = "Decode which PrimeCell ID words the amba core reads for these four blocks and what the model returns there. If the model returns zeros, the ID words are the missing model; the SPI1-4 PL022 exists in QEMU and can present them (opt-in model decision)."
+
+[[hypothesis]]
+id = "F32-H5"
+statement = "The eMMC driver's 'HS200 mode is not enabled in device controller' comes from the host controller's mode bits (HOSTCTL2 UHS mode and 1.8 V signalling) not being set by the kernel path after the loader's CMD21 tuning (E6700020)."
+status = "open"
+owner_note = "[O] two lines in the m2-dram kernel log. The loader's tuning now answers CMD21, so the remaining gap is host-side."
+
+[hypothesis.discriminator]
+kind = "trace-query"
+tool = "a power-on run with -trace of the SDHCI writes (sdhci_* trace) around the kernel mmc probe; a6700_trace writes to the eMMC SDHCI at 0xF10D6000"
+text = "Which HOSTCTL2 and mode-select writes does the kernel make before it reports HS200 disabled, and what does the model return on the read-back? A read-back that does not match the write names the bit."
+
+[[hypothesis]]
+id = "F32-H6"
+statement = "The loader's ring suppression ([+8] = 1 at 0xFE20C008, two loader log lines) and the skipped loader steps 15 and 16 (ld mini-ldr.bin, snd bin BootRom under flag 0x8000) are the loader's own choice on this path, not a model fault."
+status = "open"
+owner_note = "[I] the flag reading. The step table of m2-dram carries flag 0x8000 from step 12 on; the loader's skip rule is not yet decoded."
+
+[hypothesis.discriminator]
+kind = "trace-query"
+tool = "a6700_trace writes to 0xFE20C008 and the step-table flag word in the AP trace of a power-on run; static decode of the loader's skip test for the flag"
+text = "Which code writes the ring header word and tests the 0x8000 flag before steps 15 and 16? If the loader writes the suppression itself, the model is faithful here; if a model register feeds the test, that register is the fault."
+
+[[hypothesis]]
+id = "F32-H7"
+statement = "The camera's secondary-core release uses the same 32-bit DRAM window as the model's CPU-side low alias (ap-dram-lo-alias, E6700024): cores 1-3 reach their entry slot 0x800B0 through the low DRAM window on the real bus."
+status = "open"
+owner_note = "[A] the alias is a stand-in for the bus; no record contradicts it and no record confirms it on the camera."
+
+[hypothesis.discriminator]
+kind = "camera"
+needs_go_ahead = true
+tool = "one read-only camera observation of cores 1-3 at the release (PC, EL, the entry slot) under the owner's go-ahead (root AGENTS section 2); no write, no /dev/mem outside the policy"
+text = "Ask the owner for one camera run that reads the secondary release state (the entry slot 0xFE00500C+4*core and the cores' PC/EL) on the camera's own boot. A match to the model (cores 1-3 past 0x800B0) supports F32-H7; a different entry or a fault refutes the alias as the real behaviour."
+
+[[hypothesis]]
+id = "F32-H8"
+statement = "The Darwin power state Seton (0x200026D4 = 1) gates the AP and CP supply on the camera; the emulator's phase-1 gate is therefore the camera's power order [A]."
+status = "open"
+owner_note = "[A] the gate. The real rail-enable signal is not known [U]; the power state is the firmware's own word, not a proxy register."
+
+[hypothesis.discriminator]
+kind = "camera"
+needs_go_ahead = true
+tool = "one read-only camera observation of Darwin's power word and the AP/CP power-up timing (owner go-ahead; the Darwin state word via the existing read path)"
+text = "Ask the owner for one camera run that samples Darwin's power state word and the AP's first activity against it. Seton before the AP's first InitCom XFER supports the gate; AP activity before Seton refutes it."
+
+[[hypothesis]]
+id = "F32-H9"
+statement = "The Darwin TX underruns after XFER #1 (30 underrun lines against 37 SIO transfers in m2-dram) come from the slave's re-arm timing: the MFS5 CSIO enable state is off between Darwin's TxRx frames, so the AP reads 0xFF."
+status = "open"
+owner_note = "[O] the counts in dw.log and the counters in the summary. Each underrun is a visible firmware retry, never a faked success."
+
+[hypothesis.discriminator]
+kind = "trace-query"
+tool = "a6700_trace sends/who-wrote on the Darwin MFS5 registers (SCR, SMR) per XFER, and the sio counters in the boundary JSON of a power-on run"
+text = "For each XFER, is RXE/TXE set when the AP's START arrives, and which Darwin write cleared it last? If the enable is clear at START on the underrun XFERs, the re-arm timing is the cause; if it is set, the TX queue is empty and the fault is in the queued bytes."

@@ -2389,6 +2389,55 @@ venv/bin/python -I tmp/darwin-stream/scripts/dwrun.py pair $QBIN <rundir> "darwi
 - A paired ROM boot polls the DDR PHY millions of times: a 180 s window writes about 3 GB of `unimp.log`; gzip it after
   the run. Current stop: "Wake DDR", `0xF105E400`/`0xF105F400` (E6700011).
 
+### 3.11 ROM-only power-on (`a6700 power-on`, E6700020-E6700025)
+
+The power-on launcher boots the simulator the way the camera boots: zero flags is the ROM path, nothing preloaded:
+
+```sh
+venv/bin/python -m tools.research.a6700 power-on                       # run dir artifacts/a6700-runs/p-<time>
+venv/bin/python -m tools.research.a6700 power-on --run-dir <fresh dir> --budget 3 --set ap:<option>=off
+```
+
+`--budget` is AP guest seconds before the stop (default 120; the milestone used 3), `--max-wall` the host backstop in
+seconds (default 1800), `--set {ap,cp,dw}:OPT=VAL` one machine option (repeatable; the `=off` control). The order is
+`darwin->ap+cp`: Darwin runs alone until its power word `0x200026D4` reaches 1 (Seton, [A] stand-in for the supply enable);
+AP and CP then start at Darwin's nominal gate boundary. The start line ends with `order=darwin->ap+cp`, and
+`summary.json` `power_on.order` repeats it.
+
+ROM-path options (all default on, `=off` restores the earlier behaviour; the machine is `sony-a6700` unless noted):
+
+| Option | Machine | Group (manifest) | Effect |
+| --- | --- | --- | --- |
+| `pcie-phy-sram-ready` | `sony-a6700` | stand-in | PHY `+0x200AC` bit 2 (SRAM init done) from SCU DATA `0x310`; `=off` spins the loader at step 6 (E6700021) |
+| `pcie-ob-aperture` | `sony-a6700` | model | outbound window `0xD8000000..0xDFFFFFFF` follows the enabled iATU regions; needs `pcie-ep` and `pcie-iatu-unrolled` (E6700021) |
+| `ap-dram-lo-alias` | `sony-a6700` | model | CPU-only low alias of DRAM for the cores; the DMA and SPACC views unchanged; `=off` aborts cores 1-3 at `0x800B0` (E6700024) |
+| `darwin-mfs3-i2c` | `sony-a6700-darwin` | model | Darwin MFS3 I2C master (the Darwin power-on code drives it) (E6700023) |
+| `darwin-i2c-0x6b` | `sony-a6700-darwin` | stand-in [A] | 0x6B device ACKs writes; `=off` NACKs like an absent device (E6700023) |
+
+The default-on tests (`tests/test_a6700_default_on.py`) classify the three AP options; the two Darwin options are not in
+that test (it reads the AP and CP sources only).
+
+Summary fields the launcher writes (names as in `tools/research/a6700.py`):
+
+- `timebase`: `drift_policy` (`adaptive`, or `fixed-fallback` with `drift_note` when a binary has no SPI0/SIO counters),
+  `q_min_ns` (1 ms), `q_max_ns` (100 ms), `quantum_ns` and `quantum_ns_at_stop`, `epochs_by_quantum_ns` (keys are the
+  quantum in ns as strings), `delivery` `on-arrival` with `delivery_note`, `lockstep_members` (`dw`, `cp`, `ap`),
+  `frame_counts_at_stop` (per member `{"spi0": {"tx", "rx"}, "sio": {"tx", "rx"}}`), `boundaries`, `max_skew_ns`, `epoch`.
+  The counters are frame counts: `spi0` is the AP-CP link, `sio` the AP-Darwin link (E6700022).
+- `power_on`: `order`, `gate` (`darwin power state 0x200026D4 >= 1 (Seton) [A]`), `darwin_ns_at_ap_power_on`,
+  `darwin_epochs_phase1`, `gate_window_ns` (`[T_d - Q_PRE, T_d]`), `quantum_ns`, `power_gate` (`{state, seton}`),
+  `darwin_vclock_ns`, `mfs5_first_enable` (the Darwin line at the first MFS5 slave enable) and `i2c_lines` (the 0x6B and
+  addressed-device lines of `dw.log`).
+- `loader`: `ring_at` (`0xFE20C000`), `ring_header` (ten words from `0xFE20C000`; `[+8]` = 1 is a suppressed ring),
+  `log_lines`, `steps` (`step`, `fn`, `flags`, `name`), `failure`, `table_at`, `table_stop`.
+- `stop`: `reason` and `detail`, `history`, `ap_guest_ns`, `vclock_ns`, `icount`. The reasons the power-on loop sets:
+  `budget`, `signal`, `wall`, `skew`, `status`, `machine`, `sio-timeout` (the AP SIO link gave no answer within its host
+  budget, or the peer closed; E6700022), `darwin-power-gate-timeout` (Darwin reached `PRE_MAX_NS` = 10 s guest time without
+  Seton) and `darwin-power-gate-unavailable` (the Darwin boundary JSON has no `power_gate`: an older binary, stopped at once).
+
+The start line token for the order is `order=darwin->ap+cp`. Milestone run and its receipts: E6700025 (run `m2-dram`,
+build `6ed46cfb03b2-78eb5963`); its open items are frontier F32 (`frontier/F32.toml`).
+
 ## 4. Where the current state lives
 
 Tracked:

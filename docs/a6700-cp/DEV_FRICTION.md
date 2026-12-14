@@ -68,7 +68,7 @@ Measured 2026-12-09: ad-hoc image scanners 1-7 s per call, `a6700_disasm xrefs` 
 - Numbering: ids are never reused. Take the number in the `Next free id` line below, write the
   entry, and increase that line by one in the same edit; re-check just before writing.
 
-Next free id: F-312
+Next free id: F-315
 
 Entry format:
 
@@ -881,3 +881,27 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Occurrences:
   - 2026-12-13 E6700007: `notes/e6700007/scripts/dis_elf.py` (capstone + pyelftools): disassembles `.text` of a small stripped ELF with skipdata, names PLT calls from `.rela.plt`, annotates ADRP+ADD/LDR targets with C strings. Used for six updater tools (`spicom.elf`, `ud_spicom_boot.elf`, ...). `a6700_disasm disasm` needs an address range and prints no PLT names or string targets.
 - Tool sketch: `a6700_disasm disasm FILE --all --annotate` (whole `.text`, PLT symbol names, string literals at ADRP+ADD/LDR targets).
+
+### F-312 the power-on summary field names are only findable in the launcher source
+- Type: improvement
+- Category: docs
+- Status: open
+- Occurrences:
+  - 2026-12-14 E6700025 (persister brief): the session fact sheet named `timebase.members`, `timebase.frame_counts` and `power_on.gate_lag_ns`; `tools/research/a6700.py` writes `lockstep_members`, `frame_counts_at_stop` and `gate_window_ns`. The setup doc (section 3.11) and the records use the code's names, read from the source.
+- Tool sketch: `a6700 power-on --print-schema` (or a `summary.schema.json` written next to `summary.json`) listing every key path the launcher writes, with its type.
+
+### F-313 a new frontier takes hand edits in three files before the checkers pass
+- Type: improvement
+- Category: tool
+- Status: open
+- Occurrences:
+  - 2026-12-14 E6700025 (F32): the frontier needed a `[[frontier]]` row in `docs/map/sources/qemu-a6700.toml`, a hypothesis table `docs/a6700-cp/frontier/F32.toml`, the id in the `frontiers` list of `docs/a6700-cp/summary.toml`, then `a6700_summaries --write`, which also rewrites the root AGENTS checkpoint line (its 10,240-byte cap must be checked after it).
+- Tool sketch: `a6700_summaries new-frontier F32 --title ... --state open` writes the map row, a `[frontier]` skeleton, and the summary entry, then runs `frontier_check` and `a6700_summaries --check`.
+
+### F-314 the research-status test pins the newest record by hand, so each new record fails it
+- Type: bug
+- Category: ci
+- Status: open
+- Occurrences:
+  - 2026-12-14 E6700025: `tests/test_research_status_sync.py::test_no_unrecorded_newer_evidence` compares the highest `docs/evidence` number with `STATUS_SNAPSHOT.latest` in `tools/research/a6400_status_data.py`, which still names E6700011. It was already failing at the baseline (since E6700012) and fails on every new record until the snapshot is refreshed by hand.
+- Tool sketch: derive `STATUS_SNAPSHOT.latest` from the newest record file inside `render_research_status --write`, instead of a hand-typed value.

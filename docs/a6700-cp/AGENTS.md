@@ -192,6 +192,12 @@ Build, run and environment tools (`build_qemu.sh`, `a6700_run`, `a6700_cp_run`, 
 Only decisions that hold beyond one session are listed; one-off go-aheads stay in the records and
 the [NEXT_SESSION history](../archives/next-session-history-2026-12.md).
 
+- 2026-12-14: the simulator boots only the way the real camera does: one simulator, one power-on, no special
+  builds, no band-aids. A missing behaviour is modelled, not bypassed; a stand-in is labelled [A] and follows the
+  default-on rule above (records E6700020-E6700025).
+- 2026-12-14: power-on order follows the camera: Darwin starts first; AP and CP stay held until Darwin reaches its
+  Seton state (power word `0x200026D4` = 1, gate [A]); the 0x6B I2C stand-in ACKs writes (default on, `=off`).
+  Launcher and decision record: E6700023; loop and frontier: [frontier/F32.toml](frontier/F32.toml).
 - 2026-12-11: fenced simulator probes need no per-probe owner yes (loop step 4).
 - 2026-12-10, early-development phase: a hardware model may be implemented as soon as one
   firmware-derived contract names its registers and values, integrated default-on at once (with

@@ -703,6 +703,8 @@ records = [
   "E6700018",
   # E6700019 (2026-12-14): emulator backlog session audit AP-01..AP-18, CP-01..CP-06 (default-on models with =off controls).
   "E6700019",
+  # E6700020..E6700025 (2026-12-14): ROM-only power-on (plans D-L): eMMC/crypt chain, PCIe bring-up, power-on sync, Darwin-first order, DRAM low alias; milestone m2-dram (opens F32).
+  "E6700020-E6700025",
 ]
 
 [[entity]]
@@ -5289,6 +5291,14 @@ entities = ["qemu.a6700-cp-link-transport", "qemu.a6700-pciedma", "qemu.a6700-cp
 evidence = ["E9644", "E9646", "E9647", "E9768", "E9769", "E9770", "E9771", "E9772"]
 next = "H16 and H17 are decided. Capture status byte 2 can also be set by pending flags (E9772 section 2). Trace the writers of 0x194FD18 with the ms-lg overlay and modelled empty mount. For event 1 at 0x3FD7BC, sub-state 8 also requires 0x194FD49 = 1 and a return of 2 from 0x3FE3C0 to advance."
 
+[[frontier]]
+id = "F32"
+title = "ROM-only power-on: the camera's loader, kernel and modules reach the squashfs root with four CPUs (E6700025); userspace start not observed"
+state = "open"
+entities = ["qemu.a6700-ap-rom-boot", "qemu.a6700-darwin", "qemu.a6700-spi0", "qemu.a6700-crypt-window", "qemu.a6700-pcie-ep", "qemu.a6700-dwc3", "qemu.a6700-sd", "qemu.a6700-cp-machine"]
+evidence = ["E6700020", "E6700021", "E6700022", "E6700023", "E6700024", "E6700025"]
+next = "Trace the /sbin/init exec and the first userspace syscalls (F32-H2), decode the DWC3 and SPI1-4 kernel probes (F32-H3, F32-H4) and the eMMC host mode after tuning (F32-H5) from existing artifacts, with no new camera access. Camera go-aheads only for F32-H7 (secondary release window) and F32-H8 (Darwin Seton gate)."
+
 [[hazard]]
 id = "H28"
 title = "Store GC removed the overlays of a live co-sim run"
@@ -7750,6 +7760,56 @@ status = "open"
 text = 'E6700018 [O dmesg_hung.txt and uipc_stat_kernel.txt (OOM qid 0x806800F5 at about 8359 s), st_s2_play and st_s9_hung CP words (identical FIFO header, stamp and 60 Hz words between 8399.8 s and 8521.5 s while the OS tick base and frame words advance); U the 8376 s freeze time (user report); I the cause; A the OB0 retarget hypothesis]: AN INCIDENT DURING A CP-OVER-PCIE SNAPSHOT SERIES TOOK THE UI DOWN AND FROZE THE CP PRODUCER STAMPS WHILE THE CP CLOCK RAN; THE AP SHELL KEPT ANSWERING UNTIL 8528 S; CAUSE UNRESOLVED; THE OWNER DECISION ON THE 21:49-21:58 UTC READS IS OPEN AND IS NOT RECORDED AS ANY AUTHORISATION.'
 evidence = ["E6700018"]
 
+# --- ROM-only power-on (E6700020-E6700025, 2026-12-14): plans D-L, milestone run m2-dram; claims in order of the records.
+[[claim]]
+id = "C6700019"
+entities = ["qemu.a6700-ap-rom-boot", "qemu.a6700-crypt-window"]
+status = "verified-offline"
+text = "E6700020 [O run p-261214173849: loader step 3 sends CMD21 with HOSTCTL2 0x40 and BLKSIZE 0x7080 and the model had no CMD21 entry; O run p-261214191054: the setKey self-test polls crypt STATUS bit 18, which the model forced set; O run p-261214200946: the step-12 DMA330 copies the crypt window before the SDHCI writes the sector]: the emulator implements the JEDEC CMD21 tuning block for the live HS200 part, the crypt output-empty contract on STATUS bit 18 and the DMA330 #1 peripheral 0 request, so loader steps 3 and 12 run and the m2-dram loader completes all 27 steps."
+evidence = ["E6700020"]
+
+[[claim]]
+id = "C6700020"
+entities = ["qemu.a6700-pcie-ep", "qemu.a6700-ap-rom-boot"]
+status = "verified-offline"
+text = "E6700021 [O run p-261214180342: loader step 6 polls PHY +0x200AC bit 2 and spins while the model returns 0 for undecoded PHY offsets; O run i-gates: the loader config scan of bus 1 at the outbound window 0xD8000000 aborts with ESR 0x96000010 before the aperture]: the emulator decodes PHY +0x200AC bit 2 from SCU DATA 0x310 (option pcie-phy-sram-ready) and follows the enabled outbound iATU regions for the loader scan (option pcie-ob-aperture); the 16 KiB PHY SRAM copy target is not modelled."
+evidence = ["E6700021"]
+
+[[claim]]
+id = "C6700021"
+entities = ["qemu.a6700-darwin", "qemu.a6700-spi0", "qemu.a6700-ap-rom-boot"]
+status = "verified-offline"
+text = "E6700022 [O run m2-dram summary: drift_policy adaptive, q_min 1 ms, q_max 100 ms, max_skew_ns 0 over 88 boundaries, SIO transfers 37 each way; O run j-gates: the AP hangs on a held SIO transfer when Darwin has not re-armed its slave]: the power-on advances AP, CP and Darwin in a traffic-adaptive drift guard, and the AP-Darwin SIO no longer blocks the process; the SIO timeout stop is coded and not exercised by a receipt."
+evidence = ["E6700022"]
+
+[[claim]]
+id = "C6700022"
+entities = ["qemu.a6700-darwin", "qemu.a6700-ap-rom-boot"]
+status = "verified-offline"
+text = "E6700023 [O decode of Darwin power state word 0x200026D4 (0 Init, 1 Seton, 2 On); O run m2-dram: Seton at Darwin time 112 ms with the MFS5 slave armed at icount 65546; O run k-gates: lockstep start with Darwin still in Init at 81 ms and every AP InitCom XFER finding the slave off]: the emulator starts Darwin alone and powers AP and CP at Darwin Seton; the gate is an [A] stand-in for the unknown supply enable, and the 0x6B I2C stand-in ACKs writes [A] (default on, =off control)."
+evidence = ["E6700023"]
+
+[[claim]]
+id = "C6700023"
+entities = ["qemu.a6700-ap-rom-boot"]
+status = "verified-offline"
+text = "E6700024 [O run l-gates: without the alias the AP cores 1-3 release slot holds 0x800B0 and their fetch aborts with ESR 0x86000010; O the real DRAM sits at PA 0x4_0000_0000 (E6700012 live iomem); O the DMA masters already use the 32-bit DRAM window]: a CPU-only low alias of DRAM (option ap-dram-lo-alias, default on) lets the loader's 32-bit secondary release reach DRAM, so cores 1-3 come up in m2-dram; the camera's CPU-side behaviour is [A] and is not verified on the camera."
+evidence = ["E6700024"]
+
+[[claim]]
+id = "C6700024"
+entities = ["qemu.a6700-ap-rom-boot", "qemu.a6700-darwin", "qemu.a6700-cp-machine"]
+status = "verified-offline"
+text = "E6700025 [O run m2-dram, build 6ed46cfb03b2-78eb5963: ROM-only power-on with nothing preloaded runs the eMMC loader through 27 steps, the camera kernel (Linux 4.9.186-scel) brings up four CPUs, mounts the squashfs root at 1.04 s and loads the Sony modules, and the last kernel line is at 1.96 s]: in the emulator the camera's own boot chain reaches the root mount with four CPUs up; this is a kernel-level result, not a userspace start."
+evidence = ["E6700025"]
+
+[[claim]]
+id = "C6700025"
+entities = ["qemu.a6700-ap-rom-boot"]
+status = "open"
+text = "E6700025 [O no runtime panic, no Failed to execute and no No working init found line in the m2-dram kernel capture; O ap-uart0.log is empty; I PID 1 started, since the kernel frees its init memory just before exec at 1.04 s]: whether a userspace process (PID 1 /sbin/init) starts and runs is not observed; frontier F32 row F32-H2 holds the trace query that decides it."
+evidence = ["E6700025"]
+
 # ---------------------------------------------------------------- record status layer
 # Owner decision 2026-12-14 (consolidation phase 2): the evidence records are immutable; their
 # status lives here (docs/map/README.md "Record status"; checked by knowledge_map check, rendered in
@@ -7774,7 +7834,7 @@ current = [
   "E9513", "E9550-E9551", "E9566:a6700", "E9580", "E9607", "E9619", "E9625", "E9644", "E9647", "E9663",
   "E9767-E9768", "E9770-E9772", "E9797", "E9804-E9805", "E9808:a6700", "E9813-E9816", "E9819-E9823",
   "E9836-E9840", "E9846:a6700", "E9848:a6700", "E9855:a6700", "E9861-E9868", "E9870:a6700", "E9872-E9873",
-  "E9876-E9877", "E9880:a6700", "E9882-E9883", "E6700001-E6700019",
+  "E9876-E9877", "E9880:a6700", "E9882-E9883", "E6700001-E6700019", "E6700020-E6700025",
 ]
 historical = [
   "E9200-E9201", "E9205-E9207", "E9209-E9210", "E9213-E9216", "E9218-E9221", "E9223-E9227", "E9229", "E9233",
