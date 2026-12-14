@@ -45,6 +45,7 @@ AP_HW_ON = {
     "pl330-abort-line",                 # AP-04: dedicated PL330 abort lines INTID 144/177
     "gic-live-targets",                 # AP-05: per-INTID SPI targets from live ITARGETSR
     "pcie-phy-size-256k",               # AP-15: live 0x40000 pcie_i PHY window (same base decode)
+    "i2c-designware",                   # AP-09: two DW_apb_i2c masters at 0xF1012000/0xF1013000
 }
 # CP property name -> state field
 CP_HW_ON = {
