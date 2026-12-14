@@ -35,7 +35,10 @@ DEFAULT_MAX_WALL_S = 1800
 #: Guard for one boundary: a machine that does not pause within this wall time is a stall.
 STALL_S = 120.0
 CONNECT_S = 60.0
+#: Start and minimum quantum of the drift guard (see next_quantum_ns). Owner decision 2026-12-14: no fixed
+#: 1 ms lockstep; the quantum grows while the chips are quiet and returns to this value when they talk.
 QUANTUM_NS = 1_000_000
+Q_MAX_NS = 100_000_000
 #: Start order: Darwin (SIO chardev server), CP (SPI0 chardev server), then the AP (chardev clients).
 MACHINES = ("dw", "cp", "ap")
 #: The lockstep barrier covers AP and CP only. Darwin runs free: its SIO master in the AP is synchronous
@@ -276,6 +279,42 @@ def first_failure(lines: list[str], steps: list[dict]) -> dict | None:
     return None
 
 
+# Drift guard (owner decision 2026-12-14). The fixed 1 ms lockstep is gone: AP and CP may drift as far as the
+# firmware tolerates between the chips. Their hardware orders them only by handshakes (SPI0 REQ/ACK, the
+# PCIe ring); their waits on a quiet peer are long (E6700003: "SPI 1st" REQ wait 3 s; ring replies time out
+# at 0xFFFFFFFF). So the quantum is generous while no SPI0 frame crosses the link and tight while they talk.
+# Reviewer finding: with on-arrival delivery every AP<->CP round trip can cost the AP up to one quantum of
+# its own time (the emulated CP is about 10x slower), so a firmware timeout spanning k handshakes burns k
+# quanta during traffic; hence Q_MIN while traffic flows. Residual gap, accepted: the first handshake after
+# a quiet stretch can cost the AP up to Q_MAX_NS (the quantum drops one epoch later). That is safe only
+# because no single-handshake wait on either chip is shorter than about 100 ms (scoper's record survey;
+# the 1 ms CP_RESET hold is AP-local); the three-run acceptance checks it by experiment.
+BOUNDARY_GET = {"path": "/machine", "property": "timebase-boundary"}
+
+
+def next_quantum_ns(current_ns: int, traffic: bool, q_min_ns: int, q_max_ns: int) -> int:
+    """The quantum of the epoch after a boundary: traffic in the epoch just run returns to q_min_ns, a quiet
+    epoch doubles the quantum up to q_max_ns."""
+    if traffic:
+        return q_min_ns
+    return min(2 * current_ns, q_max_ns)
+
+
+def spi0_from_boundary(text: str) -> dict | None:
+    """The SPI0 frame counters {"tx", "rx"} of one timebase-boundary sample, or None when the machine has none
+    (a binary built before the counters): the lockstep then keeps the fixed quantum and says so."""
+    spi0 = json.loads(text).get("spi0")
+    if isinstance(spi0, dict) and "tx" in spi0 and "rx" in spi0:
+        return {"tx": int(spi0["tx"]), "rx": int(spi0["rx"])}
+    return None
+
+
+def link_crossed(previous: dict, current: dict) -> bool:
+    """True when a frame crossed the SPI0 link since the previous boundary: the counters of either machine
+    ({machine: {"tx", "rx"}}) changed."""
+    return previous != current
+
+
 # ---- binary and inputs -----------------------------------------------------------------------------
 
 def sha256_file(path: Path) -> str:
@@ -386,7 +425,8 @@ def stop_machine(proc: subprocess.Popen) -> None:
 
 def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags: dict) -> dict:
     """Run AP and CP in lockstep until the AP reaches budget_ns; fail closed on skew. Darwin is outside the
-    barrier (it runs free, see LOCKSTEP and DARWIN_LOCKSTEP_NOTE); the loop only watches that it stays alive."""
+    barrier (it runs free, see LOCKSTEP and DARWIN_LOCKSTEP_NOTE); the loop only watches that it stays alive.
+    The quantum follows the SPI0 traffic (next_quantum_ns); a binary without the counters keeps QUANTUM_NS."""
     names = list(LOCKSTEP)
     for name in names:
         clients[name].pump()
@@ -394,7 +434,11 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
     for name in names:
         clients[name].command("cont")
     result = {"reason": None, "detail": "", "boundaries": 0, "max_skew_ns": 0, "epoch": 0,
-              "vclock_ns": {}, "history": []}
+              "vclock_ns": {}, "history": [], "drift_policy": "adaptive", "quantum_ns": QUANTUM_NS,
+              "epochs_by_quantum": {}}
+    quantum = QUANTUM_NS
+    last_epoch = 0
+    last_counts = {n: {"tx": 0, "rx": 0} for n in names}  # the counters start at zero with the processes
     try:
         while True:
             if flags["signal"]:
@@ -429,9 +473,29 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                 result["reason"], result["detail"] = "status", f"not paused at a boundary: {paused}"
                 break
             result["boundaries"] = epochs["ap"]
+            by_quantum = result["epochs_by_quantum"]
+            by_quantum[str(quantum)] = by_quantum.get(str(quantum), 0) + epochs["ap"] - last_epoch
+            last_epoch = epochs["ap"]
             if vclocks["ap"] >= budget_ns:
                 result["reason"] = "budget"
                 break
+            if result["drift_policy"] == "adaptive":
+                # Both machines are paused here, so the new quantum is set before cont and applies from the
+                # next epoch (a6700-timebase.h, timebase-quantum-ns setter).
+                counts = {n: spi0_from_boundary(clients[n].command("qom-get", BOUNDARY_GET)) for n in names}
+                if None in counts.values():
+                    result["drift_policy"] = "fixed-fallback"
+                    result["drift_note"] = ("timebase-boundary has no spi0 counters (a binary before G.1): "
+                                            f"the fixed quantum {QUANTUM_NS} ns is kept")
+                else:
+                    nxt = next_quantum_ns(quantum, link_crossed(last_counts, counts), QUANTUM_NS, Q_MAX_NS)
+                    last_counts = counts
+                    if nxt != quantum:
+                        for name in names:
+                            clients[name].command("qom-set", {"path": "/machine",
+                                                              "property": "timebase-quantum-ns", "value": nxt})
+                        quantum = nxt
+                        result["quantum_ns"] = quantum
             for name in names:
                 clients[name].send_requests([("cont", None)], expect_reply=False)
     except (TimebaseError, QmpClosed, MachineExit, OSError) as exc:
@@ -634,10 +698,20 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                                      "exit_status": procs[name].returncode if name in procs else None,
                                      "state": state.get(name)}
     ap_ns = result.get("vclock_ns", {}).get("ap")
-    summary["timebase"] = {"quantum_ns": QUANTUM_NS, "lockstep_members": list(LOCKSTEP),
+    summary["timebase"] = {"quantum_ns": QUANTUM_NS, "drift_policy": result.get("drift_policy"),
+                           "q_min_ns": QUANTUM_NS, "q_max_ns": Q_MAX_NS,
+                           "quantum_ns_at_stop": result.get("quantum_ns"),
+                           "epochs_by_quantum_ns": result.get("epochs_by_quantum", {}),
+                           "delivery": "on-arrival",
+                           "delivery_note": "frames are applied in the receiver's chardev read handler on arrival, "
+                                            "so the application time depends on host scheduling; runs are not "
+                                            "bit-identical across host loads",
+                           "lockstep_members": list(LOCKSTEP),
                            "darwin": {"lockstep": False, "reason": DARWIN_LOCKSTEP_NOTE},
                            "boundaries": result.get("boundaries", 0),
                            "max_skew_ns": result.get("max_skew_ns", 0), "epoch": result.get("epoch", 0)}
+    if "drift_note" in result:
+        summary["timebase"]["drift_note"] = result["drift_note"]
     summary["stop"] = {"reason": result.get("reason"), "detail": result.get("detail", ""),
                        "history": result.get("history", []),
                        "ap_guest_ns": ap_ns, "vclock_ns": result.get("vclock_ns", {}),
@@ -668,6 +742,8 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     print(f"power-on: stop={summary['stop']['reason']} ap_guest_ns={ap_ns} "
           f"icount={summary['stop']['icount']} boundaries={summary['timebase']['boundaries']} "
           f"max_skew_ns={summary['timebase']['max_skew_ns']}")
+    print(f"timebase: drift_policy={summary['timebase']['drift_policy']} "
+          f"epochs_by_quantum_ns={summary['timebase']['epochs_by_quantum_ns']}")
     names = [s["name"] for s in loader["steps"]]
     if names:
         print(f"loader steps reached ({len(names)}, table at {loader['table_at']}, stop: {loader['table_stop']}): "

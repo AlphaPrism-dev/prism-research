@@ -259,5 +259,35 @@ class InputsTest(unittest.TestCase):
                 a6700_inputs.boot_inputs(root=root, verify=True, manifest=manifest)
 
 
+class DriftGuardTest(unittest.TestCase):
+    """The lockstep quantum schedule (next_quantum_ns) and the SPI0 counter reads it depends on."""
+
+    LO, HI = a6700.QUANTUM_NS, a6700.Q_MAX_NS
+
+    def test_traffic_returns_the_quantum_to_the_minimum(self):
+        self.assertEqual(a6700.next_quantum_ns(self.HI, True, self.LO, self.HI), self.LO)
+        self.assertEqual(a6700.next_quantum_ns(self.LO, True, self.LO, self.HI), self.LO)
+
+    def test_quiet_epochs_double_the_quantum_up_to_the_maximum(self):
+        quantum, seen = self.LO, []
+        for _ in range(8):
+            quantum = a6700.next_quantum_ns(quantum, False, self.LO, self.HI)
+            seen.append(quantum)
+        self.assertEqual(seen, [2_000_000, 4_000_000, 8_000_000, 16_000_000, 32_000_000, 64_000_000,
+                                self.HI, self.HI])
+
+    def test_a_frame_on_either_side_is_traffic(self):
+        quiet = {"ap": {"tx": 4, "rx": 2}, "cp": {"tx": 2, "rx": 4}}
+        self.assertFalse(a6700.link_crossed(quiet, dict(quiet)))
+        self.assertTrue(a6700.link_crossed(quiet, {"ap": {"tx": 5, "rx": 2}, "cp": {"tx": 2, "rx": 4}}))
+        self.assertTrue(a6700.link_crossed(quiet, {"ap": {"tx": 4, "rx": 2}, "cp": {"tx": 2, "rx": 5}}))
+
+    def test_boundary_sample_reads_the_spi0_counters_or_reports_none(self):
+        sample = '{"status":"paused","vclock_ns":0,"icount":0,"link":null,"spi0":{"tx":3,"rx":7}}'
+        self.assertEqual(a6700.spi0_from_boundary(sample), {"tx": 3, "rx": 7})
+        older = '{"status":"paused","vclock_ns":0,"icount":0,"link":null}'
+        self.assertIsNone(a6700.spi0_from_boundary(older))
+
+
 if __name__ == "__main__":
     unittest.main()
