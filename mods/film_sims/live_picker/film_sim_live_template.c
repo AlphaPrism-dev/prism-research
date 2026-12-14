@@ -99,6 +99,91 @@ int raise(int sig) {
 #define LIVE_TOUCH_CB_PATH  "/tmp_bt/mods/.live_touch_cb"
 #define LIVE_TOUCH_MAGIC    0x4C565443u /* "LVTC" */
 
+/* Mod Loader v2 MlBusApi ("BUS1") ABI mirror (must match tools/native_camera/mlv2/mlv2.h). */
+#define MLV2_SHIM_MAGIC     0x4853324du /* "M2SH" */
+#define MLV2_BUS_API_MAGIC  0x31535542u /* "BUS1" */
+#define MLV2_BUS_CAP_EV     (1u << 0)
+#define MLV2_BUS_CAP_RENDER (1u << 1)
+#define MLV2_BUS_CAP_PPF    (1u << 2)
+#define MLV2_BUS_CAP_TOUCH  (1u << 3)
+#define MLV2_BUS_CAP_VIEW   (1u << 4)
+#define MLV2_BUS_CAP_UXC    (1u << 5)
+#define MLV2_EVT_PASS       0
+#define MLV2_EVT_SWALLOW    1
+#define MLV2_RENDER_BEFORE  0u
+#define MLV2_SHIM_SLOT_OFF  0x2800u
+
+/* Phase 3B Hybrid Native .uxc HUD Badge constants (E9905 + mods/film_sims/uxc/filmsim_hud_patch.json). */
+#define FS_UXC_STLREC_GRP    0x0004u
+#define FS_UXC_STLREC_LAY    0x7e008000u
+#define FS_UXC_MOVREC_GRP    0x001du
+#define FS_UXC_MOVREC_LAY    0x7e03a006u
+#define FS_UXC_BADGE_PANEL   0x53460001u
+#define FS_UXC_BADGE_LABEL   0x53460002u
+#define FS_UXC_GEN_LABEL_OFF 0x1d8u /* LayoutableWidgetBaseCustom -> embedded GEN_Label (E9905) */
+#define FS_WGT_MODE_SHOW     2
+#define FS_WGT_MODE_HIDE     3
+
+typedef int      (*fs_bus_ev_cb_t)(uint32_t event_id, void *mgr, void *ev, uint32_t notify, void *user);
+typedef void     (*fs_bus_render_cb_t)(void *cmd, const void *records, int count, uint32_t phase, void *user);
+typedef void     (*fs_bus_ppf_cb_t)(void *job, void *user);
+typedef uint32_t (*fs_bus_touch_cb_t)(uint32_t kind, int32_t px, int32_t py, int32_t rx, int32_t ry, void *user);
+typedef int      (*fs_bus_uxc_cb_t)(const char *uxc_name, void *buf, uint32_t *size_inout, void *user);
+
+typedef struct fs_oril_info {
+    uint8_t  valid;
+    uint8_t  pad[3];
+    uint32_t oril_b8;
+    uint32_t oril_bc;
+    uint32_t oril_aux48;
+} fs_oril_info_t;
+
+typedef struct fs_shim_state {
+    uint32_t magic;
+    uint32_t core_fnv;
+    uint32_t core_base;
+    uint32_t core_loads;
+    void    *ctx;
+    void    *before_set_root;
+    void    *after_refresh;
+    void    *before_enter;
+    uint32_t layout_magic;
+    uint32_t view_bias;
+    uint32_t testcmd_bias;
+    uint32_t ui_api_magic;
+    void    *ui_api;
+    uint32_t bus_api_magic;
+    void    *bus_api;
+} fs_shim_state_t;
+
+typedef struct fs_bus_api {
+    uint32_t magic;
+    uint32_t version;
+    uint32_t caps;
+    uint32_t reserved0;
+    int      (*ev_subscribe)(uint32_t owner, int8_t prio, fs_bus_ev_cb_t cb, void *user);
+    int      (*ev_unsubscribe)(int handle);
+    int      (*push_event)(uint32_t event_id, uint8_t type, uint8_t flag);
+    int      (*render_subscribe)(uint32_t owner, uint8_t phase, int8_t prio, fs_bus_render_cb_t cb, void *user);
+    int      (*render_unsubscribe)(int handle);
+    int      (*ppf_subscribe)(uint32_t owner, int8_t prio, fs_bus_ppf_cb_t cb, void *user);
+    int      (*ppf_unsubscribe)(int handle);
+    int      (*touch_subscribe)(uint32_t owner, int8_t prio, fs_bus_touch_cb_t cb, void *user);
+    int      (*touch_unsubscribe)(int handle);
+    uint32_t (*touch_dispatch)(uint32_t kind, int32_t px, int32_t py, int32_t rx, int32_t ry);
+    int      (*get_oril_info)(fs_oril_info_t *out);
+    int      (*query_live_view)(void);
+    void    *(*get_widget)(uint32_t group_id, uint32_t layout_id, uint32_t widget_id, uint32_t *err_out);
+    int      (*set_label_text)(void *label, const char *text);
+    int      (*set_widget_mode)(void *widget, int mode);
+    int      (*uxc_register_override)(uint32_t owner, const char *uxc_name, fs_bus_uxc_cb_t cb, void *user);
+    int      (*uxc_unregister_override)(int handle);
+    uint32_t (*cleanup_owner)(uint32_t owner);
+} fs_bus_api_t;
+_Static_assert(__builtin_offsetof(fs_shim_state_t, bus_api_magic) == 0x34u, "ShimState.bus_api_magic ABI");
+_Static_assert(__builtin_offsetof(fs_shim_state_t, bus_api) == 0x38u, "ShimState.bus_api ABI");
+_Static_assert(__builtin_offsetof(fs_bus_api_t, cleanup_owner) == 0x54u, "MlBusApi ABI");
+
 /* `armed` carries two meanings in one u32:
  *   LIVE_ARMED (1)                = key capture & ribbon visible;
  *   LIVE_DISARMED_BY_PLAYBACK (2) = disarmed by Playback, waiting for KEY_PLAYBACK_RETURN. */
@@ -234,8 +319,19 @@ struct live_ext {
     uint16_t test_period_ms;   /* F1: dwell ms per look step (default 3000) */
     uint8_t  test_flags;       /* F1/F6: low nibble=test_active, high nibble=verify_retries */
     uint8_t  test_step_idx;    /* F1: current slot index in test sweep */
+    /* MlBusApi ("BUS1") session handles and Phase 3B hybrid native .uxc HUD badge state. */
+    uint32_t bus_api_va;
+    int32_t  ev_hdl;
+    int32_t  render_hdl;
+    int32_t  ppf_hdl;
+    int32_t  touch_hdl;
+    uint8_t  bus_subscribed;
+    uint8_t  uxc_badge_active;
+    uint8_t  uxc_badge_visible;
+    uint8_t  uxc_pad;
+    char     uxc_last_text[20];
 };
-_Static_assert(sizeof(struct live_state) + sizeof(struct live_ext) <= 320, "state + ext fits 320-byte bss");
+_Static_assert(sizeof(struct live_state) + sizeof(struct live_ext) <= 384, "state + ext fits 384-byte bss");
 
 extern volatile uint32_t live_p_view_mgr_slot __attribute__((visibility("hidden")));
 extern volatile uint32_t live_id_gen_get_slot __attribute__((visibility("hidden")));
@@ -468,6 +564,81 @@ static uint32_t parse_hex(const char *p, int *len) {
     return v;
 }
 
+static fs_bus_api_t *live_cached_bus(const volatile struct live_state *s) {
+    const volatile struct live_ext *ext =
+        (const volatile struct live_ext *)((const volatile uint8_t *)s + sizeof(struct live_state));
+    uint32_t va = ext->bus_api_va;
+    if (va < 0x00100000u || (va & 3u) != 0u) return (fs_bus_api_t *)0;
+    fs_bus_api_t *b = (fs_bus_api_t *)(uintptr_t)va;
+    if (b->magic != MLV2_BUS_API_MAGIC || b->version < 1u) return (fs_bus_api_t *)0;
+    return b;
+}
+
+static int path_ends_with(const char *s, int len, const char *suf) {
+    int slen = 0;
+    while (suf[slen]) slen++;
+    if (len < slen) return 0;
+    for (int i = 0; i < slen; i++) {
+        if (s[len - slen + i] != suf[i]) return 0;
+    }
+    return 1;
+}
+
+/* Discover MlBusApi* from /proc/self/maps (libtestcmd.so base + 0x2800 -> ShimState** -> bus_api). */
+static fs_bus_api_t *live_discover_bus(volatile struct live_ext *ext) {
+    if (ext->bus_api_va >= 0x00100000u && (ext->bus_api_va & 3u) == 0u) {
+        fs_bus_api_t *cached = (fs_bus_api_t *)(uintptr_t)ext->bus_api_va;
+        if (cached->magic == MLV2_BUS_API_MAGIC && cached->version >= 1u) return cached;
+    }
+    int fd = (int)sc3(5, (long)"/proc/self/maps", 0, 0);
+    if (fd < 0) return (fs_bus_api_t *)0;
+    char rbuf[512];
+    char line[192];
+    int llen = 0;
+    uint32_t libtestcmd_base = 0u;
+    for (;;) {
+        int r = (int)sc3(3, fd, (long)rbuf, (long)sizeof(rbuf));
+        if (r <= 0) break;
+        for (int i = 0; i < r; i++) {
+            char ch = rbuf[i];
+            if (ch != '\n') {
+                if (llen < (int)sizeof(line) - 1) line[llen++] = ch;
+                continue;
+            }
+            line[llen] = '\0';
+            int cur_len = llen;
+            llen = 0;
+            if (libtestcmd_base != 0u) continue;
+            int n1 = 0, n2 = 0, n3 = 0;
+            uint32_t lo = parse_hex(line, &n1);
+            if (n1 <= 0 || line[n1] != '-') continue;
+            (void)parse_hex(line + n1 + 1, &n2);
+            if (n2 <= 0 || line[n1 + 1 + n2] != ' ') continue;
+            int p = n1 + 1 + n2;
+            while (line[p] == ' ') p++;
+            while (line[p] && line[p] != ' ') p++; /* perms */
+            while (line[p] == ' ') p++;
+            uint32_t pgoff = parse_hex(line + p, &n3);
+            if (n3 <= 0 || pgoff != 0u) continue;
+            if (path_ends_with(line, cur_len, "/libtestcmd.so")) {
+                libtestcmd_base = lo;
+            }
+        }
+    }
+    sc3(6, fd, 0, 0);
+    if (libtestcmd_base < 0x00100000u || (libtestcmd_base & 3u) != 0u) return (fs_bus_api_t *)0;
+    uint32_t shim_va = *(const volatile uint32_t *)(uintptr_t)(libtestcmd_base + MLV2_SHIM_SLOT_OFF);
+    if (shim_va < 0x00100000u || (shim_va & 3u) != 0u) return (fs_bus_api_t *)0;
+    const volatile fs_shim_state_t *sh = (const volatile fs_shim_state_t *)(uintptr_t)shim_va;
+    if (sh->magic != MLV2_SHIM_MAGIC || sh->bus_api_magic != MLV2_BUS_API_MAGIC) return (fs_bus_api_t *)0;
+    uint32_t bus_va = (uint32_t)(uintptr_t)sh->bus_api;
+    if (bus_va < 0x00100000u || (bus_va & 3u) != 0u) return (fs_bus_api_t *)0;
+    fs_bus_api_t *bus = (fs_bus_api_t *)(uintptr_t)bus_va;
+    if (bus->magic != MLV2_BUS_API_MAGIC || bus->version < 1u || !bus->ev_subscribe) return (fs_bus_api_t *)0;
+    ext->bus_api_va = bus_va;
+    return bus;
+}
+
 static int is_universal_payload(void) {
     return LP->tgt_magic == LIVE_TARGETS_MAGIC && LP->n_targets > 0u;
 }
@@ -590,6 +761,11 @@ static void init_view_ids(volatile struct live_state *s) {
 }
 
 static int query_live_view_state(volatile struct live_state *s) {
+    fs_bus_api_t *bus = live_cached_bus(s);
+    if (bus && (bus->caps & MLV2_BUS_CAP_VIEW) && bus->query_live_view) {
+        int blv = bus->query_live_view();
+        if (blv >= 0) return blv;
+    }
     volatile struct live_ext *ext = live_ext_ptr(s);
     if (!ext->view_ids_ready || ext->n_live_views == 0u) return -1;
     uint32_t pvm = live_p_view_mgr_slot;
@@ -879,6 +1055,15 @@ static int oril_header_ok(const volatile struct live_state *s, struct oril_diag 
         return 1;
     }
     if (diag) { diag->want_b8 = want_b8; diag->want_bc = want_bc; }
+    fs_bus_api_t *bus = live_cached_bus(s);
+    if (bus && bus->get_oril_info) {
+        fs_oril_info_t oi;
+        oi.valid = 0u; oi.oril_b8 = 0u; oi.oril_bc = 0u; oi.oril_aux48 = 0u;
+        if (bus->get_oril_info(&oi) == 0 && oi.valid) {
+            if (diag) { diag->code = oi.oril_b8; diag->bc = oi.oril_bc; }
+            return (oi.oril_b8 == want_b8) && (oi.oril_bc == want_bc);
+        }
+    }
     int fd = (int)sc3(5, (long)"/dev/mem", 0x101000, 0);
     if (fd < 0) { if (diag) diag->code = 0xFFFFFFFEu; return 0; }
     long m = sc6(192, 0, 4096, 1, 1, fd, (long)(ORIL_BASE >> 12));
@@ -2517,17 +2702,108 @@ static void render_all_targets(volatile struct live_state *s, int mode) {
     s->osd_dirty = 0u;
 }
 
+static void format_uxc_badge_text(const volatile struct live_state *s, char *out, uint32_t cap) {
+    uint32_t pos = 0u;
+    if (s->active_pipe == LIVE_PIPE_OTHER_PP) {
+        const char *msg = "PP BYP";
+        while (*msg && pos + 1u < cap) out[pos++] = *msg++;
+        out[pos] = '\0';
+        return;
+    }
+    uint32_t idx = s->idx;
+    if (idx == 0u || idx >= LP->n_presets) {
+        const char *msg = (s->active_pipe == LIVE_PIPE_PP8) ? "P8 S-LOG3" : "FILM SIM";
+        while (*msg && pos + 1u < cap) out[pos++] = *msg++;
+        out[pos] = '\0';
+        return;
+    }
+    if (idx >= 10u && pos + 1u < cap) out[pos++] = (char)('0' + (idx / 10u));
+    if (pos + 1u < cap) out[pos++] = (char)('0' + (idx % 10u));
+    if (pos + 1u < cap) out[pos++] = ' ';
+    char nm[16];
+    copy_slot_name(idx, nm, sizeof(nm));
+    for (uint32_t i = 0u; nm[i] && pos + 1u < cap; i++) out[pos++] = nm[i];
+    out[pos] = '\0';
+}
+
+/* Phase 3B Hybrid Native .uxc HUD Badge: returns 1 when FS_BADGE_LABEL (0x53460002) is active
+ * in the current view (caller skips software collapsed-badge blit), or 0 for software fallback. */
+static int uxc_badge_sync(volatile struct live_state *s, volatile struct live_ext *ext, int show) {
+    fs_bus_api_t *bus = live_cached_bus(s);
+    if (!bus || !(bus->caps & MLV2_BUS_CAP_UXC) ||
+        !bus->get_widget || !bus->set_label_text || !bus->set_widget_mode) {
+        ext->uxc_badge_active = 0u;
+        return 0;
+    }
+    uint32_t err = ~0u;
+    uint32_t grp = FS_UXC_STLREC_GRP;
+    uint32_t lay = FS_UXC_STLREC_LAY;
+    void *lbl = bus->get_widget(grp, lay, FS_UXC_BADGE_LABEL, &err);
+    if (!lbl || err) {
+        grp = FS_UXC_MOVREC_GRP;
+        lay = FS_UXC_MOVREC_LAY;
+        err = ~0u;
+        lbl = bus->get_widget(grp, lay, FS_UXC_BADGE_LABEL, &err);
+    }
+    if (!lbl || err) {
+        ext->uxc_badge_active = 0u;
+        return 0;
+    }
+    uint32_t perr = ~0u;
+    void *pnl = bus->get_widget(grp, lay, FS_UXC_BADGE_PANEL, &perr);
+    if (perr) pnl = (void *)0;
+    if (show) {
+        char txt[20];
+        format_uxc_badge_text(s, txt, sizeof(txt));
+        int same = 1;
+        for (uint32_t i = 0u; i < sizeof(txt); i++) {
+            if (ext->uxc_last_text[i] != txt[i]) { same = 0; break; }
+            if (txt[i] == '\0') break;
+        }
+        if (!same) {
+            /* E9905: class 0x76f0b37a wraps embedded GEN_Label at +0x1d8. */
+            bus->set_label_text((void *)((uintptr_t)lbl + FS_UXC_GEN_LABEL_OFF), txt);
+            for (uint32_t i = 0u; i < sizeof(txt); i++) {
+                ext->uxc_last_text[i] = txt[i];
+                if (txt[i] == '\0') break;
+            }
+        }
+        if (ext->uxc_badge_visible != 1u) {
+            if (pnl) bus->set_widget_mode(pnl, FS_WGT_MODE_SHOW);
+            bus->set_widget_mode(lbl, FS_WGT_MODE_SHOW);
+            ext->uxc_badge_visible = 1u;
+        }
+    } else {
+        if (ext->uxc_badge_visible != 0u) {
+            if (pnl) bus->set_widget_mode(pnl, FS_WGT_MODE_HIDE);
+            bus->set_widget_mode(lbl, FS_WGT_MODE_HIDE);
+            ext->uxc_badge_visible = 0u;
+        }
+    }
+    ext->uxc_badge_active = 1u;
+    return 1;
+}
+
 static void draw_banner(volatile struct live_state *s) {
     if (!is_live_view_active(s, 1)) return;
+    uxc_badge_sync(s, live_ext_ptr(s), 0);
     render_all_targets(s, 0);
 }
 
 static void draw_corner_badge(volatile struct live_state *s) {
     if (!is_live_view_active(s, 1)) return;
+    volatile struct live_ext *ext = live_ext_ptr(s);
+    int cal_active = (s->remote_ctrl != 0u || TEST_ACTIVE(ext) == 1u);
+    if (uxc_badge_sync(s, ext, 1) && !cal_active) {
+        /* Native .uxc badge owns the collapsed pill: clear any old expanded ribbon only. */
+        render_all_targets(s, 1);
+        return;
+    }
     render_all_targets(s, 2);
 }
 
 static void clear_banner(volatile struct live_state *s) {
+    uxc_badge_sync(s, live_ext_ptr(s), 0);
     render_all_targets(s, 1);
 }
 
@@ -2536,16 +2812,15 @@ extern void live_original_render_end(void *cmd, const void *records, int count)
 extern uint32_t live_original_ppf_submit(void *job)
     __attribute__((visibility("hidden")));
 
-__attribute__((section(".text.arri_life"), used))
-uint32_t live_ppf_hook(void *job) {
+static void live_ppf_body(void *job) {
     volatile struct live_state *s = LIVE_STATE;
     if (__atomic_load_n(&s->magic, __ATOMIC_ACQUIRE) != LIVE_MAGIC ||
         (uintptr_t)job < 0x00100000u || (((uintptr_t)job & 3u) != 0u)) {
-        return live_original_ppf_submit(job);
+        return;
     }
     uint32_t pa_to_va_fn = live_pa_to_va_slot;
     if (pa_to_va_fn < 0x00100000u || (pa_to_va_fn & 1u) == 0u) {
-        return live_original_ppf_submit(job);
+        return;
     }
     const volatile uint32_t *j = (const volatile uint32_t *)job;
     uint32_t src_pa = j[0];
@@ -2560,10 +2835,10 @@ uint32_t live_ppf_hook(void *job) {
     if ((flags & 0x0Au) != 0u || in_w != OSD_W || in_h != OSD_H ||
         out_w != OSD_W || out_h != OSD_H || src_pa == 0u || dst_pa == 0u ||
         ofmt != 4u || (ifmt != 4u && ifmt != 0u)) {
-        return live_original_ppf_submit(job);
+        return;
     }
     if (!live_trylock(s)) {
-        return live_original_ppf_submit(job);
+        return;
     }
     volatile struct live_ext *ext = live_ext_ptr(s);
     uint32_t pa_a = active_osd_a_pa(s);
@@ -2580,7 +2855,7 @@ uint32_t live_ppf_hook(void *job) {
     }
     if (!is_stills && !is_dyn) {
         live_unlock(s);
-        return live_original_ppf_submit(job);
+        return;
     }
     int lv = query_live_view_state(s);
     uint32_t armed = s->armed;
@@ -2589,16 +2864,27 @@ uint32_t live_ppf_hook(void *job) {
     uint32_t n_presets = LP->n_presets;
     if (!allow || n_presets < 2u || n_presets > (uint32_t)LIVE_MAX_SLOTS || s->idx >= n_presets) {
         ext->tiled_drawn_mask = 0u;
+        uxc_badge_sync(s, ext, 0);
         live_unlock(s);
-        return live_original_ppf_submit(job);
+        return;
     }
     if (armed == 0u && !s->menu_hidden && lv == 1) {
         tick_test_mode(s);
     }
+    int cal_active = (s->remote_ctrl != 0u || TEST_ACTIVE(ext) == 1u);
+    int mode = (armed == LIVE_ARMED) ? 0 : 3;
+    int native_badge = (mode == 3) ? uxc_badge_sync(s, ext, 1) : (uxc_badge_sync(s, ext, 0), 0);
+    if (mode == 3 && native_badge && !cal_active) {
+        /* Phase 3B: skip software collapsed-badge blit while native .uxc badge is active. */
+        ext->ppf_painted_pa = dst_pa;
+        ext->ppf_hook_seen = 1u;
+        live_unlock(s);
+        return;
+    }
     uint32_t src_va = ((uint32_t (*)(uint32_t))(uintptr_t)pa_to_va_fn)(src_pa);
     if (src_va < 0x00100000u || (src_va & 3u) != 0u) {
         live_unlock(s);
-        return live_original_ppf_submit(job);
+        return;
     }
     struct osd_canvas cv = {
         (volatile uint16_t *)(uintptr_t)src_va,
@@ -2614,8 +2900,6 @@ uint32_t live_ppf_hook(void *job) {
     if (armed == 0u && !s->menu_hidden && s->idx == 0u && ext->intro_frames < LIVE_INTRO_FRAMES) {
         ext->intro_frames++;
     }
-    int cal_active = (s->remote_ctrl != 0u || TEST_ACTIVE(ext) == 1u);
-    int mode = (armed == LIVE_ARMED) ? 0 : 3;
     int wide_badge = (mode == 3 && s->idx == 0u && ext->intro_frames < LIVE_INTRO_FRAMES &&
                       s->active_pipe != LIVE_PIPE_OTHER_PP);
     if ((ext->tiled_drawn_mask & 4u) && mode != 0 && !cal_active) {
@@ -2650,122 +2934,150 @@ uint32_t live_ppf_hook(void *job) {
         log_line("ppf_hit", dst_pa);
     }
     live_unlock(s);
+}
+
+__attribute__((section(".text.arri_life"), used))
+uint32_t live_ppf_hook(void *job) {
+    live_ppf_body(job);
     return live_original_ppf_submit(job);
 }
 
 __attribute__((section(".text.arri_life"), used))
-void live_render_hook(void *cmd, const void *records, int count) {
+void live_bus_ppf_cb(void *job, void *user) {
+    (void)user;
+    live_ppf_body(job);
+}
+
+static void live_render_body(void *cmd, const void *records, int count) {
+    (void)cmd;
     volatile struct live_state *s = LIVE_STATE;
     uint32_t pas[4];
     int n_pas = 0;
-    if (__atomic_load_n(&s->magic, __ATOMIC_ACQUIRE) == LIVE_MAGIC) {
-        s->render_hook_seen = 1u;
-        if ((uintptr_t)records >= 0x00100000u && (((uintptr_t)records & 3u) == 0u) && count > 0) {
-            int lim = count > 8 ? 8 : count;
-            for (int i = 0; i < lim && n_pas < 4; i++) {
-                uintptr_t rec = (uintptr_t)records + (uint32_t)i * 32u;
-                /* SetData_Image_SizeV (+8) and SetData_Image_SizeH (+10) carry the source
-                 * OSD surface dimensions (640x480); +4/+6 are the scaled display target box,
-                 * which shrinks to a 16:9 letterbox in Video mode. */
-                uint16_t src_h = *(const volatile uint16_t *)(rec + 8u);
-                uint16_t src_w = *(const volatile uint16_t *)(rec + 10u);
-                int16_t  rec_fmt = *(const volatile int16_t *)(rec + 12u);
-                uint32_t pa = *(const volatile uint32_t *)(rec + 20u);
-                if (rec_fmt == 2 && src_w == (uint16_t)OSD_W && src_h == (uint16_t)OSD_H && pa != 0u) {
-                    pas[n_pas++] = pa;
-                }
+    if (__atomic_load_n(&s->magic, __ATOMIC_ACQUIRE) != LIVE_MAGIC) return;
+    s->render_hook_seen = 1u;
+    if ((uintptr_t)records >= 0x00100000u && (((uintptr_t)records & 3u) == 0u) && count > 0) {
+        int lim = count > 8 ? 8 : count;
+        for (int i = 0; i < lim && n_pas < 4; i++) {
+            uintptr_t rec = (uintptr_t)records + (uint32_t)i * 32u;
+            /* SetData_Image_SizeV (+8) and SetData_Image_SizeH (+10) carry the source
+             * OSD surface dimensions (640x480); +4/+6 are the scaled display target box,
+             * which shrinks to a 16:9 letterbox in Video mode. */
+            uint16_t src_h = *(const volatile uint16_t *)(rec + 8u);
+            uint16_t src_w = *(const volatile uint16_t *)(rec + 10u);
+            int16_t  rec_fmt = *(const volatile int16_t *)(rec + 12u);
+            uint32_t pa = *(const volatile uint32_t *)(rec + 20u);
+            if (rec_fmt == 2 && src_w == (uint16_t)OSD_W && src_h == (uint16_t)OSD_H && pa != 0u) {
+                pas[n_pas++] = pa;
             }
-        }
-        /* Paint BEFORE live_original_render_end so our overlay + dsb are committed in RAM
-         * before Sony submits the buffer to osd_pin / VPH display scanout. */
-        if (n_pas > 0 && live_trylock(s)) {
-            int lv = query_live_view_state(s);
-            uint32_t armed = s->armed;
-            int allow = (armed != LIVE_DISARMED_BY_PLAYBACK) &&
-                        ((lv == 1) || (lv < 0 && !s->menu_hidden));
-            uint32_t n_presets = LP->n_presets;
-            if (allow && n_presets >= 2u && n_presets <= (uint32_t)LIVE_MAX_SLOTS && s->idx < n_presets) {
-                volatile struct live_ext *ext = live_ext_ptr(s);
-                uint32_t pa_a = active_osd_a_pa(s);
-                uint32_t pa_b = active_osd_b_pa(s);
-                uint32_t va_a = s->osd_a;
-                uint32_t va_b = s->osd_b;
-                int mode = (armed == LIVE_ARMED) ? 0 : 3;
-                int did_linear = 0;
-                int intro_counted = 0;
-                for (int i = 0; i < n_pas; i++) {
-                    uint32_t pa = pas[i];
-                    uint32_t target_va = 0u;
-                    uint8_t buf_bit = 0u;
-                    if (pa == pa_a || pa == pa_b) {
-                        for (uint32_t k = 0u; k < LIVE_MAX_DYN_OSD; k++) {
-                            ext->dyn_osd_pa[k] = 0u;
-                            ext->dyn_osd_va[k] = 0u;
-                        }
-                        ext->dyn_osd_need_map = 0u;
-                        target_va = (pa == pa_a) ? va_a : va_b;
-                        buf_bit = (pa == pa_a) ? 1u : 2u;
-                    } else {
-                        int found = -1;
-                        for (uint32_t k = 0u; k < LIVE_MAX_DYN_OSD; k++) {
-                            if (ext->dyn_osd_pa[k] == pa) {
-                                found = (int)k;
-                                break;
-                            }
-                        }
-                        if (found >= 0 && ext->dyn_osd_va[found]) {
-                            if (s->osd_a || s->osd_b) {
-                                s->osd_a = 0u;
-                                s->osd_b = 0u;
-                            }
-                            target_va = ext->dyn_osd_va[found];
-                            buf_bit = (uint8_t)(4u << (uint32_t)found);
-                        } else {
-                            /* Dynamic Video/EVF plane observed: invalidate stale Stills VAs immediately
-                             * so no concurrent path touches unmapped /dev/stream buffers. */
-                            s->osd_a = 0u;
-                            s->osd_b = 0u;
-                            if (found < 0) {
-                                uint32_t slot = 0u;
-                                while (slot < LIVE_MAX_DYN_OSD && ext->dyn_osd_pa[slot] != 0u) slot++;
-                                if (slot >= LIVE_MAX_DYN_OSD) slot = 0u;
-                                ext->dyn_osd_pa[slot] = pa;
-                                ext->dyn_osd_va[slot] = 0u;
-                            }
-                            ext->dyn_osd_need_map = 1u;
-                            s->last_render_pa = pa;
-                        }
-                    }
-                    if (ext->ppf_painted_pa == pa) {
-                        ext->ppf_painted_pa = 0u;
-                        continue;
-                    }
-                    if (target_va) {
-                        if (!intro_counted) {
-                            if (armed == 0u && !s->menu_hidden && s->idx == 0u &&
-                                ext->intro_frames < LIVE_INTRO_FRAMES) {
-                                ext->intro_frames++;
-                            }
-                            intro_counted = 1;
-                        }
-                        int intro_done = (armed == 0u && !s->menu_hidden && s->idx == 0u &&
-                                          ext->intro_frames >= LIVE_INTRO_FRAMES);
-                        if (intro_done && (ext->intro_shrunk & buf_bit) == 0u) {
-                            clear_badge_tail((volatile uint16_t *)target_va);
-                            ext->intro_shrunk |= buf_bit;
-                        }
-                        render_ribbon_to(target_va, s, mode);
-                        did_linear = 1;
-                    }
-                }
-                if (did_linear) {
-                    __asm__ volatile("dsb" ::: "memory");
-                }
-            }
-            live_unlock(s);
         }
     }
+    /* Paint BEFORE original render_end so our overlay + dsb are committed in RAM
+     * before Sony submits the buffer to osd_pin / VPH display scanout. */
+    if (n_pas > 0 && live_trylock(s)) {
+        int lv = query_live_view_state(s);
+        uint32_t armed = s->armed;
+        int allow = (armed != LIVE_DISARMED_BY_PLAYBACK) &&
+                    ((lv == 1) || (lv < 0 && !s->menu_hidden));
+        uint32_t n_presets = LP->n_presets;
+        volatile struct live_ext *ext = live_ext_ptr(s);
+        if (!allow) {
+            uxc_badge_sync(s, ext, 0);
+        } else if (n_presets >= 2u && n_presets <= (uint32_t)LIVE_MAX_SLOTS && s->idx < n_presets) {
+            int cal_active = (s->remote_ctrl != 0u || TEST_ACTIVE(ext) == 1u);
+            int mode = (armed == LIVE_ARMED) ? 0 : 3;
+            int native_badge = (mode == 3) ? uxc_badge_sync(s, ext, 1) : (uxc_badge_sync(s, ext, 0), 0);
+            if (mode == 3 && native_badge && !cal_active) {
+                /* Phase 3B: skip software collapsed-badge blitting while native .uxc badge is active. */
+                live_unlock(s);
+                return;
+            }
+            uint32_t pa_a = active_osd_a_pa(s);
+            uint32_t pa_b = active_osd_b_pa(s);
+            uint32_t va_a = s->osd_a;
+            uint32_t va_b = s->osd_b;
+            int did_linear = 0;
+            int intro_counted = 0;
+            for (int i = 0; i < n_pas; i++) {
+                uint32_t pa = pas[i];
+                uint32_t target_va = 0u;
+                uint8_t buf_bit = 0u;
+                if (pa == pa_a || pa == pa_b) {
+                    for (uint32_t k = 0u; k < LIVE_MAX_DYN_OSD; k++) {
+                        ext->dyn_osd_pa[k] = 0u;
+                        ext->dyn_osd_va[k] = 0u;
+                    }
+                    ext->dyn_osd_need_map = 0u;
+                    target_va = (pa == pa_a) ? va_a : va_b;
+                    buf_bit = (pa == pa_a) ? 1u : 2u;
+                } else {
+                    int found = -1;
+                    for (uint32_t k = 0u; k < LIVE_MAX_DYN_OSD; k++) {
+                        if (ext->dyn_osd_pa[k] == pa) {
+                            found = (int)k;
+                            break;
+                        }
+                    }
+                    if (found >= 0 && ext->dyn_osd_va[found]) {
+                        if (s->osd_a || s->osd_b) {
+                            s->osd_a = 0u;
+                            s->osd_b = 0u;
+                        }
+                        target_va = ext->dyn_osd_va[found];
+                        buf_bit = (uint8_t)(4u << (uint32_t)found);
+                    } else {
+                        s->osd_a = 0u;
+                        s->osd_b = 0u;
+                        if (found < 0) {
+                            uint32_t slot = 0u;
+                            while (slot < LIVE_MAX_DYN_OSD && ext->dyn_osd_pa[slot] != 0u) slot++;
+                            if (slot >= LIVE_MAX_DYN_OSD) slot = 0u;
+                            ext->dyn_osd_pa[slot] = pa;
+                            ext->dyn_osd_va[slot] = 0u;
+                        }
+                        ext->dyn_osd_need_map = 1u;
+                        s->last_render_pa = pa;
+                    }
+                }
+                if (ext->ppf_painted_pa == pa) {
+                    ext->ppf_painted_pa = 0u;
+                    continue;
+                }
+                if (target_va) {
+                    if (!intro_counted) {
+                        if (armed == 0u && !s->menu_hidden && s->idx == 0u &&
+                            ext->intro_frames < LIVE_INTRO_FRAMES) {
+                            ext->intro_frames++;
+                        }
+                        intro_counted = 1;
+                    }
+                    int intro_done = (armed == 0u && !s->menu_hidden && s->idx == 0u &&
+                                      ext->intro_frames >= LIVE_INTRO_FRAMES);
+                    if (intro_done && (ext->intro_shrunk & buf_bit) == 0u) {
+                        clear_badge_tail((volatile uint16_t *)target_va);
+                        ext->intro_shrunk |= buf_bit;
+                    }
+                    render_ribbon_to(target_va, s, mode);
+                    did_linear = 1;
+                }
+            }
+            if (did_linear) {
+                __asm__ volatile("dsb" ::: "memory");
+            }
+        }
+        live_unlock(s);
+    }
+}
+
+__attribute__((section(".text.arri_life"), used))
+void live_render_hook(void *cmd, const void *records, int count) {
+    live_render_body(cmd, records, count);
     live_original_render_end(cmd, records, count);
+}
+
+__attribute__((section(".text.arri_life"), used))
+void live_bus_render_cb(void *cmd, const void *records, int count, uint32_t phase, void *user) {
+    (void)user;
+    if (phase == MLV2_RENDER_BEFORE) live_render_body(cmd, records, count);
 }
 
 static void jump_to_category(volatile struct live_state *s, uint32_t cat) {
@@ -2906,18 +3218,17 @@ static int handle_remote_ctrl_event(volatile struct live_state *s, uint32_t id) 
     return 0;
 }
 
-__attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void *mgr, void *ev, uint32_t notify) {
+static int live_handle_event(uint32_t id) {
     volatile struct live_state *s = LIVE_STATE;
-    if (ev && __atomic_load_n(&s->magic, __ATOMIC_ACQUIRE) == LIVE_MAGIC) {
-        uint32_t id = *(const volatile uint32_t *)((uintptr_t)ev + 4u);
+    if (__atomic_load_n(&s->magic, __ATOMIC_ACQUIRE) == LIVE_MAGIC) {
         enum live_nav_key nav = classify_nav_key(active_oril_b8(s), id);
         if (!is_picker_event(s, id)) {
-            return live_original_event_push(mgr, ev, notify);
+            return MLV2_EVT_PASS;
         }
         live_lock(s);
         if (s->magic != LIVE_MAGIC) {
             live_unlock(s);
-            return live_original_event_push(mgr, ev, notify);
+            return MLV2_EVT_PASS;
         }
         /* BM-7.4 power-off half (E9256, H01): restore stock even when locked/MENU-exited/playback
          * if a non-stock look is still applied in ISP RAM. */
@@ -2939,7 +3250,7 @@ __attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void 
                 log_line("power_off_disarm", prev_idx);
             }
             live_unlock(s);
-            return live_original_event_push(mgr, ev, notify);
+            return MLV2_EVT_PASS;
         }
         volatile struct live_ext *ext = live_ext_ptr(s);
         int lv = query_live_view_state(s);
@@ -2960,7 +3271,7 @@ __attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void 
                 log_line("vm_hide", s->idx);
             }
             live_unlock(s);
-            return live_original_event_push(mgr, ev, notify);
+            return MLV2_EVT_PASS;
         }
         if (lv == 1) {
             if (s->menu_hidden) {
@@ -2985,7 +3296,7 @@ __attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void 
             is_remote_ctrl_event(id)) {
             int swallow = handle_remote_ctrl_event(s, id);
             live_unlock(s);
-            return swallow ? 0u : live_original_event_push(mgr, ev, notify);
+            return swallow ? MLV2_EVT_SWALLOW : MLV2_EVT_PASS;
         }
         if (s->armed != LIVE_DISARMED_BY_PLAYBACK && !s->menu_hidden &&
             (id == 0x15070300u || id == 0x15070190u)) {
@@ -3016,7 +3327,7 @@ __attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void 
                 }
                 log_line("playback_rearm", s->idx);
                 live_unlock(s);
-                return live_original_event_push(mgr, ev, notify);
+                return MLV2_EVT_PASS;
             }
             if (s->armed == 0u && s->menu_hidden &&
                 (nav == LK_MENU_EVENT || id == KEY_S1_PRESS || id == KEY_S2_PRESS || id == KEY_PLAYBACK_RETURN)) {
@@ -3028,7 +3339,7 @@ __attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void 
                 draw_corner_badge(s);
                 log_line("menu_return", s->idx);
                 live_unlock(s);
-                return live_original_event_push(mgr, ev, notify);
+                return MLV2_EVT_PASS;
             }
             if (s->armed == 0u && !s->menu_hidden && nav == LK_MENU_EVENT) {
                 volatile struct live_ext *ext_m = live_ext_ptr(s);
@@ -3039,7 +3350,7 @@ __attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void 
                 clear_banner(s);
                 log_line("menu_disarm", s->idx);
                 live_unlock(s);
-                return live_original_event_push(mgr, ev, notify);
+                return MLV2_EVT_PASS;
             }
             if (s->armed == 0u && !s->menu_hidden && id == KEY_PLAYBACK) {
                 s->remote_ctrl = 0u;
@@ -3050,7 +3361,7 @@ __attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void 
                 clear_banner(s);
                 log_line("playback_disarm", s->idx);
                 live_unlock(s);
-                return live_original_event_push(mgr, ev, notify);
+                return MLV2_EVT_PASS;
             }
             if (s->armed == 0u && !s->menu_hidden) {
                 tick_test_mode(s);
@@ -3090,16 +3401,19 @@ __attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void 
                     }
                 }
                 if (!s->render_hook_seen) {
-                    render_all_targets(s, 3);
+                    int cal_on = (s->remote_ctrl != 0u || TEST_ACTIVE(ext) == 1u);
+                    if (!uxc_badge_sync(s, ext, 1) || cal_on) {
+                        render_all_targets(s, 3);
+                    }
                 }
             }
             if (s->swallow_enter_rel && nav == LK_ENTER_REL) {
                 s->swallow_enter_rel = 0u;
                 live_unlock(s);
-                return 0u;
+                return MLV2_EVT_SWALLOW;
             }
             live_unlock(s);
-            return live_original_event_push(mgr, ev, notify);
+            return MLV2_EVT_PASS;
         }
         if (id == KEY_S1_PRESS || id == KEY_S2_PRESS) {
             s->armed = 0u;
@@ -3111,13 +3425,13 @@ __attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void 
             draw_corner_badge(s);
             log_line("s2_hide", s->idx);
             live_unlock(s);
-            return live_original_event_push(mgr, ev, notify);
+            return MLV2_EVT_PASS;
         }
         if (nav == LK_MENU_EVENT) {
             if (s->skip_first_menu) {
                 s->skip_first_menu = 0u;
                 live_unlock(s);
-                return live_original_event_push(mgr, ev, notify);
+                return MLV2_EVT_PASS;
             }
             s->armed = 0u;
             s->menu_hidden = 1u;
@@ -3128,7 +3442,7 @@ __attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void 
             clear_banner(s);
             log_line("menu_disarm", s->idx);
             live_unlock(s);
-            return live_original_event_push(mgr, ev, notify);
+            return MLV2_EVT_PASS;
         }
         if (id == KEY_PLAYBACK) {
             s->pre_playback_armed = 1u;
@@ -3140,7 +3454,7 @@ __attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void 
             clear_banner(s);
             log_line("playback_disarm", s->idx);
             live_unlock(s);
-            return live_original_event_push(mgr, ev, notify);
+            return MLV2_EVT_PASS;
         }
         if (nav == LK_LEFT_PRESS || nav == LK_RIGHT_PRESS) {
             if (s->active_pipe != LIVE_PIPE_OTHER_PP &&
@@ -3155,7 +3469,7 @@ __attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void 
                 log_line("preset", s->idx);
             }
             live_unlock(s);
-            return 0u;
+            return MLV2_EVT_SWALLOW;
         }
         if (nav == LK_UP_PRESS || nav == LK_DOWN_PRESS) {
             if (s->active_pipe != LIVE_PIPE_OTHER_PP &&
@@ -3168,12 +3482,12 @@ __attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void 
                 log_line("preset_cat", s->idx);
             }
             live_unlock(s);
-            return 0u;
+            return MLV2_EVT_SWALLOW;
         }
         if (nav == LK_LEFT_REL || nav == LK_RIGHT_REL ||
             nav == LK_UP_REL || nav == LK_DOWN_REL) {
             live_unlock(s);
-            return 0u;
+            return MLV2_EVT_SWALLOW;
         }
         if (nav == LK_ENTER_PRESS) {
             s->armed = 0u;
@@ -3185,7 +3499,7 @@ __attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void 
             draw_corner_badge(s);
             log_line("lock", s->idx);
             live_unlock(s);
-            return 0u;
+            return MLV2_EVT_SWALLOW;
         }
         if (id == 0x15070300u || id == 0x15070190u) {
             s->pipe_poll_div++;
@@ -3205,6 +3519,21 @@ __attribute__((section(".text.arri_life"), used)) uint32_t live_event_push(void 
             }
         }
         live_unlock(s);
+    }
+    return MLV2_EVT_PASS;
+}
+
+__attribute__((section(".text.arri_life"), used))
+int live_bus_ev_cb(uint32_t event_id, void *mgr, void *ev, uint32_t notify, void *user) {
+    (void)mgr; (void)ev; (void)notify; (void)user;
+    return live_handle_event(event_id);
+}
+
+__attribute__((section(".text.arri_life"), used))
+uint32_t live_event_push(void *mgr, void *ev, uint32_t notify) {
+    if (ev) {
+        uint32_t id = *(const volatile uint32_t *)((uintptr_t)ev + 4u);
+        if (live_handle_event(id) == MLV2_EVT_SWALLOW) return 0u;
     }
     return live_original_event_push(mgr, ev, notify);
 }
@@ -3236,6 +3565,71 @@ static void reset_live_runtime(volatile struct live_state *s, volatile struct li
         ext->dyn_osd_pa[k] = 0u;
         ext->dyn_osd_va[k] = 0u;
     }
+}
+
+static uint32_t live_mod_base(void) {
+    /* First function in .text.arri_life sits at offset 0 of the loader's page-aligned SMOD v2 mapping. */
+    return ((uint32_t)(uintptr_t)&live_ppf_hook) & ~0xfffu;
+}
+
+__attribute__((section(".text.arri_life"), used))
+uint32_t live_bus_touch_cb(uint32_t kind, int32_t px, int32_t py, int32_t rx, int32_t ry, void *user) {
+    (void)user;
+    return live_touch_dispatch(kind, px, py, rx, ry);
+}
+
+static void live_bus_unsubscribe_all(volatile struct live_ext *ext) {
+    uint32_t va = ext->bus_api_va;
+    if (va >= 0x00100000u && (va & 3u) == 0u) {
+        fs_bus_api_t *bus = (fs_bus_api_t *)(uintptr_t)va;
+        if (bus->magic == MLV2_BUS_API_MAGIC) {
+            if (ext->ev_hdl > 0 && bus->ev_unsubscribe) bus->ev_unsubscribe(ext->ev_hdl);
+            if (ext->render_hdl > 0 && bus->render_unsubscribe) bus->render_unsubscribe(ext->render_hdl);
+            if (ext->ppf_hdl > 0 && bus->ppf_unsubscribe) bus->ppf_unsubscribe(ext->ppf_hdl);
+            if (ext->touch_hdl > 0 && bus->touch_unsubscribe) bus->touch_unsubscribe(ext->touch_hdl);
+        }
+    }
+    ext->ev_hdl = 0;
+    ext->render_hdl = 0;
+    ext->ppf_hdl = 0;
+    ext->touch_hdl = 0;
+    ext->bus_subscribed = 0u;
+    ext->uxc_badge_active = 0u;
+    ext->uxc_badge_visible = 0u;
+    ext->uxc_last_text[0] = '\0';
+}
+
+static int live_bus_subscribe_all(volatile struct live_ext *ext, fs_bus_api_t *bus) {
+    if (ext->bus_subscribed) return 1;
+    uint32_t owner = live_mod_base();
+    if (!(bus->caps & MLV2_BUS_CAP_EV) || !bus->ev_subscribe) {
+        log_line("bus_ev_err", 0u);
+        return 0;
+    }
+    int eh = bus->ev_subscribe(owner, -10, live_bus_ev_cb, (void *)0);
+    if (eh <= 0) {
+        log_line("bus_ev_err", (uint32_t)eh);
+        return 0;
+    }
+    ext->ev_hdl = eh;
+    if ((bus->caps & MLV2_BUS_CAP_RENDER) && bus->render_subscribe) {
+        int rh = bus->render_subscribe(owner, MLV2_RENDER_BEFORE, 0, live_bus_render_cb, (void *)0);
+        if (rh > 0) ext->render_hdl = rh;
+    }
+    if ((bus->caps & MLV2_BUS_CAP_PPF) && bus->ppf_subscribe) {
+        int ph = bus->ppf_subscribe(owner, 0, live_bus_ppf_cb, (void *)0);
+        if (ph > 0) ext->ppf_hdl = ph;
+    }
+    if ((bus->caps & MLV2_BUS_CAP_TOUCH) && bus->touch_subscribe) {
+        int th = bus->touch_subscribe(owner, -10, live_bus_touch_cb, (void *)0);
+        if (th > 0) {
+            ext->touch_hdl = th;
+            publish_touch_cb(0); /* clean any legacy file; touch flows in memory via MlBusApi */
+        }
+    }
+    ext->bus_subscribed = 1u;
+    log_line("bus_ok", bus->caps);
+    return 1;
 }
 
 __attribute__((section(".text.arri_life"), used)) void live_life(int on) {
@@ -3270,6 +3664,7 @@ __attribute__((section(".text.arri_life"), used)) void live_life(int on) {
             }
 
             clear_banner(s);
+            live_bus_unsubscribe_all(ext);
             publish_touch_cb(0);
             restore_all_stock(s);
             log_line("live_off", 0u);
@@ -3296,6 +3691,13 @@ __attribute__((section(".text.arri_life"), used)) void live_life(int on) {
         s->bank_idx = (uint8_t)t->bank_idx;
     } else {
         s->bank_idx = 0u;
+    }
+    fs_bus_api_t *bus = live_discover_bus(ext);
+    if (!bus) {
+        __atomic_store_n(&s->magic, 0u, __ATOMIC_RELEASE);
+        log_line("bus_missing", 0u);
+        live_unlock(s);
+        return;
     }
     struct oril_diag od;
     if (!oril_header_ok(s, &od)) {
@@ -3337,8 +3739,13 @@ __attribute__((section(".text.arri_life"), used)) void live_life(int on) {
         s->dirty_pp8 = 0u;
         s->pipe_override = LIVE_PIPE_OVR_AUTO;
     }
+    if (!live_bus_subscribe_all(ext, bus)) {
+        __atomic_store_n(&s->magic, 0u, __ATOMIC_RELEASE);
+        live_unlock(s);
+        return;
+    }
     uint8_t np = detect_pipeline(s);
-    init_view_ids(s);
+    if (!(bus->caps & MLV2_BUS_CAP_VIEW) || !bus->query_live_view || bus->query_live_view() < 0) init_view_ids(s);
     if (on == 2) {
         int lv = query_live_view_state(s);
         __atomic_store_n(&s->magic, 0u, __ATOMIC_RELEASE);
@@ -3351,7 +3758,7 @@ __attribute__((section(".text.arri_life"), used)) void live_life(int on) {
         reset_live_runtime(s, ext);
         update_status(s, 0u);
         find_osd_maps(s);
-        publish_touch_cb(1);
+        if (ext->touch_hdl <= 0) publish_touch_cb(1);
         __atomic_store_n(&s->magic, LIVE_MAGIC, __ATOMIC_RELEASE);
         log_line("live_auto", ((uint32_t)np << 24));
         live_unlock(s);
@@ -3371,7 +3778,7 @@ __attribute__((section(".text.arri_life"), used)) void live_life(int on) {
     find_osd_maps(s);
     apply_preset(s->idx);
     draw_banner(s);
-    publish_touch_cb(1);
+    if (ext->touch_hdl <= 0) publish_touch_cb(1);
     __atomic_store_n(&s->magic, LIVE_MAGIC, __ATOMIC_RELEASE);
     log_line("live_on", ((uint32_t)np << 24) | (s->idx << 16) |
              (uint32_t)(LP->lut_idx[s->idx] >= 0 && LP->lut_idx[s->idx] < LIVE_MAX_LOOKS ? 1u : 0u));

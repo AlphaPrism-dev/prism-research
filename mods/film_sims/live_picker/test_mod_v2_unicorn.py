@@ -58,7 +58,32 @@ DISARMED_BY_PLAYBACK = 2  # live_state.armed bit 1: playback disarm, awaiting th
 OSD_SIZE = 0x96000  # one 640x480 RGBA4444 frame, E0044
 # The /dev/mem offset column carries the physical address; `lo` is the VA the banner writes at.
 OSD_VA_A, OSD_VA_B = 0x70000000, 0x72000000
-MAPS = "".join(
+LIBTESTCMD_BASE = 0x05660000
+SHIM_VA = 0x05670000
+BUS_VA = 0x05670100
+BUS_STUB_BASE = 0x05670800
+MLV2_SHIM_MAGIC = 0x4853324D      # "M2SH"
+MLV2_BUS_API_MAGIC = 0x31535542   # "BUS1"
+MLV2_BUS_CAP_EV = 0x01
+MLV2_BUS_CAP_RENDER = 0x02
+MLV2_BUS_CAP_PPF = 0x04
+MLV2_BUS_CAP_TOUCH = 0x08
+MLV2_BUS_CAP_VIEW = 0x10
+MLV2_BUS_CAP_UXC = 0x20
+MLV2_BUS_CAP_ALL = 0x3F
+FS_UXC_STLREC_GRP = 0x0004
+FS_UXC_STLREC_LAY = 0x7E008000
+FS_UXC_MOVREC_GRP = 0x001D
+FS_UXC_MOVREC_LAY = 0x7E03A006
+FS_UXC_BADGE_PANEL = 0x53460001
+FS_UXC_BADGE_LABEL = 0x53460002
+FS_UXC_GEN_LABEL_OFF = 0x1D8
+FS_WGT_MODE_SHOW = 2
+FS_WGT_MODE_HIDE = 3
+LIBTESTCMD_MAP_LINE = (
+    f"{LIBTESTCMD_BASE:08x}-{LIBTESTCMD_BASE + 0x4000:08x} r-xp 00000000 00:00 0 /usr/local/lib/libtestcmd.so\n"
+)
+MAPS = LIBTESTCMD_MAP_LINE + "".join(
     f"{va:08x}-{va + OSD_SIZE:08x} rw-s {pa:08x} 00:0f 0 /dev/mem\n"
     for va, pa in ((OSD_VA_A, OSD_A_PA), (OSD_VA_B, OSD_B_PA))
 )
@@ -159,7 +184,119 @@ class Harness:
         self.m.hook_add(uc.UC_HOOK_CODE, self._on_pa_to_va, begin=self.pa_to_va_stub, end=self.pa_to_va_stub)
         if self.pa_to_va_off:
             self.m.mem_write(BASE + self.pa_to_va_off, struct.pack("<I", self.pa_to_va_stub | 1))
+        # Synthetic Mod Loader v2 MlBusApi ("BUS1") via libtestcmd.so + 0x2800 -> ShimState -> MlBusApi
+        self.bus_caps = MLV2_BUS_CAP_ALL
+        self.bus_ev_subs = []
+        self.bus_render_subs = []
+        self.bus_ppf_subs = []
+        self.bus_touch_subs = []
+        self.bus_unsubs = []
+        self.bus_next_hdl = 1
+        self.bus_oril_info = None   # None -> return -1 (defer to /dev/mem); else (b8, bc, aux48)
+        self.bus_live_view = -1     # -1 -> defer to local p_view_mgr; else 0/1
+        self.uxc_widgets = {}       # {(grp, lay, wgt): ptr}
+        self.uxc_label_calls = []   # [(gen_label_ptr, text)]
+        self.uxc_mode_calls = []    # [(widget_ptr, mode)]
+        self.m.mem_map(LIBTESTCMD_BASE, 0x4000)
+        self.m.mem_map(SHIM_VA, 0x1000)
+        self.m.mem_write(LIBTESTCMD_BASE + 0x2800, struct.pack("<I", SHIM_VA))
+        self.m.mem_write(SHIM_VA + 0x00, struct.pack("<I", MLV2_SHIM_MAGIC))
+        self.m.mem_write(SHIM_VA + 0x34, struct.pack("<II", MLV2_BUS_API_MAGIC, BUS_VA))
+        self._write_bus_table()
+        self.m.mem_write(BUS_STUB_BASE, b"\x70\x47\x00\xbf" * 18)
+        self.m.hook_add(uc.UC_HOOK_CODE, self._on_bus_call, begin=BUS_STUB_BASE, end=BUS_STUB_BASE + 18 * 4 - 2)
         self.m.hook_add(uc.UC_HOOK_INTR, self._intr)
+
+    def _write_bus_table(self):
+        ptrs = [(BUS_STUB_BASE + i * 4) | 1 for i in range(18)]
+        self.m.mem_write(BUS_VA, struct.pack("<4I18I", MLV2_BUS_API_MAGIC, 1, self.bus_caps, 0, *ptrs))
+
+    def set_bus_caps(self, caps):
+        self.bus_caps = caps
+        self._write_bus_table()
+
+    def disable_bus(self, mode="no_map"):
+        if mode == "no_map":
+            self.maps_text = "".join(
+                ln for ln in self.maps_text.splitlines(keepends=True) if "libtestcmd.so" not in ln
+            )
+        elif mode == "bad_magic":
+            self.m.mem_write(SHIM_VA + 0x34, struct.pack("<I", 0xDEADBEEF))
+        elif mode == "zero_shim":
+            self.m.mem_write(LIBTESTCMD_BASE + 0x2800, struct.pack("<I", 0))
+
+    def _on_bus_call(self, mu, address, _size, _user):
+        A = self.A
+        idx = (address - BUS_STUB_BASE) // 4
+        r0 = mu.reg_read(A.UC_ARM_REG_R0)
+        r1 = mu.reg_read(A.UC_ARM_REG_R1)
+        r2 = mu.reg_read(A.UC_ARM_REG_R2)
+        r3 = mu.reg_read(A.UC_ARM_REG_R3)
+        sp = mu.reg_read(A.UC_ARM_REG_SP)
+        ret = 0
+        if idx == 0:  # ev_subscribe(owner, prio, cb, user)
+            prio = struct.unpack("<i", struct.pack("<I", r1))[0]
+            hdl = self.bus_next_hdl
+            self.bus_next_hdl += 1
+            self.bus_ev_subs.append((hdl, r0, prio, r2, r3))
+            ret = hdl
+        elif idx == 1:  # ev_unsubscribe(hdl)
+            self.bus_ev_subs = [s for s in self.bus_ev_subs if s[0] != r0]
+            self.bus_unsubs.append(("ev", r0))
+            ret = 0
+        elif idx == 3:  # render_subscribe(owner, phase, prio, cb, user)
+            prio = struct.unpack("<i", struct.pack("<I", r2))[0]
+            user = struct.unpack("<I", mu.mem_read(sp, 4))[0]
+            hdl = self.bus_next_hdl
+            self.bus_next_hdl += 1
+            self.bus_render_subs.append((hdl, r0, r1, prio, r3, user))
+            ret = hdl
+        elif idx == 4:  # render_unsubscribe(hdl)
+            self.bus_render_subs = [s for s in self.bus_render_subs if s[0] != r0]
+            self.bus_unsubs.append(("render", r0))
+            ret = 0
+        elif idx == 5:  # ppf_subscribe(owner, prio, cb, user)
+            prio = struct.unpack("<i", struct.pack("<I", r1))[0]
+            hdl = self.bus_next_hdl
+            self.bus_next_hdl += 1
+            self.bus_ppf_subs.append((hdl, r0, prio, r2, r3))
+            ret = hdl
+        elif idx == 6:  # ppf_unsubscribe(hdl)
+            self.bus_ppf_subs = [s for s in self.bus_ppf_subs if s[0] != r0]
+            self.bus_unsubs.append(("ppf", r0))
+            ret = 0
+        elif idx == 7:  # touch_subscribe(owner, prio, cb, user)
+            prio = struct.unpack("<i", struct.pack("<I", r1))[0]
+            hdl = self.bus_next_hdl
+            self.bus_next_hdl += 1
+            self.bus_touch_subs.append((hdl, r0, prio, r2, r3))
+            ret = hdl
+        elif idx == 8:  # touch_unsubscribe(hdl)
+            self.bus_touch_subs = [s for s in self.bus_touch_subs if s[0] != r0]
+            self.bus_unsubs.append(("touch", r0))
+            ret = 0
+        elif idx == 10:  # get_oril_info(out)
+            if self.bus_oril_info is not None and r0:
+                b8, bc, aux48 = self.bus_oril_info
+                mu.mem_write(r0, struct.pack("<4I", 1, b8, bc, aux48))
+                ret = 0
+            else:
+                ret = (-1) & 0xFFFFFFFF
+        elif idx == 11:  # query_live_view()
+            ret = self.bus_live_view & 0xFFFFFFFF
+        elif idx == 12:  # get_widget(grp, lay, wgt, err_out)
+            w = self.uxc_widgets.get((r0, r1, r2), 0)
+            if r3:
+                mu.mem_write(r3, struct.pack("<I", 0 if w else 1))
+            ret = w
+        elif idx == 13:  # set_label_text(lbl_gen, text)
+            txt = bytes(mu.mem_read(r1, 64)).split(b"\x00", 1)[0].decode("ascii", "replace")
+            self.uxc_label_calls.append((r0, txt))
+            ret = 0
+        elif idx == 14:  # set_widget_mode(wgt, mode)
+            self.uxc_mode_calls.append((r0, r1))
+            ret = 0
+        mu.reg_write(A.UC_ARM_REG_R0, ret)
 
     def _on_orig(self, _mu, _address, _size, _user):
         self.orig_calls += 1
@@ -325,12 +462,37 @@ class Harness:
     def live_life(self, on=1):
         self._run(self.on_off, (on,))
 
+    def _call_abs(self, fn_addr, args=(), stack_args=(), count=3000000):
+        A = self.A
+        sp = STACK + 0xF000
+        if stack_args:
+            sp -= len(stack_args) * 4
+            for i, val in enumerate(stack_args):
+                self.m.mem_write(sp + i * 4, struct.pack("<I", val & 0xFFFFFFFF))
+        for reg, value in zip((A.UC_ARM_REG_R0, A.UC_ARM_REG_R1, A.UC_ARM_REG_R2, A.UC_ARM_REG_R3), args):
+            self.m.reg_write(reg, value & 0xFFFFFFFF)
+        self.m.reg_write(A.UC_ARM_REG_SP, sp)
+        self.m.reg_write(A.UC_ARM_REG_LR, STOP | 1)
+        self.m.emu_start((fn_addr & ~1) | 1, STOP, count=count)
+        return self.m.reg_read(A.UC_ARM_REG_R0)
+
     def event(self, event_id):
         if event_id in (0x15070300, 0x15070190):
             self.mono_ms += 35
         ev = STACK + 0x8000
         self.m.mem_write(ev, struct.pack("<II", event_id, event_id))
+        if self.bus_ev_subs:
+            swallowed = False
+            for _hdl, _owner, _prio, cb, user in sorted(self.bus_ev_subs, key=lambda s: s[2]):
+                res = self._call_abs(cb, (event_id, 0x1234, ev, 0), stack_args=(user,))
+                if res != 0 and event_id != KEY_POWER_OFF:
+                    swallowed = True
+                    break
+            if not swallowed:
+                self.orig_calls += 1
+            return 1 if swallowed else 0
         self._run(self.event_push_off, (0x1234, ev, 0))
+        return 0
 
     def render(self, pa=OSD_A_PA, w=640, h=480, fmt=2, target_h=None, target_w=None,
                cmd=STACK + 0x7000, rec=STACK + 0x7100):
@@ -339,13 +501,39 @@ class Harness:
         tw = w if target_w is None else target_w
         rec_bytes = struct.pack("<IHHHHiIIQ", 0, th, tw, h, w, fmt, 0, pa, 0)
         self.m.mem_write(rec, rec_bytes)
+        if self.bus_render_subs:
+            for _hdl, _owner, phase, _prio, cb, user in sorted(self.bus_render_subs, key=lambda s: s[3]):
+                if phase == 0:
+                    self._call_abs(cb, (cmd, rec, 1, 0), stack_args=(user,))
+            self.render_orig_calls += 1
+            for _hdl, _owner, phase, _prio, cb, user in sorted(self.bus_render_subs, key=lambda s: s[3]):
+                if phase == 1:
+                    self._call_abs(cb, (cmd, rec, 1, 1), stack_args=(user,))
+            return
         self._run(self.render_hook_off, (cmd, rec, 1))
 
     def ppf_submit(self, src_pa, dst_pa, flags=0x4401, iw=640, ih=480, ow=640, oh=480,
                    job=STACK + 0x7200):
         job_bytes = struct.pack("<10I", src_pa, dst_pa, 0, 0, 0, flags, iw, ih, ow, oh)
         self.m.mem_write(job, job_bytes)
+        if self.bus_ppf_subs:
+            for _hdl, _owner, _prio, cb, user in sorted(self.bus_ppf_subs, key=lambda s: s[2]):
+                self._call_abs(cb, (job, user))
+            self.ppf_orig_calls += 1
+            return
         return self._run(self.ppf_hook_off, (job,))
+
+    def call_touch(self, kind, px, py, rx, ry):
+        if self.bus_touch_subs:
+            for _hdl, _owner, _prio, cb, user in sorted(self.bus_touch_subs, key=lambda s: s[2]):
+                res = self._call_abs(cb, (kind, px, py, rx), stack_args=(ry, user))
+                if res != 0:
+                    return res
+            return 0
+        raw_cb = bytes(self.files["/tmp_bt/mods/.live_touch_cb"])
+        magic, fn_addr, _crc = struct.unpack("<3I", raw_cb)
+        assert magic == 0x4C565443, f"bad LVTC magic {magic:#x}"
+        return self._call_abs(fn_addr, (kind, px, py, rx), stack_args=(ry,))
 
 
 class TestLivePicker(unittest.TestCase):
@@ -542,27 +730,10 @@ class TestLivePicker(unittest.TestCase):
         at = OSD_VA_A + (222 * 640 + 204) * 2
         self.assertEqual(struct.unpack("<H", h.m.mem_read(at, 2))[0], 0xFFFF)
 
-        # Published /tmp_bt/mods/.live_touch_cb carries LVTC magic + Thumb callback address.
-        cb_blob = bytes(h.files["/tmp_bt/mods/.live_touch_cb"])
-        self.assertEqual(len(cb_blob), 12)
-        magic, fn_addr, _crc = struct.unpack("<3I", cb_blob)
-        self.assertEqual(magic, 0x4C565443)
-        self.assertEqual(fn_addr & 1, 1)
-        cb_off = fn_addr - BASE
-
-        def call_touch(kind, px, py, rx, ry):
-            A = h.A
-            h.m.reg_write(A.UC_ARM_REG_R3, ry)
-            sp = STACK + 0xF000
-            h.m.mem_write(sp - 4, struct.pack("<i", ry))
-            # Pass 5th arg [sp] via stack
-            for reg, val in zip((A.UC_ARM_REG_R0, A.UC_ARM_REG_R1, A.UC_ARM_REG_R2, A.UC_ARM_REG_R3),
-                                (kind, px, py, rx)):
-                h.m.reg_write(reg, val)
-            h.m.reg_write(A.UC_ARM_REG_SP, sp - 4)
-            h.m.reg_write(A.UC_ARM_REG_LR, STOP | 1)
-            h.m.emu_start((BASE + (cb_off & ~1)) | 1, STOP, count=1500000)
-            return h.m.reg_read(A.UC_ARM_REG_R0)
+        # With MLV2_BUS_CAP_TOUCH active, touch routes in-memory via MlBusApi (no .live_touch_cb).
+        self.assertEqual(len(h.bus_touch_subs), 1)
+        self.assertNotIn("/tmp_bt/mods/.live_touch_cb", h.files)
+        call_touch = h.call_touch
 
         # Pre-forward hit-test: Touch AF at center (320, 120) returns 0; ribbon (320, 244) returns 1.
         self.assertEqual(call_touch(0, 320, 120, 320, 120), 0)
@@ -767,6 +938,7 @@ class TestLivePicker(unittest.TestCase):
     def test_find_osd_maps_requires_writable_and_size(self):
         h = self.harness()
         h.maps_text = (
+            LIBTESTCMD_MAP_LINE +
             f"60000000-60096000 r--s {OSD_A_PA:08x} 00:0f 0 /dev/mem\n"
             f"61000000-61010000 rw-s {OSD_A_PA:08x} 00:0f 0 /dev/mem\n"
             f"62000000-{OSD_A_PA:08x} rw-s 00000000 00:0f 0 /dev/mem\n"
@@ -804,7 +976,7 @@ class TestLivePicker(unittest.TestCase):
         log = "".join(h.log)
         self.assertIn("playback_disarm", log)
         self.assertNotIn("power_off_disarm", log, "Playback is not the lever path")
-        self.assertEqual(h.bss, 320, "the state stays inside the loader's 320-byte bss")
+        self.assertEqual(h.bss, 384, "the state stays inside the loader's 384-byte bss")
 
     def test_playback_return_rearms(self):
         # E9276: the shooting return (0x150702A2) re-arms and re-applies the current look.
@@ -1206,19 +1378,7 @@ class TestLivePicker(unittest.TestCase):
         h.live_life(1)
         h.event(KEY_ENTER_PRESS)  # collapse to corner pill in Live View
 
-        def call_touch(kind, x, y, sx, sy):
-            raw_cb = h.files["/tmp_bt/mods/.live_touch_cb"]
-            _magic, cb = struct.unpack("<II", raw_cb[:8])
-            A = h.A
-            sp = STACK + 0xF000
-            h.m.mem_write(sp - 4, struct.pack("<i", sy))
-            for reg, val in zip((A.UC_ARM_REG_R0, A.UC_ARM_REG_R1, A.UC_ARM_REG_R2, A.UC_ARM_REG_R3),
-                                (kind, x, y, sx)):
-                h.m.reg_write(reg, val)
-            h.m.reg_write(A.UC_ARM_REG_SP, sp - 4)
-            h.m.reg_write(A.UC_ARM_REG_LR, STOP | 1)
-            h.m.emu_start(cb | 1, STOP, count=1500000)
-            return h.m.reg_read(A.UC_ARM_REG_R0)
+        call_touch = h.call_touch
 
         # In Live View: bottom-left pill hit-test succeeds.
         self.assertEqual(call_touch(0, 40, 454, 40, 454), 1)
@@ -2069,19 +2229,7 @@ class TestUnifiedPhotoMovieRibbon(unittest.TestCase):
         )
 
     def call_touch(self, h, kind, px, py, rx, ry):
-        magic, fn_addr, _crc = struct.unpack("<3I", bytes(h.files["/tmp_bt/mods/.live_touch_cb"]))
-        self.assertEqual(magic, 0x4C565443)
-        cb_off = fn_addr - BASE
-        A = h.A
-        sp = STACK + 0xF000
-        h.m.mem_write(sp - 4, struct.pack("<i", ry))
-        for reg, val in zip((A.UC_ARM_REG_R0, A.UC_ARM_REG_R1, A.UC_ARM_REG_R2, A.UC_ARM_REG_R3),
-                            (kind, px, py, rx)):
-            h.m.reg_write(reg, val)
-        h.m.reg_write(A.UC_ARM_REG_SP, sp - 4)
-        h.m.reg_write(A.UC_ARM_REG_LR, STOP | 1)
-        h.m.emu_start((BASE + (cb_off & ~1)) | 1, STOP, count=1500000)
-        return h.m.reg_read(A.UC_ARM_REG_R0)
+        return h.call_touch(kind, px, py, rx, ry)
 
     def test_pp8_applies_slog3_b8_all_cc_out_copies_and_gates_chips(self):
         h = self.harness(pp_mode=1, pp_color=11, pp_gamma=12, cc_idx=23, active_buf=1)
@@ -2221,7 +2369,7 @@ class TestUnifiedPhotoMovieRibbon(unittest.TestCase):
         self.assertEqual(cc0_after, stock_a1)
 
     def test_auto_on_silent_pill_and_video_touch_activation(self):
-        self.assertEqual(self.flags, 0x40, "FilmSimulations.mod must carry TARGETS only (0x40, no AUTO_ON)")
+        self.assertEqual(self.flags, 0x148, "FilmSimulations.mod must carry FLAG_BUS | FLAG_TARGETS | FLAG_AUTO_ON (0x148)")
         h = self.harness(pp_mode=1, pp_color=11, pp_gamma=12, cc_idx=23, active_buf=1)
         before_mmaps = len(h.mmaps)
         h.live_life(1)  # clean ON/OFF switch passes on=1 to live_mod_toggle -> live_life(2) silent badge!
@@ -2231,7 +2379,8 @@ class TestUnifiedPhotoMovieRibbon(unittest.TestCase):
         self.assertEqual(h.m.mem_read(BASE + h.state + 58, 1)[0], 1, "live_mod_toggle(1) sets menu_hidden=1")
         self.assertEqual(h.state_u32(32), 0, "live_mod_toggle(1) starts at Stock slot 0")
         self.assertIn("live_auto ", "".join(h.log))
-        self.assertIn("/tmp_bt/mods/.live_touch_cb", h.files)
+        self.assertEqual(len(h.bus_touch_subs), 1, "touch subscribes via MlBusApi when caps & TOUCH")
+        self.assertNotIn("/tmp_bt/mods/.live_touch_cb", h.files)
         # Only read-only preflight/detect pages mapped (ORIL, cc_tuning, movie_cc, pp_mode); no EC/B8 writes.
         self.assertLessEqual(len(h.mmaps) - before_mmaps, 4)
         self.assertEqual(
@@ -2258,6 +2407,8 @@ class TestUnifiedPhotoMovieRibbon(unittest.TestCase):
         # Turning OFF via MENU -> Mods (live_mod_toggle(0)) clears banner, unlinks touch_cb, restores stock, clears magic.
         h.live_life(0)
         self.assertEqual(h.state_u32(0), 0, "OFF must clear LIVE_MAGIC")
+        self.assertEqual(len(h.bus_touch_subs), 0, "OFF must unsubscribe bus touch")
+        self.assertEqual(len(h.bus_ev_subs), 0, "OFF must unsubscribe bus ev")
         self.assertNotIn("/tmp_bt/mods/.live_touch_cb", h.files)
         self.assertEqual(
             struct.unpack_from("<9h", h.page(MOVIE_8257_B8_PA), MOVIE_8257_B8_PA & 0xFFF),
@@ -2675,19 +2826,7 @@ class TestShippedFullFrameFilmSimulations(unittest.TestCase):
         stock_b6 = (1229, -50, -155, -17, 1060, -19, 35, -209, 1198)
         write_pa(0x044DFC4A, struct.pack("<9h", *stock_b6))
 
-        def call_touch(kind: int, x: int, y: int, sx: int, sy: int) -> int:
-            raw_cb = h.files["/tmp_bt/mods/.live_touch_cb"]
-            _magic, cb = struct.unpack("<II", raw_cb[:8])
-            A = h.A
-            sp = STACK + 0xF000
-            h.m.mem_write(sp - 4, struct.pack("<i", sy))
-            for reg, val in zip((A.UC_ARM_REG_R0, A.UC_ARM_REG_R1, A.UC_ARM_REG_R2, A.UC_ARM_REG_R3),
-                                (kind, x, y, sx)):
-                h.m.reg_write(reg, val)
-            h.m.reg_write(A.UC_ARM_REG_SP, sp - 4)
-            h.m.reg_write(A.UC_ARM_REG_LR, STOP | 1)
-            h.m.emu_start(cb | 1, STOP, count=1500000)
-            return h.m.reg_read(A.UC_ARM_REG_R0)
+        call_touch = h.call_touch
 
         # 1. STD (PP Off): live_life(1) starts collapsed (live_auto), exit MENU, tap badge + swipe -> Acros (slot 1)
         h.live_life(1)
@@ -2777,19 +2916,7 @@ class TestShippedFullFrameFilmSimulations(unittest.TestCase):
         rec_off = rec31_pa & 0xFFF
         h.page(rec31_pa)[rec_off + 192 : rec_off + 384] = sentinel
 
-        def call_touch(kind: int, x: int, y: int, sx: int, sy: int) -> int:
-            raw_cb = h.files["/tmp_bt/mods/.live_touch_cb"]
-            _magic, cb = struct.unpack("<II", raw_cb[:8])
-            A = h.A
-            sp = STACK + 0xF000
-            h.m.mem_write(sp - 4, struct.pack("<i", sy))
-            for reg, val in zip((A.UC_ARM_REG_R0, A.UC_ARM_REG_R1, A.UC_ARM_REG_R2, A.UC_ARM_REG_R3),
-                                (kind, x, y, sx)):
-                h.m.reg_write(reg, val)
-            h.m.reg_write(A.UC_ARM_REG_SP, sp - 4)
-            h.m.reg_write(A.UC_ARM_REG_LR, STOP | 1)
-            h.m.emu_start(cb | 1, STOP, count=1500000)
-            return h.m.reg_read(A.UC_ARM_REG_R0)
+        call_touch = h.call_touch
 
         h.live_life(1)
         if "live_auto " in "".join(h.log):
@@ -2873,19 +3000,7 @@ class TestShippedFullFrameFilmSimulations(unittest.TestCase):
             write_pa(idx_pa + 0x50, struct.pack("<9h", *stock_a0))
             write_pa(cp2_pa, struct.pack("<9h", *stock_a0))
 
-        def call_touch(kind: int, x: int, y: int, sx: int, sy: int) -> int:
-            raw_cb = h.files["/tmp_bt/mods/.live_touch_cb"]
-            _magic, cb = struct.unpack("<II", raw_cb[:8])
-            A = h.A
-            sp = STACK + 0xF000
-            h.m.mem_write(sp - 4, struct.pack("<i", sy))
-            for reg, val in zip((A.UC_ARM_REG_R0, A.UC_ARM_REG_R1, A.UC_ARM_REG_R2, A.UC_ARM_REG_R3),
-                                (kind, x, y, sx)):
-                h.m.reg_write(reg, val)
-            h.m.reg_write(A.UC_ARM_REG_SP, sp - 4)
-            h.m.reg_write(A.UC_ARM_REG_LR, STOP | 1)
-            h.m.emu_start(cb | 1, STOP, count=1500000)
-            return h.m.reg_read(A.UC_ARM_REG_R0)
+        call_touch = h.call_touch
 
         # 1. PP Off: pick Acros; A0 and all four cc_out copies follow.
         h.live_life(1)
@@ -2978,19 +3093,7 @@ class TestShippedFullFrameFilmSimulations(unittest.TestCase):
                 write_pa(idx_pa + 0x50, struct.pack("<9h", *stock_a0))
                 write_pa(cp2_pa, struct.pack("<9h", *stock_a0))
 
-            def call_touch(kind: int, x: int, y: int, sx: int, sy: int) -> int:
-                raw_cb = h.files["/tmp_bt/mods/.live_touch_cb"]
-                _magic, cb = struct.unpack("<II", raw_cb[:8])
-                A = h.A
-                sp = STACK + 0xF000
-                h.m.mem_write(sp - 4, struct.pack("<i", sy))
-                for reg, val in zip((A.UC_ARM_REG_R0, A.UC_ARM_REG_R1, A.UC_ARM_REG_R2, A.UC_ARM_REG_R3),
-                                    (kind, x, y, sx)):
-                    h.m.reg_write(reg, val)
-                h.m.reg_write(A.UC_ARM_REG_SP, sp - 4)
-                h.m.reg_write(A.UC_ARM_REG_LR, STOP | 1)
-                h.m.emu_start(cb | 1, STOP, count=2500000)
-                return h.m.reg_read(A.UC_ARM_REG_R0)
+            call_touch = h.call_touch
 
             return h, write_pa, call_touch, shm_pa, vt_a_pa, vt_b_pa
 
@@ -3028,6 +3131,240 @@ class TestShippedFullFrameFilmSimulations(unittest.TestCase):
         err_cnt_2 = "".join(h2.log).count("lcc_err 00000008")
         self.assertEqual(err_cnt_2, 1)
         self.assertLess(len(h2.mmaps) - mmaps_before, 40, "M3: negative-cache must skip 160 KiB re-scan")
+
+
+class TestMlBusApiAndNativeUxcBadge(unittest.TestCase):
+    """Phase B Track B1: MlBusApi ("BUS1") zero-collision lifecycle + Phase 3B native .uxc HUD badge."""
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            import unicorn  # noqa: F401
+        except ImportError:
+            raise unittest.SkipTest("unicorn is not installed (pip install unicorn==2.1.4)")
+        cls.record = json.loads(PHOTO_LIVE_JSON.read_text())
+        raw = PHOTO_LIVE_MOD.read_bytes()
+        magic, version, flags, _name, code_len, _fnv, bss, on_off, off_off, hooks = struct.unpack_from(
+            "<III32s6I", raw
+        )
+        assert magic == 0x444F4D53 and version == 2
+        cls.flags = flags
+        cls.hooks = hooks
+        cls.code = bytearray(raw[68:68 + code_len])
+        cls.on_off = on_off
+        cls.off_off = off_off
+        cls.bss = bss
+        cls.payload = cls.record["payload"]["offset"]
+        cls.fields = cls.record["payload"]["fields"]
+        cls.bss_rel_off = struct.unpack_from("<I", cls.code, cls.payload + cls.fields["bss_rel_off"])[0]
+
+    def _harness(self):
+        h = Harness(self.code, self.record, self.payload, self.fields, self.on_off, self.bss)
+        h.state = self.payload + self.bss_rel_off
+        struct.pack_into("<II", h.page(ORIL_PA), 0xB8, ORIL_B8, ORIL_BC)
+        h.m.mem_write(BASE + h.state + 48, struct.pack("<I", 1))  # a6400_8257
+        for pa in (
+            MOVIE_8257_STD_EC_PA, MOVIE_8257_STD_FC_PA,
+            MOVIE_8257_A0_PA, MOVIE_8257_A1_PA, MOVIE_8257_B2_PA,
+            0x0442D8C2, MOVIE_8257_REFADR_PA,
+            MOVIE_8257_EC_PA, MOVIE_8257_B8_PA, MOVIE_8257_CC_PA,
+            PP_MODE_PA_8257, PP_COLOR_PA_8257, PP_GAMMA_PA_8257,
+            CC_OUT0_IDX_PA_8257, CC_OUT0_COPY2_PA_8257,
+            CC_OUT1_IDX_PA_8257, CC_OUT1_COPY2_PA_8257, CC_BUF_IDX_PA_8257,
+        ):
+            h.page(pa)
+        struct.pack_into("<H", h.page(0x0442D8C2), 0x0442D8C2 & 0xFFF, 0xFFFF)
+        struct.pack_into("<I", h.page(PP_MODE_PA_8257), PP_MODE_PA_8257 & 0xFFF, 0)
+        return h
+
+    def test_all_three_shipped_mods_parse_smod_bus1_zero_hooks(self):
+        sys.path.insert(0, str(ROOT))
+        from src.a6400.mod_manager.smod import parse_smod
+
+        expected = [
+            ("mods/film_sims/FilmSimulations.mod", 6),
+            ("mods/ilce_7c_203/FilmSimulations.mod", 1),
+            ("mods/ilce_7m3/FilmSimulations.mod", 1),
+        ]
+        for rel, want_targets in expected:
+            raw = (ROOT / rel).read_bytes()
+            info = parse_smod(raw)
+            self.assertTrue(info.has_bus, f"{rel}: has_bus must be True")
+            self.assertTrue(info.has_targets, f"{rel}: has_targets must be True")
+            self.assertTrue(info.auto_on, f"{rel}: auto_on must be True")
+            self.assertEqual(info.flags, 0x148, f"{rel}: flags must be 0x148")
+            self.assertEqual(info.hook_count, 0, f"{rel}: header hook_count must be 0")
+            self.assertEqual(info.bss_size, 384, f"{rel}: bss_size must be 384")
+            t_off = raw.index(b"TGT1")
+            _magic, cnt, _ver, bss_off, _aux_off = struct.unpack_from("<IHHII", raw, t_off)
+            self.assertEqual(cnt, want_targets, f"{rel}: target count")
+            self.assertEqual(bss_off, 48, f"{rel}: TGT1 bss_off must be 48")
+            pos = t_off + 16
+            for i in range(cnt):
+                b8, bc, nh, np_, _pad = struct.unpack_from("<IIBBH", raw, pos)
+                self.assertNotEqual(b8, 0, f"{rel}[{i}]: oril_b8")
+                self.assertNotEqual(bc, 0, f"{rel}[{i}]: oril_bc")
+                self.assertEqual(nh, 0, f"{rel}[{i}]: TGT1 direct hook_count must be 0")
+                pos += 12 + nh * 64 + np_ * 32
+
+    def test_bus_missing_fails_closed(self):
+        for mode in ("no_map", "bad_magic", "zero_shim"):
+            with self.subTest(mode=mode):
+                h = self._harness()
+                h.disable_bus(mode)
+                h.live_life(1)
+                self.assertIn("bus_missing 00000000", "".join(h.log))
+                self.assertEqual(h.state_u32(0), 0, "must not arm without MlBusApi")
+                self.assertEqual(h.mmaps, [], "zero /dev/mem writes when MlBusApi missing")
+
+    def test_bus_subscriptions_and_clean_unsubscribe(self):
+        h = self._harness()
+        h.live_life(1)
+        log = "".join(h.log)
+        self.assertIn("bus_ok 0000003f", log)
+        self.assertEqual(len(h.bus_ev_subs), 1)
+        self.assertEqual(h.bus_ev_subs[0][1], BASE, "ev owner must be page-aligned mod base")
+        self.assertEqual(h.bus_ev_subs[0][2], -10, "ev prio must be -10")
+        self.assertEqual(len(h.bus_render_subs), 1)
+        self.assertEqual(h.bus_render_subs[0][2], 0, "render phase must be MLV2_RENDER_BEFORE (0)")
+        self.assertEqual(h.bus_render_subs[0][3], 0, "render prio must be 0")
+        self.assertEqual(len(h.bus_ppf_subs), 1)
+        self.assertEqual(len(h.bus_touch_subs), 1)
+        self.assertEqual(h.bus_touch_subs[0][2], -10, "touch prio must be -10")
+        self.assertNotIn("/tmp_bt/mods/.live_touch_cb", h.files)
+
+        h.live_life(0)
+        self.assertEqual(h.bus_ev_subs, [])
+        self.assertEqual(h.bus_render_subs, [])
+        self.assertEqual(h.bus_ppf_subs, [])
+        self.assertEqual(h.bus_touch_subs, [])
+        self.assertEqual({k for k, _ in h.bus_unsubs}, {"ev", "render", "ppf", "touch"})
+
+    def test_touch_fallback_to_file_only_when_no_touch_cap(self):
+        h = self._harness()
+        h.set_bus_caps(MLV2_BUS_CAP_ALL & ~MLV2_BUS_CAP_TOUCH)
+        h.live_life(1)
+        self.assertEqual(h.bus_touch_subs, [])
+        self.assertIn("/tmp_bt/mods/.live_touch_cb", h.files)
+        h.event(KEY_MENU_EVENT)
+        self.assertEqual(h.call_touch(0, 40, 454, 40, 454), 1)
+        self.assertEqual(h.call_touch(1, 40, 454, 40, 454), 1)
+        self.assertEqual(h.state_u32(20), 1, "touch fallback must summon ribbon")
+        h.live_life(0)
+        self.assertNotIn("/tmp_bt/mods/.live_touch_cb", h.files)
+
+    def test_bus_h01_power_off_disarms_restores_and_passes(self):
+        h = self._harness()
+        lbl_ptr, pnl_ptr = 0x55001000, 0x55002000
+        h.uxc_widgets[(FS_UXC_STLREC_GRP, FS_UXC_STLREC_LAY, FS_UXC_BADGE_LABEL)] = lbl_ptr
+        h.uxc_widgets[(FS_UXC_STLREC_GRP, FS_UXC_STLREC_LAY, FS_UXC_BADGE_PANEL)] = pnl_ptr
+        h.live_life(1)
+        h.event(KEY_MENU_EVENT)  # exit menu -> native badge visible
+        self.assertEqual(h.call_touch(1, 40, 454, 40, 454), 1)   # open ribbon
+        self.assertEqual(h.call_touch(1, 400, 244, 300, 244), 1) # apply Acros (slot 1)
+        self.assertEqual(h.call_touch(1, 318, 244, 318, 244), 1) # lock collapsed -> native badge shown
+
+        orig_before = h.orig_calls
+        swallowed = h.event(KEY_POWER_OFF)
+        self.assertEqual(swallowed, 0, "H01: KEY_POWER_OFF must return MLV2_EVT_PASS (0)")
+        self.assertEqual(h.orig_calls, orig_before + 1, "H01: KEY_POWER_OFF must forward to original push")
+        self.assertEqual(h.state_u32(20), 0, "KEY_POWER_OFF must disarm")
+        self.assertEqual(h.state_u32(32), 0, "KEY_POWER_OFF must reset idx to Stock")
+        self.assertIn("power_off_disarm", "".join(h.log))
+        self.assertEqual(h.uxc_mode_calls[-2:], [(pnl_ptr, FS_WGT_MODE_HIDE), (lbl_ptr, FS_WGT_MODE_HIDE)])
+
+    def test_bus_oril_and_live_view_delegation(self):
+        # 1. Matching bus_oril_info avoids /dev/mem ORIL_PA mapping completely.
+        h = self._harness()
+        h.bus_oril_info = (ORIL_B8, ORIL_BC, 0)
+        h.bus_live_view = 1
+        h.live_life(1)
+        self.assertEqual(h.state_u32(0), LIVE_MAGIC)
+        self.assertNotIn(ORIL_PA >> 12, [pg for pg, _ in h.mmaps], "bus get_oril_info skips /dev/mem ORIL read")
+        self.assertEqual(h.m.mem_read(BASE + h.state + 58, 1)[0], 0, "bus query_live_view==1 clears menu_hidden")
+
+        # Flipping bus_live_view to 0 blocks touch without touching ViewManager.
+        h.bus_live_view = 0
+        self.assertEqual(h.call_touch(0, 40, 454, 40, 454), 0)
+        h.bus_live_view = 1
+        self.assertEqual(h.call_touch(0, 40, 454, 40, 454), 1)
+
+        # 2. Mismatching bus_oril_info fails closed with full diagnostics.
+        h_bad = self._harness()
+        h_bad.bus_oril_info = (0x12345678, 0x9ABCDEF0, 0)
+        h_bad.live_life(1)
+        log = "".join(h_bad.log)
+        self.assertEqual(h_bad.state_u32(0), 0)
+        self.assertIn("oril_mismatch 12345678", log)
+        self.assertIn("oril_bc 9abcdef0", log)
+        self.assertIn(f"oril_want_b8 {ORIL_B8:08x}", log)
+        self.assertIn(f"oril_want_bc {ORIL_BC:08x}", log)
+        self.assertIn("oril_tgt 00000001", log)
+
+    def test_phase3b_native_uxc_badge_updates_and_skips_software_blit(self):
+        for grp, lay, label in (
+            (FS_UXC_STLREC_GRP, FS_UXC_STLREC_LAY, "viewStlrec"),
+            (FS_UXC_MOVREC_GRP, FS_UXC_MOVREC_LAY, "viewmovierecpatch"),
+        ):
+            with self.subTest(view=label):
+                h = self._harness()
+                lbl_ptr, pnl_ptr = 0x55001000, 0x55002000
+                h.uxc_widgets[(grp, lay, FS_UXC_BADGE_LABEL)] = lbl_ptr
+                h.uxc_widgets[(grp, lay, FS_UXC_BADGE_PANEL)] = pnl_ptr
+                h.live_life(1)
+
+                # Exit menu -> collapsed badge runs via native .uxc widget, skipping software blit!
+                h.m.mem_write(OSD_VA_A, bytes(0x96000))
+                h.m.mem_write(OSD_VA_B, bytes(0x96000))
+                h.event(KEY_MENU_EVENT)
+                self.assertTrue(h.uxc_label_calls, "set_label_text must be called")
+                self.assertEqual(
+                    h.uxc_label_calls[-1],
+                    (lbl_ptr + FS_UXC_GEN_LABEL_OFF, "FILM SIM"),
+                    "E9905: must pass lbl + 0x1d8 (embedded GEN_Label)",
+                )
+                self.assertEqual(h.uxc_mode_calls[-2:], [(pnl_ptr, FS_WGT_MODE_SHOW), (lbl_ptr, FS_WGT_MODE_SHOW)])
+
+                # Render hook while collapsed with native badge active MUST skip software collapsed pill blit!
+                h.render(OSD_A_PA)
+                pill_at = OSD_VA_A + (434 * 640 + 10) * 2
+                self.assertEqual(struct.unpack("<H", h.m.mem_read(pill_at, 2))[0], 0x0000,
+                                 "software collapsed pill must be skipped while native .uxc badge is active")
+
+                # Open expanded ribbon -> native badge hides, expanded software ribbon draws cleanly!
+                self.assertEqual(h.call_touch(1, 40, 454, 40, 454), 1)
+                self.assertEqual(h.state_u32(20), 1)
+                self.assertEqual(h.uxc_mode_calls[-2:], [(pnl_ptr, FS_WGT_MODE_HIDE), (lbl_ptr, FS_WGT_MODE_HIDE)])
+                hero_at = OSD_VA_A + (222 * 640 + 204) * 2
+                self.assertNotEqual(struct.unpack("<H", h.m.mem_read(hero_at, 2))[0], 0x0000,
+                                    "expanded ribbon must still draw via render_bus/OSD")
+
+                # Swipe to slot 1 (Acros) + lock -> native badge updates text to "1 Acros" & re-shows, ribbon cleared!
+                self.assertEqual(h.call_touch(1, 400, 244, 300, 244), 1)
+                self.assertEqual(h.call_touch(1, 318, 244, 318, 244), 1)
+                self.assertEqual(h.uxc_label_calls[-1], (lbl_ptr + FS_UXC_GEN_LABEL_OFF, "1 Acros"))
+                self.assertEqual(h.uxc_mode_calls[-2:], [(pnl_ptr, FS_WGT_MODE_SHOW), (lbl_ptr, FS_WGT_MODE_SHOW)])
+                self.assertEqual(struct.unpack("<H", h.m.mem_read(hero_at, 2))[0], 0x0000)
+                self.assertEqual(struct.unpack("<H", h.m.mem_read(pill_at, 2))[0], 0x0000)
+
+                # Turning OFF hides native badge cleanly before unsubscribe.
+                h.live_life(0)
+                self.assertEqual(h.uxc_mode_calls[-2:], [(pnl_ptr, FS_WGT_MODE_HIDE), (lbl_ptr, FS_WGT_MODE_HIDE)])
+
+    def test_phase3b_native_uxc_badge_falls_back_to_software_when_missing(self):
+        for caps in (MLV2_BUS_CAP_ALL, MLV2_BUS_CAP_ALL & ~MLV2_BUS_CAP_UXC):
+            with self.subTest(caps=hex(caps)):
+                h = self._harness()
+                h.set_bus_caps(caps)
+                h.live_life(1)
+                h.m.mem_write(OSD_VA_A, bytes(0x96000))
+                h.event(KEY_MENU_EVENT)
+                h.render(OSD_A_PA)
+                pill_at = OSD_VA_A + (434 * 640 + 10) * 2
+                self.assertNotEqual(struct.unpack("<H", h.m.mem_read(pill_at, 2))[0], 0x0000,
+                                    "software collapsed pill must blit when get_widget==NULL or !(caps & UXC)")
+                self.assertEqual(h.uxc_label_calls, [])
+                self.assertEqual(h.uxc_mode_calls, [])
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
