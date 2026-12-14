@@ -38,17 +38,17 @@ Following the 2026-12-09 `AlphaPrism-dev` split, do **not** commit downstream pr
 
 - **English-only repository content:** All docs, evidence, code comments, docstrings, UI strings, and commit messages must be in English.
 - **No proprietary binaries or raw dumps:** Never commit firmware, `.bin`/`.elf`/`.ko`/`.so`/`.img` files, backups, raw RAM captures, secrets, or bulk Ghidra/IDA decompiled C dumps. Decompiled analysis artifacts stay local/git-ignored; commit only addresses, register/struct layouts, and plain-English behavioral contracts.
-- **Honest boundaries:** Separate observations, inferences, fixtures, and physical verification. Never fake zero/success replies, weaken guards, or fabricate UI/queues to advance execution. New hardware/emulator contracts must be opt-in and preserve default boundaries.
+- **Honest boundaries:** Separate observations, inferences, fixtures, and physical verification. Never fake zero/success replies, weaken guards, or fabricate UI/queues to advance execution. New emulator contracts stay opt-in, except in the ILCE-6700 emulator, where everything is default-on with an `=off` control (owner decision 2026-12-13).
 - **Observer-free control (`E9211`):** Any claim that execution stops/blocks requires an observer-free run without gdbstub/single-stepping (`tools.research.a6700_run`).
 - **Claim discipline:** Delivery verdicts live in `docs/map/coverage.toml` (`python -m tools.research.claim_coverage --check`); "mapped" is not "delivered" ([`docs/map/CLAIM_DISCIPLINE.md`](docs/map/CLAIM_DISCIPLINE.md)).
 - **Preserve inputs & receipts:** Never silently refresh hashes or rewrite failed experiments as successes. Keep upstream checkouts and `venv/` git state untouched.
-- **No unrequested subagents:** Follow the user's current scope; do not spawn subagents unless explicitly requested or required by an applicable instruction.
+- **Scope and subagents:** Follow the user's current scope. Use subagents whenever the user's global instructions or the current request call for them; a subagent returns its findings as text, and the coordinator (or an agent tasked as persister) writes notes and records ([`docs/a6700-cp/AGENTS.md`](docs/a6700-cp/AGENTS.md#subagents-notes-and-commits)).
 
 ## 4. Research Workflow and Verification
 
-- **Structure & index first:** Read [`docs/CODE_STRUCTURE.md`](docs/CODE_STRUCTURE.md) and [`docs/INDEX.md`](docs/INDEX.md) before making changes, and update both when ready to commit and push.
+- **Structure & index first:** Look up the area you change in [`docs/CODE_STRUCTURE.md`](docs/CODE_STRUCTURE.md) and [`docs/INDEX.md`](docs/INDEX.md) (search them; do not read them end to end), and update both when ready to commit and push.
 - **Map first:** Before disassembling, grepping evidence, or probing hardware, run:
-  1. `python -m tools.research.knowledge_map query <address|symbol|E-ID|term>` and read [`docs/map/README.md`](docs/map/README.md). Update `docs/map/sources/<area>.toml` and run `knowledge_map build` when evidence changes. New ids only from `knowledge_map next-ids`.
+  1. `python -m tools.research.knowledge_map query <address|symbol|E-ID|term>` (map rules and ids: [`docs/map/README.md`](docs/map/README.md)). Update `docs/map/sources/<area>.toml` and run `knowledge_map build` when evidence changes. New ids only from `knowledge_map next-ids`.
   2. Search tracked mass-research corpora (`docs/*-map*/`, `docs/phase2-deep/`) and local SQLite indexes (`artifacts/analysis/*-map*/*.sqlite`).
   3. Check [`docs/RELATED_REPOSITORIES.md`](docs/RELATED_REPOSITORIES.md) for upstream leads (treat as leads, not verified local contracts).
 - **Module invocation:** Always run first-party tools as modules from the repo root (`python -m tools.research.<tool>`), using shared path helpers in `project_paths.py`.
@@ -65,7 +65,7 @@ Following the 2026-12-09 `AlphaPrism-dev` split, do **not** commit downstream pr
 
 - **Current technical status:** [`docs/CURRENT_STATE.md`](docs/CURRENT_STATE.md) · [`docs/INDEX.md`](docs/INDEX.md) · [`docs/ROADMAP.md`](docs/ROADMAP.md)
 <!-- generated:a6700-checkpoint -->
-- **ILCE-6700 AP/CP QEMU (`sony-a6700`, separate from L2):** `E9201–E6700011`. Frontier F29: The parked 0x0119 DevPanel entry is released only by a tag-2 walk, which runs only while the CP firmware flag [[fb+4]+0x30] is zero. That flag is zeroed by an owner mismatch whose source word is the MTG channel-2 counter 0xF5411484 (VFC2, VPH_PNL frames). The counter model that E9643 named is now the opt-in model cp-vph-pnl-frame (E9644, default off); in run e9644-m2 the AP leaves AWAIT<1>. Resolved for that blocker only; the input-15 wiring stays open (F29-H5). F26 needs go-ahead. Hub: [FINDINGS](docs/a6700-cp/FINDINGS.md); handoff [NEXT_SESSION](docs/a6700-cp/NEXT_SESSION.md). Machine code is in the `emulators` checkout (`AlphaPrism-dev/emulators`) per [the split](docs/A6700_SESSION_SETUP.md#0-repository-layout-split-of-2026-12-09); its rules: `emulators/qemu-a6700/AGENTS.md`.
+- **ILCE-6700 AP/CP QEMU (`sony-a6700`, separate from L2):** `E9201–E6700019`. Frontier F31: Live-view path. The first co-sim frame is reached (E6700001: 25 non-clear OSD draws after the single OSD post and GO). Open: what the AP waits for after the GO and who issues the GPE commands (F31-H38), and the CP late-dispatch polling driver (F31-H37). Hub: [FINDINGS](docs/a6700-cp/FINDINGS.md); handoff [NEXT_SESSION](docs/a6700-cp/NEXT_SESSION.md). Machine code is in the `emulators` checkout (`AlphaPrism-dev/emulators`) per [the split](docs/A6700_SESSION_SETUP.md#0-repository-layout-split-of-2026-12-09); its rules: `emulators/qemu-a6700/AGENTS.md`.
 <!-- /generated:a6700-checkpoint -->
 - **Contributor & maintainer guides:** [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`docs/MAINTAINERS.md`](docs/MAINTAINERS.md) · [`docs/DEVELOPERS.md`](docs/DEVELOPERS.md)
 - **Specialized workflows:** [`docs/A6700_SESSION_SETUP.md`](docs/A6700_SESSION_SETUP.md) (and `emulators/qemu-a6700/AGENTS.md` in `AlphaPrism-dev/emulators`) · [`docs/TCG_TRACE_WORKFLOW.md`](docs/TCG_TRACE_WORKFLOW.md) · [`docs/LIVE_CAMERA_EMULATOR_WORKFLOW.md`](docs/LIVE_CAMERA_EMULATOR_WORKFLOW.md) · [`docs/HOST_SWITCHING.md`](docs/HOST_SWITCHING.md) · [`docs/ADDING_A_BIONZX_CAMERA.md`](docs/ADDING_A_BIONZX_CAMERA.md)
@@ -74,6 +74,6 @@ Following the 2026-12-09 `AlphaPrism-dev` split, do **not** commit downstream pr
 
 ## 6. Nested instruction files
 
-Each adds to this file for its subtree; this file wins on conflict.
-- [`docs/a6700-cp/AGENTS.md`](docs/a6700-cp/AGENTS.md): ILCE-6700 roles, loop and tools (probes are never evidence), session start.
-- [`tools/AGENTS.md`](tools/AGENTS.md): tool code.
+Each adds to this file for its subtree; this file wins on conflict. Inside the `emulators` checkout its own `AGENTS.md` files win (workspace rule). Each rule has one canonical home; other files link to it (table in `docs/a6700-cp/AGENTS.md`).
+- [`docs/a6700-cp/AGENTS.md`](docs/a6700-cp/AGENTS.md): ILCE-6700 loop, tools, ids, commits, subagents, standing owner decisions, session start.
+- [`tools/AGENTS.md`](tools/AGENTS.md): tool code; [`tools/native/AGENTS.md`](tools/native/AGENTS.md): Rust crates.

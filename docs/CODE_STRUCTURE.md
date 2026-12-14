@@ -303,7 +303,7 @@ models, tools, or camera mods, enforce four translation rules:
 | `FINDINGS.md` | **Start here.** Platform facts, opt-ins, stop points M0..M9, corrections, tooling rules, E-ID index. |
 | `INVENTORY.md` | Hardware/module table per side (AP, CP "Cetus", Adam, aux MCU), model status, needed-for, next action. |
 | `MILESTONES.md` | Dated, evidence-cited achievements with rendered images. |
-| `NEXT_SESSION.md` | Handoff: current stop per track, built-but-unrun items, exact next steps. |
+| `NEXT_SESSION.md` | Handoff (short): current state, regression heads, open items, next steps; history in `docs/archives/next-session-history-2026-12.md`. |
 | `PUBLIC_SOURCES_SURVEY.md` | Public chips, datasheets, GPL releases, SDKs, PCB findings. |
 | `research/R1..R5-*.md` | SoC/CP/Adam identity; memory/flash; aux controllers; AP module inventory; LDEC contract. |
 | `cp-map/` | Static CP census: shards, contracts, denominators, P0 overrides, reach ranking, sim priority. |

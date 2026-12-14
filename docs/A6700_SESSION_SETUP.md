@@ -516,6 +516,41 @@ listing uses PowerShell CIM.
 > - **Ghidra servers:** run `python -m tools.research.ghidra_mcp status --all` before static work;
 >   if a server (8089, 8090, 8091) is down, `python -m tools.research.ghidra_mcp start --all`.
 
+**Windows host agent shell rules (moved verbatim from `docs/a6700-cp/AGENTS.md` on 2026-12-14; they
+apply only on the Windows host, never on macOS or Linux).** `python -m tools.research.a6700_env` prints
+which host, shell and run store apply. Where these rules and the box above differ (`wsl -e bash -lc`),
+these newer rules win.
+
+- Write every script with the Write tool into the scratchpad or the notes `scripts/` folder and
+  run it as a file. Never `python -` with a heredoc, never a bare `cat > file` (both hang or open
+  the REPL on this shell).
+- Use `.\venv\Scripts\python.exe` (Git Bash: `./venv/Scripts/python.exe`); bare `python3` is the
+  Microsoft Store alias (exit 49), so text edits use the Edit tool or the venv Python. Hidden
+  dotfiles (`.stignore`) cannot be opened with `'w'` on Windows (PermissionError): use the Edit tool
+  or `open(..., 'r+')` plus `truncate()` (F-154).
+- WSL, one tool call: `tools/native/a6700-wsl/target/release/a6700-wsl.exe <tool> <args>` runs
+  `python -m tools.research.<tool>` in the WSL venv from the repository root, converts Windows path
+  arguments and needs no script file (F-209). For anything else: run `wsl.exe bash /mnt/c/.../script.sh` from PowerShell, not `wsl.exe bash -lc "..."`
+  (variables come out empty; Git Bash rewrites `/mnt` paths). Pass run directories as absolute
+  WSL paths; do not use `$NAME` in scripts (WSL presets it to the host name).
+- From a Git-Bash agent shell (which cannot switch to PowerShell) prefix the call with
+  `MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'`, e.g. `MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
+  wsl.exe bash /mnt/c/.../script.sh`; without it `/mnt/c/...` becomes `C:/Program Files/Git/mnt/...`
+  (F-157). `wsl.exe -e ls ~/a6700-runs` (no shell) prints nothing because `~` is not expanded: use
+  `wsl.exe -e bash -c '...'` or a script (F-153).
+- Background launches: put the launch in a script file, run it with `bash script`, and use
+  `run_in_background` for the whole call; never `&` after an `&&` chain, and `chmod +x` on
+  `/mnt/c` does not work.
+- Interpreter and store per shell (F-228): `python -m tools.research.a6700_env` prints the interpreter, the shell
+  kind (Windows or WSL) and the run-store root to use. The Windows venv python run from WSL interop resolves
+  paths Windows-side and fails with "QEMU binary not found"; in WSL use the WSL venv python (the `python` field of
+  any `*.runspec.json`). `a6700_ram --store` takes the TARGET root of a symlinked store (the tool appends
+  `cosim` itself).
+
+**macOS agent shell.** `venv/bin/python`; BSD `sed` (no `sed -i` edits: use the Edit tool or
+Write); working directories, build trees and run stores stay inside the checkout on the external volume
+(`artifacts/toolchains/`, `project_paths` defaults; nothing under `~`).
+
 ### 2.9 Ghidra program manifest
 
 `python -m tools.research.a6700_ghidra_manifest` lists every program on the running shared
@@ -1503,7 +1538,9 @@ Rules from the friction log:
   [--show-offsets] [--json] [--kallsyms FILE] [--raw FILE --raw-base PA]`. Lists tasks with state, syscall
   hint (futex address) and kernel frames; `--pid` adds that process's VMA table. It reads through
   `a6700_ram --ap --serve` (no second snapshot reader) and stops with exit 2 when an offset check fails;
-  offset derivation in the crate README.
+  offset derivation in the crate README. `--read-user PID:VA:LEN` hex-dumps guest user memory (LEN <= 4096,
+  page-table walk of the leader's `mm->pgd`); `--threads --uipc-queues` prints the 16 bytes and `q=` (first u32) at arg2
+  of threads whose last syscall is ioctl 0xffffffff80000007 / 0x80000001.
 - **Gate hit sequences (Rust only, F-205).** `a6700-gatelog diff RUN_A RUN_B [--side ap|cp]
   [--regs x0,x30] [--context N]` compares the HIT sequence (label plus the chosen registers) of two
   runs and prints the first divergence; `a6700-gatelog any-reg RUN VALUE [--side ap|cp]` lists every
@@ -2128,6 +2165,25 @@ per boot; cleanup is confirmed only by the next run's pre-upload check). Step-by
 | `--exec CMD` | Extra read-only command in the same session (repeatable, max 32); only `busybox cat/ls/sha1sum/md5sum/dmesg/uname/id` of allowlisted `/proc` files, `/sys` and `/dev/nflashaB0|B1`, plus one bounded `dd if=/dev/nflashaB[01] ... 2>/dev/null \| busybox sha1sum` form (`validate_exec_command`); anything else is refused before USB. Output in `exec/NN.txt`. |
 | `--macos-detach-msc` | macOS only: detach the mass-storage driver from `054C:0E76` interface 0 (libusb capture, re-enumerates the device). Needs root and no mounted camera volume; refused otherwise. |
 
+**Wi-Fi diagnostic shell (plan PI-W).** Launches a small RAM-only daemon on the camera through the
+same authenticated USB session, then talks to it over the camera's Wi-Fi LAN socket. Full documentation:
+[A6700_DUMPING_GUIDE.md](A6700_DUMPING_GUIDE.md) section 7. No evidence record exists yet.
+
+| Flag | Effect |
+|---|---|
+| `--wifi-shell-launch` | Uploads `a6700_wifi_shelld` (default `artifacts/a6700-wifi-shell/build/a6700_wifi_shelld`, built with `tools/native_camera/build_a6700_wifi_shelld.sh`; a ≤ 64 KiB AArch64 ELF) into a fresh `/tmp_wbshd/a6700-wshd-<32 hex>` tmpfs directory, verifies the camera-side SHA-1, and starts it. Needs `--confirm-wifi-shell`; mutually exclusive with `--partitions`, `--boot`, `--exec`, `--state`, `--diagnose*`. Reads no partition; the helper files are removed as usual. |
+| `--wifi-shell-daemon PATH` / `--wifi-shell-port N` / `--wifi-shell-idle S` / `--wifi-shell-lifetime S` | Daemon binary; LAN port (default 4641); idle exit (default 900 s); hard lifetime (default 7200 s, range 300..86400). |
+| `--wshd-host ADDR` | Client mode: connect to a running daemon and perform exactly one of `--wshd-status`, `--wshd-cmd LINE` (repeatable), `--wshd-input MODE`, `--wshd-watch INTERVAL COUNT MODE`, `--wshd-shutdown`. Auth is HMAC-SHA256 over the daemon's challenge with the token in `.secrets/camera_a6700_shell.env` (0600, git-ignored; created at first launch, never printed). |
+| `--owner-override` | Client only: skip the host-side command guard (`wshd_guard` refuses `/dev/mem`, `nflasha23`, `dd` with `of=`, mount/umount, flash tools, power control, writes onto protected mounts, recursive rm outside the shell's own directory). The one-line ASCII hygiene check still applies. |
+
+Client sessions append one JSON line per request to `<output-dir>/wshd_session.jsonl` (never the token).
+The daemon is RAM-only under 200 KiB, removes its directory on idle/lifetime expiry or `--wshd-shutdown`, and a power
+cycle wipes everything; `--wshd-input adc|front` **writes** `/proc/udm/input` (the client restores `table` before quitting).
+Operational notes from 2026-12-13 (SOURCE ONLY, see `docs/A6700_DUMPING_GUIDE.md` 7.2, 7.3 and 7.5): the macOS launch needs `sudo`,
+`--macos-detach-msc` and the camera volumes (`PMHOME`, `Untitled`) unmounted; the daemon keeps answering until the camera restarts;
+a long `--wshd-cmd` line can reset the connection (use an `ftpget` script); busybox has no `find` applet; the PCIe address of CP DRAM
+equals the CP address (no `+0x108000`); reading GPIO ports 9, 14, 15 and 16 raises SIGBUS.
+
 `--boot` and `--exec`-only runs also record `uptime.start/end/monotonic` in `report.json` (non-monotonic exits 1).
 libusb is found through `PRISM_LIBUSB`, then `libusb-package`, then the system search (Homebrew `libusb` on macOS).
 First `--boot` run: `artifacts/dumps/a6700-live-2026-12-13-boot` from macOS (E6700009).
@@ -2135,12 +2191,12 @@ First `--boot` run: `artifacts/dumps/a6700-live-2026-12-13-boot` from macOS (E67
 Sections 3.6 to 3.10 describe the ILCE-7M4-RE port streams of 2026-12-13. Their machine options come from the
 `ilce7m4re/{spi,boot,webui}` branches; until the merge into the `emulators` checkout lands (integration pending on
 2026-12-13) only builds of those worktrees accept them, and the web-UI tests need the merged `a6700_panel.py`.
-*Update 2026-12-13 (sections 3.6 to 3.8):* merged into the emulators working tree (uncommitted),
+*Update 2026-12-13 (sections 3.6 to 3.8):* merged into the emulators working tree (uncommitted then; committed as emulators `c8fc8df`, so any HEAD build accepts the options),
 `ilce7m4re-audit-20261213/merge_report.md`: build `$A6700_QEMU_BUILD/merged/qemu-11.1.4/build/qemu-system-aarch64`
 (sha256 `513cd932…95de2`, plugins `artifacts/a6700-boot/plugins/merged/`), all stream controls reproduced (mg-ctl
 145,058,138; mg-fix 11,356,163,527; mg-cpctl; mg-wu; mg-spi2; mg-rom11; mg-xts2). Sections 3.9 and 3.10 (branches
 `ilce7m4re/{mira,darwin}`): integration pending (MERGE2).
-*Update 2026-12-13 (sections 3.9 and 3.10):* merged into the emulators working tree (uncommitted), `ilce7m4re-audit-20261213/merge2_report.md`, build `254fe841…3ada` (plugins `artifacts/a6700-boot/plugins/merged2/`); runs m2-ctl 145,058,138; m2-rom11 = mg-rom11; m2-w-raw; m2-c-plain/m2-c-raw; m2-dw; m2-dw-raw (encrypted boot0 + SPAcc + Darwin reach Wake DDR).
+*Update 2026-12-13 (sections 3.9 and 3.10):* merged into the emulators working tree (uncommitted then; committed as emulators `c8fc8df`, so any HEAD build accepts the options), `ilce7m4re-audit-20261213/merge2_report.md`, build `254fe841…3ada` (plugins `artifacts/a6700-boot/plugins/merged2/`); runs m2-ctl 145,058,138; m2-rom11 = mg-rom11; m2-w-raw; m2-c-plain/m2-c-raw; m2-dw; m2-dw-raw (encrypted boot0 + SPAcc + Darwin reach Wake DDR).
 
 ### 3.6 AP<->CP SPI0 link harness (`a6700_spi0_link`, E6700003, opt-in)
 
@@ -2225,6 +2281,13 @@ evidence source.
   parser at the next whole guest ms (at least 10 ms ahead); applied keys are written to `<rundir>/keys.live.jsonl`.
   It blocks snapshots and is refused together with `--no-webui`/`A6700_WEBUI=0`. Co-sim:
   `a6700_link_harness --ap-extra "--webui-control"`.
+
+**Owner defaults (2026-12-13).** `a6700_run` turns the scanout tap (`--scanout`) and web-UI camera control
+(`--webui-control`) on by default. They stay off in co-sim AP children (`--cp-link`) and in runs that save or load a snapshot (`--snapshot-on`,
+`--snapshot-at`, `--load-snapshot`, `--require-snapshot`, `--from-rung`), when `--machine-opts` sets
+`display-scanout`/`scanout-*`/`ap-keys-live`, and with `--no-scanout`, `--no-webui-control`, `--no-webui` or
+`A6700_WEBUI=0`.
+
 - **Replay:** turn the live keys into an `ap-keys` schedule and run it as a normal input:
 
 ```sh
@@ -2524,7 +2587,9 @@ These rules apply exactly as written; the AGENTS file keeps a one-line pointer t
   cold trajectory when the RCU thread's force kick lands in the first round-robin slice (E9493); with it, a cold-run
   mismatch is a finding there too.
 - **Non-canonical ladder check (E9431):** a ladder build can be non-canonical. After each `a6700_snapshot_ladder build`,
-  confirm the `boot-uart` icount is 145,058,138 (`a6700_snapshot_ladder status`).
+  confirm the `boot-uart` icount (`a6700_snapshot_ladder status`) matches the head for the build's options in
+  [NEXT_SESSION "Regression heads"](a6700-cp/NEXT_SESSION.md#regression-heads-the-one-place-for-these-numbers)
+  (145,058,138 was the head before the 2026-12-14 default-on models).
 - **Minimum runs and detached runs:** one run per question, no routine repeats or controls. Start runs detached
   (`nohup ... &`) with `--max-wall S` as the backstop, stop them with SIGTERM, and verify with `ps` afterwards.
 - **Sockets and logs:** macOS limits AF_UNIX paths to about 104 bytes, so use short run-directory names (`a6700_run` puts
@@ -2544,8 +2609,9 @@ These rules apply exactly as written; the AGENTS file keeps a one-line pointer t
     transitions it reads and writes. Cite the driver address.
   - Sensor and lens cannot exist in the emulator. Back them with a host-side source (a host webcam or test-image feed).
     Displays use the standard QEMU display output.
-  - Every device model is opt-in, default off, fail-closed, and labelled [O], [I] or [A]. The default boot keeps its earlier
-    head as the regression control.
+  - Every device model is fail-closed and labelled [O], [I] or [A]. Default state: `emulators/qemu-a6700/AGENTS.md`
+    section 10 (ILCE-6700: default-on with an `=off` control, which reproduces the earlier head as the regression
+    control; this line said "opt-in, default off" before the owner decisions of 2026-12-08 and 2026-12-13).
   - No canned replies for reply-required rows, and no fabricated status. The model derives each reply from the decoded driver
     contract; if it cannot, it refuses and stops.
   - A software wait (mutex, user-process reply, timed sleep) is not a device wait. Record it as such and keep it out of

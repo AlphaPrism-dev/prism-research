@@ -120,6 +120,33 @@ class RenderTests(unittest.TestCase):
         self.assertIn("**F1 (resolved):**", gen.render_update(ctx))
         self.assertEqual(gen.render_checkpoint(ctx), "- line `E9201-E9302` F1: Table title.")
 
+    def test_compact_frontier_and_status_index(self):
+        tdir = self.root / "docs" / "a6700-cp" / "frontier"
+        tdir.mkdir()
+        (tdir / "F1.toml").write_text(
+            '[frontier]\nid = "F1"\nstatement = "Long history."\nupdated = "2026-12-09"\n\n'
+            '[[hypothesis]]\nid = "F1-H1"\nstatement = "Open row."\nstatus = "open"\n\n'
+            '[[hypothesis]]\nid = "F1-H2"\nstatement = "Gone."\nstatus = "refuted"\n', encoding="utf-8")
+        cfg = self.root / "docs" / "a6700-cp" / "summary.toml"
+        cfg.write_text(cfg.read_text(encoding="utf-8").replace(
+            'index_from = "E9300"', 'index_from = "E9300"\ncompact = true\nindex_status = "current"'),
+            encoding="utf-8")
+        src = self.root / "docs" / "map" / "sources" / "qemu-a6700.toml"
+        src.write_text(src.read_text(encoding="utf-8") + (
+            '\n[record_status]\nscope = ["93??-a6700-*.md"]\ncurrent = ["E9301-E9302"]\n'
+            '[record_status.superseded]\nE9300 = "E9301"\n'), encoding="utf-8")
+        ctx = gen.build_context(self.root)
+        update = gen.render_update(ctx)
+        self.assertIn("**F1 (open):** Frontier title.", update)
+        self.assertNotIn("Long history.", update)
+        self.assertIn("Decided rows (statements in the table): refuted F1-H2.", update)
+        self.assertIn("**F1-H1 (open):** Open row.", update)
+        self.assertNotIn("Gone.", update)
+        index = gen.render_index(ctx)
+        self.assertIn("2 records with status `current`:", index)
+        self.assertIn("E9301, E9302.", index)
+        self.assertNotIn("E9300", index)
+
     def test_unknown_frontier_fails_closed(self):
         cfg = self.root / "docs" / "a6700-cp" / "summary.toml"
         cfg.write_text(cfg.read_text(encoding="utf-8").replace('["F1"]', '["F9"]'), encoding="utf-8")

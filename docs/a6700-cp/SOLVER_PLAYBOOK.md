@@ -81,8 +81,8 @@ Rules for the cycle:
 1. Run `python -m tools.research.a6700_preflight` (macOS: `source scripts/env.sh` first, in every shell).
    Read the newest frontier file in [frontier/](frontier/)
    whose `status` is not `resolved`, the open row nearest to a draw, and the last record it cites. Read
-   the top entry of [NEXT_SESSION.md](NEXT_SESSION.md). For a boot-track round read its section "CP boot
-   track" instead (the track has no frontier file yet) and the INVENTORY rows A5, A12, A26, A29, C32, C33
+   [NEXT_SESSION.md](NEXT_SESSION.md) (current state and open items). For a boot-track round read its
+   "CP boot track" item instead (the track has no frontier file yet) and the INVENTORY rows A5, A12, A26, A29, C32, C33
    and X1.
 2. Write down, in one sentence each: **what is stuck** (a function, a wait, a byte), **what would move
    it** (a message, an interrupt, a register value), and **who should produce that** (unknown is a valid
@@ -549,8 +549,11 @@ In this order, so an interruption loses little:
 6. Ledger names with `annotations add ... --evidence E#### [--no-apply]` for every function, field and
    slot you decoded with confidence. Uncertain names are not added.
 7. [INVENTORY.md](INVENTORY.md): the row's state, option name, "sibling model: file / none", E-id.
-8. [NEXT_SESSION.md](NEXT_SESSION.md): a new top entry with the state, the default changes, the local and
-   pushed commits, and the one next step.
+8. [NEXT_SESSION.md](NEXT_SESSION.md) (coordinator only): update the current state, open items and next
+   steps in place (replace, do not append; keep it under about 150 lines), the regression heads when a
+   default changes, and unpushed commits. Move superseded text verbatim to
+   [docs/archives/next-session-history-2026-12.md](../archives/next-session-history-2026-12.md) (or a new
+   dated archive file). No one-off go-aheads or per-round plans; the details belong in the record.
 9. [DEV_FRICTION.md](DEV_FRICTION.md): one entry per tool problem (take the id from `Next free id`; if
    that id already exists, use the next unused one and fix the line). Count an existing entry up instead
    of duplicating it.
@@ -1350,12 +1353,12 @@ four into the working tree of the emulators main checkout, uncommitted, and buil
 `$A6700_QEMU_BUILD/merged/qemu-11.1.4/build/qemu-system-aarch64` (sha256 `513cd932…95de2`, plugins
 `artifacts/a6700-boot/plugins/merged/`; notes `ilce7m4re-audit-20261213/merge_report.md`). The default
 `QBIN` does not know the new options: pass the merged `QBIN` and its plugin directory, and read
-NEXT_SESSION for the commit once there is one.
+NEXT_SESSION for the commit once there is one. (All of it is committed since as emulators `c8fc8df`.)
 *Update 2026-12-13:* E6700003, E6700004, E6700005 and E6700008 are merged into the emulators working
-tree (uncommitted), `merge_report.md`; all controls reproduced on the merged binary (mg-ctl
+tree (uncommitted then; committed as emulators `c8fc8df`), `merge_report.md`; all controls reproduced on the merged binary (mg-ctl
 145,058,138; mg-fix 11,356,163,527; mg-cpctl; mg-wu; mg-spi2; mg-rom11; mg-xts2). E6700010 (branch
 `ilce7m4re/mira`) and E6700011 (`ilce7m4re/darwin`): integration pending (MERGE2).
-*Update 2026-12-13 (second):* E6700010 and E6700011 are merged into the emulators working tree (uncommitted), `ilce7m4re-audit-20261213/merge2_report.md`, build `254fe841…3ada`; runs m2-ctl 145,058,138; m2-rom11 = mg-rom11; m2-w-raw; m2-c-plain/m2-c-raw; m2-dw; m2-dw-raw (encrypted boot0 + SPAcc + Darwin reach Wake DDR).
+*Update 2026-12-13 (second):* E6700010 and E6700011 are merged into the emulators working tree (uncommitted then; committed as emulators `c8fc8df`), `ilce7m4re-audit-20261213/merge2_report.md`, build `254fe841…3ada`; runs m2-ctl 145,058,138; m2-rom11 = mg-rom11; m2-w-raw; m2-c-plain/m2-c-raw; m2-dw; m2-dw-raw (encrypted boot0 + SPAcc + Darwin reach Wake DDR).
 
 ### 14.2 Where ground truth comes from
 
@@ -1469,6 +1472,10 @@ venv/bin/python -m tools.research.a6700_spi0_link listen $S --seconds 120 --time
   (`nor-LdrBkup-mapB-51005C0.bin`); the stock bank takes table B.
 
 ### 14.6 Regression controls (once per binary, all new options off)
+
+Values as of E6700003-E6700008 (2026-12-13). Since the 2026-12-14 default-on models the `boot-uart`
+head differs between the default and the `scu-seed=off` control: current values only in
+[NEXT_SESSION "Regression heads"](NEXT_SESSION.md#regression-heads-the-one-place-for-these-numbers).
 
 | Control | Command | Must equal |
 |---|---|---|
