@@ -47,6 +47,7 @@ AP_HW_ON = {
     "pcie-phy-size-256k",               # AP-15: live 0x40000 pcie_i PHY window (same base decode)
     "i2c-designware",                   # AP-09: two DW_apb_i2c masters at 0xF1012000/0xF1013000
     "ddr-phy",                          # 2026-12-14: DDRC latches, DDR PHY 0xF105E000 and eFuse 0xF13B8000
+    "ap-dram-lo-alias",                 # plan L: AP cores see DRAM at its 32-bit bus address (CPU view only)
 }
 # CP property name -> state field
 CP_HW_ON = {
