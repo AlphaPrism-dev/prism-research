@@ -45,6 +45,28 @@ trap 'exit 1' HUP INT TERM
 exec > "$stage/receipt" 2>&1
 echo "A7M3_SD_WORKER_START pid=$$"
 
+bind_uxc_overrides() {
+    [ -d "$mods/uxc" ] || return 0
+    uxc_mc=$(printf 'uxc\007')
+    uxc_md=$(printf 'uxd\007')
+    uxc_n=0
+    for uxc_f in "$mods/uxc"/*.uxc; do
+        [ -f "$uxc_f" ] || continue
+        uxc_n=$((uxc_n + 1))
+        [ "$uxc_n" -le 16 ] || break
+        uxc_base=${uxc_f##*/}
+        case "$uxc_base" in
+            ""|.*|*/*) continue ;;
+        esac
+        [ -f "/usr/share/app/$uxc_base" ] || continue
+        uxc_hdr=$("$bb" dd if="$uxc_f" bs=4 count=1 2>/dev/null || true)
+        if [ "$uxc_hdr" = "$uxc_mc" ] || [ "$uxc_hdr" = "$uxc_md" ]; then
+            "$bb" mount -o bind "$uxc_f" "/usr/share/app/$uxc_base" 2>/dev/null || true
+        fi
+    done
+}
+bind_uxc_overrides
+
 find_im_pid() {
     found=""
     for c in /proc/[0-9]*/comm; do
