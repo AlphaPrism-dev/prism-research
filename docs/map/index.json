@@ -10594,7 +10594,8 @@
         "VCD49",
         "VCD50",
         "VCD51",
-        "VCD52"
+        "VCD52",
+        "VCD53"
       ],
       "inactive_claims": [
         "VCD35",
@@ -60664,6 +60665,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9890": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD53",
+        "file": "9890-vcdcodec-zima-pe-vliw-wave3-replays.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9892": [
       {
         "area": "libmpr",
@@ -70702,6 +70712,9 @@
     ],
     "9889-libmpr-retained-media-evidence-accounting.md": [
       "libmpr"
+    ],
+    "9890-vcdcodec-zima-pe-vliw-wave3-replays.md": [
+      "vcdcodec"
     ],
     "9892-libmpr-wave3-3hop-constream-zero-vtable-and-callback-promotion.md": [
       "libmpr"

@@ -43,6 +43,7 @@ from tools.research.zima_dsp_isa import (
     extract_pe_vliw_bundles,
     run_binary_replay_proofs,
     run_e9667_pe_replay_proofs,
+    run_e9890_pe_replay_proofs,
     scan_sabin_corpus,
 )
 
@@ -390,53 +391,108 @@ class TestPeVliwInnerIsaAndSimulator(unittest.TestCase):
         self.assertEqual(db.alu_ops[0].mnemonic, "add")
 
     def test_disassemble_pe_bundle_proven_and_fail_closed_unknown(self) -> None:
-        # Proven ALU opcodes
+        # Proven E9667 + E9890 ALU opcodes
         self.assertEqual(decode_pe_alu_lane(0, (0x0 << 9) | (0xF << 5) | 0x12).mnemonic, "mov")
+        self.assertEqual(decode_pe_alu_lane(0, (0x0 << 9) | (4 << 5) | 2).mnemonic, "cmov_t0")
+        self.assertEqual(decode_pe_alu_lane(0, (0x0 << 9) | (4 << 5) | 2).confidence, "O")
+        self.assertEqual(decode_pe_alu_lane(0, (0x3 << 9) | (1 << 5) | 2).mnemonic, "cmp_ge_t0")
+        self.assertEqual(decode_pe_alu_lane(0, (0x4 << 9) | (1 << 5) | 2).mnemonic, "cmp_hi_clrc")
+        self.assertEqual(decode_pe_alu_lane(0, (0x5 << 9) | (1 << 5) | 2).mnemonic, "cmp_gt_t0")
+        self.assertEqual(decode_pe_alu_lane(2, (0x2 << 9) | (1 << 5) | 2).mnemonic, "sub_cmp_lt")
+        self.assertEqual(decode_pe_alu_lane(2, (0x4 << 9) | (1 << 5) | 2).mnemonic, "max")
+        self.assertEqual(decode_pe_alu_lane(3, (0x2 << 9) | (1 << 5) | 2).mnemonic, "min")
+        self.assertEqual(decode_pe_alu_lane(3, (0x3 << 9) | (0 << 5) | 2).mnemonic, "clz")
+        self.assertEqual(decode_pe_alu_lane(3, (0x3 << 9) | (1 << 5) | 2).mnemonic, "clo")
+        self.assertEqual(decode_pe_alu_lane(2, (0x5 << 9) | (1 << 5) | 2).mnemonic, "abs_diff")
         self.assertEqual(decode_pe_alu_lane(0, (0xA << 9) | (1 << 5) | 2).mnemonic, "xor")
         self.assertEqual(decode_pe_alu_lane(2, (0xA << 9) | (1 << 5) | 2).mnemonic, "lsl")
         self.assertEqual(decode_pe_alu_lane(4, (0x9 << 9) | (1 << 5) | 2).mnemonic, "pack8")
-        self.assertEqual(decode_pe_alu_lane(1, (0x8 << 9) | (6 << 5) | 10).mnemonic, "add_shr1")
+        self.assertEqual(decode_pe_alu_lane(5, (0x9 << 9) | (3 << 5) | 0x18).mnemonic, "agu_cfg")
+        self.assertEqual(decode_pe_alu_lane(1, (0x8 << 9) | (6 << 5) | 10).mnemonic, "add_shr")
+        self.assertEqual(decode_pe_alu_lane(4, (0x7 << 9) | (1 << 5) | 2).mnemonic, "max")
+        self.assertEqual(decode_pe_alu_lane(5, (0x8 << 9) | (1 << 5) | 2).mnemonic, "min")
         self.assertEqual(decode_pe_alu_lane(3, (0x7 << 9) | (7 << 5) | 7).mnemonic, "ror16")
         self.assertEqual(decode_pe_alu_lane(2, (0x1 << 9) | (3 << 5) | 0x18).mnemonic, "addc")
+        self.assertEqual(decode_pe_alu_lane(0, (0xB << 9) | (1 << 5) | 2).mnemonic, "asr")
+        self.assertEqual(decode_pe_alu_lane(1, (0xC << 9) | (1 << 5) | 2).confidence, "O")
+        self.assertEqual(decode_pe_alu_lane(4, (0xD << 9) | (1 << 5) | 2).mnemonic, "mul")
+        self.assertEqual(decode_pe_alu_lane(4, (0xD << 9) | (1 << 5) | 2).confidence, "O")
+        self.assertEqual(decode_pe_alu_lane(0, (0xE << 9) | (1 << 5) | 2).confidence, "O")
 
-        # Unproven ALU op4=0x3 and unproven srcB=0x1C must stay strictly [U]
-        unk_op = decode_pe_alu_lane(0, (0x3 << 9) | (1 << 5) | 2)
-        self.assertEqual(unk_op.confidence, "U")
-        unk_sb = decode_pe_alu_lane(0, (0xF << 9) | (1 << 5) | 0x1C)
-        self.assertEqual(unk_sb.confidence, "U")
+        # Proven Wave 3 CTRL nibbles (0x8 jmp_rel, 0xA br_if_t0, 0xE br_if_nt0_imm0)
+        for c_nib, exp_m in ((0x8, "jmp_rel"), (0xA, "br_if_t0"), (0xE, "br_if_nt0_imm0")):
+            w_c = (self._make_nop_w192() & ~(0xF << 188)) | (c_nib << 188)
+            db_c = disassemble_pe_bundle(self._bundle_from_w192(w_c))
+            self.assertEqual(db_c.ctrl_op.mnemonic, exp_m)
+            self.assertEqual(db_c.ctrl_op.confidence, "O")
+
+        # Universal XBAR even/odd predicate bank rule (0x8..0xD: even=T0, odd=T1)
+        w_xb = (self._make_nop_w192() & ~(0xF << 124) & ~(0xF << 128)) | (0xA << 124) | (0xA << 128)
+        db_xb = disassemble_pe_bundle(self._bundle_from_w192(w_xb))
+        self.assertEqual([(o.unit, o.mnemonic, o.operands, o.confidence) for o in db_xb.xbar_ops], [
+            ("R0", "wb_t0", "L2", "O"),
+            ("R1", "wb_t1", "L2", "O"),
+        ])
+
+        # Unproven ALU op4=0x6, L4:opA, and unproven srcB=0x1C must stay strictly [U]
+        self.assertEqual(decode_pe_alu_lane(0, (0x6 << 9) | (1 << 5) | 2).confidence, "U")
+        self.assertEqual(decode_pe_alu_lane(4, (0xA << 9) | (1 << 5) | 2).confidence, "U")
+        self.assertEqual(decode_pe_alu_lane(0, (0xF << 9) | (1 << 5) | 0x1C).confidence, "U")
 
         # Unexecuted lane/register-symmetry generalizations must stay strictly [I] (not [O])
-        self.assertEqual(decode_pe_alu_lane(1, (0xC << 9) | (1 << 5) | 2).confidence, "I")  # L1:lsr
-        self.assertEqual(decode_pe_alu_lane(4, (0xD << 9) | (1 << 5) | 2).confidence, "I")  # L4:and(opD)
-        self.assertEqual(decode_pe_alu_lane(0, (0xE << 9) | (1 << 5) | 2).confidence, "I")  # L0:sub
+        self.assertEqual(decode_pe_alu_lane(0, (0x0 << 9) | (6 << 5) | 2).confidence, "I")  # L0:cmov_t1
         self.assertEqual(decode_pe_m0(0x287, 0x3, 0).confidence, "I")                       # M0 ld.ub_init [R0]
         self.assertEqual(decode_pe_m1(0x2DF, 0xC).confidence, "I")                          # M1 unpack16 [R11]
         self.assertEqual(decode_pe_lmem(0x08, 0x0A, 0).confidence, "I")                     # LMEM st.w [ptr=0]
-        w_c8 = (self._make_nop_w192() & ~(0xF << 188)) | (0x8 << 188)
-        self.assertEqual(disassemble_pe_bundle(self._bundle_from_w192(w_c8)).ctrl_op.confidence, "I")
 
         # Unproven M0/M1/LMEM must stay strictly [U]
         self.assertEqual(decode_pe_m0(0x3FF, 0x5, 0).confidence, "U")
         self.assertEqual(decode_pe_m1(0x3FF, 0x5).confidence, "U")
         self.assertEqual(decode_pe_lmem(0x00, 0x3E, 0).confidence, "U")
 
-        # Bundle containing an unproven CTRL nibble (0xF) must report unknown_count > 0 and [U]
-        w = (self._make_nop_w192() & ~(0xF << 188)) | (0xF << 188)
-        db = disassemble_pe_bundle(self._bundle_from_w192(w))
-        self.assertEqual(db.confidence, "U")
-        self.assertGreater(db.unknown_count, 0)
+        # Bundle containing an unproven CTRL nibble (0xF/0xC) or XBAR (0xE) must report [U]
+        for bad_w in (
+            (self._make_nop_w192() & ~(0xF << 188)) | (0xF << 188),
+            (self._make_nop_w192() & ~(0xF << 188)) | (0xC << 188),
+            (self._make_nop_w192() & ~(0xF << 124)) | (0xE << 124),
+        ):
+            db = disassemble_pe_bundle(self._bundle_from_w192(bad_w))
+            self.assertEqual(db.confidence, "U")
+            self.assertGreater(db.unknown_count, 0)
 
     def test_simulator_fail_closed_on_unknown_ops_and_oob(self) -> None:
         s0 = decode_pe_vliw_bundle(*(struct.unpack("<Q", b)[0] for b in PE_SLOT0_PLANES), index=0)
         s1 = decode_pe_vliw_bundle(*(struct.unpack("<Q", b)[0] for b in PE_SLOT1_NOP_PLANES), index=1)
 
-        # 1. Unknown ALU opcode (op4=0x3 on L0)
-        w_bad_alu = (self._make_nop_w192() & ~0x1FFF) | ((0x3 << 9) | (1 << 5) | 2)
+        # 1. Unknown ALU opcode (op4=0x6 on L0) and unexecuted [I] cmov (L0 ra=6)
+        w_bad_alu = (self._make_nop_w192() & ~0x1FFF) | ((0x6 << 9) | (1 << 5) | 2)
         b_bad_alu = self._bundle_from_w192(w_bad_alu, index=2)
         stream = struct.pack("<5I", 0x02000000, 0x00000000, 0x01000000, 0x01000000, 0x01000000)
         with self.assertRaises(ZimaFault) as ctx:
             ZimaPeVliwSimulator().run(stream, (s0, s1, b_bad_alu), 0, bytearray(64))
         self.assertEqual(ctx.exception.reason, "pe_unknown_alu")
+
+        w_i_cmov = (self._make_nop_w192() & ~0x1FFF) | ((0x0 << 9) | (6 << 5) | 2)
+        b_i_cmov = self._bundle_from_w192(w_i_cmov, index=2)
+        with self.assertRaises(ZimaFault) as ctx:
+            ZimaPeVliwSimulator().run(stream, (s0, s1, b_i_cmov), 0, bytearray(64))
+        self.assertEqual(ctx.exception.reason, "pe_unknown_alu")
+
+        # 1b. Unexecuted [I] M0 (0x287 h=3), [I] LMEM (wr=0x08 rd=0x0A), and [U] XBAR (0xE) fail closed
+        w_i_m0 = (self._make_nop_w192() & ~(0x3FF << 78) & ~(0xF << 98)) | (0x287 << 78) | (0x3 << 98)
+        with self.assertRaises(ZimaFault) as ctx:
+            ZimaPeVliwSimulator().run(stream, (s0, s1, self._bundle_from_w192(w_i_m0, index=2)), 0, bytearray(64))
+        self.assertEqual(ctx.exception.reason, "pe_unknown_m0")
+
+        w_i_lm = (self._make_nop_w192() & ~(0x3F << 115) & ~(0x3F << 109)) | (0x08 << 115) | (0x0A << 109)
+        with self.assertRaises(ZimaFault) as ctx:
+            ZimaPeVliwSimulator().run(stream, (s0, s1, self._bundle_from_w192(w_i_lm, index=2)), 0, bytearray(64))
+        self.assertEqual(ctx.exception.reason, "pe_unknown_lmem")
+
+        w_u_xb = (self._make_nop_w192() & ~(0xF << 124)) | (0xE << 124)
+        with self.assertRaises(ZimaFault) as ctx:
+            ZimaPeVliwSimulator().run(stream, (s0, s1, self._bundle_from_w192(w_u_xb, index=2)), 0, bytearray(64))
+        self.assertEqual(ctx.exception.reason, "pe_unknown_xbar")
 
         # 2. Unknown M0 op
         w_bad_m0 = (self._make_nop_w192() & ~(0x3FF << 78)) | (0x3FF << 78)
@@ -605,9 +661,44 @@ class TestCanonicalSabinCorpus(unittest.TestCase):
 
         cov = rep["corpus_pe_vliw_decode_coverage"]
         self.assertEqual(cov["total_bundles"], 13204)
-        self.assertEqual(cov["fully_decoded_O_bundles"], 2955)
+        self.assertEqual(cov["fully_decoded_O_bundles"], 6563)
 
 
+
+    def test_e9890_pe_vliw_wave3_9container_replays(self) -> None:
+        rep = run_e9890_pe_replay_proofs(self.sabin_dir)
+        self.assertEqual(rep["evidence"], "E9890")
+        self.assertEqual(rep["containers_verified"], 9)
+        self.assertEqual(
+            rep["promoted_spec_ready_containers"],
+            ["sa_cecil.bin", "sa_dcv.bin", "sa_fec_enc32.bin", "sa_nlap.bin", "sa_zphdefdet.bin"],
+        )
+        self.assertEqual(
+            rep["retained_decompiled_nested_containers"],
+            ["sa_aed.bin", "sa_bayes_tracker.bin", "sa_bayes_tracker_edge.bin", "sa_sftfcs.bin"],
+        )
+        self.assertEqual(rep["total_bundles_executed"], 507)
+        expected_bundles = {
+            "sa_fec_enc32": 60,
+            "sa_zphdefdet": 41,
+            "sa_dcv": 26,
+            "sa_bayes_tracker": 19,
+            "sa_bayes_tracker_edge": 19,
+            "sa_aed": 37,
+            "sa_sftfcs": 85,
+            "sa_nlap": 93,
+            "sa_cecil": 127,
+        }
+        for key, n_b in expected_bundles.items():
+            entry = rep["containers"][key]
+            self.assertTrue(entry["pass"], key)
+            self.assertEqual(entry["codebook_bundles"], n_b, key)
+            self.assertEqual(entry["bundles_executed"], n_b, key)
+            self.assertEqual(entry["codebook_unknown_ops"], 0, key)
+        cov = rep["corpus_pe_vliw_decode_coverage"]
+        self.assertEqual(cov["total_bundles"], 13204)
+        self.assertEqual(cov["fully_decoded_O_bundles"], 6563)
+        self.assertEqual(cov["zero_unknown_bundles"], 8676)
 
     def test_e9667_every_corpus_O_signature_is_live_executed(self) -> None:
         def _raw_o_keys(bundle):
@@ -615,37 +706,60 @@ class TestCanonicalSabinCorpus(unittest.TestCase):
             keys = set()
             if db.ctrl_op.confidence == "O":
                 keys.add(("CTRL", bundle.is_slot0_return, bundle.ctrl))
-            if not bundle.is_slot0_return:
+            if not bundle.is_slot0_return and not bundle.is_slot1_nop:
                 for li, lv in enumerate(bundle.alu_lanes):
                     if lv != PE_LANE_NOP:
                         op = next(o for o in db.alu_ops if o.unit == f"L{li}")
                         if op.confidence == "O":
-                            keys.add(("ALU", li, (lv >> 9) & 0xF))
+                            op4 = (lv >> 9) & 0xF
+                            ra = (lv >> 5) & 0xF
+                            if op4 == 0 and 4 <= ra <= 7:
+                                keys.add(("ALU", li, 0, "cmov", ra))
+                            elif op4 == 3 and li == 3 and ra in (0, 1):
+                                keys.add(("ALU", 3, 3, ra))
+                            else:
+                                keys.add(("ALU", li, op4))
             if db.m0_op is not None and db.m0_op.confidence == "O":
                 keys.add(("M0", bundle.m0, bundle.m0_mode))
             if db.m1_op is not None and db.m1_op.confidence == "O":
                 keys.add(("M1", bundle.m1, bundle.m1_mode))
             if db.lmem_op is not None and db.lmem_op.confidence == "O":
-                keys.add(("LMEM", bundle.lmem_wr, bundle.lmem_rd))
-            if not bundle.is_slot0_return:
+                keys.add(("LMEM", bundle.lmem_op, bundle.lmem_rd))
+            if not bundle.is_slot0_return and not bundle.is_slot1_nop:
                 for r, xv in enumerate(bundle.xbar16):
                     if xv != PE_XBAR_NOP:
                         op = next(o for o in db.xbar_ops if o.unit == f"R{r}")
                         if op.confidence == "O":
-                            keys.add(("XBAR", xv))
+                            if 8 <= xv <= 13:
+                                keys.add(("XBAR", xv, r & 1))
+                            else:
+                                keys.add(("XBAR", xv))
             return keys
 
-        aes_raw = (self.sabin_dir / "sa_aes_sha2.bin").read_bytes()
-        aes_sub = parse_sabin_container(aes_raw, "sa_aes_sha2.bin").sub_images[0]
-        b_aes = extract_pe_vliw_bundles(aes_raw, aes_sub, next(s for s in aes_sub.segments if s.pe_bundle_count is not None))
-        b_sha = next(b for _, b in extract_embedded_pe_codebooks(aes_raw) if len(b) == 73)
-        r90_raw = (self.sabin_dir / "sa_rotate90.bin").read_bytes()
-        r90_sub = parse_sabin_container(r90_raw, "sa_rotate90.bin").sub_images[0]
-        b_r90 = extract_pe_vliw_bundles(r90_raw, r90_sub, next(s for s in r90_sub.segments if s.pe_bundle_count is not None))
-
+        live_files = (
+            "sa_aes_sha2.bin",
+            "sa_rotate90.bin",
+            "sa_fec_enc32.bin",
+            "sa_zphdefdet.bin",
+            "sa_dcv.bin",
+            "sa_bayes_tracker.bin",
+            "sa_bayes_tracker_edge.bin",
+            "sa_aed.bin",
+            "sa_sftfcs.bin",
+            "sa_nlap.bin",
+            "sa_cecil.bin",
+        )
         live_keys = set()
-        for b in (*b_aes, *b_sha, *b_r90):
-            live_keys |= _raw_o_keys(b)
+        for fn in live_files:
+            raw_l = (self.sabin_dir / fn).read_bytes()
+            sub_l = parse_sabin_container(raw_l, fn).sub_images[0]
+            seg_l = next(s for s in sub_l.segments if s.pe_bundle_count is not None)
+            for b in extract_pe_vliw_bundles(raw_l, sub_l, seg_l):
+                live_keys |= _raw_o_keys(b)
+            if fn == "sa_aes_sha2.bin":
+                b_sha = next(b for _, b in extract_embedded_pe_codebooks(raw_l) if len(b) == 73)
+                for b in b_sha:
+                    live_keys |= _raw_o_keys(b)
 
         corpus_keys = set()
         for path in sorted(self.sabin_dir.glob("*.bin")):

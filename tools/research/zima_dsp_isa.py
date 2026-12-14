@@ -1459,8 +1459,18 @@ class PeVliwBundle:
 
     @property
     def lmem_wr(self) -> int:
-        """LMEM write/mode opcode `p1[56:51]` (6b; 0x38=NOP, 0x00=RD, 0x08=WR, 0x18=PTR, E9667)."""
+        """Packed LMEM op + M1 store source `p1[56:51]` = `(lmem_op << 3) | m1_wsrc` (6b, E9667/E9890)."""
         return (self.plane1 >> 51) & 0x3F
+
+    @property
+    def lmem_op(self) -> int:
+        """LMEM operation code `p1[56:54]` (3b; 7=NOP, 0=RD, 1=WR, 3=PTR, E9890)."""
+        return (self.plane1 >> 54) & 0x7
+
+    @property
+    def m1_wsrc(self) -> int:
+        """M1 store data ALU lane selector `p1[53:51]` (3b, E9890)."""
+        return (self.plane1 >> 51) & 0x7
 
     @property
     def m1_mode(self) -> int:
@@ -2110,16 +2120,80 @@ PE_CTRL_NAMES: dict[int, tuple[str, Confidence]] = {
     0x2: ("loop_b_chk", "O"),
     0x4: ("loop_a_chk4", "O"),
     0x5: ("loop_b_if_a0", "O"),
-    0x8: ("jmp_rel", "I"),
+    0x8: ("jmp_rel", "O"),
     0x9: ("br_if_nt0", "O"),
+    0xA: ("br_if_t0", "O"),
     0xB: ("normal", "O"),
-    0xE: ("br_if_t0_imm0", "O"),
+    0xE: ("br_if_nt0_imm0", "O"),
+}
+
+# Exact live-executed (lane, ra) sets for op0 CMOV and exact (m, mode) / (lwr, lrd) sets across
+# E9667 + E9890 live replays (11 active-PE containers, 652 executed templates). Any symmetry
+# generalization outside these sets stays strictly [I] and fails closed in ZimaPeVliwSimulator.
+_PE_OP0_CMOV_PROVEN: frozenset[tuple[int, int]] = frozenset({
+    (0, 4), (0, 5),
+    (1, 4), (1, 6), (1, 7),
+    (2, 4), (2, 5), (2, 6),
+    (3, 6), (3, 7),
+    (4, 4), (4, 5),
+    (5, 4), (5, 6), (5, 7),
+})
+
+_PE_M0_PROVEN: frozenset[tuple[int, int]] = frozenset({
+    (0x02F, 0x7), (0x077, 0x7), (0x07F, 0x8),
+    (0x180, 0xA), (0x180, 0xF), (0x181, 0x4), (0x186, 0x4), (0x186, 0xF), (0x18E, 0xF),
+    (0x284, 0xF), (0x285, 0xF), (0x286, 0xF), (0x28C, 0xF), (0x28E, 0xF), (0x28F, 0xF),
+    (0x297, 0xF), (0x2AF, 0x3), (0x2AF, 0xF), (0x2B6, 0xF), (0x2B7, 0xF), (0x2BE, 0xF),
+    (0x2BF, 0x5), (0x2D7, 0x3), (0x2DF, 0x3), (0x2E7, 0x8), (0x2EE, 0xF), (0x2F5, 0xF),
+    (0x2F6, 0xF), (0x2F7, 0xF), (0x2FC, 0xF),
+    (0x300, 0x0), (0x300, 0x3), (0x302, 0x5), (0x302, 0xA), (0x308, 0x0), (0x308, 0x9),
+    (0x310, 0x0), (0x318, 0x0),
+    (0x380, 0xA), (0x381, 0x4), (0x382, 0x3), (0x382, 0x4), (0x382, 0x7), (0x385, 0x3),
+    (0x385, 0x8), (0x386, 0x7), (0x386, 0x9), (0x386, 0xF), (0x387, 0x3), (0x387, 0x4),
+    (0x387, 0x5), (0x387, 0xF), (0x388, 0xF), (0x38A, 0x4), (0x38A, 0x9), (0x38D, 0x8),
+    (0x38E, 0x4), (0x38E, 0x9), (0x38E, 0xF), (0x395, 0x8), (0x39D, 0x8),
+})
+
+_PE_M1_PROVEN: frozenset[tuple[int, int]] = frozenset({
+    (0x089, 0x0), (0x0AE, 0x7), (0x0F6, 0x7), (0x0FD, 0x8),
+    (0x180, 0xF), (0x181, 0x4), (0x186, 0x4), (0x18E, 0xF),
+    (0x286, 0xF), (0x287, 0xF), (0x296, 0xF), (0x297, 0xF), (0x2A7, 0xF), (0x2AE, 0xF),
+    (0x2AF, 0x0), (0x2AF, 0xC), (0x2AF, 0xF), (0x2B6, 0x2), (0x2B6, 0xF), (0x2B7, 0xC),
+    (0x2B7, 0xF), (0x2BE, 0xF), (0x2BF, 0xF), (0x2DF, 0x3), (0x2E6, 0x3), (0x2E7, 0xF),
+    (0x2EE, 0x8), (0x2F6, 0xF), (0x2F7, 0xF),
+    (0x300, 0x0), (0x300, 0x4), (0x300, 0x9), (0x302, 0x0), (0x302, 0x5), (0x303, 0x4),
+    (0x307, 0x5), (0x308, 0x0), (0x308, 0x3), (0x308, 0x4),
+    (0x380, 0x0), (0x380, 0xF), (0x381, 0x3), (0x381, 0x4), (0x382, 0x3), (0x382, 0x4),
+    (0x385, 0x3), (0x385, 0x8), (0x386, 0xF), (0x387, 0x4), (0x387, 0xA), (0x387, 0xC),
+    (0x387, 0xF), (0x388, 0x8), (0x388, 0xF), (0x38A, 0x3), (0x38A, 0x4), (0x38A, 0x9),
+    (0x38D, 0x3), (0x38D, 0x8), (0x38E, 0x2), (0x38E, 0x4), (0x38E, 0x9), (0x38E, 0xF),
+})
+
+# Keyed by (lmem_op, lmem_rd) where lmem_op = (lmem_wr >> 3) & 7 (0=RD, 1=WR, 3=PTR).
+_PE_LMEM_PROVEN: frozenset[tuple[int, int]] = frozenset({
+    (0, 0x01), (0, 0x04), (0, 0x05), (0, 0x06), (0, 0x09), (0, 0x0A),
+    (0, 0x0B), (0, 0x0F), (0, 0x21), (0, 0x22), (0, 0x26), (0, 0x31), (0, 0x33), (0, 0x3B),
+    (1, 0x01), (1, 0x04), (1, 0x07), (1, 0x09), (1, 0x21), (1, 0x31), (1, 0x33), (1, 0x3B),
+    (3, 0x09), (3, 0x0F), (3, 0x31),
+})
+
+_PE_MEM_MODE_NAMES: dict[int, str] = {
+    0x0: "ld.w",
+    0x2: "ld.sh",
+    0x3: "ld.ub",
+    0x4: "ld.uh",
+    0x5: "ld.2uh",
+    0x7: "ld.2ub",
+    0x8: "st.b",
+    0x9: "st.h",
+    0xA: "st.w",
+    0xC: "ld.4ub_unpack16",
 }
 
 
 @dataclass(frozen=True)
 class PeDecodedOp:
-    """Single decoded functional-unit operation inside a 192-bit PE VLIW bundle (E9667)."""
+    """Single decoded functional-unit operation inside a 192-bit PE VLIW bundle (E9667/E9890)."""
 
     unit: str
     mnemonic: str
@@ -2163,7 +2237,8 @@ def decode_pe_alu_lane(lane: int, word13: int) -> PeDecodedOp | None:
     """Decode one 13-bit PE ALU lane (`op4[12:9]`, `ra[8:5]`, `srcB[4:0]`).
 
     Returns ``None`` for canonical lane NOP (`0x01F7`). Unproven opcodes or
-    unproven `srcB` encodings are tagged ``"U"`` (never guessed).
+    unproven `srcB` encodings are tagged ``"U"`` (never guessed); symmetry
+    generalizations not live-executed in E9667/E9890 stay ``"I"``.
     """
     if word13 == PE_LANE_NOP:
         return None
@@ -2186,12 +2261,16 @@ def decode_pe_alu_lane(lane: int, word13: int) -> PeDecodedOp | None:
             return PeDecodedOp(unit, "set_loop_b_start", sb_name, "O")
         if ra == 0xB and lane == 3:
             return PeDecodedOp(unit, "set_loop_b_cnt", sb_name, "O")
+        if ra in (4, 5, 6, 7):
+            p_mnem = {4: "cmov_t0", 5: "cmov_nt0", 6: "cmov_t1", 7: "cmov_nt1"}[ra]
+            conf_cm: Confidence = "O" if (lane, ra) in _PE_OP0_CMOV_PROVEN else "I"
+            return PeDecodedOp(unit, p_mnem, sb_name, conf_cm)
         return PeDecodedOp(unit, "unk_op0", f"R{ra}, {sb_name}", "U")
     if op4 == 0x1:
-        if lane == 0 and sb == 0x17:
-            return PeDecodedOp(unit, "cmpz_t0", f"R{ra}", "O")
-        if lane == 1 and sb == 0x17:
-            return PeDecodedOp(unit, "cmpz_t1", f"R{ra}", "O")
+        if lane == 0:
+            return PeDecodedOp(unit, "cmpz_t0" if sb == 0x17 else "cmp_eq_t0", f"R{ra}" if sb == 0x17 else f"R{ra}, {sb_name}", "O")
+        if lane == 1:
+            return PeDecodedOp(unit, "cmpz_t1" if sb == 0x17 else "cmp_eq_t1", f"R{ra}" if sb == 0x17 else f"R{ra}, {sb_name}", "O")
         if lane == 2:
             return PeDecodedOp(unit, "addc", f"R{ra}, {sb_name}", "O")
         if lane == 3 and ra == 0xF:
@@ -2199,19 +2278,49 @@ def decode_pe_alu_lane(lane: int, word13: int) -> PeDecodedOp | None:
         if lane in (4, 5):
             return PeDecodedOp(unit, "and", f"R{ra}, {sb_name}", "O")
         return PeDecodedOp(unit, "unk_op1", f"R{ra}, {sb_name}", "U")
+    if op4 == 0x2:
+        if lane == 2:
+            return PeDecodedOp(unit, "sub_cmp_lt", f"R{ra}, {sb_name}", "O")
+        if lane == 3:
+            return PeDecodedOp(unit, "min", f"R{ra}, {sb_name}", "O")
+        return PeDecodedOp(unit, "unk_op2", f"R{ra}, {sb_name}", "U")
+    if op4 == 0x3:
+        if lane == 0:
+            return PeDecodedOp(unit, "cmp_ge_t0", f"R{ra}, {sb_name}", "O")
+        if lane == 1:
+            return PeDecodedOp(unit, "cmp_ge_t1", f"R{ra}, {sb_name}", "O")
+        if lane == 3 and ra == 0:
+            return PeDecodedOp(unit, "clz", sb_name, "O")
+        if lane == 3 and ra == 1:
+            return PeDecodedOp(unit, "clo", sb_name, "O")
+        return PeDecodedOp(unit, "unk_op3", f"R{ra}, {sb_name}", "U")
     if op4 == 0x4:
         if lane == 0:
-            return PeDecodedOp(unit, "cmp_eq_clrc", f"R{ra}, {sb_name}", "O")
+            return PeDecodedOp(unit, "cmp_hi_clrc", f"R{ra}, {sb_name}", "O")
+        if lane == 2:
+            return PeDecodedOp(unit, "max", f"R{ra}, {sb_name}", "O")
         return PeDecodedOp(unit, "unk_op4", f"R{ra}, {sb_name}", "U")
+    if op4 == 0x5:
+        if lane == 0:
+            return PeDecodedOp(unit, "cmp_gt_t0", f"R{ra}, {sb_name}", "O")
+        if lane == 1:
+            return PeDecodedOp(unit, "cmp_gt_t1", f"R{ra}, {sb_name}", "O")
+        if lane in (2, 3):
+            return PeDecodedOp(unit, "abs_diff", f"R{ra}, {sb_name}", "O")
+        return PeDecodedOp(unit, "unk_op5", f"R{ra}, {sb_name}", "U")
     if op4 == 0x7:
         if lane == 1 and sb == 0x17:
             return PeDecodedOp(unit, "not", f"R{ra}", "O")
         if lane == 3 and sb == ra:
             return PeDecodedOp(unit, "ror16", f"R{ra}", "O")
+        if lane in (4, 5):
+            return PeDecodedOp(unit, "max", f"R{ra}, {sb_name}", "O")
         return PeDecodedOp(unit, "unk_op7", f"R{ra}, {sb_name}", "U")
     if op4 == 0x8:
-        if lane == 1:
-            return PeDecodedOp(unit, "add_shr1", f"R{ra}, {sb_name}", "O")
+        if lane in (0, 1):
+            return PeDecodedOp(unit, "add_shr", f"R{ra}, {sb_name}", "O")
+        if lane in (4, 5):
+            return PeDecodedOp(unit, "min", f"R{ra}, {sb_name}", "O")
         return PeDecodedOp(unit, "unk_op8", f"R{ra}, {sb_name}", "U")
     if op4 == 0x9:
         if lane in (0, 1, 2):
@@ -2227,109 +2336,146 @@ def decode_pe_alu_lane(lane: int, word13: int) -> PeDecodedOp | None:
         if lane in (2, 3):
             return PeDecodedOp(unit, "lsl", f"R{ra}, {sb_name}", "O")
         return PeDecodedOp(unit, "unk_opA", f"R{ra}, {sb_name}", "U")
+    if op4 == 0xB:
+        return PeDecodedOp(unit, "asr", f"R{ra}, {sb_name}", "O")
     if op4 == 0xC:
-        conf: Confidence = "O" if lane in (0, 2, 3, 4, 5) else "I"
-        return PeDecodedOp(unit, "lsr", f"R{ra}, {sb_name}", conf)
+        return PeDecodedOp(unit, "lsr", f"R{ra}, {sb_name}", "O")
     if op4 == 0xD:
-        conf_d: Confidence = "O" if lane in (0, 1, 2, 3) else "I"
-        return PeDecodedOp(unit, "and", f"R{ra}, {sb_name}", conf_d)
+        if lane in (0, 1, 2, 3):
+            return PeDecodedOp(unit, "and", f"R{ra}, {sb_name}", "O")
+        return PeDecodedOp(unit, "mul", f"R{ra}, {sb_name}", "O")
     if op4 == 0xE:
-        conf_e: Confidence = "O" if lane in (1, 4, 5) else "I"
-        return PeDecodedOp(unit, "sub", f"R{ra}, {sb_name}", conf_e)
+        return PeDecodedOp(unit, "sub", f"R{ra}, {sb_name}", "O")
     if op4 == 0xF:
         return PeDecodedOp(unit, "add", f"R{ra}, {sb_name}", "O")
     return PeDecodedOp(unit, f"unk_op{op4:x}", f"R{ra}, {sb_name}", "U")
 
 
+def _decode_pe_mem_unit(
+    unit: str,
+    m: int,
+    mode: int,
+    wsrc: int,
+    proven: frozenset[tuple[int, int]],
+) -> PeDecodedOp | None:
+    """Shared decoder for M0 (idx=R1, imm=imm_b) and M1 (idx=R0, imm=imm_a) units."""
+    if m == PE_M_NOP:
+        return None
+    is_m1 = unit == "M1"
+    idx_reg = "R0" if is_m1 else "R1"
+    imm_nm = "imm_a" if is_m1 else "imm_b"
+    is_store = mode in (0x8, 0x9, 0xA)
+    conf: Confidence = "O" if (m, mode) in proven else "I"
+
+    # Special M1 indirect LMEM-base load: M1=0x089 h1=0 -> ld.w [LMEM+R1]
+    if is_m1 and m == 0x089 and mode == 0x0:
+        return PeDecodedOp(unit, "ld.w", "[LMEM+R1]", conf)
+
+    # Pointer-slot initialization / base+access: 0x280..0x2FF
+    if (m & 0x380) == 0x280:
+        slot = 7 - (m & 7)
+        rn = (m >> 3) & 0xF
+        if slot <= 3:
+            if mode == 0xF:
+                return PeDecodedOp(unit, f"set_ptr{slot}", f"R{rn}", conf)
+            mnem = _PE_MEM_MODE_NAMES.get(mode)
+            if mnem is not None:
+                ops = f"[ptr{slot}=R{rn}], L{wsrc}" if is_store else f"[ptr{slot}=R{rn}]"
+                return PeDecodedOp(unit, f"{mnem}_init", ops, conf)
+
+    # Pre-increment (0x380..0x39F) / Pre-decrement (0x180..0x19F) pointer-step
+    if (m & 0x180) == 0x180 and (m & 0x060) == 0x000:
+        neg = (m & 0x200) == 0
+        slot = (m >> 3) & 3
+        ssel = m & 7
+        delta_map = {0: idx_reg, 1: "LMEM", 2: imm_nm, 5: "1", 6: "2", 7: "4"}
+        d_str = delta_map.get(ssel)
+        if d_str is not None:
+            sign = "-=" if neg else "+="
+            if mode == 0xF:
+                return PeDecodedOp(unit, "ptr_step", f"ptr{slot}{sign}{d_str}", conf)
+            mnem = _PE_MEM_MODE_NAMES.get(mode)
+            if mnem is not None:
+                ops = f"[ptr{slot}{sign}{d_str}], L{wsrc}" if is_store else f"[ptr{slot}{sign}{d_str}]"
+                return PeDecodedOp(unit, mnem, ops, conf)
+
+    # Indexed without pointer update: 0x300..0x31F
+    if (m & 0x3E0) == 0x300:
+        slot = (m >> 3) & 3
+        isel = m & 7
+        idx_map = {0: idx_reg, 2: imm_nm, 3: f"2*{imm_nm}", 7: "4"}
+        i_str = idx_map.get(isel)
+        mnem = _PE_MEM_MODE_NAMES.get(mode)
+        if i_str is not None and mnem is not None:
+            ops = f"[ptr{slot}+{i_str}], L{wsrc}" if is_store else f"[ptr{slot}+{i_str}]"
+            return PeDecodedOp(unit, mnem, ops, conf)
+
+    # Register-direct [Rn + off]: 0x000..0x0FF
+    if (m & 0x300) == 0x000:
+        rn = (m >> 3) & 0xF
+        has_off = (m & 0x080) != 0
+        low3 = m & 7
+        off_val = None
+        if not has_off and low3 == 7:
+            off_val = 0
+        elif has_off and low3 == 5:
+            off_val = 1
+        elif has_off and low3 == 6:
+            off_val = 2
+        mnem = _PE_MEM_MODE_NAMES.get(mode)
+        if off_val is not None and mnem is not None:
+            addr_s = f"[R{rn}]" if off_val == 0 else f"[R{rn}+{off_val}]"
+            ops = f"{addr_s}, L{wsrc}" if is_store else addr_s
+            return PeDecodedOp(unit, mnem, ops, conf)
+
+    return PeDecodedOp(
+        unit,
+        f"unk_0x{m:03x}",
+        f"h{'1' if is_m1 else '0'}=0x{mode:x}, wsrc=L{wsrc}",
+        "U",
+    )
+
+
 def decode_pe_m0(m0: int, m0_mode: int, m0_wsrc: int) -> PeDecodedOp | None:
     """Decode the 10-bit M0 load/store/AGU field plus `m0_mode` (h0) and `m0_wsrc`."""
-    if m0 == PE_M_NOP:
-        return None
-    if m0 == 0x2EE and m0_mode == 0xF:
-        return PeDecodedOp("M0", "set_base0", "R13", "O")
-    if m0 == 0x2FC and m0_mode == 0xF:
-        return PeDecodedOp("M0", "set_base1", "R15", "O")
-    if m0 == 0x2B7 and m0_mode == 0xF:
-        return PeDecodedOp("M0", "set_ptr", "R6", "O")
-    if m0 == 0x308 and m0_mode == 0x0:
-        return PeDecodedOp("M0", "ld.w", "[base0+R1]", "O")
-    if m0 == 0x318 and m0_mode == 0x0:
-        return PeDecodedOp("M0", "ld.w", "[base1+R1]", "O")
-    if (m0 & 0x380) == 0x280 and m0_mode == 0x3:
-        reg = (m0 >> 3) & 0xF
-        if m0 in (0x2AF, 0x2D7, 0x2DF):
-            step = 4 if m0 in (0x2D7, 0x2DF) else 1
-            return PeDecodedOp("M0", "ld.ub_init", f"[R{reg}], +{step}", "O")
-        return PeDecodedOp("M0", "ld.ub_init", f"[R{reg}]", "I")
-    if m0 == 0x385 and m0_mode == 0x3:
-        return PeDecodedOp("M0", "ld.ub", "[ptr++1]", "O")
-    if m0 == 0x387 and m0_mode == 0x3:
-        return PeDecodedOp("M0", "ld.ub", "[ptr++4]", "O")
-    if m0 == 0x2E7 and m0_mode == 0x8:
-        return PeDecodedOp("M0", "st.b_init", f"[R12++1], L{m0_wsrc}", "O")
-    if m0 == 0x385 and m0_mode == 0x8:
-        return PeDecodedOp("M0", "st.b", f"[ptr++1], L{m0_wsrc}", "O")
-    if m0 == 0x380 and m0_mode == 0xA:
-        return PeDecodedOp("M0", "st.w_preadd", f"[ptr+=R1], L{m0_wsrc}", "O")
-    if m0 == 0x180 and m0_mode == 0xA:
-        return PeDecodedOp("M0", "st.w_presub", f"[ptr-=R1], L{m0_wsrc}", "O")
-    if m0 == 0x302 and m0_mode == 0xA:
-        return PeDecodedOp("M0", "st.w", f"[ptr+imm_b], L{m0_wsrc}", "O")
-    return PeDecodedOp("M0", f"unk_0x{m0:03x}", f"h0=0x{m0_mode:x}, wsrc=L{m0_wsrc}", "U")
+    return _decode_pe_mem_unit("M0", m0, m0_mode, m0_wsrc, _PE_M0_PROVEN)
 
 
 def decode_pe_m1(m1: int, m1_mode: int, lmem_wr: int = PE_LMEM_WR_NOP) -> PeDecodedOp | None:
-    """Decode the 10-bit M1 load/store/AGU field plus `m1_mode` (h1)."""
-    if m1 == PE_M_NOP:
-        return None
-    if m1 == 0x2E7 and m1_mode == 0xF:
-        return PeDecodedOp("M1", "set_base0", "R12", "O")
-    if m1 == 0x2F6 and m1_mode == 0xF:
-        return PeDecodedOp("M1", "set_base1", "R14", "O")
-    if m1 == 0x286 and m1_mode == 0xF:
-        return PeDecodedOp("M1", "sync_nop", "", "O")
-    if m1 == 0x2AF and m1_mode == 0x0:
-        return PeDecodedOp("M1", "ld.w_init", "[R5]", "O")
-    if m1 == 0x300 and m1_mode == 0x0:
-        return PeDecodedOp("M1", "ld.w", "[base0+R0]", "O")
-    if m1 == 0x302 and m1_mode == 0x0:
-        return PeDecodedOp("M1", "ld.w", "[ptr+imm_a]", "O")
-    if m1 == 0x308 and m1_mode == 0x0:
-        return PeDecodedOp("M1", "ld.w", "[base1+R0]", "O")
-    if m1 == 0x380 and m1_mode == 0x0:
-        return PeDecodedOp("M1", "ld.w_preadd", "[ptr+=R0]", "O")
-    if (m1 & 0x380) == 0x280 and m1_mode == 0xC:
-        reg = (m1 >> 3) & 0xF
-        conf_m1: Confidence = "O" if m1 in (0x2AF, 0x2B7) else "I"
-        return PeDecodedOp("M1", "ld.4ub_unpack16_init", f"[R{reg}++4]", conf_m1)
-    if m1 == 0x387 and m1_mode == 0xC:
-        return PeDecodedOp("M1", "ld.4ub_unpack16", "[ptr++4]", "O")
-    if m1 == 0x2E6 and m1_mode == 0x3:
-        return PeDecodedOp("M1", "ld.ub_init", "[R12++1]", "O")
-    if m1 == 0x38D and m1_mode == 0x3:
-        return PeDecodedOp("M1", "ld.ub", "[ptr++1]", "O")
-    return PeDecodedOp("M1", f"unk_0x{m1:03x}", f"h1=0x{m1_mode:x}, lwr=0x{lmem_wr:02x}", "U")
+    """Decode the 10-bit M1 load/store/AGU field plus `m1_mode` (h1) and `m1_wsrc = lmem_wr & 7`."""
+    return _decode_pe_mem_unit("M1", m1, m1_mode, lmem_wr & 0x7, _PE_M1_PROVEN)
 
 
 def decode_pe_lmem(lmem_wr: int, lmem_rd: int, lmem_wsrc: int) -> PeDecodedOp | None:
-    """Decode the 256-word local scratchpad (LMEM, `0x00040000..0x000403ff`) sub-operation."""
-    if lmem_wr == PE_LMEM_WR_NOP and lmem_rd == PE_LMEM_RD_NOP:
+    """Decode the 256-word local scratchpad (LMEM, `0x00040000..0x000403ff`) sub-operation.
+
+    `lmem_wr` packs `(lmem_op << 3) | m1_wsrc`: when `lmem_op == 7` (`0x38..0x3F`) and
+    `lmem_rd == 0`, LMEM is idle (the low 3 bits carry `m1_wsrc` for M1 stores).
+    """
+    lop = (lmem_wr >> 3) & 0x7
+    if lop == 7 and lmem_rd == PE_LMEM_RD_NOP:
         return None
-    if lmem_wr == 0x18:
+    conf_lm: Confidence = "O" if (lop, lmem_rd) in _PE_LMEM_PROVEN else "I"
+    if lop == 3:
         if lmem_rd == 0x09:
-            return PeDecodedOp("LMEM", "set_base", "imm_c", "O")
+            return PeDecodedOp("LMEM", "set_base", "imm_c", conf_lm)
         if lmem_rd == 0x0F:
-            return PeDecodedOp("LMEM", "set_ptr", "R7", "O")
+            return PeDecodedOp("LMEM", "set_ptr", "R7", conf_lm)
         if lmem_rd == 0x31:
-            return PeDecodedOp("LMEM", "add_ptr", "imm_c", "O")
+            return PeDecodedOp("LMEM", "add_ptr", "imm_c", conf_lm)
         return PeDecodedOp("LMEM", f"unk_ptr_rd0x{lmem_rd:02x}", "", "U")
-    if lmem_wr in (0x00, 0x08):
-        is_wr = lmem_wr == 0x08
+    if lop in (0, 1):
+        is_wr = lop == 1
         mnem = "st.w" if is_wr else "ld.w"
         addr_map = {
             0x01: "[imm_c]",
+            0x04: "[R4]",
+            0x05: "[R5]",
+            0x06: "[R6]",
+            0x07: "[R7]",
             0x09: "[ptr=imm_c]",
             0x0A: "[ptr=0]",
+            0x0B: "[ptr=1]",
             0x0F: "[ptr=R7]",
             0x21: "[ptr+imm_c]",
             0x22: "[ptr]",
@@ -2342,9 +2488,6 @@ def decode_pe_lmem(lmem_wr: int, lmem_rd: int, lmem_wsrc: int) -> PeDecodedOp | 
         if addr_str is None:
             return PeDecodedOp("LMEM", f"unk_{mnem}_rd0x{lmem_rd:02x}", f"wsrc=L{lmem_wsrc}", "U")
         ops = f"{addr_str}, L{lmem_wsrc}" if is_wr else addr_str
-        conf_lm: Confidence = (
-            "O" if (not is_wr or lmem_rd in (0x01, 0x09, 0x21, 0x31, 0x33, 0x3B)) else "I"
-        )
         return PeDecodedOp("LMEM", mnem, ops, conf_lm)
     return PeDecodedOp("LMEM", f"unk_wr0x{lmem_wr:02x}", f"rd=0x{lmem_rd:02x}, wsrc=L{lmem_wsrc}", "U")
 
@@ -2402,12 +2545,10 @@ def disassemble_pe_bundle(bundle: PeVliwBundle) -> DecodedPeBundle:
             xbar_ops.append(PeDecodedOp(f"R{r}", "wb", "M1", "O"))
         elif src == 7:
             xbar_ops.append(PeDecodedOp(f"R{r}", "wb", "M0", "O"))
-        elif src == 8:
-            xbar_ops.append(PeDecodedOp(f"R{r}", "wb_t0", "L0", "O"))
-        elif src == 0xC:
-            xbar_ops.append(PeDecodedOp(f"R{r}", "wb_t1", "L4", "O"))
-        elif 9 <= src <= 13:
-            xbar_ops.append(PeDecodedOp(f"R{r}", "wb_pred", f"L{src - 8}", "I"))
+        elif 8 <= src <= 13:
+            # Universal ZIMA PE bank-predicate rule (E9890): even dest regs use T0, odd dest regs use T1
+            pred_tag = "wb_t1" if (r & 1) else "wb_t0"
+            xbar_ops.append(PeDecodedOp(f"R{r}", pred_tag, f"L{src - 8}", "O"))
         else:
             xbar_ops.append(PeDecodedOp(f"R{r}", "wb_unk", f"0x{src:x}", "U"))
 
@@ -2475,21 +2616,30 @@ def extract_embedded_pe_codebooks(raw: bytes) -> tuple[tuple[int, tuple[PeVliwBu
     return tuple(found)
 
 
+def _pe_s32(v: int) -> int:
+    v &= 0xFFFFFFFF
+    return v - 0x100000000 if v >= 0x80000000 else v
+
+
+def _pe_s16(v: int) -> int:
+    v &= 0xFFFF
+    return v - 0x10000 if v >= 0x8000 else v
+
+
+def _pe_clz32(v: int) -> int:
+    v &= 0xFFFFFFFF
+    return 32 if v == 0 else 32 - v.bit_length()
+
+
 @dataclass
 class ZimaPeVliwSimulator:
-    """Bounded, fail-closed cycle-accurate simulator for proven `[O]` ZIMA PE VLIW kernels (E9667).
+    """Fail-closed cycle-accurate simulator for the ZIMA PE 192-bit VLIW inner ISA (E9667/E9890).
 
-    Models the exact 192-bit 3-plane microarchitecture verified live against unmodified
-    `sa_aes_sha2.bin` (SHA-256 + AES-256-CTR) and `sa_rotate90.bin` (16x16 & 64x64 UYVY):
-      - 16 x 32-bit GPRs `R0..R15` written via `XBAR[0..15]` (`W[187:124]`)
-      - 6 ALU lanes `L0..L5` (`W[77:0]`), 0-cycle writeback
-      - Dual memory/AGU ports `M0`/`M1` (`W[97:78]`) with exact 3-cycle load latency
-      - 256-word local scratchpad `LMEM[0..255]` (`0x00040000..0x000403ff`), 3-cycle read latency,
-        unified `lmem_ptr` and `lmem_base`
-      - Hardware loops A and B (4 delay slots), `CTRL=0x8` return (3 delay slots),
-        `CTRL=0x9` branch-if-not-T0 (4 delay slots), `CTRL=0xE` branch-if-T0 (0 delay slots)
-    Raises `ZimaFault` on any unproven opcode, unknown mode, out-of-range index, OOB memory
-    access, or cycle-budget exhaustion.
+    Executes only live-proven `[O]` operations across all 6 ALU lanes, unified 4-pointer
+    M0/M1 memory engines, 256-word LMEM scratchpad, 16-slot even/odd-bank-predicated XBAR,
+    PE config register file (`L5:op9`), and branch/loop control flow.
+    Raises `ZimaFault` on any unproven `[I]`/`[U]` opcode, unknown mode, out-of-range index,
+    OOB memory access, or cycle-budget exhaustion.
     """
 
     regs: list[int] = field(default_factory=lambda: [0] * 16)
@@ -2518,6 +2668,13 @@ class ZimaPeVliwSimulator:
                 raise ZimaFault("pe_oob_read_u8", pc, detail=f"addr=0x{addr:08x}")
             return mem[addr]
 
+        def _read_u16(addr: int) -> int:
+            if isinstance(mem, ZimaScalarEmulator):
+                return mem.read_u16(addr)
+            if not (0 <= addr and addr + 2 <= len(mem)):
+                raise ZimaFault("pe_oob_read_u16", pc, detail=f"addr=0x{addr:08x}")
+            return struct.unpack_from("<H", mem, addr)[0]
+
         def _read_u32(addr: int) -> int:
             if isinstance(mem, ZimaScalarEmulator):
                 return mem.read_u32(addr)
@@ -2532,6 +2689,14 @@ class ZimaPeVliwSimulator:
             if not (0 <= addr < len(mem)):
                 raise ZimaFault("pe_oob_write_u8", pc, detail=f"addr=0x{addr:08x}")
             mem[addr] = val & 0xFF
+
+        def _write_u16(addr: int, val: int) -> None:
+            if isinstance(mem, ZimaScalarEmulator):
+                mem.write_u16(addr, val & 0xFFFF)
+                return
+            if not (0 <= addr and addr + 2 <= len(mem)):
+                raise ZimaFault("pe_oob_write_u16", pc, detail=f"addr=0x{addr:08x}")
+            struct.pack_into("<H", mem, addr, val & 0xFFFF)
 
         def _write_u32(addr: int, val: int) -> None:
             if isinstance(mem, ZimaScalarEmulator):
@@ -2549,12 +2714,13 @@ class ZimaPeVliwSimulator:
         m1_pipe: list[tuple[int, int | None]] = [(0, None)] * 3
         lmem_pipe: list[int] = [0, 0, 0]
 
-        m0_base = [0, 0]
-        m1_base = [0, 0]
-        m0_ptr = 0
-        m1_ptr = 0
+        # Unified 4-pointer AGU files for M0 and M1 (E9890)
+        m0_ptr = [0, 0, 0, 0]
+        m1_ptr = [0, 0, 0, 0]
         lmem_ptr = 0
         lmem_base = 0
+        pe_cfg = [0] * 16
+        pe_cfg[3] = 1  # Default ADD_SHR shift=1 (proven in sa_rotate90 before L5:op9 writes)
 
         t0_flag = 0
         t1_flag = 0
@@ -2594,13 +2760,14 @@ class ZimaPeVliwSimulator:
                 if sb == 0x11:
                     return lmem_val
                 if sb == 0x12:
-                    return ia
+                    return (ia - 256) & 0xFFFFFFFF if (sign_flag and ia >= 0x80) else ia
                 if sb == 0x13:
-                    return ib
+                    return (ib - 256) & 0xFFFFFFFF if (sign_flag and ib >= 0x80) else ib
                 if sb == 0x14:
-                    return ic
+                    return (ic - 256) & 0xFFFFFFFF if (sign_flag and ic >= 0x80) else ic
                 if sb == 0x15:
-                    return (ib << 8) | ic
+                    v16 = (ib << 8) | ic
+                    return (v16 - 65536) & 0xFFFFFFFF if (sign_flag and v16 >= 0x8000) else v16
                 if sb == 0x17:
                     return 0
                 if sb == 0x18:
@@ -2614,6 +2781,7 @@ class ZimaPeVliwSimulator:
                 raise ZimaFault("pe_unknown_srcb", pc, word, f"sb=0x{sb:02x}")
 
             lane_out = [0] * 6
+            lane_en = [True] * 6
             new_t0 = t0_flag
             new_t1 = t1_flag
             new_carry = carry
@@ -2638,50 +2806,103 @@ class ZimaPeVliwSimulator:
                             loop_b_start = vb
                         elif ra == 0xB and li == 3:
                             loop_b_cnt = vb
+                        elif (li, ra) in _PE_OP0_CMOV_PROVEN:
+                            cond = (
+                                (t0_flag == 1) if ra == 4
+                                else (t0_flag == 0) if ra == 5
+                                else (t1_flag == 1) if ra == 6
+                                else (t1_flag == 0)
+                            )
+                            lane_out[li] = vb & 0xFFFFFFFF
+                            lane_en[li] = cond
                         else:
                             raise ZimaFault("pe_unknown_alu", pc, word, f"L{li} op0 lv=0x{lv:04x}")
                     elif op4 == 0x1:
-                        if li == 0 and sb == 0x17:
-                            new_t0 = 1 if va == 0 else 0
-                        elif li == 1 and sb == 0x17:
-                            new_t1 = 1 if va == 0 else 0
+                        if li == 0:
+                            new_t0 = 1 if va == vb else 0
+                        elif li == 1:
+                            new_t1 = 1 if va == vb else 0
                         elif li == 2:
                             s = va + vb + carry
                             lane_out[li] = s & 0xFFFFFFFF
                             new_carry = 1 if s > 0xFFFFFFFF else 0
-                        elif li == 3 and ra == 0xF and sb in (0x12, 0x13, 0x14):
-                            disp = (vb - 256) if (sign_flag and vb >= 0x80) or (b.ctrl == 0x9 and vb >= 0x80) else vb
+                        elif li == 3 and ra == 0xF:
+                            if sb in (0x12, 0x13, 0x14):
+                                raw_imm = ia if sb == 0x12 else (ib if sb == 0x13 else ic)
+                                disp = (raw_imm - 256) if ((sign_flag or b.ctrl == 0x9) and raw_imm >= 0x80) else raw_imm
+                            else:
+                                disp = _pe_s32(vb)
                             lane_out[li] = (pc + disp) & 0xFFFFFFFF
                         elif li in (4, 5):
                             lane_out[li] = (va & vb) & 0xFFFFFFFF
                         else:
                             raise ZimaFault("pe_unknown_alu", pc, word, f"L{li} op1 lv=0x{lv:04x}")
+                    elif op4 == 0x2:
+                        if li == 2:
+                            diff = _pe_s32(va) - _pe_s32(vb)
+                            lane_out[li] = diff & 0xFFFFFFFF
+                            new_t0 = 1 if diff < 0 else 0
+                        elif li == 3:
+                            lane_out[li] = min(_pe_s32(va), _pe_s32(vb)) & 0xFFFFFFFF
+                        else:
+                            raise ZimaFault("pe_unknown_alu", pc, word, f"L{li} op2 lv=0x{lv:04x}")
+                    elif op4 == 0x3:
+                        if li == 0:
+                            new_t0 = 1 if _pe_s32(va) >= _pe_s32(vb) else 0
+                        elif li == 1:
+                            new_t1 = 1 if _pe_s32(va) >= _pe_s32(vb) else 0
+                        elif li == 3 and ra == 0:
+                            lane_out[li] = _pe_clz32(vb)
+                        elif li == 3 and ra == 1:
+                            lane_out[li] = _pe_clz32(~vb)
+                        else:
+                            raise ZimaFault("pe_unknown_alu", pc, word, f"L{li} op3 lv=0x{lv:04x}")
                     elif op4 == 0x4:
                         if li == 0:
-                            new_t0 = 1 if va == vb else 0
+                            new_t0 = 1 if (va & 0xFFFFFFFF) > (vb & 0xFFFFFFFF) else 0
                             new_carry = 0
+                            lane_out[li] = (va - vb) & 0xFFFFFFFF
+                        elif li == 2:
+                            lane_out[li] = max(_pe_s32(va), _pe_s32(vb)) & 0xFFFFFFFF
                         else:
                             raise ZimaFault("pe_unknown_alu", pc, word, f"L{li} op4 lv=0x{lv:04x}")
+                    elif op4 == 0x5:
+                        if li == 0:
+                            new_t0 = 1 if _pe_s32(va) > _pe_s32(vb) else 0
+                        elif li == 1:
+                            new_t1 = 1 if _pe_s32(va) > _pe_s32(vb) else 0
+                        elif li in (2, 3):
+                            lane_out[li] = abs(_pe_s32(va) - _pe_s32(vb)) & 0xFFFFFFFF
+                        else:
+                            raise ZimaFault("pe_unknown_alu", pc, word, f"L{li} op5 lv=0x{lv:04x}")
                     elif op4 == 0x7:
                         if li == 1 and sb == 0x17:
                             lane_out[li] = (~va) & 0xFFFFFFFF
                         elif li == 3 and sb == ra:
                             lane_out[li] = ((va >> 16) | (va << 16)) & 0xFFFFFFFF
+                        elif li in (4, 5):
+                            lane_out[li] = max(_pe_s32(va), _pe_s32(vb)) & 0xFFFFFFFF
                         else:
                             raise ZimaFault("pe_unknown_alu", pc, word, f"L{li} op7 lv=0x{lv:04x}")
                     elif op4 == 0x8:
-                        if li == 1:
-                            lane_out[li] = ((va + vb) >> 1) & 0xFFFFFFFF
+                        if li in (0, 1):
+                            sh = pe_cfg[3] & 31
+                            lane_out[li] = ((_pe_s32(va) + _pe_s32(vb)) >> sh) & 0xFFFFFFFF
+                        elif li in (4, 5):
+                            lane_out[li] = min(_pe_s32(va), _pe_s32(vb)) & 0xFFFFFFFF
                         else:
                             raise ZimaFault("pe_unknown_alu", pc, word, f"L{li} op8 lv=0x{lv:04x}")
                     elif op4 == 0x9:
                         if li in (0, 1, 2):
                             lane_out[li] = ((va << 16) | (vb & 0xFFFF)) & 0xFFFFFFFF
                         elif li == 4:
-                            lane_out[li] = ((va << 8) | (vb & 0xFF)) & 0xFFFFFFFF
+                            if pe_cfg[8] == 1:
+                                lane_out[li] = (((va & 0xFFFFFFFF) >> 8) | ((vb & 0xFF) << 24)) & 0xFFFFFFFF
+                            else:
+                                lane_out[li] = ((va << 8) | (vb & 0xFF)) & 0xFFFFFFFF
                         elif li == 5:
-                            # AGU mode/stride config (proven in SHA-256, AES-CTR, rotate90)
-                            pass
+                            pe_cfg[ra] = vb & 0xFFFFFFFF
+                            lane_out[li] = vb & 0xFFFFFFFF
                         else:
                             raise ZimaFault("pe_unknown_alu", pc, word, f"L{li} op9 lv=0x{lv:04x}")
                     elif op4 == 0xA:
@@ -2691,167 +2912,190 @@ class ZimaPeVliwSimulator:
                             lane_out[li] = (va << (vb & 31)) & 0xFFFFFFFF
                         else:
                             raise ZimaFault("pe_unknown_alu", pc, word, f"L{li} opA lv=0x{lv:04x}")
+                    elif op4 == 0xB:
+                        lane_out[li] = (_pe_s32(va) >> (vb & 31)) & 0xFFFFFFFF
                     elif op4 == 0xC:
-                        if li not in (0, 2, 3, 4, 5):
-                            raise ZimaFault("pe_unknown_alu", pc, word, f"L{li} opC lv=0x{lv:04x}")
-                        lane_out[li] = (va >> (vb & 31)) & 0xFFFFFFFF
+                        lane_out[li] = ((va & 0xFFFFFFFF) >> (vb & 31)) & 0xFFFFFFFF
                     elif op4 == 0xD:
-                        if li not in (0, 1, 2, 3):
-                            raise ZimaFault("pe_unknown_alu", pc, word, f"L{li} opD lv=0x{lv:04x}")
-                        lane_out[li] = (va & vb) & 0xFFFFFFFF
+                        if li in (0, 1, 2, 3):
+                            lane_out[li] = (va & vb) & 0xFFFFFFFF
+                        else:
+                            lane_out[li] = (_pe_s32(va) * _pe_s32(vb)) & 0xFFFFFFFF
                     elif op4 == 0xE:
-                        if li not in (1, 4, 5):
-                            raise ZimaFault("pe_unknown_alu", pc, word, f"L{li} opE lv=0x{lv:04x}")
                         lane_out[li] = (va - vb) & 0xFFFFFFFF
                     elif op4 == 0xF:
                         lane_out[li] = (va + vb) & 0xFFFFFFFF
                     else:
                         raise ZimaFault("pe_unknown_alu", pc, word, f"L{li} op{op4:x} lv=0x{lv:04x}")
 
-            # Execute M0
-            h0 = b.m0_mode
-            m0_mid = b.m0_wsrc
-            next_m0: tuple[int, int | None] = (0, None)
-            if b.m0 != PE_M_NOP:
-                if b.m0 == 0x2EE and h0 == 0xF:
-                    m0_base[0] = regs[13]
-                elif b.m0 == 0x2FC and h0 == 0xF:
-                    m0_base[1] = regs[15]
-                elif b.m0 == 0x2B7 and h0 == 0xF:
-                    m0_ptr = regs[6]
-                elif b.m0 == 0x308 and h0 == 0x0:
-                    next_m0 = (_read_u32((m0_base[0] + regs[1]) & 0xFFFFFFFF), None)
-                elif b.m0 == 0x318 and h0 == 0x0:
-                    next_m0 = (_read_u32((m0_base[1] + regs[1]) & 0xFFFFFFFF), None)
-                elif b.m0 in (0x2AF, 0x2D7, 0x2DF) and h0 == 0x3:
-                    base_r = (b.m0 >> 3) & 0xF
-                    m0_ptr = regs[base_r]
-                    next_m0 = (_read_u8(m0_ptr), None)
-                    m0_ptr = (m0_ptr + (4 if b.m0 in (0x2D7, 0x2DF) else 1)) & 0xFFFFFFFF
-                elif b.m0 == 0x385 and h0 == 0x3:
-                    next_m0 = (_read_u8(m0_ptr), None)
-                    m0_ptr = (m0_ptr + 1) & 0xFFFFFFFF
-                elif b.m0 == 0x387 and h0 == 0x3:
-                    next_m0 = (_read_u8(m0_ptr), None)
-                    m0_ptr = (m0_ptr + 4) & 0xFFFFFFFF
-                elif b.m0 == 0x2E7 and h0 == 0x8:
-                    m0_ptr = regs[12]
-                    _write_u8(m0_ptr, lane_out[m0_mid])
-                    m0_ptr = (m0_ptr + 1) & 0xFFFFFFFF
-                elif b.m0 == 0x385 and h0 == 0x8:
-                    _write_u8(m0_ptr, lane_out[m0_mid])
-                    m0_ptr = (m0_ptr + 1) & 0xFFFFFFFF
-                elif b.m0 == 0x380 and h0 == 0xA:
-                    m0_ptr = (m0_ptr + regs[1]) & 0xFFFFFFFF
-                    _write_u32(m0_ptr, lane_out[m0_mid])
-                elif b.m0 == 0x180 and h0 == 0xA:
-                    m0_ptr = (m0_ptr - regs[1]) & 0xFFFFFFFF
-                    _write_u32(m0_ptr, lane_out[m0_mid])
-                elif b.m0 == 0x302 and h0 == 0xA:
-                    _write_u32((m0_ptr + ib) & 0xFFFFFFFF, lane_out[m0_mid])
-                else:
-                    raise ZimaFault("pe_unknown_m0", pc, word, f"m0=0x{b.m0:03x} h0=0x{h0:x}")
+            def _exec_mem_op(
+                unit: str,
+                m: int,
+                mode: int,
+                wsrc: int,
+                ptrs: list[int],
+                proven: frozenset[tuple[int, int]],
+            ) -> tuple[int, int | None]:
+                if m == PE_M_NOP:
+                    return (0, None)
+                if (m, mode) not in proven:
+                    fault_tag = "pe_unknown_m1" if unit == "M1" else "pe_unknown_m0"
+                    raise ZimaFault(fault_tag, pc, word, f"{unit.lower()}=0x{m:03x} h=0x{mode:x}")
+                is_m1 = unit == "M1"
+                idx_val = regs[0] if is_m1 else regs[1]
+                imm_val = ia if is_m1 else ib
 
-            # Execute M1
-            h1 = b.m1_mode
-            next_m1: tuple[int, int | None] = (0, None)
-            if b.m1 != PE_M_NOP:
-                if b.m1 == 0x2E7 and h1 == 0xF:
-                    m1_base[0] = regs[12]
-                elif b.m1 == 0x2F6 and h1 == 0xF:
-                    m1_base[1] = regs[14]
-                elif b.m1 == 0x286 and h1 == 0xF:
-                    pass
-                elif b.m1 == 0x2AF and h1 == 0x0:
-                    m1_ptr = regs[5]
-                    next_m1 = (_read_u32(m1_ptr), None)
-                elif b.m1 == 0x300 and h1 == 0x0:
-                    next_m1 = (_read_u32((m1_base[0] + regs[0]) & 0xFFFFFFFF), None)
-                elif b.m1 == 0x302 and h1 == 0x0:
-                    next_m1 = (_read_u32((m1_ptr + ia) & 0xFFFFFFFF), None)
-                elif b.m1 == 0x308 and h1 == 0x0:
-                    next_m1 = (_read_u32((m1_base[1] + regs[0]) & 0xFFFFFFFF), None)
-                elif b.m1 == 0x380 and h1 == 0x0:
-                    m1_ptr = (m1_ptr + regs[0]) & 0xFFFFFFFF
-                    next_m1 = (_read_u32(m1_ptr), None)
-                elif b.m1 in (0x2AF, 0x2B7) and h1 == 0xC:
-                    base_r = (b.m1 >> 3) & 0xF
-                    m1_ptr = regs[base_r]
-                    b0 = _read_u8(m1_ptr)
-                    b1 = _read_u8((m1_ptr + 1) & 0xFFFFFFFF)
-                    b2 = _read_u8((m1_ptr + 2) & 0xFFFFFFFF)
-                    b3 = _read_u8((m1_ptr + 3) & 0xFFFFFFFF)
-                    next_m1 = ((b3 << 16) | b2, (b1 << 16) | b0)
-                    m1_ptr = (m1_ptr + 4) & 0xFFFFFFFF
-                elif b.m1 == 0x387 and h1 == 0xC:
-                    b0 = _read_u8(m1_ptr)
-                    b1 = _read_u8((m1_ptr + 1) & 0xFFFFFFFF)
-                    b2 = _read_u8((m1_ptr + 2) & 0xFFFFFFFF)
-                    b3 = _read_u8((m1_ptr + 3) & 0xFFFFFFFF)
-                    next_m1 = ((b3 << 16) | b2, (b1 << 16) | b0)
-                    m1_ptr = (m1_ptr + 4) & 0xFFFFFFFF
-                elif b.m1 == 0x2E6 and h1 == 0x3:
-                    m1_ptr = regs[12]
-                    next_m1 = (_read_u8(m1_ptr), None)
-                    m1_ptr = (m1_ptr + 1) & 0xFFFFFFFF
-                elif b.m1 == 0x38D and h1 == 0x3:
-                    next_m1 = (_read_u8(m1_ptr), None)
-                    m1_ptr = (m1_ptr + 1) & 0xFFFFFFFF
-                else:
-                    raise ZimaFault("pe_unknown_m1", pc, word, f"m1=0x{b.m1:03x} h1=0x{h1:x}")
+                def _do_rw(addr: int) -> tuple[int, int | None]:
+                    addr &= 0xFFFFFFFF
+                    if mode == 0xF:
+                        return (0, None)
+                    if mode == 0x0:
+                        return (_read_u32(addr), None)
+                    if mode == 0x2:
+                        return (_pe_s16(_read_u16(addr)) & 0xFFFFFFFF, None)
+                    if mode == 0x3:
+                        return (_read_u8(addr), None)
+                    if mode == 0x4:
+                        return (_read_u16(addr), None)
+                    if mode == 0x5:
+                        return (_read_u16(addr), _read_u16((addr + 2) & 0xFFFFFFFF))
+                    if mode == 0x7:
+                        return (_read_u8(addr), _read_u8((addr + 1) & 0xFFFFFFFF))
+                    if mode == 0x8:
+                        _write_u8(addr, lane_out[wsrc])
+                        return (0, None)
+                    if mode == 0x9:
+                        _write_u16(addr, lane_out[wsrc])
+                        return (0, None)
+                    if mode == 0xA:
+                        _write_u32(addr, lane_out[wsrc])
+                        return (0, None)
+                    if mode == 0xC:
+                        b0 = _read_u8(addr)
+                        b1 = _read_u8((addr + 1) & 0xFFFFFFFF)
+                        b2 = _read_u8((addr + 2) & 0xFFFFFFFF)
+                        b3 = _read_u8((addr + 3) & 0xFFFFFFFF)
+                        return ((b3 << 16) | b2, (b1 << 16) | b0)
+                    raise ZimaFault("pe_unknown_m1" if is_m1 else "pe_unknown_m0", pc, word, f"mode=0x{mode:x}")
 
-            # Execute LMEM (unified lmem_ptr + lmem_base)
+                # Special M1 indirect LMEM-base load
+                if is_m1 and m == 0x089 and mode == 0x0:
+                    return _do_rw((lmem_val + regs[1]) & 0xFFFFFFFF)
+
+                # Init / pointer-set: 0x280..0x2FF
+                if (m & 0x380) == 0x280:
+                    slot = 7 - (m & 7)
+                    rn = (m >> 3) & 0xF
+                    ptrs[slot] = regs[rn]
+                    return _do_rw(ptrs[slot])
+
+                # Pre-add (0x380..0x39F) / Pre-sub (0x180..0x19F)
+                if (m & 0x180) == 0x180 and (m & 0x060) == 0x000:
+                    neg = (m & 0x200) == 0
+                    slot = (m >> 3) & 3
+                    ssel = m & 7
+                    if ssel == 0:
+                        delta = _pe_s32(idx_val)
+                    elif ssel == 1:
+                        delta = _pe_s32(lmem_val)
+                    elif ssel == 2:
+                        delta = imm_val
+                    elif ssel == 5:
+                        delta = 1
+                    elif ssel == 6:
+                        delta = 2
+                    elif ssel == 7:
+                        delta = 4
+                    else:
+                        raise ZimaFault("pe_unknown_m1" if is_m1 else "pe_unknown_m0", pc, word, f"ssel={ssel}")
+                    if neg:
+                        delta = -delta
+                    ptrs[slot] = (ptrs[slot] + delta) & 0xFFFFFFFF
+                    return _do_rw(ptrs[slot])
+
+                # Indexed without pointer update: 0x300..0x31F
+                if (m & 0x3E0) == 0x300:
+                    slot = (m >> 3) & 3
+                    isel = m & 7
+                    if isel == 0:
+                        off_b = _pe_s32(idx_val)
+                    elif isel == 2:
+                        off_b = imm_val
+                    elif isel == 3:
+                        off_b = imm_val * 2
+                    elif isel == 7:
+                        off_b = 4
+                    else:
+                        raise ZimaFault("pe_unknown_m1" if is_m1 else "pe_unknown_m0", pc, word, f"isel={isel}")
+                    return _do_rw((ptrs[slot] + off_b) & 0xFFFFFFFF)
+
+                # Register-direct [Rn + off]: 0x000..0x0FF
+                if (m & 0x300) == 0x000:
+                    rn = (m >> 3) & 0xF
+                    has_off = (m & 0x080) != 0
+                    low3 = m & 7
+                    off_b = 0 if (not has_off and low3 == 7) else (1 if (has_off and low3 == 5) else 2)
+                    return _do_rw((regs[rn] + off_b) & 0xFFFFFFFF)
+
+                raise ZimaFault("pe_unknown_m1" if is_m1 else "pe_unknown_m0", pc, word, f"m=0x{m:03x}")
+
+            next_m0 = _exec_mem_op("M0", b.m0, b.m0_mode, b.m0_wsrc, m0_ptr, _PE_M0_PROVEN)
+            next_m1 = _exec_mem_op("M1", b.m1, b.m1_mode, b.m1_wsrc, m1_ptr, _PE_M1_PROVEN)
+
+            # Execute LMEM (lmem_op = p1[56:54], low 3 bits carry m1_wsrc)
             lwr = b.lmem_wr
+            lop = b.lmem_op
             lrd = b.lmem_rd
             wsrc = b.lmem_wsrc
             next_lmem = 0
-            if lwr == 0x18:
-                if lrd == 0x09:
-                    lmem_base = ic
-                elif lrd == 0x0F:
-                    lmem_ptr = regs[7] & 0xFF
-                elif lrd == 0x31:
-                    lmem_ptr = (lmem_ptr + ic) & 0xFF
-                else:
-                    raise ZimaFault("pe_unknown_lmem", pc, word, f"wr=0x{lwr:02x} rd=0x{lrd:02x}")
-            elif lwr in (0x00, 0x08):
-                is_wr = lwr == 0x08
-                if lrd == 0x01:
-                    addr = ic
-                elif lrd == 0x09:
-                    lmem_ptr = ic
-                    addr = lmem_ptr
-                elif lrd == 0x0A:
-                    lmem_ptr = 0
-                    addr = 0
-                elif lrd == 0x0F:
-                    lmem_ptr = regs[7] & 0xFF
-                    addr = lmem_ptr
-                elif lrd == 0x21:
-                    addr = (lmem_ptr + ic) & 0xFF
-                elif lrd == 0x22:
-                    addr = lmem_ptr
-                elif lrd == 0x26:
-                    addr = (lmem_base + regs[6]) & 0xFF
-                elif lrd == 0x31:
-                    lmem_ptr = (lmem_ptr + ic) & 0xFF
-                    addr = lmem_ptr
-                elif lrd == 0x33:
-                    lmem_ptr = (lmem_ptr + 1) & 0xFF
-                    addr = lmem_ptr
-                elif lrd == 0x3B:
-                    lmem_ptr = (lmem_ptr - 1) & 0xFF
-                    addr = lmem_ptr
-                else:
-                    raise ZimaFault("pe_unknown_lmem", pc, word, f"wr=0x{lwr:02x} rd=0x{lrd:02x}")
-                if is_wr:
-                    if lrd not in (0x01, 0x09, 0x21, 0x31, 0x33, 0x3B):
+            if not (lop == 7 and lrd == PE_LMEM_RD_NOP):
+                if (lop, lrd) not in _PE_LMEM_PROVEN:
+                    raise ZimaFault("pe_unknown_lmem", pc, word, f"op={lop} wr=0x{lwr:02x} rd=0x{lrd:02x}")
+                if lop == 3:
+                    if lrd == 0x09:
+                        lmem_base = ic
+                    elif lrd == 0x0F:
+                        lmem_ptr = regs[7] & 0xFF
+                    elif lrd == 0x31:
+                        lmem_ptr = (lmem_ptr + ic) & 0xFF
+                elif lop in (0, 1):
+                    if lrd == 0x01:
+                        addr = ic
+                    elif lrd in (0x04, 0x05, 0x06, 0x07):
+                        addr = regs[lrd] & 0xFF
+                    elif lrd == 0x09:
+                        lmem_ptr = ic
+                        addr = lmem_ptr
+                    elif lrd == 0x0A:
+                        lmem_ptr = 0
+                        addr = 0
+                    elif lrd == 0x0B:
+                        lmem_ptr = 1
+                        addr = 1
+                    elif lrd == 0x0F:
+                        lmem_ptr = regs[7] & 0xFF
+                        addr = lmem_ptr
+                    elif lrd == 0x21:
+                        addr = (lmem_ptr + ic) & 0xFF
+                    elif lrd == 0x22:
+                        addr = lmem_ptr
+                    elif lrd == 0x26:
+                        addr = (lmem_base + regs[6]) & 0xFF
+                    elif lrd == 0x31:
+                        lmem_ptr = (lmem_ptr + ic) & 0xFF
+                        addr = lmem_ptr
+                    elif lrd == 0x33:
+                        lmem_ptr = (lmem_ptr + 1) & 0xFF
+                        addr = lmem_ptr
+                    elif lrd == 0x3B:
+                        lmem_ptr = (lmem_ptr - 1) & 0xFF
+                        addr = lmem_ptr
+                    else:
                         raise ZimaFault("pe_unknown_lmem", pc, word, f"wr=0x{lwr:02x} rd=0x{lrd:02x}")
-                    lmem[addr] = lane_out[wsrc] & 0xFFFFFFFF
-                else:
-                    next_lmem = lmem[addr]
-            elif lwr != PE_LMEM_WR_NOP:
-                raise ZimaFault("pe_unknown_lmem", pc, word, f"wr=0x{lwr:02x} rd=0x{lrd:02x}")
+                    if lop == 1:
+                        lmem[addr] = lane_out[wsrc] & 0xFFFFFFFF
+                    else:
+                        next_lmem = lmem[addr]
 
             # Register writeback via 16-slot XBAR[0..15]
             new_regs = list(regs)
@@ -2859,17 +3103,17 @@ class ZimaPeVliwSimulator:
                 if src == PE_XBAR_NOP:
                     continue
                 if src < 6:
-                    new_regs[r] = lane_out[src]
+                    if lane_en[src]:
+                        new_regs[r] = lane_out[src]
                 elif src == 6:
                     new_regs[r] = m1_odd if (m1_odd is not None and (r & 1)) else m1_even
                 elif src == 7:
                     new_regs[r] = m0_odd if (m0_odd is not None and (r & 1)) else m0_even
-                elif src == 8:
-                    if t0_flag:
-                        new_regs[r] = lane_out[0]
-                elif src == 0xC:
-                    if t1_flag:
-                        new_regs[r] = lane_out[4]
+                elif 8 <= src <= 13:
+                    lane = src - 8
+                    pred = t1_flag if (r & 1) else t0_flag
+                    if pred and lane_en[lane]:
+                        new_regs[r] = lane_out[lane]
                 else:
                     raise ZimaFault("pe_unknown_xbar", pc, word, f"R{r}<-0x{src:x}")
             regs = new_regs
@@ -2898,11 +3142,16 @@ class ZimaPeVliwSimulator:
                     loop_b_cnt -= 1
                     if loop_b_cnt > 0:
                         pending_jump.append((4, loop_b_start))
+            elif b.ctrl == 0x8:
+                pending_jump.append((4, lane_out[3]))
             elif b.ctrl == 0x9:
                 if not old_t0:
                     pending_jump.append((4, lane_out[3]))
-            elif b.ctrl == 0xE:
+            elif b.ctrl == 0xA:
                 if old_t0:
+                    pending_jump.append((4, lane_out[3]))
+            elif b.ctrl == 0xE:
+                if not old_t0:
                     pending_jump.append((0, lane_out[3]))
             elif b.ctrl != PE_CTRL_NORMAL:
                 raise ZimaFault("pe_unknown_ctrl", pc, word, f"ctrl=0x{b.ctrl:x}")
@@ -3395,6 +3644,721 @@ def run_e9667_pe_replay_proofs(sabin_dir: Path) -> dict:
     }
 
 
+
+# --------------------------------------------------------------------------- #
+# E9890 Wave 3: 9-Container Live Unmodified PE VLIW Replay Proofs
+# --------------------------------------------------------------------------- #
+
+def _gf256_mul(a: int, b: int) -> int:
+    """Multiplication in GF(2^8) with primitive polynomial x^8 + x^4 + x^3 + x^2 + 1 (0x11D)."""
+    res = 0
+    for _ in range(8):
+        if b & 1:
+            res ^= a
+        a <<= 1
+        if a & 0x100:
+            a ^= 0x11D
+        b >>= 1
+    return res
+
+
+def _ref_rs32_generator() -> tuple[int, ...]:
+    """Compute standard RS(N, N-32) generator polynomial g(x) = prod_{i=0}^{31} (x - alpha^i) in GF(2^8, 0x11D)."""
+    poly = [1]  # ascending degree coefficients: poly[0] + poly[1]*x + ... + poly[d]*x^d
+    alpha = 1
+    for _ in range(32):
+        nxt = [0] * (len(poly) + 1)
+        for j, c in enumerate(poly):
+            nxt[j] ^= _gf256_mul(c, alpha)
+            nxt[j + 1] ^= c
+        poly = nxt
+        alpha = _gf256_mul(alpha, 2)
+    # Return coefficients [g_31, g_30, ..., g_0] (excluding monic x^32 term)
+    return tuple(reversed(poly[:-1]))
+
+
+def _ref_rs32_encode(msg: bytes, parity_len: int = 32) -> bytes:
+    """Independent pure-Python GF(2^8, 0x11D) Reed-Solomon systematic encoder."""
+    g32 = _ref_rs32_generator()
+    reg = [0] * 32
+    for d in msg:
+        fb = reg[0] ^ d
+        reg = reg[1:] + [0]
+        for i in range(32):
+            reg[i] ^= _gf256_mul(fb, g32[i])
+    return bytes(reg[:parity_len])
+
+
+def _ref_round_div_pow2_signed(val: int, shift: int) -> int:
+    """Symmetric round-half-away-from-zero: sign(v) * ((abs(v) + 2^(shift-1)) >> shift)."""
+    half = 1 << (shift - 1)
+    if val < 0:
+        return -((-val + half) >> shift)
+    return (val + half) >> shift
+
+
+def _ref_nlap_pixel_delta(c_val: int, w_val: int, e_val: int, n_val: int, s_val: int, p: dict[int, int]) -> int:
+    """Independent pure-Python Nonlinear Laplacian delta for one 14-bit-shifted (<<2) sample."""
+    c12 = (c_val + 2) >> 2
+    lap = ((c_val << 2) - w_val - e_val - n_val - s_val + 2) >> 2
+    c_adj = c12 - p[0x0C]
+    if c_adj < p[0x06]:
+        base_c, slope_c = p[0x06], p[0x11]
+    elif c_adj > p[0x07]:
+        base_c, slope_c = p[0x07], p[0x12]
+    else:
+        base_c, slope_c = 0, 0
+    luma_w = (((c_adj - base_c) * slope_c) >> 8) + 1024
+    lo_c = p[0x0A] if c_adj < p[0x06] else 1024
+    hi_c = p[0x0B] if c_adj > p[0x07] else 1024
+    luma_w = min(max(luma_w, lo_c), hi_c)
+
+    sign = 1 if lap >= 0 else -1
+    alap = abs(lap)
+    if alap > p[0x03]:
+        mag = (((alap - p[0x03]) * p[0x04]) >> 10) + p[0x03]
+    else:
+        mag = alap
+    mag = min(mag, p[0x05])
+
+    edge_gain = p[0x01] if lap >= 0 else p[0x02]
+    val = (mag * luma_w) >> 10
+    val = (val * edge_gain) >> 10
+    val = (val * p[0x00]) >> 10
+    return val * sign
+
+
+def _to_cecil_fp(val: float) -> tuple[int, int]:
+    """Encode a real value as normalized ZIMA (s32 mantissa in [2^30, 2^31), s32 exp)."""
+    if val == 0.0:
+        return (0, 0)
+    import math
+    m, e = math.frexp(val)
+    mant = int(round(m * (1 << 31)))
+    exp = e - 31
+    while abs(mant) >= (1 << 31):
+        mant >>= 1
+        exp += 1
+    return (mant & 0xFFFFFFFF, exp & 0xFFFFFFFF)
+
+
+def _from_cecil_fp(mant: int, exp: int) -> float:
+    return float(_pe_s32(mant)) * (2.0 ** _pe_s32(exp))
+
+
+def _load_primary_codebook(raw: bytes, filename: str) -> tuple[SubImage, tuple[PeVliwBundle, ...]]:
+    c = parse_sabin_container(raw, filename)
+    sub = c.sub_images[0]
+    pe_seg = next(s for s in sub.segments if s.pe_bundle_count is not None)
+    return sub, extract_pe_vliw_bundles(raw, sub, pe_seg)
+
+
+def run_e9890_pe_replay_proofs(sabin_dir: Path) -> dict:
+    """Run all E9890 Wave 3 live unmodified PE VLIW replay proofs across 9 ZIMA containers.
+
+    Proves 100% template execution (`bundles_executed == codebook_bundles`, 0 unknown ops)
+    and bit-exact output parity against independent pure-Python mathematical/DSP references for:
+      1. `sa_fec_enc32.bin`          (60/60 bundles): GF(2^8, 0x11D) Reed-Solomon RS(N, N-32)
+      2. `sa_zphdefdet.bin`          (41/41 bundles): Bayer gather + 18-sample order-statistic/median
+      3. `sa_dcv.bin`                (26/26 bundles): Q9 vertical polyphase FIR filter
+      4. `sa_bayes_tracker.bin`      (19/19 bundles): 4-to-2 UYVY nibble packer (all 3 tail cases)
+      5. `sa_bayes_tracker_edge.bin` (19/19 bundles): 4-to-2 UYVY nibble packer (all 3 tail cases)
+      6. `sa_aed.bin`                (37/37 bundles): 2D Q23 affine-warp Q12 bilinear interpolator
+      7. `sa_sftfcs.bin`             (85/85 bundles): 3-stage 4x4/4x4/2x2 YUV box-filter pyramid
+      8. `sa_nlap.bin`               (93/93 bundles): 2-plane Bayer Nonlinear Laplacian filter
+      9. `sa_cecil.bin`             (127/127 bundles): 2D affine EIS motion-vector residual evaluator
+    """
+    results: dict[str, dict] = {}
+
+    # ------------------------------------------------------------------ #
+    # 1. sa_fec_enc32.bin (60/60 bundles): GF(2^8, 0x11D) RS(N, N-32)
+    # ------------------------------------------------------------------ #
+    fec_raw = (sabin_dir / "sa_fec_enc32.bin").read_bytes()
+    fec_sub, fec_bnds = _load_primary_codebook(fec_raw, "sa_fec_enc32.bin")
+    fec_seg1 = fec_sub.segments[1]
+    fec_code = fec_raw[
+        fec_sub.file_offset + fec_sub.payload_offset + fec_seg1.src_offset :
+        fec_sub.file_offset + fec_sub.payload_offset + fec_seg1.src_offset + fec_seg1.size
+    ]
+    fec_seg5 = fec_sub.segments[5]
+    fec_tables = fec_raw[
+        fec_sub.file_offset + fec_sub.payload_offset + fec_seg5.src_offset :
+        fec_sub.file_offset + fec_sub.payload_offset + fec_seg5.src_offset + fec_seg5.size
+    ]
+    # Verify seg[5] entry 1 matches standard RS(N, N-32) generator polynomial g(x)
+    g_from_seg5 = tuple(
+        b for ti in range(4) for b in fec_tables[ti * 0x800 + 8 : ti * 0x800 + 16]
+    )
+    assert g_from_seg5 == _ref_rs32_generator(), "sa_fec_enc32 seg[5] table mismatch vs GF(2^8,0x11D) RS32"
+    fec_exec: set[int] = set()
+    fec_vecs: list[dict] = []
+    fec_cases = [
+        ("1B_p32", 1, 32, 1),
+        ("2B_p32", 2, 32, 1),
+        ("16B_p32", 16, 32, 1),
+        ("223B_RS255_223", 223, 32, 1),
+        ("16B_p16", 16, 16, 1),
+        ("16B_p1", 16, 1, 1),
+        ("3x16B_interleaved_p32", 16, 32, 3),
+    ]
+    for label, mlen, plen, ncw in fec_cases:
+        mem = bytearray(0x20000)
+        tbl_base = 0x13800
+        src_base = 0x16000
+        dst_base = 0x18000
+        mem[tbl_base : tbl_base + len(fec_tables)] = fec_tables
+        msgs = [bytes(((cw * 53 + i * 29 + 7) & 0xFF) for i in range(mlen)) for cw in range(ncw)]
+        # Interleaved column-major layout (stride = ncw bytes)
+        for i in range(mlen):
+            for cw in range(ncw):
+                mem[src_base + i * ncw + cw] = msgs[cw][i]
+        mem[dst_base : dst_base + (plen + 4) * ncw] = b"\xEE" * ((plen + 4) * ncw)
+        sim = ZimaPeVliwSimulator()
+        sim.lmem[0] = ncw
+        sim.lmem[1] = mlen - 1
+        sim.lmem[2] = src_base
+        sim.lmem[3] = plen - 1
+        sim.lmem[4] = dst_base
+        for ti in range(4):
+            sim.lmem[5 + ti] = tbl_base + ti * 0x800
+        cyc = sim.run(fec_code, fec_bnds, fec_seg1.dst_addr + 0x34, mem, code_base=fec_seg1.dst_addr)
+        fec_exec |= sim.executed_bundle_indices
+        for cw in range(ncw):
+            got_p = bytes(mem[dst_base + j * ncw + cw] for j in range(plen))
+            exp_p = _ref_rs32_encode(msgs[cw], plen)
+            assert got_p == exp_p, f"sa_fec_enc32 mismatch {label} cw={cw}: {got_p.hex()} != {exp_p.hex()}"
+        guard_ok = mem[dst_base + plen * ncw : dst_base + (plen + 4) * ncw] == b"\xEE" * (4 * ncw)
+        assert guard_ok, f"sa_fec_enc32 guard overwritten on {label}"
+        fec_vecs.append({"label": label, "msg_len": mlen, "parity_len": plen, "codewords": ncw, "cycles": cyc, "guard_ok": True, "pass": True})
+    fec_unk = sum(disassemble_pe_bundle(b).unknown_count for b in fec_bnds)
+    assert fec_unk == 0 and len(fec_exec) == len(fec_bnds)
+    results["sa_fec_enc32"] = {
+        "file": "sa_fec_enc32.bin",
+        "codebook_bundles": len(fec_bnds),
+        "codebook_unknown_ops": fec_unk,
+        "bundles_executed": len(fec_exec),
+        "vectors": fec_vecs,
+        "pass": True,
+    }
+
+    # ------------------------------------------------------------------ #
+    # 2. sa_zphdefdet.bin (41/41 bundles): Bayer gather + 18-sample order-stat
+    # ------------------------------------------------------------------ #
+    zph_raw = (sabin_dir / "sa_zphdefdet.bin").read_bytes()
+    zph_sub, zph_bnds = _load_primary_codebook(zph_raw, "sa_zphdefdet.bin")
+    zph_code, zph_base = extract_scalar_code_region(zph_raw, zph_sub)
+    zph_exec: set[int] = set()
+    zph_vecs: list[dict] = []
+    # Kernel 1 (0x001c): 1- or 2-row strided 16-bit Bayer gather + right-shift
+    row0_zph = [100 + i * 7 for i in range(64)]
+    row1_zph = [500 + i * 11 for i in range(64)]
+    for label, rows_mode, flag_a, flag_b in [("1row_eq", 1, 0, 0), ("2row_neq", 2, 1, 0), ("2row_eq", 2, 1, 1)]:
+        mem = bytearray(0x4000)
+        dst_a, src0_a, src1_a = 0x2000, 0x1000, 0x1200
+        for i in range(64):
+            struct.pack_into("<H", mem, src0_a + 2 * i, row0_zph[i])
+            struct.pack_into("<H", mem, src1_a + 2 * i, row1_zph[i])
+        sim = ZimaPeVliwSimulator()
+        sim.regs[5] = dst_a
+        sim.regs[6] = src0_a
+        sim.regs[7] = src1_a
+        sim.lmem[0] = 2          # start_x
+        sim.lmem[1] = flag_a
+        sim.lmem[2] = flag_b
+        sim.lmem[3] = 3          # stride (u16 elements)
+        sim.lmem[4] = 1          # col_off
+        sim.lmem[5] = 4          # extra_off when flag_a != flag_b
+        sim.lmem[6] = 2          # right-shift
+        sim.lmem[7] = 5          # count per row
+        sim.lmem[8] = rows_mode  # 1 or 2 rows
+        sim.lmem[9] = 1          # sub_off
+        cyc = sim.run(zph_code, zph_bnds, 0x001C, mem, code_base=zph_base)
+        zph_exec |= sim.executed_bundle_indices
+        ref: list[int] = []
+        for row in ([row0_zph, row1_zph] if rows_mode == 2 else [row0_zph]):
+            for i in range(5):
+                idx_p = (i + 2 - 1) * 3 + 1 + (0 if flag_a == flag_b else 4)
+                ref.append(row[idx_p] >> 2)
+        n_out = 10 if rows_mode == 2 else 5
+        got = list(struct.unpack_from(f"<{n_out}H", mem, dst_a))
+        assert got == ref, f"sa_zphdefdet gather mismatch {label}: {got} != {ref}"
+        zph_vecs.append({"kernel": "bayer_gather", "label": label, "cycles": cyc, "pass": True})
+    # Kernel 2 (0x00cc): 18-sample order-statistic / median finder
+    # R5=arr_ptr, R6=parity_count (even -> (s[k-1]+s[k])>>1, odd -> s[k]), R7=k
+    arr18 = [420, 15, 999, 102, 55, 888, 300, 12, 777, 44, 650, 200, 91, 512, 33, 801, 120, 60]
+    s18 = sorted(arr18)
+    for label, cnt, k_ord in [("even_n18_k9", 18, 9), ("odd_n17_k8", 17, 8), ("even_n12_k6", 12, 6), ("odd_n15_k7", 15, 7), ("even_n10_k5", 10, 5)]:
+        mem = bytearray(0x4000)
+        arr_a = 0x1000
+        for i, v in enumerate(arr18):
+            struct.pack_into("<H", mem, arr_a + 2 * i, v)
+        sim = ZimaPeVliwSimulator()
+        sim.regs[5] = arr_a
+        sim.regs[6] = cnt
+        sim.regs[7] = k_ord
+        cyc = sim.run(zph_code, zph_bnds, 0x00CC, mem, code_base=zph_base)
+        zph_exec |= sim.executed_bundle_indices
+        exp = ((s18[k_ord - 1] + s18[k_ord]) >> 1) if (cnt & 1) == 0 else s18[k_ord]
+        assert sim.regs[0] == exp, f"sa_zphdefdet median mismatch {label}: got={sim.regs[0]} exp={exp}"
+        zph_vecs.append({"kernel": "order_stat18", "label": label, "cycles": cyc, "result": sim.regs[0], "pass": True})
+    zph_unk = sum(disassemble_pe_bundle(b).unknown_count for b in zph_bnds)
+    assert zph_unk == 0 and len(zph_exec) == len(zph_bnds)
+    results["sa_zphdefdet"] = {
+        "file": "sa_zphdefdet.bin",
+        "codebook_bundles": len(zph_bnds),
+        "codebook_unknown_ops": zph_unk,
+        "bundles_executed": len(zph_exec),
+        "vectors": zph_vecs,
+        "pass": True,
+    }
+
+    # ------------------------------------------------------------------ #
+    # 3. sa_dcv.bin (26/26 bundles): Q9 vertical polyphase FIR filter
+    # ------------------------------------------------------------------ #
+    dcv_raw = (sabin_dir / "sa_dcv.bin").read_bytes()
+    dcv_sub, dcv_bnds = _load_primary_codebook(dcv_raw, "sa_dcv.bin")
+    dcv_code, dcv_base = extract_scalar_code_region(dcv_raw, dcv_sub)
+    mem = bytearray(0x20000)
+    n_quads = 3
+    n_px = n_quads * 4
+    n_taps = 4
+    n_out = 2
+    src_va = 0x10000
+    src_rows = [[100 + t * 50 + x * 7 for x in range(n_px)] for t in range(n_taps)]
+    for t in range(n_taps):
+        for x in range(n_px):
+            struct.pack_into("<H", mem, src_va + (t * n_px + x) * 2, src_rows[t][x])
+    weights = [[128, 256, 128, 0], [64, 192, 192, 64]]
+    w_vas = [0x14000, 0x14020]
+    dst_vas = [0x18000, 0x18100]
+    for j in range(n_out):
+        for t in range(n_taps):
+            struct.pack_into("<h", mem, w_vas[j] + 2 * t, weights[j][t])
+    sim = ZimaPeVliwSimulator()
+    sim.lmem[0] = n_quads - 2
+    sim.lmem[2] = n_taps - 3
+    sim.lmem[3] = n_out - 2
+    sim.lmem[4] = n_taps - 3
+    sim.lmem[10] = src_va
+    sim.lmem[31] = dst_vas[1] - 4
+    sim.lmem[71] = w_vas[1]
+    sim.regs[5] = 71
+    sim.regs[6] = w_vas[0]
+    sim.regs[7] = src_va
+    sim.regs[8] = weights[0][0]
+    sim.regs[12] = n_quads - 2
+    sim.regs[13] = n_quads - 2
+    sim.regs[14] = dst_vas[0] - 4
+    dcv_cyc = sim.run(dcv_code, dcv_bnds, 0x001C, mem, code_base=dcv_base)
+    for j in range(n_out):
+        got_row = list(struct.unpack_from(f"<{n_px}H", mem, dst_vas[j]))
+        ref_row = [
+            ((src_rows[0][x] << 2) + sum(((src_rows[1 + t][x] * weights[j][t] + 256) >> 9) for t in range(n_taps - 1))) & 0xFFFF
+            for x in range(n_px)
+        ]
+        assert got_row == ref_row, f"sa_dcv mismatch row {j}: got={got_row} ref={ref_row}"
+    dcv_unk = sum(disassemble_pe_bundle(b).unknown_count for b in dcv_bnds)
+    assert dcv_unk == 0 and len(sim.executed_bundle_indices) == len(dcv_bnds)
+    results["sa_dcv"] = {
+        "file": "sa_dcv.bin",
+        "codebook_bundles": len(dcv_bnds),
+        "codebook_unknown_ops": dcv_unk,
+        "bundles_executed": len(sim.executed_bundle_indices),
+        "cycles": dcv_cyc,
+        "out_rows": n_out,
+        "taps": n_taps,
+        "pixels_per_row": n_px,
+        "pass": True,
+    }
+
+    # ------------------------------------------------------------------ #
+    # 4 & 5. sa_bayes_tracker.bin & sa_bayes_tracker_edge.bin (19/19 each)
+    # ------------------------------------------------------------------ #
+    for bt_name in ("sa_bayes_tracker.bin", "sa_bayes_tracker_edge.bin"):
+        bt_key = bt_name.removesuffix(".bin")
+        bt_raw = (sabin_dir / bt_name).read_bytes()
+        bt_sub, bt_bnds = _load_primary_codebook(bt_raw, bt_name)
+        bt_code, bt_base = extract_scalar_code_region(bt_raw, bt_sub)
+        bt_exec: set[int] = set()
+        bt_vecs: list[dict] = []
+        for n_bytes, l0, tail_off in ((24, 2, 44), (28, 2, 40), (32, 2, 20), (36, 3, 44)):
+            mem = bytearray(0x20000)
+            src_a, dst_a = 0x10000, 0x14000
+            src_b = bytes(((i * 37 + 13) & 0xFF) for i in range(n_bytes))
+            mem[src_a : src_a + n_bytes] = src_b
+            sim = ZimaPeVliwSimulator()
+            sim.regs[5] = src_a
+            sim.regs[6] = dst_a
+            sim.lmem[0] = l0
+            sim.lmem[1] = tail_off
+            cyc = sim.run(bt_code, bt_bnds, 0x001C, mem, code_base=bt_base)
+            bt_exec |= sim.executed_bundle_indices
+            got_b = bytes(mem[dst_a : dst_a + n_bytes // 2])
+            ref_b = bytearray()
+            for k in range(0, n_bytes, 4):
+                b0, b1, b2, b3 = src_b[k : k + 4]
+                ref_b.append((b3 & 0xF0) | (b1 >> 4))
+                ref_b.append((b2 & 0xF0) | (b0 >> 4))
+            assert got_b == bytes(ref_b), f"{bt_name} mismatch n={n_bytes}"
+            bt_vecs.append({"in_bytes": n_bytes, "tail_mod12": n_bytes % 12, "cycles": cyc, "pass": True})
+        bt_unk = sum(disassemble_pe_bundle(b).unknown_count for b in bt_bnds)
+        assert bt_unk == 0 and len(bt_exec) == len(bt_bnds)
+        results[bt_key] = {
+            "file": bt_name,
+            "codebook_bundles": len(bt_bnds),
+            "codebook_unknown_ops": bt_unk,
+            "bundles_executed": len(bt_exec),
+            "vectors": bt_vecs,
+            "pass": True,
+        }
+
+    # ------------------------------------------------------------------ #
+    # 6. sa_aed.bin (37/37 bundles): 2D Q23 affine-warp Q12 bilinear interp
+    # ------------------------------------------------------------------ #
+    aed_raw = (sabin_dir / "sa_aed.bin").read_bytes()
+    aed_sub, aed_bnds = _load_primary_codebook(aed_raw, "sa_aed.bin")
+    aed_seg0 = aed_sub.segments[0]
+    aed_code = aed_raw[
+        aed_sub.file_offset + aed_sub.payload_offset + aed_seg0.src_offset :
+        aed_sub.file_offset + aed_sub.payload_offset + aed_seg0.src_offset + aed_seg0.size
+    ]
+    mem = bytearray(0x20000)
+    src_w, src_h, dst_w, dst_h = 16, 16, 6, 4
+    src_a, dst_a = 0x10000, 0x14000
+    src_img = bytes(((y * 17 + x * 11 + 5) & 0xFF) for y in range(src_h) for x in range(src_w))
+    mem[src_a : src_a + len(src_img)] = src_img
+    a_c = int(1.15 * (1 << 23))
+    b_c = int(0.20 * (1 << 23))
+    c_c = int(0.18 * (1 << 23))
+    d_c = int(1.05 * (1 << 23))
+    cx, cy = 1, 1
+    u0 = int(4.25 * (1 << 23))
+    v0 = int(3.75 * (1 << 23))
+    sh_int, sh_frac, one_frac, sh_out, y0 = 23, 11, 4096, 17, 0
+    sim = ZimaPeVliwSimulator()
+    for idx_l, val_l in (
+        (0, dst_h), (1, dst_w), (2, cx), (3, cy), (4, u0), (5, v0),
+        (6, b_c), (7, a_c), (8, c_c), (9, d_c), (0xA, sh_int),
+        (0xB, sh_frac), (0xC, one_frac), (0xD, sh_out), (0xE, y0),
+    ):
+        sim.lmem[idx_l] = val_l & 0xFFFFFFFF
+    sim.regs[5] = src_a
+    sim.regs[6] = src_w
+    sim.regs[7] = dst_a
+    aed_cyc = sim.run(aed_code, aed_bnds, aed_seg0.dst_addr + 0x1C, mem, code_base=aed_seg0.dst_addr)
+    got_aed = list(struct.unpack_from(f"<{dst_w * dst_h}H", mem, dst_a))
+    ref_aed = []
+    for y in range(y0, y0 + dst_h):
+        dy = y - cy
+        for x in range(dst_w):
+            dx = x - cx
+            u = (dx * a_c - dy * b_c + u0) & 0xFFFFFFFF
+            v = (dx * c_c + dy * d_c + v0) & 0xFFFFFFFF
+            ix, iy = u >> sh_int, v >> sh_int
+            fx, fy = (u - (ix << sh_int)) >> sh_frac, (v - (iy << sh_int)) >> sh_frac
+            fx1, fy1 = one_frac - fx, one_frac - fy
+            p00 = src_img[iy * src_w + ix]
+            p10 = src_img[iy * src_w + ix + 1]
+            p01 = src_img[(iy + 1) * src_w + ix]
+            p11 = src_img[(iy + 1) * src_w + ix + 1]
+            ref_aed.append(((p00 * fx1 * fy1 + p10 * fx * fy1 + p01 * fx1 * fy + p11 * fx * fy) >> sh_out) & 0xFFFF)
+    assert got_aed == ref_aed, "sa_aed bilinear warp mismatch"
+    aed_unk = sum(disassemble_pe_bundle(b).unknown_count for b in aed_bnds)
+    assert aed_unk == 0 and len(sim.executed_bundle_indices) == len(aed_bnds)
+    results["sa_aed"] = {
+        "file": "sa_aed.bin",
+        "codebook_bundles": len(aed_bnds),
+        "codebook_unknown_ops": aed_unk,
+        "bundles_executed": len(sim.executed_bundle_indices),
+        "cycles": aed_cyc,
+        "output_pixels": dst_w * dst_h,
+        "pass": True,
+    }
+
+    # ------------------------------------------------------------------ #
+    # 7. sa_sftfcs.bin (85/85 bundles): 3-stage 4x4/4x4/2x2 YUV pyramid
+    # ------------------------------------------------------------------ #
+    sf_raw = (sabin_dir / "sa_sftfcs.bin").read_bytes()
+    sf_sub, sf_bnds = _load_primary_codebook(sf_raw, "sa_sftfcs.bin")
+    sf_seg0 = sf_sub.segments[0]
+    sf_code = sf_raw[
+        sf_sub.file_offset + sf_sub.payload_offset + sf_seg0.src_offset :
+        sf_sub.file_offset + sf_sub.payload_offset + sf_seg0.src_offset + sf_seg0.size
+    ]
+    mem = bytearray(0x20000)
+    src_a = 0x10000
+    y1_a, u1_a, v1_a = 0x14000, 0x15000, 0x16000
+    y2_a, u2_a, v2_a = 0x17000, 0x18000, 0x19000
+    y3_a, u3_a, v3_a = 0x1A000, 0x1B000, 0x1C000
+    uyvy = bytearray(64 * 2 * 32)
+    for y in range(32):
+        for x in range(0, 64, 2):
+            off_u = y * 128 + x * 2
+            uyvy[off_u : off_u + 4] = bytes([
+                ((x * 7 + y * 13 + 40) * 3) & 0xFF,
+                (x * 5 + y * 11 + 17) & 0xFF,
+                ((x * 11 + y * 5 + 190) * 5) & 0xFF,
+                (x * 5 + y * 11 + 29) & 0xFF,
+            ])
+    mem[src_a : src_a + len(uyvy)] = uyvy
+    sim = ZimaPeVliwSimulator()
+    sim.regs[5] = src_a - 2
+    sim.regs[6] = y1_a - 1
+    sim.regs[7] = u1_a - 1
+    for i_l, addr_l in enumerate((y1_a, u1_a, v1_a, y2_a, u2_a, v2_a, y3_a, u3_a, v3_a)):
+        sim.lmem[i_l] = addr_l - 1
+    sf_cyc = sim.run(sf_code, sf_bnds, sf_seg0.dst_addr + 0x1C, mem, code_base=sf_seg0.dst_addr)
+    ref_y1, ref_u1, ref_v1 = bytearray(), bytearray(), bytearray()
+    for ty in range(8):
+        for tx in range(8):
+            sy_l = sy_r = su = sv = 0
+            for dy in range(4):
+                row_o = (ty * 4 + dy) * 128 + tx * 16
+                for dx in range(4):
+                    u_b, y0_b, v_b, y1_b = uyvy[row_o + dx * 4 : row_o + dx * 4 + 4]
+                    su += u_b - 128
+                    sv += v_b - 128
+                    if dx < 2:
+                        sy_l += y0_b + y1_b
+                    else:
+                        sy_r += y0_b + y1_b
+            ref_y1.extend(((sy_l + 8) >> 4, (sy_r + 8) >> 4))
+            ref_u1.append((_ref_round_div_pow2_signed(su, 4) + 128) & 0xFF)
+            ref_v1.append((_ref_round_div_pow2_signed(sv, 4) + 128) & 0xFF)
+    got_y1 = b"".join(bytes(mem[y1_a + r * 24 : y1_a + r * 24 + 16]) for r in range(8))
+    got_u1 = b"".join(bytes(mem[u1_a + r * 16 : u1_a + r * 16 + 8]) for r in range(8))
+    got_v1 = b"".join(bytes(mem[v1_a + r * 16 : v1_a + r * 16 + 8]) for r in range(8))
+    assert got_y1 == bytes(ref_y1) and got_u1 == bytes(ref_u1) and got_v1 == bytes(ref_v1)
+    ref_y2, ref_u2, ref_v2 = bytearray(), bytearray(), bytearray()
+    for ty in range(2):
+        for tx in range(2):
+            sy_l = sy_r = su = sv = 0
+            for dy in range(4):
+                for dx in range(4):
+                    sy_l += ref_y1[(ty * 4 + dy) * 16 + tx * 8 + dx]
+                    sy_r += ref_y1[(ty * 4 + dy) * 16 + tx * 8 + 4 + dx]
+                    su += ref_u1[(ty * 4 + dy) * 8 + tx * 4 + dx] - 128
+                    sv += ref_v1[(ty * 4 + dy) * 8 + tx * 4 + dx] - 128
+            ref_y2.extend(((sy_l + 8) >> 4, (sy_r + 8) >> 4))
+            ref_u2.append((_ref_round_div_pow2_signed(su, 4) + 128) & 0xFF)
+            ref_v2.append((_ref_round_div_pow2_signed(sv, 4) + 128) & 0xFF)
+    assert bytes(mem[y2_a : y2_a + 8]) == bytes(ref_y2)
+    assert bytes(mem[u2_a : u2_a + 4]) == bytes(ref_u2)
+    assert bytes(mem[v2_a : v2_a + 4]) == bytes(ref_v2)
+    ref_y3 = bytes([(ref_y2[0] + ref_y2[1] + ref_y2[4] + ref_y2[5] + 2) >> 2, (ref_y2[2] + ref_y2[3] + ref_y2[6] + ref_y2[7] + 2) >> 2])
+    ref_u3 = bytes([(_ref_round_div_pow2_signed(sum(x - 128 for x in ref_u2), 2) + 128) & 0xFF])
+    ref_v3 = bytes([(_ref_round_div_pow2_signed(sum(x - 128 for x in ref_v2), 2) + 128) & 0xFF])
+    assert bytes(mem[y3_a : y3_a + 2]) == ref_y3 and bytes(mem[u3_a : u3_a + 1]) == ref_u3 and bytes(mem[v3_a : v3_a + 1]) == ref_v3
+    sf_unk = sum(disassemble_pe_bundle(b).unknown_count for b in sf_bnds)
+    assert sf_unk == 0 and len(sim.executed_bundle_indices) == len(sf_bnds)
+    results["sa_sftfcs"] = {
+        "file": "sa_sftfcs.bin",
+        "codebook_bundles": len(sf_bnds),
+        "codebook_unknown_ops": sf_unk,
+        "bundles_executed": len(sim.executed_bundle_indices),
+        "cycles": sf_cyc,
+        "pyramid_planes_verified": 9,
+        "pass": True,
+    }
+
+    # ------------------------------------------------------------------ #
+    # 8. sa_nlap.bin (93/93 bundles): 2-plane Bayer Nonlinear Laplacian
+    # ------------------------------------------------------------------ #
+    nl_raw = (sabin_dir / "sa_nlap.bin").read_bytes()
+    nl_sub, nl_bnds = _load_primary_codebook(nl_raw, "sa_nlap.bin")
+    nl_code, nl_base = extract_scalar_code_region(nl_raw, nl_sub)
+    mem = bytearray(0x24000)
+    src_e, src_o = 0x10000, 0x14000
+    dst_e0, dst_e1, dst_o0, dst_o1 = 0x18000, 0x1A000, 0x1C000, 0x1E000
+    for base_a, seed in ((src_e, 11), (src_o, 29)):
+        for y in range(6):
+            for x in range(160):
+                if (x % 6) < 2:
+                    v = (200 + ((x * 53 + y * 97 + seed) % 300)) << 2
+                elif (x % 6) < 4:
+                    v = (2400 + ((x * 131 + y * 71 + seed) % 1200)) << 2
+                else:
+                    v = (1000 + ((x * 197 + y * 43 + seed) % 2500)) << 2
+                struct.pack_into("<H", mem, base_a + (y * 160 + x) * 2, v)
+    for base_a, seed in ((dst_e0, 3), (dst_e1, 7), (dst_o0, 13), (dst_o1, 19)):
+        for y in range(4):
+            for x in range(128):
+                struct.pack_into("<H", mem, base_a + (y * 128 + x) * 2, (400 + ((x * 41 + y * 83 + seed) % 3200)) << 2)
+    nl_params = {
+        0x00: 768, 0x01: 900, 0x02: 640, 0x03: 60, 0x04: 512, 0x05: 450,
+        0x06: 600, 0x07: 2200, 0x0A: 256, 0x0B: 1500, 0x0C: 128, 0x0D: 256,
+        0x0E: 300, 0x0F: 16384, 0x10: 14000, 0x11: 128, 0x12: 96,
+        0x13: dst_e0, 0x14: dst_o0, 0x15: dst_e1, 0x16: dst_o1, 0x17: src_e, 0x18: src_o,
+    }
+    ref_mem = bytearray(mem)
+    sim = ZimaPeVliwSimulator()
+    for k, v in nl_params.items():
+        sim.lmem[k] = v & 0xFFFFFFFF
+    sim.regs[5], sim.regs[6], sim.regs[9], sim.regs[10] = 0, 1, 4, 8
+    nl_cyc = sim.run(nl_code, nl_bnds, 0x001C, mem, code_base=nl_base)
+    ped = nl_params[0x0C]
+    for row in range(4):
+        odd = row & 1
+        pr = row >> 1
+        sb_a = nl_params[0x18] if odd else nl_params[0x17]
+        d0_a = nl_params[0x14] if odd else nl_params[0x13]
+        d1_a = nl_params[0x16] if odd else nl_params[0x15]
+        def _rd_s(xx: int, yy: int) -> int:
+            return struct.unpack_from("<H", ref_mem, sb_a + (yy * 160 + xx) * 2)[0]
+        def _calc_d(xx: int, yy: int) -> int:
+            return _ref_nlap_pixel_delta(_rd_s(xx, yy), _rd_s(xx - 1, yy), _rd_s(xx + 1, yy), _rd_s(xx, yy - 1), _rd_s(xx, yy + 1), nl_params)
+        ys, x0 = pr + 1, 14 + odd
+        prev_d = _calc_d(x0 + 1, ys)
+        r1_g = nl_params[0x0E] if odd else nl_params[0x0D]
+        r2_g = nl_params[0x10] if odd else nl_params[0x0F]
+        for k in range(8):
+            xk = x0 + 2 * (k + 1)
+            d0, d1 = _calc_d(xk, ys), _calc_d(xk + 1, ys)
+            ro = (pr * 128 + 2 * k) * 2
+            a0 = ((struct.unpack_from("<H", ref_mem, d0_a + ro)[0] + 2) >> 2) - ped
+            b0 = ((struct.unpack_from("<H", ref_mem, d1_a + ro)[0] + 2) >> 2) - ped
+            a1 = ((struct.unpack_from("<H", ref_mem, d0_a + ro + 2)[0] + 2) >> 2) - ped
+            b1 = ((struct.unpack_from("<H", ref_mem, d1_a + ro + 2)[0] + 2) >> 2) - ped
+            sel0, sel1 = (prev_d, d0) if odd else (d0, d1)
+            avg0, avg1 = (prev_d + d0 + 1) >> 1, (d0 + d1 + 1) >> 1
+            struct.pack_into("<H", ref_mem, d0_a + ro, min(max(a0 + sel0 + ped, 0), 4095) << 2)
+            struct.pack_into("<H", ref_mem, d1_a + ro, min(max((((((b0 * r1_g + 128) >> 8) + avg0) * r2_g + 8192) >> 14) + ped, 0), 4095) << 2)
+            struct.pack_into("<H", ref_mem, d0_a + ro + 2, min(max(a1 + sel1 + ped, 0), 4095) << 2)
+            struct.pack_into("<H", ref_mem, d1_a + ro + 2, min(max((((((b1 * r1_g + 128) >> 8) + avg1) * r2_g + 8192) >> 14) + ped, 0), 4095) << 2)
+            prev_d = d1
+    for b_a in (dst_e0, dst_e1, dst_o0, dst_o1):
+        for r in range(2):
+            assert mem[b_a + r * 256 : b_a + r * 256 + 32] == ref_mem[b_a + r * 256 : b_a + r * 256 + 32], "sa_nlap mismatch"
+    nl_unk = sum(disassemble_pe_bundle(b).unknown_count for b in nl_bnds)
+    assert nl_unk == 0 and len(sim.executed_bundle_indices) == len(nl_bnds)
+    results["sa_nlap"] = {
+        "file": "sa_nlap.bin",
+        "codebook_bundles": len(nl_bnds),
+        "codebook_unknown_ops": nl_unk,
+        "bundles_executed": len(sim.executed_bundle_indices),
+        "cycles": nl_cyc,
+        "row_planes_verified": 8,
+        "pass": True,
+    }
+
+    # ------------------------------------------------------------------ #
+    # 9. sa_cecil.bin (127/127 bundles): 2D affine EIS motion-vector evaluator
+    # ------------------------------------------------------------------ #
+    ce_raw = (sabin_dir / "sa_cecil.bin").read_bytes()
+    ce_sub, ce_bnds = _load_primary_codebook(ce_raw, "sa_cecil.bin")
+    ce_code, ce_base = extract_scalar_code_region(ce_raw, ce_sub)
+    sim = ZimaPeVliwSimulator()
+    a_f, b_f, tx_f = 1.25, -0.5, 3.5
+    c_f, d_f, ty_f = 0.25, 0.75, -2.0
+    for idx_f, val_f in ((0x00, a_f), (0x03, b_f), (0x12, tx_f), (0x06, c_f), (0x09, d_f), (0x1C, ty_f)):
+        m_f, e_f = _to_cecil_fp(val_f)
+        sim.lmem[idx_f] = m_f
+        sim.lmem[idx_f + 1] = e_f
+    sim.lmem[0x24], sim.lmem[0x25], sim.lmem[0x26] = 3, 2, 100
+    sim.lmem[0x3B] = (-1) & 0xFFFFFFFF
+    sim.lmem[0x3C], sim.lmem[0x3D] = 0x100, 0x100
+    ce_pts = [(100, -40, 150, -12, 64), (-64, 80, -120, 44, 32), (0, 0, 4, -2, 16), (40, 20, 44, 23, 48), (80, -60, 10, 50, 20)]
+    ce_vecs: list[dict] = []
+    sum_w = 0
+    sum_acc = 0.0
+    dummy_mem = bytearray(64)
+    for x, y, dx, dy, w in ce_pts:
+        sim.lmem[0x02] = x & 0xFFFFFFFF
+        sim.lmem[0x05] = y & 0xFFFFFFFF
+        sim.lmem[0x08] = x & 0xFFFFFFFF
+        sim.lmem[0x0B] = y & 0xFFFFFFFF
+        sim.lmem[0x22] = dx & 0xFFFFFFFF
+        sim.lmem[0x23] = dy & 0xFFFFFFFF
+        sim.lmem[0x30] = w
+        cyc = sim.run(ce_code, ce_bnds, 0x001C, dummy_mem, code_base=ce_base)
+        got_xf = _from_cecil_fp(sim.lmem[0x14], sim.lmem[0x15])
+        got_yf = _from_cecil_fp(sim.lmem[0x1E], sim.lmem[0x1F])
+        ref_xf = a_f * x + b_f * y + tx_f
+        ref_yf = c_f * x + d_f * y + ty_f
+        assert abs(got_xf - ref_xf) < 1e-6 and abs(got_yf - ref_yf) < 1e-6
+        px_i, py_i = _pe_s32(sim.lmem[0x20]), _pe_s32(sim.lmem[0x21])
+        ex, ey = (px_i - x) - dx, (py_i - y) - dy
+        exp_r2 = ex * ex + ey * ey
+        got_r2 = _pe_s32(sim.lmem[0x27])
+        assert got_r2 == exp_r2, f"sa_cecil r2 mismatch: got={got_r2} exp={exp_r2}"
+        sum_w += w
+        sum_acc += exp_r2 * w
+        assert _pe_s32(sim.lmem[0x39]) == sum_w
+        assert abs(_from_cecil_fp(sim.lmem[0x33], sim.lmem[0x34]) - sum_acc) < 1e-3
+        ce_vecs.append({"pt": [x, y], "r2": got_r2, "cycles": cyc, "pass": True})
+    ce_unk = sum(disassemble_pe_bundle(b).unknown_count for b in ce_bnds)
+    assert ce_unk == 0 and len(sim.executed_bundle_indices) == len(ce_bnds)
+    results["sa_cecil"] = {
+        "file": "sa_cecil.bin",
+        "codebook_bundles": len(ce_bnds),
+        "codebook_unknown_ops": ce_unk,
+        "bundles_executed": len(sim.executed_bundle_indices),
+        "vectors": ce_vecs,
+        "pass": True,
+    }
+
+    # Corpus-wide PE VLIW decode coverage after Wave 3 (E9890)
+    total_bundles = 0
+    full_o_bundles = 0
+    no_u_bundles = 0
+    unit_conf: dict[str, dict[str, int]] = {
+        u: {"O": 0, "I": 0, "U": 0} for u in ("CTRL", "ALU", "M0", "M1", "LMEM", "XBAR")
+    }
+    for path in sorted(sabin_dir.glob("*.bin")):
+        raw_p = path.read_bytes()
+        if len(raw_p) < 4 or struct.unpack_from("<I", raw_p, 0)[0] != SABIN_MAGIC:
+            continue
+        c_p = parse_sabin_container(raw_p, path.name)
+        for sub_p in c_p.sub_images:
+            for seg_p in sub_p.segments:
+                if seg_p.pe_bundle_count is None:
+                    continue
+                for b in extract_pe_vliw_bundles(raw_p, sub_p, seg_p):
+                    db = disassemble_pe_bundle(b)
+                    total_bundles += 1
+                    if db.confidence == "O":
+                        full_o_bundles += 1
+                    if db.unknown_count == 0:
+                        no_u_bundles += 1
+                    unit_conf["CTRL"][db.ctrl_op.confidence] += 1
+                    for op in db.alu_ops:
+                        unit_conf["ALU"][op.confidence] += 1
+                    if db.m0_op is not None:
+                        unit_conf["M0"][db.m0_op.confidence] += 1
+                    if db.m1_op is not None:
+                        unit_conf["M1"][db.m1_op.confidence] += 1
+                    if db.lmem_op is not None:
+                        unit_conf["LMEM"][db.lmem_op.confidence] += 1
+                    for op in db.xbar_ops:
+                        unit_conf["XBAR"][op.confidence] += 1
+
+    return {
+        "evidence": "E9890",
+        "containers_verified": len(results),
+        "promoted_spec_ready_containers": [
+            "sa_cecil.bin",
+            "sa_dcv.bin",
+            "sa_fec_enc32.bin",
+            "sa_nlap.bin",
+            "sa_zphdefdet.bin",
+        ],
+        "retained_decompiled_nested_containers": [
+            "sa_aed.bin",
+            "sa_bayes_tracker.bin",
+            "sa_bayes_tracker_edge.bin",
+            "sa_sftfcs.bin",
+        ],
+        "total_bundles_executed": sum(r["bundles_executed"] for r in results.values()),
+        "containers": results,
+        "corpus_pe_vliw_decode_coverage": {
+            "total_bundles": total_bundles,
+            "fully_decoded_O_bundles": full_o_bundles,
+            "zero_unknown_bundles": no_u_bundles,
+            "per_unit_confidence": unit_conf,
+        },
+    }
+
+
 # --------------------------------------------------------------------------- #
 # CLI
 # --------------------------------------------------------------------------- #
@@ -3425,6 +4389,10 @@ def main(argv: list[str] | None = None) -> int:
     p_pr = sub.add_parser("pe-replay", help="Run E9667 live unmodified PE VLIW + scalar co-simulation replay proofs.")
     p_pr.add_argument("--sabin-dir", type=Path, required=True)
     p_pr.add_argument("--json", type=Path)
+
+    p_pr3 = sub.add_parser("pe-replay-e9890", help="Run E9890 Wave 3 live unmodified PE VLIW replay proofs across 9 containers.")
+    p_pr3.add_argument("--sabin-dir", type=Path, required=True)
+    p_pr3.add_argument("--json", type=Path)
 
     args = parser.parse_args(argv)
     if args.cmd == "scan":
@@ -3514,6 +4482,20 @@ def main(argv: list[str] | None = None) -> int:
             f"AES-256-CTR {len(a['aes256_ctr_direct_pe_vectors'])}/12 + co-sim + wraparound], "
             f"sa_rotate90 [{len(r['uyvy_rotation_kernels'])}/4 UYVY CW/CCW], "
             f"corpus fully-O bundles={cov['fully_decoded_O_bundles']}/{cov['total_bundles']}"
+        )
+        return 0
+
+    if args.cmd == "pe-replay-e9890":
+        rep = run_e9890_pe_replay_proofs(args.sabin_dir)
+        if args.json:
+            args.json.parent.mkdir(parents=True, exist_ok=True)
+            args.json.write_text(json.dumps(rep, indent=2) + "\n", encoding="utf-8", newline="\n")
+        cov = rep["corpus_pe_vliw_decode_coverage"]
+        print(
+            f"PE VLIW replay proofs OK (E9890): {rep['containers_verified']}/9 containers "
+            f"({rep['total_bundles_executed']} bundles executed, 0 unknown ops), "
+            f"corpus fully-O bundles={cov['fully_decoded_O_bundles']}/{cov['total_bundles']} "
+            f"(zero-U={cov['zero_unknown_bundles']}/{cov['total_bundles']})"
         )
         return 0
 

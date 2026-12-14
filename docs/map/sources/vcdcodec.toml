@@ -42,6 +42,7 @@ records = [
   "E9666:vcdcodec",
   "E9667:vcdcodec",
   "E9668:vcdcodec",
+  "E9890:vcdcodec",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -602,3 +603,10 @@ entities = ["vcdcodec.bin"]
 status = "verified-offline"
 text = "ZIMA SA5 192-bit PE VLIW inner ISA disassembly and fail-closed cycle-accurate simulator (16-reg XBAR[0..15] R0..R15, unified 256-word LMEM 0x00040000..0x000403ff, dual 3-cycle M0/M1 incl. h=0xC 4-byte dual-reg unpack16, 6 ALU lanes, HW loops A/B, CTRL=0x8/0x9/0xE; 2,955/13,204 corpus bundles fully [O]-decoded) prove live bit-exact execution of unmodified sa_aes_sha2.bin (4/4 NIST FIPS 180-4 SHA-256, 2/2 scalar+PE HMAC-SHA256 co-sim, 12/12 NIST SP 800-38A F.5.5 AES-256-CTR full/partial + scalar+PE co-sim + 128-bit ADDC carry wraparound; 117/117 AES & 73/73 SHA bundles, 0 unknown ops) and sa_rotate90.bin (4/4 16x16 & 64x64 UYVY CW/CCW kernels, 17,408 B; 28/28 bundles, 0 unknown ops), promoting both to SPEC_READY (containers 66.21% -> 67.59%, 11/58; 47/58 retained DECOMPILED)."
 evidence = ["E9667:vcdcodec"]
+
+[[claim]]
+id = "VCD53"
+entities = ["vcdcodec.bin"]
+status = "verified-offline"
+text = "ZIMA SA5 192-bit PE VLIW Wave 3 expansion (universal XBAR16 even/odd T0/T1 predicate banks, disambiguated L0:op4 cmp_hi_clrc + CTRL=0xE br_if_nt0_imm0, p1[56:51] lmem_op/m1_wsrc split, unified 4-pointer M0/M1 AGU, L4/L5 signed mul, op0 cmov, asr/clz/clo/min/max/abs_diff/cmp_ge/cmp_gt/sub_cmp_lt, CTRL=0x8/0xA; 0 unexecuted corpus [O] signatures; 2,955 -> 6,563/13,204 corpus bundles fully [O]-decoded, 8,676 zero-U) proves 100% live bit-exact primary-codebook execution across 9 unmodified SABINs (507 templates, 0 unknown ops): promoting 5 zero-nested-sub-image 100%-[O] containers (sa_fec_enc32 RS(N,N-32), sa_zphdefdet Bayer gather + 18-sample median, sa_dcv Q9 vertical FIR, sa_nlap 2-plane Bayer Nonlinear Laplacian, sa_cecil 2D affine EIS FP residual) to SPEC_READY (11 -> 16/58, containers 67.59% -> 71.03%) while honestly retaining 4 primary-replayed nested-overlay containers (sa_bayes_tracker, sa_bayes_tracker_edge, sa_aed, sa_sftfcs) at DECOMPILED."
+evidence = ["E9890:vcdcodec"]
