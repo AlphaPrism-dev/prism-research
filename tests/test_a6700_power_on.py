@@ -130,6 +130,48 @@ class RomArgvTest(unittest.TestCase):
             a6700.parse_sets(["ap:ddr-phy=off,cp-loader=on"])
 
 
+class PowerOnGateTest(unittest.TestCase):
+    """K.2 power-on order: phase 1 (Darwin alone until its power_gate reports Seton) and the phase-2 frame."""
+
+    SETON = {"power_gate": {"state": 1, "seton": True}}
+    INIT = {"power_gate": {"state": 0, "seton": False}}
+
+    def test_phase_one_waits_on_darwin_only(self):
+        self.assertEqual(a6700.running_members(False), ("dw",))
+        self.assertEqual(a6700.running_members(True), ("dw", "cp", "ap"))
+
+    def test_gate_verdicts(self):
+        self.assertEqual(a6700.gate_decision(self.SETON, 3_000_000), "seton")
+        self.assertIsNone(a6700.gate_decision(self.INIT, 3_000_000))
+        self.assertIsNone(a6700.gate_decision(self.INIT, a6700.PRE_MAX_NS - 1))
+        self.assertEqual(a6700.gate_decision(self.INIT, a6700.PRE_MAX_NS), "timeout")
+
+    def test_a_binary_without_power_gate_stops_at_once(self):
+        self.assertEqual(a6700.gate_decision({"vclock_ns": 1}, 1_000_000), "unavailable")
+        self.assertEqual(a6700.gate_decision(None, 0), "unavailable")
+        self.assertEqual(a6700.gate_decision({"power_gate": {"state": 1, "seton": 1}}, 0), "unavailable")
+
+    def test_gate_window_brackets_the_nominal_darwin_time(self):
+        self.assertEqual(a6700.gate_window_ns(7), [6_000_000, 7_000_000])
+
+    def test_phase_two_counts_darwin_from_the_gate_and_the_ap_from_its_start(self):
+        gate = {"darwin_epochs_phase1": 7, "darwin_ns_at_ap_power_on": 7_000_000}
+        epochs, vclocks = a6700.power_on_offsets({"dw": 10, "ap": 3, "cp": 3},
+                                                 {"dw": 10_000_010, "ap": 3_000_000, "cp": 3_000_000}, gate)
+        self.assertEqual(epochs, {"dw": 3, "ap": 3, "cp": 3})
+        self.assertEqual(vclocks, {"dw": 3_000_010, "ap": 3_000_000, "cp": 3_000_000})
+        self.assertTrue(a6700.within_stop_grain(vclocks))   # Darwin overshoot 10 ns, inside its 32 ns grain
+
+    def test_offset_clock_outside_the_grain_and_mismatched_epochs_are_skews(self):
+        gate = {"darwin_epochs_phase1": 7, "darwin_ns_at_ap_power_on": 7_000_000}
+        _, vclocks = a6700.power_on_offsets({"dw": 10, "ap": 3, "cp": 3},
+                                            {"dw": 10_000_100, "ap": 3_000_000, "cp": 3_000_000}, gate)
+        self.assertFalse(a6700.within_stop_grain(vclocks))
+        epochs, _ = a6700.power_on_offsets({"dw": 9, "ap": 3, "cp": 3},
+                                           {"dw": 9_000_000, "ap": 3_000_000, "cp": 3_000_000}, gate)
+        self.assertEqual(len(set(epochs.values())), 2)
+
+
 class StepRecordTest(unittest.TestCase):
     def test_reads_records_until_fn_zero_and_ignores_the_rest(self):
         blob = bytearray(a6700.STEP_TABLE_OFF + 8 * a6700.STEP_REC)

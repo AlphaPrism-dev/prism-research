@@ -64,7 +64,44 @@ def within_stop_grain(vclocks: dict[str, int]) -> bool:
         if ns - low >= (1 << shift):
             return False
     return True
-RTC = "base=2026-01-01T00:00:00,clock=vm"
+
+
+def running_members(gate_reached: bool) -> tuple[str, ...]:
+    """K.2 phase 1 (before the gate) runs and waits for Darwin only; phase 2 runs and waits for all three."""
+    return LOCKSTEP if gate_reached else ("dw",)
+
+
+def gate_decision(sample: dict | None, vclock_ns: int) -> str | None:
+    """K.2 phase 1 verdict at one Darwin boundary: None keeps going; "seton" when power_gate.seton is set;
+    "unavailable" when the boundary JSON has no power_gate (a binary before K.2: stop at once, no wait);
+    "timeout" when Darwin reaches PRE_MAX_NS without Seton."""
+    gate = sample.get("power_gate") if isinstance(sample, dict) else None
+    if not isinstance(gate, dict) or not isinstance(gate.get("seton"), bool):
+        return "unavailable"
+    if gate["seton"]:
+        return "seton"
+    if vclock_ns >= PRE_MAX_NS:
+        return "timeout"
+    return None
+
+
+def gate_window_ns(darwin_epochs: int) -> list[int]:
+    """Boundary sampling cannot see the exact change, so the window is [T_d - Q_PRE, T_d] with T_d the nominal
+    Darwin time E_d * Q_PRE (not the observed vclock, which overshoots by 0..31 ns at shift=5)."""
+    t_d = darwin_epochs * QUANTUM_NS
+    return [t_d - QUANTUM_NS, t_d]
+
+
+def power_on_offsets(raw_epochs: dict[str, int], raw_vclocks: dict[str, int], gate: dict) -> tuple[dict, dict]:
+    """K.2 phase 2 frame: Darwin counts epochs and time from the gate (E_d, T_d); AP and CP count from their own
+    start, which is the gate time. Returns (epochs, vclocks) in that frame for the drift guard."""
+    base_epoch = {"dw": gate["darwin_epochs_phase1"], "ap": 0, "cp": 0}
+    base_ns = {"dw": gate["darwin_ns_at_ap_power_on"], "ap": 0, "cp": 0}
+    return ({n: raw_epochs[n] - base_epoch[n] for n in raw_epochs},
+            {n: raw_vclocks[n] - base_ns[n] for n in raw_vclocks})
+
+
+RTC ="base=2026-01-01T00:00:00,clock=vm"
 ESRAM_BASE = 0xFE000000
 ESRAM_SIZE = 0x1000000
 #: Common step-record table at 0xFE069428 in eSRAM (E6700004, E6700006).
@@ -79,6 +116,11 @@ DW_SRAM = (0x20000000, 0x4000)
 #: E6700011 run values [A] (docs/A6700_SESSION_SETUP.md, Darwin machine).
 DARWIN_ADC = "0.0:0x800/0.1:0x800/0.2:0x800/0.3:0x800/1.4:0xE00"
 DARWIN_PINS = "P5B:1"
+#: K.2 power-on order (owner decision 2026-12-14): Darwin runs alone at QUANTUM_NS until its firmware power state
+#: reports Seton (power_gate.seton, [A] stands in for the unknown supply enable); AP and CP then start at Darwin's
+#: nominal gate boundary. PRE_MAX_NS bounds phase 1 in Darwin guest time.
+POWER_ORDER = "darwin->ap+cp"
+PRE_MAX_NS = 10_000_000_000
 SOCK_PATH_MAX = 104
 RUN_PATH_MAX = 100
 RUNS_REL = Path("artifacts") / "a6700-runs"
@@ -454,23 +496,75 @@ def stop_machine(proc: subprocess.Popen) -> None:
         proc.wait()
 
 
+def darwin_power_gate(clients: dict, procs: dict, end_wall: float, flags: dict, result: dict) -> None:
+    """K.2 phase 1: only Darwin runs, one boundary per QUANTUM_NS, until its power_gate reports Seton. On success
+    result["power_on"] holds the gate (E_d, T_d, the window, the sample). Otherwise result["reason"] is set:
+    "signal", "wall", "darwin-power-gate-unavailable" (no power_gate in the boundary JSON: stop at once) or
+    "darwin-power-gate-timeout" (PRE_MAX_NS of Darwin time without Seton). AP and CP are not continued here."""
+    names = running_members(False)
+    client = clients["dw"]
+    client.pump()
+    client.take_events("STOP")
+    client.command("cont")
+    while True:
+        if flags["signal"]:
+            result["reason"] = "signal"
+            return
+        if time.monotonic() > end_wall:
+            result["reason"] = "wall"
+            return
+        for name in names:
+            wait_stop(clients[name], procs[name], name, time.monotonic() + STALL_S)
+        epoch = client.epoch()
+        vclock = client.vclock_ns()
+        text = client.command("qom-get", BOUNDARY_GET)
+        try:
+            sample = json.loads(text)
+        except ValueError:
+            sample = None
+        decision = gate_decision(sample, vclock)
+        if decision == "unavailable":
+            result["reason"] = "darwin-power-gate-unavailable"
+            result["detail"] = "the Darwin boundary JSON has no power_gate (a binary before K.2)"
+            return
+        if decision == "timeout":
+            result["reason"] = "darwin-power-gate-timeout"
+            result["detail"] = (f"Darwin reached {vclock} ns (PRE_MAX_NS {PRE_MAX_NS}) without power_gate.seton: "
+                                f"state {sample['power_gate']['state']}")
+            return
+        if decision == "seton":
+            t_d = epoch * QUANTUM_NS
+            result["power_on"] = {"gate": "darwin power state 0x200026D4 >= 1 (Seton) [A]",
+                                  "darwin_ns_at_ap_power_on": t_d, "darwin_epochs_phase1": epoch,
+                                  "gate_window_ns": gate_window_ns(epoch), "quantum_ns": QUANTUM_NS,
+                                  "power_gate": sample["power_gate"], "darwin_vclock_ns": vclock}
+            return
+        client.send_requests([("cont", None)], expect_reply=False)
+
+
 def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags: dict, run: Path) -> dict:
-    """Run Darwin, CP and AP in lockstep until the AP reaches budget_ns; fail closed on skew. A member that exits
-    before its boundary ends the run as "machine"; an AP SIO link stop (J.2) ends it as "sio-timeout".
+    """K.2 power-on order. Phase 1 (darwin_power_gate): Darwin alone until its power state reports Seton. Phase 2:
+    AP and CP start at Darwin's nominal gate boundary and the three run in lockstep; the drift guard counts in the
+    power_on_offsets frame and the AP budget counts AP time from its own t = 0. A member that exits before its
+    boundary ends the run as "machine"; an AP SIO link stop (J.2) ends it as "sio-timeout".
     The quantum follows the SPI0 and SIO traffic (next_quantum_ns); a binary without the counters keeps QUANTUM_NS."""
     names = list(LOCKSTEP)
-    for name in names:
-        clients[name].pump()
-        clients[name].take_events("STOP")
-    for name in names:
-        clients[name].command("cont")
     result = {"reason": None, "detail": "", "boundaries": 0, "max_skew_ns": 0, "epoch": 0,
               "vclock_ns": {}, "history": [], "drift_policy": "adaptive", "quantum_ns": QUANTUM_NS,
-              "epochs_by_quantum": {}, "frame_counts": {}}
+              "epochs_by_quantum": {}, "frame_counts": {}, "power_on": {}}
     quantum = QUANTUM_NS
     last_epoch = 0
     last_counts = {n: dict(ZERO_COUNTS) for n in names}  # the counters start at zero with the processes
     try:
+        darwin_power_gate(clients, procs, end_wall, flags, result)
+        if result["reason"] is not None:
+            return result
+        gate = result["power_on"]
+        for name in names:                 # phase 2: AP and CP start at Darwin's gate boundary (T_d)
+            clients[name].pump()
+            clients[name].take_events("STOP")
+        for name in names:
+            clients[name].command("cont")
         while True:
             if flags["signal"]:
                 result["reason"] = "signal"
@@ -478,14 +572,15 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
             if time.monotonic() > end_wall:
                 result["reason"] = "wall"
                 break
-            for name in names:
+            for name in running_members(True):
                 wait_stop(clients[name], procs[name], name, time.monotonic() + STALL_S)
             seen = {n: (clients[n].epoch(), clients[n].vclock_ns(), clients[n].status()) for n in names}
-            epochs = {n: v[0] for n, v in seen.items()}
-            vclocks = {n: v[1] for n, v in seen.items()}
-            result["epoch"] = epochs["ap"]
-            result["vclock_ns"] = vclocks
-            result["history"] = (result["history"] + [{"epochs": epochs, "vclock_ns": vclocks,
+            raw_epochs = {n: v[0] for n, v in seen.items()}
+            raw_vclocks = {n: v[1] for n, v in seen.items()}
+            epochs, vclocks = power_on_offsets(raw_epochs, raw_vclocks, gate)
+            result["epoch"] = raw_epochs["ap"]
+            result["vclock_ns"] = raw_vclocks
+            result["history"] = (result["history"] + [{"epochs": raw_epochs, "vclock_ns": raw_vclocks,
                                                        "status": {n: v[2] for n, v in seen.items()}}])[-4:]
             if len(set(epochs.values())) != 1:
                 result["reason"], result["detail"] = "skew", f"epochs differ: {epochs}"
@@ -647,7 +742,7 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     head = binary["emulators_commit"]
     c12 = head[:12] + ("-dirty" if binary["emulators_dirty"] else "")
     build_id = binary["build_id"] or f"dev-override:{binary['sha256'][:8]}"
-    line = start_line(c12, build_id, inputs, run, input_overrides)
+    line = start_line(c12, build_id, inputs, run, input_overrides) + f" order={POWER_ORDER}"
     print(line, flush=True)
     (run / "start.txt").write_text(line + "\n", encoding="utf-8")
 
@@ -752,6 +847,14 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                        "history": result.get("history", []),
                        "ap_guest_ns": ap_ns, "vclock_ns": result.get("vclock_ns", {}),
                        "icount": {n: (state.get(n) or {}).get("icount") for n in MACHINES}}
+    # K.2: the gate record, the Darwin power word at the first MFS5 slave enable (Darwin log) and the I2C lines
+    # (the 0x6B stand-in and the addressed devices), so the gate run reports them without a second read.
+    dw_log = (run / "dw.log").read_text(encoding="utf-8", errors="replace") if (run / "dw.log").is_file() else ""
+    dw_lines = dw_log.splitlines()
+    summary["power_on"] = {"order": POWER_ORDER, **result.get("power_on", {}),
+                           "mfs5_first_enable": next((ln for ln in dw_lines if "mfs5 CSIO slave armed #1" in ln),
+                                                     None),
+                           "i2c_lines": [ln for ln in dw_lines if "0x6B stand-in" in ln or "mfs3 address" in ln][:64]}
     summary["input_recheck"] = recheck_inputs(inputs)
     if not summary["input_recheck"]["ok"]:
         errors.append("input changed during the run: "
