@@ -83,10 +83,12 @@ CP_HW_ON_FILE_SCOPE = {
     "cp-uart": "static bool cp_uart_pl011 = true;",                     # E6700002
     "cp-scu-straps": "static bool cp_scu_straps = true;",               # E6700005
     "cp-ddr-phy": "static bool cp_ddr_phy = true;",                     # 2026-12-14 DDR PHY/eFuse/DDRC
+    "cp-reset-hold": "static bool cp_reset_hold = true;",               # E6700003 CP_RESET holds the cores only
 }
 # Everything else stays opt-in.  Reason classes: stand-in (host-made reply or input), probe, debug,
 # alternative (mutually exclusive or boot mode), input-bound (needs a host file/drive), harness-managed.
 AP_OPT_IN = {
+    "emmc-live-regs": "stand-in",  # plan C: live Samsung eMMC CID/CSD/EXT_CSD, launcher-passed, default off
     "cp-front-key": "stand-in", "cp-img-set-dispres0": "stand-in", "cp-adf-st5-freq10": "stand-in",
     "cp-adf-so10": "stand-in", "cp-adf-so10-vdf": "probe", "cp-adf-svc0165-zero": "probe",
     "cp-seq-probe-ackall": "probe", "cp-seq-probe-zero-sync": "probe", "cp-hdmi-probe-zero": "probe",

@@ -1,0 +1,703 @@
+"""ILCE-6700 power-on: boot the simulator from ROM, the way the camera boots (plan B, B.3).
+
+    venv/bin/python -m tools.research.a6700 power-on [--run-dir D] [--budget S] [--set {ap,cp,dw}:OPT=VAL]...
+
+Python rather than Rust: the launcher is QMP and process orchestration over tools.research.a6700_timebase
+and a6700_run; its parsers (vmdk descriptor, step records, loader log) are pure functions with unit tests.
+
+Zero flags is the normal run. Every ROM-path value is passed explicitly on each machine's argv, so the
+machine defaults stay unchanged. The inputs are the ``[boot] path = "rom"`` set of a6700_inputs.toml.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import platform
+import re
+import select
+import signal
+import struct
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from project_paths import PROJECT_ROOT, emulator_dir
+from tools.research import a6700_inputs, a6700_run
+from tools.research.a6700_timebase import QmpClient, QmpClosed, TimebaseError
+
+SCHEMA = "a6700-power-on/1"
+DEFAULT_BUDGET_S = 120
+DEFAULT_MAX_WALL_S = 1800
+#: Guard for one boundary: a machine that does not pause within this wall time is a stall.
+STALL_S = 120.0
+CONNECT_S = 60.0
+QUANTUM_NS = 1_000_000
+#: Start order: Darwin (SIO chardev server), CP (SPI0 chardev server), then the AP (chardev clients).
+MACHINES = ("dw", "cp", "ap")
+#: The lockstep barrier covers AP and CP only. Darwin runs free: its SIO master in the AP is synchronous
+#: (hw/misc/a6700-sio.c, START blocks under the BQL until Darwin answers), so pausing Darwin deadlocks.
+LOCKSTEP = ("cp", "ap")
+DARWIN_LOCKSTEP_NOTE = ("outside the barrier: the AP SIO master (hw/misc/a6700-sio.c) blocks under the BQL "
+                        "until Darwin answers, which assumes a running Darwin (E6700011 ran it with -icount "
+                        "shift=5 outside lockstep); Darwin has no timebase quantum and is stopped at the end")
+MACHINE_TYPE = {"dw": "sony-a6700-darwin", "cp": "sony-a6700-cp", "ap": "sony-a6700"}
+ICOUNT = {"dw": "shift=5,sleep=off", "cp": "shift=1,sleep=off", "ap": "shift=1,sleep=off"}
+RTC = "base=2026-01-01T00:00:00,clock=vm"
+ESRAM_BASE = 0xFE000000
+ESRAM_SIZE = 0x1000000
+#: Common step-record table at 0xFE069428 in eSRAM (E6700004, E6700006).
+STEP_TABLE_OFF = 0xFE069428 - ESRAM_BASE
+STEP_REC = 32
+STEP_MAX = 64
+#: AP loader log window [A] (E6700004), read at stop from the AP address space.
+LOG_WINDOW = (0x20C000, 0x8000)
+DW_SRAM = (0x20000000, 0x4000)
+#: E6700011 run values [A] (docs/A6700_SESSION_SETUP.md, Darwin machine).
+DARWIN_ADC = "0.0:0x800/0.1:0x800/0.2:0x800/0.3:0x800/1.4:0xE00"
+DARWIN_PINS = "P5B:1"
+SOCK_PATH_MAX = 104
+RUN_PATH_MAX = 100
+RUNS_REL = Path("artifacts") / "a6700-runs"
+BUILD_ROOT_REL = Path("artifacts") / "toolchains" / "qemu-a6700-build"
+SET_RE = re.compile(r"^(ap|cp|dw):([a-z][a-z0-9-]*)=([^,=\s]+)$")
+CODE_RE = re.compile(r"(?<![0-9A-Za-z])-\d{3,4}\b")
+EPILOG = (
+    "A6700_QBIN=<path> (developer-only): run that QEMU binary instead of the build.json lookup. "
+    "No build record is written for it, the summary marks the run as a dev-override, and an uncommitted "
+    "emulators tree is allowed. Never use it for a record. "
+    "A6700_INPUT_OVERRIDE=role=manifest_key[,...] (developer-only, interim): replace a ROM-boot input, e.g. "
+    "emmc_user=emmc_user_xts; the start line and summary.json record it with the input's label."
+)
+
+
+class PowerOnError(RuntimeError):
+    """A refusal before anything starts (exit 2)."""
+
+
+class MachineExit(RuntimeError):
+    """A machine process ended before its next boundary."""
+
+
+# ---- pure helpers (unit-tested) --------------------------------------------------------------------
+
+def vmdk_descriptor(extents: list[tuple[str, int]]) -> str:
+    """A monolithicFlat descriptor: one RW FLAT extent per (absolute file path, sector count)."""
+    lines = ["# Disk DescriptorFile", "version=1", "CID=ffffffff", "parentCID=ffffffff",
+             'createType="monolithicFlat"', "", "# Extent description"]
+    for path, sectors in extents:
+        if sectors <= 0 or '"' in path:
+            raise PowerOnError(f"vmdk extent {path!r} with {sectors} sectors cannot be described")
+        lines.append(f'RW {sectors} FLAT "{path}" 0')
+    lines += ["", "# The Disk Data Base", "#DDB", ""]
+    return "\n".join(lines)
+
+
+def sectors_of(nbytes: int) -> int:
+    """The byte count of a whole-sector input as a 512-byte sector count."""
+    if nbytes % 512:
+        raise PowerOnError(f"input of {nbytes} bytes is not a whole number of 512-byte sectors")
+    return nbytes // 512
+
+
+#: Plan C: the RPMB partition (512 KiB, zero file in the run dir) and the raw user area of the camera
+#: (SEC_COUNT 3817472 = /sys/block/pnflasha/size, read-only input).
+RPMB_BYTES = 524288
+#: The sd trace events of an RPMB block access (hw/sd/trace-events), counted in the AP logs.
+RPMB_EVENTS = ("sdcard_rpmb_read_block", "sdcard_rpmb_write_block")
+USER_RAW_BYTES = 3817472 * 512
+BOOT_PART_BYTES = 4194304
+
+
+def check_emmc_composition(boot0: int, boot1: int, rpmb: int, user: int, default_user: bool) -> int:
+    """The drive as QEMU composes it: boot0 | boot1 | rpmb | user. Every part is whole sectors; with the default
+    raw user input the composed size must be 2 * 4194304 + 524288 + 3817472 * 512 bytes. Returns the total."""
+    for part in (boot0, boot1, rpmb, user):
+        sectors_of(part)
+    total = boot0 + boot1 + rpmb + user
+    if default_user and (user != USER_RAW_BYTES or total != 2 * BOOT_PART_BYTES + RPMB_BYTES + USER_RAW_BYTES):
+        raise PowerOnError(f"eMMC composition {total} bytes (user {user}) is not the raw-dump layout "
+                           f"2*{BOOT_PART_BYTES} + {RPMB_BYTES} + {USER_RAW_BYTES}")
+    return total
+
+
+def parse_input_overrides(text: str) -> dict[str, str]:
+    """A6700_INPUT_OVERRIDE=role=manifest_key[,...] (developer-only): replace a ROM-boot input."""
+    out: dict[str, str] = {}
+    for item in filter(None, (part.strip() for part in text.split(","))):
+        role, sep, key = item.partition("=")
+        if not sep or not role or not key:
+            raise PowerOnError(f"A6700_INPUT_OVERRIDE item {item!r}: expected role=manifest_key")
+        out[role] = key
+    return out
+
+
+def start_line(c12: str, build_id: str, inputs: list[dict], run: Path,
+               overrides: dict[str, str] | None = None) -> str:
+    """The one-line start record; the input labels come from the manifest, not from code."""
+    labels = " ".join(item["label"] for item in inputs)
+    note = "".join(f" input-override={role}={key}" for role, key in (overrides or {}).items())
+    return f"a6700 power-on: boot=rom emulators={c12} build={build_id} inputs {labels}{note} run={run}"
+
+
+def rom_props(paths: dict[str, str]) -> dict[str, dict[str, str]]:
+    """Every ROM-path option per machine, explicit on the argv (no machine default is changed).
+
+    Darwin gets no timebase quantum: its SIO master is synchronous (hw/misc/a6700-sio.c blocks under the
+    BQL until Darwin answers), so Darwin runs free and only AP and CP form the barrier (LOCKSTEP)."""
+    tb = {"timebase-quantum-ns": str(QUANTUM_NS)}
+    return {
+        "dw": {"darwin-image": paths["darwin_fw"], "darwin-link": "dw", "darwin-adc": DARWIN_ADC,
+               "darwin-pins": DARWIN_PINS},
+        "cp": {"cp-bootrom": paths["cp_bootrom"], "cp-loader": "on", "cp-loader-exec": "on",
+               "cp-scu-straps": "on", "cp-bootmode": "0x4", "cp-spi0-slave": "on",
+               "cp-spi0-link": "spi0", **tb},
+        "ap": {"ap-bootrom": paths["ap_bootrom"], "ap-rom-boot": "on", "ap-bootmode": "0x171",
+               "emmc-boot-op": "on", "spacc-id": "on", "spacc-engine": "on", "crypt-emmc-xts": "on",
+               "emmc-boot-size": "0x400000", "emmc-rpmb-size": "0x80000", "emmc-live-regs": "on",
+               "spi0-link": "spi0", "spi0-req": "17.8",
+               "spi0-ack": "18.1", "darwin-link": "dw", **tb},
+    }
+
+
+def machine_argv(binary: str, name: str, run: Path, props: dict[str, str]) -> list[str]:
+    """The QEMU argv of one machine. Chardev servers use server=on,wait=off; the AP connects as client."""
+    for key, value in props.items():
+        if "," in value or "=" in value:
+            raise PowerOnError(f"{name}: option {key}={value!r} cannot be passed on the -M line")
+    machine = ",".join([MACHINE_TYPE[name]] + [f"{k}={v}" for k, v in props.items()])
+    if name == "dw":
+        chardev = ["-chardev", f"socket,id=dw,path={run}/dw.sock,server=on,wait=off"]
+        extra = ["-nodefaults"]
+    elif name == "cp":
+        chardev = ["-chardev", f"socket,id=spi0,path={run}/spi0.sock,server=on,wait=off"]
+        extra = ["-serial", f"file:{run}/cp-uart0.log"]
+    else:
+        chardev = ["-chardev", f"socket,id=dw,path={run}/dw.sock",
+                   "-chardev", f"socket,id=spi0,path={run}/spi0.sock"]
+        extra = ["-drive", f"if=sd,format=qcow2,file={run}/emmc.qcow2",
+                 "-serial", f"file:{run}/ap-uart0.log",
+                 "-d", "unimp,guest_errors", "-D", f"{run}/ap-unimp.log",
+                 "-trace", "sdcard_rpmb_*"]  # plan C: any guest RPMB access is an open finding (ap.log)
+    argv = [binary, "-M", machine, "-S", "-display", "none", "-no-reboot",
+            "-qmp", f"unix:{run}/qmp-{name}.sock,server=on,wait=off"]
+    argv += chardev + extra + ["-icount", ICOUNT[name]]
+    if name != "dw":
+        argv += ["-rtc", RTC]
+    return argv
+
+
+def parse_sets(items: list[str]) -> list[tuple[str, str, str]]:
+    out = []
+    for item in items:
+        match = SET_RE.match(item)
+        if not match:
+            raise PowerOnError(f"--set {item!r}: expected {{ap,cp,dw}}:OPT=VAL with no commas or spaces")
+        out.append(match.groups())
+    return out
+
+
+def printable(raw: bytes) -> str:
+    return "".join(chr(b) for b in raw if 0x20 <= b < 0x7F)
+
+
+#: The loader image range (E6700004): a step record's fn pointer must lie inside it to count.
+LOADER_LO, LOADER_HI = 0xFE040000, 0xFE070000
+
+
+#: Step 1 of the common table. The table is located by this name, not by a fixed address: in the dumped
+#: loader (2026-12-14) it starts at 0xFE06A000, not at the 0xFE069428 quoted in the evidence records.
+STEP_ANCHOR = b"DBG/UPD SW Read"
+
+
+def _record_ok(blob: bytes, off: int) -> tuple[int, int, str] | None:
+    fn, flags = struct.unpack_from("<QQ", blob, off)
+    raw = blob[off + 16:off + STEP_REC].split(b"\0", 1)[0]
+    name = printable(raw)
+    if not (LOADER_LO <= fn < LOADER_HI) or not name.strip() or len(name) != len(raw):
+        return None
+    return fn, flags, name.rstrip()
+
+
+def parse_steps(blob: bytes) -> dict:
+    """Step records {u64 fn, u64 flags, char name[16]} of the common table, read only once the loader has
+    written it: the table starts at the record whose name is STEP_ANCHOR and whose fn lies in the loader
+    image (0xFE040000..0xFE06FFFF). Each further record must be valid too; reading stops at the fn == 0
+    terminator or at the first invalid record. Status "step table not populated" when there is no table."""
+    anchor = None
+    for m in re.finditer(re.escape(STEP_ANCHOR), blob):
+        rec = m.start() - 16
+        if rec >= 0 and _record_ok(blob, rec) is not None:
+            anchor = rec
+            break
+    if anchor is None:
+        return {"status": "step table not populated", "stop": "anchor record not found", "table_at": None,
+                "steps": []}
+    steps = []
+    stop = "end of blob"
+    for i in range(STEP_MAX):
+        off = anchor + i * STEP_REC
+        if off + STEP_REC > len(blob):
+            break
+        if struct.unpack_from("<Q", blob, off)[0] == 0:
+            stop = "terminator"
+            break
+        ok = _record_ok(blob, off)
+        if ok is None:
+            stop = f"invalid record at index {i + 1}"
+            break
+        fn, flags, name = ok
+        steps.append({"step": i + 1, "fn": f"0x{fn:x}", "flags": f"0x{flags:x}", "name": name})
+    status = "populated" if steps else "step table not populated"
+    return {"status": status, "stop": stop, "table_at": f"0x{ESRAM_BASE + anchor:x}", "steps": steps}
+
+
+def log_strings(blob: bytes, min_len: int = 4) -> list[str]:
+    return [m.group().decode("ascii") for m in re.finditer(rb"[\x20-\x7e]{%d,}" % min_len, blob)]
+
+
+def first_failure(lines: list[str], steps: list[dict]) -> dict | None:
+    """Heuristic [I]: the first loader-log line with a negative code, attributed to the last step name
+    seen before it. The record flags are not decoded here (no semantics recorded yet)."""
+    names = [s["name"] for s in steps if s["name"]]
+    current = None
+    for line in lines:
+        for name in names:
+            if name in line:
+                current = name
+        match = CODE_RE.search(line)
+        if match:
+            return {"step": current, "code": match.group(), "line": line}
+    return None
+
+
+# ---- binary and inputs -----------------------------------------------------------------------------
+
+def sha256_file(path: Path) -> str:
+    return a6700_inputs.sha256_file(path)
+
+
+def git_out(directory: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(directory), *args], check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def build_root() -> Path:
+    return Path(os.environ.get("A6700_QEMU_BUILD") or PROJECT_ROOT / BUILD_ROOT_REL)
+
+
+def find_build(bins: Path, head: str) -> Path | None:
+    """The newest bins/<C12>-*/build.json whose emulators_commit is HEAD and whose binary is intact."""
+    found = []
+    for meta in bins.glob(f"{head[:12]}-*/build.json"):
+        data = json.loads(meta.read_text(encoding="utf-8"))
+        binary = meta.parent / "qemu-system-aarch64"
+        if data.get("emulators_commit") == head and binary.is_file():
+            found.append((data.get("created_utc", ""), meta))
+    return max(found)[1] if found else None
+
+
+def run_build(emu: Path) -> str:
+    proc = subprocess.run(["sh", str(emu / "a6700-build")], cwd=str(emu), capture_output=True, text=True)
+    sys.stderr.write(proc.stderr[-3000:])
+    if proc.returncode != 0:
+        raise PowerOnError(f"a6700-build failed with exit {proc.returncode} (see its output above)")
+    for line in proc.stdout.splitlines():
+        if line.startswith("BUILD_ID="):
+            return line.split("=", 1)[1].strip()
+    raise PowerOnError("a6700-build printed no BUILD_ID= line")
+
+
+def resolve_binary(emu: Path) -> dict:
+    head = git_out(emu, "rev-parse", "HEAD")
+    dirty = bool(git_out(emu, "status", "--porcelain", "--untracked-files=no", "--", "."))
+    override = os.environ.get("A6700_QBIN")
+    if override:
+        path = Path(override)
+        if not path.is_file():
+            raise PowerOnError(f"A6700_QBIN={override} is not a file")
+        return {"mode": "dev-override", "path": str(path), "sha256": sha256_file(path),
+                "bytes": path.stat().st_size, "build_id": None, "build_json": None,
+                "emulators_commit": head, "emulators_dirty": dirty}
+    if dirty:
+        raise PowerOnError("emulators/qemu-a6700 has uncommitted changes: power-on runs the binary built "
+                           "from HEAD (commit first, or A6700_QBIN=<path> for a developer run)")
+    bins = build_root() / "bins"
+    meta = find_build(bins, head) if bins.is_dir() else None
+    if meta is None:
+        build_id = run_build(emu)
+        meta = bins / build_id / "build.json"
+        if not meta.is_file():
+            raise PowerOnError(f"a6700-build reported {build_id} but {meta} is missing")
+    data = json.loads(meta.read_text(encoding="utf-8"))
+    binary = meta.parent / "qemu-system-aarch64"
+    if sha256_file(binary) != data["binary"]["sha256"]:
+        raise PowerOnError(f"{binary} differs from its build.json: the frozen binary was changed")
+    return {"mode": "build", "path": str(binary), "sha256": data["binary"]["sha256"],
+            "bytes": data["binary"]["bytes"], "build_id": data["build_id"], "build_json": str(meta),
+            "emulators_commit": data["emulators_commit"], "emulators_dirty": False,
+            "series_commit": data.get("series_commit"), "created_utc": data.get("created_utc")}
+
+
+# ---- run directory and drive -----------------------------------------------------------------------
+
+def make_run_dir(arg: str | None) -> Path:
+    run = Path(arg).resolve() if arg else PROJECT_ROOT / RUNS_REL / ("p-" + dt.datetime.now().strftime("%y%m%d%H%M%S"))
+    if run.exists():
+        raise PowerOnError(f"run directory {run} exists; a run directory is never reused")
+    if len(os.fsencode(str(run))) >= RUN_PATH_MAX:
+        raise PowerOnError(f"run directory path is {len(os.fsencode(str(run)))} bytes (limit {RUN_PATH_MAX}); "
+                           "pass a shorter --run-dir")
+    for sock in ("qmp-dw.sock", "qmp-cp.sock", "qmp-ap.sock", "dw.sock", "spi0.sock"):
+        if len(os.fsencode(f"{run}/{sock}")) >= SOCK_PATH_MAX:
+            raise PowerOnError(f"socket path {run}/{sock} exceeds {SOCK_PATH_MAX} bytes; pass a shorter --run-dir")
+    run.mkdir(parents=True)
+    return run
+
+
+def wait_stop(client: QmpClient, proc: subprocess.Popen, name: str, end: float) -> None:
+    while True:
+        client.pump()
+        if client.take_events("STOP"):
+            return
+        if proc.poll() is not None:
+            raise MachineExit(f"{name} exited with status {proc.returncode} before its next boundary")
+        if time.monotonic() > end:
+            raise TimebaseError(f"{name}: no timebase STOP within {STALL_S:.0f} s (stall)")
+        select.select([client.fileno()], [], [], 0.2)
+
+
+def stop_machine(proc: subprocess.Popen) -> None:
+    """Terminate one machine's process group; when the group signal is refused, kill our own child."""
+    try:
+        a6700_run.terminate_tree(proc)
+    except OSError as exc:
+        print(f"a6700 power-on: group stop of pid {proc.pid} refused ({exc}); killing the child",
+              file=sys.stderr)
+        if proc.poll() is None:
+            proc.kill()
+        proc.wait()
+
+
+def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags: dict) -> dict:
+    """Run AP and CP in lockstep until the AP reaches budget_ns; fail closed on skew. Darwin is outside the
+    barrier (it runs free, see LOCKSTEP and DARWIN_LOCKSTEP_NOTE); the loop only watches that it stays alive."""
+    names = list(LOCKSTEP)
+    for name in names:
+        clients[name].pump()
+        clients[name].take_events("STOP")
+    for name in names:
+        clients[name].command("cont")
+    result = {"reason": None, "detail": "", "boundaries": 0, "max_skew_ns": 0, "epoch": 0,
+              "vclock_ns": {}, "history": []}
+    try:
+        while True:
+            if flags["signal"]:
+                result["reason"] = "signal"
+                break
+            if time.monotonic() > end_wall:
+                result["reason"] = "wall"
+                break
+            if procs["dw"].poll() is not None:
+                result["reason"] = "machine"
+                result["detail"] = f"dw (free-running Darwin) exited with status {procs['dw'].returncode}"
+                break
+            for name in names:
+                wait_stop(clients[name], procs[name], name, time.monotonic() + STALL_S)
+            seen = {n: (clients[n].epoch(), clients[n].vclock_ns(), clients[n].status()) for n in names}
+            epochs = {n: v[0] for n, v in seen.items()}
+            vclocks = {n: v[1] for n, v in seen.items()}
+            result["epoch"] = epochs["ap"]
+            result["vclock_ns"] = vclocks
+            result["history"] = (result["history"] + [{"epochs": epochs, "vclock_ns": vclocks,
+                                                       "status": {n: v[2] for n, v in seen.items()}}])[-4:]
+            if len(set(epochs.values())) != 1:
+                result["reason"], result["detail"] = "skew", f"epochs differ: {epochs}"
+                break
+            skew = max(vclocks.values()) - min(vclocks.values())
+            result["max_skew_ns"] = max(result["max_skew_ns"], skew)
+            if skew:
+                result["reason"], result["detail"] = "skew", f"virtual clocks differ at a boundary: {vclocks}"
+                break
+            paused = {n: v[2] for n, v in seen.items() if v[2] != "paused"}
+            if paused:
+                result["reason"], result["detail"] = "status", f"not paused at a boundary: {paused}"
+                break
+            result["boundaries"] = epochs["ap"]
+            if vclocks["ap"] >= budget_ns:
+                result["reason"] = "budget"
+                break
+            for name in names:
+                clients[name].send_requests([("cont", None)], expect_reply=False)
+    except (TimebaseError, QmpClosed, MachineExit, OSError) as exc:
+        result["reason"], result["detail"] = "machine", str(exc)
+    return result
+
+
+def collect_stop(clients: dict, run: Path, errors: list[str]) -> dict:
+    """At the stop: each machine's counters, then the state dumps (the AP eSRAM and log window, the Darwin SRAM)."""
+    state = {}
+    for name in MACHINES:
+        try:
+            state[name] = {"status": clients[name].status(), "icount": clients[name].icount()}
+        except (TimebaseError, QmpClosed, OSError) as exc:
+            state[name] = {"error": str(exc)}
+            errors.append(f"{name} counters: {exc}")
+    # QMP pmemsave (val, size, filename): the HMP form would read the unquoted path as an expression.
+    dumps = {
+        "ap": [("pmemsave", {"val": ESRAM_BASE, "size": ESRAM_SIZE, "filename": str(run / "ap-esram-end.bin")}, None),
+               ("pmemsave", {"val": LOG_WINDOW[0], "size": LOG_WINDOW[1],
+                             "filename": str(run / "ap-log-window.bin")}, None),
+               ("human-monitor-command", {"command-line": "info registers -a"}, run / "ap-regs.txt")],
+        "cp": [("human-monitor-command", {"command-line": "info registers -a"}, run / "cp-regs.txt")],
+        "dw": [("pmemsave", {"val": DW_SRAM[0], "size": DW_SRAM[1], "filename": str(run / "dw-sram.bin")}, None)],
+    }
+    for name, commands in dumps.items():
+        for command, args, out_file in commands:
+            try:
+                reply = clients[name].command(command, args)
+                if out_file is not None:
+                    out_file.write_text(reply, encoding="utf-8")
+            except (TimebaseError, QmpClosed, OSError) as exc:
+                errors.append(f"{name} {command} {args}: {exc}")
+    return state
+
+
+def loader_report(run: Path) -> dict:
+    report = {"step_table": "step table not populated", "table_stop": None, "table_at": None, "steps": [],
+              "failure": None, "log_lines": 0, "log_tail": []}
+    esram = run / "ap-esram-end.bin"
+    if esram.is_file():
+        parsed = parse_steps(esram.read_bytes())
+        report.update(step_table=parsed["status"], table_stop=parsed["stop"], steps=parsed["steps"],
+                      table_at=parsed["table_at"])
+    window = run / "ap-log-window.bin"
+    lines = log_strings(window.read_bytes()) if window.is_file() else []
+    (run / "loader-log.txt").write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+    report["log_lines"] = len(lines)
+    report["log_tail"] = lines[-40:]
+    report["failure"] = first_failure(lines, report["steps"])
+    return report
+
+
+def recheck_inputs(inputs: list[dict]) -> dict:
+    """Re-hash every input after the run (the dumps are read-only; the guest writes only the qcow2 overlay).
+    Any size or SHA-256 difference from the manifest fails the run."""
+    changed = []
+    for item in inputs:
+        try:
+            size = item["abs"].stat().st_size
+            sha = sha256_file(item["abs"])
+        except OSError as exc:
+            changed.append({"name": item["name"], "error": str(exc)})
+            continue
+        if size != item["bytes"] or sha != item["sha256"]:
+            changed.append({"name": item["name"], "bytes": size, "sha256": sha, "expected": item["sha256"]})
+    return {"checked": [item["name"] for item in inputs], "changed": changed, "ok": not changed}
+
+
+def write_json(path: Path, data: dict) -> None:
+    path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+
+
+def now_utc() -> str:
+    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+
+
+# ---- command ---------------------------------------------------------------------------------------
+
+def cmd_power_on(args: argparse.Namespace) -> int:
+    emu = emulator_dir("qemu-a6700")
+    started = now_utc()
+    try:
+        binary = resolve_binary(emu)
+        input_overrides = parse_input_overrides(os.environ.get("A6700_INPUT_OVERRIDE", ""))
+        if input_overrides:
+            print("a6700 power-on: DEVELOPER-ONLY A6700_INPUT_OVERRIDE active: "
+                  + ", ".join(f"{role} -> {key}" for role, key in input_overrides.items()), file=sys.stderr)
+        inputs = a6700_inputs.boot_inputs(verify=True, overrides=input_overrides)
+        overrides = parse_sets(args.set)
+        by_name = {item["name"]: item for item in inputs}
+        check_emmc_composition(by_name["emmc_boot0"]["bytes"], by_name["emmc_boot1"]["bytes"], RPMB_BYTES,
+                               by_name["emmc_user"]["bytes"], default_user="emmc_user" not in input_overrides)
+        run = make_run_dir(args.run_dir)
+    except (PowerOnError, a6700_inputs.InputError) as exc:
+        print(f"a6700 power-on: refused: {exc}", file=sys.stderr)
+        return 2
+
+    paths = {"ap_bootrom": by_name["ap_bootrom"]["abs"], "cp_bootrom": by_name["cp_bootrom"]["abs"],
+             "darwin_fw": by_name["darwin_fw"]["abs"]}
+    props = rom_props({k: str(v) for k, v in paths.items()})
+    for name, key, value in overrides:
+        props[name][key] = value
+    head = binary["emulators_commit"]
+    c12 = head[:12] + ("-dirty" if binary["emulators_dirty"] else "")
+    build_id = binary["build_id"] or f"dev-override:{binary['sha256'][:8]}"
+    line = start_line(c12, build_id, inputs, run, input_overrides)
+    print(line, flush=True)
+    (run / "start.txt").write_text(line + "\n", encoding="utf-8")
+
+    # eMMC: boot0 and boot1 (4 MiB each), then the user area; the inputs are read-only, the qcow2 takes writes.
+    # Plan C: QEMU's order boot0 | boot1 | rpmb | user. The RPMB extent is a zero file in the run dir [A]
+    # (RPMB content is authenticated and not dumpable); the inputs are only read, through the qcow2 backing.
+    (run / "rpmb-zero.bin").write_bytes(bytes(RPMB_BYTES))
+    extents = [(str(by_name["emmc_boot0"]["abs"]), sectors_of(by_name["emmc_boot0"]["bytes"])),
+               (str(by_name["emmc_boot1"]["abs"]), sectors_of(by_name["emmc_boot1"]["bytes"])),
+               (str(run / "rpmb-zero.bin"), sectors_of(RPMB_BYTES)),
+               (str(by_name["emmc_user"]["abs"]), sectors_of(by_name["emmc_user"]["bytes"]))]
+    (run / "emmc.vmdk").write_text(vmdk_descriptor(extents), encoding="utf-8")
+    subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", str(run / "emmc.vmdk"),
+                    "-F", "vmdk", str(run / "emmc.qcow2")], check=True)
+
+    argv = {name: machine_argv(binary["path"], name, run, props[name]) for name in MACHINES}
+    summary = {"schema": SCHEMA, "started_utc": started, "run_dir": str(run), "host": platform.platform(),
+               "budget_s": args.budget, "max_wall_s": args.max_wall, "overrides": overrides,
+               "input_overrides": input_overrides,
+               "binary": binary, "start_line": line, "snapshot_blockers": ["no snapshots on the ROM path "
+                                                                            "(accepted for now)"],
+               "inputs": [{k: (str(v) if k == "abs" else v) for k, v in item.items()} for item in inputs],
+               "machines": {}, "errors": []}
+    errors: list[str] = summary["errors"]
+    procs: dict[str, subprocess.Popen] = {}
+    logs: dict[str, object] = {}
+    clients: dict[str, QmpClient] = {}
+    flags = {"signal": False}
+
+    def on_signal(signum, _frame):
+        flags["signal"] = True
+
+    old = {s: signal.signal(s, on_signal) for s in (signal.SIGINT, signal.SIGTERM)}
+    result: dict = {}
+    state: dict = {}
+    try:
+        for name in MACHINES:
+            if name == "ap":
+                for sock in ("dw.sock", "spi0.sock"):
+                    deadline = time.monotonic() + CONNECT_S
+                    while not (run / sock).exists() and time.monotonic() < deadline:
+                        time.sleep(0.05)
+            logs[name] = open(run / f"{name}.log", "wb")
+            procs[name] = subprocess.Popen(argv[name], stdin=subprocess.DEVNULL, stdout=logs[name],
+                                           stderr=subprocess.STDOUT, **a6700_run._detach_kwargs())
+        for name in MACHINES:
+            clients[name] = QmpClient(run / f"qmp-{name}.sock", name)
+            clients[name].connect(time.monotonic() + CONNECT_S)
+        end_wall = time.monotonic() + args.max_wall
+        clients["dw"].command("cont")  # Darwin runs free, outside the barrier (DARWIN_LOCKSTEP_NOTE)
+        result = lockstep(clients, procs, int(args.budget * 1_000_000_000), end_wall, flags)
+        print(f"lockstep: reason={result['reason']} epoch={result.get('epoch')} "
+              f"detail={result.get('detail', '')}", file=sys.stderr, flush=True)
+        # AP and CP are paused at a boundary when the barrier ended on the budget; anything else pauses them now.
+        # Darwin is always paused here, since it is not paused by the barrier.
+        to_stop = ("dw",) if result["reason"] == "budget" else MACHINES
+        for name in to_stop:
+            try:
+                clients[name].command("stop")
+            except (TimebaseError, QmpClosed, OSError) as exc:
+                errors.append(f"{name} stop: {exc}")
+        state = collect_stop(clients, run, errors)
+    except (TimebaseError, QmpClosed, MachineExit, OSError) as exc:
+        result["reason"] = result.get("reason") or "machine"
+        errors.append(f"startup or drive: {exc}")
+    finally:
+        for name in MACHINES:
+            if name in clients and clients[name].sock is not None:
+                try:
+                    clients[name].command("quit")
+                except (TimebaseError, QmpClosed, OSError):
+                    pass
+        for name in MACHINES:
+            if name in procs:
+                stop_machine(procs[name])
+            if name in logs:
+                logs[name].close()
+        for s, handler in old.items():
+            signal.signal(s, handler)
+
+    for name in MACHINES:
+        text = (run / f"{name}.log").read_text(encoding="utf-8", errors="replace") if (run / f"{name}.log").is_file() else ""
+        options = [ln for ln in text.splitlines() if ln.startswith("a6700-options:")]
+        summary["machines"][name] = {"type": MACHINE_TYPE[name], "argv": argv[name],
+                                     "options_line": options[-1] if options else None,
+                                     "exit_status": procs[name].returncode if name in procs else None,
+                                     "state": state.get(name)}
+    ap_ns = result.get("vclock_ns", {}).get("ap")
+    summary["timebase"] = {"quantum_ns": QUANTUM_NS, "lockstep_members": list(LOCKSTEP),
+                           "darwin": {"lockstep": False, "reason": DARWIN_LOCKSTEP_NOTE},
+                           "boundaries": result.get("boundaries", 0),
+                           "max_skew_ns": result.get("max_skew_ns", 0), "epoch": result.get("epoch", 0)}
+    summary["stop"] = {"reason": result.get("reason"), "detail": result.get("detail", ""),
+                       "history": result.get("history", []),
+                       "ap_guest_ns": ap_ns, "vclock_ns": result.get("vclock_ns", {}),
+                       "icount": {n: (state.get(n) or {}).get("icount") for n in MACHINES}}
+    summary["input_recheck"] = recheck_inputs(inputs)
+    if not summary["input_recheck"]["ok"]:
+        errors.append("input changed during the run: "
+                      + ", ".join(c["name"] for c in summary["input_recheck"]["changed"]))
+    summary["loader"] = loader_report(run)
+    # Plan C RPMB caveat: the AP runs with -trace sdcard_rpmb_*; the log backend writes the trace to the -D file
+    # (ap-unimp.log), so both logs are read. Any RPMB block access is an OPEN FINDING (the model has no RPMB key).
+    rpmb_lines: list[str] = []
+    per_log: dict[str, int] = {}
+    for log in (run / "ap-unimp.log", run / "ap.log"):
+        hits = [ln for ln in (log.read_text(encoding="utf-8", errors="replace").splitlines() if log.is_file() else [])
+                if any(event in ln for event in RPMB_EVENTS)]
+        per_log[log.name] = len(hits)
+        rpmb_lines += hits
+    (run / "ap-rpmb-trace.log").write_text("\n".join(rpmb_lines) + ("\n" if rpmb_lines else ""), encoding="utf-8")
+    summary["rpmb"] = {"trace": str(run / "ap-rpmb-trace.log"), "events": list(RPMB_EVENTS),
+                       "lines_per_log": per_log, "guest_accesses": len(rpmb_lines),
+                       "open_finding": bool(rpmb_lines)}
+    summary["errors"] = errors
+    summary["finished_utc"] = now_utc()
+    write_json(run / "summary.json", summary)
+
+    loader = summary["loader"]
+    print(f"power-on: stop={summary['stop']['reason']} ap_guest_ns={ap_ns} "
+          f"icount={summary['stop']['icount']} boundaries={summary['timebase']['boundaries']} "
+          f"max_skew_ns={summary['timebase']['max_skew_ns']}")
+    names = [s["name"] for s in loader["steps"]]
+    if names:
+        print(f"loader steps reached ({len(names)}, table at {loader['table_at']}, stop: {loader['table_stop']}): "
+              + " | ".join(f"{s['step']}:{s['name']}" for s in loader["steps"]))
+    else:
+        print(f"loader steps: {loader['step_table']} (stop: {loader['table_stop']})")
+    if loader["failure"]:
+        f = loader["failure"]
+        print(f"first failure: step {f['step']!r} code {f['code']} in: {f['line'][:160]}")
+    else:
+        print("first failure: none in the loader log (last recorded step: "
+              f"{names[-1] if names else 'none'})")
+    for err in errors:
+        print(f"error: {err[:200]}", file=sys.stderr)
+    print(f"summary: {run / 'summary.json'}")
+    return 0 if summary["stop"]["reason"] in ("budget", "signal") and not errors else 1
+
+
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(prog="python -m tools.research.a6700", description=__doc__.splitlines()[0],
+                                 epilog=EPILOG, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    po = sub.add_parser("power-on", help="boot the ROM path (Darwin, CP, AP) and run to the budget",
+                        epilog=EPILOG, formatter_class=argparse.RawDescriptionHelpFormatter)
+    po.add_argument("--run-dir", help="a fresh run directory (default artifacts/a6700-runs/p-<time>)")
+    po.add_argument("--budget", type=float, default=DEFAULT_BUDGET_S,
+                    help=f"AP guest seconds before the stop (default {DEFAULT_BUDGET_S})")
+    po.add_argument("--max-wall", type=float, default=DEFAULT_MAX_WALL_S,
+                    help=f"wall-clock backstop in seconds (default {DEFAULT_MAX_WALL_S})")
+    po.add_argument("--set", action="append", default=[], metavar="{ap,cp,dw}:OPT=VAL",
+                    help="override one option of a machine's ROM path (repeatable)")
+    po.set_defaults(func=cmd_power_on)
+    return ap
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

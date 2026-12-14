@@ -1,0 +1,243 @@
+"""ROM-boot power-on launcher (tools/research/a6700.py): the pure parts only, no QEMU.
+
+Covers the vmdk descriptor, the input labels and the start line, the ROM-path argv of each machine,
+the step-record parser on a synthetic eSRAM blob, the loader-log failure scan, and the ROM input set
+of tools/research/a6700_inputs.py on constructed files under a temporary root.
+"""
+
+import hashlib
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.research import a6700, a6700_inputs
+
+
+def _manifest(root: Path, payload: bytes) -> dict:
+    """A constructed [boot] manifest whose one input is a file of ``payload`` under ``root``."""
+    rel = "inputs/mira.bin"
+    (root / "inputs").mkdir(parents=True, exist_ok=True)
+    (root / rel).write_bytes(payload)
+    return {
+        "schema": 1,
+        "boot": {"path": "rom", "inputs": ["ap_bootrom"]},
+        "input": {
+            "ap_bootrom": {"group": "C", "label": "mira[W]", "path": rel, "size": len(payload),
+                           "sha256": hashlib.sha256(payload).hexdigest(), "bootstrap": False},
+        },
+    }
+
+
+def _record(fn: int, flags: int, name: bytes) -> bytes:
+    return struct.pack("<QQ", fn, flags) + name.ljust(16, b"\0")
+
+
+class VmdkDescriptorTest(unittest.TestCase):
+    def test_extents_follow_sector_counts_and_order(self):
+        text = a6700.vmdk_descriptor([("/x/boot0.bin", 8192), ("/x/boot1.bin", 8192), ("/x/user.img", 8388608)])
+        extents = [ln for ln in text.splitlines() if ln.startswith("RW ")]
+        self.assertEqual(extents, ['RW 8192 FLAT "/x/boot0.bin" 0',
+                                   'RW 8192 FLAT "/x/boot1.bin" 0',
+                                   'RW 8388608 FLAT "/x/user.img" 0'])
+        self.assertIn('createType="monolithicFlat"', text)
+
+    def test_user_extent_is_the_real_byte_count(self):
+        # 4 GiB user area: 8388608 sectors; a shorter file must give its own count, not the 4 GiB constant.
+        self.assertEqual(a6700.sectors_of(4294967296), 8388608)
+        self.assertEqual(a6700.sectors_of(1024 * 512), 1024)
+        with self.assertRaises(a6700.PowerOnError):
+            a6700.sectors_of(1000)
+
+    def test_composition_is_the_raw_dump_layout_by_default(self):
+        # plan C: boot0 | boot1 | rpmb | user; the raw user area is 3817472 sectors (1954545664 bytes)
+        total = a6700.check_emmc_composition(4194304, 4194304, a6700.RPMB_BYTES, a6700.USER_RAW_BYTES, True)
+        self.assertEqual(total, 2 * 4194304 + 524288 + 1954545664)
+        with self.assertRaises(a6700.PowerOnError):
+            a6700.check_emmc_composition(4194304, 4194304, a6700.RPMB_BYTES, 4294967296, True)
+        # an explicit developer override (4 GiB user area) is not the default layout: recorded, not refused
+        a6700.check_emmc_composition(4194304, 4194304, a6700.RPMB_BYTES, 4294967296, False)
+        with self.assertRaises(a6700.PowerOnError):
+            a6700.check_emmc_composition(4194304, 4194304, a6700.RPMB_BYTES, 1000, False)
+
+    def test_refuses_a_path_that_cannot_be_quoted(self):
+        with self.assertRaises(a6700.PowerOnError):
+            a6700.vmdk_descriptor([('/x/"bad".img', 8)])
+
+
+class StartLineTest(unittest.TestCase):
+    def test_labels_come_from_the_inputs_not_from_code(self):
+        inputs = [{"label": "mira[W]"}, {"label": "cetus[W]"}, {"label": "boot0[O]"},
+                  {"label": "boot1[O]"}, {"label": "user[A]"}, {"label": "darwin[O]"}]
+        line = a6700.start_line("e4f3a2b1c0d9", "e4f3a2b1c0d9-1150c318", inputs, Path("/r/p-1"))
+        self.assertEqual(line, "a6700 power-on: boot=rom emulators=e4f3a2b1c0d9 build=e4f3a2b1c0d9-1150c318 "
+                               "inputs mira[W] cetus[W] boot0[O] boot1[O] user[A] darwin[O] run=/r/p-1")
+
+    def test_developer_override_is_named_on_the_line(self):
+        overrides = a6700.parse_input_overrides("emmc_user=emmc_user_xts")
+        self.assertEqual(overrides, {"emmc_user": "emmc_user_xts"})
+        line = a6700.start_line("c", "b", [{"label": "user[A]"}], Path("/r"), overrides)
+        self.assertIn("inputs user[A] input-override=emmc_user=emmc_user_xts run=/r", line)
+        with self.assertRaises(a6700.PowerOnError):
+            a6700.parse_input_overrides("emmc_user")
+
+    def test_relabelled_input_changes_the_line(self):
+        line = a6700.start_line("c", "b", [{"label": "user[O]"}], Path("/r"))
+        self.assertIn("inputs user[O] run=/r", line)
+
+
+class RomArgvTest(unittest.TestCase):
+    PATHS = {"ap_bootrom": "/i/mira.bin", "cp_bootrom": "/i/cetus.bin", "darwin_fw": "/i/darwin.bin"}
+
+    def test_ap_carries_every_rom_value_explicitly(self):
+        props = a6700.rom_props(self.PATHS)
+        argv = a6700.machine_argv("/bin/qemu", "ap", Path("/r"), props["ap"])
+        machine = argv[argv.index("-M") + 1]
+        for token in ("ap-rom-boot=on", "ap-bootmode=0x171", "emmc-boot-op=on", "spacc-id=on",
+                      "spacc-engine=on", "crypt-emmc-xts=on", "emmc-boot-size=0x400000",
+                      "emmc-rpmb-size=0x80000", "emmc-live-regs=on",
+                      "spi0-req=17.8", "spi0-ack=18.1", "spi0-link=spi0", "darwin-link=dw"):
+            self.assertIn(token, machine.split(","))
+        self.assertIn("-drive", argv)
+        self.assertIn("socket,id=dw,path=/r/dw.sock", argv)  # the AP connects as a client (no server=on)
+
+    def test_servers_use_server_on_wait_off(self):
+        props = a6700.rom_props(self.PATHS)
+        dw = a6700.machine_argv("/bin/qemu", "dw", Path("/r"), props["dw"])
+        cp = a6700.machine_argv("/bin/qemu", "cp", Path("/r"), props["cp"])
+        self.assertIn("socket,id=dw,path=/r/dw.sock,server=on,wait=off", dw)
+        self.assertIn("socket,id=spi0,path=/r/spi0.sock,server=on,wait=off", cp)
+        self.assertIn("-nodefaults", dw)
+        self.assertNotIn("-rtc", dw)
+
+    def test_every_machine_is_paused_with_qmp_and_only_the_barrier_has_a_quantum(self):
+        props = a6700.rom_props(self.PATHS)
+        self.assertEqual(a6700.LOCKSTEP, ("cp", "ap"))
+        for name in a6700.MACHINES:
+            argv = a6700.machine_argv("/bin/qemu", name, Path("/r"), props[name])
+            self.assertIn("-S", argv)
+            self.assertIn(f"unix:/r/qmp-{name}.sock,server=on,wait=off", argv)
+            has_quantum = "timebase-quantum-ns=1000000" in argv[argv.index("-M") + 1].split(",")
+            self.assertEqual(has_quantum, name in a6700.LOCKSTEP, name)
+
+    def test_set_override_replaces_one_value_and_is_strict(self):
+        overrides = a6700.parse_sets(["ap:ddr-phy=off"])
+        self.assertEqual(overrides, [("ap", "ddr-phy", "off")])
+        with self.assertRaises(a6700.PowerOnError):
+            a6700.parse_sets(["xp:ddr-phy=off"])
+        with self.assertRaises(a6700.PowerOnError):
+            a6700.parse_sets(["ap:ddr-phy=off,cp-loader=on"])
+
+
+class StepRecordTest(unittest.TestCase):
+    def test_reads_records_until_fn_zero_and_ignores_the_rest(self):
+        blob = bytearray(a6700.STEP_TABLE_OFF + 8 * a6700.STEP_REC)
+        records = [(0xFE040800, 0, b"DBG/UPD SW Read"), (0xFE040900, 0, b"Init InfSec"),
+                   (0, 0, b""), (0xFE040A00, 7, b"after the end")]
+        for i, (fn, flags, name) in enumerate(records):
+            off = a6700.STEP_TABLE_OFF + i * a6700.STEP_REC
+            blob[off:off + a6700.STEP_REC] = _record(fn, flags, name)
+        parsed = a6700.parse_steps(bytes(blob))
+        self.assertEqual(parsed["status"], "populated")
+        self.assertEqual(parsed["stop"], "terminator")
+        self.assertEqual([s["name"] for s in parsed["steps"]], ["DBG/UPD SW Read", "Init InfSec"])
+        self.assertEqual(parsed["steps"][0]["step"], 1)
+        self.assertEqual(parsed["steps"][1]["fn"], "0xfe040900")
+
+    def test_unwritten_table_is_not_populated(self):
+        parsed = a6700.parse_steps(bytes(a6700.STEP_TABLE_OFF + a6700.STEP_REC))
+        self.assertEqual(parsed["status"], "step table not populated")
+        self.assertEqual(parsed["steps"], [])
+
+    def test_anchor_outside_the_loader_image_or_unprintable_name_is_not_a_table(self):
+        # the anchor name with a pointer outside 0xFE040000..0xFE06FFFF: no table
+        blob = bytearray(0x6A000 + 4 * a6700.STEP_REC)
+        blob[0x6A000:0x6A000 + a6700.STEP_REC] = _record(0x20C000, 0, b"DBG/UPD SW Read")
+        self.assertEqual(a6700.parse_steps(bytes(blob))["status"], "step table not populated")
+        # the anchor name with an unprintable byte: no table
+        blob = bytearray(0x6A000 + 4 * a6700.STEP_REC)
+        blob[0x6A000:0x6A000 + a6700.STEP_REC] = _record(0xFE040800, 0, b"DBG/UPD\x01SW")
+        self.assertEqual(a6700.parse_steps(bytes(blob))["status"], "step table not populated")
+
+    def test_table_is_located_by_name_away_from_the_documented_address(self):
+        # the dumped loader keeps the table at 0xFE06A000 (not 0xFE069428): found by its first name
+        table = 0x6A000
+        blob = bytearray(table + 3 * a6700.STEP_REC)
+        blob[table:table + a6700.STEP_REC] = _record(0xFE0500D8, 0, b"DBG/UPD SW Read")
+        blob[table + a6700.STEP_REC:table + 2 * a6700.STEP_REC] = _record(0xFE04E724, 0, b"Init InfSec    ")
+        parsed = a6700.parse_steps(bytes(blob))
+        self.assertEqual(parsed["status"], "populated")
+        self.assertEqual(parsed["table_at"], "0xfe06a000")
+        self.assertEqual([s["name"] for s in parsed["steps"]], ["DBG/UPD SW Read", "Init InfSec"])
+
+    def test_invalid_record_after_valid_ones_stops_the_table(self):
+        blob = bytearray(a6700.STEP_TABLE_OFF + 4 * a6700.STEP_REC)
+        blob[a6700.STEP_TABLE_OFF:a6700.STEP_TABLE_OFF + a6700.STEP_REC] = _record(0xFE040800, 0, b"DBG/UPD SW Read")
+        blob[a6700.STEP_TABLE_OFF + a6700.STEP_REC:a6700.STEP_TABLE_OFF + 2 * a6700.STEP_REC] = _record(0x20C000, 0, b"x")
+        parsed = a6700.parse_steps(bytes(blob))
+        self.assertEqual(parsed["status"], "populated")
+        self.assertEqual(parsed["stop"], "invalid record at index 2")
+        self.assertEqual(len(parsed["steps"]), 1)
+
+    def test_failure_is_the_first_negative_code_after_the_step_name(self):
+        steps = [{"name": "Wake DDR"}, {"name": "Init FAT"}]
+        lines = ["Init eMMC ok", "Wake DDR start", "Wake DDR polling 0xF105E400", "Init FAT -402 eMMC"]
+        failure = a6700.first_failure(lines, steps)
+        self.assertEqual(failure["step"], "Init FAT")
+        self.assertEqual(failure["code"], "-402")
+        self.assertIsNone(a6700.first_failure(["Init eMMC ok", "DDR 0x20"], steps))
+
+    def test_log_strings_keep_printable_runs_of_four_or_more(self):
+        blob = b"\x00ab\x01DwnCom:InitCom\x00\xff Init\x00"
+        self.assertEqual(a6700.log_strings(blob), ["DwnCom:InitCom", " Init"])
+
+
+class InputsTest(unittest.TestCase):
+    def test_boot_inputs_carries_labels_and_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = _manifest(root, b"synthetic rom " * 4)
+            found = a6700_inputs.boot_inputs(root=root, verify=True, manifest=manifest)
+            self.assertEqual([i["label"] for i in found], ["mira[W]"])
+            self.assertEqual(found[0]["bytes"], len(b"synthetic rom " * 4))
+            self.assertEqual(found[0]["abs"], root / "inputs/mira.bin")
+            self.assertTrue(found[0]["verified"])
+
+    def test_wrong_bytes_name_the_input_and_refuse(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = _manifest(root, b"expected")
+            (root / "inputs/mira.bin").write_bytes(b"EXPECTED")  # same size, other content
+            with self.assertRaises(a6700_inputs.InputError) as ctx:
+                a6700_inputs.boot_inputs(root=root, verify=True, manifest=manifest)
+            self.assertIn("ap_bootrom", str(ctx.exception))
+
+    def test_override_replaces_a_role_and_keeps_its_own_label(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = _manifest(root, b"expected")
+            (root / "inputs/alt.bin").write_bytes(b"alternative")
+            manifest["input"]["alt_rom"] = {"group": "A", "label": "alt[A]", "path": "inputs/alt.bin",
+                                            "size": 11, "sha256": hashlib.sha256(b"alternative").hexdigest()}
+            manifest["boot"]["inputs"] = ["ap_bootrom"]
+            manifest["input"]["ap_bootrom"]["path"] = "inputs/mira.bin"
+            found = a6700_inputs.boot_inputs(root=root, verify=True, manifest=manifest,
+                                             overrides={"ap_bootrom": "alt_rom"})
+            self.assertEqual(found[0]["name"], "ap_bootrom")
+            self.assertEqual(found[0]["input"], "alt_rom")
+            self.assertEqual(found[0]["label"], "alt[A]")
+            with self.assertRaises(a6700_inputs.InputError):
+                a6700_inputs.boot_inputs(root=root, verify=True, manifest=manifest,
+                                         overrides={"emmc_user": "alt_rom"})
+
+    def test_refuses_a_manifest_that_is_not_the_rom_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = _manifest(root, b"x")
+            manifest["boot"]["path"] = "preload"
+            with self.assertRaises(a6700_inputs.InputError):
+                a6700_inputs.boot_inputs(root=root, verify=True, manifest=manifest)
+
+
+if __name__ == "__main__":
+    unittest.main()
