@@ -14,8 +14,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SABIN_DIR = zcp.discover_canonical_sabin_dir(REPO_ROOT)
 HAS_CANONICAL_SABIN = SABIN_DIR is not None and (SABIN_DIR / "sa_aaclcdec.bin").is_file()
 
-PINNED_RECEIPT_SIZE = 15875
-PINNED_RECEIPT_SHA256 = "961133220f4826f460e5dbc22002d3da4638d3aec7a57c824d6eea771d91c4ab"
+PINNED_RECEIPT_SIZE = 15865
+PINNED_RECEIPT_SHA256 = "055b45cec36833cc86f01b12ed0eb3a8372dc70d463eab0c8323b374b397311e"
 
 
 def _make_bundle(
@@ -78,15 +78,17 @@ class TestZimaCodecPeDecoderAndFailClosed(unittest.TestCase):
         op_sb16_u, k_sb16_u = zcp.classify_codec_alu_lane(1, w_sb16)
         self.assertEqual((op_sb16_u.confidence, k_sb16_u), ("U", None))
 
-        # Unproven op6 / opB remain [U] fail-closed
+        # Unproven op6 remains [U] fail-closed across lanes
         op_unk6, k_unk6 = zcp.classify_codec_alu_lane(2, (0x6 << 9) | (1 << 5) | 2)
         self.assertEqual((op_unk6.confidence, k_unk6), ("U", None))
-        op_unkb, k_unkb = zcp.classify_codec_alu_lane(3, (0xB << 9) | (1 << 5) | 2)
-        self.assertEqual((op_unkb.confidence, k_unkb), ("U", None))
+        op_unk6_l3, k_unk6_l3 = zcp.classify_codec_alu_lane(3, (0x6 << 9) | (1 << 5) | 2)
+        self.assertEqual((op_unk6_l3.confidence, k_unk6_l3), ("U", None))
 
-        # Unproven L3 opE remains [I] (inherited from E9667, never promoted without execution)
+        # L3 opB (asr) & L3 opE (sub) are promoted [O] in base zima_dsp_isa.py by E9890 (k=None)
+        op_l3_asr, k_l3_asr = zcp.classify_codec_alu_lane(3, (0xB << 9) | (1 << 5) | 2)
+        self.assertEqual((op_l3_asr.confidence, k_l3_asr), ("O", None))
         op_l3_sub, k_l3_sub = zcp.classify_codec_alu_lane(3, (0xE << 9) | (1 << 5) | 2)
-        self.assertEqual((op_l3_sub.confidence, k_l3_sub), ("I", None))
+        self.assertEqual((op_l3_sub.confidence, k_l3_sub), ("O", None))
 
     def test_xbar_and_ctrl_unproven_stay_non_o(self) -> None:
         # XBAR 0xB remains [I] (never executed in codec kernels)
@@ -198,8 +200,8 @@ class TestZimaCodecPeLiveBinaryReplays(unittest.TestCase):
         self.assertEqual(r["entry_reachable_scalar_cfg_insns_13"], 155835)
         self.assertEqual(r["entry_reachable_scalar_cfg_non_O_outside_trampoline_13"], 0)
         self.assertEqual(r["codec_13_bundles_total"], 13767)
-        self.assertEqual(r["codec_13_bundles_e9667_O"], 1649)
-        self.assertEqual(r["codec_13_bundles_e9893_O"], 5014)
+        self.assertEqual(r["codec_13_bundles_base_O"], 3718)
+        self.assertEqual(r["codec_13_bundles_e9893_O"], 6192)
 
         for key in ("sa_aaclcdec_f32_i16", "sa_aaclcenc_mse", "sa_ac3dec_imdct", "sa_avce_perf_argmin"):
             self.assertIsNotNone(r["replays"][key]["scalar_pe_cosim"], f"missing scalar+PE co-sim on {key}")

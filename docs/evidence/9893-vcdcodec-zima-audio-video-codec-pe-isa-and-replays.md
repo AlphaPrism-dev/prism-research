@@ -25,8 +25,8 @@ Under the established `E0886` / `E9664` / `E9667` strict bar, promoting a SABIN 
   - `tests/test_zima_codec_pe.py`
 - **Pinned on-disk LF receipt (git-ignored):**
   - `artifacts/tests/tier1-vcdcodec-e9893/codec_pe_replay_receipt.json`
-  - Byte size: `15,875` B (LF-only, 0 CR)
-  - SHA-256: `961133220f4826f460e5dbc22002d3da4638d3aec7a57c824d6eea771d91c4ab`
+  - Byte size: `15,865` B (LF-only, 0 CR)
+  - SHA-256: `055b45cec36833cc86f01b12ed0eb3a8372dc70d463eab0c8323b374b397311e`
 - **Exact commands:**
   ```powershell
   python -m py_compile tools/research/zima_codec_pe.py tests/test_zima_codec_pe.py
@@ -72,7 +72,7 @@ Every single one of the **60** `[O]` opcode keys added or promoted by E9893 (`CO
 
 ## 4. Live Unmodified Binary Replay Matrix (15 Replays Across 11/13 Containers; All 13 Retained `DECOMPILED`)
 
-Across all 13 Audio/Video-Codec containers, entry-reachable scalar CFG tracing from `(base_va,)` records `155,835` entry-reachable scalar CFG instructions (`0` non-`[O]` outside the PE trampoline; note indirect/jump-table scalar targets such as `sa_avce_performance_zma.bin` `0x5000ac60` are verified separately by live scalar+PE co-simulation). Across the 13-container PE VLIW corpus (`173` codebooks, `13,767` bundles), fully-`[O]` bundles rise from **`1,649 -> 5,014 / 13,767` (`11.98% -> 36.42%`, `+3,365`)**.
+Across all 13 Audio/Video-Codec containers, entry-reachable scalar CFG tracing from `(base_va,)` records `155,835` entry-reachable scalar CFG instructions (`0` non-`[O]` outside the PE trampoline; note indirect/jump-table scalar targets such as `sa_avce_performance_zma.bin` `0x5000ac60` are verified separately by live scalar+PE co-simulation). Across the 13-container PE VLIW corpus (`173` codebooks, `13,767` bundles), fully-`[O]` bundles rise from **`1,649` (`E9667`) -> `3,718` (`E9667+E9890`) -> `6,192 / 13,767` (`44.98%`, `+2,474` over `E9890` / `+4,543` over `E9667`)**.
 
 | Container | Shard | SHA-256 (first 16) | Kernel(s) Replayed Live | Kernel Bundles | Container `[O]` Bundles | Shard State |
 |---|---|---|---|---|---|---|
@@ -94,7 +94,7 @@ Across all 13 Audio/Video-Codec containers, entry-reachable scalar CFG tracing f
 
 - **`#vcdcodec` Containers (20% weight):** Unchanged at `11/58` `SPEC_READY` (`67.59%`), and `#vcdcodec` overall remains unchanged at `73.44%` raw / `80.36%` curated active on the `4e657ade2` base — zero partial-coverage containers are promoted prematurely.
 - **Concrete ISA & verification progress delivered by E9893:**
-  - `+60` live-executed `[O]` codec PE VLIW opcode keys (`0` unexecuted), tripling fully-`[O]` bundles across the 13 Audio/Video-Codec containers (`1,649 -> 5,014 / 13,767`, `+3,365`).
+  - `+60` live-executed `[O]` codec PE VLIW opcode keys (`0` unexecuted), lifting fully-`[O]` bundles across the 13 Audio/Video-Codec containers from `1,649` (`E9667`) / `3,718` (`E9667+E9890`) to `6,192 / 13,767` (`44.98%`, `+2,474` over `E9890`).
   - `15` bit-exact unmodified binary kernel replays + `4` full unmodified scalar+PE trampoline co-simulations across 11 containers.
 - **Honest next boundaries to reach `SPEC_READY` on these containers:**
   - Closing the remaining `7–20` auxiliary PE codebooks per container (e.g., `sa_aaclcdec.bin` `cb[1..5]` FFT/MDCT/TNS/PNS kernels using unproven `CTRL=0xF`, `L2/L4:opB`, `L1:op4`, `M1:0x0b4`/`0x308/hA`, `LMEM rd=0x0c/0x05/0x02/0x03`), the second `ISA=0x3453` sub-images in `sa_avce_*`, and the H.264 CABAC/bitstream/deblock kernels in `sa_avcd_*`.

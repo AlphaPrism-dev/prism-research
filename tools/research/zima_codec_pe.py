@@ -1611,7 +1611,7 @@ def run_all_codec_pe_replays(sabin_dir: Path) -> dict:
             "live_kernel_replayed": fname in REPLAYED_11_CONTAINERS,
             "codebooks": len(cbs),
             "bundles_total": c_b_tot,
-            "bundles_e9667_O": c_b_e9667_o,
+            "bundles_base_O": c_b_e9667_o,
             "bundles_e9893_O": c_b_e9893_o,
             "entry_reachable_scalar_cfg_insns": c_cfg_total,
             "entry_reachable_scalar_cfg_non_O_outside_trampoline": c_cfg_non_o,
@@ -1636,7 +1636,7 @@ def run_all_codec_pe_replays(sabin_dir: Path) -> dict:
         "entry_reachable_scalar_cfg_non_O_outside_trampoline_13": scalar_cfg_non_o,
         "codec_13_codebooks": total_codebooks,
         "codec_13_bundles_total": total_bundles,
-        "codec_13_bundles_e9667_O": e9667_fully_o,
+        "codec_13_bundles_base_O": e9667_fully_o,
         "codec_13_bundles_e9893_O": e9893_fully_o,
         "declared_e9893_O_keys_count": len(ALL_CODEC_E9893_O_KEYS),
         "live_executed_e9893_O_keys_count": len(live_executed_e9893_keys),
@@ -1685,7 +1685,7 @@ def main(argv: list[str] | None = None) -> int:
             f"E9893 PASS: {report['replay_count']} live replays across "
             f"{report['replayed_container_count']}/{report['codec_containers_audited']} codec containers "
             f"(all {report['retained_decompiled_count']} retained DECOMPILED under 100%-[O] strict bar); "
-            f"13-container fully-[O] bundles: {report['codec_13_bundles_e9667_O']} -> "
+            f"13-container fully-[O] bundles: {report['codec_13_bundles_base_O']} -> "
             f"{report['codec_13_bundles_e9893_O']} / {report['codec_13_bundles_total']}; "
             f"E9893 [O] keys live-executed: {report['live_executed_e9893_O_keys_count']}/"
             f"{report['declared_e9893_O_keys_count']} (0 unexecuted)."
