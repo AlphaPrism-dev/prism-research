@@ -141,6 +141,7 @@ AP_FRONTIER_ON = {
     "pcie-prsnt-net": "pcie_prsnt_net",             # plan Q.1 (net contract R.1): CP PRSNT net on P17.7, drops without spi0-boundary-apply or gpio-model
     "pcie-mem-link": "pcie_mem_link",               # plan Q.3: AP -> CP MEM link, drops without spi0-boundary-apply or pcie-ob-aperture
     "sio-boundary-apply": "sio_boundary_apply",     # plan U.1: stamped AP<->Darwin SIO link, drops without darwin-link or timebase-quantum-ns
+    "sio-xfer-time": "sio_xfer_time",               # plan Y.1: AP SIO BUSY for the frame time, drops without darwin-link or sio-boundary-apply
 }
 CP_FRONTIER_ON = {"cp-sio-window": "cp_sio_window", "cp-sio-xfer": "cp_sio_xfer",
                   "cp-sio-peer-bonobo": "cp_sio_peer_bonobo"}

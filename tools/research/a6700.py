@@ -490,10 +490,11 @@ def sio_quantum_ns(current_ns: int, spi0_moved: bool, sio_recent: bool, q_max_ns
     return next_quantum_ns(current_ns, False, Q_SIO_NS, q_max_ns)
 
 
-#: Plan U.1.2 / U.2: the stamped SIO link's Darwin-side fail-stops (hw/arm/sony-a6700-darwin.c dw_refuse). The AP's own SIO
-#: stops are SIO_STOP_RE.
+#: Plan U.1.2 / U.2 / Y.1: the stamped SIO link's Darwin-side fail-stops (hw/arm/sony-a6700-darwin.c dw_refuse; plan Y.1
+#: sio-frame-past-cut: a frame that reaches the SIO cut). The AP's own SIO stops are SIO_STOP_RE.
 SIO_BOUNDARY_STOP_RE = re.compile(
-    r"^sony-a6700-darwin: REFUSE (sio-(?:stale-answer|pending-at-answer|unstaggered|offset-unset)): .*$", re.MULTILINE)
+    r"^sony-a6700-darwin: REFUSE (sio-(?:stale-answer|pending-at-answer|unstaggered|offset-unset|frame-past-cut)): .*$",
+    re.MULTILINE)
 
 
 #: Plan U notes 3: the invariant the stamped link relies on (summary.json "sio" invariant, a6700-sio.c comment).

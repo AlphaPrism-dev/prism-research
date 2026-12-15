@@ -982,6 +982,27 @@ class SioDrainTest(unittest.TestCase):
         ends = {"ap": _SioEnd(self._pair(tx=1)), "dw": _SioEnd(self._pair(rx=0))}
         self.assertTrue(a6700.drain_sio(ends, pre=True, budget_s=0.02)["timed_out"])
 
+    def test_a_per_character_frame_counts_as_applied_only_after_its_last_event(self):
+        # plan Y.2: Darwin keeps the frame queued through its character events and reports it applied after the last
+        # one; the post drain waits for exactly that (the fake fires the last event at poll 6)
+        class _CharEvents(_SioEnd):
+            def __init__(self, events):
+                self.left = events
+
+            def command(self, name, args=None):
+                assert name == "qom-get", name
+                if self.left:
+                    self.left -= 1
+                    return json.dumps({"sio": {"tx": 0, "rx": 1, "queued": 1, "applied": 0}})
+                return json.dumps({"sio": {"tx": 0, "rx": 1, "queued": 0, "applied": 1}})
+
+        ends = {"ap": _SioEnd(self._pair(tx=1)), "dw": _CharEvents(events=5)}
+        post = a6700.drain_sio(ends, pre=False, budget_s=5)
+        self.assertFalse(post["timed_out"])
+        self.assertEqual(post["polls"], 6)
+        self.assertEqual(post["counts"]["dw"], self._pair(rx=1, applied=1))
+        self.assertFalse(a6700.sio_drained({"ap": self._pair(tx=1), "dw": self._pair(rx=1, queued=1)}))
+
 
 class SioQuantumTest(unittest.TestCase):
     """Plan U.2.2: SPI0 traffic wins (Q_SPI_NS); SIO traffic within SIO_RECENT_NS holds Q_SIO_NS; otherwise the quantum
@@ -1018,6 +1039,15 @@ class SioBoundaryStopTest(unittest.TestCase):
             self.assertIsNone(a6700.sio_boundary_stop(run))
             (run / "dw.log").write_text("boot\n" + other + "\n" + stale + "\n", encoding="utf-8")
             self.assertEqual(a6700.sio_boundary_stop(run), ("sio-stale-answer", stale))
+
+    def test_a_frame_that_reaches_the_sio_cut_is_named(self):
+        # plan Y.1: T at or past A6700_SIO_CUT_NS is refused by Darwin (the AP refuses it as LINK-REFUSE)
+        cut = ("sony-a6700-darwin: REFUSE sio-frame-past-cut: XFER seq 3 duration 250000 ns reaches the SIO cut "
+               "(plan Y.1) (icount 9); stopping the run")
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            (run / "dw.log").write_text("boot\n" + cut + "\n", encoding="utf-8")
+            self.assertEqual(a6700.sio_boundary_stop(run), ("sio-frame-past-cut", cut))
 
 
 class SioCutLockstepTest(unittest.TestCase):
