@@ -138,7 +138,8 @@ fn insn_a32(body: &[u8]) -> Vec<Rec> {
                 pc: u64_at(r, 0),
                 opcode: u32_at(r, 16),
                 size: r[20],
-                ok: u16_at(r, 22) & 1 == 1,
+                // window_trace.c: flags = (ok ? 2 : 0) | T bit; bit 0 is the Thumb bit here.
+                ok: u16_at(r, 22) & 2 == 2,
                 regs,
                 psr,
                 mems,

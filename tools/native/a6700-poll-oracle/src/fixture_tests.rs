@@ -240,13 +240,15 @@ fn mixed_state_run_merges_a64_records_and_the_a32_loop() {
 fn m_profile_ram_flag_wait_with_an_irq_handler_writer() {
     const FLAG: u64 = 0x2000_0100;
     const XPSR_T: u32 = 1 << 24;
+    // xPSR exception number 37 = IRQ 21 (IRQ = exception - 16): the handler records carry it.
+    const IN_IRQ21: u32 = XPSR_T | 37;
     let r0 = |v: u64| vec![(0usize, FLAG), (2usize, v), (3usize, 0)];
     let steps = vec![
         step(1, 0x1000, 0x6803, 2, &[(0, FLAG), (3, 0)], XPSR_T), // ldr r3, [r0]
         step(1, 0x1002, 0xB92B, 2, &[(3, 0)], XPSR_T),            // cbnz r3, 0x1010
         step(1, 0x1004, 0xE7FC, 2, &[], XPSR_T),                  // b 0x1000
-        step(2, 0x2000, 0x2201, 2, &[(2, 0)], XPSR_T),            // handler: movs r2, #1
-        step(2, 0x2002, 0x6002, 2, &r0(1), XPSR_T),               // handler: str r2, [r0]
+        step(2, 0x2000, 0x2201, 2, &[(2, 0)], IN_IRQ21),          // handler: movs r2, #1
+        step(2, 0x2002, 0x6002, 2, &r0(1), IN_IRQ21),             // handler: str r2, [r0]
         step(4, 0x0FF4, 0x2200, 2, &[(2, 1)], XPSR_T),            // main: movs r2, #0
         step(4, 0x0FF6, 0x6002, 2, &r0(0), XPSR_T),              // main: str r2, [r0]
     ];
@@ -257,7 +259,8 @@ fn m_profile_ram_flag_wait_with_an_irq_handler_writer() {
         steps.push(step(ic, 0x1002, 0xB92B, 2, &[(3, 0)], XPSR_T));
         steps.push(step(ic, 0x1004, 0xE7FC, 2, &[], XPSR_T));
     }
-    let irq = [(1u32, 21u32, 2u64, 0x2000u64), (3, 21, 3, 0)];
+    // The plugin writes entries with intid UINT32_MAX; the INTID comes from the handler's xPSR.
+    let irq = [(1u32, u32::MAX, 2u64, 0x2000u64), (3, 21, 3, 0)];
     let t = trace(None, None, Some(&steps), &[], &irq);
     let e = explain_ok(&t);
     let x = ex(&e, 0x1002);
@@ -268,7 +271,61 @@ fn m_profile_ram_flag_wait_with_an_irq_handler_writer() {
     assert!(x.satisfying.contains(&"simplest satisfying value: 0x1".to_string()), "{:?}", x.satisfying);
     assert_eq!(x.ram_writers.len(), 2, "{:?}", x.ram_writers);
     assert!(x.ram_writers[0].contains("inside the IRQ 21 handler (entered at 0x2000"), "{:?}", x.ram_writers);
-    assert!(x.ram_writers[1].contains("outside every IRQ window"), "{:?}", x.ram_writers);
+    assert!(x.ram_writers[1].contains("outside every interrupt window"), "{:?}", x.ram_writers);
+}
+
+/// Same wait, but the handler's xPSR carries no exception number: the store is inside an interrupt
+/// window whose INTID is unknown, so it is not credited to an IRQ.
+#[test]
+fn m_profile_handler_without_an_exception_number_is_intid_unknown() {
+    const FLAG: u64 = 0x2000_0100;
+    const XPSR_T: u32 = 1 << 24;
+    let steps = vec![
+        step(1, 0x1000, 0x6803, 2, &[(0, FLAG), (3, 0)], XPSR_T),
+        step(1, 0x1002, 0xB92B, 2, &[(3, 0)], XPSR_T),
+        step(1, 0x1004, 0xE7FC, 2, &[], XPSR_T),
+        step(2, 0x2000, 0x2201, 2, &[(2, 0)], XPSR_T), // no exception number in xPSR
+        step(2, 0x2002, 0x6002, 2, &[(0, FLAG), (2, 1), (3, 0)], XPSR_T),
+        step(4, 0x1000, 0x6803, 2, &[(0, FLAG), (3, 0)], XPSR_T),
+        step(4, 0x1002, 0xB92B, 2, &[(3, 0)], XPSR_T),
+        step(4, 0x1004, 0xE7FC, 2, &[], XPSR_T),
+        step(5, 0x1000, 0x6803, 2, &[(0, FLAG), (3, 0)], XPSR_T),
+        step(5, 0x1002, 0xB92B, 2, &[(3, 0)], XPSR_T),
+        step(5, 0x1004, 0xE7FC, 2, &[], XPSR_T),
+    ];
+    let irq = [(1u32, u32::MAX, 2u64, 0x2000u64), (3, u32::MAX, 3, 0)];
+    let t = trace(None, None, Some(&steps), &[], &irq);
+    let e = explain_ok(&t);
+    let x = ex(&e, 0x1002);
+    assert!(x.ram_writers[0].starts_with("store at 0x2002 (icount 2) inside an interrupt handler (INTID unknown); entered at 0x2000"), "{:?}", x.ram_writers);
+}
+
+/// A-profile INTID: the next GIC acknowledge after the entry names the interrupt (here 37).
+#[test]
+fn a64_handler_intid_comes_from_the_next_gic_acknowledge() {
+    const FLAG: u64 = 0x2000_0100;
+    let steps = vec![
+        step(1, 0x1000, 0xB940_0003, 4, &[(0, FLAG), (3, 0)], 0), // ldr w3, [x0]
+        step(1, 0x1004, 0x3500_0063, 4, &[(3, 0)], 0),            // cbnz w3, 0x1010
+        step(1, 0x1008, 0x17FF_FFFE, 4, &[], 0),                  // b 0x1000
+        step(2, 0x2000, 0x5280_0002, 4, &[(2, 1)], 0),            // handler: mov w2, #0
+        step(2, 0x2004, 0xB900_0002, 4, &[(0, FLAG), (2, 0)], 0), // handler: str w2, [x0]
+        step(2, 0x2008, 0x17FF_FBFE, 4, &[], 0),                  // handler: b 0x1000
+        step(4, 0x1000, 0xB940_0003, 4, &[(0, FLAG), (3, 0)], 0),
+        step(4, 0x1004, 0x3500_0063, 4, &[(3, 0)], 0),
+        step(4, 0x1008, 0x17FF_FFFE, 4, &[], 0),
+        step(5, 0x1000, 0xB940_0003, 4, &[(0, FLAG), (3, 0)], 0),
+        step(5, 0x1004, 0x3500_0063, 4, &[(3, 0)], 0),
+        step(5, 0x1008, 0x17FF_FFFE, 4, &[], 0),
+    ];
+    // Entry (intid UINT32_MAX), the GIC acknowledge of INTID 37, then the end of interrupt.
+    let irq = [(1u32, u32::MAX, 2u64, 0x2000u64), (2, 37, 2, 0), (3, 37, 3, 0)];
+    let t = trace(Some(&steps), None, None, &[], &irq);
+    let e = explain_ok(&t);
+    let x = ex(&e, 0x1004);
+    assert_eq!(x.kind, "ram-flag");
+    assert_eq!(x.ram_writers.len(), 1, "{:?}", x.ram_writers);
+    assert!(x.ram_writers[0].starts_with("store at 0x2004 (icount 2) inside the IRQ 37 handler (entered at 0x2000"), "{:?}", x.ram_writers);
 }
 
 // ---- Errors and the detector -----------------------------------------------------------------
@@ -383,6 +440,65 @@ fn scan_finds_the_first_witnesses_of_a_small_domain() {
     }
 }
 
+/// insn.bin flags: bit 1 = every register read succeeded (window_trace.c). A record with bit 1
+/// clear has an unknown state, so the condition that uses it is partial.
+#[test]
+fn a32_record_with_flags_bit1_clear_makes_the_condition_partial() {
+    let mut steps = a32_bit26_loop(1, 0xF105_B500);
+    // The last iteration starts at index 8; its tst record (index 9) reads an unknown state.
+    steps[9].ok = false;
+    let t = trace(None, Some(&steps), None, &[(0xF105_B500, 0)], &[]);
+    let e = explain_ok(&t);
+    let x = ex(&e, 0x1008);
+    assert_eq!(x.confidence, "partial");
+    assert!(x.notes.iter().any(|n| n.starts_with("register read failed at 0x1004")), "{:?}", x.notes);
+}
+
+/// A load whose successor is an exception entry (irq.bin) has no observed value: the condition is
+/// partial, never exact. Every iteration takes an interrupt between the load and the tbnz.
+#[test]
+fn a64_load_followed_by_an_exception_entry_is_partial() {
+    let mut steps = Vec::new();
+    let mut irq = Vec::new();
+    for k in 0..3u64 {
+        let a = 1 + 2 * k;
+        steps.push(step(a, 0x1000, 0xB940_0043, 4, &[(2, GPIO), (3, 0)], 0)); // ldr w3, [x2]
+        steps.push(step(a + 1, 0x2000, 0xD503_201F, 4, &[], 0)); // handler: nop (entered by an interrupt)
+        steps.push(step(a + 1, 0x2004, 0x17FF_FC00, 4, &[], 0)); // handler: b 0x1004
+        steps.push(step(a + 1, 0x1004, 0x3700_0083, 4, &[(3, 0)], 0)); // tbnz w3, #0, 0x1014
+        steps.push(step(a + 1, 0x1008, 0x17FF_FFFE, 4, &[], 0)); // b 0x1000
+        irq.push((1u32, u32::MAX, a + 1, 0x2000u64));
+    }
+    let t = trace(Some(&steps), None, None, &[(GPIO, 0)], &irq);
+    let e = explain_ok(&t);
+    let x = ex(&e, 0x1004);
+    assert_eq!(x.kind, "mmio-poll");
+    assert_eq!(x.confidence, "partial");
+    assert!(x.observed.is_empty(), "{:?}", x.observed);
+    assert!(x.notes.iter().any(|n| n.starts_with("load at 0x1000: value not observed")), "{:?}", x.notes);
+}
+
+/// `ldrb w0, [x1]; cmp w0, #0x100; b.eq exit`: a byte never equals 0x100, so the exit is
+/// infeasible. The solver must report it as never (partial), not as a satisfiable exact value.
+#[test]
+fn ldrb_compare_above_the_byte_range_is_infeasible_and_partial() {
+    let mut steps = Vec::new();
+    for k in 0..3u64 {
+        let a = 1 + 4 * k;
+        steps.push(step(a, 0x1000, 0x3940_0020, 4, &[(1, GPIO), (0, 0)], 0)); // ldrb w0, [x1]
+        steps.push(step(a + 1, 0x1004, 0x7104_001F, 4, &[(0, 0)], 0x8000_0000)); // cmp w0, #0x100
+        steps.push(step(a + 2, 0x1008, 0x5400_0060, 4, &[], 0x8000_0000)); // b.eq 0x1014
+        steps.push(step(a + 3, 0x100C, 0x17FF_FFFD, 4, &[], 0x8000_0000)); // b 0x1000
+    }
+    let t = trace(Some(&steps), None, None, &[(GPIO, 0)], &[]);
+    let e = explain_ok(&t);
+    let x = ex(&e, 0x1008);
+    assert_eq!(x.exit_when, "taken");
+    assert_eq!(x.confidence, "partial");
+    assert!(x.satisfying[0].starts_with("never: the equality cannot hold"), "{:?}", x.satisfying);
+    assert_eq!((x.mask, x.value), (None, None));
+}
+
 /// `--pc`: a stall PC inside the loop selects that loop; a PC that is not in the trace is an error.
 #[test]
 fn stall_pc_inside_the_loop_selects_it_and_an_absent_pc_is_an_error() {
@@ -399,3 +515,4 @@ fn stall_pc_inside_the_loop_selects_it_and_an_absent_pc_is_an_error() {
     assert_eq!(e.exits.len(), 1);
     assert!(explain(&t, Some(0x9999)).is_err());
 }
+

@@ -48,8 +48,21 @@ missing input: RUN_DIR/mmio.bin (a window_trace run directory needs it; see READ
 ```
 
 The three instruction streams are merged by icount (stable: each stream keeps its file order).
-Registers are the values before each instruction. For `insn64.bin` and `insnm.bin` a load's value
-is the destination register of the next record (those streams carry no memory effects).
+Registers are the values before each instruction. The flags follow window_trace.c: `insn.bin`
+bit 1 = every register read succeeded, bit 0 = Thumb; `insn64.bin` and `insnm.bin` bit 0 =
+every register read succeeded. A record whose state is unknown makes a condition that uses it
+partial.
+
+A load's value is taken from the next record's destination register only when that record is the
+load's successor in the same stream and no `irq.bin` entry lies between the two icounts. Otherwise
+the value is unobserved and the condition is partial, never exact. `insn.bin` memory effects are
+used directly.
+
+Interrupt entries are written with INTID `UINT32_MAX`. The INTID of a handler window comes from the
+next GIC acknowledge after the entry (A-profile), or from the xPSR exception number of the first
+M-profile record at the handler address (IRQ = exception - 16). A store is credited to an IRQ only
+when its INTID is known; otherwise it is reported as inside an interrupt handler with the INTID
+unknown.
 
 ## Output
 

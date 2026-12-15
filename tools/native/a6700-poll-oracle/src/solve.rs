@@ -74,8 +74,13 @@ pub fn solve(pred: &Pred, sym: usize, size: u8) -> Solution {
     };
     if let (Some((e, k)), Rel::Eq | Rel::Ne) = (side, pred.rel) {
         if let Some(f) = form(e, sym, dom) {
-            let kp = (k & mask(pred.w)) ^ f.x;
-            let feasible = (f.o & !kp) & dom == 0 && (kp & !f.a & !f.o & dom) == 0;
+            // The compare is `width`-bit: the expression's value is ((y & a) | o) ^ x, so its reachable
+            // bits are (a | o). A target bit outside them can never be produced, and every bit of the OR
+            // term must be set in the target. Both are checked at the compare width, not the domain.
+            let width = mask(pred.w);
+            let kp = (k & width) ^ f.x;
+            let reach = (f.a | f.o) & width;
+            let feasible = (kp & width & !reach) == 0 && (f.o & width & !kp) == 0;
             let my = f.a & !f.o & dom;
             return Solution::Masked {
                 mask: shl(my, f.s) & dom,

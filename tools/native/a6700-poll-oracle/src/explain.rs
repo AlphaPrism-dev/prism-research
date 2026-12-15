@@ -83,13 +83,47 @@ fn store_of(t: &Trace, dec: &[Ins], i: usize) -> Option<(u64, u64, u8)> {
     Some((addr, val(src)? & mask(size * 8), size))
 }
 
-/// IRQ handler window of an instruction icount: the handler opened by an entry and closed by the
-/// next end-of-interrupt of the same INTID. Returns the INTID and the handler entry address.
-fn irq_of(irqs: &[IrqRow], ic: u64) -> Option<(u32, u64)> {
-    irqs.iter().filter(|e| e.kind == 1 && e.ic <= ic).find_map(|e| {
-        let close = irqs.iter().find(|x| x.kind == 3 && x.intid == e.intid && x.ic >= e.ic).map(|x| x.ic);
-        if close.is_none_or(|c| ic <= c) { Some((e.intid, e.to_pc)) } else { None }
-    })
+/// An interrupt-handler window of irq.bin: opened by an entry, closed by the next end-of-interrupt
+/// (of the same INTID when it is known). `intid` is None when the trace does not identify it.
+struct Window {
+    start: u64,
+    end: Option<u64>,
+    intid: Option<u32>,
+    entry: u64,
+}
+
+/// INTID of the entry at index `i`. window_trace.c writes entries with intid UINT32_MAX, so it is
+/// taken from the next GIC acknowledge before the next entry (A-profile), else from the xPSR
+/// exception number of the first M-profile record at the handler address (IRQ = exception - 16).
+fn entry_intid(t: &Trace, i: usize) -> Option<u32> {
+    let e = &t.irqs[i];
+    let ack = t.irqs[i + 1..].iter().take_while(|x| x.kind != 1).find(|x| x.kind == 2);
+    if let Some(a) = ack {
+        return Some(a.intid);
+    }
+    let r = t.recs.iter().find(|r| r.isa == Isa::M && r.pc == e.to_pc && r.ic >= e.ic)?;
+    let exc = r.psr & 0x1FF;
+    (exc >= 16).then(|| exc - 16)
+}
+
+fn windows(t: &Trace) -> Vec<Window> {
+    (0..t.irqs.len())
+        .filter(|&i| t.irqs[i].kind == 1)
+        .map(|i| {
+            let e = &t.irqs[i];
+            let intid = entry_intid(t, i);
+            let end = t.irqs[i + 1..]
+                .iter()
+                .find(|x| x.kind == 3 && intid.is_none_or(|id| x.intid == id))
+                .map(|x| x.ic);
+            Window { start: e.ic, end, intid, entry: e.to_pc }
+        })
+        .collect()
+}
+
+/// The handler window containing icount `ic`, if any (the latest one opened).
+fn credit(ws: &[Window], ic: u64) -> Option<&Window> {
+    ws.iter().rev().find(|w| w.start <= ic && w.end.is_none_or(|c| ic <= c))
 }
 
 fn sym_name(s: &Sym) -> String {
@@ -199,7 +233,7 @@ fn writes_before(t: &Trace, dec: &[Ins], end: usize, pages: &BTreeSet<u64>) -> V
 }
 
 /// Stores anywhere in the window to `addr`, with the IRQ handler that contains them, if any.
-fn ram_writers(t: &Trace, dec: &[Ins], addr: u64) -> Vec<String> {
+fn ram_writers(t: &Trace, dec: &[Ins], ws: &[Window], addr: u64) -> Vec<String> {
     let mut out = Vec::new();
     for i in 0..t.recs.len() {
         let Some((a, _, size)) = store_of(t, dec, i) else { continue };
@@ -207,9 +241,13 @@ fn ram_writers(t: &Trace, dec: &[Ins], addr: u64) -> Vec<String> {
             continue;
         }
         let rec = &t.recs[i];
-        let by = match irq_of(&t.irqs, rec.ic) {
-            Some((id, entry)) => format!("inside the IRQ {id} handler (entered at {entry:#x}, irq.bin)"),
-            None => "outside every IRQ window recorded in irq.bin".to_string(),
+        let by = match credit(ws, rec.ic) {
+            // Credited to an IRQ only when its INTID is known.
+            Some(w) => match w.intid {
+                Some(id) => format!("inside the IRQ {id} handler (entered at {:#x}, irq.bin)", w.entry),
+                None => format!("inside an interrupt handler (INTID unknown); entered at {:#x} (irq.bin)", w.entry),
+            },
+            None => "outside every interrupt window recorded in irq.bin".to_string(),
         };
         out.push(format!("store at {:#x} (icount {}) {by}", rec.pc, rec.ic));
     }
@@ -267,6 +305,7 @@ fn mask_of(size: u8) -> u64 {
 
 pub fn explain(t: &Trace, stall: Option<u64>) -> Result<Explained, String> {
     let dec: Vec<Ins> = t.recs.iter().map(decode_rec).collect();
+    let wins = windows(t);
     let Some(cyc) = detect(&t.recs, stall) else {
         return Err(match stall {
             Some(s) => format!("no repeating PC cycle containing {s:#x} at the end of the trace (need at least two iterations)"),
@@ -275,14 +314,17 @@ pub fn explain(t: &Trace, stall: Option<u64>) -> Result<Explained, String> {
     };
     let cycle_body = cyc.start..cyc.start + cyc.period;
     let wfi = cycle_body.clone().any(|i| matches!(dec[i].op, Op::Wait));
-    let state_unknown: Vec<String> = cycle_body
-        .clone()
-        .filter(|&i| !t.recs[i].ok)
-        .map(|i| format!("register read failed at {:#x}; state unknown, condition partial", t.recs[i].pc))
-        .collect();
     let mut exits = Vec::new();
     for e in exit_branches(&cyc, &t.recs, &dec) {
         let cond = exit_condition(t, &dec, &cyc, e.rec, e.exit_when_taken, None);
+        // Records of the slice (and the branch) whose register state the trace could not read.
+        let state_unknown: Vec<String> = cond
+            .slice
+            .iter()
+            .chain(std::iter::once(&e.rec))
+            .filter(|&&i| !t.recs[i].ok)
+            .map(|&i| format!("register read failed at {:#x}; state unknown, condition partial", t.recs[i].pc))
+            .collect();
         let brrec = &t.recs[e.rec];
         let pages: BTreeSet<u64> = cond.syms.iter().filter(|s| s.kind == SymKind::Mmio || s.kind == SymKind::Timer).map(|s| s.addr >> 12).collect();
         let writes = writes_before(t, &dec, cyc.start, &pages);
@@ -344,6 +386,8 @@ pub fn explain(t: &Trace, stall: Option<u64>) -> Result<Explained, String> {
                         let id = used.iter().next().copied().unwrap_or(0);
                         match solve(p, id, s.size) {
                             Solution::Masked { mask, value, eq, feasible } => {
+                                // A never/always answer is not a poll value: report it as partial.
+                                solved = feasible;
                                 let (sat, m, v) = describe_masked(&name, mask, value, eq, feasible);
                                 (expr, sat, m, v)
                             }
@@ -369,7 +413,7 @@ pub fn explain(t: &Trace, stall: Option<u64>) -> Result<Explained, String> {
                 }
             }
         };
-        let confidence = if cond.partial() || !solved || multi_symbol { "partial" } else { "exact" };
+        let confidence = if cond.partial() || !state_unknown.is_empty() || !solved || multi_symbol { "partial" } else { "exact" };
         let addresses: Vec<u64> = syms.iter().filter(|s| s.kind != SymKind::Carry).map(|s| s.addr).filter(|&a| a != 0).collect::<BTreeSet<u64>>().into_iter().collect();
         let device = syms.iter().find_map(|s| s.device.clone());
         let observed: Vec<u64> = match syms.as_slice() {
@@ -377,7 +421,7 @@ pub fn explain(t: &Trace, stall: Option<u64>) -> Result<Explained, String> {
             _ => Vec::new(),
         };
         let ram = match syms.iter().find(|s| s.kind == SymKind::Ram) {
-            Some(s) => ram_writers(t, &dec, s.addr),
+            Some(s) => ram_writers(t, &dec, &wins, s.addr),
             None => Vec::new(),
         };
         let bound_text = bound(t, &dec, &cyc, &e, &cond);

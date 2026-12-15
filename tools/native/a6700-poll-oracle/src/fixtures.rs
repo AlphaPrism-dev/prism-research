@@ -16,10 +16,12 @@ pub struct Step {
     pub psr: u32,
     /// insn.bin memory effects: (address, value, store).
     pub mems: Vec<(u64, u64, bool)>,
+    /// Every register read succeeded (window_trace.c "ok").
+    pub ok: bool,
 }
 
 pub fn step(ic: u64, pc: u64, opcode: u32, size: u8, regs: &[(usize, u64)], psr: u32) -> Step {
-    Step { ic, pc, opcode, size, regs: regs.to_vec(), psr, mems: Vec::new() }
+    Step { ic, pc, opcode, size, regs: regs.to_vec(), psr, mems: Vec::new(), ok: true }
 }
 
 fn header(kind: &str, recsize: u32, count: u64) -> Vec<u8> {
@@ -61,7 +63,7 @@ pub fn insn64_table(steps: &[Step]) -> Vec<u8> {
             put(&mut r, 276, s.opcode as u64, 4);
             r[280] = s.size;
             r[281] = ((s.psr >> 2) & 3) as u8;
-            put(&mut r, 282, 1, 2);
+            put(&mut r, 282, s.ok as u64, 2); // insn64.bin: bit 0 = ok
             r
         })
         .collect();
@@ -79,7 +81,8 @@ pub fn insn_table(steps: &[Step]) -> Vec<u8> {
             put(&mut r, 16, s.opcode as u64, 4);
             r[20] = s.size;
             r[21] = s.mems.len() as u8;
-            put(&mut r, 22, 1, 2);
+            // window_trace.c: flags = (ok ? 2 : 0) | T bit (CPSR bit 5).
+            put(&mut r, 22, ((s.ok as u64) << 1) | ((s.psr as u64 >> 5) & 1), 2);
             for &(i, v) in &s.regs {
                 put(&mut r, 24 + 4 * i, v, 4);
             }
@@ -115,7 +118,7 @@ pub fn insnm_table(steps: &[Step]) -> Vec<u8> {
             put(&mut r, 72, s.psr as u64, 4);
             put(&mut r, 76, s.opcode as u64, 4);
             r[80] = s.size;
-            put(&mut r, 82, 1, 2);
+            put(&mut r, 82, s.ok as u64, 2); // insnm.bin: bit 0 = ok
             r
         })
         .collect();

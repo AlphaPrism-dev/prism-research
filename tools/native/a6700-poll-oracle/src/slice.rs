@@ -49,9 +49,20 @@ impl Cond {
     }
 }
 
+/// Instruction stream of a record: insn.bin (A32/T32), insn64.bin or insnm.bin.
+fn stream(isa: Isa) -> u8 {
+    match isa {
+        Isa::A32 | Isa::T32 => 0,
+        Isa::A64 => 1,
+        Isa::M => 2,
+    }
+}
+
 /// Value of a load of `size` bytes at `addr`, as the trace recorded it: the memory effect of an
 /// A32/T32 record, else the destination register of the next record (A64 and M records carry no
 /// memory effects, and registers before the next instruction are the registers after this one).
+/// The next record is used only when it is the load's successor in the same stream and no
+/// interrupt entry lies between the two icounts; otherwise the value is unobserved (None).
 pub fn observe(t: &Trace, ti: usize, rt: u8, addr: u64, size: u8) -> Option<u64> {
     let rec = t.recs.get(ti)?;
     let m = mask(size * 8);
@@ -59,6 +70,11 @@ pub fn observe(t: &Trace, ti: usize, rt: u8, addr: u64, size: u8) -> Option<u64>
         return Some(e.value & m);
     }
     let next = t.recs.get(ti + 1)?;
+    let successor = stream(next.isa) == stream(rec.isa) && next.pc == rec.pc.wrapping_add(rec.size as u64);
+    let interrupted = t.irqs.iter().any(|e| e.kind == 1 && e.ic >= rec.ic && e.ic <= next.ic);
+    if !successor || interrupted {
+        return None;
+    }
     Some(next.regs[rt as usize] & m)
 }
 
@@ -371,9 +387,12 @@ fn eval_op(st: &mut State, t: &Trace, ins: &Ins, ti: usize, period: usize, guard
             };
             let value = if literal {
                 match observe(t, ti, rt, addr, size) {
-                    Some(v) => Expr::K(v),
+                    Some(v) => {
+                        let k = Expr::K(v);
+                        if sext { Expr::sext(size * 8, k) } else { k }
+                    }
                     None => {
-                        st.notes.push(format!("literal load at {:#x} not observed", rec.pc));
+                        st.notes.push(unobserved(rec.pc, "literal load"));
                         Expr::K(0)
                     }
                 }
@@ -383,12 +402,16 @@ fn eval_op(st: &mut State, t: &Trace, ins: &Ins, ti: usize, period: usize, guard
                     Some(m) => (SymKind::Mmio, Some(m.dev.clone())),
                     None => (SymKind::Ram, None),
                 };
+                let observed = observe(t, ti, rt, addr, size);
+                if observed.is_none() {
+                    st.notes.push(unobserved(rec.pc, "load"));
+                }
                 let s = Sym {
                     kind,
                     addr,
                     size,
                     device,
-                    observed: observe(t, ti, rt, addr, size),
+                    observed,
                     previous: ti.checked_sub(period).and_then(|p| observe(t, p, rt, addr, size)),
                 };
                 let e = st.sym(s);
@@ -399,12 +422,16 @@ fn eval_op(st: &mut State, t: &Trace, ins: &Ins, ti: usize, period: usize, guard
         Op::Store { .. } | Op::Cbr { .. } | Op::Tbr { .. } | Op::BrReg { link: false, .. } | Op::Br { link: false, .. } => {}
         Op::Const { rd, val } => st.write(rd, Expr::K(val), guard, rec),
         Op::Timer { rd, virt } => {
+            let observed = observe(t, ti, rd, 0, 8);
+            if observed.is_none() {
+                st.notes.push(unobserved(rec.pc, "timer read"));
+            }
             let s = Sym {
                 kind: SymKind::Timer,
                 addr: 0,
                 size: 8,
                 device: Some(if virt { "CNTVCT_EL0" } else { "CNTPCT_EL0" }.to_string()),
-                observed: observe(t, ti, rd, 0, 8),
+                observed,
                 previous: ti.checked_sub(period).and_then(|p| observe(t, p, rd, 0, 8)),
             };
             let e = st.sym(s);
@@ -416,6 +443,13 @@ fn eval_op(st: &mut State, t: &Trace, ins: &Ins, ti: usize, period: usize, guard
             st.write(rec.isa.lr(), Expr::K(lr), guard, rec);
         }
     }
+}
+
+/// Note for a read whose value the trace does not show (see `observe`).
+fn unobserved(pc: u64, what: &str) -> String {
+    format!(
+        "{what} at {pc:#x}: value not observed (its successor is not the next instruction in the trace, or an interrupt entry intervened); condition partial"
+    )
 }
 
 fn set_flags(st: &mut State, flags: Option<Flags>, guard: &Option<Pred>, rec: &Rec) {
