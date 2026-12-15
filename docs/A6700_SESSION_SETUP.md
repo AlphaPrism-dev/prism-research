@@ -2435,6 +2435,17 @@ Summary fields the launcher writes (names as in `tools/research/a6700.py`):
   budget, or the peer closed; E6700022), `darwin-power-gate-timeout` (Darwin reached `PRE_MAX_NS` = 10 s guest time without
   Seton) and `darwin-power-gate-unavailable` (the Darwin boundary JSON has no `power_gate`: an older binary, stopped at once).
 
+- `kernel_log` (plan M): the camera kernel's klog ring, read at the stop from AP DRAM `0x400040000` (128 KiB,
+  `pmemsave`; the kernel's own init line names it). Fields: `status` (`ok` or `empty`), `reason` when empty (`no-dump`,
+  `bad-dump`, `all-zero`, `no-klog-magic`, `no-text`), `header`, `lines`, `last_timestamp_s`, `tail` (last 20 lines),
+  `wrapped`, `length_field`, `text_to_first_nul`. Files: `ap-klog.bin` (raw ring), `ap-klog.txt` (decoded text). End of
+  run line: `kernel log: N lines, last <line>` or `kernel log: empty (<reason>)`. The camera kernel has no UART console
+  (`klog0` and `ttynull0`), so an empty `ap-uart0.log` is expected.
+
+The launcher passes `ap-bootmode=0x131` (plan O): the live post-boot SCU `+0xF10` read `0x171` (E6700012) with bit 6
+cleared [A], because the CP sits in its ROM monitor at loader time and the loader's DOWNLOAD gate `0xFE062068` (the only
+reader of bit 6) needs 0; bit 6 rising when the CP leaves the monitor is not modelled.
+
 The start line token for the order is `order=darwin->ap+cp`. Milestone run and its receipts: E6700025 (run `m2-dram`,
 build `6ed46cfb03b2-78eb5963`); its open items are frontier F32 (`frontier/F32.toml`).
 

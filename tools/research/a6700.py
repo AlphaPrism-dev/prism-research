@@ -217,13 +217,17 @@ def rom_props(paths: dict[str, str]) -> dict[str, dict[str, str]]:
 
     Every member carries the timebase quantum: the three form the barrier (LOCKSTEP, J.3)."""
     tb = {"timebase-quantum-ns": str(QUANTUM_NS)}
+    # ap-bootmode (plan O): the power-on value of AP SCU +0xF10. Bits 0-5, 7, 8 come from the live post-boot read
+    # 0x171 (E6700012). Bit 6 is cleared [A]: the CP sits in its ROM monitor at loader time, and the only reader of
+    # bit 6 in any image checked (loader DOWNLOAD gate 0xFE062068, `snd bin BootRom`) needs 0; the live 1 was read
+    # with the CP running its firmware. Not modelled: bit 6 rising when the CP leaves the monitor (no later reader).
     return {
         "dw": {"darwin-image": paths["darwin_fw"], "darwin-link": "dw", "darwin-adc": DARWIN_ADC,
                "darwin-pins": DARWIN_PINS, **tb},
         "cp": {"cp-bootrom": paths["cp_bootrom"], "cp-loader": "on", "cp-loader-exec": "on",
                "cp-scu-straps": "on", "cp-bootmode": "0x4", "cp-spi0-slave": "on",
                "cp-spi0-link": "spi0", **tb},
-        "ap": {"ap-bootrom": paths["ap_bootrom"], "ap-rom-boot": "on", "ap-bootmode": "0x171",
+        "ap": {"ap-bootrom": paths["ap_bootrom"], "ap-rom-boot": "on", "ap-bootmode": "0x131",
                "emmc-boot-op": "on", "spacc-id": "on", "spacc-engine": "on", "crypt-emmc-xts": "on",
                "emmc-boot-size": "0x400000", "emmc-rpmb-size": "0x80000", "emmc-live-regs": "on",
                "spi0-link": "spi0", "spi0-req": "17.8",

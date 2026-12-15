@@ -95,7 +95,7 @@ class RomArgvTest(unittest.TestCase):
         props = a6700.rom_props(self.PATHS)
         argv = a6700.machine_argv("/bin/qemu", "ap", Path("/r"), props["ap"])
         machine = argv[argv.index("-M") + 1]
-        for token in ("ap-rom-boot=on", "ap-bootmode=0x171", "emmc-boot-op=on", "spacc-id=on",
+        for token in ("ap-rom-boot=on", "ap-bootmode=0x131", "emmc-boot-op=on", "spacc-id=on",
                       "spacc-engine=on", "crypt-emmc-xts=on", "emmc-boot-size=0x400000",
                       "emmc-rpmb-size=0x80000", "emmc-live-regs=on",
                       "spi0-req=17.8", "spi0-ack=18.1", "spi0-link=spi0", "darwin-link=dw"):

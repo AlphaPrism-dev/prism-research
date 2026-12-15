@@ -74,7 +74,7 @@ Offsets from `0xF10E0000` (helper `.text+0xE8` = `readl(base + off)`); struct `g
 |---|---|---|
 | `ap-rom-boot` | stand-in | `rvbar = 0xFFFF0000` on every CPU, no trampoline/kernel (`-kernel/-initrd/-dtb` refused), needs `ap-bootrom`; the eMMC loader hand-off stand-in is marked done |
 | `emmc-rom-warm` | stand-in | Needs `ap-rom-boot` and `emmc-boot-size`. At VM start the card goes to Standby with PARTITION_CONFIG `0x09` (CMD0, CMD1 x2, CMD2, CMD3, CMD7, CMD6 `0x03B30900`, CMD7 0), so the ROM takes its warm path: CMD5 awake, CMD7, reads with partition mode `0xFF` = no CMD6 (`0xFFFF2DA8..2DB4`). Standby stands in for Sleep [A]: QEMU 11.1.4 `sd.c` refuses all commands but CMD0 in Sleep (`sd.c:2541`) and `sd_mode()` asserts there (`sd.c:365`; runs `b4-rom3`/`4` abort) |
-| `ap-bootmode` | param | SCU `+0xF10` reset word (read-only under `scu-decode`; nonzero with `scu-decode=off` refuses) |
+| `ap-bootmode` | param | SCU `+0xF10` reset word (read-only under `scu-decode`; nonzero with `scu-decode=off` refuses). Power-on launcher value `0x131` (plan O, 2026-12-15): bits 0-5, 7, 8 from the live post-boot read `0x171` (E6700012); bit 6 cleared [A] because the CP sits in its ROM monitor at loader time and the only reader (loader DOWNLOAD gate `0xFE062068`) needs 0; bit 6 rising when the CP leaves the monitor is not modelled |
 | `emmc-boot-size` | param | card `boot-partition-size` (QEMU eMMC: boot0 \| boot1 \| user in one drive) |
 | `crypt-emmc-xts` | stand-in | AES-256-XTS on the crypt window per section 3; needs `crypt-window-wait=on`; migration blocker; REFUSE stops the run |
 | `spacc-id` | stand-in | SPAcc ID/CONFIG words [W] |
