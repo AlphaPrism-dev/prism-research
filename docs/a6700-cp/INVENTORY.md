@@ -39,7 +39,7 @@ One row per hardware block, per side (AP, CP, Adam, aux MCU), with its **current
 | A16 | eMMC0 (Arasan SDHCI) | model | not audited | [A16](models/A16-emmc0-sdhci.md) |
 | A17 | crypt-emmc | stub | not audited | [A17](models/A17-crypt-emmc.md) |
 | A18 | DMA330 x2 (PL330) | model | not audited | [A18](models/A18-dma330.md) |
-| A19 | DDRC / DDR PHY | stub | partial | [A19](models/A19-ddrc-ddr-phy.md) |
+| A19 | DDRC / DDR PHY | model | complete | [A19](models/A19-ddrc-ddr-phy.md) |
 | A20 | USB wrapper / PHY | stub | not audited | [A20](models/A20-usb-wrapper-phy.md) |
 | A21 | DWC3 core | opt-in | not audited | [A21](models/A21-dwc3.md) |
 | A22 | FUSB OTG | missing | not audited | [A22](models/A22-fusb-otg.md) |
@@ -142,7 +142,7 @@ during the live dumps was mode dial A, ring on Photo, power on (archive section 
 
 | Side | model | stand-in | opt-in | stub | missing | rows |
 | --- | --- | --- | --- | --- | --- | --- |
-| AP (A1-A39) | 19 | 2 | 4 | 4 | 10 | 39 |
+| AP (A1-A39) | 20 | 2 | 4 | 3 | 10 | 39 |
 | CP (C1-C33) | 19 | 0 | 5 | 4 | 5 | 33 |
 | Adam (AD1-AD4) | 0 | 0 | 3 | 0 | 1 | 4 |
 | Aux (X1-X5) | 1 | 1 | 0 | 0 | 3 | 5 |
