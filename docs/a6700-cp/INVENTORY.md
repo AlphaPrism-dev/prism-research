@@ -100,7 +100,7 @@ the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
 | C30 | CP transfer-engine page | stub | not audited | [C30](models/C30-cp-transfer-engine.md) |
 | C31 | CP lens detect | model | not audited | [C31](models/C31-cp-lens-detect.md) |
 | C32 | CP SPI0 (PL022) slave and GPIO REQ/ACK | opt-in | not audited | [C32](models/C32-cp-spi0-slave.md) |
-| C33 | CP eFuse block and DDR controller/PHY after it | missing | not audited | [C33](models/C33-cp-efuse-ddr.md) |
+| C33 | CP eFuse block and DDR controller/PHY after it | model | partial | [C33](models/C33-cp-efuse-ddr.md) |
 
 ## 3. Adam (AI unit, booted by the CP over OSPI)
 
@@ -143,7 +143,7 @@ during the live dumps was mode dial A, ring on Photo, power on (archive section 
 | Side | model | stand-in | opt-in | stub | missing | rows |
 | --- | --- | --- | --- | --- | --- | --- |
 | AP (A1-A39) | 20 | 2 | 4 | 3 | 10 | 39 |
-| CP (C1-C33) | 19 | 0 | 5 | 4 | 5 | 33 |
+| CP (C1-C33) | 20 | 0 | 5 | 4 | 4 | 33 |
 | Adam (AD1-AD4) | 0 | 0 | 3 | 0 | 1 | 4 |
 | Aux (X1-X5) | 1 | 1 | 0 | 0 | 3 | 5 |
 | Memory (M1-M4) | 3 | 0 | 1 | 0 | 0 | 4 |

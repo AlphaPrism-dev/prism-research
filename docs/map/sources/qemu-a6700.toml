@@ -709,6 +709,8 @@ records = [
   "E6700026-E6700029",
   # E6700030..E6700034 (2026-12-15): PRSNT net, CP 0xB_ alias, AP-to-CP memory link and staggered epochs (plans Q, R.1); AP DDRC command model and SELFREF sequence (plans R, R2); loader boot-mode factors and backup store (plan T.1 inputs); Darwin reply inputs, board state and EXTI facts (plan T.1, T.2 open); run x-gates: the CP 2nd loader is entered (frontier F32).
   "E6700030-E6700034",
+  # E6700035 (2026-12-15): CP DDRC and PHY restore path decoded from nor_ldr.img (DGU sub 0x5B, four MRW per channel); shared DDRC command model per side, PHY +0x9F0 status, cp-ddrc-cmd (plan W).
+  "E6700035",
 ]
 
 [[entity]]
@@ -7931,7 +7933,7 @@ current = [
   "E9767-E9768", "E9770-E9772", "E9797", "E9804-E9805", "E9808:a6700", "E9813-E9816", "E9819-E9823",
   "E9836-E9840", "E9846:a6700", "E9848:a6700", "E9855:a6700", "E9861-E9868", "E9870:a6700", "E9872-E9873",
   "E9876-E9877", "E9880:a6700", "E9882-E9883", "E6700001-E6700019", "E6700020-E6700025", "E6700026-E6700029",
-  "E6700030-E6700034",
+  "E6700030-E6700034", "E6700035",
 ]
 historical = [
   "E9200-E9201", "E9205-E9207", "E9209-E9210", "E9213-E9216", "E9218-E9221", "E9223-E9227", "E9229", "E9233",

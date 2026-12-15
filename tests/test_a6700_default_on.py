@@ -85,6 +85,7 @@ CP_HW_ON_FILE_SCOPE = {
     "cp-uart": "static bool cp_uart_pl011 = true;",                     # E6700002
     "cp-scu-straps": "static bool cp_scu_straps = true;",               # E6700005
     "cp-ddr-phy": "static bool cp_ddr_phy = true;",                     # 2026-12-14 DDR PHY/eFuse/DDRC
+    "cp-ddrc-cmd": "static bool cp_ddrc_cmd = true;",                   # plan W.1: CP DDRC command model, needs cp-ddr-phy
     "cp-reset-hold": "static bool cp_reset_hold = true;",               # E6700003 CP_RESET holds the cores only
     "spi0-boundary-apply": "static bool cp_spi0_boundary_apply = true;",  # plan P.1, inert without cp-spi0-link
     "pcie-prsnt-net": "static bool cp_pcie_prsnt_net = true;",    # plan Q.1, inert without cp-spi0-link
