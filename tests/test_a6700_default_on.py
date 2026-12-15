@@ -311,5 +311,15 @@ class RecordedRebindTests(unittest.TestCase):
             self.assertTrue(snaps.compare_identity(rec, cur))
 
 
+class DarwinBoardTests(unittest.TestCase):
+    """plan T.1: board-power-on is a hardware model of the Darwin machine, default on (=off is the control)."""
+
+    def test_board_power_on_is_registered_and_default_on(self):
+        src = (emulator_dir("qemu-a6700") / "hw/arm/sony-a6700-darwin.c").read_text(encoding="utf-8")
+        self.assertIn('object_class_property_add_bool(oc, "board-power-on"', src)
+        self.assertIn("static bool dw_board_power_on = true;", src)
+        self.assertIn('"board-power-on",\n                                          "[model] ', src)
+
+
 if __name__ == "__main__":
     unittest.main()

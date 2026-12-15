@@ -131,9 +131,6 @@ KLOG_SIZE = 0x20000
 KLOG_HEADER_BYTES = 0xC
 KLOG_TAIL_LINES = 20
 KLOG_TS_RE = re.compile(r"^\[\s*(\d+\.\d+)\]")
-#: E6700011 run values [A] (docs/A6700_SESSION_SETUP.md, Darwin machine).
-DARWIN_ADC = "0.0:0x800/0.1:0x800/0.2:0x800/0.3:0x800/1.4:0xE00"
-DARWIN_PINS = "P5B:1"
 #: K.2 power-on order (owner decision 2026-12-14): Darwin runs alone at QUANTUM_NS until its firmware power state
 #: reports Seton (power_gate.seton, [A] stands in for the unknown supply enable); AP and CP then start at Darwin's
 #: nominal gate boundary. PRE_MAX_NS bounds phase 1 in Darwin guest time.
@@ -233,8 +230,7 @@ def rom_props(paths: dict[str, str]) -> dict[str, dict[str, str]]:
     # bit 6 in any image checked (loader DOWNLOAD gate 0xFE062068, `snd bin BootRom`) needs 0; the live 1 was read
     # with the CP running its firmware. Not modelled: bit 6 rising when the CP leaves the monitor (no later reader).
     return {
-        "dw": {"darwin-image": paths["darwin_fw"], "darwin-link": "dw", "darwin-adc": DARWIN_ADC,
-               "darwin-pins": DARWIN_PINS, **tb},
+        "dw": {"darwin-image": paths["darwin_fw"], "darwin-link": "dw", **tb},
         "cp": {"cp-bootrom": paths["cp_bootrom"], "cp-loader": "on", "cp-loader-exec": "on",
                "cp-scu-straps": "on", "cp-bootmode": "0x4", "cp-spi0-slave": "on",
                "cp-spi0-link": "spi0", **tb},

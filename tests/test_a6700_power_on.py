@@ -108,6 +108,15 @@ class RomArgvTest(unittest.TestCase):
         self.assertIn("-drive", argv)
         self.assertIn("socket,id=dw,path=/r/dw.sock", argv)  # the AP connects as a client (no server=on)
 
+    def test_darwin_board_inputs_come_from_the_machine_defaults(self):
+        # plan T.1: the board state lives in sony-a6700-darwin, the launcher passes no darwin-adc/darwin-pins
+        props = a6700.rom_props(self.PATHS)
+        dw = a6700.machine_argv("/bin/qemu", "dw", Path("/r"), props["dw"])
+        machine = dw[dw.index("-M") + 1]
+        self.assertNotIn("darwin-adc", machine)
+        self.assertNotIn("darwin-pins", machine)
+        self.assertNotIn("board-power-on", machine)
+
     def test_servers_use_server_on_wait_off(self):
         props = a6700.rom_props(self.PATHS)
         dw = a6700.machine_argv("/bin/qemu", "dw", Path("/r"), props["dw"])
