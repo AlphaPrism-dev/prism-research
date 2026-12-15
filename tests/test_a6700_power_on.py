@@ -963,6 +963,10 @@ class SioDrainTest(unittest.TestCase):
         self.assertEqual(a6700.sio_policy({"ap": off, "dw": off}), "on-arrival")
         with self.assertRaises(a6700.TimebaseError):
             a6700.sio_policy({"ap": on, "dw": off})
+        # plan Y follow-up: queue counters without "due" (a binary before the follow-up) are refused, not on-arrival
+        before = json.dumps({"sio": {"tx": 0, "rx": 0, "queued": 0, "applied": 0}})
+        with self.assertRaises(a6700.TimebaseError):
+            a6700.sio_policy({"ap": before, "dw": before})
 
     def test_the_pre_drain_needs_every_xfer_received_and_the_post_drain_no_due_event(self):
         received = {"ap": self._pair(tx=2), "dw": self._pair(rx=2, queued=1, due=1)}
