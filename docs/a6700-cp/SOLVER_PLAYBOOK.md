@@ -226,9 +226,10 @@ A page served by `cp-reg-store` (plain storage) counts as modelled in `a6700_tra
 
 **(b) Look the driver family up.** Take the family name from the strings and symbols of the stuck code
 (`a6700_refs strings ADDR`, `a6700_refs find "REGEX"`). Then read every row marked **missing** or **stub**
-in [INVENTORY.md](INVENTORY.md) for that side and match by name, base and INTID; run
+in [INVENTORY.md](INVENTORY.md) for that side, open the model file of each (its Identity has the base and
+INTID; read only those files) and match by name, base and INTID; run
 `knowledge_map query <family>` and `knowledge_map query 0x<register or queue>`. A matching **missing** row
-is the blocker from this moment on, whatever its "Needed for" and "Next action" columns say. In the same
+is the blocker from this moment on, whatever its model file's Open section says. In the same
 pass, check whether a sibling machine already models that row (section 3a, candidate table).
 
 **(c) Name the three facts a model needs,** each with its tool:
@@ -548,7 +549,8 @@ In this order, so an interruption loses little:
    `check`.
 6. Ledger names with `annotations add ... --evidence E#### [--no-apply]` for every function, field and
    slot you decoded with confidence. Uncertain names are not added.
-7. [INVENTORY.md](INVENTORY.md): the row's state, option name, "sibling model: file / none", E-id.
+7. The row's model file under [models/](models/) (Identity, Status and options, Open, Records): state, option
+   name, "sibling model: file / none", E-id; the index row's Status changes only if the status does.
 8. [NEXT_SESSION.md](NEXT_SESSION.md) (coordinator only): update the current state, open items and next
    steps in place (replace, do not append; keep it under about 150 lines), the regression heads when a
    default changes, and unpushed commits. Move superseded text verbatim to

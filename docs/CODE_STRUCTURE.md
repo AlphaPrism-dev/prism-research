@@ -296,12 +296,13 @@ models, tools, or camera mods, enforce four translation rules:
 
 ### 4.4 ILCE-6700 (BIONZ XR, `sony-a6700`) hub
 
-`docs/a6700-cp/` is self-contained (48 Markdown files, 84 files total):
+`docs/a6700-cp/` is self-contained (136 Markdown files, 172 files total, 88 of them under `models/`):
 
 | File | Purpose |
 | --- | --- |
 | `FINDINGS.md` | **Start here.** Platform facts, opt-ins, stop points M0..M9, corrections, tooling rules, E-ID index. |
-| `INVENTORY.md` | Hardware/module table per side (AP, CP "Cetus", Adam, aux MCU), model status, needed-for, next action. |
+| `INVENTORY.md` | Index of hardware and module blocks per side (AP, CP "Cetus", Adam, aux MCU, memory, shared links): status, audit state, model file. |
+| `models/` | One Markdown file per index row (`<id>-<slug>.md`): identity, status and options, sources audited, function coverage, code, open items, records. Checked by `tests/test_a6700_model_inventory.py`. |
 | `MILESTONES.md` | Dated, evidence-cited achievements with rendered images. |
 | `NEXT_SESSION.md` | Handoff (short): current state, regression heads, open items, next steps; history in `docs/archives/next-session-history-2026-12.md`. |
 | `PUBLIC_SOURCES_SURVEY.md` | Public chips, datasheets, GPL releases, SDKs, PCB findings. |
@@ -630,7 +631,7 @@ Rules that save time here:
 | What is known about an address/symbol/E-ID? | `docs/map/README.md`, `knowledge_map query`. |
 | Current project state | `docs/CURRENT_STATE.md`, `README.md`. |
 | Add support for a new camera body | `docs/ADDING_A_BIONZX_CAMERA.md`, `src/a6400/targets/bodies/`. |
-| ILCE-6700 AP/CP work | `docs/a6700-cp/FINDINGS.md` -> `INVENTORY.md` -> `NEXT_SESSION.md`; `docs/map/qemu-a6700.md`; `emulators/qemu-a6700/AGENTS.md`. |
+| ILCE-6700 AP/CP work | `docs/a6700-cp/FINDINGS.md` -> `INVENTORY.md` -> `models/<id>-*.md` -> `NEXT_SESSION.md`; `docs/map/qemu-a6700.md`; `emulators/qemu-a6700/AGENTS.md`. |
 | av-cam / DFE / vcdcodec / SPICA / DMM / libmpr / libObj / `#uxcscn` / viewUnified2 / CP analysis | Section 4.3 table; `docs/INDEX.md`, `docs/mass_research_backlog.md`, `docs/remaining_opens.md`. |
 | QEMU a6400 machine | `emulators/qemu-a6400/README.md`, `STATUS.md`, `docs/map/qemu-a6400.md`. |
 | USB / UVC / PTP | `docs/UVC_PTP_STATUS.md`, `docs/CONTRIBUTING_UVC_PTP.md`, `docs/map/usb-*.md`. |

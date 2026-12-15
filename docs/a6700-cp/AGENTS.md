@@ -43,7 +43,9 @@ are large; never read them end to end.
    - A run that only narrows a question gets a run note in [RUN_NOTES.md](RUN_NOTES.md): one
      paragraph with run id, gate file sha256, verdict, receipt path and frontier row. A run note
      is not a material record and cannot back a claim.
-   - Every change to a device contract updates its [INVENTORY.md](INVENTORY.md) row in the same change.
+   - Every change to a device contract updates its model file under [models/](models/) (and the
+     [INVENTORY.md](INVENTORY.md) index row if Status or Audit changes) in the same change (cross-repo:
+     the prism-research commit of that change).
    - Test code changes with `python -m tools.research.a6700_tests` (a6700 and CP behaviour
      tests; doc and source-text pins skipped). Add `--with-pins` before a doc commit.
    - Regenerate FINDINGS, AGENTS and CURRENT_STATE with `a6700_summaries --write`.
@@ -58,7 +60,11 @@ are large; never read them end to end.
    - Before a stand-in, a boundary or an "external peer" conclusion, run the missing-model check
      ([SOLVER_PLAYBOOK.md section 2d](SOLVER_PLAYBOOK.md)): a sync send that returns by timeout, a
      driver entry that never runs, unmodelled MMIO polls or a never-raised enabled IRQ, matched
-     against the **missing** rows of [INVENTORY.md](INVENTORY.md), is a model to build.
+     against the index rows with Status **missing** and the Function coverage rows with
+     Modelled = no (in the model files under [models/](models/)), is a model to build.
+   - Every plan for a stop carries a "Device completeness" section taken from the Function coverage
+     of the model file it touches. Audit becomes **complete** only when every Sources audited item
+     has been checked.
 
 ## Subagents, notes and commits
 
@@ -67,9 +73,12 @@ are large; never read them end to end.
 - A subagent returns its findings as text in its final reply. It writes no report or note files
   (the agent harness refuses them). Ledger entries through `annotations add` (or `--no-apply` when
   the brief says Ghidra read-only) are allowed when the brief allows writes.
+- A subagent brief names the model file(s) under [models/](models/) to read, never the whole
+  [INVENTORY.md](INVENTORY.md). Model files are written by the coordinator or by an agent explicitly
+  tasked as persister for the named model files. The index stays coordinator-only.
 - The coordinator, or an agent explicitly tasked as persister, turns those findings into notes under
   `artifacts/a6700-boot/analysis/notes/eNNNN/`, run notes, frontier rows and records. Only the
-  coordinator writes FINDINGS, INVENTORY and NEXT_SESSION.
+  coordinator writes FINDINGS, the INVENTORY index and NEXT_SESSION.
 - Research subagents do not commit. Whoever commits stages only their own hunks, after
   `git pull --rebase --autostash`, with `git commit -o <own files> -m ...` (new files first:
   `git add -N <file>`, else `-o` refuses them). The index is shared: a plain `git add` + `git commit`
@@ -198,6 +207,12 @@ the [NEXT_SESSION history](../archives/next-session-history-2026-12.md).
 - 2026-12-14: power-on order follows the camera: Darwin starts first; AP and CP stay held until Darwin reaches its
   Seton state (power word `0x200026D4` = 1, gate [A]); the 0x6B I2C stand-in ACKs writes (default on, `=off`).
   Launcher and decision record: E6700023; loop and frontier: [frontier/F32.toml](frontier/F32.toml).
+- 2026-12-15, "whole-device models": when a stop points at a block, that block is modelled as completely as the
+  evidence allows (GPL drivers and headers, every firmware reader including later kernel and module paths, dumps,
+  datasheet timings). Shared things (memory map, PCIe, GPIO nets, clocks, links) are modelled once across AP, CP
+  and Darwin; unevidenced functions stay fail-visible [U]. Not "only the function that stopped".
+- 2026-12-15, "tracking without fragmentation": one index ([INVENTORY.md](INVENTORY.md)) plus one model file per
+  hardware model under [models/](models/). Subagents read only the model files they need, never the whole inventory.
 - 2026-12-15, "boundary micro-quanta": link frames between the emulated machines are applied only at the paused
   timebase boundaries, with micro-quanta while link traffic runs, so runs are bit-identical (`spi0-boundary-apply`,
   default on, `=off` restores on-arrival delivery). Decision text and receipts: E6700028; SIO is still on arrival (F32-H14).
