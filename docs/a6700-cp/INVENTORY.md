@@ -68,7 +68,7 @@ the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
 
 | # | Block | Status | Audit | Model file |
 | --- | --- | --- | --- | --- |
-| C1 | CPU cluster, 4 cores | model | not audited | [C1](models/C1-cpu-cluster.md) |
+| C1 | CPU cluster, 4 cores | model | partial | [C1](models/C1-cpu-cluster.md) |
 | C2 | GIC-400, PL011 x4 | model | not audited | [C2](models/C2-gic-pl011.md) |
 | C3 | CP DRAM (wiring and windows) | model | not audited | [C3](models/C3-cp-dram-wiring.md) |
 | C4 | SCU, clock, pipeline, WDT, HS/Bonobo, misc pages | stub | not audited | [C4](models/C4-scu-clock-pipeline.md) |
