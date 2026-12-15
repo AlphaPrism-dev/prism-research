@@ -2415,9 +2415,10 @@ ROM-path options (all default on, `=off` restores the earlier behaviour; the mac
 | `darwin-i2c-0x6b` | `sony-a6700-darwin` | stand-in [A] | 0x6B device ACKs writes; `=off` NACKs like an absent device (E6700023) |
 | `gpio-rom-reset` | `sony-a6700` | model | ROM-path GPIO: pad input levels keep the observed level only for pins that were inputs live, the six [A] pads and P18.8 (`[I]`) read 0; the loader-programmed DIR/INEN/func/out start at reset; `=off` keeps the seeded state, under which the loader skips the CP push (E6700027) |
 | `spi0-boundary-apply` | `sony-a6700` and `sony-a6700-cp` (must match) | model | SPI0 words leave only at the paused timebase boundaries and the launcher's `spi0-apply` step; `=off` restores on-arrival delivery (E6700028) |
-| `pcie-prsnt-net` | `sony-a6700` and `sony-a6700-cp` | model [A] | PRSNT board net: the CP's P0.21 level (idle 1) reaches the AP's P17.7 inverted, so the AP reads 0 until the CP asserts it; needs `spi0-boundary-apply`; `=off` keeps today's pad input (plan Q.1) |
+| `pcie-prsnt-net` | `sony-a6700` and `sony-a6700-cp` | model [A] | PRSNT board net (plan R.1, non-inverted with a board pull-down): the CP's P0.21 net is its WDATA level while DIR is set and 0 otherwise (not the idle-1 drive line); it reaches the AP's P17.7 without an inverter, so the AP reads 0 until the CP drives P0.21 high after its Init-Dev success; needs `spi0-boundary-apply`; `=off` keeps today's pad input (plan Q.1, net contract R.1) |
 | `cp-pcie-b-alias` | `sony-a6700-cp` | model [I] | CP RAM below 4 GiB aliased at `0xB_0000_0000` + base (lowest priority; MMIO stays unmapped [U]); `=off` keeps the external abort (plan Q.2) |
 | `pcie-mem-link` | `sony-a6700` and `sony-a6700-cp` (must match) | model | AP->CP PCIe memory link on the SPI0 chardev (MEM_WR, MEM_RD, MEM_RD_RESP); needs `pcie-ob-aperture` on the AP and `cp-pcie-b-alias` on the CP; `=off` keeps MEM accesses unsupported requests (plan Q.3) |
+| `ddrc-cmd` | `sony-a6700` (AP DDRC only) | model [O]/[I]/[A] | command-driven DDRC (plan R.2): a WRMODE EXEC (`+0x2C4` bit 25) completes after T_MRW = 10 ns of virtual time [O LPDDR4 tMRW] and then sets INTSTAT `+0x44C` bit 26 until INTACK `+0x454` (write-1-to-clear); bit 5 never set; LPSTATE_CS0/CS1 (`+0x270` bits 30:24, `+0x274` bits 6:0) read IDLE 0x40 after START [I], 0 after an LP command (not modelled, logged); register names from the GPL `regs-ddrc.h` [O]; replaces the forced INTSTAT bits 26 and 5; saved in the top-level `a6700-ddrc-cmd` section only when non-reset; `=off` keeps the forced bits and plain storage (plan R.2) |
 
 The default-on tests (`tests/test_a6700_default_on.py`) classify the AP options of this table (`gpio-rom-reset` and
 `spi0-boundary-apply` included); the Darwin options are not in that test (it reads the AP and CP sources only).
@@ -2443,8 +2444,9 @@ Summary fields the launcher writes (names as in `tools/research/a6700.py`):
   in that case: SPI0 is deterministic, SIO is still on-arrival (open, separate plan), so runs are not bit-identical
   while SIO traffic runs. The run ends with a `wall:` line (host seconds, boundaries, `spi0_policy`,
   `apply_iterations_total`); the same host seconds are `wall_host_s` at the top level of `summary.json`.
-- Staggered epochs (plan Q.4, AP<->CP PCIe memory link): from the first boundary at which the CP's boundary JSON reports
-  `"prsnt": 0` (PRSNT asserted), and only when both ends carry the `pcie_mem` counters, every epoch runs in this order:
+- Staggered epochs (plan Q.4, AP<->CP PCIe memory link; trigger plan R.1): from the first boundary at which the CP's boundary
+  JSON reports `"prsnt": 1` (CP drives P0.21 high: endpoint ready; `0` while pulled down), and only when both ends carry the
+  `pcie_mem` counters, every epoch runs in this order:
   (a) Darwin and the AP continue and are waited for at the boundary; (b) the AP's posted writes drain at the CP (the
   AP's `wr_tx` equals the CP's `wr_rx`; host-time limit 10 s, stop reason `link-drain-timeout`); (c) the CP continues and
   is waited for; (d) the SPI0 apply and the quantum decision as above. The AP's MEM loads are answered by the paused CP

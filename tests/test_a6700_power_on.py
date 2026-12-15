@@ -643,16 +643,16 @@ class PcieMemHelpersTest(unittest.TestCase):
 
     def test_boundary_reads_prsnt_and_the_counters_of_both_ends_or_none(self):
         ap = _boundary_json(mem_window=True, pcie_mem={"wr_tx": 4, "rd": 1})
-        cp = _boundary_json(prsnt=0, pcie_mem={"wr_rx": 4, "wr_applied": 3, "wr_pending": 1, "rd": 1})
+        cp = _boundary_json(prsnt=1, pcie_mem={"wr_rx": 4, "wr_applied": 3, "wr_pending": 1, "rd": 1})
         self.assertEqual(a6700.pcie_boundary(ap, cp), {
-            "prsnt": 0, "ap": {"wr_tx": 4, "rd": 1},
+            "prsnt": 1, "ap": {"wr_tx": 4, "rd": 1},
             "cp": {"wr_rx": 4, "wr_applied": 3, "wr_pending": 1, "rd": 1}, "mem_window": True})
         older = a6700.pcie_boundary(_boundary_json(), _boundary_json(prsnt=True))   # a bool is not a level
         self.assertEqual(older, {"prsnt": None, "ap": None, "cp": None, "mem_window": None})
 
-    def test_staggering_needs_an_asserted_prsnt_and_both_counter_sets(self):
-        self.assertTrue(a6700.stagger_due(self._boundary(0, 0, prsnt=0)))
-        self.assertFalse(a6700.stagger_due(self._boundary(0, 0, prsnt=1)))      # idle net: parallel
+    def test_staggering_needs_a_driven_prsnt_and_both_counter_sets(self):
+        self.assertTrue(a6700.stagger_due(self._boundary(0, 0, prsnt=1)))       # CP drives P0.21 high: endpoint ready
+        self.assertFalse(a6700.stagger_due(self._boundary(0, 0, prsnt=0)))      # pulled down: parallel
         self.assertFalse(a6700.stagger_due({**self._boundary(0, 0), "prsnt": None}))   # no prsnt: today
         self.assertFalse(a6700.stagger_due({**self._boundary(0, 0), "ap": None}))     # pcie-mem-link off on the AP
         self.assertFalse(a6700.stagger_due({**self._boundary(0, 0), "cp": None}))
@@ -759,7 +759,7 @@ class _Member:
         if self.mem_window is not None:
             sample["mem_window"] = self.mem_window
         if self.prsnt_from is not None:
-            sample["prsnt"] = 0 if self._epoch >= self.prsnt_from else 1
+            sample["prsnt"] = 1 if self._epoch >= self.prsnt_from else 0   # pulled down until the CP drives it (R.1)
         return json.dumps(sample)
 
 
@@ -796,7 +796,7 @@ class StaggeredLockstepTest(unittest.TestCase):
     """Plan Q.4 on fake members (no QEMU): parallel epochs, the switch at the CP's PRSNT, the staggered order (AP and
     Darwin, drain, CP), the drain timeout, the AP's stop lines. Each member runs one quantum per pump."""
 
-    SWITCH = 2     # the CP reports prsnt 0 from its epoch 2 on; the AP's MEM writes start in the next epoch
+    SWITCH = 2     # the CP reports prsnt 1 from its epoch 2 on; the AP's MEM writes start in the next epoch
 
     def _lockstep(self, *, prsnt_from=None, pcie=True, budget_ns=20_000_000, ap_log=""):
         trace = []
@@ -856,7 +856,7 @@ class StaggeredLockstepTest(unittest.TestCase):
         self.assertEqual(trace, self._expected(boundaries, self.SWITCH))
         self.assertEqual(clients["cp"].cont_with_writes_in_flight, [])     # every AP write had arrived before a CP cont
         ap, cp = result["pcie_mem"]["ap"], result["pcie_mem"]["cp"]
-        self.assertEqual((result["pcie_mem"]["prsnt"], ap["wr_tx"]), (0, cp["wr_rx"]))
+        self.assertEqual((result["pcie_mem"]["prsnt"], ap["wr_tx"]), (1, cp["wr_rx"]))
         self.assertGreater(ap["wr_tx"], 0)
 
     def test_a_drain_timeout_stops_the_run_as_link_drain_timeout(self):

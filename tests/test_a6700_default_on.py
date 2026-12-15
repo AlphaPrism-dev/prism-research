@@ -48,6 +48,7 @@ AP_HW_ON = {
     "i2c-designware",                   # AP-09: two DW_apb_i2c masters at 0xF1012000/0xF1013000
     "ddr-phy",                          # 2026-12-14: DDRC latches, DDR PHY 0xF105E000 and eFuse 0xF13B8000
     "ap-dram-lo-alias",                 # plan L: AP cores see DRAM at its 32-bit bus address (CPU view only)
+    "ddrc-cmd",                         # plan R.2: command-driven AP DDRC (WRMODE, INTSTAT, LPSTATE); no prerequisite
 }
 # CP property name -> state field
 CP_HW_ON = {
@@ -135,7 +136,7 @@ AP_FRONTIER_ON = {
     "pcie-ob-aperture": "pcie_ob_aperture",         # plan I: outbound window 0xD8000000, drops with pcie-ep or pcie-iatu-unrolled off
     "gpio-rom-reset": "gpio_rom_reset",             # plan N: ROM-path GPIO reset and pad levels, drops with gpio-seed-live off
     "spi0-boundary-apply": "spi0_boundary_apply",   # plan P.1: paused-time SPI0 link, drops without spi0-link or timebase-quantum-ns
-    "pcie-prsnt-net": "pcie_prsnt_net",             # plan Q.1: CP PRSNT net on P17.7, drops without spi0-boundary-apply or gpio-model
+    "pcie-prsnt-net": "pcie_prsnt_net",             # plan Q.1 (net contract R.1): CP PRSNT net on P17.7, drops without spi0-boundary-apply or gpio-model
     "pcie-mem-link": "pcie_mem_link",               # plan Q.3: AP -> CP MEM link, drops without spi0-boundary-apply or pcie-ob-aperture
 }
 CP_FRONTIER_ON = {"cp-sio-window": "cp_sio_window", "cp-sio-xfer": "cp_sio_xfer",

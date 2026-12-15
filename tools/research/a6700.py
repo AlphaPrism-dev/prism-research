@@ -506,9 +506,9 @@ def pcie_counters(obj) -> dict | None:
 
 
 def pcie_boundary(ap_text: str, cp_text: str) -> dict:
-    """Plan Q.4 at one boundary, from the AP and CP samples: the CP's PRSNT net level ("prsnt": 0 asserted, 1 idle;
-    None when the CP has no prsnt), each end's pcie_mem counters (None when the binary lacks them) and the AP's
-    mem_window."""
+    """Plan Q.4 at one boundary, from the AP and CP samples: the CP's PRSNT net level ("prsnt": 1 driven high by the
+    CP after its endpoint init, 0 pulled down, plan R.1; None when the CP has no prsnt), each end's pcie_mem counters
+    (None when the binary lacks them) and the AP's mem_window."""
     ap, cp = json.loads(ap_text), json.loads(cp_text)
     prsnt, window = cp.get("prsnt"), ap.get("mem_window")
     return {"prsnt": prsnt if type(prsnt) is int else None,
@@ -517,9 +517,10 @@ def pcie_boundary(ap_text: str, cp_text: str) -> dict:
 
 
 def stagger_due(boundary: dict) -> bool:
-    """Plan Q.4.1: staggering starts at the first boundary at which the CP reports PRSNT asserted (prsnt 0), when both
-    PCIe MEM ends carry their counters (pcie-mem-link on). Otherwise the epochs stay parallel (today's behaviour)."""
-    return boundary["prsnt"] == 0 and boundary["ap"] is not None and boundary["cp"] is not None
+    """Plan Q.4.1 (plan R.1 trigger): staggering starts at the first boundary at which the CP reports PRSNT driven high
+    (prsnt 1, endpoint ready), when both PCIe MEM ends carry their counters (pcie-mem-link on). Otherwise the epochs
+    stay parallel (today's behaviour)."""
+    return boundary["prsnt"] == 1 and boundary["ap"] is not None and boundary["cp"] is not None
 
 
 def pcie_drained(boundary: dict) -> bool:
@@ -739,7 +740,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
     The quantum follows the SPI0 and SIO traffic (next_quantum_ns); a binary without the counters keeps QUANTUM_NS.
     Plan P.2: with the boundary apply (spi0_policy "boundary-apply") each boundary first drains the SPI0 link
     (drain_spi0), and the SPI0 quantum is Q_SPI_NS (spi0_quantum_ns).
-    Plan Q.4: at the first boundary where the CP reports prsnt 0 (stagger_due) the epochs are staggered from then on:
+    Plan Q.4 (trigger: prsnt 1, plan R.1): at the first boundary where the CP reports prsnt 1 (stagger_due) the epochs are staggered from then on:
     staggered_wait runs AP and Darwin, drains the AP's posted writes, then runs the CP; the SPI0 apply and the quantum
     decision stay at the boundary. Before that the epochs are parallel. A stop line of the AP's PCIe MEM link ends the
     run as pcie-mem-timeout or pcie-mem-unstaggered (pcie_mem_stop)."""
@@ -823,7 +824,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
             result["pcie_mem"] = pcie
             if result["stagger"] is None and stagger_due(pcie):
                 result["stagger"] = {"from_epoch": epochs["ap"], "epochs": 0}
-                print(f"a6700 power-on: staggered epochs from boundary {epochs['ap']} (CP PRSNT asserted, plan Q.4): "
+                print(f"a6700 power-on: staggered epochs from boundary {epochs['ap']} (CP PRSNT driven high, plan R.1): "
                       "AP and Darwin run first, the AP's posted writes drain, then the CP runs",
                       file=sys.stderr, flush=True)
             elif result["stagger"] is not None:
