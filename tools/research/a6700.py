@@ -489,8 +489,10 @@ def sio_stop_line(text: str) -> str | None:
 #: Plan Q.3.2 / Q.4: the AP's PCIe MEM fail-stops. The emulator's exact text is not fixed in plan Q; the stop lines
 #: start with "pcie-mem:" and name TIMEOUT (pcie-mem-timeout) or UNSTAGGERED (pcie-mem-unstaggered). Other "pcie-mem:"
 #: lines (non-fatal completions, logs) carry neither token and are not stops.
-PCIE_MEM_STOP_RE = re.compile(r"^pcie-mem: .*\b(TIMEOUT|UNSTAGGERED)\b.*$", re.MULTILINE)
-PCIE_MEM_REASON = {"TIMEOUT": "pcie-mem-timeout", "UNSTAGGERED": "pcie-mem-unstaggered"}
+# The emulator prints "a6700-spi0 (<side>): pcie-mem-timeout|pcie-mem-unstaggered: <what>; the VM is stopped"
+# (hw/misc/a6700-spi0.c spi0_mem_stop); the CP prints the unstaggered stop for a posted store, the AP the others.
+PCIE_MEM_STOP_RE = re.compile(r"^a6700-spi0 \([^)]*\): (pcie-mem-timeout|pcie-mem-unstaggered): .*$", re.MULTILINE)
+PCIE_MEM_REASON = {"pcie-mem-timeout": "pcie-mem-timeout", "pcie-mem-unstaggered": "pcie-mem-unstaggered"}
 
 
 def pcie_mem_stop(text: str) -> tuple[str, str] | None:
@@ -719,11 +721,14 @@ def staggered_wait(clients: dict, procs: dict, last_epoch: int, result: dict) ->
 
 
 def ap_log_text(run: Path) -> str:
-    """The AP's log, where its stop lines are; "" when there is none."""
-    try:
-        return (run / "ap.log").read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return ""
+    """The AP's and then the CP's log, where the PCIe MEM stop lines are; "" when there is none."""
+    text = ""
+    for name in ("ap.log", "cp.log"):
+        try:
+            text += (run / name).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            pass
+    return text
 
 
 def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags: dict, run: Path) -> dict:

@@ -662,10 +662,10 @@ class PcieMemHelpersTest(unittest.TestCase):
         self.assertFalse(a6700.pcie_drained(self._boundary(2, 1)))   # one write still on the link
 
     def test_stop_lines_name_the_two_fail_stops_and_nothing_else(self):
-        timeout = ("pcie-mem: MEM load at 0xb0fe0a000 unanswered by the CP within 10 s host time (TIMEOUT): "
-                   "the VM is stopped")
-        unstaggered = ("pcie-mem: MEM access at 3000000 ns with the link not staggered (UNSTAGGERED): "
-                       "the VM is stopped")
+        timeout = ("a6700-spi0 (AP master): pcie-mem-timeout: the CP did not answer a load within 10 s "
+                   "(host safety); the VM is stopped")
+        unstaggered = ("a6700-spi0 (CP slave): pcie-mem-unstaggered: posted store arrived while the CP runs "
+                       "(plan Q.4); the VM is stopped")
         completion = "pcie-mem: MEM load at 0xb0fe0a000 to a CP MMIO address: completion UR (all ones), logged"
         self.assertEqual(a6700.pcie_mem_stop(timeout), ("pcie-mem-timeout", timeout))
         self.assertEqual(a6700.pcie_mem_stop("boot\n" + unstaggered + "\n"), ("pcie-mem-unstaggered", unstaggered))
@@ -869,8 +869,10 @@ class StaggeredLockstepTest(unittest.TestCase):
         self.assertEqual(trace[-1], ("run", "ap"))     # the CP was not continued in the staggered epoch
 
     def test_a_pcie_mem_stop_line_in_the_ap_log_names_the_stop(self):
-        timeout = "pcie-mem: MEM load at 0xb0fe0a000 unanswered by the CP within 10 s host time (TIMEOUT)"
-        unstaggered = "pcie-mem: MEM access with the link not staggered (UNSTAGGERED)"
+        timeout = ("a6700-spi0 (AP master): pcie-mem-timeout: the CP did not answer a load within 10 s "
+                   "(host safety); the VM is stopped")
+        unstaggered = ("a6700-spi0 (AP master): pcie-mem-unstaggered: a load while the CP runs: the epochs are not "
+                       "staggered (plan Q.4); the VM is stopped")
         for line, reason in ((timeout, "pcie-mem-timeout"), (unstaggered, "pcie-mem-unstaggered")):
             with self.subTest(reason=reason):
                 result, _, _ = self._lockstep(pcie=False, ap_log="boot\n" + line + "\n")
