@@ -70,7 +70,10 @@ pub fn observe(t: &Trace, ti: usize, rt: u8, addr: u64, size: u8) -> Option<u64>
         return Some(e.value & m);
     }
     let next = t.recs.get(ti + 1)?;
-    let successor = stream(next.isa) == stream(rec.isa) && next.pc == rec.pc.wrapping_add(rec.size as u64);
+    // The successor's registers are the value's only evidence, so its register reads must have succeeded.
+    let successor = stream(next.isa) == stream(rec.isa)
+        && next.pc == rec.pc.wrapping_add(rec.size as u64)
+        && next.ok;
     let interrupted = t.irqs.iter().any(|e| e.kind == 1 && e.ic >= rec.ic && e.ic <= next.ic);
     if !successor || interrupted {
         return None;

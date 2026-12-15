@@ -58,11 +58,14 @@ load's successor in the same stream and no `irq.bin` entry lies between the two 
 the value is unobserved and the condition is partial, never exact. `insn.bin` memory effects are
 used directly.
 
-Interrupt entries are written with INTID `UINT32_MAX`. The INTID of a handler window comes from the
-next GIC acknowledge after the entry (A-profile), or from the xPSR exception number of the first
-M-profile record at the handler address (IRQ = exception - 16). A store is credited to an IRQ only
-when its INTID is known; otherwise it is reported as inside an interrupt handler with the INTID
-unknown.
+Interrupt entries are written with INTID `UINT32_MAX`. A-profile: the INTID of a handler window
+comes from the next GIC acknowledge after the entry, and the window closes at the end of interrupt
+of that INTID. A store is credited to an IRQ only when its INTID is known; otherwise it is reported
+as inside an interrupt handler with the INTID unknown.
+
+M-profile never writes GICC_EOIR, so its windows would never close. The storing record's own xPSR
+decides instead (IPSR bits 8:0): 0 is thread mode, 1 to 15 is a named system exception, and 16 or
+more is IRQ (exception - 16).
 
 ## Output
 

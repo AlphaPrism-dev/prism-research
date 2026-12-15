@@ -92,18 +92,11 @@ struct Window {
     entry: u64,
 }
 
-/// INTID of the entry at index `i`. window_trace.c writes entries with intid UINT32_MAX, so it is
-/// taken from the next GIC acknowledge before the next entry (A-profile), else from the xPSR
-/// exception number of the first M-profile record at the handler address (IRQ = exception - 16).
+/// INTID of the entry at index `i` (A-profile). window_trace.c writes entries with intid
+/// UINT32_MAX, so it is taken from the next GIC acknowledge before the next entry. M-profile does
+/// not use these windows (see `executor`).
 fn entry_intid(t: &Trace, i: usize) -> Option<u32> {
-    let e = &t.irqs[i];
-    let ack = t.irqs[i + 1..].iter().take_while(|x| x.kind != 1).find(|x| x.kind == 2);
-    if let Some(a) = ack {
-        return Some(a.intid);
-    }
-    let r = t.recs.iter().find(|r| r.isa == Isa::M && r.pc == e.to_pc && r.ic >= e.ic)?;
-    let exc = r.psr & 0x1FF;
-    (exc >= 16).then(|| exc - 16)
+    t.irqs[i + 1..].iter().take_while(|x| x.kind != 1).find(|x| x.kind == 2).map(|a| a.intid)
 }
 
 fn windows(t: &Trace) -> Vec<Window> {
@@ -124,6 +117,44 @@ fn windows(t: &Trace) -> Vec<Window> {
 /// The handler window containing icount `ic`, if any (the latest one opened).
 fn credit(ws: &[Window], ic: u64) -> Option<&Window> {
     ws.iter().rev().find(|w| w.start <= ic && w.end.is_none_or(|c| ic <= c))
+}
+
+/// Name of an ARMv7-M system exception (xPSR exception number 1..=15).
+fn system_name(n: u32) -> &'static str {
+    match n {
+        1 => "Reset",
+        2 => "NMI",
+        3 => "HardFault",
+        4 => "MemManage",
+        5 => "BusFault",
+        6 => "UsageFault",
+        11 => "SVCall",
+        12 => "DebugMonitor",
+        14 => "PendSV",
+        15 => "SysTick",
+        _ => "reserved",
+    }
+}
+
+/// Who executes a store, as text. M-profile does not write GICC_EOIR, so its windows never close:
+/// the storing record's own xPSR decides (IPSR bits 8:0; 0 = thread mode, 1..=15 = a system
+/// exception, 16 and above = IRQ exception - 16). A-profile records use the irq.bin windows, and a
+/// store is credited to an IRQ only when its INTID is known.
+fn executor(rec: &Rec, ws: &[Window]) -> String {
+    if rec.isa == Isa::M {
+        return match rec.psr & 0x1FF {
+            0 => "in thread mode (xPSR exception number 0)".to_string(),
+            n @ 1..=15 => format!("in system exception {n} ({}) (xPSR)", system_name(n)),
+            n => format!("inside the IRQ {} handler (xPSR exception {n})", n - 16),
+        };
+    }
+    match credit(ws, rec.ic) {
+        Some(w) => match w.intid {
+            Some(id) => format!("inside the IRQ {id} handler (entered at {:#x}, irq.bin)", w.entry),
+            None => format!("inside an interrupt handler (INTID unknown); entered at {:#x} (irq.bin)", w.entry),
+        },
+        None => "outside every interrupt window recorded in irq.bin".to_string(),
+    }
 }
 
 fn sym_name(s: &Sym) -> String {
@@ -241,15 +272,7 @@ fn ram_writers(t: &Trace, dec: &[Ins], ws: &[Window], addr: u64) -> Vec<String> 
             continue;
         }
         let rec = &t.recs[i];
-        let by = match credit(ws, rec.ic) {
-            // Credited to an IRQ only when its INTID is known.
-            Some(w) => match w.intid {
-                Some(id) => format!("inside the IRQ {id} handler (entered at {:#x}, irq.bin)", w.entry),
-                None => format!("inside an interrupt handler (INTID unknown); entered at {:#x} (irq.bin)", w.entry),
-            },
-            None => "outside every interrupt window recorded in irq.bin".to_string(),
-        };
-        out.push(format!("store at {:#x} (icount {}) {by}", rec.pc, rec.ic));
+        out.push(format!("store at {:#x} (icount {}) {}", rec.pc, rec.ic, executor(rec, ws)));
     }
     let n = out.len();
     out.drain(..n.saturating_sub(8));

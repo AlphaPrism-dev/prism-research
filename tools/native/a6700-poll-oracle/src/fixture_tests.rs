@@ -249,6 +249,7 @@ fn m_profile_ram_flag_wait_with_an_irq_handler_writer() {
         step(1, 0x1004, 0xE7FC, 2, &[], XPSR_T),                  // b 0x1000
         step(2, 0x2000, 0x2201, 2, &[(2, 0)], IN_IRQ21),          // handler: movs r2, #1
         step(2, 0x2002, 0x6002, 2, &r0(1), IN_IRQ21),             // handler: str r2, [r0]
+        step(3, 0x0FF8, 0x6002, 2, &r0(0), XPSR_T),               // thread mode: str r2, [r0]
         step(4, 0x0FF4, 0x2200, 2, &[(2, 1)], XPSR_T),            // main: movs r2, #0
         step(4, 0x0FF6, 0x6002, 2, &r0(0), XPSR_T),              // main: str r2, [r0]
     ];
@@ -259,8 +260,9 @@ fn m_profile_ram_flag_wait_with_an_irq_handler_writer() {
         steps.push(step(ic, 0x1002, 0xB92B, 2, &[(3, 0)], XPSR_T));
         steps.push(step(ic, 0x1004, 0xE7FC, 2, &[], XPSR_T));
     }
-    // The plugin writes entries with intid UINT32_MAX; the INTID comes from the handler's xPSR.
-    let irq = [(1u32, u32::MAX, 2u64, 0x2000u64), (3, 21, 3, 0)];
+    // The plugin writes the entry only (UINT32_MAX); M-profile writes no GICC_EOIR. Who executes a
+    // store is decided by that store's own xPSR, not by a window.
+    let irq = [(1u32, u32::MAX, 2u64, 0x2000u64)];
     let t = trace(None, None, Some(&steps), &[], &irq);
     let e = explain_ok(&t);
     let x = ex(&e, 0x1002);
@@ -269,23 +271,27 @@ fn m_profile_ram_flag_wait_with_an_irq_handler_writer() {
     assert_eq!(x.confidence, "exact");
     assert!(x.satisfying.contains(&"bits 31:0 of ram[0x20000100] != 0x0".to_string()), "{:?}", x.satisfying);
     assert!(x.satisfying.contains(&"simplest satisfying value: 0x1".to_string()), "{:?}", x.satisfying);
-    assert_eq!(x.ram_writers.len(), 2, "{:?}", x.ram_writers);
-    assert!(x.ram_writers[0].contains("inside the IRQ 21 handler (entered at 0x2000"), "{:?}", x.ram_writers);
-    assert!(x.ram_writers[1].contains("outside every interrupt window"), "{:?}", x.ram_writers);
+    assert_eq!(x.ram_writers.len(), 3, "{:?}", x.ram_writers);
+    assert!(x.ram_writers[0].contains("inside the IRQ 21 handler (xPSR exception 37)"), "{:?}", x.ram_writers);
+    // Thread-mode stores after the handler are not credited to the IRQ.
+    for w in &x.ram_writers[1..] {
+        assert!(w.contains("in thread mode (xPSR exception number 0)"), "{w}");
+        assert!(!w.contains("IRQ"), "{w}");
+    }
 }
 
-/// Same wait, but the handler's xPSR carries no exception number: the store is inside an interrupt
-/// window whose INTID is unknown, so it is not credited to an IRQ.
+/// An M-profile store whose xPSR names a system exception (HardFault = 3) is named as such and is
+/// not credited to an IRQ.
 #[test]
-fn m_profile_handler_without_an_exception_number_is_intid_unknown() {
+fn m_profile_system_exception_store_is_named_and_not_credited_to_an_irq() {
     const FLAG: u64 = 0x2000_0100;
     const XPSR_T: u32 = 1 << 24;
     let steps = vec![
         step(1, 0x1000, 0x6803, 2, &[(0, FLAG), (3, 0)], XPSR_T),
         step(1, 0x1002, 0xB92B, 2, &[(3, 0)], XPSR_T),
         step(1, 0x1004, 0xE7FC, 2, &[], XPSR_T),
-        step(2, 0x2000, 0x2201, 2, &[(2, 0)], XPSR_T), // no exception number in xPSR
-        step(2, 0x2002, 0x6002, 2, &[(0, FLAG), (2, 1), (3, 0)], XPSR_T),
+        step(2, 0x2000, 0x2201, 2, &[(2, 0)], XPSR_T | 3), // HardFault handler
+        step(2, 0x2002, 0x6002, 2, &[(0, FLAG), (2, 1), (3, 0)], XPSR_T | 3),
         step(4, 0x1000, 0x6803, 2, &[(0, FLAG), (3, 0)], XPSR_T),
         step(4, 0x1002, 0xB92B, 2, &[(3, 0)], XPSR_T),
         step(4, 0x1004, 0xE7FC, 2, &[], XPSR_T),
@@ -293,11 +299,12 @@ fn m_profile_handler_without_an_exception_number_is_intid_unknown() {
         step(5, 0x1002, 0xB92B, 2, &[(3, 0)], XPSR_T),
         step(5, 0x1004, 0xE7FC, 2, &[], XPSR_T),
     ];
-    let irq = [(1u32, u32::MAX, 2u64, 0x2000u64), (3, u32::MAX, 3, 0)];
+    let irq = [(1u32, u32::MAX, 2u64, 0x2000u64)];
     let t = trace(None, None, Some(&steps), &[], &irq);
     let e = explain_ok(&t);
     let x = ex(&e, 0x1002);
-    assert!(x.ram_writers[0].starts_with("store at 0x2002 (icount 2) inside an interrupt handler (INTID unknown); entered at 0x2000"), "{:?}", x.ram_writers);
+    assert!(x.ram_writers[0].starts_with("store at 0x2002 (icount 2) in system exception 3 (HardFault) (xPSR)"), "{:?}", x.ram_writers);
+    assert!(!x.ram_writers[0].contains("IRQ"), "{:?}", x.ram_writers);
 }
 
 /// A-profile INTID: the next GIC acknowledge after the entry names the interrupt (here 37).
@@ -452,6 +459,28 @@ fn a32_record_with_flags_bit1_clear_makes_the_condition_partial() {
     let x = ex(&e, 0x1008);
     assert_eq!(x.confidence, "partial");
     assert!(x.notes.iter().any(|n| n.starts_with("register read failed at 0x1004")), "{:?}", x.notes);
+}
+
+/// The load's value is read from its successor's registers, so a successor whose register reads
+/// failed (ok clear) leaves the load unobserved: partial, never exact. Same loop as the
+/// bit-field fixture; the successor (`ubfx` of the last iteration) is marked as failed.
+#[test]
+fn load_whose_successor_failed_register_reads_is_unobserved_and_partial() {
+    let mut steps = vec![step(1, 0x0FF0, 0xB900_1041, 4, &[(1, 1), (2, GPIO)], 0)];
+    for k in 0..3u64 {
+        let ic = 2 + 4 * k;
+        steps.push(step(ic, 0x1000, 0xB940_4443, 4, &[(2, GPIO), (3, 0)], 0));
+        steps.push(step(ic + 1, 0x1004, 0x531A_6864, 4, &[(3, 0)], 0));
+        steps.push(step(ic + 2, 0x1008, 0x7100_049F, 4, &[(4, 0)], 0));
+        steps.push(step(ic + 3, 0x100C, 0x54FF_FFA1, 4, &[(4, 0)], 0x8000_0000));
+    }
+    // Last iteration starts at index 9: its load is at index 9, the successor (ubfx) at index 10.
+    steps[10].ok = false;
+    let t = trace(Some(&steps), None, None, &[(0xF105_B444, 0)], &[]);
+    let e = explain_ok(&t);
+    let x = ex(&e, 0x100C);
+    assert_eq!(x.confidence, "partial");
+    assert!(x.notes.iter().any(|n| n.starts_with("load at 0x1000: value not observed")), "{:?}", x.notes);
 }
 
 /// A load whose successor is an exception entry (irq.bin) has no observed value: the condition is
