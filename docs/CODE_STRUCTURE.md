@@ -423,6 +423,7 @@ any `/dev/mem` access).
 | Path | Contents |
 | --- | --- |
 | `tools/native_camera/` | C/ARM helpers pushed to the camera (`ro_page.c`, debugger patches, `mlv2/`, `hook/`, `emunand/`, `zve10/`), WSL build scripts. |
+| `tools/native/a6700-poll-oracle/` | Rust poll oracle: explains a hardware wait from a recorded window_trace loop (exits, slices, solved values, preceding device writes); analysis aid, see its README. |
 | `tools/kits/` | Installable diagnostic kits (`camera_lab.py`, `opengate_a6400.py`). |
 | `tools/fw_profiles/` | Firmware profile ingest/resolve/report plus `profiles/*.json` per body/build (e.g. `ilce6400-fw200-8257.json`). |
 | `tools/codec10/` | High-bit-depth Cortex-A5 codec work (E0758). |

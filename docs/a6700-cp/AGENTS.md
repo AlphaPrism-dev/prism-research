@@ -91,6 +91,7 @@ All commands are `python -m tools.research.<tool>`.
 
 | Question | Tool |
 |---|---|
+| At a hardware wait (a loop that polls a device register or a RAM flag): what does it wait for, and which values leave it? | `a6700-poll-oracle explain RUN_DIR [--pc STALL_PC]` (Rust, `tools/native/a6700-poll-oracle`; the first step, then the tools below) |
 | What is each CP task waiting for, and who signals it? | `a6700_cp_waits --rung R [--run RUN]` |
 | What never ran in a window? | `a6700_trace never-ran ...` |
 | Which enabled IRQ never fired? | `a6700_trace irqs --enabled-never-raised` (uses the rung GIC state) |

@@ -2421,6 +2421,8 @@ launcher adds `side=ap`, `side=cp` or `side=darwin` per machine unless ARGS name
 else the file `python -m tools.research.a6700_trace setup` builds (`A6700_TRACE_PLUGIN` overrides it). Each machine writes
 `<run>/window-trace/<machine>/` unless its ARGS has `out=` (then that path is used; two machines may not share one).
 `summary.json` `window_trace` records the library, its SHA-256 and the `-plugin` value per machine.
+The recorded window is analysed with `tools/native/a6700-poll-oracle/target/release/a6700-poll-oracle explain <run>/<machine>/ [--pc STALL_PC] [--json OUT]`
+(build: `cargo build --release` in that crate; details in its README).
 
 ROM-path options (all default on, `=off` restores the earlier behaviour; the machine is `sony-a6700` unless noted):
 

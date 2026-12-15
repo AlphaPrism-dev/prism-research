@@ -116,6 +116,14 @@ With `--side both` and `--timebase icount|lockstep` the harness ends the co-sim 
   epochs, machine_end, reason, ended_by) and `checks` (the unchanged `validate_both_run` content checks as their own block;
   they never change the exit code in runctl mode).
 
+## Hardware-wait analysis (Rust)
+
+| Tool | Invocation | Purpose |
+| --- | --- | --- |
+| a6700-poll-oracle | `tools/native/a6700-poll-oracle/target/release/a6700-poll-oracle explain RUN_DIR [--pc STALL_PC] [--json OUT]` | Rust (`cargo build --release`, `cargo test`). Explains a wait from a recorded loop in a window_trace run: the loop's exits, the condition on each exit (backward slice, symbols, values that leave the loop: closed form for one MMIO, RAM or timer read; several reads are a multi-symbol condition), preceding device writes, RAM flags attributed to IRQ handlers through `irq.bin`, WFI/WFE waits from `irq.bin` only, and a timeout bound. An analysis aid: each exit is a labelled candidate condition (`derived_by: poll-oracle`), not evidence. Run it first at a hardware wait. |
+
+**Inputs and setup.** Build the crate with `cargo build --release` in `tools/native/a6700-poll-oracle`. Input: a window_trace run directory (`meta.json`, `mmio.bin`, `irq.bin` and one of `insn.bin`, `insn64.bin`, `insnm.bin`) recorded with `--window-trace` and `insn=LO-HI` (section 3.11 of [A6700_SESSION_SETUP.md](A6700_SESSION_SETUP.md)); the window must cover at least two iterations of the loop. A missing input stops the tool with one message that names it. The decoder subset, the limits and the tests are in [the crate README](../tools/native/a6700-poll-oracle/README.md).
+
 ## Knowledge map
 
 | Tool | Invocation | Purpose |
