@@ -85,6 +85,7 @@ CP_HW_ON_FILE_SCOPE = {
     "cp-scu-straps": "static bool cp_scu_straps = true;",               # E6700005
     "cp-ddr-phy": "static bool cp_ddr_phy = true;",                     # 2026-12-14 DDR PHY/eFuse/DDRC
     "cp-reset-hold": "static bool cp_reset_hold = true;",               # E6700003 CP_RESET holds the cores only
+    "spi0-boundary-apply": "static bool cp_spi0_boundary_apply = true;",  # plan P.1, inert without cp-spi0-link
 }
 # Everything else stays opt-in.  Reason classes: stand-in (host-made reply or input), probe, debug,
 # alternative (mutually exclusive or boot mode), input-bound (needs a host file/drive), harness-managed.
@@ -102,6 +103,7 @@ AP_OPT_IN = {
     "emmc-rom-warm": "stand-in", "crypt-emmc-xts": "stand-in", "spacc-id": "stand-in",
     "spacc-engine": "stand-in", "emmc-boot-op": "stand-in", "emmc-rom-sleep": "stand-in",  # E6700010
     "usb-phy-cr": "stand-in",        # E6700004
+    "spi0-apply": "harness-managed",  # plan P.1 trigger (QMP qom-set while paused), not an option
 }
 # Owner decision 2026-12-13: the frontier options are default-on as well (stand-ins included); each is dropped
 # (inert) by a6700_defon_resolve when its prerequisite is absent and it was not set explicitly.
@@ -129,6 +131,7 @@ AP_FRONTIER_ON = {
     "pcie-phy-sram-ready": "pcie_phy_sram_ready",   # plan E stand-in: PHY +0x200AC SRAM init, drops with pcie-ep=off
     "pcie-ob-aperture": "pcie_ob_aperture",         # plan I: outbound window 0xD8000000, drops with pcie-ep or pcie-iatu-unrolled off
     "gpio-rom-reset": "gpio_rom_reset",             # plan N: ROM-path GPIO reset and pad levels, drops with gpio-seed-live off
+    "spi0-boundary-apply": "spi0_boundary_apply",   # plan P.1: paused-time SPI0 link, drops without spi0-link or timebase-quantum-ns
 }
 CP_FRONTIER_ON = {"cp-sio-window": "cp_sio_window", "cp-sio-xfer": "cp_sio_xfer",
                   "cp-sio-peer-bonobo": "cp_sio_peer_bonobo"}
@@ -141,6 +144,7 @@ CP_OPT_IN = {
     "cp-ospi-flash": "input-bound", "cp-pc-sample": "debug", "cp-link-snap": "harness-managed", "standin-wake-rewind": "stand-in",
     "cp-ospi-nor": "alternative",   # E6700002 NOR boot mode for the mask ROM (needs cp-ospi-flash, excludes adam-stub)
     "cp-spi0-slave": "alternative",  # E6700003 boot-mode alternative: slave-capable SPI0 (needs cp-loader-exec)
+    "spi0-apply": "harness-managed",  # plan P.1 trigger (QMP qom-set while paused), not an option
 }
 # properties registered with the add_bool helper of a macro or through a non-bool type are out of scope
 AP_MODEL_DEFAULT_OFF_MUST_STAY = {"cp-front-key", "ap-send-trace",
