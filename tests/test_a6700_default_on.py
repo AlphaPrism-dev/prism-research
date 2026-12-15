@@ -323,6 +323,22 @@ class DarwinBoardTests(unittest.TestCase):
         self.assertIn("static bool dw_board_power_on = true;", src)
         self.assertIn('"board-power-on",\n                                          "[model] ', src)
 
+    def test_mfs_and_exti_models_are_registered_and_default_on(self):
+        # plan X.1 / X.2: the MFS5 CSIO slave and the EXTI routing are hardware models, default on (=off control)
+        src = (emulator_dir("qemu-a6700") / "hw/arm/sony-a6700-darwin.c").read_text(encoding="utf-8")
+        self.assertIn('object_class_property_add_bool(oc, "darwin-mfs-fm3"', src)
+        self.assertIn("static bool dw_mfs_fm3 = true;", src)
+        self.assertIn('"darwin-mfs-fm3",\n                                          "[model] ', src)
+        self.assertIn('object_class_property_add_bool(oc, "darwin-exti-fm3"', src)
+        self.assertIn("static bool dw_exti_fm3 = true;", src)
+        self.assertIn('"darwin-exti-fm3",\n                                          "[model] ', src)
+
+    def test_board_pin_is_a_harness_input_and_not_defaulted(self):
+        # plan X.2.3: a runtime pad level set by the runner, not a model default
+        src = (emulator_dir("qemu-a6700") / "hw/arm/sony-a6700-darwin.c").read_text(encoding="utf-8")
+        self.assertIn('object_class_property_add_str(oc, "board-pin"', src)
+        self.assertIn('"board-pin",\n                                          "[harness] ', src)
+
 
 if __name__ == "__main__":
     unittest.main()

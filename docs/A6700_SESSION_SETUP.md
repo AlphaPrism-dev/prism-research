@@ -2361,6 +2361,9 @@ Two QEMU processes: the Darwin sub-MCU runs the unmodified `darwin_core.bin` on 
 | `board-power-on=on\|off` | `sony-a6700-darwin` | model | physical board inputs of the last real boot (plan T.1): power switch ON, battery/adapter ADC, pin levels; default on; `off` = the values before T.1 (P5B high, battery 0x800, ladder 0xE00) |
 | `darwin-adc=U.C:V/...` | `sony-a6700-darwin` | param | ADC inputs [A], overriding the board inputs per channel; a conversion without a value refuses |
 | `darwin-pins=PXY:L/...` | `sony-a6700-darwin` | param | input pin levels, overriding the board inputs per pin (P5B:1 = XPWR_OFF high [I]) |
+| `darwin-mfs-fm3=on\|off` | `sony-a6700-darwin` | model | MFS5 CSIO slave per FM3 CM (plan X.1: UPCL, REC/ORE, FIFO2 overrun, FRIIE idle detection); default on; `off` = the pre-X.1 slave with the ORE lock |
+| `darwin-exti-fm3=on\|off` | `sony-a6700-darwin` | model | EXTI per FM3 MP ch.8 with the EPFR pin routing and the IRQ batch block (plan X.2); default on; `off` = EXTI registers stored only |
+| `board-pin=PXY=L/...` | `sony-a6700-darwin` | harness | runtime pad levels at run time (plan X.2.3, e.g. `P2A=1` = power switch released [I]); the EXTI sees them through the routing |
 
 Board inputs (plan T.1, default on; the machine's defaults, the launcher passes none): pins P2A 0 (power switch ON [I]),
 P2B 1, P30 1, P33 0, P32 1, P3F 1, P3D 1, P3E 0, P62 1, P0D 1 (power-source wait enable [I]), P63 1 (no AC adapter [I]),
