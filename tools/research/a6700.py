@@ -313,6 +313,10 @@ def window_trace_lib(explicit: str | None) -> Path:
     return lib.resolve()
 
 
+#: window_trace side= per machine, added when ARGS names none.
+WINDOW_TRACE_SIDES = {"dw": "darwin", "cp": "cp", "ap": "ap"}
+
+
 def window_trace_plugins(specs: dict[str, str], lib: Path, run: Path) -> dict[str, str]:
     """The -plugin value per traced machine: <lib>,ARGS. Unless ARGS names its own out=, the machine writes to
     <run>/window-trace/<machine>; an explicit out= is used as given and no two machines may share it."""
@@ -322,6 +326,9 @@ def window_trace_plugins(specs: dict[str, str], lib: Path, run: Path) -> dict[st
         items = text.split(",") if text else []
         if any(not item for item in items):
             raise PowerOnError(f"--window-trace-{name}: empty item in {text!r}")
+        if not any(item.startswith("side=") for item in items):
+            # The launcher knows which machine this is; the plugin itself defaults to side=cp.
+            items.insert(0, f"side={WINDOW_TRACE_SIDES[name]}")
         outs = [item[len("out="):] for item in items if item.startswith("out=")]
         if len(outs) > 1:
             raise PowerOnError(f"--window-trace-{name}: out= is given more than once")
@@ -1500,8 +1507,7 @@ def build_parser() -> argparse.ArgumentParser:
                     help="override one option of a machine's ROM path (repeatable)")
     po.add_argument("--window-trace", metavar="ARGS", default=None,
                     help="load the log-only window_trace plugin on all three machines with these plugin arguments "
-                         "(e.g. side=cp,insn=...; the plugin defaults to side=cp, so use --window-trace-ap and "
-                         "--window-trace-dw with side=ap and side=darwin). Each machine writes "
+                         "(e.g. insn=LO-HI; side=ap/cp/darwin is added per machine unless ARGS names one). Each machine writes "
                          "<run>/window-trace/<machine> unless ARGS has out=")
     for name, label in (("ap", "AP"), ("cp", "CP"), ("dw", "Darwin")):
         po.add_argument(f"--window-trace-{name}", metavar="ARGS", default=None,

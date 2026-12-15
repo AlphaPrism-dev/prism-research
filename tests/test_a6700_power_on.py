@@ -180,6 +180,14 @@ class WindowTraceArgvTest(unittest.TestCase):
             self.assertEqual(plugins[name], f"/i/libwindow_trace.so,side={self.SIDE[name]},insn=0-1000,"
                                             f"out=/r/window-trace/{name}")
 
+    def test_side_is_added_per_machine_unless_given(self):
+        specs = {name: "insn=0-1000" for name in a6700.MACHINES}
+        specs["cp"] = "insn=0-1000,side=ap"                   # an explicit side= is kept as given
+        plugins = a6700.window_trace_plugins(specs, self.lib(), self.RUN)
+        self.assertEqual(plugins["ap"], "/i/libwindow_trace.so,side=ap,insn=0-1000,out=/r/window-trace/ap")
+        self.assertEqual(plugins["dw"], "/i/libwindow_trace.so,side=darwin,insn=0-1000,out=/r/window-trace/dw")
+        self.assertEqual(plugins["cp"], "/i/libwindow_trace.so,insn=0-1000,side=ap,out=/r/window-trace/cp")
+
     def test_per_machine_flag_replaces_the_common_one_for_that_machine(self):
         # --window-trace applies to all three machines; the AP flag replaces it for the AP only
         specs = a6700.window_trace_specs(self.ns(window_trace="side=cp,insn=0-10", window_trace_ap="side=ap,insn=0-20"))
