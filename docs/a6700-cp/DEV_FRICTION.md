@@ -68,7 +68,7 @@ Measured 2026-12-09: ad-hoc image scanners 1-7 s per call, `a6700_disasm xrefs` 
 - Numbering: ids are never reused. Take the number in the `Next free id` line below, write the
   entry, and increase that line by one in the same edit; re-check just before writing.
 
-Next free id: F-315
+Next free id: F-318
 
 Entry format:
 
@@ -904,4 +904,29 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Status: open
 - Occurrences:
   - 2026-12-14 E6700025: `tests/test_research_status_sync.py::test_no_unrecorded_newer_evidence` compares the highest `docs/evidence` number with `STATUS_SNAPSHOT.latest` in `tools/research/a6400_status_data.py`, which still names E6700011. It was already failing at the baseline (since E6700012) and fails on every new record until the snapshot is refreshed by hand.
+  - 2026-12-15 E6700029: `ci_check` guardrail_tests fails on the same test, now naming E6700029 as the newer record; the snapshot was not refreshed (outside the persister brief).
 - Tool sketch: derive `STATUS_SNAPSHOT.latest` from the newest record file inside `render_research_status --write`, instead of a hand-typed value.
+
+### F-315 the a6700 test runner aborts at import when one module reads a gitignored gate file
+- Type: bug
+- Category: tooling
+- Status: open
+- Occurrences:
+  - 2026-12-15 E6700029 (persister, `a6700_tests --with-pins`): `tests/test_a6700_mtg_status.py` reads `artifacts/a6700-boot/gates/e9607_cp_gates.txt` and `tests/test_a6700_vph_sync.py` reads `e9598_cp_gates.txt` at import; both files are absent in this checkout, so the runner stops with a traceback and runs no module. Plain `unittest discover` ran 1229 tests with those two as import errors.
+- Idea (optional): the runner reports a missing gitignored input as a named skip and runs the other modules.
+
+### F-316 the Darwin options test does not classify the plan K options
+- Type: bug
+- Category: tooling
+- Status: open
+- Occurrences:
+  - 2026-12-15 E6700029 (persister): `tests/test_a6700_darwin_options.py` fails `test_every_darwin_bool_property_is_classified` and `test_manifest_lists_the_darwin_machine_without_model_options`; `darwin-mfs3-i2c` and `darwin-i2c-0x6b` (E6700023) are not in its classification. The file was last changed in aa4cb45e8, before plan K. Not changed by the persister brief (no code or test edit).
+- Idea (optional): the change that adds a Darwin option also adds it to this test's classification.
+
+### F-317 a fact sheet names runs without their run name, so a figure can be read from the wrong run
+- Type: improvement
+- Category: briefs/handoff
+- Status: open
+- Occurrences:
+  - 2026-12-15 E6700028 (persister): the fact sheet put "XFERs #2..#15 underrun" in the power-on paragraph; the counts come from `m3-klog` (ROM path before the boundary apply), while the P runs carry one SIO frame each way at the stop. Checked against the run summaries and stated per run in E6700028 section 6.
+- Idea (optional): each fact names its run (run name and build), and the persister checks it against `summary.json` before recording.

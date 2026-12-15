@@ -8311,7 +8311,8 @@
         "C6700015",
         "C6700016",
         "C6700018",
-        "C6700024"
+        "C6700024",
+        "C6700030"
       ],
       "inactive_claims": [
         "C49",
@@ -8526,7 +8527,8 @@
         "C9201",
         "C6700005",
         "C6700012",
-        "C6700017"
+        "C6700017",
+        "C6700027"
       ],
       "inactive_claims": []
     },
@@ -8806,7 +8808,8 @@
         "C35",
         "C9188",
         "C6700013",
-        "C6700020"
+        "C6700020",
+        "C6700031"
       ],
       "inactive_claims": []
     },
@@ -9734,7 +9737,9 @@
       "anchor": "qemu-a6700.md#qemu-a6700-spi0",
       "active_claims": [
         "C6700003",
-        "C6700021"
+        "C6700021",
+        "C6700028",
+        "C6700029"
       ],
       "inactive_claims": []
     },
@@ -9777,7 +9782,12 @@
         "C6700022",
         "C6700023",
         "C6700024",
-        "C6700025"
+        "C6700025",
+        "C6700026",
+        "C6700027",
+        "C6700028",
+        "C6700030",
+        "C6700031"
       ],
       "inactive_claims": []
     },
@@ -9830,7 +9840,8 @@
         "C6700011",
         "C6700021",
         "C6700022",
-        "C6700024"
+        "C6700024",
+        "C6700029"
       ],
       "inactive_claims": []
     },
@@ -43063,6 +43074,80 @@
         "file": "6700025-a6700-rom-only-power-on-runs-the-camera-loader-kernel-and-modules-to-the-squashfs-root-mount-with-four-cpus-up-in-the-emulator-userspace-start-not-observed-frontier-f32.md"
       }
     ],
+    "E6700026": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700026",
+        "file": "6700026-a6700-power-on-klog-ring-readout-at-every-stop-and-old-state-kernel-idle-with-cp-in-rom-monitor-plan-m.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F32",
+        "file": "6700026-a6700-power-on-klog-ring-readout-at-every-stop-and-old-state-kernel-idle-with-cp-in-rom-monitor-plan-m.md"
+      }
+    ],
+    "E6700027": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700027",
+        "file": "6700027-a6700-rom-path-gpio-seed-skips-the-cp-push-and-bootmode-bit-6-gate-releases-the-cp-download-plans-n-o.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700028",
+        "file": "6700027-a6700-rom-path-gpio-seed-skips-the-cp-push-and-bootmode-bit-6-gate-releases-the-cp-download-plans-n-o.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F32",
+        "file": "6700027-a6700-rom-path-gpio-seed-skips-the-cp-push-and-bootmode-bit-6-gate-releases-the-cp-download-plans-n-o.md"
+      }
+    ],
+    "E6700028": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700029",
+        "file": "6700028-a6700-spi0-boundary-apply-makes-the-cp-link-deterministic-bit-identical-power-on-runs-sio-still-on-arrival-plan-p.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F32",
+        "file": "6700028-a6700-spi0-boundary-apply-makes-the-cp-link-deterministic-bit-identical-power-on-runs-sio-still-on-arrival-plan-p.md"
+      }
+    ],
+    "E6700029": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700030",
+        "file": "6700029-a6700-cp-mini-loader-2nd-flag-data-abort-at-0xb-fe0b0000-and-ap-prsnt-wait-next-stop-after-the-cp-push-frontier-f32.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700031",
+        "file": "6700029-a6700-cp-mini-loader-2nd-flag-data-abort-at-0xb-fe0b0000-and-ap-prsnt-wait-next-stop-after-the-cp-push-frontier-f32.md",
+        "status": "open"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F32",
+        "file": "6700029-a6700-cp-mini-loader-2nd-flag-data-abort-at-0xb-fe0b0000-and-ap-prsnt-wait-next-stop-after-the-cp-push-frontier-f32.md"
+      }
+    ],
     "E7000": [
       {
         "area": "qemu-a6400",
@@ -70475,6 +70560,18 @@
     "6700025-a6700-rom-only-power-on-runs-the-camera-loader-kernel-and-modules-to-the-squashfs-root-mount-with-four-cpus-up-in-the-emulator-userspace-start-not-observed-frontier-f32.md": [
       "qemu-a6700"
     ],
+    "6700026-a6700-power-on-klog-ring-readout-at-every-stop-and-old-state-kernel-idle-with-cp-in-rom-monitor-plan-m.md": [
+      "qemu-a6700"
+    ],
+    "6700027-a6700-rom-path-gpio-seed-skips-the-cp-push-and-bootmode-bit-6-gate-releases-the-cp-download-plans-n-o.md": [
+      "qemu-a6700"
+    ],
+    "6700028-a6700-spi0-boundary-apply-makes-the-cp-link-deterministic-bit-identical-power-on-runs-sio-still-on-arrival-plan-p.md": [
+      "qemu-a6700"
+    ],
+    "6700029-a6700-cp-mini-loader-2nd-flag-data-abort-at-0xb-fe0b0000-and-ap-prsnt-wait-next-stop-after-the-cp-push-frontier-f32.md": [
+      "qemu-a6700"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -73420,6 +73517,22 @@
       "status": "current"
     },
     "6700025-a6700-rom-only-power-on-runs-the-camera-loader-kernel-and-modules-to-the-squashfs-root-mount-with-four-cpus-up-in-the-emulator-userspace-start-not-observed-frontier-f32.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700026-a6700-power-on-klog-ring-readout-at-every-stop-and-old-state-kernel-idle-with-cp-in-rom-monitor-plan-m.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700027-a6700-rom-path-gpio-seed-skips-the-cp-push-and-bootmode-bit-6-gate-releases-the-cp-download-plans-n-o.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700028-a6700-spi0-boundary-apply-makes-the-cp-link-deterministic-bit-identical-power-on-runs-sio-still-on-arrival-plan-p.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700029-a6700-cp-mini-loader-2nd-flag-data-abort-at-0xb-fe0b0000-and-ap-prsnt-wait-next-stop-after-the-cp-push-frontier-f32.md": {
       "area": "qemu-a6700",
       "status": "current"
     },

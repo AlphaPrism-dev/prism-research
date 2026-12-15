@@ -2389,7 +2389,7 @@ venv/bin/python -I tmp/darwin-stream/scripts/dwrun.py pair $QBIN <rundir> "darwi
 - A paired ROM boot polls the DDR PHY millions of times: a 180 s window writes about 3 GB of `unimp.log`; gzip it after
   the run. Current stop: "Wake DDR", `0xF105E400`/`0xF105F400` (E6700011).
 
-### 3.11 ROM-only power-on (`a6700 power-on`, E6700020-E6700025)
+### 3.11 ROM-only power-on (`a6700 power-on`, E6700020-E6700029)
 
 The power-on launcher boots the simulator the way the camera boots: zero flags is the ROM path, nothing preloaded:
 
@@ -2413,9 +2413,11 @@ ROM-path options (all default on, `=off` restores the earlier behaviour; the mac
 | `ap-dram-lo-alias` | `sony-a6700` | model | CPU-only low alias of DRAM for the cores; the DMA and SPACC views unchanged; `=off` aborts cores 1-3 at `0x800B0` (E6700024) |
 | `darwin-mfs3-i2c` | `sony-a6700-darwin` | model | Darwin MFS3 I2C master (the Darwin power-on code drives it) (E6700023) |
 | `darwin-i2c-0x6b` | `sony-a6700-darwin` | stand-in [A] | 0x6B device ACKs writes; `=off` NACKs like an absent device (E6700023) |
+| `gpio-rom-reset` | `sony-a6700` | model | ROM-path GPIO: pad input levels keep the observed level only for pins that were inputs live, the six [A] pads and P18.8 (`[I]`) read 0; the loader-programmed DIR/INEN/func/out start at reset; `=off` keeps the seeded state, under which the loader skips the CP push (E6700027) |
+| `spi0-boundary-apply` | `sony-a6700` and `sony-a6700-cp` (must match) | model | SPI0 words leave only at the paused timebase boundaries and the launcher's `spi0-apply` step; `=off` restores on-arrival delivery (E6700028) |
 
-The default-on tests (`tests/test_a6700_default_on.py`) classify the three AP options; the two Darwin options are not in
-that test (it reads the AP and CP sources only).
+The default-on tests (`tests/test_a6700_default_on.py`) classify the AP options of this table (`gpio-rom-reset` and
+`spi0-boundary-apply` included); the Darwin options are not in that test (it reads the AP and CP sources only).
 
 Summary fields the launcher writes (names as in `tools/research/a6700.py`):
 
@@ -2462,7 +2464,10 @@ cleared [A], because the CP sits in its ROM monitor at loader time and the loade
 reader of bit 6) needs 0; bit 6 rising when the CP leaves the monitor is not modelled.
 
 The start line token for the order is `order=darwin->ap+cp`. Milestone run and its receipts: E6700025 (run `m2-dram`,
-build `6ed46cfb03b2-78eb5963`); its open items are frontier F32 (`frontier/F32.toml`).
+build `6ed46cfb03b2-78eb5963`); its open items are frontier F32 (`frontier/F32.toml`). The CP push and its stop
+follow in E6700027 (plans N and O: the GPIO seed fix and bootmode `0x131`), E6700028 (plan P: SPI0 boundary apply,
+receipts `s-det1`..`s-det3`, `r-rep1`..`r-rep3`) and E6700029 (the next stop: the CP MINI Loader's `2ND!` abort, run
+`t-cpexc`). The kernel log readout of plan M is E6700026.
 
 ## 4. Where the current state lives
 

@@ -5,14 +5,15 @@
 # Discriminator kinds: static | symbolic (a6700_symreach, [I] lead only) | trace-query |
 # probe-run | camera (camera needs the owner's go-ahead, AGENTS section 2).
 # Opened by E6700025 (ROM-only power-on, run m2-dram) from the 2026-12-14 session fact sheet.
+# Updated 2026-12-15 by E6700026-E6700029 (plans M, N, O, P and the next stop): H6 refuted, H10-H15 added.
 # F31 (live-view path) stays open; F32 supersedes the preload path as the focus for boot work.
 
 [frontier]
 id = "F32"
-title = "ROM-only power-on to Linux userspace: the camera's loader, kernel and modules run from the ROM with nothing preloaded; the root mount and four CPUs are reached (E6700025); a userspace start is not observed."
-statement = "With zero flags the power-on boots the camera's own chain: Darwin first, AP and CP powered at Darwin's Seton (gate [A]), the AP boot ROM, the eMMC loader through all 27 steps (E6700020, E6700021, E6700023), the camera's kernel with four CPUs (E6700024) and the squashfs root with the Sony modules (run m2-dram, E6700025). Open: whether PID 1 starts and any userspace process runs (F32-H2); the DWC3 and SPI1-4 kernel probes (F32-H3, F32-H4); the eMMC host mode after tuning (F32-H5); the loader ring suppression and the skipped loader steps (F32-H6); the Darwin SIO re-arm timing (F32-H9). Camera-side inputs stay [A] until an owner go-ahead (F32-H7, F32-H8)."
-updated = "2026-12-14"
-facts = ["E6700020", "E6700021", "E6700022", "E6700023", "E6700024", "E6700025", "C6700019", "C6700020", "C6700021", "C6700022", "C6700023", "C6700024", "C6700025"]
+title = "ROM-only power-on to Linux userspace: the loader, kernel and modules run from the ROM (E6700025); the CP firmware push runs (E6700027, E6700028); the CP MINI Loader aborts at its 2ND! poll (E6700029); userspace start not observed."
+statement = "With zero flags the power-on boots the camera's own chain: Darwin first, AP and CP powered at Darwin's Seton (gate [A]), the AP boot ROM, the eMMC loader through all 27 steps (E6700020, E6700021, E6700023), the camera's kernel with four CPUs (E6700024) and the squashfs root with the Sony modules (run m2-dram, E6700025). The loader's CP push now runs: the GPIO seed fix and the bootmode bit 6 value release the DOWNLOAD (E6700027), and the SPI0 link is deterministic (E6700028). The CP MINI Loader then takes a data abort at its 2ND! poll on 0x0000000B_FE0B0000, and the AP waits on PRSNT P17.7 (E6700029); the kernel does not start on this path. Open: the 0xB_ window (F32-H11), the PRSNT polarity (F32-H12), the CP endpoint inbound path (F32-H13), whether PID 1 starts (F32-H2), the DWC3 and SPI1-4 probes (F32-H3, F32-H4), the eMMC host mode (F32-H5), the SIO determinism (F32-H14) and the Darwin underruns (F32-H9, F32-H15). Camera-side inputs stay [A] until an owner go-ahead (F32-H7, F32-H8)."
+updated = "2026-12-15"
+facts = ["E6700020", "E6700021", "E6700022", "E6700023", "E6700024", "E6700025", "E6700026", "E6700027", "E6700028", "E6700029", "C6700019", "C6700020", "C6700021", "C6700022", "C6700023", "C6700024", "C6700025", "C6700026", "C6700027", "C6700028", "C6700029", "C6700030", "C6700031"]
 
 [[hypothesis]]
 id = "F32-H1"
@@ -26,10 +27,11 @@ owner_note = "[O] in the emulator only. The camera is not run (no go-ahead). The
 id = "F32-H2"
 statement = "PID 1 (/sbin/init from the squashfs root) starts after the kernel frees its init memory (1.04 s) and runs userspace, which writes nothing to the console the model exposes (klog0 and ttynull0, no UART)."
 status = "open"
+owner_note = "[O] the old-state run n-long: the kernel is idle after 1.96 s with all four AP cores idle (E6700026); the cause is F32-H10. The new path stops before the kernel starts (E6700029 section 7), so no userspace reading exists on it yet."
 
 [hypothesis.discriminator]
 kind = "trace-query"
-tool = "a6700_trace on a power-on run with the AP trace on the exec of /sbin/init (the init path and its first syscalls); a6700-ap-tasks for the userspace task list at the stop"
+tool = "a6700_trace on a power-on run that reaches the kernel's init on the new path (after F32-H11 to F32-H13 are decided), with the AP trace on the exec of /sbin/init; a6700-ap-tasks for the userspace task list at the stop"
 text = "Does an execve of /sbin/init appear after the kernel's init free (1.04 s), and does any userspace task run in the AP task list at the stop? A run without a userspace exec would fix the kernel-only boundary of F32-H1. Read only; no camera."
 
 [[hypothesis]]
@@ -68,13 +70,10 @@ text = "Which HOSTCTL2 and mode-select writes does the kernel make before it rep
 [[hypothesis]]
 id = "F32-H6"
 statement = "The loader's ring suppression ([+8] = 1 at 0xFE20C008, two loader log lines) and the skipped loader steps 15 and 16 (ld mini-ldr.bin, snd bin BootRom under flag 0x8000) are the loader's own choice on this path, not a model fault."
-status = "open"
-owner_note = "[I] the flag reading. The step table of m2-dram carries flag 0x8000 from step 12 on; the loader's skip rule is not yet decoded."
-
-[hypothesis.discriminator]
-kind = "trace-query"
-tool = "a6700_trace writes to 0xFE20C008 and the step-table flag word in the AP trace of a power-on run; static decode of the loader's skip test for the flag"
-text = "Which code writes the ring header word and tests the 0x8000 flag before steps 15 and 16? If the loader writes the suppression itself, the model is faithful here; if a model register feeds the test, that register is the fault."
+status = "refuted"
+reason = "The skip of steps 15 and 16 is a model fault: the seeded P18.8 level (AP-13) made UPDATE_MIRA read 1; with the seed fixed (gpio-rom-reset) the loader runs both steps and sends the CP push (E6700027 sections 1 to 3)."
+evidence_against = ["E6700027"]
+owner_note = "[O] the skip and its cause (E6700027). The ring-header suppression [+8] = 1 is not covered by this refutation and stays [U]."
 
 [[hypothesis]]
 id = "F32-H7"
@@ -104,9 +103,72 @@ text = "Ask the owner for one camera run that samples Darwin's power state word 
 id = "F32-H9"
 statement = "The Darwin TX underruns after XFER #1 (30 underrun lines against 37 SIO transfers in m2-dram) come from the slave's re-arm timing: the MFS5 CSIO enable state is off between Darwin's TxRx frames, so the AP reads 0xFF."
 status = "open"
-owner_note = "[O] the counts in dw.log and the counters in the summary. Each underrun is a visible firmware retry, never a faked success."
+owner_note = "[O] the counts in dw.log and the counters in the summary (m3-klog, E6700026). Each underrun is a visible firmware retry, never a faked success. The pattern and the P-path counts are in E6700028 section 6; the alternative cause is F32-H15."
 
 [hypothesis.discriminator]
 kind = "trace-query"
 tool = "a6700_trace sends/who-wrote on the Darwin MFS5 registers (SCR, SMR) per XFER, and the sio counters in the boundary JSON of a power-on run"
 text = "For each XFER, is RXE/TXE set when the AP's START arrives, and which Darwin write cleared it last? If the enable is clear at START on the underrun XFERs, the re-arm timing is the cause; if it is set, the TX queue is empty and the fault is in the queued bytes."
+
+[[hypothesis]]
+id = "F32-H10"
+statement = "The old-state stall (the kernel quiet from 1.96 s with all four AP cores idle, and no userspace output) is caused by the CP never leaving its ROM monitor, because the loader skipped the CP push (E6700026 section 2, E6700027 section 1)."
+status = "supported"
+evidence_for = ["E6700026", "E6700027"]
+evidence_against = []
+owner_note = "[O] run n-long: the kernel idle after 1.96 s and the CP core at 0xFFFF187C in its ROM monitor for 15 s. [I] the causation: an idle AP shows no runnable task, not a userspace wait. The push is released on the new path (E6700027, E6700028), so this cause is removed; the new blocker is E6700029."
+
+[[hypothesis]]
+id = "F32-H11"
+statement = "The AP-to-CP path at 0x0000000B_xxxxxxxx (the 36-bit window the AP loader writes the flag 2ND! to and pushes blocks to, 0xB_FE049000 and 0xB_FE0B0000) is the AP's PCIe outbound window into CP memory, and the CP has no mapping for it in the model, which is why the CP's read of 0xB_FE0B0000 aborts (E6700029 sections 2 and 3)."
+status = "open"
+owner_note = "[O] the abort registers (t-cpexc cp-gates.log) and the AP stores (AP loader code). [I] the window identity. [U] the CP-side target of the window."
+
+[hypothesis.discriminator]
+kind = "static"
+tool = "AP loader code at 0xFE05D9F8..0xFE05DA28 and 0xFE05E24C (the store helper), the AP outbound iATU decode (E6700013, AP-01), and the CP memory map (E6700014, CP MMU map)"
+text = "Decode the AP's outbound window target for the 36-bit address and what the CP side must map there (CP DRAM alias, mailbox or endpoint inbound window), and whether the CP's 0xB_FE0B0000 read is meant to hit the memory the AP wrote. A decode that names a CP-side target settles contract (a) of E6700029. No run needed."
+
+[[hypothesis]]
+id = "F32-H12"
+statement = "The AP's PCIe state machine (state 7 at 0xFE05FED0, after step 27) waits for AP GPIO P17.7 (PCIE_PRSNT) to read 1, and the MINI Loader's pre-init drives that pin as an output and clears it, so the AP does not proceed while the CP sits in its abort (E6700029 section 4)."
+status = "open"
+owner_note = "[I] the wait is read from the AP loader code (no gate hit in t-cpexc). [U] the pin's wiring, the polarity the wait expects, and whether the abort or the PRSNT wait comes first."
+
+[hypothesis.discriminator]
+kind = "static"
+tool = "AP loader state 7 code at 0xFE05FED0 and the Backup 0xF909AD/AE entry; MINI Loader pre-init GPIO writes for its PRSNT pin (gate cp_ld3_preinit, cp-gates.log of t-cpexc)"
+text = "Decode which CP GPIO drives the PRSNT line, its level after the MINI Loader pre-init, and the value that ends the state 7 wait. A polarity mismatch or an undriven line explains the wait; a matching level moves the question to the abort. No run needed; a camera read of P17.7 would need an owner go-ahead."
+
+[[hypothesis]]
+id = "F32-H13"
+statement = "The CP PCIe endpoint has an inbound path from the AP's outbound window that the model does not provide, so AP writes to the 0xB_ window have no CP target (E6700029 section 6, contract c)."
+status = "open"
+owner_note = "[O] the model's endpoint is opt-in (INVENTORY C7, cp-pcie-ep=respond) and its inbound side is not modelled. [U] whether the real loader programs an inbound window at all."
+
+[hypothesis.discriminator]
+kind = "static"
+tool = "CP loader PCIe endpoint setup code (the inbound iATU or BAR writes made before the push), INVENTORY C7, and the endpoint model in the emulators checkout (sony-a6700-cp)"
+text = "Decode the endpoint inbound setup the CP's own code writes (BAR and iATU inbound registers) and the window size it programs. If it programs an inbound window that covers 0xB_FE0B0000, the model's missing inbound path is the fault; if it programs none, the AP's write has no CP target on the real board either, and the question moves to F32-H11. No run needed."
+
+[[hypothesis]]
+id = "F32-H14"
+statement = "The AP-Darwin SIO link, still on arrival, is the remaining host-timing leak: its exchange can change the Darwin state between runs, so power-on runs are not bit-identical while SIO traffic runs (E6700028 section 6)."
+status = "open"
+owner_note = "[O] in the three P runs the Darwin icount is identical (112,340,269) with one SIO frame each way. [U] whether that holds over the 32 transfers of the ROM path, which the P runs do not reach."
+
+[hypothesis.discriminator]
+kind = "trace-query"
+tool = "a6700_trace diff of two runs with the full SIO exchange (m3-klog and a repeat under deliberate host load), on the dw.log XFER lines and the Darwin icount"
+text = "Compare the Darwin XFER lines and icount of two repeats with the full SIO exchange under host load. Identical lines would show no leak on this path; a difference names the transfer where host timing enters, and a boundary apply for SIO is then a separate plan. Read only; no camera."
+
+[[hypothesis]]
+id = "F32-H15"
+statement = "The Darwin TX underruns on XFER #2..#15 of the ROM path (E6700025, m3-klog: 0xFF replies) are an artifact of the on-arrival SIO delivery rather than a Darwin re-arm effect; the P path, which reaches only XFER #1 by the stop, does not show them (E6700028 section 6)."
+status = "open"
+owner_note = "[O] m3-klog: 30 underrun lines in dw.log; XFER #2..#15 answered 0xFF, later replies mixed. [U] whether the underruns recur on any path that reaches those transfers with identical timing."
+
+[hypothesis.discriminator]
+kind = "trace-query"
+tool = "a6700_trace who-wrote on the Darwin MFS5 enable registers (SCR, SMR) per XFER in m3-klog's dw.log, against the AP START icount in ap.log"
+text = "For each underrun XFER, is the Darwin slave enabled when the AP START arrives, and does the START arrive before the slave's TX queue is filled? If the enable is clear at START, the re-arm timing is the cause (F32-H9); if it is set and the reply is still 0xFF, the queued bytes are missing and the on-arrival delivery is the suspect (F32-H14)."

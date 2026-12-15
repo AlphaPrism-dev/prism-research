@@ -198,6 +198,9 @@ the [NEXT_SESSION history](../archives/next-session-history-2026-12.md).
 - 2026-12-14: power-on order follows the camera: Darwin starts first; AP and CP stay held until Darwin reaches its
   Seton state (power word `0x200026D4` = 1, gate [A]); the 0x6B I2C stand-in ACKs writes (default on, `=off`).
   Launcher and decision record: E6700023; loop and frontier: [frontier/F32.toml](frontier/F32.toml).
+- 2026-12-15, "boundary micro-quanta": link frames between the emulated machines are applied only at the paused
+  timebase boundaries, with micro-quanta while link traffic runs, so runs are bit-identical (`spi0-boundary-apply`,
+  default on, `=off` restores on-arrival delivery). Decision text and receipts: E6700028; SIO is still on arrival (F32-H14).
 - 2026-12-11: fenced simulator probes need no per-probe owner yes (loop step 4).
 - 2026-12-10, early-development phase: a hardware model may be implemented as soon as one
   firmware-derived contract names its registers and values, integrated default-on at once (with
