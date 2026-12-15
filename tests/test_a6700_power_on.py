@@ -4,15 +4,19 @@ Covers the vmdk descriptor, the input labels and the start line, the ROM-path ar
 the step-record parser on a synthetic eSRAM blob, the loader-log ring (a slice of the eSRAM dump) and
 its failure scan, the kernel klog ring (constructed AP DRAM blobs) and the stop dumps when a pmemsave fails,
 and the ROM input set of tools/research/a6700_inputs.py on constructed files under a
-temporary root.
+temporary root. Plan Q.4 (staggered epochs) runs lockstep on fake members, with the order of every cont and run.
 """
 
+import contextlib
 import hashlib
+import io
 import json
 import struct
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tools.research import a6700, a6700_inputs
 
@@ -623,6 +627,254 @@ class SpiBoundaryApplyTest(unittest.TestCase):
         self.assertEqual(a6700.link_kinds_crossed(quiet, self._counts()), (False, False))
         self.assertEqual(a6700.link_kinds_crossed(quiet, self._counts(spi0=(1, 0))), (True, False))
         self.assertEqual(a6700.link_kinds_crossed(quiet, self._counts(sio=(0, 1))), (False, True))
+
+
+def _boundary_json(**extra) -> str:
+    return json.dumps({"status": "paused", **extra})
+
+
+class PcieMemHelpersTest(unittest.TestCase):
+    """Plan Q.4 pure helpers: the boundary's PRSNT level and MEM counters, the switch, the drain predicate, stop lines."""
+
+    @staticmethod
+    def _boundary(tx, rx, prsnt=0):
+        return {"prsnt": prsnt, "ap": {"wr_tx": tx, "rd": 0},
+                "cp": {"wr_rx": rx, "wr_applied": 0, "wr_pending": 0, "rd": 0}, "mem_window": True}
+
+    def test_boundary_reads_prsnt_and_the_counters_of_both_ends_or_none(self):
+        ap = _boundary_json(mem_window=True, pcie_mem={"wr_tx": 4, "rd": 1})
+        cp = _boundary_json(prsnt=0, pcie_mem={"wr_rx": 4, "wr_applied": 3, "wr_pending": 1, "rd": 1})
+        self.assertEqual(a6700.pcie_boundary(ap, cp), {
+            "prsnt": 0, "ap": {"wr_tx": 4, "rd": 1},
+            "cp": {"wr_rx": 4, "wr_applied": 3, "wr_pending": 1, "rd": 1}, "mem_window": True})
+        older = a6700.pcie_boundary(_boundary_json(), _boundary_json(prsnt=True))   # a bool is not a level
+        self.assertEqual(older, {"prsnt": None, "ap": None, "cp": None, "mem_window": None})
+
+    def test_staggering_needs_an_asserted_prsnt_and_both_counter_sets(self):
+        self.assertTrue(a6700.stagger_due(self._boundary(0, 0, prsnt=0)))
+        self.assertFalse(a6700.stagger_due(self._boundary(0, 0, prsnt=1)))      # idle net: parallel
+        self.assertFalse(a6700.stagger_due({**self._boundary(0, 0), "prsnt": None}))   # no prsnt: today
+        self.assertFalse(a6700.stagger_due({**self._boundary(0, 0), "ap": None}))     # pcie-mem-link off on the AP
+        self.assertFalse(a6700.stagger_due({**self._boundary(0, 0), "cp": None}))
+
+    def test_drained_means_every_posted_write_has_arrived(self):
+        self.assertTrue(a6700.pcie_drained(self._boundary(2, 2)))
+        self.assertFalse(a6700.pcie_drained(self._boundary(2, 1)))   # one write still on the link
+
+    def test_stop_lines_name_the_two_fail_stops_and_nothing_else(self):
+        timeout = ("pcie-mem: MEM load at 0xb0fe0a000 unanswered by the CP within 10 s host time (TIMEOUT): "
+                   "the VM is stopped")
+        unstaggered = ("pcie-mem: MEM access at 3000000 ns with the link not staggered (UNSTAGGERED): "
+                       "the VM is stopped")
+        completion = "pcie-mem: MEM load at 0xb0fe0a000 to a CP MMIO address: completion UR (all ones), logged"
+        self.assertEqual(a6700.pcie_mem_stop(timeout), ("pcie-mem-timeout", timeout))
+        self.assertEqual(a6700.pcie_mem_stop("boot\n" + unstaggered + "\n"), ("pcie-mem-unstaggered", unstaggered))
+        self.assertIsNone(a6700.pcie_mem_stop(completion + "\n"))
+        self.assertIsNone(a6700.pcie_mem_stop("a6700-sio: SIO-TIMEOUT: Darwin did not answer XFER #4\n"))
+
+
+class _FakeProc:
+    """A machine process stand-in that never exits."""
+
+    def poll(self):
+        return None
+
+
+class _Member:
+    """A QMP client stand-in for lockstep. A member runs one epoch of its clock (one quantum) when it is pumped after a
+    cont, then reports STOP at that boundary. Every cont and run is appended to ``trace``. The AP posts ``writes`` MEM
+    writes per epoch from epoch ``writes_from`` on; they reach the CP's received counter one per CP boundary read
+    (``stuck``: never)."""
+
+    def __init__(self, name, trace, *, pcie=None, prsnt_from=None, power_gate=False, mem_window=None):
+        self.name, self.trace = name, trace
+        self.pcie, self.prsnt_from, self.power_gate, self.mem_window = pcie, prsnt_from, power_gate, mem_window
+        self.peer = None
+        self.writes, self.writes_from = 0, 0
+        self.in_flight, self.stuck = 0, False
+        self.cont_with_writes_in_flight = []
+        self.quantum = a6700.QUANTUM_NS
+        self._epoch, self._vclock, self._stops, self._running = 0, 0, 0, False
+
+    def epoch(self):
+        return self._epoch
+
+    def vclock_ns(self):
+        return self._vclock
+
+    def status(self):
+        return "running" if self._running else "paused"
+
+    def pump(self):
+        if not self._running:
+            return
+        self._running = False
+        self._epoch += 1
+        self._vclock += self.quantum
+        self._stops += 1
+        self.trace.append(("run", self.name))
+        if self.writes and self._epoch >= self.writes_from:
+            self.pcie["wr_tx"] += self.writes
+            self.peer.in_flight += self.writes
+
+    def take_events(self, name):
+        if name != "STOP":
+            return 0
+        self._stops, hits = 0, self._stops
+        return hits
+
+    def send_requests(self, cmds, expect_reply=True):
+        assert cmds == [("cont", None)] and not expect_reply, cmds
+        self._cont()
+
+    def command(self, name, args=None):
+        if name == "cont":
+            self._cont()
+            return {}
+        if name == "query-status":
+            return {"status": self.status()}
+        if name == "qom-set" and args["property"] == "timebase-quantum-ns":
+            self.quantum = args["value"]
+            return {}
+        if name == "qom-get" and args == a6700.BOUNDARY_GET:
+            return self._sample()
+        raise AssertionError(f"{self.name}: unexpected {name} {args}")
+
+    def _cont(self):
+        self.trace.append(("cont", self.name))
+        if self.name == "cp" and self.in_flight:
+            self.cont_with_writes_in_flight.append(self._epoch)
+        self._running = True
+
+    def _sample(self):
+        if self.name == "cp" and self.in_flight and not self.stuck:
+            self.in_flight -= 1
+            self.pcie["wr_rx"] += 1
+        sample = {"status": self.status(), "vclock_ns": self._vclock, "icount": 0, "link": None,
+                  "spi0": {"tx": 0, "rx": 0, "queued": 0, "pending": 0}, "sio": {"tx": 0, "rx": 0}}
+        if self.power_gate:
+            sample["power_gate"] = {"state": 1, "seton": True}
+        if self.pcie is not None:
+            sample["pcie_mem"] = dict(self.pcie)
+        if self.mem_window is not None:
+            sample["mem_window"] = self.mem_window
+        if self.prsnt_from is not None:
+            sample["prsnt"] = 0 if self._epoch >= self.prsnt_from else 1
+        return json.dumps(sample)
+
+
+class PcieDrainTest(unittest.TestCase):
+    """Plan Q.4.1 (b): the drain polls the AP's and the CP's MEM counters while the CP is paused (fake ends)."""
+
+    @staticmethod
+    def _ends(in_flight=0, stuck=False, cp_counters=True):
+        trace = []
+        ap = _Member("ap", trace, pcie={"wr_tx": in_flight, "rd": 0})
+        cp = _Member("cp", trace, pcie={"wr_rx": 0, "wr_applied": 0, "wr_pending": 0, "rd": 0} if cp_counters else None)
+        cp.in_flight, cp.stuck = in_flight, stuck
+        return {"ap": ap, "cp": cp}
+
+    def test_the_drain_returns_once_every_posted_write_has_arrived(self):
+        drained = a6700.drain_pcie(self._ends(in_flight=2), budget_s=5)
+        self.assertFalse(drained["timed_out"])
+        self.assertEqual(drained["polls"], 2)     # one write arrives per CP read: the second read sees both
+        self.assertEqual(drained["counts"]["cp"]["wr_rx"], 2)
+        self.assertEqual(drained["counts"]["ap"]["wr_tx"], 2)
+
+    def test_writes_that_never_arrive_are_a_drain_timeout(self):
+        drained = a6700.drain_pcie(self._ends(in_flight=1, stuck=True), budget_s=0.02)
+        self.assertTrue(drained["timed_out"])
+        self.assertEqual(drained["counts"]["cp"]["wr_rx"], 0)
+        self.assertGreaterEqual(drained["host_s"], 0.02)
+
+    def test_a_binary_without_the_mem_counters_is_an_error(self):
+        with self.assertRaises(a6700.TimebaseError):
+            a6700.drain_pcie(self._ends(cp_counters=False), budget_s=5)
+
+
+class StaggeredLockstepTest(unittest.TestCase):
+    """Plan Q.4 on fake members (no QEMU): parallel epochs, the switch at the CP's PRSNT, the staggered order (AP and
+    Darwin, drain, CP), the drain timeout, the AP's stop lines. Each member runs one quantum per pump."""
+
+    SWITCH = 2     # the CP reports prsnt 0 from its epoch 2 on; the AP's MEM writes start in the next epoch
+
+    def _lockstep(self, *, prsnt_from=None, pcie=True, budget_ns=20_000_000, ap_log=""):
+        trace = []
+        cp_pcie = {"wr_rx": 0, "wr_applied": 0, "wr_pending": 0, "rd": 0} if pcie else None
+        ap_pcie = {"wr_tx": 0, "rd": 0} if pcie else None
+        dw = _Member("dw", trace, power_gate=True)
+        cp = _Member("cp", trace, pcie=cp_pcie, prsnt_from=prsnt_from)
+        ap = _Member("ap", trace, pcie=ap_pcie, mem_window=True if pcie else None)
+        ap.peer = cp
+        if pcie and prsnt_from is not None:
+            ap.writes, ap.writes_from = 2, prsnt_from + 1
+        clients = {"dw": dw, "cp": cp, "ap": ap}
+        procs = {name: _FakeProc() for name in clients}
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            (run / "ap.log").write_text(ap_log, encoding="utf-8")
+            with contextlib.redirect_stderr(io.StringIO()):
+                result = a6700.lockstep(clients, procs, budget_ns, time.monotonic() + 60, {"signal": False}, run)
+        return result, trace, clients
+
+    @staticmethod
+    def _expected(boundaries: int, switch) -> list:
+        """The cont and run order of the whole run: the phase-1 gate and the phase-2 start, then parallel epochs (Darwin,
+        CP, AP) up to the switch; from the switch on Darwin and the AP run, the CP runs after the drain."""
+        out = [("cont", "dw"), ("run", "dw"), ("cont", "dw"), ("cont", "cp"), ("cont", "ap")]
+        for epoch in range(1, boundaries + 1):
+            if switch is not None and epoch > switch:
+                out += [("run", "dw"), ("run", "ap"), ("cont", "cp"), ("run", "cp")]
+            else:
+                out += [("run", "dw"), ("run", "cp"), ("run", "ap")]
+            if epoch < boundaries:
+                if switch is not None and epoch >= switch:
+                    out += [("cont", "dw"), ("cont", "ap")]
+                else:
+                    out += [("cont", "dw"), ("cont", "cp"), ("cont", "ap")]
+        return out
+
+    def test_a_binary_without_the_keys_keeps_the_parallel_epochs(self):
+        result, trace, _ = self._lockstep(pcie=False)
+        self.assertEqual(result["reason"], "budget")
+        self.assertEqual(result["stagger"], None)
+        self.assertEqual(result["pcie_mem"], {"prsnt": None, "ap": None, "cp": None, "mem_window": None})
+        self.assertEqual(trace, self._expected(result["boundaries"], None))
+
+    def test_the_prsnt_net_without_the_mem_link_stays_parallel(self):
+        result, trace, _ = self._lockstep(prsnt_from=self.SWITCH, pcie=False)
+        self.assertEqual(result["reason"], "budget")
+        self.assertEqual(result["stagger"], None)
+        self.assertEqual(trace, self._expected(result["boundaries"], None))
+
+    def test_staggered_epochs_run_darwin_and_the_ap_then_drain_then_the_cp(self):
+        result, trace, clients = self._lockstep(prsnt_from=self.SWITCH)
+        boundaries = result["boundaries"]
+        self.assertEqual(result["reason"], "budget")
+        self.assertGreater(boundaries, self.SWITCH + 1)
+        self.assertEqual(result["stagger"], {"from_epoch": self.SWITCH, "epochs": boundaries - self.SWITCH})
+        self.assertEqual(trace, self._expected(boundaries, self.SWITCH))
+        self.assertEqual(clients["cp"].cont_with_writes_in_flight, [])     # every AP write had arrived before a CP cont
+        ap, cp = result["pcie_mem"]["ap"], result["pcie_mem"]["cp"]
+        self.assertEqual((result["pcie_mem"]["prsnt"], ap["wr_tx"]), (0, cp["wr_rx"]))
+        self.assertGreater(ap["wr_tx"], 0)
+
+    def test_a_drain_timeout_stops_the_run_as_link_drain_timeout(self):
+        timed_out = {"polls": 1, "host_s": 10.0, "timed_out": True, "counts": {}}
+        with mock.patch.object(a6700, "drain_pcie", return_value=timed_out):
+            result, trace, _ = self._lockstep(prsnt_from=self.SWITCH)
+        self.assertEqual(result["reason"], "link-drain-timeout")
+        self.assertIn("not drained", result["detail"])
+        self.assertEqual(result["boundaries"], self.SWITCH)
+        self.assertEqual(trace[-1], ("run", "ap"))     # the CP was not continued in the staggered epoch
+
+    def test_a_pcie_mem_stop_line_in_the_ap_log_names_the_stop(self):
+        timeout = "pcie-mem: MEM load at 0xb0fe0a000 unanswered by the CP within 10 s host time (TIMEOUT)"
+        unstaggered = "pcie-mem: MEM access with the link not staggered (UNSTAGGERED)"
+        for line, reason in ((timeout, "pcie-mem-timeout"), (unstaggered, "pcie-mem-unstaggered")):
+            with self.subTest(reason=reason):
+                result, _, _ = self._lockstep(pcie=False, ap_log="boot\n" + line + "\n")
+                self.assertEqual((result["reason"], result["detail"]), (reason, line))
 
 
 if __name__ == "__main__":

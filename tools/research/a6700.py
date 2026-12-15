@@ -47,6 +47,9 @@ DRAIN_HOST_S = 10.0
 DRAIN_POLL_S = 0.001
 #: The two SPI0 ends (AP and CP). Darwin carries no SPI0 end (plan P.1.7), so the drain reads only these two.
 SPI0_ENDS = ("ap", "cp")
+#: Plan Q.4.1: in a staggered epoch Darwin and the AP run first (the CP stays paused; its chardev still answers the AP's
+#: MEM loads), the AP's posted writes drain at the CP, then the CP runs (staggered_wait).
+STAGGER_FIRST = ("dw", "ap")
 #: Start order: Darwin (SIO chardev server), CP (SPI0 chardev server), then the AP (chardev clients).
 MACHINES = ("dw", "cp", "ap")
 #: The lockstep barrier covers all three machines (J.3). The AP's SIO master answers only when Darwin has
@@ -483,6 +486,66 @@ def sio_stop_line(text: str) -> str | None:
     return match.group(0) if match else None
 
 
+#: Plan Q.3.2 / Q.4: the AP's PCIe MEM fail-stops. The emulator's exact text is not fixed in plan Q; the stop lines
+#: start with "pcie-mem:" and name TIMEOUT (pcie-mem-timeout) or UNSTAGGERED (pcie-mem-unstaggered). Other "pcie-mem:"
+#: lines (non-fatal completions, logs) carry neither token and are not stops.
+PCIE_MEM_STOP_RE = re.compile(r"^pcie-mem: .*\b(TIMEOUT|UNSTAGGERED)\b.*$", re.MULTILINE)
+PCIE_MEM_REASON = {"TIMEOUT": "pcie-mem-timeout", "UNSTAGGERED": "pcie-mem-unstaggered"}
+
+
+def pcie_mem_stop(text: str) -> tuple[str, str] | None:
+    """The first PCIe MEM fail-stop line of an AP log as (stop reason, line), or None."""
+    match = PCIE_MEM_STOP_RE.search(text)
+    return (PCIE_MEM_REASON[match.group(1)], match.group(0)) if match else None
+
+
+def pcie_counters(obj) -> dict | None:
+    return {key: int(value) for key, value in obj.items()} if isinstance(obj, dict) else None
+
+
+def pcie_boundary(ap_text: str, cp_text: str) -> dict:
+    """Plan Q.4 at one boundary, from the AP and CP samples: the CP's PRSNT net level ("prsnt": 0 asserted, 1 idle;
+    None when the CP has no prsnt), each end's pcie_mem counters (None when the binary lacks them) and the AP's
+    mem_window."""
+    ap, cp = json.loads(ap_text), json.loads(cp_text)
+    prsnt, window = cp.get("prsnt"), ap.get("mem_window")
+    return {"prsnt": prsnt if type(prsnt) is int else None,
+            "ap": pcie_counters(ap.get("pcie_mem")), "cp": pcie_counters(cp.get("pcie_mem")),
+            "mem_window": window if type(window) is bool else None}
+
+
+def stagger_due(boundary: dict) -> bool:
+    """Plan Q.4.1: staggering starts at the first boundary at which the CP reports PRSNT asserted (prsnt 0), when both
+    PCIe MEM ends carry their counters (pcie-mem-link on). Otherwise the epochs stay parallel (today's behaviour)."""
+    return boundary["prsnt"] == 0 and boundary["ap"] is not None and boundary["cp"] is not None
+
+
+def pcie_drained(boundary: dict) -> bool:
+    """Plan Q.4.1 (b) predicate: every posted write the AP sent has arrived at the CP (AP wr_tx == CP wr_rx)."""
+    return boundary["ap"]["wr_tx"] == boundary["cp"]["wr_rx"]
+
+
+def drain_pcie(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
+    """Plan Q.4.1 (b) at one staggered boundary, with the AP and the CP paused: poll both PCIe MEM views until the AP's
+    posted writes have all arrived at the CP (its chardev handler receives them while it is paused). Returns {"polls",
+    "host_s", "timed_out", "counts"}; timed_out once budget_s of host time has passed (link-drain-timeout)."""
+    start = time.monotonic()
+    polls = 0
+    while True:
+        boundary = pcie_boundary(clients["ap"].command("qom-get", BOUNDARY_GET),
+                                 clients["cp"].command("qom-get", BOUNDARY_GET))
+        polls += 1
+        if not (boundary["ap"] and boundary["cp"] and "wr_tx" in boundary["ap"] and "wr_rx" in boundary["cp"]):
+            raise TimebaseError("pcie_mem counters missing during the staggered drain")
+        elapsed = time.monotonic() - start
+        counts = {"ap": boundary["ap"], "cp": boundary["cp"]}
+        if pcie_drained(boundary):
+            return {"polls": polls, "host_s": elapsed, "timed_out": False, "counts": counts}
+        if elapsed >= budget_s:
+            return {"polls": polls, "host_s": elapsed, "timed_out": True, "counts": counts}
+        time.sleep(DRAIN_POLL_S)
+
+
 # ---- binary and inputs -----------------------------------------------------------------------------
 
 def sha256_file(path: Path) -> str:
@@ -637,6 +700,32 @@ def darwin_power_gate(clients: dict, procs: dict, end_wall: float, flags: dict, 
         client.send_requests([("cont", None)], expect_reply=False)
 
 
+def staggered_wait(clients: dict, procs: dict, last_epoch: int, result: dict) -> bool:
+    """Plan Q.4.1 (a)-(c) at the top of a staggered epoch; the bottom of the previous boundary continued Darwin and the
+    AP only. (a) wait for both at the boundary; (b) drain the AP's posted writes at the CP while the CP is paused; (c)
+    cont the CP and wait for it. Returns False when the drain timed out (result then holds link-drain-timeout)."""
+    for name in STAGGER_FIRST:
+        wait_stop(clients[name], procs[name], name, time.monotonic() + STALL_S)
+    drained = drain_pcie(clients)
+    result["pcie_drain_host_s_max"] = max(result["pcie_drain_host_s_max"], drained["host_s"])
+    if drained["timed_out"]:
+        result["reason"] = "link-drain-timeout"
+        result["detail"] = (f"AP posted writes not drained at the CP within {DRAIN_HOST_S:.0f} s host time in the "
+                            f"staggered epoch after boundary {last_epoch}: counts {drained['counts']}")
+        return False
+    clients["cp"].send_requests([("cont", None)], expect_reply=False)
+    wait_stop(clients["cp"], procs["cp"], "cp", time.monotonic() + STALL_S)
+    return True
+
+
+def ap_log_text(run: Path) -> str:
+    """The AP's log, where its stop lines are; "" when there is none."""
+    try:
+        return (run / "ap.log").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
 def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags: dict, run: Path) -> dict:
     """K.2 power-on order. Phase 1 (darwin_power_gate): Darwin alone until its power state reports Seton. Phase 2:
     AP and CP start at Darwin's nominal gate boundary and the three run in lockstep; the drift guard counts in the
@@ -644,12 +733,17 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
     boundary ends the run as "machine"; an AP SIO link stop (J.2) ends it as "sio-timeout".
     The quantum follows the SPI0 and SIO traffic (next_quantum_ns); a binary without the counters keeps QUANTUM_NS.
     Plan P.2: with the boundary apply (spi0_policy "boundary-apply") each boundary first drains the SPI0 link
-    (drain_spi0), and the SPI0 quantum is Q_SPI_NS (spi0_quantum_ns)."""
+    (drain_spi0), and the SPI0 quantum is Q_SPI_NS (spi0_quantum_ns).
+    Plan Q.4: at the first boundary where the CP reports prsnt 0 (stagger_due) the epochs are staggered from then on:
+    staggered_wait runs AP and Darwin, drains the AP's posted writes, then runs the CP; the SPI0 apply and the quantum
+    decision stay at the boundary. Before that the epochs are parallel. A stop line of the AP's PCIe MEM link ends the
+    run as pcie-mem-timeout or pcie-mem-unstaggered (pcie_mem_stop)."""
     names = list(LOCKSTEP)
     result = {"reason": None, "detail": "", "boundaries": 0, "max_skew_ns": 0, "epoch": 0,
               "vclock_ns": {}, "history": [], "drift_policy": "adaptive", "quantum_ns": QUANTUM_NS,
               "epochs_by_quantum": {}, "frame_counts": {}, "power_on": {}, "spi0_policy": None,
-              "apply_total": 0, "apply_max": 0, "drain_host_s_max": 0.0}
+              "apply_total": 0, "apply_max": 0, "drain_host_s_max": 0.0,
+              "stagger": None, "pcie_mem": {}, "pcie_drain_host_s_max": 0.0}
     quantum = QUANTUM_NS
     last_epoch = 0
     last_counts = {n: dict(ZERO_COUNTS) for n in names}  # the counters start at zero with the processes
@@ -671,8 +765,11 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                 result["reason"] = "wall"
                 break
             running = running_members(True)
-            for name in running:
-                wait_stop(clients[name], procs[name], name, time.monotonic() + STALL_S)
+            if result["stagger"] is None:
+                for name in running:
+                    wait_stop(clients[name], procs[name], name, time.monotonic() + STALL_S)
+            elif not staggered_wait(clients, procs, last_epoch, result):
+                break
             seen = {n: (clients[n].epoch(), clients[n].vclock_ns(), clients[n].status()) for n in names}
             raw_epochs = {n: v[0] for n, v in seen.items()}
             raw_vclocks = {n: v[1] for n, v in seen.items()}
@@ -716,6 +813,16 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
             by_quantum = result["epochs_by_quantum"]
             by_quantum[str(quantum)] = by_quantum.get(str(quantum), 0) + epochs["ap"] - last_epoch
             last_epoch = epochs["ap"]
+            pcie = pcie_boundary(clients["ap"].command("qom-get", BOUNDARY_GET),
+                                 clients["cp"].command("qom-get", BOUNDARY_GET))
+            result["pcie_mem"] = pcie
+            if result["stagger"] is None and stagger_due(pcie):
+                result["stagger"] = {"from_epoch": epochs["ap"], "epochs": 0}
+                print(f"a6700 power-on: staggered epochs from boundary {epochs['ap']} (CP PRSNT asserted, plan Q.4): "
+                      "AP and Darwin run first, the AP's posted writes drain, then the CP runs",
+                      file=sys.stderr, flush=True)
+            elif result["stagger"] is not None:
+                result["stagger"]["epochs"] = epochs["ap"] - result["stagger"]["from_epoch"]
             if vclocks["ap"] >= budget_ns:
                 result["reason"] = "budget"
                 break
@@ -741,19 +848,20 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                                                               "property": "timebase-quantum-ns", "value": nxt})
                         quantum = nxt
                         result["quantum_ns"] = quantum
-            for name in names:
+            # Plan Q.4.1 (a): in a staggered epoch only Darwin and the AP are continued; the CP is continued at the top
+            for name in (STAGGER_FIRST if result["stagger"] is not None else names):
                 clients[name].send_requests([("cont", None)], expect_reply=False)
     except (TimebaseError, QmpClosed, MachineExit, OSError) as exc:
         result["reason"], result["detail"] = "machine", str(exc)
         # J.2: the AP's SIO master stops the VM on a link failure; its log names the stop, so it is not a
         # timebase or machine fault.
-        try:
-            ap_log = (run / "ap.log").read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            ap_log = ""
-        sio_line = sio_stop_line(ap_log)
+        sio_line = sio_stop_line(ap_log_text(run))
         if sio_line:
             result["reason"], result["detail"] = "sio-timeout", sio_line
+    # Plan Q.3.2 / Q.4: the AP's PCIe MEM fail-stops name themselves in its log (the stop, not a timebase fault).
+    pcie_stop = pcie_mem_stop(ap_log_text(run))
+    if pcie_stop is not None and result["reason"] != "sio-timeout":
+        result["reason"], result["detail"] = pcie_stop
     return result
 
 
@@ -997,6 +1105,7 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                                      "exit_status": procs[name].returncode if name in procs else None,
                                      "state": state.get(name)}
     ap_ns = result.get("vclock_ns", {}).get("ap")
+    pcie = result.get("pcie_mem") or {}
     boundary_apply = result.get("spi0_policy") == "boundary-apply"
     summary["timebase"] = {"quantum_ns": QUANTUM_NS, "drift_policy": result.get("drift_policy"),
                            "q_min_ns": QUANTUM_NS, "q_max_ns": Q_MAX_NS,
@@ -1020,7 +1129,11 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                            "lockstep_members": list(LOCKSTEP),
                            "frame_counts_at_stop": result.get("frame_counts", {}),
                            "boundaries": result.get("boundaries", 0),
-                           "max_skew_ns": result.get("max_skew_ns", 0), "epoch": result.get("epoch", 0)}
+                           "max_skew_ns": result.get("max_skew_ns", 0), "epoch": result.get("epoch", 0),
+                           "stagger": result.get("stagger") or {"from_epoch": None, "epochs": 0},
+                           "pcie_mem": {"prsnt": pcie.get("prsnt"), "mem_window": pcie.get("mem_window"),
+                                        "ap": pcie.get("ap"), "cp": pcie.get("cp"),
+                                        "drain_host_s_max": round(result.get("pcie_drain_host_s_max", 0.0), 6)}}
     if "drift_note" in result:
         summary["timebase"]["drift_note"] = result["drift_note"]
     summary["stop"] = {"reason": result.get("reason"), "detail": result.get("detail", ""),

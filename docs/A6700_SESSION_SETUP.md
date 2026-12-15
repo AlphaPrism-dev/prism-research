@@ -2415,6 +2415,9 @@ ROM-path options (all default on, `=off` restores the earlier behaviour; the mac
 | `darwin-i2c-0x6b` | `sony-a6700-darwin` | stand-in [A] | 0x6B device ACKs writes; `=off` NACKs like an absent device (E6700023) |
 | `gpio-rom-reset` | `sony-a6700` | model | ROM-path GPIO: pad input levels keep the observed level only for pins that were inputs live, the six [A] pads and P18.8 (`[I]`) read 0; the loader-programmed DIR/INEN/func/out start at reset; `=off` keeps the seeded state, under which the loader skips the CP push (E6700027) |
 | `spi0-boundary-apply` | `sony-a6700` and `sony-a6700-cp` (must match) | model | SPI0 words leave only at the paused timebase boundaries and the launcher's `spi0-apply` step; `=off` restores on-arrival delivery (E6700028) |
+| `pcie-prsnt-net` | `sony-a6700` and `sony-a6700-cp` | model [A] | PRSNT board net: the CP's P0.21 level (idle 1) reaches the AP's P17.7 inverted, so the AP reads 0 until the CP asserts it; needs `spi0-boundary-apply`; `=off` keeps today's pad input (plan Q.1) |
+| `cp-pcie-b-alias` | `sony-a6700-cp` | model [I] | CP RAM below 4 GiB aliased at `0xB_0000_0000` + base (lowest priority; MMIO stays unmapped [U]); `=off` keeps the external abort (plan Q.2) |
+| `pcie-mem-link` | `sony-a6700` and `sony-a6700-cp` (must match) | model | AP->CP PCIe memory link on the SPI0 chardev (MEM_WR, MEM_RD, MEM_RD_RESP); needs `pcie-ob-aperture` on the AP and `cp-pcie-b-alias` on the CP; `=off` keeps MEM accesses unsupported requests (plan Q.3) |
 
 The default-on tests (`tests/test_a6700_default_on.py`) classify the AP options of this table (`gpio-rom-reset` and
 `spi0-boundary-apply` included); the Darwin options are not in that test (it reads the AP and CP sources only).
@@ -2440,6 +2443,17 @@ Summary fields the launcher writes (names as in `tools/research/a6700.py`):
   in that case: SPI0 is deterministic, SIO is still on-arrival (open, separate plan), so runs are not bit-identical
   while SIO traffic runs. The run ends with a `wall:` line (host seconds, boundaries, `spi0_policy`,
   `apply_iterations_total`); the same host seconds are `wall_host_s` at the top level of `summary.json`.
+- Staggered epochs (plan Q.4, AP<->CP PCIe memory link): from the first boundary at which the CP's boundary JSON reports
+  `"prsnt": 0` (PRSNT asserted), and only when both ends carry the `pcie_mem` counters, every epoch runs in this order:
+  (a) Darwin and the AP continue and are waited for at the boundary; (b) the AP's posted writes drain at the CP (the
+  AP's `wr_tx` equals the CP's `wr_rx`; host-time limit 10 s, stop reason `link-drain-timeout`); (c) the CP continues and
+  is waited for; (d) the SPI0 apply and the quantum decision as above. The AP's MEM loads are answered by the paused CP
+  during (a). The epochs before the switch are parallel as before, and a binary without `prsnt` or `pcie_mem` (or with
+  `pcie-mem-link=off`) never staggers. The switch prints `a6700 power-on: staggered epochs from boundary N` on stderr.
+  `timebase` adds `stagger` (`from_epoch`: the AP's epoch at the switch; `epochs`: staggered epochs since then; both
+  `null` and `0` when the run stayed parallel) and `pcie_mem`: `prsnt` and `mem_window` at the stop, the `ap` counters
+  (`wr_tx`, `rd`), the `cp` counters (`wr_rx`, `wr_applied`, `wr_pending`, `rd`) and `drain_host_s_max`. The wall line is
+  unchanged.
 - `power_on`: `order`, `gate` (`darwin power state 0x200026D4 >= 1 (Seton) [A]`), `darwin_ns_at_ap_power_on`,
   `darwin_epochs_phase1`, `gate_window_ns` (`[T_d - Q_PRE, T_d]`), `quantum_ns`, `power_gate` (`{state, seton}`),
   `darwin_vclock_ns`, `mfs5_first_enable` (the Darwin line at the first MFS5 slave enable) and `i2c_lines` (the 0x6B and
@@ -2450,7 +2464,12 @@ Summary fields the launcher writes (names as in `tools/research/a6700.py`):
   `budget`, `signal`, `wall`, `skew`, `status`, `machine`, `sio-timeout` (the AP SIO link gave no answer within its host
   budget, or the peer closed; E6700022), `darwin-power-gate-timeout` (Darwin reached `PRE_MAX_NS` = 10 s guest time without
   Seton), `darwin-power-gate-unavailable` (the Darwin boundary JSON has no `power_gate`: an older binary, stopped at once)
-  and `link-drain-timeout` (the SPI0 apply loop did not drain the link within 10 s host time at one boundary; fail-stop).
+  and `link-drain-timeout` (the SPI0 apply loop did not drain the link within 10 s host time at one boundary, or the
+  staggered PCIe drain did not bring the AP's posted writes to the CP in that time; fail-stop).
+  `pcie-mem-timeout` (the AP's PCIe MEM load got no CP answer within 10 s host time) and `pcie-mem-unstaggered` (a MEM
+  access while the link was not staggered; fail-closed guard) are read from the AP log: a line starting `pcie-mem:` that
+  names `TIMEOUT` or `UNSTAGGERED` overrides the reason, except `sio-timeout`. Plan Q does not fix the emulator's exact
+  text, so this token match is the launcher's contract for those lines until the emulator's text is confirmed.
 
 - `kernel_log` (plan M): the camera kernel's klog ring, read at the stop from AP DRAM `0x400040000` (128 KiB,
   `pmemsave`; the kernel's own init line names it). Fields: `status` (`ok` or `empty`), `reason` when empty (`no-dump`,
