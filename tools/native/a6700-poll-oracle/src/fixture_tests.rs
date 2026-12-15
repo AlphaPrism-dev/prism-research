@@ -312,7 +312,8 @@ fn a_trace_without_a_loop_is_an_error_not_a_guess() {
 
 #[test]
 fn missing_run_input_gives_one_exact_message() {
-    let dir = std::env::temp_dir().join(format!("a6700-poll-oracle-missing-{}", std::process::id()));
+    // Inside the crate's target/ (workspace volume), never the system temp dir.
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target").join(format!("a6700-poll-oracle-missing-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("meta.json"), crate::fixtures::META).unwrap();
     let err = crate::trace::Trace::load(&dir).unwrap_err();
