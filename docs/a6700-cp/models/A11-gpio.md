@@ -33,7 +33,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 | ROM path pad level: ext = (seed_ext AND NOT seed_dir) OR ext_reset (`gpio-rom-reset`, pad part) | E6700027; plan N | AP loader UPDATE_MIRA read 0xFE05228C | partial | [I] P18.8 = 0; [A] six other pads = 0 |
 | ROM path DIR, INEN, PORTSEL, WDATA = 0 at reset when the loader runs (`gpio-rom-reset`, register part) | plan N | AP loader, from step 1 (0xFE0500D8) | yes | [I] GPL hardware reset values |
 | UPDATE_MIRA read of P18.8: 0 selects the CP push (predicate 0xFE0519FC returns 2) | E6700027; plan N | AP loader, steps 15 and 16 | yes | [O] |
-| PRSNT pad P17.7 read by PCIe state 7 (0xFE05FED0; waits for 1) | E6700029; plan Q; plan R | AP loader, PCIe open state | partial | [O] read; [A] net = CP P0.21 drive, pull-down 0 (plan R in progress) |
+| PRSNT pad P17.7 read by PCIe state 7 (0xFE05FED0; waits for 1) | E6700029; plan Q; plan R; E6700030 | AP loader, PCIe open state | partial | [O] read; [A] net = CP P0.21 drive, pull-down 0 (committed in emulators 69ab470, E6700030) |
 | Once-per-pin log of RDATA reads of the seven changed pins while DIR = 0 | plan N | diagnostic | yes | [A] |
 | AP P17.7 raw level is also GIC INTID 95 in this model (shared pin) | plan Q.1 | AP kernel IRQ | partial | [I] |
 
@@ -44,8 +44,8 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 ## Open
 
 - map-B GPIO keys (ports 6/7/11/17); the six [A] pad levels (E6700027)
-- plan R in progress: the PRSNT pad becomes non-inverted with a board pull-down (plan R.1); rows above marked partial until that lands (owner brief).
+- PRSNT pad non-inverted with a board pull-down: committed in emulators 69ab470 (plan R.1; E6700030); the board value is [A] until measured; rows above stay partial.
 
 ## Records
 
-- E9212, E9448, E9619, E6700012, E6700019, E6700027
+- E9212, E9448, E9619, E6700012, E6700019, E6700027, E6700030 (PRSNT pad), E6700033 (FIQ_STATE GPIO read, port 17 bit 17, section 4)

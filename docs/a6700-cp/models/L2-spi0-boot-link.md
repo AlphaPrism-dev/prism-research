@@ -35,7 +35,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 5. Row text moved here unchanged
 | AP word primitive 0xFE0626CC: TX-empty and BSY waits bounded at 0x2DC6C0 us (3 s guest) | E6700028; plan P | AP loader | partial | [O] patience; the model must answer inside the bound |
 | AP ready, ack and response waits 0xFE061C98: no overall bound | E6700028; plan P | AP loader | yes | [O] |
 | CP ROM monitor waits 0xFFFF17FC, 0xFFFF17A0, 0xFFFF1870: unbounded | E6700028; plan P | CP ROM monitor | yes | [O] |
-| CP firmware DOWNLOAD (size 0x9F40 to 0xFE0A3FF0, entry 0xFE0A4000) reaches the CP MINI Loader | E6700027; E6700028 | CP ROM monitor, then MINI Loader | partial | [O] decode; the MINI Loader next stop is in L1 (E6700029) |
+| CP firmware DOWNLOAD (size 0x9F40 to 0xFE0A3FF0, entry 0xFE0A4000) reaches the CP MINI Loader | E6700027; E6700028 | CP ROM monitor, then MINI Loader | partial | [O] decode; the MINI Loader 2ND! poll is answered in L1 (E6700029, E6700030, E6700034) |
 | Determinism: plugin-free power-on runs bit-identical with boundary apply (s-det1..3); the off run stalls (on-arrival) | E6700028 | co-simulation | partial | [O] |
 
 ## Code
@@ -45,9 +45,9 @@ Index: [INVENTORY.md](../INVENTORY.md), section 5. Row text moved here unchanged
 ## Open
 
 - SIO (AP to Darwin) is still on arrival, not deterministic (see L3).
-- The MINI Loader next stop (2ND! at 0xB_FE0B0000) is in L1 (E6700029).
+- The MINI Loader 2ND! poll (0xB_FE0B0000) is answered in L1 (E6700030, E6700034); the memory frames of this link carry the write.
 - SPI1-4 not checked (A5); the "SPI 1st" payload [U] (C32).
 
 ## Records
 
-- E6700027, E6700028, E6700029 (plans N to Q stops).
+- E6700027, E6700028, E6700029 (plans N to Q stops); E6700030 (PRSNT LINE frame and the MEM_WR, MEM_RD and MEM_RD_RESP frame family on this link, HELLO version 3); E6700034 (run x-gates: the CP download, the jump to the pushed block).

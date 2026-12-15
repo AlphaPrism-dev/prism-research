@@ -48,4 +48,4 @@ Index: [INVENTORY.md](../INVENTORY.md), section 5. Row text moved here unchanged
 
 ## Records
 
-- E6700012, E6700024, E6700025 (cited in the rows above).
+- E6700012, E6700024, E6700025 (cited in the rows above); E6700032 (the loader copies the backup store to AP DRAM 0x4_04000000, BK4 map A, section 4).

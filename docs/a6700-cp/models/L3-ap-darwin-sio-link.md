@@ -25,7 +25,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 5. Row text moved here unchanged
 
 | Function | Evidence | Used by | Modelled | Label |
 | --- | --- | --- | --- | --- |
-| Reply carries the board pin bits (+0x18) | X1 0xD1F2, reply frame | AP loader psw_off | yes | [O] board defaults (T.1); value 0x4A09 expected, not yet run |
+| Reply carries the board pin bits (+0x18) | X1 0xD1F2, reply frame | AP loader psw_off | yes | [O] board defaults (T.1); value 0x4A09 seen in run x-gates (E6700033, E6700034) |
 | Reply carries battery and AC adapter ADC bytes (+0x30, +0x31) | X1 ADC 0x5DB2..0x5E22 | AP loader lowbatt | yes | [A] values 0xB00 and 0x000 |
 
 ## Code
@@ -40,5 +40,5 @@ Index: [INVENTORY.md](../INVENTORY.md), section 5. Row text moved here unchanged
 
 ## Records
 
-- plan T (2026-12-15): board inputs in the reply (no record id yet).
+- E6700033 (reply inputs and board defaults); E6700034 (run x-gates: 208 Darwin XFERs, 20 TX-underrun lines, on-arrival delivery, no repeat).
 - None recorded in the old row otherwise.

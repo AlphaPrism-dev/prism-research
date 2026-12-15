@@ -707,6 +707,8 @@ records = [
   "E6700020-E6700025",
   # E6700026..E6700029 (2026-12-15): klog readout and the old-state idle kernel (plan M); CP push released by the P18.8 seed fix and bootmode bit 6 (plans N, O); SPI0 boundary apply (plan P); next stop, CP MINI Loader 2ND! abort (frontier F32).
   "E6700026-E6700029",
+  # E6700030..E6700034 (2026-12-15): PRSNT net, CP 0xB_ alias, AP-to-CP memory link and staggered epochs (plans Q, R.1); AP DDRC command model and SELFREF sequence (plans R, R2); loader boot-mode factors and backup store (plan T.1 inputs); Darwin reply inputs, board state and EXTI facts (plan T.1, T.2 open); run x-gates: the CP 2nd loader is entered (frontier F32).
+  "E6700030-E6700034",
 ]
 
 [[entity]]
@@ -5269,6 +5271,20 @@ name = "Darwin sub-MCU machine and the AP SIO ch0 link (sony-a6700-darwin, a6700
 aliases = ["Darwin", "darwin_core.bin", "sony-a6700-darwin", "a6700-sio", "darwin-link", "darwin-image", "darwin-adc", "darwin-pins", "0xF1005000", "AP SIO ch0", "MB9AF004", "0xFE04DD3C", "0xFE053A78", "dwrun.py", "MFS5"]
 summary = "Opt-in peer for the AP eMMC loader's DwnCom:InitCom (E6700011): the AP option darwin-link creates the AP SIO channel 0 model a6700-sio at 0xF1005000 (SPI 0xE5) as link master, and the separate machine sony-a6700-darwin (Cortex-M3) runs the unmodified darwin_core.bin (e4b4b5f1...ad27) with only the blocks it touches before its first exchange; everything else refuses. One real status frame (command 0x10) passes the step; the loader then stops in Wake DDR. ADC inputs and the P5B level are assumptions inside the firmware's accept windows."
 
+[[entity]]
+id = "qemu.a6700-ap-ddrc"
+kind = "device"
+name = "AP DDRC and DDR PHY command model (ddrc-cmd: MRW completion, LP command SREF, PHY SREF tail)"
+aliases = ["ddrc-cmd", "0xF105A000", "0xF105E050", "LPCMD", "LPSTATE", "INTSTAT", "WRMODE", "Set SELFREF", "0xFE0550D0", "0xFE05D724", "0xFE055360", "0xFE04FDE0", "regs-ddrc.h", "pm_macro.S"]
+summary = "AP DDRC channels 0 to 3 (E6700031): with ddrc-cmd (default on; =off restores the storage and forced INTSTAT hook) a WRMODE EXEC write completes after a 10 ns modelled time and latches INTSTAT bit 26 (INTACK clears it), an LP command with the SREF field completes per chip select and latches INTSTAT bit 5, LPSTATE reads IDLE 0x40 with no LP command active, and other LP commands are logged as not modelled. The loader's SELFREF sequence 0xFE0550D0 and the GPL pm_macro sequence are the only DDRC users in the audited sources. No power-on run after 6ad3124 reaches SELFREF (E6700031 section 5)."
+
+[[entity]]
+id = "qemu.a6700-pcie-mem-link"
+kind = "device"
+name = "AP-to-CP PCIe board net, CP 0xB_ alias and AP-to-CP memory link (pcie-prsnt-net, cp-pcie-b-alias, pcie-mem-link)"
+aliases = ["pcie-prsnt-net", "cp-pcie-b-alias", "pcie-mem-link", "PRSNT", "P17.7", "P0.21", "0xB_FE0B0000", "0xB_FE049000", "0xFE05FED0", "0xFE0A7E10", "staggered epochs", "pcie_mem"]
+summary = "The AP and CP PCIe contracts of the ROM power-on path (E6700030, E6700034): the PRSNT net is the CP's P0.21 output, non-inverted with a board pull-down [A, owner decision 2026-12-15]; the CP maps its RAM under 0xB_0000_0000 + base (bus address low 32 bits [I]); the AP's outbound MEM window carries posted writes (MEM_WR), synchronous reads (MEM_RD) and boundary counters (pcie_mem); the launcher runs the epochs staggered from the CP's PRSNT rise (run x-gates: from epoch 28173, 1053 posted writes applied). The real board wiring and the real CP inbound window are open."
+
 [[frontier]]
 id = "F29"
 title = "The parked 0x0119 DevPanel entry is released only by a tag-2 walk, which runs only while the CP firmware flag [[fb+4]+0x30] is zero. That flag is zeroed by an owner mismatch whose source word is the MTG channel-2 counter 0xF5411484 (VFC2, VPH_PNL frames). The counter model that E9643 named is now the opt-in model cp-vph-pnl-frame (E9644, default off); in run e9644-m2 the AP leaves AWAIT<1>. Resolved for that blocker only; the input-15 wiring stays open (F29-H5)."
@@ -5295,11 +5311,11 @@ next = "H16 and H17 are decided. Capture status byte 2 can also be set by pendin
 
 [[frontier]]
 id = "F32"
-title = "ROM-only power-on: the camera's loader, kernel and modules reach the squashfs root with four CPUs (E6700025); the CP firmware push runs (E6700027, E6700028); the CP MINI Loader aborts at its 2ND! poll (E6700029); userspace start not observed"
+title = "ROM-only power-on: the camera's loader, kernel and modules reach the squashfs root with four CPUs (E6700025); the CP firmware push runs (E6700027, E6700028); the CP MINI Loader 2ND! abort is answered by the PRSNT and CP alias contracts, and the CP enters its 2nd loader (E6700029, E6700030, E6700034); the AP's DDR! wait and the kernel start are not reached; userspace start not observed"
 state = "open"
-entities = ["qemu.a6700-ap-rom-boot", "qemu.a6700-darwin", "qemu.a6700-spi0", "qemu.a6700-crypt-window", "qemu.a6700-pcie-ep", "qemu.a6700-dwc3", "qemu.a6700-sd", "qemu.a6700-cp-machine"]
-evidence = ["E6700020", "E6700021", "E6700022", "E6700023", "E6700024", "E6700025", "E6700026", "E6700027", "E6700028", "E6700029"]
-next = "Decide statically the 0xB_ window on the CP side (F32-H11), the CP PRSNT output and its polarity (F32-H12) and the CP endpoint inbound path (F32-H13); the CP MINI Loader then passes its 2ND! poll and the kernel start on the new path can be read (F32-H2). SIO determinism (F32-H14) and the Darwin underruns (F32-H9, F32-H15) stay open beside it. Camera go-aheads only for F32-H7 and F32-H8."
+entities = ["qemu.a6700-ap-rom-boot", "qemu.a6700-darwin", "qemu.a6700-spi0", "qemu.a6700-crypt-window", "qemu.a6700-pcie-ep", "qemu.a6700-dwc3", "qemu.a6700-sd", "qemu.a6700-cp-machine", "qemu.a6700-pcie-mem-link", "qemu.a6700-ap-ddrc"]
+evidence = ["E6700020", "E6700021", "E6700022", "E6700023", "E6700024", "E6700025", "E6700026", "E6700027", "E6700028", "E6700029", "E6700030", "E6700031", "E6700032", "E6700033", "E6700034"]
+next = "F32-H11 and F32-H12 are supported (E6700030); F32-H13 (CP endpoint inbound path) stays open. New rows on the path: the CP 2nd loader's progress after its jump (F32-H16), the AP's DDR! wait in its 1 s udelay (F32-H17), Darwin EXTI routing (F32-H18) and the battery value 0xB00 [A] (F32-H19). The SELFREF power-off path (mode 7) has no run after 6ad3124 (E6700031 section 7). SIO determinism (F32-H14) and the Darwin underruns (F32-H9, F32-H15) stay open beside them. Camera go-aheads only for F32-H7, F32-H8 and F32-H19."
 [[hazard]]
 id = "H28"
 title = "Store GC removed the overlays of a live co-sim run"
@@ -7854,6 +7870,42 @@ status = "open"
 text = "E6700029 [O static: the AP loader writes the flag 2ND! and pushes 16 KiB blocks to 0xB_FE049000; I the 0xB_ addresses are the AP-to-CP PCIe path; I the AP loops in PCIe state 7 polling P17.7 for PRSNT = 1; U the PRSNT polarity and wiring]: the CP side of the 0xB_ window (contract a), the PRSNT output (contract b) and the CP endpoint inbound path (contract c) are open; frontier rows F32-H11, F32-H12 and F32-H13."
 evidence = ["E6700029"]
 
+# --- PCIe, DDRC, boot mode, Darwin inputs and the CP 2nd loader (E6700030-E6700034, 2026-12-15): plans Q, R, R2, T; claims in order of the records.
+[[claim]]
+id = "C6700032"
+entities = ["qemu.a6700-pcie-mem-link", "qemu.a6700-ap-rom-boot", "qemu.a6700-cp-machine"]
+status = "verified-offline"
+text = "E6700030 [O static: the CP MINI Loader drives its PRSNT pin P0.21 low in pre-init (WDATA_CLR 0xFE0A7B08) and high only when Init-Dev returns 0 (WDATA_SET 0xFE0A7E10); the AP state 7 (0xFE05FED0) waits for P17.7 = 1; O run x-gates: cp_initdev at CP icount 48,950,014 and cp_prsnt_set at 48,950,110, stagger from boundary 28173, pcie_mem prsnt 1, AP wr_tx 1053, CP wr_rx and wr_applied 1053, rd 0; I the bus address 0xB_X reaches CP local X]: the PRSNT net is non-inverted with a board pull-down (owner decision 2026-12-15, [A]); the CP 0xB_ alias and the AP-to-CP memory link carry the 2ND! flag and the block push in the model; the real board wiring and the real CP inbound window are [U] (F32-H11 and F32-H12 supported, F32-H13 open)."
+evidence = ["E6700030"]
+
+[[claim]]
+id = "C6700033"
+entities = ["qemu.a6700-ap-ddrc"]
+status = "open"
+text = "E6700031 [O static: the loader's SELFREF sequence 0xFE0550D0 (MRW WRMODE 0x02800011 and 0x02800111, LP command 0x31 into LPCMD +0x248, PHY +0x050 bit 4 clear, DDR resets and clocks off through SCU 0xF1388324 and 0xF1388018) and the audit of the loader image, the GPL tree and the shipped kernel images found no other DDRC or PHY user; O runs v-gates, v-det and w-inputs (build 69ab470, before R2) stop in the LP-command poll at 0xFE055360 with the diagnostic LP command 0x31 not modelled]: the command-driven model (ddrc-cmd, default on) completes the SREF command in code, but no run after 6ad3124 reaches SELFREF, so the mode-7 power-off path is not verified on a stop; the real post-SREF LPSTATE value is [U]."
+evidence = ["E6700031"]
+
+[[claim]]
+id = "C6700034"
+entities = ["qemu.a6700-ap-rom-boot", "qemu.a6700-darwin"]
+status = "verified-offline"
+text = "E6700032 [O static: the boot-mode selector 0xFE05E054 on [ctx+0x1B4] (ctx 0xFE06B6D8), the factor lowbatt (0xFE060C28; Batt = reply +0x30, ACV = reply +0x31, threshold 0x9D from backup 0x920010) and psw_off (0xFE05186C; keys 0x510013, 0x510014, 0x92004A to 0x92004E, 0x2CF000A); O runs w-inputs (Batt 0x80, ACV 0x80: lowbatt 1; psw_off 1) and x-gates (Batt 0xB0, ACV 0: lowbatt 0; psw_off 0); O the on-disk 0x510014 of the raw eMMC dump is 0xFFFFB5F6, so the real reply +0x18 at the last real boot was 0x4A09]: with the x-gates inputs the loader takes the On sequence, with the w-inputs inputs the Off sequence; the backup store is the FAT BACKUP.BIN in nflasha2 (RPMB unused); the mode value m is [U]."
+evidence = ["E6700032"]
+
+[[claim]]
+id = "C6700035"
+entities = ["qemu.a6700-darwin"]
+status = "verified-offline"
+text = "E6700033 [O static: the Darwin reply +0x18 = 0xD1F2() over 13 pin inputs (table 0x37EA4), +0x30 Batt = ADC unit 0 channel 0, +0x31 ACV = unit 0 channel 1, EXTI at 0x40030000 with its NVIC groups; O run x-gates: reply +0x18 0x4A09, +0x30 0xB0, +0x31 0 with the board defaults (board-power-on on, no darwin-adc or darwin-pins)]: the board state of the Darwin power IC is modelled from the last real boot (P2A low = power switch ON [I]); the battery value 0xB00 is an owner assumption [A] until measured; pin to ext-int routing (EXTI model, plan T.2) is not implemented and is open [U] (F32-H18, F32-H19)."
+evidence = ["E6700033"]
+
+[[claim]]
+id = "C6700036"
+entities = ["qemu.a6700-ap-rom-boot", "qemu.a6700-cp-machine", "qemu.a6700-pcie-mem-link", "qemu.a6700-spi0"]
+status = "verified-offline"
+text = "E6700034 [O run x-gates (build 5c310caf920a-83e6bc9f): the AP pushes the CP block and writes 2ND! (push 0xFE05DA28 at AP icount 37,044,636, w_2nd 0xFE05D9F8 at 37,408,621); the CP sees the flag at 0xFE0A7784 (CP icount 51,111,678) and jumps to 0xFE049000 (51,196,325); cp_exc_e has 0 hits; the AP is in a 1,000,000 us udelay at its stop, its DDR! read 0xFE05DC7C is not reached, and kernel_log is empty]: the ROM power-on reaches the CP 2nd loader in the emulator and the CP runs the pushed block; the AP's DDR! wait, the kernel start and the SELFREF path are not reached in this run."
+evidence = ["E6700034"]
+
 # ---------------------------------------------------------------- record status layer
 # Owner decision 2026-12-14 (consolidation phase 2): the evidence records are immutable; their
 # status lives here (docs/map/README.md "Record status"; checked by knowledge_map check, rendered in
@@ -7879,6 +7931,7 @@ current = [
   "E9767-E9768", "E9770-E9772", "E9797", "E9804-E9805", "E9808:a6700", "E9813-E9816", "E9819-E9823",
   "E9836-E9840", "E9846:a6700", "E9848:a6700", "E9855:a6700", "E9861-E9868", "E9870:a6700", "E9872-E9873",
   "E9876-E9877", "E9880:a6700", "E9882-E9883", "E6700001-E6700019", "E6700020-E6700025", "E6700026-E6700029",
+  "E6700030-E6700034",
 ]
 historical = [
   "E9200-E9201", "E9205-E9207", "E9209-E9210", "E9213-E9216", "E9218-E9221", "E9223-E9227", "E9229", "E9233",

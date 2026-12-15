@@ -8312,7 +8312,9 @@
         "C6700016",
         "C6700018",
         "C6700024",
-        "C6700030"
+        "C6700030",
+        "C6700032",
+        "C6700036"
       ],
       "inactive_claims": [
         "C49",
@@ -9739,7 +9741,8 @@
         "C6700003",
         "C6700021",
         "C6700028",
-        "C6700029"
+        "C6700029",
+        "C6700036"
       ],
       "inactive_claims": []
     },
@@ -9787,7 +9790,10 @@
         "C6700027",
         "C6700028",
         "C6700030",
-        "C6700031"
+        "C6700031",
+        "C6700032",
+        "C6700034",
+        "C6700036"
       ],
       "inactive_claims": []
     },
@@ -9841,7 +9847,62 @@
         "C6700021",
         "C6700022",
         "C6700024",
-        "C6700029"
+        "C6700029",
+        "C6700034",
+        "C6700035"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.a6700-ap-ddrc": {
+      "area": "qemu-a6700",
+      "name": "AP DDRC and DDR PHY command model (ddrc-cmd: MRW completion, LP command SREF, PHY SREF tail)",
+      "kind": "device",
+      "address": null,
+      "aliases": [
+        "ddrc-cmd",
+        "0xF105A000",
+        "0xF105E050",
+        "LPCMD",
+        "LPSTATE",
+        "INTSTAT",
+        "WRMODE",
+        "Set SELFREF",
+        "0xFE0550D0",
+        "0xFE05D724",
+        "0xFE055360",
+        "0xFE04FDE0",
+        "regs-ddrc.h",
+        "pm_macro.S"
+      ],
+      "anchor": "qemu-a6700.md#qemu-a6700-ap-ddrc",
+      "active_claims": [
+        "C6700033"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.a6700-pcie-mem-link": {
+      "area": "qemu-a6700",
+      "name": "AP-to-CP PCIe board net, CP 0xB_ alias and AP-to-CP memory link (pcie-prsnt-net, cp-pcie-b-alias, pcie-mem-link)",
+      "kind": "device",
+      "address": null,
+      "aliases": [
+        "pcie-prsnt-net",
+        "cp-pcie-b-alias",
+        "pcie-mem-link",
+        "PRSNT",
+        "P17.7",
+        "P0.21",
+        "0xB_FE0B0000",
+        "0xB_FE049000",
+        "0xFE05FED0",
+        "0xFE0A7E10",
+        "staggered epochs",
+        "pcie_mem"
+      ],
+      "anchor": "qemu-a6700.md#qemu-a6700-pcie-mem-link",
+      "active_claims": [
+        "C6700032",
+        "C6700036"
       ],
       "inactive_claims": []
     },
@@ -43148,6 +43209,81 @@
         "file": "6700029-a6700-cp-mini-loader-2nd-flag-data-abort-at-0xb-fe0b0000-and-ap-prsnt-wait-next-stop-after-the-cp-push-frontier-f32.md"
       }
     ],
+    "E6700030": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700032",
+        "file": "6700030-a6700-prsnt-net-non-inverted-with-pull-down-cp-0xb-alias-ap-cp-memory-link-and-staggered-epochs-plans-q-r.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F32",
+        "file": "6700030-a6700-prsnt-net-non-inverted-with-pull-down-cp-0xb-alias-ap-cp-memory-link-and-staggered-epochs-plans-q-r.md"
+      }
+    ],
+    "E6700031": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700033",
+        "file": "6700031-a6700-ap-ddrc-command-model-loader-selfref-and-power-off-sequence-with-the-whole-device-audit-plans-r-r2.md",
+        "status": "open"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F32",
+        "file": "6700031-a6700-ap-ddrc-command-model-loader-selfref-and-power-off-sequence-with-the-whole-device-audit-plans-r-r2.md"
+      }
+    ],
+    "E6700032": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700034",
+        "file": "6700032-a6700-loader-boot-mode-decision-from-lowbatt-psw-off-and-the-backup-store-real-darwin-reply-0x4a09-plan-t.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F32",
+        "file": "6700032-a6700-loader-boot-mode-decision-from-lowbatt-psw-off-and-the-backup-store-real-darwin-reply-0x4a09-plan-t.md"
+      }
+    ],
+    "E6700033": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700035",
+        "file": "6700033-a6700-darwin-reply-0x18-0x30-0x31-inputs-board-pin-and-battery-state-and-exti-facts-plan-t1-open-t2.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F32",
+        "file": "6700033-a6700-darwin-reply-0x18-0x30-0x31-inputs-board-pin-and-battery-state-and-exti-facts-plan-t1-open-t2.md"
+      }
+    ],
+    "E6700034": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700036",
+        "file": "6700034-a6700-rom-power-on-reaches-the-cp-second-loader-run-x-gates-cp-jump-and-open-blockers-frontier-f32.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "frontier",
+        "id": "F32",
+        "file": "6700034-a6700-rom-power-on-reaches-the-cp-second-loader-run-x-gates-cp-jump-and-open-blockers-frontier-f32.md"
+      }
+    ],
     "E7000": [
       {
         "area": "qemu-a6400",
@@ -70572,6 +70708,21 @@
     "6700029-a6700-cp-mini-loader-2nd-flag-data-abort-at-0xb-fe0b0000-and-ap-prsnt-wait-next-stop-after-the-cp-push-frontier-f32.md": [
       "qemu-a6700"
     ],
+    "6700030-a6700-prsnt-net-non-inverted-with-pull-down-cp-0xb-alias-ap-cp-memory-link-and-staggered-epochs-plans-q-r.md": [
+      "qemu-a6700"
+    ],
+    "6700031-a6700-ap-ddrc-command-model-loader-selfref-and-power-off-sequence-with-the-whole-device-audit-plans-r-r2.md": [
+      "qemu-a6700"
+    ],
+    "6700032-a6700-loader-boot-mode-decision-from-lowbatt-psw-off-and-the-backup-store-real-darwin-reply-0x4a09-plan-t.md": [
+      "qemu-a6700"
+    ],
+    "6700033-a6700-darwin-reply-0x18-0x30-0x31-inputs-board-pin-and-battery-state-and-exti-facts-plan-t1-open-t2.md": [
+      "qemu-a6700"
+    ],
+    "6700034-a6700-rom-power-on-reaches-the-cp-second-loader-run-x-gates-cp-jump-and-open-blockers-frontier-f32.md": [
+      "qemu-a6700"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -73533,6 +73684,26 @@
       "status": "current"
     },
     "6700029-a6700-cp-mini-loader-2nd-flag-data-abort-at-0xb-fe0b0000-and-ap-prsnt-wait-next-stop-after-the-cp-push-frontier-f32.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700030-a6700-prsnt-net-non-inverted-with-pull-down-cp-0xb-alias-ap-cp-memory-link-and-staggered-epochs-plans-q-r.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700031-a6700-ap-ddrc-command-model-loader-selfref-and-power-off-sequence-with-the-whole-device-audit-plans-r-r2.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700032-a6700-loader-boot-mode-decision-from-lowbatt-psw-off-and-the-backup-store-real-darwin-reply-0x4a09-plan-t.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700033-a6700-darwin-reply-0x18-0x30-0x31-inputs-board-pin-and-battery-state-and-exti-facts-plan-t1-open-t2.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700034-a6700-rom-power-on-reaches-the-cp-second-loader-run-x-gates-cp-jump-and-open-blockers-frontier-f32.md": {
       "area": "qemu-a6700",
       "status": "current"
     },

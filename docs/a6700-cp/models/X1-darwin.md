@@ -53,7 +53,7 @@ Checked items (the audit as a whole is not complete):
 
 | Function | Evidence | Used by | Modelled | Label |
 | --- | --- | --- | --- | --- |
-| Input pins of the reply +0x18 (13 inputs, 0xD1F2) | darwin 0xD1F2, table 0x37EA4, pin read 0x536E | loader psw_off, power-source wait | yes | [O] levels, [I]/[U] meanings; reply 0x4A09 expected, not yet run |
+| Input pins of the reply +0x18 (13 inputs, 0xD1F2) | darwin 0xD1F2, table 0x37EA4, pin read 0x536E | loader psw_off, power-source wait | yes | [O] levels, [I]/[U] meanings; reply 0x4A09 seen in run x-gates (E6700033 section 3, E6700034) |
 | Battery ADC, unit 0 ch 0 (reply +0x30) | ADC 0x5DB2..0x5E22 | loader lowbatt, power-source wait 0x941A | yes | [A] value 0xB00 |
 | AC adapter ADC, unit 0 ch 1 (reply +0x31) | ADC 0x5DB2..0x5E22 | loader lowbatt | yes | [A] value 0x000 |
 | ADC units 0/1 scan, comparator (NVIC 25/26) | 0x5E61 / 0x5ECD | power-switch ladder | yes | [O] (E6700011, existing) |
@@ -78,5 +78,5 @@ Checked items (the audit as a whole is not complete):
 
 ## Records
 
-- R3, E6700011, E6700022, E6700023, E6700028
+- R3, E6700011, E6700022, E6700023, E6700028, E6700032 (lowbatt and psw_off inputs), E6700033 (reply inputs, board defaults, EXTI facts), E6700034 (run x-gates)
 - plan T (2026-12-15): board inputs as machine defaults; EXTI and routing not built (see Open).

@@ -59,9 +59,9 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 - The source of `kimg.bin` (Linux 4.9.186-scel) is not recorded; the 2.00 firmware kernel `vmlinux.bin` and the `.ko` modules are 4.9.337. The audit covers both images; the attribution of the 4.9.186 hits is by shape ([I]).
 - DRAM access after the DDR clocks and PHY are off (plan R2.3): not modelled, accesses keep working; the loader makes no DRAM access after the tail [O].
 - The GPIO port 0x12 bit 6 write and the PMIC or Darwin power-off path are not part of R2 (plan T).
-- Plan R is committed (emulators 69ab470, prism-research 023f065d5); the WRMODE, INTSTAT and LPSTATE rows are partial by design, not in progress. Plan R2 code is committed in emulators 6ad3124. The R2 gate run (loader reaches the power-off loop 0xFE060D6C with today's boot mode, and the `ddrc-cmd=off` stall) has not been run by the implementer; it is the coordinator's run.
+- Plan R is committed (emulators 69ab470, prism-research 023f065d5); the WRMODE, INTSTAT and LPSTATE rows are partial by design, not in progress. Plan R2 code is committed in emulators 6ad3124 (E6700031). No run after 6ad3124 reaches SELFREF (E6700031 section 5); the R2 gate run (loader reaches the power-off loop 0xFE060D6C with boot mode 7, and the `ddrc-cmd=off` stall) is still open.
 - Stale row (code check 2026-12-15, fixed by plan R2): ddr-phy is default on and maps the PHY and the eFuse (sony-a6700.c AP init); the text "PHY on the catch-all" was wrong.
 
 ## Records
 
-- E9202, E6700011
+- E9202, E6700011, E6700031 (command model, SELFREF sequence, audit)

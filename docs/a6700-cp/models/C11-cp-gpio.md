@@ -30,7 +30,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 | Bell out P18.3/P18.2 with latch read-back (`cp-link-bell-out`) | E9410, E9412 | CP link (AP bell path) | yes | [A] read-back |
 | P0.21 output during MINI Loader pre-init: WDATA_CLR, PORTSEL/FUNC_SET, INEN_CLR, DIR_SET (pin drives 0) | plan R; E6700006 offsets | CP MINI Loader pre-init | yes | [O] offsets decode |
 | P0.21 WDATA_SET (drives 1) only when Init-Dev returns 0 (0xFE0A7D40) | plan R | CP MINI Loader | partial | [O] firmware write; net level in plan R.1 |
-| PRSNT net to AP P17.7 (`pcie-prsnt-net`): net = P0.21 output value when DIR is set, else 0 (pull-down) | plan Q.1; plan R.1 | AP PCIe state 7 | partial | [A] pull-down; plan R in progress |
+| PRSNT net to AP P17.7 (`pcie-prsnt-net`): net = P0.21 output value when DIR is set, else 0 (pull-down) | plan Q.1; plan R.1; E6700030; E6700034 | AP PCIe state 7 | partial | [A] pull-down (owner decision 2026-12-15, committed in emulators 69ab470); run x-gates: AP passes state 7 after the CP's WDATA_SET |
 
 ## Code
 
@@ -39,8 +39,8 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 ## Open
 
 - F31-H7
-- plan R in progress: the PRSNT net is non-inverted with a board pull-down (plan R.1); rows marked partial until verified (owner brief).
+- PRSNT net non-inverted with a board pull-down: committed in emulators 69ab470 (plan R.1; E6700030); the board value is [A]; rows marked partial until verified (owner brief).
 
 ## Records
 
-- E9410, E9412, E9864
+- E9410, E9412, E9864, E6700030, E6700034

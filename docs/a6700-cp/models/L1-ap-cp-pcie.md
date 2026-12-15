@@ -30,11 +30,11 @@ Index: [INVENTORY.md](../INVENTORY.md), section 5. Row text moved here unchanged
 | AP outbound iATU region 1: CPU 0xD8000000, 128 MiB, MEM type, target a 64 KiB-aligned bus address (`pcie-ob-aperture`, `pcie-iatu-unrolled`) | E6700029; plan Q | AP loader after step 27 | partial | [O] loader writes; MEM matches unsupported unless the MEM link is on |
 | AP copy helper 0xFE05E24C (len < 21,504 B: CPU memcpy 0xFE05F834) and window check 0xFE0612C4; CPU VA = 0xD8000000 + (bus - window base) (0xFE05B1C8) | E6700029; plan Q | AP loader (every call site <= 0x4000) | partial | [O] |
 | AP writes "2ND!" (0x21444E32) to bus 0xB_FE0B0000 (0xFE05D9F8) and six 16 KiB blocks plus 4 KiB from 0xFE309000 to bus 0xB_FE049000 (0xFE05DA28) | E6700029; plan Q | AP loader (gated on strap bit 2) | partial | [O] writes; [I] 0xB_ reading |
-| AP polls "DDR!" (0x21524444) at bus 0xB_FE0B0000 (0xFE05DC7C via 0xFE05F220) | E6700029; plan Q | AP loader | partial | [O] poll; wait outcome [U] (plan Q acceptance 3) |
-| AP-to-CP MEM link (`pcie-mem-link`): outbound MEM match, bus 0xB_0000_0000..0xB_FFFF_FFFF to CP local bus & 0xFFFFFFFF; stores posted at the AP stop; loads synchronous while the CP is paused (staggered epochs) | plan Q.3, Q.4 | AP loader; launcher | partial | [I] address reading; [A] staggered epochs |
-| CP 0xB_ alias of RAM-backed CP regions (`cp-pcie-b-alias`): RAM part only; MMIO part of 0xB_ unmapped | plan Q.2 | CP MINI Loader poll | partial | [I] RAM part; [U] MMIO part |
-| CP MINI Loader "2ND!" poll at 0xB_FE0B0000 (loop 0xFE0A7768..0xFE0A7780), then 0xFE0A6E68 to 0xFE049000 | E6700029 | CP MINI Loader | partial | [O] poll; depends on the 0xB_ alias |
-| PRSNT net AP P17.7 with CP P0.21 (`pcie-prsnt-net`); AP state 7 waits for 1 | plan Q.1; plan R.1 | AP loader PCIe open state | partial | plan R in progress; see A11 and C11 |
+| AP polls "DDR!" (0x21524444) at bus 0xB_FE0B0000 (0xFE05DC7C via 0xFE05F220) | E6700029; plan Q; E6700034 | AP loader | partial | [O] poll; not reached in run x-gates (AP in a udelay at the stop, E6700034); wait outcome [U] |
+| AP-to-CP MEM link (`pcie-mem-link`): outbound MEM match, bus 0xB_0000_0000..0xB_FFFF_FFFF to CP local bus & 0xFFFFFFFF; stores posted at the AP stop; loads synchronous while the CP is paused (staggered epochs) | plan Q.3, Q.4; E6700030; E6700034 | AP loader; launcher | partial | [I] address reading; [A] staggered epochs; run x-gates: 1053 posted writes applied, 0 reads (E6700034) |
+| CP 0xB_ alias of RAM-backed CP regions (`cp-pcie-b-alias`): RAM part only; MMIO part of 0xB_ unmapped | plan Q.2; E6700030 | CP MINI Loader poll | partial | [I] RAM part; [U] MMIO part; run x-gates: the poll reads the alias (E6700034) |
+| CP MINI Loader "2ND!" poll at 0xB_FE0B0000 (loop 0xFE0A7768..0xFE0A7780), then 0xFE0A6E68 to 0xFE049000 | E6700029; E6700034 | CP MINI Loader | partial | [O] poll; passes in run x-gates after the alias and the link write (E6700034 section 2) |
+| PRSNT net AP P17.7 with CP P0.21 (`pcie-prsnt-net`); AP state 7 waits for 1 | plan Q.1; plan R.1; E6700030 | AP loader PCIe open state | partial | [A] pull-down, committed in emulators 69ab470 (E6700030); see A11 and C11 |
 | CP EP BAR2 (64-bit) base and size, and the inbound translation for the AP writes | E6700013 | AP and CP firmware | no | [U] (E6700013) |
 
 ## Code
@@ -43,11 +43,11 @@ Index: [INVENTORY.md](../INVENTORY.md), section 5. Row text moved here unchanged
 
 ## Open
 
-- Plan Q acceptance pending: power-on run past the CP push, the "DDR!" wait outcome, the CP next stop and determinism under load (plan Q acceptance 3 and 4).
+- Plan Q acceptance 3 is met in part by run x-gates (E6700034): the CP passes its 2ND! poll and jumps to 0xFE049000. Open: the "DDR!" wait outcome (the AP stops in a udelay before the read), the CP's later stop, and determinism under load (plan Q acceptance 3 and 4; F32-H16, F32-H17).
 - CP EP inbound path (BAR2 size and translation) [U] (E6700013; C7 open).
 - MMIO part of the 0xB_ range [U]; the plan Q MEM link is fail-closed when the launcher has not staggered the epochs.
-- plan R in progress for the PRSNT net (plan R.1).
+- PRSNT net committed in emulators 69ab470 (plan R.1; E6700030); the board wiring of P0.21 and P17.7 is [U].
 
 ## Records
 
-- E6700013, E6700028, E6700029 (cited in the rows above).
+- E6700013, E6700028, E6700029, E6700030, E6700034 (cited in the rows above).

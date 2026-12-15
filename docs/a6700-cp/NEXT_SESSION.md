@@ -1,4 +1,4 @@
-# ILCE-6700 AP/CP co-sim: next-session handoff (2026-12-15, current through E6700029)
+# ILCE-6700 AP/CP co-sim: next-session handoff (2026-12-15, current through E6700034)
 
 This file is the handoff only: current state, open items, next steps. It holds no rules; the rules are in
 [AGENTS.md](AGENTS.md) (ILCE-6700 research) and `emulators/qemu-a6700/AGENTS.md` (emulators checkout).
@@ -17,8 +17,8 @@ AP `boot-uart` head (`--stop-on-uart 'Brought up 4 CPUs' --budget 60`, runner pa
 
 | Configuration | icount | guest ns | Since |
 | --- | --- | --- | --- |
-| Default (every default-on model on) | **145,053,219** | 595,710,400 | emulators `1ff261f` (AP-02 `scu-seed`), unchanged through `c678856` (ROM-path plans D-P, E6700020-E6700029; reported unchanged after N, O and P) |
-| `scu-seed=off` control | **145,058,138** | 595,720,400 | the pre-AP-02 canonical head (`defon-r1`); records before 2026-12-14 cite it |
+| Default (every default-on model on) | **145,053,219** | 595,710,400 | emulators `1ff261f` (AP-02 `scu-seed`), unchanged through `5c310ca` (ROM-path plans D-T.1, E6700020-E6700034; reported unchanged after N, O, P, R2 and T.1 in run x-e3-default) |
+| `scu-seed=off` control | **145,058,138** | 595,720,400 | the pre-AP-02 canonical head (`defon-r1`); records before 2026-12-14 cite it; unchanged in run x-e3-scuoff (E6700034) |
 
 PC `0xffffff80082f4ad4` in both. A default-on head that moves is a signal, not a failure, as long as the
 `=off` control reproduces its value (E6700019 section 1). A ladder build must reproduce the head that
@@ -26,19 +26,21 @@ matches its options (E9431).
 
 ## Binaries
 
-`bins/current` is `det-b69f3fc7` (2026-12-02) and lags emulators HEAD (`c678856`, 2026-12-15) by every
+`bins/current` is `det-b69f3fc7` (2026-12-02) and lags emulators HEAD (`5c310ca`, 2026-12-15) by every
 model since: it does not carry the AP-xx options of E6700019, the E6700002-E6700011 machines, the 2026-12-12
-defaults, or the ROM-path options of E6700020-E6700029. Before any run, confirm the binary has the options under test
+defaults, or the ROM-path options of E6700020-E6700034. Before any run, confirm the binary has the options under test
 (`strings $QBIN | rg '<option>'`); a run on an older binary is no receipt for newer code. The E6700019
 receipts used the `defon` tree build (identities: E6700019 section 2). The ROM-path receipts of E6700020-E6700025
 used `bins/6ed46cfb03b2-78eb5963` (sha256 in E6700025). The receipts of E6700026-E6700029 used `bins/aa13dd8f8e88-df45b813`
 (plan N, `gpio-rom-reset`; `p-gates`, `q-gates`, `r-rep1`..`r-rep3`) and `bins/c6788568d912-dbbc1743` (plan P,
-`spi0-boundary-apply`; `s-det1`..`s-det3`, `s-off`, `t-cpexc`; sha256 in E6700029). Base tree: `q11.1.4` in the build root
+`spi0-boundary-apply`; `s-det1`..`s-det3`, `s-off`, `t-cpexc`; sha256 in E6700029). The receipts of E6700030-E6700034
+used `bins/69ab47070905-6e55dd37` (plan R; `v-gates`, `v-det`, `w-inputs`) and `bins/5c310caf920a-83e6bc9f` (plans R2 and
+T.1; `x-gates`, `x-e3-default`, `x-e3-scuoff`; run identities in E6700034 section 1). Base tree: `q11.1.4` in the build root
 (`artifacts/toolchains/qemu-a6700-build/` on macOS; build logs under its `logs/`).
 
 ## Current state
 
-1. **ROM-only power-on, frontier [F32](frontier/F32.toml) (open; E6700020-E6700029).** Zero-flag power-on, nothing
+1. **ROM-only power-on, frontier [F32](frontier/F32.toml) (open; E6700020-E6700034).** Zero-flag power-on, nothing
    preloaded, Darwin first: Darwin reaches Seton at 112 ms (gate [A]), then AP and CP start. The AP boot ROM runs the
    eMMC loader through its steps; the camera's kernel (4.9.186-scel) brings up four CPUs, mounts the squashfs root
    at 1.04 s and loads the Sony modules (run `m2-dram`, E6700025: budget 3 s AP time, 2 min 18 s wall). That was
@@ -54,6 +56,12 @@ used `bins/6ed46cfb03b2-78eb5963` (sha256 in E6700025). The receipts of E6700026
    (PRSNT). The kernel does not start on this path (`kernel_log` empty in every P run), so the userspace question is
    not reachable on it yet. Old-state reading (E6700026): the kernel was idle from 1.96 s with the CP in its ROM
    monitor, which is the cause F32-H10 records.
+   **Answered after that stop (E6700030-E6700034, 2026-12-15, plans Q, R, R2, T.1):** the PRSNT net is the CP's P0.21
+   output, non-inverted with a board pull-down [A]; the CP maps its RAM at `0xB_` (low 32 bits [I]); the AP-to-CP memory
+   link carries the posted writes. Run `x-gates` (build `5c310caf920a-83e6bc9f`, 5 s): the CP reads `2ND!`, jumps to
+   `0xFE049000` (CP icount 51,196,325) and runs the pushed block; the AP stops in a 1 s udelay before its DDR! read
+   (`0xFE05DC7C`, not reached); the kernel does not start. Darwin's reply +0x18 is now the real camera's `0x4A09`
+   (board defaults; E6700033), so the On sequence runs and the SELFREF path does not (E6700032).
 3. **Frame path, frontier [F31](frontier/F31.toml) (open).** First co-sim frame (E6700001, C6700001):
    resume run `gate-e670001-h38-resume-r2` (rung `e9883c-e32000`, binary `e9883-vout-ready-c5911a99`,
    preset `e9883-head`, scanout tap via `--ap-opt`, epoch 60000) shows 25 non-clear firmware draws on two OSD
@@ -90,11 +98,13 @@ used `bins/6ed46cfb03b2-78eb5963` (sha256 in E6700025). The receipts of E6700026
 
 ## Open items
 
-- **F32 (E6700029 section 6; rows F32-H2 and F32-H9..H15 in [frontier/F32.toml](frontier/F32.toml)):** the
-  missing contracts of the next stop: (a) the CP side of the `0xB_` window (F32-H11), (b) the CP PRSNT output and its
-  polarity against the AP's P17.7 wait (F32-H12), (c) the CP PCIe endpoint inbound path (F32-H13). Then the userspace
-  start (`/sbin/init` exec, F32-H2). The SIO determinism (F32-H14) and the Darwin underruns on XFER #2..#15 (F32-H9,
-  F32-H15). The kernel's DWC3 `f10c0000.usb` "not a DesignWare USB3 DRD Core" and the SPI1-4
+- **F32 (E6700030-E6700034; rows F32-H2 and F32-H9..H19 in [frontier/F32.toml](frontier/F32.toml)):** (a) the CP
+  side of the `0xB_` window (F32-H11) and (b) the PRSNT output against the AP's P17.7 wait (F32-H12) are supported in
+  the model (E6700030). Open: (c) the CP PCIe endpoint inbound path (F32-H13, the model's link bypasses it); the CP
+  2nd loader's progress after its jump (F32-H16); the AP's DDR! wait in its 1 s udelay (F32-H17); Darwin EXTI routing
+  (F32-H18); the battery value 0xB00 [A] (F32-H19, camera read needs a go-ahead). Then the userspace start (`/sbin/init`
+  exec, F32-H2). The SIO determinism (F32-H14) and the Darwin underruns (20 lines in run x-gates; F32-H9, F32-H15).
+  R2 acceptance step 3 (boot mode 7 to the power-off loop) has no run after `6ad3124` (E6700031 section 7). The kernel's DWC3 `f10c0000.usb` "not a DesignWare USB3 DRD Core" and the SPI1-4
   `amba_device_add -19` (F32-H3, F32-H4); the eMMC "HS200 mode is not enabled" (F32-H5). Refuted: the loader's skipped
   steps 15/16 were a model fault (F32-H6; the ring-header suppression `[+8]` = 1 stays [U]). Supported: the old-state
   stall was the CP never booting (F32-H10). Camera go-aheads only for F32-H7 (the cores 1-3 secondary release window)
@@ -115,17 +125,18 @@ used `bins/6ed46cfb03b2-78eb5963` (sha256 in E6700025). The receipts of E6700026
   CP-04 NC windows (overlap with the bootrom), CP-06 revisit now that AP-01/AP-07 are modeled. s2/s9 producer
   stop: cheapest unlock is the caller xref of func `0x1811F8` in `cpapp-b.bin`.
 - **Tooling:** the scanout tap records `guest_time_ns` only; add `wall_ns` per draw.
-- **Observation to keep in view:** the P-path runs carry one SIO frame each way at the stop (E6700028 section 6), so
-  the Darwin side of the power-on is not yet exercised past XFER #1 on the deterministic path.
+- **Observation to keep in view:** the P-path runs carry one SIO frame each way at the stop (E6700028 section 6); run
+  `x-gates` carries 208 Darwin XFERs with 20 TX-underrun lines on the on-arrival delivery (E6700034 section 5), with no
+  repeat, so the SIO determinism is open.
 
 ## Next steps (ranked)
 
-1. The three missing contracts of the next stop, all static first (no run): (a) the CP-side view of the AP's `0xB_`
-   window (F32-H11), the AP outbound window decode and the CP memory map (E6700014); (b) the PRSNT wiring and the
-   polarity the AP's state 7 tests (F32-H12), from the MINI Loader pre-init writes (gate `cp_ld3_preinit`); (c) the
-   CP endpoint inbound setup (F32-H13, INVENTORY C7). A camera read of P17.7 would need an owner go-ahead.
-2. After (1): one power-on run that gets past the 2ND! poll, then F32-H2 (the `/sbin/init` exec and the userspace
-   task list via `a6700_trace` and `a6700-ap-tasks`).
+1. Static first (no run): (c) the CP endpoint inbound setup (F32-H13, INVENTORY C7); the decode of the AP's 1 s udelay
+   caller at `0xFE05A21C` (F32-H17); the pin to ext-int routing for the Darwin EXTI (F32-H18, plan T.2, not implemented).
+   (a) and (b) are answered in the model (E6700030); a camera read of P17.7 or of the battery ADC needs an owner go-ahead.
+2. One run with a budget above 5 s on the x-gates gate set (adds the AP's DDR! read `0xFE05DC7C` and the CP's later gates,
+   F32-H16/H17), then F32-H2 (the `/sbin/init` exec and the userspace task list via `a6700_trace` and `a6700-ap-tasks`).
+   Add the mode-7 gate run (gates `0xFE05D724`, `0xFE055360`, `0xFE060D6C`; E6700031 section 7) to close R2 acceptance step 3.
 3. SIO determinism and the Darwin underruns (F32-H14, F32-H15): two repeats of a run with the full SIO exchange under
    host load, compared with `a6700_trace diff` on the `dw.log` XFER lines. Then the MFS5 enable check per XFER (F32-H9).
 4. Then the read-only decodes F32-H3, F32-H4 and F32-H5 (kernel probes and the SDHCI writes around the mode switch).

@@ -216,6 +216,14 @@ the [NEXT_SESSION history](../archives/next-session-history-2026-12.md).
 - 2026-12-15, "boundary micro-quanta": link frames between the emulated machines are applied only at the paused
   timebase boundaries, with micro-quanta while link traffic runs, so runs are bit-identical (`spi0-boundary-apply`,
   default on, `=off` restores on-arrival delivery). Decision text and receipts: E6700028; SIO is still on arrival (F32-H14).
+- 2026-12-15, "Non-inverted, pull-down": the PRSNT net is the CP's P0.21 output on AP P17.7 with no inverter; while the CP
+  does not drive it the AP reads 0 (board pull-down [A]), and the AP's PCIe state 7 opens only after the CP's Init-Dev
+  success (replaces the inverted net of plan Q). Decision text and receipts: E6700030.
+- 2026-12-15, "Command-driven DDRC": a WRMODE EXEC write completes after a modelled time and then latches INTSTAT bit 26;
+  LPSTATE reads IDLE while no LP command is active; the SREF LP command completes per chip select (`ddrc-cmd`, default on,
+  `=off` control). Decision text and receipts: E6700031.
+- 2026-12-15, "Annahme 0xB00": the Darwin battery ADC (unit 0 channel 0) reads raw 0xB00 for a charged battery, an owner
+  assumption [A] until a measured value exists (F32-H19). Decision text and receipts: E6700033.
 - 2026-12-11: fenced simulator probes need no per-probe owner yes (loop step 4).
 - 2026-12-10, early-development phase: a hardware model may be implemented as soon as one
   firmware-derived contract names its registers and values, integrated default-on at once (with
