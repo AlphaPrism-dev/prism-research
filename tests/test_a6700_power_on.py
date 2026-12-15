@@ -8,6 +8,7 @@ temporary root.
 """
 
 import hashlib
+import json
 import struct
 import tempfile
 import unittest
@@ -504,6 +505,124 @@ class DriftGuardTest(unittest.TestCase):
         refuse = "a6700-sio ch0: LINK-REFUSE bad frame magic or length from the Darwin side; BUSY stays set\n"
         self.assertEqual(a6700.sio_stop_line(refuse), refuse.rstrip("\n"))
         self.assertIsNone(a6700.sio_stop_line(log.splitlines()[0] + "\n" + log.splitlines()[1] + "\n"))
+
+
+class FakeSpi0End:
+    """One SPI0 end under the apply loop (plan P.2), as its boundary sample and spi0-apply write report it. A frame in
+    ``wire`` was sent by the peer and reaches ``queued`` on this end's next boundary read (``stuck``: never). A
+    spi0-apply takes the whole queue into rx; every taken frame sends ``answer`` replies to the peer."""
+
+    def __init__(self, tx=0, rx=0, queued=0, wire=0, answer=0, stuck=False):
+        self.tx, self.rx, self.queued, self.wire = tx, rx, queued, wire
+        self.answer, self.stuck = answer, stuck
+        self.peer = None
+        self.applies = 0
+
+    def command(self, name, args=None):
+        if name == "qom-get":
+            if not self.stuck:
+                self.queued, self.wire = self.queued + self.wire, 0
+            pair = {"tx": self.tx, "rx": self.rx, "queued": self.queued, "pending": 0}
+            return json.dumps({"status": "paused", "spi0": pair, "sio": {"tx": 0, "rx": 0}})
+        if name == "qom-set" and args == {"path": "/machine", "property": "spi0-apply", "value": True}:
+            self.applies += 1
+            taken, self.queued = self.queued, 0
+            self.rx += taken
+            self.tx += taken * self.answer
+            if self.peer is not None:
+                self.peer.wire += taken * self.answer
+            return {}
+        raise AssertionError(f"unexpected command {name} {args}")
+
+
+class SpiBoundaryApplyTest(unittest.TestCase):
+    """Plan P.2: the apply loop at a boundary, the drain predicate, the SPI0 policy and quantum (fake ends, no QEMU)."""
+
+    @staticmethod
+    def _sample(tx, rx, queued=None):
+        """A timebase-boundary sample; the spi0 pair carries "queued" only when the binary has the boundary apply."""
+        pair = {"tx": tx, "rx": rx}
+        if queued is not None:
+            pair.update({"queued": queued, "pending": 0})
+        return json.dumps({"status": "paused", "spi0": pair, "sio": {"tx": 0, "rx": 0}})
+
+    @staticmethod
+    def _counts(spi0=(0, 0), sio=(0, 0)):
+        return {n: {"spi0": {"tx": spi0[0], "rx": spi0[1]}, "sio": {"tx": sio[0], "rx": sio[1]}}
+                for n in ("dw", "cp", "ap")}
+
+    def test_the_sample_reads_the_queued_counter_or_reports_none(self):
+        self.assertEqual(a6700.spi0_drain_counts(self._sample(3, 7, 2)), {"tx": 3, "rx": 7, "queued": 2})
+        self.assertIsNone(a6700.spi0_drain_counts(self._sample(3, 7)))
+
+    def test_the_policy_is_the_binary_option_and_a_half_pair_is_a_fault(self):
+        new, old = self._sample(0, 0, 0), self._sample(0, 0)
+        self.assertEqual(a6700.spi0_policy({"ap": new, "cp": new}), "boundary-apply")
+        self.assertEqual(a6700.spi0_policy({"ap": old, "cp": old}), "on-arrival")
+        with self.assertRaises(a6700.TimebaseError):
+            a6700.spi0_policy({"ap": new, "cp": old})
+
+    def test_the_drain_runs_only_while_both_spi0_ends_run(self):
+        self.assertFalse(a6700.spi0_drain_due(a6700.running_members(False)))   # phase 1: Darwin alone
+        self.assertTrue(a6700.spi0_drain_due(a6700.running_members(True)))
+
+    def test_drain_predicate_needs_every_frame_arrived_and_no_queue(self):
+        def counts(ap, cp):
+            return {"ap": dict(zip(("tx", "rx", "queued"), ap)), "cp": dict(zip(("tx", "rx", "queued"), cp))}
+        self.assertTrue(a6700.link_drained(counts((2, 2, 0), (2, 2, 0))))
+        self.assertFalse(a6700.link_drained(counts((2, 1, 0), (2, 1, 1))))   # one frame queued, not taken
+        self.assertFalse(a6700.link_drained(counts((2, 1, 0), (2, 1, 0))))   # one frame still on the socket
+        self.assertFalse(a6700.link_drained(counts((2, 2, 0), (3, 2, 0))))   # the CP-to-AP direction is short
+
+    def test_a_round_trip_completes_inside_one_boundary(self):
+        ap, cp = FakeSpi0End(tx=1), FakeSpi0End(wire=1, answer=1)   # AP sent one word; CP answers it
+        ap.peer, cp.peer = cp, ap
+        drained = a6700.drain_spi0({"ap": ap, "cp": cp}, budget_s=5)
+        self.assertFalse(drained["timed_out"])
+        self.assertEqual(drained["iterations"], 2)                  # CP applies the word, AP applies the reply
+        self.assertEqual((ap.applies, cp.applies), (1, 1))
+        self.assertEqual(drained["counts"], {"ap": {"tx": 1, "rx": 1, "queued": 0},
+                                             "cp": {"tx": 1, "rx": 1, "queued": 0}})
+
+    def test_nothing_queued_writes_no_apply(self):
+        ap, cp = FakeSpi0End(tx=2, rx=2), FakeSpi0End(tx=2, rx=2)
+        drained = a6700.drain_spi0({"ap": ap, "cp": cp}, budget_s=5)
+        self.assertEqual((drained["iterations"], drained["timed_out"]), (0, False))
+        self.assertEqual((ap.applies, cp.applies), (0, 0))
+
+    def test_apply_is_written_only_to_the_end_with_queued_frames(self):
+        ap, cp = FakeSpi0End(queued=1), FakeSpi0End(tx=1)
+        drained = a6700.drain_spi0({"ap": ap, "cp": cp}, budget_s=5)
+        self.assertEqual(drained["iterations"], 1)
+        self.assertEqual((ap.applies, cp.applies), (1, 0))
+
+    def test_a_frame_that_never_arrives_is_a_drain_timeout(self):
+        ap, cp = FakeSpi0End(tx=1), FakeSpi0End(wire=1, stuck=True)
+        drained = a6700.drain_spi0({"ap": ap, "cp": cp}, budget_s=0.02)
+        self.assertTrue(drained["timed_out"])
+        self.assertEqual((drained["iterations"], ap.applies, cp.applies), (0, 0, 0))
+        self.assertGreaterEqual(drained["host_s"], 0.02)
+
+    def test_spi0_traffic_sets_the_short_quantum_and_sio_traffic_the_millisecond_one(self):
+        lo, hi = a6700.QUANTUM_NS, a6700.Q_MAX_NS
+        self.assertEqual(a6700.Q_SPI_NS, 1_000)
+        self.assertEqual(a6700.spi0_quantum_ns(hi, True, False, lo, hi), a6700.Q_SPI_NS)
+        self.assertEqual(a6700.spi0_quantum_ns(hi, False, True, lo, hi), lo)
+        self.assertEqual(a6700.spi0_quantum_ns(lo, True, True, lo, hi), a6700.Q_SPI_NS)   # SPI0 wins over SIO
+        quantum, seen = a6700.Q_SPI_NS, []
+        for _ in range(3):                       # a quiet stretch doubles from the current quantum
+            quantum = a6700.spi0_quantum_ns(quantum, False, False, lo, hi)
+            seen.append(quantum)
+        self.assertEqual(seen, [2_000, 4_000, 8_000])
+        for _ in range(20):
+            quantum = a6700.spi0_quantum_ns(quantum, False, False, lo, hi)
+        self.assertEqual(quantum, hi)
+
+    def test_the_counters_say_which_link_moved(self):
+        quiet = self._counts()
+        self.assertEqual(a6700.link_kinds_crossed(quiet, self._counts()), (False, False))
+        self.assertEqual(a6700.link_kinds_crossed(quiet, self._counts(spi0=(1, 0))), (True, False))
+        self.assertEqual(a6700.link_kinds_crossed(quiet, self._counts(sio=(0, 1))), (False, True))
 
 
 if __name__ == "__main__":

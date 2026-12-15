@@ -39,6 +39,14 @@ CONNECT_S = 60.0
 #: 1 ms lockstep; the quantum grows while the chips are quiet and returns to this value when they talk.
 QUANTUM_NS = 1_000_000
 Q_MAX_NS = 100_000_000
+#: Plan P.2.3: the quantum after an SPI0 frame epoch, one 16-bit word at the 16 MHz SCK (E6700006 Init SPI).
+Q_SPI_NS = 1_000
+#: Plan P.2.1: host-time limit of one boundary's apply loop (stop reason "link-drain-timeout") and the host pause
+#: between two counter reads while a frame is still on its way to the peer's socket.
+DRAIN_HOST_S = 10.0
+DRAIN_POLL_S = 0.001
+#: The two SPI0 ends (AP and CP). Darwin carries no SPI0 end (plan P.1.7), so the drain reads only these two.
+SPI0_ENDS = ("ap", "cp")
 #: Start order: Darwin (SIO chardev server), CP (SPI0 chardev server), then the AP (chardev clients).
 MACHINES = ("dw", "cp", "ap")
 #: The lockstep barrier covers all three machines (J.3). The AP's SIO master answers only when Darwin has
@@ -387,6 +395,82 @@ def link_crossed(previous: dict, current: dict) -> bool:
     return previous != current
 
 
+def link_kinds_crossed(previous: dict, current: dict) -> tuple[bool, bool]:
+    """(spi0, sio): whether the SPI0 counters and whether the SIO counters of any member changed since the previous
+    boundary (the same comparison as link_crossed, split by link for the P.2.3 quantum policy)."""
+    spi0 = any(previous[n]["spi0"] != current[n]["spi0"] for n in current)
+    sio = any(previous[n]["sio"] != current[n]["sio"] for n in current)
+    return spi0, sio
+
+
+def spi0_drain_counts(text: str) -> dict | None:
+    """The spi0 pair {"tx", "rx", "queued"} of one timebase-boundary sample, or None when the pair has no "queued"
+    counter (a binary before the boundary apply, or spi0-boundary-apply=off)."""
+    pair = json.loads(text).get("spi0")
+    if not (isinstance(pair, dict) and all(key in pair for key in ("tx", "rx", "queued"))):
+        return None
+    return {key: int(pair[key]) for key in ("tx", "rx", "queued")}
+
+
+def spi0_policy(samples: dict[str, str]) -> str:
+    """P.2.2 and P.2.4: "boundary-apply" when both SPI0 ends report the queued counter; "on-arrival" when neither
+    does (today's behaviour). One end only is a machine fault: the two ends must run the same binary option."""
+    has = {name: spi0_drain_counts(text) is not None for name, text in samples.items()}
+    if all(has.values()):
+        return "boundary-apply"
+    if not any(has.values()):
+        return "on-arrival"
+    raise TimebaseError(f"spi0 queued counter on {sorted(n for n, v in has.items() if v)} only: "
+                        "spi0-boundary-apply differs between ap and cp")
+
+
+def spi0_drain_due(running: tuple[str, ...]) -> bool:
+    """P.2.2: the SPI0 drain runs only while both SPI0 ends run. Phase 1 (Darwin alone) has no frames to drain."""
+    return all(name in running for name in SPI0_ENDS)
+
+
+def link_drained(counts: dict) -> bool:
+    """P.2.1 predicate over the SPI0 ends ({machine: {"tx", "rx", "queued"}}): in each direction the sender's frames
+    have all arrived (sender.tx == receiver.rx + receiver.queued), and no end holds a queued frame."""
+    ap, cp = counts["ap"], counts["cp"]
+    if ap["queued"] or cp["queued"]:
+        return False
+    return ap["tx"] == cp["rx"] + cp["queued"] and cp["tx"] == ap["rx"] + ap["queued"]
+
+
+def spi0_quantum_ns(current_ns: int, spi0_moved: bool, sio_moved: bool, q_min_ns: int, q_max_ns: int) -> int:
+    """P.2.3 with the boundary apply: SPI0 counters moved in the epoch just run -> Q_SPI_NS; otherwise today's policy
+    (SIO traffic -> q_min_ns; a quiet epoch doubles up to q_max_ns)."""
+    if spi0_moved:
+        return Q_SPI_NS
+    return next_quantum_ns(current_ns, sio_moved, q_min_ns, q_max_ns)
+
+
+def drain_spi0(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
+    """P.2.1 apply loop at one boundary, after both SPI0 ends are paused: read their counters; while the link is not
+    drained, write spi0-apply on every end with queued frames. Each write flushes that end's TX FIFO before it
+    returns, so its words are counted in the next pass. Returns {"iterations": passes that wrote an apply, "host_s",
+    "timed_out", "counts"}; timed_out once budget_s of host time has passed (the run stops as link-drain-timeout)."""
+    start = time.monotonic()
+    iterations = 0
+    while True:
+        counts = {n: spi0_drain_counts(clients[n].command("qom-get", BOUNDARY_GET)) for n in SPI0_ENDS}
+        if None in counts.values():
+            raise TimebaseError("spi0 boundary sample has no queued counter during the apply loop")
+        elapsed = time.monotonic() - start
+        if link_drained(counts):
+            return {"iterations": iterations, "host_s": elapsed, "timed_out": False, "counts": counts}
+        if elapsed >= budget_s:
+            return {"iterations": iterations, "host_s": elapsed, "timed_out": True, "counts": counts}
+        busy = [n for n in SPI0_ENDS if counts[n]["queued"] > 0]
+        for name in busy:
+            clients[name].command("qom-set", {"path": "/machine", "property": "spi0-apply", "value": True})
+        if busy:
+            iterations += 1
+        else:
+            time.sleep(DRAIN_POLL_S)
+
+
 #: J.2: a stop of the AP's SIO link (hw/misc/a6700-sio.c). Each is fail-closed: the VM is stopped and the run
 #: reports stop.reason "sio-timeout" (SIO-TIMEOUT: no answer within the host budget; SIO-PEER-CLOSED: the
 #: Darwin side closed the link; LINK-REFUSE: a protocol error).
@@ -558,11 +642,14 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
     AP and CP start at Darwin's nominal gate boundary and the three run in lockstep; the drift guard counts in the
     power_on_offsets frame and the AP budget counts AP time from its own t = 0. A member that exits before its
     boundary ends the run as "machine"; an AP SIO link stop (J.2) ends it as "sio-timeout".
-    The quantum follows the SPI0 and SIO traffic (next_quantum_ns); a binary without the counters keeps QUANTUM_NS."""
+    The quantum follows the SPI0 and SIO traffic (next_quantum_ns); a binary without the counters keeps QUANTUM_NS.
+    Plan P.2: with the boundary apply (spi0_policy "boundary-apply") each boundary first drains the SPI0 link
+    (drain_spi0), and the SPI0 quantum is Q_SPI_NS (spi0_quantum_ns)."""
     names = list(LOCKSTEP)
     result = {"reason": None, "detail": "", "boundaries": 0, "max_skew_ns": 0, "epoch": 0,
               "vclock_ns": {}, "history": [], "drift_policy": "adaptive", "quantum_ns": QUANTUM_NS,
-              "epochs_by_quantum": {}, "frame_counts": {}, "power_on": {}}
+              "epochs_by_quantum": {}, "frame_counts": {}, "power_on": {}, "spi0_policy": None,
+              "apply_total": 0, "apply_max": 0, "drain_host_s_max": 0.0}
     quantum = QUANTUM_NS
     last_epoch = 0
     last_counts = {n: dict(ZERO_COUNTS) for n in names}  # the counters start at zero with the processes
@@ -583,7 +670,8 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
             if time.monotonic() > end_wall:
                 result["reason"] = "wall"
                 break
-            for name in running_members(True):
+            running = running_members(True)
+            for name in running:
                 wait_stop(clients[name], procs[name], name, time.monotonic() + STALL_S)
             seen = {n: (clients[n].epoch(), clients[n].vclock_ns(), clients[n].status()) for n in names}
             raw_epochs = {n: v[0] for n, v in seen.items()}
@@ -605,6 +693,25 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
             if paused:
                 result["reason"], result["detail"] = "status", f"not paused at a boundary: {paused}"
                 break
+            if result["spi0_policy"] is None:      # P.2.2: the binary decides once, at the first boundary
+                result["spi0_policy"] = spi0_policy({n: clients[n].command("qom-get", BOUNDARY_GET)
+                                                     for n in SPI0_ENDS})
+                print(f"a6700 power-on: spi0 policy {result['spi0_policy']} "
+                      + ("(boundary JSON has the queued counter: SPI0 frames apply at the boundary)"
+                         if result["spi0_policy"] == "boundary-apply"
+                         else "(boundary JSON has no queued counter: today's on-arrival delivery)"),
+                      file=sys.stderr, flush=True)
+            if result["spi0_policy"] == "boundary-apply" and spi0_drain_due(running):
+                # P.2.1: the apply loop runs before the quantum is set and before cont, while all members are paused
+                drained = drain_spi0(clients)
+                result["apply_total"] += drained["iterations"]
+                result["apply_max"] = max(result["apply_max"], drained["iterations"])
+                result["drain_host_s_max"] = max(result["drain_host_s_max"], drained["host_s"])
+                if drained["timed_out"]:
+                    result["reason"] = "link-drain-timeout"
+                    result["detail"] = (f"SPI0 link not drained within {DRAIN_HOST_S:.0f} s host time at boundary "
+                                        f"{epochs['ap']}: counts {drained['counts']}")
+                    break
             result["boundaries"] = epochs["ap"]
             by_quantum = result["epochs_by_quantum"]
             by_quantum[str(quantum)] = by_quantum.get(str(quantum), 0) + epochs["ap"] - last_epoch
@@ -623,7 +730,10 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                                             f"J.2): the fixed quantum {QUANTUM_NS} ns is kept")
                 else:
                     result["frame_counts"] = counts
-                    nxt = next_quantum_ns(quantum, link_crossed(last_counts, counts), QUANTUM_NS, Q_MAX_NS)
+                    if result["spi0_policy"] == "boundary-apply":
+                        nxt = spi0_quantum_ns(quantum, *link_kinds_crossed(last_counts, counts), QUANTUM_NS, Q_MAX_NS)
+                    else:
+                        nxt = next_quantum_ns(quantum, link_crossed(last_counts, counts), QUANTUM_NS, Q_MAX_NS)
                     last_counts = counts
                     if nxt != quantum:
                         for name in names:
@@ -771,6 +881,7 @@ def now_utc() -> str:
 def cmd_power_on(args: argparse.Namespace) -> int:
     emu = emulator_dir("qemu-a6700")
     started = now_utc()
+    wall_start = time.monotonic()
     try:
         binary = resolve_binary(emu)
         input_overrides = parse_input_overrides(os.environ.get("A6700_INPUT_OVERRIDE", ""))
@@ -792,6 +903,10 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     props = rom_props({k: str(v) for k, v in paths.items()})
     for name, key, value in overrides:
         props[name][key] = value
+    if props["ap"].get("spi0-boundary-apply") != props["cp"].get("spi0-boundary-apply"):
+        print("a6700 power-on: refused: spi0-boundary-apply must be the same on ap and cp (the SPI0 link is "
+              "applied at the boundary on both ends or on neither)", file=sys.stderr)
+        return 2
     head = binary["emulators_commit"]
     c12 = head[:12] + ("-dirty" if binary["emulators_dirty"] else "")
     build_id = binary["build_id"] or f"dev-override:{binary['sha256'][:8]}"
@@ -882,14 +997,26 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                                      "exit_status": procs[name].returncode if name in procs else None,
                                      "state": state.get(name)}
     ap_ns = result.get("vclock_ns", {}).get("ap")
+    boundary_apply = result.get("spi0_policy") == "boundary-apply"
     summary["timebase"] = {"quantum_ns": QUANTUM_NS, "drift_policy": result.get("drift_policy"),
                            "q_min_ns": QUANTUM_NS, "q_max_ns": Q_MAX_NS,
                            "quantum_ns_at_stop": result.get("quantum_ns"),
                            "epochs_by_quantum_ns": result.get("epochs_by_quantum", {}),
-                           "delivery": "on-arrival",
-                           "delivery_note": "frames are applied in the receiver's chardev read handler on arrival, "
-                                            "so the application time depends on host scheduling; runs are not "
-                                            "bit-identical across host loads",
+                           "spi0_policy": result.get("spi0_policy"),
+                           "q_spi_ns": Q_SPI_NS if boundary_apply else None,
+                           "apply_iterations_total": result.get("apply_total", 0),
+                           "apply_iterations_max_per_boundary": result.get("apply_max", 0),
+                           "drain_host_s_max": round(result.get("drain_host_s_max", 0.0), 6),
+                           "delivery": "boundary-apply (SPI0), on-arrival (SIO)" if boundary_apply else "on-arrival",
+                           "delivery_note": ("SPI0 frames are applied only at the shared timebase boundaries "
+                                             "(spi0-apply drain, plan P): SPI0 is deterministic across host loads. "
+                                             "SIO frames are still applied in the receiver's chardev read handler "
+                                             "on arrival (open, separate plan), so runs are not bit-identical while "
+                                             "SIO traffic runs.")
+                           if boundary_apply else
+                           "frames are applied in the receiver's chardev read handler on arrival, "
+                           "so the application time depends on host scheduling; runs are not "
+                           "bit-identical across host loads",
                            "lockstep_members": list(LOCKSTEP),
                            "frame_counts_at_stop": result.get("frame_counts", {}),
                            "boundaries": result.get("boundaries", 0),
@@ -929,6 +1056,7 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                        "open_finding": bool(rpmb_lines)}
     summary["errors"] = errors
     summary["finished_utc"] = now_utc()
+    summary["wall_host_s"] = round(time.monotonic() - wall_start, 3)
     write_json(run / "summary.json", summary)
 
     loader = summary["loader"]
@@ -957,6 +1085,9 @@ def cmd_power_on(args: argparse.Namespace) -> int:
         print(f"kernel log: empty ({kl['reason']})")
     for err in errors:
         print(f"error: {err[:200]}", file=sys.stderr)
+    print(f"wall: {summary['wall_host_s']} s host, boundaries={summary['timebase']['boundaries']} "
+          f"spi0_policy={summary['timebase']['spi0_policy']} "
+          f"apply_iterations_total={summary['timebase']['apply_iterations_total']}")
     print(f"summary: {run / 'summary.json'}")
     return 0 if summary["stop"]["reason"] in ("budget", "signal") and not errors else 1
 

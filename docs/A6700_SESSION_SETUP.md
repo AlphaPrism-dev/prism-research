@@ -2421,9 +2421,23 @@ Summary fields the launcher writes (names as in `tools/research/a6700.py`):
 
 - `timebase`: `drift_policy` (`adaptive`, or `fixed-fallback` with `drift_note` when a binary has no SPI0/SIO counters),
   `q_min_ns` (1 ms), `q_max_ns` (100 ms), `quantum_ns` and `quantum_ns_at_stop`, `epochs_by_quantum_ns` (keys are the
-  quantum in ns as strings), `delivery` `on-arrival` with `delivery_note`, `lockstep_members` (`dw`, `cp`, `ap`),
+  quantum in ns as strings), `lockstep_members` (`dw`, `cp`, `ap`),
   `frame_counts_at_stop` (per member `{"spi0": {"tx", "rx"}, "sio": {"tx", "rx"}}`), `boundaries`, `max_skew_ns`, `epoch`.
   The counters are frame counts: `spi0` is the AP-CP link, `sio` the AP-Darwin link (E6700022).
+- SPI0 boundary apply (plan P): the AP and CP machines carry the default-on option `spi0-boundary-apply`
+  (`=off` restores on-arrival delivery). With it on, SPI0 words leave only at the boundary stop and at the end of the
+  launcher's `spi0-apply` step, and every boundary drains the link before the quantum is set: the launcher writes
+  `spi0-apply` to each end with queued frames until the counters agree (`tx == peer rx + peer queued`, no queue left),
+  with a host-time limit of 10 s. The AP and CP boundary samples then carry `queued` and `pending` in their `spi0` pair.
+  The option must be the same on `ap` and `cp` (a mismatch is refused before the run). A binary without `queued` keeps
+  today's behaviour; the first boundary prints `a6700 power-on: spi0 policy ...` (the start line is printed before any
+  boundary, so it cannot carry the policy). `timebase` adds `spi0_policy` (`boundary-apply` or `on-arrival`), `q_spi_ns`
+  (1000 ns for the epoch after a boundary at which SPI0 counters moved; SIO traffic gives 1 ms; a quiet stretch doubles
+  from the current quantum up to 100 ms), `apply_iterations_total` and `apply_iterations_max_per_boundary` (passes that wrote an `spi0-apply`), and
+  `drain_host_s_max` (the slowest boundary's drain, host seconds). `delivery` is `boundary-apply (SPI0), on-arrival (SIO)`
+  in that case: SPI0 is deterministic, SIO is still on-arrival (open, separate plan), so runs are not bit-identical
+  while SIO traffic runs. The run ends with a `wall:` line (host seconds, boundaries, `spi0_policy`,
+  `apply_iterations_total`); the same host seconds are `wall_host_s` at the top level of `summary.json`.
 - `power_on`: `order`, `gate` (`darwin power state 0x200026D4 >= 1 (Seton) [A]`), `darwin_ns_at_ap_power_on`,
   `darwin_epochs_phase1`, `gate_window_ns` (`[T_d - Q_PRE, T_d]`), `quantum_ns`, `power_gate` (`{state, seton}`),
   `darwin_vclock_ns`, `mfs5_first_enable` (the Darwin line at the first MFS5 slave enable) and `i2c_lines` (the 0x6B and
@@ -2433,7 +2447,8 @@ Summary fields the launcher writes (names as in `tools/research/a6700.py`):
 - `stop`: `reason` and `detail`, `history`, `ap_guest_ns`, `vclock_ns`, `icount`. The reasons the power-on loop sets:
   `budget`, `signal`, `wall`, `skew`, `status`, `machine`, `sio-timeout` (the AP SIO link gave no answer within its host
   budget, or the peer closed; E6700022), `darwin-power-gate-timeout` (Darwin reached `PRE_MAX_NS` = 10 s guest time without
-  Seton) and `darwin-power-gate-unavailable` (the Darwin boundary JSON has no `power_gate`: an older binary, stopped at once).
+  Seton), `darwin-power-gate-unavailable` (the Darwin boundary JSON has no `power_gate`: an older binary, stopped at once)
+  and `link-drain-timeout` (the SPI0 apply loop did not drain the link within 10 s host time at one boundary; fail-stop).
 
 - `kernel_log` (plan M): the camera kernel's klog ring, read at the stop from AP DRAM `0x400040000` (128 KiB,
   `pmemsave`; the kernel's own init line names it). Fields: `status` (`ok` or `empty`), `reason` when empty (`no-dump`,
