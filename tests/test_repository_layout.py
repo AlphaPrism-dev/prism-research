@@ -51,6 +51,7 @@ ALLOWED_ROOT_FILES = (
     "CONTRIBUTING.md",
     "LICENSE",
     "README.md",
+    "pmca-project.yaml",
     "project_paths.py",
     "pyproject.toml",
     "requirements-gui.txt",

@@ -1,0 +1,7 @@
+format: 1
+name: AlphaPrism Research
+summary: Clean-room research, evidence records and emulators for Sony BIONZ X/XR cameras
+category: tool
+cameras: ILCE-6400, ILCE-6100, ZV-E10, ILCE-7M3
+platforms: windows, macos, linux, camera
+author: AlphaPrism contributors
