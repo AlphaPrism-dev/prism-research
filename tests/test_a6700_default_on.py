@@ -86,6 +86,9 @@ CP_HW_ON_FILE_SCOPE = {
     "cp-ddr-phy": "static bool cp_ddr_phy = true;",                     # 2026-12-14 DDR PHY/eFuse/DDRC
     "cp-reset-hold": "static bool cp_reset_hold = true;",               # E6700003 CP_RESET holds the cores only
     "spi0-boundary-apply": "static bool cp_spi0_boundary_apply = true;",  # plan P.1, inert without cp-spi0-link
+    "pcie-prsnt-net": "static bool cp_pcie_prsnt_net = true;",    # plan Q.1, inert without cp-spi0-link
+    "pcie-mem-link": "static bool cp_pcie_mem_link = true;",      # plan Q.3, inert without the link or cp-pcie-b-alias
+    "cp-pcie-b-alias": "static bool cp_pcie_b_alias = true;",     # plan Q.2: CPU-only view with the 0xB_ RAM alias
 }
 # Everything else stays opt-in.  Reason classes: stand-in (host-made reply or input), probe, debug,
 # alternative (mutually exclusive or boot mode), input-bound (needs a host file/drive), harness-managed.
@@ -132,6 +135,8 @@ AP_FRONTIER_ON = {
     "pcie-ob-aperture": "pcie_ob_aperture",         # plan I: outbound window 0xD8000000, drops with pcie-ep or pcie-iatu-unrolled off
     "gpio-rom-reset": "gpio_rom_reset",             # plan N: ROM-path GPIO reset and pad levels, drops with gpio-seed-live off
     "spi0-boundary-apply": "spi0_boundary_apply",   # plan P.1: paused-time SPI0 link, drops without spi0-link or timebase-quantum-ns
+    "pcie-prsnt-net": "pcie_prsnt_net",             # plan Q.1: CP PRSNT net on P17.7, drops without spi0-boundary-apply or gpio-model
+    "pcie-mem-link": "pcie_mem_link",               # plan Q.3: AP -> CP MEM link, drops without spi0-boundary-apply or pcie-ob-aperture
 }
 CP_FRONTIER_ON = {"cp-sio-window": "cp_sio_window", "cp-sio-xfer": "cp_sio_xfer",
                   "cp-sio-peer-bonobo": "cp_sio_peer_bonobo"}
