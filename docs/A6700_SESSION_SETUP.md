@@ -2476,7 +2476,7 @@ Summary fields the launcher writes (names as in `tools/research/a6700.py`):
   samples carry `queued` and `applied` in their `sio` pair): the launcher sets Darwin's `sio-vclock-offset-ns` to the
   phase-1 offset while Darwin is paused, then every epoch runs the AP first; each AP SIO cut stop (one per frame, 250 us
   after its stamp) is followed by a pre-drain (every AP XFER received by Darwin: `ap.tx == dw.rx`, host-time limit 10 s,
-  `link-drain-timeout`), Darwin's run to that stop, a post-drain (`dw.queued == 0`) and a check that the epochs and clocks
+  `link-drain-timeout`), Darwin's run to that stop, a post-drain (`dw.due == 0`: no frame event due before Darwin's clock is unfired) and a check that the epochs and clocks
   agree within the icount grain (`skew`). Darwin never runs while the AP runs. At the full boundary the SIO queue is
   drained again. The quantum: SPI0 traffic gives `Q_SPI_NS`; SIO traffic within 5 ms of guest time gives `Q_SIO_NS`
   (250 us, fixed, no doubling); otherwise the quantum doubles up to 100 ms. `timebase.sio` carries `policy`, `cut_ns`,
@@ -2484,7 +2484,7 @@ Summary fields the launcher writes (names as in `tools/research/a6700.py`):
   (the epoch holds one frame; a boundary falls between Darwin's re-arm and the next frame; a violation is
   `sio-stale-answer`). Darwin's own fail-stops are named in `dw.log` (`REFUSE sio-stale-answer`,
   `sio-pending-at-answer`, `sio-unstaggered`, `sio-offset-unset`) and end the run with that `stop.reason`. The option must
-  be the same on `ap` and `dw` (refused before the run). Plan Y: a frame is applied in its character events (`dw.queued` stays 1 until the last one, so the post-drain waits for it); AP BUSY lasts T (about 174 us for a 128-byte frame with div 3), inside the epoch because T is below the 250 us cut. With `sio-boundary-apply=off` there are no cut stops and no
+  be the same on `ap` and `dw` (refused before the run). Plan Y: a frame is applied in its character events (`dw.queued` stays 1 until the last one; the drains test `dw.due`, the events due before Darwin's clock, so a frame in flight across a full boundary passes the boundary drain and keeps its later stamps; `due` is in the boundary JSON `sio` pair); AP BUSY lasts T (about 174 us for a 128-byte frame with div 3), inside the epoch because T is below the 250 us cut. With `sio-boundary-apply=off` there are no cut stops and no
   `sio_policy` `boundary-apply`: the epoch order (Darwin after the AP) is unchanged, the quantum is the plan P policy
   (SIO traffic gives 1 ms, a quiet stretch doubles), and the answer is delivered on arrival (plan U `=off` control).
 - `power_on`: `order`, `gate` (`darwin power state 0x200026D4 >= 1 (Seton) [A]`), `darwin_ns_at_ap_power_on`,

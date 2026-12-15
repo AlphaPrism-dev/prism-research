@@ -448,12 +448,14 @@ def spi0_quantum_ns(current_ns: int, spi0_moved: bool, sio_moved: bool, q_min_ns
 
 
 def sio_counts(text: str) -> dict | None:
-    """Plan U.1 counters of one timebase-boundary sample: the sio pair {"tx", "rx", "queued", "applied"}, or None when the
-    pair has no queue keys (a binary before the stamped link, or sio-boundary-apply=off)."""
+    """Plan U.1 counters of one timebase-boundary sample: the sio pair {"tx", "rx", "queued", "applied", "due"}, or None
+    when the pair has no queue keys (a binary before the stamped link, or sio-boundary-apply=off). "due" (plan Y
+    follow-up) is the frames with an event before the sample's clock that has not fired."""
     pair = json.loads(text).get("sio")
-    if not (isinstance(pair, dict) and all(key in pair for key in ("tx", "rx", "queued", "applied"))):
+    keys = ("tx", "rx", "queued", "applied", "due")
+    if not (isinstance(pair, dict) and all(key in pair for key in keys)):
         return None
-    return {key: int(pair[key]) for key in ("tx", "rx", "queued", "applied")}
+    return {key: int(pair[key]) for key in keys}
 
 
 def sio_policy(samples: dict[str, str]) -> str:
@@ -476,8 +478,9 @@ def sio_received(counts: dict) -> bool:
 
 def sio_drained(counts: dict) -> bool:
     """Plan U.2 post-check (after Darwin's part, before the AP continues or the boundary): all frames have arrived and
-    Darwin holds none unapplied (dw.queued == 0)."""
-    return sio_received(counts) and counts["dw"]["queued"] == 0
+    Darwin has fired every event due before its clock (dw.due == 0). Plan Y follow-up: a frame in flight across a full
+    boundary (dw.queued == 1, its later character events not yet due) is drained; queued alone is not the test."""
+    return sio_received(counts) and counts["dw"]["due"] == 0
 
 
 def sio_quantum_ns(current_ns: int, spi0_moved: bool, sio_recent: bool, q_max_ns: int) -> int:
@@ -500,7 +503,8 @@ SIO_BOUNDARY_STOP_RE = re.compile(
 #: Plan U notes 3: the invariant the stamped link relies on (summary.json "sio" invariant, a6700-sio.c comment).
 SIO_INVARIANT = ("at most one AP frame per AP epoch (the AP's cut at the frame's stamp plus Q_SIO_NS); a boundary falls "
                  "after Darwin's re-arm (<= ~707 us after a frame) and before the next frame (~1117 us later); its violation "
-                 "is visible as sio-stale-answer")
+                 "is visible as sio-stale-answer. A full boundary may fall inside a frame's duration T (plan Y follow-up): "
+                 "the frame's later character events keep their stamps and fire when Darwin passes them")
 
 
 def sio_boundary_stop(run: Path) -> tuple[str, str] | None:
@@ -790,7 +794,8 @@ def darwin_power_gate(clients: dict, procs: dict, end_wall: float, flags: dict, 
 def sio_follow(clients: dict, procs: dict, gate: dict, result: dict) -> bool:
     """Plan U.2 at one SIO cut stop of the AP (its epoch goes on, no boundary): the AP's XFERs must have reached Darwin
     (pre drain); Darwin then runs to the same stop (it cuts its own stop at the frame's stamp plus the offset); its
-    frames must all be applied (post drain); and its epoch and clock must match the AP's (the phase-1 offset frame).
+    due frames must all be applied (post drain: dw.due == 0); and its epoch and clock must match the AP's (the phase-1
+    offset frame).
     Returns False when result holds the stop."""
     pre = drain_sio(clients, pre=True)
     result["sio_drain_host_s_max"] = max(result["sio_drain_host_s_max"], pre["host_s"])
@@ -806,7 +811,7 @@ def sio_follow(clients: dict, procs: dict, gate: dict, result: dict) -> bool:
     result["sio_counters"] = post["counts"]
     if post["timed_out"]:
         result["reason"] = "link-drain-timeout"
-        result["detail"] = (f"Darwin holds unapplied SIO frames {DRAIN_HOST_S:.0f} s after an SIO cut: "
+        result["detail"] = (f"Darwin holds SIO frame events due before its clock {DRAIN_HOST_S:.0f} s after an SIO cut: "
                             f"counts {post['counts']}")
         return False
     seen = {n: (clients[n].epoch(), clients[n].vclock_ns()) for n in ("ap", "dw")}
@@ -967,7 +972,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                     result["detail"] = (f"SPI0 link not drained within {DRAIN_HOST_S:.0f} s host time at boundary "
                                         f"{epochs['ap']}: counts {drained['counts']}")
                     break
-            if result["sio_policy"] == "boundary-apply":      # plan U.2: at a full boundary Darwin holds no frame
+            if result["sio_policy"] == "boundary-apply":      # plan U.2 / Y follow-up: no frame event is due before the boundary
                 drained = drain_sio(clients, pre=False)
                 result["sio_drain_host_s_max"] = max(result["sio_drain_host_s_max"], drained["host_s"])
                 result["sio_counters"] = drained["counts"]

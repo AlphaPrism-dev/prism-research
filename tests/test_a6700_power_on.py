@@ -799,7 +799,7 @@ class _Member:
     def _sio_sample(self):
         if not self.sio:
             return {"tx": 0, "rx": 0}
-        return {"tx": self.sio_tx, "rx": self.sio_rx, "queued": self.sio_queued, "applied": self.sio_applied}
+        return {"tx": self.sio_tx, "rx": self.sio_rx, "queued": self.sio_queued, "applied": self.sio_applied, "due": 0}
 
     def _sample(self):
         if self.name == "cp" and self.in_flight and not self.stuck:
@@ -946,13 +946,15 @@ class SioDrainTest(unittest.TestCase):
     """Plan U.1/U.2: the sio counters, the policy from them, the pre and post drain predicates (fake ends)."""
 
     @staticmethod
-    def _pair(tx=0, rx=0, queued=0, applied=0):
-        return {"tx": tx, "rx": rx, "queued": queued, "applied": applied}
+    def _pair(tx=0, rx=0, queued=0, applied=0, due=0):
+        return {"tx": tx, "rx": rx, "queued": queued, "applied": applied, "due": due}
 
     def test_the_sample_reads_the_queue_keys_or_reports_none(self):
         full = json.dumps({"sio": self._pair(1, 1, 0, 1)})
         self.assertEqual(a6700.sio_counts(full), self._pair(1, 1, 0, 1))
         self.assertIsNone(a6700.sio_counts(json.dumps({"sio": {"tx": 1, "rx": 1}})))
+        # plan Y follow-up: a sample without the due counter (an older binary) is not a drain sample
+        self.assertIsNone(a6700.sio_counts(json.dumps({"sio": {"tx": 1, "rx": 1, "queued": 0, "applied": 1}})))
 
     def test_the_policy_is_the_binary_option_and_a_half_pair_is_a_fault(self):
         on = json.dumps({"sio": self._pair()})
@@ -962,29 +964,44 @@ class SioDrainTest(unittest.TestCase):
         with self.assertRaises(a6700.TimebaseError):
             a6700.sio_policy({"ap": on, "dw": off})
 
-    def test_the_pre_drain_needs_every_xfer_received_and_the_post_drain_no_held_frame(self):
-        received = {"ap": self._pair(tx=2), "dw": self._pair(rx=2, queued=1)}
+    def test_the_pre_drain_needs_every_xfer_received_and_the_post_drain_no_due_event(self):
+        received = {"ap": self._pair(tx=2), "dw": self._pair(rx=2, queued=1, due=1)}
         self.assertTrue(a6700.sio_received(received))
-        self.assertFalse(a6700.sio_drained(received))                    # Darwin still holds a frame
+        self.assertFalse(a6700.sio_drained(received))                    # Darwin has a frame event due before its clock
         self.assertFalse(a6700.sio_received({"ap": self._pair(tx=2), "dw": self._pair(rx=1)}))
         self.assertTrue(a6700.sio_drained({"ap": self._pair(tx=2), "dw": self._pair(rx=2, queued=0)}))
+        # plan Y follow-up: a frame in flight across a full boundary (queued 1, its later events not due) is drained
+        spanning = {"ap": self._pair(tx=2), "dw": self._pair(rx=2, queued=1, due=0)}
+        self.assertTrue(a6700.sio_drained(spanning))
+
+    def test_a_frame_in_flight_across_a_full_boundary_passes_the_boundary_drain(self):
+        # plan Y follow-up: the boundary falls inside the frame's T (174 us for a 128-byte frame). Darwin fired the
+        # events due before the boundary and holds the rest (queued 1, due 0): the boundary drain passes at once and the
+        # frame keeps its later stamps. A due event that did not fire is still the timeout the drain exists for.
+        ends = {"ap": _SioEnd(self._pair(tx=2)), "dw": _SioEnd(self._pair(rx=2, queued=1, due=0))}
+        at_boundary = a6700.drain_sio(ends, pre=False, budget_s=0.02)
+        self.assertFalse(at_boundary["timed_out"])
+        self.assertEqual(at_boundary["polls"], 1)
+        self.assertEqual(at_boundary["counts"]["dw"]["queued"], 1)
+        ends["dw"] = _SioEnd(self._pair(rx=2, queued=1, due=1))
+        self.assertTrue(a6700.drain_sio(ends, pre=False, budget_s=0.02)["timed_out"])
 
     def test_pre_drain_passes_at_once_and_the_post_drain_waits_for_the_apply(self):
-        ends = {"ap": _SioEnd(self._pair(tx=1, rx=1)), "dw": _SioEnd(self._pair(rx=1, queued=1))}
+        ends = {"ap": _SioEnd(self._pair(tx=1, rx=1)), "dw": _SioEnd(self._pair(rx=1, queued=1, due=1))}
         pre = a6700.drain_sio(ends, pre=True, budget_s=5)
         self.assertFalse(pre["timed_out"])
         self.assertEqual(pre["polls"], 1)
         post = a6700.drain_sio(ends, pre=False, budget_s=0.02)
         self.assertTrue(post["timed_out"])
-        self.assertEqual(post["counts"]["dw"]["queued"], 1)
+        self.assertEqual(post["counts"]["dw"]["due"], 1)
 
     def test_a_frame_that_never_arrives_is_a_drain_timeout_at_the_pre_drain(self):
         ends = {"ap": _SioEnd(self._pair(tx=1)), "dw": _SioEnd(self._pair(rx=0))}
         self.assertTrue(a6700.drain_sio(ends, pre=True, budget_s=0.02)["timed_out"])
 
     def test_a_per_character_frame_counts_as_applied_only_after_its_last_event(self):
-        # plan Y.2: Darwin keeps the frame queued through its character events and reports it applied after the last
-        # one; the post drain waits for exactly that (the fake fires the last event at poll 6)
+        # plan Y.2: Darwin keeps the frame queued, with events due, through its character events and reports it applied
+        # after the last one; the post drain waits for due == 0 (the fake fires the last event at poll 6)
         class _CharEvents(_SioEnd):
             def __init__(self, events):
                 self.left = events
@@ -993,15 +1010,15 @@ class SioDrainTest(unittest.TestCase):
                 assert name == "qom-get", name
                 if self.left:
                     self.left -= 1
-                    return json.dumps({"sio": {"tx": 0, "rx": 1, "queued": 1, "applied": 0}})
-                return json.dumps({"sio": {"tx": 0, "rx": 1, "queued": 0, "applied": 1}})
+                    return json.dumps({"sio": {"tx": 0, "rx": 1, "queued": 1, "applied": 0, "due": 1}})
+                return json.dumps({"sio": {"tx": 0, "rx": 1, "queued": 0, "applied": 1, "due": 0}})
 
         ends = {"ap": _SioEnd(self._pair(tx=1)), "dw": _CharEvents(events=5)}
         post = a6700.drain_sio(ends, pre=False, budget_s=5)
         self.assertFalse(post["timed_out"])
         self.assertEqual(post["polls"], 6)
         self.assertEqual(post["counts"]["dw"], self._pair(rx=1, applied=1))
-        self.assertFalse(a6700.sio_drained({"ap": self._pair(tx=1), "dw": self._pair(rx=1, queued=1)}))
+        self.assertFalse(a6700.sio_drained({"ap": self._pair(tx=1), "dw": self._pair(rx=1, queued=1, due=1)}))
 
 
 class SioQuantumTest(unittest.TestCase):
